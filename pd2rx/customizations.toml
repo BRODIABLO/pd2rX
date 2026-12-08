@@ -1,0 +1,27 @@
+# pd2rX customization register: one [[change]] per local change to a PD2R file.
+# Checked by pd2rx/tools/check_customizations.py on every commit and every PD2R sync (BRODIABLO/Diablo#830).
+# Files under pd2rx/ itself (our own plugins, tools, docs) are never touched by PD2R and need no entry.
+
+# The PD2R release tag pd2rX is merged up to. A sync PR updates it.
+upstream = "v0.5.0-alpha"
+
+# Entry kinds:
+#
+# A table row, found by key columns; `cells` are the values pd2rX sets.
+# [[change]]
+# id = "spp-countess-rune-drop"
+# kind = "row"
+# file = "files/data/global/excel/treasureclassex.txt"
+# key = { "Treasure Class" = "Countess Rune" }
+# cells = { NoDrop = "0" }
+# why = "Single Player+: Countess always drops her rune roll."
+# verify = "Kill Countess 10 times on Hell; each kill drops a rune."
+#
+# A whole file, checked by text it must contain.
+# [[change]]
+# id = "mod-identity"
+# kind = "file"
+# file = "mod.json"
+# contains = ['"name": "pd2rX"']
+# why = "pd2rX has its own mod folder and save folder."
+# verify = "The game lists pd2rX; saves land in Saved Games/.../pd2rX/."
