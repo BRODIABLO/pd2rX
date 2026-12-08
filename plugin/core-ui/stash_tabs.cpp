@@ -252,7 +252,7 @@ auto ReadPages(const wchar_t* configPath) noexcept -> uint32_t {
 			plog::Warn("stash tabs: add_shared_tabs was %d (%s): wrote add_shared_tabs = %u to the mod's d2rloader.toml (backup .bak); restart D2R once", extra,
 			           mod >= 0 ? "the mod's file" : all >= 0 ? "the game-wide file" : "no live key", aff::RequiredExtraTabs);
 		} else {
-			g_notice = "Maps and Bossing stash tabs are hidden: set add_shared_tabs = 19 in mods/PD2Resurrected/d2rloader/config/d2rloader.toml, then restart.";
+			g_notice = "Maps and Bossing stash tabs are hidden: set add_shared_tabs = 19 in mods/pd2rX/d2rloader/config/d2rloader.toml, then restart.";
 			plog::Warn("stash tabs: could not write add_shared_tabs = %u to the mod's d2rloader.toml (read-only?): set it under [d2rcore.stash] by hand and restart D2R", aff::RequiredExtraTabs);
 		}
 	}
@@ -264,7 +264,7 @@ auto ReadPages(const wchar_t* configPath) noexcept -> uint32_t {
 		plog::Warn(fixed ? "stash tabs: set_materials_limit was %d: wrote set_materials_limit = 255 to the mod's d2rloader.toml (backup .bak); restart D2R once"
 		                 : "stash tabs: could not write set_materials_limit = 255 to the mod's d2rloader.toml (read-only?): set it under [d2rcore.stash] by hand and restart D2R",
 		           pd2::stashstack::LimitOf(limitRaw));
-		g_notice = g_notice != nullptr ? g_notice : fixed ? "Stash stacks restored: Gems, Materials and Runes hold 255. Restart Diablo II: Resurrected once." : "Gems, Materials and Runes stop at 99: set set_materials_limit = 255 in mods/PD2Resurrected/d2rloader/config/d2rloader.toml, then restart.";
+		g_notice = g_notice != nullptr ? g_notice : fixed ? "Stash stacks restored: Gems, Materials and Runes hold 255. Restart Diablo II: Resurrected once." : "Gems, Materials and Runes stop at 99: set set_materials_limit = 255 in mods/pd2rX/d2rloader/config/d2rloader.toml, then restart.";
 	}
 	plog::Info("stash tabs: add_shared_tabs = %d from %s", extra, mod >= 0 ? "the mod's d2rloader.toml" : all >= 0 ? "the game-wide d2rloader.toml" : "the loader default (no live key)");
 	return aff::MinStockSharedPages + static_cast<uint32_t>(extra);  // the fewest stock pages (Classic/LoD): below 19 a reserved page could be missing there

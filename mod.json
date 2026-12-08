@@ -1,7 +1,7 @@
 {
-  "name": "PD2Resurrected",
-  "savepath": "PD2Resurrected/",
-  "title": "PD2 Resurrected",
+  "name": "pd2rX",
+  "savepath": "pd2rX/",
+  "title": "pd2rX",
   "version": "0.5.0-alpha",
   "extendedSaves": true,
   "plugins": [],

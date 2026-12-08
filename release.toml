@@ -2,9 +2,9 @@
 # Local 7z only: no download site or downloader yet, so [site] and [downloader] keep the toolkit's defaults.
 
 [mod]
-name = "PD2 Resurrected"
-folder = "PD2Resurrected"
-save_folder = "PD2Resurrected/"
+name = "pd2rX"
+folder = "pd2rX"
+save_folder = "pd2rX/"
 website = "https://github.com/synpoox/pd2-resurrected"
 
 [game]
@@ -18,7 +18,7 @@ version = "1.4.0-beta"
 url = "https://d2rloader.net/"
 
 [launch]
-default_mod = "PD2Resurrected"
+default_mod = "pd2rX"
 
 [repos]
 changelog = "CHANGELOG.md"
@@ -64,58 +64,58 @@ upcoming = ["project-09", "project-forever"]
 # staged tree (#2427): layouts (DS1, presets, biome and vis JSON) and the PD2 DT1 tiles stay apart from the generated
 # 2.5D art, which is grouped per D2R tileset (t/<act>-<tileset>-...), per-map floors (m/), PD2 tilesets, and shared-art.
 # A new tileset with no row lands in art-other, never in core. complete_archive: every pack release also ships
-# PD2Resurrected-<version>.7z for the README's manual install (owner choice); the launcher never uses it. Without packs.fallback (prepare_release.py --no-packs) the release is schema 3 again.
+# pd2rX-<version>.7z for the README's manual install (owner choice); the launcher never uses it. Without packs.fallback (prepare_release.py --no-packs) the release is schema 3 again.
 [packs]
 fallback = "core"                  # tables, strings, companion plugins, loader config, HD character/item/sound files
 budget = 1073741824                # 1 GiB unpacked per pack
 max_archive_size = 1073741824      # a built pack 7z must stay below this
 complete_archive = true
 groups = [
-  {name = "layouts", paths = ["PD2Resurrected.mpq/data/global/tiles/pd2r25d/", "PD2Resurrected.mpq/data/hd/env/preset/pd2r25d/",
-                              "PD2Resurrected.mpq/data/hd/env/biome/pd2r25d_*", "PD2Resurrected.mpq/data/hd/env/vis/pd2r25d_*"]},
-  {name = "pd2-tiles", paths = ["PD2Resurrected.mpq/data/global/tiles/PD2assets/"]},
+  {name = "layouts", paths = ["pd2rX.mpq/data/global/tiles/pd2r25d/", "pd2rX.mpq/data/hd/env/preset/pd2r25d/",
+                              "pd2rX.mpq/data/hd/env/biome/pd2r25d_*", "pd2rX.mpq/data/hd/env/vis/pd2r25d_*"]},
+  {name = "pd2-tiles", paths = ["pd2rX.mpq/data/global/tiles/PD2assets/"]},
   # every map's LOD entries and the textures all 2.5D maps draw with
-  {name = "shared-art", paths = ["PD2Resurrected.mpq/data/hd/model_lod_desc.bin",
-                                 "PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/wallsprite/black_*",
-                                 "PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/wallsprite/flat_*"]},
-  {name = "art-act1-barracks", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-barracks-*"]},
-  {name = "art-act1-catacomb", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-catacomb-*"]},
-  {name = "art-act1-cathedrl", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-cathedrl-*"]},
-  {name = "art-act1-caves", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-caves-*"]},
-  {name = "art-act1-court", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-court-*"]},
-  {name = "art-act1-crypt", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-crypt-*"]},
-  {name = "art-act1-graveyard", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-graveyard-*"]},
-  {name = "art-act1-monastry", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-monastry-*"]},
-  {name = "art-act1-outdoors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-outdoors-*"]},
-  {name = "art-act1-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-town-*"]},
-  {name = "art-act1-tristram", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-tristram-*"]},
-  {name = "art-act2-arcane", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-arcane-*"]},
-  {name = "art-act2-maggot", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-maggot-*"]},
-  {name = "art-act2-outdoors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-outdoors-*"]},
-  {name = "art-act2-palace", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-palace-*"]},
-  {name = "art-act2-ruin", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-ruin-*"]},
-  {name = "art-act2-sewer", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-sewer-*"]},
-  {name = "art-act2-tomb", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-tomb-*"]},
-  {name = "art-act2-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-town-*"]},
-  {name = "art-act3-docktown", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-docktown-*"]},
-  {name = "art-act3-jungle", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-jungle-*"]},
-  {name = "art-act3-kurast", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-kurast-*"]},
-  {name = "art-act3-sewer", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-sewer-*"]},
-  {name = "art-act3-travincal", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-travincal-*"]},
-  {name = "art-act4-diab", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-diab-*"]},
-  {name = "art-act4-fort", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-fort-*"]},
-  {name = "art-act4-lava", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-lava-*"]},
-  {name = "art-act4-mesa", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-mesa-*"]},
-  {name = "art-expansion-baallair", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-baallair-*"]},
-  {name = "art-expansion-icecave", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-icecave-*"]},
-  {name = "art-expansion-ruins", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-ruins-*"]},
-  {name = "art-expansion-siege", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-siege-*"]},
-  {name = "art-expansion-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-town-*"]},
-  {name = "art-expansion-wildtemple", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-wildtemple-*"]},
-  {name = "art-pd2assets", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/pd2assets-*"]},
-  {name = "art-floors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/m/*"]},
-  {name = "art-other", paths = ["PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/", "PD2Resurrected.mpq/data/hd/env/model/pd2r25d/"]},
-  {name = "hd-ui", paths = ["PD2Resurrected.mpq/data/hd/global/ui/"]},
+  {name = "shared-art", paths = ["pd2rX.mpq/data/hd/model_lod_desc.bin",
+                                 "pd2rX.mpq/data/hd/env/texture/pd2r25d/wallsprite/black_*",
+                                 "pd2rX.mpq/data/hd/env/texture/pd2r25d/wallsprite/flat_*"]},
+  {name = "art-act1-barracks", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-barracks-*"]},
+  {name = "art-act1-catacomb", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-catacomb-*"]},
+  {name = "art-act1-cathedrl", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-cathedrl-*"]},
+  {name = "art-act1-caves", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-caves-*"]},
+  {name = "art-act1-court", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-court-*"]},
+  {name = "art-act1-crypt", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-crypt-*"]},
+  {name = "art-act1-graveyard", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-graveyard-*"]},
+  {name = "art-act1-monastry", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-monastry-*"]},
+  {name = "art-act1-outdoors", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-outdoors-*"]},
+  {name = "art-act1-town", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-town-*"]},
+  {name = "art-act1-tristram", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-tristram-*"]},
+  {name = "art-act2-arcane", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-arcane-*"]},
+  {name = "art-act2-maggot", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-maggot-*"]},
+  {name = "art-act2-outdoors", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-outdoors-*"]},
+  {name = "art-act2-palace", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-palace-*"]},
+  {name = "art-act2-ruin", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-ruin-*"]},
+  {name = "art-act2-sewer", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-sewer-*"]},
+  {name = "art-act2-tomb", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-tomb-*"]},
+  {name = "art-act2-town", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-town-*"]},
+  {name = "art-act3-docktown", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-docktown-*"]},
+  {name = "art-act3-jungle", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-jungle-*"]},
+  {name = "art-act3-kurast", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-kurast-*"]},
+  {name = "art-act3-sewer", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-sewer-*"]},
+  {name = "art-act3-travincal", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-travincal-*"]},
+  {name = "art-act4-diab", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-diab-*"]},
+  {name = "art-act4-fort", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-fort-*"]},
+  {name = "art-act4-lava", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-lava-*"]},
+  {name = "art-act4-mesa", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-mesa-*"]},
+  {name = "art-expansion-baallair", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-baallair-*"]},
+  {name = "art-expansion-icecave", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-icecave-*"]},
+  {name = "art-expansion-ruins", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-ruins-*"]},
+  {name = "art-expansion-siege", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-siege-*"]},
+  {name = "art-expansion-town", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-town-*"]},
+  {name = "art-expansion-wildtemple", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-wildtemple-*"]},
+  {name = "art-pd2assets", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/pd2assets-*"]},
+  {name = "art-floors", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/m/*"]},
+  {name = "art-other", paths = ["pd2rX.mpq/data/hd/env/texture/pd2r25d/", "pd2rX.mpq/data/hd/env/model/pd2r25d/"]},
+  {name = "hd-ui", paths = ["pd2rX.mpq/data/hd/global/ui/"]},
   # stage.py writes modVersion here, so a version-only release changes only this tiny pack
   {name = "release-meta", paths = ["d2rloader/metadata.json"]},
   # the [stage] plugins this repo builds: byte-reproducible (#2537), so this pack moves only when the DLL bytes do (a version bump stamps all four) (companions stay in core)

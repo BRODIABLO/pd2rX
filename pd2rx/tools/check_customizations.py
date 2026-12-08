@@ -94,9 +94,12 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
                     report.fails.append(f"{name}: {path} {entry['key']} {col} = {rows[0].get(col)!r}, register says {want!r}")
     elif entry["kind"] == "file":
         text = current.decode("utf-8", errors="replace")
-        for needle in entry["contains"]:
+        for needle in entry.get("contains", []):
             if needle not in text:
                 report.fails.append(f"{name}: {path} no longer contains {needle!r}")
+        for needle in entry.get("excludes", []):
+            if needle in text:
+                report.fails.append(f"{name}: {path} contains {needle!r}, which pd2rX replaced")
     else:
         report.fails.append(f"{name}: unknown kind {entry['kind']!r}")
         return

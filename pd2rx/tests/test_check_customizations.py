@@ -102,6 +102,15 @@ class CheckCustomizations(unittest.TestCase):
         self.write("mod.json", b'{"name": "PD2Resurrected"}')
         self.assertEqual(self.run_check(entry).code, 1)
 
+    def test_file_entry_excludes(self):
+        self.write("release.toml", b'folder = "pd2rX"\npaths = ["pd2rX.mpq/a/"]\n')
+        entry = '[[change]]\nid = "r"\nkind = "file"\nfile = "release.toml"\nexcludes = ["PD2Resurrected"]\n'
+        self.assertEqual(self.run_check(entry).code, 0)
+        self.write("release.toml", b'folder = "pd2rX"\npaths = ["pd2rX.mpq/a/", "PD2Resurrected.mpq/b/"]\n')
+        report = self.run_check(entry)
+        self.assertEqual(report.code, 1)
+        self.assertIn("PD2Resurrected", report.fails[0])
+
 
 if __name__ == "__main__":
     unittest.main()
