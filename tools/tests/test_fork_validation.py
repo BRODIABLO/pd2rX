@@ -10,6 +10,8 @@ WORKFLOWS = ROOT / ".github/workflows"
 UPSTREAM = "synpoox/pd2-resurrected"
 TRUST = (f"github.repository == '{UPSTREAM}' && (github.event_name != 'pull_request' || "
          "github.event.pull_request.head.repo.full_name == github.repository)")
+PD2RX_TRUST = ("if: github.repository == 'BRODIABLO/pd2rX' && (github.event_name != 'pull_request' || "
+               "github.event.pull_request.head.repo.full_name == github.repository)")
 SELF_HOSTED = """fromJSON('["self-hosted","windows","pd2r"]')"""
 
 
@@ -54,6 +56,8 @@ class PrivilegedJobs(unittest.TestCase):
             for line in re.findall(r"runs-on: *(.*)", text):
                 if "self-hosted" in line and path.name in ("gate.yml", "tests.yml"):
                     self.assertIn(TRUST, line, path.name)
+                elif "self-hosted" in line and path.name == "pd2rx-ci.yml":  # pd2rX's own CI (BRODIABLO/Diablo#845)
+                    self.assertIn(PD2RX_TRUST, text, path.name)
                 elif "self-hosted" in line:
                     # release jobs: dispatch only, so a PR can never start them
                     self.assertNotRegex(text, r"(?m)^  (pull_request|push|workflow_run):", path.name)
