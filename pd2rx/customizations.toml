@@ -109,3 +109,21 @@ contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
 excludes = ["PD2Resurrected"]
 why = "The game-check fixture loads into the pd2rX mod folder."
 verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+# --- BRODIABLO/Diablo#845: pd2rX's own CI runs PD2R's tool tests, which allow only PD2R's top-level folders.
+
+[[change]]
+id = "tracked-tree-allows-pd2rx"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['"art", "pd2rx"}']
+why = "pd2rX keeps its register, tools and tests in pd2rx/, which the tracked-tree test must allow."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "fork-validation-knows-pd2rx-ci"
+kind = "file"
+file = "tools/tests/test_fork_validation.py"
+contains = ['path.name == "pd2rx-ci.yml"', "PD2RX_TRUST = "]
+why = "pd2rx-ci.yml runs PR code on our self-hosted runner; the test requires its no-fork-PR guard."
+verify = "python -m unittest tools.tests.test_fork_validation passes."

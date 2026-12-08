@@ -1,0 +1,96 @@
+name: pd2rx-ci
+
+# pd2rX's CI (BRODIABLO/Diablo#845) on our own Windows runner (label pd2rx), like My Reimagined's ci.yml. It replaces
+# PD2R's checks, which are switched off in this repo's Actions settings: table-diff and unit need synpoox's runner and
+# PD2 baseline, and hosted would bill private-repo minutes. One job: tool tests, ruff, the customization register
+# (BRODIABLO/Diablo#830) and the plugin build with its ctest checks. A PD2R sync PR (BRODIABLO/Diablo#831) passes its tag
+# as `sync`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sync:
+        description: PD2R release tag being merged in
+        required: false
+
+concurrency:
+  group: pd2rx-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # never a fork's PR code on our runner (the rule PD2R's test_fork_validation.py enforces)
+    if: github.repository == 'BRODIABLO/pd2rX' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, windows, pd2rx]
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the register check reads the PD2R release tags
+
+      - name: Environment
+        # TEMP without the account's accented profile path: git output decoding breaks on it (test_pd2_25d_stage).
+        run: |
+          $cache = Join-Path $env:RUNNER_TOOL_CACHE "pd2rx"
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          "PD2RX_CACHE=$cache" >> $env:GITHUB_ENV
+          "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          $cmake = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin"
+          if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+              if (-not (Test-Path "$cmake\cmake.exe")) { throw "no cmake on PATH and none at $cmake" }
+              $cmake >> $env:GITHUB_PATH
+          }
+
+      - name: Pin the toolkit
+        # d2rAI-toolkit at toolkit.version, with its PluginSDK, in a clone kept in the runner's tool cache.
+        run: |
+          $ErrorActionPreference = 'Continue'  # git writes progress to stderr; exit codes are checked
+          $pin = "$(Select-String -LiteralPath toolkit.version -Pattern '^\s*[0-9a-fA-F]{40}\s*$' -List | ForEach-Object Line)".Trim()
+          if (-not $pin) { throw "toolkit.version: no full 40-character commit SHA" }
+          $tk = Join-Path $env:PD2RX_CACHE "d2rAI-toolkit"
+          if (-not (Test-Path "$tk\.git")) {
+              git clone -q https://github.com/synpoox/d2rAI-toolkit $tk; if ($LASTEXITCODE) { throw "toolkit clone failed" }
+          }
+          git -C $tk cat-file -e "$pin^{commit}" 2>$null
+          if ($LASTEXITCODE) { git -C $tk fetch -q origin $pin; if ($LASTEXITCODE) { throw "toolkit fetch of $pin failed" } }
+          git -C $tk checkout -q -f $pin; if ($LASTEXITCODE) { throw "toolkit checkout of $pin failed" }
+          git -C $tk submodule update -q --init third_party/PluginSDK; if ($LASTEXITCODE) { throw "PluginSDK submodule failed" }
+          "D2R_TOOLKIT=$tk" >> $env:GITHUB_ENV
+          "PYTHONPATH=$tk" >> $env:GITHUB_ENV
+
+      - name: Python packages
+        # the versions hosted.yml pins
+        run: |
+          $venv = Join-Path $env:PD2RX_CACHE "venv"
+          if (-not (Test-Path "$venv\Scripts\python.exe")) { py -3 -m venv $venv; if ($LASTEXITCODE) { throw "venv failed" } }
+          & "$venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5
+          if ($LASTEXITCODE) { throw "pip install failed" }
+          "$venv\Scripts" >> $env:GITHUB_PATH
+
+      - name: Tool tests
+        run: python -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }
+
+      - name: Ruff
+        run: ruff check .; if ($LASTEXITCODE) { throw "ruff failed" }
+
+      - name: Customization register
+        env:
+          SYNC: ${{ inputs.sync }}
+        run: |
+          python -m unittest discover -s pd2rx/tests; if ($LASTEXITCODE) { throw "register tests failed" }
+          if ($env:SYNC) { python pd2rx/tools/check_customizations.py --sync $env:SYNC } else { python pd2rx/tools/check_customizations.py }
+          if ($LASTEXITCODE) { throw "register check failed" }
+
+      - name: Plugin build and tests
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File plugin\build.ps1 -Tests
+          if ($LASTEXITCODE) { throw "plugin build or tests failed" }
