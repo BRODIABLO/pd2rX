@@ -59,7 +59,8 @@ merged ids (`item_skillonequip` 375, Phasing SelfAura 674, Armageddon SelfAura 6
     (phasing) before and after it: phasing goes on if either is left, off if one was there and neither is left.
     D2Client's call to `#11093` (`+0x2b29f`) gets the same treatment (`0x103753e0`).
   - So Blaze phases from the cast until its state list runs out. An Energy Shield cast also turns phasing on, and its
-    expiry (neither state) never turns it off; whether PD2 players see this was not checked.
+    expiry (neither state) never turns it off; whether PD2 players see this was not checked. The port does not copy
+    this: Energy Shield gives no phasing (decided 2026-12-09).
 
 ## In the port
 
@@ -133,3 +134,8 @@ starts at 11 on equip, ticks with state chillingarmor, stops on unequip) and `ph
 without Blaze the player stops at a column of frozen zombies (3 of 3); with Blaze active she walks straight through
 it (3 of 3), and is blocked again once it ends. The `core-rules` counter reads `phasing 10 (blaze casts 3, client 5)`.
 Before the client player was phased, she was blocked in 2 of 3 walks with Blaze active.
+TCP/IP pair on the same build (host Amazon, joiner Sorceress with Blaze 10, 25 frozen zombies around both): with Blaze
+the joiner walks straight through the zombies 3 of 3 (the fire trail crosses them), and the host's screen shows the
+same path, with no snap-back. Counters: host `phasing 6 (blaze casts 3, client 0)`, joiner `phasing 6 (blaze
+casts 0, client 6)`. The host's client never changes the joiner's mask: other players are drawn at the server's
+positions, so phasing the local player is enough.
