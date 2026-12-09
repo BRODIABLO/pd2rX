@@ -34,3 +34,85 @@ outside `pd2rx/` that no entry covers.
 
 Exit 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a row or string id was added), 2 = NEED (PD2R changed a
 row or file pd2rX customizes: review before merging).
+
+## Player changelog
+
+pd2rX keeps its own player changelog, `pd2rx/pd2rXChangelog.md`, apart from PD2R's root `CHANGELOG.md` and
+`changelog.d/` (never edit those). The file is newest first with a `## Unreleased` section on top; nobody edits it by
+hand. Naming `## Unreleased` after a version at release belongs to BRODIABLO/Diablo#844.
+
+**Fragment format.** A PR that changes what the player sees adds one fragment, `pd2rx/changelog.d/<diablo issue>-<slug>.md`
+(lower case, digits, hyphens): an optional `#### <Category>` heading and one plain player-facing sentence under about
+100 characters as a `- ` bullet. This is the format of PD2R's `changelog.d/` fragments; details and an example are in
+`pd2rx/changelog.d/README.md`.
+
+**The check.** `pd2rx-ci` runs `python pd2rx/tools/check_changelog.py --base origin/<base>` on a pull request: it diffs
+the PR (merge base to HEAD) and fails a *customization PR* that adds no new fragment (the README does not count; the
+name must match `<n>-<slug>.md`). A PR is a customization PR when it changes
+- a PD2R file with a `[[change]]` entry in the register, read from the base and the PR head together, so a PR that
+  removes a customization counts too; or
+- any `pd2rx/` file that is not exempt.
+
+It is **exempt** when it only changes files that reach no player: under `pd2rx/`, `pd2rx/tools/`, `pd2rx/tests/`,
+`pd2rx/changelog.d/`, any `*.md` and `pd2rx/customizations.toml`; outside `pd2rx/`, anything under `.github/`,
+`tools/` or `docs/` and any `*.md` (CI workflows, PD2R tooling, docs, even when registered), plus any file no register
+entry names (the register check above catches an unregistered PD2R change). A PD2R sync PR (it moves `upstream` in the
+register) is exempt: PD2R's changelog covers it. On `push` to `main` and `workflow_dispatch` there is no base branch,
+and the check passes. Exit 0 = pass, 1 = FAIL.
+
+**The fold.** The `fold-changelog` job of `pd2rx-ci` runs on every push to `main`, on the `pd2rx` runner, never on PR
+code (no checkout `ref:`; job-level `contents: write`, the file's top level stays read-only). It runs `python pd2rx/tools/fold_changelog.py`: each fragment goes to the top of its
+category under `## Unreleased` (a bullet with no heading goes under `Changes`, a bullet already listed is skipped), the
+fragment is deleted, and the workflow commits the result to `main` with `github.token` (`contents: write`, which starts
+no further workflow). It commits only when a fragment was folded. Its own concurrency group serializes folds and the push is retried after a pull with rebase. A
+malformed fragment stops the fold before anything is written; fix it by hand on `main`.
+
+```
+python pd2rx/tools/check_changelog.py --base origin/main   # what pd2rx-ci runs on a pull request
+python pd2rx/tools/fold_changelog.py --dry-run             # print the folded changelog, change nothing
+python -m unittest discover -s pd2rx/tests
+```
+
+## Local pre-push gate
+
+`pd2rx-ci` fails most often on things a local run catches: PD2R's layout ratchet (`tools/tests/test_layout.py`) and the
+customization register. `pd2rx/tools/ci_local.py` runs the `ci` job's steps on your machine, in the workflow's order and
+with its commands: tool tests, ruff, the register tests and check, the player changelog check, and the plugin build and
+tests (`plugin/build.ps1 -Tests`). The plugin step runs only when the pushed range changes `plugin/` or `toolkit.version`,
+or with `--full`. The run stops at the first failing step and prints its name and output (`FAIL <step>`).
+`pd2rx/tests/test_ci_local.py` parses `.github/workflows/pd2rx-ci.yml` and fails when the workflow's steps, their order or
+their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The workflow's runner setup
+(Environment, Pin the toolkit, Python packages) is replaced by checks in `ci_local.py` that fail with the fix.
+
+**One-time setup.** `core.hooksPath` lives in the repository's shared config, so one `git config` in the pd2rX clone
+covers the main checkout and every lane worktree, present and future (a relative path is read from each worktree's root).
+A lane checks it with `git config core.hooksPath` and sets it when empty:
+
+```
+git config core.hooksPath pd2rx/hooks
+```
+
+A lane never bypasses the hook (`--no-verify`). A push then runs `pd2rx/hooks/pre-push`, a POSIX `sh` script (git runs
+it with Git Bash on Windows) that reads git's list of pushed refs, runs `ci_local.py` for each branch with its range,
+and refuses the push when a step fails. Branch deletions and tags are not checked. The gate tests the checked-out tree,
+so push what you have checked out.
+
+**What the machine needs** (the gate says so and fails when one is missing):
+
+- A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3` and the `ruff` version `pd2rx-ci.yml` pins, on a path
+  without accents: the install tool tests build a `.cmd` file from `sys.executable` and fail on an accented profile path.
+  Make one outside the profile, for example `py -3 -m venv C:\pd2rx-venv`, then
+  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5`, and either set
+  `PYTHON=C:\pd2rx-venv\Scripts\python.exe` or leave it unset: the hook uses `$PYTHON`, else `C:\pd2rx-venv\Scripts\python.exe`
+  when that file exists, else `py -3`. ruff is never skipped: when it is
+  missing or off the pin, the gate fails and names the install command.
+- `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
+  checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
+- `TEMP` and `TMP` are pointed at `%SystemRoot%\Temp\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+  them at the runner temp.
+
+```
+python pd2rx/tools/ci_local.py                 # the branch against origin/main, like a pull request
+python pd2rx/tools/ci_local.py --full          # also build the plugins and run their tests
+python -m unittest discover -s pd2rx/tests
+```

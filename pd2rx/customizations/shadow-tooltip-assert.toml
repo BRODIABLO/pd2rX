@@ -17,11 +17,3 @@ key = { skilldesc = "shadow warrior" }
 cells = { desctexta5 = "StrSkill42" }
 why = "The bonus-per-level line had no text; hovering the skill crashed the game."
 verify = "Hovering Shadow Warrior in the skill tree shows its tooltip without a crash."
-
-[[change]]
-id = "shadow-tooltip-changelog"
-kind = "file"
-file = "changelog.d/shadow-tooltip-assert.md"
-contains = ["Hovering Shadow Master or Shadow Warrior"]
-why = "Changelog fragment for the tooltip crash."
-verify = "The next release notes list it."

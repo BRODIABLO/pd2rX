@@ -1,0 +1,2 @@
+# git runs the hook with Git Bash's sh: CRLF would break it
+* text eol=lf

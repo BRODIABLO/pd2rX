@@ -122,14 +122,6 @@ why = "Host check of Equipped Item to Cube's rules."
 verify = "plugin/build.ps1 -Tests runs equip_cube_check and it passes."
 
 [[change]]
-id = "hotkeys-changelog"
-kind = "file"
-file = "changelog.d/857-hotkeys-cube.md"
-contains = ["Ctrl + right click identifies"]
-why = "Changelog fragment for the new hotkeys and Cube moves."
-verify = "The next release notes list it."
-
-[[change]]
 id = "hotkeys-doc-deviations"
 kind = "file"
 file = "docs/deviations/06-engine-not-yet.md"

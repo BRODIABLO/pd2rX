@@ -39,11 +39,3 @@ file = "docs/pd2/patch-table/records-outside-range-2.md"
 contains = ["plugin/core-rules/skill/level_xp.cpp ([#2026]", "its call at 0x44ed70 in the XP function 0x44ece0 is redirected"]
 why = "PD2's patch table records the XP factor record as ported."
 verify = "The +0xdc075 record names level_xp.cpp."
-
-[[change]]
-id = "level-xp-changelog"
-kind = "file"
-file = "changelog.d/2026-level-difference-xp.md"
-contains = ["Characters at levels 20 to 24 get PD2's experience"]
-why = "Changelog fragment for the level-difference XP."
-verify = "The next release notes list it."

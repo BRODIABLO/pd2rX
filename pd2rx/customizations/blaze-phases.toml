@@ -63,11 +63,3 @@ file = "docs/deviations/07-engine-approximated-1.md"
 contains = ["Blaze: PD2 turns phasing on after every srvdo 23 cast"]
 why = "The phasing deviation row records what the Blaze port leaves out."
 verify = "The 'Phasing: path calls and state refresh' row mentions Blaze."
-
-[[change]]
-id = "blaze-phasing-changelog"
-kind = "file"
-file = "changelog.d/242-blaze-phasing.md"
-contains = ["Blaze gives Phasing while active"]
-why = "Changelog fragment for Blaze's phasing."
-verify = "The next release notes list it."

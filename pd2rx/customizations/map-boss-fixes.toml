@@ -42,14 +42,6 @@ why = "server-rules-2.md's grandfathered long line moved to its edited hash."
 verify = "python -m unittest tools.tests.test_layout passes."
 
 [[change]]
-id = "crushing-blow-map-bosses-changelog"
-kind = "file"
-file = "changelog.d/238-crushing-blow-map-bosses.md"
-contains = ["Crushing blow takes a thirtieth of a map boss's life"]
-why = "Changelog fragment for the map-boss divisor."
-verify = "The next release notes list it."
-
-[[change]]
 id = "ashenboss-fireball-no-srvdofunc"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
@@ -82,11 +74,3 @@ file = "docs/deviations/10-gate-patterns.md"
 contains = ["`skills.Fire Ball Ashen Boss.srvdofunc`", "`skills.DjinnBoss Poison Bolt.srvdofunc`"]
 why = "The deviation gate lists the two cells the row covers."
 verify = "The deviation gate test passes."
-
-[[change]]
-id = "boss-bolts-changelog"
-kind = "file"
-file = "changelog.d/2-ashenboss-fireball-crash.md"
-contains = ["no longer crash the game when they cast their bolt"]
-why = "Changelog fragment for the boss bolt crash."
-verify = "The next release notes list it."
