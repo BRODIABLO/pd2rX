@@ -316,6 +316,10 @@ auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t {
 	return g_items != nullptr ? Quantity(item) : 0;
 }
 
+auto SetStackCount(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result {
+	return g_items != nullptr ? SetQuantity(player, item, count) : items::Result::Unavailable;
+}
+
 auto CutToCube(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take) noexcept -> items::Result {
 	if (g_items == nullptr || take < 1 || take >= had) {
 		return items::Result::Unavailable;
