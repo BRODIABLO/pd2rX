@@ -68,3 +68,45 @@ python pd2rx/tools/check_changelog.py --base origin/main   # what pd2rx-ci runs 
 python pd2rx/tools/fold_changelog.py --dry-run             # print the folded changelog, change nothing
 python -m unittest discover -s pd2rx/tests
 ```
+
+## Local pre-push gate
+
+`pd2rx-ci` fails most often on things a local run catches: PD2R's layout ratchet (`tools/tests/test_layout.py`) and the
+customization register. `pd2rx/tools/ci_local.py` runs the `ci` job's steps on your machine, in the workflow's order and
+with its commands: tool tests, ruff, the register tests and check, the player changelog check, and the plugin build and
+tests (`plugin/build.ps1 -Tests`). The plugin step runs only when the pushed range changes `plugin/` or `toolkit.version`,
+or with `--full`. The run stops at the first failing step and prints its name and output (`FAIL <step>`).
+`pd2rx/tests/test_ci_local.py` parses `.github/workflows/pd2rx-ci.yml` and fails when the workflow's steps, their order or
+their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The workflow's runner setup
+(Environment, Pin the toolkit, Python packages) is replaced by checks in `ci_local.py` that fail with the fix.
+
+**One-time setup.** `core.hooksPath` is a repository setting, so set it once in the clone, and in each lane worktree
+before its first push (set it in the worktree you push from, the safe way):
+
+```
+git config core.hooksPath pd2rx/hooks
+```
+
+A lane never bypasses the hook (`--no-verify`). A push then runs `pd2rx/hooks/pre-push`, a POSIX `sh` script (git runs
+it with Git Bash on Windows) that reads git's list of pushed refs, runs `ci_local.py` for each branch with its range,
+and refuses the push when a step fails. Branch deletions and tags are not checked. The gate tests the checked-out tree,
+so push what you have checked out.
+
+**What the machine needs** (the gate says so and fails when one is missing):
+
+- A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3` and the `ruff` version `pd2rx-ci.yml` pins, on a path
+  without accents: the install tool tests build a `.cmd` file from `sys.executable` and fail on an accented profile path.
+  Make one outside the profile, for example `py -3 -m venv C:\pd2rx-venv`, then
+  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5`, and set
+  `PYTHON=C:\pd2rx-venv\Scripts\python.exe`. The hook uses `$PYTHON`, else `py -3`. ruff is never skipped: when it is
+  missing or off the pin, the gate fails and names the install command.
+- `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
+  checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
+- `TEMP` and `TMP` are pointed at `%PUBLIC%\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+  them at the runner temp.
+
+```
+python pd2rx/tools/ci_local.py                 # the branch against origin/main, like a pull request
+python pd2rx/tools/ci_local.py --full          # also build the plugins and run their tests
+python -m unittest discover -s pd2rx/tests
+```

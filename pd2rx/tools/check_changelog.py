@@ -10,7 +10,7 @@ A PR is a customization PR when it changes
   - pd2rX code: any file under pd2rx/ that is not one of the exempt paths below.
 It then needs a new file `pd2rx/changelog.d/<n>-<slug>.md` (see pd2rx/changelog.d/README.md).
 
-Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, every
+Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, pd2rx/hooks/, every
 *.md under pd2rx/, pd2rx/customizations.toml itself (the register records the change; the fragment tells the player),
 every *.md and everything under .github/, tools/ and docs/ outside pd2rx/ (CI workflows, PD2R tooling, docs: registered
 or not, they reach no player), and everything else outside pd2rx/ that no register entry names.
@@ -36,7 +36,7 @@ REPO = Path(__file__).resolve().parents[2]
 REGISTER = "pd2rx/customizations.toml"
 FRAGMENTS = "pd2rx/changelog.d/"
 FRAGMENT_NAME = re.compile(r"^\d+-[a-z0-9]+(-[a-z0-9]+)*\.md$")
-EXEMPT_PREFIXES = (FRAGMENTS, "pd2rx/tools/", "pd2rx/tests/")
+EXEMPT_PREFIXES = (FRAGMENTS, "pd2rx/tools/", "pd2rx/tests/", "pd2rx/hooks/")
 
 
 def git(repo: Path, *args: str) -> bytes:
