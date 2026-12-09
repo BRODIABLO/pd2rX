@@ -554,3 +554,22 @@ key = { Missile = "fofmeteorcenter" }
 cells = { pSrvHitFunc = "14", sHitPar1 = "7", sHitPar2 = "1", "*server hit param1 desc" = "radius", "*server hit param2 desc" = "flame increment", ResultFlags = "5", HitFlags = "2", ApplyMastery = "1", MinDamage = "1", MinLevDam1 = "1", MinLevDam2 = "1", MinLevDam3 = "9", MinLevDam4 = "18", MinLevDam5 = "28", MaxDamage = "2", MaxLevDam1 = "1", MaxLevDam2 = "2", MaxLevDam3 = "10", MaxLevDam4 = "19", MaxLevDam5 = "29", DmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", EType = "fire", EMin = "1", MinELev1 = "1", MinELev2 = "1", MinELev3 = "9", MinELev4 = "17", MinELev5 = "25", EMax = "2", MaxELev1 = "1", MaxELev2 = "2", MaxELev3 = "10", MaxELev4 = "18", MaxELev5 = "26", EDmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", HitSubMissile1 = "fistsoffirefirewall" }
 why = "The Fists of Fire meteor asserted in D2R's SrvHit 4 (MissMode.cpp:4079) on every landing; it now hits like the Sorceress meteor."
 verify = "Fists of Fire to its 3rd charge on a frozen monster: the meteor lands, burns the ground and deals fire damage, with no assert."
+
+# --- The Shadow Master keeps its target (BRODIABLO/Diablo#848): no idle reselection. The no-flee rule is PD2R's own
+# "no crowd step" branch, already applied to every user of the ShadowMaster think.
+
+[[change]]
+id = "shadow-master-no-idle-reselect"
+kind = "file"
+file = "plugin/core-rules/summon_ai.cpp"
+contains = ["Shadow Master idle reselection (BRODIABLO/Diablo#848)", "constexpr uint32_t ShadowMasterClass = 418;", "auto PatchIdleReselect("]
+why = "A Shadow Master with no target of its own keeps what it chases instead of reselecting a target around its owner; the Valkyrie, the Decoy and the Soul lines keep D2R's reselection."
+verify = "Core-rules builds; with a Shadow Master out, the status line reads 'shadow master kept its target N' with N above 0 once it fights, and the Shadow Master stays in melee on its target."
+
+[[change]]
+id = "shadow-master-no-idle-reselect-header"
+kind = "file"
+file = "plugin/core-rules/summon_ai.h"
+contains = ["pd2rX's Shadow Master idle-reselection stub (BRODIABLO/Diablo#848)"]
+why = "The install comment counts the added idle-reselection stub."
+verify = "Core-rules builds."

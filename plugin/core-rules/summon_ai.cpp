@@ -26,12 +26,17 @@
 #include <D2RLPlugin/mutations.h>
 
 #include <intrin.h>
+#include <windows.h>
 
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+
+namespace itemrules {
+auto AllocateRelay(uint64_t image) noexcept -> uint8_t*;  // item/crushing_blow.cpp: a page within rel32 reach of the image
+}
 
 namespace {
 
@@ -449,6 +454,93 @@ constexpr Branch Vines[] = {
 	{"Carrion Vine", "83 BC 24 C8 00 00 00 00 74 57 45 85 FF 74 52 4C 8B 7C 24 60", 13, {0x74, 0x52}, {0x66, 0x90}},
 };
 
+// --- Shadow Master idle reselection (BRODIABLO/Diablo#848) -----------------------------------------------------------------
+// pd2rX only, not PD2's. D2R's ShadowMaster think (0x5cd740), with no target of its own (`cmp [rsp+68],0 / jne`, window
+// at 0x5cdd4b + 5), falls through to a reselection centered on the owner: the Shadow Master drops what it was chasing
+// and picks a new target near the owner. The Shadow Master takes the `jne` always, so it keeps its target. Only the
+// Shadow Master (monstats id 418, in rdi, the pet, for the whole think): the Valkyrie, the Decoy and the Soul lines keep
+// D2R's reselection. The no-flee rule (the crowd step above) is already in Branches for every user of the think.
+// The 7-byte window becomes `call stub / jne +0x74` and the stub answers in the flags: ZF clear for the Shadow Master,
+// else D2R's own `cmp [rsp+70],0` (the call moved rsp by 8). Two counters sit in the stub page, for the status command.
+constexpr const char* IdleReselectPattern = "E8 ?? ?? ?? ?? 83 7C 24 68 00 75 74 48 85 DB 74 05 4C 8B EB EB 2B";
+constexpr int IdleReselectAt = 5;
+constexpr uint8_t IdleReselectStock[] = {0x83, 0x7c, 0x24, 0x68, 0x00, 0x75, 0x74};
+constexpr uint32_t ShadowMasterClass = 418;
+constexpr size_t IdleCounterOffset = 0x800;
+volatile uint32_t* g_idleCounters = nullptr;  // [0] the Shadow Master kept its target, [1] any other pet's own test
+
+// stub: cmp [rdi+4],418 / jne other / lock inc [gated] / test rsp,rsp / ret / other: lock inc [other] / cmp [rsp+70],0 / ret
+constexpr size_t IdleStubSize = 33;
+auto BuildIdleStub(uint8_t* out, uint64_t gated, uint64_t other) noexcept -> bool {
+	const uint64_t at = reinterpret_cast<uint64_t>(out);
+	const int64_t relGated = static_cast<int64_t>(gated) - static_cast<int64_t>(at + 16);
+	const int64_t relOther = static_cast<int64_t>(other) - static_cast<int64_t>(at + 27);
+	if (relGated != static_cast<int32_t>(relGated) || relOther != static_cast<int32_t>(relOther)) {
+		return false;
+	}
+	const auto g = static_cast<int32_t>(relGated), o = static_cast<int32_t>(relOther);
+	uint8_t code[IdleStubSize] = {0x81, 0x7f, 0x04, 0, 0, 0, 0, 0x75, 0x0b, 0xf0, 0xff, 0x05, 0, 0, 0, 0, 0x48, 0x85, 0xe4, 0xc3,
+	                              0xf0, 0xff, 0x05, 0, 0, 0, 0, 0x83, 0x7c, 0x24, 0x70, 0x00, 0xc3};
+	std::memcpy(code + 3, &ShadowMasterClass, 4);
+	std::memcpy(code + 12, &g, 4);
+	std::memcpy(code + 23, &o, 4);
+	std::memcpy(out, code, sizeof(code));
+	return true;
+}
+
+auto PatchIdleReselect(const D2RL::PluginContext* context) noexcept -> bool {
+	uint64_t site = 0;
+	const D2RL::MutationService* mutations = nullptr;
+	if (!Scan(context, "ShadowMaster idle reselection", IdleReselectPattern, IdleReselectAt, &site) ||
+	    context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRequiredSize)) {
+		return false;
+	}
+	uint8_t* page = itemrules::AllocateRelay(context->exeBase);
+	if (page == nullptr) {
+		return false;
+	}
+	std::memset(page, 0xCC, IdleCounterOffset);
+	std::memset(page + IdleCounterOffset, 0, 0x1000 - IdleCounterOffset);
+	const uint64_t counters = reinterpret_cast<uint64_t>(page) + IdleCounterOffset;
+	const int64_t reach = static_cast<int64_t>(reinterpret_cast<uint64_t>(page)) - static_cast<int64_t>(context->exeBase + site + 5);
+	DWORD old = 0;
+	if (!BuildIdleStub(page, counters, counters + 4) || reach != static_cast<int32_t>(reach) ||
+	    VirtualProtect(page, 0x1000, PAGE_EXECUTE_READWRITE, &old) == 0) {  // the counters share the page with the code
+		VirtualFree(page, 0, MEM_RELEASE);
+		return false;
+	}
+	const auto rel = static_cast<int32_t>(reach);
+	uint8_t bytes[sizeof(IdleReselectStock)] = {0xe8, 0, 0, 0, 0, 0x75, 0x74};
+	std::memcpy(bytes + 1, &rel, 4);
+	D2RL::Mutations::TransactionHandle transaction = 0;
+	if (mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
+		VirtualFree(page, 0, MEM_RELEASE);
+		return false;
+	}
+	const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
+	                                              .rva = site,
+	                                              .expected = IdleReselectStock,
+	                                              .expectedSize = sizeof(IdleReselectStock),
+	                                              .bytes = bytes,
+	                                              .size = sizeof(bytes)};
+	D2RL::Mutations::OperationHandle operation = 0;
+	D2RL::Mutations::CommitResult result{.structSize = D2RL::Mutations::CommitResultSize};
+	if (mutations->stageBytePatch(context, transaction, &patch, &operation) != D2RL::Mutations::Result::Success ||
+	    mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
+		mutations->cancelTransaction(context, transaction);
+		// a failed commit that did not restore the stock bytes may still call into the page: keep it then
+		if (operation == 0 || D2RL::Mutations::HasFlag(result.flags, D2RL::Mutations::CommitFlags::OriginalStateRestored)) {
+			VirtualFree(page, 0, MEM_RELEASE);
+		}
+		return false;
+	}
+	g_idleCounters = reinterpret_cast<volatile uint32_t*>(counters);
+	plog::Info("summon ai: Shadow Master idle reselection skipped (window 0x%llx, stub %p)", static_cast<unsigned long long>(site),
+	           static_cast<void*>(page));
+	return true;
+}
+
 // The rva a `call rel32` at `rva` goes to
 auto CallTarget(uint64_t exeBase, uint64_t rva) noexcept -> uint64_t {
 	int32_t rel = 0;
@@ -636,31 +728,39 @@ auto InstallSummonAi(const D2RL::PluginContext* context, char* report, size_t re
 		smHooked = context->InstallInlineHook(smInit, SmInitEntry, sizeof(SmInitEntry), &ShadowMasterInit, &g_smInitOriginal);
 		plog::Info("summon ai: ShadowMaster init 0x%llx%s", static_cast<unsigned long long>(smInit), smHooked ? "" : " (not hooked)");
 	}
-	std::snprintf(report, reportSize, "ShadowMaster leash%s; ShadowMaster branches%s; vines%s; Shadow Warrior AI%s; ShadowMaster init%s",
+	// pd2rX: the Shadow Master keeps its target when it has none of its own (BRODIABLO/Diablo#848)
+	const bool idleReselect = PatchIdleReselect(context);
+	std::snprintf(report, reportSize,
+	              "ShadowMaster leash%s; ShadowMaster branches%s; vines%s; Shadow Warrior AI%s; ShadowMaster init%s; "
+	              "Shadow Master idle reselection%s",
 	              !found ? " FAILED (signature)" : hooked ? "" : " FAILED (bytes differ)",
 	              !found ? " FAILED (signature)" : patched ? "" : " FAILED (bytes differ)",
 	              !vinesFound ? " FAILED (signature)" : vinesPatched ? "" : " FAILED (bytes differ)",
 	              !swFound ? " FAILED (signature)" : swHooked ? "" : " FAILED (bytes differ)",
-	              !smFound ? " FAILED (signature)" : smHooked ? "" : " FAILED (bytes differ)");
-	return (hooked ? 1 : 0) + (patched ? 1 : 0) + (vinesPatched ? 1 : 0) + (swHooked ? 1 : 0) + (smHooked ? 1 : 0);
+	              !smFound ? " FAILED (signature)" : smHooked ? "" : " FAILED (bytes differ)",
+	              idleReselect ? "" : " FAILED");
+	return (hooked ? 1 : 0) + (patched ? 1 : 0) + (vinesPatched ? 1 : 0) + (swHooked ? 1 : 0) + (smHooked ? 1 : 0) +
+	       (idleReselect ? 1 : 0);
 }
 
 auto SummonAiCount() noexcept -> int {
-	return 5;
+	return 6;
 }
 
 auto SummonAiCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size,
 	              "summon leash calls %u: stay %u, walk back %u, warp %u, wander %u, step aside %u; shadow warrior inits "
-	              "%u, thinks %u: buff %u, cast %u, walk %u, idle %u; shadowmaster inits %u",
+	              "%u, thinks %u: buff %u, cast %u, walk %u, idle %u; shadowmaster inits %u; shadow master kept its target %u, other pets "
+	              "%u",
 	              g_leashCalls.load(), g_moves[MoveNone].load(), g_moves[MoveBack].load(), g_moves[MoveWarp].load(),
 	              g_moves[MoveWander].load(), g_moves[MoveAside].load(), g_swInits.load(), g_swThinks.load(),
-	              g_swBuffs.load(), g_swCasts.load(), g_swWalks.load(), g_swIdles.load(), g_smInits.load());
+	              g_swBuffs.load(), g_swCasts.load(), g_swWalks.load(), g_swIdles.load(), g_smInits.load(),
+	              g_idleCounters != nullptr ? g_idleCounters[0] : 0, g_idleCounters != nullptr ? g_idleCounters[1] : 0);
 }
 
 namespace {
 
-PartReg g_part(130, "summons", Counted<InstallSummonAi, SummonAiCount, 256>);
+PartReg g_part(130, "summons", Counted<InstallSummonAi, SummonAiCount, 320>);
 CountersReg g_counters(130, SummonAiCounters);
 
 }  // namespace
