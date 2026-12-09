@@ -1,0 +1,109 @@
+"""Fail a pd2rX customization PR that adds no player changelog fragment (BRODIABLO/Diablo#866).
+
+Usage:
+    python pd2rx/tools/check_changelog.py --base origin/main    # the PR's changes: merge base of BASE and HEAD, to HEAD
+    python pd2rx/tools/check_changelog.py                       # base from $GITHUB_BASE_REF; no base = not a PR, pass
+
+A PR is a customization PR when it changes
+  - a PD2R file that has a [[change]] entry in pd2rx/customizations.toml, or
+  - pd2rX code: any file under pd2rx/ that is not one of the exempt paths below.
+It then needs a new file `pd2rx/changelog.d/<n>-<slug>.md` (see pd2rx/changelog.d/README.md).
+
+Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, every
+*.md under pd2rx/, pd2rx/customizations.toml itself (the register records the change; the fragment tells the player),
+and everything outside pd2rx/ that no register entry names (CI, docs, PD2R's own files; the register check owns those).
+A PR that moves `upstream` in the register is a PD2R sync: PD2R's own changelog covers it, so it is exempt too.
+
+Exit codes: 0 = pass, 1 = FAIL (customization PR without a valid new fragment).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+REGISTER = "pd2rx/customizations.toml"
+FRAGMENTS = "pd2rx/changelog.d/"
+FRAGMENT_NAME = re.compile(r"^\d+-[a-z0-9]+(-[a-z0-9]+)*\.md$")
+EXEMPT_PREFIXES = (FRAGMENTS, "pd2rx/tools/", "pd2rx/tests/")
+
+
+def git(repo: Path, *args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True).stdout
+
+
+def changed(repo: Path, base: str) -> list[tuple[str, str]]:
+    """(status, path) for every file the PR changes: HEAD against the merge base with `base`."""
+    out = git(repo, "diff", "--name-status", "--no-renames", "-z", f"{base}...HEAD").decode("utf-8")
+    parts = [p for p in out.split("\0") if p]
+    return [(status[0], path) for status, path in zip(parts[0::2], parts[1::2])]
+
+
+def register_at(repo: Path, ref: str) -> dict:
+    result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{REGISTER}"], capture_output=True)
+    return tomllib.loads(result.stdout.decode("utf-8")) if result.returncode == 0 else {}
+
+
+def exempt(path: str) -> bool:
+    return path.startswith(EXEMPT_PREFIXES) or (path.startswith("pd2rx/") and (path.endswith(".md") or path == REGISTER))
+
+
+def customization_paths(paths: list[str], registered: set[str]) -> list[str]:
+    """The changed paths that make the PR a customization PR."""
+    return [p for p in paths if (p.startswith("pd2rx/") and not exempt(p)) or (not p.startswith("pd2rx/") and p in registered)]
+
+
+def valid_fragment(repo: Path, path: str) -> str | None:
+    """None when the added fragment is well formed, else why not."""
+    name = path[len(FRAGMENTS):]
+    if not FRAGMENT_NAME.match(name):
+        return f"{path}: name must be <diablo issue>-<slug>.md (lower case, digits, hyphens)"
+    text = (repo / path).read_text(encoding="utf-8")
+    if not any(line.startswith("- ") and len(line) > 2 for line in text.splitlines()):
+        return f"{path}: needs one bullet line, `- <one plain sentence for the player>`"
+    return None
+
+
+def run(repo: Path, base: str) -> tuple[int, list[str]]:
+    changes = changed(repo, base)
+    register = register_at(repo, "HEAD")
+    if register_at(repo, base).get("upstream") != register.get("upstream"):
+        return 0, ["OK: PD2R sync (register `upstream` moved); PD2R's changelog covers it"]
+    triggers = customization_paths([p for _, p in changes], {e["file"] for e in register.get("change", [])})
+    if not triggers:
+        return 0, ["OK: no customization changed (docs, tools, tests and CI need no fragment)"]
+    skipped = (f"{FRAGMENTS}README.md", f"{FRAGMENTS}.gitkeep")
+    fragments = [p for s, p in changes if s == "A" and p.startswith(FRAGMENTS) and p not in skipped]
+    if not fragments:
+        shown = ", ".join(triggers[:3]) + (", ..." if len(triggers) > 3 else "")
+        return 1, [f"customization changed ({shown}) but the PR adds no {FRAGMENTS}<diablo issue>-<slug>.md; "
+                   f"see pd2rx/changelog.d/README.md"]
+    problems = [m for m in (valid_fragment(repo, p) for p in fragments) if m]
+    if problems:
+        return 1, problems
+    return 0, [f"OK: customization PR with fragment {', '.join(fragments)}"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base", help="ref the PR targets, e.g. origin/main (default: origin/$GITHUB_BASE_REF)")
+    parser.add_argument("--repo", type=Path, default=REPO)
+    args = parser.parse_args(argv)
+    base = args.base or (f"origin/{os.environ['GITHUB_BASE_REF']}" if os.environ.get("GITHUB_BASE_REF") else None)
+    if not base:
+        print("OK: not a pull request, nothing to check")
+        return 0
+    code, lines = run(args.repo, base)
+    for line in lines:
+        print(("FAIL " if code else "") + line)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

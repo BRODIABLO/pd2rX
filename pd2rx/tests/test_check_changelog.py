@@ -1,0 +1,136 @@
+"""Tests for pd2rx/tools/check_changelog.py on a throwaway git repo. Run: python -m unittest discover -s pd2rx/tests"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import check_changelog as cl  # noqa: E402
+
+RUNES = "files/data/global/excel/runes.txt"
+OTHER = "files/data/global/excel/misc.txt"
+REGISTER = """upstream = "v1"
+
+[[change]]
+id = "zod-level"
+kind = "row"
+file = "files/data/global/excel/runes.txt"
+key = { Name = "r33" }
+cells = { level = "50" }
+"""
+FRAGMENT = "pd2rx/changelog.d/866-zod-level.md"
+
+
+class CheckChangelog(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        self.write(RUNES, "Name\tlevel\r\nr33\t69\r\n")
+        self.write(OTHER, "Name\tlevel\r\nx\t1\r\n")
+        self.write("pd2rx/customizations.toml", REGISTER)
+        self.write("pd2rx/changelog.d/README.md", "# format\n")
+        self.commit("base")
+        self.git("branch", "base")
+        self.git("switch", "-q", "-c", "pr")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+
+    def write(self, path, text):
+        (self.repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.repo / path).write_bytes(text.encode())
+
+    def commit(self, message="pr"):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def check(self):
+        return cl.run(self.repo, "base")
+
+    def test_registered_file_without_fragment_fails(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.commit()
+        code, lines = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn(RUNES, lines[0])
+
+    def test_registered_file_with_fragment_passes(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.write(FRAGMENT, "- Zod needs character level 50.\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 0)
+
+    def test_pd2rx_code_without_fragment_fails(self):
+        self.write("pd2rx/plugins/thing/thing.cpp", "int x;\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
+    def test_pd2rx_code_with_fragment_passes(self):
+        self.write("pd2rx/plugins/thing/thing.cpp", "int x;\n")
+        self.write(FRAGMENT, "#### Skills\n\n- A thing works.\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 0)
+
+    def test_docs_tools_tests_ci_and_register_are_exempt(self):
+        self.write("pd2rx/README.md", "docs\n")
+        self.write("pd2rx/tools/new_tool.py", "x = 1\n")
+        self.write("pd2rx/tests/test_new.py", "x = 1\n")
+        self.write("pd2rx/customizations.toml", REGISTER + "\n# a comment\n")
+        self.write(".github/workflows/pd2rx-ci.yml", "name: x\n")
+        self.write("docs/note.md", "x\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 0)
+
+    def test_unregistered_pd2r_file_is_left_to_the_register_check(self):
+        self.write(OTHER, "Name\tlevel\r\nx\t2\r\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 0)
+
+    def test_pd2r_sync_is_exempt(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t70\r\n")
+        self.write("pd2rx/customizations.toml", REGISTER.replace('"v1"', '"v2"'))
+        self.commit()
+        self.assertEqual(self.check()[0], 0)
+
+    def test_existing_fragment_is_not_new(self):
+        self.git("checkout", "-q", "base")
+        self.write(FRAGMENT, "- Old entry.\n")
+        self.commit("old fragment")
+        self.git("switch", "-q", "pr")
+        self.git("rebase", "-q", "base")
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
+    def test_readme_is_not_a_fragment(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.write("pd2rx/changelog.d/README.md", "# changed\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
+    def test_badly_named_fragment_fails(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.write("pd2rx/changelog.d/Zod Level.md", "- Zod needs level 50.\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
+    def test_fragment_without_a_bullet_fails(self):
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.write(FRAGMENT, "\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
+    def test_main_without_base_passes(self):
+        self.assertEqual(cl.main(["--repo", str(self.repo)]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -90,6 +90,14 @@ jobs:
           if ($env:SYNC) { python pd2rx/tools/check_customizations.py --sync $env:SYNC } else { python pd2rx/tools/check_customizations.py }
           if ($LASTEXITCODE) { throw "register check failed" }
 
+      - name: Player changelog
+        # a customization PR needs a new pd2rx/changelog.d fragment (BRODIABLO/Diablo#866); push and dispatch runs have no base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ($env:BASE_REF) { python pd2rx/tools/check_changelog.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/check_changelog.py }
+          if ($LASTEXITCODE) { throw "player changelog check failed" }
+
       - name: Plugin build and tests
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File plugin\build.ps1 -Tests
