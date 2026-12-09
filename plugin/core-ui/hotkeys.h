@@ -8,8 +8,9 @@ namespace hotkeys {
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// True when the stash bind is on and is Shift + right click (the stack tabs' take-out follows it, #2180).
-auto StashBindIsShiftRight() noexcept -> bool;
+// True when Shift + right click on a stack-tab cell takes items out (#2180): the stash bind is Shift + right click, or it is off
+// and no other bind uses Shift + right click (pd2rX, BRODIABLO/Diablo#857).
+auto ShiftRightTakesFromStackTab() noexcept -> bool;
 
 // #2899, game thread: a Cube bind's move of a stack past its max stack (a stash tab holds 255, misc.txt 50): the max goes to
 // the Cube and the rest stays home. One SDK transaction (debit in place + make in the Cube) when the SDK reads the count

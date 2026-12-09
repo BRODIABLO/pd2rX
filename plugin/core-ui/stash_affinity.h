@@ -50,6 +50,10 @@ auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t;
 // source is then moved onto its own cell, so the client draws its new count.
 auto CutToCube(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item, int32_t had, int32_t take) noexcept -> D2RL::Items::Result;
 
+// pd2rX (BRODIABLO/Diablo#857), game thread: sets an item's count (stat 70) to `count`, natively when editItem refuses it
+// (a tome's 0 charges), read back. The caller moves the item onto its own cell so the client draws the new count.
+auto SetStackCount(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> D2RL::Items::Result;
+
 // Any thread (#1772): queues for the game thread a click's take (0x46) of a reserved-page stack past WithdrawMax: the stack
 // moves to the inventory, and the watch's next pass splits WithdrawMax of it onto the cursor and sends the rest home
 // (Withdraw). False when nothing could be queued.

@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Fists of Fire's meteor no longer crashes the game when it lands.
 - The Ashen Plains boss and the dark Djinn boss no longer crash the game when they cast their bolt (#2)
 - Crushing blow takes a thirtieth of a map boss's life (a forty-fifth at range), as in PD2 (#238)
 - Fists of Fire and Blades of Ice charge effects, and Claws of Thunder's charge-3 bolts, no longer crash the game.
@@ -20,3 +21,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Changes
 
 - Characters at levels 20 to 24 get PD2's experience for killing higher-level monsters: full experience up to 2 levels above, three quarters from 3 levels above, and about 5% from 9 levels above (10 at levels 23 and 24).
+
+#### Interface
+
+- New hotkeys: Ctrl + right click identifies, Ctrl + Shift + right click drops, Alt + right click sends to the Cube, Shift + right click no longer stashes; the Cube fills from the bottom-right and Ctrl + click moves an equipped item into an open Cube.
