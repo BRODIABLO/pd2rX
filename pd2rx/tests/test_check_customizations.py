@@ -53,7 +53,8 @@ class CheckCustomizations(unittest.TestCase):
             self.git("tag", tag)
 
     def run_check(self, entries="", sync=None):
-        register = self.repo / "register.toml"
+        register = self.repo / "pd2rx" / "register.toml"  # under pd2rx/, so the unregistered check ignores it
+        register.parent.mkdir(exist_ok=True)
         register.write_text('upstream = "v1"\n' + entries, encoding="utf-8")
         return cc.run(self.repo, register, sync)
 
@@ -110,6 +111,115 @@ class CheckCustomizations(unittest.TestCase):
         report = self.run_check(entry)
         self.assertEqual(report.code, 1)
         self.assertIn("PD2Resurrected", report.fails[0])
+
+    # --- unregistered changes (BRODIABLO/Diablo#847)
+
+    def test_unregistered_row_fails_naming_the_row(self):
+        self.write(RUNES, table("r01\t1", "r33\t50"))
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn(f"{RUNES} line 3 (Name='r33')", report.fails[0])
+        self.assertIn("pd2rx/README.md", report.fails[0])
+
+    def test_committed_unregistered_row_fails(self):
+        self.write(RUNES, table("r01\t1", "r33\t50"))
+        self.commit_tag()
+        self.assertIn("Name='r33'", self.run_check().fails[0])
+
+    def test_row_change_outside_cells_fails(self):
+        self.write("files/data/global/excel/misc.txt", b"Name\tlevel\tcost\r\nhp1\t1\t10\r\n")
+        self.commit_tag("v1b")
+        self.git("tag", "-f", "v1")
+        self.write("files/data/global/excel/misc.txt", b"Name\tlevel\tcost\r\nhp1\t5\t20\r\n")
+        entry = ('[[change]]\nid = "hp"\nkind = "row"\nfile = "files/data/global/excel/misc.txt"\n'
+                 'key = { Name = "hp1" }\ncells = { level = "5" }\n')
+        report = self.run_check(entry)
+        self.assertEqual(report.code, 1)
+        self.assertIn("['cost']", report.fails[0])
+
+    def test_file_entry_does_not_cover_a_table(self):
+        self.write(RUNES, table("r01\t1", "r33\t50"))
+        entry = f'[[change]]\nid = "t"\nkind = "file"\nfile = "{RUNES}"\n'
+        self.assertIn("no kind = \"row\" entry", self.run_check(entry).fails[0])
+
+    def test_unregistered_string_fails(self):
+        self.write(STRINGS, b'[{"id": 1, "Key": "r01", "enUS": "El"}]')
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn(f"{STRINGS} string id 1 ('r01')", report.fails[0])
+
+    def test_registered_string_passes(self):
+        self.write(STRINGS, b'[{"id": 1, "Key": "r01", "enUS": "El"}]')
+        entry = f'[[change]]\nid = "s"\nkind = "string"\nfile = "{STRINGS}"\nkey = {{ id = 1 }}\ncells = {{ enUS = "El" }}\n'
+        self.assertEqual(self.run_check(entry).code, 0)
+        self.write(STRINGS, b'[{"id": 1, "Key": "r01", "enUS": "Eld"}]')
+        self.assertIn("register says 'El'", self.run_check(entry).fails[0])
+
+    def test_unregistered_file_fails(self):
+        self.write("mod.json", b'{"name": "pd2rX"}')
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn("mod.json: added with no kind = \"file\" entry", report.fails[0])
+
+    def test_deleted_file_fails(self):
+        (self.repo / STRINGS).unlink()
+        self.assertTrue(any("deleted" in f for f in self.run_check().fails))
+
+    def test_added_row_in_unnumbered_table_does_not_shift_others(self):
+        tc = "files/data/global/excel/treasureclassex.txt"
+        self.write(tc, b"Treasure Class\tNoDrop\tProb1\r\ntc1\t10\t1\r\ntc2\t10\t1\r\n")
+        self.commit_tag("v1b")
+        self.git("tag", "-f", "v1")
+        self.write(tc, b"Treasure Class\tNoDrop\tProb1\r\ntc1\t5\t1\r\ntc3\t\t2\r\ntc2\t10\t1\r\n")
+        entries = (f'[[change]]\nid = "a"\nkind = "row"\nfile = "{tc}"\nkey = {{ "Treasure Class" = "tc1" }}\n'
+                   'cells = { NoDrop = "5" }\n'
+                   f'[[change]]\nid = "b"\nkind = "row"\nfile = "{tc}"\nkey = {{ "Treasure Class" = "tc3" }}\n'
+                   'cells = { Prob1 = "2" }\n')
+        self.assertEqual(self.run_check(entries).fails, [])
+        report = self.run_check(entries.split("[[change]]\nid = \"b\"")[0])
+        self.assertEqual(len(report.fails), 1)
+        self.assertIn("line 3 (Treasure Class='tc3'): added with no kind = \"row\" entry", report.fails[0])
+
+    def test_removed_row_fails(self):
+        self.write("files/data/global/excel/misc.txt", b"Name\tlevel\r\nhp1\t1\r\nhp2\t1\r\n")
+        self.commit_tag("v1b")
+        self.git("tag", "-f", "v1")
+        self.write("files/data/global/excel/misc.txt", b"Name\tlevel\r\nhp2\t1\r\n")
+        self.assertIn("row Name='hp1' removed", self.run_check().fails[0])
+
+    def test_moved_numbered_row_fails(self):
+        self.write(RUNES, table("r33\t69", "r01\t1"))  # same rows, swapped: their ids change
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn("pd2rX moves no rows in a numbered table", report.fails[0])
+
+    def test_string_added_to_a_file_fails_even_with_a_known_id(self):
+        self.write("files/data/local/lng/strings/levels.json", b"[]")
+        self.commit_tag("v1b")
+        self.git("tag", "-f", "v1")
+        self.write("files/data/local/lng/strings/levels.json", b'[{"id": 1, "Key": "r01"}]')  # id 1 is item-runes'
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn("levels.json string id 1 ('r01'): added", report.fails[0])
+
+    def test_removed_string_fails(self):
+        self.write(STRINGS, b"[]")
+        self.assertIn("string id 1 removed", self.run_check().fails[0])
+
+    def test_non_ascii_paths(self):
+        accented = "caf" + chr(0xE9) + ".md"  # git quotes it unless asked not to
+        self.write(f"pd2rx/{accented}", b"ours\n")
+        self.assertEqual(self.run_check().code, 0)
+        self.write(accented, b"new\n")
+        self.assertIn(f"{accented}: added", self.run_check().fails[0])
+        entry = f'[[change]]\nid = "d"\nkind = "file"\nfile = "{accented}"\ncontains = ["new"]\n'
+        self.assertEqual(self.run_check(entry).code, 0)
+
+    def test_changes_under_pd2rx_are_ignored(self):
+        self.write("pd2rx/tools/new_tool.py", b"print('pd2rX')\n")
+        self.commit_tag()
+        self.write("pd2rx/notes.md", b"untracked\n")
+        self.assertEqual(self.run_check().code, 0)
 
 
 if __name__ == "__main__":

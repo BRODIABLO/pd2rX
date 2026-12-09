@@ -5,7 +5,10 @@ Usage:
     python pd2rx/tools/check_customizations.py --sync v0.5.1-alpha
         # also flag registered rows and files PD2R changed between the register's `upstream` tag and the new tag
 
-Exit codes: 0 = clean, 1 = FAIL (a customization was lost, or a numbered row / string ID was added),
+Every run also diffs the tree against the PD2R tag (`upstream`, or the --sync tag) and fails any changed table row,
+string or file outside pd2rx/ that no [[change]] entry covers (BRODIABLO/Diablo#847).
+
+Exit codes: 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a numbered row / string ID was added),
 2 = NEED (only upstream-touched customizations: the merge may be clean, but a person must review them).
 """
 
@@ -23,6 +26,8 @@ REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "pd2rx" / "customizations.toml"
 EXCEL = "files/data/global/excel"
 STRINGS = "files/data/local/lng/strings"
+OWN = "pd2rx/"
+HOW = "add a [[change]] entry to pd2rx/customizations.toml (see pd2rx/README.md)"
 
 # Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). pd2rX adds no rows here (#839).
 NUMBERED_TABLES = (
@@ -51,6 +56,8 @@ def parse_table(raw: bytes) -> tuple[list[str], list[list[str]]]:
     lines = raw.decode("latin-1").replace("\r\n", "\n").split("\n")
     if lines and lines[-1] == "":
         lines.pop()
+    if not lines:
+        return [], []
     header = lines[0].split("\t")
     return header, [line.split("\t") for line in lines[1:]]
 
@@ -59,6 +66,14 @@ def find_rows(raw: bytes, key: dict[str, str]) -> list[dict[str, str]]:
     header, rows = parse_table(raw)
     named = [dict(zip(header, row)) for row in rows]
     return [row for row in named if all(row.get(col) == val for col, val in key.items())]
+
+
+def parse_strings(raw: bytes) -> list[dict]:
+    return [e for e in json.loads(raw.decode("utf-8-sig")) if isinstance(e, dict)]
+
+
+def matches(record: dict, key: dict) -> bool:
+    return all(record.get(col) == val for col, val in key.items())
 
 
 def string_ids(repo: Path, ref: str | None) -> set[int]:
@@ -84,8 +99,11 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
         report.fails.append(f"{name}: {path} is missing")
         return
 
-    if entry["kind"] == "row":
-        rows = find_rows(current, entry["key"])
+    if entry["kind"] in ("row", "string"):
+        if entry["kind"] == "row":
+            rows = find_rows(current, entry["key"])
+        else:
+            rows = [e for e in parse_strings(current) if matches(e, entry["key"])]
         if len(rows) != 1:
             report.fails.append(f"{name}: {len(rows)} rows match {entry['key']} in {path} (expected 1)")
         else:
@@ -106,7 +124,12 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
 
     if base and new:
         old_raw, new_raw = git_show(repo, base, path), git_show(repo, new, path)
-        if entry["kind"] == "row":
+        if entry["kind"] == "string":
+            old_rows = [e for e in parse_strings(old_raw) if matches(e, entry["key"])] if old_raw else []
+            new_rows = [e for e in parse_strings(new_raw) if matches(e, entry["key"])] if new_raw else []
+            if old_rows != new_rows:
+                report.needs.append(f"{name}: PD2R changed {path} {entry['key']} between {base} and {new}")
+        elif entry["kind"] == "row":
             old_rows = find_rows(old_raw, entry["key"]) if old_raw else []
             new_rows = find_rows(new_raw, entry["key"]) if new_raw else []
             if old_rows != new_rows:
@@ -130,6 +153,121 @@ def check_no_new_ids(repo: Path, upstream: str, report: Report) -> None:
         report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pd2rX adds no string ids (#839)")
 
 
+def changed_paths(repo: Path, base: str) -> list[tuple[str, str]]:
+    """(status, path) for every file the tree changes against `base`: committed, staged, unstaged or untracked."""
+    def git(*args: str) -> list[str]:  # -z: raw UTF-8 paths, never quoted
+        out = subprocess.run(["git", "-C", str(repo), *args, "-z"], capture_output=True, check=True).stdout
+        return [field for field in out.decode("utf-8").split("\0") if field]
+
+    diff = git("diff", "--name-status", "--no-renames", base)  # status, path, status, path...
+    changed = list(zip(diff[0::2], diff[1::2]))
+    changed += [("A", path) for path in git("ls-files", "--others", "--exclude-standard")]
+    return [(status[0], path) for status, path in changed if not path.startswith(OWN)]
+
+
+def pair_rows(rows: list[list[str]], their_rows: list[list[str]]) -> tuple[list[tuple], list[list[str]]]:
+    """Pair each row with PD2R's row of the same first-column value (nth with nth), so an added or removed row does
+    not shift the others. Returns ([(index, row, PD2R's row or None)] for changed or added rows, removed rows)."""
+    theirs: dict[str, list[list[str]]] = {}
+    for old in their_rows:
+        theirs.setdefault(old[0], []).append(old)
+    changed = []
+    for i, row in enumerate(rows):
+        candidates = theirs.get(row[0])
+        old = candidates.pop(0) if candidates else None
+        if row != old:
+            changed.append((i, row, old))
+    return changed, [old for olds in theirs.values() for old in olds]
+
+
+def check_table(path: str, theirs: bytes | None, ours: bytes | None, entries: list[dict], report: Report) -> None:
+    if theirs is None or ours is None:
+        report.fails.append(f"{path}: table {'added' if theirs is None else 'deleted'}; pd2rX changes PD2R's tables "
+                            f"row by row only (#839)")
+        return
+    their_header, their_rows = parse_table(theirs)
+    header, rows = parse_table(ours)
+    if header != their_header:
+        report.fails.append(f"{path}: columns differ from PD2R's; pd2rX changes PD2R's tables row by row only (#839)")
+        return
+    if Path(path).stem in NUMBERED_TABLES:  # row position is the id: every row stays where PD2R put it (#839)
+        for i, (row, old) in enumerate(zip(rows, their_rows)):
+            if row[0] != old[0]:
+                report.fails.append(f"{path} line {i + 2}: {header[0]}={row[0]!r} where PD2R has {old[0]!r}; "
+                                    f"pd2rX moves no rows in a numbered table (#839)")
+    changed, removed = pair_rows(rows, their_rows)
+    for old in removed:
+        report.fails.append(f"{path}: PD2R's row {header[0]}={old[0]!r} removed or renamed; pd2rX removes no PD2R rows "
+                            f"(see pd2rx/README.md)")
+    for i, row, old in changed:
+        named = dict(zip(header, row))
+        where = f"{path} line {i + 2} ({header[0]}={row[0]!r})"
+        covering = [e for e in entries if matches(named, e["key"])]
+        if not covering:
+            what = "added" if old is None else "changed"
+            report.fails.append(f"{where}: {what} with no kind = \"row\" entry; {HOW}")
+            continue
+        if len(row) > len(header) or (old is not None and len(old) > len(header)):
+            report.fails.append(f"{where}: more cells than {path} has columns")
+            continue
+        def cell(r: list[str], j: int) -> str:
+            return r[j] if j < len(r) else ""
+        # an added row's entry lists every cell it fills (the sync rebuilds it from them)
+        cols = [h for j, h in enumerate(header) if (cell(row, j) != "" if old is None else cell(row, j) != cell(old, j))]
+        missing = [c for c in cols if not any(c in e["cells"] or c in e["key"] for e in covering)]
+        if missing:
+            report.fails.append(f"{where}: columns {missing} changed but no entry lists them in `cells`; {HOW}")
+
+
+def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: list[dict], report: Report) -> None:
+    if theirs is None or ours is None:
+        report.fails.append(f"{path}: strings file {'added' if theirs is None else 'deleted'}; {HOW}")
+        return
+    old_records, new_records = parse_strings(theirs), parse_strings(ours)
+    old_by_id = {e.get("id"): e for e in old_records}
+    new_by_id = {e.get("id"): e for e in new_records}
+    if len(old_by_id) != len(old_records) or len(new_by_id) != len(new_records):
+        report.fails.append(f"{path}: a record has no id or a duplicate id; the check pairs strings by id")
+        return
+    for sid in old_by_id.keys() - new_by_id.keys():
+        report.fails.append(f"{path}: PD2R's string id {sid} removed; pd2rX removes no PD2R strings (see pd2rx/README.md)")
+    for sid, record in new_by_id.items():
+        old = old_by_id.get(sid)
+        where = f"{path} string id {sid} ({record.get('Key')!r})"
+        if old is None:  # new to this file, even if the id exists in another strings file
+            report.fails.append(f"{where}: added; pd2rX adds no strings to PD2R's files (#839)")
+            continue
+        if old == record:
+            continue
+        covering = [e for e in entries if matches(record, e["key"])]
+        if not covering:
+            report.fails.append(f"{where}: changed with no kind = \"string\" entry; {HOW}")
+            continue
+        fields = [f for f in record.keys() | old.keys() if record.get(f) != old.get(f)]
+        missing = sorted(f for f in fields if not any(f in e["cells"] or f in e["key"] for e in covering))
+        if missing:
+            report.fails.append(f"{where}: fields {missing} changed but no entry lists them in `cells`; {HOW}")
+
+
+def check_unregistered(repo: Path, entries: list[dict], base: str, report: Report) -> None:
+    """Fail every change to a PD2R file, against the PD2R tag `base`, that no [[change]] entry covers (#847)."""
+    for status, path in changed_paths(repo, base):
+        theirs = git_show(repo, base, path)
+        ours = (repo / path).read_bytes() if (repo / path).is_file() else None
+        file_entries = [e for e in entries if e["file"] == path]
+        if path.endswith("/"):  # an untracked repository or directory git does not descend into
+            report.fails.append(f"{path}: untracked repository inside the tree; remove it or ignore it")
+        elif path.startswith(f"{EXCEL}/") and path.endswith(".txt"):
+            check_table(path, theirs, ours, [e for e in file_entries if e["kind"] == "row"], report)
+        elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
+            check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report)
+        elif ours is None:
+            report.fails.append(f"{path}: deleted; pd2rX does not delete PD2R files (see pd2rx/README.md)")
+        elif not any(e["kind"] == "file" for e in file_entries):
+            what = "added" if status == "A" else "changed"
+            report.fails.append(f"{path}: {what} with no kind = \"file\" entry; {HOW}")
+
+
 def run(repo: Path, register: Path, sync_to: str | None) -> Report:
     data = tomllib.loads(register.read_text(encoding="utf-8"))
     upstream = data["upstream"]
@@ -137,6 +275,7 @@ def run(repo: Path, register: Path, sync_to: str | None) -> Report:
     for entry in data.get("change", []):
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
     check_no_new_ids(repo, sync_to or upstream, report)
+    check_unregistered(repo, data.get("change", []), sync_to or upstream, report)
     return report
 
 
@@ -152,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     for line in report.needs:
         print(f"NEED {line}")
     if report.code == 0:
-        print("OK: every customization is in place and no numbered rows or string ids were added")
+        print("OK: every customization is registered and in place, and no numbered rows or string ids were added")
     return report.code
 
 
