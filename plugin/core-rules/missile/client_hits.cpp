@@ -219,3 +219,4 @@ auto CltHitChargeBolt(Unit* missile, Unit* hit) noexcept -> int32_t {
 	++g_chargeBoltHits;
 	return 1;
 }
+// throwaway proof for BRODIABLO/Diablo#866
