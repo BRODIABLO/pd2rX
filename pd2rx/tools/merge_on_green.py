@@ -33,9 +33,9 @@ still equal that SHA (the same guard as `gh pr merge --match-head-commit`), and
 every check on it must be green, and main must not be red (Diablo ADR 0008
 decision 10). Anything else skips, so the PR is left to the orchestrator.
 
-This is a copy of BRODIABLO/My-Reimagined's tools/merge_on_green.py, itself a copy of
-BRODIABLO/Diablo's tools/agent-workflow/merge_on_green.py (BRODIABLO/Diablo#646). Keep the
-decision rules in step with those files.
+This is a copy of My Reimagined's merge_on_green.py
+(https://github.com/BRODIABLO/My-Reimagined/blob/main/tools/merge_on_green.py), itself a copy of
+Diablo's (BRODIABLO/Diablo#646). Keep the decision rules in step with those files.
 
 Both triggers cover the two orders: a marker posted after CI is already green
 merges on the `marker` trigger, with no CI rerun; a marker posted while CI runs
