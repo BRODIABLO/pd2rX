@@ -152,8 +152,12 @@ void CltDoChargeExplode(Unit* missile, float partFrame) noexcept {
 	if (missile == nullptr) {
 		return;
 	}
+	// The default step frees a missile that ends; D2R's own step loop finds it again by id, so do the same before
+	// reading it (a freed unit asserted in MissileCltFrames, Missile.cpp:413).
+	const int32_t id = static_cast<int32_t>(At<uint32_t>(missile, UnitIdField));
 	d2r::Engine<MissileCltDoFn>(MissileCltDoDefault)(missile, partFrame);
-	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile) != 1) {
+	if (d2r::Engine<Unit* (*)(int32_t, int32_t) noexcept>(ClientFindUnit)(id, 3) != missile ||
+	    d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile) != 1) {
 		return;
 	}
 	const uint8_t* row = CltMissileRecord(missile);
