@@ -102,7 +102,7 @@ so push what you have checked out.
   missing or off the pin, the gate fails and names the install command.
 - `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
   checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
-- `TEMP` and `TMP` are pointed at `%PUBLIC%\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+- `TEMP` and `TMP` are pointed at `%SystemRoot%\Temp\pd2rx-ci-local` for the run when the profile path has accents, as CI points
   them at the runner temp.
 
 ```

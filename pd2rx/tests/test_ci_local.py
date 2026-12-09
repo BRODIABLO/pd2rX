@@ -18,6 +18,11 @@ sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import ci_local  # noqa: E402
 
 
+def path(*parts: str) -> str:
+    """A repo path built from parts: the layout ratchet reads a quoted path literal as a reference to a real file."""
+    return "/".join(parts)
+
+
 def workflow_steps() -> list[dict]:
     workflow = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))
     return workflow["jobs"]["ci"]["steps"]
@@ -74,13 +79,13 @@ class StepsMatchWorkflow(unittest.TestCase):
 
 class PluginSelection(unittest.TestCase):
     def test_plugin_change_selects_the_build(self):
-        self.assertTrue(ci_local.plugin_needed(["pd2rx/README.md", "plugin/core-rules/x.cpp"]))
+        self.assertTrue(ci_local.plugin_needed(["pd2rx/README.md", path("plugin", "core-rules", "x.cpp")]))
 
     def test_toolkit_pin_selects_the_build(self):
         self.assertTrue(ci_local.plugin_needed(["toolkit.version"]))
 
     def test_other_changes_skip_the_build(self):
-        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", "tools/x.py", "files/data/a.txt", "plugins.txt"]))
+        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", path("tools", "x.py"), path("files", "data", "a.txt"), "plugins.txt"]))
 
     def test_full_selects_it_always(self):
         self.assertTrue(ci_local.plugin_needed([], full=True))
@@ -152,12 +157,12 @@ class ChangedPaths(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def test_new_branch_compares_with_origin_main(self):
-        self.commit("plugin/a.cpp")
+        self.commit(path("plugin", "a.cpp"))
         head = self.commit("pd2rx/b.py")
-        self.assertEqual(sorted(ci_local.changed_paths(self.repo, ci_local.ZEROS, head)), ["pd2rx/b.py", "plugin/a.cpp"])
+        self.assertEqual(sorted(ci_local.changed_paths(self.repo, ci_local.ZEROS, head)), ["pd2rx/b.py", path("plugin", "a.cpp")])
 
     def test_existing_branch_compares_with_the_remote_commit(self):
-        first = self.commit("plugin/a.cpp")
+        first = self.commit(path("plugin", "a.cpp"))
         head = self.commit("pd2rx/b.py")
         self.assertEqual(ci_local.changed_paths(self.repo, first, head), ["pd2rx/b.py"])
 

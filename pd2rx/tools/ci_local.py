@@ -23,7 +23,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -117,18 +116,23 @@ def resolve_ruff() -> str | None:
 def prepare_environment(repo: Path) -> tuple[dict, dict, list[str]]:
     """(environment, tool paths, problems): what the workflow's Environment, Pin the toolkit and Python packages steps set."""
     env, problems = dict(os.environ), []
-    if not sys.executable.isascii():
+    if not os.path.realpath(sys.executable).isascii():
         problems.append(
             f"this Python's path has accents ({sys.executable}); the install tests fail on it. Use a Python on an ASCII path:\n"
             "    py -3 -m venv C:\\pd2rx-venv\n"
             "    C:\\pd2rx-venv\\Scripts\\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 "
             f"ruff=={workflow_pin('ruff', repo)}\n"
             "  then set PYTHON=C:\\pd2rx-venv\\Scripts\\python.exe (the pre-push hook honours it).")
-    if not (env.get("TEMP", "").isascii() and env.get("TMP", "").isascii()):
+    names = ("TEMP", "TMP", "TMPDIR")
+    # an 8.3 short name (C:\Users\VINCEN~1) is ASCII, but Python and git expand it to the accented long path
+    if not all(os.path.realpath(env[n]).isascii() for n in names if env.get(n)):
         # CI sets TEMP and TMP to the runner temp: git output decoding breaks on an accented profile path.
-        temp = Path(env.get("PUBLIC") or tempfile.gettempdir()) / "pd2rx-ci-local"
+        windir = os.environ.get("SystemRoot")  # os.environ is case-insensitive on Windows; the copy in env is not
+        temp = (Path(windir) / "Temp" if windir else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
         temp.mkdir(parents=True, exist_ok=True)
-        env["TEMP"] = env["TMP"] = str(temp)
+        for n in names:
+            if n != "TMPDIR" or n in env:
+                env[n] = str(temp)
     ruff, pin = resolve_ruff(), workflow_pin("ruff", repo)
     install = f"python -m pip install ruff=={pin}"
     if not ruff:
@@ -176,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", help="the remote's current commit for the pushed ref (zeros: a new branch)")
     parser.add_argument("--head", default="HEAD", help="the commit being pushed")
     args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # a step's output may hold characters the console code page lacks
+        stream.reconfigure(errors="replace")
     try:
         run_plugin = plugin_needed(changed_paths(REPO, args.base, args.head), args.full)
     except RuntimeError as err:
