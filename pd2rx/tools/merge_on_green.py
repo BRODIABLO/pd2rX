@@ -28,10 +28,11 @@ Input fields:
               and status contexts (`state`), each with a `name`
 
 The marker is the label `merge-on-green` plus the newest comment line
-`merge-on-green: <full head sha>` from a user with write access. The head must
-still equal that SHA (the same guard as `gh pr merge --match-head-commit`), and
-every check on it must be green, and main must not be red (Diablo ADR 0008
-decision 10). Anything else skips, so the PR is left to the orchestrator.
+`merge-on-green: <full head sha>` from the repository's owner (admin: pd2rX's
+main takes owner merges only, AGENTS.md). The head must still equal that SHA
+(the same guard as `gh pr merge --match-head-commit`), pd2rx-ci's `ci` check
+must have succeeded on it (a fork PR skips it), every other check must be green,
+and main must not be red (Diablo ADR 0008 decision 10). Anything else skips, so the PR is left to the orchestrator.
 
 This is a copy of My Reimagined's merge_on_green.py
 (https://github.com/BRODIABLO/My-Reimagined/blob/main/tools/merge_on_green.py), itself a copy of
@@ -50,14 +51,15 @@ import sys
 
 LABEL = "merge-on-green"
 MARKER = re.compile(r"^merge-on-green:[ \t]*([0-9a-fA-F]{40})[ \t]*$", re.MULTILINE)
-WRITE_ACCESS = {"admin", "maintain", "write"}
+OWNER = {"admin"}
 GREEN = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 OWN_CHECK = "Merge on green"
+REQUIRED_CHECK = "ci"
 
 
 def marked_sha(comments):
-    """The SHA from the newest marker comment by a user with write access."""
-    trusted = [c for c in comments if c.get("author_permission") in WRITE_ACCESS]
+    """The SHA from the newest marker comment by the owner."""
+    trusted = [c for c in comments if c.get("author_permission") in OWNER]
     for comment in sorted(trusted, key=lambda c: c.get("created_at", ""), reverse=True):
         found = MARKER.findall(comment.get("body") or "")
         if found:
@@ -96,7 +98,7 @@ def decide(pr):
     head = (pr.get("head") or "").lower()
     verified = marked_sha(pr.get("comments", []))
     if verified is None:
-        return "skip", "no marker comment from a user with write access"
+        return "skip", "no marker comment from the owner"
     if head != verified:
         return "skip", f"head {head[:12]} moved past the verified {verified[:12]}"
     if pr.get("trigger", "ci") not in ("ci", "marker"):
@@ -111,6 +113,8 @@ def decide(pr):
     problems = [p for p in map(check_problem, checks) if p]
     if problems:
         return "skip", "; ".join(problems)
+    if not any(c.get("name") == REQUIRED_CHECK and c.get("conclusion") == "SUCCESS" for c in checks):
+        return "skip", f"the {REQUIRED_CHECK} check did not succeed on the head"
     return "merge", head
 
 

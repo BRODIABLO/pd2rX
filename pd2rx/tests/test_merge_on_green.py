@@ -22,11 +22,11 @@ def pr(**changes):
         "head": SHA,
         "ci_head": SHA,
         "comments": [
-            {"body": f"merge-on-green: {SHA}", "author_permission": "write",
+            {"body": f"merge-on-green: {SHA}", "author_permission": "admin",
              "created_at": "2026-12-03T10:00:00Z"},
         ],
         "checks": [
-            {"name": "Mod gate", "status": "COMPLETED", "conclusion": "SUCCESS"},
+            {"name": "ci", "status": "COMPLETED", "conclusion": "SUCCESS"},
             {"name": "Python lint", "status": "COMPLETED", "conclusion": "SUCCESS"},
         ],
     }
@@ -51,7 +51,7 @@ class MergeOnGreenTests(unittest.TestCase):
         self.assertEqual(merge_on_green.decide(pr(trigger="marker", ci_head="")), ("merge", SHA))
 
     def test_marker_while_ci_still_runs_waits_for_the_ci_trigger(self):
-        checks = [{"name": "Mod gate", "status": "IN_PROGRESS", "conclusion": ""}]
+        checks = [{"name": "ci", "status": "IN_PROGRESS", "conclusion": ""}]
         action, reason = merge_on_green.decide(pr(trigger="marker", ci_head="", checks=checks))
         self.assertEqual(action, "skip")
         self.assertIn("not completed", reason)
@@ -77,9 +77,9 @@ class MergeOnGreenTests(unittest.TestCase):
 
     def test_newest_trusted_marker_wins(self):
         comments = [
-            {"body": f"merge-on-green: {SHA}", "author_permission": "write",
+            {"body": f"merge-on-green: {SHA}", "author_permission": "admin",
              "created_at": "2026-12-03T10:00:00Z"},
-            {"body": f"merge-on-green: {MOVED}", "author_permission": "write",
+            {"body": f"merge-on-green: {MOVED}", "author_permission": "admin",
              "created_at": "2026-12-03T11:00:00Z"},
             {"body": f"merge-on-green: {SHA}", "author_permission": "read",
              "created_at": "2026-12-03T12:00:00Z"},
@@ -87,32 +87,42 @@ class MergeOnGreenTests(unittest.TestCase):
         self.assertEqual(merge_on_green.decide(pr(comments=comments))[0], "skip")
 
     def test_short_sha_is_not_a_marker(self):
-        comments = [{"body": f"merge-on-green: {SHA[:12]}", "author_permission": "write",
+        comments = [{"body": f"merge-on-green: {SHA[:12]}", "author_permission": "admin",
                      "created_at": "2026-12-03T10:00:00Z"}]
         self.assertEqual(merge_on_green.decide(pr(comments=comments))[0], "skip")
 
     def test_red_pending_or_missing_checks_are_not_merged(self):
-        red = [{"name": "Mod gate", "status": "COMPLETED", "conclusion": "FAILURE"}]
-        pending = [{"name": "Mod gate", "status": "IN_PROGRESS", "conclusion": None}]
+        red = [{"name": "ci", "status": "COMPLETED", "conclusion": "FAILURE"}]
+        pending = [{"name": "ci", "status": "IN_PROGRESS", "conclusion": None}]
         context = [{"name": "ext", "state": "PENDING"}]
         for checks in (red, pending, context, []):
             self.assertEqual(merge_on_green.decide(pr(checks=checks))[0], "skip")
 
     def test_status_context_success_and_skipped_runs_count_as_green(self):
-        checks = [{"name": "ext", "state": "SUCCESS"},
+        checks = [{"name": "ci", "status": "COMPLETED", "conclusion": "SUCCESS"},
+                  {"name": "ext", "state": "SUCCESS"},
                   {"name": "docs", "status": "COMPLETED", "conclusion": "SKIPPED"}]
         self.assertEqual(merge_on_green.decide(pr(checks=checks))[0], "merge")
+
+    def test_a_skipped_or_missing_ci_check_is_not_merged(self):
+        # pd2rx-ci skips its job on a fork PR: nothing ran, so nothing is green
+        skipped = [{"name": "ci", "status": "COMPLETED", "conclusion": "SKIPPED"}]
+        other = [{"name": "ext", "state": "SUCCESS"}]
+        for checks in (skipped, other):
+            self.assertEqual(merge_on_green.decide(pr(checks=checks)),
+                             ("skip", "the ci check did not succeed on the head"))
 
     def test_org_membership_without_write_permission_is_not_trusted(self):
         comments = [{"body": f"merge-on-green: {SHA}", "author_association": "MEMBER",
                      "author_permission": "read", "created_at": "2026-12-03T10:00:00Z"}]
         self.assertEqual(merge_on_green.decide(pr(comments=comments))[0], "skip")
 
-    def test_admin_and_maintain_markers_are_trusted(self):
-        for permission in ("admin", "maintain"):
+    def test_only_the_owners_marker_is_trusted(self):
+        # main takes owner merges only (AGENTS.md): the admin's marker is that merge decision
+        for permission, action in (("admin", "merge"), ("maintain", "skip"), ("write", "skip")):
             comments = [{"body": f"merge-on-green: {SHA}", "author_permission": permission,
                          "created_at": "2026-12-03T10:00:00Z"}]
-            self.assertEqual(merge_on_green.decide(pr(comments=comments))[0], "merge")
+            self.assertEqual(merge_on_green.decide(pr(comments=comments))[0], action, permission)
 
     def test_red_or_unknown_main_blocks_the_merge(self):
         for runs in (["failure"], ["cancelled", "failure"], ["cancelled"], []):
