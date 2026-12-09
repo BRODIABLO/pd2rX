@@ -92,6 +92,24 @@ class CheckChangelog(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], 0)
 
+    def test_register_entry_files_are_exempt(self):
+        self.write("pd2rx/customizations.toml", 'upstream = "v1"\n')
+        self.write("pd2rx/customizations/zod-level.toml", REGISTER.replace('upstream = "v1"\n', ""))
+        self.commit()
+        code, lines = self.check()
+        self.assertEqual(code, 0, lines)
+
+    def test_entry_in_a_topic_file_registers_its_file(self):
+        self.write("pd2rx/customizations.toml", 'upstream = "v1"\n')
+        self.write("pd2rx/customizations/zod-level.toml", REGISTER.replace('upstream = "v1"\n', ""))
+        self.commit("split register")
+        self.git("branch", "-f", "base")
+        self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+        self.commit()
+        code, lines = self.check()
+        self.assertEqual(code, 1, lines)
+        self.assertIn(RUNES, lines[0])
+
     def test_registered_ci_tool_and_doc_files_are_exempt(self):
         extra = ('\n[[change]]\nid = "ci"\nkind = "file"\nfile = ".github/workflows/pd2rx-ci.yml"\n'
                  'contains = ["x"]\n\n[[change]]\nid = "t"\nkind = "file"\nfile = "tools/tests/test_layout.py"\n'

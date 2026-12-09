@@ -11,7 +11,7 @@ A PR is a customization PR when it changes
 It then needs a new file `pd2rx/changelog.d/<n>-<slug>.md` (see pd2rx/changelog.d/README.md).
 
 Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, pd2rx/hooks/, every
-*.md under pd2rx/, pd2rx/customizations.toml itself (the register records the change; the fragment tells the player),
+*.md under pd2rx/, the register itself (pd2rx/customizations.toml and pd2rx/customizations/*.toml: it records the change; the fragment tells the player),
 every *.md and everything under .github/, tools/ and docs/ outside pd2rx/ (CI workflows, PD2R tooling, docs: registered
 or not, they reach no player), and everything else outside pd2rx/ that no register entry names.
 A PR that moves `upstream` in the register is a PD2R sync: PD2R's own changelog covers it, so it is exempt too.
@@ -34,6 +34,7 @@ import fold_changelog  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "pd2rx/customizations.toml"
+ENTRIES = "pd2rx/customizations/"  # one [[change]] file per change
 FRAGMENTS = "pd2rx/changelog.d/"
 FRAGMENT_NAME = re.compile(r"^\d+-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 EXEMPT_PREFIXES = (FRAGMENTS, "pd2rx/tools/", "pd2rx/tests/", "pd2rx/hooks/")
@@ -50,9 +51,22 @@ def changed(repo: Path, base: str) -> list[tuple[str, str]]:
     return [(status[0], path) for status, path in zip(parts[0::2], parts[1::2])]
 
 
-def register_at(repo: Path, ref: str) -> dict:
-    result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{REGISTER}"], capture_output=True)
+def show(repo: Path, ref: str, path: str) -> dict:
+    result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True)
     return tomllib.loads(result.stdout.decode("utf-8")) if result.returncode == 0 else {}
+
+
+def register_at(repo: Path, ref: str) -> dict:
+    """The register at `ref`: `upstream` from pd2rx/customizations.toml, plus every [[change]] in it and in
+    pd2rx/customizations/*.toml (one file per change)."""
+    register = show(repo, ref, REGISTER)
+    listed = subprocess.run(["git", "-C", str(repo), "ls-tree", "-z", "--name-only", f"{ref}", ENTRIES],
+                            capture_output=True)
+    names = [p for p in listed.stdout.decode("utf-8").split("\0") if p.endswith(".toml")] if listed.returncode == 0 else []
+    changes = list(register.get("change", []))
+    for name in sorted(names):
+        changes += show(repo, ref, name).get("change", [])
+    return {**register, "change": changes}
 
 
 SHIPS_NOTHING = (".github/", "tools/", "docs/")  # outside pd2rx/: CI, PD2R tooling and docs reach no player
@@ -61,7 +75,7 @@ SHIPS_NOTHING = (".github/", "tools/", "docs/")  # outside pd2rx/: CI, PD2R tool
 def exempt(path: str) -> bool:
     """True when a change to `path` ships nothing the player sees."""
     if path.startswith("pd2rx/"):
-        return path.startswith(EXEMPT_PREFIXES) or path.endswith(".md") or path == REGISTER
+        return path.startswith(EXEMPT_PREFIXES) or path.endswith(".md") or path == REGISTER or path.startswith(ENTRIES)
     return path.startswith(SHIPS_NOTHING) or path.endswith(".md")
 
 
