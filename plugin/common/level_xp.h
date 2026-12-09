@@ -1,6 +1,7 @@
-// PD2's level-difference experience rule without engine types, so a host check covers it (plugin/tests/level_xp_check.cpp,
-// #2026). PD2 S14 0x103745d0 replaces 1.13c's XP factor (D2Game 0xdaa40) at its one call in the player XP function
-// (+0xdc075 in 0xdc030). For player level 20-24 (`cmp edx,0x13; jle` and `cmp edx,0x19; jge`) against a higher monster:
+// core-rules: PD2's level-difference experience rule without engine types, so a host check covers it
+// (plugin/tests/level_xp_check.cpp, #2026). PD2 S14 0x103745d0 replaces 1.13c's XP factor (D2Game 0xdaa40) at its
+// one call in the player XP function (+0xdc075 in 0xdc030). For player level 20-24 (`cmp edx,0x13; jle` and
+// `cmp edx,0x19; jge`) against a higher monster:
 //   d = min(monster - player, 10); factor = clamp((3p / (p + 5d)) * 256 - 64, 13, 256)   (integer division first)
 //   xp = trunc(xp * factor / 256.0)                                                         (0x1037c530)
 // Every other case keeps 1.13c's tables, and at level 25 and up its p/m, which D2R's own factor (0x44fef0) still does.
