@@ -7,8 +7,11 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 
 ## Rules
 
-- **Sync:** `git merge <PD2R release tag>` from the `upstream` remote, never `next`. Update `upstream` in
-  `customizations.toml` in the same PR.
+- **Sync:** pd2rX tracks PD2R's `next`. `.github/workflows/upstream-sync.yml` merges it daily on a
+  `sync/pd2r-<sha>` branch, sets `upstream` in `customizations.toml` to the merged commit, and opens a PR that lands
+  as a merge commit (a squash would drop PD2R's history). A clean register check merges it on green; a conflict or
+  a NEED waits for a person. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
+  and delete that feature's register file; keep every entry PD2R does not ship.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
   numbered table and no string ids (#839). Every change to a PD2R file gets a `[[change]]` entry in the register:
   a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
@@ -25,7 +28,7 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 
 ```
 python pd2rx/tools/check_customizations.py                 # working tree
-python pd2rx/tools/check_customizations.py --sync <tag>    # also flag customizations PD2R changed up to <tag>
+python pd2rx/tools/check_customizations.py --sync <ref>    # also flag customizations PD2R changed up to <ref>
 python -m unittest discover -s pd2rx/tests
 ```
 

@@ -12,7 +12,8 @@
 // A click applies at once (the Options panel's own Apply button does not cover plugin rows).
 //
 // Pyre's rows sit in this plugin's own panel (aa-settings-host/lootfilterhd.json, #2240, #2243). While Pyre has rows,
-// Esc > Loot Filter opens that panel instead of D2R's screen. D2R shows a panel's widgets on open, "visible": false
+// Esc > Loot Filter opens that panel instead of D2R's screen, for every character mode: the mod's Classic/Expansion
+// pause layout carries RotW's button, which this plugin hides while Pyre's panel cannot open (#3100). D2R shows a panel's widgets on open, "visible": false
 // too, so rows kept inside D2R's own panel would show when no host runs. This plugin also clears D2R's active filter
 // name, which D2R sets from lootfilter.json when a character joins: the native filter goes by that name only, and
 // Pyre stops while it is set. lootfilter.json is not touched, so without Pyre D2R's own pick comes back.
@@ -452,6 +453,13 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 		auto* config = reinterpret_cast<uint8_t* (*)() noexcept>(LootConfig.address)();
 		if (config != nullptr && *reinterpret_cast<size_t*>(config + ActiveNameSize) != 0) {
 			reinterpret_cast<void (*)(void*) noexcept>(LootClear.address)(config);
+		}
+	}
+	// Every frame: D2R shows a panel's widgets again on each open, so a dead button must not get a frame to be clicked.
+	if (D2RL::Widgets::WidgetHandle pause {};
+	    g_widgets->findPanel(g_context, settings_rows::PausePanel, &pause) == D2RL::Widgets::Result::Success) {
+		for (const char* name : settings_rows::PauseLootFilterWidgets) {
+			Show(pause, name, PyreOwns());
 		}
 	}
 	if (++g_frames % WatchFrames != 0 && !g_soon.exchange(false)) {

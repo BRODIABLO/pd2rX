@@ -6,9 +6,10 @@ The workflow (.github/workflows/merge-on-green.yml) gathers one JSON object with
 `gh` and passes its path. This script prints one line and always exits 0 for a
 decision: `merge <head sha>` or `skip <reason>`. Exit 2: the input is unreadable.
 
-    py -3 -B pd2rx/tools/merge_on_green.py merge <repo> <pr> <head>
+    py -3 -B pd2rx/tools/merge_on_green.py merge <repo> <pr> <head> [squash|merge]
 
-Squash-merges with `--match-head-commit`, dispatches CI on main, then closes each
+Squash-merges with `--match-head-commit` (a PD2R sync PR, `merge`: a merge commit,
+which keeps PD2R's history; pd2rX only), dispatches CI on main, then closes each
 issue GitHub links to it (`closingIssuesReferences`). Exit 1: the
 merge was refused. A failed dispatch or close is a warning, exit 0.
 
@@ -140,8 +141,8 @@ def warn(message, summary_path):
             handle.write(f"### Merge on green\n\n{message}\n")
 
 
-def merge(repo, pr_number, head, run=subprocess.run, summary_path=None):
-    """Squash-merge the PR, dispatch CI on main, then close its linked issues.
+def merge(repo, pr_number, head, run=subprocess.run, summary_path=None, method="squash"):
+    """Merge the PR (`method`: squash or merge), dispatch CI on main, then close its linked issues.
 
     A merge made with GITHUB_TOKEN does not trigger CI on main; a dispatch does.
     The merge refusing is an error (returns 1). The dispatch failing after a
@@ -149,7 +150,10 @@ def merge(repo, pr_number, head, run=subprocess.run, summary_path=None):
     PR merged, so the job stays green. So is a failure to read the PR body or to
     close a linked issue: a squash merge does not close it, so it is closed here.
     """
-    merged = run(["gh", "pr", "merge", str(pr_number), "--repo", repo, "--squash",
+    if method not in ("squash", "merge"):
+        print(f"unknown merge method {method!r}.", file=sys.stderr)
+        return 1
+    merged = run(["gh", "pr", "merge", str(pr_number), "--repo", repo, f"--{method}",
                   "--match-head-commit", head])
     if merged.returncode != 0:
         print("gh pr merge refused.", file=sys.stderr)
@@ -182,7 +186,8 @@ def merge(repo, pr_number, head, run=subprocess.run, summary_path=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 5 and sys.argv[1] == "merge":
+    if len(sys.argv) in (5, 6) and sys.argv[1] == "merge":
         sys.exit(merge(sys.argv[2], sys.argv[3], sys.argv[4],
-                       summary_path=os.environ.get("GITHUB_STEP_SUMMARY")))
+                       summary_path=os.environ.get("GITHUB_STEP_SUMMARY"),
+                       method=sys.argv[5] if len(sys.argv) == 6 else "squash"))
     sys.exit(main(sys.argv))

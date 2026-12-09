@@ -3,8 +3,8 @@ name: pd2rx-ci
 # pd2rX's CI (BRODIABLO/Diablo#845) on our own Windows runner (label pd2rx), like My Reimagined's ci.yml. It replaces
 # PD2R's checks, which are switched off in this repo's Actions settings: table-diff and unit need synpoox's runner and
 # PD2 baseline, and hosted would bill private-repo minutes. One job: tool tests, ruff, the customization register
-# (BRODIABLO/Diablo#830) and the plugin build with its ctest checks. A PD2R sync PR (BRODIABLO/Diablo#831) passes its tag
-# as `sync`.
+# (BRODIABLO/Diablo#830) and the plugin build with its ctest checks. A manual run can pass a PD2R ref as `sync`
+# (upstream-sync.yml runs that check itself, before it moves the register's `upstream`).
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       sync:
-        description: PD2R release tag being merged in
+        description: PD2R ref (tag or next commit) being merged in
         required: false
 
 concurrency:
@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # the register check reads the PD2R release tags
+          fetch-depth: 0  # the register check reads the PD2R commits
 
       - name: Environment
         # TEMP without the account's accented profile path: git output decoding breaks on it (test_pd2_25d_stage).

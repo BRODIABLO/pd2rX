@@ -25,6 +25,12 @@ inline auto PanelOf(const std::string& row) -> const char* {
 	return row.starts_with("pyre-lootfilter/") ? LootFilterPanel : OptionsPanel;
 }
 
+// The Classic/Expansion pause layout carries RotW's Loot Filter button (#3100), but D2R opens its own filter screen for
+// RotW characters only: while Pyre's panel cannot open, the host hides the button there (and its divider in the
+// keyboard/mouse layout). RotW's PauseLayoutGarden keeps D2R's own button.
+inline constexpr char PausePanel[] = "PauseLayout";
+inline constexpr const char* PauseLootFilterWidgets[] = {"LootFilter", "LootChron Separator"};
+
 // A toggle row's button is "<row>:off" (the unticked box, always shown); "<row>:on", the ticked art over it, shows the value.
 inline auto ToggleWidget(const std::string& row, bool on) -> std::string {
 	return row + (on ? ":on" : ":off");

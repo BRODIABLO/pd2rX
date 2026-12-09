@@ -1,0 +1,9 @@
+# --- pd2rX tracks PD2R's next (Diablo ADR 0011, amended 2026-12-09).
+
+[[change]]
+id = "upstream-sync-workflow"
+kind = "file"
+file = ".github/workflows/upstream-sync.yml"
+contains = ["name: upstream-sync", "pd2rx/tools/upstream_sync.py", "PD2RX_SYNC_TOKEN"]
+why = "Merges PD2R's next daily on a sync/pd2r-<sha> branch and opens its PR; a clean register check merges on green."
+verify = "A manual run of upstream-sync opens a sync PR, or reports main up to date."

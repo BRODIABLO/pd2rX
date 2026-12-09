@@ -1,0 +1,45 @@
+{
+ "hand": "R_Wrist",
+ "max_angle": 30.0,
+ "thumb_worst_deg": 20.2,
+ "thumb_worst_at": "cast:22",
+ "actions": {
+  "attack1": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "attack2": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "cast": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "dead": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "death": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "gethit": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "neutral": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  },
+  "walk": {
+   "thumb_max_deg": 20.2,
+   "off_hand_max": 0.0
+  }
+ },
+ "off_hand": "L_Wrist",
+ "off_tol": 0.1,
+ "off_worst": 0.0,
+ "off_worst_at": "neutral:2",
+ "pass": true
+}

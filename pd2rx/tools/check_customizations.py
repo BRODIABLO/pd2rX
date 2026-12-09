@@ -1,4 +1,4 @@
-"""Check pd2rX's customization register against the working tree and PD2R's release tags.
+"""Check pd2rX's customization register against the working tree and PD2R (its `upstream` commit).
 
 Usage:
     python pd2rx/tools/check_customizations.py                 # check the working tree
@@ -299,7 +299,7 @@ def run(repo: Path, register: Path, sync_to: str | None) -> Report:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--sync", metavar="TAG", help="PD2R release tag being merged in")
+    parser.add_argument("--sync", metavar="REF", help="PD2R ref (tag or next commit) being merged in")
     parser.add_argument("--register", type=Path, default=REGISTER)
     parser.add_argument("--repo", type=Path, default=REPO)
     args = parser.parse_args(argv)

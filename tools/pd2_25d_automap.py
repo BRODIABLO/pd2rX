@@ -276,7 +276,7 @@ def _open(mxl: Path, key: str, ds1_path=None):
     if str(mxl / "tools") not in sys.path:
         sys.path.insert(0, str(mxl / "tools"))
     import automap_render as ar
-    from hdkit.view.mapview import world
+    from assetkit.view.mapview import world
     ar.D2R = Path(os.environ["MXL_D2R_EXTRACT"]) / "data"
     roots = world.Roots(casc=False)
     src = world.MapSource(key, "mod", roots=roots, tables=world.Tables(roots, "mod"), ds1_path=ds1_path)
@@ -290,7 +290,7 @@ def _tiles(src, ar) -> list:
 
 
 def _walk(src) -> tuple:
-    from hdkit.view.mapview import classic
+    from assetkit.view.mapview import classic
     floor = {(x, y) for f in src.ds.floors() for y in range(src.ds.height) for x in range(src.ds.width)
              if int(f[y, x]) & 0xFF and not int(f[y, x]) >> 31 & 1}
     walk, blocked = set(), set()

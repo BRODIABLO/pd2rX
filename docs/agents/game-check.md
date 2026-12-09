@@ -26,6 +26,13 @@ Git Bash: `export MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTes
 - Tooltips and monster name plates are the owner's (hover reads fail through `game_ctl`).
 - Remove any test log line before the PR.
 
+## Check rules
+
+- `install.ps1` never builds 2.5D maps; it links the newest built tree via `tools/link_maps.py` (#3054). A 2.5D cache key missing for a PR head is expected and harmless: do not stop for it and do not run `pd2_25d_install.py`.
+- Asserts: PASS means no assert in the PR's paths or in combat. Setup-time asserts already on `next` are noted, not failed. The brief lists the known ones (currently #3145 empty skilldesc text key, #3156 skillDesc index).
+- Prove statically what can be proven (PD2 disassembly match, native host checks, signature uniqueness, `pd2_diff`) and game-check only the rest. The brief says which parts are already proven.
+- Combat checks: keep `cheat god 1` (the green aura is the level-99 aura), `cheat monfreeze 1` on the target, spawn the one weapon or item needed by console command (no save edits), and read hits from the debug Combat Log. Toolkit `game_ctl.py` has `hold` and `copylog` (toolkit `docs/testing.md`).
+
 ## Plugin test commands
 
 Full syntax: `docs/console-commands.md` (grep the command, don't read the whole file).

@@ -16,7 +16,7 @@ A guide is the pilot's sheet (1536x1024, 3x2 slots of 512, each tile Lanczos-fit
 sha256 of the guide's and mask's pixels and the prompt, so a sheet already in the cache is never generated again and
 re-running the same command resumes. The store (PD2R_ART_STORE, else the `art` folder next to the 2.5D cache) holds
 requests/<2 hex>/<key>/ (guide.png, mask.png, prompt.txt, request.json, result.json once imported), raw sheets as
-objects/sha256/<2 hex>/<sha> (toolkit hdkit.store), ledger.jsonl and plans/<plan>/<batch>/status.json. No network.
+objects/sha256/<2 hex>/<sha> (toolkit assetkit.store), ledger.jsonl and plans/<plan>/<batch>/status.json. No network.
 """
 from __future__ import annotations
 
@@ -333,7 +333,7 @@ def import_sheet(store: Path, request: Path, image: Path, session: str) -> dict:
         if r.get("event") == "import" and r.get("raw") == raw:
             raise SystemExit(f"pd2_art_gen: {image} is already the result of {r['sheet']} (wrong file?)")
     sys.path.insert(0, str(__import__("pd2_table").toolkit(ROOT)))
-    from hdkit import store as hstore
+    from assetkit import store as hstore
     obj = hstore.put(image, store, keep=True)
     out = {"raw": raw, "size": list(size), "object": str(Path(obj["object"]).relative_to(store)).replace("\\", "/"),
            "source": str(image), "imported": now(), "session": session}

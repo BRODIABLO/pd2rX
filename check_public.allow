@@ -29,3 +29,12 @@ tools/tests/test_pipeline.py :: ^[QZ]:[\\/]
 files/data/hd/global/ui/automap/default15/tiles.sprite :: \[email\]|@
 # The owner's roadmap artwork (#2982): window-sized PNGs by design, drawn art and not game screenshots. Screenshot check only.
 docs/roadmap-art/*.png :: screenshot
+art/monsters/iskatu/iskatu.blend :: \[email\]|@
+files/data/hd/character/enemy/pd2r_iskatu/torso_lod0.model :: \[email\]|@
+art/monsters/leoric/leoric.blend :: \[email\]|@
+files/data/global/monsters/!9/tr/*.dcc :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod2.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod3.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod4.model :: \[email\]|@

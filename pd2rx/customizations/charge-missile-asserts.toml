@@ -1,9 +1,0 @@
-# --- pd2rX PR #8: two client charge-missile asserts (Missile.cpp:413 and :194).
-
-[[change]]
-id = "charge-missile-asserts-code"
-kind = "file"
-file = "plugin/core-rules/missile/client_hits.cpp"
-contains = ["ClientFindUnit)(id, 3) != missile", "if (params.skill < 0) {"]
-why = "The Fists of Fire / Blades of Ice charge missile is found again after D2R's default step frees it, and the Claws of Thunder bolt's thunderstorm gets the bolt's skill when its row has none."
-verify = "Charge-ups to tier 3 with Fists of Fire, Blades of Ice and Claws of Thunder on a frozen monster: no Missile.cpp:413 or :194 assert."

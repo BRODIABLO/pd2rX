@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25735-036d-76c2-b38b-f5a2c296e0e9",
+ "prompt": "Revision of the init image. Owner's note: the greatsword's grip (handle) is slightly too large: make the leather-wrapped grip about 30 percent shorter and slightly thinner, so it reads as a two-handed grip in proportion to the king's hand, with the pommel just above his fist. Keep the blade, crossguard and pommel exactly as they are. Change nothing else at all: same view, pose, framing, character, colours, lighting and flat plain light grey background, no text. Second owner's note for this three-quarter view: the skull is turned too far, close to profile. Turn the skull (and crown) so it faces the same 45-degree direction as his chest and feet: both eye sockets visible, the face seen at the same diagonal as the body, not in profile. The second image is the front view.",
+ "refs": [
+  "<work>/concept_v2/threequarter.png",
+  "<work>/concept_v2/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "78d7f275b2843afd37d225b2401fbf681e81d71dd8a9d376c454842276bc4e29"
+}

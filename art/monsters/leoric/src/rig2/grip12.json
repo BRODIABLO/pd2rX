@@ -1,0 +1,25 @@
+{
+ "hand": "R_Wrist",
+ "weapon_material": "sword",
+ "weapon_verts": 750,
+ "hand_verts": 231,
+ "grip_centre": [
+  -1.892,
+  -1.556,
+  4.525
+ ],
+ "axis": [
+  -0.649,
+  0.755,
+  -0.091
+ ],
+ "grip_half": 0.109,
+ "grip_radius": 0.0964,
+ "sectors_45deg": 8,
+ "worst_sector_radius": 0.1622,
+ "min_gap": -0.0327,
+ "min_sectors": 7,
+ "max_gap": 0.0482,
+ "reach": 0.1446,
+ "pass": true
+}

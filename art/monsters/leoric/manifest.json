@@ -1,0 +1,234 @@
+{
+ "monster": "leoricMapBoss",
+ "unit": "pd2r_leoric",
+ "token": "!9",
+ "donor": "skeleton1",
+ "toolkit": {
+  "commit": "dd1f4f315a72603853b6eba456dc0df2992f2154",
+  "dirty": false
+ },
+ "blender": "4.5.17 LTS",
+ "inputs": {
+  "monster.json": "189d359af1de9ae2022724dcc38ac61c7e0e652631cc9e658322f7c85336b9d7",
+  "master.blend": "4a022eafe131831c97450b1bfff1cf4e893ff1b6a84c8d03da7ce3228b0bc04f",
+  "export.json": "9f636c67bd7217c892ac4434e9b432b67cff2aa2b7e5c4a0116a88cbdbe9755b"
+ },
+ "outputs": [
+  {
+   "path": "hd/character/enemy/pd2r_leoric/animation/combined.animations",
+   "root": "overlay",
+   "bytes": 4448944,
+   "sha256": "35da4af3d2ce62ba19b3fb072911f70aeaefe9aedce474e8adfd5487289b4fb8"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "a312f72d031f1a5083a6964b55ee7a2e405a47ae0f4ab2552f021e5d28e51253"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "a2105453018633ed990567c440c914e432ff54e954feab3631dc2aeb07bbc589"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "265a91b5252218f4c80f0fe02e3a83b04bfa46b319596652e286772f4094ea98"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s1_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "a1eea6d5b79e0e4c95f84175fac1766c0708e537f2486f4c87a78b3214add96d"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s1_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s1_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "2e00d60c6bb3b43a7de6696f0a9f4e725801dcc079018b1e6a98d63a9edef037"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s1_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "69aa9f6fef1ab204263510873859297b64d53fd80c04f8fd5dc6c8492b1ab22d"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s2_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "40aebe3164dafc05ea3e59d265be904d485cb47a2ba237cd413398ca531b17fe"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s2_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s2_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "7b4b96923bf0064b499c39db9c024ca80d16d2e28199802055c265d2a9f672f6"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_s2_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "71081b9294d37ffc6728b31b12a0ae1e49067232ab16e0938fe8cca85336be78"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/leoricMapBoss_state_machine.json",
+   "root": "overlay",
+   "bytes": 50654,
+   "sha256": "f83f34edb5867ad2c7eaa857bfedd8460e6aae8d984b5a49a73785ae51652ace"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/skeleton/leoricMapBoss.skeleton",
+   "root": "overlay",
+   "bytes": 241996,
+   "sha256": "b91dc59f99cec7df81bae5d95a71b88dd12607642a08b5615a4c5904fde8febd"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/torso_lod0.model",
+   "root": "overlay",
+   "bytes": 2204576,
+   "sha256": "a0baf85c4b7c63884a71dd7a178f9a5081cf16ffdb03ff79d7336abf7ce22f3a"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/torso_lod1.model",
+   "root": "overlay",
+   "bytes": 1374408,
+   "sha256": "9fdb640b8398dadca30f3b12ed59d631b276fd85793840084ec4bbd5b5b13125"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/torso_lod2.model",
+   "root": "overlay",
+   "bytes": 1205864,
+   "sha256": "703df46f31cfa34c46e352a8f30b2a3ee67f076f84be6432340522c85210e7c1"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/torso_lod3.model",
+   "root": "overlay",
+   "bytes": 1213128,
+   "sha256": "9fd9d40d3c87c320c1d040bd269a752c54e4fa503ce316e6ed99b9d75a20c631"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric/torso_lod4.model",
+   "root": "overlay",
+   "bytes": 1213128,
+   "sha256": "301eea7836b41ac6c913bd7ed196cd989cb15e438cbd32beb3927d4e063298a5"
+  },
+  {
+   "path": "hd/character/enemy/pd2r_leoric.json",
+   "root": "overlay",
+   "bytes": 4958,
+   "sha256": "da41135b62b9927b31c415c8008408ec2a42905deadbf08686d31bc105085e98"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9a1hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "e1927978ab14e00ffc0676664be04d07914bff9bcb9850eeaab9ea66cb685842"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9a2hth.cof",
+   "root": "data",
+   "bytes": 217,
+   "sha256": "d294614b5db83dd58bf06e7a52a24c029460ba14647e847f71d4ce5c59faa288"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9ddhth.cof",
+   "root": "data",
+   "bytes": 46,
+   "sha256": "0f8b9238fdd72355fba4a812aed445652f61d7062d40ef2c50ce672e3539a073"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9dthth.cof",
+   "root": "data",
+   "bytes": 217,
+   "sha256": "c3cd2ab12f72608d7593ad3ef83b0d6e217474d18be2a0e2d3c8377860d78bee"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9nuhth.cof",
+   "root": "data",
+   "bytes": 145,
+   "sha256": "3d51a87ffb14d05508685ce5a6e304b2e2835aa3dba676414b8e0d43293d4d2e"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9schth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "358727a04d5bfbd8726e6a283193a46f060a40678ae65b8bd1ca570e6cbf84bd"
+  },
+  {
+   "path": "global/monsters/!9/cof/!9wlhth.cof",
+   "root": "data",
+   "bytes": 199,
+   "sha256": "f864ea28a1330db5f4a5bdf2041620b12292d5bdd9a2f83a54b260607ca66d14"
+  },
+  {
+   "path": "global/monsters/!9/cof/palshift.dat",
+   "root": "data",
+   "bytes": 2048,
+   "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlita1hth.dcc",
+   "root": "data",
+   "bytes": 157458,
+   "sha256": "e66fdb6623e7379c80a1f55015d2a10dfe282015eafeec5b052c0403da161719"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlita2hth.dcc",
+   "root": "data",
+   "bytes": 188772,
+   "sha256": "fd0cffb3cbe7ec1273d6cdbf0d204147c606216e5b79d2213a5c708c021c480f"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlitddhth.dcc",
+   "root": "data",
+   "bytes": 9917,
+   "sha256": "153d9eb181729a7374aded68f9bf277da54243336d572143375e96332dece9cf"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlitdthth.dcc",
+   "root": "data",
+   "bytes": 183970,
+   "sha256": "e616d394e477b4b53098d282fb095bedea2b0bc7aafccc9c898b8dddc9a2b5f0"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlitnuhth.dcc",
+   "root": "data",
+   "bytes": 93438,
+   "sha256": "3ec53c7018d4b4eb21cc15b041e04f362549d89b9a3ea019bd451851e79d06bd"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlitschth.dcc",
+   "root": "data",
+   "bytes": 155088,
+   "sha256": "48166b149251bc26a1517f24b630f30084c871b05bf7e3e9f4dbc1add981c1d6"
+  },
+  {
+   "path": "global/monsters/!9/tr/!9trlitwlhth.dcc",
+   "root": "data",
+   "bytes": 170611,
+   "sha256": "e5af0a6c144817766b0080eec75cce24cbe0ef2e77b6866956f719cade49eeda"
+  }
+ ]
+}

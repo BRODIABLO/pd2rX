@@ -72,7 +72,8 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `link_maps.py`: links an install to 2.5D maps already built, no key and no build (#3054).
 - `check_clean_rebuild.py`: a clean rebuild of the 2.5D maps equals the cached installed tree, by sha256 (#2938).
 - `pd2_25d_art.py`: puts stored per-tile repaint art on the 4x atlases between the upscale and the stage 4x (#2920).
-- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506).
+- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506); `install.ps1` runs it
+  in the background under 150 GB free. With the pinned toolkit as `--toolkit`, set `MODKIT_CASCLIB` (#3032).
 
 ## Art makers
 
@@ -80,6 +81,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
 - `make_legacy_stash.py`: the Legacy stash layout and its DC6 art. No test: run once; its output is committed.
 - `make_map_item_icons.py`: packs the owner-supplied map art into the map item paths (#2810). No test: run once; its output is committed.
+- `map_immunities.py`: writes each map item's immunity tooltip strings from the map monsters (#3122). Test: `test_map_immunities.py`.
 - `make_pad_stash_art.py`: the controller Maps and Bossing stash art (#1686). No test: run once; its output is committed.
 - `make_stash_glow.py`: the Maps tab's tier and base glow (#2116). No test: run once; its output is committed.
 

@@ -1,0 +1,1 @@
+- King Leoric has new HD and Legacy art, and no longer summons skeletons.

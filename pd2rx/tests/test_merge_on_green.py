@@ -176,6 +176,17 @@ class MergeOnGreenTests(unittest.TestCase):
         self.assertEqual(merge_on_green.merge("o/r", 7, SHA, run=run), 1)
         self.assertEqual(calls, [self.MERGE])
 
+    def test_sync_pr_lands_as_a_merge_commit(self):
+        calls, run = self.fake_run()
+        self.assertEqual(merge_on_green.merge("o/r", 7, SHA, run=run, method="merge"), 0)
+        self.assertEqual(calls[0], ["gh", "pr", "merge", "7", "--repo", "o/r", "--merge",
+                                    "--match-head-commit", SHA])
+
+    def test_unknown_merge_method_runs_nothing(self):
+        calls, run = self.fake_run()
+        self.assertEqual(merge_on_green.merge("o/r", 7, SHA, run=run, method="rebase"), 1)
+        self.assertEqual(calls, [])
+
     def test_merge_closes_the_linked_issue(self):
         calls, run = self.fake_run(refs=[("o", "r", 422)])
         self.assertEqual(merge_on_green.merge("o/r", 7, SHA, run=run), 0)

@@ -2,7 +2,7 @@
 
     py -3 tools/pd2_decoy_strafe_hd.py --d2r <extracted data directory>
 
-Uses the pinned toolkit's HDKit animation writer. Install the HDKit dependencies
+Uses the pinned toolkit's AssetKit animation writer. Install the AssetKit dependencies
 before running this script. Generate the bindings with pd2_sequence_states_hd.py.
 """
 
@@ -49,11 +49,11 @@ def phase_timing(step: int, peak: float, release: float, end: float):
 
 def write_banks(d2r: Path, out: Path) -> None:
     toolkit = pd2_table.toolkit(ROOT)
-    sys.path.insert(0, str(toolkit / "tools" / "hdkit"))
+    sys.path.insert(0, str(toolkit))
     import numpy as np
-    from hdkit.formats import d2r_mesh
-    from hdkit.monster3d.s5_death import ClipWriter
-    from hdkit.view import gr2
+    from assetkit.formats import d2r_mesh
+    from assetkit.monster3d.s5_death import ClipWriter
+    from assetkit.view import gr2
 
     def retime(wrapper, dimension, times, source_times, quaternion=False):
         curve = gr2.curves.decode(wrapper, dimension)
