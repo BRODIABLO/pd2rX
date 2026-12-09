@@ -1,0 +1,1 @@
+- Hovering Shadow Master or Shadow Warrior in the skill tree or skill picker no longer crashes the game: their tooltip line for the bonus per level has its text again.
