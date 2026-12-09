@@ -597,3 +597,24 @@ file = "docs/agents/game-check.md"
 contains = ["then `cheat easykill 0`: `god 1` turns the native easykill on"]
 why = "god 1 turns the native easykill on; checks that read hit results or charge-up counts need it off."
 verify = "The Cheats line of docs/agents/game-check.md says to run cheat easykill 0 after god 1."
+
+# --- The Fists of Fire meteor: fofmeteorcenter used SrvHit 4, which made fofmeteor and killed it at once; D2R's
+# SrvHit 4 asserts that missile is royalstrikemeteor (MissMode.cpp:4079). It now hits like Sorceress meteorcenter
+# (SrvHit 14), with fofmeteor's server-hit and damage columns; fofmeteor is unchanged, so the tooltip still reads it.
+
+[[change]]
+id = "fof-meteor-center-hit"
+kind = "row"
+file = "files/data/global/excel/missiles.txt"
+key = { Missile = "fofmeteorcenter" }
+cells = { pSrvHitFunc = "14", sHitPar1 = "7", sHitPar2 = "1", "*server hit param1 desc" = "radius", "*server hit param2 desc" = "flame increment", ResultFlags = "5", HitFlags = "2", ApplyMastery = "1", MinDamage = "1", MinLevDam1 = "1", MinLevDam2 = "1", MinLevDam3 = "9", MinLevDam4 = "18", MinLevDam5 = "28", MaxDamage = "2", MaxLevDam1 = "1", MaxLevDam2 = "2", MaxLevDam3 = "10", MaxLevDam4 = "19", MaxLevDam5 = "29", DmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", EType = "fire", EMin = "1", MinELev1 = "1", MinELev2 = "1", MinELev3 = "9", MinELev4 = "17", MinELev5 = "25", EMax = "2", MaxELev1 = "1", MaxELev2 = "2", MaxELev3 = "10", MaxELev4 = "18", MaxELev5 = "26", EDmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", HitSubMissile1 = "fistsoffirefirewall" }
+why = "The Fists of Fire meteor asserted in D2R's SrvHit 4 (MissMode.cpp:4079) on every landing; it now hits like the Sorceress meteor."
+verify = "Fists of Fire to its 3rd charge on a frozen monster: the meteor lands, burns the ground and deals fire damage, with no assert."
+
+[[change]]
+id = "fof-meteor-changelog"
+kind = "file"
+file = "changelog.d/fof-meteor-assert.md"
+contains = ["Fists of Fire's meteor no longer crashes the game"]
+why = "Changelog fragment for the meteor crash."
+verify = "The next release notes list it."
