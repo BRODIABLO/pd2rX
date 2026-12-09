@@ -129,4 +129,7 @@ signature-only. Nothing in the save is involved: the fault is in the aura tick t
 
 `tests/game/core_rules_checks.py`, tag `core-rules-ir7`: `skill-on-equip` (Blackoak Shield's Chilling Armor SelfAura
 starts at 11 on equip, ticks with state chillingarmor, stops on unequip) and `phasing` (Spectral Plate: the player's mask
-`0x1c09` -> `0xc09`, back on unequip). Blaze's phasing has no game check yet.
+`0x1c09` -> `0xc09`, back on unequip). Blaze's phasing, slot check on D2R 3.4 / loader 1.4.1 (2026-12-09, level 99 Sorceress, Blaze 20, `cheat monfreeze 1`):
+without Blaze the player stops at a column of frozen zombies (3 of 3); with Blaze active she walks straight through
+it (3 of 3), and is blocked again once it ends. The `core-rules` counter reads `phasing 10 (blaze casts 3, client 5)`.
+Before the client player was phased, she was blocked in 2 of 3 walks with Blaze active.
