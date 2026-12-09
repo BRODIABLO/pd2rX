@@ -218,6 +218,10 @@ class PrePushHook(unittest.TestCase):
         result, calls = self.push(f"refs/tags/v1 {'a' * 40} refs/tags/v1 {ci_local.ZEROS}\n")
         self.assertEqual((result.returncode, calls), (0, []))
 
+    def test_head_pushed_as_a_branch_is_checked(self):
+        result, calls = self.push(f"HEAD {'a' * 40} refs/heads/t {'b' * 40}\n")
+        self.assertEqual((result.returncode, len(calls)), (0, 1), result.stderr)
+
     def test_new_branch_passes_zeros_as_the_base(self):
         result, calls = self.push(f"refs/heads/t {'a' * 40} refs/heads/t {ci_local.ZEROS}\n")
         self.assertEqual(result.returncode, 0, result.stderr)

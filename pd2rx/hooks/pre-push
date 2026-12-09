@@ -12,9 +12,9 @@ run_py() {
 }
 
 while read -r local_ref local_sha remote_ref remote_sha; do
-    # a deletion sends an all-zeros local sha; tags and other refs are not branches CI runs on
+    # a deletion sends an all-zeros local sha; CI runs on branches, not tags. The local ref is "HEAD" for `git push origin HEAD`
     [ "$local_sha" = "$zero" ] && continue
-    case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+    case "$remote_ref" in refs/tags/*) continue ;; esac
     echo "pre-push: running pd2rx-ci's steps on $local_ref ($remote_ref)" >&2
     if ! run_py "$root/pd2rx/tools/ci_local.py" --base "$remote_sha" --head "$local_sha" >&2; then
         echo "pre-push: push of $local_ref refused: a pd2rx-ci step fails (named above). Fix it and push again." >&2
