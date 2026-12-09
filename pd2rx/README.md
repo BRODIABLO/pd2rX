@@ -56,11 +56,11 @@ entry names (the register check above catches an unregistered PD2R change). A PD
 register) is exempt: PD2R's changelog covers it. On `push` to `main` and `workflow_dispatch` there is no base branch,
 and the check passes. Exit 0 = pass, 1 = FAIL.
 
-**The fold.** The `pd2rx-changelog` workflow runs on every push to `main` that touches `pd2rx/changelog.d/`, on the
-`pd2rx` runner, never on PR code. It runs `python pd2rx/tools/fold_changelog.py`: each fragment goes to the top of its
+**The fold.** The `fold-changelog` job of `pd2rx-ci` runs on every push to `main`, on the `pd2rx` runner, never on PR
+code (no checkout `ref:`; job-level `contents: write`, the file's top level stays read-only). It runs `python pd2rx/tools/fold_changelog.py`: each fragment goes to the top of its
 category under `## Unreleased` (a bullet with no heading goes under `Changes`, a bullet already listed is skipped), the
 fragment is deleted, and the workflow commits the result to `main` with `github.token` (`contents: write`, which starts
-no further workflow). A concurrency group serializes folds and the push is retried after a pull with rebase. A
+no further workflow). It commits only when a fragment was folded. Its own concurrency group serializes folds and the push is retried after a pull with rebase. A
 malformed fragment stops the fold before anything is written; fix it by hand on `main`.
 
 ```

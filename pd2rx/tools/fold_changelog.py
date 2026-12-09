@@ -4,7 +4,7 @@ Usage:
     python pd2rx/tools/fold_changelog.py                 # fold every fragment in pd2rx/changelog.d/, then delete it
     python pd2rx/tools/fold_changelog.py --dry-run       # print the new changelog, change nothing
 
-The pd2rx-changelog workflow runs this on every push to main. A fragment is `<diablo issue>-<slug>.md` holding an
+The fold-changelog job of pd2rx-ci runs this on every push to main. A fragment is `<diablo issue>-<slug>.md` holding an
 optional `#### <Category>` heading and `- ` bullets (see pd2rx/changelog.d/README.md). Each bullet goes to the top of its
 category in `## Unreleased`; a bullet without a heading goes under `Changes`. A bullet already in the section is not added
 twice. A malformed fragment stops the run before anything is written or deleted.

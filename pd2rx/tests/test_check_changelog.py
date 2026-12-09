@@ -100,7 +100,7 @@ class CheckChangelog(unittest.TestCase):
         self.git("branch", "-f", "base")
         self.write(".github/workflows/pd2rx-ci.yml", "x2\n")
         self.write("tools/tests/test_layout.py", "x2\n")
-        self.write(".github/workflows/pd2rx-changelog.yml", "new\n")
+        self.write(".github/workflows/pd2rx-ci.yml", "new\n")
         self.commit()
         self.assertEqual(self.check()[0], 0)
 
