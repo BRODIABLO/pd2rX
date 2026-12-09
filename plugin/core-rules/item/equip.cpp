@@ -167,21 +167,25 @@ auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 // The client's own player. The client predicts its player's path with that unit's own mask, so a server-only mask
 // leaves the player blocked on screen (game check, 2026-12-09). PD2 wraps D2Client's timed-list call (#11093 at
 // +0x2b29f) with 0x103753e0, which sets the client unit's mask from states 13 and 244 the way 0x10345ee0 does on the
-// server. D2R's client timed lists end in D2RCore too, so the port reads the client player's states once per frame
+// server. D2R's client timed lists end in D2RCore too, so the port reads each client player's states once per frame
 // (the SDK's frame callback, UI thread) and sets its mask from Blaze's state or Phasing SelfAura's state (290, PD2
-// 244: Spectral Plate).
-// shortcut: the local player only, not other players' client units; upgrade when hosted games show other players
-// rubber-banding.
+// 244: Spectral Plate). Every player slot the client holds (ClientPlayer takes slots 0-7), so in a TCP/IP game the
+// other players walk through monsters on this screen too.
+// shortcut: players only; PD2's wrapper also covers client monsters (a phasing mercenary). Upgrade when a monster
+// gets Blaze or Phasing SelfAura.
+constexpr uint32_t ClientPlayerSlots = 8;
 void ClientPhasingFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
 	using namespace d2r::rva;
-	Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
-	if (player == nullptr) {
-		return;
-	}
-	const bool want = pd2::phasing::Wanted(HasState(player, pd2::phasing::StateBlaze),
-	                                       HasState(player, pd2::phasing::StatePhasing));
-	if (SetPhasing(player, want)) {
-		++g_clientPhasing;
+	for (uint32_t slot = 0; slot < ClientPlayerSlots; ++slot) {
+		Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(slot);
+		if (player == nullptr) {
+			continue;
+		}
+		const bool want = pd2::phasing::Wanted(HasState(player, pd2::phasing::StateBlaze),
+		                                       HasState(player, pd2::phasing::StatePhasing));
+		if (SetPhasing(player, want)) {
+			++g_clientPhasing;
+		}
 	}
 }
 
