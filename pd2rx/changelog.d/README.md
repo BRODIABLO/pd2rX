@@ -13,6 +13,6 @@ The file holds one plain player-facing sentence under about 100 characters, as a
 - Blaze gives Phasing while active: walk through monsters.
 ```
 
-Never edit PD2R's root `changelog.d/` or `CHANGELOG.md`. The pd2rX release compiles these fragments into
-`pd2rx/CHANGELOG.md` (BRODIABLO/Diablo#844). `pd2rx-ci` refuses a customization PR without a new fragment; see
-`pd2rx/README.md`.
+Never edit PD2R's root `changelog.d/` or `CHANGELOG.md`, or `pd2rx/pd2rXChangelog.md`. When the PR merges, the
+`pd2rx-changelog` workflow folds the fragment into `pd2rx/pd2rXChangelog.md` under `## Unreleased` and deletes it.
+`pd2rx-ci` refuses a customization PR without a new fragment; see `pd2rx/README.md`.

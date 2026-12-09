@@ -5,13 +5,15 @@ Usage:
     python pd2rx/tools/check_changelog.py                       # base from $GITHUB_BASE_REF; no base = not a PR, pass
 
 A PR is a customization PR when it changes
-  - a PD2R file that has a [[change]] entry in pd2rx/customizations.toml, or
+  - a PD2R file that has a [[change]] entry in pd2rx/customizations.toml (in the base or the PR's register, so removing
+    a customization counts), unless it ships nothing to the player (below), or
   - pd2rX code: any file under pd2rx/ that is not one of the exempt paths below.
 It then needs a new file `pd2rx/changelog.d/<n>-<slug>.md` (see pd2rx/changelog.d/README.md).
 
 Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, every
 *.md under pd2rx/, pd2rx/customizations.toml itself (the register records the change; the fragment tells the player),
-and everything outside pd2rx/ that no register entry names (CI, docs, PD2R's own files; the register check owns those).
+every *.md and everything under .github/, tools/ and docs/ outside pd2rx/ (CI workflows, PD2R tooling, docs: registered
+or not, they reach no player), and everything else outside pd2rx/ that no register entry names.
 A PR that moves `upstream` in the register is a PD2R sync: PD2R's own changelog covers it, so it is exempt too.
 
 Exit codes: 0 = pass, 1 = FAIL (customization PR without a valid new fragment).
@@ -50,13 +52,19 @@ def register_at(repo: Path, ref: str) -> dict:
     return tomllib.loads(result.stdout.decode("utf-8")) if result.returncode == 0 else {}
 
 
+SHIPS_NOTHING = (".github/", "tools/", "docs/")  # outside pd2rx/: CI, PD2R tooling and docs reach no player
+
+
 def exempt(path: str) -> bool:
-    return path.startswith(EXEMPT_PREFIXES) or (path.startswith("pd2rx/") and (path.endswith(".md") or path == REGISTER))
+    """True when a change to `path` ships nothing the player sees."""
+    if path.startswith("pd2rx/"):
+        return path.startswith(EXEMPT_PREFIXES) or path.endswith(".md") or path == REGISTER
+    return path.startswith(SHIPS_NOTHING) or path.endswith(".md")
 
 
 def customization_paths(paths: list[str], registered: set[str]) -> list[str]:
     """The changed paths that make the PR a customization PR."""
-    return [p for p in paths if (p.startswith("pd2rx/") and not exempt(p)) or (not p.startswith("pd2rx/") and p in registered)]
+    return [p for p in paths if not exempt(p) and (p.startswith("pd2rx/") or p in registered)]
 
 
 def valid_fragment(repo: Path, path: str) -> str | None:
@@ -75,7 +83,9 @@ def run(repo: Path, base: str) -> tuple[int, list[str]]:
     register = register_at(repo, "HEAD")
     if register_at(repo, base).get("upstream") != register.get("upstream"):
         return 0, ["OK: PD2R sync (register `upstream` moved); PD2R's changelog covers it"]
-    triggers = customization_paths([p for _, p in changes], {e["file"] for e in register.get("change", [])})
+    # union of both registers: a PR that removes a customization (file restored, entry deleted) still counts
+    registered = {e["file"] for r in (register, register_at(repo, base)) for e in r.get("change", [])}
+    triggers = customization_paths([p for _, p in changes], registered)
     if not triggers:
         return 0, ["OK: no customization changed (docs, tools, tests and CI need no fragment)"]
     skipped = (f"{FRAGMENTS}README.md", f"{FRAGMENTS}.gitkeep")
