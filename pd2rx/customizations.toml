@@ -416,3 +416,13 @@ file = "changelog.d/charge-missile-asserts.md"
 contains = ["Claws of Thunder's charge-3 bolts, no longer crash the game"]
 why = "Changelog fragment for the charge missile asserts."
 verify = "The next release notes list it."
+
+# --- pd2rX PR #9: game checks turn easykill off after god 1.
+
+[[change]]
+id = "game-check-easykill-note"
+kind = "file"
+file = "docs/agents/game-check.md"
+contains = ["then `cheat easykill 0`: `god 1` turns the native easykill on"]
+why = "god 1 turns the native easykill on; checks that read hit results or charge-up counts need it off."
+verify = "The Cheats line of docs/agents/game-check.md says to run cheat easykill 0 after god 1."
