@@ -1,4 +1,4 @@
-// PD2's phasing rules without engine types, so a host check covers them (plugin/tests/phasing_check.cpp).
+// core-rules: PD2's phasing rules without engine types, so a host check covers them (plugin/tests/phasing_check.cpp).
 // Read from ProjectDiablo.dll (docs/research/items/ir7-equipped-items.md, Blaze phasing): srvdo 23's wrapper turns
 // phasing on after the cast, and the timed-list expiry's wrapper turns it off once neither phasing state is left.
 #pragma once
