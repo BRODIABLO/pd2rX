@@ -1,0 +1,1 @@
+- Fists of Fire and Blades of Ice charge effects, and Claws of Thunder's charge-3 bolts, no longer crash the game.
