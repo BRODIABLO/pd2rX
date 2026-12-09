@@ -1,1 +1,0 @@
-- Fists of Fire's meteor no longer crashes the game when it lands.

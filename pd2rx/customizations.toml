@@ -140,9 +140,9 @@ verify = "python -m unittest tools.tests.test_fork_validation passes."
 id = "pd2rx-ci-workflow"
 kind = "file"
 file = ".github/workflows/pd2rx-ci.yml"
-contains = ["name: pd2rx-ci", "python pd2rx/tools/check_customizations.py"]
-why = "pd2rX's own CI on the pd2rx runner, in place of PD2R's switched-off checks (BRODIABLO/Diablo#845)."
-verify = "A PR shows the pd2rx-ci check; it runs the register check."
+contains = ["name: pd2rx-ci", "python pd2rx/tools/check_customizations.py", "check_changelog.py", "fold_changelog.py"]
+why = "pd2rX's own CI on the pd2rx runner, in place of PD2R's switched-off checks (BRODIABLO/Diablo#845); it also checks player changelog fragments and folds them on merge (BRODIABLO/Diablo#866)."
+verify = "A PR shows the pd2rx-ci check; it runs the register check and the fragment check; a merge with a fragment gets a fold commit."
 
 # --- pd2rX PR #3: merge on green, ported from My Reimagined.
 
@@ -198,14 +198,6 @@ why = "server-rules-2.md's grandfathered long line moved to its edited hash."
 verify = "python -m unittest tools.tests.test_layout passes."
 
 [[change]]
-id = "crushing-blow-map-bosses-changelog"
-kind = "file"
-file = "changelog.d/238-crushing-blow-map-bosses.md"
-contains = ["Crushing blow takes a thirtieth of a map boss's life"]
-why = "Changelog fragment for the map-boss divisor."
-verify = "The next release notes list it."
-
-[[change]]
 id = "ashenboss-fireball-no-srvdofunc"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
@@ -238,14 +230,6 @@ file = "docs/deviations/10-gate-patterns.md"
 contains = ["`skills.Fire Ball Ashen Boss.srvdofunc`", "`skills.DjinnBoss Poison Bolt.srvdofunc`"]
 why = "The deviation gate lists the two cells the row covers."
 verify = "The deviation gate test passes."
-
-[[change]]
-id = "boss-bolts-changelog"
-kind = "file"
-file = "changelog.d/2-ashenboss-fireball-crash.md"
-contains = ["no longer crash the game when they cast their bolt"]
-why = "Changelog fragment for the boss bolt crash."
-verify = "The next release notes list it."
 
 # --- pd2rX PR #4: PD2's level-difference XP at levels 20-24 (PD2R #2026).
 
@@ -288,14 +272,6 @@ file = "docs/pd2/patch-table/records-outside-range-2.md"
 contains = ["plugin/core-rules/skill/level_xp.cpp ([#2026]", "its call at 0x44ed70 in the XP function 0x44ece0 is redirected"]
 why = "PD2's patch table records the XP factor record as ported."
 verify = "The +0xdc075 record names level_xp.cpp."
-
-[[change]]
-id = "level-xp-changelog"
-kind = "file"
-file = "changelog.d/2026-level-difference-xp.md"
-contains = ["Characters at levels 20 to 24 get PD2's experience"]
-why = "Changelog fragment for the level-difference XP."
-verify = "The next release notes list it."
 
 # --- pd2rX PR #5: Blaze phases while active, as PD2 Season 14.
 
@@ -363,14 +339,6 @@ contains = ["Blaze: PD2 turns phasing on after every srvdo 23 cast"]
 why = "The phasing deviation row records what the Blaze port leaves out."
 verify = "The 'Phasing: path calls and state refresh' row mentions Blaze."
 
-[[change]]
-id = "blaze-phasing-changelog"
-kind = "file"
-file = "changelog.d/242-blaze-phasing.md"
-contains = ["Blaze gives Phasing while active"]
-why = "Changelog fragment for Blaze's phasing."
-verify = "The next release notes list it."
-
 # --- pd2rX PR #6: Shadow Master and Shadow Warrior's tooltip line gets its text (the hover crashed the game).
 
 [[change]]
@@ -390,14 +358,6 @@ key = { skilldesc = "shadow warrior" }
 cells = { desctexta5 = "StrSkill42" }
 why = "The bonus-per-level line had no text; hovering the skill crashed the game."
 verify = "Hovering Shadow Warrior in the skill tree shows its tooltip without a crash."
-
-[[change]]
-id = "shadow-tooltip-changelog"
-kind = "file"
-file = "changelog.d/shadow-tooltip-assert.md"
-contains = ["Hovering Shadow Master or Shadow Warrior"]
-why = "Changelog fragment for the tooltip crash."
-verify = "The next release notes list it."
 
 # --- BRODIABLO/Diablo#857: core-ui hotkeys and Cube moves in Vincent's layout (decided in #834).
 
@@ -523,14 +483,6 @@ why = "Host check of Equipped Item to Cube's rules."
 verify = "plugin/build.ps1 -Tests runs equip_cube_check and it passes."
 
 [[change]]
-id = "hotkeys-changelog"
-kind = "file"
-file = "changelog.d/857-hotkeys-cube.md"
-contains = ["Ctrl + right click identifies"]
-why = "Changelog fragment for the new hotkeys and Cube moves."
-verify = "The next release notes list it."
-
-[[change]]
 id = "hotkeys-doc-deviations"
 kind = "file"
 file = "docs/deviations/06-engine-not-yet.md"
@@ -580,14 +532,6 @@ contains = ["ClientFindUnit)(id, 3) != missile", "if (params.skill < 0) {"]
 why = "The Fists of Fire / Blades of Ice charge missile is found again after D2R's default step frees it, and the Claws of Thunder bolt's thunderstorm gets the bolt's skill when its row has none."
 verify = "Charge-ups to tier 3 with Fists of Fire, Blades of Ice and Claws of Thunder on a frozen monster: no Missile.cpp:413 or :194 assert."
 
-[[change]]
-id = "charge-missile-asserts-changelog"
-kind = "file"
-file = "changelog.d/charge-missile-asserts.md"
-contains = ["Claws of Thunder's charge-3 bolts, no longer crash the game"]
-why = "Changelog fragment for the charge missile asserts."
-verify = "The next release notes list it."
-
 # --- pd2rX PR #9: game checks turn easykill off after god 1.
 
 [[change]]
@@ -610,11 +554,3 @@ key = { Missile = "fofmeteorcenter" }
 cells = { pSrvHitFunc = "14", sHitPar1 = "7", sHitPar2 = "1", "*server hit param1 desc" = "radius", "*server hit param2 desc" = "flame increment", ResultFlags = "5", HitFlags = "2", ApplyMastery = "1", MinDamage = "1", MinLevDam1 = "1", MinLevDam2 = "1", MinLevDam3 = "9", MinLevDam4 = "18", MinLevDam5 = "28", MaxDamage = "2", MaxLevDam1 = "1", MaxLevDam2 = "2", MaxLevDam3 = "10", MaxLevDam4 = "19", MaxLevDam5 = "29", DmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", EType = "fire", EMin = "1", MinELev1 = "1", MinELev2 = "1", MinELev3 = "9", MinELev4 = "17", MinELev5 = "25", EMax = "2", MaxELev1 = "1", MaxELev2 = "2", MaxELev3 = "10", MaxELev4 = "18", MaxELev5 = "26", EDmgSymPerCalc = "(skill('Tiger Strike'.blvl) + skill('Dragon Flight'.blvl)) * 26", HitSubMissile1 = "fistsoffirefirewall" }
 why = "The Fists of Fire meteor asserted in D2R's SrvHit 4 (MissMode.cpp:4079) on every landing; it now hits like the Sorceress meteor."
 verify = "Fists of Fire to its 3rd charge on a frozen monster: the meteor lands, burns the ground and deals fire damage, with no assert."
-
-[[change]]
-id = "fof-meteor-changelog"
-kind = "file"
-file = "changelog.d/fof-meteor-assert.md"
-contains = ["Fists of Fire's meteor no longer crashes the game"]
-why = "Changelog fragment for the meteor crash."
-verify = "The next release notes list it."
