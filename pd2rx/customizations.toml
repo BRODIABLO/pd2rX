@@ -1,6 +1,8 @@
 # pd2rX customization register: one [[change]] per local change to a PD2R file.
 # Checked by pd2rx/tools/check_customizations.py on every commit and every PD2R sync (BRODIABLO/Diablo#830).
 # Files under pd2rx/ itself (our own plugins, tools, docs) are never touched by PD2R and need no entry.
+# New entries go in a new file per change, pd2rx/customizations/<topic>.toml, never at the end of this file:
+# two open PRs appending here conflict. The format below is the same in those files; `upstream` stays here.
 
 # The PD2R release tag pd2rX is merged up to. A sync PR updates it.
 upstream = "v0.5.0-alpha"

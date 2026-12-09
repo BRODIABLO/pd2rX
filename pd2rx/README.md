@@ -10,11 +10,15 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 - **Sync:** `git merge <PD2R release tag>` from the `upstream` remote, never `next`. Update `upstream` in
   `customizations.toml` in the same PR.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
-  numbered table and no string ids (#839). Every change to a PD2R file gets a `[[change]]` entry in
-  `customizations.toml`: a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
+  numbered table and no string ids (#839). Every change to a PD2R file gets a `[[change]]` entry in the register:
+  a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
   column for a row added to a table that is not numbered); a
   `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new
   files outside `pd2rx/` included. CI fails a change with no entry (BRODIABLO/Diablo#847).
+- **Register files:** a PR puts its entries in a new file, `pd2rx/customizations/<topic>.toml` (the entry format is
+  in `customizations.toml`'s header). Never append to `customizations.toml`: two open PRs appending there conflict.
+  The check reads `customizations.toml` (which holds `upstream` and the older entries) and every file in the folder;
+  ids must be unique across them.
 - **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`.
 
 ## Check

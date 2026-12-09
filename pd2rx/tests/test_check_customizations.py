@@ -221,6 +221,32 @@ class CheckCustomizations(unittest.TestCase):
         self.write("pd2rx/notes.md", b"untracked\n")
         self.assertEqual(self.run_check().code, 0)
 
+    # --- one register file per change (pd2rx/customizations/)
+
+    def write_part(self, name, text):
+        self.write(f"pd2rx/register/{name}", text.encode())
+
+    def test_entry_in_a_part_file_is_checked(self):
+        self.write(RUNES, table("r01\t1", "r33\t50"))
+        self.write_part("zod.toml", ROW_ENTRY)
+        self.assertEqual(self.run_check().code, 0)
+
+    def test_lost_customization_in_a_part_file_fails(self):
+        self.write_part("zod.toml", ROW_ENTRY)
+        self.assertEqual(self.run_check().code, 1)
+
+    def test_duplicate_id_across_files_fails(self):
+        self.write(RUNES, table("r01\t1", "r33\t50"))
+        self.write_part("zod.toml", ROW_ENTRY)
+        report = self.run_check(ROW_ENTRY)
+        self.assertEqual(report.code, 1)
+        self.assertIn("zod-level: id used by two", report.fails[0])
+
+    def test_upstream_in_a_part_file_fails(self):
+        self.write_part("bad.toml", 'upstream = "v2"\n')
+        report = self.run_check()
+        self.assertIn("bad.toml: `upstream` belongs in register.toml only", report.fails[0])
+
 
 if __name__ == "__main__":
     unittest.main()
