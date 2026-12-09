@@ -1,0 +1,83 @@
+# --- BRODIABLO/Diablo#841: the mod folder is pd2rX, not PD2Resurrected, so pd2rX never installs over a real PD2R
+# install or shares its saves. `excludes` catches a PD2R release that brings a new PD2Resurrected path in.
+
+[[change]]
+id = "mod-identity-release"
+kind = "file"
+file = "release.toml"
+contains = ['name = "pd2rX"', 'folder = "pd2rX"', 'save_folder = "pd2rX/"', 'default_mod = "pd2rX"']
+excludes = ["PD2Resurrected"]
+why = "pd2rX has its own mod folder, save folder and pack paths."
+verify = "A staged release installs to mods/pd2rX/pd2rX.mpq; saves land in Saved Games/.../mods/pd2rX/."
+
+[[change]]
+id = "mod-identity-modjson"
+kind = "file"
+file = "mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"', '"title": "pd2rX"']
+excludes = ["PD2Resurrected"]
+why = "pd2rX has its own mod folder and save folder."
+verify = "The game lists pd2rX; saves land in Saved Games/.../mods/pd2rX/."
+
+[[change]]
+id = "mod-identity-companions"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"pd2rX.mpq/data/hd/global/sfx/item/"']
+excludes = ["PD2Resurrected"]
+why = "Companion files are laid into the pd2rX mpq."
+verify = "After an install, mods/pd2rX/pd2rX.mpq/data/hd/global/sfx/item/ holds the companion sounds."
+
+[[change]]
+id = "mod-identity-stash-notice"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["mods/pd2rX/d2rloader/config/d2rloader.toml"]
+excludes = ["PD2Resurrected"]
+why = "The stash notices name the pd2rX config path."
+verify = "With add_shared_tabs unset, the stash notice names mods/pd2rX/d2rloader/config/d2rloader.toml."
+
+[[change]]
+id = "mod-identity-fixture-double-throw"
+kind = "file"
+file = "tests/game/fixtures/double-throw/mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
+excludes = ["PD2Resurrected"]
+why = "The game-check fixture loads into the pd2rX mod folder."
+verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-fixture-hireling-id-39"
+kind = "file"
+file = "tests/game/fixtures/hireling-id-39/mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
+excludes = ["PD2Resurrected"]
+why = "The game-check fixture loads into the pd2rX mod folder."
+verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-fixture-leap"
+kind = "file"
+file = "tests/game/fixtures/leap/mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
+excludes = ["PD2Resurrected"]
+why = "The game-check fixture loads into the pd2rX mod folder."
+verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-fixture-lightning-javelin"
+kind = "file"
+file = "tests/game/fixtures/lightning-javelin/mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
+excludes = ["PD2Resurrected"]
+why = "The game-check fixture loads into the pd2rX mod folder."
+verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-fixture-split-throw"
+kind = "file"
+file = "tests/game/fixtures/split-throw/mod.json"
+contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
+excludes = ["PD2Resurrected"]
+why = "The game-check fixture loads into the pd2rX mod folder."
+verify = "Installing the fixture into a slot lands it in mods/pd2rX."

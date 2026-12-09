@@ -1,0 +1,92 @@
+# --- pd2rX PR #2: map bosses' crushing blow divisor (#238) and the AshenBoss / DjinnBoss bolt crash (#2).
+
+[[change]]
+id = "crushing-blow-map-bosses-code"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ['#include "../../core-events/maps/native_area.h"', "if (native_area::IsMapBoss(classId)) {", "divisor = 30.0;"]
+why = "Crushing blow uses PD2's divisor 30 on its map bosses."
+verify = "core-rules plugin tests pass; a crushing blow on a map boss takes a thirtieth of its life."
+
+[[change]]
+id = "crushing-blow-map-bosses-hook-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["sets, the map bosses, `native_area::IsMapBoss`)."]
+why = "The hook list records the ported boss-set divisor."
+verify = "The crushing blow row names native_area::IsMapBoss."
+
+[[change]]
+id = "crushing-blow-map-bosses-research"
+kind = "file"
+file = "docs/research/items/ir3-combat-stats.md"
+contains = ["`native_area::IsMapBoss`),", "and the boss sets' divisor 30 on"]
+why = "The crushing blow research note records the map-boss divisor as ported."
+verify = "The note's 'Not ported: PD2's boss sets' line is gone."
+
+[[change]]
+id = "crushing-blow-map-bosses-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+excludes = ["| Crushing blow formula: boss sets |"]
+why = "The boss-set divisor is ported, so its deviation row is gone."
+verify = "The deviation list has no 'Crushing blow formula: boss sets' row."
+
+[[change]]
+id = "crushing-blow-map-bosses-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ['"docs/features/core-rules/server-rules-2.md: 7c2da04ccfe6"']
+excludes = ['"docs/features/core-rules/server-rules-2.md: 4e421890e117"']
+why = "server-rules-2.md's grandfathered long line moved to its edited hash."
+verify = "python -m unittest tools.tests.test_layout passes."
+
+[[change]]
+id = "crushing-blow-map-bosses-changelog"
+kind = "file"
+file = "changelog.d/238-crushing-blow-map-bosses.md"
+contains = ["Crushing blow takes a thirtieth of a map boss's life"]
+why = "Changelog fragment for the map-boss divisor."
+verify = "The next release notes list it."
+
+[[change]]
+id = "ashenboss-fireball-no-srvdofunc"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { skill = "Fire Ball Ashen Boss" }
+cells = { srvdofunc = "" }
+why = "PD2's do function 8 reads the blank srvmissilea unchecked; on D2R the cast crashed the game (pd2rX #2)."
+verify = "The Ashen Plains boss casts its bolt without a crash."
+
+[[change]]
+id = "djinnboss-poisonbolt-no-srvdofunc"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { skill = "DjinnBoss Poison Bolt" }
+cells = { srvdofunc = "" }
+why = "Same crash as Fire Ball Ashen Boss: do function 8 with a blank srvmissilea (pd2rX #2)."
+verify = "The dark Djinn boss casts its bolt without a crash."
+
+[[change]]
+id = "boss-bolts-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["| Fire Ball Ashen Boss, DjinnBoss Poison Bolt: no server do function |"]
+why = "The removed do function is a deviation from PD2's data."
+verify = "The deviation list has the row."
+
+[[change]]
+id = "boss-bolts-gate-pattern"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`skills.Fire Ball Ashen Boss.srvdofunc`", "`skills.DjinnBoss Poison Bolt.srvdofunc`"]
+why = "The deviation gate lists the two cells the row covers."
+verify = "The deviation gate test passes."
+
+[[change]]
+id = "boss-bolts-changelog"
+kind = "file"
+file = "changelog.d/2-ashenboss-fireball-crash.md"
+contains = ["no longer crash the game when they cast their bolt"]
+why = "Changelog fragment for the boss bolt crash."
+verify = "The next release notes list it."

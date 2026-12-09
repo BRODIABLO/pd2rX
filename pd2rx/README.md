@@ -16,9 +16,9 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new
   files outside `pd2rx/` included. CI fails a change with no entry (BRODIABLO/Diablo#847).
 - **Register files:** a PR puts its entries in a new file, `pd2rx/customizations/<topic>.toml` (the entry format is
-  in `customizations.toml`'s header). Never append to `customizations.toml`: two open PRs appending there conflict.
-  The check reads `customizations.toml` (which holds `upstream` and the older entries) and every file in the folder;
-  ids must be unique across them.
+  in `customizations.toml`'s header). `customizations.toml` holds only `upstream` and that format; never add entries
+  to it or to another change's file, so two open PRs never edit the same lines. The check reads every file in the
+  folder; ids must be unique across them.
 - **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`.
 
 ## Check

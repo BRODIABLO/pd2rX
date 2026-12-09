@@ -1,0 +1,49 @@
+# --- pd2rX PR #4: PD2's level-difference XP at levels 20-24 (PD2R #2026).
+
+[[change]]
+id = "level-xp-rule"
+kind = "file"
+file = "plugin/common/level_xp.h"
+contains = ["// core-rules: PD2's level-difference experience rule"]
+why = "PD2's level-difference XP factor, without engine types."
+verify = "plugin/build.ps1 -Tests runs level_xp_check and it passes."
+
+[[change]]
+id = "level-xp-hook"
+kind = "file"
+file = "plugin/core-rules/skill/level_xp.cpp"
+contains = ["// Level-difference experience: PD2's factor", '#include "level_xp.h"']
+why = "core-rules applies PD2's factor to a player at levels 20-24."
+verify = "A level 22 character killing a monster 9 levels higher gets about 5% of the XP."
+
+[[change]]
+id = "level-xp-check"
+kind = "file"
+file = "plugin/tests/level_xp_check.cpp"
+contains = ['#include "level_xp.h"']
+why = "Host check of the level-difference XP rule."
+verify = "plugin/build.ps1 -Tests runs level_xp_check and it passes."
+
+[[change]]
+id = "level-xp-hook-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["| Level-difference experience: a player at levels 20-24"]
+why = "The hook list records the level-difference XP rule."
+verify = "The row is present."
+
+[[change]]
+id = "level-xp-patch-table"
+kind = "file"
+file = "docs/pd2/patch-table/records-outside-range-2.md"
+contains = ["plugin/core-rules/skill/level_xp.cpp ([#2026]", "its call at 0x44ed70 in the XP function 0x44ece0 is redirected"]
+why = "PD2's patch table records the XP factor record as ported."
+verify = "The +0xdc075 record names level_xp.cpp."
+
+[[change]]
+id = "level-xp-changelog"
+kind = "file"
+file = "changelog.d/2026-level-difference-xp.md"
+contains = ["Characters at levels 20 to 24 get PD2's experience"]
+why = "Changelog fragment for the level-difference XP."
+verify = "The next release notes list it."
