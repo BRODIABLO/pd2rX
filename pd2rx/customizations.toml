@@ -17,7 +17,15 @@ upstream = "v0.5.0-alpha"
 # why = "Single Player+: Countess always drops her rune roll."
 # verify = "Kill Countess 10 times on Hell; each kill drops a rune."
 #
-# A whole file, checked by text it must contain.
+# A string, found by key fields in a files/data/local/lng/strings/*.json file; `cells` are the fields pd2rX sets.
+# [[change]]
+# id = "zod-name"
+# kind = "string"
+# file = "files/data/local/lng/strings/item-runes.json"
+# key = { id = 2131 }
+# cells = { enUS = "Zod Rune" }
+#
+# A whole file (any file outside the tables and strings), checked by text it must or must not contain.
 # [[change]]
 # id = "mod-identity"
 # kind = "file"
@@ -127,3 +135,266 @@ file = "tools/tests/test_fork_validation.py"
 contains = ['path.name == "pd2rx-ci.yml"', "PD2RX_TRUST = ", 'path.name == "merge-on-green.yml"']
 why = "pd2rx-ci.yml runs PR code on our self-hosted runner; the test requires its no-fork-PR guard. merge-on-green.yml runs on workflow_run on the same runner, with the default branch's code only."
 verify = "python -m unittest tools.tests.test_fork_validation passes."
+
+[[change]]
+id = "pd2rx-ci-workflow"
+kind = "file"
+file = ".github/workflows/pd2rx-ci.yml"
+contains = ["name: pd2rx-ci", "python pd2rx/tools/check_customizations.py"]
+why = "pd2rX's own CI on the pd2rx runner, in place of PD2R's switched-off checks (BRODIABLO/Diablo#845)."
+verify = "A PR shows the pd2rx-ci check; it runs the register check."
+
+# --- pd2rX PR #3: merge on green, ported from My Reimagined.
+
+[[change]]
+id = "merge-on-green-workflow"
+kind = "file"
+file = ".github/workflows/merge-on-green.yml"
+contains = ["name: Merge on green", "merge-on-green"]
+why = "Squash-merges an orchestrator-marked lane PR once pd2rx-ci is green (no GitHub auto-merge on this plan)."
+verify = "A PR labelled merge-on-green with the owner's marker merges when pd2rx-ci passes."
+
+# --- pd2rX PR #2: map bosses' crushing blow divisor (#238) and the AshenBoss / DjinnBoss bolt crash (#2).
+
+[[change]]
+id = "crushing-blow-map-bosses-code"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ['#include "../../core-events/maps/native_area.h"', "if (native_area::IsMapBoss(classId)) {", "divisor = 30.0;"]
+why = "Crushing blow uses PD2's divisor 30 on its map bosses."
+verify = "core-rules plugin tests pass; a crushing blow on a map boss takes a thirtieth of its life."
+
+[[change]]
+id = "crushing-blow-map-bosses-hook-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["sets, the map bosses, `native_area::IsMapBoss`)."]
+why = "The hook list records the ported boss-set divisor."
+verify = "The crushing blow row names native_area::IsMapBoss."
+
+[[change]]
+id = "crushing-blow-map-bosses-research"
+kind = "file"
+file = "docs/research/items/ir3-combat-stats.md"
+contains = ["`native_area::IsMapBoss`),", "and the boss sets' divisor 30 on"]
+why = "The crushing blow research note records the map-boss divisor as ported."
+verify = "The note's 'Not ported: PD2's boss sets' line is gone."
+
+[[change]]
+id = "crushing-blow-map-bosses-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+excludes = ["| Crushing blow formula: boss sets |"]
+why = "The boss-set divisor is ported, so its deviation row is gone."
+verify = "The deviation list has no 'Crushing blow formula: boss sets' row."
+
+[[change]]
+id = "crushing-blow-map-bosses-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ['"docs/features/core-rules/server-rules-2.md: 7c2da04ccfe6"']
+excludes = ['"docs/features/core-rules/server-rules-2.md: 4e421890e117"']
+why = "server-rules-2.md's grandfathered long line moved to its edited hash."
+verify = "python -m unittest tools.tests.test_layout passes."
+
+[[change]]
+id = "crushing-blow-map-bosses-changelog"
+kind = "file"
+file = "changelog.d/238-crushing-blow-map-bosses.md"
+contains = ["Crushing blow takes a thirtieth of a map boss's life"]
+why = "Changelog fragment for the map-boss divisor."
+verify = "The next release notes list it."
+
+[[change]]
+id = "ashenboss-fireball-no-srvdofunc"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { skill = "Fire Ball Ashen Boss" }
+cells = { srvdofunc = "" }
+why = "PD2's do function 8 reads the blank srvmissilea unchecked; on D2R the cast crashed the game (pd2rX #2)."
+verify = "The Ashen Plains boss casts its bolt without a crash."
+
+[[change]]
+id = "djinnboss-poisonbolt-no-srvdofunc"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { skill = "DjinnBoss Poison Bolt" }
+cells = { srvdofunc = "" }
+why = "Same crash as Fire Ball Ashen Boss: do function 8 with a blank srvmissilea (pd2rX #2)."
+verify = "The dark Djinn boss casts its bolt without a crash."
+
+[[change]]
+id = "boss-bolts-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["| Fire Ball Ashen Boss, DjinnBoss Poison Bolt: no server do function |"]
+why = "The removed do function is a deviation from PD2's data."
+verify = "The deviation list has the row."
+
+[[change]]
+id = "boss-bolts-gate-pattern"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`skills.Fire Ball Ashen Boss.srvdofunc`", "`skills.DjinnBoss Poison Bolt.srvdofunc`"]
+why = "The deviation gate lists the two cells the row covers."
+verify = "The deviation gate test passes."
+
+[[change]]
+id = "boss-bolts-changelog"
+kind = "file"
+file = "changelog.d/2-ashenboss-fireball-crash.md"
+contains = ["no longer crash the game when they cast their bolt"]
+why = "Changelog fragment for the boss bolt crash."
+verify = "The next release notes list it."
+
+# --- pd2rX PR #4: PD2's level-difference XP at levels 20-24 (PD2R #2026).
+
+[[change]]
+id = "level-xp-rule"
+kind = "file"
+file = "plugin/common/level_xp.h"
+contains = ["// core-rules: PD2's level-difference experience rule"]
+why = "PD2's level-difference XP factor, without engine types."
+verify = "plugin/build.ps1 -Tests runs level_xp_check and it passes."
+
+[[change]]
+id = "level-xp-hook"
+kind = "file"
+file = "plugin/core-rules/skill/level_xp.cpp"
+contains = ["// Level-difference experience: PD2's factor", '#include "level_xp.h"']
+why = "core-rules applies PD2's factor to a player at levels 20-24."
+verify = "A level 22 character killing a monster 9 levels higher gets about 5% of the XP."
+
+[[change]]
+id = "level-xp-check"
+kind = "file"
+file = "plugin/tests/level_xp_check.cpp"
+contains = ['#include "level_xp.h"']
+why = "Host check of the level-difference XP rule."
+verify = "plugin/build.ps1 -Tests runs level_xp_check and it passes."
+
+[[change]]
+id = "level-xp-hook-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["| Level-difference experience: a player at levels 20-24"]
+why = "The hook list records the level-difference XP rule."
+verify = "The row is present."
+
+[[change]]
+id = "level-xp-patch-table"
+kind = "file"
+file = "docs/pd2/patch-table/records-outside-range-2.md"
+contains = ["plugin/core-rules/skill/level_xp.cpp ([#2026]", "its call at 0x44ed70 in the XP function 0x44ece0 is redirected"]
+why = "PD2's patch table records the XP factor record as ported."
+verify = "The +0xdc075 record names level_xp.cpp."
+
+[[change]]
+id = "level-xp-changelog"
+kind = "file"
+file = "changelog.d/2026-level-difference-xp.md"
+contains = ["Characters at levels 20 to 24 get PD2's experience"]
+why = "Changelog fragment for the level-difference XP."
+verify = "The next release notes list it."
+
+# --- pd2rX PR #5: Blaze phases while active, as PD2 Season 14.
+
+[[change]]
+id = "blaze-phasing-rule"
+kind = "file"
+file = "plugin/common/phasing.h"
+contains = ["namespace pd2::phasing {", "StateBlaze = 13;"]
+why = "PD2's phasing rules from Blaze and Phasing SelfAura, without engine types."
+verify = "plugin/build.ps1 -Tests runs phasing_check and it passes."
+
+[[change]]
+id = "blaze-phasing-check"
+kind = "file"
+file = "plugin/tests/phasing_check.cpp"
+contains = ['#include "phasing.h"']
+why = "Host check of the phasing rules."
+verify = "plugin/build.ps1 -Tests runs phasing_check and it passes."
+
+[[change]]
+id = "blaze-phasing-code"
+kind = "file"
+file = "plugin/core-rules/item/equip.cpp"
+contains = ['#include "phasing.h"', "auto SrvDoPhasing(", "void ClientPhasingFrame(", 'rule(blaze, "blaze phasing"']
+why = "core-rules wraps srvdo 23 and watches Blaze's state; the client player's mask follows its phasing states."
+verify = "With Blaze active a Sorceress walks through frozen monsters; the counter reads 'phasing N (blaze casts N, client N)'."
+
+[[change]]
+id = "blaze-phasing-counters-decl"
+kind = "file"
+file = "plugin/core-rules/item/shared.h"
+contains = ["extern std::atomic<uint32_t> g_blazePhasing;", "extern std::atomic<uint32_t> g_clientPhasing;"]
+why = "Blaze phasing's counters, shared with the counter report."
+verify = "core-rules builds."
+
+[[change]]
+id = "blaze-phasing-counters-report"
+kind = "file"
+file = "plugin/core-rules/item_rules.cpp"
+contains = ["phasing %u (blaze casts %u, client %u)", "g_blazePhasing.load(), g_clientPhasing.load()"]
+why = "The core-rules counter shows Blaze casts and client mask changes."
+verify = "The core-rules status counter reads 'phasing N (blaze casts N, client N)'."
+
+[[change]]
+id = "blaze-phasing-hook-doc"
+kind = "file"
+file = "docs/features/core-rules/item-rules.md"
+contains = ["| Phasing while Blaze is active (Season 14;"]
+why = "The hook list records Blaze's phasing."
+verify = "The row is present."
+
+[[change]]
+id = "blaze-phasing-research"
+kind = "file"
+file = "docs/research/items/ir7-equipped-items.md"
+contains = ["**Blaze phases too (Season 14).**", "**The client phases too.**"]
+why = "The research note records PD2's Blaze phasing and the port."
+verify = "The note has the Blaze section."
+
+[[change]]
+id = "blaze-phasing-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+contains = ["Blaze: PD2 turns phasing on after every srvdo 23 cast"]
+why = "The phasing deviation row records what the Blaze port leaves out."
+verify = "The 'Phasing: path calls and state refresh' row mentions Blaze."
+
+[[change]]
+id = "blaze-phasing-changelog"
+kind = "file"
+file = "changelog.d/242-blaze-phasing.md"
+contains = ["Blaze gives Phasing while active"]
+why = "Changelog fragment for Blaze's phasing."
+verify = "The next release notes list it."
+
+# --- pd2rX PR #6: Shadow Master and Shadow Warrior's tooltip line gets its text (the hover crashed the game).
+
+[[change]]
+id = "shadow-master-tooltip-text"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { skilldesc = "shadow master" }
+cells = { desctexta5 = "StrSkill42" }
+why = "The bonus-per-level line had no text; hovering the skill crashed the game."
+verify = "Hovering Shadow Master in the skill tree shows its tooltip without a crash."
+
+[[change]]
+id = "shadow-warrior-tooltip-text"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { skilldesc = "shadow warrior" }
+cells = { desctexta5 = "StrSkill42" }
+why = "The bonus-per-level line had no text; hovering the skill crashed the game."
+verify = "Hovering Shadow Warrior in the skill tree shows its tooltip without a crash."
+
+[[change]]
+id = "shadow-tooltip-changelog"
+kind = "file"
+file = "changelog.d/shadow-tooltip-assert.md"
+contains = ["Hovering Shadow Master or Shadow Warrior"]
+why = "Changelog fragment for the tooltip crash."
+verify = "The next release notes list it."

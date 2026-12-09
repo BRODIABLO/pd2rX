@@ -11,7 +11,10 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   `customizations.toml` in the same PR.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
   numbered table and no string ids (#839). Every change to a PD2R file gets a `[[change]]` entry in
-  `customizations.toml`.
+  `customizations.toml`: a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
+  column for a row added to a table that is not numbered); a
+  `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new
+  files outside `pd2rx/` included. CI fails a change with no entry (BRODIABLO/Diablo#847).
 - **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`.
 
 ## Check
@@ -22,5 +25,8 @@ python pd2rx/tools/check_customizations.py --sync <tag>    # also flag customiza
 python -m unittest discover -s pd2rx/tests
 ```
 
-Exit 0 = clean, 1 = FAIL (a customization was lost, or a row or string id was added), 2 = NEED (PD2R changed a
+Each run diffs the tree against the `upstream` tag (or the `--sync` tag) and names every changed row, string or file
+outside `pd2rx/` that no entry covers.
+
+Exit 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a row or string id was added), 2 = NEED (PD2R changed a
 row or file pd2rX customizes: review before merging).
