@@ -2,6 +2,11 @@
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
+#include "phasing.h"
+
+#include <map>
+#include <mutex>
+
 namespace itemrules {
 
 // --- Skill while equipped and phasing (docs/research/items/ir7-equipped-items.md) -------------------------------------
@@ -25,8 +30,10 @@ constexpr int32_t UnitPlayer = 0;
 std::atomic<uint32_t> g_equipCallbacks {0};
 std::atomic<uint32_t> g_equipTicks {0};
 std::atomic<uint32_t> g_phasing {0};
+std::atomic<uint32_t> g_blazePhasing {0};  // casts that turned Blaze's phasing on
 
-// PD2's 0x10380c50: while Phasing SelfAura is equipped, the unit's path leaves out the unit collision bits
+// PD2's 0x10380c50: while Phasing SelfAura is equipped or Blaze is active, the unit's path leaves out the unit
+// collision bits
 auto SetPhasing(Unit* unit, bool on) noexcept -> void {
 	using namespace d2r::rva;
 	uint8_t* path = At<uint8_t*>(unit, UnitPath);
@@ -52,20 +59,104 @@ auto RecountKey(Game* game, Unit* unit) noexcept -> uintptr_t {
 	       static_cast<uintptr_t>(At<uint16_t>(unit, UnitType)) << 32 | At<uint32_t>(unit, UnitIdField);
 }
 
-void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+// The live game and unit a RecountKey names, or null (the game or the unit is gone)
+auto KeyedUnit(uintptr_t key, Game** gameOut) noexcept -> Unit* {
 	using namespace d2r::rva;
-	const auto key = reinterpret_cast<uintptr_t>(user);
 	const auto id = static_cast<uint16_t>(key >> 48);
 	const uint64_t gameKey = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
 	Game* game = gameKey != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(gameKey) : nullptr;
 	if (game == nullptr || At<uint16_t>(game, GameIdField) != id) {
-		return;  // the game is gone: its units with it
+		return nullptr;  // the game is gone: its units with it
 	}
-	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
+	*gameOut = game;
+	return d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
 		game, static_cast<int32_t>(static_cast<uint16_t>(key >> 32)), static_cast<uint32_t>(key));
-	if (unit != nullptr) {
+}
+
+void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+	Game* game = nullptr;
+	if (Unit* unit = KeyedUnit(reinterpret_cast<uintptr_t>(user), &game); unit != nullptr) {
 		RefreshOpBase(unit, StatEquippedEth);
 	}
+}
+
+// --- Blaze's phasing (PD2 Season 14) --------------------------------------------------------------------------------
+// While Blaze is active the caster has Phasing (wiki, All Sorceress Skills, Season 14). PD2 ties it to the cast and to
+// the state, not to a stat (ProjectDiablo.dll, Ghidra addresses; docs/research/items/ir7-equipped-items.md):
+// - srvdo 23 (Blaze, Energy Shield, Phasing SelfAura...) is PD2's 0x103aec60: 1.13c's srvdo 23, then 0x10380c50(unit, 1)
+//   when it returned non-zero and the unit has a path;
+// - unit event 12 (1.13c D2Game +0xfbba4, a tail call to D2Common #11093, which ends a unit's timed lists) is PD2's
+//   0x10345ee0: states 13 (blaze) and 244 (phasing) are read before and after; phasing goes on if either is left, off
+//   if one was there and neither is left. D2Client's call to #11093 (+0x2b29f) gets the same wrapper (0x103753e0).
+// D2R's slot 23 is a D2RLoader thunk and its timed lists end in D2RCore, so the port wraps the slot (the cast) and, in
+// place of the expiry wrapper, watches the unit once per game update while it is in state 13: the mask follows the
+// state through expiry, a recast and death, and goes back once the state is gone unless an item still gives Phasing.
+// shortcut: on for Blaze's state only, not every srvdo 23 cast; server only (deviation row "Phasing: path calls and
+// state refresh").
+using SrvDoFn = int64_t (*)(Game*, Unit*, int32_t, int32_t) noexcept;
+constexpr int SrvDoPhasingSlot = 23;
+SrvDoFn g_srvDo23 = nullptr;
+std::mutex g_blazeWatchLock;
+std::map<uintptr_t, int32_t> g_blazeWatches;  // RecountKey -> the game frame the watch last ran
+
+auto HasState(Unit* unit, int32_t state) noexcept -> bool {
+	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(unit, state) != 0;
+}
+
+auto PhasingFromItem(Unit* unit) noexcept -> bool {
+	return StatOf(unit, StatSkillOnEquip, SkillPhasing) > 0;
+}
+
+void WatchBlaze(const D2RL::PluginContext*, void* user) noexcept {
+	const auto key = reinterpret_cast<uintptr_t>(user);
+	Game* game = nullptr;
+	Unit* unit = KeyedUnit(key, &game);
+	const bool blaze = unit != nullptr && HasState(unit, pd2::phasing::StateBlaze);
+	if (unit != nullptr) {
+		SetPhasing(unit, pd2::phasing::Wanted(blaze, PhasingFromItem(unit)));
+	}
+	{
+		const std::lock_guard lock(g_blazeWatchLock);
+		if (!blaze) {
+			g_blazeWatches.erase(key);
+			return;
+		}
+		g_blazeWatches[key] = At<int32_t>(game, d2r::rva::GameFrame);
+	}
+	if (g_threads->runOnGameThread(g_context, WatchBlaze, user) != D2RL::Threads::Result::Success) {
+		const std::lock_guard lock(g_blazeWatchLock);
+		g_blazeWatches.erase(key);  // the next cast queues it again
+	}
+}
+
+// srvdo 23 as PD2's 0x103aec60, for Blaze's state: the cast, then phasing on and the watch that turns it off
+auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
+	const int64_t result = g_srvDo23(game, unit, skillId, level);
+	if (game == nullptr || unit == nullptr ||
+	    !pd2::phasing::OnAfterCast(result, At<uint8_t*>(unit, d2r::rva::UnitPath) != nullptr,
+	                               HasState(unit, pd2::phasing::StateBlaze))) {
+		return result;
+	}
+	SetPhasing(unit, true);
+	++g_blazePhasing;
+	const uintptr_t key = RecountKey(game, unit);
+	const int32_t now = At<int32_t>(game, d2r::rva::GameFrame);
+	{
+		const std::lock_guard lock(g_blazeWatchLock);
+		const auto found = g_blazeWatches.find(key);
+		if (found != g_blazeWatches.end() && !pd2::phasing::WatchIsStale(found->second, now)) {
+			return result;  // a live watch already follows this unit
+		}
+		g_blazeWatches[key] = now;
+	}
+	if (g_threads->runOnGameThread(g_context, WatchBlaze, reinterpret_cast<void*>(key)) != D2RL::Threads::Result::Success) {
+		{
+			const std::lock_guard lock(g_blazeWatchLock);
+			g_blazeWatches.erase(key);
+		}
+		SetPhasing(unit, PhasingFromItem(unit));  // nothing would turn it off
+	}
+	return result;
 }
 
 // --- Zero-charge skills stay on the skill list (#1992) -------------------------------------------------------------
@@ -164,7 +255,8 @@ auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, i
 	                                 newValue);
 	if (unit != nullptr) {
 		if (layer == static_cast<uint32_t>(SkillPhasing)) {
-			SetPhasing(unit, newValue > 0);  // item_aura's case starts the aura at newValue (0x4705f6)
+			// item_aura's case starts the aura at newValue (0x4705f6); taking the item off leaves Blaze's phasing
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), newValue > 0));
 		}
 		const uint32_t n = ++g_equipCallbacks;
 	}
@@ -228,7 +320,7 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 	    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) != 0) {
 		g_itemAuraTickOriginal(game, unit, key, skill, stateKey);  // finds no item_aura level: removes the event
 		if (skill == SkillPhasing) {
-			SetPhasing(unit, level > 0);
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), level > 0));
 		}
 		return;
 	}
@@ -290,5 +382,18 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	const bool zeroCharges = equip && zeroFound;
 	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback hook)");
 	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
+	// srvdo 23's slot keeps its current function and calls it; the watch needs the game thread and the keyed lookup
+	bool blaze = false;
+	if (d2r::sig::SrvDoTable.state == sigscan::State::Ok && g_threads != nullptr &&
+	    d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok) {
+		const uint64_t slotRva = d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SrvDoPhasingSlot) * 8;
+		uint64_t current = 0;
+		std::memcpy(&current, reinterpret_cast<const void*>(context->exeBase + slotRva), sizeof(current));
+		g_srvDo23 = reinterpret_cast<SrvDoFn>(current);
+		blaze = current != 0 &&
+		        context->PatchWriteU64(slotRva, &current, sizeof(current), reinterpret_cast<uint64_t>(&SrvDoPhasing));
+	}
+	plog::Info("blaze: phasing while Blaze is active %s", blaze ? "on" : "FAILED (srvdo table, game lookup or threads)");
+	rule(blaze, "blaze phasing", " FAILED (srvdo table, game lookup or threads)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)

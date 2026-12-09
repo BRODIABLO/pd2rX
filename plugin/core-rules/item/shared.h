@@ -109,6 +109,7 @@ extern std::atomic<uint32_t> g_ethReads;
 extern ItemAuraTickFn g_itemAuraTickOriginal;
 extern MissileRollFn g_missileRollOriginal;
 extern std::atomic<uint32_t> g_phasing;
+extern std::atomic<uint32_t> g_blazePhasing;
 extern ReplenishEventFn g_replenishEventOriginal;
 extern std::atomic<uint32_t> g_rolls;
 extern ScheduleReplenishFn g_scheduleReplenishOriginal;

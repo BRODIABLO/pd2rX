@@ -34,6 +34,20 @@ merged ids (`item_skillonequip` 375, Phasing SelfAura 674, Armageddon SelfAura 6
     `0x100` (monster), unless the unit has state 54.
   - `0x10345ed0` wraps a 1.13c state function and calls `0x10380c50` again when state 13 or 244 turns on or off.
   The three 1.13c calls are reached through PD2's name resolver, so which D2Common functions they are is not known.
+- **Blaze phases too (Season 14).** The wiki's Blaze entry (All Sorceress Skills, Season 14) gives Cannot be Frozen and
+  Phasing while Blaze is active. Read from the same DLL with REA's Ghidra load, whose addresses are the patch table's
+  (`docs/pd2/patch-table`); there the phasing function is `0x10380cc0` and the state wrapper `0x10345ee0`, the two
+  functions this note calls `0x10380c50` and `0x10345ed0`:
+  - srvdo 23 (Blaze, Energy Shield, the Hex skills, Phasing SelfAura and the boss Blazes) is PD2's `0x103aec60`
+    (written into the srvdo table at `+0x5c` by `0x1036ba90`): 1.13c's srvdo 23, then `0x10380cc0(unit, 1)` when it
+    returned non-zero and the unit has a path. It reads no state: every srvdo 23 cast turns phasing on.
+  - The state wrapper is unit event 12's handler: PD2's patch record writes it over 1.13c D2Game `+0xfbba4`, entry 12
+    of the unit event table at `+0xfbb74` (entry 9, `+0xfbb98`, is the item aura tick). The stock handler `+0x77820`
+    tail-calls D2Common `#11093`, which ends the unit's timed lists. `0x10345ee0` reads states 13 (blaze) and 244
+    (phasing) before and after it: phasing goes on if either is left, off if one was there and neither is left.
+    D2Client's call to `#11093` (`+0x2b29f`) gets the same treatment (`0x103753e0`).
+  - So Blaze phases from the cast until its state list runs out. An Energy Shield cast also turns phasing on, and its
+    expiry (neither state) never turns it off; whether PD2 players see this was not checked.
 
 ## In the port
 
@@ -67,6 +81,17 @@ D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, ne
   Read from the D2RCore 1.4.0 binary (sha256 `ee2ad5b7...`, the matching Ghidra project) and the 1.4.0 game dump
   (stamp `0x69a774a9`), not run.
 
+Blaze's phasing: D2R's srvdo slot 23 is a D2RLoader thunk and its timed lists end in D2RCore, so core-rules wraps the
+slot (the table entry, as other srvdo rules do) and watches the unit in place of the expiry wrapper:
+
+- after a cast that returned non-zero and left the unit in state 13, the mask loses the unit bits and a watch is queued
+  on the game thread (`runOnGameThread`, keyed by game id, unit type and id like the ethereal recount);
+- each game update the watch sets the mask from state 13 or Phasing SelfAura's `item_skillonequip` level and queues
+  itself again while state 13 holds; once the state is gone it gives the bits back (unless the item still phases)
+  and stops. A watch the session dropped with its game is replaced by the next cast;
+- Spectral Plate's own off (unequip, the tick with no level) leaves phasing on while state 13 holds; PD2's turns it
+  off until Blaze is cast again.
+
 Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls and its state 13/244 refresh,
 the skill-list removal (D2RCore's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
 
@@ -89,4 +114,4 @@ signature-only. Nothing in the save is involved: the fault is in the aura tick t
 
 `tests/game/core_rules_checks.py`, tag `core-rules-ir7`: `skill-on-equip` (Blackoak Shield's Chilling Armor SelfAura
 starts at 11 on equip, ticks with state chillingarmor, stops on unequip) and `phasing` (Spectral Plate: the player's mask
-`0x1c09` -> `0xc09`, back on unequip).
+`0x1c09` -> `0xc09`, back on unequip). Blaze's phasing has no game check yet.
