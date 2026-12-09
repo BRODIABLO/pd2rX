@@ -1,0 +1,8 @@
+[[change]]
+id = "mind-blast-progressive-state"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { state = "progressive_mindblast" }
+cells = { pgsv = "1" }
+why = "State 284 uses set function 1, which requires the progressive flag before it updates charges (BRODIABLO/Diablo#881)."
+verify = "On D2RLoader 1.4.1, learn Mind Blast on an Assassin and cast it outside town without a PlrSkills.cpp:143 assertion."
