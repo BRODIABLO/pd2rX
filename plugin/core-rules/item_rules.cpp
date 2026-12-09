@@ -57,11 +57,11 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size,
 	              "ormus rolls %u, strike rolls %u, crits %u, "
 	              "deadly strikes %u, equipped_eth changes %u, life steal cap checks %u (blocked %u), crushing blow rolls %u, "
-	              "crushing blows %u, curses %u, resisted %u, gated %u, skill on equip changes %u, ticks %u, phasing %u (blaze casts %u), "
+	              "crushing blows %u, curses %u, resisted %u, gated %u, skill on equip changes %u, ticks %u, phasing %u (blaze casts %u, client %u), "
 	              "charges replenished %u, map stacks refused %u, magic maps refused %u",
 	              g_rolls.load(), g_strikeRolls.load(), g_crits.load(), g_deadlyStrikes.load(), g_ethReads.load(),
 	              g_capChecks.load(), g_capBlocks.load(), g_blowRolls.load(), g_blows.load(),
-	              g_curses.load(), g_curseResisted.load(), g_curseGate.load(), g_equipCallbacks.load(), g_equipTicks.load(), g_phasing.load(), g_blazePhasing.load(),
+	              g_curses.load(), g_curseResisted.load(), g_curseGate.load(), g_equipCallbacks.load(), g_equipTicks.load(), g_phasing.load(), g_blazePhasing.load(), g_clientPhasing.load(),
 	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load());
 }
 

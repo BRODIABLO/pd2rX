@@ -33,7 +33,19 @@ merged ids (`item_skillonequip` 375, Phasing SelfAura 674, Armageddon SelfAura 6
   - off: the mask goes back (a player in some state keeps `0xc09`), and a third path call gets `0x80` (player) or
     `0x100` (monster), unless the unit has state 54.
   - `0x10345ed0` wraps a 1.13c state function and calls `0x10380c50` again when state 13 or 244 turns on or off.
-  The three 1.13c calls are reached through PD2's name resolver, so which D2Common functions they are is not known.
+  The three 1.13c calls are reached through PD2's name resolver. Its version tables (`0x1049b180`, `0x1049bf70`,
+  `0x1049b188`; the first entry is 1.13c's ordinal, negated) name them in PD2's own 1.13c `D2Common.dll` (sha256
+  `59fa5928…`), with D2MOO's names for the bodies:
+  - `#11164` stores `path+0x50`: `PATH_SetMoveTestCollisionMask`. The unit bit is `0x1000`, `COLLIDE_NO_PATH`;
+  - `#10647` sets the path type and its flags (`path+0x3c`, `+0x34`): `PATH_SetType`. 7 is `PATHTYPE_STRAIGHT` and 2
+    `PATHTYPE_TOWARD`, the default types D2 gives a player and a monster;
+  - `#11056` takes the unit's footprint off the room, stores `path+0x4c` and stamps it again:
+    `PATH_SetFootprintCollisionMask`. `0x80` is `COLLIDE_PLAYER` and `0x100` `COLLIDE_MONSTER`, the defaults.
+  The two other calls only reset a path to its defaults: the phasing is the move-test mask alone.
+- **The client phases too.** PD2 calls the phasing function from four places: srvdo 23 (`0x103aec60`), the server
+  timed-list wrapper (`0x10345ee0`), the item stat (`0x1036f6b0`), and `0x103753e0`, its wrapper over D2Client's
+  `#11093` call (`+0x2b29f`). There it sets the client unit's mask from states 13 and 244, so the client predicts the
+  same path the server walks.
 - **Blaze phases too (Season 14).** The wiki's Blaze entry (All Sorceress Skills, Season 14) gives Cannot be Frozen and
   Phasing while Blaze is active. Read from the same DLL with REA's Ghidra load, whose addresses are the patch table's
   (`docs/pd2/patch-table`); there the phasing function is `0x10380cc0` and the state wrapper `0x10345ee0`, the two
@@ -90,9 +102,12 @@ slot (the table entry, as other srvdo rules do) and watches the unit in place of
   itself again while state 13 holds; once the state is gone it gives the bits back (unless the item still phases)
   and stops. A watch the session dropped with its game is replaced by the next cast;
 - Spectral Plate's own off (unequip, the tick with no level) leaves phasing on while state 13 holds; PD2's turns it
-  off until Blaze is cast again.
+  off until Blaze is cast again;
+- the client's own player: once per frame (the SDK's frame callback, UI thread) its mask follows states 13 (`blaze`)
+  and 290 (`phasing`, PD2 244), as PD2's `0x103753e0` does. Without it the server mask alone left the player blocked on
+  screen in 2 of 3 walks into a frozen pack (slot check, 2026-12-09).
 
-Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls and its state 13/244 refresh,
+Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls (default resets), its state 13/244 refresh on other players' client units,
 the skill-list removal (D2RCore's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
 
 ## The loader 1.4.0 crash ([#3069](https://github.com/synpoox/pd2-resurrected/issues/3069))

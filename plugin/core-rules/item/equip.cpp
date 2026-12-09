@@ -4,6 +4,8 @@
 
 #include "phasing.h"
 
+#include <D2RLPlugin/overlay.h>
+
 #include <map>
 #include <mutex>
 
@@ -31,24 +33,27 @@ std::atomic<uint32_t> g_equipCallbacks {0};
 std::atomic<uint32_t> g_equipTicks {0};
 std::atomic<uint32_t> g_phasing {0};
 std::atomic<uint32_t> g_blazePhasing {0};  // casts that turned Blaze's phasing on
+std::atomic<uint32_t> g_clientPhasing {0};  // changes to the client's own player mask
 
 // PD2's 0x10380c50: while Phasing SelfAura is equipped or Blaze is active, the unit's path leaves out the unit
 // collision bits
-auto SetPhasing(Unit* unit, bool on) noexcept -> void {
+// True when the mask changed.
+auto SetPhasing(Unit* unit, bool on) noexcept -> bool {
 	using namespace d2r::rva;
 	uint8_t* path = At<uint8_t*>(unit, UnitPath);
 	const int32_t type = At<int32_t>(unit, UnitType);
 	if (path == nullptr || (type != UnitPlayer && type != UnitMonster)) {
-		return;
+		return false;
 	}
 	const uint32_t bits = type == UnitPlayer ? PhasingBitsPlayer : PhasingBitsMonster;
 	const uint32_t mask = At<uint32_t>(path, PathCollisionMask);
 	const uint32_t want = on ? mask & ~bits : mask | bits;
 	if (want == mask) {
-		return;
+		return false;
 	}
 	d2r::Engine<void (*)(uint8_t*, uint32_t) noexcept>(PathSetCollisionMask)(path, want);
 	++g_phasing;
+	return true;
 }
 
 // The key carries the game's id, not its pointer: a recount queued as a game ends can run after D2R freed it, and
@@ -157,6 +162,27 @@ auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 		SetPhasing(unit, PhasingFromItem(unit));  // nothing would turn it off
 	}
 	return result;
+}
+
+// The client's own player. The client predicts its player's path with that unit's own mask, so a server-only mask
+// leaves the player blocked on screen (game check, 2026-12-09). PD2 wraps D2Client's timed-list call (#11093 at
+// +0x2b29f) with 0x103753e0, which sets the client unit's mask from states 13 and 244 the way 0x10345ee0 does on the
+// server. D2R's client timed lists end in D2RCore too, so the port reads the client player's states once per frame
+// (the SDK's frame callback, UI thread) and sets its mask from Blaze's state or Phasing SelfAura's state (290, PD2
+// 244: Spectral Plate).
+// shortcut: the local player only, not other players' client units; upgrade when hosted games show other players
+// rubber-banding.
+void ClientPhasingFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
+	using namespace d2r::rva;
+	Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	if (player == nullptr) {
+		return;
+	}
+	const bool want = pd2::phasing::Wanted(HasState(player, pd2::phasing::StateBlaze),
+	                                       HasState(player, pd2::phasing::StatePhasing));
+	if (SetPhasing(player, want)) {
+		++g_clientPhasing;
+	}
 }
 
 // --- Zero-charge skills stay on the skill list (#1992) -------------------------------------------------------------
@@ -395,5 +421,16 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	}
 	plog::Info("blaze: phasing while Blaze is active %s", blaze ? "on" : "FAILED (srvdo table, game lookup or threads)");
 	rule(blaze, "blaze phasing", " FAILED (srvdo table, game lookup or threads)");
+	// The client player's mask follows its phasing states each frame (Blaze and Spectral Plate)
+	const D2RL::OverlayService* overlay = nullptr;
+	const D2RL::Overlay::CallbackRegistration frame {.structSize = D2RL::Overlay::CallbackRegistrationSize,
+	                                                 .phase = D2RL::Overlay::Phase::AfterGameUi,
+	                                                 .callback = ClientPhasingFrame};
+	D2RL::Overlay::CallbackHandle frameHandle = D2RL::Overlay::InvalidCallbackHandle;
+	const bool client = context->QueryService(&overlay) == D2RL::ServiceQueryResult::Success &&
+	                    D2RL::HasOverlayServiceField(overlay, D2RL::OverlayServiceRequiredSize) &&
+	                    overlay->registerFrameCallback(context, &frame, &frameHandle) == D2RL::Overlay::Result::Success;
+	plog::Info("phasing: client player follows its phasing states %s", client ? "on" : "FAILED (overlay frame callback)");
+	rule(client, "client phasing", " FAILED (overlay frame callback)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)

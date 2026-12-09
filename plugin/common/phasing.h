@@ -8,6 +8,7 @@
 namespace pd2::phasing {
 
 inline constexpr int32_t StateBlaze = 13;  // states.txt blaze, Blaze's aurastate (PD2 13)
+inline constexpr int32_t StatePhasing = 290;  // states.txt phasing, Phasing SelfAura's aurastate (PD2 244)
 
 // PD2's 0x103aec60 (srvdo 23): after a cast that returned non-zero, phasing goes on for a unit with a path. PD2 does it
 // for every srvdo 23 skill; the port only for a cast that left the unit in Blaze's state (the deviation row).
