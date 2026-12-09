@@ -58,6 +58,12 @@ class PrivilegedJobs(unittest.TestCase):
                     self.assertIn(TRUST, line, path.name)
                 elif "self-hosted" in line and path.name == "pd2rx-ci.yml":  # pd2rX's own CI (BRODIABLO/Diablo#845)
                     self.assertIn(PD2RX_TRUST, text, path.name)
+                elif "self-hosted" in line and path.name == "merge-on-green.yml":  # pd2rX's merge on green
+                    # workflow_run and issue_comment run the default branch's code, never the PR's: no checkout ref
+                    self.assertIn("github.repository == 'BRODIABLO/pd2rX' && (", text, path.name)
+                    self.assertNotRegex(text, r"(?m)^\s+ref:", path.name)
+                    self.assertNotIn("github.head_ref", text, path.name)
+                    self.assertNotRegex(text, r"(?m)^  (pull_request|push):", path.name)
                 elif "self-hosted" in line:
                     # release jobs: dispatch only, so a PR can never start them
                     self.assertNotRegex(text, r"(?m)^  (pull_request|push|workflow_run):", path.name)
