@@ -190,6 +190,11 @@ def check_table(path: str, theirs: bytes | None, ours: bytes | None, entries: li
     if header != their_header:
         report.fails.append(f"{path}: columns differ from PD2R's; pd2rX changes PD2R's tables row by row only (#839)")
         return
+    if Path(path).stem in NUMBERED_TABLES:  # row position is the id: every row stays where PD2R put it (#839)
+        for i, (row, old) in enumerate(zip(rows, their_rows)):
+            if row[0] != old[0]:
+                report.fails.append(f"{path} line {i + 2}: {header[0]}={row[0]!r} where PD2R has {old[0]!r}; "
+                                    f"pd2rX moves no rows in a numbered table (#839)")
     changed, removed = pair_rows(rows, their_rows)
     for old in removed:
         report.fails.append(f"{path}: PD2R's row {header[0]}={old[0]!r} removed or renamed; pd2rX removes no PD2R rows "
@@ -228,9 +233,12 @@ def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: 
         report.fails.append(f"{path}: PD2R's string id {sid} removed; pd2rX removes no PD2R strings (see pd2rx/README.md)")
     for sid, record in new_by_id.items():
         old = old_by_id.get(sid)
-        if old is None or old == record:
-            continue  # added ids fail in check_no_new_ids
         where = f"{path} string id {sid} ({record.get('Key')!r})"
+        if old is None:  # new to this file, even if the id exists in another strings file
+            report.fails.append(f"{where}: added; pd2rX adds no strings to PD2R's files (#839)")
+            continue
+        if old == record:
+            continue
         covering = [e for e in entries if matches(record, e["key"])]
         if not covering:
             report.fails.append(f"{where}: changed with no kind = \"string\" entry; {HOW}")

@@ -187,6 +187,21 @@ class CheckCustomizations(unittest.TestCase):
         self.write("files/data/global/excel/misc.txt", b"Name\tlevel\r\nhp2\t1\r\n")
         self.assertIn("row Name='hp1' removed", self.run_check().fails[0])
 
+    def test_moved_numbered_row_fails(self):
+        self.write(RUNES, table("r33\t69", "r01\t1"))  # same rows, swapped: their ids change
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn("pd2rX moves no rows in a numbered table", report.fails[0])
+
+    def test_string_added_to_a_file_fails_even_with_a_known_id(self):
+        self.write("files/data/local/lng/strings/levels.json", b"[]")
+        self.commit_tag("v1b")
+        self.git("tag", "-f", "v1")
+        self.write("files/data/local/lng/strings/levels.json", b'[{"id": 1, "Key": "r01"}]')  # id 1 is item-runes'
+        report = self.run_check()
+        self.assertEqual(report.code, 1)
+        self.assertIn("levels.json string id 1 ('r01'): added", report.fails[0])
+
     def test_removed_string_fails(self):
         self.write(STRINGS, b"[]")
         self.assertIn("string id 1 removed", self.run_check().fails[0])
