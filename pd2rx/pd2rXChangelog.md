@@ -16,6 +16,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Shadow Master stays in melee and keeps its target instead of fleeing or picking a new one.
 - Blaze gives Phasing while active, as in PD2 Season 14: walk through monsters.
 
 #### Changes
@@ -25,3 +26,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Interface
 
 - New hotkeys: Ctrl + right click identifies, Ctrl + Shift + right click drops, Alt + right click sends to the Cube, Shift + right click no longer stashes; the Cube fills from the bottom-right and Ctrl + click moves an equipped item into an open Cube.
+
+#### Fixes
+
+- Fixed a crash when casting Mind Blast.
