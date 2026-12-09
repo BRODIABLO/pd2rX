@@ -1,9 +1,11 @@
 """Tests for pd2rx/tools/check_changelog.py on a throwaway git repo. Run: python -m unittest discover -s pd2rx/tests"""
 
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -157,7 +159,9 @@ class CheckChangelog(unittest.TestCase):
         self.assertEqual(self.check()[0], 1)
 
     def test_main_without_base_passes(self):
-        self.assertEqual(cl.main(["--repo", str(self.repo)]), 0)
+        with mock.patch.dict(os.environ):  # CI pull requests set GITHUB_BASE_REF
+            os.environ.pop("GITHUB_BASE_REF", None)
+            self.assertEqual(cl.main(["--repo", str(self.repo)]), 0)
 
 
 if __name__ == "__main__":
