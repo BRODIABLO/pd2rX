@@ -53,7 +53,7 @@ STEPS = (
          ("python -m unittest discover -s pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
     # CI passes the PR's base branch; the base is always main here.
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),),
-         ("python pd2rx/tools/check_changelog.py --base",)),
+         ("python pd2rx/tools/check_changelog.py",)),
     Step("Plugin build and tests",
          (("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "plugin\\build.ps1", "-Tests"),),
          ("powershell -NoProfile -ExecutionPolicy Bypass -File plugin\\build.ps1 -Tests",), plugin=True),

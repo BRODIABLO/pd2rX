@@ -1,14 +1,17 @@
 #!/bin/sh
 # pd2rX pre-push gate (BRODIABLO/Diablo#869): runs pd2rx-ci's steps on the pushed range and refuses the push on a failure.
-# One-time setup, per clone and per worktree:  git config core.hooksPath pd2rx/hooks
-# Python: $PYTHON when set (a Python on an ASCII path with numpy, Pillow, PyYAML and the pinned ruff), else `py -3`.
+# One-time setup, once per clone (every worktree shares it):  git config core.hooksPath pd2rx/hooks
+# Python: $PYTHON when set (a Python on an ASCII path with numpy, Pillow, PyYAML and the pinned ruff), else the venv
+# C:\pd2rx-venv that ci_local.py tells you to create, else `py -3`.
 # Git feeds one line per pushed ref on stdin: <local ref> <local sha> <remote ref> <remote sha>.
 
 zero=0000000000000000000000000000000000000000
 root=$(git rev-parse --show-toplevel) || exit 1
 
 run_py() {
-    if [ -n "$PYTHON" ]; then "$PYTHON" "$@"; else py -3 "$@"; fi
+    if [ -n "$PYTHON" ]; then "$PYTHON" "$@"
+    elif [ -x "/c/pd2rx-venv/Scripts/python.exe" ]; then "/c/pd2rx-venv/Scripts/python.exe" "$@"
+    else py -3 "$@"; fi
 }
 
 while read -r local_ref local_sha remote_ref remote_sha; do

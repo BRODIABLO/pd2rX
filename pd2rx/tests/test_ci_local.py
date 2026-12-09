@@ -3,6 +3,7 @@
 import contextlib
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,19 @@ def path(*parts: str) -> str:
 def workflow_steps() -> list[dict]:
     workflow = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))
     return workflow["jobs"]["ci"]["steps"]
+
+
+COMMAND = re.compile(r"""(?<!["\w/.-])\b(?:python|ruff|powershell)\b[^;}\n]*""")
+
+
+def unnamed_run_steps(steps: list[dict]) -> list[dict]:
+    """Steps that have no `name` and are not a `uses:` step: ci_local cannot match them by name."""
+    return [s for s in steps if "name" not in s and "uses" not in s]
+
+
+def stray_commands(run: str, markers: tuple) -> list[str]:
+    """The command invocations in a step's `run` that none of the step's markers starts."""
+    return [c.strip() for c in COMMAND.findall(run) if not any(c.strip().startswith(m) for m in markers)]
 
 
 class StepsMatchWorkflow(unittest.TestCase):
@@ -52,6 +66,23 @@ class StepsMatchWorkflow(unittest.TestCase):
         for step in ci_local.STEPS:
             for marker in step.markers:
                 self.assertIn(marker, runs[step.name], f"{step.name}: the workflow no longer runs `{marker}`")
+
+    def test_every_unnamed_workflow_step_is_a_uses_step(self):
+        self.assertEqual(unnamed_run_steps(workflow_steps()), [])
+
+    def test_every_command_in_a_workflow_step_is_one_of_its_markers(self):
+        runs = {s["name"]: s.get("run", "") for s in self.named()}
+        for step in ci_local.STEPS:
+            self.assertEqual(stray_commands(runs[step.name], step.markers), [], f"{step.name}: the workflow runs a command ci_local lacks")
+
+    def test_an_unnamed_run_step_is_detected(self):
+        self.assertEqual(len(unnamed_run_steps(workflow_steps() + [{"run": "python x.py"}])), 1)
+
+    def test_an_extra_command_in_an_existing_step_is_detected(self):
+        runs = {s["name"]: s.get("run", "") for s in self.named()}
+        step = next(s for s in ci_local.STEPS if s.name == "Ruff")
+        extra = "python " + path("tools", "extra.py")
+        self.assertEqual(stray_commands(runs["Ruff"] + "\n" + extra + "\n", step.markers), [extra])
 
     def test_each_marker_is_one_of_the_commands(self):
         for step in ci_local.STEPS:

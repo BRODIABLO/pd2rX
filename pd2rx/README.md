@@ -98,8 +98,9 @@ so push what you have checked out.
 - A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3` and the `ruff` version `pd2rx-ci.yml` pins, on a path
   without accents: the install tool tests build a `.cmd` file from `sys.executable` and fail on an accented profile path.
   Make one outside the profile, for example `py -3 -m venv C:\pd2rx-venv`, then
-  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5`, and set
-  `PYTHON=C:\pd2rx-venv\Scripts\python.exe`. The hook uses `$PYTHON`, else `py -3`. ruff is never skipped: when it is
+  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5`, and either set
+  `PYTHON=C:\pd2rx-venv\Scripts\python.exe` or leave it unset: the hook uses `$PYTHON`, else `C:\pd2rx-venv\Scripts\python.exe`
+  when that file exists, else `py -3`. ruff is never skipped: when it is
   missing or off the pin, the gate fails and names the install command.
 - `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
   checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
