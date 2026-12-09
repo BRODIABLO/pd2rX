@@ -108,7 +108,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 

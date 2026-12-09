@@ -399,6 +399,177 @@ contains = ["Hovering Shadow Master or Shadow Warrior"]
 why = "Changelog fragment for the tooltip crash."
 verify = "The next release notes list it."
 
+# --- BRODIABLO/Diablo#857: core-ui hotkeys and Cube moves in Vincent's layout (decided in #834).
+
+[[change]]
+id = "hotkeys-layout"
+kind = "file"
+file = "plugin/core-ui/hotkeys.cpp"
+contains = ['const char* defaults[] = {"ctrl+shift+right", "off", "alt+right", "ctrl+right"};', "stash_affinity::SetStackCount(job.player, source.found, 0)", "PanelOpen(PanelStash), PanelOpen(PanelCube))", "if (noCr == Pd2rDefaultFile) {", "auto ShiftRightTakesFromStackTab() noexcept -> bool {", "const bool placed = toCube && pd2rx::cube_fill::PlaceBottomRight("]
+why = "Ctrl+right identifies (a tome's last charge too), Ctrl+Shift+right drops, Alt+right sends to a shut Cube from the bottom-right, the stash bind is off; PD2R's unedited core-ui-hotkeys.toml is rewritten with these defaults; Shift+right still takes out of a stack tab."
+verify = "Each bind works in game as inventory-hotkeys.md lists; a PD2R first-run core-ui-hotkeys.toml is rewritten on the next start."
+
+[[change]]
+id = "hotkeys-gate-cube-shut"
+kind = "file"
+file = "plugin/common/hotkey_gate.h"
+contains = ["constexpr auto Runs(Act act, bool stashOpen, bool cubeOpen) noexcept -> bool {"]
+why = "The Cube bind runs only with the Cube panel shut; with it open D2R's Ctrl + click moves into the Cube."
+verify = "plugin/build.ps1 -Tests runs hotkey_gate_check and it passes."
+
+[[change]]
+id = "hotkeys-gate-check"
+kind = "file"
+file = "plugin/tests/hotkey_gate_check.cpp"
+contains = ["cube bind, Cube open: D2R keeps the click"]
+why = "Host check of the Cube-shut rule."
+verify = "plugin/build.ps1 -Tests runs hotkey_gate_check and it passes."
+
+[[change]]
+id = "hotkeys-stack-count"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.h"
+contains = ["auto SetStackCount(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> D2RL::Items::Result;"]
+why = "The identify bind sets a tome's last charge to 0 through stash_affinity's native count write."
+verify = "core-ui builds."
+
+[[change]]
+id = "hotkeys-stack-count-impl"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
+contains = ["auto SetStackCount(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result {"]
+why = "The public wrapper over stash_affinity's SetQuantity."
+verify = "Ctrl+right with a one-charge Tome of Identify identifies the item and the tome shows 0 charges."
+
+[[change]]
+id = "cube-fill-rule"
+kind = "file"
+file = "plugin/common/cube_fill.h"
+contains = ["namespace pd2rx::cube_fill {", "auto PlaceBottomRight(Place&& place) -> bool {"]
+why = "The Cube fills from the bottom-right (RuffnecKk's Cube Quick Move), for D2R's own moves and the SDK's Alt+right move."
+verify = "plugin/build.ps1 -Tests runs cube_fill_check and it passes."
+
+[[change]]
+id = "cube-fill-check"
+kind = "file"
+file = "plugin/tests/cube_fill_check.cpp"
+contains = ['#include "cube_fill.h"']
+why = "Host check of the bottom-right fill."
+verify = "plugin/build.ps1 -Tests runs cube_fill_check and it passes."
+
+[[change]]
+id = "cube-fill-hook"
+kind = "file"
+file = "plugin/core-ui/cube_moves/cube_fill_hook.cpp"
+contains = ['PartReg g_part(35, "cubefill", Install, {}, State);']
+why = "core-ui hooks D2R's free-cell search so Cube moves land bottom-right."
+verify = "A 2x3 item Ctrl+clicked into an empty open Cube lands against its right and bottom edges; core-ui's status shows cubefill moved > 0."
+
+[[change]]
+id = "equipped-to-cube"
+kind = "file"
+file = "plugin/core-ui/cube_moves/equipped_to_cube.cpp"
+contains = ['PartReg g_part(36, "equipcube", Install, {}, State);']
+why = "Ctrl + left click on an equipped item with the Cube open moves it into the Cube (RuffnecKk's Equipped Item to Cube)."
+verify = "With the Cube open, Ctrl+left click on the equipped helm puts it in the Cube; core-ui's status shows equipcube moved 1."
+
+[[change]]
+id = "hotkeys-doc"
+kind = "file"
+file = "docs/features/inventory-hotkeys.md"
+contains = ["## Cube moves (pd2rX)", "| `identify` | Ctrl + right click |"]
+why = "The feature doc lists pd2rX's binds and Cube moves."
+verify = "The doc's table matches the defaults in hotkeys.cpp."
+
+[[change]]
+id = "hotkeys-drop-label"
+kind = "string"
+file = "files/data/local/lng/strings/ui.json"
+key = { id = 26800 }
+cells = { enUS = "Ctrl + Shift + Right Click to Drop", zhTW = "Ctrl + Shift + 右鍵點擊以丟下", deDE = "Mit STRG + Umschalt + Rechtsklick fallenlassen", esES = "Ctrl + Mayús + clic derecho para soltar", frFR = "Ctrl + Maj + clic droit pour lâcher", itIT = "Ctrl + Maiusc + pulsante destro del mouse per rilasciare", koKR = "Ctrl + Shift + 오른쪽 클릭으로 떨어뜨리기", plPL = "Ctrl + Shift + PPM, aby upuścić", esMX = "Ctrl + Mayús + clic derecho para soltar", jaJP = "CtrlとShiftを押しながら右クリックで捨てる", ptBR = "Ctrl + Shift + clique direito para largar", ruRU = "Бросить – Ctrl + Shift + правая кнопка мыши", zhCN = "Ctrl + Shift + 右键点击丢弃" }
+why = "The item tooltip's drop label names the new drop bind (Ctrl + right click now identifies)."
+verify = "Hovering an inventory item with no other panel open shows Ctrl + Shift + Right Click to Drop."
+
+[[change]]
+id = "hotkeys-take-shift-right"
+kind = "file"
+file = "plugin/core-ui/hotkeys.h"
+contains = ["auto ShiftRightTakesFromStackTab() noexcept -> bool;"]
+why = "With the stash bind off, Shift+right on a stack-tab cell still takes up to 50 out (#2180)."
+verify = "Shift+right on a Runes tab cell with the stash bind off takes runes into the inventory."
+
+[[change]]
+id = "hotkeys-take-shift-right-caller"
+kind = "file"
+file = "plugin/core-ui/pad_binds.cpp"
+contains = ["hotkeys::ShiftRightTakesFromStackTab() &&"]
+why = "The stack-tab take-out asks hotkeys whether Shift+right is its."
+verify = "core-ui builds."
+
+[[change]]
+id = "equip-cube-rule"
+kind = "file"
+file = "plugin/common/equip_cube.h"
+contains = ["namespace pd2rx::equip_cube {"]
+why = "Equipped Item to Cube's rules (body slots, Ctrl alone with the padlock off, the 0x54 to 0x58 rewrite), host-checked."
+verify = "plugin/build.ps1 -Tests runs equip_cube_check and it passes."
+
+[[change]]
+id = "equip-cube-check"
+kind = "file"
+file = "plugin/tests/equip_cube_check.cpp"
+contains = ['#include "equip_cube.h"']
+why = "Host check of Equipped Item to Cube's rules."
+verify = "plugin/build.ps1 -Tests runs equip_cube_check and it passes."
+
+[[change]]
+id = "hotkeys-changelog"
+kind = "file"
+file = "changelog.d/857-hotkeys-cube.md"
+contains = ["Ctrl + right click identifies"]
+why = "Changelog fragment for the new hotkeys and Cube moves."
+verify = "The next release notes list it."
+
+[[change]]
+id = "hotkeys-doc-deviations"
+kind = "file"
+file = "docs/deviations/06-engine-not-yet.md"
+contains = ["pd2rX's layout (BRODIABLO/Diablo#857), not PD2's"]
+why = "The deviations table names pd2rX's binds."
+verify = "The row matches inventory-hotkeys.md."
+
+[[change]]
+id = "hotkeys-doc-lock"
+kind = "file"
+file = "docs/features/inventory-lock.md"
+contains = ["Our own stash and Cube hotkeys (pd2rX: Cube on Alt+right-click, stash off)"]
+why = "The padlock doc names pd2rX's binds and the equipped-to-Cube refusal."
+verify = "Matches inventory-hotkeys.md."
+
+[[change]]
+id = "hotkeys-doc-affinity"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ["the stash hotkey (off by default in pd2rX) sends a homed item", "(the watch, the stash hotkey)"]
+why = "Stash affinity no longer names Shift+right as the stash bind."
+verify = "Matches inventory-hotkeys.md."
+
+[[change]]
+id = "hotkeys-doc-controller"
+kind = "file"
+file = "docs/controller.md"
+contains = ["the same path as the Cube hotkey (#2899)"]
+why = "The pad's Cube chord no longer names Ctrl+Shift+right."
+verify = "Matches inventory-hotkeys.md."
+
+[[change]]
+id = "cube-moves-sources"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-ui/cube_moves/*.cpp"]
+why = "core-ui builds the Cube move hooks from their own feature folder (layout rule 6)."
+verify = "plugin/build.ps1 builds core-ui and its status lists cubefill and equipcube."
+
 # --- pd2rX PR #8: two client charge-missile asserts (Missile.cpp:413 and :194).
 
 [[change]]
