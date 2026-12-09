@@ -91,6 +91,13 @@ class PluginSelection(unittest.TestCase):
         self.assertTrue(ci_local.plugin_needed([], full=True))
 
 
+class GitHookEnvironment(unittest.TestCase):
+    def test_variables_that_name_the_pushed_repository_are_removed(self):
+        env = {"GIT_DIR": ".", "GIT_INDEX_FILE": "x", "GIT_PREFIX": "", "PATH": "p", "GIT_EXEC_PATH": "e"}
+        ci_local.scrub_git_env(env)
+        self.assertEqual(env, {"PATH": "p", "GIT_EXEC_PATH": "e"})
+
+
 class RunSteps(unittest.TestCase):
     def runner(self, failing=None):
         self.calls = []

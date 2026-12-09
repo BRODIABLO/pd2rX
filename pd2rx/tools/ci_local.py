@@ -60,6 +60,18 @@ STEPS = (
 )
 
 
+# git exports these to a hook so its own helpers find the pushed repository; here they would point every other
+# repository (the toolkit, the tests' throwaway repos) at this one
+GIT_LOCATORS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH", "GIT_NAMESPACE")
+
+
+def scrub_git_env(env) -> None:
+    """Remove the variables a git hook inherits that name the repository being pushed."""
+    for name in GIT_LOCATORS:
+        env.pop(name, None)
+
+
 def git(repo: Path, *args: str, check: bool = True) -> str:
     result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8")
     if check and result.returncode:
@@ -180,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", help="the remote's current commit for the pushed ref (zeros: a new branch)")
     parser.add_argument("--head", default="HEAD", help="the commit being pushed")
     args = parser.parse_args(argv)
+    scrub_git_env(os.environ)
     for stream in (sys.stdout, sys.stderr):  # a step's output may hold characters the console code page lacks
         stream.reconfigure(errors="replace")
     try:
