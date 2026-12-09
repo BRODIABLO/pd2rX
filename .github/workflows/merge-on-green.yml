@@ -85,7 +85,7 @@ jobs:
           CI_HEAD: ${{ github.event.workflow_run.head_sha }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $view = gh pr view $env:PR --repo $env:REPO --json labels,state,headRefOid,statusCheckRollup
+          $view = gh pr view $env:PR --repo $env:REPO --json labels,state,headRefOid,headRefName,statusCheckRollup
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the pull request.' }
           $info = ($view -join "`n") | ConvertFrom-Json
           $lines = gh api "repos/$env:REPO/issues/$env:PR/comments" --paginate --jq '.[] | {body, login: .user.login, created_at}'
@@ -123,16 +123,20 @@ jobs:
           $action, $detail = "$decision".Split(' ', 2)
           "action=$action" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
           "head=$detail" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          # a PD2R sync keeps PD2R's history: a squash would make every later sync conflict again (pd2rx/README.md)
+          $method = if ("$($info.headRefName)".StartsWith('sync/pd2r-')) { 'merge' } else { 'squash' }
+          "method=$method" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
 
-      - name: Squash-merge
+      - name: Merge
         if: steps.decide.outputs.action == 'merge'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
           HEAD_SHA: ${{ steps.decide.outputs.head }}
+          METHOD: ${{ steps.decide.outputs.method }}
         run: |
           # merge_on_green.py merges, then dispatches CI on main; a failed dispatch is a
           # warning and a step summary line, not a failed job.
-          py -3 -B pd2rx/tools/merge_on_green.py merge $env:REPO $env:PR $env:HEAD_SHA
+          py -3 -B pd2rx/tools/merge_on_green.py merge $env:REPO $env:PR $env:HEAD_SHA $env:METHOD
           if ($LASTEXITCODE -ne 0) { throw 'gh pr merge refused.' }

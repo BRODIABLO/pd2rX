@@ -1,0 +1,46 @@
+name: upstream-sync
+
+# Merges PD2R's `next` into pd2rX once a day (Diablo ADR 0011, amended 2026-12-09); pd2rx/tools/upstream_sync.py
+# does the work and its docstring has the steps. It pushes with PD2RX_SYNC_TOKEN, Vincent's fine-grained token
+# (Contents, Pull requests, Issues and Workflows read and write on this repository): GITHUB_TOKEN can push no PD2R
+# change to .github/workflows, and a PR it opens starts no pd2rx-ci run. The token's marker comment on a clean sync
+# is the owner's marker merge-on-green.yml reads.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'BRODIABLO/pd2rX'
+    runs-on: [self-hosted, windows, pd2rx]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Token
+        env:
+          TOKEN: ${{ secrets.PD2RX_SYNC_TOKEN }}
+        run: if (-not $env:TOKEN) { throw "the PD2RX_SYNC_TOKEN secret is not set (see this workflow's header)" }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.PD2RX_SYNC_TOKEN }}
+
+      - name: Sync
+        env:
+          GH_TOKEN: ${{ secrets.PD2RX_SYNC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          py -3 -B pd2rx/tools/upstream_sync.py
+          if ($LASTEXITCODE) { throw "upstream_sync.py failed" }
