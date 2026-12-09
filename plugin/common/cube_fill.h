@@ -1,6 +1,6 @@
-// pd2rX (BRODIABLO/Diablo#857): the Cube fills from the bottom-right, as RuffnecKk's Cube Quick Move did. No engine types,
-// so a host check covers it (plugin/tests/cube_fill_check.cpp). core-ui's cube_fill_hook.cpp asks it for the cell once D2R's
-// own free-cell search has found room in the Cube.
+// core-ui: pd2rX (BRODIABLO/Diablo#857): the Cube fills from the bottom-right, as RuffnecKk's Cube Quick Move did. No engine
+// types, so a host check covers it (plugin/tests/cube_fill_check.cpp). cube_moves/cube_fill_hook.cpp asks it for the cell once
+// D2R's own free-cell search has found room in the Cube; hotkeys.cpp places its Alt + right click move with it.
 #pragma once
 
 #include <cstddef>

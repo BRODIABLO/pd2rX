@@ -1,5 +1,5 @@
-// pd2rX (BRODIABLO/Diablo#857): Equipped Item to Cube's rules, with no engine types so a host check covers them
-// (plugin/tests/equip_cube_check.cpp). core-ui's equipped_to_cube.cpp hooks D2R with them.
+// core-ui: pd2rX (BRODIABLO/Diablo#857): Equipped Item to Cube's rules, with no engine types so a host check covers them
+// (plugin/tests/equip_cube_check.cpp). cube_moves/equipped_to_cube.cpp hooks D2R with them.
 #pragma once
 
 #include <cstdint>

@@ -12,9 +12,9 @@
 //   the hook's move runs, the sender rewrites it as the equipped transfer (0x58: item, self 0xffffffff, body slot, page,
 //   placement), so the server takes the item off the body slot and puts it in the Cube.
 // Any other click, or a failed move, is D2R's own.
-#include "../core-events/part_registry.h"
+#include "../../core-events/part_registry.h"
 #include "equip_cube.h"
-#include "inventory_lock.h"
+#include "../inventory_lock.h"
 
 #include "log.h"
 #include "pd2_engine.h"

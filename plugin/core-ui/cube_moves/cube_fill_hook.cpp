@@ -10,7 +10,7 @@
 // The donor limited the change to the 27 call sites that can pass the Cube page; the other callers never pass page 3, so
 // the page test alone gives the same result without a list of fixed addresses.
 // No SDK service reaches item placement, hence the hook.
-#include "../core-events/part_registry.h"
+#include "../../core-events/part_registry.h"
 #include "cube_fill.h"
 
 #include "log.h"

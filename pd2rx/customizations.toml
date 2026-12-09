@@ -460,7 +460,7 @@ verify = "plugin/build.ps1 -Tests runs cube_fill_check and it passes."
 [[change]]
 id = "cube-fill-hook"
 kind = "file"
-file = "plugin/core-ui/cube_fill_hook.cpp"
+file = "plugin/core-ui/cube_moves/cube_fill_hook.cpp"
 contains = ['PartReg g_part(35, "cubefill", Install, {}, State);']
 why = "core-ui hooks D2R's free-cell search so Cube moves land bottom-right."
 verify = "A 2x3 item Ctrl+clicked into an empty open Cube lands against its right and bottom edges; core-ui's status shows cubefill moved > 0."
@@ -468,7 +468,7 @@ verify = "A 2x3 item Ctrl+clicked into an empty open Cube lands against its righ
 [[change]]
 id = "equipped-to-cube"
 kind = "file"
-file = "plugin/core-ui/equipped_to_cube.cpp"
+file = "plugin/core-ui/cube_moves/equipped_to_cube.cpp"
 contains = ['PartReg g_part(36, "equipcube", Install, {}, State);']
 why = "Ctrl + left click on an equipped item with the Cube open moves it into the Cube (RuffnecKk's Equipped Item to Cube)."
 verify = "With the Cube open, Ctrl+left click on the equipped helm puts it in the Cube; core-ui's status shows equipcube moved 1."
@@ -561,6 +561,14 @@ file = "docs/controller.md"
 contains = ["the same path as the Cube hotkey (#2899)"]
 why = "The pad's Cube chord no longer names Ctrl+Shift+right."
 verify = "Matches inventory-hotkeys.md."
+
+[[change]]
+id = "cube-moves-sources"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-ui/cube_moves/*.cpp"]
+why = "core-ui builds the Cube move hooks from their own feature folder (layout rule 6)."
+verify = "plugin/build.ps1 builds core-ui and its status lists cubefill and equipcube."
 
 # --- pd2rX PR #8: two client charge-missile asserts (Missile.cpp:413 and :194).
 
