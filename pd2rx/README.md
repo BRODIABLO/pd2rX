@@ -80,8 +80,9 @@ or with `--full`. The run stops at the first failing step and prints its name an
 their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The workflow's runner setup
 (Environment, Pin the toolkit, Python packages) is replaced by checks in `ci_local.py` that fail with the fix.
 
-**One-time setup.** `core.hooksPath` is a repository setting, so set it once in the clone, and in each lane worktree
-before its first push (set it in the worktree you push from, the safe way):
+**One-time setup.** `core.hooksPath` lives in the repository's shared config, so one `git config` in the pd2rX clone
+covers the main checkout and every lane worktree, present and future (a relative path is read from each worktree's root).
+A lane checks it with `git config core.hooksPath` and sets it when empty:
 
 ```
 git config core.hooksPath pd2rx/hooks
