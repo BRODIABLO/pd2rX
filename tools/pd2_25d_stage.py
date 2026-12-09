@@ -363,7 +363,7 @@ def exact_scale(ws, least, floor_alb):
     (vs_models_v.bin: `mul r0.x, v0.w, l(13.0)`, `exp r0.x, r0.x`, `mul r0.xyz, r0.xxxx, v0.xyz`) scales the snorm16
     position by exp2(13 w) and never reads VertexScale. MXL rounds w to the nearest step, so a model came out up to
     1.4e-4 too small or large about its origin: a 16-cell floor chunk (160 units) 0.009 units short of the next, a dark
-    line along every chunk border (HDKit decodes VertexScale, so it never showed). Here the scale is a w step, the first
+    line along every chunk border (AssetKit decodes VertexScale, so it never showed). Here the scale is a w step, the first
     at or over the model's largest coordinate at which its largest grid coordinate (a multiple of TILE: a chunk's far
     border) does not decode short, so chunks meet or overlap by a hair. Every floor model (albedo `floor_alb` in its
     name) that fits in `least` (one chunk) takes that one step, so a cell border two atlas bands of one chunk share

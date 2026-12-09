@@ -9,3 +9,6 @@
 
 # The frozen remaster plans are compared byte for byte (#2922).
 /tools/data/pd2_art/** -text
+
+# The authored monsters' monster.json is hashed in their manifest.json: keep its bytes on every checkout.
+/art/monsters/*/monster.json -text

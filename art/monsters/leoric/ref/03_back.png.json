@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25735-02dd-7823-81fe-3882e07a20ed",
+ "prompt": "Revision of the init image. Owner's note: the greatsword's grip (handle) is slightly too large: make the leather-wrapped grip about 30 percent shorter and slightly thinner, so it reads as a two-handed grip in proportion to the king's hand, with the pommel just above his fist. Keep the blade, crossguard and pommel exactly as they are. Change nothing else at all: same view, pose, framing, character, colours, lighting and flat plain light grey background, no text. The second image is the front view, for the sword's design.",
+ "refs": [
+  "<work>/concept_v2/back.png",
+  "<work>/concept_v2/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "e30c8aaf1384dd9bfeac3767e931a0b7d18620f62fd238a453f06c2b95da1e7b"
+}

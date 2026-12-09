@@ -106,7 +106,7 @@ class SequenceStates(unittest.TestCase):
         banks = {"dopplezon_strafe": "hd/character/enemy/roguehire/roguehire_state_machine.json"}
         for bow in ("long_bow", "short_battle_bow"):
             banks[bow] = f"hd/items/weapon/bow/{bow}/{bow}_navi_state_machine.json"
-        # Pin the HDKit output verified against the client missile events. A single-shot bank or a
+        # Pin the AssetKit output verified against the client missile events. A single-shot bank or a
         # retimed release would otherwise still satisfy the table and binding assertions.
         digests = {
             "dopplezon_strafe": "14941c5b76ceea7b3b8675fc5c67ee5b8df98004e42368463299bd787183c29f",

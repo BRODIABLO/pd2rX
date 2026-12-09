@@ -81,4 +81,4 @@ auto InstallLevelXp(const D2RL::PluginContext* context, char* report, size_t rep
 	return on;
 }
 
-PD2R_RULE(InstallLevelXp, 520)
+PD2R_RULE(InstallLevelXp, 530)

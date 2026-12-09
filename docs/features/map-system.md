@@ -85,6 +85,10 @@ Lieutenant of Sin (`megademonboss`, m06 Phlegethon's boss; [#1871](https://githu
 
 Map affixes are PD2's rows in `magicprefix.txt` and `magicsuffix.txt`, in PD2's tier bands ([#1305](https://github.com/synpoox/pd2-resurrected/issues/1305), [#1309-#1313](https://github.com/synpoox/pd2-resurrected/issues/1309); `docs/features/map-affixes.md`); only the Splashing rows stay neutral. The recipes are in `docs/features/map-recipes.md`.
 
+### Immunity lines ([#3122](https://github.com/synpoox/pd2-resurrected/issues/3122))
+
+Each map item's tooltip has its own `MapTier<code>` string: the tier line, then the highest base Hell resist of 100+ per damage type over its levels' pools and bosses. `tools/map_immunities.py` writes it (its docstring says what counts); run it after changing those monsters, levels or boss tables.
+
 ## Scope
 
 In: the tiered maps (map tiers 1-3), dungeons and unique maps; their affixes and uniques; the map recipes; the map stats

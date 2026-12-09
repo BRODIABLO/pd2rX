@@ -67,7 +67,7 @@ instead: Torajan Jungle has 97, so the second session gets the remaining 37.
 |---|---|
 | Frozen plan (git) | `tools/data/pd2_art/<plan>.plan.json`, made from `<plan>.spec.json` (batches, maps, prompts) and `<plan>.tiles.tsv` |
 | Request | `$env:PD2R_ART_STORE\requests\<2 hex>\<key>\`: `guide.png`, `mask.png`, `prompt.txt`, `request.json` (sheet, slots with tile key and guide box), `result.json` after import |
-| Raw sheet | `$env:PD2R_ART_STORE\objects\sha256\<2 hex>\<sha>` (toolkit `hdkit.store`), untouched |
+| Raw sheet | `$env:PD2R_ART_STORE\objects\sha256\<2 hex>\<sha>` (toolkit `assetkit.store`), untouched |
 | Ledger | `$env:PD2R_ART_STORE\ledger.jsonl`: one line per import and per limit reading |
 | Batch status | `$env:PD2R_ART_STORE\plans\<plan>\<batch>\status.json`, rewritten by each `guide` run |
 

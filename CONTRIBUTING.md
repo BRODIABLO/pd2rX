@@ -108,8 +108,9 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ## Pull requests
 
 - Branch from and target the repository's default branch (the development branch, `default_branch` in `.d2r-project.toml`). It is `main` until the next/main cutover ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)); after it, `next` is the default and `main` takes only release and hotfix promotions.
-- The PR body opens with `Closes #<n>` (or `Part of #<n>`); open an issue first if there is none.
-- Add `changelog.d/<issue>-<slug>.md`, one plain sentence, for anything a player would notice. Never edit `CHANGELOG.md`.
+- Open an issue first (or name an existing one). The PR body opens with `Closes #<issue>` (or `Part of #<issue>`).
+- Add `changelog.d/<issue>-<slug>.md` (the issue number, not the PR number), one plain sentence under ~100 characters with no @mentions, for anything a player would notice. Never edit `CHANGELOG.md`.
+- Findings from one game check go in one PR.
 - Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally.
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
 

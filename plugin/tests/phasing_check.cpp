@@ -24,10 +24,14 @@ int main() {
 	CHECK("Spectral Plate off during Blaze: stays on", ph::Wanted(true, false));
 	CHECK("neither: off", !ph::Wanted(false, false));
 
-	CHECK("a watch that ran this frame is live", !ph::WatchIsStale(100, 100));
-	CHECK("a watch that ran a second ago is live", !ph::WatchIsStale(100, 125));
-	CHECK("a watch silent for more than a second is stale", ph::WatchIsStale(100, 126));
-	CHECK("a watch from a later frame (an older game) is stale", ph::WatchIsStale(500, 10));
+	CHECK("a watch that ran this frame is live", !ph::WatchIsStale(1, 100, 1, 100));
+	CHECK("a watch that ran a second ago is live", !ph::WatchIsStale(1, 100, 1, 125));
+	CHECK("a watch silent for more than a second is stale", ph::WatchIsStale(1, 100, 1, 126));
+	CHECK("a watch from a later frame (an older game) is stale", ph::WatchIsStale(1, 500, 1, 10));
+	CHECK("a watch from another game is stale, even at a near frame", ph::WatchIsStale(1, 100, 2, 101));
+
+	CHECK("watch not queued, no item: phasing goes back", !ph::AfterQueueFailure(false));
+	CHECK("watch not queued, Spectral Plate worn: stays on", ph::AfterQueueFailure(true));
 
 	std::printf("%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;

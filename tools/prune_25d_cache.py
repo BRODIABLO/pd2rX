@@ -1,15 +1,21 @@
 """Inventory the shared 2.5D cache (PD2R_25D_CACHE) and, only with --delete, remove what nothing uses (#2506).
 
-    py -3 tools/prune_25d_cache.py --game D2R_DIR [--cache DIR] [--checkout DIR ...] --slots DIR [--delete]
+    py -3 tools/prune_25d_cache.py --game D2R_DIR [--cache DIR] [--checkout DIR ...] [--slots DIR] [--delete | --auto]
+
+--toolkit with the pinned toolkit worktree also needs MODKIT_CASCLIB (the main toolkit's
+build/CascLib/Release/CascLib.dll): the pinned one has no built CascLib, so no checkout's keys can be computed (#3032).
+--auto (the end of tools/install.ps1): under FREE_TRIGGER free it starts a --delete run in the background and returns;
+its output goes to CACHE/prune.log.
 
 A dry run by default: it prints what is live, what is orphaned and the bytes a delete would free (a file hard-linked
 from outside the orphans frees nothing). Live, so never deleted:
 - CACHE/installed/<key> trees a directory junction points at (every Slot*/mods under --slots, --game's mods, each slot
   of the testing config (MODKIT_TESTING_CONFIG, with --toolkit) and every checkout's files/data are scanned without
-  entering a junction; a junction leading outside the cache is scanned at its target), and the newest
-  KEEP_INSTALLED trees whatever points at them (prune_installed's policy: a slot at a path not scanned keeps its tree);
-- the installed key and every map step entry (stage 1x, upscale, art, stage 4x, light) of each checkout's own
-  tools/pd2_25d_install.py on its own files/data, with and without PD2R_25D_FINE_KEYS (default: every git worktree);
+  entering a junction; a junction leading outside the cache is scanned at its target), the newest KEEP_INSTALLED trees
+  no junction points at, and the tree link_maps would link next (the newest manifest);
+- on every D2R build among --game, MODKIT_GAME and the slots (their keys differ, #3032): the installed key and every
+  map step entry (stage 1x, upscale, art, stage 4x, light) of each checkout's own tools/pd2_25d_install.py on its own
+  files/data, with and without PD2R_25D_FINE_KEYS (default: every git worktree);
 - the entries the art tools read whatever their key (#3015): per map the export pd2_art_gen.export_of() picks (the newest
   by .done, so it may belong to no checkout's key) and the upscale entries holding that export's atlases;
 - anything changed in the last --min-age hours, and a <key>.<pid>.tmp whose process runs. A separate clone (not a git
@@ -17,9 +23,10 @@ from outside the orphans frees nothing). Live, so never deleted:
 - every upscale step entry (out/upscale.json, no out/art.json), whatever its key (#3090): GPU upscales are off, so an
   upscale entry is never made again.
 Never touched: the Real-ESRGAN tile cache (esrgan/objects, esrgan/tiles), the tool downloads and devices.json.
---delete refuses while any 2.5D build runs (checked again every CHECK_EVERY removals), while the process list cannot be
-read, while any checkout's keys could not be computed, or while a checkout with maps has keys that match no entry
-(its key code drifted from the entries'); each orphan is renamed to
+--delete waits while any 2.5D build runs or the process list cannot be read (checked again every CHECK_EVERY removals;
+after the build it takes a new inventory; --wait minutes at most). A checkout whose keys could not be computed, or match
+no entry (key drift), is skipped when it is stale (its HEAD lacks origin/next's last pd2_25d_*.py commit); one that is
+not stale, or no checkout with usable keys, stops --delete. Each orphan is renamed to
 <name>.del first (whole or not at all for a reader) and removed without entering a junction. The file name has no
 pd2_25d_ prefix on purpose: the installed tree's key hashes every pd2_25d_*.py.
 """
@@ -28,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +44,9 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 CHECK_EVERY = 50   # --delete looks for a starting build again after this many removals
+KEEP_INSTALLED = 2   # unlinked installed trees kept (#3032), ~11 GB each
+FREE_TRIGGER = 150 * 2**30   # --auto prunes only under this
+POLL = 60   # seconds between looks for the end of a build
 sys.path.insert(0, str(TOOLS))
 import hashlib  # noqa: E402
 import pd2_25d_install as I  # noqa: E402
@@ -98,6 +109,15 @@ def checkouts(repo: Path) -> list:
     r = subprocess.run(["git", "-C", str(repo), "worktree", "list", "--porcelain"], capture_output=True, text=True, check=True)
     trees = [Path(ln[len("worktree "):]) for ln in r.stdout.splitlines() if ln.startswith("worktree ")]
     return [t for t in trees if (t / "tools/pd2_25d_install.py").is_file()]
+
+
+def stale(trees: list, repo: Path) -> list:
+    """Those of TREES whose HEAD lacks the last origin/next commit that changed a pd2_25d_*.py. When git cannot say,
+    a tree is not stale."""
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, text=True)
+    last = git("-C", str(repo), "log", "-1", "--format=%H", "origin/next", "--", "tools/pd2_25d_*.py").stdout.strip()
+    return [t for t in trees if last and git("-C", str(t), "merge-base", "--is-ancestor", last, "HEAD").returncode == 1]
 
 
 def live_keys(trees: list, game: Path, toolkit: Path | None, cache: Path) -> tuple:
@@ -198,11 +218,22 @@ def running_builds() -> list:
     processes whose command line it may read (another user's elevated process can hide one). Fails closed: a query
     that fails or lists no command line at all -> a one-item list that says so."""
     r = subprocess.run(["powershell", "-NoProfile", "-Command",
-                        "Get-CimInstance Win32_Process | ForEach-Object { $_.CommandLine }"], capture_output=True, text=True)
+                        "Get-CimInstance Win32_Process | Where-Object CommandLine | ForEach-Object { $_.Name + ' ' + $_.CommandLine }"],
+                       capture_output=True, text=True)
     lines = [c for c in r.stdout.splitlines() if c.strip()]
     if r.returncode or not lines:
         return [f"the process list could not be read (exit {r.returncode})"]
-    return [c for c in lines if "pd2_25d_" in c and "prune_25d_cache" not in c]
+    # only Python runs a build: a shell, editor or search naming a tool is none; nor is its test or another prune
+    return [c for c in lines if c.lower().startswith("py") and re.search(r"(?<!test_)pd2_25d_", c) and "prune_25d" not in c]
+
+
+def wait_for_builds(deadline: float) -> bool:
+    """True once no 2.5D build runs; False at DEADLINE."""
+    while time.time() < deadline:
+        time.sleep(POLL)
+        if not running_builds():
+            return True
+    return False
 
 
 def config_slots(toolkit: Path | None) -> list:
@@ -224,6 +255,28 @@ def config_slots(toolkit: Path | None) -> list:
         return []
 
 
+def games_of(game: Path, slots: list) -> list:
+    """GAME, then one folder of each other D2R build among MODKIT_GAME and the slots: the keys differ per build, and an
+    entry any of them reads stays (#3032)."""
+    found = {}
+    env = os.environ.get("MODKIT_GAME")
+    for g in [game, *([Path(env)] if env else []), *(m.parent for m in slots)]:
+        info = g / ".build.info"
+        if g == game or info.is_file():
+            found.setdefault(info.read_bytes() if info.is_file() else b"", g)
+    return list(found.values())
+
+
+def all_live_keys(trees: list, games: list, toolkit: Path | None, cache: Path) -> tuple:
+    """live_keys() over GAMES: the union of the keys; a checkout failed only if it has no usable keys on any of them."""
+    keys, failed = set(), None
+    for g in games:
+        got, bad = live_keys(trees, g, toolkit, cache)
+        keys |= got
+        failed = bad if failed is None else {t: e for t, e in failed.items() if t in bad}
+    return keys, failed
+
+
 def candidates(cache: Path) -> list:
     """(kind, path) of everything this may remove: map step entries, installed trees, their .tmp/.del leftovers and
     the upscale's temporary folders."""
@@ -236,17 +289,26 @@ def candidates(cache: Path) -> list:
     return out
 
 
-def newest_installed(cache: Path) -> set:
-    """The names of the newest I.KEEP_INSTALLED trees of CACHE/installed (by mtime, as prune_installed keeps them)."""
+def under(p: Path, linked: set) -> bool:
+    """Whether a junction target of LINKED is P or inside it."""
+    real = os.path.normcase(os.path.realpath(p))
+    return any(t == real or t.startswith(real + os.sep) for t in linked)
+
+
+def newest_installed(cache: Path, linked: set = frozenset()) -> set:
+    """The names of the newest KEEP_INSTALLED trees of CACHE/installed no junction of LINKED points into (by mtime: a
+    use touches its tree), and of the one with the newest manifest (link_maps links that one next)."""
     root = cache / "installed"
     trees = [o for o in root.iterdir() if o.is_dir() and "." not in o.name] if root.is_dir() else []
-    return {o.name for o in sorted(trees, key=lambda o: o.stat().st_mtime)[max(0, len(trees) - I.KEEP_INSTALLED):]}
+    free = sorted((o for o in trees if not under(o, linked)), key=lambda o: o.stat().st_mtime)
+    done = [o for o in trees if (o / I.MANIFEST).is_file()]
+    nxt = [max(done, key=lambda o: (o / I.MANIFEST).stat().st_mtime)] if done else []
+    return {o.name for o in free[max(0, len(free) - KEEP_INSTALLED):] + nxt}
 
 
 def is_live(kind: str, p: Path, keys: set, linked: set, now: float, min_age: float, newest: set = frozenset()) -> str:
     """Why P stays ('' when it is orphaned)."""
-    if any(t == os.path.normcase(os.path.realpath(p)) or t.startswith(os.path.normcase(os.path.realpath(p)) + os.sep)
-           for t in linked):
+    if under(p, linked):
         return "junction"
     name = p.name
     if name.endswith(".tmp") and name.count(".") >= 2 and name.split(".")[1].isdigit() and I.pid_running(int(name.split(".")[1])):
@@ -305,30 +367,73 @@ def remove(p: Path):
     shutil.rmtree(gone, onexc=I.writable)
 
 
+def start_auto(cache: Path, argv: list) -> int:
+    """--auto: under FREE_TRIGGER free, one background --delete run with the same arguments (the caller never waits)."""
+    if not cache.is_dir() or shutil.disk_usage(cache).free >= FREE_TRIGGER:
+        return 0
+    pid = cache / "prune.pid"
+    try:
+        if I.pid_running(int(pid.read_text("utf-8"))):
+            return 0
+    except (OSError, ValueError):
+        pass
+    with open(cache / "prune.log", "w", encoding="utf-8") as log:
+        child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *(x for x in argv if x != "--auto"), "--delete"],
+                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, cwd=cache,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    pid.write_text(str(child.pid), encoding="utf-8")
+    print(f"2.5D cache: under {FREE_TRIGGER >> 30} GiB free, pruning in the background -> {cache / 'prune.log'}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--game", required=True, help="a D2R folder (its .build.info and CASC are read, never written)")
     ap.add_argument("--cache", default=I.default_cache())
-    ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
+    ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable); "
+                                      "the pinned one also needs MODKIT_CASCLIB")
     ap.add_argument("--checkout", action="append", help="a checkout whose keys stay (repeat; default: every git worktree)")
-    ap.add_argument("--slots", default=os.environ.get("PD2R_SLOTS_DIR"),
-                    help="the folder of the game slots (default: PD2R_SLOTS_DIR); each Slot*/mods is scanned for junctions")
+    config = os.environ.get("MODKIT_TESTING_CONFIG")
+    ap.add_argument("--slots", default=os.environ.get("PD2R_SLOTS_DIR") or (str(Path(config).parent) if config else None),
+                    help="the folder of the game slots (default: PD2R_SLOTS_DIR, else MODKIT_TESTING_CONFIG's folder); "
+                         "each Slot*/mods is scanned for junctions")
     ap.add_argument("--min-age", type=float, default=24, help="hours: anything changed since stays")
     ap.add_argument("--delete", action="store_true", help="remove the orphans (default: report only)")
+    ap.add_argument("--auto", action="store_true", help="--delete in the background, only when the disk is low")
+    ap.add_argument("--wait", type=float, default=60, help="minutes --delete waits for running 2.5D builds")
+    argv = sys.argv[1:] if argv is None else list(argv)
     a = ap.parse_args(argv)
+    if a.auto:
+        return start_auto(Path(a.cache), argv)
     if not a.slots:
-        ap.error("--slots (or PD2R_SLOTS_DIR) is required: the trees the slots' junctions point at must stay")
+        ap.error("--slots (or PD2R_SLOTS_DIR, MODKIT_TESTING_CONFIG) is required: the trees the slots' junctions point at must stay")
     cache, game = Path(a.cache), Path(a.game)
     toolkit = Path(a.toolkit) if a.toolkit else None
     slots = list(Path(a.slots).glob("Slot*/mods"))
     if not slots:
         ap.error(f"--slots {a.slots} holds no Slot*/mods: a wrong folder would leave every slot's tree unprotected")
+    deadline = time.time() + a.wait * 60
+    while True:
+        code = prune(a, cache, game, toolkit, slots)
+        if code is not None:
+            return code
+        if not wait_for_builds(deadline):
+            print(f"not deleting: a 2.5D build still runs after {a.wait:g} minutes")
+            return 1
+
+
+def prune(a, cache: Path, game: Path, toolkit: Path | None, slots: list) -> int | None:
+    """One inventory and, with --delete, its removals. None: a build runs, take a new inventory after it."""
     trees = [Path(c) for c in a.checkout] if a.checkout else checkouts(TOOLS.parent)
-    keys, failed = live_keys(trees, game, toolkit, cache)
+    games = games_of(game, slots)
+    keys, failed = all_live_keys(trees, games, toolkit, cache)
     art = art_keep(cache)
     keys |= art
-    roots = [*slots, game / "mods", *(d / "mods" for d in config_slots(toolkit)), *(t / "files/data" for t in trees)]
-    linked, newest = junction_targets(roots, cache), newest_installed(cache)
+    roots = [*slots, *(g / "mods" for g in games), *(d / "mods" for d in config_slots(toolkit)), *(t / "files/data" for t in trees)]
+    linked = junction_targets(roots, cache)
+    newest = newest_installed(cache, linked)
+    skipped = stale([Path(t) for t in failed], TOOLS.parent)
+    skipped = {str(t): failed.pop(str(t)) for t in skipped}
     now, kept, orphans = time.time(), {}, []
     for kind, p in candidates(cache):
         why = is_live(kind, p, keys, linked, now, a.min_age, newest)
@@ -340,21 +445,28 @@ def main(argv=None) -> int:
     by_kind = {}
     for kind, _p in orphans:
         by_kind[kind] = by_kind.get(kind, 0) + 1
-    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed, "live_keys": len(keys), "art_keep": len(art),
+    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed,
+                      "checkouts_skipped_stale": skipped, "live_keys": len(keys), "art_keep": len(art),
                       "junction_targets": sorted(linked), "kept": kept, "orphans": by_kind,
                       "orphan_bytes": total, "reclaimable_bytes": freed,
                       "reclaimable_gib": round(freed / 2**30, 2)}, indent=1))
     if not a.delete:
         return 0
-    busy = running_builds()
-    if busy or failed:
-        print("not deleting: " + (busy[0] if busy else f"{len(failed)} checkouts have no usable keys"))
+    if failed or len(skipped) == len(trees):
+        print(f"not deleting: {len(failed) or len(skipped)} checkouts have no usable keys")
         return 1
-    linked, newest, done = junction_targets(roots, cache), newest_installed(cache), 0
+    busy = running_builds()
+    if busy:
+        print(f"waiting: {busy[0]}")
+        return None
+    linked, done = junction_targets(roots, cache), 0
+    newest = newest_installed(cache, linked)
     for i, (kind, p) in enumerate(orphans):
         if i and i % CHECK_EVERY == 0 and running_builds():
-            print(f"stopped after {done} deletions: a 2.5D build started")
-            return 1
+            print(f"paused after {done} deletions: a 2.5D build started")
+            return None
+        if kind == "installed":   # link_maps is no "build": look at the junctions again right before each tree
+            linked = junction_targets(roots, cache)
         if is_live(kind, p, keys, linked, time.time(), a.min_age, newest):
             continue   # used since the inventory
         try:

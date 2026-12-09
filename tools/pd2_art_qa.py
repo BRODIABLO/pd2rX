@@ -6,10 +6,10 @@
 DATA is a built mod data folder (holding hd/env/...). Without --remaster the stock build is compared with itself, which
 must score a perfect pass: that is the tool's own check on the stock build. One JSON goes to stdout and DIR/report.json;
 one composite per spot (legacy | stock 4x | remaster, labelled) goes to DIR (default: the temp folder), never to git.
-The renders come from the toolkit's HDKit map viewer (D2R_TOOLKIT, as the other tools find it).
+The renders come from the toolkit's AssetKit map viewer (D2R_TOOLKIT, as the other tools find it).
 
-GPU gate: no render while a game check runs, i.e. while a lock file named by the toolkit's site config (hdkit.toml [locks]
-globs, or HDKIT_LOCK_GLOBS) exists. GPU and CPU load do not block. The tool exits 3 unless --wait SECONDS is given.
+GPU gate: no render while a game check runs, i.e. while a lock file that the toolkit's site config (assetkit.toml [locks]
+maps to the game folder) exists. GPU and CPU load do not block. The tool exits 3 unless --wait SECONDS is given.
 
 Measured here, from the renders and the built .texture files: silhouette, registration, colour, joins, detail, geometry
 (texture bytes). Not measured here, and listed as such in the JSON: check_atlas, geometry piece counts, reuse,
@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-CELL_DX, CELL_DY, RISE = 80, 40, 360   # hdkit mapview frame.py: native px per cell step, DEFAULT_RISE (kept here so the metrics need no toolkit)
+CELL_DX, CELL_DY, RISE = 80, 40, 360   # assetkit mapview frame.py: native px per cell step, DEFAULT_RISE (kept here so the metrics need no toolkit)
 LIMITS = {"registration_px4x": 2.0, "registration_share": 0.99, "luma_shift": 1.0, "de00": 3.0, "frame_luma": 0.01,
           "join_ratio": 1.10, "detail_share": 0.90}
 NOT_MEASURED = {"check_atlas": "atlas level: tools/pd2_25d_upscale.check_atlas on the build's atlases",
@@ -49,12 +49,22 @@ def toolkit() -> Path:
 
 
 def locks_only(globs=None):
-    """The gate's reading: a game check is running when a lock file of the toolkit's site config (hdkit.toml [locks] globs,
-    or HDKIT_LOCK_GLOBS) exists. GPU and CPU load do not block (owner rule: only a game check does)."""
+    """The gate's reading: a game check is running when a lock the site config maps to the game folder exists
+    (assetkit.site.locks_of; assetkit.toml [locks] maps a folder to its lock). `globs` overrides it with explicit lock globs.
+    GPU and CPU load do not block (owner rule: only a game check does)."""
+    import glob
     from types import SimpleNamespace
-    toolkit()
-    from hdkit import gpugate
-    held = gpugate.held_locks(gpugate.default_lock_globs() if globs is None else globs)
+    if globs is None:
+        toolkit()
+        from assetkit import site
+        game = os.environ.get("ASSETKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")   # as open_source() resolves it
+        try:
+            game = game or site.casc_game_dir()
+        except RuntimeError:
+            game = None                                    # no game folder at all: nothing to lock
+        held = site.locks_of(game) if game else []
+    else:
+        held = [h for g in globs for h in sorted(glob.glob(g))]
     return SimpleNamespace(free=not held, why="lock held: " + ", ".join(os.path.basename(h) for h in held) if held else "free")
 
 
@@ -120,7 +130,7 @@ def de00(l1, l2) -> np.ndarray:
 
 
 def cell_masks(cells, scale, shape):
-    """[(cell, bbox, diamond mask in the bbox)] of every map cell whose centre falls in the frame (hdkit Frame geometry)."""
+    """[(cell, bbox, diamond mask in the bbox)] of every map cell whose centre falls in the frame (assetkit Frame geometry)."""
     left, top = (cells[0] - (cells[3] + 1)) * CELL_DX, (cells[0] + cells[1]) * CELL_DY - RISE
     hw, hh = CELL_DX * scale, CELL_DY * scale
 
@@ -249,22 +259,22 @@ def texture_bytes(data: Path, map_name: str) -> int:
 
 def open_source(name: str, data: Path, out: Path) -> None:
     """Point the viewer at the project's own DS1 (files/data/global/tiles/pd2r25d/, not where the stock lookup looks) and
-    its tables; HDKIT_CONFIG, when set, still names the game folder and the D2R extract."""
+    its tables; ASSETKIT_CONFIG, when set, still names the game folder and the D2R extract."""
     import pd2_table                                             # D2R_DATA: the extract the install built from
-    from hdkit.view.mapview import api, world
-    if not os.environ.get("HDKIT_CONFIG"):
+    from assetkit.view.mapview import api, world
+    if not os.environ.get("ASSETKIT_CONFIG"):
         if not (pd2_table.D2R_DATA / "global" / "tiles").is_dir():
             raise SystemExit(f"no D2R extract with tiles at {pd2_table.D2R_DATA} (set MODKIT_CACHE to the toolkit's d2r-data)")
-        cfg = out / "hdkit.toml"
+        cfg = out / "assetkit.toml"
         lines = ["[paths]", f'work = "{(out / "work").as_posix()}"', "[mod]",
                 f'classic = "{(ROOT / "files").as_posix()}"', f'data = "{Path(data).resolve().as_posix()}"',
                 'preset_subdir = "pd2r25d"', f'd2r_extract = "{pd2_table.D2R_DATA.parent.as_posix()}"']
-        game = os.environ.get("HDKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")
+        game = os.environ.get("ASSETKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")
         if not game:
-            raise SystemExit("set MODKIT_GAME (or HDKIT_CASC_GAME) to the D2R folder the viewer reads, or HDKIT_CONFIG to a hdkit.toml")
+            raise SystemExit("set MODKIT_GAME (or ASSETKIT_CASC_GAME) to the D2R folder the viewer reads, or ASSETKIT_CONFIG to a assetkit.toml")
         lines += ["[game]", f'dir = "{Path(game).as_posix()}"']
         cfg.write_text(chr(10).join(lines), "utf-8")
-        os.environ["HDKIT_CONFIG"] = str(cfg)
+        os.environ["ASSETKIT_CONFIG"] = str(cfg)
     ds1 = next((ROOT / "files" / "data" / "global" / "tiles").rglob(f"{name}.ds1"), None)
     if ds1 is None:
         raise SystemExit(f"no {name}.ds1 under files/data/global/tiles")
@@ -273,7 +283,7 @@ def open_source(name: str, data: Path, out: Path) -> None:
 
 def render_spot(name, cells, scale, stock, remaster, out: Path, tag: str) -> tuple:
     from PIL import Image
-    from hdkit.view.mapview import api
+    from assetkit.view.mapview import api
     c = ",".join(map(str, cells))
     leg = api.render_classic(name, c, scale, source="mod", out=str(out), png=str(out / f"{tag}_legacy.png"))
     hd = {k: api.render_hd(name, c, scale, source="mod", roots=[f"mod={d}", "casc"], gate=False, out=str(out),
