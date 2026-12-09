@@ -283,7 +283,7 @@ toppvpset	280																																										toppvp_aura
 rakanoth_steal	281																																				1										rakanoth_steal_1			progressive_steal	1	1																						
 poison_strike	282																																																																									
 maxlevel8set	283																																										maxlevel_aura	maxlevel_t8_aura																														
-progressive_mindblast	284																																																	progressive_mindblast	1	1																						
+progressive_mindblast	284																																																	progressive_mindblast																								
 lucionset	285																																										lucion_aura																															
 lucion8set	286																																										lucion_aura	lucion_t8_aura																														
 uberscaling	287																																																																									

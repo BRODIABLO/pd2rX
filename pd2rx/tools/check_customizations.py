@@ -27,7 +27,7 @@ REGISTER = REPO / "pd2rx" / "customizations.toml"
 EXCEL = "files/data/global/excel"
 STRINGS = "files/data/local/lng/strings"
 OWN = "pd2rx/"
-HOW = "add a [[change]] entry to pd2rx/customizations.toml (see pd2rx/README.md)"
+HOW = "add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (see pd2rx/README.md)"
 
 # Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). pd2rX adds no rows here (#839).
 NUMBERED_TABLES = (
@@ -268,14 +268,32 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
             report.fails.append(f"{path}: {what} with no kind = \"file\" entry; {HOW}")
 
 
-def run(repo: Path, register: Path, sync_to: str | None) -> Report:
+def load_register(register: Path, report: Report) -> tuple[str, list[dict]]:
+    """The register's `upstream` tag and its entries: those in `register` plus every `*.toml` in the folder of the
+    same name (pd2rx/customizations/), one file per change so that parallel PRs never edit the same lines."""
     data = tomllib.loads(register.read_text(encoding="utf-8"))
-    upstream = data["upstream"]
+    entries = list(data.get("change", []))
+    folder = register.with_suffix("")
+    for path in sorted(folder.glob("*.toml")) if folder.is_dir() else []:
+        part = tomllib.loads(path.read_text(encoding="utf-8"))
+        if "upstream" in part:
+            report.fails.append(f"{path.name}: `upstream` belongs in {register.name} only")
+        entries.extend(part.get("change", []))
+    seen: set[str] = set()
+    for entry in entries:
+        if entry.get("id") in seen:
+            report.fails.append(f"{entry['id']}: id used by two [[change]] entries")
+        seen.add(entry.get("id"))
+    return data["upstream"], entries
+
+
+def run(repo: Path, register: Path, sync_to: str | None) -> Report:
     report = Report()
-    for entry in data.get("change", []):
+    upstream, entries = load_register(register, report)
+    for entry in entries:
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
     check_no_new_ids(repo, sync_to or upstream, report)
-    check_unregistered(repo, data.get("change", []), sync_to or upstream, report)
+    check_unregistered(repo, entries, sync_to or upstream, report)
     return report
 
 

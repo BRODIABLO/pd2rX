@@ -1,0 +1,9 @@
+# --- pd2rX PR #3: merge on green, ported from My Reimagined.
+
+[[change]]
+id = "merge-on-green-workflow"
+kind = "file"
+file = ".github/workflows/merge-on-green.yml"
+contains = ["name: Merge on green", "merge-on-green"]
+why = "Squash-merges an orchestrator-marked lane PR once pd2rx-ci is green (no GitHub auto-merge on this plan)."
+verify = "A PR labelled merge-on-green with the owner's marker merges when pd2rx-ci passes."

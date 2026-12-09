@@ -461,29 +461,39 @@ constexpr Branch Vines[] = {
 // Shadow Master (monstats id 418, in rdi, the pet, for the whole think): the Valkyrie, the Decoy and the Soul lines keep
 // D2R's reselection. The no-flee rule (the crowd step above) is already in Branches for every user of the think.
 // The 7-byte window becomes `call stub / jne +0x74` and the stub answers in the flags: ZF clear for the Shadow Master,
-// else D2R's own `cmp [rsp+70],0` (the call moved rsp by 8). Two counters sit in the stub page, for the status command.
+// else D2R's own `cmp [rsp+70],0` (the call moved rsp by 8). Count Shadow Master ticks only when this overrides D2R's
+// branch decision. Two counters sit in the stub page, for the status command.
 constexpr const char* IdleReselectPattern = "E8 ?? ?? ?? ?? 83 7C 24 68 00 75 74 48 85 DB 74 05 4C 8B EB EB 2B";
 constexpr int IdleReselectAt = 5;
 constexpr uint8_t IdleReselectStock[] = {0x83, 0x7c, 0x24, 0x68, 0x00, 0x75, 0x74};
 constexpr uint32_t ShadowMasterClass = 418;
 constexpr size_t IdleCounterOffset = 0x800;
-volatile uint32_t* g_idleCounters = nullptr;  // [0] the Shadow Master kept its target, [1] any other pet's own test
+volatile uint32_t* g_idleCounters = nullptr;  // [0] owner reselection skipped, [1] other pets' stock test
 
-// stub: cmp [rdi+4],418 / jne other / lock inc [gated] / test rsp,rsp / ret / other: lock inc [other] / cmp [rsp+70],0 / ret
-constexpr size_t IdleStubSize = 33;
+constexpr size_t IdleStubSize = 40;
 auto BuildIdleStub(uint8_t* out, uint64_t gated, uint64_t other) noexcept -> bool {
 	const uint64_t at = reinterpret_cast<uint64_t>(out);
-	const int64_t relGated = static_cast<int64_t>(gated) - static_cast<int64_t>(at + 16);
-	const int64_t relOther = static_cast<int64_t>(other) - static_cast<int64_t>(at + 27);
+	const int64_t relGated = static_cast<int64_t>(gated) - static_cast<int64_t>(at + 23);
+	const int64_t relOther = static_cast<int64_t>(other) - static_cast<int64_t>(at + 34);
 	if (relGated != static_cast<int32_t>(relGated) || relOther != static_cast<int32_t>(relOther)) {
 		return false;
 	}
 	const auto g = static_cast<int32_t>(relGated), o = static_cast<int32_t>(relOther);
-	uint8_t code[IdleStubSize] = {0x81, 0x7f, 0x04, 0, 0, 0, 0, 0x75, 0x0b, 0xf0, 0xff, 0x05, 0, 0, 0, 0, 0x48, 0x85, 0xe4, 0xc3,
-	                              0xf0, 0xff, 0x05, 0, 0, 0, 0, 0x83, 0x7c, 0x24, 0x70, 0x00, 0xc3};
+	uint8_t code[IdleStubSize] = {
+	    0x81, 0x7f, 0x04, 0, 0, 0, 0,  // cmp [rdi+4], ShadowMasterClass
+	    0x75, 0x12,                    // jne other
+	    0x83, 0x7c, 0x24, 0x70, 0,    // cmp [rsp+0x70], 0
+	    0x75, 0x0a,                    // jne done (stock already skips reselection)
+	    0xf0, 0xff, 0x05, 0, 0, 0, 0, // lock inc [gated]
+	    0x48, 0x85, 0xe4,              // test rsp, rsp (clear ZF)
+	    0xc3,                          // done: ret
+	    0xf0, 0xff, 0x05, 0, 0, 0, 0, // other: lock inc [other]
+	    0x83, 0x7c, 0x24, 0x70, 0,    // cmp [rsp+0x70], 0
+	    0xc3,                          // ret
+	};
 	std::memcpy(code + 3, &ShadowMasterClass, 4);
-	std::memcpy(code + 12, &g, 4);
-	std::memcpy(code + 23, &o, 4);
+	std::memcpy(code + 19, &g, 4);
+	std::memcpy(code + 30, &o, 4);
 	std::memcpy(out, code, sizeof(code));
 	return true;
 }
@@ -753,7 +763,7 @@ auto SummonAiCount() noexcept -> int {
 auto SummonAiCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size,
 	              "summon leash calls %u: stay %u, walk back %u, warp %u, wander %u, step aside %u; shadow warrior inits "
-	              "%u, thinks %u: buff %u, cast %u, walk %u, idle %u; shadowmaster inits %u; shadow master kept its target %u, other pets "
+	              "%u, thinks %u: buff %u, cast %u, walk %u, idle %u; shadowmaster inits %u; shadow master skipped owner reselection %u, other pets "
 	              "%u",
 	              g_leashCalls.load(), g_moves[MoveNone].load(), g_moves[MoveBack].load(), g_moves[MoveWarp].load(),
 	              g_moves[MoveWander].load(), g_moves[MoveAside].load(), g_swInits.load(), g_swThinks.load(),
