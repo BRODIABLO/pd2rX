@@ -488,6 +488,9 @@ auto BuildIdleStub(uint8_t* out, uint64_t gated, uint64_t other) noexcept -> boo
 	return true;
 }
 
+auto Scan(const D2RL::PluginContext* context, const char* name, const char* pattern, int offset, uint64_t* rva) noexcept
+	-> bool;
+
 auto PatchIdleReselect(const D2RL::PluginContext* context) noexcept -> bool {
 	uint64_t site = 0;
 	const D2RL::MutationService* mutations = nullptr;
