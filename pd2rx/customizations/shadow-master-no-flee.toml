@@ -1,0 +1,18 @@
+# --- The Shadow Master keeps its target (BRODIABLO/Diablo#848): no idle reselection. The no-flee rule is PD2R's own
+# "no crowd step" branch, already applied to every user of the ShadowMaster think.
+
+[[change]]
+id = "shadow-master-no-idle-reselect"
+kind = "file"
+file = "plugin/core-rules/summon_ai.cpp"
+contains = ["Shadow Master idle reselection (BRODIABLO/Diablo#848)", "constexpr uint32_t ShadowMasterClass = 418;", "auto PatchIdleReselect("]
+why = "A Shadow Master with no target of its own keeps what it chases instead of reselecting a target around its owner; the Valkyrie, the Decoy and the Soul lines keep D2R's reselection."
+verify = "Core-rules builds; with a Shadow Master out, the status line reads 'shadow master skipped owner reselection N' with N above 0 once it fights, and the Shadow Master stays in melee on its target."
+
+[[change]]
+id = "shadow-master-no-idle-reselect-header"
+kind = "file"
+file = "plugin/core-rules/summon_ai.h"
+contains = ["pd2rX's Shadow Master idle-reselection stub (BRODIABLO/Diablo#848)"]
+why = "The install comment counts the added idle-reselection stub."
+verify = "Core-rules builds."
