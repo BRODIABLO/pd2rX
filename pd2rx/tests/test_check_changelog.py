@@ -81,10 +81,11 @@ class CheckChangelog(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], 0)
 
-    def test_docs_tools_tests_ci_and_register_are_exempt(self):
+    def test_docs_tools_tests_hooks_ci_and_register_are_exempt(self):
         self.write("pd2rx/README.md", "docs\n")
         self.write("pd2rx/tools/new_tool.py", "x = 1\n")
         self.write("pd2rx/tests/test_new.py", "x = 1\n")
+        self.write("pd2rx/hooks/pre-push", "#!/bin/sh\n")
         self.write("pd2rx/customizations.toml", REGISTER + "\n# a comment\n")
         self.write(".github/workflows/pd2rx-ci.yml", "name: x\n")
         self.write("docs/README.md", "x\n")
