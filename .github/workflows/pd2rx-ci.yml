@@ -127,10 +127,13 @@ jobs:
           git fetch -q origin main; if ($LASTEXITCODE) { throw "fetch failed" }
           git checkout -q -B main origin/main; if ($LASTEXITCODE) { throw "checkout failed" }
           py -3 pd2rx/tools/fold_changelog.py; if ($LASTEXITCODE) { throw "fold failed" }
+          # an identity in this clone: the commit and the rebase's rewrite of it both need one
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A pd2rx/pd2rXChangelog.md pd2rx/changelog.d
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host "nothing folded"; exit 0 }
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore(changelog): fold pd2rX changelog fragments"
+          git commit -q -m "chore(changelog): fold pd2rX changelog fragments"
           if ($LASTEXITCODE) { throw "commit failed" }
           # main may have moved since the checkout: rebase onto it, then push; retry
           for ($i = 0; $i -lt 3; $i++) {

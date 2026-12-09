@@ -158,6 +158,15 @@ class CheckChangelog(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], 1)
 
+    def test_fragment_the_fold_would_reject_fails(self):
+        for text in ("### Bug Fixes\n\n- x\n", "- x\nstray prose\n"):
+            self.write(RUNES, "Name\tlevel\r\nr33\t50\r\n")
+            self.write(FRAGMENT, text)
+            self.commit()
+            code, lines = self.check()
+            self.assertEqual(code, 1, text)
+            self.assertIn("expected", lines[0])
+
     def test_main_without_base_passes(self):
         with mock.patch.dict(os.environ):  # CI pull requests set GITHUB_BASE_REF
             os.environ.pop("GITHUB_BASE_REF", None)

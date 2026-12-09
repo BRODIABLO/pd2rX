@@ -29,6 +29,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fold_changelog  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "pd2rx/customizations.toml"
 FRAGMENTS = "pd2rx/changelog.d/"
@@ -73,8 +76,11 @@ def valid_fragment(repo: Path, path: str) -> str | None:
     if not FRAGMENT_NAME.match(name):
         return f"{path}: name must be <diablo issue>-<slug>.md (lower case, digits, hyphens)"
     text = (repo / path).read_text(encoding="utf-8")
-    if not any(line.startswith("- ") and len(line) > 2 for line in text.splitlines()):
-        return f"{path}: needs one bullet line, `- <one plain sentence for the player>`"
+    try:  # the fold's own parser: what it rejects would break every fold on main
+        if not fold_changelog.parse_bullets(text, path):
+            return f"{path}: needs one bullet line, `- <one plain sentence for the player>`"
+    except fold_changelog.FragmentError as error:
+        return str(error)
     return None
 
 
