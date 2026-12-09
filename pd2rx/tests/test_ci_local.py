@@ -224,8 +224,11 @@ class PrePushHook(unittest.TestCase):
         self.fake = tmp / "fake.py"
         self.fake.write_text("import sys, os\nopen(os.environ['FAKE_LOG'], 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
                              "sys.exit(int(os.environ.get('FAKE_EXIT', '0')))\n", encoding="utf-8")
-        self.cmd = tmp / "py.cmd" if os.name == "nt" else tmp / "py"
-        self.cmd.write_text(f'@"{sys.executable}" "{self.fake}" %*\r\n' if os.name == "nt" else f'#!/bin/sh\nexec "{sys.executable}" "{self.fake}" "$@"\n')
+        # a sh script on every OS, as the hook runs $PYTHON from sh: a .cmd would make cmd.exe read the paths in its console
+        # code page, which garbles a non-ASCII one (an accented user name) into "The system cannot find the path specified"
+        self.cmd = tmp / "py"
+        self.cmd.write_text(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "{self.fake.as_posix()}" "$@"\n',
+                            encoding="utf-8", newline="\n")
         self.cmd.chmod(0o755)
 
     def tearDown(self):
@@ -233,8 +236,10 @@ class PrePushHook(unittest.TestCase):
 
     def push(self, lines, exit_code=0):
         env = dict(os.environ, PYTHON=str(self.cmd), FAKE_LOG=str(self.log), FAKE_EXIT=str(exit_code))
-        result = subprocess.run([SH, str(HOOK), "origin", "https://example.invalid/r.git"], input=lines, text=True,
+        # stdin as bytes: git sends LF, and a text-mode pipe on Windows would send CRLF, leaving a CR on the remote sha
+        result = subprocess.run([SH, str(HOOK), "origin", "https://example.invalid/r.git"], input=lines.encode("utf-8"),
                                 capture_output=True, env=env, cwd=ROOT)
+        result.stdout, result.stderr = (s.decode("utf-8", "replace") for s in (result.stdout, result.stderr))
         return result, (self.log.read_text().splitlines() if self.log.exists() else [])
 
     def test_pushed_branch_runs_ci_local_with_its_range(self):
