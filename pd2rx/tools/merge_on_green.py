@@ -1,0 +1,188 @@
+"""Decide whether the merge-on-green workflow may squash-merge a pull request.
+
+    py -3 -B pd2rx/tools/merge_on_green.py <pr.json>
+
+The workflow (.github/workflows/merge-on-green.yml) gathers one JSON object with
+`gh` and passes its path. This script prints one line and always exits 0 for a
+decision: `merge <head sha>` or `skip <reason>`. Exit 2: the input is unreadable.
+
+    py -3 -B pd2rx/tools/merge_on_green.py merge <repo> <pr> <head>
+
+Squash-merges with `--match-head-commit`, dispatches CI on main, then closes each
+issue GitHub links to it (`closingIssuesReferences`). Exit 1: the
+merge was refused. A failed dispatch or close is a warning, exit 0.
+
+Input fields:
+  labels      label names on the PR
+  state       PR state (`OPEN`)
+  head        the PR's current head SHA
+  trigger     `ci` (a CI run just succeeded, the default) or `marker` (the
+              marker comment was just posted; no CI run is involved)
+  ci_head     head SHA of the CI run that just succeeded; unused for `marker`
+  comments    [{"body", "author_permission", "created_at"}], all PR comments;
+              author_permission is the repository permission of the comment's
+              author (`gh api repos/<repo>/collaborators/<login>/permission`)
+  main_ci_runs  conclusions of the newest completed CI runs on main, newest
+              first; `cancelled` runs are skipped (see main_conclusion)
+  checks      the PR's status check rollup: check runs (`status`, `conclusion`)
+              and status contexts (`state`), each with a `name`
+
+The marker is the label `merge-on-green` plus the newest comment line
+`merge-on-green: <full head sha>` from the repository's owner (admin: pd2rX's
+main takes owner merges only, AGENTS.md). The head must still equal that SHA
+(the same guard as `gh pr merge --match-head-commit`), pd2rx-ci's `ci` check
+must have succeeded on it (a fork PR skips it), every other check must be green,
+and main must not be red (Diablo ADR 0008 decision 10). Anything else skips, so the PR is left to the orchestrator.
+
+This is a copy of My Reimagined's merge_on_green.py
+(https://github.com/BRODIABLO/My-Reimagined/blob/main/tools/merge_on_green.py), itself a copy of
+Diablo's (BRODIABLO/Diablo#646). Keep the decision rules in step with those files.
+
+Both triggers cover the two orders: a marker posted after CI is already green
+merges on the `marker` trigger, with no CI rerun; a marker posted while CI runs
+skips (a check has not completed) and merges on the `ci` trigger when it ends.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+LABEL = "merge-on-green"
+MARKER = re.compile(r"^merge-on-green:[ \t]*([0-9a-fA-F]{40})[ \t]*$", re.MULTILINE)
+OWNER = {"admin"}
+GREEN = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+OWN_CHECK = "Merge on green"
+REQUIRED_CHECK = "ci"
+
+
+def marked_sha(comments):
+    """The SHA from the newest marker comment by the owner."""
+    trusted = [c for c in comments if c.get("author_permission") in OWNER]
+    for comment in sorted(trusted, key=lambda c: c.get("created_at", ""), reverse=True):
+        found = MARKER.findall(comment.get("body") or "")
+        if found:
+            return found[-1].lower()
+    return None
+
+
+def main_conclusion(pr):
+    """Main's state: the newest completed CI run that was not cancelled.
+
+    `pd2rx-ci.yml` cancels superseded runs on main, so a newest run that is `cancelled`
+    says nothing about main; the run before it does. None when no run decides.
+    """
+    for conclusion in pr.get("main_ci_runs", []):
+        if conclusion != "cancelled":
+            return conclusion
+    return None
+
+
+def check_problem(check):
+    name = check.get("name") or check.get("context") or "unnamed check"
+    if "state" in check:
+        return None if check["state"] == "SUCCESS" else f"{name} is {check['state'].lower()}"
+    if check.get("status") != "COMPLETED":
+        return f"{name} has not completed"
+    if check.get("conclusion") not in GREEN:
+        return f"{name} concluded {str(check.get('conclusion')).lower()}"
+    return None
+
+
+def decide(pr):
+    if LABEL not in pr.get("labels", []):
+        return "skip", f"no {LABEL} label"
+    if pr.get("state") != "OPEN":
+        return "skip", f"PR is {str(pr.get('state')).lower()}"
+    head = (pr.get("head") or "").lower()
+    verified = marked_sha(pr.get("comments", []))
+    if verified is None:
+        return "skip", "no marker comment from the owner"
+    if head != verified:
+        return "skip", f"head {head[:12]} moved past the verified {verified[:12]}"
+    if pr.get("trigger", "ci") not in ("ci", "marker"):
+        return "skip", f"unknown trigger {pr.get('trigger')}"
+    if pr.get("trigger", "ci") == "ci" and (pr.get("ci_head") or "").lower() != head:
+        return "skip", "the CI run was not for the current head"
+    if main_conclusion(pr) != "success":
+        return "skip", "main is red"
+    checks = [c for c in pr.get("checks", []) if c.get("name") != OWN_CHECK]
+    if not checks:
+        return "skip", "no checks on the head"
+    problems = [p for p in map(check_problem, checks) if p]
+    if problems:
+        return "skip", "; ".join(problems)
+    if not any(c.get("name") == REQUIRED_CHECK and c.get("conclusion") == "SUCCESS" for c in checks):
+        return "skip", f"the {REQUIRED_CHECK} check did not succeed on the head"
+    return "merge", head
+
+
+def main(argv):
+    if len(argv) != 2:
+        print(__doc__)
+        return 2
+    try:
+        with open(argv[1], encoding="utf-8-sig") as handle:
+            pr = json.load(handle)
+        action, detail = decide(pr)
+    except (OSError, ValueError, AttributeError) as error:
+        print(f"merge-on-green: cannot read input: {error}", file=sys.stderr)
+        return 2
+    print(f"{action} {detail}")
+    return 0
+
+
+def warn(message, summary_path):
+    print(f"::warning::{message}")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as handle:
+            handle.write(f"### Merge on green\n\n{message}\n")
+
+
+def merge(repo, pr_number, head, run=subprocess.run, summary_path=None):
+    """Squash-merge the PR, dispatch CI on main, then close its linked issues.
+
+    A merge made with GITHUB_TOKEN does not trigger CI on main; a dispatch does.
+    The merge refusing is an error (returns 1). The dispatch failing after a
+    merge is reported as a warning and a step summary line, and returns 0: the
+    PR merged, so the job stays green. So is a failure to read the PR body or to
+    close a linked issue: a squash merge does not close it, so it is closed here.
+    """
+    merged = run(["gh", "pr", "merge", str(pr_number), "--repo", repo, "--squash",
+                  "--match-head-commit", head])
+    if merged.returncode != 0:
+        print("gh pr merge refused.", file=sys.stderr)
+        return 1
+    dispatched = run(["gh", "workflow", "run", "pd2rx-ci.yml", "--repo", repo, "--ref", "main"])
+    if dispatched.returncode != 0:
+        message = (f"PR #{pr_number} merged, but CI could not be dispatched on main. "
+                   "Run `gh workflow run pd2rx-ci.yml --ref main` by hand.")
+        warn(message, summary_path)
+    view = run(["gh", "pr", "view", str(pr_number), "--repo", repo, "--json",
+                "closingIssuesReferences"], capture_output=True, text=True, encoding="utf-8")
+    try:
+        if view.returncode != 0:
+            raise ValueError(view.returncode)
+        issues = [(f'{ref["repository"]["owner"]["login"]}/{ref["repository"]["name"]}',
+                   ref["number"])
+                  for ref in json.loads(view.stdout)["closingIssuesReferences"]]
+    except (ValueError, KeyError, TypeError):
+        warn(f"PR #{pr_number} merged, but its linked issues could not be read; close "
+             "them by hand.", summary_path)
+        return 0
+    for issue_repo, number in issues:
+        closed = run(["gh", "issue", "close", str(number), "--repo", issue_repo],
+                     capture_output=True, text=True, encoding="utf-8")
+        if closed.returncode != 0:
+            warn(f"PR #{pr_number} merged, but issue {issue_repo}#{number} could not be "
+                 f"closed. Run `gh issue close {number} --repo {issue_repo}` by hand.",
+                 summary_path)
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 5 and sys.argv[1] == "merge":
+        sys.exit(merge(sys.argv[2], sys.argv[3], sys.argv[4],
+                       summary_path=os.environ.get("GITHUB_STEP_SUMMARY")))
+    sys.exit(main(sys.argv))

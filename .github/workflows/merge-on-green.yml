@@ -1,0 +1,138 @@
+name: Merge on green
+
+# GitHub auto-merge is unavailable here (free-plan organization, private repository),
+# so this workflow squash-merges a lane PR when CI turns green. It acts only on a PR
+# the orchestrator marked after review and verify-lane: label `merge-on-green` plus a
+# comment line `merge-on-green: <full head SHA>`. pd2rx/tools/merge_on_green.py
+# decides; the workflow only gathers data and merges with `--match-head-commit`.
+# It runs when CI completes and when a comment with the marker is posted, so a PR
+# whose CI was already green merges without a CI rerun.
+# `workflow_run` and `issue_comment` workflows run from the default branch and never
+# check out PR code; the comment body only gates the job and is never interpolated.
+on:
+  workflow_run:
+    workflows: [pd2rx-ci]
+    types: [completed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+  actions: write
+
+defaults:
+  run:
+    shell: powershell
+
+jobs:
+  merge:
+    name: Merge on green
+    if: >-
+      github.repository == 'BRODIABLO/pd2rX' && (
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.pull_requests[0].number) ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       contains(github.event.comment.body, 'merge-on-green:')))
+    runs-on: [self-hosted, windows, pd2rx]
+    timeout-minutes: 5
+    concurrency:
+      group: merge-on-green-${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
+
+    steps:
+      - name: Remove stale git locks
+        run: |
+          $git = Join-Path $env:GITHUB_WORKSPACE '.git'
+          if (-not (Test-Path -LiteralPath $git -PathType Container)) {
+            Write-Output "No .git in $env:GITHUB_WORKSPACE; nothing to sweep."
+            exit 0
+          }
+          $thresholdMinutes = 5
+          $cutoff = (Get-Date).AddMinutes(-$thresholdMinutes)
+          $busy = @(Get-CimInstance Win32_Process -Filter "Name = 'git.exe'" |
+            Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:GITHUB_WORKSPACE) })
+          $locks = @(Get-ChildItem -LiteralPath $git -Filter '*.lock' -File -Force -ErrorAction SilentlyContinue) +
+            @(Get-ChildItem -LiteralPath (Join-Path $git 'refs') -Filter '*.lock' -File -Recurse -Force -ErrorAction SilentlyContinue)
+          foreach ($lock in $locks) {
+            if ($lock.LastWriteTime -gt $cutoff) {
+              Write-Output "Skipped $($lock.FullName): newer than $thresholdMinutes minutes."
+            } elseif ($busy.Count -gt 0) {
+              Write-Output "Skipped $($lock.FullName): git process $($busy[0].ProcessId) is working in this workspace."
+            } else {
+              Remove-Item -LiteralPath $lock.FullName -Force
+              Write-Output "Removed stale $($lock.FullName) (last written $($lock.LastWriteTime))."
+            }
+          }
+
+      - name: Check out the default branch
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
+          TRIGGER: ${{ github.event_name == 'issue_comment' && 'marker' || 'ci' }}
+          CI_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $view = gh pr view $env:PR --repo $env:REPO --json labels,state,headRefOid,statusCheckRollup
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the pull request.' }
+          $info = ($view -join "`n") | ConvertFrom-Json
+          $lines = gh api "repos/$env:REPO/issues/$env:PR/comments" --paginate --jq '.[] | {body, login: .user.login, created_at}'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the pull request comments.' }
+          $permissions = @{}
+          $comments = @($lines | Where-Object { $_ } | ForEach-Object {
+            $comment = $_ | ConvertFrom-Json
+            $login = $comment.login
+            if (-not $permissions.ContainsKey($login)) {
+              # No `2>$null`: Windows PowerShell 5.1 throws on a redirected native stderr
+              # under 'Stop', which would make the 'none' fallback unreachable.
+              $level = gh api "repos/$env:REPO/collaborators/$login/permission" -q .permission
+              $permissions[$login] = if ($LASTEXITCODE -eq 0) { "$level".Trim() } else { 'none' }
+            }
+            [ordered]@{ body = $comment.body; author_permission = $permissions[$login]; created_at = $comment.created_at }
+          })
+          $runs = gh run list --repo $env:REPO --workflow pd2rx-ci.yml --branch main --status completed --limit 10 --json conclusion
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the newest CI run on main.' }
+          $mainRuns = @(($runs -join "`n") | ConvertFrom-Json)
+          $payload = [ordered]@{
+            labels   = @($info.labels | ForEach-Object { $_.name })
+            state    = $info.state
+            head     = $info.headRefOid
+            trigger  = $env:TRIGGER
+            ci_head  = $env:CI_HEAD
+            main_ci_runs = @($mainRuns | ForEach-Object { $_.conclusion })
+            comments = $comments
+            checks   = @($info.statusCheckRollup)
+          }
+          $path = Join-Path $env:RUNNER_TEMP 'merge-on-green.json'
+          [IO.File]::WriteAllText($path, ($payload | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
+          $decision = py -3 -B pd2rx/tools/merge_on_green.py $path
+          if ($LASTEXITCODE -ne 0) { throw 'merge_on_green.py could not read its input.' }
+          Write-Host $decision
+          $action, $detail = "$decision".Split(' ', 2)
+          "action=$action" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          "head=$detail" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+
+      - name: Squash-merge
+        if: steps.decide.outputs.action == 'merge'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
+          HEAD_SHA: ${{ steps.decide.outputs.head }}
+        run: |
+          # merge_on_green.py merges, then dispatches CI on main; a failed dispatch is a
+          # warning and a step summary line, not a failed job.
+          py -3 -B pd2rx/tools/merge_on_green.py merge $env:REPO $env:PR $env:HEAD_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'gh pr merge refused.' }
