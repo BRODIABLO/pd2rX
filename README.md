@@ -1,14 +1,38 @@
-# Project Diablo II: Resurrected
+<p align="center">
+  <img src="docs/images/readme-banner.svg" alt="Project Diablo II: Resurrected" width="100%">
+</p>
 
-Project Diablo II rebuilt as a Diablo II: Resurrected mod.
+<h3 align="center">The Project Diablo II experience, rebuilt for Resurrected.</h3>
 
-[Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
+<p align="center">
+  Accurate PD2 gameplay and mechanics, HD-remastered maps and endgame encounters,<br>
+  with single-player and TCP/IP co-op.
+</p>
 
-**Status: alpha 0.5.0** · Single-player and TCP/IP co-op (beta) playable
+<p align="center">
+  <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.5.0" src="https://img.shields.io/badge/release-alpha%200.5.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
+  <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
+  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.x" src="https://img.shields.io/badge/D2RLoader-1.4.x-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-B58A54?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord: Join" src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&amp;labelColor=252127&amp;logo=discord&amp;logoColor=white"></a>
+</p>
 
-[Install](#install) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
+<p align="center">
+  <strong><a href="https://github.com/synpoox/resurrected-launcher">Get the launcher</a></strong>
+  &nbsp;·&nbsp; <a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a>
+</p>
 
-**Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
+<p align="center">
+  <a href="#install">Installation</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/deviations.md">Known differences</a>
+</p>
+
+---
+
+> [!IMPORTANT]
+> **Alpha software.** Back up characters before updating; save compatibility is not guaranteed. Bugs and incomplete functionality may remain.
 
 ## Requirements
 

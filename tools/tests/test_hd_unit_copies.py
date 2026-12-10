@@ -1,4 +1,4 @@
-"""The HD unit and state-machine copies of D2R's diablo and mephisto match D2R's originals, bar the intended edits (#1228).
+"""The HD unit and state-machine copies of D2R's diablo match D2R's originals, bar the intended edits (#1228).
 Skips when no D2R install (or toolkit) is readable here."""
 import json
 import sys
@@ -9,12 +9,10 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 ENEMY = "data/hd/character/enemy/"
 
+# lucion is no copy since its authored art (#570)
 # copy -> (D2R original unit, original state machine, the copy's state machine, intended state edits, added states)
 # edits: stateId -> the fields that may differ; added: stateIds the copy adds (with their transitions)
 COPIES = {
-    "lucion": ("mephisto", "mephisto/mephisto_state_machine.json", "lucion/lucion_state_machine.json",
-               {8: {"animationBindings"}, 9: {"animationBindings"}, 10: {"animationBindings"},
-                11: {"animationBindings"}, 14: {"animationBindings"}}, {20}),  # 20: Skill_LucionDash (#1205)
     "uberdiablonew": ("diablo", "diablo/diablo_state_machine.json", "uberdiablonew/uberdiablonew_state_machine.json",
                       {i: {"skillIndex"} for i in (21, 22, 23)}, set()),  # PD2's skill 615 for D2R's 198
 }

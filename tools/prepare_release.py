@@ -35,7 +35,7 @@ CORE = r"\d+\.\d+\.\d+"
 SITES = [
     ("mod.json", r'"version": "([^"]+)"', 1, True),
     ("mod.json", rf'"description": "Alpha ({CORE}) ', 1, False),   # shortcut: says "Alpha"; reword it at 1.0
-    ("README.md", rf"\*\*Status: alpha ({CORE})\*\*", 1, False),
+    ("README.md", rf"(?:Release: alpha |release-alpha%20)({CORE})", 2, False),   # the badge: alt text and URL
     ("plugin/CMakeLists.txt", rf'_VERSION "({CORE})"', 4, False),
     *((f"plugin/{p}/plugin.cpp", rf'#define MODKIT_PLUGIN_VERSION "({CORE})"', 1, False)
       for p in ("core-rules", "core-events", "core-ui", "settings-host")),

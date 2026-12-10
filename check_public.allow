@@ -4,14 +4,10 @@ files/data/local/lng/strings/ui.json :: @blizzard\.
 files/data/local/lng/strings-legacy/ui.json :: @blizzard\.
 files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.sprite :: \[email\]|@
 files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.sprite :: \[email\]|@
-files/data/global/monsters/$4/tr/$4trlita1hth.dcc :: \[email\]|@
-files/data/global/monsters/$4/tr/$4trlits2hth.dcc :: \[email\]|@
-files/data/global/monsters/$7/s1/$7s1litnuhth.dcc :: \[email\]|@
-files/data/global/monsters/$7/s1/$7s1lits3hth.dcc :: \[email\]|@
-files/data/global/monsters/$7/tr/$7trlita2hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlita1hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlita2hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlitghhth.dcc :: \[email\]|@
+files/data/global/monsters/*.dcc :: \[email\]|@
+files/data/hd/character/enemy/lucion/Lucion_nrm.texture :: \[email\]|@
+files/data/hd/character/enemy/lucion/animation/combined.animations :: \[email\]|@
+files/data/hd/character/enemy/lucion/torso_lod1.model :: \[email\]|@
 docs/pd2/data-inventory.md :: \[ip-address\]|\d+\.\d+\.\d+\.\d+
 files/data/hd/global/sfx/pd2/zhar/zhar_death1.flac :: \[email\]|@
 # Compressed image bytes in these 130x130 skill icons; neither PNG has text metadata.
@@ -32,7 +28,7 @@ docs/roadmap-art/*.png :: screenshot
 art/monsters/iskatu/iskatu.blend :: \[email\]|@
 files/data/hd/character/enemy/pd2r_iskatu/torso_lod0.model :: \[email\]|@
 art/monsters/leoric/leoric.blend :: \[email\]|@
-files/data/global/monsters/!9/tr/*.dcc :: \[email\]|@
+art/monsters/lucion/lucion.blend :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod0.model :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod1.model :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod2.model :: \[email\]|@

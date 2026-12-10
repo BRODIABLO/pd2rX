@@ -1,8 +1,6 @@
 {
  "oversized_markdown": [],
  "long_markdown_lines": [
-  "docs/deviations/01-features-cut.md: 7cc12197657a",
-  "docs/deviations/01-features-cut.md: c06571fd431e",
   "docs/features/core-rules/cube-ops.md: acd2e4e90b74",
   "docs/features/core-rules/cube-ops.md: beef13eb0ae7",
   "docs/features/core-rules/item-rules.md: b31a6b58ea76",
@@ -41,7 +39,6 @@
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: merge/presets-hd.d",
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: tools/pd2_painter.py",
   "docs/adr/0006-cartographer-and-core-events.md: docs/cartographer/migration.md",
-  "docs/deviations/01-features-cut.md: merge/z-maps-cut.txt",
   "plugin/build.ps1: docs/toolkit-finder.md",
   "plugin/common/shrine_math.h: docs/research/w37-server-rules.md",
   "plugin/core-events/maps/native_zhar.cpp: tools/pd2_ids.py",

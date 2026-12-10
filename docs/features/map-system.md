@@ -14,7 +14,7 @@ work items are placed on [roadmap.md](../roadmap.md) by [#210](https://github.co
 
 ### Tiers ([#1304](https://github.com/synpoox/pd2-resurrected/issues/1304))
 
-- Every map has one tier, like PD2: T1 opens at area level 87, T2 at 88, T3 at 89 (`maps.txt` `Level`; Cartographer stamps it on each new map as `cartographer_map_level`, shown as `Area Level: N`). A map that already exists keeps the level it was made with (alpha: no conversion).
+- Every map has one tier, like PD2: T1 opens at area level 87, T2 at 88, T3 at 89 (the native level's `MonLvlEx(H)` in `levels.txt`). Cartographer is retired ([#2367](https://github.com/synpoox/pd2-resurrected/issues/2367)); where this section names it, read the native maps.
 - A map's misc `type` is its tier type, `t1m`, `t2m` or `t3m`. Each is a direct child of `cmap` (`Equiv1 cmap`, no chain between tiers, so a T3 map is not a `t2m`). The PD2 rows were reused and repointed, so no code is new. `Magic`/`Rare`/`Normal` match `cmap`.
 - The tier line is one string per tier: misc `spelldesc 1`, `spelldescstr` `MapTier1`/`MapTier2`/`MapTier3` ("Tier: 1" ...), with `spelldesccalc`, `stat1` and `calc1` empty. A `spelldesc 2` line with `stat1 hpregen` (#1304's carrier) scaled the number like a healing potion, so the tier read 1/3/4 or 2/4/6 depending on the class ([#1316](https://github.com/synpoox/pd2-resurrected/issues/1316)). The map-open log reads `0 item stat(s)`.
 - No map rolls magic naturally. `cmap` and the tier types read Magic 0, Rare 1, Normal 0; a magic map is never made: core-rules refuses the magic affix maker (D2R `0x442c60`, found by signature) for any `cmap` item, so whatever rolled magic (a champion or boss TC, a failed set/rare/unique roll, a forced quality, any call site) falls to the game's normal quality, the same result as Cartographer's roll hook (#1415). The TCs keep PD2's Magic ratios, since itemtypes and TC columns cannot refuse magic. Maps that already exist stay as they are.
@@ -78,7 +78,7 @@ Lieutenant of Sin (`megademonboss`, m06 Phlegethon's boss; [#1871](https://githu
 ## Drops ([#1307](https://github.com/synpoox/pd2-resurrected/issues/1307))
 
 - **Treasure classes** are PD2's, over m01-m25 by tier: `Map Tier 1-3` list the maps of each tier (Rare 400, Magic 800 as PD2; a natural magic roll becomes normal), `T1 Map Drop`, `T2 Map Drop` and `T3 Map Drop` pick a tier (T1: 66/33 of T1/T2, T2: 39/40/20, T3: 32/33/33). The `Act 1-5 (H) Good` pools name `Map Tier 1`, so Hell drops outside maps are a T1 pool. `Map Good t1-t3`, `Map Boss T1-T4`, `Treasure Fallen Map`, `UberAncients` and the two `T4*MapBoss` classes call the tier drop again (their P3 no-drop lines are gone). Horazon drops from `Map Tier 1-3` by the map's tier, as PD2 (#2362).
-- **Map counts:** each tier holds 8/8/9 maps against PD2's 10/10/9, so each map drops slightly more often.
+- **Map counts:** each tier holds 10/10/9 maps, as PD2's `Map Tier 1-3`.
 - **Stacking** ([#1326](https://github.com/synpoox/pd2-resurrected/issues/1326)): m01-m25 stack to 50, but only normal maps with equal stats merge (a core-rules hook on D2Common's stack-equal check, found at load by its byte signature). A rare map, or one with another Area Level or a forced event, stays its own item. The Ctrl+click split (stack held) copies the source's non-quantity stats onto the new piece, and a cube recipe's leftover maps keep the source's stats.
 - **Anya** already sells the five orbs in `misc.txt` (`imma`, `imra`, `rera`, `scou`, `upma`). `upmp` and `fort` come with the recipes PR ([#1306](https://github.com/synpoox/pd2-resurrected/issues/1306)); add their `AnyaMin`/`AnyaMax` 1 then.
 - **Map monsters** are the `*map` variants listed in `maps.txt` `Monsters` (section above, #1322); their TCs are the `Map ... t1/t3` classes. Not done (needs code): Anya's quest reward (a map instead of her scroll) is game code too.
@@ -122,9 +122,9 @@ map and `t14` Sanatorium is tier 1. The research's "T4" and "T5" are only the it
   so no build drops a map you cannot use.
 - **Stacking:** normal maps stack to 50 and split as in PD2 (Ctrl+left-click with the stack held). Every PD2 stackable
   shares this, so it is built once in [#316](https://github.com/synpoox/pd2-resurrected/issues/316), not in a map item ([#210](https://github.com/synpoox/pd2-resurrected/issues/210)).
-- **Invaders** run their table AIs (the vanilla `BloodRaven`, `Summoner` and so on). That is an approximated deviation.
+- **Invaders** run their table AIs (the vanilla `BloodRaven`, `Summoner` and so on). That is a cut deviation, by owner decision (2026-12-09).
   The portal's think and the invaders' ears and drops are PD2's (MS10, `plugin/core-events/maps/invaders.cpp`).
-  PD2's own invader brain (`AiThink4.cpp`) replaces them in [MS11](https://github.com/synpoox/pd2-resurrected/issues/225).
+  PD2's own invader brain (`AiThink4.cpp`, [MS11](https://github.com/synpoox/pd2-resurrected/issues/225)) is not built.
   An invader's gear is rolled from PD2's `Invader*` treasure classes when the portal spawns it and held until it dies;
   then exactly those items drop, with its ear ([#1708](https://github.com/synpoox/pd2-resurrected/issues/1708)). An invader that dies
   holding nothing (spawned another way) rolls at death. The rolled gear also sets its look, so it wears what it drops
@@ -206,7 +206,6 @@ Allocation rules:
 | [MS8](https://github.com/synpoox/pd2-resurrected/issues/222) | Events that only spawn: Dark Wanderer, Shadow of Mendeln, Treasure Fallen, Gheed, Altar of the Catalyst, Spire of Darkness | core-events | [MS4](https://github.com/synpoox/pd2-resurrected/issues/219) |
 | [MS9](https://github.com/synpoox/pd2-resurrected/issues/223) | Events that open areas: Horazon, Void/Tomb | core-events | [MS8](https://github.com/synpoox/pd2-resurrected/issues/222), [MS7](https://github.com/synpoox/pd2-resurrected/issues/221) |
 | [MS10](https://github.com/synpoox/pd2-resurrected/issues/224) | Invaders on their table AIs (approximated), with their ears | core-events | [MS8](https://github.com/synpoox/pd2-resurrected/issues/222) |
-| [MS11](https://github.com/synpoox/pd2-resurrected/issues/225) | PD2's invader brain (`AiThink4.cpp`) in place of the table AIs | core-events | [MS10](https://github.com/synpoox/pd2-resurrected/issues/224) |
 
 ## Game check
 

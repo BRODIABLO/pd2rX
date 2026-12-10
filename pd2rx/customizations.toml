@@ -5,7 +5,7 @@
 # one file per change, so two open PRs never edit the same lines. A new change adds a new file there.
 
 # The PD2R `next` commit pd2rX is merged up to (full SHA). The upstream-sync workflow updates it.
-upstream = "2b9a1c83adbb8888ef2a60dc20c8efa579dc8905"
+upstream = "efbe20f83b67ba348f47a3a655032beef1690f96"
 
 # Entry kinds:
 #

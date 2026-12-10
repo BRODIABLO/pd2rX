@@ -1,10 +1,14 @@
-"""docs/deviations/ (#2870): every table row has as many cells as its header (no hand-kept row counts, they collided across PRs)."""
+"""docs/deviations/ (#2870): table shape (no hand-kept row counts, they collided across PRs), and the README's row rules."""
 import fnmatch
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
 
 DOC = Path(__file__).resolve().parents[2] / "docs" / "deviations"
+STATUSES = ("cut", "not yet", "approximated")
+ISSUE = re.compile(r"/issues/\d+\)")
+PATTERN = re.compile(r"[a-z0-9*]+\..+", re.I)  # table.key[.column]
 
 
 def list_text() -> str:
@@ -27,12 +31,60 @@ def bad_rows(text: str) -> list[str]:
     return bad
 
 
+def rows(text: str) -> list[list[str]]:
+    """Every table row's cells, headers and separator lines left out."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith("|") and not line.startswith(("| Deviation", "|-")):
+            out.append([c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]])
+    return out
+
+
+def entries() -> list[tuple[str, list[str]]]:
+    """(file name, cells) of every deviation row (the tables with a Status column)."""
+    return [(f.name, r) for f in sorted(DOC.glob("0*.md")) for r in rows(f.read_text(encoding="utf-8"))
+            if len(r) == 4 and r[1] in STATUSES]
+
+
+def gate_rows() -> list[list[str]]:
+    return rows((DOC / "10-gate-patterns.md").read_text(encoding="utf-8"))
+
+
+def status_of(file: str) -> str | None:
+    return next((s for s in STATUSES if f"-{s.replace(' ', '-')}" in file), None)
+
+
 class DeviationTables(unittest.TestCase):
     def test_parser(self):
         self.assertEqual(bad_rows("| a | b |\n|---|---|\n| 1 | 2 |\n| 3 |\n"), ["| 3 |"])
 
     def test_rows_match_header(self):
         self.assertEqual(bad_rows(list_text()), [])
+
+    def test_every_row_has_a_status_matching_its_file(self):
+        for f in sorted(DOC.glob("0*.md")):
+            want = status_of(f.name)
+            if want:
+                self.assertEqual([r[0] for r in rows(f.read_text(encoding="utf-8")) if r[1] != want], [], f.name)
+
+    def test_names_are_unique(self):
+        names = Counter(r[0] for _, r in entries())
+        self.assertEqual([n for n, c in names.items() if c > 1], [])
+
+    def test_not_yet_rows_link_an_issue(self):
+        # offline: that the issue is still open is the README's rule, not checked here
+        bad = [r[0] for _, r in entries() if r[1] == "not yet" and not ISSUE.search(r[3])]
+        self.assertEqual(bad, [])
+
+    def test_gate_rows_name_one_entry_and_a_cell_pattern(self):
+        names = Counter(r[0] for _, r in entries())
+        gates = Counter(g[0] for g in gate_rows())
+        self.assertGreater(len(gates), 100)
+        self.assertEqual([n for n in gates if names[n] != 1 or gates[n] != 1], [])
+        for g in gate_rows():
+            pats = re.findall(r"`([^`]+)`", g[1])
+            self.assertTrue(pats, g[0])
+            self.assertEqual([p for p in pats if not PATTERN.match(p)], [], g[0])
 
     def test_automap_patterns_name_cells_not_level_types(self):
         # #2341: the automap patterns name PD2's differing cells, so an edit to any other automap.txt cell trips the gate
