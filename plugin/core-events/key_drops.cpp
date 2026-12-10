@@ -1,7 +1,8 @@
 // PD2's key drop rule (ProjectDiablo.dll 0x103799d0; docs/pd2/uber-bosses-dll.md, section 7). On every
-// monster death PD2 rolls odds-only TCs: a TC's Unique x max(Set, 1) is a 1-in-N chance, Unique scaled down by the
-// player count, and a hit drops the TC's item by the monster. PD2's corrupted-zone rolls (the Talisman and the
-// Worldstone Shard) roll in an active Terror Zone instead (docs/deviations.md).
+// monster death PD2 rolls odds-only TCs: a TC's Unique x max(Set, 1) is a 1-in-N chance (2-in-N on a fortified
+// monster, stat 493 `map_glob_skirmish_mode`), Unique scaled down by the player count, and a hit drops the TC's item by
+// the monster. PD2's corrupted-zone rolls (the Talisman and the Worldstone Shard) roll in an active Terror Zone instead
+// (docs/deviations.md).
 //
 // The trigger is the SDK's monster-death listener, which runs on the server thread after D2R's own drop. It hands over
 // ids only, so the game, the monster, the Terror Zone test, the TC rows and the drop are engine calls. No SDK service
@@ -109,13 +110,16 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	native_area::MapDeathDrops(death);  // a native map's extra drops and drop stats (#2363)
 	native_unique::UniqueMapDeath(game, monster);  // a unique map boss's portal and drops (#2364)
 	SpireShadowDied(game, monster, event->levelId, seed);
+	// PD2's mult: 2 on a fortified monster (stat 493, ported as 546), else 1 (#3176)
+	const uint32_t mult =
+		d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(monster, native_area::SkirmishStat, 0) > 0 ? 2 : 1;
 	for (int i = 0; i < RollCount; ++i) {
 		const KeyRoll& r = Rolls[i];
 		if (!Applies(r.where, game, monstats, event->levelId)) {
 			continue;
 		}
 		const int64_t odds = TcOdds(dataFlag, r.tc[difficulty], players);
-		if (odds <= 0 || odds > 0xffffffffLL || d2r::RandomBelow(seed, static_cast<uint32_t>(odds)) != 0) {
+		if (odds <= 0 || odds > 0xffffffffLL || d2r::RandomBelow(seed, static_cast<uint32_t>(odds)) >= mult) {
 			continue;
 		}
 		const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(dataFlag, r.code);

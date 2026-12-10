@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef7-8947-7301-b0b1-ae92ebdf1e9b",
+ "prompt": "Revise this character concept, keeping everything else identical: the face, glowing violet-white eyes, recessed hood, high collar, the staff in his right hand and its grip, both hands, chest chains and reliquary pendant, red wax seals on his right hip, the asymmetric robe panels, palette, pose, strict front orthographic view, framing, flat plain light grey background, no text. One change only: make the two shoulder pieces even and symmetric. His RIGHT shoulder piece (viewer's left) must become a mirror of his LEFT shoulder piece (viewer's right), exactly like the reference image: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, sweeping up and outward into a tall curved pointed upward flare. Both shoulder flares at identical height and size, raised upwards on both sides.",
+ "refs": [
+  "drafts/r1_front.png",
+  "ref/owner_shoulderpad_ref.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "8d5a9d57b771499b3a6ba7f42995e9b10f1bdffb87e16d7d2fe661e5a2b3e7ae"
+}

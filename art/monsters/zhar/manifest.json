@@ -1,0 +1,372 @@
+{
+ "monster": "ZharTheMad",
+ "unit": "zhar",
+ "token": "$4",
+ "donor": "summoner",
+ "toolkit": {
+  "commit": "b57ca84122c6800db529dfc7c61f70af83b89df7",
+  "dirty": false
+ },
+ "blender": "4.5.17 LTS",
+ "inputs": {
+  "monster.json": "069cbbd1b3de0ca71048c436907b10bcc89bfcbc9fe9e04be66b13eb39cc70c5",
+  "master.blend": "198085b4203fd45010d706b9bc4dc2bd7b9ea28be61463a0989e4250afb365bc",
+  "export.json": "9487d9860e7851b1b968899fbeda0f6e126a576faf918b4854d9f915cae345f5"
+ },
+ "outputs": [
+  {
+   "path": "hd/character/enemy/zhar/animation/combined.animations",
+   "root": "overlay",
+   "bytes": 4445348,
+   "sha256": "49b603cd74c54dda70a18d860d16559968a7b9119dc46f12e7859c7aad5bf378"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s0_lod0.model",
+   "root": "overlay",
+   "bytes": 1592676,
+   "sha256": "991d11e6fb8bfe85c36f21aae0d3ebe077f5e37e3ba2e00d24aecab5732874d1"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s0_lod1.model",
+   "root": "overlay",
+   "bytes": 1009472,
+   "sha256": "193754be2c89d594d109059e86bd2dd34ee30224a8842d703602bc72a65a6efd"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s0_lod2.model",
+   "root": "overlay",
+   "bytes": 695924,
+   "sha256": "68d723f3a8376d4cb39e7422691e312569f752e709f06a046f9ec1574a39e4c3"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s0_lod3.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "02f64f3d8a1b4f17b76b262ab340a6cc68e6ad9d54803ce949093542b9e99154"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s0_lod4.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "02f64f3d8a1b4f17b76b262ab340a6cc68e6ad9d54803ce949093542b9e99154"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s1_lod0.model",
+   "root": "overlay",
+   "bytes": 1592676,
+   "sha256": "966e449bce2f595da79715ad7523e4a3b41c84222620dfd10305a44ddb453e07"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s1_lod1.model",
+   "root": "overlay",
+   "bytes": 1009472,
+   "sha256": "5f7d284916a8d7af99c367e79395139f5bb4ad01ec2cc78dd621d119c2cb32d6"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s1_lod2.model",
+   "root": "overlay",
+   "bytes": 695924,
+   "sha256": "f402b2e954385bba835327aa1e4b79b30100165857c7e64d8ca6a7a4a232c3e5"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s1_lod3.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "8be994f5f5028a6450c3a271cf29657de4538090ab9641c0de864e3b5f34a849"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s1_lod4.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "8be994f5f5028a6450c3a271cf29657de4538090ab9641c0de864e3b5f34a849"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s2_lod0.model",
+   "root": "overlay",
+   "bytes": 1592676,
+   "sha256": "a339877a5e1d8fa3eb8d59dc3dc7fb3dd8166db797b336799b5cf7ac09bc809d"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s2_lod1.model",
+   "root": "overlay",
+   "bytes": 1009472,
+   "sha256": "63a63fea5123abbdc43ddbcfb6108ff81c8771387c278512ba01a88e39199760"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s2_lod2.model",
+   "root": "overlay",
+   "bytes": 695924,
+   "sha256": "bd0f453855d7f513c2875f94c2200263190682cc2aabcb77051d03247dabdb7a"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s2_lod3.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "4b73103c1a39458d3553bce3be0a6482d4c7898ab977795c560a48fef5dcfe52"
+  },
+  {
+   "path": "hd/character/enemy/zhar/glow_s2_lod4.model",
+   "root": "overlay",
+   "bytes": 534496,
+   "sha256": "4b73103c1a39458d3553bce3be0a6482d4c7898ab977795c560a48fef5dcfe52"
+  },
+  {
+   "path": "hd/character/enemy/zhar/skeleton/ZharTheMad.skeleton",
+   "root": "overlay",
+   "bytes": 409456,
+   "sha256": "da73d8cd898c7ecb8fcbde82a3d59dea450ef45a40f9f292c8eb988351d9343b"
+  },
+  {
+   "path": "hd/character/enemy/zhar/torso_lod0.model",
+   "root": "overlay",
+   "bytes": 1592700,
+   "sha256": "ee168a987c8a71c0ef66105f728e5f0f36a3d32e8f919508df3ad703dfa97c4e"
+  },
+  {
+   "path": "hd/character/enemy/zhar/torso_lod1.model",
+   "root": "overlay",
+   "bytes": 1009496,
+   "sha256": "848cf2530404be68809d5128ad3fc9e5f2a2e1a61359dd5d86e5164c6422a49a"
+  },
+  {
+   "path": "hd/character/enemy/zhar/torso_lod2.model",
+   "root": "overlay",
+   "bytes": 695948,
+   "sha256": "5aaa7a11353489b4e3eaae523d71402a8d86aecac61481d4862101cd9204cc8c"
+  },
+  {
+   "path": "hd/character/enemy/zhar/torso_lod3.model",
+   "root": "overlay",
+   "bytes": 534520,
+   "sha256": "cc360236da257f932dd2973f6d55481e0fbc4a5599c68ba9a67ff1a7e76faf88"
+  },
+  {
+   "path": "hd/character/enemy/zhar/torso_lod4.model",
+   "root": "overlay",
+   "bytes": 534520,
+   "sha256": "cc360236da257f932dd2973f6d55481e0fbc4a5599c68ba9a67ff1a7e76faf88"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "4345204755e36a2d0e29a203ae805fa4d9bb09e872241ace5ad255b291acb707"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "ecad49978b7ca7e095c065000841150c196087e9d1d09e5dd92bbb1c6a2bde75"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "5ada440caee25dae61b62fe08762792262fb52f11b165df01a58d4d4452a51a0"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s1_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "576f668916f916a89d3a93ca1d41b21c01729eedcf62ff8fa723d9a6aec58e55"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s1_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s1_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "503305a63a28d09687df028e4cbcfaae24f62bc00889f343e067b9a06af168c0"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s1_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "1afd9aaf0130a97591ace0cbf88971b1668573639a0d71879953bc2e72f2aad7"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s2_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "f696c9c45204ea89e811c2cc4dbb3079f9c8585eebd6ac18c709ab94f21c5504"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s2_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s2_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "0db95c18f8cd68b2e45a1339119bfcafe05ed9d2e6721dcfef2ef5ef709dacdc"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_s2_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "691acf64befa4eff30c37143a3443096048651b7b9ec3953569a9555e4863a6f"
+  },
+  {
+   "path": "hd/character/enemy/zhar/ZharTheMad_state_machine.json",
+   "root": "overlay",
+   "bytes": 74777,
+   "sha256": "7fa8155cc5f4bd439a0942007be47cfa1b5f592e2c937ef74f4c8f7e76c1f920"
+  },
+  {
+   "path": "hd/character/enemy/zhar.json",
+   "root": "overlay",
+   "bytes": 8801,
+   "sha256": "0985f9ac924e108a5e0650435abd1426ac0f8b67c34d79e7fefb60dab4347a92"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/ZharTheMad/ZharTheMad_glow_s0.particles",
+   "root": "overlay",
+   "bytes": 27358,
+   "sha256": "12a100a4b5fa5e4ce5f54e753d76b5ec0df5a9688bfa042b9ea3dc6a8676f349"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/ZharTheMad/ZharTheMad_glow_s1.particles",
+   "root": "overlay",
+   "bytes": 27358,
+   "sha256": "475f93a7ad68f728b17052b29c9f341047296d48e76e57f9e6250bbcad8367c3"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/ZharTheMad/ZharTheMad_glow_s2.particles",
+   "root": "overlay",
+   "bytes": 27358,
+   "sha256": "fa0d3a12121e0217c73156653b631fecbb1d087cd243adea6031c93f086f36e8"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s0_mask.texture",
+   "root": "overlay",
+   "bytes": 699188,
+   "sha256": "0fac617ed387db49e6a03eef59e3a0d89f86600011224577f39ea7493fdc76e8"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s0_strip.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "685f6d23ba16d0d255e2cee8d771d188c124dfa46ef87a6a0351bbfc6c5c5cf4"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s1_mask.texture",
+   "root": "overlay",
+   "bytes": 699188,
+   "sha256": "b7050d5a0e1edbcdfc59a8441c0a725f1b6dd740290ae77c70ced1b4612442a6"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s1_strip.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "685f6d23ba16d0d255e2cee8d771d188c124dfa46ef87a6a0351bbfc6c5c5cf4"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s2_mask.texture",
+   "root": "overlay",
+   "bytes": 699188,
+   "sha256": "86c7ccf542f601edece6d327ac31d2da9e3249e5249b27cca16171e122ff7be9"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/ZharTheMad/ZharTheMad_glow_s2_strip.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "685f6d23ba16d0d255e2cee8d771d188c124dfa46ef87a6a0351bbfc6c5c5cf4"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4a1hth.cof",
+   "root": "data",
+   "bytes": 163,
+   "sha256": "d9518811fe83643cea3ac47b63e5112b0f56428887aa8b2e0825de0004242e70"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4ddhth.cof",
+   "root": "data",
+   "bytes": 46,
+   "sha256": "fc6ba67d4dc85c5407a391ca8e4c959aa5b625dc04fc13f2f0b71958a3404c08"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4dthth.cof",
+   "root": "data",
+   "bytes": 244,
+   "sha256": "9b1822556eb3e9136898815c34c0e8be05b189c8118398f604f3374885b74472"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4nuhth.cof",
+   "root": "data",
+   "bytes": 109,
+   "sha256": "996ce5d9deb4aae015d0d1540ac2fc40663868a3a44bf4c8da9e41bd70818f18"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4s1hth.cof",
+   "root": "data",
+   "bytes": 127,
+   "sha256": "1815bf0cc84b7fdce62d352f8ffed8c584d2023d83d7cbf63f0547d20165b07c"
+  },
+  {
+   "path": "global/monsters/$4/cof/$4s2hth.cof",
+   "root": "data",
+   "bytes": 163,
+   "sha256": "9ccdbabc88fd4acf4895ea5d70733ada19001c8710c062dd2b06428091876b70"
+  },
+  {
+   "path": "global/monsters/$4/cof/palshift.dat",
+   "root": "data",
+   "bytes": 2048,
+   "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlita1hth.dcc",
+   "root": "data",
+   "bytes": 137360,
+   "sha256": "4d9333c9a752641a78fc16741b95e6fbd3751b93db0834af9bd93f5499c2ad93"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlitddhth.dcc",
+   "root": "data",
+   "bytes": 9869,
+   "sha256": "ab599f5f944ee5d65d5631a2d9da0a978096b8ff6cdcb1a802216043c775c115"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlitdthth.dcc",
+   "root": "data",
+   "bytes": 211662,
+   "sha256": "f69ab1f645045766dc98117e1531bdce02fa975b4a764da91f7ca5c307f2ffb6"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlitnuhth.dcc",
+   "root": "data",
+   "bytes": 64379,
+   "sha256": "b9561ada575e98f788bf8279d1dace68c63544fd0f9d90d33241785e55199131"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlits1hth.dcc",
+   "root": "data",
+   "bytes": 96596,
+   "sha256": "3aaff5b2459c0e90ed1ca77e2d077ab5c73bcc482d6d18301c50f6cfc574c024"
+  },
+  {
+   "path": "global/monsters/$4/tr/$4trlits2hth.dcc",
+   "root": "data",
+   "bytes": 139522,
+   "sha256": "1a88a33f1f6d9cec4bc325fc9fedf899bd2f60b85cc4ea9b03006ea122a778f2"
+  },
+  {
+   "path": "legacy_ZharTheMad.json",
+   "root": "data",
+   "bytes": 876,
+   "sha256": "a42ee0f9d17e8e38a7386971e28f035c2d5ed114e05ad0d06226ea6ac0db4213"
+  }
+ ]
+}

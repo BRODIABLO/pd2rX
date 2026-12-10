@@ -53,14 +53,14 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 - **Needs**: your own work and its source files; the data-table setup only to test it in game.
 - **First task**: an icon or HUD portrait made from scratch, laid out like the existing sprites (see [ascendant-assets.md](ascendant-assets.md) for the table format and file layout only). Discuss in an issue before starting a large set.
-- **Validate**: running the tool tests is optional (a maintainer runs them if you can't); install and look at it in game yourself. State in the PR that you made it and license it MIT.
+- **Validate**: running the tool tests is optional (CI runs them); install and look at it in game yourself. State in the PR that you made it and license it MIT.
 - **Credit**: an attribution table in `docs/contributions/<name>.md`, as in that example. No Blizzard or PD2 art; for upscaled PD2 frames see Art in [CONTRIBUTING.md](../../CONTRIBUTING.md#art).
 
 ### Translations
 
 - **Needs**: a text editor. Strings live in `files/data/local/lng/strings/*.json`, one entry per key with a column per language (`deDE`, `frFR`, ...).
 - **First task**: fill empty or still-English cells in one language's column of one file, such as `ui.json`, for keys this mod added. Edit only your language's column; never change `id`, `Key` or `enUS`. Keep colour codes, line breaks and `%d`/`%s` placeholders as in `enUS` ([strings-inventory.md](../pd2/strings-inventory.md) lists the markup).
-- **Validate**: the file is still valid JSON in the same layout; running the [tool tests](../../CONTRIBUTING.md#setup) (installs numpy, Pillow and PyYAML, then `unittest discover`) is optional (a maintainer runs it if you can't). In game, set the language and open the screen if you can.
+- **Validate**: the file is still valid JSON in the same layout; running the [tool tests](../../CONTRIBUTING.md#setup) (installs numpy, Pillow and PyYAML, then `unittest discover`) is optional (CI runs them). In game, set the language and open the screen if you can.
 - **Credit**: git history; ask for a line in the release notes if you translated a whole language.
 - **Open**: which locales are accepted, and how translators are listed, are the owner's call. Do not copy PD2's text.
 
@@ -75,7 +75,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 - **Needs**: git, Python 3.13 and a clone of the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) at the pin; the doctor in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup) checks it (`--capability data`).
 - **First task**: correct one value in a table under `files/data/` that [docs/deviations.md](../deviations.md) or an issue says is wrong. Edit the table; never add a patch.
-- **Validate**: The [tool tests](../../CONTRIBUTING.md#setup) (installs numpy, Pillow and PyYAML, then `unittest discover`). For parity work, `py -3 tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
+- **Validate**: The [tool tests](../../CONTRIBUTING.md#setup) that cover your change; the full suite is optional. For parity work, `py -3 tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
 - **Credit**: git history and the changelog line.
 - **Today**: on a fork PR both `table-diff` and `unit` show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)); it is not your fault. A maintainer runs `unit` and `pd2_diff` for you. A hosted tier that needs no game data is described in [docs/agents/ci-tiers.md](../agents/ci-tiers.md); it is switched on for pull requests in [#2525](https://github.com/synpoox/pd2-resurrected/issues/2525).
 
@@ -83,5 +83,5 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 - **Needs**: CMake, Visual Studio and the toolkit clone above (doctor `--capability plugin`); D2R only for the in-game check. Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
 - **First task**: ask in an issue first. A small start is one new rule, `plugin/core-rules/skill/<rule>.cpp`: one `.cpp` file with its install function and `PD2R_RULE` line; copy a neighbour in the same folder.
-- **Validate**: `plugin\build.ps1` builds clean, the [tool tests](../../CONTRIBUTING.md#setup) (installs numpy, Pillow and PyYAML, then `unittest discover`) pass, and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
+- **Validate**: `plugin\build.ps1` builds clean, the [tool tests](../../CONTRIBUTING.md#setup) that cover your change pass (the full suite is optional), and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
 - **Credit**: git history and the changelog line.

@@ -18,7 +18,6 @@ is thousands of cells), so the cell count shows breadth, not work left.
 
 | Deviation | Gate |
 |---|---|
-| King Leoric no longer summons skeletons | `monstats.leoricMapBoss.Skill1` `monstats.leoricMapBoss.Sk1mode` `monstats.leoricMapBoss.Sk1lvl` |
 | Act 3 and Act 5 mercenaries take PD2's weapon types | `itemtypes.mwa5.*` `itemtypes.mwsm.*` `itemtypes.mwsh.*` `itemtypes.mwpl.*` `itemtypes.axe.Equiv2` `itemtypes.hamm.Equiv2` `itemtypes.swor.Equiv2` `itemtypes.mace.Equiv2` `itemtypes.wand.Equiv2` `itemtypes.scep.Equiv2` `itemtypes.orb.Equiv1` `itemtypes.shie.Equiv2` `itemtypes.ashd.Equiv2` |
 | Act 2 mercenary wields spears and polearms | `itemtypes.pas.Equiv1` |
 | Greiz no longer offers the Holy Freeze Act 2 mercenary | `hireling.100/10/*.Seller` `hireling.100/10/*.Act` |
@@ -117,6 +116,7 @@ is thousands of cells), so the cell count shows breadth, not work left.
 | Rune letter cells in gems.txt are string keys | `gems.* rune.letter` |
 | Lucion is hovered by a fixed hit box (monstats2 `noGfxHitTest`), not by his sprite | `monstats2.Lucion.noGfxHitTest` `monstats2.Lucion.ht*` |
 | Lucion's new HD and Legacy art draws one layer: monstats2 S1 and S2 are off | `monstats2.Lucion.S1` `monstats2.Lucion.S2` `monstats2.Lucion.S1v` `monstats2.Lucion.S2v` |
+| Zhar's new HD and Legacy art draws one layer: monstats2 S1 is off | `monstats2.zhar.S1` `monstats2.zhar.S1v` |
 | Multiple Shot, Multiple Shot Proc and TraitorBossStunSpear: the do function is core-rules' slot 190 | `skills.Multiple Shot.srvdofunc` `skills.Multiple Shot Proc.srvdofunc` `skills.TraitorBossStunSpear.srvdofunc` |
 | Missile skills on D2R's Teeth path: calc3 is 0, so every missile damages | `skills.Magic Arrow.calc3` `skills.Fire Arrow.calc3` `skills.Cold Arrow.calc3` `skills.Teeth.calc3` `skills.Bone Spear.calc3` `skills.Holy Bolt.calc3` `skills.PrimePoisonball.calc3` `skills.Shock Wave.calc3` `skills.Catapult Charged Ball.calc3` `skills.Ice Barrage.calc3` `skills.UnravelerBossMultiShot.calc3` `skills.TraitorBossConeJab.calc3` `skills.TraitorBossStunSpear.calc3` `skills.ArcherBossCageShot.calc3` `skills.RathmaBoneSpear.calc3` `skills.Shock Wave Boss.calc3` `skills.Teeth Rathma.calc3` `skills.BruteShockWave.calc3` `skills.UberMadawcOWAxe.calc3` `skills.Bone Spear Serpent.calc3` `skills.ZharBarrage.calc3` `skills.Merc Magic Arrow.calc3` `skills.Bone Spear Putrid Defiler.calc3` |
 | Fire Ball Ashen Boss, DjinnBoss Poison Bolt: no server do function | `skills.Fire Ball Ashen Boss.srvdofunc` `skills.Fire Ball Ashen Boss.calc3` `skills.DjinnBoss Poison Bolt.srvdofunc` `skills.DjinnBoss Poison Bolt.calc3` |

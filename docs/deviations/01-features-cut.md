@@ -9,7 +9,6 @@ Part of the [deviation list](README.md) index.
 
 | Deviation | Status | Why | Work item |
 |---|---|---|---|
-| King Leoric no longer summons skeletons | cut | the owner's order with his new art: he fights alone; the map-boss AI skips the empty skill slot | [#3117](https://github.com/synpoox/pd2-resurrected/issues/3117) |
 | PD2 skill columns auratgtevent, auratgteventfunc, passiveevent, passiveeventfunc | cut | empty in PD2: none of its 614 rows sets them (decided in [#198](https://github.com/synpoox/pd2-resurrected/issues/198)) |  |
 | PD2 skill columns checkfunc, nocostinstate | cut | PD2 never loads them: its `skills.bin` record is vanilla 1.13c's 572 bytes with no byte holding either column, and no PD2 binary (`ProjectDiablo.dll`, D2Common, D2Game, D2Client) names them. They are notes for PD2's editors on behaviour its code runs (weapon, ammo and book checks; no mana cost to leave a shape-shift) ([UR4](https://github.com/synpoox/pd2-resurrected/issues/202)) |  |
 | PD2 state column blue | cut | set on 4 states, all shared with D2R (freeze, cold, ...), which D2R tints through its own colour columns (decided in [#198](https://github.com/synpoox/pd2-resurrected/issues/198)) |  |

@@ -30,7 +30,7 @@ Rescoped in [#2587](https://github.com/synpoox/pd2-resurrected/issues/2587): the
 never auto-closed. **No fork content enters this repository** (no import branch, no `trusted/pr-<n>` push, no trusted
 dispatch) for any PR type until the owner `synpoox` personally approves it.
 
-1. Sort the PR: data/docs/assets only (step 2 of the trusted validation below), or runnable code (`.py`, `.ps1`,
+1. Sort the PR: data/docs/assets only (step 2 of the import validation below), or runnable code (`.py`, `.ps1`,
    workflows, C++/headers, build files, `.gitattributes`, hooks, tests, anything else).
 2. Bring the PR up to date first: the allowlist diff below is against `origin/<dev>`, so a PR behind it fails. When
    maintainers can modify the PR, run `gh pr update-branch <n>` before the review. The review and the owner's approval
@@ -53,7 +53,7 @@ dispatch) for any PR type until the owner `synpoox` personally approves it.
    suite) and every force push, and the head is still the reviewed `<sha>`. Any other result, or an API error, refuses.
    A new push voids the approval: review and approve again.
 5. After approval:
-   - Data/docs only: the trusted validation below, from step 1.
+   - Data/docs only: the import validation below, from step 1.
    - Code: after the preflight passes for `<sha>`, import the reviewed `<sha>` as a branch-and-PR of this repository, as #1932 was imported as #1951,
      keeping the author's commits (or a `Co-authored-by:` trailer) so the contributor keeps credit. Then normal CI and
      the merge gate; merge with `gh pr merge <n> --squash --match-head-commit <sha>`. Close the fork PR with a link to the import.
@@ -66,76 +66,63 @@ did. A separate agent identity (a GitHub App or machine user) that cannot add th
 ([#2592](https://github.com/synpoox/pd2-resurrected/issues/2592) closed); the control is the AGENTS.md rule that agents
 never add, remove or re-add `owner-approved`.
 
-## Trusted validation of a fork PR (exact SHA)
+## Import validation of a fork data PR (exact SHA)
 
-Run only after the owner approval gate above passed for `<sha>`.
+Run only after the owner approval gate above passed for `<sha>`. This is the standard path for data/docs PRs (#3196).
 
-Fork PRs always get red `table-diff` and `unit` from their own `pull_request` runs (layer 1). They pass only through a
-maintainer's dispatch of the reviewed commit from a branch in this repository. No `pull_request_target` or `workflow_run`
-job ever checks out PR code: both run with this repository's token and secrets.
+Fork PRs always get red `table-diff` and `unit` from their own `pull_request` runs (layer 1). A trusted
+`workflow_dispatch` of the reviewed commit is no way around that: its check runs land on `<sha>` but belong to the
+dispatch branch's check suite, and GitHub's PR rollup counts only suites of the PR's own branch, so the fork PR stays
+BLOCKED (#3192: green dispatch runs, fork runs never approved, still BLOCKED). The only bypass is the ruleset's admin
+bypass, which agents never use. So the reviewed commit merges through an import PR, whose own same-repository
+`pull_request` runs report the required checks. No `pull_request_target` or `workflow_run` job ever checks out PR code:
+both run with this repository's token and secrets.
 
-What a dispatch does: it runs every executable file in the PR at `<sha>` (`tools/pd2_extract.py`, `tools/pd2_diff.py`,
-the `modkit` calls, everything under `tools/tests`, the plugin build and its ctest checks) as the runner service account
-on the owner's persistent machine. Code there can read the runner's credentials, impersonate the runner to pick up later
+The import PR's runs execute every executable file at `<sha>` (`tools/pd2_extract.py`, `tools/pd2_diff.py`, the
+`modkit` calls, everything under `tools/tests`, the plugin build and its ctest checks) as the runner service account on
+the owner's persistent machine. Code there can read the runner's credentials, impersonate the runner to pick up later
 `release.yml` jobs that hold `LAUNCHER_FEED_TOKEN`, poison the shared caches or the toolkit checkout, or leave processes
-running. The job's token permissions do not limit any of that. So the shared `pd2r` runners take a trusted dispatch
-only for a PR that changes no executable file at all: then every script that runs is the base branch's own bytes, and
-the PR supplies only data.
+running. So this path takes only a PR that changes no executable file at all: then every script that runs is the base
+branch's own bytes, and the PR supplies only data. Code PRs take step 5 of the owner approval gate.
 
-1. Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve ONLY the `hosted` run (layer 3) and let
-   the `hosted / *` and `hosted-portability` checks finish green. Never approve the fork's `gate` or `tests` runs: on two
-   PRs (2026-12-09) approving them left failed `table-diff`/`unit` check runs tied to the PR, and GitHub's PR rollup
-   showed those instead of the trusted dispatch successes, so the merge stayed BLOCKED. The cause is probable, not
-   proven.
-2. Allowlist: dispatch only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
+1. Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve ONLY the fork's `hosted` run (layer 3)
+   and let the `hosted / *` and `hosted-portability` checks finish green. Never approve the fork's `gate` or `tests`
+   runs: they can only fail (layer 1).
+2. Allowlist: import only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
    `git fetch origin <dev> pull/<n>/head`, then
    `git diff --quiet --no-renames origin/<dev> <sha> -- . ':(exclude)files/data/' ':(exclude)docs/' ':(exclude)changelog.d/'`
    must exit 0 (it works in PowerShell too). Exit 1 means a path outside the allowlist changed and 128 is a git error:
    both refuse. Also refuse symlinks: `git diff --no-renames --raw origin/<dev> <sha>` must show no `120000` mode entry.
    Any other path (`tools/`, `plugin/`, CMake files, tests, scripts, `.github/`, `toolkit.version`, root files, or
-   anything else) means no dispatch: the PR is a code PR and, once approved, is imported (owner approval gate, step 5). A PR based on an older base
-   lists the base's newer files too, so it fails this check until the author rebases (fail closed).
+   anything else) makes it a code PR (owner approval gate, step 5). A PR based on an older base lists the base's newer
+   files too, so it fails this check until it is updated (fail closed).
    Residual risk: the base's own parsers (`pd2_diff.py`, `modkit`, the table readers) read the PR's data files, so a
    file crafted to exploit a parser bug would still run on the runner. Read changed data files for anything that is
-   not plain table or JSON content (huge sizes, odd encodings, binary blobs) before dispatching.
-3. Put exactly that commit on a trusted branch: `git push origin +<sha>:refs/heads/trusted/pr-<n>`.
-4. Dispatch both trusted checks on it: `gh workflow run gate.yml --ref trusted/pr-<n>` and
-   `gh workflow run tests.yml --ref trusted/pr-<n>`. They run on the self-hosted runner (layer 2 allows a dispatch),
-   at `<sha>`, so their `table-diff` and `unit` check runs land on the PR head and supersede the refused ones.
-   Both jobs hold only `contents: read` and read no secrets (`test_fork_validation` checks it). That limits only the
-   GitHub token; it does not make a PR's code safe on the runner (see above): step 2's allowlist is the safeguard.
-5. Before merging, prove the green checks are the trusted ones. List every `table-diff` and `unit` check run on the commit:
-   `gh api "repos/synpoox/pd2-resurrected/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "table-diff" or .name == "unit") | [.name, .conclusion, .started_at, .details_url] | @tsv'`
-   and the runs: `gh run list --commit <sha> --json databaseId,workflowName,event,headBranch,conclusion,createdAt`.
-   Pass only if, for each name, the newest check run is `success` and its `details_url` run id is a `workflow_dispatch`
-   run of `gate` (or `tests`) on `trusted/pr-<n>`, and every other check run of that name is `failure` or `cancelled`.
-   A `success` from any `pull_request` run, or from any other workflow, is a faked check: close the PR.
-6. Merge only that SHA: `gh pr merge <n> --squash --match-head-commit <sha>`. Then
-   `git push origin :refs/heads/trusted/pr-<n>`.
+   not plain table or JSON content (huge sizes, odd encodings, binary blobs) before importing.
+3. Push exactly that commit to an import branch and open the import PR against `<dev>`:
+   `git push origin <sha>:refs/heads/import/pr-<n>`, then `gh pr create --base <dev> --head import/pr-<n>`. Its body
+   opens with the fork PR's `Closes #<issue>`, then `Imported from #<n> (<author>, reviewed head <sha>, owner-approved)`.
+4. Wait for the import PR's own `table-diff` and `unit` (same-repository `pull_request` runs) to pass on `<sha>`.
+5. Merge only that SHA, crediting the contributor. GitHub makes the account that opened the PR the squash author, so
+   credit is a trailer (`<id>`: `gh api users/<login> --jq .id`):
 
-Why not dispatch the base branch's workflow with the SHA as an input: a dispatched run's checks attach to the
-dispatched ref's head commit, not to the PR head, so they could never satisfy the PR's required checks. Reporting them
-onto the PR head would need a `statuses: write` or `checks: write` token, more permission on the trusted run, and the
-result would carry the same name and app id a faked check can. Step 2 makes the workflow definitions and pre-test
-scripts at `<sha>` the base's own bytes, and the same holds for every other executable file, so only reviewed data differs.
+   ```
+   gh pr merge <import pr> --squash --match-head-commit <sha> --body "Imported from #<n> (<login>, reviewed head <sha>).
 
-Fallback when the rollup stays blocked (worked on two data PRs): push the exact reviewed `<sha>` to a same-repository
-branch and open an import PR. For an allowlist-clean data PR this is safe, because every executable byte is the base's.
-Merge the import PR, then close the fork PR with a link. GitHub makes the account that OPENED the PR the squash author:
-a fork PR merged directly keeps the contributor as author, but an import PR's squash is authored by the importer, so
-credit there is a `Co-authored-by:` trailer in the squash body.
+   Co-authored-by: <login> <<id>+<login>@users.noreply.github.com>"
+   ```
 
-A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
-blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
-which also blocks it until a fresh dispatch. A dispatch from any other branch never lands on the PR head. Qualification
-steps 6.2-6.3 ([contributor-qualification.md](../process/contributor-qualification.md)) prove both cases live.
+6. Close the fork PR with a link to the import PR and its squash commit, then delete `import/pr-<n>` on the remote.
+
+A new push to the fork PR makes a new head SHA: review, approve and import again. Qualification steps 6.2-6.3
+([contributor-qualification.md](../process/contributor-qualification.md)) check this path.
 
 Owner decisions that would shrink this risk:
 
 - A release-only runner label (for `release.yml`) kept off every CI runner, so a compromised CI runner cannot pick up a
   job that holds `LAUNCHER_FEED_TOKEN`.
 
-Residual risk: layer 4 and step 1 are a person. A GitHub App with its own identity reporting the trusted checks, required by
+Residual risk: layer 4 and step 1 are a person. A GitHub App with its own identity reporting trusted checks onto the fork PR, required by
 `integration_id` in the ruleset, would remove it; that needs the second identity the cutover plan already lists as an
 owner decision ([next-main-cutover.md](../process/next-main-cutover.md), Promotion gate).
 
