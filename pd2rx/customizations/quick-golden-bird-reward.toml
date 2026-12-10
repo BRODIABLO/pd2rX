@@ -1,0 +1,23 @@
+[[change]]
+id = "quick-golden-bird-reward"
+kind = "file"
+file = "plugin/core-rules/skill/golden_bird.cpp"
+contains = ['PartReg g_part(180, "goldenbird"', "GoldenBirdScroll", "gb::ClaimMessage"]
+why = "Quick Golden Bird Reward: core-rules hooks the Act 3 Golden Bird scroll callback and, once Alkor's native hand-in made the reward pending, runs the native payout in the same interaction. Ported from plugin-dev/golden-bird-turn-in (BRODIABLO/Diablo#855, decided in #834)."
+verify = "Hand the Golden Bird to Alkor: one click removes the Bird and puts the Potion of Life in the backpack; the log shows `golden-bird: alkor hand-in fresh=1 claimed=1 granted=1`."
+
+[[change]]
+id = "quick-golden-bird-reward-rules"
+kind = "file"
+file = "plugin/core-rules/skill/golden_bird.h"
+contains = ["ShouldClaim", "ClaimMessage = 0x21a"]
+why = "The hand-in and claim decision rules of Quick Golden Bird Reward, kept free of engine code so a host check runs them (BRODIABLO/Diablo#855)."
+verify = "Run the golden_bird_check target; every line passes."
+
+[[change]]
+id = "quick-golden-bird-reward-check"
+kind = "file"
+file = "plugin/tests/golden_bird_check.cpp"
+contains = ["ShouldClaim"]
+why = "Host self-check of the Quick Golden Bird Reward decision rules (BRODIABLO/Diablo#855)."
+verify = "Run the golden_bird_check target; every line passes."
