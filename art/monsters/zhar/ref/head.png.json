@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c24a-7db0-a6f7-cf0220cdd267",
+ "prompt": "Revise this head and upper chest close-up. Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_head.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "1f431070a7e9009e43d88fbff0274f0272386203ab01807e83d66639cbaa88c9"
+}

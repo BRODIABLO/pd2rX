@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c178-7123-aeb8-2025e6f90566",
+ "prompt": "Revise this three-quarter view. Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_threequarter.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "75942f7c4d6b0b6a9d5639e2701f0de6e43924f94b37c1c730ea5724869bba3e"
+}

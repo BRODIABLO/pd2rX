@@ -7,7 +7,7 @@ leoricMapBoss	=pd2r_leoric
 # The Dark Ascendant: RuffnecKk's model (#1953); the Light Ascendant is the mod's own act4hireLight row, mapped in monsters.json
 act4hire	=ruff_a4_dark
 demonpillar	trappedsoul1
-ZharTheMad	summoner
+ZharTheMad	=zhar
 WarlordOfBlood	doomknight1
 Iskatu	=pd2r_iskatu
 Lucion	=lucion

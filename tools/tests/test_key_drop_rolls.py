@@ -35,6 +35,12 @@ class KeyDropRolls(unittest.TestCase):
             for name in names:
                 self.assertIn(name, tcs)
 
+    def test_fortified_mult(self):
+        # PD2 drops on rand % odds < mult, mult 2 on a monster with stat 493 (ported as 546), else 1 (#3176)
+        self.assertRegex(TEXT, r"UnitStat\)\(monster, native_area::SkirmishStat, 0\) > 0 \? 2 : 1;")
+        self.assertIn("RandomBelow(seed, static_cast<uint32_t>(odds)) >= mult)", TEXT)
+        self.assertNotIn("RandomBelow(seed, static_cast<uint32_t>(odds)) != 0", TEXT)
+
 
 class SpireShadowKeys(unittest.TestCase):
     """The Spire's shadows drop PD2's keys (0x10378170, #1582): monster 993/994/995 drops pk2/pk1/pk3."""

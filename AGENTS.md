@@ -1,8 +1,9 @@
 # pd2-resurrected: agent rules
 
-Stable rules only; details live in the linked files. Toolkit paths are relative to the toolkit checkout: `D2R_TOOLKIT`,
-else the first `d2rAI-toolkit` folder up the tree. Orchestrator lanes set `D2R_TOOLKIT` to the pinned toolkit worktree
-(their worktrees sit outside the repo tree). `py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it.
+Stable rules only; details live in the linked files. Toolkit paths are relative to the toolkit checkout: `D2R_TOOLKIT`
+(lanes set it to the latest toolkit main; their worktrees sit outside the repo tree), else the first `d2rAI-toolkit` folder up the tree.
+`py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it. The parity gate and the tests CI runs use a worktree at the
+`toolkit.version` pin, to match CI.
 
 ## Issues and PRs
 
@@ -14,6 +15,16 @@ else the first `d2rAI-toolkit` folder up the tree. Orchestrator lanes set `D2R_T
 - Skip issues assigned to anyone but the owner (`synpoox`) or labelled `good first issue`/`help wanted`, unless handed out.
 - Fork PRs: no import, `trusted/pr-<n>` push or dispatch until the pinned toolkit's approval check exits 0 (Git Bash, repo root): `pin=$(grep -xE '[0-9a-f]{40}' toolkit.version) && f=$(mktemp) && git -C "${D2R_TOOLKIT:?}" show "$pin:./tools/fork_approval.py" > "$f" && py -3 -I "$f" <n> --sha <sha> --repo synpoox/pd2-resurrected --owner synpoox`
   (`docs/agents/fork-validation.md`). Agents never add, remove or re-add `owner-approved`.
+
+## Tests
+
+- Run the local tests that cover your change: `py -3 -m unittest discover -s tools/tests -p "test_<area>*.py"`, plus the
+  build it touches (`plugin\build.ps1 -Tests` for plugin code). Some tests run only locally (`docs/agents/ci-tiers.md`): run those
+  when your change reaches them.
+- The full local suite is optional and never a condition for opening a PR. Docs-only changes need no unit tests, unless a
+  test reads the changed file (`test_layout` reads every `.md`; also the deviation list, issue forms).
+- Push and open the PR as soon as the targeted checks pass. CI and review run at the same time; don't wait for one to start
+  the other. Don't rerun a test or build that already passed on the same head.
 
 ## Merge gate
 

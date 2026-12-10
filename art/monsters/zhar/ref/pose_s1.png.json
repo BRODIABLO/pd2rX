@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c1cc-77f1-bb24-5e81418ee2ee",
+ "prompt": "Revise this S1 cast-release key pose. Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_pose_s1.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "5a072359338d560bae752a45baf0b0d4228e637cf146582e451ca1d5d040db6a"
+}

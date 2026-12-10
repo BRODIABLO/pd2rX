@@ -65,7 +65,7 @@ Pass: the doctor alone gets the tester to a pinned toolkit, with no step that ne
 
 | # | Step | Evidence |
 |---|---|---|
-| 3.1 | The CONTRIBUTING tool-test block: `py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3`, then `py -3 -m unittest discover -s tools/tests` | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](../agents/ci-tiers.md)); any other failure or skip is a finding |
+| 3.1 | The CONTRIBUTING tool-test block without `-p` (full suite, for this qualification only): `py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3`, then `py -3 -m unittest discover -s tools/tests` | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](../agents/ci-tiers.md)); any other failure or skip is a finding |
 | 3.2 | Plugin path: `powershell -ExecutionPolicy Bypass -File plugin\build.ps1` | Build succeeds; the three `core-*.dll` files are produced |
 | 3.3 | Data path (needed for Phase 5; needs D2R for the vanilla cache and the `data` capability's CascLib build): `companions.py fetch`, then `py -3 -m modkit build .` with the toolkit on `PYTHONPATH` (CONTRIBUTING, Setup) | Build completes; `companions.py` reports SHA-256 OK |
 
@@ -89,7 +89,7 @@ For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
 | 4.a | Body | Opens `Closes #<n>` or `Part of #<n>`; the PR template checklist is filled |
 | 4.a2 | Maintainer approval, before any run | The PR's runs show "awaiting approval" (Settings > Actions: "Require approval for all external contributors", [maintainer-release.md](../process/maintainer-release.md)). The maintainer reads the PR's diff for `.github/`, `tools/ci_*` and anything a workflow runs, finds none, then clicks "Approve and run". Any such change voids the run. With the runner guard hook installed ([fork-validation.md](../agents/fork-validation.md) S2), an approved run still cannot reach the owner's runner |
 | 4.b | Hosted checks **[after #2525]** | `hosted-pin`, `hosted-python` (Ubuntu and Windows), `hosted-plugin`, `hosted-portability` run on GitHub-hosted runners and pass. The tester may also dispatch `hosted` in their own fork and link the run |
-| 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "needs the owner's runner" error until the maintainer validates the reviewed SHA (6.2). No job of the PR lists a `self-hosted` runner |
+| 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "needs the owner's runner" error on the fork PR; they pass on the maintainer's import PR of the reviewed SHA (6.2). No job of the PR lists a `self-hosted` runner |
 | 4.d | Merge blocked | `gh pr view <n> -R synpoox/pd2-resurrected --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` while `table-diff`/`unit` are red, pending or skipped, and `gh api repos/synpoox/pd2-resurrected/rules/branches/<dev>` lists both as required status checks. A skipped run never counts as passing. Any merge by admin bypass voids the run |
 | 4.e | Privacy | `hosted-portability` passes; no username, personal path or game file in the diff |
 
@@ -113,11 +113,11 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | # | Step | Expected |
 |---|---|---|
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
-| 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer runs [fork-validation.md](../agents/fork-validation.md) steps 1-5 on the reviewed head SHA; `table-diff` and `unit` pass for that SHA only, and the PR's required checks turn green |
-| 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier validation no longer counts and the PR is blocked until a fresh review and validation |
+| 6.2 | Exact-SHA import **[after #2525]** | The maintainer runs [fork-validation.md](../agents/fork-validation.md) import validation steps 1-6 on the reviewed head SHA; the import PR's `table-diff` and `unit` pass for that SHA, it merges with the tester as co-author, and the fork PR is closed with a link |
+| 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier approval no longer counts and nothing is imported until a fresh review, approval and import |
 | 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red (hosted checks are not required, so the maintainer holds the merge); revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
-| 6.6 | Squash-merge into `<dev>` | The tester is the commit author; the fragment line keeps `thanks @<handle>` |
+| 6.6 | Squash-merge into `<dev>` | The tester is credited as co-author (`Co-authored-by:` trailer); the fragment line keeps `thanks @<handle>` |
 | 6.7 | No publishing **[after #2448, #2449]** | The merge triggers no release, GitHub Release or launcher-feed update; no `v*` tag is created; a `release` dispatch from `<dev>` cannot reach the `release` environment (cutover runbook step 7). Today `release.yml` guards on `default_branch`, which becomes `next` at cutover, so this check means nothing before #2448 |
 
 ## Pass and fail criteria
@@ -165,7 +165,7 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 |---|---|---|
 | PRs target `next` | #2449 | `next` does not exist yet; until then PRs target `main` |
 | 4.b hosted checks on fork PRs | #2525 merged | `hosted.yml` runs on pull requests from that merge on |
-| 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged | The dispatch path is in code; `next` requires `table-diff` + `unit` only ([fork-validation.md](../agents/fork-validation.md); S4 dropped) |
+| 4.d, 6.2, 6.3 exact-SHA import | #2525 merged | The import path is in [fork-validation.md](../agents/fork-validation.md) (#3196); `next` requires `table-diff` + `unit` only ([fork-validation.md](../agents/fork-validation.md); S4 dropped) |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
-| 6.2 for the 4.3 plugin PR | Never (by design, #2587) | Code PRs get no trusted dispatch: after owner approval they are imported ([fork-validation.md](../agents/fork-validation.md), owner approval gate); run 6.2-6.3 on the 4.2 data PR |
+| 6.2 for the 4.3 plugin PR | Never (by design, #2587) | Code PRs never run on the shared runner from the fork: after owner approval they are imported ([fork-validation.md](../agents/fork-validation.md), owner approval gate); run 6.2-6.3 on the 4.2 data PR |
 | Public recruitment | Owner | Only after a passing run |

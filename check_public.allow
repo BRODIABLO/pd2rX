@@ -34,3 +34,13 @@ files/data/hd/character/enemy/pd2r_leoric/torso_lod1.model :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod2.model :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod3.model :: \[email\]|@
 files/data/hd/character/enemy/pd2r_leoric/torso_lod4.model :: \[email\]|@
+art/monsters/zhar/zhar.blend :: \[email\]|@
+art/monsters/zhar/ref/pose_s1.webp :: \[email\]|@
+files/data/hd/character/enemy/zhar/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s0_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s0_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s1_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s1_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s2_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s2_lod1.model :: \[email\]|@

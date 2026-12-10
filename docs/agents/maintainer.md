@@ -6,7 +6,7 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 - Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations/`): `table-diff` passes at its first step (#2551); they merge like any other PR once `table-diff` and `unit` are green.
 - Runners offline: run `tools/pd2_diff.py` locally and paste the report for the final commit.
-- Order: push, open the PR, then review (Opus) and game check in parallel, then fixes, then squash-merge.
+- Order: push, open the PR, then review (Opus) and game check in parallel, while CI runs, then fixes, then squash-merge.
 - After merge, delete the branch on the remote and locally.
 
 ## Worktrees and local tools
@@ -62,7 +62,8 @@ Fixed rules:
 - Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
 - Scratch scripts are named `l<issue>_*`; never run another lane's script.
 - Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
-- Agents finish their own CI waits before reporting, and every wait has a timeout. Stop any agent, watcher or
+- Lanes do not wait on CI: report once the PR is open and the targeted checks pass. Whoever merges reads CI on the final
+  head. Every wait has a timeout. Stop any agent, watcher or
   background shell as soon as its result is no longer needed (done, superseded or cut).
 
 ## Build pipelines and caches
