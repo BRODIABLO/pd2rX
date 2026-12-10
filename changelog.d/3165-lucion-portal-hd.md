@@ -1,0 +1,1 @@
+- Lucion's Veiled Portal now shows the black portal effect in HD graphics.

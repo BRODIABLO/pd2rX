@@ -124,7 +124,7 @@ verify = "plugin/build.ps1 -Tests runs equip_cube_check and it passes."
 [[change]]
 id = "hotkeys-doc-deviations"
 kind = "file"
-file = "docs/deviations/06-engine-not-yet.md"
+file = "docs/deviations/08-engine-approximated-2.md"
 contains = ["pd2rX's layout (BRODIABLO/Diablo#857), not PD2's"]
 why = "The deviations table names pd2rX's binds."
 verify = "The row matches inventory-hotkeys.md."

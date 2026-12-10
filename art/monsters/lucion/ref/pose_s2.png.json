@@ -1,0 +1,9 @@
+{
+ "thread_id": "01a25c96-ae51-7d33-b869-b2edeedbe34c",
+ "prompt": "Revision of the init image. Owner's note: remove the glowing wisps of smoke rising from his shoulders and wing roots entirely; where they were, show only the plain light grey background (or the wing and body behind them, exactly as it would look). Change nothing else at all: same view, pose, framing, character, horns, wings, tails, gold armour, colours, lighting and flat plain light grey background, no text. Keep the violet lightning ring of the spell; only the shoulder smoke goes.",
+ "refs": [
+  "concept_v2/pose_s2.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "733d9b5873a29a9e2027457fc59a690db6026edd680353be671aa51846b1a2e3"
+}

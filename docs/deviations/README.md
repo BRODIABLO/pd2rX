@@ -5,9 +5,19 @@ deviation. PD2's own bugs that we fixed are listed in [pd2-origin-bugs.md](../pd
 
 Each row has a status:
 
-- **cut**: left out on purpose.
-- **not yet**: still to build; **Work item** names the item that builds it.
+- **cut**: left out on purpose, including a PD2 behaviour or value the owner chose not to follow (a deliberate keep). A row
+  that is mostly ported stays approximated even if part of it was the owner's call.
+- **not yet**: still to build; **Work item** links the open issue that builds or decides it.
 - **approximated**: in the port, but it works or looks different from PD2.
+
+Rules (`tools/tests/test_deviation_tables.py` checks all but the last two):
+
+- A row sits in the file its status names.
+- A deviation's name is unique across the files; the [gate patterns](10-gate-patterns.md#gate-patterns) name it word for word.
+- A **not yet** row's Work item has an issue link. Closing that issue means updating or deleting the row in the same PR.
+- A Gate row names one entry and lists at least one `table.key.column` pattern. Drop a pattern that matches no cell.
+- One deviation, one row: merge rows that describe the same difference. PD2 bugs we fixed go to
+  [origin-bugs](../pd2/origin-bugs.md), not here.
 
 Contents: [Features and data](01-features-cut.md#features-and-data), [Engine rules](05-engine-cut.md#engine-rules), [Data rows](09-data-rows.md#data-rows),
 [Gate patterns](10-gate-patterns.md#gate-patterns) (for `tools/pd2_diff.py`).

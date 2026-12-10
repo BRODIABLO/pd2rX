@@ -1,0 +1,113 @@
+{
+ "name": "Lucion",
+ "unit": "lucion",
+ "folder": "hd/character/enemy/lucion",
+ "donor": "diablo",
+ "token": "$7",
+ "absent": [],
+ "scale": 1.0,
+ "modes": {
+  "NU": {
+   "clip": "neutral",
+   "frames": 15,
+   "speed": 180
+  },
+  "WL": {
+   "clip": "walk",
+   "frames": 12,
+   "speed": 180
+  },
+  "RN": {
+   "clip": "run",
+   "frames": 13,
+   "speed": 256
+  },
+  "GH": {
+   "clip": "gethit",
+   "frames": 4,
+   "speed": 256
+  },
+  "A1": {
+   "clip": "attack1",
+   "frames": 10,
+   "speed": 256,
+   "events": {
+    "4": 1
+   }
+  },
+  "A2": {
+   "clip": "attack2",
+   "frames": 15,
+   "speed": 256,
+   "events": {
+    "7": 1
+   }
+  },
+  "S1": {
+   "clip": "skill1",
+   "frames": 10,
+   "speed": 256,
+   "events": {
+    "4": 2
+   }
+  },
+  "S2": {
+   "clip": "skill2",
+   "frames": 15,
+   "speed": 256,
+   "events": {
+    "7": 2
+   }
+  },
+  "S3": {
+   "clip": "skill3",
+   "frames": 15,
+   "speed": 150,
+   "events": {
+    "12": 2
+   }
+  },
+  "S4": {
+   "clip": "skill4",
+   "frames": 6,
+   "speed": 150,
+   "events": {
+    "5": 2
+   }
+  },
+  "DT": {
+   "clip": "death",
+   "frames": 30,
+   "speed": 130
+  },
+  "DD": {
+   "clip": "dead",
+   "frames": 1,
+   "speed": 256
+  }
+ },
+ "aliases": {
+  "fidget": "neutral",
+  "knockback": "gethit",
+  "runstart": "run",
+  "runattack1": "attack1",
+  "attack3": "attack2",
+  "block": "gethit",
+  "cast": "skill1",
+  "cast_start": "skill1",
+  "cast_loop": "skill3"
+ },
+ "legacy": {
+  "comp": "tr",
+  "style": "lit",
+  "dirs": 8,
+  "wclass": "hth"
+ },
+ "rig_ignore": [
+  "spirit",
+  "bendy",
+  "ref",
+  "fx"
+ ],
+ "specular": 1.0
+}

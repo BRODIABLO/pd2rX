@@ -24,6 +24,7 @@ def skilldesc_hook(d2r_data: Path, out_data: Path):
         elements = {r[col["skilldesc"]].lower(): r[col["etype"]] for r in skills.rows}
         texts = skilldesc.texts(d2r_data, out_data)  # strings.json runs first
         skilldesc.rewrite(merged, d2r, fmt, pd2_skilldesc.MAPPING, elements, texts)
+        pd2_skilldesc.label_summon_life(merged)
         skilldesc.hide_off_tree(merged)
         if bad := skilldesc.clashes(merged, d2r, fmt, texts):
             raise ValueError(f"skilldesc lines D2R would print wrongly: {'; '.join(bad)}")
