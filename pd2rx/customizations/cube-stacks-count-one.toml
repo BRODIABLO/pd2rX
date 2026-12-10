@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#851: ammo, throwables and tomes count as one in the Cube (decided in #834).
+
+[[change]]
+id = "cube-stacks-count-one"
+kind = "file"
+file = "plugin/core-rules/cube_stacks.h"
+contains = ["namespace pd2::cubecount {", "constexpr auto Counted(int32_t quantity, bool one) noexcept -> int32_t {", "constexpr auto CountsAsOne(uint32_t code, IsType isType) noexcept -> bool {"]
+why = "PD2R's Cube counts a stack as its quantity; a tome (its scrolls), a throwable and ammo count as one, as in My Reimagined's Core UI cube counting."
+verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."
+
+[[change]]
+id = "cube-stacks-count-one-impl"
+kind = "file"
+file = "plugin/core-rules/cube_stacks.cpp"
+contains = ["auto CountsAsOne(Unit* item) noexcept -> bool {", "pd2::cubecount::Counted(RawQuantity(item), CountsAsOne(item))", "counts as one in the recipe"]
+why = "The Cube matcher and the leftover step read a tome, throwable or ammo stack as one item, so a recipe takes it whole; the plugin log names each such item a recipe takes."
+verify = "A recipe that needs one input takes a stack of 50 arrows, a stack of throwing knives or a tome whole; core-rules.log shows 'counts as one in the recipe'."
+
+[[change]]
+id = "cube-stacks-count-one-check"
+kind = "file"
+file = "plugin/tests/cube_stack_count_check.cpp"
+contains = ['#include "cube_stacks.h"', "a stack of 250 arrows counts as one"]
+why = "Host check of what a cube item counts as."
+verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."

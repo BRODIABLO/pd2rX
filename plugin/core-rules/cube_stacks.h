@@ -4,6 +4,7 @@
 #include "pd2_engine.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/item.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -18,3 +19,35 @@ auto MakeCubeLeftovers() noexcept -> void;
 // cube_rules.cpp: the cube search again and, when it still finds `record`, the executor hook's body. False: nothing ran.
 auto RunCubeRecipe(d2r::Game* game, d2r::Unit* player, const uint8_t* record) noexcept -> bool;
 auto CubeStackCounters(char* out, size_t size) noexcept -> void;
+
+// What a cube item counts as (BRODIABLO/Diablo#851, ported from My Reimagined's Core UI cube counting). PD2R counts a stack
+// as its quantity (stat 70). A tome (`tbk`, `ibk`: its quantity is its scrolls), a throwable (itemtypes `thro` and the types
+// under it: javelins, throwing knives and axes) and ammo (`misl`: arrows and bolts, a quiver's quantity) count as one, so a
+// recipe that takes one tome or one stack of arrows takes it whole, and a stack of 20 arrows is not 20 inputs. The type
+// numbers are the rows ItemIsType takes, as pd2rX's core-ui stack split uses them.
+namespace pd2::cubecount {
+
+inline constexpr int32_t TypeThrown = 48, TypeMissile = 56;  // itemtypes rows thro, misl
+
+// `one`: the item is a tome, a throwable or ammo. A quantity of 0 or 1 (an item without a quantity, an empty tome) is one.
+constexpr auto Counted(int32_t quantity, bool one) noexcept -> int32_t {
+	return !one && quantity > 1 ? quantity : 1;
+}
+
+// A tome, by item code; the type tests need the game thread and D2R's own ItemIsType (equivalence included)
+constexpr auto IsTomeCode(uint32_t code) noexcept -> bool {
+	return code == D2RL::Items::MakeItemCode("tbk") || code == D2RL::Items::MakeItemCode("ibk");
+}
+
+template <class IsType>
+constexpr auto CountsAsOne(uint32_t code, IsType isType) noexcept -> bool {
+	return IsTomeCode(code) || isType(TypeThrown) || isType(TypeMissile);
+}
+
+static_assert(Counted(40, false) == 40 && Counted(40, true) == 1 && Counted(0, false) == 1 && Counted(0, true) == 1);
+static_assert(CountsAsOne(D2RL::Items::MakeItemCode("tbk"), [](int32_t) { return false; }));
+static_assert(CountsAsOne(D2RL::Items::MakeItemCode("aqv"), [](int32_t t) { return t == TypeMissile; }));
+static_assert(CountsAsOne(D2RL::Items::MakeItemCode("jav"), [](int32_t t) { return t == TypeThrown; }));
+static_assert(!CountsAsOne(D2RL::Items::MakeItemCode("r01"), [](int32_t) { return false; }));
+
+}  // namespace pd2::cubecount

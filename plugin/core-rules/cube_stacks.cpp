@@ -15,6 +15,8 @@
 //   deferred game event (0x4c1590 queues 0x4adad0, which finds the player by id) and ignores its return. The host
 //   makes the units for the presser (#2129): its own player, or a remote one whose core-rules named its unit id to
 //   the host; with no handle the transmute is refused.
+// pd2rX (BRODIABLO/Diablo#851): a tome, a throwable and ammo count as one, not as their quantity (cube_stacks.h, pd2::cubecount),
+//   so a recipe that takes one of them takes the stack whole.
 // Native: the SDK has no cube-recipe service, and the matcher and search run inside D2R's cube packet handler.
 #include "cube_stacks.h"
 #include "part_registry.h"
@@ -90,11 +92,19 @@ auto ReadCube(void* inventory) noexcept -> CubeItems {
 	return cube;
 }
 
-// shortcut: an empty tome (quantity 0) counts as one, PD2 as none; upgrade if a recipe ever takes tomes
+// A tome, a throwable or ammo counts as one whatever its quantity (BRODIABLO/Diablo#851; header). Game thread: the type tests.
+auto CountsAsOne(Unit* item) noexcept -> bool {
+	const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(item);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType);
+	return pd2::cubecount::CountsAsOne(code, [item, isType](int32_t type) { return isType(item, type) != 0; });
+}
+
+auto RawQuantity(Unit* item) noexcept -> int32_t {
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
+}
+
 auto Quantity(Unit* item) noexcept -> int32_t {
-	const int32_t quantity =
-		d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
-	return quantity > 0 ? quantity : 1;
+	return pd2::cubecount::Counted(RawQuantity(item), CountsAsOne(item));
 }
 
 auto Needed(const uint8_t* row, int input) noexcept -> int32_t {
@@ -389,6 +399,12 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 			}
 			Unit* item = cube.item[k];
 			const int32_t quantity = Quantity(item);
+			if (!g_inJob && quantity == 1) {
+				if (const int32_t raw = RawQuantity(item); raw > 1) {
+					const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item);
+					plog::Info("stacks: %.4s x%d counts as one in the recipe", reinterpret_cast<const char*>(&code), raw);
+				}
+			}
 			const int32_t use = quantity < need ? quantity : need;
 			need -= use;
 			if (use == quantity) {
