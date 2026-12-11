@@ -1,0 +1,34 @@
+# --- BRODIABLO/Diablo#849: Revive Overhaul in core-rules (decided in #834), ported from the standalone RuffnecKk plugin
+# 2.4.0 onto PD2R's own Revive code. PD2R's melee splash for revives (aura event 32) replaces the standalone's splash.
+
+[[change]]
+id = "revive-overhaul"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["PD2R_RULE(InstallReviveOverhaul, 580)", "constexpr uint32_t StepDistanceAt = 0, StepVelocityAt = 69, StepWalkAt = 92;", "auto Validate(Game* game, Unit* caster, Unit* corpse) noexcept -> int32_t {", "void __cdecl RouteRevive(", "g_auraStart(unit, 0, snapshot.skill, snapshot.ownerGuid);"]
+why = "Revives follow the player: in D2R's minion step a monster in state 96 never scatters away from its owner and, with no target, catches up past 8 (not 20) with velocity bonus 80 and walks to within 4; the step's three calls are redirected, no function entry is hooked. Elite revives: champion, unique and superunique corpses with corpsesel and revive that D2R's switch-AI test accepts with only its unique check off are admitted by the server validator (entry hook) and the client selector (call redirect), and Revive's compiled row takes the route that submits an elite target after each table load. An Aura Enchanted elite has its aura started again after the revive. Its own core-rules rule file; every native resolves by signature."
+verify = "Core-rules logs 'revive overhaul: follow on, elite revives on, aura keep on' and 'elite Revive route on'. Revive an idle pack and walk away: they follow within a few tiles ('revive overhaul: follow to 4'). Revive a champion or unique corpse ('elite corpse admitted'): it keeps its name and modifiers; an Aura Enchanted one keeps its aura ('aura kept')."
+
+[[change]]
+id = "revive-overhaul-header"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.h"
+contains = ["namespace pd2rx::revive {", "inline constexpr int32_t CatchUpDistance = 8;", "inline constexpr Route EliteRoute {2, 0, 58, 39, 36};", "auto CaptureAura(void* target) noexcept -> AuraSnapshot;"]
+why = "The overhaul's pure rules (follow distances, elite route, aura choice) and the two aura calls PD2R's Revive do makes."
+verify = "Core-rules and revive_overhaul_check build; the check passes."
+
+[[change]]
+id = "revive-overhaul-revive-do"
+kind = "file"
+file = "plugin/core-rules/skill/summon_think.cpp"
+contains = ["#include \"revive_overhaul.h\"", "const pd2rx::revive::AuraSnapshot aura = pd2rx::revive::CaptureAura(target);", "pd2rx::revive::RestoreAura(target, aura);"]
+why = "PD2R's Revive do (SrvDoRevive) captures an Aura Enchanted elite's aura before D2R's revive and gives it back after a revive that succeeded, so the aura site stays PD2R's one srvdo 58 slot."
+verify = "Core-rules builds; a revived Aura Enchanted elite logs 'revive overhaul: aura kept'."
+
+[[change]]
+id = "revive-overhaul-check"
+kind = "file"
+file = "plugin/tests/revive_overhaul_check.cpp"
+contains = ["#include \"skill/revive_overhaul.h\"", "only a revive with no target gets the tighter follow"]
+why = "Host check of the overhaul's pure rules."
+verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."

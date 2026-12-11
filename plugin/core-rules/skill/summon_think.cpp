@@ -9,6 +9,7 @@
 #include "../missile_functions.h"
 #include "parry_roll.h"
 #include "pd2_engine.h"
+#include "revive_overhaul.h"
 #include "sig.h"
 #include "sig_hook.h"
 #include "skill_router.h"
@@ -123,6 +124,7 @@ auto SrvDoRevive(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 	Unit* target = game != nullptr && unit != nullptr
 	                   ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::rva::SkillTargetUnit)(game, unit)
 	                   : nullptr;
+	const pd2rx::revive::AuraSnapshot aura = pd2rx::revive::CaptureAura(target);  // pd2rX Revive Overhaul (BRODIABLO/Diablo#849)
 	const int64_t result = d2r::Engine<SrvDoFn>(d2r::rva::SrvDoReviveD2R)(game, unit, skillId, level);
 	if (result == 0 || target == nullptr || At<int32_t>(target, d2r::rva::UnitType) != d2r::rva::UnitMonster) {
 		return result;
@@ -133,6 +135,7 @@ auto SrvDoRevive(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 	}
 	d2r::Engine<SrvDoFn>(d2r::rva::RegisterSkillEvents)(game, target, skillId, level);
 	CapReviveSize(target);
+	pd2rx::revive::RestoreAura(target, aura);  // pd2rX: an Aura Enchanted elite keeps its aura (BRODIABLO/Diablo#849)
 	++g_revives;
 	return result;
 }

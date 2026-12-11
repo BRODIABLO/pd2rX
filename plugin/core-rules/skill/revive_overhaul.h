@@ -1,0 +1,118 @@
+// Revive Overhaul (BRODIABLO/Diablo#849, decided in #834): pd2rX's port of the standalone RuffnecKk plugin onto PD2R's
+// own Revive code. The rule is skill/revive_overhaul.cpp; this header holds its pure rules (host-checked by
+// plugin/tests/revive_overhaul_check.cpp) and the two calls PD2R's Revive do (SrvDoRevive, skill/summon_think.cpp)
+// makes around D2R's revive so an Aura Enchanted elite keeps its aura.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace pd2rx::revive {
+
+// --- Follow: D2R's minion step before each think (0x4a3a20), for a monster in state 96 (revive) ---
+// The step tests the distance to the owner: within 1 it forces a scatter away from the owner; past 20 it catches up
+// (velocity bonus 40, then a walk to within 19). A revive never scatters; with no target it catches up past 8, with
+// bonus 80, to within 4 (the standalone's values, after Ogodei's Revive AI improvements).
+inline constexpr int32_t ScatterMaxDistance = 1;
+inline constexpr int32_t NativeCatchUpDistance = 20;
+inline constexpr int32_t CatchUpDistance = 8;
+inline constexpr uint8_t FollowDistance = 4;
+inline constexpr uint8_t VelocityBonus = 80;
+
+struct Policy {
+	bool noScatter = false;  // a revive, target or not
+	bool follow = false;     // a revive with no target: the tighter follow
+};
+
+constexpr auto SelectPolicy(bool revive, bool hasTarget) noexcept -> Policy {
+	return {revive, revive && !hasTarget};
+}
+
+// The distance the step compares: 2 skips the scatter (and stays under the catch-up), 21 forces the catch-up
+constexpr auto LeashDistance(int32_t distance, Policy policy) noexcept -> int32_t {
+	if (distance < 0) {
+		return distance;
+	}
+	if (policy.noScatter && distance <= ScatterMaxDistance) {
+		return ScatterMaxDistance + 1;
+	}
+	if (policy.follow && distance > CatchUpDistance && distance <= NativeCatchUpDistance) {
+		return NativeCatchUpDistance + 1;
+	}
+	return distance;
+}
+
+constexpr auto WalkDistance(uint8_t distance, Policy policy) noexcept -> uint8_t {
+	return policy.follow ? FollowDistance : distance;
+}
+
+constexpr auto CatchUpBonus(uint8_t bonus, Policy policy) noexcept -> uint8_t {
+	return policy.follow ? VelocityBonus : bonus;
+}
+
+// --- Elite revives ---
+// monstats type flags (monster data +0x1a, what D2R's 0x38e870 tests): champion 2, unique 4, superunique 8
+inline constexpr uint16_t EliteMask = 0x000e;
+// monstats2 flag bytes (+4, +5): corpsesel is 0x80 of the first (flags bit 7); in the second, isatt is 0x01 (bit 8)
+// and revive 0x02 (bit 9, what curses.cpp's StateRefused tests)
+inline constexpr uint8_t CorpseSelBit = 0x80, ReviveBit = 0x02;
+
+constexpr auto MonStats2AllowsRevive(uint8_t flags4, uint8_t flags5) noexcept -> bool {
+	return (flags4 & CorpseSelBit) != 0 && (flags5 & ReviveBit) != 0;
+}
+
+// Revive's compiled skills row (id 95): D2R's route (selectproc 3, srvst 21, srvdo 58, cltst 24, cltdo 0) and the route
+// that lets the client submit a Revive on an elite corpse (selectproc 2, srvst 0, srvdo 58, cltst 39, cltdo 36).
+struct Route {
+	uint8_t selectProc = 0;
+	int16_t srvSt = 0, srvDo = 0, cltSt = 0, cltDo = 0;
+};
+inline constexpr Route NativeRoute {3, 21, 58, 24, 0};
+inline constexpr Route EliteRoute {2, 0, 58, 39, 36};
+
+constexpr auto SameRoute(Route a, Route b) noexcept -> bool {
+	return a.selectProc == b.selectProc && a.srvSt == b.srvSt && a.srvDo == b.srvDo && a.cltSt == b.cltSt && a.cltDo == b.cltDo;
+}
+
+// --- Auras ---
+inline constexpr uint8_t AuraEnchantedUMod = 30;
+inline constexpr size_t MaxUMods = 9;
+
+// The monster's umod list (0-terminated, at most 9) has Aura Enchanted
+inline auto HasAuraEnchanted(const uint8_t* umods) noexcept -> bool {
+	if (umods == nullptr) {
+		return false;
+	}
+	for (size_t i = 0; i < MaxUMods && umods[i] != 0; ++i) {
+		if (umods[i] == AuraEnchantedUMod) {
+			return true;
+		}
+	}
+	return false;
+}
+
+struct AuraSnapshot {
+	int32_t skill = 0;       // 0: nothing to restore
+	int32_t ownerGuid = -1;  // the right skill's owner id, given back to the aura start
+};
+
+// What the restore does with the skill the revived monster now has on its right
+enum class AuraAction : uint8_t { None, Restore, Conflict };
+
+constexpr auto ChooseAuraAction(const AuraSnapshot& before, bool hasRightSkill, int32_t skill, int32_t ownerGuid) noexcept
+	-> AuraAction {
+	if (before.skill <= 0) {
+		return AuraAction::None;
+	}
+	if (!hasRightSkill) {
+		return AuraAction::Restore;
+	}
+	return skill == before.skill && ownerGuid == before.ownerGuid ? AuraAction::Restore : AuraAction::Conflict;
+}
+
+// Called by PD2R's SrvDoRevive (summon_think.cpp): before D2R's revive, with the corpse it targets; after a revive that
+// succeeded, with the same unit. Both do nothing when the rule is off.
+auto CaptureAura(void* target) noexcept -> AuraSnapshot;
+void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept;
+
+}  // namespace pd2rx::revive
