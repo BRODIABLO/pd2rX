@@ -57,9 +57,26 @@ inline auto PermitsSaveArguments(std::wstring_view arguments) noexcept -> bool {
 	return true;
 }
 
+inline auto TrimBlanks(std::string_view text) noexcept -> std::string_view {
+	while (!text.empty() && (text.front() == ' ' || text.front() == '\t')) {
+		text.remove_prefix(1);
+	}
+	while (!text.empty() && (text.back() == '\r' || text.back() == ' ' || text.back() == '\t')) {
+		text.remove_suffix(1);
+	}
+	return text;
+}
+
 // The value of `launch_arguments` in the [d2rloader] table of a d2rloader.toml text: "" when the key is missing, nullopt
-// when its value is not a one-line basic or literal string (sharing then stays off rather than guess).
+// when the text cannot be read reliably (sharing then stays off rather than guess): a value that is not a one-line basic
+// or literal string, a multi-line string anywhere, a quoted or malformed table header, a quoted key with an escape, or a
+// root-level `d2rloader` dotted key or inline table.
 inline auto ConfiguredLaunchArguments(std::string_view toml) -> std::optional<std::string> {
+	constexpr std::string_view key = "launch_arguments";
+	if (toml.find("\"\"\"") != std::string_view::npos || toml.find("'''") != std::string_view::npos) {
+		return std::nullopt;  // a multi-line string could hide or fake a table header
+	}
+	bool atRoot = true;
 	bool inLoader = false;
 	size_t start = 0;
 	while (start <= toml.size()) {
@@ -67,37 +84,49 @@ inline auto ConfiguredLaunchArguments(std::string_view toml) -> std::optional<st
 		if (end == std::string_view::npos) {
 			end = toml.size();
 		}
-		std::string_view line = toml.substr(start, end - start);
+		std::string_view line = TrimBlanks(toml.substr(start, end - start));
 		start = end + 1;
-		while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
-			line.remove_prefix(1);
-		}
-		while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) {
-			line.remove_suffix(1);
-		}
 		if (line.empty() || line.front() == '#') {
 			continue;
 		}
 		if (line.front() == '[') {
-			inLoader = line == "[d2rloader]";
+			atRoot = false;
+			const bool array = line.substr(0, 2) == "[[";
+			const size_t close = line.find(array ? "]]" : "]");
+			if (close == std::string_view::npos) {
+				return std::nullopt;
+			}
+			const std::string_view name = TrimBlanks(line.substr(array ? 2 : 1, close - (array ? 2 : 1)));
+			const std::string_view rest = TrimBlanks(line.substr(close + (array ? 2 : 1)));
+			if (name.find_first_of("\"'") != std::string_view::npos || (!rest.empty() && rest.front() != '#')) {
+				return std::nullopt;  // a quoted table name is not compared here
+			}
+			inLoader = !array && name == "d2rloader";
 			continue;
 		}
-		constexpr std::string_view key = "launch_arguments";
-		if (!inLoader || line.substr(0, key.size()) != key) {
+		const size_t equals = line.find('=');
+		if (equals == std::string_view::npos) {
+			continue;  // a continuation line of a multi-line array
+		}
+		std::string_view name = TrimBlanks(line.substr(0, equals));
+		if (name.size() >= 2 && (name.front() == '"' || name.front() == '\'') && name.back() == name.front()) {
+			if (name.find('\\') != std::string_view::npos) {
+				return std::nullopt;  // escapes: not read here
+			}
+			name = name.substr(1, name.size() - 2);
+		}
+		if (atRoot) {
+			const std::string_view root = name.substr(0, name.find_first_of(". \t"));
+			if (TrimBlanks(root).find("d2rloader") != std::string_view::npos) {
+				return std::nullopt;  // d2rloader.launch_arguments = ..., or d2rloader = { ... }
+			}
 			continue;
 		}
-		line.remove_prefix(key.size());
-		while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
-			line.remove_prefix(1);
+		if (!inLoader || name != key) {
+			continue;
 		}
-		if (line.empty() || line.front() != '=') {
-			continue;  // another key that starts with the same letters
-		}
-		line.remove_prefix(1);
-		while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
-			line.remove_prefix(1);
-		}
-		if (line.size() < 2 || (line.front() != '"' && line.front() != '\'') || line.substr(0, 3) == "\"\"\"" || line.substr(0, 3) == "'''") {
+		line = TrimBlanks(line.substr(equals + 1));
+		if (line.size() < 2 || (line.front() != '"' && line.front() != '\'')) {
 			return std::nullopt;
 		}
 		const char quote = line.front();
@@ -109,10 +138,7 @@ inline auto ConfiguredLaunchArguments(std::string_view toml) -> std::optional<st
 		if (quote == '"' && value.find('\\') != std::string_view::npos) {
 			return std::nullopt;  // escapes: not read here
 		}
-		std::string_view rest = line.substr(close + 1);
-		while (!rest.empty() && (rest.front() == ' ' || rest.front() == '\t')) {
-			rest.remove_prefix(1);
-		}
+		const std::string_view rest = TrimBlanks(line.substr(close + 1));
 		if (!rest.empty() && rest.front() != '#') {
 			return std::nullopt;
 		}

@@ -230,6 +230,19 @@ int main() {
 	      !ConfiguredLaunchArguments("[d2rloader]\nlaunch_arguments = \"\"\"x\"\"\"\n") &&
 	          !ConfiguredLaunchArguments("[d2rloader]\nlaunch_arguments = \"a\\\"b\"\n") &&
 	          !ConfiguredLaunchArguments("[d2rloader]\nlaunch_arguments = 3\n"));
+check("a commented [d2rloader] header and a quoted launch_arguments key are read",
+      ConfiguredLaunchArguments("[d2rloader] # loader\nlaunch_arguments = \"-save x\"\n") == std::optional<std::string>("-save x") &&
+          ConfiguredLaunchArguments("[ d2rloader ]\n\"launch_arguments\" = \"-save x\"\n") == std::optional<std::string>("-save x") &&
+          ConfiguredLaunchArguments("[d2rloader]\n'launch_arguments' = '-txt'\n[d2rloader.advanced] # x\n") ==
+              std::optional<std::string>("-txt"));
+check("a d2rloader.toml not read reliably refuses",
+      !ConfiguredLaunchArguments("[\"d2rloader\"]\nlaunch_arguments = \"-save x\"\n") &&
+          !ConfiguredLaunchArguments("[d2rloader] junk\nlaunch_arguments = \"-save x\"\n") &&
+          !ConfiguredLaunchArguments("[d2rloader\nlaunch_arguments = \"-save x\"\n") &&
+          !ConfiguredLaunchArguments("[d2rloader]\n\"launch\\u005farguments\" = \"-save x\"\n") &&
+          !ConfiguredLaunchArguments("d2rloader.launch_arguments = \"-save x\"\n") &&
+          !ConfiguredLaunchArguments("d2rloader = { launch_arguments = \"-save x\" }\n") &&
+          !ConfiguredLaunchArguments("[other]\nnote = '''\n[other2]\n'''\n[d2rloader]\nlaunch_arguments = \"-save x\"\n"));
 
 	// Ledger file
 	{
