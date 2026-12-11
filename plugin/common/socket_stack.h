@@ -66,8 +66,8 @@ auto SocketOne(int32_t quantity, bool onCursor, Ports& ports) noexcept -> Decisi
 	return {result, Path::Split, quantity - 1};
 }
 
-// Where the rest goes: the inventory, else the cursor when it is empty, else the ground.
-enum class Place : uint8_t { Inventory, Cursor, Ground, Nowhere };
+// Where the rest goes: the inventory, else the cursor when it is empty, else the ground. PlaceRestInTab adds the stash tab.
+enum class Place : uint8_t { Inventory, Cursor, Ground, Nowhere, StashTab };
 
 template <typename Create>
 auto PlaceRest(bool cursorEmpty, Create create) noexcept -> Place {
@@ -83,12 +83,22 @@ auto PlaceRest(bool cursorEmpty, Create create) noexcept -> Place {
 	return Place::Nowhere;
 }
 
+// pd2rX (#852): the rest goes to its advanced (RotW) stash tab. It is made in the inventory first, as above, and `toTab`
+// moves that inventory item to the tab when the tab takes it whole; a full tab leaves it in the inventory. A rest made on
+// the cursor or the ground never tries the tab.
+template <typename Create, typename ToTab>
+auto PlaceRestInTab(bool cursorEmpty, Create create, ToTab toTab) noexcept -> Place {
+	const Place place = PlaceRest(cursorEmpty, create);
+	return place == Place::Inventory && toTab() ? Place::StashTab : place;
+}
+
 constexpr auto PlaceName(Place place) noexcept -> const char* {
 	switch (place) {
 	case Place::Inventory: return "the inventory";
 	case Place::Cursor: return "the cursor";
 	case Place::Ground: return "the ground";
 	case Place::Nowhere: return "nowhere";
+	case Place::StashTab: return "its stash tab";
 	}
 	return "?";
 }
