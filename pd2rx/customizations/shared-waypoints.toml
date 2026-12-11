@@ -1,0 +1,50 @@
+# --- BRODIABLO/Diablo#853: Shared Waypoints in core-rules (decided in #834), ported from the Suite's public plugin
+# (RuffnecKk-D2RLoader-Suite 04760c1, plugins/shared-waypoints, vanilla 39-slot layout).
+
+[[change]]
+id = "shared-waypoints"
+kind = "file"
+file = "plugin/core-rules/skill/shared_waypoints.cpp"
+contains = ["PD2R_RULE(InstallSharedWaypoints, 570)","int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {", "shared waypoints inherited %u, discoveries %u, refused %u, last merge 0x%llX -> 0x%llX", "context->PatchWriteU64(slot, &stock, sizeof(stock), reinterpret_cast<uint64_t>(&OperateWaypoint))"]
+why = "A waypoint one offline character found is usable by the other characters of the same save folder, character mode (Softcore or Hardcore) and difficulty. On each waypoint operate the player's record is merged with a ledger file in the mod's save folder (RuffnecKk.SharedWaypoints.Vanilla39.dat): its own slots go in, and the pool's slots it may use come out, only for acts it opened through its own town waypoints and never a quest-gated slot (Arcane, Palace, Valley, Durance, Halls of Pain, Worldstone Keep). Off in TCP/IP games and when the compiled ActInfo, Levels or LevelDefs differ from the 39-slot layout. D2R's waypoint slot (23) of the object operate table points at the rule; the table resolves by signature and the slot's entry bytes are checked. No per-event log line: the `core-rules` status line carries the counters and the last merge's masks."
+verify = "Core-rules logs 'shared waypoints: on' at load. Character A activates the Cold Plains waypoint; a new character B of the same mode opens the Rogue Encampment waypoint and travels to Cold Plains; the `core-rules` console command then logs 'shared waypoints inherited 1, ...' with the last merge's masks (no per-event log line)."
+
+[[change]]
+id = "shared-waypoints-policy"
+kind = "file"
+file = "plugin/core-rules/shared_waypoints/policy.h"
+contains = ["constexpr auto Eligible(WaypointMask own) noexcept -> WaypointMask {", "constexpr auto SharesWaypoints(uint16_t status) noexcept -> bool {"]
+why = "Shared Waypoints' sharing rules: which slots a recipient may inherit, which characters share, and the per-mode, per-difficulty pools."
+verify = "plugin/tests/shared_waypoints_check.cpp passes."
+
+[[change]]
+id = "shared-waypoints-layout"
+kind = "file"
+file = "plugin/core-rules/shared_waypoints/layout.h"
+contains = ["inline auto VerifyLayout(const D2RL::DataTables::TableView& menu, const D2RL::DataTables::TableView& levels,", "inline constexpr std::array<uint32_t, SlotCount> QuestFlags {"]
+why = "The 39-slot waypoint layout Shared Waypoints shares on, checked in the compiled tables before each merge; it carries PD2R's quest flag 21 for the Durance of Hate 2 waypoint."
+verify = "plugin/tests/shared_waypoints_check.cpp passes, including its read of files/data/global/excel/levels.txt."
+
+[[change]]
+id = "shared-waypoints-store"
+kind = "file"
+file = "plugin/core-rules/shared_waypoints/store.h"
+contains = ["inline constexpr const char* LedgerFile = \"RuffnecKk.SharedWaypoints.Vanilla39.dat\";", "inline auto MergeLedger(const std::filesystem::path& folder, CharacterMode mode, Difficulty difficulty, WaypointMask discoveries,"]
+why = "The Shared Waypoints ledger file in the mod's save folder: a locked, atomically replaced 56-byte record; a corrupt file is refused and kept."
+verify = "plugin/tests/shared_waypoints_check.cpp passes."
+
+[[change]]
+id = "shared-waypoints-profile"
+kind = "file"
+file = "plugin/core-rules/shared_waypoints/profile.h"
+contains = ["inline auto SaveFolderName(std::string_view savepath) -> std::optional<std::string> {", "inline auto ConfiguredLaunchArguments(std::string_view toml) -> std::optional<std::string> {"]
+why = "Which save folder holds the Shared Waypoints ledger: modinfo.json's savepath under Saved Games; sharing stays off when a -save argument could redirect the saves."
+verify = "plugin/tests/shared_waypoints_check.cpp passes."
+
+[[change]]
+id = "shared-waypoints-check"
+kind = "file"
+file = "plugin/tests/shared_waypoints_check.cpp"
+contains = ["check(\"pd2rX's levels.txt holds the layout's 39 waypoint levels\", ok);"]
+why = "Host check of Shared Waypoints' policy, layout check, ledger file and save-folder rules, and of the layout against pd2rX's levels.txt."
+verify = "plugin/build.ps1 -Tests runs shared_waypoints_check and it prints 'all passed'."

@@ -5,5 +5,5 @@ id = "merge-on-green-workflow"
 kind = "file"
 file = ".github/workflows/merge-on-green.yml"
 contains = ["name: Merge on green", "merge-on-green"]
-why = "Squash-merges an orchestrator-marked lane PR once pd2rx-ci is green (no GitHub auto-merge on this plan)."
+why = "Squash-merges an orchestrator-marked lane PR once pd2rx-ci is green (no GitHub auto-merge on this plan). Warns when the PR body closes a cross-repository issue that the job token cannot see (BRODIABLO/Diablo#926); the orchestrator closes it."
 verify = "A PR labelled merge-on-green with the owner's marker merges when pd2rx-ci passes."
