@@ -3,7 +3,7 @@
 [[change]]
 id = "ethereal-drop-chance-7"
 kind = "file"
-file = "plugin/core-rules/loot_rules.cpp"
-contains = ["constexpr uint64_t EtherealChanceRva = 0x4434df;", "auto PatchEtherealChance(", "ethereal drop chance 5 -> 7 percent"]
-why = "A drop that can be ethereal is ethereal 7 percent of the time where D2R rolls 5: the chance byte in D2R's item maker is patched 5 -> 7 through the MutationService, as RuffnecKk's Ethereal Item Rules does."
-verify = "Core-rules logs 'ethereal drop chance 5 -> 7 percent' at load, its install line reads 'ethereal drop chance 7%', and a large sample of drops on eligible bases shows about 7% ethereal."
+file = "companions/config/ruffneckk-ethereal-item-rules.toml"
+contains = ["chance_percent = 7", "allow_set_items = true"]
+why = "A drop that can be ethereal is ethereal 7 percent of the time where D2R rolls 5, set items included. The Ethereal Item Rules companion already owns D2R's ethereal roll for PD2R's set-item rule; its chance_percent goes 5 -> 7, so no second plugin patches the same byte."
+verify = "The companion logs 'loaded: enabled=true ... chance=7%; set=allowed' at load, and a large sample of drops on eligible bases shows about 7% ethereal."

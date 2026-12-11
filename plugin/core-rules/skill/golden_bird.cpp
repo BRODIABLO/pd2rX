@@ -12,8 +12,8 @@
 // claimable through the dialogue as before. The callback runs on the host (server).
 // Source: plugin-dev/golden-bird-turn-in and plugin-dev/reimagined-core-rules/src/golden_bird_reward.cpp in BRODIABLO/Diablo.
 #include "golden_bird.h"
+#include "registry.h"
 
-#include "../../core-events/part_registry.h"
 #include "pd2_engine.h"
 
 #include "log.h"
@@ -100,24 +100,18 @@ void OnScroll(void* quest, const void* event) noexcept {
 	if (claimed) {
 		g_scroll(quest, &claim);  // the native payout on a copy; the incoming event stays intact
 	}
-	plog::Info("golden-bird: alkor hand-in fresh=%d claimed=%d granted=%d", fresh ? 1 : 0, claimed ? 1 : 0,
-	           record != nullptr && HasFlag(record, gb::FlagGranted) ? 1 : 0);
 }
 
 }  // namespace
 
-sigscan::Entry* const GoldenBirdUses[2] = {&d2r::sig::QuestFlag, &d2r::sig::UnitPlayerData};
-
-void InstallGoldenBird(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept {
+auto InstallGoldenBird(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	const bool ready = d2r::sig::QuestFlag.state == sigscan::State::Ok && d2r::sig::UnitPlayerData.state == sigscan::State::Ok;
 	const bool installed = ready && sigscan::HookBySignature(context, "GoldenBirdScroll", ScrollPattern, 0, ScrollEntry,
 	                                                         sizeof(ScrollEntry), OnScroll, &g_scroll);
-	plog::Info("golden-bird: quick reward %s", installed ? "on" : "OFF");
-	std::snprintf(report, reportSize, "golden bird %s", installed ? "on" : "OFF");
+	plog::Info("golden-bird: quick reward %s", installed ? "on" : "FAILED (QuestFlag, UnitPlayerData or scroll signature)");
+	std::snprintf(report, reportSize, "golden bird quick reward%s",
+	              installed ? "" : " FAILED (QuestFlag, UnitPlayerData or scroll signature)");
+	return installed;
 }
 
-namespace {
-
-PartReg g_part(180, "goldenbird", InstallGoldenBird, GoldenBirdUses);
-
-}  // namespace
+PD2R_RULE(InstallGoldenBird, 550)

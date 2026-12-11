@@ -2,9 +2,9 @@
 id = "quick-golden-bird-reward"
 kind = "file"
 file = "plugin/core-rules/skill/golden_bird.cpp"
-contains = ['PartReg g_part(180, "goldenbird"', "GoldenBirdScroll", "gb::ClaimMessage"]
+contains = ["PD2R_RULE(InstallGoldenBird, 550)", "GoldenBirdScroll", "gb::ClaimMessage"]
 why = "Quick Golden Bird Reward: core-rules hooks the Act 3 Golden Bird scroll callback and, once Alkor's native hand-in made the reward pending, runs the native payout in the same interaction. Ported from plugin-dev/golden-bird-turn-in (BRODIABLO/Diablo#855, decided in #834)."
-verify = "Hand the Golden Bird to Alkor: one click removes the Bird and puts the Potion of Life in the backpack; the log shows `golden-bird: alkor hand-in fresh=1 claimed=1 granted=1`."
+verify = "Hand the Golden Bird to Alkor: one click removes the Bird and puts the Potion of Life in the backpack; core-rules logs `golden-bird: quick reward on` at load."
 
 [[change]]
 id = "quick-golden-bird-reward-rules"
