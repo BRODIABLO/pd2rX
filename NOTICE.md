@@ -21,6 +21,10 @@ It does **not** cover, and grants no rights to:
   mxl2012-d2r contributors): `tools/pd2_25d_stage.py` runs them and reads `model_lod_desc.bin` by the layout of
   MXL2012-D2R `tools/model_lod_desc.py`. No Median XL content is used. `tools/pd2_25d_upscale.py` runs their `maps_upscale.py`. `tools/pd2_art_mxl.py` holds four of its functions
   (`maps_upscale.py` @ af17598), with their MIT notice.
+- **Rack Randomizer** ([MadMike616/d2rl-rack-randomizer](https://github.com/MadMike616/d2rl-rack-randomizer), MIT,
+  Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with a D2RLoader
+  1.4.0 native profile) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
+  ours.
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
   locally by `tools/pd2_25d_upscale.py`. Neither the tool nor its output is in this repository.
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D
