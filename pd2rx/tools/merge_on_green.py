@@ -13,7 +13,7 @@ which keeps PD2R's history; pd2rX only), dispatches CI on main, then closes each
 issue GitHub links to it (`closingIssuesReferences`). A cross-repository closing
 reference in the PR body (`Closes owner/repo#N`) that the job token cannot see is
 missing from that list: it gets a warning and a step-summary line, and the
-orchestrator closes it (Diablo's reconcile_pd2rx_issues.py). `Part of` never
+orchestrator closes it (Diablo reconcile_pd2rx_issues). `Part of` never
 counts. Exit 1: the merge was refused. A failed dispatch or close is a warning, exit 0.
 
 Input fields:
@@ -204,7 +204,7 @@ def merge(repo, pr_number, head, run=subprocess.run, summary_path=None, method="
         if (issue_repo.lower(), number) not in seen:
             warn(f"PR #{pr_number} merged, but its body closes {issue_repo}#{number}, which "
                  "the job token cannot see, so nothing closed it. The orchestrator closes it "
-                 "after the merge (tools/agent-workflow/reconcile_pd2rx_issues.py in "
+                 "after the merge (reconcile_pd2rx_issues in "
                  f"BRODIABLO/Diablo), or run `gh issue close {number} --repo {issue_repo}` "
                  "by hand.", summary_path)
     for issue_repo, number in issues:
