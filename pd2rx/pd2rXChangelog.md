@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Mercenaries no longer die in town from poison or other lingering damage.
 - Fists of Fire's meteor no longer crashes the game when it lands.
 - The Ashen Plains boss and the dark Djinn boss no longer crash the game when they cast their bolt (#2)
 - Crushing blow takes a thirtieth of a map boss's life (a forty-fifth at range), as in PD2 (#238)
@@ -30,3 +31,15 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Fixes
 
 - Fixed a crash when casting Mind Blast.
+
+#### Items
+
+- Eligible weapons and armor now drop ethereal 7% of the time, up from 5%.
+
+#### Quests
+
+- Alkor gives the Potion of Life as soon as you hand in the Golden Bird.
+
+#### User Interface
+
+- Character selection now has a darker theme and a spinning pentagram beside your chosen hero.
