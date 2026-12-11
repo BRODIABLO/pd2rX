@@ -4,7 +4,7 @@
 [[change]]
 id = "shadow-inspect"
 kind = "file"
-file = "plugin/core-ui/shadow_inspect.cpp"
+file = "plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp"
 contains = ["parts::PartReg g_part(50, \"inspect\", shadow_inspect::Install);", "action.logicalId = \"inspect-pet\";", "action.defaultPrimary = {D2RL::Input::Key::Number9, D2RL::Input::Modifier::None};", "channel.localChannelId = 307;", "auto NearestShadow() noexcept -> uint32_t {", "constexpr const char* CopyWideExport = \"CopyWideBaseStats\";"]
 why = "Key 9 (Inspect pet) reads the Shadow Warrior or Shadow Master nearest the local player from the server unit (in process on single player and a TCP/IP host, over a core-ui network channel for a joiner) and opens a paper doll panel of its gear: each slot shows the item's inventory art and the game's own preview tooltip. The console and a list overlay carry the same rows when the panel cannot open. Nothing is created in the player's inventory. D2RCore's CopyWideBaseStats export is witnessed by its first bytes; a different body leaves the part off."
 verify = "Single player: summon a Shadow Warrior or Master, press 9 near it; the doll opens with its name and level and each worn item's art and tooltip. Host a TCP/IP game, join it, summon a Shadow on the joiner and press 9: the same doll opens. core-ui logs 'inspect on, bound to 9'."
@@ -12,7 +12,7 @@ verify = "Single player: summon a Shadow Warrior or Master, press 9 near it; the
 [[change]]
 id = "shadow-inspect-header"
 kind = "file"
-file = "plugin/core-ui/shadow_inspect.h"
+file = "plugin/core-ui/shadow_inspect_parts/shadow_inspect.h"
 contains = ["constexpr auto ShadowDistance2(int32_t monsterClass, int32_t x, int32_t y, int32_t px, int32_t py) noexcept -> int64_t {", "inline constexpr uint32_t ShadowWarrior = 417, ShadowMaster = 418;"]
 why = "Shadow Inspect's pure rules: which monsters Inspect accepts, the nearest-Shadow distance, the quality-to-preview mapping and the joiner channel's message layout."
 verify = "plugin/build.ps1 -Tests builds core-ui and runs shadow_inspect_check."
@@ -64,3 +64,11 @@ file = "plugin/tests/shadow_inspect_check.cpp"
 contains = ["std::puts(\"shadow inspect: all checks passed\");"]
 why = "Host check of Shadow Inspect's wire format, tooltip reading, art choice and panel layout text."
 verify = "plugin/build.ps1 -Tests runs shadow_inspect_check and it prints 'shadow inspect: all checks passed'."
+
+[[change]]
+id = "shadow-inspect-build"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)"]
+why = "core-ui's source glob takes Shadow Inspect's feature folder."
+verify = "plugin/build.ps1 builds core-ui with plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp."

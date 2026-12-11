@@ -19,9 +19,9 @@
 
 #include "log.h"
 #include "pd2_engine.h"
-#include "shadow_inspect_parts/doll_layout.h"
-#include "shadow_inspect_parts/item_art.h"
-#include "shadow_inspect_parts/tooltip_text.h"
+#include "doll_layout.h"
+#include "item_art.h"
+#include "tooltip_text.h"
 
 #include <D2RLPlugin/core_exports.h>
 #include <D2RLPlugin/input.h>
@@ -920,18 +920,18 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	                      Query(g_items, D2RL::HasItemServiceField, D2RL::ItemServicePreviewTooltipFieldEnd) &
 	                      Query(g_input, D2RL::HasInputServiceField, D2RL::InputServiceRequiredSize);
 	if (!services) {
-		std::snprintf(report, size, "core-ui: inspect disabled (the thread, item preview or input service is missing).");
+		std::snprintf(report, size, "inspect disabled (the thread, item preview or input service is missing).");
 		return;
 	}
 	g_copyWide = ResolveCopyWide();
 	if (g_copyWide == nullptr) {
-		std::snprintf(report, size, "core-ui: inspect disabled (D2RCore's %s export is missing or its body differs).",
+		std::snprintf(report, size, "inspect disabled (D2RCore's %s export is missing or its body differs).",
 		              CopyWideExport);
 		return;
 	}
 	const char* binding = RegisterAction();
 	if (binding == nullptr) {
-		std::snprintf(report, size, "core-ui: inspect disabled (the Inspect pet action was refused).");
+		std::snprintf(report, size, "inspect disabled (the Inspect pet action was refused).");
 		return;
 	}
 	const bool paperDoll = RegisterDoll();
@@ -941,7 +941,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		g_channel = D2RL::Network::InvalidChannelHandle;
 	}
 	const bool games = ListenGames();
-	std::snprintf(report, size, "core-ui: inspect on, %s; no custom page registered, paper doll %s, list fallback %s, joiner channel %s%s.",
+	std::snprintf(report, size, "inspect on, %s; no custom page registered, paper doll %s, list fallback %s, joiner channel %s%s.",
 	              binding, paperDoll ? "on" : "off", panel ? "on" : "off (console list only)", channel ? "on" : "off",
 	              games ? "" : ", game-leave reset off");
 }

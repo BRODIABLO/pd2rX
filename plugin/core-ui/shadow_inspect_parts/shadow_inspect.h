@@ -5,7 +5,7 @@
 // player and a TCP/IP host, and over a core-ui network channel for a TCP/IP joiner.
 #pragma once
 
-#include "shadow_inspect_parts/wire.h"
+#include "wire.h"
 
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/item.h>
