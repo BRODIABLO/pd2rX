@@ -1,0 +1,742 @@
+{
+  "type": "CharacterSelectPanel",
+  "name": "CharacterSelectPanel",
+  "fields": {
+    "priority": 1,
+    "anchor": {
+      "x": 1.0
+    },
+    "hardcoreCharacterNameColor": "$FontColorRed",
+    "deadHardcoreTint": {
+      "r": 1.0,
+      "g": 0.3,
+      "b": 0.3,
+      "a": 1.0
+    },
+    "noTitleCharacterNamePosition": {
+      "x": 15,
+      "y": 25
+    },
+    "noTitleCharacterLevelClassPosition": {
+      "x": 15,
+      "y": 77
+    },
+    "shiftStatusIconPosition1": {
+      "x": 500,
+      "y": 30
+    },
+    "shiftStatusIconPosition2": {
+      "x": 395,
+      "y": 30
+    }
+  },
+  "children": [
+    {
+      "type": "ImageWidget",
+      "name": "Background",
+      "fields": {
+        "rect": {
+          "x": -651,
+          "y": 0
+        },
+        "filename": "ProjectMenu/MainMenuR_R"
+      },
+      "children": [
+        {
+          "type": "ListWidget",
+          "name": "CharacterList",
+          "fields": {
+            "rect": {
+              "x": -113,
+              "y": 135,
+              "width": 764,
+              "height": 1695
+            },
+            "scrollControllerName": "ScrollBar",
+            "selectorName": "Selection",
+            "direction": "vertical",
+            "itemSelectionMessage": "CharacterSelect:SelectCharacter",
+            "selectionChangedSound": "cursor_movement_hd",
+            "selectInactiveItems": true
+          },
+          "children": [
+            {
+              "type": "ListItemWidget",
+              "name": "CharacterTemplate",
+              "fields": {
+                "rect": {
+                  "x": 130,
+                  "y": 0,
+                  "width": 612,
+                  "height": 155
+                }
+              },
+              "children": [
+                {
+                  "type": "ImageWidget",
+                  "name": "Background",
+                  "fields": {
+                    "rect": {
+                      "x": -8,
+                      "y": 0
+                    },
+                    "filename": "ProjectMenu/MainMenuBG_R"
+                  }
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "LadderIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 431,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_LadderIconSmall"
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "LadderIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2r:CharacterSelectPanelLadderCharacter"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "ClassicIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 545,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_ClassicIconSmall"
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "ClassicIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2r:CharacterSelectPanelPreExpansionCharacter"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "ExpansionIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 545,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_ExpansionIconSmall"
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "ExpansionIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2r:Expansion"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "HardcoreIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 488,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_HardcoreIconSmall"
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "HardcoreIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2r:strHardcore"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "ModIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 374,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_ModdedIconSmall",
+                    "visible": false
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "ModIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2rloader:D2RLoaderCharacterStatusModded"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "ImageWidget",
+                  "name": "PluginIcon",
+                  "fields": {
+                    "rect": {
+                      "x": 317,
+                      "y": 0
+                    },
+                    "filename": "FrontEnd\\HD\\Final\\FrontEnd_PluginIconSmall",
+                    "visible": false
+                  },
+                  "children": [
+                    {
+                      "type": "FocusableWidget",
+                      "name": "PluginIconTooltip",
+                      "fields": {
+                        "fitToParent": true,
+                        "tooltipString": "@d2rloader:D2RLoaderCharacterStatusPlugins"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "TextBoxWidget",
+                  "name": "Title",
+                  "fields": {
+                    "rect": {
+                      "x": 15,
+                      "y": 13,
+                      "width": 400,
+                      "height": 37
+                    },
+                    "fontType": "16pt",
+                    "style": {
+                      "fontColor": "$CharacterListDetailsColor",
+                      "alignment": {
+                        "h": "left",
+                        "v": "center"
+                      },
+                      "pointSize": "$XMediumFontSize",
+                      "spacing": "$ReducedSpacing",
+                      "dropShadow": "$DefaultDropShadow"
+                    }
+                  }
+                },
+                {
+                  "type": "TextBoxWidget",
+                  "name": "Name",
+                  "fields": {
+                    "rect": {
+                      "x": 15,
+                      "y": 50,
+                      "width": 560,
+                      "height": 52
+                    },
+                    "style": {
+                      "fontColor": "$LightButtonTextColor",
+                      "alignment": {
+                        "h": "left",
+                        "v": "center"
+                      },
+                      "pointSize": "$XMediumLargeFontSize",
+                      "spacing": "$ReducedSpacing",
+                      "dropShadow": "$DefaultDropShadow"
+                    },
+                    "useAltStyleIfDoesntFit": true,
+                    "altStyle": {
+                      "alignment": {
+                        "h": "left",
+                        "v": "center"
+                      },
+                      "fontColor": "$LightButtonTextColor",
+                      "pointSize": "$SmallFontSize",
+                      "spacing": "$MinimumSpacing",
+                      "dropShadow": "$DefaultDropShadow"
+                    }
+                  }
+                },
+                {
+                  "type": "TextBoxWidget",
+                  "name": "Level&Class",
+                  "fields": {
+                    "rect": {
+                      "x": 15,
+                      "y": 102,
+                      "width": 400
+                    },
+                    "style": {
+                      "fontColor": "$CharacterListDetailsColor",
+                      "pointSize": "$XMediumFontSize",
+                      "spacing": "$ReducedSpacing",
+                      "dropShadow": "$DefaultDropShadow"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "ImageWidget",
+              "name": "Selection",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "children": [
+                {
+                  "type": "RectangleWidget",
+                  "name": "SelectedRowWash",
+                  "fields": {
+                    "rect": {
+                      "x": -9,
+                      "y": 4,
+                      "width": 635,
+                      "height": 147
+                    },
+                    "color": [
+                      0.52,
+                      0.045,
+                      0.012,
+                      0.14
+                    ]
+                  }
+                },
+                {
+                  "type": "RectangleWidget",
+                  "name": "SelectedRowTop",
+                  "fields": {
+                    "rect": {
+                      "x": -9,
+                      "y": 4,
+                      "width": 635,
+                      "height": 3
+                    },
+                    "color": [
+                      0.81,
+                      0.58,
+                      0.26,
+                      0.92
+                    ]
+                  }
+                },
+                {
+                  "type": "RectangleWidget",
+                  "name": "SelectedRowBottom",
+                  "fields": {
+                    "rect": {
+                      "x": -9,
+                      "y": 148,
+                      "width": 635,
+                      "height": 3
+                    },
+                    "color": [
+                      0.81,
+                      0.58,
+                      0.26,
+                      0.92
+                    ]
+                  }
+                },
+                {
+                  "type": "RectangleWidget",
+                  "name": "SelectedRowLeft",
+                  "fields": {
+                    "rect": {
+                      "x": -9,
+                      "y": 7,
+                      "width": 3,
+                      "height": 141
+                    },
+                    "color": [
+                      0.81,
+                      0.58,
+                      0.26,
+                      0.92
+                    ]
+                  }
+                },
+                {
+                  "type": "RectangleWidget",
+                  "name": "SelectedRowRight",
+                  "fields": {
+                    "rect": {
+                      "x": 623,
+                      "y": 7,
+                      "width": 3,
+                      "height": 141
+                    },
+                    "color": [
+                      0.81,
+                      0.58,
+                      0.26,
+                      0.92
+                    ]
+                  }
+                },
+                {
+                  "type": "AnimatedImageWidget",
+                  "name": "Pentagram",
+                  "fields": {
+                    "rect": {
+                      "x": -111,
+                      "y": 38
+                    },
+                    "filename": "ProjectMenu/Pentagram",
+                    "fps": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ImageWidget",
+          "name": "BackgroundCover",
+          "fields": {
+            "rect": {
+              "x": -75,
+              "y": 40
+            }
+          },
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "CreateCharacter",
+              "fields": {
+                "rect": {
+                  "x": 116,
+                  "y": 1840
+                },
+                "filename": "ProjectMenu/Create",
+                "onClickMessage": "FrontEndNavigation:ToCharacterCreate",
+                "textColor": "$LightButtonTextColor",
+                "text/style": "$StyleFEButtonText",
+                "hoveredFrame": 2,
+                "disabledFrame": 1,
+                "tooltipString": "@d2r:strLaunchCharSelectNewX"
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "DeleteCharacter",
+              "fields": {
+                "rect": {
+                  "x": 236,
+                  "y": 1840
+                },
+                "filename": "FrontEnd\\HD\\Final\\FrontEnd_Delete",
+                "tooltipString": "@d2r:strDelete",
+                "onClickMessage": "CharacterSelect:ShowDeleteCharacterModal",
+                "hoveredFrame": 2,
+                "disabledFrame": 3
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "ConvertCharacter",
+              "fields": {
+                "rect": {
+                  "x": 356,
+                  "y": 1840
+                },
+                "filename": "FrontEnd\\HD\\Final\\FrontEnd_Convert",
+                "tooltipString": "@d2r:CharacterSelectPanelConvertCharacter",
+                "disabledTooltipString": "@d2r:CharacterSelectPanelConvertCharacter",
+                "onClickMessage": "CharacterSelect:ShowConvertCharacterModal",
+                "hoveredFrame": 2,
+                "disabledFrame": 3
+              }
+            },
+            {
+              "type": "TabBarWidget",
+              "name": "Tabs",
+              "fields": {
+                "rect": {
+                  "x": 145,
+                  "y": -300
+                },
+                "tabCount": 2,
+                "filename": "FrontEnd\\HD\\Final\\FrontEnd_Tabs",
+                "inactiveFrames": [
+                  1,
+                  1
+                ],
+                "activeFrames": [
+                  0,
+                  0
+                ],
+                "disabledFrames": [
+                  2,
+                  -1
+                ],
+                "textStrings": [
+                  "@d2r:OnlineButton",
+                  "@d2r:Offline"
+                ],
+                "textStyle": {
+                  "pointSize": "$MediumLargeFontSize"
+                },
+                "activeTextColor": "$TabsActiveTextColor",
+                "inactiveTextColor": "$TabsInactiveTextColor",
+                "disabledTextColor": "$FontColorGray",
+                "tabSize": {
+                  "x": 332,
+                  "y": 71
+                },
+                "tabPadding": {
+                  "x": -1,
+                  "y": 0
+                },
+                "onSwitchTabMessage": "CharacterSelect:SelectTab",
+                "automaticallyPositionIndicators": true,
+                "enableControllerTabSwitching": false,
+                "enableControllerTabIndicators": false,
+                "visible": false,
+                "active": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "ScrollBarBackground",
+              "fields": {
+                "rect": {
+                  "x": 676,
+                  "y": 101
+                }
+              },
+              "children": [
+                {
+                  "type": "ScrollControllerWidget",
+                  "name": "ScrollBar",
+                  "fields": {
+                    "rect": {
+                      "x": 0,
+                      "y": 34,
+                      "width": 34,
+                      "height": 1620
+                    },
+                    "upArrowFilepath": "",
+                    "downArrowFilepath": "",
+                    "barFilepath": "ProjectMenu/SkullScroll",
+                    "viewName": "CharacterList"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PX2",
+          "type": "TextBoxWidget",
+          "fields": {
+            "text": "Characters",
+            "rect": {
+              "y": 40,
+              "width": 606,
+              "height": 53,
+              "x": 22
+            },
+            "style": {
+              "pointSize": 39,
+              "fontColor": {
+                "r": 220,
+                "b": 130,
+                "g": 179,
+                "a": 255
+              },
+              "spacing": {
+                "kerning": 1.16
+              },
+              "dropShadow": {
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "shadowColor": {
+                  "r": 42,
+                  "b": 0,
+                  "g": 8,
+                  "a": 255
+                }
+              },
+              "alignment": {
+                "v": "center",
+                "h": "center"
+              },
+              "fontFace": "Exocet"
+            }
+          }
+        },
+        {
+          "name": "PX3",
+          "type": "TextBoxWidget",
+          "fields": {
+            "text": "Project Diablo 2",
+            "rect": {
+              "y": 2010,
+              "width": 606,
+              "height": 53,
+              "x": 22
+            },
+            "style": {
+              "pointSize": 39,
+              "fontColor": {
+                "r": 220,
+                "b": 130,
+                "g": 179,
+                "a": 255
+              },
+              "spacing": {
+                "kerning": 1.16
+              },
+              "dropShadow": {
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "shadowColor": {
+                  "r": 42,
+                  "b": 0,
+                  "g": 8,
+                  "a": 255
+                }
+              },
+              "alignment": {
+                "v": "center",
+                "h": "center"
+              },
+              "fontFace": "Exocet"
+            }
+          }
+        },
+        {
+          "name": "PX4",
+          "type": "ImageWidget",
+          "fields": {
+            "rect": {
+              "x": 88,
+              "y": 2100
+            },
+            "filename": "LogoAnimation/ResurrectedText"
+          }
+        },
+        {
+          "type": "AnimatedImageWidget",
+          "name": "PXFooterFlame",
+          "fields": {
+            "rect": {
+              "x": 172,
+              "y": 2058,
+              "scale": 1.12
+            },
+            "filename": "LogoAnimation/Logo_BottomFlame",
+            "fps": 20
+          }
+        },
+        {
+          "name": "PX5",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 0,
+              "width": 651,
+              "height": 8,
+              "x": 0
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX6",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 8,
+              "width": 8,
+              "height": 2144,
+              "x": 0
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX7",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 8,
+              "width": 8,
+              "height": 2144,
+              "x": 643
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX8",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 2152,
+              "width": 651,
+              "height": 8,
+              "x": 0
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX9",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 1830,
+              "width": 635,
+              "height": 5,
+              "x": 8
+            },
+            "color": [
+              0.19,
+              0.04,
+              0.025,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

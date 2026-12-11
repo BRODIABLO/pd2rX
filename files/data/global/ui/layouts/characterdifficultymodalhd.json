@@ -1,0 +1,236 @@
+{
+  "type": "CharacterDifficultyModal",
+  "name": "CharacterDifficultyModal",
+  "fields": {
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "children": [
+    {
+      "type": "ImageWidget",
+      "name": "Frame",
+      "fields": {
+        "rect": {
+          "x": -272,
+          "y": -270,
+          "width": 544,
+          "height": 457
+        },
+        "filename": "ProjectMenu/FrontEnd_DifficultyModal"
+      },
+      "children": [
+        {
+          "type": "RectangleWidget",
+          "name": "DifficultyTitleBackdrop",
+          "fields": {
+            "rect": {
+              "x": 0,
+              "y": -78,
+              "width": 544,
+              "height": 78
+            },
+            "color": [
+              0.035,
+              0.024,
+              0.024,
+              0.94
+            ]
+          }
+        },
+        {
+          "type": "RectangleWidget",
+          "name": "DifficultyTitleTop",
+          "fields": {
+            "rect": {
+              "x": 0,
+              "y": -78,
+              "width": 544,
+              "height": 5
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "type": "RectangleWidget",
+          "name": "DifficultyTitleBottom",
+          "fields": {
+            "rect": {
+              "x": 0,
+              "y": -5,
+              "width": 544,
+              "height": 5
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "type": "RectangleWidget",
+          "name": "DifficultyTitleLeft",
+          "fields": {
+            "rect": {
+              "x": 0,
+              "y": -73,
+              "width": 5,
+              "height": 68
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "type": "RectangleWidget",
+          "name": "DifficultyTitleRight",
+          "fields": {
+            "rect": {
+              "x": 539,
+              "y": -73,
+              "width": 5,
+              "height": 68
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "type": "TextBoxWidget",
+          "name": "Prompt",
+          "fields": {
+            "rect": {
+              "x": -500,
+              "y": -66,
+              "width": 1000,
+              "height": 270
+            },
+            "anchor": {
+              "x": 0.5
+            },
+            "text": "@d2r:strselectdiff",
+            "fontType": "8pt",
+            "style": {
+              "fontColor": "$PanelTitleColor",
+              "alignment": {
+                "h": "center"
+              },
+              "options": {
+                "lineWrap": true,
+                "newlineHandling": "standard"
+              },
+              "pointSize": "$LargeFontSize",
+              "spacing": "$ReducedSpacing"
+            }
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Normal",
+          "fields": {
+            "rect": {
+              "x": -236,
+              "y": 54,
+              "width": 408
+            },
+            "anchor": {
+              "x": 0.5
+            },
+            "filename": "ProjectMenu/ButtonMed_R",
+            "hoveredFrame": 3,
+            "focusIndicatorFilename": "Controller/HoverImages/FrontEndButtonMed",
+            "focusIndicatorOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "textString": "@d2r:strCreateGameNormalText",
+            "onClickMessage": "CharacterSelect:LoadCharacter:0",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "pressedFrame": 1,
+            "disabledFrame": 2,
+            "disabledTint": {
+              "a": 1.0
+            }
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Nightmare",
+          "fields": {
+            "rect": {
+              "x": -236,
+              "y": 185,
+              "width": 408
+            },
+            "anchor": {
+              "x": 0.5
+            },
+            "filename": "ProjectMenu/ButtonMed_R",
+            "hoveredFrame": 3,
+            "focusIndicatorFilename": "Controller/HoverImages/FrontEndButtonMed",
+            "focusIndicatorOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "textString": "@d2r:strCreateGameNightmareText",
+            "onClickMessage": "CharacterSelect:LoadCharacter:1",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "pressedFrame": 1,
+            "disabledFrame": 2,
+            "disabledTint": {
+              "a": 1.0
+            }
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Hell",
+          "fields": {
+            "rect": {
+              "x": -236,
+              "y": 316,
+              "width": 408
+            },
+            "anchor": {
+              "x": 0.5
+            },
+            "filename": "ProjectMenu/ButtonMed_R",
+            "hoveredFrame": 3,
+            "focusIndicatorFilename": "Controller/HoverImages/FrontEndButtonMed",
+            "focusIndicatorOffset": {
+              "x": 0,
+              "y": 0
+            },
+            "textString": "@d2r:strCreateGameHellText",
+            "onClickMessage": "CharacterSelect:LoadCharacter:2",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "pressedFrame": 1,
+            "disabledFrame": 2,
+            "disabledTint": {
+              "a": 1.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

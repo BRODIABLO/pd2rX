@@ -1,0 +1,316 @@
+# Character selection and native dialogs with ReMoDDeD artwork used with permission.
+# The shared sprite paths also serve D2RLoader settings and TCP/IP panels.
+
+[[change]]
+id = "menu-global-ui-layouts-characterdifficultymodalhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/characterdifficultymodalhd.json"
+contains = ["ProjectMenu/FrontEnd_DifficultyModal"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Double-click a character and check unlocked difficulties and keyboard navigation."
+
+[[change]]
+id = "menu-global-ui-layouts-characterselectpanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/characterselectpanelhd.json"
+contains = ["ProjectMenu/Pentagram"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Select two characters in turn and check the marker follows the highlighted row."
+
+[[change]]
+id = "menu-global-ui-layouts-confirmationmodalhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/confirmationmodalhd.json"
+contains = ["ProjectMenu/ConfirmBG_Yes"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Request exit and cancel it, then check both choices on shared confirmation dialogs."
+
+[[change]]
+id = "menu-global-ui-layouts-mainmenubuttonribbonhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/mainmenubuttonribbonhd.json"
+contains = ["ProjectMenu/MainMenuL_R"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Open Options and return to the branded menu."
+
+[[change]]
+id = "menu-global-ui-layouts-mainmenupanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/mainmenupanelhd.json"
+contains = ["PanelManager:OpenPanel:D2RLoaderMultiplayerPanel"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Open TCP/IP and loader settings and check warning placement beside the scroll."
+
+[[change]]
+id = "menu-hd-env-preset-ui-frontendact2-json"
+kind = "file"
+file = "files/data/hd/env/preset/ui/frontendact2.json"
+contains = ["FX_AmbientHaze_30x30"]
+why = "Keep the Project Diablo 2 front end and its native menu behavior."
+verify = "Select an Act II character and check the background and lighting."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-buttonmed-r-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ButtonMed_R.lowend.sprite"
+why = "Provide the ButtonMed_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-buttonmed-r-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ButtonMed_R.sprite"
+why = "Provide the ButtonMed_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-no-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_No.lowend.sprite"
+why = "Provide the ConfirmBG_No artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-no-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_No.sprite"
+why = "Provide the ConfirmBG_No artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-r-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.lowend.sprite"
+why = "Provide the ConfirmBG_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-r-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.sprite"
+why = "Provide the ConfirmBG_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-yes-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_Yes.lowend.sprite"
+why = "Provide the ConfirmBG_Yes artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-confirmbg-yes-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/ConfirmBG_Yes.sprite"
+why = "Provide the ConfirmBG_Yes artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-create-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Create.lowend.sprite"
+why = "Provide the Create artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-create-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Create.sprite"
+why = "Provide the Create artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-fe-button2-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/FE_Button2.lowend.sprite"
+why = "Provide the FE_Button2 artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-fe-button2-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/FE_Button2.sprite"
+why = "Provide the FE_Button2 artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-frontend-difficultymodal-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/FrontEnd_DifficultyModal.lowend.sprite"
+why = "Provide the FrontEnd_DifficultyModal artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-frontend-difficultymodal-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/FrontEnd_DifficultyModal.sprite"
+why = "Provide the FrontEnd_DifficultyModal artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenubg-r-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuBG_R.lowend.sprite"
+why = "Provide the MainMenuBG_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenubg-r-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuBG_R.sprite"
+why = "Provide the MainMenuBG_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenul-r-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuL_R.lowend.sprite"
+why = "Provide the MainMenuL_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenul-r-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuL_R.sprite"
+why = "Provide the MainMenuL_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenur-r-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuR_R.lowend.sprite"
+why = "Provide the MainMenuR_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-mainmenur-r-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/MainMenuR_R.sprite"
+why = "Provide the MainMenuR_R artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-navgold-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/NavGold.lowend.sprite"
+why = "Provide the NavGold artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-navgold-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/NavGold.sprite"
+why = "Provide the NavGold artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-pentagram-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Pentagram.lowend.sprite"
+why = "Provide the Pentagram artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-pentagram-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Pentagram.sprite"
+why = "Provide the Pentagram artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-shop-button-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Shop_Button.lowend.sprite"
+why = "Provide the Shop_Button artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-shop-button-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/Shop_Button.sprite"
+why = "Provide the Shop_Button artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-skullscroll-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/SkullScroll.lowend.sprite"
+why = "Provide the SkullScroll artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-projectmenu-skullscroll-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/SkullScroll.sprite"
+why = "Provide the SkullScroll artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-controller-panel-stash-v2-stashtabs-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.lowend.sprite"
+why = "Provide the stashtabs artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-controller-panel-stash-v2-stashtabs-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.sprite"
+why = "Provide the stashtabs artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-frontend-hd-final-frontend-buttonmed-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_buttonmed.lowend.sprite"
+why = "Provide the frontend_buttonmed artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-frontend-hd-final-frontend-buttonmed-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_buttonmed.sprite"
+why = "Provide the frontend_buttonmed artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-closebtn-4x-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/closebtn_4x.lowend.sprite"
+why = "Provide the closebtn_4x artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-closebtn-4x-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/closebtn_4x.sprite"
+why = "Provide the closebtn_4x artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-options-frontendoptionsbg-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/options/frontendoptionsbg.lowend.sprite"
+why = "Provide the frontendoptionsbg artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-options-frontendoptionsbg-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/options/frontendoptionsbg.sprite"
+why = "Provide the frontendoptionsbg artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-tcp-ip-tcp-ip-panelbg-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_panelbg.lowend.sprite"
+why = "Provide the tcp_ip_panelbg artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at low texture quality."
+
+[[change]]
+id = "menu-hd-global-ui-panel-tcp-ip-tcp-ip-panelbg-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_panelbg.sprite"
+why = "Provide the tcp_ip_panelbg artwork for the dark front end."
+verify = "Check the menu and related dialogs for missing textures at standard texture quality."
