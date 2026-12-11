@@ -1,7 +1,7 @@
 # --- Skill tooltips with a line function and no text (BRODIABLO/Diablo#958). An empty texta key resolves to
 # strdummy and SkillDesc.cpp:3870 asserts while the tooltip is drawn. PD2R fixed the func-13 form of this bug in
-# synpoox/pd2-resurrected#3141; these two cells are the same bug, still empty on PD2R `next`.
-# Drop both entries once PD2R fixes the cells upstream.
+# synpoox/pd2-resurrected#3141; these two cells are the same bug, still empty on PD2R `next`, reported as
+# synpoox/pd2-resurrected#3241. Drop both entries once PD2R fixes the cells upstream.
 
 [[change]]
 id = "skilldesc-raise-skeleton-damage-text"
@@ -9,7 +9,7 @@ kind = "row"
 file = "files/data/global/excel/skilldesc.txt"
 key = { skilldesc = "raise skeleton" }
 cells = { desctexta6 = "StrSkill4" }
-why = "Line 6 uses func 34 (summon damage) with no text, so hovering Raise Skeleton asserts on strdummy. Vanilla 3.4 always pairs func 34 with StrSkill4 ('Damage: %d-%d'). Same bug class as synpoox/pd2-resurrected#3141; drop when PD2R fixes the cell."
+why = "Line 6 uses func 34 (summon damage) with no text, so hovering Raise Skeleton asserts on strdummy. Vanilla 3.4 always pairs func 34 with StrSkill4 ('Damage: %d-%d'). Same bug class as synpoox/pd2-resurrected#3141; drop when PD2R fixes the cell (synpoox/pd2-resurrected#3241)."
 verify = "Necromancer: hover Raise Skeleton in the skill tree; the tooltip draws a 'Damage:' line and the game does not assert."
 
 [[change]]
@@ -18,5 +18,5 @@ kind = "row"
 file = "files/data/global/excel/skilldesc.txt"
 key = { skilldesc = "dopplezonnew" }
 cells = { dsc3line7 = "" }
-why = "dsc3line7 held a stray 76 with no text, calc or textB, the table's only other function line with no text (strdummy assert). Same bug class as synpoox/pd2-resurrected#3141; drop when PD2R fixes the cell."
+why = "dsc3line7 held a stray 76 with no text, calc or textB, the table's only other function line with no text (strdummy assert). Same bug class as synpoox/pd2-resurrected#3141; drop when PD2R fixes the cell (synpoox/pd2-resurrected#3241)."
 verify = "Hover the skill that uses the dopplezonnew description; the tooltip draws without an assert."
