@@ -1,0 +1,18 @@
+# --- BRODIABLO/Diablo#856: Rack Randomizer in core-rules (decided in #834), ported from MadMike's d2rl-rack-randomizer
+# (MIT, https://github.com/MadMike616/d2rl-rack-randomizer, v1.0.0 4d7058bd) with its D2RLoader 1.4.0 and 1.4.1 native profiles.
+
+[[change]]
+id = "rack-randomizer"
+kind = "file"
+file = "plugin/core-rules/skill/rack_randomizer.cpp"
+contains = ["PD2R_RULE(InstallRackRandomizer, 580)", "Copyright (c) 2026 MadMike", "BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(&freshSeed)", "rack randomizer: armed for offline weapon racks and armor stands"]
+why = "Offline weapon racks and armor stands roll their base with a private random seed instead of the room seed. D2R's two rack picker slots (the Core SelectWeaponDropRow and SelectArmorDropRow exports) point at the rule, which runs the stock picker with a fresh BCrypt seed when the call comes from the audited drop function in an offline game. Every game function is found by a unique byte signature (plugin_common sigscan), never a fixed RVA; the thunks, picker slots and criteria slot are derived from the found code. The rule installs only when the mode reader, RNG, candidate filter, drop functions, thunks, picker slots and Core selectors then match the bytes audited for D2RLoader 1.4.0 and 1.4.1 (two hash profiles; the 1.4.1 one read from a live slot), committing both slots in one MutationService transaction. Keeps MadMike's MIT notice in the source header and in NOTICE.md. No per-event log line: one line per rack kind on its first roll."
+verify = "Core-rules logs 'rack randomizer: armed for offline weapon racks and armor stands' at load. In an offline game, goto 102 (Durance of Hate 3) and open a weapon rack and an armor stand: the log gains 'rack randomizer: a weapon rack selected a base using a private RNG' and the armor line."
+
+[[change]]
+id = "rack-randomizer-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["**Rack Randomizer**", "Copyright (c) 2026 MadMike"]
+why = "MadMike's MIT notice for the ported Rack Randomizer, which the repository's own MIT license does not cover."
+verify = "NOTICE.md lists Rack Randomizer with its author, license and source."
