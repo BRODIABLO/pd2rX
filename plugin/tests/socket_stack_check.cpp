@@ -103,13 +103,20 @@ int main() {
 		check("cursor + socket + queued rest equal the stack", k.w.cursor + k.w.socket + k.w.queued == k.stack);
 	}
 
-	// Where the rest goes: the inventory, else the empty cursor, else the ground
-	const auto placing = [](bool inventory, bool cursorEmpty, bool cursor, bool ground) {
-		return PlaceRest(cursorEmpty, [&](Place at) {
-			return at == Place::Inventory ? inventory : at == Place::Cursor ? cursor : ground;
-		});
+	// Where the rest goes: its stash tab through the inventory, else the inventory, else the empty cursor, else the ground
+	const auto placing = [](bool inventory, bool cursorEmpty, bool cursor, bool ground, bool tab = false) {
+		int tabTries = 0;
+		const Place place = PlaceRestInTab(
+		    cursorEmpty, [&](Place at) { return at == Place::Inventory ? inventory : at == Place::Cursor ? cursor : ground; },
+		    [&]() {
+			    ++tabTries;
+			    return tab;
+		    });
+		return tabTries <= (inventory ? 1 : 0) ? place : Place::Nowhere;  // the tab is tried once, and only for an inventory rest
 	};
-	check("the rest goes to the inventory", placing(true, true, true, true) == Place::Inventory);
+	check("the rest goes to its stash tab", placing(true, true, true, true, true) == Place::StashTab);
+	check("a full tab keeps the rest in the inventory", placing(true, true, true, true) == Place::Inventory);
+	check("a full inventory never tries the tab", placing(false, true, true, true, true) == Place::Cursor);
 	check("a full inventory puts the rest on the empty cursor", placing(false, true, true, true) == Place::Cursor);
 	check("a full inventory and a held cursor put the rest on the ground", placing(false, false, true, true) == Place::Ground);
 	check("nowhere when every place refuses", placing(false, true, false, false) == Place::Nowhere);

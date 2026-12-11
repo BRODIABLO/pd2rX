@@ -1,0 +1,41 @@
+# --- BRODIABLO/Diablo#852: the rest of a held rune or gem stack that socketed one goes to its advanced (RotW) stash tab.
+
+[[change]]
+id = "socket-leftover-advanced-tab"
+kind = "file"
+file = "plugin/core-rules/socket_rules.cpp"
+contains = ["auto RestToTab(const D2RL::PluginContext* context, D2RL::ItemHandle rest, uint32_t owner) noexcept -> TabDeposit {", "pd2::socketstack::PlaceRestInTab(cursorEmpty,", "std::atomic<uint32_t> g_placedAt[5] {};"]
+why = "Decided in #834: the N-1 rest of a held stack (made by MakeRests, #959) goes to its slot in the RotW stash tab, with the inventory as fallback when the tab cannot take it whole, then the cursor, then the ground. The SDK's createItem has no advanced-stash container, so the rest is made in the inventory and moved through D2R's own server deposit (0x4F92F0, the server half of Ctrl+click) in the same game update. Each destination's first log line is kept (per-place sampling)."
+verify = "Hold an El Rune stack of 10 (stash panel closed) and left-click it onto an item with a free socket: one El in the socket, 9 in the RotW stash's El slot, and core-rules.log logs 'the rest of 9 to its stash tab'. With the El slot at 250, the next rest stays in the inventory and the log line ends 'stash tab: does not fit'."
+
+[[change]]
+id = "socket-leftover-tab-deposit"
+kind = "file"
+file = "plugin/core-rules/stash_stacks.cpp"
+contains = ["auto DepositToTab(void* game, Unit* player, uint32_t itemId) noexcept -> TabDeposit {", "auto TabOwnerId(Unit* player) noexcept -> uint32_t {", "socket rests to a tab %u, kept "]
+why = "Server-side deposit into the RotW stash tab for an item already in the player's inventory: finds the player's advanced-stash owner from its inventory's page-owner list, refuses an owner without the advancedstash state (SlotOf asserts on it), checks the whole stack fits (same Takes test and limit as the count relay) and then calls D2R's deposit with the client's message arguments."
+verify = "As socket-leftover-advanced-tab; the stash counters line counts socket rests to a tab and kept in the inventory."
+
+[[change]]
+id = "socket-leftover-tab-deposit-api"
+kind = "file"
+file = "plugin/core-rules/stash_stacks.h"
+contains = ["auto DepositToTab(void* game, d2r::Unit* player, uint32_t itemId) noexcept -> TabDeposit;", "enum class TabDeposit : uint8_t {"]
+why = "Declares the server deposit for socket_rules.cpp."
+verify = "plugin/core-rules builds."
+
+[[change]]
+id = "socket-leftover-place"
+kind = "file"
+file = "plugin/common/socket_stack.h"
+contains = ["auto PlaceRestInTab(bool cursorEmpty, Create create, ToTab toTab) noexcept -> Place {", "case Place::StashTab: return \"its stash tab\";"]
+why = "Where the rest goes, with the stash tab first, tried only for a rest made in the inventory; no engine types so the host check builds it."
+verify = "plugin/tests/socket_stack_check.cpp passes."
+
+[[change]]
+id = "socket-leftover-check"
+kind = "file"
+file = "plugin/tests/socket_stack_check.cpp"
+contains = ["the rest goes to its stash tab", "a full tab keeps the rest in the inventory", "a full inventory never tries the tab"]
+why = "The host check covers the stash-tab destination and its fallbacks."
+verify = "socket_stack_check prints 'all passed'."

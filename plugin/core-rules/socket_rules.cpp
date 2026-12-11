@@ -31,6 +31,7 @@
 #include "log.h"
 #include "sig_hook.h"
 #include "socket_stack.h"
+#include "stash_stacks.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
@@ -180,6 +181,7 @@ bool g_restJob = false;  // a MakeRests is scheduled
 pd2::socketstack::SplitFillers<32> g_splitFillers;
 std::mutex g_restLock;
 std::atomic<uint32_t> g_one {0}, g_placed {0}, g_lost {0}, g_whole {0}, g_again {0}, g_restored {0};
+std::atomic<uint32_t> g_placedAt[5] {};  // per pd2::socketstack::Place, for the sampled log line
 
 void KeepLocalPlayer(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
 	{
@@ -481,7 +483,27 @@ auto PlayerOf(uint32_t owner, bool local) noexcept -> D2RL::PlayerHandle {
 	return player;
 }
 
-// Game thread: makes each queued rest in the inventory, else on the empty cursor, else on the ground
+// The server game a live item belongs to (editNativeItem's pointer is only read inside the callback)
+void ReadGame(const D2RL::PluginContext*, void* nativeItem, void* user) noexcept {
+	*static_cast<void**>(user) = nativeItem != nullptr ? At<void*>(nativeItem, d2r::rva::UnitGame) : nullptr;
+}
+
+// Game thread: a rest just made in the inventory goes on to its RotW stash tab through D2R's own deposit, when the tab takes
+// it whole (#852); otherwise it stays in the inventory. Same game update as its creation, so the game it names is live.
+auto RestToTab(const D2RL::PluginContext* context, D2RL::ItemHandle rest, uint32_t owner) noexcept -> TabDeposit {
+	namespace items = D2RL::Items;
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	void* game = nullptr;
+	if (rest == D2RL::InvalidItemHandle || g_items->getItemInfo(context, rest, &info) != items::Result::Success ||
+	    g_items->editNativeItem(context, rest, ReadGame, &game) != items::Result::Success || game == nullptr) {
+		return TabDeposit::NoItem;
+	}
+	Unit* player = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(game, 0, owner);
+	return player != nullptr ? DepositToTab(game, player, info.runtimeId) : TabDeposit::NoTab;
+}
+
+// Game thread: makes each queued rest in the inventory and moves it to its stash tab, else leaves it in the inventory, else
+// makes it on the empty cursor, else on the ground
 void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 	namespace items = D2RL::Items;
 	using pd2::socketstack::Place;
@@ -502,7 +524,13 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 		                         !(g_inventory->getCursorItem(context, player, &held) == D2RL::Inventory::Result::Success &&
 		                           held != D2RL::InvalidItemHandle);
 		items::Result last = items::Result::Success;
-		const Place place = player == D2RL::InvalidPlayerHandle ? Place::Nowhere : pd2::socketstack::PlaceRest(cursorEmpty, [&](Place at) {
+		D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+		TabDeposit tab = TabDeposit::NoItem;
+		const auto toTab = [&]() {
+			tab = RestToTab(context, made, r.owner);
+			return tab == TabDeposit::Deposited;
+		};
+		const Place place = player == D2RL::InvalidPlayerHandle ? Place::Nowhere : pd2::socketstack::PlaceRestInTab(cursorEmpty, [&](Place at) {
 			const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
 			                                  .code = r.code,
 			                                  .quality = items::Quality::Normal,
@@ -518,18 +546,22 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 			                                                               : at == Place::Cursor  ? items::ItemContainer::Cursor
 			                                                                                      : items::ItemContainer::Ground,
 			                                                  .placement = items::Placement::Automatic}};
-			D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+			made = D2RL::InvalidItemHandle;
 			last = g_items->createItem(context, player, &spec, &made);
 			return last == items::Result::Success;
-		});
+		}, toTab);
 		if (place == Place::Nowhere) {
 			if (plog::Sample(g_lost)) {  // sampled: no per-event disk line (AGENTS.md)
 				plog::Warn("sockets: player %u socketed 1 of %d into item %u; the rest of %d could not be made (create %u)", r.owner, r.count + 1,
 				           r.parentId, r.count, static_cast<uint32_t>(last));
 			}
-		} else if (plog::Sample(g_placed)) {  // the first, then sampled
-			plog::Info("sockets: player %u socketed 1 of %d into item %u; the rest of %d to %s", r.owner, r.count + 1, r.parentId, r.count,
-			           pd2::socketstack::PlaceName(place));
+			continue;
+		}
+		g_placed.fetch_add(1);
+		if (plog::Sample(g_placedAt[static_cast<uint8_t>(place)])) {  // each place's first, then sampled
+			plog::Info("sockets: player %u socketed 1 of %d into item %u; the rest of %d to %s%s%s", r.owner, r.count + 1, r.parentId, r.count,
+			           pd2::socketstack::PlaceName(place), place == Place::Inventory ? ", stash tab: " : "",
+			           place == Place::Inventory ? TabDepositText(tab) : "");
 		}
 	}
 }
