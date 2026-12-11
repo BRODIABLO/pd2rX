@@ -58,6 +58,6 @@ void InstallLegacyTileCache(const D2RL::PluginContext* context, char* report, si
 	std::snprintf(report, size, "legacy tile cache: %s", state);
 }
 
-PartReg r4(4, "tilecache", InstallLegacyTileCache);
+parts::PartReg r4(4, "tilecache", InstallLegacyTileCache);
 
 }  // namespace

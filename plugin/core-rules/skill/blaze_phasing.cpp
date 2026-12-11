@@ -37,10 +37,7 @@ constexpr int SrvDoPhasingSlot = 23;
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 SrvDoFn g_srvDo23 = nullptr;
-struct Watch {
-	uintptr_t game;  // the Game* it was queued in: a game id and unit id can come back in a new game
-	int32_t frame;   // the game frame the watch last ran
-};
+using ph::Watch;
 std::mutex g_blazeWatchLock;
 std::map<uintptr_t, Watch> g_blazeWatches;  // ph::UnitKey -> its watch
 
@@ -86,6 +83,13 @@ auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 	const Watch now {reinterpret_cast<uintptr_t>(game), At<int32_t>(game, d2r::rva::GameFrame)};
 	{
 		const std::lock_guard lock(g_blazeWatchLock);
+		ph::PruneWatches(g_blazeWatches, [](uintptr_t watchKey) noexcept -> Watch {
+			Game* liveGame = nullptr;
+			if (ph::KeyedUnit(watchKey, &liveGame) == nullptr) {
+				return {};
+			}
+			return {reinterpret_cast<uintptr_t>(liveGame), At<int32_t>(liveGame, d2r::rva::GameFrame)};
+		});
 		const auto found = g_blazeWatches.find(key);
 		if (found != g_blazeWatches.end() &&
 		    !ph::WatchIsStale(found->second.game, found->second.frame, now.game, now.frame)) {

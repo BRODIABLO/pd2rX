@@ -1,6 +1,6 @@
 // royal_fire
 #include "common.h"
-#include "../../core-events/part_registry.h"
+#include "part_registry.h"
 #include "registry.h"
 
 #include "ai_registry.h"
@@ -155,6 +155,6 @@ PD2R_ROUTE(19, LucionRoyalFire, SrvDoRoyalFire)
 
 namespace {
 
-PartReg g_arenaPart(30, "arena", Reported<InstallArenaSpots>);  // Royal Fire reads the arena centre (#962)
+parts::PartReg g_arenaPart(30, "arena", parts::Reported<InstallArenaSpots>);  // Royal Fire reads the arena centre (#962)
 
 }  // namespace

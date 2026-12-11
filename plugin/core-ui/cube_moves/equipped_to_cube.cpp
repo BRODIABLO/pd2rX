@@ -12,7 +12,7 @@
 //   the hook's move runs, the sender rewrites it as the equipped transfer (0x58: item, self 0xffffffff, body slot, page,
 //   placement), so the server takes the item off the body slot and puts it in the Cube.
 // Any other click, or a failed move, is D2R's own.
-#include "../../core-events/part_registry.h"
+#include "part_registry.h"
 #include "equip_cube.h"
 #include "../inventory_lock.h"
 
@@ -171,7 +171,7 @@ void State(const parts::Part&, char* out, size_t size) noexcept {
 	std::snprintf(out, size, "moved %u, refused %u", g_moved.load(), g_refused.load());
 }
 
-PartReg g_part(36, "equipcube", Install, {}, State);  // pd2rX (#857): Ctrl + click an equipped item into an open Cube; native hooks
+parts::PartReg g_part(36, "equipcube", Install, {}, State);  // pd2rX (#857): Ctrl + click an equipped item into an open Cube; native hooks
 
 }  // namespace
 

@@ -182,7 +182,7 @@ std::deque<Row> g_rows;  // handle = index + 1; a deque keeps the rows in place 
 std::atomic<uint32_t> g_frames {0}, g_clicks {0};
 std::atomic<bool> g_dirty[std::size(Panels)] {true, true};
 std::atomic<int> g_pyreRows {0};    // Pyre's live rows: while any, Pyre owns Esc > Loot Filter
-std::atomic<bool> g_soon {false};   // the loot filter screen opens: sync on the next frame
+std::atomic<bool> g_lootOpened {false};  // sync Pyre's rows on the next frame after opening its panel
 bool g_panelSeen[std::size(Panels)] {};  // UI thread only
 
 auto PyreOwns() noexcept -> bool {
@@ -462,7 +462,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			Show(pause, name, PyreOwns());
 		}
 	}
-	if (++g_frames % WatchFrames != 0 && !g_soon.exchange(false)) {
+	const bool lootOpened = g_lootOpened.exchange(false);
+	if (++g_frames % WatchFrames != 0 && !lootOpened) {
 		return;
 	}
 	for (size_t p = 0; p < std::size(Panels); ++p) {
@@ -471,9 +472,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			g_panelSeen[p] = false;
 			continue;
 		}
-		// shortcut: a panel D2R keeps loaded after it closes reads as still open, so the owners refresh on the
-		// first open only (their clicks here keep the rows right); a chat or toml change shows after a restart.
-		if (!g_panelSeen[p]) {
+		// D2R can reset the loot panel's widgets on reopen while the panel path is still resolvable.
+		if (!g_panelSeen[p] || (lootOpened && Panels[p] == settings_rows::LootFilterPanel)) {
 			g_panelSeen[p] = true;
 			RefreshAll();
 			Dirty();
@@ -566,7 +566,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 		if (!PyreOwns() || g_panels->openPanel(g_context, g_lootPanel) != D2RL::Panels::Result::Success) {
 			return D2RL::SharedEvents::UiMessageAction::Continue;  // D2R's own screen
 		}
-		g_soon = true;  // sync the rows on the next frame, not up to WatchFrames later
+		g_lootOpened = true;
 		return D2RL::SharedEvents::UiMessageAction::Consume;
 	}
 	if (std::strcmp(event->target, "PanelManager") != 0 || std::strcmp(event->command, "OpenPanel") != 0) {

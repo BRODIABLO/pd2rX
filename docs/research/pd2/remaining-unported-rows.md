@@ -144,7 +144,7 @@ Engine work from the rows above, with nothing yet in core-rules:
 | PD2 tables automap and monpreset, level types, PD2-only areas (level pipeline) | Decided in #151. They need only work items, which come from the final slicing ticket |
 | Guild halls (no work item) | Beta (#151). Name the beta, as the trophies row names "beta run 2" |
 | The Warlock redesign (no work item) | Owned by #149/#195 |
-| Season trophies (beta run 2), Loot allocation (later release), Force Move (third-party plugin) | Settled; not Alpha work |
+| Season trophies (beta run 2), Loot allocation (later release), Force Move (existing Move Only, #3173) | Settled; not Alpha work |
 
 ## 5. Found while looking: no row yet
 

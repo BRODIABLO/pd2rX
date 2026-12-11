@@ -2,12 +2,12 @@
 // change must never force host and client to match) and NativeHooks; a mod-scoped plugin in <game>\mods\<mod>\d2rloader\plugins
 // (ADR 0004, #1180). On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
-// Parts: each feature file registers its own (core-events/part_registry.h); each has a one-word name for the log, the status
+// Parts: each feature file registers its own (toolkit part_registry.h); each has a one-word name for the log, the status
 // command and core-ui-off.txt (<game>\mods\<mod>\d2rloader\config\core-ui-off.txt), which leaves listed parts out.
 // (pictures: retired on loader 1.4, which keeps 4-character item codes in items.json keys and `cheat spawn` itself)
 #include <D2RLPlugin/api.h>
 
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "crash_guard.h"
 #include "image_gate.h"
 #include "log.h"
@@ -76,10 +76,10 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		command->plugin->WriteConsoleMessage(line);
 	}
 	size_t count = 0;
-	const parts::Part* list = Parts(&count);
+	const parts::Part* list = parts::Parts(&count);
 	parts::WriteStatus(list, count, command);
 	size_t counterCount = 0;
-	const CountersFn* counters = Counters(&counterCount);
+	const parts::CountersFn* counters = parts::Counters(&counterCount);
 	for (size_t i = 0; i < counterCount; ++i) {
 		counters[i](line, sizeof(line));
 		command->plugin->WriteConsoleMessage(line);
@@ -113,8 +113,8 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
 	}
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
-	if (RegistryOverflowed()) {
+	parts::Part* list = parts::Parts(&count);
+	if (parts::RegistryOverflowed()) {
 		plog::Warn("parts registry full: some parts or counters are not registered");
 	}
 	image_gate::InstallAll(list, count, context, PluginName, image_gate::Bind(context->exeBase));

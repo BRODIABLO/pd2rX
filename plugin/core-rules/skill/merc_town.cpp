@@ -12,7 +12,7 @@
 #include "common.h"
 #include "registry.h"
 
-#include "../../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "log.h"
 #include "sig.h"
@@ -186,7 +186,7 @@ void MercTownCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size, "merc town ticks prevented %u", g_townPrevented.load());
 }
 
-CountersReg g_counters(150, MercTownCounters);
+parts::CountersReg g_counters(150, MercTownCounters);
 
 }  // namespace
 

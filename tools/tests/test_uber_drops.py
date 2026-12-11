@@ -1,5 +1,7 @@
-"""#985: dcso and dcbl drop again through treasure-class data, at the owner's odds."""
+"""Regression checks for the Uber material treasure classes and Outer Void rewards."""
+import re
 import unittest
+from pathlib import Path
 
 import data_tables as dt
 
@@ -37,6 +39,49 @@ class UberDrops(unittest.TestCase):
             self.assertTrue(rows)
             for row in rows:
                 self.assertAlmostEqual(1 / chance(row, "dcso"), odds, delta=0.7, msg=row["Treasure Class"])
+
+
+    def test_no_treasure_class_also_drops_essence(self):
+        self.assertFalse(any(row.get(f"Item{i}") == "dcbl" for row in self.t.values() for i in range(1, 11)))
+        self.assertFalse(any(name.endswith(" Blood") and name.startswith("Map Boss ") for name in self.t))
+
+
+class OuterVoidRewards(unittest.TestCase):
+    def test_death_listener_preserves_the_dll_reward_order(self):
+        root = Path(__file__).resolve().parents[2]
+        listener = (root / "plugin/core-events/key_drops.cpp").read_text(encoding="utf-8")
+        calls = [listener.index(call) for call in (
+            "native_unique::UniqueMapDeath(game, monster)",
+            "native_area::MapBossEssenceDrop(death)",
+            "UberDeathLate(death)",
+            "native_area::MapDeathDrops(death)",
+        )]
+        self.assertEqual(calls, sorted(calls))
+
+    def test_exact_crt_selection(self):
+        root = Path(__file__).resolve().parents[2]
+        unique = (root / "plugin/core-events/maps/native_unique.cpp").read_text(encoding="utf-8")
+        initializer = re.search(r"StepDrops\[\] = \{([^}]+)\};", unique).group(1)
+        codes = re.findall(r'MakeItemCode\("(....)"\)', initializer)
+        self.assertEqual(codes, ["lucb", "lucc", "lucd", "cm2f", "dcbl", "dcho", "rtmo", "dcso", "rtmv"])
+        self.assertIn("StepDrops[static_cast<size_t>(RollRand()) % std::size(StepDrops)]", unique)
+        self.assertEqual(sum(codes[roll % len(codes)] == "dcbl" for roll in range(32768)), 3641)
+
+    def test_stat_211_is_the_map_marker_and_does_not_trigger_a_drop(self):
+        root = Path(__file__).resolve().parents[2]
+        dt.need(self)
+        marker = next(r for r in dt.rows("itemstatcost") if r["Stat"] == "map_glob_boss_dropubermats")
+        self.assertEqual(marker["*ID"], "387")
+        item = next(r for r in dt.rows("uniqueitems") if r["index"] == "Outer Void Map")
+        prop = next(i for i in range(1, 13) if item[f"prop{i}"] == "map-glob-boss-dropubermats")
+        self.assertEqual((item[f"min{prop}"], item[f"max{prop}"]), ("1", "1"))
+        maps = root / "plugin/core-events/maps"
+        routes = (maps / "native_stats.h").read_text(encoding="utf-8")
+        area = (maps / "native_area.cpp").read_text(encoding="utf-8").split("void MapBossEssenceDrop(", 1)[1]
+        unique = (maps / "native_unique.cpp").read_text(encoding="utf-8").split("auto OuterVoidStep(", 1)[1]
+        self.assertIn("{387, Route::Area, 9}", routes)
+        for body in (area.split("\n}", 1)[0], unique.split("\n}", 1)[0]):
+            self.assertNotRegex(body, r"AreaSlot|AreaEntries|\b(?:211|387)\b|UnitStat")
 
 
 if __name__ == "__main__":

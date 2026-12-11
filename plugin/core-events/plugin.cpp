@@ -53,8 +53,8 @@ constexpr D2RL::PluginInfo Info {
 
 void InstallParts(const D2RL::PluginContext* context) noexcept {
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
-	if (RegistryOverflowed()) {
+	parts::Part* list = parts::Parts(&count);
+	if (parts::RegistryOverflowed()) {
 		plog::Warn("parts registry full: some parts or counters are not registered");
 	}
 	image_gate::InstallAll(list, count, context, Info.id, g_imageKnown);  // the off list is core-maps-off.txt
@@ -126,10 +126,10 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		command->plugin->WriteConsoleMessage(line);
 	}
 	size_t count = 0;
-	const parts::Part* list = Parts(&count);
+	const parts::Part* list = parts::Parts(&count);
 	parts::WriteStatus(list, count, command);
 	size_t counterCount = 0;
-	const CountersFn* counters = Counters(&counterCount);
+	const parts::CountersFn* counters = parts::Counters(&counterCount);
 	for (size_t i = 0; i < counterCount; ++i) {
 		counters[i](line, sizeof(line));
 		command->plugin->WriteConsoleMessage(line);

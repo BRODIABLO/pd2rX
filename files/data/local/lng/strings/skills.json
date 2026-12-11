@@ -46357,5 +46357,22 @@
     "ptBR": "Max Life: %+d",
     "ruRU": "Max Life: %+d",
     "zhCN": "Max Life: %+d"
+  },
+  {
+    "id": 51710,
+    "Key": "ImpFireballName",
+    "enUS": "Imp Fireball",
+    "zhTW": "Imp Fireball",
+    "deDE": "Imp Fireball",
+    "esES": "Imp Fireball",
+    "frFR": "Imp Fireball",
+    "itIT": "Imp Fireball",
+    "koKR": "Imp Fireball",
+    "plPL": "Imp Fireball",
+    "esMX": "Imp Fireball",
+    "jaJP": "Imp Fireball",
+    "ptBR": "Imp Fireball",
+    "ruRU": "Imp Fireball",
+    "zhCN": "Imp Fireball"
   }
 ]

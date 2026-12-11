@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 
 namespace d2r {
 struct Game;
@@ -41,6 +42,20 @@ inline constexpr int32_t StaleFrames = 25;
 constexpr auto WatchIsStale(uintptr_t lastGame, int32_t lastFrame, uintptr_t game, int32_t now) noexcept -> bool {
 	const int32_t gap = now - lastFrame;
 	return lastGame != game || gap > StaleFrames || gap < 0;
+}
+
+struct Watch {
+	uintptr_t game;
+	int32_t frame;
+};
+
+// Queued work disappears with its game. Sweep all keys on a cast, including units that never cast again.
+template <class Lookup>
+void PruneWatches(std::map<uintptr_t, Watch>& watches, Lookup lookup) {
+	std::erase_if(watches, [&](const auto& entry) {
+		const Watch live = lookup(entry.first);
+		return live.game == 0 || WatchIsStale(entry.second.game, entry.second.frame, live.game, live.frame);
+	});
 }
 
 // When the watch cannot be queued (the first time or again), nothing would turn Blaze's phasing off: only an item keeps it.

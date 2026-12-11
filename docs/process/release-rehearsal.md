@@ -27,11 +27,12 @@ Update (#967): this table is the 0.3.0-rc.1 rehearsal as run. Since #967 the plu
 and its map code removed), so a current candidate ships `core-rules`, `core-events`, `core-ui` and Cartographer, and
 the `core-maps` rows and log lines below are historical. The DLL was renamed, but the plugin id stayed `core-maps` (#1044), so current logs may still say `core-maps`.
 
-Loader (#2688): `release.toml` declares `catalog.loader_series = ["1.4"]`, so the manifest pins no loader version or
-hash and `--game` may hold any D2RLoader 1.4.x. `stage.loader_from_game` and `game.image_timestamp` are gone: on 1.4 the
-loader's own PE timestamp changes with every patch and is not the image the plugins check. The runtime gate is the
-plugins' `plugin/common/image_gate.h` (game image `0x69a774a9`, loader version text 1.4.x). Record the loader build the
-rehearsal ran on (`[d2rloader] version`, tested: 1.4.0-beta) as evidence, not as a requirement.
+Loader (#3119): `release.toml` declares `catalog.loader_versions = ["1.4.0-beta"]`, so the launcher accepts that build
+only. `--game` must hold the official 1.4.0-beta `D2RLoader.exe`: with `stage.loader_from_game = true` the stager pins
+its size and SHA-256 under `[d2rloader] version` without reading its version, so check it first (the workflow does). To
+support another loader build, complete the [loader-bump pause-layout checklist](maintainer-release.md#updating-d2rloader),
+test it, then change `[d2rloader] version` and `catalog.loader_versions` together. The
+plugins' own gate (`plugin/common/image_gate.h`) still accepts any 1.4.x.
 
 ## Cartographer
 

@@ -1,7 +1,10 @@
 # Deviation list
 
 Every deviation from the PD2 baseline, and why (see [GLOSSARY.md](../../GLOSSARY.md)). D2R-only content is not a
-deviation. PD2's own bugs that we fixed are listed in [pd2-origin-bugs.md](../pd2/origin-bugs.md).
+deviation. The [Warlock feature log](../features/warlock.md#changes-from-d2rs-warlock) tracks the D2R class against
+its own baseline, including the [omitted synergy proposal](../features/warlock.md#proposals-omitted-from-the-promotion).
+Differences in shared PD2 rules, such as the Warlock rolls on Hellfire Torch and Spirit Ward, still belong here.
+PD2's own bugs that we fixed are listed in [pd2-origin-bugs.md](../pd2/origin-bugs.md).
 
 Each row has a status:
 

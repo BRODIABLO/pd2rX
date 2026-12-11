@@ -17,7 +17,7 @@
 // A tome's last Identify charge is spent natively (the SDK keeps counts positive: stash_affinity::SetStackCount).
 // shortcut: the stash bind sends other items to the personal stash (no tab pick).
 #include "hotkeys.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "almanac_identify.h"
 #include "cube_fill.h"
 #include "hotkey_gate.h"
@@ -757,6 +757,6 @@ namespace {
 
 // PD2 inventory hotkeys, pd2rX layout (BRODIABLO/Diablo#857): Ctrl+right identify, Ctrl+Shift+right drop, Alt+right Cube;
 // configurable (#1567)
-PartReg g_part(30, "hotkeys", false, hotkeys::Install);
+parts::PartReg g_part(30, "hotkeys", false, hotkeys::Install);
 
 }  // namespace

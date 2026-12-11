@@ -20,7 +20,7 @@
 // rdi proxy, r15 class) to the C++ relay and redoes the replaced instructions. D2RCore's add is only called, as the
 // native call does.
 #include "stash_stacks.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "item_rules.h"
 #include "log.h"
@@ -330,6 +330,6 @@ auto StashStackCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-CountersReg g_counters(60, StashStackCounters);
+parts::CountersReg g_counters(60, StashStackCounters);
 
 }  // namespace

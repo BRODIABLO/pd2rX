@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       packs:
-        description: "Content-addressed packs (schema 4); off = one 7z, schema 3. loader_series needs launcher 0.2.1 released either way"
+        description: "Content-addressed packs (schema 4); off = one 7z, schema 3"
         type: boolean
         default: true
       dry_run:
@@ -97,11 +97,12 @@ jobs:
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
+          # the stager hashes this exe as [d2rloader] version: another build would make the launcher refuse every correct install (#3119)
+          $want = py -3 -c "import tomllib; print(tomllib.load(open('release.toml','rb'))['d2rloader']['version'])"; $got = (Get-Item "$env:MODKIT_GAME\D2RLoader.exe").VersionInfo.ProductVersion; if ($got -ne $want) { throw "D2R_GAME holds D2RLoader $got, the release needs $want" }
           if ($env:PACKS -ne 'true') {
             # packs off: the release as before #2427 (one 7z, schema 3); --no-packs drops release.toml's [packs] table
             py -3 tools/prepare_release.py --no-packs; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
-            # with --config: catalog.loader_series waits for launcher 0.2.1 in this mode too (#2688)
-            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or loader_series before launcher 0.2.1)" }
+            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output)" }
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
             if ($LASTEXITCODE) { throw "stage.py failed" }
           } else {

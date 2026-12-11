@@ -12,8 +12,6 @@
 #include "log.h"
 #include "pd2_engine.h"
 
-#include <atomic>
-
 namespace {
 
 using d2r::At;
@@ -21,7 +19,7 @@ using d2r::Game;
 using d2r::Unit;
 
 constexpr int32_t StatSlow = 150;     // item_slow
-thread_local SlowHidden t_slowHidden;  // the unit and event whose slow nodes an outer HitEvent on this thread hid
+thread_local const SlowNodes* t_slowScope = nullptr;
 
 // A hidden slow node holds its event in the high byte and 0xff in the low one: neither a byte nor a word compare matches
 // an event, and a nested call for the other event (5 melee, 6 missile) never shows it
@@ -30,10 +28,13 @@ constexpr auto Hidden(int32_t event) noexcept -> uint16_t {
 }
 static_assert(Hidden(5) == 0x05ff && (Hidden(6) & 0xff) != 6);
 
-// Sets every slow node of the unit that holds `from` to `to`, walking the live list: a node registered during the
-// dispatch follows the same rule, and no freed node is written
-auto SetSlowNodes(Unit* unit, uint16_t from, uint16_t to) noexcept -> void {
+// Walk the live list so new registrations follow the same rule and freed nodes are never written.
+auto SetSlowNodes(Unit* unit, int32_t event, bool hide) noexcept -> void {
 	using namespace d2r::rva;
+	const auto visible = static_cast<uint16_t>(event);
+	const auto hidden = Hidden(event);
+	const auto from = hide ? visible : hidden;
+	const auto to = hide ? hidden : visible;
 	d2r::ForEachEventNode(unit, [&](uint8_t* node) noexcept {
 		if (At<int32_t>(node, EventNodeStat) == StatSlow && At<uint16_t>(node, EventNodeEvent) == from) {
 			*reinterpret_cast<uint16_t*>(node + EventNodeEvent) = to;
@@ -55,28 +56,22 @@ auto IsPrimeEvil(Game* game, Unit* target) noexcept -> bool {
 }  // namespace
 
 auto SlowPrimeEvilBegin(Game* game, int32_t event, Unit* unit, Unit* target, SlowNodes& nodes) noexcept -> void {
-	nodes = {unit, event, 0, t_slowHidden};
-	const bool hidden = t_slowHidden.unit == unit && t_slowHidden.event == event;
-	const bool prime = IsPrimeEvil(game, target);
-	if (prime && !hidden) {
-		SetSlowNodes(unit, static_cast<uint16_t>(event), Hidden(event));
-		nodes.change = 1;
-		t_slowHidden = {unit, event};
-	} else if (!prime && hidden) {
-		// A splash hit inside an outer dispatch that hid the nodes: a non-prime-evil target gets them back for its call
-		SetSlowNodes(unit, Hidden(event), static_cast<uint16_t>(event));
-		nodes.change = -1;
-		t_slowHidden = {};
+	nodes = {unit, event, t_slowScope, IsPrimeEvil(game, target), false};
+	for (auto* outer = nodes.outer; outer != nullptr; outer = outer->outer) {
+		if (outer->unit == unit && outer->event == event) {
+			nodes.outerPrime = outer->prime;
+			break;
+		}
+	}
+	t_slowScope = &nodes;
+	if (nodes.prime || nodes.outerPrime) {
+		SetSlowNodes(unit, event, nodes.prime);
 	}
 }
 
 auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void {
-	const auto event = static_cast<uint16_t>(nodes.event);
-	if (nodes.change == 1) {
-		SetSlowNodes(nodes.unit, Hidden(nodes.event), event);
-	} else if (nodes.change == -1) {
-		// The outer call's target is a prime evil: every slow node of the unit, old or registered meanwhile, hides again
-		SetSlowNodes(nodes.unit, event, Hidden(nodes.event));
+	if (nodes.prime || nodes.outerPrime) {
+		SetSlowNodes(nodes.unit, nodes.event, nodes.outerPrime);
 	}
-	t_slowHidden = nodes.outer;
+	t_slowScope = nodes.outer;
 }

@@ -1,0 +1,1 @@
+- Let grimoires roll Warlock charges and exclude throwing knives from tree affixes (#2991).

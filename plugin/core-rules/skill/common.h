@@ -199,17 +199,13 @@ auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 // --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
 // Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
 // target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
-// Which unit's slow nodes for which event are hidden on this thread, and what one Begin changed (End undoes it). No node
-// pointer is kept: a node can be freed and another registered during the dispatch (#2849).
-struct SlowHidden {
-	d2r::Unit* unit = nullptr;
-	int32_t event = -1;
-};
+// Each active hit holds its scope on the caller's stack. Event nodes can be replaced during a dispatch (#2849).
 struct SlowNodes {
 	d2r::Unit* unit = nullptr;
 	int32_t event = -1;
-	int change = 0;  // 1: Begin hid the unit's slow nodes; -1: it showed them for a splash target
-	SlowHidden outer;
+	const SlowNodes* outer = nullptr;
+	bool prime = false;
+	bool outerPrime = false;  // nearest outer hit for this unit and event
 };
 auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;
 auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void;

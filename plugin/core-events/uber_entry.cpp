@@ -207,8 +207,8 @@ auto KeepBossRoom(void* act, void* room) noexcept -> int32_t {
 	return g_releasableOriginal(act, room);
 }
 
-// D2R's warp lands a player at the level's default spawn, which in the Diablo Clone, Lucion and Rathma arenas is by
-// the boss (#1260): the arena's `arrival` spot moves them clear of it. No spot or no room: left as is.
+// The retired Dclone arena, Lucion and Rathma used arrival spots to move players clear of the boss (#1260).
+// Without an arrival spot or room, keep the warp's spawn, including the native Dclone fortress (#3179).
 auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	using namespace d2r::rva;
 	const placements::Binding* bound = placements::BindingAt(level);
@@ -219,7 +219,7 @@ auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	}
 	int32_t before[2] = {};
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(player, before);
-	// the arrival can be far from the warp's spot (170: about 50 subtiles), past the rooms by the player
+	// The arrival can be outside the rooms adjacent to the warp's spawn.
 	void* room = LevelRoomAt(game, near, level, at.x, at.y);
 	if (room == nullptr) {
 		plog::Warn("uber: no room at %s's arrival (%d, %d), player left at (%d, %d)", bound->encounter, at.x, at.y,

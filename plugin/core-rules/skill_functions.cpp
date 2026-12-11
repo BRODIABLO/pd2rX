@@ -13,7 +13,7 @@
 // eight zero bytes (D2R's own function for the slots it wraps: aura events 32 and 16, srvdo 58), so a slot D2R or
 // another plugin already uses is refused and logged, never overwritten. Slots keep PD2's own numbers where free (docs/features/core-rules.md).
 #include "skill_functions.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "install_report.h"
 #include "log.h"
@@ -206,7 +206,7 @@ auto AiOwnerGetter() noexcept -> AiOwnerFn {
 
 namespace {
 
-PartReg g_part(20, "skills", Reported<InstallSkillFunctions>);  // the summary line; `core-rules installs` lists each install (#2286)
-CountersReg g_counters(10, SkillFunctionCounters);
+parts::PartReg g_part(20, "skills", parts::Reported<InstallSkillFunctions>);  // the summary line; `core-rules installs` lists each install (#2286)
+parts::CountersReg g_counters(10, SkillFunctionCounters);
 
 }  // namespace

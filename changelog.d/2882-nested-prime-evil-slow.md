@@ -1,0 +1,1 @@
+- Keep prime evils immune to Slow during chained hits (#2882).

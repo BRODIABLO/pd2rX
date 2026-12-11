@@ -298,10 +298,64 @@ Every unique map boss death also adds 1 to two counters in the killer's player d
 `.kills` chat command reads (`0x10361a70`); the port cuts them (docs/deviations.md). `0x102fcd60`
 prints the field's value; `0x10366f40` and `0x10383060` set it.
 
+## Pure Demonic Essence and Outer Void rewards
+
+[#3178](https://github.com/synpoox/pd2-resurrected/issues/3178) traces both drop paths in Season 14
+`ProjectDiablo.dll`. The VAs below use the archived SHA-256 `2ff6c327…60bbfb` at image base `0x10000000`.
+The pinned Live DLL (`e7eec256…e903b`) has the same paths at `0x10379470` and `0x103791e0`, respectively.
+Both builds were checked statically. The Live `pd2data.mpq` tables contain no `dcbl` entry in `TreasureClassEx.txt`.
+
+The death context builder `0x103760a0` gets the corpse's room level and checks `0x1037c510` before
+setting the class flags. The test accepts PD2 levels 137–210 except 202–206. The shipped areas
+map to port levels 170–231 by name in `merge/ids-levels.tsv`, including the Uber areas and the
+Mesa, Palace and Monastery maps. The dispatcher `0x1037a330` calls
+`0x10379400` after the class-specific death handler and Outer Void step. Its later generic loot filters
+do not gate this roll. The credited player is used for kill counters only. The base roll does not
+scale with player count, difficulty, Fortify, magic find, or NoDrop.
+
+| First matching class set | Death flag | Set and initializer | Pure Demonic Essence roll |
+| --- | --- | --- | --- |
+| Outer Void A (PD2 IDs 861, 879, 870, 893, 746, 996, 750, 915, 1242, 997) | `+0x20` | `0x105deb54`, `0x10199350` | `0x10379453`: 1 in 11 |
+| Outer Void B (1026, 800, 1025, 894, 884, 963, 882, 1149, 1240, 1243) | `+0x28` | `0x105dea4c`, `0x10199430` | `0x1037947f`: 1 in 25 |
+| Outer Void C (826, 998, 883, 809, 1121, 1122, 755, 964) | `+0x30` | `0x105debcc`, `0x10199510` | `0x103794e9`: 1 in 15 |
+| fingermageboss, siegebeastMapBoss, KanemithBoss (747, 1000, 1103) | `+0x38` | `0x105debdc`, `0x101995d0` | `0x10379596`: 1 in 20 |
+
+The A–C initializers load their class IDs from archived constants at `0x10450740/60`, `0x10450750/0x10450860`,
+and `0x104506f0/0x104507d0`, with the remaining IDs set as immediates. The separate spawn-set initializers
+`0x101c3600`, `0x101c36e0`, and `0x101c37c0` load the same values. The spawn draw
+(`0x1038c203` for A) indexes the sorted set with CRT `rand() % setSize`. The port stores those lists
+in the same order for spawning and step eligibility and translates the IDs by row position in the raw PD2 `MonStats.txt`, skipping the
+`Expansion` divider. In Live `monstats.bin` the first word of each 424-byte row stores its runtime ID.
+For example, IDs 1240–1243 select DarkTempleBoss, TombEventBoss, PoisonedWellBoss, and DescentBoss in
+that order. The text table's `hcIdx` column has gaps in this range.
+
+Each branch builds the four bytes `64 63 62 6c` and drops on residue zero from `0x1036f320(deadMonster) % N`.
+Other classes receive no base Essence roll. B, C and D also independently roll `scrb` at
+1 in 15, 1 in 15 and 1 in 6. This change covers Essence and leaves the port's other material rules in place.
+The DLL requests quality 7 and item level 130 for the base drop. `Misc.txt` defines `dcbl` as a stackable
+Uber Blood with `unique=0`, and `ItemTypes.txt` makes `ubr` normal-only. The port drops a normal material
+at the corpse through its existing item drop entry, which uses the corpse's item level.
+
+The earlier Outer Void handler tests event `0x21` and advances only when the next A, B or C set matches.
+It takes CRT `rand() % 9` (first step at `0x10379200`), starts at the ordered set's first element
+(`0x1037a420`), and advances via `0x10361590` and the tree iterator `0x10295660`. The packed-code order
+is `lucb, lucc, lucd, cm2f, dcbl, dcho, rtmo, dcso, rtmv`. `dcbl` is index 4, which is selected by
+3,641 of the CRT's 32,768 possible outputs. Each completed step requests one normal level-130 item.
+The separate base roll runs even if the step also yields Essence, and can run on an eligible death that
+does not advance the step.
+
+`UniqueItems.txt` gives the Outer Void Map a fixed 1 from `map-glob-boss-dropubermats`.
+`Properties.txt` maps it to stat 211 and `ItemStatCost.txt` sets `Divide=2009`. The map opener
+`0x10383060` stores it as area slot 9. The slot getter `0x1038a9e0` is called with slots 1, 5, 6,
+11 and 13. The direct slot lookup from `0x1038aa00` requests slot 10, and the regional switch at
+`0x1038b4d0` has no slot 9 arm. Neither reward handler reads the stat. The affix describes the event's
+guaranteed pool draw and has no effect on base eligibility or odds. The port retains the routed stat
+and derives the reward from the active Outer Void map and step.
+
 ## Not settled here
 
 - What `0x381510` does (Horazon's 10% roll).
-- Slot 5's spawn in D2R terms. [MS4](https://github.com/synpoox/pd2-resurrected/issues/219) found no reader of slots 7-9 and 15, and slot 10 only in `0x38aa00` (Horazon) ([ms4-area-map-stats.md](../research/maps/ms4-area-map-stats.md)).
+- Slot 5's spawn in D2R terms. [MS4](https://github.com/synpoox/pd2-resurrected/issues/219) found no reader of slots 7, 8 or 15, and slot 10 only in `0x38aa00` (Horazon) ([ms4-area-map-stats.md](../research/maps/ms4-area-map-stats.md)).
 - A resist rewrite in `0x38aa00` for players, keyed to an area entry whose value is the current level (it may belong to
   Horazon's slot-10 entry). Not decoded.
 
