@@ -2,10 +2,8 @@
 
 import contextlib
 import io
-import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import types
@@ -13,6 +11,8 @@ import unittest
 from pathlib import Path
 
 import yaml
+
+import git_fixture
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
@@ -168,9 +168,37 @@ class RunSteps(unittest.TestCase):
         self.assertIn("FAIL Two", self.output)
         self.assertIn("boom output", self.output)
 
+    def test_only_unittest_children_get_an_isolated_git_environment(self):
+        caller = {
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "credential.helper",
+            "GIT_CONFIG_VALUE_0": "",
+            "GIT_SSH_COMMAND": "configured-ssh",
+        }
+        snapshot = dict(caller)
+        calls = []
+
+        def runner(argv, *, env, **kwargs):
+            calls.append((argv, dict(env)))
+            return types.SimpleNamespace(returncode=0)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            ok, _ = ci_local.run_steps(ci_local.STEPS, ROOT, caller, {"python": "PY"}, True, runner)
+
+        self.assertTrue(ok)
+        self.assertEqual(caller, snapshot)
+        self.assertEqual([argv[-1] for argv, _ in calls], [
+            "tools/tests", ".", "pd2rx/tests", "pd2rx/tools/check_customizations.py", "origin/main", "-Tests",
+        ])
+        self.assertEqual([env for _, env in calls], [
+            {"GIT_SSH_COMMAND": "configured-ssh"}, snapshot,
+            {"GIT_SSH_COMMAND": "configured-ssh"}, snapshot, snapshot, snapshot,
+        ])
+
 
 class ChangedPaths(unittest.TestCase):
     def setUp(self):
+        git_fixture.isolate_tool(self, ci_local)
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self.tmp.name)
         self.git("init", "-q", "-b", "main")
@@ -184,7 +212,7 @@ class ChangedPaths(unittest.TestCase):
         self.tmp.cleanup()
 
     def git(self, *args):
-        return subprocess.run(["git", "-C", str(self.repo), *args], capture_output=True, text=True, check=True).stdout.strip()
+        return git_fixture.run(["git", "-C", str(self.repo), *args], capture_output=True, text=True, check=True).stdout.strip()
 
     def commit(self, path):
         f = self.repo / path
@@ -235,10 +263,10 @@ class PrePushHook(unittest.TestCase):
         self.tmp.cleanup()
 
     def push(self, lines, exit_code=0):
-        env = dict(os.environ, PYTHON=str(self.cmd), FAKE_LOG=str(self.log), FAKE_EXIT=str(exit_code))
+        env = git_fixture.sanitized_env(PYTHON=str(self.cmd), FAKE_LOG=str(self.log), FAKE_EXIT=str(exit_code))
         # stdin as bytes: git sends LF, and a text-mode pipe on Windows would send CRLF, leaving a CR on the remote sha
-        result = subprocess.run([SH, str(HOOK), "origin", "https://example.invalid/r.git"], input=lines.encode("utf-8"),
-                                capture_output=True, env=env, cwd=ROOT)
+        result = git_fixture.run([SH, str(HOOK), "origin", "https://example.invalid/r.git"], input=lines.encode("utf-8"),
+                                 capture_output=True, env=env, cwd=ROOT)
         result.stdout, result.stderr = (s.decode("utf-8", "replace") for s in (result.stdout, result.stderr))
         return result, (self.log.read_text().splitlines() if self.log.exists() else [])
 
