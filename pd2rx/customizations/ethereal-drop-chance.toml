@@ -1,0 +1,9 @@
+# --- The fixed 7% ethereal drop chance (BRODIABLO/Diablo#850), decided in #834.
+
+[[change]]
+id = "ethereal-drop-chance-7"
+kind = "file"
+file = "plugin/core-rules/loot_rules.cpp"
+contains = ["constexpr uint64_t EtherealChanceRva = 0x4434df;", "auto PatchEtherealChance(", "ethereal drop chance 5 -> 7 percent"]
+why = "A drop that can be ethereal is ethereal 7 percent of the time where D2R rolls 5: the chance byte in D2R's item maker is patched 5 -> 7 through the MutationService, as RuffnecKk's Ethereal Item Rules does."
+verify = "Core-rules logs 'ethereal drop chance 5 -> 7 percent' at load, its install line reads 'ethereal drop chance 7%', and a large sample of drops on eligible bases shows about 7% ethereal."

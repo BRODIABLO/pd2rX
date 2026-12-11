@@ -19,6 +19,8 @@
 //   the maximum (max / 2 + 1) after ApplyEthereal (0x44350c-0x443553); PD2 turns the `jz` that skips that block on an
 //   item with no durability into a `jmp` (one byte, 0x74 -> 0xeb, 1.13c D2Game +0xec4f), so the block never runs.
 //   Found by byte signature, patched through the MutationService. See docs/research/items/item-durability.md.
+// - ethereal drop chance (BRODIABLO/Diablo#850): 7% where D2R rolls 5%, the imm8 at 0x4434df in the item maker (0x442d60),
+//   patched through the MutationService as RuffnecKk's Ethereal Item Rules does on build 92777 (its `chance_percent`).
 // - throwing quantity (#1489): a throwing stack keeps its quantity when its durability runs out. D2R's weapon durability
 //   loss (0x441b10) takes one off the stack (`lea ebx,[rax-1]` at 0x441cb9) before it refills durability; PD2 NOPs the
 //   `dec ebp` at 1.13c D2Game +0x13033 in the same branch (+0x12ee0). We skip the quantity write instead (see below).
@@ -278,6 +280,40 @@ auto PatchEtherealDurability(const D2RL::PluginContext* context) noexcept -> boo
 		mutations->cancelTransaction(context, transaction);
 		return false;
 	}
+	return true;
+}
+
+// The ethereal drop chance (BRODIABLO/Diablo#850): 7 percent of the drops an item can be ethereal on. D2R's item maker
+// (0x442d60) tests the roll against an imm8 of 5 at 0x4434df (the same byte RuffnecKk's Ethereal Item Rules patches on
+// build 92777); it becomes 7. Which bases may roll is D2R's own test, untouched. Checked whole (`05`) through the
+// MutationService, so another build refuses instead of writing.
+constexpr uint64_t EtherealChanceRva = 0x4434df;
+constexpr uint8_t EtherealChanceVanilla[1] = {5};
+constexpr uint8_t EtherealChanceSeven[1] = {7};
+
+auto PatchEtherealChance(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::MutationService* mutations = nullptr;
+	D2RL::Mutations::TransactionHandle transaction = 0;
+	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRequiredSize) ||
+	    mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
+		return false;
+	}
+	const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
+	                                              .rva = EtherealChanceRva,
+	                                              .expected = EtherealChanceVanilla,
+	                                              .expectedSize = sizeof(EtherealChanceVanilla),
+	                                              .bytes = EtherealChanceSeven,
+	                                              .size = sizeof(EtherealChanceSeven)};
+	D2RL::Mutations::OperationHandle operation = 0;
+	D2RL::Mutations::CommitResult result{.structSize = D2RL::Mutations::CommitResultSize};
+	if (mutations->stageBytePatch(context, transaction, &patch, &operation) != D2RL::Mutations::Result::Success ||
+	    mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
+		mutations->cancelTransaction(context, transaction);
+		plog::Warn("skipped ethereal drop chance: byte at 0x%llx differs", static_cast<unsigned long long>(EtherealChanceRva));
+		return false;
+	}
+	plog::Info("ethereal drop chance 5 -> 7 percent at 0x%llx", static_cast<unsigned long long>(EtherealChanceRva));
 	return true;
 }
 
@@ -742,6 +778,7 @@ auto InstallLootRules(const D2RL::PluginContext* context, char* report, size_t r
 	                                             &RareAffixAllowed, &g_affixAllowedOriginal);
 	const bool durability = PatchWeaponDurability(context);
 	const bool etherealDurability = PatchEtherealDurability(context);
+	const bool etherealChance = PatchEtherealChance(context);
 	const bool throwing = PatchBySignature(context, "throwing quantity lea", ThrowingQuantityPattern,
 	                                       ThrowingQuantityOffset, ThrowingQuantityLea, ThrowingQuantitySkip,
 	                                       sizeof(ThrowingQuantityLea));
@@ -753,19 +790,20 @@ auto InstallLootRules(const D2RL::PluginContext* context, char* report, size_t r
 	                                              &SealSweepModeCmd, &g_modeCmdInitOriginal);
 	const bool armageddon = InstallArmageddon(context);
 	std::snprintf(report, reportSize,
-	              "ethereal bonus%s; affix rare%s; weapon durability 1/2%s; ethereal durability%s; throwing quantity%s; unlimited ammo%s; staffmods%s; seal kills drop nothing%s; armageddon imbue%s%s%s",
+	              "ethereal bonus%s; affix rare%s; weapon durability 1/2%s; ethereal durability%s; ethereal drop chance 7%%%s; throwing quantity%s; unlimited ammo%s; staffmods%s; seal kills drop nothing%s; armageddon imbue%s%s%s",
 	              !decoder ? " FAILED (decoder bytes differ)" : ethereal ? "" : " FAILED (bytes differ)",
 	              rare ? "" : " FAILED (bytes differ)", durability ? "" : " FAILED (bytes differ)",
 	              etherealDurability ? "" : " FAILED (signature or bytes differ)",
+	              etherealChance ? "" : " FAILED (bytes differ)",
 	              throwing ? "" : " FAILED (signature or bytes differ)",
 	              ammo ? "" : " FAILED (signature or bytes differ)",
 	              staffMods ? "" : " FAILED (bytes differ)", seals ? "" : " FAILED (bytes differ)",
 	              armageddon ? "" : " FAILED (", armageddon ? "" : g_armageddonOff, armageddon ? "" : ")");
-	return (ethereal ? 1 : 0) + (rare ? 1 : 0) + (durability ? 1 : 0) + (etherealDurability ? 1 : 0) + (throwing ? 1 : 0) + (ammo ? 1 : 0) + (staffMods ? 1 : 0) + (seals ? 1 : 0) + (armageddon ? 1 : 0);
+	return (ethereal ? 1 : 0) + (rare ? 1 : 0) + (durability ? 1 : 0) + (etherealDurability ? 1 : 0) + (etherealChance ? 1 : 0) + (throwing ? 1 : 0) + (ammo ? 1 : 0) + (staffMods ? 1 : 0) + (seals ? 1 : 0) + (armageddon ? 1 : 0);
 }
 
 auto LootRuleCount() noexcept -> int {
-	return 9;
+	return 10;
 }
 
 auto LootRuleCounters(char* out, size_t size) noexcept -> void {
