@@ -448,10 +448,13 @@ void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept {
 		}
 		break;
 	}
-	case AuraAction::Conflict:
-		++g_auraConflicts;
-		plog::Info("revive overhaul: aura skill=%d not restarted, right skill is now %d", snapshot.skill, skill);
+	case AuraAction::Conflict: {
+		const uint32_t total = ++g_auraConflicts;
+		if (total <= MaxLogs) {
+			plog::Info("revive overhaul: aura skill=%d not restarted, right skill is now %d total=%u", snapshot.skill, skill, total);
+		}
 		break;
+	}
 	case AuraAction::None:
 		break;
 	}
