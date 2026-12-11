@@ -3,16 +3,8 @@
 [[change]]
 id = "prevent-merc-death-in-town"
 kind = "file"
-file = "plugin/core-rules/merc_rules.cpp"
-contains = ["auto InstallTownProtection(const D2RL::PluginContext* context) noexcept -> bool {", "constexpr bool IsLethalTick(int32_t hitpoints, int32_t regeneration) noexcept {", "merc town: prevented lethal tick classId=", "g_stats->readUnitStat(g_context, unit, stat, 0, kind, value)"]
-why = "A hireling in a town room whose lingering damage (poison and the like) would take its last life is skipped for that tick, so a mercenary cannot die in town; D2R's stat-regen routine is hooked, its lethal-in-town tick becomes its own stat-regen event one frame later, every other tick is D2R's. Hitpoints and regeneration come from the StatService. Covers the five vanilla hirelings and both Ascendant rows."
+file = "plugin/core-rules/skill/merc_town.cpp"
+contains = ["PD2R_RULE(InstallMercTown, 560)", "constexpr bool IsLethalTick(int32_t hitpoints, int32_t regeneration) noexcept {", "merc town: prevented lethal tick classId=", "g_addUnitEvent(game, unit, EventStatRegen, frame + 1, 0, 0, 0);", "sigscan::HookBySignature(context, \"MercTownStatRegen\", StatRegenPattern, StatRegenAt"]
+why = "A hireling in a town room whose lingering damage (poison and the like) would take its last life is skipped for that tick, so a mercenary cannot die in town; D2R's stat-regen routine is hooked, its lethal-in-town tick becomes its own stat-regen event one frame later, every other tick is D2R's. Hitpoints and regeneration come from the StatService. Covers the five vanilla hirelings and both Ascendant rows. Its own core-rules rule file; the hook and the functions it calls resolve by signature."
 
-verify = "Take a hireling with lethal poison to town: it survives and logs 'merc town: prevented lethal tick'; outside town the same poison kills it."
-
-[[change]]
-id = "prevent-merc-death-in-town-header"
-kind = "file"
-file = "plugin/core-rules/merc_rules.h"
-contains = ["no merc death in"]
-why = "Header comment names the town protection rule."
-verify = "plugin/build.ps1 builds core-rules."
+verify = "Core-rules logs 'merc town: protection on' at load. Take a hireling with lethal poison to town: it survives and logs 'merc town: prevented lethal tick'; outside town the same poison kills it."
