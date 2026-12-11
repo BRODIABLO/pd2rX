@@ -22,8 +22,8 @@ It does **not** cover, and grants no rights to:
   MXL2012-D2R `tools/model_lod_desc.py`. No Median XL content is used. `tools/pd2_25d_upscale.py` runs their `maps_upscale.py`. `tools/pd2_art_mxl.py` holds four of its functions
   (`maps_upscale.py` @ af17598), with their MIT notice.
 - **Rack Randomizer** ([MadMike616/d2rl-rack-randomizer](https://github.com/MadMike616/d2rl-rack-randomizer), MIT,
-  Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with a D2RLoader
-  1.4.0 native profile) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
+  Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with D2RLoader
+  1.4.0 and 1.4.1 native profiles) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
   ours.
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
   locally by `tools/pd2_25d_upscale.py`. Neither the tool nor its output is in this repository.

@@ -1,5 +1,5 @@
 # --- BRODIABLO/Diablo#856: Rack Randomizer in core-rules (decided in #834), ported from MadMike's d2rl-rack-randomizer
-# (MIT, https://github.com/MadMike616/d2rl-rack-randomizer, v1.0.0 4d7058bd) with its D2RLoader 1.4.0 native profile.
+# (MIT, https://github.com/MadMike616/d2rl-rack-randomizer, v1.0.0 4d7058bd) with its D2RLoader 1.4.0 and 1.4.1 native profiles.
 
 [[change]]
 id = "rack-randomizer"

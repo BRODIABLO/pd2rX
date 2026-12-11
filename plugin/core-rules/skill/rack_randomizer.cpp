@@ -2,8 +2,8 @@
 // private random seed instead of the room seed.
 //
 // Ported from MadMike's d2rl-rack-randomizer (https://github.com/MadMike616/d2rl-rack-randomizer, base
-// 4d7058bdca3e09441ee5f7987ff2f864ba9b02b4, v1.0.0, with the D2RLoader 1.4.0 native profile of the Diablo workspace's
-// plugin-dev/rack-randomizer v1.0.0+v140.1 patch), under its MIT license:
+// 4d7058bdca3e09441ee5f7987ff2f864ba9b02b4, v1.0.0, with the D2RLoader 1.4.0 and 1.4.1 native profiles of the Diablo
+// workspace's plugin-dev/rack-randomizer v1.0.0+v140.1 patch), under its MIT license:
 //
 // MIT License
 //
@@ -35,6 +35,9 @@
 // filter, both drop functions and both Core selectors then hash to the bytes audited for D2RLoader 1.4.x (FNV-1a), the
 // thunks are `jmp [rip+disp]`, each picker slot holds its Core selector and the criteria slot holds the filter; both
 // slots are committed in one MutationService transaction. Anything else leaves racks to D2R untouched.
+//
+// Why a hook: no PluginSDK service exposes the rack and armor stand base pick, so the rule redirects D2R's picker slots
+// through MutationService.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
