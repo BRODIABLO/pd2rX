@@ -2,7 +2,7 @@
 
     py -3 -B pd2rx/tools/upstream_sync.py
 
-.github/workflows/upstream-sync.yml runs it daily on a checkout of main whose credentials can push workflow files,
+.github/workflows/upstream-sync.yml runs it every three hours on a checkout of main whose credentials can push workflow files,
 with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register before the merge changes it.
 
 1. Fetch PD2R's `next`. Stop when main already contains it, or when a sync PR is still open (one at a time).
@@ -81,7 +81,7 @@ def report_conflict(repo: str, sha: str, files: list[str]) -> None:
     listing = "\n".join(f"- `{f}`" for f in files)
     body = (f"Merging PD2R `{PD2R_BRANCH}` at [{sha[:12]}]({PD2R}/commit/{sha}) into main conflicts in:\n\n{listing}\n\n"
             f"Resolve it on a `{branch_for(sha)}` branch (`pd2rx/README.md`, Sync) and open the PR with `Closes` this "
-            "issue. The daily sync updates this issue until then.")
+            "issue. Each scheduled sync updates this issue until then.")
     issues = gh_json("issue", "list", "--repo", repo, "--state", "open", "--label", LABEL, "--json", "number,title")
     existing = [i for i in issues if i["title"] == title]
     if existing:

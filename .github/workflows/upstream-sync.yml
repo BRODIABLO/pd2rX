@@ -1,13 +1,15 @@
 name: upstream-sync
 
-# Merges PD2R's `next` into pd2rX once a day (Diablo ADR 0011, amended 2026-12-09); pd2rx/tools/upstream_sync.py
-# does the work and its docstring has the steps. It pushes with PD2RX_SYNC_TOKEN, Vincent's fine-grained token
+# Merges PD2R's `next` into pd2rX every three hours (Diablo ADR 0011, amended 2026-12-09); pd2rx/tools/upstream_sync.py
+# does the work and its docstring has the steps. GitHub delays or drops scheduled runs (the daily slot ran 16 hours
+# late, then not at all), so a short interval bounds how far a dropped run leaves pd2rX behind; a run with nothing
+# new stops at step 1. It pushes with PD2RX_SYNC_TOKEN, Vincent's fine-grained token
 # (Contents, Pull requests, Issues and Workflows read and write on this repository): GITHUB_TOKEN can push no PD2R
 # change to .github/workflows, and a PR it opens starts no pd2rx-ci run. The token's marker comment on a clean sync
 # is the owner's marker merge-on-green.yml reads.
 on:
   schedule:
-    - cron: "23 5 * * *"
+    - cron: "23 */3 * * *"
   workflow_dispatch:
 
 permissions:
