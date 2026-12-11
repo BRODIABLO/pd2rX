@@ -7,7 +7,7 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 
 ## Rules
 
-- **Sync:** pd2rX tracks PD2R's `next`. `.github/workflows/upstream-sync.yml` merges it daily on a
+- **Sync:** pd2rX tracks PD2R's `next`. `.github/workflows/upstream-sync.yml` merges it every three hours on a
   `sync/pd2r-<sha>` branch, sets `upstream` in `customizations.toml` to the merged commit, and opens a PR that lands
   as a merge commit (a squash would drop PD2R's history). A clean register check merges it on green; a conflict or
   a NEED waits for a person. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
