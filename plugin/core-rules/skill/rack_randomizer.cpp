@@ -64,14 +64,31 @@ struct RackProfile {
 	uint64_t selectorHash;
 };
 
-// D2RLoader 1.4.x (witnesses read from the 1.4.0 mapped capture): both Core selectors read one shared criteria slot.
-constexpr RackProfile Armor {"SelectArmorDropRow", 0x43F4F0, 499, 0x0192743399E15B93, 0x43F584, 0x3E2C004,
-                             {0xFF, 0x25, 0x0E, 0xF3, 0xFF, 0xFF}, 0x3E2B318, 0x8BAD40, 0x3BB0318CFC1B99E6};
-constexpr RackProfile Weapon {"SelectWeaponDropRow", 0x4414C0, 533, 0x4BE743AF79BFE588, 0x441566, 0x3E2C00A,
-                              {0xFF, 0x25, 0x10, 0xF3, 0xFF, 0xFF}, 0x3E2B320, 0x8BAD40, 0xC45BEEE9ACF8B66B};
-constexpr uint64_t CriteriaRva = 0x4445E0;  // the candidate filter both selectors forward the seed through
+struct NativeProfile {
+	const char* name;
+	RackProfile armor;
+	RackProfile weapon;
+	uint64_t criteriaHash;  // the candidate filter both selectors forward the seed through (at CriteriaRva)
+};
+
+// D2RLoader 1.4.0 (witnesses from its mapped capture, BRODIABLO/Diablo#293): both Core selectors read one shared criteria slot.
+constexpr NativeProfile Loader140 {"1.4.0",
+                                   {"SelectArmorDropRow", 0x43F4F0, 499, 0x0192743399E15B93, 0x43F584, 0x3E2C004,
+                                    {0xFF, 0x25, 0x0E, 0xF3, 0xFF, 0xFF}, 0x3E2B318, 0x8BAD40, 0x3BB0318CFC1B99E6},
+                                   {"SelectWeaponDropRow", 0x4414C0, 533, 0x4BE743AF79BFE588, 0x441566, 0x3E2C00A,
+                                    {0xFF, 0x25, 0x10, 0xF3, 0xFF, 0xFF}, 0x3E2B320, 0x8BAD40, 0xC45BEEE9ACF8B66B},
+                                   0x5FAB47781EF730F3};
+// D2RLoader 1.4.1 (read from a live slot, BRODIABLO/Diablo#856): the game code is 1.4.0's with one call displacement into a
+// loader relay changed in each drop function and in the filter (2 bytes each); the Core selectors differ only in their five
+// relocated operands; the thunks, picker slots and the criteria slot moved with the loader's relay and Core's data.
+constexpr NativeProfile Loader141 {"1.4.1",
+                                   {"SelectArmorDropRow", 0x43F4F0, 499, 0x509EFF96EA20B2B8, 0x43F584, 0x3E2C328,
+                                    {0xFF, 0x25, 0x3A, 0xF2, 0xFF, 0xFF}, 0x3E2B568, 0x8D8510, 0xFF8BAE7D5FE5AEA4},
+                                   {"SelectWeaponDropRow", 0x4414C0, 533, 0xE8A4FE49408568EF, 0x441566, 0x3E2C32E,
+                                    {0xFF, 0x25, 0x3C, 0xF2, 0xFF, 0xFF}, 0x3E2B570, 0x8D8510, 0x07B55D45167E705B},
+                                   0xB274DE40ECB0C944};
+constexpr uint64_t CriteriaRva = 0x4445E0;
 constexpr size_t CriteriaSize = 0x95;
-constexpr uint64_t CriteriaHash = 0x5FAB47781EF730F3;
 
 constexpr uintptr_t GameModeOffset = 0x101;  // the server's player-count code reads this byte as the game mode
 constexpr uint8_t OfflineGameMode = 3;
@@ -84,6 +101,7 @@ Picker g_originalArmor = nullptr;
 Picker g_originalWeapon = nullptr;
 std::atomic_bool g_reportedArmor {false};
 std::atomic_bool g_reportedWeapon {false};
+const NativeProfile* g_profile = nullptr;
 
 bool ReadBytes(uintptr_t address, void* output, size_t size) noexcept {
 	SIZE_T copied = 0;
@@ -138,7 +156,7 @@ int SelectBase(Picker original, const RackProfile& rack, std::atomic_bool& repor
 		// The caller retains its original seed pointer for subsequent item creation.
 		const int selected = original(game, &freshSeed, level, type, ignoreRarity);
 		if (selected >= 0 && !reported.exchange(true, std::memory_order_relaxed)) {
-			plog::Info(&rack == &Armor ? "rack randomizer: an armor stand selected a base using a private RNG"
+			plog::Info(&rack == &g_profile->armor ? "rack randomizer: an armor stand selected a base using a private RNG"
 			                           : "rack randomizer: a weapon rack selected a base using a private RNG");
 		}
 		return selected;
@@ -147,11 +165,11 @@ int SelectBase(Picker original, const RackProfile& rack, std::atomic_bool& repor
 }
 
 int __fastcall SelectArmor(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalArmor, Armor, g_reportedArmor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalArmor, g_profile->armor, g_reportedArmor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 int __fastcall SelectWeapon(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalWeapon, Weapon, g_reportedWeapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalWeapon, g_profile->weapon, g_reportedWeapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 D2RL::Mutations::Result StagePicker(const D2RL::PluginContext* context, const D2RL::MutationService& mutations,
@@ -188,24 +206,33 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 	}
 	Picker armor = nullptr;
 	Picker weapon = nullptr;
+	const NativeProfile* admitted = nullptr;
 	if (why == nullptr) {
 		// Both selectors must forward the seed through the audited candidate filter.
-		if (MatchesBody(g_exeBase + CriteriaRva, CriteriaSize, CriteriaHash) && ValidateCriteriaSlot(core, Armor) &&
-		    ValidateCriteriaSlot(core, Weapon)) {
-			armor = ValidateRack(core, Armor);
-			weapon = ValidateRack(core, Weapon);
+		for (const NativeProfile* profile : {&Loader140, &Loader141}) {
+			if (!MatchesBody(g_exeBase + CriteriaRva, CriteriaSize, profile->criteriaHash) ||
+			    !ValidateCriteriaSlot(core, profile->armor) || !ValidateCriteriaSlot(core, profile->weapon)) {
+				continue;
+			}
+			armor = ValidateRack(core, profile->armor);
+			weapon = ValidateRack(core, profile->weapon);
+			if (armor != nullptr && weapon != nullptr) {
+				admitted = profile;
+				break;
+			}
 		}
-		if (armor == nullptr || weapon == nullptr) {
-			why = "pickers or candidate filter differ";
+		if (admitted == nullptr) {
+			why = "candidate filter, criteria slot or pickers differ from the audited 1.4.x images";
 		}
 	}
 	if (why == nullptr) {
 		g_originalArmor = armor;
 		g_originalWeapon = weapon;
+		g_profile = admitted;
 		if (mutations->beginTransaction(context, &transaction) != Result::Success) {
 			why = "transaction";
-		} else if (StagePicker(context, *mutations, transaction, Armor, armor, SelectArmor) != Result::Success ||
-		           StagePicker(context, *mutations, transaction, Weapon, weapon, SelectWeapon) != Result::Success) {
+		} else if (StagePicker(context, *mutations, transaction, admitted->armor, armor, SelectArmor) != Result::Success ||
+		           StagePicker(context, *mutations, transaction, admitted->weapon, weapon, SelectWeapon) != Result::Success) {
 			mutations->cancelTransaction(context, transaction);
 			why = "staging the picker slots";
 		} else {
@@ -220,8 +247,8 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 		std::snprintf(report, reportSize, "rack randomizer FAILED (%s)", why);
 		return false;
 	}
-	plog::Info("rack randomizer: armed for offline weapon racks and armor stands");
-	std::snprintf(report, reportSize, "rack randomizer, armor and weapon picker slots");
+	plog::Info("rack randomizer: armed for offline weapon racks and armor stands (%s image)", g_profile->name);
+	std::snprintf(report, reportSize, "rack randomizer, armor and weapon picker slots (%s)", g_profile->name);
 	return true;
 }
 
