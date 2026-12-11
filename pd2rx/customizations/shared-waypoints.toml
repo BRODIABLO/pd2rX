@@ -4,8 +4,8 @@
 [[change]]
 id = "shared-waypoints"
 kind = "file"
-file = "plugin/core-rules/shared_waypoints.cpp"
-contains = ["parts::PartReg g_part(180, \"waypoints\", parts::Counted<InstallSharedWaypoints, 1>, SharedWaypointsUses);", "int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {", "shared waypoints: merge [mode=%u difficulty=%u]: inherited %u waypoint(s)", "context->PatchWriteU64(slot, &stock, sizeof(stock), reinterpret_cast<uint64_t>(&OperateWaypoint))"]
+file = "plugin/core-rules/skill/shared_waypoints.cpp"
+contains = ["PD2R_RULE(InstallSharedWaypoints, 570)","int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {", "shared waypoints: merge [mode=%u difficulty=%u]: inherited %u waypoint(s)", "context->PatchWriteU64(slot, &stock, sizeof(stock), reinterpret_cast<uint64_t>(&OperateWaypoint))"]
 why = "A waypoint one offline character found is usable by the other characters of the same save folder, character mode (Softcore or Hardcore) and difficulty. On each waypoint operate the player's record is merged with a ledger file in the mod's save folder (RuffnecKk.SharedWaypoints.Vanilla39.dat): its own slots go in, and the pool's slots it may use come out, only for acts it opened through its own town waypoints and never a quest-gated slot (Arcane, Palace, Valley, Durance, Halls of Pain, Worldstone Keep). Off in TCP/IP games and when the compiled ActInfo, Levels or LevelDefs differ from the 39-slot layout. D2R's waypoint slot (23) of the object operate table points at the rule; the table resolves by signature and the slot's entry bytes are checked."
 verify = "Core-rules logs 'shared waypoints: on' at load. Character A activates the Cold Plains waypoint ('shared waypoints: discovery'); a new character B of the same mode opens the Rogue Encampment waypoint, logs 'shared waypoints: merge ... inherited 1 waypoint(s)' and travels to Cold Plains."
 

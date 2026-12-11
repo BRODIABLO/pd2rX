@@ -18,10 +18,12 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "shared_waypoints/layout.h"
-#include "shared_waypoints/policy.h"
-#include "shared_waypoints/profile.h"
-#include "shared_waypoints/store.h"
+#include "../shared_waypoints/layout.h"
+#include "../shared_waypoints/policy.h"
+#include "../shared_waypoints/profile.h"
+#include "../shared_waypoints/store.h"
+
+#include "registry.h"
 
 #include "part_registry.h"
 
@@ -267,8 +269,20 @@ auto SaveFolder(const D2RL::PluginContext* context, const char** why) -> std::fi
 	return !error && folder.parent_path() == mods ? folder : std::filesystem::path {};
 }
 
-auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
+void SharedWaypointsCounters(char* out, size_t size) noexcept {
+	std::snprintf(out, size, "shared waypoints inherited %u, discoveries %u, refused %u", g_inherited.load(), g_discovered.load(),
+	              g_refused.load());
+}
+
+parts::CountersReg g_counters(180, SharedWaypointsCounters);
+
+}  // namespace
+
+auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	const char* why = nullptr;
+	if (d2r::sig::ObjectOperateTable.rva == 0) {
+		why = "object operate table signature";
+	}
 	try {
 		g_context = context;
 		const D2RL::DataTableService* tables = nullptr;
@@ -312,20 +326,11 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 	if (why != nullptr) {
 		plog::Warn("shared waypoints: off (%s)", why);
 		std::snprintf(report, reportSize, "shared waypoints FAILED (%s)", why);
-		return 0;
+		return false;
 	}
 	plog::Info("shared waypoints: on, ledger %s in the mod's save folder", LedgerFile);
 	std::snprintf(report, reportSize, "shared waypoints, operate slot %d", d2r::rva::OperateWaypoint);
-	return 1;
+	return true;
 }
 
-void SharedWaypointsCounters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "shared waypoints inherited %u, discoveries %u, refused %u", g_inherited.load(), g_discovered.load(),
-	              g_refused.load());
-}
-
-sigscan::Entry* const SharedWaypointsUses[] = {&d2r::sig::ObjectOperateTable, &d2r::sig::PlayerClient};
-parts::PartReg g_part(180, "waypoints", parts::Counted<InstallSharedWaypoints, 1>, SharedWaypointsUses);
-parts::CountersReg g_counters(180, SharedWaypointsCounters);
-
-}  // namespace
+PD2R_RULE(InstallSharedWaypoints, 570)
