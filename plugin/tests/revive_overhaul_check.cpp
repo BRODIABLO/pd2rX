@@ -35,8 +35,10 @@ int main() {
 	check("an idle revive walks to within 4 with bonus 80", WalkDistance(19, idle) == 4 && CatchUpBonus(40, idle) == 80);
 	check("others keep D2R's walk and bonus", WalkDistance(19, fighting) == 19 && CatchUpBonus(40, none) == 40);
 
-	check("corpsesel and revive both needed", MonStats2AllowsRevive(0x80, 0x01) && MonStats2AllowsRevive(0xff, 0xff) &&
-	                                              !MonStats2AllowsRevive(0x7f, 0x01) && !MonStats2AllowsRevive(0x80, 0xfe));
+	check("corpsesel and revive both needed", MonStats2AllowsRevive(0x80, 0x02) && MonStats2AllowsRevive(0xff, 0xff) &&
+	                                              !MonStats2AllowsRevive(0x7f, 0x02) && !MonStats2AllowsRevive(0x80, 0xfd));
+	check("attackable without revive is refused (sandleaper: corpsesel, isatt, no revive)",
+	      !MonStats2AllowsRevive(0x80, 0x01) && MonStats2AllowsRevive(0x80, 0x03));
 	check("elite mask is champion, unique, superunique", EliteMask == (2 | 4 | 8));
 	check("D2R's Revive route is recognized", SameRoute(Route {3, 21, 58, 24, 0}, NativeRoute));
 	check("the elite route keeps PD2R's srvdo 58", EliteRoute.srvDo == 58 && SameRoute(Route {2, 0, 58, 39, 36}, EliteRoute));

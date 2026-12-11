@@ -53,8 +53,9 @@ constexpr auto CatchUpBonus(uint8_t bonus, Policy policy) noexcept -> uint8_t {
 // --- Elite revives ---
 // monstats type flags (monster data +0x1a, what D2R's 0x38e870 tests): champion 2, unique 4, superunique 8
 inline constexpr uint16_t EliteMask = 0x000e;
-// monstats2 flag bytes (+4, +5): corpsesel is 0x80 of the first, revive 0x01 of the second
-inline constexpr uint8_t CorpseSelBit = 0x80, ReviveBit = 0x01;
+// monstats2 flag bytes (+4, +5): corpsesel is 0x80 of the first (flags bit 7); in the second, isatt is 0x01 (bit 8)
+// and revive 0x02 (bit 9, what curses.cpp's StateRefused tests)
+inline constexpr uint8_t CorpseSelBit = 0x80, ReviveBit = 0x02;
 
 constexpr auto MonStats2AllowsRevive(uint8_t flags4, uint8_t flags5) noexcept -> bool {
 	return (flags4 & CorpseSelBit) != 0 && (flags5 & ReviveBit) != 0;
