@@ -1,0 +1,27 @@
+# --- BRODIABLO/Diablo#959: socketing from a held rune or gem stack no longer asserts BC_ASSERT(added) (PlrMsg.cpp:5589).
+
+[[change]]
+id = "socket-held-stack-one-click"
+kind = "file"
+file = "plugin/core-rules/socket_rules.cpp"
+contains = ["constexpr uint64_t SetItemStatNotify = 0x43eb30;", "void MakeRests(const D2RL::PluginContext* context, void*) noexcept {", "pd2::socketstack::SocketOne(quantity, onCursor, ports)", "sockets: player %u socketed 1 of %d into item %u; the rest of %d to %s"]
+excludes = ["return 0;  // refused: D2R's put-back keeps the whole stack on the cursor"]
+why = "PD2R's insert hook returned 0 for a held stack, and D2R's socket click handler asserts BC_ASSERT(added) on that 0 before any put-back (0x4fa29c/0x4fa2a4), which ends the game under D2RLoader 1.4.x. The hook now writes the held stack's quantity to 1 through D2R's notifying stat write (0x43eb30, tail bytes checked), runs D2R's insert and returns its result unchanged; a later game update makes the other N-1 in the inventory, else on the empty cursor, else on the ground. Decided by Vincent on #959 (one click)."
+verify = "Hold an El Rune stack of 10 and left-click it onto an item with a free socket: no assert, one El in the socket, 9 in the inventory, and core-rules.log logs 'sockets: player N socketed 1 of 10 into item M; the rest of 9 to the inventory'."
+
+[[change]]
+id = "socket-held-stack-rules"
+kind = "file"
+file = "plugin/common/socket_stack.h"
+contains = ["auto SocketOne(int32_t quantity, bool onCursor, Ports& ports) noexcept -> Decision {", "auto PlaceRest(bool cursorEmpty, Create create) noexcept -> Place {", "class SplitFillers {"]
+excludes = ["constexpr auto Refuses(int32_t quantity, bool onCursor)"]
+why = "The one-click order (write 1, D2R's insert, queue the rest; never 0 on the hook's own decision) and where the rest goes, with no engine types so the host check builds it."
+verify = "plugin/tests/socket_stack_check.cpp passes."
+
+[[change]]
+id = "socket-held-stack-check"
+kind = "file"
+file = "plugin/tests/socket_stack_check.cpp"
+contains = ["a held stack of 10: one in the socket, nine queued, nothing on the cursor", "the hook returns 0 only when D2R's insert did"]
+why = "The host check follows the one-click order instead of the refused first click."
+verify = "socket_stack_check prints 'all passed'."
