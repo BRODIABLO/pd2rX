@@ -477,4 +477,4 @@ auto InstallReviveOverhaul(const D2RL::PluginContext* context, char* report, siz
 	return follow && eliteWhy == nullptr && aura;
 }
 
-PD2R_RULE(InstallReviveOverhaul, 570)
+PD2R_RULE(InstallReviveOverhaul, 580)
