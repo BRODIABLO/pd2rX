@@ -523,11 +523,11 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 			return last == items::Result::Success;
 		});
 		if (place == Place::Nowhere) {
-			g_lost.fetch_add(1);
-			plog::Warn("sockets: player %u socketed 1 of %d into item %u; the rest of %d could not be made (create %u)", r.owner, r.count + 1,
-			           r.parentId, r.count, static_cast<uint32_t>(last));
-		} else {
-			g_placed.fetch_add(1);
+			if (plog::Sample(g_lost)) {  // sampled: no per-event disk line (AGENTS.md)
+				plog::Warn("sockets: player %u socketed 1 of %d into item %u; the rest of %d could not be made (create %u)", r.owner, r.count + 1,
+				           r.parentId, r.count, static_cast<uint32_t>(last));
+			}
+		} else if (plog::Sample(g_placed)) {  // the first, then sampled
 			plog::Info("sockets: player %u socketed 1 of %d into item %u; the rest of %d to %s", r.owner, r.count + 1, r.parentId, r.count,
 			           pd2::socketstack::PlaceName(place));
 		}
@@ -605,16 +605,18 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 		g_one.fetch_add(1);
 		break;
 	case pd2::socketstack::Path::Whole:
-		g_whole.fetch_add(1);
-		plog::Warn("sockets: player %u's stack of %d socketed whole (no quantity write, player or job slot), insert %d", owner, quantity,
-		           decision.result);
+		if (plog::Sample(g_whole)) {
+			plog::Warn("sockets: player %u's stack of %d socketed whole (no quantity write, player or job slot), insert %d", owner, quantity,
+			           decision.result);
+		}
 		break;
 	case pd2::socketstack::Path::Again:
 		g_again.fetch_add(1);
 		break;
 	case pd2::socketstack::Path::Restored:
-		g_restored.fetch_add(1);
-		plog::Warn("sockets: player %u's stack of %d refused by the insert; its quantity was written back", owner, quantity);
+		if (plog::Sample(g_restored)) {
+			plog::Warn("sockets: player %u's stack of %d refused by the insert; its quantity was written back", owner, quantity);
+		}
 		break;
 	case pd2::socketstack::Path::Native:
 		break;
