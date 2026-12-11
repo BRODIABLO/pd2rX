@@ -1,12 +1,13 @@
 """Tests for pd2rx/tools/check_changelog.py on a throwaway git repo. Run: python -m unittest discover -s pd2rx/tests"""
 
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
+from unittest import mock
+
+import git_fixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import check_changelog as cl  # noqa: E402
@@ -27,6 +28,7 @@ FRAGMENT = "pd2rx/changelog.d/866-zod-level.md"
 
 class CheckChangelog(unittest.TestCase):
     def setUp(self):
+        git_fixture.isolate_tool(self, cl)
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self.tmp.name)
         self.git("init", "-q", "-b", "main")
@@ -44,7 +46,7 @@ class CheckChangelog(unittest.TestCase):
         self.tmp.cleanup()
 
     def git(self, *args):
-        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+        git_fixture.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
 
     def write(self, path, text):
         (self.repo / path).parent.mkdir(parents=True, exist_ok=True)

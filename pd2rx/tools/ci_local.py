@@ -64,12 +64,18 @@ STEPS = (
 # repository (the toolkit, the tests' throwaway repos) at this one
 GIT_LOCATORS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
                 "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_QUARANTINE_PATH", "GIT_NAMESPACE")
+INJECTED_GIT_CONFIG = re.compile(r"GIT_CONFIG_(COUNT|PARAMETERS|KEY_\d+|VALUE_\d+)", re.IGNORECASE)
 
 
 def scrub_git_env(env) -> None:
     """Remove the variables a git hook inherits that name the repository being pushed."""
     for name in GIT_LOCATORS:
         env.pop(name, None)
+
+
+def fixture_environment(env) -> dict:
+    """Copy the environment without command-line Git config inherited from the caller."""
+    return {name: value for name, value in env.items() if not INJECTED_GIT_CONFIG.fullmatch(name)}
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str:
@@ -156,7 +162,7 @@ def prepare_environment(repo: Path) -> tuple[dict, dict, list[str]]:
     toolkit, pinned = find_toolkit(repo), toolkit_pin(repo)
     if not toolkit or not (toolkit / ".git").exists():
         problems.append("no d2rAI-toolkit: set D2R_TOOLKIT to a clone, or clone it beside a parent folder of this checkout "
-                        f"(https://github.com/synpoox/d2rAI-toolkit)")
+                        "(https://github.com/synpoox/d2rAI-toolkit)")
     elif git(toolkit, "rev-parse", "HEAD", check=False).lower() != pinned:
         problems.append(f"the toolkit at {toolkit} is not at toolkit.version ({pinned}):\n"
                         f"    git -C \"{toolkit}\" worktree add --detach <folder> {pinned}\n"
@@ -175,8 +181,11 @@ def run_steps(steps, repo: Path, env: dict, tools: dict, run_plugin: bool, runne
             continue
         started = time.monotonic()
         for argv in step.commands:
+            # On Windows, a test that restores os.environ can drop empty values from the native environment.
+            # Git then receives GIT_CONFIG_COUNT but cannot find the matching GIT_CONFIG_VALUE.
+            child_env = fixture_environment(env) if argv[:3] == ("python", "-m", "unittest") else env
             argv = [tools.get(argv[0], argv[0]), *argv[1:]]
-            result = runner(argv, cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            result = runner(argv, cwd=repo, env=child_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if result.returncode:
                 print(f"FAIL {step.name}: {' '.join(argv)} exited {result.returncode}\n", flush=True)
                 print((result.stdout or "") + (result.stderr or ""), flush=True)
