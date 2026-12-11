@@ -1,0 +1,66 @@
+# --- BRODIABLO/Diablo#858: Shadow Inspect in core-ui (decided in #834), ported as it is from the Suite's
+# reimagined-core-ui (#307, #661). Own plugin files only: key 9 shows the nearest Shadow's gear on a paper doll.
+
+[[change]]
+id = "shadow-inspect"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect.cpp"
+contains = ["parts::PartReg g_part(50, \"inspect\", shadow_inspect::Install);", "action.logicalId = \"inspect-pet\";", "action.defaultPrimary = {D2RL::Input::Key::Number9, D2RL::Input::Modifier::None};", "channel.localChannelId = 307;", "auto NearestShadow() noexcept -> uint32_t {", "constexpr const char* CopyWideExport = \"CopyWideBaseStats\";"]
+why = "Key 9 (Inspect pet) reads the Shadow Warrior or Shadow Master nearest the local player from the server unit (in process on single player and a TCP/IP host, over a core-ui network channel for a joiner) and opens a paper doll panel of its gear: each slot shows the item's inventory art and the game's own preview tooltip. The console and a list overlay carry the same rows when the panel cannot open. Nothing is created in the player's inventory. D2RCore's CopyWideBaseStats export is witnessed by its first bytes; a different body leaves the part off."
+verify = "Single player: summon a Shadow Warrior or Master, press 9 near it; the doll opens with its name and level and each worn item's art and tooltip. Host a TCP/IP game, join it, summon a Shadow on the joiner and press 9: the same doll opens. core-ui logs 'inspect on, bound to 9'."
+
+[[change]]
+id = "shadow-inspect-header"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect.h"
+contains = ["constexpr auto ShadowDistance2(int32_t monsterClass, int32_t x, int32_t y, int32_t px, int32_t py) noexcept -> int64_t {", "inline constexpr uint32_t ShadowWarrior = 417, ShadowMaster = 418;"]
+why = "Shadow Inspect's pure rules: which monsters Inspect accepts, the nearest-Shadow distance, the quality-to-preview mapping and the joiner channel's message layout."
+verify = "plugin/build.ps1 -Tests builds core-ui and runs shadow_inspect_check."
+
+[[change]]
+id = "shadow-inspect-wire"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/wire.h"
+contains = ["inline constexpr uint8_t WireVersion = 4;", "inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {"]
+why = "The host's reading of a Shadow's gear as bytes (header, items, stats) and its decoder; the joiner channel carries the same bytes."
+verify = "plugin/tests/shadow_inspect_check.cpp passes."
+
+[[change]]
+id = "shadow-inspect-layout"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/doll_layout.h"
+contains = ["inline constexpr const char* PanelName = \"core-ui/ShadowDoll\";", "\\\"rect\\\": \\\"$InGamePanelTitleRect\\\""]
+why = "The Shadow paper doll's panel layout, built as text: the mercenary panel's background and ten slot rectangles, an art widget and a tooltip widget per slot, and the title in the mercenary panel's title place so it never runs under the helm slot."
+verify = "Press 9 near a Shadow with a helm: the title reads in full, clear of the helm slot."
+
+[[change]]
+id = "shadow-inspect-art"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/item_art.h"
+contains = ["inline auto Choose(uint32_t code, int32_t quality, std::string_view name) -> Choice {"]
+why = "Which inventory art a Shadow's item shows on the doll: a unique's or set item's own art by its name, else the base's art by item code."
+verify = "plugin/tests/shadow_inspect_check.cpp passes; a Shadow's unique shows its own picture on the doll."
+
+[[change]]
+id = "shadow-inspect-art-table"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/item_art_table.h"
+contains = ["inline constexpr NamedArt UniqueArt[] = {", "inline constexpr NamedArt SetArt[] = {", "inline constexpr CodeArt BaseArt[] = {"]
+why = "The unique, set and base art lists of the doll, generated from PD2R's files/data/hd/items/*.json and the tier columns of weapons.txt and armor.txt."
+verify = "plugin/tests/shadow_inspect_check.cpp passes: the tables are sorted and hold the tier columns."
+
+[[change]]
+id = "shadow-inspect-tooltip-text"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/tooltip_text.h"
+contains = ["inline auto NameIndex(const std::vector<Line>& lines, char code) noexcept -> size_t {"]
+why = "Reads the game's preview tooltip text: color escapes, line order (the preview can write it bottom-up) and the item's name line."
+verify = "plugin/tests/shadow_inspect_check.cpp passes."
+
+[[change]]
+id = "shadow-inspect-check"
+kind = "file"
+file = "plugin/tests/shadow_inspect_check.cpp"
+contains = ["std::puts(\"shadow inspect: all checks passed\");"]
+why = "Host check of Shadow Inspect's wire format, tooltip reading, art choice and panel layout text."
+verify = "plugin/build.ps1 -Tests runs shadow_inspect_check and it prints 'shadow inspect: all checks passed'."
