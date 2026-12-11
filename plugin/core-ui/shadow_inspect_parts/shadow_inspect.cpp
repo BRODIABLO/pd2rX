@@ -40,6 +40,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <new>
@@ -109,6 +110,12 @@ std::atomic<uint32_t> g_seq{0};
 std::atomic<uint32_t> g_pendingId{0};  // a joiner's request waiting for the channel to connect
 std::atomic<bool> g_drawFailureLogged{false};
 std::atomic<bool> g_orderLogged{false};
+// No per-event disk logging (pd2rX AGENTS.md): the press and verdict lines a live check reads stop after MaxInspectLogs
+// each per process; the per-item art and panel lines need PD2R_SHADOW_INSPECT_TRACE=1 at load, as legacy_cel_cache's trace.
+constexpr uint32_t MaxInspectLogs = 16;
+std::atomic<uint32_t> g_pressLogs{0};
+std::atomic<uint32_t> g_verdictLogs{0};
+bool g_trace = false;  // set once in Install
 
 struct Row {
 	uint8_t bodyLoc = 0;
@@ -355,9 +362,10 @@ auto ShowDoll(const char* title, const std::vector<Row>& rows) noexcept -> bool 
 	if (g_doll == D2RL::Panels::InvalidHandle || g_widgets == nullptr) {
 		return false;
 	}
-	plog::Info("core-ui: inspect opens the paper doll panel.");
 	const auto opened = g_panels->openPanel(g_context, g_doll);
-	plog::Info("core-ui: inspect openPanel returned %u.", static_cast<uint32_t>(opened));
+	if (g_trace) {
+		plog::Info("core-ui: inspect openPanel returned %u.", static_cast<uint32_t>(opened));
+	}
 	D2RL::Widgets::WidgetHandle panel = D2RL::Widgets::InvalidHandle;
 	const auto found = opened == D2RL::Panels::Result::Success ? g_widgets->findPanel(g_context, doll::PanelName, &panel)
 	                                                              : D2RL::Widgets::Result::NotFound;
@@ -401,12 +409,16 @@ auto ShowDoll(const char* title, const std::vector<Row>& rows) noexcept -> bool 
 		if (hit != D2RL::Widgets::InvalidHandle) {
 			tip = g_widgets->setTooltipText(g_context, hit, tooltip_text::JoinRaw(row.lines).c_str());
 		}
-		plog::Info("core-ui: inspect art %s: %s \"%s\", %s %s (sprite result %u, tooltip result %u).",
-		           SlotName(row.bodyLoc), CodeText(row.itemCode).c_str(), row.name.c_str(), item_art::SourceName(choice.source),
-		           path.empty() ? "-" : path.c_str(),
-		           static_cast<uint32_t>(sprite), static_cast<uint32_t>(tip));
+		if (g_trace) {
+			plog::Info("core-ui: inspect art %s: %s \"%s\", %s %s (sprite result %u, tooltip result %u).",
+			           SlotName(row.bodyLoc), CodeText(row.itemCode).c_str(), row.name.c_str(),
+			           item_art::SourceName(choice.source), path.empty() ? "-" : path.c_str(), static_cast<uint32_t>(sprite),
+			           static_cast<uint32_t>(tip));
+		}
 	}
-	plog::Info("core-ui: inspect opened the paper doll for %s: %u items placed, %u with art.", title, placed, withArt);
+	if (g_verdictLogs.fetch_add(1) < MaxInspectLogs) {
+		plog::Info("core-ui: inspect opened the paper doll for %s: %u items placed, %u with art.", title, placed, withArt);
+	}
 	return true;
 }
 
@@ -476,7 +488,9 @@ void BuildRows(const uint8_t* blob, uint32_t size) {
 		return;
 	}
 	g_dollShown.store(false);
-	plog::Info("core-ui: inspect opened the list for %s: %zu item%s.", title, rows.size(), rows.size() == 1 ? "" : "s");
+	if (g_verdictLogs.fetch_add(1) < MaxInspectLogs) {
+		plog::Info("core-ui: inspect opened the list for %s: %zu item%s.", title, rows.size(), rows.size() == 1 ? "" : "s");
+	}
 	std::lock_guard lock(g_mutex);
 	g_title = title;
 	g_rows = std::move(rows);
@@ -664,10 +678,14 @@ void __cdecl PressOnUi(const D2RL::PluginContext*, void*) noexcept {
 	const uint32_t id = NearestShadow();
 	if (id == InvalidUnit) {
 		Console("core-ui: no Shadow Warrior or Shadow Master near you to inspect.");
-		plog::Info("core-ui: inspect found no Shadow near the player.");
+		if (g_pressLogs.fetch_add(1) < MaxInspectLogs) {
+			plog::Info("core-ui: inspect found no Shadow near the player.");
+		}
 		return;
 	}
-	plog::Info("core-ui: inspect picked Shadow unit %u, the nearest to the player.", id);
+	if (g_pressLogs.fetch_add(1) < MaxInspectLogs) {
+		plog::Info("core-ui: inspect picked Shadow unit %u, the nearest to the player.", id);
+	}
 	const uint32_t seq = g_seq.fetch_add(1) + 1;
 	{
 		std::lock_guard lock(g_mutex);
@@ -794,8 +812,11 @@ void __cdecl DrawPanel(const D2RL::PluginContext*, const D2RL::Overlay::Frame* f
 	const float tipLeft = right + pad, tipTop = top;
 	const float tipRight = tipLeft + tipWidth + 2 * pad;
 	Box(frame, {tipLeft, tipTop, tipRight, tipTop + pad * 2 + rowHeight * static_cast<float>(hovered->lines.size())});
-	for (size_t i = 0; i < hovered->lines.size(); ++i) {
-		const tooltip_text::Line& line = hovered->lines[i];
+	// The overlay draws its own lines, so it takes the display copy, name first; the doll's native tooltip keeps the
+	// game's order (JoinRaw in ShowDoll), which setTooltipText renders as the game does.
+	const std::vector<tooltip_text::Line> shown = tooltip_text::TopDown(hovered->lines, hovered->code);
+	for (size_t i = 0; i < shown.size(); ++i) {
+		const tooltip_text::Line& line = shown[i];
 		const float x = tipLeft + pad + (tipWidth - Measure(frame, line.text, size)) / 2;  // centered, as D2R draws them
 		Text(frame, x, tipTop + pad + rowHeight * static_cast<float>(i), line.text, ColorOf(line.code), size);
 	}
@@ -941,9 +962,13 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		g_channel = D2RL::Network::InvalidChannelHandle;
 	}
 	const bool games = ListenGames();
-	std::snprintf(report, size, "inspect on, %s; no custom page registered, paper doll %s, list fallback %s, joiner channel %s%s.",
+	char traceOptIn[2];
+	size_t traceLength = 0;
+	g_trace = getenv_s(&traceLength, traceOptIn, sizeof traceOptIn, "PD2R_SHADOW_INSPECT_TRACE") == 0 &&
+	          traceLength == sizeof traceOptIn && traceOptIn[0] == '1';
+	std::snprintf(report, size, "inspect on, %s; no custom page registered, paper doll %s, list fallback %s, joiner channel %s%s%s.",
 	              binding, paperDoll ? "on" : "off", panel ? "on" : "off (console list only)", channel ? "on" : "off",
-	              games ? "" : ", game-leave reset off");
+	              games ? "" : ", game-leave reset off", g_trace ? ", trace on" : "");
 }
 
 }  // namespace shadow_inspect

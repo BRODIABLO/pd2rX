@@ -212,6 +212,12 @@ void Order() {
 	const std::string name = live[tooltip_text::NameIndex(live, '9')].text;
 	Check(BottomUp(live, '9') && name == "Beast Bite (81)", "live: the name is the uncoloured last line, not the base");
 	Check(TopDown(live, '9').front().text == "Beast Bite (81)", "live: the display copy starts with the name");
+	// The fallback overlay draws TopDown's copy (name first, first property last); the doll's native tooltip takes JoinRaw
+	// of the game's lines, still bottom-up (#858 review).
+	const auto overlay = TopDown(live, '9');
+	Check(overlay.back().text == "Level 15 Amplify Damage (17/75 Charges)" &&
+	          tooltip_text::JoinRaw(live).rfind("\xee\x81\xbe" "3Level 15 Amplify", 0) == 0,
+	      "overlay: drawn name first; the native tooltip keeps the game's bottom-up order");
 	Check(item_art::SnakeName(item_art::WithoutLevel(name)) == "beast_bite", "live: the art key drops the item level");
 	// A trailing line in another code does not hide the order.
 	const auto tail = Split("\xee\x81\xbe" "3+20 Life\n\xee\x81\xbe" "4The Gnasher\n\xee\x81\xbe" "0(socket hint)");
