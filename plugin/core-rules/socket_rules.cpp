@@ -17,7 +17,7 @@
 // do. The hook refuses a stack (D2R's put-back keeps it on the cursor), and the next game update moves the rest to the
 // inventory, leaving one for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "combat_stats.h"
 
 #include "lan_identity.h"
@@ -563,7 +563,7 @@ auto SocketRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(120, "sockets", Counted<InstallSocketRules, SocketRuleCount>);
-CountersReg g_counters(120, SocketRuleCounters);
+parts::PartReg g_part(120, "sockets", parts::Counted<InstallSocketRules, SocketRuleCount>);
+parts::CountersReg g_counters(120, SocketRuleCounters);
 
 }  // namespace

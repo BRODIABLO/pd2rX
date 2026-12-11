@@ -17,7 +17,7 @@
 //   the host; with no handle the transmute is refused.
 // Native: the SDK has no cube-recipe service, and the matcher and search run inside D2R's cube packet handler.
 #include "cube_stacks.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "buy_stacks.h"
 #include "stash_stacks.h"
 
@@ -535,7 +535,7 @@ void InstallStacks(const D2RL::PluginContext* context, char* report, size_t size
 	std::snprintf(report, size, "%d/3 installed: %s, %s, %s", installed, rules, stash, buy);
 }
 
-PartReg g_part(70, "stacks", InstallStacks);
-CountersReg g_counters(50, CubeStackCounters);
+parts::PartReg g_part(70, "stacks", InstallStacks);
+parts::CountersReg g_counters(50, CubeStackCounters);
 
 }  // namespace

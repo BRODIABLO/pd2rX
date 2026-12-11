@@ -38,6 +38,6 @@ void InstallNativeMapsPart(const D2RL::PluginContext* context, char* report, siz
 }
 
 // Order 5: before every other native part
-PartReg r5(5, "nativemaps", InstallNativeMapsPart);
+parts::PartReg r5(5, "nativemaps", InstallNativeMapsPart);
 
 }  // namespace

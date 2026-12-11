@@ -71,7 +71,7 @@ Blizzard file content is in this repo. Table, row and string names below are sho
 
 | Item | Code | Source (wiki unless noted) | Depends on |
 |---|---|---|---|
-| Pure Demonic Essence | `dcbl` | map bosses, "about 2%" (unconfirmed); map stat 211 `map_glob_boss_dropubermats` ("Map bosses drop an Uber Material") | map system |
+| Pure Demonic Essence | `dcbl` | map bosses in four class sets, 1 in 11/25/15/20; also the Outer Void step pool. Stat 211 describes the event reward | [DLL evidence](../../pd2/map-system-dll.md#pure-demonic-essence-and-outer-void-rewards) |
 | Black Soulstone | `dcho` | Uber Tristram reward, with the Hellfire Torch | Uber Tristram (`ubtm`, row 182: Horn + Eye + Brain) |
 | Prime Evil Soul | `dcso` | Hell Mephisto, Diablo (1:21) and Baal (1:13); the uber Tristram primes' TC is named "Uber Soul" | none (vanilla bosses) |
 | Splinter of the Void | `rtmv` | Shadow of Mendeln map event (`nihlathakMap`), "40%" (unconfirmed) | map events |

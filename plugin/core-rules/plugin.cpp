@@ -2,13 +2,13 @@
 // Shared (host and client must match) and NativeHooks; a mod-scoped plugin in <game>\mods\<mod>\d2rloader\plugins (ADR 0004, #1180).
 // On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
-// Parts: each feature file registers its own (core-events/part_registry.h); each has a one-word name for the log, the status
+// Parts: each feature file registers its own (toolkit part_registry.h); each has a one-word name for the log, the status
 // command and core-rules-off.txt (<game>\mods\<mod>\d2rloader\config\core-rules-off.txt), which leaves listed parts out
 // to bisect a crash.
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/lifecycle.h>
 
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "chat_commands.h"
 #include "crash_guard.h"
 #include "image_gate.h"
@@ -55,8 +55,8 @@ constexpr D2RL::PluginInfo Info {
 
 void InstallParts(const D2RL::PluginContext* context) noexcept {
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
-	if (RegistryOverflowed()) {
+	parts::Part* list = parts::Parts(&count);
+	if (parts::RegistryOverflowed()) {
 		plog::Warn("parts registry full: some parts or counters are not registered");
 	}
 	image_gate::InstallAll(list, count, context, PluginName, g_imageKnown);
@@ -157,10 +157,10 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		command->plugin->WriteConsoleMessage(line);
 	}
 	size_t count = 0;
-	const parts::Part* list = Parts(&count);
+	const parts::Part* list = parts::Parts(&count);
 	parts::WriteStatus(list, count, command);
 	size_t counterCount = 0;
-	const CountersFn* counters = Counters(&counterCount);
+	const parts::CountersFn* counters = parts::Counters(&counterCount);
 	for (size_t i = 0; i < counterCount; ++i) {
 		counters[i](line, sizeof(line));
 		command->plugin->WriteConsoleMessage(line);

@@ -30,6 +30,22 @@ int main() {
 	CHECK("a watch from a later frame (an older game) is stale", ph::WatchIsStale(1, 500, 1, 10));
 	CHECK("a watch from another game is stale, even at a near frame", ph::WatchIsStale(1, 100, 2, 101));
 
+	std::map<uintptr_t, ph::Watch> watches {{1, {10, 100}}, {2, {20, 100}}, {3, {30, 100}}, {4, {40, 100}}};
+	ph::PruneWatches(watches, [](uintptr_t key) -> ph::Watch {
+		if (key == 1) return {};  // ended game, no future cast from this unit
+		if (key == 2) return {21, 101};  // game id reused
+		if (key == 3) return {30, 126};  // dropped watch
+		return {40, 101};  // live watch
+	});
+	CHECK("lookup erases ended, reused and dropped watches, keeping a live watch", watches.size() == 1 && watches.contains(4));
+	for (uintptr_t key = 5; key < 105; ++key) {
+		watches[key] = {key, 1};
+		ph::PruneWatches(watches, [key](uintptr_t unitKey) -> ph::Watch {
+			return unitKey == key ? ph::Watch{key, 2} : ph::Watch{};
+		});
+	}
+	CHECK("successive games do not accumulate watch entries", watches.size() == 1 && watches.contains(104));
+
 	CHECK("watch not queued, no item: phasing goes back", !ph::AfterQueueFailure(false));
 	CHECK("watch not queued, Spectral Plate worn: stays on", ph::AfterQueueFailure(true));
 

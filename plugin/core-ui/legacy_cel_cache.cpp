@@ -1,5 +1,5 @@
 #include "legacy_cel_cache.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "level_palette.h"
 
 #include "log.h"
@@ -323,8 +323,8 @@ namespace {
 
 // legacy graphics: a level entered without a load screen draws in its own palette (#296). level_palette is plugin-common's
 // (toolkit), so its part registers here, beside the other legacy-graphics part. A native hook: it needs the known image.
-PartReg g_palettePart(60, "palette", level_palette::Install);
-CountersReg g_paletteCounters(30, level_palette::Counters);
-PartReg g_part(160, "legacy-cel-cleanup", legacy_cel_cache::Install);
+parts::PartReg g_palettePart(60, "palette", level_palette::Install);
+parts::CountersReg g_paletteCounters(30, level_palette::Counters);
+parts::PartReg g_part(160, "legacy-cel-cleanup", legacy_cel_cache::Install);
 
 }  // namespace

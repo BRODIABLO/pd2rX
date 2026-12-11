@@ -28,6 +28,9 @@ class MapImmunities(unittest.TestCase):
         self.assertIn("DemonRoadBoss", pools["m27"][1])  # a boss only the DS1 places
         self.assertIn("ImperialPalaceBoss", pools["m36"][1])  # a later level of a multi-level map
         self.assertIn("ZharTheMad", pools["m33"][1])
+        void = next(monsters for level, monsters in pools.values() if level == map_immunities.OUTER_VOID)
+        self.assertIn("BastionBoss", void)
+        self.assertNotIn("frogdemon1", void)
         self.assertNotIn("baboon4Ash", pools["m33"][1])  # Zhar's hub lists a pool but spawns none (NumMon 0)
 
     def test_line_keeps_100_and_up_of_all_six_damage_types(self):

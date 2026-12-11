@@ -26,6 +26,8 @@
 #include "quantity_drops.h"
 #include "log.h"
 
+#include <D2RLPlugin/item.h>
+
 #include <atomic>
 #include <cstdio>
 
@@ -226,10 +228,10 @@ void NativeAreaCounters(char* out, size_t size) noexcept {
 
 sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::DropItemAt, &d2r::sig::GameCounter,
                                 &d2r::sig::DataTables, &d2r::sig::TcIndexByName, &d2r::sig::TcRecord,
-                                &d2r::sig::TcDrop, &d2r::sig::MonsterTcDrop};
+                                &d2r::sig::TcDrop, &d2r::sig::MonsterTcDrop, &d2r::sig::ItemRowByCode};
 // Order 8: after nativestats (7), whose lists it reads
-PartReg r8(8, "nativearea", InstallNativeAreaPart, Uses);
-CountersReg c8(8, NativeAreaCounters);
+parts::PartReg r8(8, "nativearea", InstallNativeAreaPart, Uses);
+parts::CountersReg c8(8, NativeAreaCounters);
 
 }  // namespace
 
@@ -299,6 +301,26 @@ void ExtraBossPreset(Game* game, void* room, const uint8_t* preset, PresetSpawnF
 	}
 	spawn(game, room, preset);
 	++g_extraBosses;
+}
+
+// PD2 0x10379400 precedes the generic map drops and has its own class and level gates.
+void MapBossEssenceDrop(const DeathContext& death) noexcept {
+	using namespace d2r::rva;
+	Unit* monster = death.monster;
+	if (!g_on || death.game == nullptr || monster == nullptr || death.seed == nullptr) {
+		return;
+	}
+	if (!RollsEssence(LevelOf(monster), At<int32_t>(monster, UnitClassId),
+	                  [&](uint32_t odds) noexcept { return d2r::RandomBelow(death.seed, odds); })) {
+		return;
+	}
+	constexpr uint32_t Essence = D2RL::Items::MakeItemCode("dcbl");
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(
+		static_cast<uint8_t>(d2r::DataFlag(death.game)), Essence);
+	if (row >= 0) {
+		// shortcut: DropItemAt uses the corpse's level. PD2 requests level 130 for this normal-only material.
+		d2r::Engine<DropItemAtFn>(DropItemAt)(death.game, monster, row, QualityNormal, 0, 0);
+	}
 }
 
 // PD2's map block of 0x103799d0, for a monster that is not a minion dying in a native map level. Extra drops (the

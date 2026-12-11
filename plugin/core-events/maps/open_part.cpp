@@ -6,7 +6,7 @@
 
 namespace {
 
-PartReg r20(20, "open", Counted<InstallMapOpen, MapOpenCount>);
-CountersReg c20(20, MapOpenCounters);
+parts::PartReg r20(20, "open", parts::Counted<InstallMapOpen, MapOpenCount>);
+parts::CountersReg c20(20, MapOpenCounters);
 
 }  // namespace

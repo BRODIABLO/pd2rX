@@ -299,8 +299,8 @@ void NativeOpenCounters(char* out, size_t size) noexcept {
 }
 
 // Order 6: right after nativemaps (5), which logs the signatures this part reads
-PartReg r6(6, "nativeopen", InstallNativeOpenPart);
-CountersReg c6(6, NativeOpenCounters);
+parts::PartReg r6(6, "nativeopen", InstallNativeOpenPart);
+parts::CountersReg c6(6, NativeOpenCounters);
 
 }  // namespace
 

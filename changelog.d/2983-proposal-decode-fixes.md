@@ -1,0 +1,1 @@
+- Correct the Warlock rebalance proposal to the static decode of D2R's Warlock functions (#2983).

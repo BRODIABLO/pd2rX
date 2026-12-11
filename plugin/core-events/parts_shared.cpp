@@ -28,11 +28,11 @@ void PlacementsCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size, "placements: %u lookups found nothing", placements::Reg_().missing);
 }
 
-PartReg r55(55, "placements", InstallPlacementsPart);
-PartReg r60(60, "keys", Counted<InstallKeyDrops, 1>);
-PartReg r61(61, "maxlevel", Counted<InstallMaxLevelAura, 1>);
-CountersReg c50(50, KeyDropsCounters);
-CountersReg c55(55, PlacementsCounters);
-CountersReg c56(56, QuantityDropsCounters);
+parts::PartReg r55(55, "placements", InstallPlacementsPart);
+parts::PartReg r60(60, "keys", parts::Counted<InstallKeyDrops, 1>);
+parts::PartReg r61(61, "maxlevel", parts::Counted<InstallMaxLevelAura, 1>);
+parts::CountersReg c50(50, KeyDropsCounters);
+parts::CountersReg c55(55, PlacementsCounters);
+parts::CountersReg c56(56, QuantityDropsCounters);
 
 }  // namespace

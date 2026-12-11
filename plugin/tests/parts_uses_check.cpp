@@ -1,6 +1,6 @@
 // Host self-check of the PD2R parts registry with parts that have `uses` (#1081): the registration keeps the part, and
 // plugin-common's parts::SkipReason (the rule the toolkit tests) installs it when every entry resolved. Also an
-// engine-free part and the Counted adapter (#2873). No game.
+// engine-free part and the parts::Counted adapter (#2873). No game.
 //   cmake -S plugin -B plugin/build-checks -A x64 && cmake --build plugin/build-checks --config Release --target parts_uses_check
 #include "part_registry.h"
 
@@ -32,14 +32,14 @@ auto CountProbe(const D2RL::PluginContext*, char* report, size_t size) noexcept 
 	return 2;
 }
 
-PartReg g_probe(900, "usesprobe", InstallProbe, ResolvedUses);
-PartReg g_sdkProbe(901, "sdkprobe", false, Counted<CountProbe, 3>);
+parts::PartReg g_probe(900, "usesprobe", InstallProbe, ResolvedUses);
+parts::PartReg g_sdkProbe(901, "sdkprobe", false, parts::Counted<CountProbe, 3>);
 
 }  // namespace
 
 int main() {
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
+	parts::Part* list = parts::Parts(&count);
 	Check(count == 2 && std::strcmp(list[0].word, "usesprobe") == 0, "the registration keeps its word");
 	Check(count == 2 && list[0].uses.size() == 1 && list[0].uses[0] == &g_resolved, "the registration keeps its uses");
 	Check(count == 2 && list[0].engine && std::strcmp(list[1].word, "sdkprobe") == 0 && !list[1].engine,
@@ -48,7 +48,7 @@ int main() {
 		parts::Part& sdk = list[1];
 		Check(!parts::SkipReason(sdk, false, "core-ui", sdk.report, sizeof(sdk.report)), "an engine-free part installs on an unknown image");
 		sdk.install(nullptr, sdk.report, sizeof(sdk.report));
-		Check(std::strcmp(sdk.report, "2/3 installed: probe rules") == 0, "Counted writes installed/total and the rules");
+		Check(std::strcmp(sdk.report, "2/3 installed: probe rules") == 0, "parts::Counted writes installed/total and the rules");
 	}
 
 	g_resolved.state = sigscan::State::Ok;

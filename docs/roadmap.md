@@ -22,7 +22,7 @@ reviews P1, W1, [W2](https://github.com/synpoox/pd2-resurrected/issues/45), the 
 | IR | Item rules | [item-rules.md](features/item-rules.md) |
 | MS | Map system | [map-system.md](features/map-system.md) |
 | UB | Uber bosses | [uber-bosses.md](features/uber-bosses.md) |
-| WL | Warlock redesign | [warlock.md](features/warlock.md) |
+| WL | Warlock rebalance | [warlock.md](features/warlock.md) |
 | UR | Unported rows | [unported-rows.md](pd2/unported-rows.md) |
 | Q | An open research question in core-rules, not a work item | [core-rules.md](features/core-rules.md) |
 
@@ -95,7 +95,7 @@ the first PR in each class lane.
 **Engine changes for classes:** before porting a class rule, check what it changes in play. PD2 class engine code that
 changes only input or the skill bar, not what a skill does, comes from a third-party plugin instead: auras on the left
 button (cltst 54, cltdo 103) from the [Left Click Auras](https://github.com/synpoox/d2r-tools/tree/main/plugins/left-click-auras)
-companion, and Force Move. The merge keeps D2R's columns for those rows, and the deviation list names the plugin. Only
+companion. Force Move is covered by the existing Move Only skill (owner, #3173). The merge keeps D2R's columns for those rows, and the deviation list names the plugin. Only
 rules that change a skill's effect, damage, missiles or timing get core-rules code.
 
 **Alpha 0.1.0 exit bar:** every PD2 class is a complete class: each of its rows has a passing game check or an approximated row
@@ -107,7 +107,7 @@ redesign, class-themed item rules, monster-only engine rules, everything in the 
 
 ## Alpha: PD2 complete for single-player
 
-Alpha 0.1.0 plus every PD2 feature left out of it: the map system, the Warlock redesign (goals in [warlock.md](features/warlock.md); its three new skills wait for the beta), the uber bosses and their
+Alpha 0.1.0 plus every PD2 feature left out of it: the map system, the owner-approved Warlock rebalance (see [warlock.md](features/warlock.md); three new skills wait for the beta), the uber bosses and their
 areas (Uber Tristram, Diablo Clone, Rathma, Lucion with Desecration; designed in [uber-bosses.md](features/uber-bosses.md)), the remaining items and item rules and the remaining deviation-list rows.
 The core-rules rows after the cut join as [W36](https://github.com/synpoox/pd2-resurrected/issues/244)-[W38](https://github.com/synpoox/pd2-resurrected/issues/246). Ordered and sliced in "Order the Alpha roadmap and slice it into work
 items" ([#210](https://github.com/synpoox/pd2-resurrected/issues/210)).
@@ -147,8 +147,8 @@ there once [MS4](https://github.com/synpoox/pd2-resurrected/issues/219) is in. *
 code and the shared gate), [IR2](https://github.com/synpoox/pd2-resurrected/issues/237) (it removes [P12](https://github.com/synpoox/pd2-resurrected/issues/108)'s code), every WL item (each opens with the owner's play session) and
 [P15](https://github.com/synpoox/pd2-resurrected/issues/247). The rest merge on the game check, the table-diff gate and a code-review agent.
 
-**Alpha exit bar:** the alpha 0.1.0 bar holds; the map-system, uber-boss, IR and UR game checks pass; each Warlock tree's
-endgame build meets its target; all 64 in-scope PD2-only areas load with a generated HD preset and Jungle Map runs within
+**Alpha exit bar:** the alpha 0.1.0 bar holds; the map-system, uber-boss, IR and UR game checks pass; the owner accepts each Warlock tree's
+endgame balance; all 64 in-scope PD2-only areas load with a generated HD preset and Jungle Map runs within
 10% of a same-size D2R area's frame rate; the table-diff gate is green for the alpha scope; the deviation list's "not yet"
 rows are only those the beta owns (online play, guilds and guild halls, controller screens, the Warlock's three new skills, league rewards); every
 companion arms on Slot4; the owner tests the local 7z alone.

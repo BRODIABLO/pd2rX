@@ -1,0 +1,1 @@
+- Documents how the Warlock's skills work inside the game, as groundwork for its rebalance (#2984).

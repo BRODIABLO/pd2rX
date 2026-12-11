@@ -33,30 +33,30 @@ sigscan::Entry* const WandererUses[] = {
 	&d2r::sig::RecordOffsets,
 };
 
-PartReg r40(40, "mapevents", Counted<InstallMapEvents, 1>);
-PartReg r110(110, "events", Counted<InstallEventPortals, 1>);
+parts::PartReg r40(40, "mapevents", parts::Counted<InstallMapEvents, 1>);
+parts::PartReg r110(110, "events", parts::Counted<InstallEventPortals, 1>);
 sigscan::Entry* const AnyamapsUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemRecord};
 sigscan::Entry* const OrmusRingUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY};
 
-PartReg r240(240, "anyamaps", Counted<InstallAnyaMaps, 1>, AnyamapsUses);
-CountersReg c240(240, AnyaMapsCounters);
-PartReg r160(160, "guardianai", Counted<InstallGuardianAi, 1>);
-PartReg r170(170, "wanderer", Counted<InstallWanderer, 1>, WandererUses);
-PartReg r180(180, "treasurefallen", Counted<InstallTreasureFallen, 1>);
-PartReg r190(190, "invaders", Counted<InstallInvaders, 1>);
-PartReg r195(195, "invaderart", Counted<InstallInvaderArt, 1>);
-PartReg r260(260, "gheedstore", Counted<InstallGheedStore, 1>);  // The map event's Gheed (#1842): PD2's unique stock in his store, and he stands still
-PartReg r270(270, "megademonai", Counted<InstallMegademonAi, 1>);  // Lieutenant of Sin's cooldown casts (#1871), map boss AIs (Urzael: #3080)
-PartReg r280(280, "ormusring", Counted<InstallOrmusRing, 1>, OrmusRingUses);  // Ormus' Gidbinn ring is corrupted (#1950)
-CountersReg c40(40, MapEventsCounters);
-CountersReg c120(120, EventPortalsCounters);
-CountersReg c200(200, GuardianAiCounters);
-CountersReg c210(210, WandererCounters);
-CountersReg c220(220, TreasureFallenCounters);
-CountersReg c230(230, InvadersCounters);
-CountersReg c235(235, InvaderArtCounters);
-CountersReg c260(260, GheedStoreCounters);
-CountersReg c270(270, MegademonAiCounters);
-CountersReg c280(280, OrmusRingCounters);
+parts::PartReg r240(240, "anyamaps", parts::Counted<InstallAnyaMaps, 1>, AnyamapsUses);
+parts::CountersReg c240(240, AnyaMapsCounters);
+parts::PartReg r160(160, "guardianai", parts::Counted<InstallGuardianAi, 1>);
+parts::PartReg r170(170, "wanderer", parts::Counted<InstallWanderer, 1>, WandererUses);
+parts::PartReg r180(180, "treasurefallen", parts::Counted<InstallTreasureFallen, 1>);
+parts::PartReg r190(190, "invaders", parts::Counted<InstallInvaders, 1>);
+parts::PartReg r195(195, "invaderart", parts::Counted<InstallInvaderArt, 1>);
+parts::PartReg r260(260, "gheedstore", parts::Counted<InstallGheedStore, 1>);  // The map event's Gheed (#1842): PD2's unique stock in his store, and he stands still
+parts::PartReg r270(270, "megademonai", parts::Counted<InstallMegademonAi, 1>);  // Lieutenant of Sin's cooldown casts (#1871), map boss AIs (Urzael: #3080)
+parts::PartReg r280(280, "ormusring", parts::Counted<InstallOrmusRing, 1>, OrmusRingUses);  // Ormus' Gidbinn ring is corrupted (#1950)
+parts::CountersReg c40(40, MapEventsCounters);
+parts::CountersReg c120(120, EventPortalsCounters);
+parts::CountersReg c200(200, GuardianAiCounters);
+parts::CountersReg c210(210, WandererCounters);
+parts::CountersReg c220(220, TreasureFallenCounters);
+parts::CountersReg c230(230, InvadersCounters);
+parts::CountersReg c235(235, InvaderArtCounters);
+parts::CountersReg c260(260, GheedStoreCounters);
+parts::CountersReg c270(270, MegademonAiCounters);
+parts::CountersReg c280(280, OrmusRingCounters);
 
 }  // namespace

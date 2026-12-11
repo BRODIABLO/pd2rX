@@ -1,5 +1,5 @@
 #include "chat_commands.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "combat_stats.h"
 
 #include "character_time.h"
@@ -657,6 +657,6 @@ void StopChatCommands() noexcept {
 
 namespace {
 
-PartReg g_part(160, "chat", Reported<InstallChatCommands>, ChatCommandUses);  // after "sockets": its channel carries guest commands (#1144)
+parts::PartReg g_part(160, "chat", parts::Reported<InstallChatCommands>, ChatCommandUses);  // after "sockets": its channel carries guest commands (#1144)
 
 }  // namespace
