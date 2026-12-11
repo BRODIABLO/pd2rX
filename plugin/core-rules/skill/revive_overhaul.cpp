@@ -340,7 +340,7 @@ void ReviveCounters(char* out, size_t size) noexcept {
 
 parts::CountersReg g_counters(160, ReviveCounters);
 
-auto InstallFollow(const D2RL::PluginContext* context) noexcept -> bool {
+auto SetUpFollow(const D2RL::PluginContext* context) noexcept -> bool {
 	if (d2r::sig::UnitHasState.state != sigscan::State::Ok || !leash::Find(context->exeBase, &g_leash)) {
 		return false;
 	}
@@ -362,7 +362,7 @@ auto InstallFollow(const D2RL::PluginContext* context) noexcept -> bool {
 	return true;
 }
 
-auto InstallElite(const D2RL::PluginContext* context) noexcept -> const char* {
+auto SetUpElite(const D2RL::PluginContext* context) noexcept -> const char* {
 	const uint64_t base = context->exeBase;
 	uint64_t switchAi = 0, typeFlag = 0, umods = 0, monStats2 = 0, corpse = 0;
 	if (d2r::sig::UnitDead.state != sigscan::State::Ok || !Find(base, SwitchAiPattern, UINT32_MAX, &switchAi) ||
@@ -402,7 +402,7 @@ auto InstallElite(const D2RL::PluginContext* context) noexcept -> const char* {
 	return nullptr;
 }
 
-auto InstallAura(const D2RL::PluginContext* context) noexcept -> bool {
+auto SetUpAura(const D2RL::PluginContext* context) noexcept -> bool {
 	uint64_t auraStart = 0, rightSkill = 0;
 	if (g_umods == nullptr || !Find(context->exeBase, AuraStartPattern, UINT32_MAX, &auraStart) ||
 	    !Find(context->exeBase, RightSkillCallPattern, RightSkillCallAt, &rightSkill)) {
@@ -461,11 +461,11 @@ void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept {
 
 auto InstallReviveOverhaul(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	g_context = context;
-	const bool follow = InstallFollow(context);
+	const bool follow = SetUpFollow(context);
 	g_followOn.store(follow, std::memory_order_release);
-	const char* eliteWhy = InstallElite(context);
+	const char* eliteWhy = SetUpElite(context);
 	g_eliteOn.store(eliteWhy == nullptr, std::memory_order_release);
-	const bool aura = InstallAura(context);
+	const bool aura = SetUpAura(context);
 	g_auraOn.store(aura, std::memory_order_release);
 	plog::Info("revive overhaul: follow %s, elite revives %s%s%s, aura keep %s", follow ? "on" : "FAILED", eliteWhy == nullptr ? "on" : "FAILED (",
 	           eliteWhy == nullptr ? "" : eliteWhy, eliteWhy == nullptr ? "" : ")", aura ? "on" : "FAILED");
