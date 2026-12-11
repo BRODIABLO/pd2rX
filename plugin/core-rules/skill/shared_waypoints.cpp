@@ -82,6 +82,8 @@ PlayerClientFn g_playerClient = nullptr;
 const uint8_t* g_maskTable = nullptr;
 std::filesystem::path g_folder;
 std::atomic<uint32_t> g_inherited {0}, g_discovered {0}, g_refused {0};
+// The last merge's recipient mask before and after, for the status line: no per-event log line (pd2rX AGENTS.md).
+std::atomic<uint64_t> g_lastBefore {0}, g_lastAfter {0};
 
 struct Interaction {
 	uint8_t* record = nullptr;
@@ -171,12 +173,9 @@ int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {
 			if (applied != own) {
 				std::memcpy(interaction.record + RecordMask, &applied, 6);
 				const auto count = static_cast<uint32_t>(std::popcount(applied & ~own));
+				g_lastBefore.store(own, std::memory_order_relaxed);
+				g_lastAfter.store(applied, std::memory_order_relaxed);
 				g_inherited.fetch_add(count, std::memory_order_relaxed);
-				plog::Info("shared waypoints: merge [mode=%u difficulty=%u]: inherited %u waypoint(s), recipient 0x%llX -> 0x%llX, "
-				           "withheld from ledger 0x%llX",
-				           static_cast<unsigned>(interaction.mode), static_cast<unsigned>(interaction.difficulty), count,
-				           static_cast<unsigned long long>(own), static_cast<unsigned long long>(applied),
-				           static_cast<unsigned long long>(pool & ~applied & Slots));
 			}
 		}
 	} catch (...) {
@@ -192,9 +191,6 @@ int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {
 				WaypointMask pool = 0;
 				if (MergeLedger(g_folder, interaction.mode, interaction.difficulty, now, 0, &pool)) {
 					g_discovered.fetch_add(1, std::memory_order_relaxed);
-					plog::Info("shared waypoints: discovery [mode=%u difficulty=%u]: slots 0x%llX added, ledger pool 0x%llX",
-					           static_cast<unsigned>(interaction.mode), static_cast<unsigned>(interaction.difficulty),
-					           static_cast<unsigned long long>(found), static_cast<unsigned long long>(pool));
 				}
 			} catch (...) {
 				plog::Warn("shared waypoints: could not record the discovery");
@@ -270,8 +266,9 @@ auto SaveFolder(const D2RL::PluginContext* context, const char** why) -> std::fi
 }
 
 void SharedWaypointsCounters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "shared waypoints inherited %u, discoveries %u, refused %u", g_inherited.load(), g_discovered.load(),
-	              g_refused.load());
+	std::snprintf(out, size, "shared waypoints inherited %u, discoveries %u, refused %u, last merge 0x%llX -> 0x%llX",
+	              g_inherited.load(), g_discovered.load(), g_refused.load(), static_cast<unsigned long long>(g_lastBefore.load()),
+	              static_cast<unsigned long long>(g_lastAfter.load()));
 }
 
 parts::CountersReg g_counters(180, SharedWaypointsCounters);
