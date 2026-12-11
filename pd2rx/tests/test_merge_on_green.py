@@ -139,13 +139,14 @@ class MergeOnGreenTests(unittest.TestCase):
     MERGE = ["gh", "pr", "merge", "7", "--repo", "o/r", "--squash",
              "--match-head-commit", SHA]
     DISPATCH = ["gh", "workflow", "run", "pd2rx-ci.yml", "--repo", "o/r", "--ref", "main"]
-    VIEW = ["gh", "pr", "view", "7", "--repo", "o/r", "--json", "closingIssuesReferences"]
+    VIEW = ["gh", "pr", "view", "7", "--repo", "o/r", "--json",
+            "closingIssuesReferences,body"]
 
-    def fake_run(self, refs=(), failing=(), view_output=None):
+    def fake_run(self, refs=(), failing=(), view_output=None, body=""):
         calls = []
         payload = {"closingIssuesReferences": [
             {"number": number, "repository": {"name": name, "owner": {"login": owner}}}
-            for owner, name, number in refs]}
+            for owner, name, number in refs], "body": body}
 
         def run(command, **kwargs):
             calls.append(command)
@@ -218,6 +219,31 @@ class MergeOnGreenTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("could not be read", text)
             self.assertEqual(calls, [self.MERGE, self.DISPATCH, self.VIEW])
+
+    def merged_summary(self, body, refs=()):
+        calls, run = self.fake_run(refs=refs, body=body)
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            code = merge_on_green.merge("o/r", 7, SHA, run=run, summary_path=str(summary))
+            text = summary.read_text(encoding="utf-8") if summary.exists() else ""
+        self.assertEqual(code, 0)
+        return text
+
+    def test_unseen_cross_repository_closing_reference_is_a_warning(self):
+        text = self.merged_summary("Closes BRODIABLO/Diablo#926\n\nfixes https://github.com/X/y/issues/3")
+        self.assertIn("BRODIABLO/Diablo#926", text)
+        self.assertIn("X/y#3", text)
+
+    def test_cross_repository_reference_github_resolved_does_not_warn(self):
+        text = self.merged_summary("Closes BRODIABLO/Diablo#926",
+                                   refs=[("BRODIABLO", "Diablo", 926)])
+        self.assertEqual(text, "")
+
+    def test_part_of_reference_never_warns(self):
+        self.assertEqual(self.merged_summary("Part of BRODIABLO/Diablo#926"), "")
+
+    def test_same_repository_reference_is_not_cross_repository(self):
+        self.assertEqual(self.merged_summary("Closes o/r#4"), "")
 
     def test_failed_close_is_a_warning_not_a_failed_merge(self):
         calls, run = self.fake_run(refs=[("o", "r", 422)], failing=("issue",))
