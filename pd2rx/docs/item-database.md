@@ -1,7 +1,9 @@
 # In-game item database (BRODIABLO/Diablo#864)
 
-pd2rX ships Falendar's D2RR Item Database plugin (`d2rl-item-database.dll`, MIT) with catalogs written from pd2rX's own
-tables. Open it with Alt+S or the `itemdb` console command. It lists uniques, sets, runewords, bases and Cube recipes.
+A private local companion: Falendar's D2RR Item Database plugin (`d2rl-item-database.dll`, MIT) built with catalogs
+written from pd2rX's own tables. It is not in `companions/manifest.json`, not in any pd2rX release, and no DLL is
+committed; players installing pd2rX do not get it. Whoever wants it builds the DLL locally (below) and installs it
+themselves. Open it in game with Alt+S or the `itemdb` console command. It lists uniques, sets, runewords, bases and Cube recipes.
 The plugin's Item Enchants and Orbs tabs stay empty: PD2R has no such recipes.
 
 ## License check (source at `cc3818f`)
@@ -12,8 +14,7 @@ The plugin's Item Enchants and Orbs tabs stay empty: PD2R has no such recipes.
   Collin's plugin-specific permission only. pd2rX uses none of them: `item_database.py` writes both catalogs from
   `files/data/`, and a test fails if the word "Reimagined" reaches the output.
 - Falendar's AI disclosure (his AI_DISCLOSURE file) needs no action.
-- Result: the source may be redistributed as a built DLL and adapted. The release asset (below) is a decision for the
-  maintainer, not this PR.
+- Result: the source may be redistributed as a built DLL and adapted. The DLL stays private, so nothing is redistributed.
 
 ## Tools
 
@@ -22,6 +23,16 @@ python pd2rx/tools/item_database.py OUT            # database.json, guides.json,
 python pd2rx/tools/item_database.py OUT --check    # fail when OUT differs from the tables
 python pd2rx/tools/build_item_database.py WORK     # fetch the pinned sources, embed the catalogs, build the DLL
 ```
+
+## Build and install it yourself
+
+```
+python pd2rx/tools/build_item_database.py C:/path/to/new-work-dir
+```
+
+`WORK` must not exist yet or must be empty. The tool prints the DLL path and its SHA-256. Copy
+`d2rl-item-database.dll` into `<mod>/d2rloader/plugins/` of the pd2rX install. Rebuild and copy again whenever
+the item or Cube tables change. The build needs git, Python 3.11+, CMake and the Visual Studio 2022 Build Tools.
 
 The DLL embeds its catalogs as resources and reads no file from the mod folder, so the catalogs cannot be shipped as
 loose JSON. Rebuild the DLL after table changes that touch items or Cube recipes. `build_item_database.py` fetches the
@@ -51,7 +62,7 @@ Kadala's Heirloom, the Rainbow Facets), and levels PD2R set otherwise (Atma's Wa
 Light 61 against 72). pd2rX has 12 more runewords than the wiki page (Hysteria, Mania, Mosaic, Metamorphosis, Ground,
 Temper, Hearth, Cure, Bulwark, Coven, Vigilance, Ritual).
 
-## Publishing the DLL
+## Not published
 
-`companions/manifest.json` pins downloads; no companion binary is committed. The DLL needs a hosted release asset
-(for example a BRODIABLO/pd2rX release) before the manifest can name it with its SHA-256.
+The DLL is deliberately private (maintainer decision, 2026-12-12): no `companions/manifest.json` entry, no release asset
+anywhere, no committed binary. Publishing it later is a separate decision.
