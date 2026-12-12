@@ -925,6 +925,11 @@ def pooled_variants(ss, init):
     the others are never drawn, so a key without them keeps MXL's variants and its output."""
     def wrapped(self, *args, **kwargs):
         init(self, *args, **kwargs)
+        # Westmarch's ramp edge (#3279). Buildingses.dt1 has two zero-rarity floors per key.
+        # Legacy shows the second (full paving). The first is only a 90- or 1765-pixel fragment.
+        if self.name in ("pd2r25d/shadowsofwestmarchv1.ds1", "pd2r25d/shadowsofwestmarchv3.ds1"):
+            for key in ((0, 16, 20), (0, 16, 21)):
+                self.variants[key] = [self.variants[key][1]]
         pooled = {}
         for k, src in self.source.items():
             more = [v for p, t in self.by_file.items() if p != src for v in t.get(k, ()) if v.rarity > 0]

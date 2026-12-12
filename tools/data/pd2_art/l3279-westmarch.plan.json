@@ -1,0 +1,43 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "shadowsofwestmarchv1",
+    "shadowsofwestmarchv3"
+   ],
+   "name": "pd2art-l3279-westmarch",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of the ruined town of Westmarch with stone houses. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dull grey stone, weathered grey-brown wood shingles, dark timber and muted brown earth with faint snow, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, masonry, shingle rows, plank grain and cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving stones, earth, mud and snow patches precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "pd2art-l3279-westmarch-floor-001",
+     "tiles": [
+      "24b0ee7f79c65f99d13aa19b864884399592fdc982eea1c36d05d1c5e92a0cdc",
+      "51f47511043c13f5b11f3fb293eaf38df89677f55f49fbc682977b9b5653988f"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "l3279-westmarch",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
