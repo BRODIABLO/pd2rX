@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#864: in-game item database (Falendar's D2RR Item Database, MIT) rebuilt from pd2rX's tables, kept as a private local companion (no manifest entry, no release; build with pd2rx/tools/build_item_database.py, install in <mod>/d2rloader/plugins/).
+
+[[change]]
+id = "item-database-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["D2RR Item Database", "cc3818f8fb7d3126effd91413891d0cbc0473223"]
+why = "The item database plugin is Falendar's MIT work; NOTICE.md keeps its copyright notice and says its Reimagined catalogs are not used. The DLL itself is a private local build, not shipped to players (BRODIABLO/Diablo#864)."
+verify = "NOTICE.md names the plugin, its repository, the pinned commit and the MIT notice."

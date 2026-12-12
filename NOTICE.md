@@ -25,6 +25,14 @@ It does **not** cover, and grants no rights to:
   Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with D2RLoader
   1.4.0 and 1.4.1 native profiles) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
   ours.
+- **D2RR Item Database** ([falendar85/d2rr-item-database](https://github.com/falendar85/d2rr-item-database), MIT, Copyright (c) 2026
+  Falendar), the in-game item database: `pd2rx/tools/build_item_database.py` builds it from the source at commit
+  `cc3818f8fb7d3126effd91413891d0cbc0473223` (v0.5.3 plus its merge) with its Reimagined branding replaced. Its MIT notice:
+  "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the \"Software\"), to deal in the Software without restriction ... The above copyright notice and this
+  permission notice shall be included in all copies or substantial portions of the Software." The upstream catalogs
+  (from the D2R Reimagined website and wiki, with plugin-specific permission only) are **not** used: pd2rX's
+  catalogs come from its own tables. The build also uses the D2RLoader PluginSDK (MIT) and nlohmann/json 3.12.0 (MIT).
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
   locally by `tools/pd2_25d_upscale.py`. Neither the tool nor its output is in this repository.
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D
