@@ -242,4 +242,4 @@ auto InstallMercTown(const D2RL::PluginContext* context, char* report, size_t re
 	return on;
 }
 
-PD2R_RULE(InstallMercTown, 560)
+PD2R_RULE(InstallMercTown, 10010)

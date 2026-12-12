@@ -358,4 +358,4 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 	return true;
 }
 
-PD2R_RULE(InstallRackRandomizer, 580)
+PD2R_RULE(InstallRackRandomizer, 10030)

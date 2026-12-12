@@ -54,6 +54,10 @@ point at another record. So records that carry a save-bearing ID are pinned in `
 - A PD2R append to a string file that holds pinned strings can conflict at the file's end; the sync does not resolve it,
   and a person puts PD2R's new records before the pinned ones (the check refuses any other order).
 
+**Rule orders.** A core-rules `PD2R_RULE` order must be unique (`tools/tests/test_rule_registry.py`) and sets the install
+sequence. PD2R appends its new rules at the next free order (`InstallShamanResurrection` took 550), so a pd2rX rule
+takes the next free order from 10010, in steps of 10, and installs after every PD2R rule. No save stores it.
+
 ## Check
 
 ```
