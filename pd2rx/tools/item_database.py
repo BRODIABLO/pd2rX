@@ -45,6 +45,8 @@ COLOR_CODE = re.compile("ÿc.|[-]")
 CLASS_CODES = {code: f"{name}" for code, name in CLASS_NAMES.items()}
 SIMPLE_FUNCS = ("1", "2", "8")  # properties.txt functions that roll one stat directly from min and max
 INT = re.compile(r"-?\d+")
+# itemstatcost.txt descfunc values that print the value as a percentage; 4 and 8 also print a leading sign.
+PERCENT_FUNCS = {"2": False, "7": False, "4": True, "8": True}
 TEMPLATE_ARG = re.compile(r"%(?:\d|s|c)")
 TEMPLATE_ARG_ANY = re.compile(r"%[s0-9]")
 
@@ -201,8 +203,13 @@ class Generator:
                     "conditional": bool(qualifier), "per_level": code.endswith("/lvl"), "scope": "", "raw": raw}
         label = template if (not definition.get("func2") and template and not TEMPLATE_ARG_ANY.search(template)) \
             else (definition.get("*Tooltip") or code)
+        percent = stat.get("descfunc") in PERCENT_FUNCS and "%" not in template
         if simple and template:
-            if "%" not in template and lo == hi == "1":
+            if percent:
+                sign = "+" if PERCENT_FUNCS[stat["descfunc"]] and int(lo) >= 0 else ""
+                value = f"{sign}{amount}%"  # the stat's descfunc adds the unit the localized text leaves out
+                detail = f"{value} {template}" if stat.get("descval") == "1" else f"{template} {value}"
+            elif "%" not in template and lo == hi == "1":
                 detail = template  # an on/off stat such as Cannot Be Frozen
             elif "%" in template:
                 def fill(match):
@@ -219,7 +226,7 @@ class Generator:
         return {
             "property_id": ALIASES.get(code, code), "canonical_name": label,
             "min_value": int(lo) if simple else None, "max_value": int(hi) if simple else None,
-            "unit": "percent" if "%%" in template else "number",
+            "unit": "percent" if "%%" in template or percent else "number",
             "text": detail + (f" ({qualifier})" if qualifier else ""), "conditional": bool(qualifier),
             "per_level": code.endswith("/lvl"), "scope": "", "raw": raw,
         }

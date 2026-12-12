@@ -70,6 +70,18 @@ class Catalog(unittest.TestCase):
         self.assertEqual(record["source_ref"]["code"], row["code"])
         self.assertEqual(record["name"], record["display_lines"][0])
 
+    def test_percent_stats_keep_their_unit(self):
+        """descfunc 2 (damageresist, red-dmg%) prints a percentage, descfunc 3 (normal_damage_reduction, red-dmg) a flat value."""
+        self.assertEqual(table_row("itemstatcost", "Stat", "damageresist")["descfunc"], "2")
+        self.assertEqual(table_row("itemstatcost", "Stat", "normal_damage_reduction")["descfunc"], "3")
+        record = next(r for r in generated()[0]["records"] if r["tab"] == "uniques" and r["name"] == "Stormshield")
+        percent = next(p for p in record["properties"] if p["raw"]["code"] == "red-dmg%")
+        self.assertTrue(percent["text"].endswith("20\u201330%"), percent["text"])
+        self.assertEqual(percent["unit"], "percent")
+        flat = [p for r in generated()[0]["records"] for p in r["properties"] if p["raw"]["code"] == "red-dmg"]
+        self.assertTrue(flat)
+        self.assertFalse(any(p["text"].endswith("%") for p in flat))
+
     def test_runewords_follow_runes_txt(self):
         runewords = [r for r in generated()[0]["records"] if r["tab"] == "runewords"]
         with (TABLES / "runes.txt").open(encoding="utf-8-sig", newline="") as source:
