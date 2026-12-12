@@ -8,11 +8,14 @@ old ID would then point at another record. The scheme (decided under #839 and #9
 - In `skills`, `itemstatcost`, `uniqueitems` and `monstats`, `base` is PD2R's row count when the namespace was
   first pinned and `reserve` (16) generated filler rows follow it. The first custom ID is `base + reserve`.
   An upstream append replaces the first filler; every later ID stays put.
-- Custom strings live in their own file with IDs from `string_start` (60000), so PD2R never touches that file.
+- Custom strings take IDs from `string_start` (60000). A string entry with no `file` lives in its own file,
+  `pd2rx-custom.json`, which PD2R never touches. D2R does not load that file, so a string entry may name a PD2R
+  strings file in `file`: its record then sits after PD2R's last record in that file, the pinned records in ID
+  order (Vincent's exception for pinned IDs, BRODIABLO/Diablo#913). IDs and Keys are checked against PD2R's records.
 - A changed upstream prefix, a misplaced key, an inexact filler, a name, ID or Key collision or an exhausted reserve
   is refused. Nothing here ever renumbers a pinned record: the check fails and the sync holds the PR for a person.
 
-The manifest starts empty. The #839 exception for new rows and string IDs covers manifest entries only.
+The first entries are the Beacon of Hope's (BRODIABLO/Diablo#913). The #839 exception for new rows and string IDs covers manifest entries only.
 """
 
 from __future__ import annotations
@@ -54,6 +57,17 @@ class Manifest:
     def tables(self) -> list[str]:
         return [n for n in ID_COLUMNS if self.of(n)]
 
+    def custom_file_strings(self) -> list[dict]:
+        """String entries kept in pd2rx-custom.json (no `file`)."""
+        return [e for e in self.of("strings") if "file" not in e]
+
+    def tail(self, name: str) -> list[dict]:
+        """String entries pinned at the end of the PD2R strings file `name`, in ID order."""
+        return [e for e in self.of("strings") if e.get("file") == name]
+
+    def tail_files(self) -> list[str]:
+        return sorted({e["file"] for e in self.of("strings") if "file" in e})
+
 
 def load(path: Path = MANIFEST) -> Manifest:
     if not path.is_file():
@@ -66,6 +80,11 @@ def load(path: Path = MANIFEST) -> Manifest:
         namespace, key, ident = entry.get("namespace"), entry.get("key"), entry.get("id")
         if namespace not in (*ID_COLUMNS, "strings") or not isinstance(key, str) or not isinstance(ident, int):
             raise Refused(f"identities.toml: malformed entry {entry}")
+        if "file" in entry:
+            name = entry["file"]
+            if (namespace != "strings" or not isinstance(name, str) or not name.endswith(".json") or "/" in name
+                    or "\\" in name or name == Path(CUSTOM_STRINGS).name):
+                raise Refused(f"identities.toml: `file` names a PD2R strings file, for strings only: {entry}")
         if (namespace, ident) in seen or (namespace, key.casefold()) in seen:
             raise Refused(f"identities.toml: {namespace} id {ident} or key {key!r} listed twice")
         seen.update({(namespace, ident), (namespace, key.casefold())})
@@ -143,7 +162,8 @@ def check_table(namespace: str, path: str, header: list[str], upstream: list[lis
 
 
 def check_strings(manifest: Manifest, upstream: list[dict], ours: list[dict], path: str = CUSTOM_STRINGS) -> list[str]:
-    """`upstream`: every PD2R string record; `ours`: the records in the custom file."""
+    """`upstream`: every PD2R string record; `ours`: the records in the custom file. Every pinned string's ID and Key
+    is checked against `upstream`; the custom file must hold exactly the entries that name no `file`."""
     fails: list[str] = []
     entries = {e["id"]: e for e in manifest.of("strings")}
     ids = [r.get("id") for r in ours]
@@ -161,15 +181,34 @@ def check_strings(manifest: Manifest, upstream: list[dict], ours: list[dict], pa
             fails.append(f"strings: custom id {entry['id']} collides with a PD2R string id")
         if entry["key"].casefold() in up_keys:
             fails.append(f"strings: custom Key {entry['key']!r} collides with a PD2R string Key")
+    own = {e["id"]: e for e in manifest.custom_file_strings()}
     by_id = {r.get("id"): r for r in ours}
-    for ident, entry in entries.items():
+    for ident, entry in own.items():
         if ident not in by_id:
             fails.append(f"{path}: pinned string id {ident} ({entry['key']!r}) is missing")
         elif by_id[ident].get("Key") != entry["key"]:
             fails.append(f"{path}: string id {ident} has Key {by_id[ident].get('Key')!r}, pinned {entry['key']!r}")
-    for ident in by_id.keys() - entries.keys():
-        fails.append(f"{path}: string id {ident} is not pinned in identities.toml")
+    for ident in by_id.keys() - own.keys():
+        fails.append(f"{path}: string id {ident} is not pinned to this file in identities.toml")
     return fails
+
+
+def check_string_tail(manifest: Manifest, path: str, upstream: list[dict], ours: list[dict]) -> list[str]:
+    """The PD2R strings file `path`: PD2R's records (`upstream`, edits in place allowed) in PD2R's order, then
+    exactly the strings pinned to this file, in ID order (BRODIABLO/Diablo#913). Empty list: it holds."""
+    entries = manifest.tail(Path(path).name)
+    if not entries:
+        return []
+    up_ids = [r.get("id") for r in upstream]
+    our_ids = [r.get("id") for r in ours]
+    if our_ids[:len(up_ids)] != up_ids:
+        return [f"{path}: PD2R's records are not first and in PD2R's order; the pinned strings go after PD2R's last "
+                f"record (id {up_ids[-1] if up_ids else None})"]
+    got = [(r.get("id"), r.get("Key")) for r in ours[len(up_ids):]]
+    want = [(e["id"], e["key"]) for e in entries]
+    if got != want:
+        return [f"{path}: the records after PD2R's last are {got}; identities.toml pins {want} there, in ID order"]
+    return []
 
 
 def regenerate(namespace: str, old_upstream: bytes, new_upstream: bytes, ours: bytes, manifest: Manifest) -> bytes:

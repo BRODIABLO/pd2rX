@@ -169,8 +169,19 @@ def check_custom_strings(repo: Path, upstream: str, report: Report, manifest: id
         if name.endswith(".json"):
             records.extend(parse_strings(git_show(repo, upstream, f"{STRINGS}/{name}") or b"[]"))
     report.fails.extend(identities.check_strings(manifest, records, own))
+    for name in manifest.tail_files():  # strings pinned at the end of a PD2R file (#913)
+        path = f"{STRINGS}/{name}"
+        theirs, ours = git_show(repo, upstream, path), repo / path
+        if theirs is None or not ours.is_file():
+            report.fails.append(f"strings: identities.toml pins strings in {name}, which is not a PD2R strings file "
+                                f"at {upstream} and in the tree")
+            continue
+        report.fails.extend(identities.check_string_tail(manifest, path, parse_strings(theirs),
+                                                         parse_strings(ours.read_bytes())))
     mine = Path(identities.CUSTOM_STRINGS).name  # a registered edit may rename a PD2R string onto a pinned Key or id
-    tree = [e for p in sorted((repo / STRINGS).glob("*.json")) if p.name != mine for e in parse_strings(p.read_bytes())]
+    tail = {(e["file"], e["id"]) for e in manifest.of("strings") if "file" in e}  # the pinned records themselves
+    tree = [e for p in sorted((repo / STRINGS).glob("*.json")) if p.name != mine
+            for e in parse_strings(p.read_bytes()) if (p.name, e.get("id")) not in tail]
     for entry in manifest.of("strings"):
         for record in tree:
             if isinstance(record.get("Key"), str) and record["Key"].casefold() == entry["key"].casefold():
@@ -247,7 +258,9 @@ def check_table(path: str, theirs: bytes | None, ours: bytes | None, entries: li
             report.fails.append(f"{where}: columns {missing} changed but no entry lists them in `cells`; {HOW}")
 
 
-def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: list[dict], report: Report) -> None:
+def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: list[dict], report: Report,
+                  pinned: frozenset[int] = frozenset()) -> None:
+    """`pinned`: ids identities.toml pins at the end of this file; check_custom_strings owns them (#913)."""
     if theirs is None or ours is None:
         report.fails.append(f"{path}: strings file {'added' if theirs is None else 'deleted'}; {HOW}")
         return
@@ -262,6 +275,8 @@ def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: 
     for sid, record in new_by_id.items():
         old = old_by_id.get(sid)
         where = f"{path} string id {sid} ({record.get('Key')!r})"
+        if old is None and sid in pinned:
+            continue
         if old is None:  # new to this file, even if the id exists in another strings file
             report.fails.append(f"{where}: added; pd2rX adds no strings to PD2R's files (#839)")
             continue
@@ -277,8 +292,10 @@ def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: 
             report.fails.append(f"{where}: fields {missing} changed but no entry lists them in `cells`; {HOW}")
 
 
-def check_unregistered(repo: Path, entries: list[dict], base: str, report: Report) -> None:
+def check_unregistered(repo: Path, entries: list[dict], base: str, report: Report,
+                       manifest: identities.Manifest | None = None) -> None:
     """Fail every change to a PD2R file, against the PD2R tag `base`, that no [[change]] entry covers (#847)."""
+    manifest = manifest or identities.Manifest()
     for status, path in changed_paths(repo, base):
         theirs = git_show(repo, base, path)
         ours = (repo / path).read_bytes() if (repo / path).is_file() else None
@@ -290,7 +307,8 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
         elif path.startswith(f"{EXCEL}/") and path.endswith(".txt"):
             check_table(path, theirs, ours, [e for e in file_entries if e["kind"] == "row"], report)
         elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
-            check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report)
+            pinned = frozenset(e["id"] for e in manifest.tail(Path(path).name))
+            check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report, pinned)
         elif ours is None:
             report.fails.append(f"{path}: deleted; pd2rX does not delete PD2R files (see pd2rx/README.md)")
         elif not any(e["kind"] == "file" for e in file_entries):
@@ -328,7 +346,7 @@ def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | N
     for entry in entries:
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
     check_no_new_ids(repo, sync_to or upstream, report, manifest)
-    check_unregistered(repo, entries, sync_to or upstream, report)
+    check_unregistered(repo, entries, sync_to or upstream, report, manifest)
     return report
 
 

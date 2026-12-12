@@ -1,4 +1,7 @@
 # --- BRODIABLO/Diablo#913 PR A: the Beacon of Hope, the Soul Shard and the Soul Point stat (identities pinned in pd2rx/identities.toml).
+# Strings 60000-60004 sit at the end of PD2R's item-names.json (60000-60003) and item-modifiers.json (60004): D2R does
+# not load pd2rx-custom.json, and Vincent approved this one exception for pinned IDs (2026-12-12, on #913). They need
+# no [[change]] entry: identities.toml pins them with `file`, and check_customizations.py checks their place.
 
 [[change]]
 id = "beacon-unique"

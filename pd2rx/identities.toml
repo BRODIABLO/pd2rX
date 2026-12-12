@@ -2,8 +2,8 @@
 # Read by pd2rx/tools/identities.py; validated by check_customizations.py and by the upstream sync.
 # The scheme, the refusals and the #839 exception (which covers these entries only) are in pd2rx/README.md, "Identities".
 #
-# Empty on purpose: no production row is pinned. The first real allocation needs the native filler proof
-# (a game check that the engine reads inert `pd2rx_filler_<n>` rows) and Vincent's approval of the entry.
+# The first allocation is BRODIABLO/Diablo#913's. It holds once the native filler proof (a game check that the
+# engine reads inert `pd2rx_filler_<n>` rows) passes and Vincent approves the entries.
 #
 # To pin a record, add the namespace's `[base]` (PD2R's row count then, `Expansion` separators excluded) and entries.
 # Custom IDs run on from base + reserve with no gap; strings start at `string_start`:
@@ -16,8 +16,11 @@
 # key = "AmaSummon"               # the row's first column, or the string's Key
 # id = 699                        # 683 + 16
 #
-# A table row also needs its `kind = "row"` entry in pd2rx/customizations/. A string goes in
-# pd2rx-custom.json in files/data/local/lng/strings/, which the manifest alone covers.
+# A table row also needs its `kind = "row"` entry in pd2rx/customizations/. A string with no `file` goes in
+# pd2rx-custom.json in files/data/local/lng/strings/, which the manifest alone covers; D2R does not load that file.
+# Exception (Vincent, 2026-12-12, BRODIABLO/Diablo#913): a string entry with `file = "<PD2R strings file>.json"`
+# sits after PD2R's last record in that file, the file's pinned strings in ID order. Its ID and Key are checked
+# against PD2R's records only.
 
 reserve = 16
 string_start = 60000
@@ -41,23 +44,28 @@ id = 671
 namespace = "strings"
 key = "Beacon of Hope"
 id = 60000
+file = "item-names.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxBeacon"
 id = 60001
+file = "item-names.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxSoulShard"
 id = 60002
+file = "item-names.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxSoulShardDesc"
 id = 60003
+file = "item-names.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxSoulPoints"
 id = 60004
+file = "item-modifiers.json"
