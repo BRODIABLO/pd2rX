@@ -35,17 +35,24 @@ point at another record. So records that carry a save-bearing ID are pinned in `
   excluded) when the namespace was first pinned. 16 generated filler rows (`pd2rx_filler_<id>`, every other cell
   empty except the table's explicit ID column) follow it, and custom IDs run on from `base + 16`. A PD2R append
   replaces the first filler; no later ID moves.
-- **Strings** start at 60000 and live in `pd2rx-custom.json` in the strings folder (`files/data/local/lng/strings/`), which only the manifest
-  covers. Adding a string to PD2R's own files stays refused.
+- **Strings** start at 60000. D2R does not load a separately named strings file, so a pinned string names a PD2R
+  strings file in its entry (`file = "item-names.json"`) and sits after PD2R's last record in that file, the file's
+  pinned strings in ID order. This is the one exception to "no strings in PD2R's files", for pinned IDs only
+  (Vincent, BRODIABLO/Diablo#913). An entry without `file` lives in `pd2rx-custom.json` in the strings folder
+  (`files/data/local/lng/strings/`), which only the manifest covers. Any other string added to PD2R's files stays
+  refused.
 - **The check** (`check_customizations.py`, every run and every sync) fails on a changed PD2R prefix, a key not at its
   pinned ID, an inexact filler, an unpinned row past the last ID, a name, string ID or string Key collision with PD2R,
-  or an exhausted reserve. A custom table row still needs its `kind = "row"` entry.
+  an exhausted reserve, or a pinned string not at the end of its named file. Pinned string IDs and Keys are checked
+  against PD2R's records only. A custom table row still needs its `kind = "row"` entry.
 - **The sync** regenerates a merge conflict that sits only in pinned tables (PD2R's new rows, pd2rX's in-place edits,
   fresh fillers, the pinned rows), and checks the result. It never renumbers: a changed column set or row order, a row
   both sides edited, a collision or an exhausted reserve aborts the merge, and the `upstream-sync` issue says why.
   A failing check leaves the PR for a person. The first custom ID is never moved without Vincent.
-- The manifest is empty. The native filler proof (a game check that the engine reads the inert rows) is due before
-  the first real allocation. Design and evidence: `pd2rx/docs/beacon-identity.md`.
+- The first allocation is BRODIABLO/Diablo#913's Beacon of Hope (unique, Soul Point stat, strings). The native filler
+  proof (a game check that the engine reads the inert rows) gates it. Design and evidence: `pd2rx/docs/beacon-identity.md`.
+- A PD2R append to a string file that holds pinned strings can conflict at the file's end; the sync does not resolve it,
+  and a person puts PD2R's new records before the pinned ones (the check refuses any other order).
 
 ## Check
 

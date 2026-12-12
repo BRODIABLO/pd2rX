@@ -1,0 +1,64 @@
+# --- BRODIABLO/Diablo#913 PR A: the Beacon of Hope, the Soul Shard and the Soul Point stat (identities pinned in pd2rx/identities.toml).
+# Strings 60000-60004 sit at the end of PD2R's item-names.json (60000-60003) and item-modifiers.json (60004): D2R does
+# not load pd2rx-custom.json, and Vincent approved this one exception for pinned IDs (2026-12-12, on #913). They need
+# no [[change]] entry: identities.toml pins them with `file`, and check_customizations.py checks their place.
+
+[[change]]
+id = "beacon-unique"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { "index" = "Beacon of Hope" }
+cells = { "*ID" = "537", "version" = "100", "spawnable" = "1", "rarity" = "1", "nolimit" = "1", "lvl" = "30", "lvl req" = "35", "code" = "boh", "*ItemName" = "Beacon of Hope", "carry1" = "1", "cost mult" = "3", "flippyfile" = "flpmss", "invfile" = "invmss", "dropsound" = "item_gem", "dropsfxframe" = "12", "usesound" = "item_gem", "*eol" = "0" }
+why = "The Beacon of Hope (#913), ported from My Reimagined without its innate Teleport; one per character (carry1). Pinned at unique ID 537 in identities.toml."
+verify = "cheat spawn the Beacon: it shows as the unique Beacon of Hope with no Teleport line; a second cannot be picked up."
+
+[[change]]
+id = "soul-points-stat"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "pd2rx_soul_points" }
+cells = { "*ID" = "671", "Send Bits" = "16", "Add" = "102", "Multiply" = "20", "1.09-Save Bits" = "10", "1.09-Save Add" = "10", "Save Bits" = "11", "Save Add" = "10", "descpriority" = "1", "descfunc" = "3", "descval" = "2", "descstrpos" = "pd2rxSoulPoints", "descstrneg" = "pd2rxSoulPoints", "*eol" = "0" }
+why = "The Soul Point counter the Beacon carries (#913; My Reimagined's Soul_Tracker widths). Pinned at stat ID 671."
+verify = "A Beacon with Soul Points shows 'Soul Points: N' and keeps N after Save and Exit."
+
+[[change]]
+id = "beacon-base"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "boh" }
+cells = { "name" = "Beacon of Hope", "compactsave" = "0", "version" = "100", "level" = "28", "ShowLevel" = "0", "levelreq" = "0", "rarity" = "1", "spawnable" = "1", "speed" = "0", "nodurability" = "1", "cost" = "0", "alternategfx" = "scr", "namestr" = "pd2rxBeacon", "component" = "16", "invwidth" = "1", "invheight" = "1", "hasinv" = "0", "gemsockets" = "0", "gemapplytype" = "0", "flippyfile" = "flpmss", "invfile" = "invmss", "Transmogrify" = "0", "TMogType" = "xxx", "useable" = "0", "type" = "misc", "dropsound" = "item_gem", "dropsfxframe" = "12", "usesound" = "item_gem", "unique" = "1", "transparent" = "0", "transtbl" = "5", "lightradius" = "0", "belt" = "0", "autobelt" = "0", "stackable" = "0", "minstack" = "0", "maxstack" = "0", "spawnstack" = "0", "missiletype" = "0", "spellicon" = "-1", "durwarning" = "0", "qntwarning" = "0", "gemoffset" = "0", "BetterGem" = "non", "bitfield1" = "0", "CharsiMagicLvl" = "255", "GheedMagicLvl" = "255", "AkaraMagicLvl" = "255", "FaraMagicLvl" = "255", "LysanderMagicLvl" = "255", "DrognanMagicLvl" = "255", "HratliMagicLvl" = "255", "AlkorMagicLvl" = "255", "OrmusMagicLvl" = "255", "ElzixMagicLvl" = "255", "AshearaMagicLvl" = "255", "CainMagicLvl" = "255", "HalbuMagicLvl" = "255", "MalahMagicLvl" = "255", "LarzukMagicLvl" = "255", "AnyaMagicLvl" = "255", "JamellaMagicLvl" = "255", "Transform" = "0", "InvTrans" = "0", "SkipName" = "0", "NightmareUpgrade" = "xxx", "HellUpgrade" = "xxx" }
+why = "The Beacon of Hope's base item (#913)."
+verify = "cheat spawn the Beacon: it has the Mephisto Soulstone art and reads Beacon of Hope."
+
+[[change]]
+id = "soul-shard"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "sfg" }
+cells = { "name" = "Soul Shard", "compactsave" = "0", "version" = "100", "level" = "0", "ShowLevel" = "0", "levelreq" = "0", "rarity" = "1", "spawnable" = "1", "speed" = "0", "nodurability" = "1", "cost" = "0", "alternategfx" = "scr", "namestr" = "pd2rxSoulShard", "component" = "16", "invwidth" = "1", "invheight" = "1", "hasinv" = "0", "gemsockets" = "0", "gemapplytype" = "0", "flippyfile" = "flpmss", "invfile" = "invwss", "Transmogrify" = "0", "TMogType" = "xxx", "useable" = "0", "type" = "misc", "dropsound" = "item_gem", "dropsfxframe" = "12", "usesound" = "item_gem", "unique" = "0", "transparent" = "0", "transtbl" = "5", "lightradius" = "0", "belt" = "0", "autobelt" = "0", "stackable" = "0", "minstack" = "0", "maxstack" = "0", "spawnstack" = "0", "missiletype" = "0", "spellicon" = "-1", "spelldesc" = "1", "spelldescstr" = "pd2rxSoulShardDesc", "spelldesccolor" = "7", "durwarning" = "0", "qntwarning" = "0", "gemoffset" = "0", "BetterGem" = "non", "bitfield1" = "0", "CharsiMagicLvl" = "255", "GheedMagicLvl" = "255", "AkaraMagicLvl" = "255", "FaraMagicLvl" = "255", "LysanderMagicLvl" = "255", "DrognanMagicLvl" = "255", "HratliMagicLvl" = "255", "AlkorMagicLvl" = "255", "OrmusMagicLvl" = "255", "ElzixMagicLvl" = "255", "AshearaMagicLvl" = "255", "CainMagicLvl" = "255", "HalbuMagicLvl" = "255", "MalahMagicLvl" = "255", "LarzukMagicLvl" = "255", "AnyaMagicLvl" = "255", "JamellaMagicLvl" = "255", "Transform" = "0", "InvTrans" = "0", "SkipName" = "0", "NightmareUpgrade" = "xxx", "HellUpgrade" = "xxx", "AdvancedStashStackable" = "1" }
+why = "The Soul Shard (#913), stackable in the RotW stash tab like My Reimagined's."
+verify = "cheat spawn sfg: it reads Soul Shard with its description line."
+
+[[change]]
+id = "beacon-shard-hd-art"
+kind = "file"
+file = "files/data/hd/items/items.json"
+contains = ['"boh": {', '"sfg": {', '"asset": "pd2/invwss"']
+why = "HD inventory art for the Beacon base (Mephisto Soulstone model) and the Soul Shard (the Worldstone Shard icon)."
+verify = "cheat spawn boh and sfg: both show an icon in the inventory in HD."
+
+[[change]]
+id = "beacon-unique-hd-art"
+kind = "file"
+file = "files/data/hd/items/uniques.json"
+contains = ['"beacon_of_hope": {']
+why = "HD art for the Beacon of Hope unique."
+verify = "The spawned Beacon of Hope shows the Mephisto Soulstone icon in HD."
+[[change]]
+id = "itemstatcost-rows-constant"
+kind = "file"
+file = "plugin/common/pd2_engine.h"
+contains = ["ItemStatCostRows = 672;"]
+excludes = ["ItemStatCostRows = 655;"]
+why = "itemstatcost.txt now has 672 rows (PD2R's 655, 16 pinned fillers, pd2rx_soul_points at 671); PD2R's test_itemstatcost_rows ties this constant to the row count, and the map stack compare reads stats 0..rows-1."
+verify = "python -m unittest tools/tests/test_itemstatcost_rows.py passes; maps still stack."

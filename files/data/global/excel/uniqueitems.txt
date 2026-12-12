@@ -521,3 +521,20 @@ Ephemeral	517	100		1					1		85	72	pab			5	5000	oran			invpa1				ac%		150	250	blo
 Crackleshot	518	100		0					1		87	72	6sb			5	5000	dgrn	dgrn						hit-skill	poison javelin	15	25	slow		20	40	dmg%		260	330	reanimate	126	6	6	dmg-pois	50	1538	1793	lifesteal		5	8	regen-stam		50	50	mag%		50	50																		0
 Na-Krul's Abyss Map	519	100		1					0		80	80	m40			5	5000								map-glob-density		80	120	map-play-addxp		20	30	map-play-mag-gold%		120	150	map-mon-openwounds		15	25	map-mon-phys-as-extra-fire		30	40	map-mon-dropweapons		8	12	map-mon-droparmor		8	12	map-play-balance1		-30	-20	map-mon-curseresist-hp%		30	40	map-mon-hp%		30	40	map-glob-dropethereal		100	100						0
 Spectral Plate	520	100		1					1		87	65	urs			3	5000	cred			invbrs				allskills		1	1	equipped-skill	Phasing Selfaura	1	1	red-dmg%		8	12	ethereal		1	1	indestruct		1	1	enr		24	38	res-ltng		40	50																						0
+pd2rx_filler_521	521																																																																									
+pd2rx_filler_522	522																																																																									
+pd2rx_filler_523	523																																																																									
+pd2rx_filler_524	524																																																																									
+pd2rx_filler_525	525																																																																									
+pd2rx_filler_526	526																																																																									
+pd2rx_filler_527	527																																																																									
+pd2rx_filler_528	528																																																																									
+pd2rx_filler_529	529																																																																									
+pd2rx_filler_530	530																																																																									
+pd2rx_filler_531	531																																																																									
+pd2rx_filler_532	532																																																																									
+pd2rx_filler_533	533																																																																									
+pd2rx_filler_534	534																																																																									
+pd2rx_filler_535	535																																																																									
+pd2rx_filler_536	536																																																																									
+Beacon of Hope	537	100		1					1	1	30	35	boh	Beacon of Hope	1	3				flpmss	invmss	item_gem	12	item_gem																																																		0

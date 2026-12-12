@@ -196,6 +196,53 @@ class CustomStrings(unittest.TestCase):
         self.assertIn("pinned 'pd2rx_a'", self.check(own=[{"id": 60000, "Key": "other"}])[0])
 
 
+class StringTail(unittest.TestCase):
+    """Strings pinned at the end of a named PD2R strings file (BRODIABLO/Diablo#913)."""
+
+    def setUp(self):
+        self.mf = ids.Manifest(16, 60000, {}, [
+            {"namespace": "strings", "key": "pd2rx_b", "id": 60001, "file": "item-names.json"},
+            {"namespace": "strings", "key": "pd2rx_a", "id": 60000, "file": "item-names.json"}])
+        self.up = [{"id": 1, "Key": "r01"}, {"id": 2, "Key": "r02"}]
+        self.ours = [*self.up, {"id": 60000, "Key": "pd2rx_a"}, {"id": 60001, "Key": "pd2rx_b"}]
+
+    def check(self, up=None, ours=None, path="strings/item-names.json"):
+        return ids.check_string_tail(self.mf, path, self.up if up is None else up, self.ours if ours is None else ours)
+
+    def test_pinned_tail_holds_and_other_files_are_not_concerned(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(self.check(ours=self.up, path="strings/item-runes.json"), [])
+
+    def test_a_pinned_string_before_pd2rs_last_record_is_refused(self):
+        moved = [self.up[0], self.ours[2], self.up[1], self.ours[3]]
+        self.assertIn("after PD2R's last record", self.check(ours=moved)[0])
+
+    def test_pd2r_append_goes_before_the_tail(self):
+        grown = [*self.up, {"id": 3, "Key": "r03"}]
+        self.assertEqual(self.check(up=grown, ours=[*grown, *self.ours[2:]]), [])
+        self.assertTrue(self.check(up=grown, ours=[*self.ours, grown[2]]))  # a plain merge that appended after ours
+
+    def test_missing_reordered_or_extra_tail_records_are_refused(self):
+        self.assertIn("pins", self.check(ours=self.ours[:3])[0])
+        self.assertIn("pins", self.check(ours=[*self.up, self.ours[3], self.ours[2]])[0])
+        self.assertIn("pins", self.check(ours=[*self.ours, {"id": 60002, "Key": "z"}])[0])
+
+    def test_tail_ids_and_keys_collide_with_pd2r_only(self):
+        self.assertEqual(ids.check_strings(self.mf, self.up, []), [])  # the pinned records are not in the custom file
+        self.assertIn("string Key", "".join(ids.check_strings(self.mf, [{"id": 7, "Key": "PD2RX_B"}], [])))
+        self.assertIn("string id", "".join(ids.check_strings(self.mf, [{"id": 60001, "Key": "x"}], [])))
+
+    def test_file_is_for_strings_and_names_a_bare_pd2r_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "identities.toml"
+            for bad in ('namespace = "skills"\nkey = "A"\nid = 1\nfile = "item-names.json"',
+                        'namespace = "strings"\nkey = "A"\nid = 60000\nfile = "../x.json"',
+                        'namespace = "strings"\nkey = "A"\nid = 60000\nfile = "pd2rx-custom.json"'):
+                path.write_text(f"[[identity]]\n{bad}\n", encoding="utf-8")
+                with self.assertRaisesRegex(ids.Refused, "`file`"):
+                    ids.load(path)
+
+
 class CheckerAndSync(unittest.TestCase):
     """The register check on a throwaway repo with PD2R at tag v1."""
 
@@ -224,7 +271,7 @@ class CheckerAndSync(unittest.TestCase):
         if tag:
             self.git("tag", tag)
 
-    def run_check(self, pinned=True, sync=None):
+    def run_check(self, pinned=True, sync=None, tail=False):
         register = self.repo / "pd2rx" / "register.toml"
         register.parent.mkdir(exist_ok=True)
         register.write_text('upstream = "v1"\n[[change]]\nid = "ama"\nkind = "row"\nfile = "%s"\n'
@@ -234,6 +281,7 @@ class CheckerAndSync(unittest.TestCase):
         manifest_file.write_text("reserve = 4\nstring_start = 60000\n[base]\nskills = 3\n"
                                  '[[identity]]\nnamespace = "skills"\nkey = "AmaSummon"\nid = 7\n'
                                  '[[identity]]\nnamespace = "strings"\nkey = "pd2rx_a"\nid = 60000\n'
+                                 + (f'file = "{Path(STRINGS).name}"\n' if tail else "")
                                  if pinned else "reserve = 4\n", encoding="utf-8")
         return cc.run(self.repo, register, sync)
 
@@ -281,6 +329,28 @@ class CheckerAndSync(unittest.TestCase):
         self.pin()
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}, {"id": 60000, "Key": "pd2rx_a"}]')
         self.assertTrue(self.run_check().fails)
+
+    def pin_tail(self, pd2r=(b'{"id": 1, "Key": "r01"}',)):
+        self.write(SKILLS, ids.serialize(HEADER, table(rows("A", "B", "C"), 3, self.mf)))
+        self.write(STRINGS, b"[" + b", ".join([*pd2r, b'{"id": 60000, "Key": "pd2rx_a", "enUS": "A"}']) + b"]")
+
+    def test_a_string_pinned_to_a_pd2r_file_passes_at_its_end(self):
+        self.pin_tail()
+        self.assertEqual(self.run_check(tail=True).fails, [])
+        self.assertTrue(self.run_check().fails)  # pinned without `file`, it is an added PD2R string
+
+    def test_a_string_pinned_to_a_pd2r_file_fails_before_pd2rs_records(self):
+        self.write(SKILLS, ids.serialize(HEADER, table(rows("A", "B", "C"), 3, self.mf)))
+        self.write(STRINGS, b'[{"id": 60000, "Key": "pd2rx_a"}, {"id": 1, "Key": "r01"}]')
+        self.assertIn("after PD2R's last record", "".join(self.run_check(tail=True).fails))
+
+    def test_pd2r_append_to_a_tail_file_syncs_before_the_pinned_string(self):
+        self.write(STRINGS, b'[{"id": 1, "Key": "r01"}, {"id": 2, "Key": "r02"}]')
+        self.commit("v2", tag="v2")
+        self.pin_tail((b'{"id": 1, "Key": "r01"}', b'{"id": 2, "Key": "r02"}'))
+        self.assertEqual(self.run_check(sync="v2", tail=True).fails, [])
+        self.write(STRINGS, b'[{"id": 1, "Key": "r01"}, {"id": 60000, "Key": "pd2rx_a"}, {"id": 2, "Key": "r02"}]')
+        self.assertTrue(self.run_check(sync="v2", tail=True).fails)
 
     def test_sync_resolver_refuses_files_it_does_not_pin(self):
         mf = manifest()
@@ -334,14 +404,17 @@ class SimulatedUpstreamGrowth(unittest.TestCase):
                 ids.regenerate(namespace, old, ids.serialize(header, grown), ours, mf)
 
     def test_strings_start_clear_of_pd2r(self):
+        pinned = {e["id"] for e in ids.load().of("strings")}
         top = 0
         for path in (REPO / "files/data/local/lng/strings").glob("*.json"):
-            top = max([top, *(r["id"] for r in json.loads(path.read_text("utf-8-sig")) if isinstance(r.get("id"), int))])
+            top = max([top, *(r["id"] for r in json.loads(path.read_text("utf-8-sig"))
+                              if isinstance(r.get("id"), int) and r["id"] not in pinned)])
         self.assertLess(top + 100, ids.STRING_START)
 
-    def test_the_shipped_manifest_pins_nothing(self):
+    def test_the_shipped_manifest_keeps_the_scheme(self):
         manifest = ids.load()
-        self.assertEqual((manifest.reserve, manifest.string_start, manifest.entries), (16, 60000, []))
+        self.assertEqual((manifest.reserve, manifest.string_start), (16, 60000))
+        self.assertTrue(all("file" in e for e in manifest.of("strings")), "D2R does not load pd2rx-custom.json (#913)")
 
 
 if __name__ == "__main__":

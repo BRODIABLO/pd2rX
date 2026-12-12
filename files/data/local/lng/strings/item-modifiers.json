@@ -13751,5 +13751,22 @@
     "ptBR": "Tier: 3",
     "ruRU": "Tier: 3",
     "zhCN": "Tier: 3"
+  },
+  {
+    "id": 60004,
+    "Key": "pd2rxSoulPoints",
+    "enUS": "Soul Points:",
+    "zhTW": "Soul Points:",
+    "deDE": "Soul Points:",
+    "esES": "Soul Points:",
+    "frFR": "Soul Points:",
+    "itIT": "Soul Points:",
+    "koKR": "Soul Points:",
+    "plPL": "Soul Points:",
+    "esMX": "Soul Points:",
+    "jaJP": "Soul Points:",
+    "ptBR": "Soul Points:",
+    "ruRU": "Soul Points:",
+    "zhCN": "Soul Points:"
   }
 ]

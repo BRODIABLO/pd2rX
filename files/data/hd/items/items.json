@@ -4303,5 +4303,15 @@
   "m40": {
    "asset": "pd2/cartoicon_red_60"
   }
+ },
+ {
+  "boh": {
+   "asset": "quest/mephisto_soul_stone"
+  }
+ },
+ {
+  "sfg": {
+   "asset": "pd2/invwss"
+  }
  }
 ]
