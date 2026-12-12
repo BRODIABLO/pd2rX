@@ -319,7 +319,10 @@ auto CheckRange(const D2RL::PluginContext* context, const Sites& sites, RangeId 
 auto Resolve(const D2RL::PluginContext* context, Sites& sites) noexcept -> const char* {
 	uint64_t action = 0, held = 0;
 	const int actionMatches = sigscan::ScanUnique(context->exeBase, SwapActionPattern, 0, &action);
-	const int heldMatches = sigscan::ScanUnique(context->exeBase, HeldButtonsPattern, -HeldButtonsPatternAt, &held);
+	// Offset 0, then step back to the block: ScanUnique accepts a negative offset only onto a .pdata function start, and the
+	// held block sits inside the client frame function. The held block's byte check below covers the stepped-back bytes.
+	const int heldMatches = sigscan::ScanUnique(context->exeBase, HeldButtonsPattern, 0, &held);
+	held -= heldMatches == 1 ? static_cast<uint64_t>(HeldButtonsPatternAt) : 0;
 	if (actionMatches != 1 || heldMatches != 1) {
 		plog::Error("weapon swap queue: signature not unique (Swap Weapons action %d matches, held mouse buttons %d): nothing installed",
 		            actionMatches, heldMatches);

@@ -76,7 +76,8 @@ constexpr uint32_t UnitModeCallAt = 0xBD;     // -> UNITS_GetUnitMode(unit)
 constexpr uint32_t ModeTableDispAt = 0xD4;    // disp32 of `mov ecx, [rdx + rax*4 + table]`: the jump table's RVA
 
 // The held left and right mouse button calls into the mouse action dispatcher, from the client frame. The pattern starts
-// HeldButtonsPatternAt bytes into the pinned held-button block; the call offsets are from the block's start.
+// HeldButtonsPatternAt bytes into the pinned held-button block (scanned at offset 0 and stepped back by hand: sig.h takes a
+// negative offset only onto a function start); the call offsets are from the block's start.
 inline constexpr const char* HeldButtonsPattern =
 	"e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 48 8b cf 0f b7 d8 e8 ?? ?? ?? ?? 85 c0 75 41 e8 ?? ?? ?? ?? 89 44 24 50 e8 ?? ?? ?? ?? "
 	"48 8d 54 24 4c 89 44 24 4c 48 8d 4c 24 50 e8 ?? ?? ?? ?? 84 c0 74 1c 44 8b 4c 24 4c ba 01 00 00 00 44 8b 44 24 50 48 8b cf "
