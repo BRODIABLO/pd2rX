@@ -130,6 +130,13 @@ it with Git Bash on Windows) that reads git's list of pushed refs, runs `ci_loca
 and refuses the push when a step fails. Branch deletions and tags are not checked. The gate tests the checked-out tree,
 so push what you have checked out.
 
+**One gate at a time** (BRODIABLO/Diablo#965). `ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock`
+(`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it
+starts from. A second run finds it held, prints `FAIL Gate busy` with the holder's pid, worktree and start time, and
+exits 75; the hook then refuses that push with "another pd2rx gate run is in progress". Wait for the first run to end
+and push again. The OS frees the lock when its holder exits, so a crashed run leaves nothing to clean. Two gates at once
+stalled for over 30 minutes in lane #856.
+
 **What the machine needs** (the gate says so and fails when one is missing):
 
 - A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3` and the `ruff` version `pd2rx-ci.yml` pins, on a path

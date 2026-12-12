@@ -10,6 +10,9 @@ toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/tes
 differ. The plugin build runs only when the range changes plugin/ or toolkit.version, or with --full. The run stops at
 the first failing step, prints its name and output, and exits 1.
 
+One gate runs per machine at a time (BRODIABLO/Diablo#965): a second run finds the lock held, names the run that holds it
+and exits 75 at once, because two runs at once stalled for 30+ minutes in lane #856.
+
 Needs a Python with numpy, Pillow and PyYAML on a path without accents (the install tests build a .cmd file from
 sys.executable), and the pinned ruff beside it or on PATH. A Python that fails a precondition stops the run at once,
 naming the fix.
@@ -18,6 +21,7 @@ naming the fix.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import re
 import shutil
@@ -25,11 +29,14 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = ".github/workflows/pd2rx-ci.yml"
 ZEROS = "0" * 40
+BUSY = 75  # the exit code of a run that found the machine's gate lock held (EX_TEMPFAIL); pd2rx/hooks/pre-push words it
+LOCK_NAME = "pd2rx-ci-local.lock"
 PLUGIN_TRIGGERS = ("plugin/", "toolkit.version")
 
 # The workflow's runner-setup steps: the machine's job, not the gate's.
@@ -76,6 +83,70 @@ def scrub_git_env(env) -> None:
 def fixture_environment(env) -> dict:
     """Copy the environment without command-line Git config inherited from the caller."""
     return {name: value for name, value in env.items() if not INJECTED_GIT_CONFIG.fullmatch(name)}
+
+
+class GateBusy(Exception):
+    """Another gate run holds the machine's lock; the message names it."""
+
+
+def lock_path() -> Path:
+    """One file per machine, whatever TEMP the caller's shell sets (a lane's shell and the user's differ). The tests set
+    PD2RX_CI_LOCK so a test of main() does not meet the lock of the gate that runs it."""
+    if os.environ.get("PD2RX_CI_LOCK"):
+        return Path(os.environ["PD2RX_CI_LOCK"])
+    windir = os.environ.get("SystemRoot")
+    return (Path(windir) / "Temp" if windir else Path("/tmp")) / LOCK_NAME
+
+
+def describe_holder(path: Path) -> str:
+    """Who wrote the lock file last: "pid N, <worktree>, since HH:MM:SS (M min ago)". Byte 0 is the locked one, and
+    Windows refuses a read of it, so the text starts at byte 1."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(1)
+            pid, since, where = (f.read().decode("utf-8", "replace").split("\t") + ["", "", ""])[:3]
+        started = int(since)
+    except (OSError, ValueError):
+        return "an unknown run"
+    when = datetime.fromtimestamp(started).strftime("%H:%M:%S")
+    return f"pid {pid}, {where or 'an unknown worktree'}, since {when} ({max(0, time.time() - started) / 60:.0f} min ago)"
+
+
+def _lock_byte(f, lock: bool) -> None:
+    f.seek(0)
+    if os.name == "nt":
+        import msvcrt
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK if lock else msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(f, (fcntl.LOCK_EX | fcntl.LOCK_NB) if lock else fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def single_gate(path: Path, label: str):
+    """Hold the machine's gate lock for the run, or raise GateBusy naming the holder. The OS drops the lock when its
+    holder exits, so a crashed run leaves none behind. A lock file that cannot be opened is no reason to refuse a push:
+    the run goes ahead without it."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        f = os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0)), "r+b")
+    except OSError as err:
+        print(f"warn: the gate lock {path} cannot be opened ({err}); running without it", flush=True)
+        yield
+        return
+    with f:
+        try:
+            _lock_byte(f, True)
+        except OSError:
+            raise GateBusy(describe_holder(path)) from None
+        try:
+            f.seek(1)
+            f.write(f"{os.getpid()}\t{int(time.time())}\t{label}".encode("utf-8"))
+            f.truncate()
+            f.flush()
+            yield
+        finally:
+            _lock_byte(f, False)
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str:
@@ -204,6 +275,17 @@ def main(argv: list[str] | None = None) -> int:
     scrub_git_env(os.environ)
     for stream in (sys.stdout, sys.stderr):  # a step's output may hold characters the console code page lacks
         stream.reconfigure(errors="replace")
+    try:
+        with single_gate(lock_path(), str(REPO)):
+            return gate(args)
+    except GateBusy as busy:
+        print(f"FAIL Gate busy: another pd2rx gate run holds {lock_path()} ({busy}).\n"
+              "Concurrent gate runs stalled for over 30 minutes in lane #856 (BRODIABLO/Diablo#965), so a second run is "
+              "refused. Wait for that run to end, then push or run this again.", flush=True)
+        return BUSY
+
+
+def gate(args) -> int:
     try:
         run_plugin = plugin_needed(changed_paths(REPO, args.base, args.head), args.full)
     except RuntimeError as err:

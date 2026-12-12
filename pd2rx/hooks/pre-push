@@ -19,7 +19,14 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     [ "$local_sha" = "$zero" ] && continue
     case "$remote_ref" in refs/tags/*) continue ;; esac
     echo "pre-push: running pd2rx-ci's steps on $local_ref ($remote_ref)" >&2
-    if ! run_py "$root/pd2rx/tools/ci_local.py" --base "$remote_sha" --head "$local_sha" >&2; then
+    run_py "$root/pd2rx/tools/ci_local.py" --base "$remote_sha" --head "$local_sha" >&2
+    status=$?
+    # 75: another gate run on this machine holds the lock (#965); it is not a failing step
+    if [ "$status" -eq 75 ]; then
+        echo "pre-push: push of $local_ref refused: another pd2rx gate run is in progress (named above). Wait for it to end and push again." >&2
+        exit 1
+    fi
+    if [ "$status" -ne 0 ]; then
         echo "pre-push: push of $local_ref refused: a pd2rx-ci step fails (named above). Fix it and push again." >&2
         exit 1
     fi
