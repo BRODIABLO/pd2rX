@@ -1,5 +1,5 @@
 // Bulk Skill Point Allocation (BRODIABLO/Diablo#859); the rule is in bulk_skill_points.h. Why a hook: D2R builds the
-// allocate-skill packet (opcode 0x3b) in its five-byte packet sender 0xec700 (value = skill id, extra = points after the
+// allocate-skill packet (opcode 0x3b) in its five-byte packet sender (found by signature; value = skill id, extra = points after the
 // first, 0xffff for Shift = all), and the SDK has no service that changes that packet. The hook sends D2R's packet with
 // the Ctrl amount when Ctrl is held. The amount is core-ui's skillpoints.txt (a custom table, as automap.txt), read when
 // the data tables load, so a changed file shows after the next load of them.
@@ -33,7 +33,8 @@ static_assert(ClampPerClick(0) == DefaultPerCtrlClick && ClampPerClick(1001) == 
 static_assert(ExtraFor(true, 0, 5) == 4 && ExtraFor(true, 0, 1) == 0 && ExtraFor(false, 0, 5) == 0);
 static_assert(ExtraFor(false, AssignAllExtra, 5) == AssignAllExtra && ExtraFor(true, AssignAllExtra, 5) == 4);
 
-constexpr uint64_t SendFiveBytePacket = 0xec700;
+// Resolved at install by the entry bytes as a unique signature (no fixed RVA); the bytes are then the hook's check
+constexpr char SendFiveBytePacketSignature[] = "48 83 ec 28 88 4c 24 48 48 8d 4c 24 48 66 89 54 24 49 ba 05 00 00 00 66 44 89 44 24 4b";
 constexpr uint8_t SendFiveBytePacketEntry[] = {0x48, 0x83, 0xec, 0x28, 0x88, 0x4c, 0x24, 0x48, 0x48, 0x8d,
                                                0x4c, 0x24, 0x48, 0x66, 0x89, 0x54, 0x24, 0x49, 0xba, 0x05,
                                                0x00, 0x00, 0x00, 0x66, 0x44, 0x89, 0x44, 0x24, 0x4b};
@@ -77,7 +78,7 @@ auto NativeKeyDown(int32_t virtualKey) noexcept -> bool {
 	}
 }
 
-// What each source says about Ctrl, for the log of a skill click
+// What each source says about Ctrl
 struct CtrlReads {
 	bool native, async, keyState;
 	constexpr auto Held() const noexcept -> bool {
@@ -100,15 +101,8 @@ void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcep
 	const bool ctrl = reads.Held();
 	const uint32_t perClick = g_perCtrlClick.load(std::memory_order_relaxed);
 	const uint16_t send = ExtraFor(ctrl, extra, perClick);
-	if (ctrl) {
-		g_ctrlBatches.fetch_add(1, std::memory_order_relaxed);
-		plog::Info("bulk skill points: ctrl-batch skill=%u points=%u packetExtra=%u", static_cast<unsigned>(value), perClick,
-		           static_cast<unsigned>(send));
-	} else {
-		g_singles.fetch_add(1, std::memory_order_relaxed);
-		plog::Info("bulk skill points: single click skill=%u ctrl native=%d async=%d keystate=%d", static_cast<unsigned>(value),
-		           reads.native, reads.async, reads.keyState);
-	}
+	// Counters only: no per-click disk log (it is read by the counters line)
+	(ctrl ? g_ctrlBatches : g_singles).fetch_add(1, std::memory_order_relaxed);
 	g_send(opcode, value, send);
 }
 
@@ -174,7 +168,12 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	} else {
 		plog::Warn("bulk skill points: D2R's key-state call was not found: only the Win32 Ctrl state counts");
 	}
-	if (!context->InstallInlineHook(SendFiveBytePacket, SendFiveBytePacketEntry, sizeof(SendFiveBytePacketEntry), HookSend,
+	uint64_t sendRva = 0;
+	if (sigscan::ScanUnique(context->exeBase, SendFiveBytePacketSignature, 0, &sendRva) != 1) {
+		std::snprintf(report, size, "FAILED (the five-byte packet sender signature is not unique or not found)");
+		return;
+	}
+	if (!context->InstallInlineHook(sendRva, SendFiveBytePacketEntry, sizeof(SendFiveBytePacketEntry), HookSend,
 	                                &g_send)) {
 		std::snprintf(report, size, "FAILED (the five-byte packet sender bytes differ or the hook was refused)");
 		return;

@@ -28,8 +28,8 @@ verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
 id = "core-ui-bulk-skill-points-impl"
 kind = "file"
 file = "plugin/core-ui/bulk_skill_points_parts/bulk_skill_points.cpp"
-contains = ["constexpr uint64_t SendFiveBytePacket = 0xec700;", "HookSend", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
-why = "Hooks D2R's five-byte packet sender (RVA 0xec700, bytes checked) and sends the allocate-skill packet (opcode 0x3b) with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
+contains = ["constexpr char SendFiveBytePacketSignature[]", "HookSend", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
+why = "Hooks D2R's five-byte packet sender (found by its unique entry-byte signature, bytes checked) and sends the allocate-skill packet (opcode 0x3b) with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
 verify = "With 20 skill points, Ctrl + click on a skill with the default table spends 5; with SkillPointsPerCtrlClick changed to 3 in skillpoints.txt, it spends 3. The core-ui log line 'bulk skill points: ctrl-batch' names the points."
 
 [[change]]
