@@ -6,9 +6,9 @@
 id = "beacon-drop-plugin"
 kind = "file"
 file = "plugin/core-events/ubers/beacon_drop.cpp"
-contains = ["beacon drop: Hell Baal died", "QualityUnique", "beacon::ShouldDrop", "beacon pickup: player", "ForEachPageOwner"]
+contains = ["Hell Baal kills judged", "QualityUnique", "beacon::ShouldDrop", "pickups %u refused", "ForEachPageOwner"]
 why = "Hell Baal in Hell drops one Beacon of Hope while at least one player in the game holds none (Vincent, 2026-12-12 on #913), and a player holding one anywhere cannot pick another up. Holding counts the shared stash tabs (Vincent's decision on #913): the holder test walks the player's page owners, and a wrapper of client command 0x16 refuses the pickup. The unique's carry1 still covers the inventory."
-verify = "Kill Hell Baal without a Beacon: the log says 'dropped a Beacon of Hope'; with one in the inventory or only in a shared tab: 'no drop', and the per-player line counts it under 'shared tabs'. A holder clicking a Beacon on the ground logs 'beacon pickup: player ... refused'."
+verify = "Read the 'core-events' status line 'beacon drop:' before and after each action (no event logs). Kill Hell Baal without a Beacon: drops +1, last 'drop'; with one in the inventory or only in a shared tab: no-drops +1, last 'no drop' with the Beacon under 'own list' or 'shared tabs'. A holder clicking a Beacon on the ground: pickups refused +1, last 'pickup refused', and the Beacon stays on the ground."
 
 [[change]]
 id = "beacon-drop-header"

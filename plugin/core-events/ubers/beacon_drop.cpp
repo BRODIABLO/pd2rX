@@ -11,8 +11,9 @@
 // the holder test walks the engine's lists with signature-resolved functions (d2r::sig, each checked at install): the
 // player's own item list, then each page owner the player's inventory lists at +0x68 (beacon.h ForEachPageOwner). A page
 // owner is read only when it is a unit with the sharedstash (186) or advancedstash (209) state; any other node marks the
-// player's tabs unread, which earns no drop and blocks no pickup. Each death logs one line per player and one verdict line;
-// each refused pickup logs one line.
+// player's tabs unread, which earns no drop and blocks no pickup. Deaths and pickups write no log line (no per-event disk
+// logging, #2101): they count, and the core-events status command prints the counters with the last verdict and the last
+// per-source Beacon counts; a game check reads them from that reply before and after each action.
 #include "beacon_drop.h"
 
 #include "beacon.h"
@@ -24,6 +25,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <iterator>
 
 namespace {
 
@@ -35,46 +37,48 @@ namespace net = D2RL::Network;
 
 constexpr int32_t QualityUnique = 7;
 constexpr int MaxPlayers = 8;
-constexpr int MaxTabs = 16;                  // shared tabs logged one by one; more are summed into the last
 constexpr int32_t SharedStashState = 186;    // states.txt sharedstash
 constexpr int32_t AdvancedStashState = 209;  // states.txt advancedstash
 constexpr int32_t UnitPlayer = 0, UnitItem = 4;
 
-std::atomic<uint32_t> g_kills {0};
+// The status command's counters (the game check's proof; no event logs)
+enum Verdict : uint32_t { None, Dropped, NoDrop, DropFailed, Refused, Allowed, NoSender };
+constexpr const char* VerdictNames[] = {"none", "drop", "no drop", "DROP FAILED", "pickup refused", "pickup allowed",
+                                        "pickup allowed (sender not found)"};
+
+std::atomic<uint32_t> g_kills {0};           // Hell Baal kills judged
 std::atomic<uint32_t> g_drops {0};
+std::atomic<uint32_t> g_noDrops {0};
+std::atomic<uint32_t> g_unreadPlayers {0};   // players judged with unread tabs and no Beacon found, over all kills
 std::atomic<uint32_t> g_pickupsRefused {0};
-std::atomic<uint32_t> g_lastRefused {0};  // the last refused item id, so a client's retries log once
+std::atomic<uint32_t> g_pickupsAllowed {0};
+std::atomic<uint32_t> g_lastVerdict {None};  // the last kill or Beacon pickup judged
+std::atomic<int32_t> g_lastPlayers {0}, g_lastHolders {0}, g_lastUnread {0};
+std::atomic<int32_t> g_lastOwn {0}, g_lastShared {0}, g_lastAdvanced {0}, g_lastTabs {0};  // summed over the players judged
+std::atomic<bool> g_noRowLogged {false};
 bool g_ready = false;
 
 sigscan::Entry* const Sigs[] = {&d2r::sig::UnitInventory, &d2r::sig::InventoryFirstItem, &d2r::sig::InventoryNextItem,
-                                &d2r::sig::ItemCode,      &d2r::sig::ItemPage,           &d2r::sig::UnitHasState,
+                                &d2r::sig::ItemCode,      &d2r::sig::UnitHasState,
                                 &d2r::sig::FindUnit,      &d2r::sig::ClientUnit,         &d2r::sig::GameKey,
                                 &d2r::sig::GameById,      &d2r::sig::ItemRowByCode,      &d2r::sig::DropItemAt};
 
 struct Holdings {
-	int items = 0;
-	int own = 0;                   // Beacons in the player's own item list
-	int pages[8] = {};             // own list by ItemPage 0..6, 7 for anything else
-	int tabs = 0;                  // shared tabs seen
-	int shared[MaxTabs] = {};      // Beacons per shared tab
-	int advanced = 0;              // Beacons in the RotW advanced stash
-	bool unread = false;           // a page owner could not be verified
+	int own = 0;          // Beacons in the player's own item list (inventory, cube, personal stash, equipped)
+	int tabs = 0;         // shared tabs seen
+	int shared = 0;       // Beacons in the shared tabs
+	int advanced = 0;     // Beacons in the RotW advanced stash
+	bool unread = false;  // a page owner could not be verified
 
-	auto Total() const noexcept -> int {
-		int n = own + advanced;
-		for (const int s : shared) {
-			n += s;
-		}
-		return n;
-	}
+	auto Total() const noexcept -> int { return own + shared + advanced; }
 };
 
 auto Inventory(Unit* unit) noexcept -> const uint8_t* {
 	return d2r::Engine<const uint8_t* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
 }
 
-// Beacons in one unit's item list; `items` and `pages` count every item when given
-auto CountBeacons(Unit* unit, int* items, int* pages) noexcept -> int {
+// Beacons in one unit's item list
+auto CountBeacons(Unit* unit) noexcept -> int {
 	const uint8_t* inventory = Inventory(unit);
 	if (inventory == nullptr) {
 		return 0;
@@ -82,16 +86,8 @@ auto CountBeacons(Unit* unit, int* items, int* pages) noexcept -> int {
 	const auto first = d2r::Engine<Unit* (*)(const uint8_t*) noexcept>(d2r::sig::InventoryFirstItem);
 	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
 	const auto code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode);
-	const auto page = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage);
 	int beacons = 0, guard = 0;
 	for (Unit* item = first(inventory); item != nullptr && guard < 4096; item = next(item), ++guard) {
-		if (items != nullptr) {
-			++*items;
-		}
-		if (pages != nullptr) {
-			const uint8_t p = page(item);
-			++pages[p < 7 ? p : 7];
-		}
 		beacons += code(item) == beacon::Code ? 1 : 0;
 	}
 	return beacons;
@@ -99,7 +95,7 @@ auto CountBeacons(Unit* unit, int* items, int* pages) noexcept -> int {
 
 auto Read(Game* game, Unit* player) noexcept -> Holdings {
 	Holdings h;
-	h.own = CountBeacons(player, &h.items, h.pages);
+	h.own = CountBeacons(player);
 	const auto find = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
 	const auto hasState = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState);
 	const int nodes = beacon::ForEachPageOwner(Inventory(player), [&](const beacon::PageOwner& node) noexcept {
@@ -109,11 +105,11 @@ auto Read(Game* game, Unit* player) noexcept -> Holdings {
 			h.unread = true;
 			return;
 		}
-		const int beacons = CountBeacons(owner, nullptr, nullptr);
+		const int beacons = CountBeacons(owner);
 		if (node.advanced) {
 			h.advanced += beacons;
 		} else {
-			h.shared[h.tabs < MaxTabs ? h.tabs : MaxTabs - 1] += beacons;
+			h.shared += beacons;
 			++h.tabs;
 		}
 	});
@@ -121,20 +117,16 @@ auto Read(Game* game, Unit* player) noexcept -> Holdings {
 	return h;
 }
 
-auto PlayerId(Unit* player) noexcept -> uint32_t {
-	return At<uint32_t>(player, d2r::rva::UnitIdField);
-}
-
-void LogHoldings(Unit* player, const Holdings& h) noexcept {
-	char tabs[MaxTabs * 4 + 8] = {};
-	int at = 0;
-	for (int t = 0; t < (h.tabs < MaxTabs ? h.tabs : MaxTabs) && at < static_cast<int>(sizeof tabs) - 4; ++t) {
-		at += std::snprintf(tabs + at, sizeof tabs - at, t == 0 ? "%d" : " %d", h.shared[t]);
-	}
-	plog::Info("beacon drop: player %u holds %d Beacon(s): own list %d in %d items (pages 0:%d 1:%d 2:%d 3:%d 4:%d 5:%d 6:%d "
-	           "other:%d), shared tabs %d [%s], advanced stash %d%s",
-	           PlayerId(player), h.Total(), h.own, h.items, h.pages[0], h.pages[1], h.pages[2], h.pages[3], h.pages[4],
-	           h.pages[5], h.pages[6], h.pages[7], h.tabs, tabs, h.advanced, h.unread ? ", tabs UNREAD" : "");
+// Keeps the last judgement for the status command: its verdict, the players judged and their Beacons by source
+void Record(Verdict verdict, int players, int holders, int unread, const Holdings& sum) noexcept {
+	g_lastPlayers.store(players, std::memory_order_relaxed);
+	g_lastHolders.store(holders, std::memory_order_relaxed);
+	g_lastUnread.store(unread, std::memory_order_relaxed);
+	g_lastOwn.store(sum.own, std::memory_order_relaxed);
+	g_lastShared.store(sum.shared, std::memory_order_relaxed);
+	g_lastAdvanced.store(sum.advanced, std::memory_order_relaxed);
+	g_lastTabs.store(sum.tabs, std::memory_order_relaxed);
+	g_lastVerdict.store(verdict, std::memory_order_relaxed);
 }
 
 void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::MonsterDeathEvent* event,
@@ -158,6 +150,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	}
 	g_kills.fetch_add(1, std::memory_order_relaxed);
 	int players = 0, holders = 0, unread = 0;
+	Holdings sum;
 	for (auto* client = At<uint8_t*>(game, GameClients); client != nullptr && players < MaxPlayers;
 	     client = At<uint8_t*>(client, ClientNext)) {
 		Unit* player = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit)(client, 0);
@@ -168,25 +161,29 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 		++players;
 		holders += h.Total() > 0 ? 1 : 0;
 		unread += h.Total() == 0 && h.unread ? 1 : 0;
-		LogHoldings(player, h);
+		sum.own += h.own;
+		sum.shared += h.shared;
+		sum.advanced += h.advanced;
+		sum.tabs += h.tabs;
 	}
+	g_unreadPlayers.fetch_add(static_cast<uint32_t>(unread), std::memory_order_relaxed);
 	if (!beacon::ShouldDrop(players, holders, unread)) {
-		plog::Info("beacon drop: Hell Baal died, %d player(s), %d hold a Beacon, %d unread: no drop", players, holders, unread);
+		g_noDrops.fetch_add(1, std::memory_order_relaxed);
+		Record(NoDrop, players, holders, unread, sum);
 		return;
 	}
 	const uint8_t dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
 	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, beacon::Code);
-	if (row < 0) {
-		plog::Warn("beacon drop: no item \"boh\": no drop");
-		return;
+	void* item = row < 0 ? nullptr
+	                     : d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
+	                           game, monster, row, QualityUnique, beacon::UniqueId + 1, 0);
+	if (row < 0 && !g_noRowLogged.exchange(true)) {
+		plog::Warn("beacon drop: no item \"boh\": no drop");  // once: a data defect, not an event
 	}
-	void* item = d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
-		game, monster, row, QualityUnique, beacon::UniqueId + 1, 0);
 	if (item != nullptr) {
 		g_drops.fetch_add(1, std::memory_order_relaxed);
 	}
-	plog::Info("beacon drop: Hell Baal died, %d player(s), %d hold a Beacon, %d unread: %s", players, holders, unread,
-	           item != nullptr ? "dropped a Beacon of Hope" : "DROP FAILED");
+	Record(item != nullptr ? Dropped : DropFailed, players, holders, unread, sum);
 }
 
 // The sender's player unit on the host game: the client with the command's id, or the only client offline
@@ -216,16 +213,14 @@ auto OnPickup(const D2RL::PluginContext*, const net::ClientCommandRequest* reque
 	if (item != nullptr && d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item) == beacon::Code) {
 		Unit* player = Sender(game, request->clientId);
 		const Holdings h = player != nullptr ? Read(game, player) : Holdings {};
+		const int holders = h.Total() > 0 ? 1 : 0, unread = h.Total() == 0 && h.unread ? 1 : 0;
 		if (player != nullptr && beacon::ShouldRefusePickup(beacon::Code, h.Total())) {
-			g_pickupsRefused.fetch_add(1, std::memory_order_relaxed);
-			if (g_lastRefused.exchange(itemId) != itemId) {
-				plog::Info("beacon pickup: player %u refused Beacon %u: holds %d (own list %d, shared tabs %d, advanced stash %d)",
-				           PlayerId(player), itemId, h.Total(), h.own, h.Total() - h.own - h.advanced, h.advanced);
-			}
+			g_pickupsRefused.fetch_add(1, std::memory_order_relaxed);  // a client's retries count too
+			Record(Refused, 1, holders, unread, h);
 			return net::ClientCommandOutcome::Done;
 		}
-		plog::Info("beacon pickup: player %u may pick up Beacon %u (holds %d%s)", player != nullptr ? PlayerId(player) : 0, itemId,
-		           h.Total(), player == nullptr ? ", sender not found" : h.unread ? ", tabs UNREAD" : "");
+		g_pickupsAllowed.fetch_add(1, std::memory_order_relaxed);
+		Record(player != nullptr ? Allowed : NoSender, player != nullptr ? 1 : 0, holders, unread, h);
 	}
 	request->callNext(request);
 	return net::ClientCommandOutcome::PassThrough;
@@ -278,6 +273,12 @@ auto InstallBeaconDrop(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 auto BeaconDropCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "beacon drop: %u Hell Baal kills, %u Beacons dropped, %u pickups refused", g_kills.load(),
-	              g_drops.load(), g_pickupsRefused.load());
+	const uint32_t verdict = g_lastVerdict.load();
+	std::snprintf(out, size,
+	              "beacon drop: %u Hell Baal kills judged, %u drops, %u no-drops, %u unread players; pickups %u refused, %u allowed; "
+	              "last: %s (%d player(s), %d holder(s), %d unread; Beacons own list %d, shared tabs %d in %d tab(s), advanced stash %d)",
+	              g_kills.load(), g_drops.load(), g_noDrops.load(), g_unreadPlayers.load(), g_pickupsRefused.load(),
+	              g_pickupsAllowed.load(), VerdictNames[verdict < std::size(VerdictNames) ? verdict : 0], g_lastPlayers.load(),
+	              g_lastHolders.load(), g_lastUnread.load(), g_lastOwn.load(), g_lastShared.load(), g_lastTabs.load(),
+	              g_lastAdvanced.load());
 }
