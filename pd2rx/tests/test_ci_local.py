@@ -2,12 +2,15 @@
 
 import contextlib
 import io
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import yaml
@@ -196,6 +199,84 @@ class RunSteps(unittest.TestCase):
         ])
 
 
+class SingleGate(unittest.TestCase):
+    """One gate run per machine (BRODIABLO/Diablo#965): a second run is refused with the holder named, not left to compete."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.lock = Path(self.tmp.name) / "gate.lock"
+
+    def test_the_lock_is_one_file_per_machine_whatever_temp_the_shell_sets(self):
+        with mock.patch.dict(os.environ, {"TEMP": "a", "TMP": "a"}):
+            first = ci_local.lock_path()
+        with mock.patch.dict(os.environ, {"TEMP": "b", "TMP": "b"}):
+            self.assertEqual(ci_local.lock_path(), first)
+        with mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock)}):
+            self.assertEqual(ci_local.lock_path(), self.lock)
+
+    def test_a_second_run_is_refused_and_names_the_first(self):
+        with ci_local.single_gate(self.lock, "C:/lanes/856"):
+            with self.assertRaises(ci_local.GateBusy) as busy, ci_local.single_gate(self.lock, "C:/lanes/965"):
+                self.fail("the second run got the lock")
+        self.assertIn(f"pid {os.getpid()}", str(busy.exception))
+        self.assertIn("C:/lanes/856", str(busy.exception))
+        self.assertIn("min ago", str(busy.exception))
+
+    def test_the_lock_is_free_again_when_the_run_ends_or_fails(self):
+        with ci_local.single_gate(self.lock, "one"):
+            pass
+        with self.assertRaises(RuntimeError), ci_local.single_gate(self.lock, "two"):
+            raise RuntimeError("a step crashed")
+        with ci_local.single_gate(self.lock, "three"):
+            pass
+
+    def test_a_lock_file_that_cannot_be_opened_does_not_refuse_the_push(self):
+        blocker = Path(self.tmp.name) / "file"
+        blocker.write_text("x", encoding="utf-8")
+        ran = []
+        with contextlib.redirect_stdout(io.StringIO()) as out, ci_local.single_gate(blocker / "gate.lock", "one"):
+            ran.append(True)
+        self.assertEqual(ran, [True])
+        self.assertIn("running without it", out.getvalue())
+
+    def main_with(self, gate_result=0):
+        with mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock)}), \
+                mock.patch.object(ci_local, "gate", return_value=gate_result) as gate, \
+                contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
+            code = ci_local.main(["--head", "HEAD"])
+            out.flush()
+            return code, out.buffer.getvalue().decode("utf-8"), gate
+
+    def test_main_runs_the_gate_when_the_lock_is_free(self):
+        code, _, gate = self.main_with(0)
+        self.assertEqual((code, gate.call_count), (0, 1))
+        code, _, gate = self.main_with(1)  # a failing gate keeps its own exit code and frees the lock
+        self.assertEqual((code, gate.call_count), (1, 1))
+
+    def test_main_refuses_while_a_run_in_another_process_holds_the_lock(self):
+        holder = subprocess.Popen(
+            [sys.executable, "-c",
+             "import os, sys\nfrom pathlib import Path\nsys.path.insert(0, sys.argv[1])\nimport ci_local\n"
+             "with ci_local.single_gate(Path(sys.argv[2]), 'C:/lanes/856'):\n print('held', os.getpid(), flush=True)\n sys.stdin.read()",
+             str(ROOT / "pd2rx" / "tools"), str(self.lock)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            held, pid = holder.stdout.readline().split()  # a venv launcher makes holder.pid the shim's
+            self.assertEqual(held, "held")
+            code, output, gate = self.main_with()
+            self.assertEqual((code, gate.call_count), (ci_local.BUSY, 0))
+            self.assertIn("FAIL Gate busy", output)
+            self.assertIn(f"pid {pid}", output)
+            self.assertIn("C:/lanes/856", output)
+        finally:
+            holder.stdin.close()
+            holder.wait(timeout=30)
+            holder.stdout.close()
+        code, _, gate = self.main_with()  # the holder ended: the OS freed the lock
+        self.assertEqual((code, gate.call_count), (0, 1))
+
+
 class ChangedPaths(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
@@ -280,6 +361,12 @@ class PrePushHook(unittest.TestCase):
         result, calls = self.push(f"refs/heads/t {'a' * 40} refs/heads/t {'b' * 40}\n", exit_code=1)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("refused", result.stderr)
+
+    def test_busy_gate_refuses_the_push_and_says_why(self):
+        result, calls = self.push(f"refs/heads/t {'a' * 40} refs/heads/t {'b' * 40}\n", exit_code=ci_local.BUSY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("another pd2rx gate run is in progress", result.stderr)
+        self.assertNotIn("a pd2rx-ci step fails", result.stderr)
 
     def test_deletion_is_not_checked(self):
         result, calls = self.push(f"(delete) {ci_local.ZEROS} refs/heads/t {'b' * 40}\n")
