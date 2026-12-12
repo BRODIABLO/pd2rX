@@ -1,0 +1,10 @@
+# --- Teleport no longer asserts on its post-cast overlay (BRODIABLO/Diablo#932).
+
+[[change]]
+id = "teleport-debuff-overlay-sprite"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { overlay = "teleport_debuff" }
+cells = { Filename = "Teleport" }
+why = "State 233 (teleportdebuff) shows overlay 334 teleport_debuff after every Teleport. Its Filename names PD2's classic sprite teleport_debuff, which neither D2R's CASC nor the mod ships (data/global/overlays/ has no teleport_debuff.*). GFXUTILGetOverlayAnimLength reads the classic sprite's frame count even in HD, cannot load it and asserts at GfxUtil.cpp:1768. The stock Teleport sprite (overlays/teleport.dcc, as blood_warp already uses) gives it a valid sprite. The HD look (hd/overlays/sorceress/teleport_debuff.json) and the state's effect are unchanged."
+verify = "Cast Teleport in Normal Cold Plains: the character moves to the cursor and the loader log has no ASSERTION."
