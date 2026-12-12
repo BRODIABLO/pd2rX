@@ -132,8 +132,8 @@ D2R folder. The repository is public, so Settings > Actions > General > "Fork pu
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
 workflow to run on this runner. Read a fork PR's workflow changes before approving its run. Each runner also needs the
 job-started hook, the toolkit's `tools/ci_runner_guard.ps1` (set in its `.env`; install, refresh and verify: [Runner hook install and verify](../agents/fork-validation.md#runner-hook-install-and-verify)), which refuses fork PRs and any other untrusted run before
-a step starts; setup, and how a fork PR gets `table-diff` and `unit` on its reviewed commit:
-[docs/agents/fork-validation.md](../agents/fork-validation.md).
+a step starts. See [fork validation](../agents/fork-validation.md) for the hook and workflow approval procedure and
+[CI tiers](../agents/ci-tiers.md) for the remaining self-hosted consumers.
 
 
 The release workflow also updates the shared launcher feed (synpoox/resurrected-launcher, release `catalog`): add the repository secret `LAUNCHER_FEED_TOKEN` (Settings > Secrets and variables > Actions > Secrets), a fine-grained token with Contents: read and write on this repository and on synpoox/resurrected-launcher. The release job uses it for both the release and the feed; if the feed step fails, the release is already public: rerun `github_release.py <version> --feed <dist>` (toolkit `docs/release.md`, Shared catalog feed).
@@ -150,8 +150,9 @@ default branch, so `next` as default cannot release) its `detect` job (GitHub-ho
 - its tree equals its second parent's (exactly the validated `next` commit, nothing added by the merge),
 - the version is newer than `HEAD^1`'s (a higher `MAJOR.MINOR.PATCH`, or the same one dropping its `-suffix`),
 - tag `v<version>` does not exist on origin (a failed lookup refuses too), and
-- `table-diff` and `unit` (GitHub Actions check runs only) are green on the second parent. That is the promotion PR's head, where the `main release`
-  ruleset requires them; `table-diff` does not run on a `main` push of the same tree, so the merge commit itself is not used.
+- `hosted-table-diff` and `hosted-unit` (GitHub Actions app 15368) both concluded `success` on the second parent, the
+  promotion PR's exact head. Verify both jobs on its push to `next` before promoting the updated workflow. Until this
+  workflow reaches `main`, automatic release detection there still reads `table-diff` and `unit`.
 
 Then it calls `release.yml` on that exact commit (`github.sha` of the push): build, package and validate, and only if
 all pass the `publish` job tags, releases (draft, verify, public) and merges the launcher feed last. `publish` runs in

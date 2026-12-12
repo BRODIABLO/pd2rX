@@ -5,7 +5,7 @@
 # each glowing set gets its own entity whose model is the torso with only that set's topology group (same vertices,
 # skin and material, so its normal draw coincides with the torso's), and its own effect with that set's mask.
 # Run after `author hd` (src/hd_wrap.py). General for any multi-set unit (sets and colours below are Zhar's).
-#   ASSETKIT_M3D_MONSTER=monster.json py -3 src/glow_fx.py stage/overlay
+#   ASSETKIT_M3D_MONSTER=monster.json py -3 src/glow_fx.py stage/overlay [--models]
 import os
 import json, sys
 from pathlib import Path
@@ -21,6 +21,7 @@ GAIN = 0.85                                      # restrained (brief: restrained
 MSIZE = 1024
 
 out = Path(sys.argv[1])
+MODELS_ONLY = sys.argv[2:3] == ['--models']   # rebuild only glow_s*_lod*.model from new torso LODs (masks, effects, unit kept)
 m = common.need_monster(); name, folder = common.NAME, common.FOLDER
 tex_dir, fx_dir = common.MONSTER["vfx_textures"], common.MONSTER["vfx_particles"]
 unit_path = out / common.UNIT_JSON
@@ -32,8 +33,11 @@ model_tmpl = next(c for e in unit["entities"] if e["name"] == "entity_torso"
 src = s5_glow.source_path().read_bytes()
 report = {"source": str(s5_glow.source_path()), "rgb": RGB, "gain": GAIN, "sets": {}}
 for k, nm in SETS.items():
-    mask = np.asarray(Image.open(W / "build" / ("glow_%s.png" % nm)).convert("L").resize((MSIZE, MSIZE), Image.BILINEAR))
-    mask = np.round(mask.astype(np.float32) * (1.0 if nm == "head" else GAIN)).astype(np.uint8)   # eyes: tiny at x1, full gain
+    if MODELS_ONLY:
+        mask = np.full((1, 1), 255, np.uint8)
+    else:
+        mask = np.asarray(Image.open(W / "build" / ("glow_%s.png" % nm)).convert("L").resize((MSIZE, MSIZE), Image.BILINEAR))
+        mask = np.round(mask.astype(np.float32) * (1.0 if nm == "head" else GAIN)).astype(np.uint8)   # eyes: tiny at x1, full gain
     if (mask > 64).sum() == 0:
         continue
     # the set's own model: every LOD of the torso with set k's topology group only
@@ -50,6 +54,8 @@ for k, nm in SETS.items():
         tris.append(n)
     if not tris[0]:
         raise SystemExit("set %d has no triangles in LOD0" % k)
+    if MODELS_ONLY:
+        continue
     mask_rel = "%s/%s_glow_s%d_mask.texture" % (tex_dir, name, k)
     strip_rel = "%s/%s_glow_s%d_strip.texture" % (tex_dir, name, k)
     fx_rel = "%s/%s_glow_s%d.particles" % (fx_dir, name, k)
@@ -72,6 +78,8 @@ for k, nm in SETS.items():
         {"path": "data/" + mask_rel}, {"path": "data/" + strip_rel}]
     report["sets"][nm] = {"set": k, "lod_triangles": tris, "mask_texels_over_half": int((mask > 127).sum()),
                           "mask": mask_rel, "particles": fx_rel, **{a: b for a, b in done.items() if a != "off"}}
+if MODELS_ONLY:
+    sys.exit(print("GLOWFX models only"))
 unit_path.write_text(json.dumps(unit, separators=(",", ":")), encoding="utf-8")
 (W / "build" / "glow_fx.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
 print("GLOWFX", json.dumps(report))

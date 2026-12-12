@@ -1,5 +1,8 @@
 """The built tables the tests read (#1103): files/data once it is committed (Part 2 of #1100), else a local out/data."""
+import csv
+from functools import cache
 from pathlib import Path
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[2]
 if (ROOT / "files/data/global/excel/levels.txt").exists():
@@ -18,9 +21,27 @@ def text(rel):
 
 
 def rows(table):
-    lines = text(f"global/excel/{table}.txt").split("\n")
+    """Share read-only rows for the duration of a test run. Table order and duplicate rows are preserved."""
+    return _rows(DATA / f"global/excel/{table}.txt")
+
+
+def committed_rows(table):
+    return _rows(ROOT / "files/data/global/excel" / f"{table}.txt")
+
+
+@cache
+def _rows(path):
+    lines = path.read_text(encoding="latin-1").split("\n")
     head = lines[0].rstrip("\r").split("\t")
-    return [dict(zip(head, ln.rstrip("\r").split("\t"))) for ln in lines[1:] if ln.strip()]
+    return tuple(MappingProxyType(dict(zip(head, ln.rstrip("\r").split("\t")))) for ln in lines[1:] if ln.strip())
+
+
+@cache
+def committed_csv_rows(table, *, encoding="latin-1", quoting=csv.QUOTE_MINIMAL):
+    """Committed Excel rows for checks that need DictReader's short-row handling."""
+    path = ROOT / "files/data/global/excel" / f"{table}.txt"
+    with path.open(encoding=encoding, newline="") as stream:
+        return tuple(MappingProxyType(row) for row in csv.DictReader(stream, delimiter="\t", quoting=quoting))
 
 
 def table(text: str, key: str | None = None):

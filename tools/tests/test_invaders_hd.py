@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import pd2_invaders_hd as gen  # noqa: E402
+from reference_data import digest, json_digest, load, python_digest  # noqa: E402
 
 HD = ROOT / "files/data/hd/character"
 
@@ -15,15 +16,20 @@ def unit(cls):
     return json.loads((HD / f"enemy/invader{cls}.json").read_text("utf-8"))
 
 
-def d2r():
-    try:
-        sys.path.insert(0, str(__import__("pd2_table").toolkit(ROOT)))
-        from modkit import base
-        b = base.Base()
-        b.text("data/hd/character/enemy/dopplezon.json")
-    except (ValueError, ImportError, OSError) as e:  # no toolkit, no CascLib, no game: nothing to compare with
-        raise unittest.SkipTest(f"trusted-tier: no D2R files: {e}")
-    return b
+def attachment_inputs():
+    return json_digest({mid: [row[c] for c in gen.SLOTS] for mid, row in gen.monstats2().items()})
+
+
+def reference(stock):
+    outputs, clips = {}, {}
+    rows, items = gen.monstats2(), gen.item_paths(stock)
+    for mid, (cls, basew) in gen.CLASSES.items():
+        outputs[cls] = {rel: digest(json.dumps(obj, separators=(",", ":")).encode("utf-8"))
+                        for rel, obj in gen.build(stock, cls, basew, rows[mid], items).items()}
+        machine = json.loads(stock.text(f"data/hd/character/player/{cls}/{cls}_state_machine.json"))
+        clips[cls] = sorted(json_digest(a["name"]) for a in machine["animations"])
+    return {"generator": python_digest(Path(gen.__file__)), "attachments": attachment_inputs(),
+            "outputs": outputs, "clips": clips}
 
 
 class InvaderHdTests(unittest.TestCase):
@@ -55,23 +61,24 @@ class InvaderHdTests(unittest.TestCase):
                             self.assertIn((part, tok), have)
 
     def test_output_matches_the_generator(self):
-        b = d2r()
-        rows, items = gen.monstats2(), gen.item_paths(b)
-        for mid, (cls, basew) in gen.CLASSES.items():
-            for rel, obj in gen.build(b, cls, basew, rows[mid], items).items():
+        stock = load("checks")["invaders_hd"]
+        self.assertEqual(python_digest(Path(gen.__file__)), stock["generator"], "regenerate changed Invader outputs")
+        self.assertEqual(attachment_inputs(), stock["attachments"], "regenerate changed Invader attachments")
+        for cls, files in stock["outputs"].items():
+            for rel, expected in files.items():
                 with self.subTest(cls + rel):
                     p = HD / "enemy" / (f"invader{cls}.json" if rel == "" else f"invader{cls}/{rel}")
-                    self.assertEqual(p.read_text("utf-8"), json.dumps(obj, separators=(",", ":")))
+                    self.assertEqual(digest(p.read_text("utf-8").encode("utf-8")), expected)
 
     def test_every_clip_exists_in_the_class_state_machine(self):
-        b = d2r()
+        stock = load("checks")["invaders_hd"]
         for cls, _ in gen.CLASSES.values():
             with self.subTest(cls):
-                have = {a["name"] for a in json.loads(b.text(f"data/hd/character/player/{cls}/{cls}_state_machine.json"))["animations"]}
+                have = set(stock["clips"][cls])
                 sm = json.loads((HD / f"enemy/invader{cls}/invader{cls}_state_machine.json").read_text("utf-8"))
                 for st in sm["states"]:
                     for names in st["animationBindings"].values():
-                        self.assertTrue(set(names) <= have, names)
+                        self.assertTrue({json_digest(name) for name in names} <= have, names)
                     if st["modeId"] in gen.MODES:
                         self.assertTrue(st["animationBindings"], st["name"])
 

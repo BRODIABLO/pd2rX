@@ -6,6 +6,14 @@
 cmake_minimum_required(VERSION 3.29)
 project(pd2_resurrected_plugins LANGUAGES C CXX RC)
 
+if(MSVC AND DEFINED ENV{PD2R_MSVC_MP})
+	if(NOT "$ENV{PD2R_MSVC_MP}" MATCHES "^[1-4]$")
+		message(FATAL_ERROR "PD2R_MSVC_MP must be between 1 and 4")
+	endif()
+	# Apply before declaring targets so the plugins, native checks and SQLite all inherit the compiler limit.
+	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP$ENV{PD2R_MSVC_MP}>)
+endif()
+
 function(core_options target)
 	if(MSVC)
 		target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /EHsc /utf-8>)

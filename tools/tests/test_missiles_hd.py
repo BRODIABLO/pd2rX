@@ -5,16 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from data_tables import ROOT, table
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_missiles_hd as H  # noqa: E402
-from pd2_table import Table  # noqa: E402
-
-
-def table(text: str) -> Table:
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "t.txt"
-        p.write_bytes(text.replace("|", "\t").encode("latin-1"))
-        return Table(p)
+from pd2_table import Table, excel  # noqa: E402
 
 
 D2R = "Missile|CelFile\r\nthrowaxe|MissileHandAxe\r\nancient throwing axe|MissileHandAxe\r\nbighead1|BigHead\r\n" \
@@ -73,6 +68,59 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(list(written)[:len(MODELS)], list(MODELS))  # D2R's entries first, dependencies leading
         self.assertEqual(written["splitthrowaxe"], "missile_hand_axe")
         self.assertEqual(len(written), len(MODELS) + 7)
+
+
+CLASSIC_CELS = set("""bigheadredlightningmissile bonefingers electricnova_red firenova greenbonespeartrail holylight001 infernotrail
+iskatu_hurricane_rocks1 iskatu_hurricane_rocks2 iskatubliz iskatublizimpact iskatulighningmissile iskatumagicorb mslcpl
+mslcpm mslcps msllpl msllpm msllps necrofiremedium necrofiresmall necrofissurecrack necrofissuresmoke volcano_rock_white
+zhararmageddonfire zhararmageddonrock zharbolt zharexplode""".split())
+
+
+class CommittedMissileModels(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        data = ROOT / "files/data"
+        cls.models = json.loads((data / H.HD).read_text("utf-8-sig"))
+        cls.missiles = Table(excel(data) / "missiles.txt")
+        cls.names = {row[0] for row in cls.missiles.rows if row[0]}
+
+    def test_every_listed_missile_has_hd_model(self):
+        # #1588: validate both case spellings for every row using these classic DCCs.
+        column = self.missiles.header.index("CelFile")
+        seen = set()
+        for row in self.missiles.rows:
+            if row[0] and (cel := H.cel(row, column)) in CLASSIC_CELS:
+                seen.add(cel)
+                for key in {H.hd_key(row[0]), H.hd_key(row[0], lower=False)}:
+                    self.assertIn(key, self.models, row[0])
+        self.assertEqual(seen, CLASSIC_CELS)
+
+    def test_parents_of_empty_hd_trails_have_a_model(self):
+        # #2261: bone_spear_trail has no VFX. Its parents need their own models to draw in HD.
+        empty = "bone_spear_trail"
+        columns = [self.missiles.header.index(f"CltSubMissile{i}") for i in (1, 2, 3)]
+        parents = {row[0] for row in self.missiles.rows if row[0] and
+                   any(self.models.get(H.hd_key(row[i])) == empty for i in columns if row[i])}
+        self.assertLessEqual({"bonespear", "serpentspear", "putriddefilerdungeonspear"}, parents)
+        for name in sorted(parents):
+            self.assertNotIn(self.models.get(H.hd_key(name), "null"), ("null", empty), name)
+
+    def test_throw_fixture_missiles_have_hd_models(self):
+        fixtures = {
+            "split-throw": {"splitthrowaxe": "throwaxe", "splitthrowaxereturn": "throwaxe"},
+            "double-throw": {"doublethrowaxe": "throwaxe", "doublethrowknife": "throwknife", "doublethrowjav": "javelin"},
+        }
+        for name, expected in fixtures.items():
+            with self.subTest(fixture=name):
+                patch = ROOT / "tests/game/fixtures" / name / "patches" / f"010-{name}.json"
+                ops = json.loads(patch.read_text(encoding="utf-8"))["ops"]
+                self.assertEqual({op["key"] for op in ops if op["op"] == "clone_row" and op["table"] == "missiles"},
+                                 expected.keys())
+                self.assertEqual({op["missile"]: op["like"] for op in ops if op["op"] == "missile_hd"}, expected)
+                for row, donor in expected.items():
+                    self.assertIn(row, self.names)
+                    self.assertNotIn(self.models[donor], ("", "null"), donor)
+                    self.assertEqual(self.models[row], self.models[donor], row)
 
 
 if __name__ == "__main__":

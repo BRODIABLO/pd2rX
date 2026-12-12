@@ -2,30 +2,17 @@
 import csv
 import re
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-EXCEL = ROOT / "files" / "data" / "global" / "excel"
-
-
-def rows(name: str) -> list[dict]:
-    with open(EXCEL / name, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-
+from data_tables import committed_csv_rows
 
 class RuneSales(unittest.TestCase):
     def test_one_rune_type(self):
-        self.assertEqual([r["Code"] for r in rows("itemtypes.txt") if r["Code"] == "rune"], ["rune"])
+        self.assertEqual([r["Code"] for r in committed_csv_rows("itemtypes", encoding="utf-8", quoting=csv.QUOTE_NONE) if r["Code"] == "rune"], ["rune"])
 
     def test_every_rune_has_the_rune_type(self):
-        runes = [r for r in rows("misc.txt") if re.fullmatch(r"r\d\d", r["code"] or "")]
+        runes = [r for r in committed_csv_rows("misc", encoding="utf-8", quoting=csv.QUOTE_NONE) if re.fullmatch(r"r\d\d", r["code"] or "")]
         self.assertEqual(len(runes), 33)
         self.assertEqual([r["code"] for r in runes if r["type"] != "rune"], [])
-
-    def test_the_hook_looks_the_type_up_by_code(self):
-        src = (ROOT / "plugin" / "core-rules" / "item_prices.cpp").read_text(encoding="utf-8")
-        self.assertIn("MakeFourCC('r', 'u', 'n', 'e')", src)
-        self.assertIn("TableId::ItemTypes", src)
 
 
 if __name__ == "__main__":

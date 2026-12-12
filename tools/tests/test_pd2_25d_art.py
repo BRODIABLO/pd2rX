@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_25d_art as A  # noqa: E402
 import pd2_25d_install as I  # noqa: E402
 from pd2_art_register import tile_sha  # noqa: E402
+from reference_data import digest, json_digest, load  # noqa: E402
 
 ACT1_MAPS = {"tristmap", "tristmapv2", "tristmapv3", "skovosstrongholdv1", "skovosstrongholdv2", "library", "library_v2", "library_v3",
              "royalcrypts", "royalcryptsv2", "royalcryptsv3", "monastery"}
@@ -290,21 +292,37 @@ class BleedTests(unittest.TestCase):
             self.assertEqual(I.code_used(tool)[key], old, key)
 
 
+def provenance_groups():
+    groups = defaultdict(list)
+    for tile, row in sorted(A.rows().items()):
+        groups[row["provenance"]].append(tile)
+    return groups
+
+
+def art_reference(store):
+    objects = store / "objects" / "sha256"
+    out = {}
+    for p, tiles in sorted(provenance_groups().items()):
+        blob = (objects / p[:2] / p).read_bytes()
+        if digest(blob) != p:
+            raise ValueError(f"art provenance checksum mismatch: {p}")
+        prov = json.loads(blob)
+        by_tile = {e["tile_sha256"]: e for e in prov["entries"]}
+        bad = [tile for tile in tiles if not by_tile[tile]["atlas"].endswith("_floor")
+               and prov.get("keep_rim") not in (True, "not floor")]
+        out[p] = [json_digest(tiles), bad]
+    return out
+
+
 class KeepRimTests(unittest.TestCase):
     def test_every_piece_row_was_registered_with_keep_rim(self):   # #3018: rimless pieces show lines at their joins
-        objects = A.store_root() / "objects" / "sha256"
-        if not objects.is_dir():
-            self.skipTest(f"no art store at {objects} (the owner's runner has one)")
-        provs, bad = {}, []
-        for tile, row in json.loads(A.MANIFEST.read_text("utf-8"))["tiles"].items():
-            p = row["provenance"]
-            if p not in provs:
-                provs[p] = json.loads((objects / p[:2] / p).read_text("utf-8"))
-            prov = provs[p]
-            entry = next(e for e in prov["entries"] if e["tile_sha256"] == tile)
-            if not entry["atlas"].endswith("_floor") and prov.get("keep_rim") not in (True, "not floor"):
-                bad.append(f"{tile[:12]} {entry['atlas']}/{entry['tile']} ({prov['sheet']})")
-        self.assertEqual(bad, [], f"{len(bad)} piece rows registered without keep_rim: register their sheets again")
+        groups, reference = provenance_groups(), load("art")
+        self.assertEqual(groups.keys(), reference.keys(), "regenerate reference for changed art provenance")
+        for source, tiles in groups.items():
+            with self.subTest(source=source):
+                expected, bad = reference[source]
+                self.assertEqual(json_digest(tiles), expected)
+                self.assertEqual(bad, [], "pieces registered without keep_rim")
 
 
 if __name__ == "__main__":

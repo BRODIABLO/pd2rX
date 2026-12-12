@@ -70,6 +70,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-toolkit (`knowledge/`, `docs/`), for example its `knowledge/d2rloader-capabilities.md`.
 
 - [process/modkit-validation.md](process/modkit-validation.md) — modkit validation errors
+- [process/upstream-reference-fixtures.md](process/upstream-reference-fixtures.md) — offline parity, stock validation and fixture refresh
 - [process/release-rehearsal.md](process/release-rehearsal.md) — Release rehearsal: install, upgrade, roll back (#966)
 - [process/maintainer-release.md](process/maintainer-release.md) — Maintainer build, import and release
 - [process/art-generation.md](process/art-generation.md) — Map remaster: Codex generation runbook (#2922)

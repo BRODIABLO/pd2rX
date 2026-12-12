@@ -6,8 +6,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_25d_automap as A  # noqa: E402
+from reference_data import json_digest, load  # noqa: E402
 
 HEAD = "LevelName\tTileName\tStyle\tStartSequence\tEndSequence\t*Type1\tCel1\t*Type2\tCel2\t*Type3\tCel3\t*Type4\tCel4"
+
+
+def tile_files(path):
+    return {(r.get("Name", ""), v.strip().replace("\\", "/").lower()) for r in A.table(path)
+            for k, v in r.items() if k.startswith("File ") and v.strip() not in ("", "0")}
+
+
+def reference(stock):
+    paths = {f for _name, f in tile_files(stock.path("data/global/excel/lvltypes.txt"))}
+    # PD2 type 43 lists these extra paths, outside the stock table (#2370).
+    for path in ("act1/outdoors/blank.dt1", "act2/palace/wall.dt1"):
+        if not stock.exists("data/global/tiles/" + path):
+            raise ValueError(f"stock CASC lacks the pinned tile {path}")
+        paths.add(path)
+    return sorted(json_digest(path) for path in paths)
 
 
 def automap(*rows):
@@ -166,20 +182,12 @@ class CommittedTableTests(unittest.TestCase):
         self.assertEqual(A.duplicate_rows(rows) + A.bad_cels(rows), [])
 
     def test_every_lvltypes_dt1_ships_or_is_d2rs(self):
-        import pd2_table
-        stock_table = pd2_table.D2R_DATA / "global/excel/lvltypes.txt"
-        if not stock_table.is_file():
-            self.skipTest(f"trusted-tier: no D2R tables at {stock_table}")
+        stock = set(load("checks")["pd2_25d_automap"])
         tiles = ROOT / "files/data/global/tiles"
         shipped = {q.relative_to(tiles).as_posix().lower() for q in tiles.rglob("*.dt1")} if tiles.is_dir() else set()
 
-        def files(path):
-            return {(r.get("Name", ""), v.strip().replace("\\", "/").lower()) for r in A.table(path)
-                    for k, v in r.items() if k.startswith("File ") and v.strip() not in ("", "0")}
-        # D2R ships these (CASC filelist) though its own lvltypes names neither; PD2 type 43 lists them (#2370)
-        stock = {f for _n, f in files(stock_table)} | {"act1/outdoors/blank.dt1", "act2/palace/wall.dt1"}
-        missing = sorted(f"{n}: {f}" for n, f in files(ROOT / "files/data/global/excel/lvltypes.txt")
-                         if f not in stock and f not in shipped)
+        missing = sorted(f"{n}: {f}" for n, f in tile_files(ROOT / "files/data/global/excel/lvltypes.txt")
+                         if json_digest(f) not in stock and f not in shipped)
         self.assertEqual(missing, [], "a lvltypes DT1 that neither ships nor is D2R's crashes the game at start")
 
 

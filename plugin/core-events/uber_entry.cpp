@@ -2,6 +2,7 @@
 // entry's area rules (heal, pets, buffs), the grey re-entry portals, the boss rooms kept and the uber levels' missing
 // waypoints. The ubers lane's (docs/features/uber-bosses.md); map_open.cpp keeps the item spell hooks and calls these.
 #include "uber_entry.h"
+#include "maps/native_dungeon.h"
 
 #include "ai_hooks.h"
 #include "arena_spots.h"
@@ -193,6 +194,10 @@ auto KeepBossRoom(void* act, void* room) noexcept -> int32_t {
 	using namespace d2r::rva;
 	for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(RoomFirstUnit)(room); unit != nullptr;
 	     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(NextUnitInRoom)(unit)) {
+		// Keep the stored boss and closed blockers available when the players leave their rooms.
+		if (native_dungeon::KeepsRoom(unit, room)) {
+			return 0;
+		}
 		// also an Outer Void boss (state `mapevent`): PD2 puts its list back when its room comes back (0x10371520 keeps
 		// the state in D2Game's monster store, 0x10371590 remakes the list); keeping the room keeps the list
 		if (At<int32_t>(unit, UnitType) == UnitMonster &&

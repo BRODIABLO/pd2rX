@@ -1,15 +1,10 @@
 name: hosted
 
-# Hosted tier (#2524, docs/agents/ci-tiers.md): the toolkit's reusable hosted-mod.yml on clean GitHub-hosted runners, with
-# no game data, no secrets and no self-hosted runner. Tool tests on synthetic fixtures (Ubuntu and Windows; tests that need
-# game data skip with a "trusted-tier:" reason), ruff, and the plugin build with its ctest checks. Its checks are named
-# hosted-* and never prove game-data parity: table-diff (gate.yml) and unit (tests.yml) stay the required checks.
-# It runs on every pull request, fork PRs included (#2525): this is the tier a fork PR's own code may run on. In a fork's
-# own Actions, dispatch it by hand. Required only once the ruleset proposal in docs/agents/fork-validation.md is applied.
-# The uses: ref is a toolkit commit that has hosted-mod.yml (toolkit #366); the jobs check the toolkit out at toolkit.version.
-# Bump the two together: toolkit.version must stay an ancestor of the uses: SHA (tools/tests/test_hosted_workflow.py).
+# Required pull-request checks on next (#3248).
 on:
   pull_request:
+  push:
+    branches: [main, next]
   workflow_dispatch:
 
 concurrency:
@@ -19,34 +14,124 @@ concurrency:
 permissions:
   contents: read
 
-jobs:
-  hosted:
-    uses: synpoox/d2rAI-toolkit/.github/workflows/hosted-mod.yml@37cf7061eefb4e284dc793c20dd676ad2db30d57
-    with:
-      test-dir: tools/tests
-      requirements: numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
-      ruff-version: 0.17.5
-      plugin-dir: plugin
+defaults:
+  run:
+    shell: bash
 
-  # The toolkit's privacy and machine-path scan (#2529; check_public --portability, toolkit #351), which hosted-mod.yml
-  # does not run: user-profile paths, fixed drives and game installs in scripts and config fail it. Narrow exceptions:
-  # check_public.allow. No private terms file here, so only the generic checks run (local runs add the terms).
-  hosted-portability:
-    name: hosted-portability (no game data)
+env:
+  D2R_TOOLKIT: ${{ github.workspace }}/.d2r-toolkit
+  D2R_TOOLKIT_STRICT: '1'
+
+jobs:
+  hosted-table-diff:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+      - &checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
         with:
+          fetch-depth: 2
           persist-credentials: false
-      - name: Toolkit pin
+      - &toolkit-pin
+        name: Toolkit pin
         id: pin
-        run: echo "ref=$(tr -d '\r\357\273\277' < toolkit.version | grep -vE '^[[:space:]]*(#|$)' | head -1 | tr -d ' \t')" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        run: |
+          ref=$(tr -d '\r\357\273\277' < toolkit.version |
+            sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d' | sed -n '1p')
+          [[ "$ref" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "::error::toolkit.version must contain a full commit SHA"; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - &toolkit-checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
         with:
           repository: synpoox/d2rAI-toolkit
           ref: ${{ steps.pin.outputs.ref }}
           path: .d2r-toolkit
           persist-credentials: false
+      - &python-setup
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.13'
       - name: Portability scan
-        run: python3 .d2r-toolkit/tools/check_public.py --root . --portability --no-history
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/hosted_portability.py
+      - name: Verify reference fixtures
+        run: python tools/upstream_reference.py verify
+      - name: Validate tables
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # A verified, nonempty docs-only PR is an explicit success. A rename lists both paths.
+          # Ambiguous changes and non-PR events run both validators.
+          if [[ "$EVENT" == pull_request && -n "$BASE_SHA" && -n "$HEAD_SHA" ]] &&
+             [[ "$(git show -s --format=%P HEAD)" == "$BASE_SHA $HEAD_SHA" ]] &&
+             changed=$(git diff --no-renames --name-only HEAD^1 HEAD) &&
+             [[ -n "$changed" ]] &&
+             git diff --quiet --no-renames HEAD^1 HEAD -- \
+               ':(exclude,icase)*.md' ':(exclude,icase)docs/' ':(exclude,icase)changelog.d/' &&
+             git diff --quiet --no-renames HEAD^1 HEAD -- \
+               ':(icase)docs/deviations.md' ':(icase)docs/deviations/'; then
+            echo "Verified docs-only PR. Fixture and portability checks passed."
+          else
+            python tools/hosted_parity.py
+            python tools/pd2_validate.py
+          fi
+
+  hosted-python:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - *checkout
+      - *toolkit-pin
+      - *toolkit-checkout
+      - *python-setup
+      - name: Python packages
+        run: python -m pip install --quiet --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5
+      - name: Tool tests
+        run: python tools/hosted_unit.py
+      - name: Ruff
+        run: python -m ruff check tools
+
+  hosted-native:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      PD2R_MSVC_MP: '2'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /plugin/
+            /toolkit.version
+            /tools/check_plugin_repro.py
+      - *toolkit-pin
+      - *toolkit-checkout
+      - *python-setup
+      - name: PluginSDK
+        run: git -C "$D2R_TOOLKIT" submodule update --init --depth 1 third_party/PluginSDK
+      - name: Build plugins and run CTest
+        shell: pwsh
+        run: ./plugin/build.ps1 -Tests
+
+  hosted-unit:
+    runs-on: ubuntu-latest
+    needs: [hosted-python, hosted-native]
+    if: always()
+    steps:
+      - name: Require Python and native checks to succeed
+        env:
+          PYTHON_RESULT: ${{ needs.hosted-python.result }}
+          NATIVE_RESULT: ${{ needs.hosted-native.result }}
+        run: |
+          if [[ "$PYTHON_RESULT" != success || "$NATIVE_RESULT" != success ]]; then
+            echo "::error::hosted-python=${PYTHON_RESULT:-missing}, hosted-native=${NATIVE_RESULT:-missing}"
+            exit 1
+          fi

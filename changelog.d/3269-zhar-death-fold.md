@@ -1,0 +1,1 @@
+- Zhar the Mad now falls forward in his death instead of folding inward like paper. (#3269)

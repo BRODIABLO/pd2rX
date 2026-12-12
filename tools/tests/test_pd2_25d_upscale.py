@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_25d_stage as S  # noqa: E402
+from stage_fixtures import LOCAL_INPUTS, diablo_map_args, output_hashes  # noqa: E402
 import pd2_25d_upscale as U  # noqa: E402
 
 FLOOR = (0, 0, 160, 79)     # x, y, w, h in the fixture atlas
@@ -275,7 +276,7 @@ class AtlasTextureTests(unittest.TestCase):
             self.assertIn("fall back to 1x", S.atlas_textures(root / "out", root / "albedo", root / "export")["problems"][0])
 
 
-LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT", "PD2R_ESRGAN")
+LOCAL = (*LOCAL_INPUTS, "PD2R_ESRGAN")
 
 
 @unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "trusted-tier: set " + ", ".join(LOCAL) + " to the local inputs")
@@ -284,27 +285,13 @@ class DeterministicUpscaleTests(unittest.TestCase):
     warm run from the first cache gives the same atlases without upscaling."""
 
     def build(self, out, extra):
-        s14, d2r = Path(os.environ["PD2R_S14"]), Path(os.environ["PD2R_D2R_EXTRACT"])
-        dt1 = [f"act4/{p}.dt1" for p in ("fort/plaza", "fort/interior", "fort/exterior", "fort/foregate", "mesa/floor",
-                                          "mesa/inv_wall", "mesa/stairs")]
-        repo = Path(__file__).resolve().parents[2]
-        argv = ["build", "--mxl", os.environ["PD2R_MXL"],
-                "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
-                *[x for r in dt1 for x in ("--dt1", f"{r}={d2r / 'data/global/tiles' / r}")],
-                "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
-                "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
-                "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
-                "--out", str(out), *extra]
-        self.assertEqual(S.main(argv), 0)
+        self.assertEqual(S.main(diablo_map_args(out) + extra), 0)
 
     def upscale(self, exp, cache, out):
         U.atlas(argparse.Namespace(mxl=os.environ["PD2R_MXL"], esrgan=os.environ["PD2R_ESRGAN"], export=exp,
                                    cache=cache, out=out))
 
     def test_two_cold_4x_builds_match_and_the_warm_cache_agrees(self):
-        def files(d):
-            return {p.relative_to(d).as_posix(): S.sha(p) for p in sorted(Path(d).rglob("*")) if p.is_file()}
-
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             self.build(t / "1x", ["--export", str(t / "export")])
@@ -312,10 +299,10 @@ class DeterministicUpscaleTests(unittest.TestCase):
             for n in (1, 2):
                 self.upscale(t / "export", t / f"cache{n}", t / f"up{n}")
                 self.build(t / f"4x{n}", ["--albedo", str(t / f"up{n}")])
-                runs.append((files(t / f"up{n}"), files(t / f"4x{n}")))
+                runs.append((output_hashes(t / f"up{n}"), output_hashes(t / f"4x{n}")))
             self.assertEqual(runs[0], runs[1])
             self.upscale(t / "export", t / "cache1", t / "warm")
-            self.assertEqual(files(t / "warm"), runs[0][0])
+            self.assertEqual(output_hashes(t / "warm"), runs[0][0])
             manifest = json.loads((t / "4x1/manifest.json").read_text("utf-8"))
             self.assertEqual(manifest["audit"]["albedo"], {"atlases": 3, "scale": [4]})
             one = json.loads((t / "1x/manifest.json").read_text("utf-8"))["outputs"]

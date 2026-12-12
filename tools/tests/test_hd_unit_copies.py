@@ -1,5 +1,4 @@
-"""The HD unit and state-machine copies of D2R's diablo match D2R's originals, bar the intended edits (#1228).
-Skips when no D2R install (or toolkit) is readable here."""
+"""The HD unit and state-machine copies of D2R's diablo match D2R's originals, bar the intended edits (#1228)."""
 import json
 import sys
 import unittest
@@ -7,6 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+from reference_data import digest, json_digest, load  # noqa: E402
+
 ENEMY = "data/hd/character/enemy/"
 
 # lucion is no copy since its authored art (#570)
@@ -18,53 +19,42 @@ COPIES = {
 }
 
 
-def d2r():
-    try:
-        sys.path.insert(0, str(__import__("pd2_table").toolkit(ROOT)))
-        from modkit import base
-        b = base.Base()
-        b.text(ENEMY + "diablo.json")
-    except (ValueError, ImportError, OSError) as e:  # no toolkit, no CascLib, no game: nothing to compare with
-        raise unittest.SkipTest(f"trusted-tier: no D2R files: {e}")  # anything else (an API break) fails
-    return b
-
-
-def load(b, rel):
-    return json.loads(b.text(ENEMY + rel))
-
-
 def mine(rel):
     return json.loads((ROOT / "files/data/hd/character/enemy" / rel).read_text("utf-8-sig"))
 
 
+def state_digest(sm, edits, added):
+    return {
+        "properties": json_digest({k: v for k, v in sm.items() if k not in ("states", "transitions")}),
+        "states": {str(s["stateId"]): json_digest({k: v for k, v in s.items() if k not in edits.get(s["stateId"], ())})
+                   for s in sm["states"] if s["stateId"] not in added},
+        "transitions": {str(g["from"]): json_digest({**g, "settings": [i for i in g["settings"] if i["to"] not in added]})
+                        for g in sm["transitions"] if g["from"] not in added},
+    }
+
+
+def reference(stock):
+    out = {}
+    for name, (orig, sm_o, sm_c, edits, added) in COPIES.items():
+        unit = json.loads(stock.text(ENEMY + orig + ".json"))
+        sm = json.loads(stock.text(ENEMY + sm_o))
+        out[name] = {"unit": digest(json.dumps(unit).replace(ENEMY + sm_o, ENEMY + sm_c).encode("utf-8")),
+                     "machine": state_digest(sm, edits, added)}
+    return out
+
+
 class HdUnitCopyTests(unittest.TestCase):
     def test_units_differ_only_in_the_state_machine_path(self):
-        b = d2r()
-        for name, (orig, sm_o, sm_c, _, _) in COPIES.items():
+        stock = load("checks")["hd_unit_copies"]
+        for name in COPIES:
             with self.subTest(name):
-                want = json.dumps(load(b, orig + ".json")).replace(ENEMY + sm_o, ENEMY + sm_c)
-                self.assertEqual(json.dumps(mine(name + ".json")), want)
+                self.assertEqual(digest(json.dumps(mine(name + ".json")).encode("utf-8")), stock[name]["unit"])
 
     def test_state_machines_differ_only_in_the_intended_edits(self):
-        b = d2r()
-        for name, (_, sm_o, sm_c, edits, added) in COPIES.items():
+        stock = load("checks")["hd_unit_copies"]
+        for name, (_, _, sm_c, edits, added) in COPIES.items():
             with self.subTest(name):
-                a, c = load(b, sm_o), mine(sm_c)
-                self.assertEqual({k: v for k, v in c.items() if k not in ("states", "transitions")},
-                                 {k: v for k, v in a.items() if k not in ("states", "transitions")})
-                states = {s["stateId"]: s for s in c["states"]}
-                self.assertEqual(set(states) - set(added), {s["stateId"] for s in a["states"]})
-                for s in a["states"]:
-                    got, ok = states[s["stateId"]], edits.get(s["stateId"], set())
-                    self.assertEqual({k: v for k, v in got.items() if k not in ok}, {k: v for k, v in s.items() if k not in ok},
-                                     f"state {s['stateId']} drifted")
-                groups = {g["from"]: g for g in c["transitions"]}
-                self.assertEqual(set(groups) - added, {g["from"] for g in a["transitions"]})
-                for g in a["transitions"]:
-                    kept = [i for i in groups[g["from"]]["settings"] if i["to"] not in added]
-                    self.assertEqual(kept, g["settings"], f"transitions from {g['from']} drifted")
-                    self.assertEqual({k: v for k, v in groups[g["from"]].items() if k != "settings"},
-                                     {k: v for k, v in g.items() if k != "settings"})
+                self.assertEqual(state_digest(mine(sm_c), edits, added), stock[name]["machine"])
 
 
 if __name__ == "__main__":

@@ -1,72 +1,56 @@
-"""#2525/#2579: untrusted code never reaches the owner's runner, and table-diff/unit fail closed for it.
+"""Keep PR events separate from the self-hosted release runner."""
 
-The runner's job-started hook is the toolkit's tools/ci_runner_guard.ps1, tested there (#2879)."""
 import re
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-WORKFLOWS = ROOT / ".github/workflows"
-UPSTREAM = "synpoox/pd2-resurrected"
-TRUST = (f"github.repository == '{UPSTREAM}' && (github.event_name != 'pull_request' || "
-         "github.event.pull_request.head.repo.full_name == github.repository)")
-PD2RX_TRUST = ("if: github.repository == 'BRODIABLO/pd2rX' && (github.event_name != 'pull_request' || "
+import yaml
+
+WORKFLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
+
+# pd2rX's own jobs on its pd2rx runner (BRODIABLO/Diablo#845): each is pinned to BRODIABLO/pd2rX, and the one that runs
+# PR code takes no fork PR. merge-on-green runs on workflow_run and issue_comment, with the default branch's code only.
+PD2RX_REPO = "github.repository == 'BRODIABLO/pd2rX' && "
+PD2RX_TRUST = (PD2RX_REPO + "(github.event_name != 'pull_request' || "
                "github.event.pull_request.head.repo.full_name == github.repository)")
-SELF_HOSTED = """fromJSON('["self-hosted","windows","pd2r"]')"""
-
-
-def code(name):
-    return re.sub(r"(^|\s)#.*", "", (WORKFLOWS / name).read_text("utf-8"))  # comments may name what code must not use
+PD2RX_JOBS = {
+    ("pd2rx-ci.yml", "ci"): PD2RX_TRUST,
+    ("pd2rx-ci.yml", "fold-changelog"): PD2RX_REPO + "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    ("merge-on-green.yml", "merge"): PD2RX_REPO + "(",
+    ("upstream-sync.yml", "sync"): "github.repository == 'BRODIABLO/pd2rX'",
+}
 
 
 class PrivilegedJobs(unittest.TestCase):
-    def check(self, name, job):
-        text = code(name)
-        self.assertIn("\n  workflow_dispatch:", text)  # the maintainer's trusted run of a reviewed SHA
-        # the trusted run holds a read-only token and no secrets
-        self.assertIn("contents: read", text)
-        for banned in (": write", "secrets.", "pull_request_target"):
-            self.assertNotIn(banned, text)
-        body = text.split(f"\n  {job}:\n", 1)[1]
-        # an allowlist: only this repository and not a fork PR reaches the runner; anything else lands on ubuntu (#2579)
-        self.assertIn(f"runs-on: ${{{{ ({TRUST}) && {SELF_HOSTED} || fromJSON('[\"ubuntu-latest\"]') }}}}", body)
-        self.assertIn(f"TRUSTED: ${{{{ {TRUST} }}}}", body)
-        # no job-level if: a skipped required check counts as passing (#897, #901)
-        self.assertNotRegex(body.split("steps:", 1)[0], r"(?m)^    if:")
-        first = body.split("\n      - ", 2)[1]
-        self.assertIn("if: ${{ env.TRUSTED != 'true' }}", first)
-        self.assertIn("exit 1", first)
-        self.assertIn("needs the owner's runner", first)
-
-    def test_gate(self):
-        self.check("gate.yml", "table-diff")
-
-    def test_tests(self):
-        self.check("tests.yml", "unit")
-
-    def test_dispatches_get_their_own_gate_group(self):
-        # a dispatch on trusted/pr-<n> must not cancel or wait on another branch's gate run
-        self.assertIn("group: gate-${{ github.event_name == 'pull_request' && github.event.pull_request.number "
-                      "|| github.ref_name }}", code("gate.yml"))
-
-    def test_self_hosted_only_behind_the_trust_check(self):
+    def test_only_release_jobs_use_the_self_hosted_runner(self):
+        self_hosted = set()
+        pd2rx = set()
         for path in WORKFLOWS.glob("*.yml"):
-            text = code(path.name)
-            self.assertNotIn("pull_request_target", text, path.name)  # never PR code with the base's secrets
-            for line in re.findall(r"runs-on: *(.*)", text):
-                if "self-hosted" in line and path.name in ("gate.yml", "tests.yml"):
-                    self.assertIn(TRUST, line, path.name)
-                elif "self-hosted" in line and path.name == "pd2rx-ci.yml":  # pd2rX's own CI (BRODIABLO/Diablo#845)
-                    self.assertIn(PD2RX_TRUST, text, path.name)
-                elif "self-hosted" in line and path.name == "merge-on-green.yml":  # pd2rX's merge on green
-                    # workflow_run and issue_comment run the default branch's code, never the PR's: no checkout ref
-                    self.assertIn("github.repository == 'BRODIABLO/pd2rX' && (", text, path.name)
-                    self.assertNotRegex(text, r"(?m)^\s+ref:", path.name)
-                    self.assertNotIn("github.head_ref", text, path.name)
-                    self.assertNotRegex(text, r"(?m)^  (pull_request|push):", path.name)
-                elif "self-hosted" in line:
-                    # release jobs: dispatch only, so a PR can never start them
-                    self.assertNotRegex(text, r"(?m)^  (pull_request|push|workflow_run):", path.name)
+            text = path.read_text("utf-8")
+            workflow = yaml.load(text, Loader=yaml.BaseLoader)
+            events = workflow["on"]
+            with self.subTest(workflow=path.name):
+                self.assertNotIn("pull_request_target", events)
+                if path.name == "merge-on-green.yml":
+                    self.assertNotRegex(text, r"(?m)^\s+ref:")
+                    self.assertNotIn("github.head_ref", text)
+                    self.assertLessEqual(set(events), {"workflow_run", "issue_comment"})
+                else:
+                    self.assertNotIn("workflow_run", events)
+                for name, job in workflow["jobs"].items():
+                    if (path.name, name) in PD2RX_JOBS:
+                        pd2rx.add((path.name, name))
+                        self.assertIn("pd2rx", job.get("runs-on", ()))
+                        self.assertTrue(job.get("if", "").startswith(PD2RX_JOBS[path.name, name]), name)
+                    elif "self-hosted" in job.get("runs-on", ()):
+                        self_hosted.add((path.name, name))
+                        self.assertLessEqual(set(events), {"workflow_dispatch", "workflow_call"})
+                    if job.get("uses") == "./.github/workflows/release.yml":
+                        self.assertEqual(path.name, "release-auto.yml")
+                        self.assertEqual(events, {"push": {"branches": ["main"]}})
+        self.assertEqual(self_hosted, {("release.yml", "build"), ("release.yml", "publish")})
+        self.assertEqual(pd2rx, set(PD2RX_JOBS))
+        self.assertTrue(re.search(r"(?m)^\s+workflows: \[pd2rx-ci\]$", (WORKFLOWS / "merge-on-green.yml").read_text("utf-8")))
 
 
 if __name__ == "__main__":

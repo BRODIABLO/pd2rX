@@ -479,3 +479,55 @@ Waiting for the next review.
 - Toolkit findings: 15 `author index` skips extra models (glow layers); 16 `author_bl.py render` with a relative out dir
   writes under the drive root (`\render`), pass an absolute path; 17 `author legacy` nearest-colour quantise loses
   low-saturation hues the palette lacks (violet), a hue-aware option would remove `legacy_violet.py`.
+
+## Death fold fix (#3269, 2026-12-12)
+
+- Cause (game camera, `author_bl.py render` DT): the summoner death ends knelt on the heels and doubled over (knees
+  166-170 deg, hips flexed 144-155 deg, pelvis held 2.2 units up by grounding), and the robe skirt is skinned only to
+  hip/knee bones (pelvis and robe chains have no weights). From the midpoint the skirt folds through itself: faces
+  flipped against their bone's rigid normal grow with the knee bend from 488 (rest) to 3,375, squashed (<25% area)
+  from 101 to 1,733. Also the head snapped 124 -> 177 deg between Blender frames 80 and 85 (game f18-19).
+- Fix `src/deathfold_bl.py`, applied once to `zhar.blend`: knees buckle to <= ~50 deg, then the body topples forward
+  from u .30 with an ease-in (t^1.6), lands prone at u .80 (game f18) with the legs angled a little down, bounces 4 deg
+  and settles by u .94; pelvis pitch, spine_01 counter-pitch (torso: the clip's pitch until u .30, then the fall curve), hips and knees re-keyed;
+  head held from frame 80; dead = death's last frame. Arms, staff release and world place, timing and every other bone
+  unchanged. After: flipped max 1,296, squashed max 226.
+- Toolkit `b57ca841` (git archive), Blender 4.5.17. Regenerated: `combined.animations` (only the death and dead
+  clips differ; durations unchanged; models, textures and skeleton byte-identical), `$4trlitdthth.dcc`,
+  `$4trlitddhth.dcc` (COFs byte-identical).
+- Game check 1 (Slot3, head 300585cb) failed: the topple was back-loaded (t^2 over u .36-.76, ~20 deg and 0.9 units in
+  the last game frame) and read as a snap from a hunched pose to the long corpse; the prone skirt (a stiff bell, no
+  robe weights) held the body up so the robe looked arched. Round 2: the ease above (~12 deg, 0.5 units per frame at the
+  end), legs angled down to 80 deg, and the corpse grounded on everything above the knees, so the hem bell dips up
+  to 0.45 into the floor: robe top 2.8 -> 2.5 units. Rolling the thighs flattened the bell further but doubled the folds
+  (rejected). The bell can only go flat with robe weights or bone scale (the clip export carries no scale).
+
+### Round 3 (2026-12-12): robe weights (owner: "Hold, do robe weights")
+
+- Game check 2 (Slot3, head c25ac367) failed: the Legacy front view still went from a hunch to the long corpse in a
+  few frames, and the lying robe still looked raised and bunched (the stiff bell).
+- `src/robeweights_bl.py` (run before `deathfold_bl.py`): 8,560 skirt vertices (below z 3.9, hip/knee/ankle/ball
+  skinned, not the boots) move to the donor's 8 robe chains (robe_01..04 x FT_M, FT_L, L, BK_L, BK_M, BK_R, R, FT_R)
+  by angle about the skirt centre and height along the chain, blended from the old weights over z 3.9..3.3, top 4.
+  The chains' native summoner keys pulled the wider skirt into a thin tube, and with no keys they follow the pelvis
+  bone's odd clip pose (the skirt flips up), so every clip re-keys them rigid with the mean of the two hips (what the
+  skirt followed before): NU/A1/S1/S2 renders change by at most 0.8% of pixels; the COFs differ only in the box bottom
+  (2 px; frames, speed, events unchanged).
+- `deathfold_bl.py`: in death the chains turn toward gravity (share .15 standing, .85 lying), never nearer the floor
+  than 0.35 plus 0.25 x their height over the lowest chain (the top cloth stays over the bottom cloth); the body is
+  grounded on everything but the skirt and boots. The lying robe now spreads flat on the floor.
+- Regenerated: torso and glow models (70 skinned bones; `glow_fx.py --models` keeps masks, effects and unit JSON),
+  their `model_lod_desc.bin` records, `combined.animations` (robe tracks in every clip, death/dead poses), every
+  Legacy DCC and the four standing-mode COFs. Textures and skeleton byte-identical.
+
+### Round 4 (2026-12-12)
+
+- Round 3 applied gravity and the stack limit again at each joint. The back centre dropped from 0.80 at the
+  knee to 0.35 at the hem, below the ankle. The black shape in the HD captures lines up with the raised right
+  sleeve and its shadow. The offline renderer does not reproduce that lighting.
+- In `deathfold_bl.py` each segment now blends from its rigid hip position to a support height over u .55-.81.
+  Back centre heights are 1.40, 1.21, 0.93 and 0.88, with the sides dropping to 0.32. The wrists settle at
+  0.31 and 0.54 instead of 0.99 and 1.03. Staff release and landing times remain .09 and .40.
+- Hold the final pose from frame 95 so the last Legacy sample (22/23) reaches DD. Across all eight views the
+  largest DT-to-DD channel difference was 3/255 at 2x. All 368 standing views were compared against next.
+  NU/A1/S1/S2 exported samples match round 3 exactly. Kept their DCCs, all COFs, models and glow unchanged.

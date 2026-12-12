@@ -37,6 +37,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Ammo, throwables (throwing potions included) and tomes count as one in the Cube; arrow and bolt swaps take two quivers, and recipes that take a throwing potion now use the whole potion stack.
 - After you socket one rune or gem from a held stack, the rest now goes to its slot in your advanced stash tab, or to your inventory when that slot is full.
 - Offline weapon racks and armor stands pick their item base with a fresh random roll each time.
 - Clicking a held rune or gem stack onto a socketed item now puts one in the socket in one click; the rest goes to your inventory (the cursor or the ground when it is full). It no longer ends the game.

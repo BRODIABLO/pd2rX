@@ -71,7 +71,7 @@ The full suite (drop `-p`) is optional and never required to open a PR; CI runs 
 
 ## Docs
 
-Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not the deviation list `docs/deviations/`) get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design; a maintainer merges them.
+Edit the Markdown and open a PR. On a verified docs-only PR, `hosted-table-diff` checks portability and the reference fixtures and `hosted-unit` runs in full. Changes to the deviation list run full parity and stock validation.
 
 ## Data tables
 
@@ -81,7 +81,7 @@ Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys a
 py -3 tools/pd2_diff.py --scope P2
 ```
 
-The gate needs a PD2 install (`pd2-baseline.json`), which most contributors do not have: say so in the PR and a maintainer runs it.
+Hosted parity and stock validation use committed reference fixtures and run without a PD2 or D2R install. Run the hosted parity scope locally with `py -3 tools/pd2_diff.py --scope alpha` and stock validation with `py -3 tools/pd2_validate.py`.
 
 ## Art
 
@@ -113,15 +113,13 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 - Open an issue first (or name an existing one). The PR body opens with `Closes #<issue>` (or `Part of #<issue>`).
 - Add `changelog.d/<issue>-<slug>.md` (the issue number, not the PR number), one plain sentence under ~100 characters with no @mentions, for anything a player would notice. Never edit `CHANGELOG.md`.
 - Findings from one game check go in one PR.
-- Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally. Open the PR as soon as your targeted checks pass; CI and review run at the same time.
-- Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
+- Open the PR once your targeted local checks pass. The `next` ruleset requires `hosted-table-diff` and `hosted-unit` on GitHub-hosted runners. Both run alongside independent review. See [CI tiers](docs/agents/ci-tiers.md) for coverage.
+- Data-only changes (tables and JSON in `files/data/`) merge on review plus CI. Other code changes get a separate brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you. Say in the PR what you tested.
 
 ### Pull requests from forks
 
-- The hosted checks (`hosted / *`, `hosted-portability`) run on your PR on GitHub-hosted runners once a maintainer approves the run; every new push needs a new approval. Do not edit `.github/` or anything a workflow runs (`tools/ci_*`) unless the issue asks for it: such a PR is read in full before any run is approved.
-- `table-diff` and `unit` need the owner's self-hosted runner, which never runs fork code. On your PR they show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)). They stay red on your PR: after review and the owner's approval, a maintainer imports your exact head commit into a PR of this repository, where they run and the import merges with you credited as co-author ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)). A PR that changes code (tools, plugin, tests, scripts) is imported the same way after the owner's review of the code. Any later push needs a new review and approval.
-- PRs from forks are never closed automatically. A maintainer reviews yours; after the owner approves it, a maintainer imports it into a branch of this repository with your credit kept (a co-author line), and the import goes through the normal checks. A new push needs a new review and approval ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)).
-- In your own fork's Actions, `table-diff` and `unit` stop at once with the same message ([#2579](https://github.com/synpoox/pd2-resurrected/issues/2579)); dispatch the `hosted` workflow there to check a branch before you open the PR.
+- `hosted-table-diff` and `hosted-unit` run on your PR once a maintainer approves the workflow run. The maintainer reads changes to workflows and the files they run before approval. A new push requires review of the new head and any new GitHub approval. You can dispatch `hosted` from your fork to check your branch before opening the PR.
+- Maintainers squash-merge independently reviewed fork PRs directly from the reviewed head, preserving your contributor credit. See [fork validation](docs/agents/fork-validation.md).
 
 ## Finding a task and getting credit
 
