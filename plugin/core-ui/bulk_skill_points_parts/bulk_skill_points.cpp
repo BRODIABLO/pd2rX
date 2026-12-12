@@ -41,6 +41,13 @@ constexpr uint8_t AllocateSkillOpcode = 0x3b;
 using SendFn = void(__fastcall*)(uint8_t opcode, uint16_t value, uint16_t extra) noexcept;
 SendFn g_send = nullptr;
 
+// D2R's IsVirtualKeyDown (key code -> bool): sub rsp,0x28 / call GetAsyncKeyState / shr eax,15 / and eax,1 / add rsp,0x28 / ret
+constexpr uint64_t IsVirtualKeyDown = 0x120a100;
+constexpr uint8_t IsVirtualKeyDownEntry[] = {0x48, 0x83, 0xec, 0x28, 0xff, 0x15, 0x86, 0x6e, 0xaa, 0x00, 0xc1,
+                                             0xe8, 0x0f, 0x83, 0xe0, 0x01, 0x48, 0x83, 0xc4, 0x28, 0xc3};
+using KeyDownFn = uint32_t(__fastcall*)(int32_t) noexcept;
+KeyDownFn g_keyDown = nullptr;
+
 struct Row {
 	uint32_t perCtrlClick;
 };
@@ -59,8 +66,22 @@ D2RL::CustomTables::TableHandle g_table = D2RL::CustomTables::InvalidHandle;
 std::atomic<uint32_t> g_perCtrlClick {DefaultPerCtrlClick};
 std::atomic<uint32_t> g_ctrlBatches {0}, g_singles {0}, g_notReady {0};
 
+// D2R's own key-state read (the plugin asked it first): the test harness holds Ctrl through it, and it is what the game
+// itself sees; the Win32 read covers a real keyboard.
+auto NativeKeyDown(int32_t virtualKey) noexcept -> bool {
+	if (g_keyDown == nullptr) {
+		return false;
+	}
+	__try {
+		return g_keyDown(virtualKey) != 0;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return false;
+	}
+}
+
 auto CtrlHeld() noexcept -> bool {
-	return (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
+	return NativeKeyDown(VK_CONTROL) || NativeKeyDown(VK_LCONTROL) || NativeKeyDown(VK_RCONTROL) ||
+	       (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
 }
 
 void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcept {
@@ -136,6 +157,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		          g_tables->registerTable(context, &table, &g_table) == D2RL::CustomTables::Result::Success &&
 		          lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) ==
 		              D2RL::Lifecycle::Result::Success;
+	}
+	if (context->CheckExpectedBytes(IsVirtualKeyDown, IsVirtualKeyDownEntry, sizeof(IsVirtualKeyDownEntry))) {
+		g_keyDown = reinterpret_cast<KeyDownFn>(context->exeBase + IsVirtualKeyDown);
 	}
 	if (!context->InstallInlineHook(SendFiveBytePacket, SendFiveBytePacketEntry, sizeof(SendFiveBytePacketEntry), HookSend,
 	                                &g_send)) {
