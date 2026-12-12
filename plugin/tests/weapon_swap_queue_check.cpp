@@ -1,11 +1,14 @@
-// Host self-check of plugin/common/weapon_swap_queue.h (BRODIABLO/Diablo#860): the upstream byte checks are kept (the pinned
-// bytes pin every address the hooks use, so the feature turns off on another game image), the busy modes follow the game's own
-// gate table, and the queue's timing rules hold.
+// Host self-check of plugin/common/weapon_swap_queue.h (BRODIABLO/Diablo#860): the two signatures match the pinned bytes and
+// every address the hooks use is read from them; the upstream byte checks are kept (the pinned bytes pin every resolved range,
+// so the feature turns off on another game image); the busy modes follow the game's own gate table; the queue's timing holds.
 #include "weapon_swap_queue.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <string>
+#include <vector>
 
 using namespace weapon_swap_queue;
 
@@ -14,17 +17,44 @@ static int g_pass = 0, g_fail = 0;
 
 namespace {
 
-const Range* Find(uint64_t rva) {
-	for (const Range& range : Ranges) {
-		if (range.rva == rva) {
-			return &range;
-		}
-	}
-	return nullptr;
-}
+// The captured 1.4.0 / 1.4.1 Loader game image's addresses, for this check only: the plugin itself has no fixed RVA.
+constexpr uint64_t CapturedSwapAction = 0x11BF00, CapturedGate = 0x14B380, CapturedModeTable = 0x14B4F8, CapturedReadUiModelBool = 0x11C860,
+                   CapturedMouseAction = 0x0FE3B0, CapturedHeldButtons = 0x08B990;
 
 uint32_t Word(const uint8_t* p) {
 	return static_cast<uint32_t>(p[0]) | static_cast<uint32_t>(p[1]) << 8 | static_cast<uint32_t>(p[2]) << 16 | static_cast<uint32_t>(p[3]) << 24;
+}
+
+// Whether `pattern` (sig.h format) matches `bytes` at `at`, every fixed byte equal.
+bool PatternMatches(const char* pattern, const uint8_t* bytes, size_t size, size_t at) {
+	size_t i = at;
+	for (const char* c = pattern; *c != '\0';) {
+		if (*c == ' ') {
+			++c;
+			continue;
+		}
+		if (i >= size) {
+			return false;
+		}
+		if (c[0] != '?') {
+			const unsigned value = static_cast<unsigned>(std::strtoul(std::string(c, 2).c_str(), nullptr, 16));
+			if (bytes[i] != value) {
+				return false;
+			}
+		}
+		c += 2;
+		++i;
+	}
+	return true;
+}
+
+// Every `??` covers a call target or a rip-relative operand: the masked bytes are exactly the ones a relink can move.
+size_t Wildcards(const char* pattern) {
+	size_t n = 0;
+	for (const char* c = pattern; *c != '\0'; ++c) {
+		n += *c == '?' ? 1 : 0;
+	}
+	return n / 2;
 }
 
 }  // namespace
@@ -50,22 +80,40 @@ int main() {
 	CHECK("the dispatcher's hook bytes (register saves) hold no call or jump",
 	      MouseActionBytes[0] == 0x48 && MouseActionBytes[5] == 0x55 && MouseActionBytes[15] == 0x57);
 
-	// The call sites the hooks filter on, read from the pinned bytes
-	const Range* action = Find(SwapActionRva);
-	const Range* held = Find(HeldButtonsRva);
-	CHECK("both ranges are found by their address", action != nullptr && held != nullptr);
-	if (action != nullptr && held != nullptr) {
-		CHECK("the Swap Weapons action calls the swap gate at 0x11BF3A, returning to 0x11BF3F",
-		      CallTarget(action->bytes, SwapActionRva, SwapGateCallRva) == SwapGateRva && SwapGateCallRva + 5 == SwapGateReturnRva);
-		CHECK("the held left button calls the mouse dispatcher at 0x8BA1A, returning to 0x8BA1F",
-		      CallTarget(held->bytes, HeldButtonsRva, HeldLeftCallRva) == MouseActionRva && HeldLeftCallRva + 5 == HeldLeftReturnRva);
-		CHECK("the held right button calls the mouse dispatcher at 0x8BAA7, returning to 0x8BAAC",
-		      CallTarget(held->bytes, HeldButtonsRva, HeldRightCallRva) == MouseActionRva && HeldRightCallRva + 5 == HeldRightReturnRva);
-		CHECK("the held left call passes kind 1 and the held right call kind 4",
-		      held->bytes[HeldLeftCallRva - HeldButtonsRva - 0x12] == 0xBA && held->bytes[HeldLeftCallRva - HeldButtonsRva - 0x11] == 1 &&
-		          held->bytes[HeldRightCallRva - HeldButtonsRva - 0x12] == 0xBA && held->bytes[HeldRightCallRva - HeldButtonsRva - 0x11] == 4);
-		CHECK("a byte that is not a call is no call target", CallTarget(action->bytes, SwapActionRva, SwapActionRva) == 0);
-	}
+	// The signatures match the pinned bytes, and the addresses read from the resolved code are the captured image's
+	CHECK("the Swap Weapons action signature covers the whole pinned action",
+	      PatternMatches(SwapActionPattern, SwapActionBytes, sizeof(SwapActionBytes), 0) && Wildcards(SwapActionPattern) == 9 * 4);
+	CHECK("the held button signature matches the pinned block 0x32 bytes in, and masks 20 operands",
+	      PatternMatches(HeldButtonsPattern, HeldButtonsBytes, sizeof(HeldButtonsBytes), HeldButtonsPatternAt) && Wildcards(HeldButtonsPattern) == 20 * 4);
+	CHECK("a signature does not match one byte off", !PatternMatches(SwapActionPattern, SwapActionBytes, sizeof(SwapActionBytes), 1));
+
+	std::vector<uint8_t> image(0x900000, 0xCC);
+	const auto place = [&image](uint64_t rva, const uint8_t* bytes, size_t size) { std::memcpy(image.data() + rva, bytes, size); };
+	place(CapturedSwapAction, SwapActionBytes, sizeof(SwapActionBytes));
+	place(CapturedGate, SwapGateBytes, sizeof(SwapGateBytes));
+	place(CapturedModeTable, SwapGateModeTable, sizeof(SwapGateModeTable));
+	place(CapturedReadUiModelBool, ReadUiModelBoolBytes, sizeof(ReadUiModelBoolBytes));
+	place(CapturedMouseAction, MouseActionBytes, sizeof(MouseActionBytes));
+	place(CapturedHeldButtons, HeldButtonsBytes, sizeof(HeldButtonsBytes));
+	Sites s;
+	CHECK("every address is read from the two anchors", Derive(image.data(), CapturedSwapAction, CapturedHeldButtons, s));
+	CHECK("the action calls the swap gate at +0x3A, so the gate hook filters on the return 0x11BF3F",
+	      s.gate == CapturedGate && s.gateCall + 5 == 0x11BF3F);
+	CHECK("the action's other callees: input manager, local context, UI model, weapon-set reader",
+	      s.inputManager == 0x144640 && s.localContext == 0x08B2D0 && s.uiModel == 0x8461C0 && s.readUiModelBool == CapturedReadUiModelBool);
+	CHECK("the gate's callees and jump table: local player, unit mode, mode table",
+	      s.localPlayer == 0x09A480 && s.unitMode == 0x34AB60 && s.modeTable == CapturedModeTable);
+	CHECK("both held buttons call the mouse dispatcher, returning to 0x8BA1F and 0x8BAAC",
+	      s.mouseAction == CapturedMouseAction && s.heldLeftCall + 5 == 0x8BA1F && s.heldRightCall + 5 == 0x8BAAC);
+	CHECK("the held left call passes kind 1 and the held right call kind 4",
+	      HeldButtonsBytes[HeldLeftCallAt - 0x12] == 0xBA && HeldButtonsBytes[HeldLeftCallAt - 0x11] == 1 &&
+	          HeldButtonsBytes[HeldRightCallAt - 0x12] == 0xBA && HeldButtonsBytes[HeldRightCallAt - 0x11] == 4);
+	CHECK("each range is checked where the anchors put it", RangeRva(s, RangeSwapGate) == CapturedGate && RangeRva(s, RangeMouseAction) == CapturedMouseAction &&
+	                                                         RangeRva(s, RangeHeldButtons) == CapturedHeldButtons);
+	CHECK("a byte that is not a call is no call target", CallTarget(SwapActionBytes, 0, 0) == 0);
+	image[CapturedHeldButtons + HeldRightCallAt + 1] ^= 1;
+	Sites moved;
+	CHECK("held buttons calling two different functions turn the feature off", !Derive(image.data(), CapturedSwapAction, CapturedHeldButtons, moved));
 
 	// The gate's own mode table: the busy modes are exactly the ones it refuses
 	CHECK("the mode table lists modes 7 to 18", sizeof(SwapGateModeTable) == 12 * 4 && SwapGateModeTableFirst == 7);

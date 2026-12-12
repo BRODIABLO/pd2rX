@@ -1,15 +1,18 @@
 // Weapon Swap Queue (BRODIABLO/Diablo#860, decided in #834), ported from CelestialRayOne's weapon-swap-queue plugin (MIT, the
 // notice is in weapon_swap_queue.h and NOTICE.md). Why native hooks: D2R's Swap Weapons action asks a gate that refuses while
-// the character is busy and drops the press; no SDK service sees or changes that. The rule, the byte tables and the timing
-// are in weapon_swap_queue.h. Two hooks: the swap gate (a press the gate refuses in a busy mode is queued, and the queue runs
-// the game's own action again when the mode allows it) and the mouse action dispatcher (a held attack button stops repeating
-// while a swap waits). Every range is checked against its bytes first: on another game image the part turns itself off and
-// logs the range that differs. pd2rX has no move-only DLL (its Move Only is the data-only Force Move skill), so the upstream
-// compat shim is not ported. The log lines "swap queued", "swap request sent" and "swap confirmed" are the check's proof.
+// the character is busy and drops the press; no SDK service sees or changes that. The rule, the signatures, the byte tables and
+// the timing are in weapon_swap_queue.h. Two hooks: the swap gate (a press the gate refuses in a busy mode is queued, and the
+// queue runs the game's own action again when the mode allows it) and the mouse action dispatcher (a held attack button stops
+// repeating while a swap waits). Both are found from two unique byte signatures (the Swap Weapons action and the held mouse
+// button calls); every other address is read from the resolved code, and every range is then checked against its bytes: on
+// another game image the part turns itself off and logs what was not found or differs. pd2rX has no move-only DLL (its Move
+// Only is the data-only Force Move skill), so the upstream compat shim is not ported. Events write no log line (hot path,
+// #2101): they count, and the core-ui status command prints the counters; a game check reads them from that reply.
 #include "weapon_swap_queue.h"
 #include "part_registry.h"
 
 #include "log.h"
+#include "sig.h"
 
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/threads.h>
@@ -56,6 +59,10 @@ struct Globals {
 	GetPointerFn getUiModel = nullptr;
 	ReadUiModelBoolFn readUiModelBool = nullptr;
 
+	uint64_t gateReturn = 0;       // the gate call's return address in the Swap Weapons action
+	uint64_t heldLeftReturn = 0;   // the held left button call's return address
+	uint64_t heldRightReturn = 0;  // the held right button call's return address
+
 	std::atomic<bool> pollScheduled {false};
 	bool firing = false;  // the queue itself is running the action
 	QueuedSwap queue;
@@ -64,7 +71,9 @@ struct Globals {
 };
 
 Globals g;
-std::atomic<uint32_t> g_queued {0}, g_sent {0}, g_confirmed {0}, g_dropped {0}, g_heldPauses {0};
+std::atomic<uint32_t> g_queued {0}, g_sent {0}, g_confirmed {0}, g_dropped {0}, g_heldPauses {0}, g_lastConfirmMs {0}, g_lastQueuedMode {0};
+std::atomic<const char*> g_lastDrop {"none"};
+std::atomic<bool> g_scheduleFailLogged {false};
 
 auto ReadHeldInput(void* inputManager, uint32_t localContext) noexcept -> int32_t {
 	if (inputManager == nullptr || localContext >= MaxLocalContexts) {
@@ -100,13 +109,15 @@ void SchedulePoll() noexcept {
 	if (g.threads->runOnUiThread(g.ctx, PollQueuedSwap, nullptr) != D2RL::Threads::Result::Success) {
 		g.pollScheduled.store(false);
 		Clear();
-		plog::Error("weapon swap queue: could not schedule the per-frame check; queued swap dropped");
+		if (!g_scheduleFailLogged.exchange(true)) {
+			plog::Error("weapon swap queue: could not schedule the per-frame check; queued swap dropped");
+		}
 	}
 }
 
 void Drop(const char* reason) noexcept {
 	g_dropped.fetch_add(1, std::memory_order_relaxed);
-	plog::Info("weapon swap queue: swap dropped: %s", reason);
+	g_lastDrop.store(reason, std::memory_order_relaxed);
 	Clear();
 }
 
@@ -140,14 +151,12 @@ auto ServiceQueue() noexcept -> bool {
 	}
 	if (weaponSet != q.weaponSet) {
 		if (q.sends == 0) {
-			plog::Info("weapon swap queue: weapon set changed by another swap before the queued one fired; dropped");
+			Drop("the weapon set changed by another swap before the queued one fired");
 		} else {
 			g_confirmed.fetch_add(1, std::memory_order_relaxed);
-			plog::Info("weapon swap queue: swap confirmed by the server, %llu ms after the press (%u request(s)), weapon set %u to %u",
-			           static_cast<unsigned long long>(now - q.queuedAt), q.sends, static_cast<unsigned>(q.weaponSet),
-			           static_cast<unsigned>(weaponSet));
+			g_lastConfirmMs.store(static_cast<uint32_t>(now - q.queuedAt), std::memory_order_relaxed);
+			Clear();
 		}
-		Clear();
 		return false;
 	}
 
@@ -196,8 +205,6 @@ void OnSwapActionGate(bool allowed, uint32_t localContext) noexcept {
 			q.lastSendAt = now;
 			++q.sends;
 			g_sent.fetch_add(1, std::memory_order_relaxed);
-			plog::Info("weapon swap queue: swap request sent by %s (request %u, %llu ms after the press)", g.firing ? "the queue" : "a key press",
-			           q.sends, static_cast<unsigned long long>(now - q.queuedAt));
 			return;
 		}
 
@@ -217,8 +224,6 @@ void OnSwapActionGate(bool allowed, uint32_t localContext) noexcept {
 		q.lastSendAt = now;
 		q.sends = 1;
 		g_sent.fetch_add(1, std::memory_order_relaxed);
-		plog::Info("weapon swap queue: swap request sent by a key press while idle; waiting for the server (weapon set %u)",
-		           static_cast<unsigned>(weaponSet));
 		SchedulePoll();
 		return;
 	}
@@ -227,8 +232,7 @@ void OnSwapActionGate(bool allowed, uint32_t localContext) noexcept {
 		return;  // still busy, the queue keeps waiting
 	}
 	if (q.pending) {
-		plog::Info("weapon swap queue: press ignored: a swap is already pending");
-		return;
+		return;  // a swap is already pending
 	}
 
 	void* player = LocalPlayer(localContext);
@@ -237,13 +241,11 @@ void OnSwapActionGate(bool allowed, uint32_t localContext) noexcept {
 	}
 	const int32_t mode = g.getUnitMode(player);
 	if (!IsBusyMode(mode)) {
-		plog::Info("weapon swap queue: press refused by the stock gate in mode %s; not queued", ModeName(mode));
-		return;
+		return;  // refused for another reason (controller hold, PlayerData+0x1C8): stock behavior
 	}
 
 	uint8_t weaponSet = 0;
 	if (!ReadWeaponSet(weaponSet)) {
-		plog::Info("weapon swap queue: press not queued: the weapon set could not be read");
 		return;
 	}
 
@@ -253,13 +255,13 @@ void OnSwapActionGate(bool allowed, uint32_t localContext) noexcept {
 	q.weaponSet = weaponSet;
 	q.queuedAt = now;
 	g_queued.fetch_add(1, std::memory_order_relaxed);
-	plog::Info("weapon swap queue: swap queued: mode %s, weapon set %u", ModeName(mode), static_cast<unsigned>(weaponSet));
+	g_lastQueuedMode.store(static_cast<uint32_t>(mode), std::memory_order_relaxed);
 	SchedulePoll();
 }
 
 uint8_t HookSwapGate(void* inputManager, uint32_t localContext) noexcept {
 	const uintptr_t caller = reinterpret_cast<uintptr_t>(_ReturnAddress());
-	if (caller != g.exeBase + SwapGateReturnRva) {
+	if (caller != g.gateReturn) {
 		for (uintptr_t& slot : g.loggedCallers) {
 			if (slot == caller) {
 				break;
@@ -284,12 +286,11 @@ uint8_t HookSwapGate(void* inputManager, uint32_t localContext) noexcept {
 // idle and the swap goes out (from here or from the poll). Once the swap is confirmed or dropped, the repeat continues.
 int64_t HookMouseAction(void* player, int32_t kind, uint32_t x, uint32_t y, uint16_t flags) noexcept {
 	const uintptr_t caller = reinterpret_cast<uintptr_t>(_ReturnAddress());
-	const bool held = caller == g.exeBase + HeldLeftReturnRva || caller == g.exeBase + HeldRightReturnRva;
+	const bool held = caller == g.heldLeftReturn || caller == g.heldRightReturn;
 	if (held && g.queue.pending && ServiceQueue()) {
 		if (!g.queue.heldLogged) {
 			g.queue.heldLogged = true;
 			g_heldPauses.fetch_add(1, std::memory_order_relaxed);
-			plog::Info("weapon swap queue: held %s button paused until the swap is done", kind == 4 ? "right" : "left");
 		}
 		return 0;
 	}
@@ -301,13 +302,44 @@ auto At(uint64_t rva) noexcept -> Fn {
 	return reinterpret_cast<Fn>(g.exeBase + static_cast<uintptr_t>(rva));
 }
 
-auto VerifyBytes(const D2RL::PluginContext* context) noexcept -> const char* {
-	for (const Range& range : Ranges) {
-		if (!context->CheckExpectedBytes(range.rva, range.bytes, range.size)) {
-			plog::Error("weapon swap queue: %s at RVA 0x%llX does not match the game image this was built for (other game build, or another plugin "
-			            "changed it): nothing installed",
-			            range.name, static_cast<unsigned long long>(range.rva));
-			return range.name;
+auto CheckRange(const D2RL::PluginContext* context, const Sites& sites, RangeId id) noexcept -> bool {
+	const Range& range = Ranges[id];
+	const uint64_t rva = RangeRva(sites, id);
+	if (context->CheckExpectedBytes(rva, range.bytes, range.size)) {
+		return true;
+	}
+	plog::Error("weapon swap queue: %s at RVA 0x%llX does not match the game image this was built for (other game build, or another plugin "
+	            "changed it): nothing installed",
+	            range.name, static_cast<unsigned long long>(rva));
+	return false;
+}
+
+// Finds the two anchors by signature, reads every other address from the resolved code, and checks every range's bytes.
+// Returns the reason the feature stays off, or nullptr.
+auto Resolve(const D2RL::PluginContext* context, Sites& sites) noexcept -> const char* {
+	uint64_t action = 0, held = 0;
+	const int actionMatches = sigscan::ScanUnique(context->exeBase, SwapActionPattern, 0, &action);
+	const int heldMatches = sigscan::ScanUnique(context->exeBase, HeldButtonsPattern, -HeldButtonsPatternAt, &held);
+	if (actionMatches != 1 || heldMatches != 1) {
+		plog::Error("weapon swap queue: signature not unique (Swap Weapons action %d matches, held mouse buttons %d): nothing installed",
+		            actionMatches, heldMatches);
+		return "a signature is not found exactly once";
+	}
+	plog::Info("weapon swap queue: found the Swap Weapons action at 0x%llX and the held mouse button block at 0x%llX",
+	           static_cast<unsigned long long>(action), static_cast<unsigned long long>(held));
+	// The anchors' own bytes first: Derive reads the calls in them.
+	sites.swapAction = action;
+	sites.heldButtons = held;
+	if (!CheckRange(context, sites, RangeSwapAction) || !CheckRange(context, sites, RangeHeldButtons)) {
+		return "the anchor bytes differ";
+	}
+	if (!Derive(reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(context->exeBase)), action, held, sites)) {
+		plog::Error("weapon swap queue: a call the feature reads from the resolved code is missing: nothing installed");
+		return "a derived call is missing";
+	}
+	for (int id = 0; id < RangeCount; ++id) {
+		if (!CheckRange(context, sites, static_cast<RangeId>(id))) {
+			return Ranges[id].name;
 		}
 	}
 	return nullptr;
@@ -319,8 +351,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	g.ctx = context;
 	g.exeBase = static_cast<uintptr_t>(context->exeBase);
 
-	if (const char* range = VerifyBytes(context)) {
-		std::snprintf(report, size, "FAILED (the %s bytes differ: the game build is not the one this feature was built for; feature off)", range);
+	Sites sites;
+	if (const char* why = Resolve(context, sites)) {
+		std::snprintf(report, size, "FAILED (%s: the game build is not the one this feature was built for; feature off)", why);
 		return;
 	}
 	if (context->QueryService(&g.threads) != D2RL::ServiceQueryResult::Success ||
@@ -329,32 +362,39 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 
-	g.swapAction = At<SwapActionFn>(SwapActionRva);
-	g.getInputManager = At<GetPointerFn>(GetInputManagerRva);
-	g.getLocalContext = At<GetContextFn>(GetLocalContextRva);
-	g.getLocalPlayer = At<GetLocalPlayerFn>(GetLocalPlayerRva);
-	g.getUnitMode = At<GetUnitModeFn>(GetUnitModeRva);
-	g.getUiModel = At<GetPointerFn>(GetUiModelRva);
-	g.readUiModelBool = At<ReadUiModelBoolFn>(ReadUiModelBoolRva);
+	g.swapAction = At<SwapActionFn>(sites.swapAction);
+	g.getInputManager = At<GetPointerFn>(sites.inputManager);
+	g.getLocalContext = At<GetContextFn>(sites.localContext);
+	g.getLocalPlayer = At<GetLocalPlayerFn>(sites.localPlayer);
+	g.getUnitMode = At<GetUnitModeFn>(sites.unitMode);
+	g.getUiModel = At<GetPointerFn>(sites.uiModel);
+	g.readUiModelBool = At<ReadUiModelBoolFn>(sites.readUiModelBool);
+	g.gateReturn = g.exeBase + sites.gateCall + 5;
+	g.heldLeftReturn = g.exeBase + sites.heldLeftCall + 5;
+	g.heldRightReturn = g.exeBase + sites.heldRightCall + 5;
 
 	// The mouse hook first: it acts only while a swap is queued, so it stays inert if the gate hook below is refused.
-	if (!context->InstallInlineHook(MouseActionRva, MouseActionBytes, MouseActionHookBytes, HookMouseAction, &g.originalMouseAction) ||
+	if (!context->InstallInlineHook(sites.mouseAction, MouseActionBytes, MouseActionHookBytes, HookMouseAction, &g.originalMouseAction) ||
 	    g.originalMouseAction == nullptr) {
 		std::snprintf(report, size, "FAILED (the mouse action dispatcher at RVA 0x%llX is already hooked or unavailable; feature off)",
-		              static_cast<unsigned long long>(MouseActionRva));
+		              static_cast<unsigned long long>(sites.mouseAction));
 		return;
 	}
-	if (!context->InstallInlineHook(SwapGateRva, SwapGateBytes, SwapGateHookBytes, HookSwapGate, &g.originalGate) || g.originalGate == nullptr) {
+	if (!context->InstallInlineHook(sites.gate, SwapGateBytes, SwapGateHookBytes, HookSwapGate, &g.originalGate) || g.originalGate == nullptr) {
 		std::snprintf(report, size, "FAILED (the swap gate at RVA 0x%llX is already hooked or unavailable; feature off)",
-		              static_cast<unsigned long long>(SwapGateRva));
+		              static_cast<unsigned long long>(sites.gate));
 		return;
 	}
-	std::snprintf(report, size, "a Swap Weapons press made while busy is queued once and swaps when the animation ends (byte checks passed)");
+	std::snprintf(report, size, "a Swap Weapons press made while busy is queued once and swaps when the animation ends (signatures and byte checks passed)");
 }
 
+// The game check's proof (no event logs on the hot path): the counters before and after an action, from the status command.
 void Counters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "weapon swap queue: %u queued, %u requests sent, %u confirmed, %u dropped, %u held-button pauses", g_queued.load(),
-	              g_sent.load(), g_confirmed.load(), g_dropped.load(), g_heldPauses.load());
+	std::snprintf(out, size,
+	              "weapon swap queue: %u queued (last in mode %s), %u requests sent, %u confirmed (last %u ms after the press), %u dropped "
+	              "(last: %s), %u held-button pauses",
+	              g_queued.load(), ModeName(static_cast<int32_t>(g_lastQueuedMode.load())), g_sent.load(), g_confirmed.load(), g_lastConfirmMs.load(),
+	              g_dropped.load(), g_lastDrop.load(), g_heldPauses.load());
 }
 
 }  // namespace weapon_swap_queue

@@ -7,24 +7,24 @@
 id = "weapon-swap-queue-rules"
 kind = "file"
 file = "plugin/common/weapon_swap_queue.h"
-contains = ["Copyright (c) 2026 Bogdan Bulai", "constexpr uint64_t SwapGateRva = 0x14B380;", "inline constexpr uint8_t SwapGateBytes[]", "constexpr auto Judge(QueuedSwap& q"]
-why = "A Swap Weapons press made while the character is attacking, casting or in a skill animation is remembered once and the game's own swap action runs when the animation ends; a held attack button stops repeating until then. This header holds the upstream byte tables (kept: the part turns itself off when any range differs), the busy modes and the queue's timing, and keeps CelestialRayOne's MIT notice."
+contains = ["Copyright (c) 2026 Bogdan Bulai", "inline constexpr const char* SwapActionPattern", "inline constexpr const char* HeldButtonsPattern", "constexpr auto Derive(", "inline constexpr uint8_t SwapGateBytes[]", "constexpr auto Judge(QueuedSwap& q"]
+why = "A Swap Weapons press made while the character is attacking, casting or in a skill animation is remembered once and the game's own swap action runs when the animation ends; a held attack button stops repeating until then. This header holds the two unique byte signatures (the Swap Weapons action and the held mouse button calls) and the derivation of every other address from them (no fixed RVA), the upstream byte tables (kept: checked at the resolved addresses, the part turns itself off when a signature is not found once or any range differs), the busy modes and the queue's timing, and keeps CelestialRayOne's MIT notice."
 verify = "plugin/build.ps1 -Tests runs weapon_swap_queue_check and it passes."
 
 [[change]]
 id = "weapon-swap-queue-impl"
 kind = "file"
 file = "plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp"
-contains = ["HookSwapGate", "HookMouseAction", "weapon swap queue: swap queued: mode %s", "weapon swap queue: swap confirmed by the server", "parts::PartReg g_part(175, \"weaponswap\""]
-why = "Hooks D2R's swap gate and mouse action dispatcher (every range's bytes checked first; on another game image the part reports FAILED and installs nothing). A press the gate refuses in a busy mode is queued; the queue runs the game's Swap Weapons action when the mode allows it and resends every 80 ms until the weapon set changes (part order 175, part word weaponswap)."
-verify = "core-ui logs 'weaponswap a Swap Weapons press made while busy is queued once' at load. Hit a monster with a held left click and press Swap Weapons: the log gains 'swap queued: mode A1', 'swap request sent by the queue' and 'swap confirmed by the server', and the weapon set changes when the attack animation ends."
+contains = ["HookSwapGate", "HookMouseAction", "sigscan::ScanUnique(context->exeBase, SwapActionPattern", "%u queued (last in mode %s)", "parts::PartReg g_part(175, \"weaponswap\""]
+why = "Hooks D2R's swap gate and mouse action dispatcher, found from two unique signatures (every range's bytes checked first; on another game image the part reports FAILED and installs nothing). A press the gate refuses in a busy mode is queued; the queue runs the game's Swap Weapons action when the mode allows it and resends every 80 ms until the weapon set changes (part order 175, part word weaponswap). Events write no log line (hot path, #2101): they count, and the core-ui status command prints the counters."
+verify = "core-ui logs 'found the Swap Weapons action' and 'weaponswap a Swap Weapons press made while busy is queued once' at load. Hit a monster with a held left click and press Swap Weapons: the weapon set changes when the attack animation ends, and the `core-ui` console command's counter line gains one queued, one confirmed and one held-button pause."
 
 [[change]]
 id = "weapon-swap-queue-check"
 kind = "file"
 file = "plugin/tests/weapon_swap_queue_check.cpp"
-contains = ['#include "weapon_swap_queue.h"', "the busy modes are the modes the gate's jump table refuses (7 to 18)"]
-why = "Host check of the byte ranges (sizes, hook sites, the call sites the hooks filter on), the busy modes against the game's own gate table, and the queue's timing."
+contains = ['#include "weapon_swap_queue.h"', "the busy modes are the modes the gate's jump table refuses (7 to 18)", "every address is read from the two anchors"]
+why = "Host check of the signatures against the pinned bytes, the derivation of every address from them, the byte ranges (sizes, hook sites, the call sites the hooks filter on), the busy modes against the game's own gate table, and the queue's timing."
 verify = "plugin/build.ps1 -Tests runs weapon_swap_queue_check and it passes."
 
 [[change]]
