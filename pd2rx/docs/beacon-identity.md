@@ -1,6 +1,6 @@
 # Beacon identity and persistence (#909)
 
-The version-6 extended item format carries a 16-bit stat ID and a 32-bit layer when `Save Param Bits` is set. The current `oskill` property uses function 22 and writes `item_nonclassskill` (97), whose table still declares 9 `Save Param Bits` and 9 `Send Param Bits`. Those fields describe different paths. A nine-bit path aliases skill 687 to 175. In the offline extended-save check the item recovered skill 687, Teleport (54), and its 199 Soul Points before and after simulated upstream additions. Native pd2rX equip, cast, save, and reload are pending. [#909](https://github.com/BRODIABLO/Diablo/issues/909) · [#839](https://github.com/BRODIABLO/Diablo/issues/839)
+The version-6 extended item format carries a 16-bit stat ID and a 32-bit layer when `Save Param Bits` is set. The current `oskill` property uses function 22 and writes `item_nonclassskill` (97), whose table still declares 9 `Save Param Bits` and 9 `Send Param Bits`. Those fields describe different paths. A nine-bit path aliases skill 687 to 175. In the offline extended-save check the item recovered skill 687, Teleport (54), and its 199 Soul Points before and after simulated upstream additions. A Loader 1.4.1 diagnostic on a different slot source passed equip, save, reload and the Amazon Soul field cast with plain-append IDs (see [Native diagnostic](#native-diagnostic)). A run of this PR's fixed-start projection is still open. [#909](https://github.com/BRODIABLO/Diablo/issues/909) · [#839](https://github.com/BRODIABLO/Diablo/issues/839)
 
 ## Sources and limits
 
@@ -11,21 +11,23 @@ The version-6 extended item format carries a 16-bit stat ID and a 32-bit layer w
 
 ## Offline reproduction
 
-`beacon_identity.py` uses in-memory records derived from the current tables. The offline carrier uses Annihilus's existing charm base and a synthetic unique record. The simulated summon uses a Valkyrie-derived skill and monster identity. The disposable Amazon is derived from the pinned game-written QA Amazon save. The item writer emits a new `.d2s` and linked `.d2rl`, and the existing pd2rX validator verifies the checksum, hashes, and pair linkage. Decoding and re-encoding the inventory yields the same bytes on both projected banks. The optional save mode uses a separate codec revision because pd2rX's toolkit build pin predates `save_items.py`.
+`beacon_identity.py` uses in-memory records derived from the current tables. The offline carrier uses Annihilus's existing charm base and a synthetic unique record. The simulated summon uses a Valkyrie-derived skill and monster identity. The disposable Amazon is derived from the pinned game-written QA Amazon save. The item writer emits a new `.d2s` and linked `.d2rl`, and the existing pd2rX validator verifies the checksum, hashes, and pair linkage. Decoding and re-encoding the inventory yields the same bytes on both projected banks. The optional save mode imports the toolkit's `modkit/save_items.py`.
 
-| Namespace | Current | Custom probe ID | ID after growth |
+Starts below are per-run projections: each is the current maximum plus the provisional reserve (`RESERVE`), recomputed on every run, and none is a pinned allocation. Pinning real starts is the [#839](https://github.com/BRODIABLO/Diablo/issues/839) decision. Figures are at pd2rX `main` `d10aa8af189153d98719fa82abff4d5163497db7` and drift with each upstream sync.
+
+| Namespace | Current | Projected probe ID | ID after growth |
 | --- | ---: | ---: | ---: |
 | `skills` | 683 records | 687 | 687 |
 | `itemstatcost` | 655 records | 659 | 659 |
 | `uniqueitems` | 521 records | 525 | 525 |
 | `monstats` | 1,323 records | 1,327 | 1,327 |
-| Strings | Highest ID 51,709 | 51,714 | 51,714 |
+| Strings | Highest ID 51,710 | 51,715 | 51,715 |
 
-The simulation consumes two of four provisional padding records in each table and adds one explicit upstream string ID. Ordinary appending would have put a custom skill at 683 before those additions and 685 after them. The fixed start keeps it at 687 in both bank layouts. The probe rejects a changed upstream identity prefix, a full reserve followed by another upstream addition, and a colliding custom name, string `id`, or string `Key`. The four-slot reserves and all displayed IDs are experiment inputs.
+The simulation consumes two of four provisional padding records in each table and adds two upstream string IDs after the current highest one, then rechecks the string range and collisions; four additions would cross the reserve and the check refuses. Ordinary appending would have put a custom skill at 683 before those additions and 685 after them. The fixed start keeps it at 687 in both bank layouts. The probe rejects a changed upstream identity prefix, a full reserve followed by another upstream addition, and a colliding custom name, string `id`, or string `Key`. The four-slot reserves and all displayed IDs are experiment inputs.
 
 The eight pinned class fixtures validated as existing v6 save pairs. Their 61 root items re-encoded byte for byte and their inventory, character stats, and class skill bytes stayed equal across the original and both projected banks. The disposable archive recovered unique 525 with stat 97 at layers 54 and 687, both rank 1, and stat 659 with value 199. The emitted archive is an offline codec round trip. The QA corpus covers existing starter inventories, with broader game-written gear covered only by the toolkit's own documented tests. [QA fixtures at the lane base](https://github.com/BRODIABLO/Diablo/tree/5929e12b6a724c79d6db1a1bea57779f1f69c9e1/tools/agent-workflow/gameplay/fixtures/characters)
 
-From the pd2rX repository root, the in-memory projection runs with `py -3.12 -B pd2rx/tools/beacon_identity.py`. To include the saves, point `$toolkit` to the checkout of toolkit revision `6918caf2e6ca7fc58b4ac35090229e9fd38cd540`, `$characters` to the Diablo fixture directory linked above, and `$scratch` to a fresh lane scratch path outside pd2rX and all live save directories.
+From the pd2rX repository root, the in-memory projection runs with `py -3.12 -B pd2rx/tools/beacon_identity.py`. To include the saves, point `$toolkit` to a checkout of the commit pinned in `toolkit.version`, `$characters` to the Diablo fixture directory linked above, and `$scratch` to a fresh lane scratch path outside pd2rX and all live save directories.
 
 ```powershell
 $env:PYTHONPATH = $toolkit
@@ -52,8 +54,16 @@ Extend `pd2rx/tools/check_customizations.py` only after approval of production a
 
 Extend `pd2rx/tools/upstream_sync.py` to merge the incoming upstream source and generate the pd2rX projection from the pinned allocations, before running the register and layout gates and updating the tracked upstream revision. Require the same existing ID map and save schemas before and after regeneration. Test append, reordering, string-key and ID collision, reserve exhaustion, and repeatable builds. Hold automation on a collision or upstream edit that changes the interpretation of shipped IDs. [Current sync](../tools/upstream_sync.py)
 
+## Native diagnostic
+
+The approved release-compatible diagnostic in [#909](https://github.com/BRODIABLO/Diablo/issues/909) ran on slot source `1b8429ba8ec2e1dada365342b51ab44b9d3630e9` with D2RLoader 1.4.1 and a disposable Amazon. Equip, save, reload and the Amazon Soul field cast passed. The game-written v6 pair kept layer 683 (above 511) and stat 655 = 199 under 9-bit `item_nonclassskill` declarations. The Teleport control cast raised assertion `2E513CD85DB4B145` ([#932](https://github.com/BRODIABLO/Diablo/issues/932)).
+
+Limits: it ran on a different source than this PR's head; it used plain-append IDs 683/655/521, not the projected 687/659/525; and the Teleport control failed, so the control is unqualified.
+
 ## Governed live proof still required
 
-1. With approval for a test-only overlay, build one real field-cast Amazon summon and Beacon from the final pd2rX PR base; pin each changed build file's hash. Verify the slot will consume the candidate tables. Use the existing `live_slot.py open --ref <full PR head> --candidate <mod-relative path>=<file>@<sha256>` support to stage them in a disposable slot. A native Cube deposit/unlock recipe or a candidate gear fixture must write the stat and grant the skill. The offline archive is a codec test input.
-2. Use a disposable character with the Beacon and a known low-ID oskill control. The action is Save and Exit and re-enter. The proof is the resulting game-written pair recovering exactly the progression value and both layers, plus a field cast of the recovered summon with an observed correctly named pet. Check the inventory against the original control. If the overlay exposes both a fresh and a simulated-upstream bank, read the original saved pair under the second pinned bank after verifying that both compiled ID maps agree.
-3. Keep the receipt and verdict with the exact PR source commit and candidate hashes. A successful disposable overlay check would qualify its IDs and representation for this experiment. Production allocation and a broader compatibility guarantee require their own approved scope.
+Only a run of the fixed-start projection is open. Exact-head runs now build through the release-bin fallback ([#962](https://github.com/BRODIABLO/Diablo/issues/962)), so [#929](https://github.com/BRODIABLO/Diablo/issues/929) no longer blocks them.
+
+1. With approval for a test-only overlay, build one real field-cast Amazon summon and Beacon from the final pd2rX PR base at the projected IDs; pin each changed build file's hash. Use `live_slot.py open --ref <full PR head> --candidate <mod-relative path>=<file>@<sha256>` to stage them in a disposable slot.
+2. Repeat the Save and Exit and re-enter check from the diagnostic, with a known low-ID oskill control that casts without the #932 assertion. The proof is the game-written pair recovering the progression value and both layers, plus the field cast.
+3. Keep the receipt and verdict with the exact PR source commit and candidate hashes. A passing run qualifies the projected IDs for this experiment only; production allocation needs its own approved scope.

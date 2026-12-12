@@ -1,5 +1,9 @@
 """Reproduce #909's offline ID projection and extended-save check.
 
+Custom starts are per-run projections relative to the current table and string
+maxima (plus a provisional reserve), not pinned allocations. Pinning them is
+the Diablo#839 decision.
+
 The optional save check uses d2rAI-toolkit's version-6 item codec via PYTHONPATH.
 All projected records are in memory. The only writes are disposable save pairs
 and a JSON report on stdout. This tool does not build or install any game data.
@@ -47,6 +51,16 @@ def check_strings(upstream, custom):
             raise ValueError(f"custom string {name} collision")
 
 
+def strings_after_upstream(strings, custom, additions):
+    """Add upstream string records after the highest ID and recheck the custom range."""
+    last = max(row[0] for row in strings)
+    grown = [*strings, *((last + i, f"pd2r_string_append_{i}") for i in range(1, additions + 1))]
+    if max(row[0] for row in grown) >= min(row[0] for row in custom):
+        raise ValueError("upstream strings reached the custom range")
+    check_strings(grown, custom)
+    return min(row[0] for row in custom)
+
+
 def rows(table):
     return [line.split("\t") for line in (EXCEL / f"{table}.txt").read_text("latin-1").splitlines()[1:]
             if line.split("\t", 1)[0] != "Expansion"]
@@ -71,8 +85,8 @@ def simulate():
     last = max(row[0] for row in strings)
     custom = [(last + RESERVE + 1, "pd2rx_soul_tracker_probe")]
     check_strings(strings, custom)
-    check_strings([*strings, (last + 1, "pd2r_string_append")], custom)
-    identities["strings"] = {"highest_id": last, "custom": custom[0][0], "after_upstream": custom[0][0]}
+    after = strings_after_upstream(strings, custom, 2)
+    identities["strings"] = {"highest_id": last, "custom": custom[0][0], "after_upstream": after}
     return identities
 
 
@@ -85,8 +99,8 @@ def verify_saves(fixtures, out, identities):
 
     class ProbeTables(save_items.Tables):
         def __init__(self, growth):
-            super().__init__(EXCEL)
             self.growth = growth
+            super().__init__(EXCEL)
 
         def rows(self, table):
             originals = super().rows(table)
@@ -171,7 +185,7 @@ def verify_saves(fixtures, out, identities):
                 or bank.skills[skill]["skill"] != NAMES["skills"]
                 or bank.skills[skill]["summon"] != bank.rows("monstats")[identities["monstats"]["custom"]]["Id"]):
             raise ValueError("saved IDs resolved to another identity after simulated sync")
-    return {"existing": existing, "disposable": {"sha256": digest, "unique_id": unique_id, "props": expected},
+    return {"existing": existing, "disposable": {"sha256": hashlib.sha256(save_data).hexdigest(), "unique_id": unique_id, "props": expected},
             "declared_oskill_save_param_bits": int(base.stats[oskill]["Save Param Bits"]),
             "declared_oskill_send_param_bits": int(base.stats[oskill]["Send Param Bits"]),
             "nine_bit_alias": skill & 511}
