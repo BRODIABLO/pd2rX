@@ -2,13 +2,18 @@
 // poison and other lingering damage keep ticking on a hireling that walked into town, and a tick that would take its last
 // life killed it with no monster near. D2R applies the tick in its monster stat-regen routine (93847 D2Game 0x448c00, game
 // and unit); for a hireling in a town room whose projected tick (hpregen stat 74, minus its base value when the life-state
-// mask test says the unit is masked, as the original does) is negative and lethal against its current hitpoints, the tick
-// is swapped for D2R's own stat-regen event one frame on, so the unit keeps its life and the timer keeps running; every
-// other tick, anywhere else, is D2R's.
-// Hitpoints and regeneration are read through the SDK's StatService (readUnitStat). No SDK service skips a stat-regen tick
-// or says whether a room is in town, so the routine is hooked and D2R's life-state, room, town and event functions are
-// called. Each is found by a unique byte signature (the shared UnitRoom and AddUnitEvent entries, the other three here),
-// and its entry bytes are checked before the hook goes in, so a game image that differs leaves D2R's tick alone.
+// mask test says the unit is masked, as the original does) is negative and lethal against its current hitpoints, the
+// hitpoints are first raised just enough that the tick leaves one life point, then D2R's routine runs as stock.
+// BRODIABLO/Diablo#745: the routine is never skipped. Skipping it and queueing its event by hand left the hireling in a
+// state that made the act-transition warp send the client an SCMD_WARP_XY move to a tile with no room. The routine
+// queues its own next tick (frame + 1), applies the tick, writes the hitpoints and runs the death check, all in one
+// call, so the clamp goes before it: after the call the death check has already run. Every other tick, anywhere else,
+// is D2R's.
+// Hitpoints and regeneration are read, and the raised hitpoints written, through the SDK's StatService (readUnitStat,
+// setUnitStat). No SDK service clamps a stat-regen tick or says whether a room is in town, so the routine is hooked and
+// D2R's life-state, room and town functions are called. Each is found by a unique byte signature (the shared UnitRoom
+// entry, the other three here), and its entry bytes are checked before the hook goes in, so a game image that differs
+// leaves D2R's tick alone.
 #include "common.h"
 #include "registry.h"
 
@@ -30,10 +35,10 @@
 
 namespace {
 
-constexpr int GameFrame = 0x170;  // the game's frame counter
 constexpr uint32_t UnitTypeMonster = 1;
 constexpr uint32_t StatHitpoints = 6, StatHpRegen = 74;
-constexpr int32_t EventStatRegen = 3;
+// Hitpoints are stored in 256ths of a life point: the routine's own town test compares them with 0x100.
+constexpr int32_t OneLife = 256;
 constexpr uint32_t MaxTownLogs = 16;
 
 // The stat-regen routine (0x448c00), matched from its 5th byte on (past push rbx/rbp/rdi), so the scan still finds it
@@ -58,10 +63,6 @@ constexpr uint8_t UnitRoomEntry[] = {0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x48, 0
                                      0x24, 0x30, 0x48, 0x8d, 0x4c, 0x24, 0x30, 0xe8, 0x54, 0xa7, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x01};
 constexpr uint8_t RoomInTownEntry[] = {0x48, 0x83, 0xec, 0x28, 0x48, 0x85, 0xc9, 0x75, 0x07, 0x33, 0xc0, 0x48, 0x83, 0xc4, 0x28, 0xc3,
                                        0x48, 0x8b, 0x49, 0x18, 0xe8, 0x57, 0x08, 0x07, 0x00, 0x8b, 0xc8, 0x48, 0x83, 0xc4, 0x28, 0xe9};
-// AddUnitEvent (0x48b720) forwards its 5th, 6th and 7th arguments ([rsp+0x70], [rsp+0x78], [rsp+0x80] after its
-// sub rsp,0x48): it takes seven, and the call below passes all of them.
-constexpr uint8_t AddUnitEventEntry[] = {0x48, 0x83, 0xec, 0x48, 0x8b, 0x84, 0x24, 0x80, 0x00, 0x00, 0x00, 0x89, 0x44, 0x24, 0x38, 0x8b,
-                                         0x44, 0x24, 0x78, 0x89, 0x44, 0x24, 0x30, 0x8b, 0x44, 0x24, 0x70, 0x89, 0x44, 0x24, 0x28, 0x48};
 
 // monstats ids of the hirelings (hireling.txt Class): Rogue, Desert Mercenary, Eastern Sorceror, the two Barbarians, and
 // the Ascendant rows Tyrael hires (the Light Ascendant is the second).
@@ -76,13 +77,18 @@ constexpr bool IsLethalTick(int32_t hitpoints, int32_t regeneration) noexcept {
 static_assert(IsLethalTick(10, -10) && IsLethalTick(0, -1) && IsLethalTick(INT32_MIN, -1));
 static_assert(!IsLethalTick(10, -9) && !IsLethalTick(10, 0) && !IsLethalTick(10, 5));
 
+// The hitpoints from which a lethal tick (regeneration < 0) leaves exactly one life point; 0 when they do not fit a stat.
+constexpr int32_t ClampedHitpoints(int32_t regeneration) noexcept {
+	const int64_t raised = static_cast<int64_t>(OneLife) - regeneration;
+	return raised > OneLife && raised <= INT32_MAX ? static_cast<int32_t>(raised) : 0;
+}
+static_assert(ClampedHitpoints(-410) == 666 && ClampedHitpoints(-410) + -410 == OneLife);
+static_assert(ClampedHitpoints(-1) == OneLife + 1 && ClampedHitpoints(0) == 0 && ClampedHitpoints(INT32_MIN) == 0);
+
 using StatRegenFn = void (*)(void* game, void* unit, int32_t a3, int32_t a4) noexcept;
 using LifeStateMaskFn = int32_t (*)(void* unit) noexcept;
 using UnitRoomFn = void* (*)(void* unit) noexcept;
 using RoomInTownFn = int32_t (*)(void* room) noexcept;
-// (game, unit, event, frame, key, skill, stateKey)
-using AddUnitEventFn = void (*)(void* game, void* unit, int32_t event, int32_t frame, int32_t key, int32_t skill,
-                                int32_t stateKey) noexcept;
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::StatService* g_stats = nullptr;
@@ -90,8 +96,7 @@ StatRegenFn g_statRegenOriginal = nullptr;
 LifeStateMaskFn g_lifeStateMask = nullptr;
 UnitRoomFn g_unitRoom = nullptr;
 RoomInTownFn g_roomInTown = nullptr;
-AddUnitEventFn g_addUnitEvent = nullptr;
-std::atomic<uint32_t> g_townPrevented {0};
+std::atomic<uint32_t> g_townClamped {0};
 
 struct LethalTick {
 	uint32_t classId = 0;
@@ -132,30 +137,29 @@ auto IsLethalTownTick(void* game, void* unit, LethalTick* tick) noexcept -> bool
 	}
 }
 
+// D2R's tick always runs. Before a lethal town tick, the hitpoints are raised so that the tick itself leaves one life
+// point; a write the StatService refuses leaves the tick to D2R unchanged.
 void StatRegen(void* game, void* unit, int32_t a3, int32_t a4) noexcept {
 	LethalTick tick;
-	if (!IsLethalTownTick(game, unit, &tick)) {
-		g_statRegenOriginal(game, unit, a3, a4);
+	const int32_t raised = IsLethalTownTick(game, unit, &tick) ? ClampedHitpoints(tick.regeneration) : 0;
+	const bool clamped = raised != 0 && g_stats->setUnitStat(g_context, unit, StatHitpoints, 0, raised) == D2RL::Stats::Result::Success;
+	g_statRegenOriginal(game, unit, a3, a4);
+	if (!clamped) {
 		return;
 	}
-	__try {
-		const int32_t frame = *reinterpret_cast<const int32_t*>(static_cast<const uint8_t*>(game) + GameFrame);
-		g_addUnitEvent(game, unit, EventStatRegen, frame + 1, 0, 0, 0);  // the next tick, as D2R schedules it; this one is skipped
-	} __except (EXCEPTION_EXECUTE_HANDLER) {
-		g_statRegenOriginal(game, unit, a3, a4);
-		return;
-	}
-	const uint32_t total = ++g_townPrevented;
+	const uint32_t total = ++g_townClamped;
 	if (total <= MaxTownLogs) {
-		plog::Info("merc town: prevented lethal tick classId=%u hp=%d regen=%d effectiveRegen=%d baseRegen=%d lifeMask=%d total=%u",
-		           tick.classId, tick.hitpoints, tick.regeneration, tick.effective, tick.base, tick.lifeMask, total);
+		int32_t after = -1;
+		ReadStat(unit, StatHitpoints, D2RL::Stats::ValueKind::Effective, &after);
+		plog::Info("merc town: clamped lethal tick classId=%u hp=%d regen=%d effectiveRegen=%d baseRegen=%d lifeMask=%d raisedHp=%d hpAfter=%d total=%u",
+		           tick.classId, tick.hitpoints, tick.regeneration, tick.effective, tick.base, tick.lifeMask, raised, after, total);
 	}
 }
 
-// Finds the four called functions and checks their entry bytes; null when all are in place, else what is missing.
+// Finds the three called functions and checks their entry bytes; null when all are in place, else what is missing.
 auto ResolveCallees(const D2RL::PluginContext* context) noexcept -> const char* {
-	if (d2r::sig::UnitRoom.state != sigscan::State::Ok || d2r::sig::AddUnitEvent.state != sigscan::State::Ok) {
-		return "UnitRoom or AddUnitEvent signature";
+	if (d2r::sig::UnitRoom.state != sigscan::State::Ok) {
+		return "UnitRoom signature";
 	}
 	uint64_t lifeStateMask = 0;
 	uint64_t roomInTown = 0;
@@ -165,25 +169,24 @@ auto ResolveCallees(const D2RL::PluginContext* context) noexcept -> const char* 
 	}
 	if (!context->CheckExpectedBytes(lifeStateMask, LifeStateMaskEntry, sizeof(LifeStateMaskEntry)) ||
 	    !context->CheckExpectedBytes(roomInTown, RoomInTownEntry, sizeof(RoomInTownEntry)) ||
-	    !context->CheckExpectedBytes(d2r::sig::UnitRoom.rva, UnitRoomEntry, sizeof(UnitRoomEntry)) ||
-	    !context->CheckExpectedBytes(d2r::sig::AddUnitEvent.rva, AddUnitEventEntry, sizeof(AddUnitEventEntry))) {
+	    !context->CheckExpectedBytes(d2r::sig::UnitRoom.rva, UnitRoomEntry, sizeof(UnitRoomEntry))) {
 		return "entry bytes differ";
 	}
 	const D2RL::StatService* stats = nullptr;
 	if (context->QueryService(&stats) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasStatServiceField(stats, D2RL::StatServiceRequiredSize) || stats->readUnitStat == nullptr) {
+	    !D2RL::HasStatServiceField(stats, D2RL::StatServiceRequiredSize) || stats->readUnitStat == nullptr ||
+	    stats->setUnitStat == nullptr) {
 		return "StatService";
 	}
 	g_stats = stats;
 	g_lifeStateMask = reinterpret_cast<LifeStateMaskFn>(context->exeBase + lifeStateMask);
 	g_roomInTown = reinterpret_cast<RoomInTownFn>(context->exeBase + roomInTown);
 	g_unitRoom = d2r::Engine<UnitRoomFn>(d2r::sig::UnitRoom);
-	g_addUnitEvent = d2r::Engine<AddUnitEventFn>(d2r::sig::AddUnitEvent);
 	return nullptr;
 }
 
 void MercTownCounters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "merc town ticks prevented %u", g_townPrevented.load());
+	std::snprintf(out, size, "merc town ticks clamped %u", g_townClamped.load());
 }
 
 parts::CountersReg g_counters(150, MercTownCounters);
