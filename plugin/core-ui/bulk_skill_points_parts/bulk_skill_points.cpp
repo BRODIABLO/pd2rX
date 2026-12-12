@@ -7,6 +7,7 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "sig_hook.h"
 
 #include <D2RLPlugin/custom_tables.h>
 #include <D2RLPlugin/lifecycle.h>
@@ -42,9 +43,6 @@ using SendFn = void(__fastcall*)(uint8_t opcode, uint16_t value, uint16_t extra)
 SendFn g_send = nullptr;
 
 // D2R's IsVirtualKeyDown (key code -> bool): sub rsp,0x28 / call GetAsyncKeyState / shr eax,15 / and eax,1 / add rsp,0x28 / ret
-constexpr uint64_t IsVirtualKeyDown = 0x120a100;
-constexpr uint8_t IsVirtualKeyDownEntry[] = {0x48, 0x83, 0xec, 0x28, 0xff, 0x15, 0x86, 0x6e, 0xaa, 0x00, 0xc1,
-                                             0xe8, 0x0f, 0x83, 0xe0, 0x01, 0x48, 0x83, 0xc4, 0x28, 0xc3};
 using KeyDownFn = uint32_t(__fastcall*)(int32_t) noexcept;
 KeyDownFn g_keyDown = nullptr;
 
@@ -158,8 +156,11 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		          lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) ==
 		              D2RL::Lifecycle::Result::Success;
 	}
-	if (context->CheckExpectedBytes(IsVirtualKeyDown, IsVirtualKeyDownEntry, sizeof(IsVirtualKeyDownEntry))) {
-		g_keyDown = reinterpret_cast<KeyDownFn>(context->exeBase + IsVirtualKeyDown);
+	uint64_t keyRva = 0;  // the call's rip-relative displacement differs per build, so it is a wildcard
+	if (sigscan::ScanUnique(context->exeBase, "48 83 ec 28 ff 15 ?? ?? ?? ?? c1 e8 0f", 0, &keyRva) == 1) {
+		g_keyDown = reinterpret_cast<KeyDownFn>(context->exeBase + keyRva);
+	} else {
+		plog::Warn("bulk skill points: D2R's key-state call was not found: only the Win32 Ctrl state counts");
 	}
 	if (!context->InstallInlineHook(SendFiveBytePacket, SendFiveBytePacketEntry, sizeof(SendFiveBytePacketEntry), HookSend,
 	                                &g_send)) {
