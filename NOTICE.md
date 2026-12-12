@@ -25,6 +25,10 @@ It does **not** cover, and grants no rights to:
   Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with D2RLoader
   1.4.0 and 1.4.1 native profiles) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
   ours.
+- **Weapon Swap Queue** ([CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins), MIT, Copyright
+  (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
+  are ported from its `plugins/weapon-swap-queue` (v1.1.0 at commit `924072545985e0d1bef58c3362c1c1572531aa2e`) and keep its
+  MIT notice in the header. That code is CelestialRayOne's work under his license, not ours.
 - **D2RR Item Database** ([falendar85/d2rr-item-database](https://github.com/falendar85/d2rr-item-database), MIT, Copyright (c) 2026
   Falendar), the in-game item database: `pd2rx/tools/build_item_database.py` builds it from the source at commit
   `cc3818f8fb7d3126effd91413891d0cbc0473223` (v0.5.3 plus its merge) with its Reimagined branding replaced. Its MIT notice:
