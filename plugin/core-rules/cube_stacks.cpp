@@ -61,6 +61,7 @@ using MatchFn = uint64_t (*)(Game* game, void* inventory, const uint8_t* row, in
 
 MatchFn g_matchOriginal = nullptr;
 std::atomic<uint32_t> g_stackMatches {0};
+std::atomic<uint32_t> g_countedAsOne {0};  // stacks a recipe took as one item (BRODIABLO/Diablo#851)
 std::atomic<uint32_t> g_leftovers {0};
 std::atomic<uint32_t> g_noHandle {0};
 std::atomic<uint32_t> g_deferred {0};
@@ -399,11 +400,8 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 			}
 			Unit* item = cube.item[k];
 			const int32_t quantity = Quantity(item);
-			if (!g_inJob && quantity == 1) {
-				if (const int32_t raw = RawQuantity(item); raw > 1) {
-					const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item);
-					plog::Info("stacks: %.4s x%d counts as one in the recipe", reinterpret_cast<const char*>(&code), raw);
-				}
+			if (!g_inJob && quantity == 1 && RawQuantity(item) > 1) {
+				++g_countedAsOne;  // a counter, not a log line: a line per transmute stalls the game thread (hot-path-log-lines.md)
 			}
 			const int32_t use = quantity < need ? quantity : need;
 			need -= use;
@@ -537,8 +535,8 @@ auto InstallCubeStacks(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 auto CubeStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stack matches %u, leftovers back %u, refused (no player handle) %u, deferred %u, dropped %u",
-	              g_stackMatches.load(), g_leftovers.load(), g_noHandle.load(), g_deferred.load(), g_dropped.load());
+	std::snprintf(out, size, "stack matches %u, counted as one %u, leftovers back %u, refused (no player handle) %u, deferred %u, dropped %u",
+	              g_stackMatches.load(), g_countedAsOne.load(), g_leftovers.load(), g_noHandle.load(), g_deferred.load(), g_dropped.load());
 }
 
 namespace {
