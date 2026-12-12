@@ -52,6 +52,6 @@ verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
 id = "core-ui-bulk-skill-points-cmake"
 kind = "file"
 file = "plugin/CMakeLists.txt"
-contains = ["core-ui/bulk_skill_points_parts/*.cpp"]
+contains = ["PD2R_CORE_UI_BULK", "core-ui/bulk_skill_points_parts/*.cpp"]
 why = "core-ui builds the sources of the bulk_skill_points_parts folder (Bulk Skill Point Allocation)."
 verify = "plugin/build.ps1 builds core-ui with bulk_skill_points.cpp."
