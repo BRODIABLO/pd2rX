@@ -5,7 +5,7 @@ id = "cube-stacks-count-one"
 kind = "file"
 file = "plugin/core-rules/cube_stacks.h"
 contains = ["namespace pd2::cubecount {", "constexpr auto Counted(int32_t quantity, bool one) noexcept -> int32_t {", "constexpr auto CountsAsOne(uint32_t code, IsType isType) noexcept -> bool {", "constexpr auto RestOf(int32_t quantity, int32_t raw, int32_t use) noexcept -> Rest {"]
-why = "PD2R's Cube counts a stack as its quantity; a tome (its scrolls), a throwable (itemtype thro: javelins, throwing knives and axes, and the 18 throwing potions under tpot) and ammo count as one, as in My Reimagined's Core UI cube counting. RestOf makes a stack counted as one that the row does not take come back whole."
+why = "PD2R's Cube counts a stack as its quantity; a tome (its scrolls), a throwable (itemtype thro: javelins, throwing knives and axes, and the 18 throwing potions under tpot) and ammo count as one, as in My Reimagined's Core UI cube counting. Throwing potions count as one by Vincent's decision of 2026-12-11 (BRODIABLO/Diablo#851). RestOf makes a stack counted as one that the row does not take come back whole."
 verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."
 
 [[change]]
