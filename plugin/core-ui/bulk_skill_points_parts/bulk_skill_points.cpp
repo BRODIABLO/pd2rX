@@ -77,9 +77,18 @@ auto NativeKeyDown(int32_t virtualKey) noexcept -> bool {
 	}
 }
 
-auto CtrlHeld() noexcept -> bool {
-	return NativeKeyDown(VK_CONTROL) || NativeKeyDown(VK_LCONTROL) || NativeKeyDown(VK_RCONTROL) ||
-	       (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
+// What each source says about Ctrl, for the log of a skill click
+struct CtrlReads {
+	bool native, async, keyState;
+	constexpr auto Held() const noexcept -> bool {
+		return native || async || keyState;
+	}
+};
+auto ReadCtrl() noexcept -> CtrlReads {
+	return {NativeKeyDown(VK_CONTROL) || NativeKeyDown(VK_LCONTROL) || NativeKeyDown(VK_RCONTROL),
+	        (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0,
+	        (GetKeyState(VK_CONTROL) & 0x8000) != 0 || (GetKeyState(VK_LCONTROL) & 0x8000) != 0 ||
+	            (GetKeyState(VK_RCONTROL) & 0x8000) != 0};
 }
 
 void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcept {
@@ -87,7 +96,8 @@ void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcep
 		g_send(opcode, value, extra);
 		return;
 	}
-	const bool ctrl = CtrlHeld();
+	const CtrlReads reads = ReadCtrl();
+	const bool ctrl = reads.Held();
 	const uint32_t perClick = g_perCtrlClick.load(std::memory_order_relaxed);
 	const uint16_t send = ExtraFor(ctrl, extra, perClick);
 	if (ctrl) {
@@ -96,6 +106,8 @@ void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcep
 		           static_cast<unsigned>(send));
 	} else {
 		g_singles.fetch_add(1, std::memory_order_relaxed);
+		plog::Info("bulk skill points: single click skill=%u ctrl native=%d async=%d keystate=%d", static_cast<unsigned>(value),
+		           reads.native, reads.async, reads.keyState);
 	}
 	g_send(opcode, value, send);
 }
