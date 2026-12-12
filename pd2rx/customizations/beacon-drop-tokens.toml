@@ -5,7 +5,7 @@
 [[change]]
 id = "beacon-drop-plugin"
 kind = "file"
-file = "plugin/core-events/beacon_drop.cpp"
+file = "plugin/core-events/generic/beacon_drop.cpp"
 contains = ["beacon drop: Hell Baal died", "QualityUnique", "beacon::ShouldDrop"]
 why = "Hell Baal in Hell drops one Beacon of Hope while at least one player in the game holds none (Vincent, 2026-12-12 on #913); a holder cannot pick it up through the unique's carry1."
 verify = "Kill Hell Baal without a Beacon: the log says 'dropped a Beacon of Hope'; with one in the inventory or the shared stash: 'no drop'."
@@ -13,7 +13,7 @@ verify = "Kill Hell Baal without a Beacon: the log says 'dropped a Beacon of Hop
 [[change]]
 id = "beacon-drop-header"
 kind = "file"
-file = "plugin/core-events/beacon_drop.h"
+file = "plugin/core-events/generic/beacon_drop.h"
 contains = ["InstallBeaconDrop"]
 why = "The Beacon drop part's install and counters (#913)."
 verify = "core-events status lists the beacon part on."
@@ -37,9 +37,9 @@ verify = "cmake --build plugin/build --config Release --target beacon_drop_check
 [[change]]
 id = "beacon-drop-part"
 kind = "file"
-file = "plugin/core-events/parts_shared.cpp"
+file = "plugin/core-events/generic/beacon_part.cpp"
 contains = ['#include "beacon_drop.h"', 'parts::PartReg r62(62, "beacon"', "parts::CountersReg c57(57, BeaconDropCounters)"]
-why = "Registers the Beacon drop part and its counters in core-events (#913)."
+why = "Registers the Beacon drop part and its counters in core-events, in a sibling of generic/cube_part.cpp (#913)."
 verify = "core-events status lists 'beacon' and its kill and drop counters."
 
 [[change]]

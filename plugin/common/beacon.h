@@ -1,4 +1,4 @@
-// pd2rX: the Beacon of Hope's drop rule (BRODIABLO/Diablo#913, Vincent's rule of 2026-12-12), with no engine types so it
+// core-events: the Beacon of Hope's drop rule (BRODIABLO/Diablo#913, Vincent's rule of 2026-12-12), with no engine types so it
 // builds on the host. Hell Baal (monstats class 544) in Hell drops one Beacon of Hope when at least one player in the
 // game holds none; "holds" counts every item in the player's inventory list (inventory, Cube, personal stash and the
 // shared and advanced stash tabs the game loaded with the player). The pickup side is the unique's carry1.
