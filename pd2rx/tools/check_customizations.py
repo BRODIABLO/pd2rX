@@ -169,6 +169,14 @@ def check_custom_strings(repo: Path, upstream: str, report: Report, manifest: id
         if name.endswith(".json"):
             records.extend(parse_strings(git_show(repo, upstream, f"{STRINGS}/{name}") or b"[]"))
     report.fails.extend(identities.check_strings(manifest, records, own))
+    mine = Path(identities.CUSTOM_STRINGS).name  # a registered edit may rename a PD2R string onto a pinned Key or id
+    tree = [e for p in sorted((repo / STRINGS).glob("*.json")) if p.name != mine for e in parse_strings(p.read_bytes())]
+    for entry in manifest.of("strings"):
+        for record in tree:
+            if isinstance(record.get("Key"), str) and record["Key"].casefold() == entry["key"].casefold():
+                report.fails.append(f"strings: custom Key {entry['key']!r} is also the Key of PD2R string id {record.get('id')} in the tree")
+            if record.get("id") == entry["id"]:
+                report.fails.append(f"strings: custom id {entry['id']} is also used by a record in PD2R's files in the tree")
 
 
 def changed_paths(repo: Path, base: str) -> list[tuple[str, str]]:

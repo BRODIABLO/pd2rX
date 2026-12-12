@@ -16,13 +16,15 @@ import random
 import sys
 from pathlib import Path
 
+import identities
+
 ROOT = Path(__file__).resolve().parents[2]
 EXCEL = ROOT / "files/data/global/excel"
 STRINGS = ROOT / "files/data/local/lng/strings"
 TABLES = {"skills": "*Id", "itemstatcost": "*ID", "uniqueitems": "*ID", "monstats": "*hcIdx"}
 NAMES = {"skills": "AmaSummonProbe", "itemstatcost": "Soul_Tracker_Probe",
          "uniqueitems": "Beacon of Hope Probe", "monstats": "amazonsoulprobe"}
-RESERVE = 4
+RESERVE = identities.RESERVE  # the adopted 16-row layout (#912); --reserve 4 reproduces #909's probe
 POINTS = 199
 
 
@@ -195,7 +197,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", action="append", type=Path, default=[])
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--reserve", type=int, default=identities.RESERVE)
     args = parser.parse_args()
+    global RESERVE
+    RESERVE = args.reserve
     if bool(args.fixture) != bool(args.out):
         parser.error("--fixture and --out are required together")
     report = {"identities": simulate()}

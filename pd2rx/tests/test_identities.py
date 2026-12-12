@@ -266,6 +266,17 @@ class CheckerAndSync(unittest.TestCase):
         self.pin()
         self.assertIn("collides with a PD2R string id", "".join(self.run_check(sync="v2").fails))
 
+    def test_renaming_a_pd2r_string_onto_a_pinned_key_fails(self):
+        self.pin()
+        self.write(STRINGS, b'[{"id": 1, "Key": "pd2rx_a"}]')  # upstream id 1 was "r01"
+        entry = ('[[change]]\nid = "rename"\nkind = "string"\nfile = "%s"\nkey = { id = 1 }\n'
+                 'cells = { Key = "pd2rx_a" }\n' % STRINGS)
+        register = self.repo / "pd2rx" / "register.toml"
+        self.run_check()
+        register.write_text(register.read_text(encoding="utf-8") + entry, encoding="utf-8")
+        report = cc.run(self.repo, register, None)
+        self.assertIn("also the Key of PD2R string id 1", "".join(report.fails))
+
     def test_string_added_to_a_pd2r_file_still_fails(self):
         self.pin()
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}, {"id": 60000, "Key": "pd2rx_a"}]')
