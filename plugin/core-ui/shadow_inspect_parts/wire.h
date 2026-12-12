@@ -99,20 +99,16 @@ struct WireStats {
 	int32_t life;     // current life, whole points (stat 6 >> 8)
 	int32_t maxLife;  // UnitMaxLife >> 8; the mercenary panel shows "life / max"
 	int32_t defense;  // the engine's defense total, the mercenary panel's ArmorClass
-	int32_t fire, cold, lightning, poison;  // DisplayedResist of each
+	int32_t fire, cold, lightning, poison;  // MonsterResist of each
 };
 #pragma pack(pop)
 static_assert(sizeof(WireHeader) == 16 && sizeof(WireItem) == 22 && sizeof(WireStat) == 8 && sizeof(WireStats) == 28);
 
-// A resistance as the native mercenary panel displays it (image 0x69a774a9, RVA 0x14f4671-0x14f46b5): the stat plus
-// difficultylevels.txt's ResistPenalty, at least -100, at most 75 plus the max-resist stat and never above 95.
-constexpr auto DisplayedResist(int32_t resist, int32_t maxBonus, int32_t penalty) noexcept -> int32_t {
-	const int32_t cap = maxBonus + 75 < 95 ? maxBonus + 75 : 95;
-	const int32_t value = resist + penalty > -100 ? resist + penalty : -100;
-	return value < cap ? value : cap;
-}
-static_assert(DisplayedResist(40, 0, 0) == 40 && DisplayedResist(40, 0, -100) == -60 && DisplayedResist(200, 0, -100) == 75);
-static_assert(DisplayedResist(200, 10, -100) == 85 && DisplayedResist(200, 40, 0) == 95 && DisplayedResist(-150, 0, -100) == -100);
+// A Shadow's resistance as the server applies it to a hit. The Shadow is a monster without a hireling type, so the
+// damage code (D2MOO SUNITDMG_ApplyResistancesAndAbsorb) takes neither difficultylevels.txt's ResistPenalty nor the
+// 75/95 cap, which are for players and hirelings; it only floors the stat at -100. A Hell Shadow shows its full stat.
+constexpr auto MonsterResist(int32_t resist) noexcept -> int32_t { return resist > -100 ? resist : -100; }
+static_assert(MonsterResist(40) == 40 && MonsterResist(111) == 111 && MonsterResist(-150) == -100);
 
 // Version 2 added the base list and the item flags; version 3 the size, seeds, affix ids and rare name, which only the
 // copy check read; version 4 (Core UI 0.6.0) drops them with the copies; version 5 adds WireStats.

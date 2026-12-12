@@ -65,11 +65,10 @@ constexpr uint64_t ServerGame = 0x405790;           // () -> the in-process serv
 constexpr uint64_t ItemFileIndex = 0x36ce70;        // (item) -> SetItems/UniqueItems row
 constexpr uint64_t StatListEx = 0x34b870;           // (unit) -> its StatListEx, whose own array is the base list
 // The stat block (WireStats), read as the native mercenary panel reads a hireling (image 0x69a774a9, its fill at RVA
-// 0x14f3940-0x14f4700): life from UnitMaxLife and stat 6, defense from the engine's defense total below, resistances
-// through DisplayedResist with the difficulty's ResistPenalty (difficultylevels.txt, record +0; +4 is the classic
-// column the panel takes outside the expansion, which pd2rX never runs).
+// 0x14f3940-0x14f4700): life from UnitMaxLife and stat 6, defense from the engine's defense total below. Resistances
+// differ from the panel's: it adds the difficulty penalty and caps, as for a hireling; a Shadow takes neither
+// (MonsterResist).
 constexpr uint64_t UnitDefense = 0x347b10;  // (unit) -> defense with its bonuses; the panel's ArmorClass value
-constexpr int DiffResistPenalty = 0x00;
 constexpr int32_t StatLife = 6, StatFireResist = 39, StatLightResist = 41, StatColdResist = 43, StatPoisonResist = 45;
 constexpr int UnitIdField = 0x08;
 constexpr uint32_t FlagEthereal = 0x400000, FlagRuneword = 0x4000000;
@@ -251,14 +250,10 @@ auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 	return sizeof(WireItem) + (count + baseCount) * sizeof(WireStat);
 }
 
-// Writes the Shadow's WireStats at `out` and returns its size. Each resistance: the stat, its max-resist stat (the next
-// id) and the difficulty's penalty.
-auto ReadStats(d2r::Game* game, Unit* unit, uint8_t* out) noexcept -> uint32_t {
+// Writes the Shadow's WireStats at `out` and returns its size.
+auto ReadStats(Unit* unit, uint8_t* out) noexcept -> uint32_t {
 	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
-	const auto* difficulty = Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::DifficultyRecord)(
-	    d2r::DataFlag(game), At<uint8_t>(game, d2r::rva::GameDifficulty));
-	const int32_t penalty = difficulty != nullptr ? At<int32_t>(difficulty, DiffResistPenalty) : 0;
-	const auto resist = [&](int32_t id) { return DisplayedResist(stat(unit, id, 0), stat(unit, id + 1, 0), penalty); };
+	const auto resist = [&](int32_t id) { return MonsterResist(stat(unit, id, 0)); };
 	const WireStats stats{stat(unit, StatLife, 0) >> 8,
 	                      Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit) >> 8,
 	                      Engine<int32_t (*)(Unit*) noexcept>(UnitDefense)(unit),
@@ -292,7 +287,7 @@ auto ReadShadow(uint32_t id, uint8_t* out) noexcept -> uint32_t {
 	}
 	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
 	header->level = stat(unit, StatLevel, 0);
-	size += ReadStats(static_cast<d2r::Game*>(game), unit, out + size);
+	size += ReadStats(unit, out + size);
 	void* inventory = Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitInventory)(unit, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return size;

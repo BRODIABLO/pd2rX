@@ -21,8 +21,8 @@ verify = "plugin/build.ps1 -Tests builds core-ui and runs shadow_inspect_check."
 id = "shadow-inspect-wire"
 kind = "file"
 file = "plugin/core-ui/shadow_inspect_parts/wire.h"
-contains = ["inline constexpr uint8_t WireVersion = 5;", "struct WireStats {", "constexpr auto DisplayedResist(int32_t resist, int32_t maxBonus, int32_t penalty) noexcept -> int32_t {", "inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {"]
-why = "The host's reading of a Shadow as bytes (header, the stat block, items, item stats) and its decoder; the joiner channel carries the same bytes, so a joiner shows the host's life, defense and resistances, never its own incomplete client copy. DisplayedResist is the native mercenary panel's resistance display (penalty, -100 floor, 75 + max cap, 95 ceiling)."
+contains = ["inline constexpr uint8_t WireVersion = 5;", "struct WireStats {", "constexpr auto MonsterResist(int32_t resist) noexcept -> int32_t", "inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {"]
+why = "The host's reading of a Shadow as bytes (header, the stat block, items, item stats) and its decoder; the joiner channel carries the same bytes, so a joiner shows the host's life, defense and resistances, never its own incomplete client copy. MonsterResist is the server's rule for a monster defender such as the Shadow: no difficulty penalty and no 75/95 cap (those are for players and hirelings), only the -100 floor."
 verify = "plugin/tests/shadow_inspect_check.cpp passes."
 
 [[change]]

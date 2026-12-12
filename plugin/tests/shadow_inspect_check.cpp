@@ -347,13 +347,11 @@ void Layout() {
 	}
 }
 
-// The resistances as the native mercenary panel displays them.
+// A Shadow's resistances as the server applies them to a monster: no difficulty penalty, no cap, floor -100.
 void Resists() {
-	Check(DisplayedResist(30, 0, 0) == 30, "resist: Normal shows the stat");
-	Check(DisplayedResist(30, 0, -100) == -70, "resist: Hell takes the penalty");
-	Check(DisplayedResist(250, 0, -100) == 75 && DisplayedResist(250, 5, -100) == 80, "resist: capped at 75 plus max resist");
-	Check(DisplayedResist(250, 50, 0) == 95, "resist: never above 95");
-	Check(DisplayedResist(-200, 0, -100) == -100, "resist: never below -100");
+	Check(MonsterResist(30) == 30, "resist: shows the stat");
+	Check(MonsterResist(111) == 111, "resist: no 75/95 cap and no Hell penalty");
+	Check(MonsterResist(-200) == -100, "resist: never below -100");
 }
 
 
