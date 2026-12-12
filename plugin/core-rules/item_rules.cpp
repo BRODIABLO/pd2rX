@@ -17,7 +17,7 @@
 //   HitEvents' event 5/6 calls, where PD2's open wounds and deep wounds (event 15) run too.
 // - dual wield attack rate (#1867): a player's two weapons attack at the faster one's rate, in D2R's unit rate setter.
 #include "item/shared.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 static int g_itemTotal = 0;
 
@@ -67,7 +67,7 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(40, "items", Counted<InstallItemRules, ItemRuleCount, 600>);
-CountersReg g_counters(20, ItemRuleCounters);
+parts::PartReg g_part(40, "items", parts::Counted<InstallItemRules, ItemRuleCount, 600>);
+parts::CountersReg g_counters(20, ItemRuleCounters);
 
 }  // namespace

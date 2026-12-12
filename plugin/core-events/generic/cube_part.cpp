@@ -6,7 +6,7 @@
 
 namespace {
 
-PartReg r10(10, "cube", Counted<InstallCubeOps, CubeOpCount>);
-CountersReg c10(10, CubeOpCounters);
+parts::PartReg r10(10, "cube", parts::Counted<InstallCubeOps, CubeOpCount>);
+parts::CountersReg c10(10, CubeOpCounters);
 
 }  // namespace

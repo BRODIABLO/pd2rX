@@ -64,11 +64,15 @@ int main() {
 	SlowPrimeEvilEnd(outer);
 	Check(Event() == 5, "and shown at the outer end, not left hidden (#2849)");
 
-	// A second slow registration appears during a prime-evil dispatch: the outer end shows only what is hidden
+	// A second Slow registration appears before another prime-evil hit by the same attacker.
 	Slow(slowNode);
 	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
 	Slow(spare);
 	Put(slowNode.data(), EventNodeNext, spare.data());
+	SlowPrimeEvilBegin(game, 5, unit, prime, inner);
+	Check(Event() == hidden && Event(spare) == hidden, "a nested prime hit hides newly registered Slow");
+	SlowPrimeEvilEnd(inner);
+	Check(Event() == hidden && Event(spare) == hidden, "both Slow nodes stay hidden through the inner end");
 	SlowPrimeEvilEnd(outer);
 	Check(Event() == 5 && Event(spare) == 5, "both nodes end on event 5");
 	Put(slowNode.data(), EventNodeNext, static_cast<uint8_t*>(nullptr));
@@ -91,6 +95,13 @@ int main() {
 	SlowPrimeEvilBegin(game, 5, attacker2, other, inner);
 	SlowPrimeEvilEnd(inner);
 	Check(Event() == hidden && Event(spare) == 5, "another attacker's splash changes neither unit");
+	SlowNodes splash;
+	SlowPrimeEvilBegin(game, 5, attacker2, prime, inner);
+	SlowPrimeEvilBegin(game, 5, unit, other, splash);
+	Check(Event() == 5 && Event(spare) == hidden, "a splash finds its outer scope across another attacker");
+	SlowPrimeEvilEnd(splash);
+	SlowPrimeEvilEnd(inner);
+	Check(Event() == hidden && Event(spare) == 5, "each attacker restores its own Slow nodes");
 	SlowPrimeEvilBegin(game, 6, unit, prime, inner);  // a nested missile hit: event 6 nodes only
 	SlowPrimeEvilEnd(inner);
 	SlowPrimeEvilEnd(outer);

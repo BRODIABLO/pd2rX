@@ -1,0 +1,1 @@
+- Allow Bind Demon to bind eligible PD2-only demons, including map Goatmen (#3013).

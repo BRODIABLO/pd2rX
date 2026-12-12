@@ -1,0 +1,1 @@
+- Document Warlock runtime checks for Echoing Strike, hexes, demons, and sigils.

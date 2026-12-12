@@ -1,10 +1,11 @@
 """Tests for pd2rx/tools/check_customizations.py on a throwaway git repo. Run: python -m unittest discover pd2rx/tests"""
 
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+import git_fixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import check_customizations as cc  # noqa: E402
@@ -27,7 +28,9 @@ def table(*rows: str) -> bytes:
 
 class CheckCustomizations(unittest.TestCase):
     def setUp(self):
+        git_fixture.isolate_tool(self, cc)
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.repo = Path(self.tmp.name)
         self.git("init", "-q")
         self.git("config", "user.email", "t@t")
@@ -36,11 +39,8 @@ class CheckCustomizations(unittest.TestCase):
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}]')
         self.commit_tag("v1")
 
-    def tearDown(self):
-        self.tmp.cleanup()
-
     def git(self, *args):
-        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+        git_fixture.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
 
     def write(self, path, data: bytes):
         (self.repo / path).parent.mkdir(parents=True, exist_ok=True)

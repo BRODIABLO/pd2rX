@@ -19,7 +19,7 @@
 //   answer when mclass1 matched; every other pet, and every other hireable, gets D2R's own answer. No SDK service picks
 //   pet icons, and the DataTables views are read-only, so the picker is wrapped.
 #include "merc_rules.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "pd2_engine.h"
 #include "log.h"
@@ -266,7 +266,7 @@ auto MercRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(50, "mercs", Counted<InstallMercRules, MercRuleCount>);
-CountersReg g_counters(30, MercRuleCounters);
+parts::PartReg g_part(50, "mercs", parts::Counted<InstallMercRules, MercRuleCount>);
+parts::CountersReg g_counters(30, MercRuleCounters);
 
 }  // namespace

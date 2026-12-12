@@ -408,8 +408,8 @@ void RememberLevels(Map& map, int32_t entry) noexcept {
 }
 
 sigscan::Entry* const Uses[] = {&d2r::sig::ItemTestFlag, &d2r::sig::RecordOffsets};
-PartReg r390(390, "nativemappanel", Install, Uses);
-CountersReg c390(390, Counters);
+parts::PartReg r390(390, "nativemappanel", Install, Uses);
+parts::CountersReg c390(390, Counters);
 
 }  // namespace
 

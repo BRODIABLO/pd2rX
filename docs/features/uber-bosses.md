@@ -44,8 +44,7 @@ Out:
   The roll stays Exact: 50% at tier 0 and 60% at tiers 1 and 2, PD2's eight-mod pool, and on failure a new rare
   item level 99 amulet with one Corruption and one Desecration mod. The panel uses the Horadric Cube's art and works
   for the host only in TCP/IP games (approximated). A transmute in the cube does nothing special.
-- **Ingredients from other features** are built with those features: Pure Demonic Essence from map bosses (map stat
-  211, [MS4](https://github.com/synpoox/pd2-resurrected/issues/219)) and the Splinter of the Void from the Shadow of Mendeln event ([MS8](https://github.com/synpoox/pd2-resurrected/issues/222)). They do not block a fight: a fight's
+- **Ingredients from other features** are built with those features: Pure Demonic Essence from [eligible map bosses and the Outer Void step pool](../pd2/map-system-dll.md#pure-demonic-essence-and-outer-void-rewards) and the Splinter of the Void from the Shadow of Mendeln event ([MS8](https://github.com/synpoox/pd2-resurrected/issues/222)). They do not block a fight: a fight's
   game check spawns its ingredients from the console.
 
 ## Work items

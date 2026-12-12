@@ -20,7 +20,7 @@
 // rdi proxy, r15 class) to the C++ relay and redoes the replaced instructions. D2RCore's add is only called, as the
 // native call does.
 #include "stash_stacks.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "item_rules.h"
 #include "log.h"
@@ -323,13 +323,91 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 	return true;
 }
 
+namespace {
+
+std::atomic<uint32_t> g_tabPuts {0}, g_tabKept {0};
+constexpr int32_t AdvancedStashState = 0xd1;  // states.txt advancedstash (209)
+constexpr uint8_t TabPage = 4;                // a tab cell's item page, set by D2R's deposit
+
+// The player's RotW stash owner id, 0 for none. The player's inventory (magic 0x1020304) lists its page owners at +0x68:
+// {owner id +0, remove-only +8, the RotW advanced stash +0xa, next +0x10} (inventory_lock.cpp SharedPageOf). The client's
+// Ctrl+click takes the first node with +0xa set and +8 clear (0x46da50), then looks that id up in the client's unit table
+// (0x9a5d0, ClientFindUnit): here the same node is read from the server's player and its id found in the server's game.
+auto TabOwnerId(Unit* player) noexcept -> uint32_t {
+	const auto* inventory =
+	    d2r::Engine<const uint8_t* (*)(Unit*, const char*, int) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
+	if (inventory == nullptr || d2r::At<uint32_t>(inventory, 0) != 0x1020304) {
+		return 0;
+	}
+	uint32_t nodes = 0;
+	for (const auto* node = d2r::At<const uint8_t*>(inventory, 0x68); node != nullptr && nodes < 256;
+	     node = d2r::At<const uint8_t*>(node, 0x10), ++nodes) {
+		if (d2r::At<uint8_t>(node, 0x0a) == 1 && d2r::At<uint8_t>(node, 0x08) == 0) {
+			return d2r::At<uint32_t>(node, 0);
+		}
+	}
+	return 0;
+}
+
+}  // namespace
+
+auto TabDepositText(TabDeposit result) noexcept -> const char* {
+	switch (result) {
+	case TabDeposit::Deposited: return "deposited";
+	case TabDeposit::NotReady: return "stack relays not in";
+	case TabDeposit::NoTab: return "no stash tab owner";
+	case TabDeposit::NoItem: return "no item";
+	case TabDeposit::DoesNotFit: return "does not fit";
+	case TabDeposit::Stayed: return "refused by D2R";
+	}
+	return "?";
+}
+
+auto DepositToTab(void* game, Unit* player, uint32_t itemId) noexcept -> TabDeposit {
+	using sigscan::State;
+	if (!g_stacksReady || g_deposit == nullptr || d2r::sig::UnitInventory.state != State::Ok ||
+	    d2r::sig::UnitHasState.state != State::Ok || d2r::sig::ItemPage.state != State::Ok) {
+		return TabDeposit::NotReady;
+	}
+	const auto find = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
+	const uint32_t ownerId = game != nullptr && player != nullptr ? TabOwnerId(player) : 0;
+	Unit* const owner = ownerId != 0 ? find(game, 0, ownerId) : nullptr;
+	// SlotOf (0x46d8f0) asserts on an owner without the advancedstash state
+	if (owner == nullptr || d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(owner, AdvancedStashState) == 0) {
+		return TabDeposit::NoTab;
+	}
+	Unit* const item = find(game, 4, itemId);
+	if (item == nullptr) {
+		return TabDeposit::NoItem;
+	}
+	// The same fit test as the count relay, made first: a stack that does not fit stays whole in the inventory, so the
+	// deposit never refuses and queues a split here (Refuse)
+	const auto* field = CountField(g_slotOf(owner, static_cast<uint32_t>(d2r::At<int32_t>(item, d2r::rva::UnitClassId))));
+	if (!Takes(field != nullptr ? *field : 0, Quantity(item), Limit())) {
+		g_tabKept.fetch_add(1);
+		return TabDeposit::DoesNotFit;
+	}
+	// The client's deposit message: item, owner and three zeros (93847 0x159a30). The hook's guards run as for a click.
+	Deposit(game, player, itemId, ownerId, 0, 0, 0);
+	// A top-up destroys the source; a new cell keeps it as the cell's item, on the tab page
+	Unit* const after = find(game, 4, itemId);
+	if (after == nullptr || d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(after) == TabPage) {
+		g_tabPuts.fetch_add(1);
+		return TabDeposit::Deposited;
+	}
+	g_tabKept.fetch_add(1);
+	return TabDeposit::Stayed;
+}
+
 auto StashStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stash tabs: %u stack deposits (%u into empty cells), %u refused as full, %u split to fit", g_deposits.load(),
-	              g_emptyCells.load(), g_refused.load(), g_splits.load());
+	std::snprintf(out, size,
+	              "stash tabs: %u stack deposits (%u into empty cells), %u refused as full, %u split to fit; socket rests to a tab %u, kept "
+	              "in the inventory %u",
+	              g_deposits.load(), g_emptyCells.load(), g_refused.load(), g_splits.load(), g_tabPuts.load(), g_tabKept.load());
 }
 
 namespace {
 
-CountersReg g_counters(60, StashStackCounters);
+parts::CountersReg g_counters(60, StashStackCounters);
 
 }  // namespace

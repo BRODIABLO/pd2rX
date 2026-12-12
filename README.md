@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.5.0" src="https://img.shields.io/badge/release-alpha%200.5.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
   <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
-  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.x" src="https://img.shields.io/badge/D2RLoader-1.4.x-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.0-beta" src="https://img.shields.io/badge/D2RLoader-1.4.0--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-B58A54?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord: Join" src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&amp;labelColor=252127&amp;logo=discord&amp;logoColor=white"></a>
 </p>
@@ -38,7 +38,7 @@
 
 - Windows and Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock. One
   release runs on both: D2RLoader runs its own 3.3 engine image with the installed game's data.
-- [D2RLoader](https://d2rloader.net/) 1.4.x, prereleases included (tested on 1.4.0-beta); 1.3.1 is not supported.
+- [D2RLoader](https://d2rloader.net/) **1.4.0-beta** exactly; 1.4.1-beta and 1.3.1 are not supported.
   Update the loader yourself before updating the mod, and read [docs/loader-1.4.md](docs/loader-1.4.md) first: saves are one-way.
 - Disk space: the mod takes about 24.5 GB, and a launcher install needs about 26 GB more free during the first install.
 

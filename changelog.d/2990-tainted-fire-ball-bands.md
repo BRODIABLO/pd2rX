@@ -1,0 +1,1 @@
+- Lower the upper damage brackets for Tainted Fire Ball (#2990).

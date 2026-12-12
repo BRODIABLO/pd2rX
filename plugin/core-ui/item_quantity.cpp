@@ -13,7 +13,7 @@
 // one, in white over a 60%-black box, at the bottom left. Here: bottom right (#359 asks for it), white with D2R's drop
 // shadow instead of the box (docs/deviations.md).
 #include "item_quantity.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "text_font.h"
 
 #include "pd2_engine.h"
@@ -221,8 +221,8 @@ void Counters(char* out, size_t size) noexcept {
 
 namespace {
 
-PartReg g_part(40, "quantity", item_quantity::Install);  // PD2's Show Item Quantity on each stack in an open grid (#359); a native hook
-PartReg g_tabTipsPart(50, "tabtips", false, item_quantity::InstallTabTooltip);
-CountersReg g_counters(20, item_quantity::Counters);
+parts::PartReg g_part(40, "quantity", item_quantity::Install);  // PD2's Show Item Quantity on each stack in an open grid (#359); a native hook
+parts::PartReg g_tabTipsPart(50, "tabtips", false, item_quantity::InstallTabTooltip);
+parts::CountersReg g_counters(20, item_quantity::Counters);
 
 }  // namespace

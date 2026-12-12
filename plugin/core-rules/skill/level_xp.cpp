@@ -30,7 +30,7 @@ constexpr const char* XpFn =
 	"e8 ?? ?? ?? ?? 44 3b f8 7c 07 33 c0 e9 ?? ?? ?? ?? 44 8b c3 48 89 6c 24 40 8b d7 41 8b cf e8 ?? ?? ?? ??";
 constexpr uint32_t UnitTypeCall = 0x44;
 constexpr uint32_t FactorCall = 0x90;
-// The callees' entries, checked before either call moves: 0x34b9d0 returns [unit] (0x44fef0's first jg is p > m).
+// The callees' entries, checked before either call moves: 0x34b9d0 returns [unit] (0x44fef0's first jg is taken when m > p).
 constexpr uint8_t UnitTypeEntry[] {0x48, 0x83, 0xec, 0x28, 0x48, 0x85, 0xc9, 0x75, 0x1d};
 constexpr uint8_t FactorEntry[] {0x48, 0x83, 0xec, 0x28, 0x4d, 0x63, 0xc8, 0x3b, 0xd1, 0x0f, 0x8f};
 

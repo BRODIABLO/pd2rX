@@ -53,7 +53,7 @@
 // Flying monsters' loot needs no port: PD2 patches nothing in 1.13c's drop placement, which, as D2R's (0x444680),
 //   puts the item on the nearest free tile by mask 0x3e01, unwalkable tiles excluded.
 #include "loot_rules.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "item_rules.h"
 #include "pd2_engine.h"
@@ -778,7 +778,7 @@ auto LootRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(110, "loot", Counted<InstallLootRules, LootRuleCount>);
-CountersReg g_counters(110, LootRuleCounters);
+parts::PartReg g_part(110, "loot", parts::Counted<InstallLootRules, LootRuleCount>);
+parts::CountersReg g_counters(110, LootRuleCounters);
 
 }  // namespace

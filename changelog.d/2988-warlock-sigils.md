@@ -1,0 +1,1 @@
+- Scale Lethargy and Death, set Rancor to 100%, and reduce Death's explosion (#2988).

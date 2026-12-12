@@ -10,8 +10,11 @@ decision: `merge <head sha>` or `skip <reason>`. Exit 2: the input is unreadable
 
 Squash-merges with `--match-head-commit` (a PD2R sync PR, `merge`: a merge commit,
 which keeps PD2R's history; pd2rX only), dispatches CI on main, then closes each
-issue GitHub links to it (`closingIssuesReferences`). Exit 1: the
-merge was refused. A failed dispatch or close is a warning, exit 0.
+issue GitHub links to it (`closingIssuesReferences`). A cross-repository closing
+reference in the PR body (`Closes owner/repo#N`) that the job token cannot see is
+missing from that list: it gets a warning and a step-summary line, and the
+orchestrator closes it (Diablo reconcile_pd2rx_issues). `Part of` never
+counts. Exit 1: the merge was refused. A failed dispatch or close is a warning, exit 0.
 
 Input fields:
   labels      label names on the PR
@@ -54,6 +57,9 @@ LABEL = "merge-on-green"
 MARKER = re.compile(r"^merge-on-green:[ \t]*([0-9a-fA-F]{40})[ \t]*$", re.MULTILINE)
 OWNER = {"admin"}
 GREEN = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+CLOSING_REFERENCE = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?[ \t]+"
+    r"(?:https://github\.com/)?([\w.-]+/[\w.-]+)(?:#|/issues/)(\d+)", re.IGNORECASE)
 OWN_CHECK = "Merge on green"
 REQUIRED_CHECK = "ci"
 
@@ -66,6 +72,19 @@ def marked_sha(comments):
         if found:
             return found[-1].lower()
     return None
+
+
+def cross_repo_closing_references(body, repo):
+    """(repo, number) for each `Closes owner/repo#N` in the PR body that names another repo.
+
+    `Part of owner/repo#N` is not a closing keyword and never matches.
+    """
+    found = []
+    for name, number in CLOSING_REFERENCE.findall(body or ""):
+        ref = (name, int(number))
+        if name.lower() != repo.lower() and ref not in found:
+            found.append(ref)
+    return found
 
 
 def main_conclusion(pr):
@@ -164,17 +183,30 @@ def merge(repo, pr_number, head, run=subprocess.run, summary_path=None, method="
                    "Run `gh workflow run pd2rx-ci.yml --ref main` by hand.")
         warn(message, summary_path)
     view = run(["gh", "pr", "view", str(pr_number), "--repo", repo, "--json",
-                "closingIssuesReferences"], capture_output=True, text=True, encoding="utf-8")
+                "closingIssuesReferences,body"], capture_output=True, text=True, encoding="utf-8")
     try:
         if view.returncode != 0:
             raise ValueError(view.returncode)
+        data = json.loads(view.stdout)
         issues = [(f'{ref["repository"]["owner"]["login"]}/{ref["repository"]["name"]}',
                    ref["number"])
-                  for ref in json.loads(view.stdout)["closingIssuesReferences"]]
+                  for ref in data["closingIssuesReferences"]]
+        body = data.get("body") or ""
     except (ValueError, KeyError, TypeError):
         warn(f"PR #{pr_number} merged, but its linked issues could not be read; close "
              "them by hand.", summary_path)
         return 0
+    # The job token is scoped to this repository and cannot see a private repository's
+    # issues, so GitHub leaves their closing references out of closingIssuesReferences
+    # (BRODIABLO/Diablo#926). Name each one; the orchestrator closes them after the merge.
+    seen = {(name.lower(), number) for name, number in issues}
+    for issue_repo, number in cross_repo_closing_references(body, repo):
+        if (issue_repo.lower(), number) not in seen:
+            warn(f"PR #{pr_number} merged, but its body closes {issue_repo}#{number}, which "
+                 "the job token cannot see, so nothing closed it. The orchestrator closes it "
+                 "after the merge (reconcile_pd2rx_issues in "
+                 f"BRODIABLO/Diablo), or run `gh issue close {number} --repo {issue_repo}` "
+                 "by hand.", summary_path)
     for issue_repo, number in issues:
         closed = run(["gh", "issue", "close", str(number), "--repo", issue_repo],
                      capture_output=True, text=True, encoding="utf-8")

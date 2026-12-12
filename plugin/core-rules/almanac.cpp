@@ -9,7 +9,7 @@
 // PD2's skill 513 handler (ProjectDiablo.dll 0x10383ea0) walks the player's inventory list the same way; this identifies
 // with D2R's identify (use function 1, 0x57ec30: sets the flag and sends the item to the client).
 #include "almanac.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "log.h"
 #include "pd2_engine.h"
@@ -88,7 +88,7 @@ auto AlmanacCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(90, "almanac", Counted<InstallAlmanac, 1>);
-CountersReg g_counters(90, AlmanacCounters);
+parts::PartReg g_part(90, "almanac", parts::Counted<InstallAlmanac, 1>);
+parts::CountersReg g_counters(90, AlmanacCounters);
 
 }  // namespace

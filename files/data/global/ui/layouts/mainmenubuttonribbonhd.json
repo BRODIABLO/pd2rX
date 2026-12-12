@@ -1,0 +1,261 @@
+{
+  "type": "Panel",
+  "name": "MainMenuButtonRibbon",
+  "fields": {
+    "anchor": {
+      "x": 0.0
+    }
+  },
+  "children": [
+    {
+      "type": "ImageWidget",
+      "name": "Ribbon",
+      "fields": {
+        "rect": {
+          "x": -3,
+          "y": 0
+        },
+        "filename": "ProjectMenu/MainMenuL_R"
+      },
+      "children": [
+        {
+          "type": "AnimatedImageWidget",
+          "name": "FullGlow",
+          "fields": {
+            "rect": {
+              "x": 21,
+              "y": 26
+            },
+            "filename": "LogoAnimation/FullGlow_PC",
+            "fps": 20
+          }
+        },
+        {
+          "type": "AnimatedImageWidget",
+          "name": "Logo",
+          "fields": {
+            "rect": {
+              "x": 23,
+              "y": -30
+            },
+            "filename": "LogoAnimation/LogoAnimation",
+            "fps": 20
+          }
+        },
+        {
+          "type": "TextBoxWidget",
+          "name": "ResurrectedText",
+          "fields": {
+            "text": "Project Diablo 2",
+            "rect": {
+              "y": 287,
+              "width": 606,
+              "height": 53,
+              "x": 13
+            },
+            "style": {
+              "pointSize": 39,
+              "fontColor": {
+                "r": 220,
+                "b": 130,
+                "g": 179,
+                "a": 255
+              },
+              "spacing": {
+                "kerning": 1.16
+              },
+              "dropShadow": {
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "shadowColor": {
+                  "r": 42,
+                  "b": 0,
+                  "g": 8,
+                  "a": 255
+                }
+              },
+              "alignment": {
+                "v": "center",
+                "h": "center"
+              },
+              "fontFace": "Exocet"
+            }
+          }
+        },
+        {
+          "type": "AnimatedImageWidget",
+          "name": "BottomFlames",
+          "fields": {
+            "rect": {
+              "x": 182,
+              "y": 377
+            },
+            "filename": "LogoAnimation/Logo_BottomFlame",
+            "fps": 20
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Settings",
+          "fields": {
+            "rect": {
+              "x": 75,
+              "y": 429
+            },
+            "filename": "ProjectMenu/NavGold",
+            "textString": "@d2r:OptionsHD",
+            "onClickMessage": "PanelManager:OpenPanel:SettingsPanel",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "hoveredFrame": 3,
+            "disabledFrame": 2
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Cinematics",
+          "fields": {
+            "rect": {
+              "x": 75,
+              "y": 490
+            },
+            "filename": "ProjectMenu/NavGold",
+            "textString": "@d2r:strGameCinematics",
+            "onClickMessage": "FrontEndNavigation:ToCinematics",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "hoveredFrame": 3,
+            "disabledFrame": 2
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Credits",
+          "fields": {
+            "rect": {
+              "x": 75,
+              "y": 551
+            },
+            "filename": "ProjectMenu/NavGold",
+            "textString": "@d2r:strGameCredits",
+            "onClickMessage": "PanelManager:OpenPanel:CreditsModal",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "hoveredFrame": 3,
+            "disabledFrame": 2
+          }
+        },
+        {
+          "type": "ButtonWidget",
+          "name": "Exit",
+          "fields": {
+            "rect": {
+              "x": 75,
+              "y": 612
+            },
+            "filename": "ProjectMenu/NavGold",
+            "textString": "@d2r:strexitentiregame",
+            "onClickMessage": "FrontEndNavigation:ToExit",
+            "textColor": "$LightButtonTextColor",
+            "text/style": "$StyleFEButtonText",
+            "hoveredFrame": 3,
+            "disabledFrame": 2
+          }
+        },
+        {
+          "name": "PX12",
+          "type": "ImageWidget",
+          "fields": {
+            "rect": {
+              "x": 79,
+              "y": 345
+            },
+            "filename": "LogoAnimation/ResurrectedText"
+          }
+        },
+        {
+          "name": "PX13",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 0,
+              "width": 647,
+              "height": 8,
+              "x": 3
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX14",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 8,
+              "width": 8,
+              "height": 689,
+              "x": 3
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX15",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 8,
+              "width": 8,
+              "height": 689,
+              "x": 642
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        },
+        {
+          "name": "PX16",
+          "type": "RectangleWidget",
+          "fields": {
+            "rect": {
+              "y": 697,
+              "width": 647,
+              "height": 8,
+              "x": 3
+            },
+            "color": [
+              0.235,
+              0.065,
+              0.039,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "Widget",
+      "name": "MotDSection",
+      "fields": {
+        "visible": false,
+        "active": false
+      }
+    }
+  ]
+}

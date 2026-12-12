@@ -35,9 +35,14 @@ jobs:
           exit 1
       - name: Drop cache junction
         if: ${{ env.TRUSTED == 'true' }}
-        run: if (Test-Path pd2-data) { cmd /c rmdir pd2-data }
-        continue-on-error: true
-      - uses: actions/checkout@v4
+        run: |
+          if (Test-Path -LiteralPath pd2-data) {
+            $cache = Get-Item -LiteralPath pd2-data -Force
+            if ($cache.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+              [IO.Directory]::Delete($cache.FullName)  # unlink only; checkout cleans ordinary directories
+            }
+          }
+      - uses: actions/checkout@v5
       - name: Pin the toolkit
         uses: ./.github/actions/pin-toolkit
         with:

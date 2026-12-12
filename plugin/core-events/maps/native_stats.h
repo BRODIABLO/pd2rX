@@ -25,6 +25,7 @@ struct Routed {
 // `treacherous` and `phasing`; Elsewhere: `map_force_event` (map_events.cpp's catalyst marker) and, added here, the
 // item-only `corrupted` and `corruptor`.
 inline constexpr Routed Routes[] = {
+	// PD2 stat 211 routes to area slot 9. Outer Void rewards read the event and step (#3178).
 	{371, Route::Area, 7},          {372, Route::Area, 8},          {387, Route::Area, 9},
 	{388, Route::Area, 9},          {398, Route::Area, 11},         {399, Route::Area, 12},
 	{400, Route::Area, 13},         {401, Route::Area, 15},         {402, Route::Area, 14},

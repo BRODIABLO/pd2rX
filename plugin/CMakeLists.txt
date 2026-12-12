@@ -75,7 +75,6 @@ set(CORE_RULES_VERSION "0.5.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
-	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 	core-rules/plugin.rc  # ABI manifest resource: D2RLoader rejects a plugin DLL without it
 )
 # The per-encounter placement data (#947), one file per encounter: built into every plugin that reads placements.h.
@@ -106,9 +105,8 @@ target_link_libraries(plugin_core_events PRIVATE core_common)
 set(CORE_UI_VERSION "0.5.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
-	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
@@ -122,10 +120,6 @@ target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
-set(PD2R_CHECK_EXTRA_parts_uses_check core-events/part_registry.cpp)
-set(PD2R_CHECK_EXTRA_image_gate_check core-events/part_registry.cpp)
-set(PD2R_CHECK_EXTRA_merc_gear_check core-events/part_registry.cpp)  # merc_rules.cpp registers its part
-set(PD2R_CHECK_EXTRA_stash_affinity_check core-events/part_registry.cpp)  # stash_tabs.cpp and stash_affinity.cpp register parts
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)

@@ -34,4 +34,4 @@ Naj's Ancient Set	Naj's Ancient Set	100	ac		175	175																													
 McAuley's Folly	McAuley's Folly	100	ac		50	50					att		75	75																					allskills		1	1	mag%		50	50	mana		50	50	lifesteal		4	4																		0
 Warlord's Glory	Warlord's Glory	100	lifesteal		15	15					ac		150	150																					allskills		1	1	aura	Meditation	10	10	red-dmg	0	9	9	res-fire	0	15	15	mana		20	20													war	0
 Bane's Garments	Bane's Garments	100	dmg%		80	80																													allskills		1	1	dex		15	15	cast1		25	25	mag%		40	40																	war	0
-Horazon's Splendor	Horazon's Splendor	100	dex		20	20					enr		30	30					ac		300	300													res-all		50	50	war		3	3	dmg%		350	350	mag%		100	100	oskill	Enchant	30	30	state	fullsetgeneric	1	1									war	0
+Horazon's Splendor	Horazon's Splendor	100	dex		20	20					enr		30	30					ac		300	300													res-all		50	50	war		3	3	dmg%		350	350	mag%		100	100	oskill	Enchant	18	18	state	fullsetgeneric	1	1									war	0

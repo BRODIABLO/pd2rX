@@ -15,7 +15,7 @@ D2RLoader lists "Linux supported via Wine/Proton" on its [download page](https:/
 | D2RLoader | 1.3.1-beta |
 | PD2 Resurrected | 0.2.1-alpha |
 
-Other distributions and GPUs should work the same way; only this setup is tested. This record predates D2RLoader 1.4: the mod now needs 1.4.x
+Other distributions and GPUs should work the same way; only this setup is tested. This record predates D2RLoader 1.4: the mod now needs 1.4.0-beta
 ([loader-1.4.md](loader-1.4.md)), which is untested under Wine.
 
 ## Install (Battle.net copy, Lutris)

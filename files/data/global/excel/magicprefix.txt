@@ -702,15 +702,15 @@ Breaching	100	0	1	92		75				1	307	pierce-dmg	1	2	8										tors												0	0
 Chaotic	100	1	1	50		42	war			10	125	skilltab	23	1	1										lcha												0	0
 Sullied	100	1	1	50		42	war			10	125	skilltab	22	1	1										lcha												0	0
 Fiendish	100	1	1	50		42	war			10	125	skilltab	21	1	1										lcha												0	0
-Chaotic	100	1	1	20		15	war			10	125	skilltab	23	1	1										knif	grim	amul	circ									0	0
-Erratic	100	1	1	40		30	war			10	125	skilltab	23	2	2									lgld	knif	grim	amul	circ									0	0
-Torrid	100	1		60		45	war			10	125	skilltab	23	3	3									lgld	knif	grim	amul	circ									0	0
+Chaotic	100	1	1	20		15	war			10	125	skilltab	23	1	1										knif	grim	amul	circ				tkni					0	0
+Erratic	100	1	1	40		30	war			10	125	skilltab	23	2	2									lgld	knif	grim	amul	circ				tkni					0	0
+Torrid	100	1		60		45	war			10	125	skilltab	23	3	3									lgld	knif	grim	amul	circ				tkni					0	0
 Sullied	100	1	1	20		15	war			10	125	skilltab	22	1	1										knif	grim	amul	swor	circ			tkni					0	0
 TaintedAffix	100	1	1	40		30	war			10	125	skilltab	22	2	2									lgld	knif	grim	amul	swor	circ			tkni					0	0
 Forbidden	100	1		60		45	war			10	125	skilltab	22	3	3									lgld	knif	grim	amul	swor	circ			tkni					0	0
-Fiendish	100	1	1	20		15	war			10	125	skilltab	21	1	1										knif	grim	amul	circ									0	0
-Dreadful	100	1	1	40		30	war			10	125	skilltab	21	2	2									lgld	knif	grim	amul	circ									0	0
-Malevolent	100	1		60		45	war			10	125	skilltab	21	3	3									lgld	knif	grim	amul	circ									0	0
+Fiendish	100	1	1	20		15	war			10	125	skilltab	21	1	1										knif	grim	amul	circ				tkni					0	0
+Dreadful	100	1	1	40		30	war			10	125	skilltab	21	2	2									lgld	knif	grim	amul	circ				tkni					0	0
+Malevolent	100	1		60		45	war			10	125	skilltab	21	3	3									lgld	knif	grim	amul	circ				tkni					0	0
 Devil's	100	1	1	36		27	war			40	125	war		1	1										amul	circ												
 Arch-Devil's	100	1	1	90		67	war			20	125	war		2	2									cgrn	amul	circ												
 Devil's	100	1	1	30		22	war			40	125	war		1	1										knif	grim												
@@ -1044,9 +1044,9 @@ Winterlord's	102	1	1	70		67				15	316	res-cold-max		3	5									dblu	shld							
 Scintillating	100	1	1	50		42				20	201	extra-magi		3	5										jewl													0
 Devil's	100	1	1	36		27	war			10	125	war		1	1										tors	shld	helm											20000
 Arch-Devil's	100	1	3	75		68	war			3	125	war		2	2									cgrn	helm	tors	shld					circ						
-Torrid	100	1	3	60		45	war			10	125	skilltab	23	3	3									lgld	knif	grim											0	0
+Torrid	100	1	3	60		45	war			10	125	skilltab	23	3	3									lgld	knif	grim						tkni					0	0
 Forbidden	100	1	3	60		45	war			10	125	skilltab	22	3	3									lgld	knif	grim						tkni					0	0
-Malevolent	100	1	3	60		45	war			10	125	skilltab	21	3	3									lgld	knif	grim											0	0
+Malevolent	100	1	3	60		45	war			10	125	skilltab	21	3	3									lgld	knif	grim						tkni					0	0
 Teeming	100	0	1	1		1				10	9201	mon-life		10	40										cmap													
 Savage	100	0	1	1		1				10	9202	mon-damage		10	40										cmap													
 Hastened	100	0	1	1		1				10	9203	mon-speed		5	20										cmap													

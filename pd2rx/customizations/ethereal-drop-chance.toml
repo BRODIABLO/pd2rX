@@ -1,0 +1,9 @@
+# --- The fixed 7% ethereal drop chance (BRODIABLO/Diablo#850), decided in #834.
+
+[[change]]
+id = "ethereal-drop-chance-7"
+kind = "file"
+file = "companions/config/ruffneckk-ethereal-item-rules.toml"
+contains = ["chance_percent = 7", "allow_set_items = true"]
+why = "A drop that can be ethereal is ethereal 7 percent of the time where D2R rolls 5, set items included. The Ethereal Item Rules companion already owns D2R's ethereal roll for PD2R's set-item rule; its chance_percent goes 5 -> 7, so no second plugin patches the same byte."
+verify = "The companion logs 'loaded: enabled=true ... chance=7%; set=allowed' at load, and a large sample of drops on eligible bases shows about 7% ethereal."

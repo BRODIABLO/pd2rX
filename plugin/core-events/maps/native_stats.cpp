@@ -216,8 +216,8 @@ void NativeStatsCounters(char* out, size_t size) noexcept {
 
 sigscan::Entry* const Uses[] = {&d2r::sig::PlayerTick, &d2r::sig::GameCounter};
 // Order 7: after nativeopen (6), whose red portal routes the stats
-PartReg r7(7, "nativestats", InstallNativeStatsPart, Uses);
-CountersReg c7(7, NativeStatsCounters);
+parts::PartReg r7(7, "nativestats", InstallNativeStatsPart, Uses);
+parts::CountersReg c7(7, NativeStatsCounters);
 
 }  // namespace
 

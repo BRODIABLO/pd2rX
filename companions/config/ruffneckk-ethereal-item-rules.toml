@@ -1,5 +1,5 @@
 # Ethereal Item Rules
-# PD2 Resurrected: set items roll ethereal at D2R's 5% (PD2 wiki, #189).
+# pd2rX: set items roll ethereal (PD2 wiki, #189), and every eligible item at 7% (BRODIABLO/Diablo#850).
 # Controls which eligible items may become ethereal and how often they do.
 # Changes take effect after fully closing and restarting Diablo II: Resurrected.
 
@@ -23,7 +23,7 @@ item_types = []
 enabled = true
 # Percentage chance that an otherwise eligible item becomes ethereal.
 # Accepted range: 0 through 100. Vanilla value: 5.
-chance_percent = 5
+chance_percent = 7
 # Allow Set items to roll ethereal using chance_percent. Vanilla: false.
 allow_set_items = true
 # Allow indestructible items to roll ethereal using chance_percent. Vanilla: false.

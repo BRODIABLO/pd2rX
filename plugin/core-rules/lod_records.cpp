@@ -4,7 +4,7 @@
 // records (tools/model_lod_records.py) to <game>/d2rloader/data/model_lod_records.json and refreshes stale ones (#2736).
 // No hooks and no D2RCore writes; on any error it changes nothing and says why once.
 #include "lod_records.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "../common/lod_records.h"
 
@@ -103,6 +103,6 @@ void InstallLodRecords(const D2RL::PluginContext* context, char* report, size_t 
 
 namespace {
 
-PartReg g_part(10, "lodrecords", InstallLodRecords);  // first: no game code, only a file the loader reads in Phase 11 (#2732)
+parts::PartReg g_part(10, "lodrecords", InstallLodRecords);  // first: no game code, only a file the loader reads in Phase 11 (#2732)
 
 }  // namespace

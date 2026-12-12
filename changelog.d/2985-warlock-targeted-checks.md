@@ -1,0 +1,1 @@
+- Document targeted Warlock checks for Echoing Strike damage and Bind Demon targets.
