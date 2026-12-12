@@ -67,3 +67,7 @@ Only a run of the fixed-start projection is open. Exact-head runs now build thro
 1. With approval for a test-only overlay, build one real field-cast Amazon summon and Beacon from the final pd2rX PR base at the projected IDs; pin each changed build file's hash. Use `live_slot.py open --ref <full PR head> --candidate <mod-relative path>=<file>@<sha256>` to stage them in a disposable slot.
 2. Repeat the Save and Exit and re-enter check from the diagnostic, with a known low-ID oskill control that casts without the #932 assertion. The proof is the game-written pair recovering the progression value and both layers, plus the field cast.
 3. Keep the receipt and verdict with the exact PR source commit and candidate hashes. A passing run qualifies the projected IDs for this experiment only; production allocation needs its own approved scope.
+
+## Adopted allocation (#912)
+
+Vincent approved the fixed-start scheme on 2026-12-11 under [#912](https://github.com/BRODIABLO/Diablo/issues/912): 16 inert filler rows in each of `skills`, `itemstatcost`, `uniqueitems` and `monstats`, custom strings from 60000, a manifest (`pd2rx/identities.toml`, empty), and a checker and sync that refuse rather than renumber (see the README, Identities). The four-row reserves and the displayed IDs above are #909's probe inputs; the probe is unchanged. The native proof that the engine reads the filler rows is still a game check, due before the first real allocation.

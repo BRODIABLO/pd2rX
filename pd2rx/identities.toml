@@ -1,0 +1,23 @@
+# pd2rX custom identities: records that carry a save-bearing ID (BRODIABLO/Diablo#912, decided 2026-12-11).
+# Read by pd2rx/tools/identities.py; validated by check_customizations.py and by the upstream sync.
+# The scheme, the refusals and the #839 exception (which covers these entries only) are in pd2rx/README.md, "Identities".
+#
+# Empty on purpose: no production row is pinned. The first real allocation needs the native filler proof
+# (a game check that the engine reads inert `pd2rx_filler_<n>` rows) and Vincent's approval of the entry.
+#
+# To pin a record, add the namespace's `[base]` (PD2R's row count then, `Expansion` separators excluded) and entries.
+# Custom IDs run on from base + reserve with no gap; strings start at `string_start`:
+#
+# [base]
+# skills = 683
+#
+# [[identity]]
+# namespace = "skills"            # skills, itemstatcost, uniqueitems, monstats or strings
+# key = "AmaSummon"               # the row's first column, or the string's Key
+# id = 699                        # 683 + 16
+#
+# A table row also needs its `kind = "row"` entry in pd2rx/customizations/. A string goes in
+# pd2rx-custom.json in files/data/local/lng/strings/, which the manifest alone covers.
+
+reserve = 16
+string_start = 60000

@@ -89,6 +89,7 @@ class CheckChangelog(unittest.TestCase):
         self.write("pd2rx/tests/test_new.py", "x = 1\n")
         self.write("pd2rx/hooks/pre-push", "#!/bin/sh\n")
         self.write("pd2rx/customizations.toml", REGISTER + "\n# a comment\n")
+        self.write("pd2rx/identities.toml", "reserve = 16\n")
         self.write(".github/workflows/pd2rx-ci.yml", "name: x\n")
         self.write("docs/README.md", "x\n")
         self.commit()

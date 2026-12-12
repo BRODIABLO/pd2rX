@@ -22,6 +22,9 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import identities
+from identities import parse_table
+
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "pd2rx" / "customizations.toml"
 EXCEL = "files/data/global/excel"
@@ -33,7 +36,7 @@ HOW = "add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (s
 NUMBERED_TABLES = (
     "itemstatcost", "skills", "states", "missiles", "uniqueitems", "setitems", "runes",
     "magicprefix", "magicsuffix", "rareprefix", "raresuffix", "automagic", "itemtypes",
-    "levels", "lvlprest", "lvlwarp", "objects", "objgroup",
+    "levels", "lvlprest", "lvlwarp", "objects", "objgroup", "monstats",
 )
 
 
@@ -50,16 +53,6 @@ class Report:
 def git_show(repo: Path, ref: str, path: str) -> bytes | None:
     result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True)
     return result.stdout if result.returncode == 0 else None
-
-
-def parse_table(raw: bytes) -> tuple[list[str], list[list[str]]]:
-    lines = raw.decode("latin-1").replace("\r\n", "\n").split("\n")
-    if lines and lines[-1] == "":
-        lines.pop()
-    if not lines:
-        return [], []
-    header = lines[0].split("\t")
-    return header, [line.split("\t") for line in lines[1:]]
 
 
 def find_rows(raw: bytes, key: dict[str, str]) -> list[dict[str, str]]:
@@ -138,19 +131,52 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
             report.needs.append(f"{name}: PD2R changed {path} between {base} and {new}")
 
 
-def check_no_new_ids(repo: Path, upstream: str, report: Report) -> None:
+def check_no_new_ids(repo: Path, upstream: str, report: Report, manifest: identities.Manifest) -> None:
     for table in NUMBERED_TABLES:
         path = f"{EXCEL}/{table}.txt"
         theirs = git_show(repo, upstream, path)
         ours = (repo / path).read_bytes() if (repo / path).is_file() else None
         if theirs is None or ours is None:
             continue
+        if table in manifest.tables():  # pinned custom rows: the fixed-start layout is checked instead (#912)
+            header, their_rows = parse_table(theirs)
+            report.fails.extend(identities.check_table(table, path, header, their_rows, parse_table(ours)[1], manifest))
+            continue
         n_theirs, n_ours = len(parse_table(theirs)[1]), len(parse_table(ours)[1])
         if n_ours != n_theirs:
             report.fails.append(f"{path}: {n_ours} rows, PD2R {upstream} has {n_theirs}; pd2rX adds or removes no numbered rows (#839)")
-    added = string_ids(repo, None) - string_ids(repo, upstream)
+    check_custom_strings(repo, upstream, report, manifest)
+    pinned = {e["id"] for e in manifest.of("strings")}
+    added = string_ids(repo, None) - string_ids(repo, upstream) - pinned
     if added:
         report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pd2rX adds no string ids (#839)")
+
+
+def custom_strings(repo: Path) -> list[dict]:
+    path = repo / identities.CUSTOM_STRINGS
+    return parse_strings(path.read_bytes()) if path.is_file() else []
+
+
+def check_custom_strings(repo: Path, upstream: str, report: Report, manifest: identities.Manifest) -> None:
+    """Pinned string ids and Keys against every PD2R string file at `upstream`; strings added to PD2R's own files still fail."""
+    own = custom_strings(repo)
+    if not own and not manifest.of("strings"):
+        return
+    records = []
+    listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{upstream}:{STRINGS}"],
+                             capture_output=True, text=True, check=True).stdout.split()
+    for name in listing:
+        if name.endswith(".json"):
+            records.extend(parse_strings(git_show(repo, upstream, f"{STRINGS}/{name}") or b"[]"))
+    report.fails.extend(identities.check_strings(manifest, records, own))
+    mine = Path(identities.CUSTOM_STRINGS).name  # a registered edit may rename a PD2R string onto a pinned Key or id
+    tree = [e for p in sorted((repo / STRINGS).glob("*.json")) if p.name != mine for e in parse_strings(p.read_bytes())]
+    for entry in manifest.of("strings"):
+        for record in tree:
+            if isinstance(record.get("Key"), str) and record["Key"].casefold() == entry["key"].casefold():
+                report.fails.append(f"strings: custom Key {entry['key']!r} is also the Key of PD2R string id {record.get('id')} in the tree")
+            if record.get("id") == entry["id"]:
+                report.fails.append(f"strings: custom id {entry['id']} is also used by a record in PD2R's files in the tree")
 
 
 def changed_paths(repo: Path, base: str) -> list[tuple[str, str]]:
@@ -190,6 +216,8 @@ def check_table(path: str, theirs: bytes | None, ours: bytes | None, entries: li
     if header != their_header:
         report.fails.append(f"{path}: columns differ from PD2R's; pd2rX changes PD2R's tables row by row only (#839)")
         return
+    if rows and Path(path).stem in identities.ID_COLUMNS and any(identities.is_filler(r) for r in rows):
+        rows = [r for r in rows if not identities.is_filler(r)]  # generated fillers need no entry; the layout check owns them
     if Path(path).stem in NUMBERED_TABLES:  # row position is the id: every row stays where PD2R put it (#839)
         for i, (row, old) in enumerate(zip(rows, their_rows)):
             if row[0] != old[0]:
@@ -255,6 +283,8 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
         theirs = git_show(repo, base, path)
         ours = (repo / path).read_bytes() if (repo / path).is_file() else None
         file_entries = [e for e in entries if e["file"] == path]
+        if path == identities.CUSTOM_STRINGS:  # owned by identities.toml, validated by check_custom_strings
+            continue
         if path.endswith("/"):  # an untracked repository or directory git does not descend into
             report.fails.append(f"{path}: untracked repository inside the tree; remove it or ignore it")
         elif path.startswith(f"{EXCEL}/") and path.endswith(".txt") and not (
@@ -290,12 +320,17 @@ def load_register(register: Path, report: Report) -> tuple[str, list[dict]]:
     return data["upstream"], entries
 
 
-def run(repo: Path, register: Path, sync_to: str | None) -> Report:
+def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | None = None) -> Report:
     report = Report()
+    try:
+        manifest = identities.load(manifest_path or register.with_name("identities.toml"))
+    except (identities.Refused, ValueError) as error:
+        report.fails.append(str(error))
+        manifest = identities.Manifest()
     upstream, entries = load_register(register, report)
     for entry in entries:
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
-    check_no_new_ids(repo, sync_to or upstream, report)
+    check_no_new_ids(repo, sync_to or upstream, report, manifest)
     check_unregistered(repo, entries, sync_to or upstream, report)
     return report
 
