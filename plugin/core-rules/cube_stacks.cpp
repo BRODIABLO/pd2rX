@@ -15,6 +15,8 @@
 //   deferred game event (0x4c1590 queues 0x4adad0, which finds the player by id) and ignores its return. The host
 //   makes the units for the presser (#2129): its own player, or a remote one whose core-rules named its unit id to
 //   the host; with no handle the transmute is refused.
+// pd2rX (BRODIABLO/Diablo#851): a tome, a throwable and ammo count as one, not as their quantity (cube_stacks.h, pd2::cubecount),
+//   so a recipe that takes one of them takes the stack whole.
 // Native: the SDK has no cube-recipe service, and the matcher and search run inside D2R's cube packet handler.
 #include "cube_stacks.h"
 #include "part_registry.h"
@@ -59,6 +61,7 @@ using MatchFn = uint64_t (*)(Game* game, void* inventory, const uint8_t* row, in
 
 MatchFn g_matchOriginal = nullptr;
 std::atomic<uint32_t> g_stackMatches {0};
+std::atomic<uint32_t> g_countedAsOne {0};  // stacks a recipe took as one item (BRODIABLO/Diablo#851)
 std::atomic<uint32_t> g_leftovers {0};
 std::atomic<uint32_t> g_noHandle {0};
 std::atomic<uint32_t> g_deferred {0};
@@ -90,11 +93,19 @@ auto ReadCube(void* inventory) noexcept -> CubeItems {
 	return cube;
 }
 
-// shortcut: an empty tome (quantity 0) counts as one, PD2 as none; upgrade if a recipe ever takes tomes
+// A tome, a throwable or ammo counts as one whatever its quantity (BRODIABLO/Diablo#851; header). Game thread: the type tests.
+auto CountsAsOne(Unit* item) noexcept -> bool {
+	const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(item);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType);
+	return pd2::cubecount::CountsAsOne(code, [item, isType](int32_t type) { return isType(item, type) != 0; });
+}
+
+auto RawQuantity(Unit* item) noexcept -> int32_t {
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
+}
+
 auto Quantity(Unit* item) noexcept -> int32_t {
-	const int32_t quantity =
-		d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
-	return quantity > 0 ? quantity : 1;
+	return pd2::cubecount::Counted(RawQuantity(item), CountsAsOne(item));
 }
 
 auto Needed(const uint8_t* row, int input) noexcept -> int32_t {
@@ -389,14 +400,20 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 			}
 			Unit* item = cube.item[k];
 			const int32_t quantity = Quantity(item);
+			const int32_t raw = RawQuantity(item);
 			const int32_t use = quantity < need ? quantity : need;
 			need -= use;
 			if (use == quantity) {
+				if (!g_inJob && quantity == 1 && raw > 1) {
+					++g_countedAsOne;  // a counter, not a log line: a line per transmute stalls the game thread (hot-path-log-lines.md)
+				}
 				continue;
 			}
-			if (const int32_t max = ItemMaxStack(item); !cl::FitsOneStack(static_cast<uint32_t>(quantity - use), max)) {
+			// a stack counted as one that the row does not take comes back whole, not as 1 (pd2::cubecount::RestOf)
+			const pd2::cubecount::Rest rest = pd2::cubecount::RestOf(quantity, raw, use);
+			if (const int32_t max = ItemMaxStack(item); !cl::FitsOneStack(static_cast<uint32_t>(rest.rest), max)) {
 				// a stack past its max stack (a stash tab's 255 moved whole, an old save): its rest could not be made back (#2899)
-				plog::Info("stacks: refused, a stack of %d would leave %d, past its max stack %d", quantity, quantity - use, max > 0 ? max : 50);
+				plog::Info("stacks: refused, a stack of %d would leave %d, past its max stack %d", rest.original, rest.rest, max > 0 ? max : 50);
 				return false;
 			}
 			if (d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item) != QualityNormal) {
@@ -407,8 +424,8 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 				plog::Info("stacks: refused, a stack the row leaves units of is not normal quality");
 				return false;  // createItem would remake it without its affixes
 			}
-			found[count] = {d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item), static_cast<uint32_t>(quantity - use),
-			                static_cast<uint32_t>(quantity), d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(item), At<uint32_t>(item, UnitIdField), {}};
+			found[count] = {d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item), static_cast<uint32_t>(rest.rest),
+			                static_cast<uint32_t>(rest.original),d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(item), At<uint32_t>(item, UnitIdField), {}};
 			if (const int32_t stat = MapProperties(item, found[count]); stat >= 0) {
 				plog::Info("stacks: refused, a map stack the row leaves units of has stat %d, which cannot be remade", stat);
 				return false;
@@ -521,8 +538,8 @@ auto InstallCubeStacks(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 auto CubeStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stack matches %u, leftovers back %u, refused (no player handle) %u, deferred %u, dropped %u",
-	              g_stackMatches.load(), g_leftovers.load(), g_noHandle.load(), g_deferred.load(), g_dropped.load());
+	std::snprintf(out, size, "stack matches %u, counted as one %u, leftovers back %u, refused (no player handle) %u, deferred %u, dropped %u",
+	              g_stackMatches.load(), g_countedAsOne.load(), g_leftovers.load(), g_noHandle.load(), g_deferred.load(), g_dropped.load());
 }
 
 namespace {

@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#851: ammo, throwables and tomes count as one in the Cube (decided in #834).
+
+[[change]]
+id = "cube-stacks-count-one"
+kind = "file"
+file = "plugin/core-rules/cube_stacks.h"
+contains = ["namespace pd2::cubecount {", "constexpr auto Counted(int32_t quantity, bool one) noexcept -> int32_t {", "constexpr auto CountsAsOne(uint32_t code, IsType isType) noexcept -> bool {", "constexpr auto RestOf(int32_t quantity, int32_t raw, int32_t use) noexcept -> Rest {"]
+why = "PD2R's Cube counts a stack as its quantity; a tome (its scrolls), a throwable (itemtype thro: javelins, throwing knives and axes, and the 18 throwing potions under tpot) and ammo count as one, as in My Reimagined's Core UI cube counting. Throwing potions count as one by Vincent's decision of 2026-12-11 (BRODIABLO/Diablo#851). RestOf makes a stack counted as one that the row does not take come back whole."
+verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."
+
+[[change]]
+id = "cube-stacks-count-one-impl"
+kind = "file"
+file = "plugin/core-rules/cube_stacks.cpp"
+contains = ["auto CountsAsOne(Unit* item) noexcept -> bool {", "pd2::cubecount::Counted(RawQuantity(item), CountsAsOne(item))", "g_countedAsOne", "pd2::cubecount::RestOf(quantity, raw, use)"]
+why = "The Cube matcher and the leftover step read a tome, throwable (throwing potions included) or ammo stack as one item, so a recipe takes it whole; the core-rules status counts each such stack a recipe takes (no log line per transmute). A spare such stack the row does not take is remade at its full quantity, not as 1 (cubemain line 18 with two socketed throwing stacks). Cube lines 1901 and 1902 (2 arrows -> bolts, 2 bolts -> arrows) now take two quivers, not one stack of two arrows. Recipes that take a throwing potion (the ring recipes, cubemain lines 1889-1900, and lines 10 and 23) now consume the whole potion stack."
+verify = "A recipe that needs one input takes a stack of 50 arrows, a stack of throwing knives or a tome whole: the stack is consumed and no leftover stack is remade (leftovers back unchanged). On cubemain line 18 with two socketed knife stacks and 3 standard gems, one stack becomes the magic weapon and the other comes back at its full quantity. The core-rules status 'counted as one' is diagnostic: it rises at least once per counted stack a recipe takes (a roll row's two passes or a press refused afterwards also count)."
+
+[[change]]
+id = "cube-stacks-count-one-check"
+kind = "file"
+file = "plugin/tests/cube_stack_count_check.cpp"
+contains = ['#include "cube_stacks.h"', "a stack of 250 arrows counts as one"]
+why = "Host check of what a cube item counts as."
+verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."
