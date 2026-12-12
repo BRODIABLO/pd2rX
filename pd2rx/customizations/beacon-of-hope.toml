@@ -17,7 +17,7 @@ id = "soul-points-stat"
 kind = "row"
 file = "files/data/global/excel/itemstatcost.txt"
 key = { "Stat" = "pd2rx_soul_points" }
-cells = { "*ID" = "671", "Send Bits" = "16", "Add" = "102", "Multiply" = "20", "1.09-Save Bits" = "10", "1.09-Save Add" = "10", "Save Bits" = "11", "Save Add" = "10", "descpriority" = "999", "descfunc" = "3", "descval" = "2", "descstrpos" = "pd2rxSoulPoints", "descstrneg" = "pd2rxSoulPoints", "*eol" = "0" }
+cells = { "*ID" = "671", "Send Bits" = "16", "Add" = "102", "Multiply" = "20", "1.09-Save Bits" = "10", "1.09-Save Add" = "10", "Save Bits" = "11", "Save Add" = "10", "descpriority" = "1", "descfunc" = "3", "descval" = "2", "descstrpos" = "pd2rxSoulPoints", "descstrneg" = "pd2rxSoulPoints", "*eol" = "0" }
 why = "The Soul Point counter the Beacon carries (#913; My Reimagined's Soul_Tracker widths). Pinned at stat ID 671."
 verify = "A Beacon with Soul Points shows 'Soul Points: N' and keeps N after Save and Exit."
 
@@ -54,3 +54,11 @@ file = "files/data/hd/items/uniques.json"
 contains = ['"beacon_of_hope": {']
 why = "HD art for the Beacon of Hope unique."
 verify = "The spawned Beacon of Hope shows the Mephisto Soulstone icon in HD."
+[[change]]
+id = "itemstatcost-rows-constant"
+kind = "file"
+file = "plugin/common/pd2_engine.h"
+contains = ["ItemStatCostRows = 672;"]
+excludes = ["ItemStatCostRows = 655;"]
+why = "itemstatcost.txt now has 672 rows (PD2R's 655, 16 pinned fillers, pd2rx_soul_points at 671); PD2R's test_itemstatcost_rows ties this constant to the row count, and the map stack compare reads stats 0..rows-1."
+verify = "python -m unittest tools/tests/test_itemstatcost_rows.py passes; maps still stack."
