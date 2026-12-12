@@ -46,6 +46,10 @@ and upscales are in the cache. The lane never builds or installs.
    right one and run `import` by hand.
 3. For each line, in order, one at a time:
    - record the call first: `py -3 tools/pd2_art_gen.py call --request <request> --session $me`
+     If you use a custom output folder, pass the same `--generated DIR` to `call` and `guide`. Each call records
+     the PNG names present in its session folder and closes the previous call's window. Finish the pending request
+     before changing the output folder. Recovery compares names
+     because Windows can timestamp a new PNG before the call. Older ledger entries still use timestamps.
    - call the image tool with the guide as the only reference and the prompt file's text:
      `tools.image_gen__imagegen({prompt: <prompt.txt text>, referenced_image_paths: [<guide>], transparent_background: false})`
    - the tool saves the picture as `%USERPROFILE%\.codex\generated_images\<session>\exec-<id>.png`; import that file

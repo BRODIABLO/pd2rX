@@ -17,98 +17,98 @@
   {
    "path": "hd/character/enemy/zhar/animation/combined.animations",
    "root": "overlay",
-   "bytes": 4445348,
-   "sha256": "49b603cd74c54dda70a18d860d16559968a7b9119dc46f12e7859c7aad5bf378"
+   "bytes": 4166164,
+   "sha256": "f00257b3d55f317d48b081d7b137ea712f0f79277b2c7215d66a3ce049da7e37"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod0.model",
    "root": "overlay",
-   "bytes": 1592676,
-   "sha256": "991d11e6fb8bfe85c36f21aae0d3ebe077f5e37e3ba2e00d24aecab5732874d1"
+   "bytes": 1594244,
+   "sha256": "2cda77d53bc5e6be29330896b79655d5b88acdbee222ef4caf4e03dadd1fc246"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod1.model",
    "root": "overlay",
-   "bytes": 1009472,
-   "sha256": "193754be2c89d594d109059e86bd2dd34ee30224a8842d703602bc72a65a6efd"
+   "bytes": 1011040,
+   "sha256": "10faa52ba19ccd736dcacdc30b0ec5c9a25cf246b63196e03f380e5c098b837a"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod2.model",
    "root": "overlay",
-   "bytes": 695924,
-   "sha256": "68d723f3a8376d4cb39e7422691e312569f752e709f06a046f9ec1574a39e4c3"
+   "bytes": 697436,
+   "sha256": "50959c446963d565966fe4643d1bb8321ea8ee0d16f4c005e30deeefccd0f4f7"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod3.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "02f64f3d8a1b4f17b76b262ab340a6cc68e6ad9d54803ce949093542b9e99154"
+   "bytes": 535952,
+   "sha256": "feae2dfae5cdc328645f1829b7cea74dc970fd0b44db3e7c0e6db99781419c15"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod4.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "02f64f3d8a1b4f17b76b262ab340a6cc68e6ad9d54803ce949093542b9e99154"
+   "bytes": 535952,
+   "sha256": "feae2dfae5cdc328645f1829b7cea74dc970fd0b44db3e7c0e6db99781419c15"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s1_lod0.model",
    "root": "overlay",
-   "bytes": 1592676,
-   "sha256": "966e449bce2f595da79715ad7523e4a3b41c84222620dfd10305a44ddb453e07"
+   "bytes": 1594244,
+   "sha256": "6f0d4d9f3f70e48b2735054dafab360ec5cec4192387e3cd94995056f3184683"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s1_lod1.model",
    "root": "overlay",
-   "bytes": 1009472,
-   "sha256": "5f7d284916a8d7af99c367e79395139f5bb4ad01ec2cc78dd621d119c2cb32d6"
+   "bytes": 1011040,
+   "sha256": "12612c2adba54a26ba4dc5daf409bc6c7773e68d0e698d08f603621b92aa4926"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s1_lod2.model",
    "root": "overlay",
-   "bytes": 695924,
-   "sha256": "f402b2e954385bba835327aa1e4b79b30100165857c7e64d8ca6a7a4a232c3e5"
+   "bytes": 697436,
+   "sha256": "71cda60a3d9005d6b8f2dc34c640cea185e9ed257a4574ec37f3508a912086c2"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s1_lod3.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "8be994f5f5028a6450c3a271cf29657de4538090ab9641c0de864e3b5f34a849"
+   "bytes": 535952,
+   "sha256": "bf502eb11db51c86c98824352682b0e0fc5a6d8a588fbb3fe384955ac0f0bbd4"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s1_lod4.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "8be994f5f5028a6450c3a271cf29657de4538090ab9641c0de864e3b5f34a849"
+   "bytes": 535952,
+   "sha256": "bf502eb11db51c86c98824352682b0e0fc5a6d8a588fbb3fe384955ac0f0bbd4"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s2_lod0.model",
    "root": "overlay",
-   "bytes": 1592676,
-   "sha256": "a339877a5e1d8fa3eb8d59dc3dc7fb3dd8166db797b336799b5cf7ac09bc809d"
+   "bytes": 1594244,
+   "sha256": "ed3f1dac520ff1c736ee5ff806ebe5a07eeca502a1a0fcf977caa482ef16672e"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s2_lod1.model",
    "root": "overlay",
-   "bytes": 1009472,
-   "sha256": "63a63fea5123abbdc43ddbcfb6108ff81c8771387c278512ba01a88e39199760"
+   "bytes": 1011040,
+   "sha256": "c93d0469dc0325fbc573bf6954915489cdc4a66251bb9d70703c6a4581e97993"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s2_lod2.model",
    "root": "overlay",
-   "bytes": 695924,
-   "sha256": "bd0f453855d7f513c2875f94c2200263190682cc2aabcb77051d03247dabdb7a"
+   "bytes": 697436,
+   "sha256": "201865064b46915eb728529c07adeda77048b6fc5da6f5d92f5fca153edb9b2d"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s2_lod3.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "4b73103c1a39458d3553bce3be0a6482d4c7898ab977795c560a48fef5dcfe52"
+   "bytes": 535952,
+   "sha256": "bf5964dcb50aaeff1175bf196bf50f1f64415b81bba10c7c689bf08afd7b1c15"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s2_lod4.model",
    "root": "overlay",
-   "bytes": 534496,
-   "sha256": "4b73103c1a39458d3553bce3be0a6482d4c7898ab977795c560a48fef5dcfe52"
+   "bytes": 535952,
+   "sha256": "bf5964dcb50aaeff1175bf196bf50f1f64415b81bba10c7c689bf08afd7b1c15"
   },
   {
    "path": "hd/character/enemy/zhar/skeleton/ZharTheMad.skeleton",
@@ -119,32 +119,32 @@
   {
    "path": "hd/character/enemy/zhar/torso_lod0.model",
    "root": "overlay",
-   "bytes": 1592700,
-   "sha256": "ee168a987c8a71c0ef66105f728e5f0f36a3d32e8f919508df3ad703dfa97c4e"
+   "bytes": 1594268,
+   "sha256": "e1707c0fa94ee91d61be090ac36d710aa360d9e4a141d23dade9ffad8d1084b8"
   },
   {
    "path": "hd/character/enemy/zhar/torso_lod1.model",
    "root": "overlay",
-   "bytes": 1009496,
-   "sha256": "848cf2530404be68809d5128ad3fc9e5f2a2e1a61359dd5d86e5164c6422a49a"
+   "bytes": 1011064,
+   "sha256": "459da8ab71b6d0b296a93898c3b975ca7bd2454ea3ccfba82f1633aec98b76dc"
   },
   {
    "path": "hd/character/enemy/zhar/torso_lod2.model",
    "root": "overlay",
-   "bytes": 695948,
-   "sha256": "5aaa7a11353489b4e3eaae523d71402a8d86aecac61481d4862101cd9204cc8c"
+   "bytes": 697460,
+   "sha256": "dd98938df5d9dff8e32c8ef39c48cf07b2b8f21a36687db8b6f30389a8f26c2e"
   },
   {
    "path": "hd/character/enemy/zhar/torso_lod3.model",
    "root": "overlay",
-   "bytes": 534520,
-   "sha256": "cc360236da257f932dd2973f6d55481e0fbc4a5599c68ba9a67ff1a7e76faf88"
+   "bytes": 535976,
+   "sha256": "f1d752fde60ee92739e773bde24f216926fb3440b8394f365d5fb46a37905e84"
   },
   {
    "path": "hd/character/enemy/zhar/torso_lod4.model",
    "root": "overlay",
-   "bytes": 534520,
-   "sha256": "cc360236da257f932dd2973f6d55481e0fbc4a5599c68ba9a67ff1a7e76faf88"
+   "bytes": 535976,
+   "sha256": "f1d752fde60ee92739e773bde24f216926fb3440b8394f365d5fb46a37905e84"
   },
   {
    "path": "hd/character/enemy/zhar/ZharTheMad_alb.texture",
@@ -288,7 +288,7 @@
    "path": "global/monsters/$4/cof/$4a1hth.cof",
    "root": "data",
    "bytes": 163,
-   "sha256": "d9518811fe83643cea3ac47b63e5112b0f56428887aa8b2e0825de0004242e70"
+   "sha256": "46920fc63502336a0e22b572f9e75fce1d62a6de0eb14916f79311d838bef707"
   },
   {
    "path": "global/monsters/$4/cof/$4ddhth.cof",
@@ -306,19 +306,19 @@
    "path": "global/monsters/$4/cof/$4nuhth.cof",
    "root": "data",
    "bytes": 109,
-   "sha256": "996ce5d9deb4aae015d0d1540ac2fc40663868a3a44bf4c8da9e41bd70818f18"
+   "sha256": "8ab7f662451ea72cf3ce5f6ef250c523a85d9f9b1a573ec63bf2a86e85dd0918"
   },
   {
    "path": "global/monsters/$4/cof/$4s1hth.cof",
    "root": "data",
    "bytes": 127,
-   "sha256": "1815bf0cc84b7fdce62d352f8ffed8c584d2023d83d7cbf63f0547d20165b07c"
+   "sha256": "e1981403a902ae9157ca1f623bc98c1a8075398eb41bd0240ad788507c92b4ec"
   },
   {
    "path": "global/monsters/$4/cof/$4s2hth.cof",
    "root": "data",
    "bytes": 163,
-   "sha256": "9ccdbabc88fd4acf4895ea5d70733ada19001c8710c062dd2b06428091876b70"
+   "sha256": "c2d4bd683bb3059bb44ec8a515d783068e8aa667b0008449414bc1caeea1c01a"
   },
   {
    "path": "global/monsters/$4/cof/palshift.dat",
@@ -329,44 +329,44 @@
   {
    "path": "global/monsters/$4/tr/$4trlita1hth.dcc",
    "root": "data",
-   "bytes": 137360,
-   "sha256": "4d9333c9a752641a78fc16741b95e6fbd3751b93db0834af9bd93f5499c2ad93"
+   "bytes": 133228,
+   "sha256": "509f16b215cc66ffa84f5337166c3b1648dd6be3a306285e862c43b5c0dbded9"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitddhth.dcc",
    "root": "data",
-   "bytes": 9869,
-   "sha256": "ab599f5f944ee5d65d5631a2d9da0a978096b8ff6cdcb1a802216043c775c115"
+   "bytes": 9679,
+   "sha256": "8c5da9ffd79da60a0523d1a26e1233618e793ee4a8f53d068fcfb18e9f29e12f"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitdthth.dcc",
    "root": "data",
-   "bytes": 211662,
-   "sha256": "f69ab1f645045766dc98117e1531bdce02fa975b4a764da91f7ca5c307f2ffb6"
+   "bytes": 208624,
+   "sha256": "e17293c23f7450cdaacff6fa8053de5e3f01edbe3296a631c16c048e566e63d8"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitnuhth.dcc",
    "root": "data",
-   "bytes": 64379,
-   "sha256": "b9561ada575e98f788bf8279d1dace68c63544fd0f9d90d33241785e55199131"
+   "bytes": 64867,
+   "sha256": "82aec6dafdf4310f12d354f3bfac42ee25ae93d82e8fe46bf7ad41cc8a6168b9"
   },
   {
    "path": "global/monsters/$4/tr/$4trlits1hth.dcc",
    "root": "data",
-   "bytes": 96596,
-   "sha256": "3aaff5b2459c0e90ed1ca77e2d077ab5c73bcc482d6d18301c50f6cfc574c024"
+   "bytes": 94179,
+   "sha256": "206f4784e1f0895daa80436e2371d31dc2ee0cdff7c3d8c4c54c19bc5e730050"
   },
   {
    "path": "global/monsters/$4/tr/$4trlits2hth.dcc",
    "root": "data",
-   "bytes": 139522,
-   "sha256": "1a88a33f1f6d9cec4bc325fc9fedf899bd2f60b85cc4ea9b03006ea122a778f2"
+   "bytes": 135074,
+   "sha256": "f8ef78f7b3d0d5642b769d87a99e928a6ae88839cfe03cb702ae51de7acde243"
   },
   {
    "path": "legacy_ZharTheMad.json",
    "root": "data",
-   "bytes": 876,
-   "sha256": "a42ee0f9d17e8e38a7386971e28f035c2d5ed114e05ad0d06226ea6ac0db4213"
+   "bytes": 875,
+   "sha256": "7e46a5038ffbe318a4573780a92d00b45bb52167b84c79aa99b9456049d442e9"
   }
  ]
 }

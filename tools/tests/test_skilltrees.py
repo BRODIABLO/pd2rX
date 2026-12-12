@@ -5,16 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from data_tables import table
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_skilltrees as T  # noqa: E402
-from pd2_table import Table  # noqa: E402
-
-
-def table(text: str) -> Table:
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "t.txt"
-        p.write_bytes(text.replace("|", "\t").encode("latin-1"))
-        return Table(p)
 
 
 SKILLS = ("skill|charclass|skilldesc|reqskill1|reqskill2|reqskill3\r\n"

@@ -1,0 +1,1 @@
+- Restored the ring of fire from Sharptooth's Armageddon impacts. (#3227)

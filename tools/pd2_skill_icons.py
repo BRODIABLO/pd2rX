@@ -1,4 +1,6 @@
-"""Skill icon sheets from PD2's art: skilldesc IconCel picks a frame of the skill's sheet, and PD2 points its new
+"""Skill icon sheets. A glyph line overrides both frames of a PD2R pair in every resolution using the
+original transparent artwork on the shared sheet's two stock blanks. Other frames follow the import below.
+skilldesc IconCel picks a frame of the skill's sheet, and PD2 points its new
 skills past D2R's HD strips (blank icons in the skill tree).
 
 merge/skill-icons.txt lists the classes (charclass codes) whose sheet PD2 ships in pd2assets.mpq (pd2_extract pulls
@@ -36,6 +38,20 @@ def read_lines(path: Path) -> list[str]:
     return [line.strip() for line in path.read_text("utf-8").splitlines() if line.strip() and not line.startswith("#")]
 
 
+def composite(images, plate, glyph, pressed):
+    """Blend only the ink. The stock depressed button moves the symbol down one pixel."""
+    w, h, base = plate
+    ink = images.scale(glyph, w, h)[2]
+    out = bytearray(base)
+    for i in range(0, len(ink) - pressed * w * 4, 4):
+        alpha = ink[i + 3]
+        if alpha:
+            j = i + pressed * w * 4
+            for channel in range(3):
+                out[j + channel] = (ink[i + channel] * alpha + base[j + channel] * (255 - alpha) + 127) // 255
+    return w, h, bytes(out)
+
+
 def apply(rule: Path, pd2_data: Path, d2r_data: Path, out_data: Path) -> None:
     """pd2_merge rule kind for merge/skill-icons.txt."""
     dc6, hd, images = modkit()
@@ -47,7 +63,16 @@ def apply(rule: Path, pd2_data: Path, d2r_data: Path, out_data: Path) -> None:
     if bad_pressed:
         raise SkillIconError(f"not `pressed <IconCel>`: {'; '.join(bad_pressed)}")
     pressed = [int(p[1]) for p in pressed_lines]
-    classes = [line for line in lines if not line.startswith(("hireable ", "pressed "))]
+    glyphs = {}
+    for line in lines:
+        if line.startswith("glyph "):
+            _, owner, number, name = line.split()
+            cel = int(number)
+            group = glyphs.setdefault(owner, {})
+            if owner not in (*hd.CLASSES, "shared") or cel < 0 or cel % 2 or cel in group:
+                raise SkillIconError(f"invalid or duplicate glyph pair: {line}")
+            group[cel] = images.read_png(art_dir / "skill-glyphs" / (name + ".png"))
+    classes = [line for line in lines if not line.startswith(("hireable ", "pressed ", "glyph "))]
     bad = [" ".join(h) for h in hireable if len(h) != 3 or h[1] not in hd.CLASSES or not h[2].isdigit()]
     if bad:
         raise SkillIconError(f"not `hireable <class> <IconCel>`: {'; '.join(bad)}")
@@ -95,6 +120,9 @@ def apply(rule: Path, pd2_data: Path, d2r_data: Path, out_data: Path) -> None:
                         raise SkillIconError(f"pressed {k}: its frames are cels {n + 2 * i} and {n + 2 * i + 1}; "
                                              f"point the skill's IconCel in merge/tables.json at {n + 2 * i}")
         keep = [k >= len(pd2) or k < n_hd and k < len(d2r) and pd2[k] == d2r[k] for k in range(n)]
+        custom = glyphs.pop(c, {})
+        if any(k + 1 >= n + 2 * len(extra) for k in custom):
+            raise SkillIconError(f"{c}: glyph pair outside sheet")
         styles = {}
 
         def finish(name, frame, up):
@@ -108,27 +136,45 @@ def apply(rule: Path, pd2_data: Path, d2r_data: Path, out_data: Path) -> None:
                     plates[kind])
             return styles[kind](frame, up)
         art = pd2_art.upscale(art_dir, {f"spells/{classic.stem}/{k}": dc6.decode(pd2[k], palette)
-                                        for k in range(n) if not keep[k]}, finish)
+                                        for k in range(n) if not keep[k] and k - k % 2 not in custom}, finish)
         for sheet in (sprite, sprite.with_name(sprite.name.replace(".sprite", ".lowend.sprite"))):
             strip, fw, _ = images.read_sprite(d2r_data / sheet)
             stride, per_px = strip[0] // n_hd, fw / d2r[0][0]  # HD pixels per classic pixel
             if n * stride > hd.MAX_STRIP:
                 raise SkillIconError(f"{c}: {n} frames is past D2R's {hd.MAX_STRIP} px strip")
-            frames = [images.crop(strip, k * stride, 0, stride, strip[1]) if keep[k] else
+            frames = [None if k - k % 2 in custom else
+                      images.crop(strip, k * stride, 0, stride, strip[1]) if keep[k] else
                       images.scale(art[f"spells/{classic.stem}/{k}"], round(pd2[k][0] * per_px),
                                    round(pd2[k][1] * per_px)) for k in range(n)]
             for k in extra:  # a normal frame and a darker pressed one, at n + 2i and n + 2i + 1
                 w, h, px = frames[k]
                 frames += [frames[k], (w, h, bytes(v if i % 4 == 3 else v * 3 // 4 for i, v in enumerate(px)))]
+            if custom:
+                blank = shared.with_name(sheet.name.replace(sprite.stem, shared.stem))
+                base, width, count = images.read_sprite(d2r_data / blank)
+                for kind in (0, 1):
+                    plate = images.crop(base, kind * (base[0] // count), 0, width, base[1])
+                    for cel, glyph in custom.items():
+                        frames[cel + kind] = composite(images, plate, glyph, kind)
             if (n + len(extra) * 2) * stride > hd.MAX_STRIP:
                 raise SkillIconError(f"{c}: {n + len(extra) * 2} frames is past D2R's {hd.MAX_STRIP} px strip")
             images.write_sprite(out_data / sheet, images.hstack(frames, stride, strip[1]), fw, len(frames), lowend=False)
         (out_data / classic).parent.mkdir(parents=True, exist_ok=True)
-        if extra:  # the classic sheet needs the frames too (legacy mode)
-            dc6.write(out_data / classic, (pd2 + [pd2[extra[0]]] * n)[:n] + [f for k in extra for f in (pd2[k], pd2[k])])
+        if extra or custom:
+            legacy = pd2
+            if extra:
+                legacy = (pd2 + [pd2[extra[0]]] * n)[:n] + [f for k in extra for f in (pd2[k], pd2[k])]
+            if custom:
+                for kind, frame in enumerate(dc6.read(d2r_data / generic)[:2]):
+                    plate = dc6.decode(frame, palette)
+                    for cel, glyph in custom.items():
+                        legacy[cel + kind] = dc6.encode(composite(images, plate, glyph, kind), palette)
+            dc6.write(out_data / classic, legacy)
         else:
             (out_data / classic).write_bytes((pd2_data / classic).read_bytes())
         print(f"  skill-icons: {c} {n} HD frames ({keep.count(False)} from PD2)")
+    if glyphs:
+        raise SkillIconError(f"glyphs without sheets: {sorted(glyphs)}")
     if hireable:
         hire = Path("hd") / "global" / "ui" / "spells" / "hireables" / "hrskillicon.sprite"
         for sheet in (hire, hire.with_name("hrskillicon.lowend.sprite")):

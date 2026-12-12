@@ -67,3 +67,19 @@ def label_summon_life(t) -> None:
     for i, j, (a, *_) in lines(t):
         if t.rows[i][j] == "13" and not t.rows[i][a]:
             t.rows[i][a] = "StrSkill42"
+
+
+def repair_tooltip_lines(t) -> None:
+    """Supply D2R's required summon labels and remove Decoy's stray synergy slot (#3241).
+
+    Function 34 uses its own damage calculations; BUILTINS would replace those with a vanilla line.
+    Only the empty Decoy slot is stray: populated labels and other function 76 lines must survive.
+    """
+    label_summon_life(t)
+    for i, j, (a, *_) in lines(t):
+        r = t.rows[i]
+        if r[j] == "34" and not r[a]:
+            r[a] = "StrSkill4"
+        elif (r[0] == "dopplezonnew" and t.header[j] == "dsc3line7"
+              and r[j] == "76" and not r[a]):
+            r[j] = ""

@@ -240,7 +240,7 @@ auto Wander(const Tick& t, int32_t range) noexcept -> void {
 	(Rand(t.unit, 2) != 0 ? dy : dx) = Rand(t.unit, static_cast<uint32_t>(range));
 	dx = Rand(t.unit, 2) != 0 ? -dx : dx;
 	dy = Rand(t.unit, 2) != 0 ? -dy : dy;
-	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t) noexcept>(AiWalkTo.address)(t.game, t.unit, x + dx, y + dy);
+	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t) noexcept>(AiWalkTo)(t.game, t.unit, x + dx, y + dy);
 }
 
 void ThinkSharptooth(const Tick& t) noexcept {

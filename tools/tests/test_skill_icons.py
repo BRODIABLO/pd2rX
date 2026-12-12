@@ -137,6 +137,38 @@ class ApplyTests(unittest.TestCase):
         tables.write_text(json.dumps({"skilldesc": {"cells": {"force move": {"IconCel": "2"}}}}), "utf-8")
         S.apply(self.rule, self.pd2, self.d2r, self.out)
 
+    def test_player_glyphs_have_distinct_pairs_in_committed_sheets(self):
+        root = Path(__file__).resolve().parents[2]
+        data = root / "files/data"
+        with (data / "global/excel/skilldesc.txt").open(encoding="latin-1") as f:
+            icons = {r["skilldesc"].lower(): r["IconCel"] for r in csv.DictReader(f, delimiter="\t")}
+        cells = json.loads((root / "merge/tables.json").read_text("utf-8"))["skilldesc"]["cells"]
+        occupied = set()
+        _, hd, _ = S.modkit()
+        for line in S.read_lines(root / "merge/skill-icons.txt"):
+            if not line.startswith("glyph "):
+                continue
+            _, owner, number, name = line.split()
+            cel = int(number)
+            self.assertEqual(icons[name.replace("-", " ")], number, name)
+            if owner == "shared":
+                self.assertGreaterEqual(cel, 40)
+                self.assertEqual(cells[name.replace("-", " ").title() if cel != 40 else "force move"]["IconCel"], number)
+            sprite, classic = hd.icon_paths("" if owner == "shared" else owner)
+            frames = dc6.read(root / "files" / classic)
+            self.assertEqual([f[:2] for f in frames[cel:cel + 2]], [(48, 48)] * 2)
+            self.assertNotEqual(frames[cel], frames[cel + 1])
+            for index in (cel, cel + 1):
+                self.assertNotIn((owner, index), occupied)
+                occupied.add((owner, index))
+            for suffix, size in [(".sprite", 130), (".lowend.sprite", 65)]:
+                strip, width, count = images.read_sprite(root / "files" / sprite.replace(".sprite", suffix))
+                self.assertEqual((width, strip[1]), (size, size))
+                self.assertLess(cel + 1, count)
+                pair = [images.crop(strip, k * (size + 2), 0, size, size) for k in (cel, cel + 1)]
+                self.assertNotEqual(*pair)
+        self.assertEqual(len(occupied), 40)
+
     def test_force_move_has_its_own_pressed_pair(self):
         root = Path(__file__).resolve().parents[2]
         lines = S.read_lines(root / "merge" / "skill-icons.txt")

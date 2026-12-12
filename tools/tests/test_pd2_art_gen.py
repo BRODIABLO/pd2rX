@@ -85,6 +85,8 @@ class EndToEnd(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="l2922_"))
         self.cache, self.store = self.tmp / "cache", self.tmp / "store"
+        self.generated = self.tmp / "gen"
+        self.enterContext(mock.patch.object(G, "GENERATED", self.generated))
         fake_cache(self.cache, "m1")
         self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
 
@@ -153,25 +155,115 @@ class EndToEnd(unittest.TestCase):
         plan.write_bytes(G.plan_bytes(G.plan(spec, G.read_tiles(tsv))))
         return plan
 
+    def picture(self, folder, name, colour, stamp):
+        path = folder / name
+        Image.new("RGB", (1536, 1024), (colour,) * 3).save(path)
+        os.utime(path, (stamp, stamp))
+        return path
+
+    def test_next_call_closes_the_previous_session_even_across_batches(self):
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(self.make_plan()))
+        gen = self.generated / "s1"
+        gen.mkdir(parents=True)
+        self.picture(gen, "stale.png", 1, 120)  # already present despite its later timestamp
+        with mock.patch.object(G.time, "time", return_value=100):
+            G.call(self.store, first, "s1")
+        saved = self.picture(gen, "exec-a.png", 2, 99.999)
+        other = second / "request.json"
+        other.write_text(json.dumps({**json.loads(other.read_text()), "batch": "other"}))
+        with mock.patch.object(G.time, "time", return_value=200):
+            G.call(self.store, second, "s2")
+        self.picture(gen, "late.png", 3, 199.999)  # appeared after the second call
+        self.assertEqual(G.recover(self.store, self.generated, "p", "b1"), ["b1-floor-001"])
+        self.assertEqual(json.loads((first / "result.json").read_text())["source"], str(saved))
+        self.assertFalse((second / "result.json").exists())
+        self.assertEqual(G.recover(self.store, self.generated), [])
+
+    def test_call_and_guide_must_use_the_same_output_folder(self):
+        first = Path(self.run_guide(self.make_plan())[0]["request"])
+        custom = self.tmp / "custom"
+        with mock.patch.object(G, "store_root", return_value=self.store):
+            G.main(["call", "--request", str(first), "--session", "s1", "--generated", str(custom)])
+        for folder in (custom, self.generated):
+            (folder / "s1").mkdir(parents=True)
+            self.picture(folder / "s1", "exec-a.png", 3, 100)
+        with self.assertRaisesRegex(SystemExit, "--generated"):
+            G.recover(self.store, self.generated)
+        self.assertFalse((first / "result.json").exists())
+        self.assertEqual(G.recover(self.store, custom), ["b1-floor-001"])
+
+    def test_same_session_excludes_previously_imported_content(self):
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(self.make_plan()))
+        gen = self.generated / "s1"
+        gen.mkdir(parents=True)
+        G.call(self.store, first, "s1")
+        saved = self.picture(gen, "exec-a.png", 1, 100)
+        G.call(self.store, second, "s1")
+        (gen / "copy.png").write_bytes(saved.read_bytes())
+        self.picture(gen, "exec-b.png", 2, 100)
+        self.assertEqual(G.recover(self.store, self.generated), ["b1-floor-001", "b1-wall-001"])
+        self.assertEqual(G.recover(self.store, self.generated), [])
+
+    def test_calls_keep_ledger_order_when_clock_moves_backwards(self):
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(self.make_plan()))
+        for request, stamp in [(first, 200), (second, 100)]:
+            with mock.patch.object(G.time, "time", return_value=stamp):
+                G.call(self.store, request, "s1")
+        gen = self.generated / "s1"
+        gen.mkdir(parents=True)
+        self.picture(gen, "exec-b.png", 2, 99)
+        self.assertEqual(G.recover(self.store, self.generated), ["b1-wall-001"])
+        self.assertFalse((first / "result.json").exists())
+
+    def test_output_folder_can_change_only_after_pending_call_is_resolved(self):
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(self.make_plan()))
+        G.call(self.store, first, "s1")
+        custom = self.tmp / "custom"
+        with self.assertRaisesRegex(SystemExit, "--generated"):
+            G.call(self.store, second, "s2", custom)
+        gen = self.generated / "s1"
+        gen.mkdir(parents=True)
+        self.picture(gen, "exec-a.png", 1, 99)
+        self.assertEqual(G.recover(self.store, self.generated), ["b1-floor-001"])
+        G.call(self.store, second, "s2", custom)
+        self.assertEqual(G.recover(self.store, custom), [])
+
+    def test_legacy_call_uses_inclusive_start_and_exclusive_end(self):
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(self.make_plan()))
+        gen = self.generated / "s1"
+        gen.mkdir(parents=True)
+        for request, stamp in [(first, 100), (second, 200)]:
+            req = json.loads((request / "request.json").read_text())
+            G.log(self.store, event="call", request=req["key"], sheet=req["sheet"], session="s1", t=stamp)
+        self.picture(gen, "before.png", 1, 99)
+        for stamp in (100, 200):
+            self.picture(gen, f"{stamp}.png", stamp, stamp)
+        G.recover(self.store, self.generated)
+        for request, stamp in [(first, 100), (second, 200)]:
+            result = json.loads((request / "result.json").read_text())
+            self.assertEqual(Path(result["source"]).name, f"{stamp}.png")
+
     def test_saved_not_imported_is_recovered_on_resume(self):
         plan = self.make_plan()
         first, second, third = (Path(p["request"]) for p in self.run_guide(plan))
         gen = self.tmp / "gen" / "s1"                                        # the caller's own output folder
         gen.mkdir(parents=True)
-        G.call(self.store, first, "s1")
-        Image.new("RGB", (1536, 1024), (5, 5, 5)).save(gen / "exec-a.png")   # saved; the session stopped before import
+        with mock.patch.object(G.time, "time", return_value=100):
+            G.call(self.store, first, "s1")
+        self.picture(gen, "exec-a.png", 5, 99.999)  # Windows can stamp a new PNG just before the call
         self.assertEqual([Path(p["request"]) for p in self.run_guide(plan)], [second, third])   # resume imports it
         self.assertEqual(json.loads((first / "result.json").read_text())["session"], "s1")
         with self.assertRaisesRegex(SystemExit, "already has a result"):
             G.call(self.store, first, "s1")                                  # and it is never called again
-        G.call(self.store, second, "s1")                                     # a call that produced nothing: listed again
+        with mock.patch.object(G.time, "time", return_value=200):
+            G.call(self.store, second, "s1")
         foreign = self.tmp / "gen" / "other-session"
         foreign.mkdir()
         Image.new("RGB", (1536, 1024), (6, 6, 6)).save(foreign / "exec-x.png")   # a lone picture of another session
         self.assertEqual([Path(p["request"]) for p in self.run_guide(plan)], [second, third])
         self.assertFalse((second / "result.json").exists())                 # the foreign picture was not filed
         for n in (7, 8):
-            Image.new("RGB", (1536, 1024), (n, n, n)).save(gen / f"exec-{n}.png")
+            self.picture(gen, f"exec-{n}.png", n, 201)
         with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):
             self.run_guide(plan)                                             # two candidates: a person picks
 
@@ -180,9 +272,10 @@ class EndToEnd(unittest.TestCase):
         first, second, _ = (Path(p["request"]) for p in self.run_guide(plan))
         gen = self.tmp / "gen" / "jungle-session"
         gen.mkdir(parents=True)
-        G.call(self.store, first, "jungle-session")                          # another batch's sheet, picture saved, not imported
-        Image.new("RGB", (1536, 1024), (5, 5, 5)).save(gen / "exec-a.png")
-        Image.new("RGB", (1536, 1024), (6, 6, 6)).save(gen / "exec-b.png")   # two candidates would stop an unscoped run
+        with mock.patch.object(G.time, "time", return_value=100):
+            G.call(self.store, first, "jungle-session")
+        self.picture(gen, "exec-a.png", 5, 99.999)
+        self.picture(gen, "exec-b.png", 6, 101)
         self.assertEqual(G.recover(self.store, self.tmp / "gen", "p", "act1"), [])
         self.assertFalse((first / "result.json").exists())
         with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):

@@ -37,3 +37,29 @@ hireable ama 46
 # Force Move (Move Only) has its own normal + pressed pair at the end of the shared sheet, cels 40 and 41 (IconCel in
 # tables.json): PD2's cel 24 has no pressed frame, so D2R drew cel 25 (the Amplify Damage proc icon) on the pressed button (#689)
 pressed 24
+# Give the three forms dedicated pairs beyond the unpaired shared icons.
+pressed 31
+pressed 33
+pressed 35
+
+# Original transparent glyphs. Class, PD2R normal cel, art/skill-glyphs filename.
+glyph ass 60 chain-lightning-sentry
+glyph bar 60 deep-wounds
+glyph bar 62 split-throw
+glyph dru 60 gust
+glyph nec 60 blood-warp
+glyph nec 62 curse-mastery
+glyph nec 64 dark-pact
+glyph nec 66 raise-skeleton-archer
+glyph pal 60 holy-nova
+glyph pal 62 holy-light
+glyph pal 64 joust
+glyph pal 66 holy-sword
+glyph sor 60 ice-barrage
+glyph sor 62 cold-enchant
+glyph sor 64 combustion
+glyph sor 66 lesser-hydra
+glyph shared 40 force-move
+glyph shared 42 vampire-form
+glyph shared 44 cow-form
+glyph shared 46 delirium-form

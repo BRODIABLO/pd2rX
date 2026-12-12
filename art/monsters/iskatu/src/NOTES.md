@@ -20,7 +20,7 @@ feet at z 0, crest top 9.66 (donor `megademon1` units).
 | Texture (v1) | `tex_bl.py` | procedural: vertex masks (thin = ray inward < 0.24), Voronoi scales, AO; baked albedo/normal/roughness 2048 |
 | Texture (v2) | `proj_bl.py` + `proj.py` | the owner's paintings projected per texel with a depth test; scars painted out; symbols drawn on |
 | Symbols | `glyphs.py` | original marks, front-projected, chest and arms only |
-| Clips | `anim_bl.py` | keys at fractions of the clip; rotations about rest axes; death grounded by mesh lowest point |
+| Clips | `anim_bl.py` | zero-based game frames mapped to Blender 0–100, rotations about rest axes, mesh-based grounding |
 | Review | `animsheet_bl.py` + `sheet.py`, `look_bl.py`, `preview_bl.py`, `cmp.py` | contact sheet per mode with event frames boxed |
 | Export | toolkit `author_bl.py export/render`, `author hd/legacy/check/sheet` | all modes agree on the first run |
 
@@ -74,11 +74,33 @@ feet at z 0, crest top 9.66 (donor `megademon1` units).
 
 ## Provenance notes
 
-- `manifest.json` hashes the full master (with the HIGH bake source) as `master.blend`; the committed `iskatu.blend` is
-  that file after `strip_bl.py`, so its hash differs by design.
+- For #3268 the manifest input `master.blend` is the committed `iskatu.blend`, SHA-256
+  `135c57ea8fb9e1af1ed9746d21bbd48d1be454a3259e93f59fe68c87ed3bf5ea`.
+  The original pilot hashed the full master before `strip_bl.py` removed the HIGH bake source.
 - `legacy_iskatu.json` in the manifest is the build report of `author legacy`, not a shipped file.
 - The state machine is the donor's: it lists attack2, block, cast and skill2-4 states with no clip. Iskatu's monstats2
   has none of those modes, so they never play.
+
+## Animation remaster (#3268)
+
+Start from the retained master at `af85ab87`. Copy it to a scratch `master.blend` and run
+`blender -b master.blend -noaudio --python-exit-code 1 --python /path/to/src/anim_bl.py` in Blender 4.5.17.
+The script saves in place. Export that copy with the steps in [Original monsters](../../../../docs/features/original-monsters.md).
+Only the seven actions change. The shipped bind, weights, mesh, maps and state bindings stay intact.
+
+Hand-keyed after studying the native HD megademon1 walk, attack, hit and death. The walk loads each support leg,
+the claw extends on A1 frame 7 and the staggered palms cast on S1 frame 7. The hit snaps back then recovers.
+The death drops onto one side and holds the corpse pose from frame 20 through DD. Reviewed at game scale
+before export, including wrist clearance, foot contact and the final body position.
+
+The pilot's Legacy framing cut into the lower edge on GH, DT and DD. Moving the render anchor up by 20 pixels
+leaves room for the tail and prone body. The encoder subtracts this anchor from the sprite coordinates.
+All 552 oversampled renders clear the edges by at least 30 pixels at 2×.
+
+Before `author check` and `author manifest`, copy the shipped `global/monsters/!8/cof/*.cof` into the
+Legacy output and `hd/character/enemy/pd2r_iskatu/iskatu_orm.texture` into the HD overlay at those same paths.
+The exporter fits new hover boxes to the animation and regenerates the ORM with a different hash.
+Keep the original click targets and material. Only `combined.animations` and the seven DCCs ship anew.
 
 ## In-game check (2026-12-08, Slot 4, Hell, PR #3111 head 31c60471)
 

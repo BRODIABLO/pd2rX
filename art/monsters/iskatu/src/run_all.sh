@@ -19,7 +19,7 @@ cd "$W"
 "$PY" "$S/glyphs.py" joints.json symbols.png
 "$PY" "$S/proj.py" proj.npz "$S/views.json" tex/iskatu_albedo.png symbols.png tex/iskatu_albedo_proj.png tex/iskatu_mask.png
 "$BL" -b master.blend -noaudio --python "$S/setalb_bl.py" -- "$W/tex/iskatu_albedo_proj.png" 2>&1 | grep -E "^albedo|Error"
-"$BL" -b master.blend -noaudio --python "$S/anim_bl.py" 2>&1 | grep -E "ANIM|Error"
+"$BL" -b master.blend -noaudio --python-exit-code 1 --python "$S/anim_bl.py"
 "$BL" -b master.blend -noaudio --python "$S/look_bl.py" -- "$W/look3" 2>&1 | grep -E "LOOK|Error"
 rm -rf anim1; "$BL" -b master.blend -noaudio --python "$S/animsheet_bl.py" -- "$M/monster.json" "$W/anim1" 2>&1 | grep -E "SHEET|Error"
 "$PY" "$S/sheet.py" "$M/monster.json" anim1 anim1.png 110
@@ -28,6 +28,11 @@ rm -rf "$O"; mkdir -p "$O"; cd "$TK"; export PYTHONPATH=.
 "$PY" -m assetkit.monster3d author hd --monster "$M/monster.json" "$O/export" "$O/stage" 2>&1 | tail -1
 "$BL" -b "$W/master.blend" -noaudio --python "$AB" -- render "$M/monster.json" "$O/render" --ss 2 2>&1 | grep -cE "^render"
 "$PY" -m assetkit.monster3d author legacy --monster "$M/monster.json" "$O/render" "$O/data" 2>&1 | tail -2
+# Preserve the approved material and the original hover boxes for the animation remaster.
+DATA=$M/../../../files/data
+ORM=hd/character/enemy/pd2r_iskatu/iskatu_orm.texture
+cp "$DATA/$ORM" "$O/stage/overlay/$ORM"
+cp "$DATA/global/monsters/!8/cof/"*.cof "$O/data/global/monsters/!8/cof/"
 "$PY" -m assetkit.monster3d author check --monster "$M/monster.json" "$O/stage" "$O/data" 2>&1 | tail -8
 "$PY" -m assetkit.monster3d author sheet --monster "$M/monster.json" "$O/stage" "$O/data" "$O/sheet.png" --no-gate 2>&1 | tail -1
 "$PY" -m assetkit.monster3d author manifest --monster "$M/monster.json" "$W/master.blend" "$O/export" "$O/stage" "$O/data" "$O/manifest.json" 2>&1 | tail -1

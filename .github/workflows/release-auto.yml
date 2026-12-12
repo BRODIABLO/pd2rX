@@ -64,7 +64,7 @@ jobs:
           [ "$rc" -eq 2 ] || fail "tag v$v already exists, or the lookup failed (exit $rc)"
           # required CI ran on the promotion PR's head (the second parent), whose tree this commit has
           head2=$(git rev-parse HEAD^2)
-          for check in table-diff unit; do
+          for check in hosted-table-diff hosted-unit; do
             # GitHub Actions' own check runs only (app id 15368): no other app can post a look-alike
             ok=$(gh api "repos/$GITHUB_REPOSITORY/commits/$head2/check-runs?check_name=$check&app_id=15368" \
               --jq '[.check_runs[] | select(.app.slug == "github-actions") | .conclusion] | length > 0 and all(. == "success")')
