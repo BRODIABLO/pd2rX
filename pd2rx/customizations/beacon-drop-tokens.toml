@@ -126,8 +126,8 @@ id = "cube-deposit-20-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 20 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "21", "input 1" = "boh", "input 2" = "sfg,qty=20", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "20", "mod 1 max" = "60", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1977", "numinputs" = "21", "input 1" = "boh", "input 2" = "sfg,qty=20", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "20", "mod 1 max" = "60", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -135,8 +135,8 @@ id = "cube-deposit-19-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 19 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "20", "input 1" = "boh", "input 2" = "sfg,qty=19", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "19", "mod 1 max" = "57", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1980", "numinputs" = "20", "input 1" = "boh", "input 2" = "sfg,qty=19", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "19", "mod 1 max" = "57", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -144,8 +144,8 @@ id = "cube-deposit-18-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 18 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "19", "input 1" = "boh", "input 2" = "sfg,qty=18", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "18", "mod 1 max" = "54", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1983", "numinputs" = "19", "input 1" = "boh", "input 2" = "sfg,qty=18", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "18", "mod 1 max" = "54", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -153,8 +153,8 @@ id = "cube-deposit-17-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 17 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "18", "input 1" = "boh", "input 2" = "sfg,qty=17", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "17", "mod 1 max" = "51", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1986", "numinputs" = "18", "input 1" = "boh", "input 2" = "sfg,qty=17", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "17", "mod 1 max" = "51", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -162,8 +162,8 @@ id = "cube-deposit-16-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 16 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "17", "input 1" = "boh", "input 2" = "sfg,qty=16", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "16", "mod 1 max" = "48", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1989", "numinputs" = "17", "input 1" = "boh", "input 2" = "sfg,qty=16", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "16", "mod 1 max" = "48", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -171,8 +171,8 @@ id = "cube-deposit-15-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 15 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "16", "input 1" = "boh", "input 2" = "sfg,qty=15", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "15", "mod 1 max" = "45", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1992", "numinputs" = "16", "input 1" = "boh", "input 2" = "sfg,qty=15", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "15", "mod 1 max" = "45", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -180,8 +180,8 @@ id = "cube-deposit-14-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 14 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "15", "input 1" = "boh", "input 2" = "sfg,qty=14", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "14", "mod 1 max" = "42", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1995", "numinputs" = "15", "input 1" = "boh", "input 2" = "sfg,qty=14", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "14", "mod 1 max" = "42", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -189,8 +189,8 @@ id = "cube-deposit-13-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 13 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "14", "input 1" = "boh", "input 2" = "sfg,qty=13", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "13", "mod 1 max" = "39", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "1998", "numinputs" = "14", "input 1" = "boh", "input 2" = "sfg,qty=13", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "13", "mod 1 max" = "39", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -198,8 +198,8 @@ id = "cube-deposit-12-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 12 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "13", "input 1" = "boh", "input 2" = "sfg,qty=12", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "12", "mod 1 max" = "36", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2001", "numinputs" = "13", "input 1" = "boh", "input 2" = "sfg,qty=12", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "12", "mod 1 max" = "36", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -207,8 +207,8 @@ id = "cube-deposit-11-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 11 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "12", "input 1" = "boh", "input 2" = "sfg,qty=11", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "11", "mod 1 max" = "33", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2004", "numinputs" = "12", "input 1" = "boh", "input 2" = "sfg,qty=11", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "11", "mod 1 max" = "33", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -216,8 +216,8 @@ id = "cube-deposit-10-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 10 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "11", "input 1" = "boh", "input 2" = "sfg,qty=10", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "10", "mod 1 max" = "30", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2007", "numinputs" = "11", "input 1" = "boh", "input 2" = "sfg,qty=10", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "10", "mod 1 max" = "30", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -225,8 +225,8 @@ id = "cube-deposit-9-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 9 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "10", "input 1" = "boh", "input 2" = "sfg,qty=9", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "9", "mod 1 max" = "27", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2010", "numinputs" = "10", "input 1" = "boh", "input 2" = "sfg,qty=9", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "9", "mod 1 max" = "27", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -234,8 +234,8 @@ id = "cube-deposit-8-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 8 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "9", "input 1" = "boh", "input 2" = "sfg,qty=8", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "8", "mod 1 max" = "24", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2013", "numinputs" = "9", "input 1" = "boh", "input 2" = "sfg,qty=8", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "8", "mod 1 max" = "24", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -243,8 +243,8 @@ id = "cube-deposit-7-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 7 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "8", "input 1" = "boh", "input 2" = "sfg,qty=7", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "7", "mod 1 max" = "21", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2016", "numinputs" = "8", "input 1" = "boh", "input 2" = "sfg,qty=7", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "7", "mod 1 max" = "21", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -252,8 +252,8 @@ id = "cube-deposit-6-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 6 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "7", "input 1" = "boh", "input 2" = "sfg,qty=6", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "6", "mod 1 max" = "18", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2019", "numinputs" = "7", "input 1" = "boh", "input 2" = "sfg,qty=6", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "6", "mod 1 max" = "18", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -261,8 +261,8 @@ id = "cube-deposit-5-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 5 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "6", "input 1" = "boh", "input 2" = "sfg,qty=5", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "5", "mod 1 max" = "15", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2022", "numinputs" = "6", "input 1" = "boh", "input 2" = "sfg,qty=5", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "5", "mod 1 max" = "15", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -270,8 +270,8 @@ id = "cube-deposit-4-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 4 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "5", "input 1" = "boh", "input 2" = "sfg,qty=4", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "4", "mod 1 max" = "12", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2025", "numinputs" = "5", "input 1" = "boh", "input 2" = "sfg,qty=4", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "4", "mod 1 max" = "12", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -279,8 +279,8 @@ id = "cube-deposit-3-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 3 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "4", "input 1" = "boh", "input 2" = "sfg,qty=3", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "3", "mod 1 max" = "9", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2028", "numinputs" = "4", "input 1" = "boh", "input 2" = "sfg,qty=3", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "3", "mod 1 max" = "9", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -288,8 +288,8 @@ id = "cube-deposit-2-soul-shards"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 2 Soul Shards" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "3", "input 1" = "boh", "input 2" = "sfg,qty=2", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "2", "mod 1 max" = "6", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2031", "numinputs" = "3", "input 1" = "boh", "input 2" = "sfg,qty=2", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "2", "mod 1 max" = "6", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]
@@ -297,8 +297,8 @@ id = "cube-deposit-1-soul-shard"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "pd2rX Beacon - Deposit 1 Soul Shard" }
-cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "boh", "input 2" = "sfg,qty=1", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "1", "mod 1 max" = "3", "*eol" = "0" }
-why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "671", "value" = "2034", "numinputs" = "2", "input 1" = "boh", "input 2" = "sfg,qty=1", "output" = "useitem", "mod 1" = "pd2rx-soul-points", "mod 1 min" = "1", "mod 1 max" = "3", "*eol" = "0" }
+why = "A Soul Shard deposit (#913, My Reimagined's batch rows): N shards on the Beacon add N to 3N Soul Points. Op 16 (stat 671 at most 2037 - 3N) refuses a deposit that could pass the saved cap of 2037 (Save Bits 11, Save Add 10), which My Reimagined does not guard. Largest batch first, so a stacked pile of shards deposits in as few presses as possible."
 verify = "Cube the Beacon with that many Soul Shards (loose or one stack): Soul Points rise by N to 3N, the shards are used."
 
 [[change]]

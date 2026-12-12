@@ -56,5 +56,33 @@ class TestBeaconIdentity(unittest.TestCase):
             strings_after_upstream(strings, [(50006, "pd2r_string_append_1")], 3)
 
 
+class TestSoulPointRecipes(unittest.TestCase):
+    """The Beacon's Soul Points save in 11 bits with Save Add 10, so 2037 is the largest value a save keeps."""
+
+    ROOT = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel"
+
+    def rows(self, table, key):
+        lines = (self.ROOT / table).read_text(encoding="utf-8").splitlines()
+        head = lines[0].split("\t")
+        return [dict(zip(head, line.split("\t"))) for line in lines[1:] if line.split("\t")[0].startswith(key)]
+
+    def test_soul_points_saved_cap_is_2037(self):
+        stat = next(r for r in self.rows("itemstatcost.txt", "pd2rx_soul_points"))
+        self.assertEqual((1 << int(stat["Save Bits"])) - 1 - int(stat["Save Add"]), 2037)
+
+    def test_no_deposit_can_pass_the_saved_cap(self):
+        deposits = self.rows("cubemain.txt", "pd2rX Beacon - Deposit")
+        self.assertEqual(len(deposits), 20)
+        for row in deposits:
+            # op 16: the input's stat (param) must be at most value; the deposit then adds at most mod 1 max.
+            self.assertEqual((row["op"], row["param"]), ("16", "671"), row["description"])
+            self.assertLessEqual(int(row["value"]) + int(row["mod 1 max"]), 2037, row["description"])
+
+    def test_forge_needs_200_points_and_takes_200(self):
+        (forge,) = self.rows("cubemain.txt", "pd2rX Beacon - Forge")
+        self.assertEqual((forge["op"], forge["param"], forge["value"]), ("15", "671", "200"))
+        self.assertEqual((forge["mod 1 min"], forge["mod 1 max"], forge["output b"]), ("-200", "-200", "ft1"))
+
+
 if __name__ == "__main__":
     unittest.main()
