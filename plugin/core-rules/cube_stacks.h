@@ -22,9 +22,10 @@ auto CubeStackCounters(char* out, size_t size) noexcept -> void;
 
 // What a cube item counts as (BRODIABLO/Diablo#851, ported from My Reimagined's Core UI cube counting). PD2R counts a stack
 // as its quantity (stat 70). A tome (`tbk`, `ibk`: its quantity is its scrolls), a throwable (itemtypes `thro` and the types
-// under it: javelins, throwing knives and axes) and ammo (`misl`: arrows and bolts, a quiver's quantity) count as one, so a
-// recipe that takes one tome or one stack of arrows takes it whole, and a stack of 20 arrows is not 20 inputs. The type
-// numbers are the rows ItemIsType takes, as pd2rX's core-ui stack split uses them.
+// under it: javelins, throwing knives, throwing axes and throwing potions, `tpot`) and ammo (`misl`: arrows and bolts, a
+// quiver's quantity) count as one, so a recipe that takes one tome, one throwing potion or one stack of arrows takes it
+// whole, and a stack of 20 arrows is not 20 inputs. The type numbers are the rows ItemIsType takes, as pd2rX's core-ui
+// stack split uses them.
 namespace pd2::cubecount {
 
 inline constexpr int32_t TypeThrown = 48, TypeMissile = 56;  // itemtypes rows thro, misl
@@ -43,6 +44,24 @@ template <class IsType>
 constexpr auto CountsAsOne(uint32_t code, IsType isType) noexcept -> bool {
 	return IsTomeCode(code) || isType(TypeThrown) || isType(TypeMissile);
 }
+
+// What KeepCubeLeftovers makes back for a stack that counts as `quantity` (Counted), holds `raw` units (stat 70) and gives
+// the row `use`. A stack counted as one that the row does not take (a cube input matched more stacks than it needs) comes
+// back whole: the executor still consumes it, so `rest` and `original` are its raw quantity, not 1.
+struct Rest {
+	int32_t rest;      // units to make back
+	int32_t original;  // the stack's quantity before the press
+};
+
+constexpr auto RestOf(int32_t quantity, int32_t raw, int32_t use) noexcept -> Rest {
+	if (quantity == 1 && raw > 1 && use == 0) {
+		return {raw, raw};
+	}
+	return {quantity - use, quantity};
+}
+
+static_assert(RestOf(1, 60, 0).rest == 60 && RestOf(1, 60, 0).original == 60);
+static_assert(RestOf(1, 60, 1).rest == 0 && RestOf(1, 1, 0).rest == 1 && RestOf(5, 5, 2).rest == 3);
 
 static_assert(Counted(40, false) == 40 && Counted(40, true) == 1 && Counted(0, false) == 1 && Counted(0, true) == 1);
 static_assert(CountsAsOne(D2RL::Items::MakeItemCode("tbk"), [](int32_t) { return false; }));

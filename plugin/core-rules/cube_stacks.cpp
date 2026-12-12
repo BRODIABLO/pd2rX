@@ -400,17 +400,20 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 			}
 			Unit* item = cube.item[k];
 			const int32_t quantity = Quantity(item);
-			if (!g_inJob && quantity == 1 && RawQuantity(item) > 1) {
-				++g_countedAsOne;  // a counter, not a log line: a line per transmute stalls the game thread (hot-path-log-lines.md)
-			}
+			const int32_t raw = RawQuantity(item);
 			const int32_t use = quantity < need ? quantity : need;
 			need -= use;
 			if (use == quantity) {
+				if (!g_inJob && quantity == 1 && raw > 1) {
+					++g_countedAsOne;  // a counter, not a log line: a line per transmute stalls the game thread (hot-path-log-lines.md)
+				}
 				continue;
 			}
-			if (const int32_t max = ItemMaxStack(item); !cl::FitsOneStack(static_cast<uint32_t>(quantity - use), max)) {
+			// a stack counted as one that the row does not take comes back whole, not as 1 (pd2::cubecount::RestOf)
+			const pd2::cubecount::Rest rest = pd2::cubecount::RestOf(quantity, raw, use);
+			if (const int32_t max = ItemMaxStack(item); !cl::FitsOneStack(static_cast<uint32_t>(rest.rest), max)) {
 				// a stack past its max stack (a stash tab's 255 moved whole, an old save): its rest could not be made back (#2899)
-				plog::Info("stacks: refused, a stack of %d would leave %d, past its max stack %d", quantity, quantity - use, max > 0 ? max : 50);
+				plog::Info("stacks: refused, a stack of %d would leave %d, past its max stack %d", rest.original, rest.rest, max > 0 ? max : 50);
 				return false;
 			}
 			if (d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item) != QualityNormal) {
@@ -421,8 +424,8 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 				plog::Info("stacks: refused, a stack the row leaves units of is not normal quality");
 				return false;  // createItem would remake it without its affixes
 			}
-			found[count] = {d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item), static_cast<uint32_t>(quantity - use),
-			                static_cast<uint32_t>(quantity), d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(item), At<uint32_t>(item, UnitIdField), {}};
+			found[count] = {d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item), static_cast<uint32_t>(rest.rest),
+			                static_cast<uint32_t>(rest.original),d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(item), At<uint32_t>(item, UnitIdField), {}};
 			if (const int32_t stat = MapProperties(item, found[count]); stat >= 0) {
 				plog::Info("stacks: refused, a map stack the row leaves units of has stat %d, which cannot be remade", stat);
 				return false;

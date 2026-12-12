@@ -35,6 +35,12 @@ int main() {
 	Expect(Count("ibk", 0, 0) == 1, "an empty tome counts as one");
 	Expect(Count("r01", 0, 0) == 1, "an item without a quantity counts as one");
 	Expect(Count("r01", 1, 0) == 1, "a single rune counts as one");
+	Expect(Count("gpl", 20, TypeThrown) == 1, "a stack of 20 throwing potions counts as one");
+	// What comes back for a stack: a spare stack counted as one keeps its raw quantity (cubemain line 18, two knife stacks)
+	Expect(RestOf(1, 60, 0).rest == 60 && RestOf(1, 60, 0).original == 60, "an unused stack of 60 knives comes back as 60");
+	Expect(RestOf(1, 40, 1).rest == 0, "a used stack of 40 knives is consumed whole");
+	Expect(RestOf(1, 1, 0).rest == 1 && RestOf(1, 1, 0).original == 1, "an unused single item comes back as one");
+	Expect(RestOf(5, 5, 2).rest == 3 && RestOf(5, 5, 2).original == 5, "a stack of 5 runes the row takes 2 of leaves 3");
 	if (failures == 0) {
 		std::printf("cube_stack_count_check: ok\n");
 	}
