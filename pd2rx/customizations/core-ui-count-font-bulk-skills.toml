@@ -1,0 +1,49 @@
+# --- BRODIABLO/Diablo#859: Exocet count font (hidden at 1) and Bulk Skill Point Allocation in core-ui (decided in #834).
+
+[[change]]
+id = "core-ui-count-font-exocet"
+kind = "file"
+file = "plugin/core-ui/text_font.h"
+contains = ["constexpr int32_t FaceExocet = 0;", "int32_t face = FaceExocet", "f.v[0] = face;"]
+why = "The font block takes a face and a legacy preset, so a text draw can use D2R's Exocet face (the preset must be 0: the builder's default 0xe makes the HD draw ignore the face)."
+verify = "plugin/build.ps1 builds core-ui; a stack count in an item grid is drawn in Exocet."
+
+[[change]]
+id = "core-ui-count-font-exocet-quantity"
+kind = "file"
+file = "plugin/core-ui/item_quantity.cpp"
+contains = ["textfont::Make(PointSize, 2, 2, textfont::FaceExocet, 0)", "constexpr auto ShowsCount(int32_t quantity) noexcept -> bool {", "if (!ShowsCount(quantity)) {"]
+why = "Item counts in grids use the Exocet font of the item tooltips and rune labels, as My Reimagined's Core UI did (owner's call on its #227), and a stack of 1 shows no number (ADR 0007 there); PD2R drew every stack's count in D2R's fallback font, 1 included."
+verify = "Stack of 2 or more arrows in the inventory: the count shows bottom right in Exocet. A stack of 1 (one key, one arrow) shows no number."
+
+[[change]]
+id = "core-ui-bulk-skill-points"
+kind = "file"
+file = "plugin/core-ui/bulk_skill_points.h"
+contains = ["constexpr auto ExtraFor(bool ctrlHeld, uint16_t extra, uint32_t perCtrlClick) noexcept -> uint16_t {", "constexpr auto ClampPerClick(int64_t configured) noexcept -> uint32_t {"]
+why = "Bulk Skill Point Allocation, ported from RuffnecKk's plugin (Suite plugins/bulk-skill-point-allocation 1.5.0): Ctrl + click on a skill spends the configured points in one packet. Not ported: its Shift confirmation dialog (D2R's Shift + click already sends all points) and its refund clicks."
+verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
+
+[[change]]
+id = "core-ui-bulk-skill-points-impl"
+kind = "file"
+file = "plugin/core-ui/bulk_skill_points.cpp"
+contains = ["constexpr uint64_t SendFiveBytePacket = 0xec700;", "HookSend", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
+why = "Hooks D2R's five-byte packet sender (RVA 0xec700, bytes checked) and sends the allocate-skill packet (opcode 0x3b) with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
+verify = "With 20 skill points, Ctrl + click on a skill with the default table spends 5; with SkillPointsPerCtrlClick changed to 3 in skillpoints.txt, it spends 3. The core-ui log line 'bulk skill points: ctrl-batch' names the points."
+
+[[change]]
+id = "core-ui-bulk-skill-points-table"
+kind = "file"
+file = "files/data/global/excel/d2rloader/core-ui/skillpoints.txt"
+contains = ["SkillPointsPerCtrlClick"]
+why = "The Ctrl + click amount of Bulk Skill Point Allocation (1 to 1000, default 5), a core-ui custom table of one row."
+verify = "Changing the value changes the points one Ctrl + click spends after the next data table load."
+
+[[change]]
+id = "core-ui-bulk-skill-points-check"
+kind = "file"
+file = "plugin/tests/bulk_skill_points_check.cpp"
+contains = ['#include "bulk_skill_points.h"', "Ctrl + click of 5 sends an extra of 4"]
+why = "Host check of what a skill click sends."
+verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."

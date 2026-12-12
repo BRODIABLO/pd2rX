@@ -10,8 +10,8 @@
 // draw, so tooltips and the cursor item cover it, as they cover the picture.
 //
 // PD2 (its D2GL renderer, config 6, which `HOTKEY_ItemQuantity` toggles) draws the quantity of every grid item that has
-// one, in white over a 60%-black box, at the bottom left. Here: bottom right (#359 asks for it), white with D2R's drop
-// shadow instead of the box (docs/deviations.md).
+// one, in white over a 60%-black box, at the bottom left. Here: bottom right (#359 asks for it), in Exocet, white with
+// D2R's drop shadow instead of the box (docs/deviations.md). pd2rX (BRODIABLO/Diablo#859): a stack of 1 shows no count.
 #include "item_quantity.h"
 #include "part_registry.h"
 #include "text_font.h"
@@ -62,8 +62,15 @@ constexpr uint32_t RecordCode = 0x80;        // items record: the item code (pd2
 
 using textfont::Font;
 constexpr int32_t PointSize = 30;  // HD cell is 98 layout units; the HUD's small text is 22
-constexpr Font QuantityFont = textfont::Make(PointSize, 2, 2);  // right, bottom
-static_assert(QuantityFont.v[1] == PointSize && QuantityFont.v[0xa] == 2 && QuantityFont.v[0x28] == 0xe);
+// Exocet, the font of the rune labels and item tooltips (pd2rX, BRODIABLO/Diablo#859), right, bottom
+constexpr Font QuantityFont = textfont::Make(PointSize, 2, 2, textfont::FaceExocet, 0);
+static_assert(QuantityFont.v[0] == textfont::FaceExocet && QuantityFont.v[1] == PointSize && QuantityFont.v[0xa] == 2 &&
+              QuantityFont.v[0xb] == 2 && QuantityFont.v[0x28] == 0);
+// A single item shows no count (pd2rX, BRODIABLO/Diablo#859)
+constexpr auto ShowsCount(int32_t quantity) noexcept -> bool {
+	return quantity >= 2;
+}
+static_assert(!ShowsCount(0) && !ShowsCount(1) && ShowsCount(2));
 
 using ScaleFn = float (*)(void* parent) noexcept;
 using CellsFn = void (*)(Unit* item, uint8_t* width, uint8_t* height, const char* file, int32_t line) noexcept;
@@ -103,7 +110,7 @@ auto Quantity(Unit* item) noexcept -> int32_t {
 void DrawNumber(Unit* item, const int32_t* picture, uint8_t height, float scale) noexcept {
 	__try {
 		const int32_t quantity = Quantity(item);
-		if (quantity <= 0) {
+		if (!ShowsCount(quantity)) {
 			return;
 		}
 		char text[12];

@@ -142,6 +142,14 @@ class CheckCustomizations(unittest.TestCase):
         entry = f'[[change]]\nid = "t"\nkind = "file"\nfile = "{RUNES}"\n'
         self.assertIn("no kind = \"row\" entry", self.run_check(entry).fails[0])
 
+    def test_custom_plugin_table_needs_a_file_entry(self):
+        # a custom table of a plugin (excel/d2rloader/<plugin>/) is pd2rX's own file, not a PD2R table (Diablo#859)
+        path = "files/data/global/excel/d2rloader/core-ui/skillpoints.txt"
+        self.write(path, b"SkillPointsPerCtrlClick\r\n5\r\n")
+        self.assertIn('no kind = "file" entry', self.run_check().fails[0])
+        entry = f'[[change]]\nid = "sp"\nkind = "file"\nfile = "{path}"\ncontains = ["SkillPointsPerCtrlClick"]\n'
+        self.assertEqual(self.run_check(entry).code, 0)
+
     def test_unregistered_string_fails(self):
         self.write(STRINGS, b'[{"id": 1, "Key": "r01", "enUS": "El"}]')
         report = self.run_check()

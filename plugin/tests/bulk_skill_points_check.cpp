@@ -1,0 +1,23 @@
+// Host self-check of plugin/core-ui/bulk_skill_points.h (BRODIABLO/Diablo#859): what a skill click sends.
+#include "bulk_skill_points.h"
+
+#include <cstdio>
+
+using namespace bulk_skill_points;
+
+static int g_pass = 0, g_fail = 0;
+#define CHECK(name, cond) do { if (cond) { ++g_pass; std::printf("PASS  %s\n", name); } else { ++g_fail; std::printf("FAIL  %s\n", name); } } while (0)
+
+int main() {
+	CHECK("a plain click is D2R's packet", ExtraFor(false, 0, 5) == 0);
+	CHECK("Shift + click keeps D2R's all-points packet", ExtraFor(false, AssignAllExtra, 5) == AssignAllExtra);
+	CHECK("Ctrl + click of 5 sends an extra of 4", ExtraFor(true, 0, 5) == 4);
+	CHECK("Ctrl + click of 1 sends a plain click", ExtraFor(true, 0, 1) == 0);
+	CHECK("Ctrl + click of 20 sends an extra of 19", ExtraFor(true, 0, 20) == 19);
+	CHECK("Ctrl wins over Shift", ExtraFor(true, AssignAllExtra, 5) == 4);
+	CHECK("the extra never reaches the all-points value", ExtraFor(true, 0, 100000) == 0xfffe);
+	CHECK("a configured 1 to 1000 is kept", ClampPerClick(1) == 1 && ClampPerClick(7) == 7 && ClampPerClick(1000) == 1000);
+	CHECK("0, a negative or above 1000 falls back to 5", ClampPerClick(0) == 5 && ClampPerClick(-1) == 5 && ClampPerClick(1001) == 5);
+	std::printf("%d passed, %d failed\n", g_pass, g_fail);
+	return g_fail == 0 ? 0 : 1;
+}
