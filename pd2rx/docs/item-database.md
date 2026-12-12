@@ -8,10 +8,10 @@ The plugin's Item Enchants and Orbs tabs stay empty: PD2R has no such recipes.
 
 - `LICENSE` at the pinned commit is MIT, Copyright (c) 2026 Falendar: use, copy, modify, distribute and sell are allowed
   when the notice stays. The notice is in `NOTICE.md`.
-- The plugin's *data* is not MIT. Falendar's `docs/PERMISSIONS.md` says its Reimagined website and wiki catalogs rest on
+- The plugin's *data* is not MIT. Falendar's PERMISSIONS document in his repository says its Reimagined website and wiki catalogs rest on
   Collin's plugin-specific permission only. pd2rX uses none of them: `item_database.py` writes both catalogs from
   `files/data/`, and a test fails if the word "Reimagined" reaches the output.
-- Falendar's AI disclosure (`AI_DISCLOSURE.md`) needs no action.
+- Falendar's AI disclosure (his AI_DISCLOSURE file) needs no action.
 - Result: the source may be redistributed as a built DLL and adapted. The release asset (below) is a decision for the
   maintainer, not this PR.
 
