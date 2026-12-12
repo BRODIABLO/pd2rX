@@ -13,7 +13,7 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   a NEED waits for a person. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
-  numbered table and no string ids (#839). Every change to a PD2R file gets a `[[change]]` entry in the register:
+  numbered table and no string ids (#839), except the entries of `identities.toml` (Identities). Every change to a PD2R file gets a `[[change]]` entry in the register:
   a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
   column for a row added to a table that is not numbered); a
   `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new
@@ -23,6 +23,29 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   to it or to another change's file, so two open PRs never edit the same lines. The check reads every file in the
   folder; ids must be unique across them.
 - **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`.
+
+## Identities
+
+A row's position is the ID a save stores (skill, item stat, unique, monster), and PD2R only appends. A pd2rX record
+appended after PD2R's last row would be pushed down by PD2R's next append, and saves holding its old ID would then
+point at another record. So records that carry a save-bearing ID are pinned in `pd2rx/identities.toml`
+(BRODIABLO/Diablo#912; the exception to #839's "no new numbered rows or string IDs", for manifest entries only):
+
+- **Tables** (`skills`, `itemstatcost`, `uniqueitems`, `monstats`): `[base]` is PD2R's row count (`Expansion` separators
+  excluded) when the namespace was first pinned. 16 generated filler rows (`pd2rx_filler_<id>`, every other cell
+  empty except the table's explicit ID column) follow it, and custom IDs run on from `base + 16`. A PD2R append
+  replaces the first filler; no later ID moves.
+- **Strings** start at 60000 and live in `pd2rx-custom.json` in the strings folder (`files/data/local/lng/strings/`), which only the manifest
+  covers. Adding a string to PD2R's own files stays refused.
+- **The check** (`check_customizations.py`, every run and every sync) fails on a changed PD2R prefix, a key not at its
+  pinned ID, an inexact filler, an unpinned row past the last ID, a name, string ID or string Key collision with PD2R,
+  or an exhausted reserve. A custom table row still needs its `kind = "row"` entry.
+- **The sync** regenerates a merge conflict that sits only in pinned tables (PD2R's new rows, pd2rX's in-place edits,
+  fresh fillers, the pinned rows), and checks the result. It never renumbers: a changed column set or row order, a row
+  both sides edited, a collision or an exhausted reserve aborts the merge, and the `upstream-sync` issue says why.
+  A failing check leaves the PR for a person. The first custom ID is never moved without Vincent.
+- The manifest is empty. The native filler proof (a game check that the engine reads the inert rows) is due before
+  the first real allocation. Design and evidence: `pd2rx/docs/beacon-identity.md`.
 
 ## Check
 
@@ -57,7 +80,7 @@ name must match `<n>-<slug>.md`). A PR is a customization PR when it changes
 - any `pd2rx/` file that is not exempt.
 
 It is **exempt** when it only changes files that reach no player: under `pd2rx/`, `pd2rx/tools/`, `pd2rx/tests/`,
-`pd2rx/changelog.d/`, any `*.md` and `pd2rx/customizations.toml`; outside `pd2rx/`, anything under `.github/`,
+`pd2rx/changelog.d/`, any `*.md`, `pd2rx/customizations.toml` and `pd2rx/identities.toml`; outside `pd2rx/`, anything under `.github/`,
 `tools/` or `docs/` and any `*.md` (CI workflows, PD2R tooling, docs, even when registered), plus any file no register
 entry names (the register check above catches an unregistered PD2R change). A PD2R sync PR (it moves `upstream` in the
 register) is exempt: PD2R's changelog covers it. On `push` to `main` and `workflow_dispatch` there is no base branch,

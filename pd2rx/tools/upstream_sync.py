@@ -7,7 +7,10 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
 
 1. Fetch PD2R's `next`. Stop when main already contains it, or when a sync PR is still open (one at a time).
 2. Merge it on `sync/pd2r-<sha12>`. A conflict aborts the merge and opens or updates the `upstream-sync` issue.
-3. Run check_customizations.py --sync <sha> on the merge, then set the register's `upstream` to <sha> and commit.
+   A conflict only in tables that pd2rx/identities.toml pins is regenerated first (identities.regenerate: PD2R's new rows,
+   pd2rX's in-place edits, fresh fillers, the pinned rows at their IDs). It never renumbers: when PD2R changed a pinned
+   table's columns, row order or a row pd2rX edited, or reached the reserve, the merge aborts and the issue says why.
+3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
 4. Push and open the PR, labelled `upstream-sync`. A clean check (exit 0) also gets the `merge-on-green` label and
    the marker comment, posted with the owner's token, so merge-on-green.yml merges it as a merge commit once
    pd2rx-ci is green. A NEED or FAIL leaves the PR for a person, with the check's output in its body.
@@ -21,6 +24,8 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+
+import identities
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTER = REPO_ROOT / "pd2rx" / "customizations.toml"
@@ -76,10 +81,33 @@ def gh_json(*args: str):
     return json.loads(run("gh", *args).stdout or "null")
 
 
-def report_conflict(repo: str, sha: str, files: list[str]) -> None:
+def git_bytes(*args: str) -> bytes:
+    return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, check=True).stdout
+
+
+def resolve_identity_conflicts(files: list[str], base: str, sha: str, manifest: identities.Manifest | None = None) -> str:
+    """Regenerate the conflicted pinned tables for the merge in progress. Returns "" when it resolved all of them,
+    else why it did not (nothing is written then). It never renumbers a pinned record."""
+    manifest = manifest or identities.load()
+    pinned = {f"{identities.EXCEL}/{name}.txt": name for name in manifest.tables()}
+    if not files or any(f not in pinned for f in files):
+        return "the conflict reaches files that identities.toml does not pin"
+    try:
+        fixed = {f: identities.regenerate(pinned[f], git_bytes("show", f"{base}:{f}"), git_bytes("show", f"{sha}:{f}"),
+                                          git_bytes("show", f"HEAD:{f}"), manifest) for f in files}
+    except identities.Refused as error:
+        return str(error)
+    for f, data in fixed.items():
+        (REPO_ROOT / f).write_bytes(data)
+        run("git", "add", f)
+    return ""
+
+
+def report_conflict(repo: str, sha: str, files: list[str], reason: str = "") -> None:
     title = "PD2R sync: merging next conflicts"
     listing = "\n".join(f"- `{f}`" for f in files)
-    body = (f"Merging PD2R `{PD2R_BRANCH}` at [{sha[:12]}]({PD2R}/commit/{sha}) into main conflicts in:\n\n{listing}\n\n"
+    why = f"Identity regeneration refused: {reason}\n\n" if reason else ""
+    body = (f"Merging PD2R `{PD2R_BRANCH}` at [{sha[:12]}]({PD2R}/commit/{sha}) into main conflicts in:\n\n{listing}\n\n{why}"
             f"Resolve it on a `{branch_for(sha)}` branch (`pd2rx/README.md`, Sync) and open the PR with `Closes` this "
             "issue. Each scheduled sync updates this issue until then.")
     issues = gh_json("issue", "list", "--repo", repo, "--state", "open", "--label", LABEL, "--json", "number,title")
@@ -115,9 +143,12 @@ def main() -> int:
                  check=False)
     if merged.returncode != 0:
         files = run("git", "diff", "--name-only", "--diff-filter=U").stdout.split()
-        run("git", "merge", "--abort")
-        report_conflict(repo, sha, files)
-        return 0
+        reason = resolve_identity_conflicts(files, base, sha)
+        if reason:
+            run("git", "merge", "--abort")
+            report_conflict(repo, sha, files, reason)
+            return 0
+        run("git", "commit", "--quiet", "--no-edit")
 
     checked = run(sys.executable, "-B", "pd2rx/tools/check_customizations.py", "--sync", sha, check=False)
     raw = REGISTER.read_bytes().decode("utf-8")
