@@ -287,7 +287,10 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
             continue
         if path.endswith("/"):  # an untracked repository or directory git does not descend into
             report.fails.append(f"{path}: untracked repository inside the tree; remove it or ignore it")
-        elif path.startswith(f"{EXCEL}/") and path.endswith(".txt"):
+        elif path.startswith(f"{EXCEL}/") and path.endswith(".txt") and not (
+                theirs is None and path.startswith(f"{EXCEL}/d2rloader/")):
+            # a table PD2R ships; a custom table of a plugin (excel/d2rloader/<plugin>/, not a game table) added by pd2rX
+            # falls through to the kind = "file" entry below (BRODIABLO/Diablo#859)
             check_table(path, theirs, ours, [e for e in file_entries if e["kind"] == "row"], report)
         elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
             check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report)

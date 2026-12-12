@@ -116,6 +116,8 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 )
 file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
+file(GLOB PD2R_CORE_UI_BULK CONFIGURE_DEPENDS core-ui/bulk_skill_points_parts/*.cpp)
+target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_BULK})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
