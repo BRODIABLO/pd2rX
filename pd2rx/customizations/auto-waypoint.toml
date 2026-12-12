@@ -1,0 +1,15 @@
+[[change]]
+id = "auto-waypoint-companion"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"asset": "D2R.Reimagined.Mod.-.3.1.1.R27.zip"', '"mods/Reimagined/d2rloader/plugins/d2rl-auto-waypoint.dll": "d2rloader/plugins/d2rl-auto-waypoint.dll"']
+why = "BRODIABLO/Diablo#972 approves redistribution. Extract only Auto Waypoint from the Reimagined author's 3.1.1 R27 release. Its DLL SHA-256 is 7f5a734f7fc0e9630296dcfe897dcc80edd34ea54989b99ad1cda5f23e54747c, identical to the My Reimagined R27 refresh."
+verify = "On D2RLoader 1.4.1 walk into range of an inactive waypoint with Shared Waypoints loaded. Confirm one activation and that the waypoint is listed after Save and Exit."
+
+[[change]]
+id = "auto-waypoint-settings"
+kind = "file"
+file = "companions/config/auto-waypoint.toml"
+contains = ["enabled = true", "radius = 20", "light_waypoint = true", "announce = true", "interval_ms = 250", "[d2rl]", 'match = ["enabled", "radius"]']
+why = "Uses the My Reimagined proximity, lighting and announcement defaults. D2RLoader compares the enable flag and range on join."
+verify = "Confirm that companions fetch writes the settings under d2rloader/config and the source and installed TOML have identical values."

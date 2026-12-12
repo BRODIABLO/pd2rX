@@ -1,0 +1,16 @@
+# Auto Waypoint settings for pd2rX.
+enabled = true
+
+# Activation distance in subtiles (3-60).
+radius = 20
+
+# Play the waypoint lighting animation and announce new activations locally.
+light_waypoint = true
+announce = true
+
+# Time between proximity checks in milliseconds (100-2000).
+interval_ms = 250
+
+# The loader compares these gameplay settings on multiplayer join.
+[d2rl]
+match = ["enabled", "radius"]

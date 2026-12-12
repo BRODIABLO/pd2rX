@@ -140,6 +140,58 @@
       }
     },
     {
+      "name": "MapSense",
+      "url": "https://d2rloader.net/api/v1/hub/releases/a9567760-d3f3-486e-993e-718ba4068b5f/download",
+      "asset": "RuffnecKk-mapsense-v2.3.0.zip",
+      "sha256": "a9945c923312f466f812928cc3958e64f7ce2a7c60b88c8a54b27a3fd3908e2c",
+      "files": {
+        "plugins/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/d2rl-ruffneckk-mapsense.dll",
+        "plugins/RuffnecKkMapSenseMapgen.exe": "d2rloader/plugins/RuffnecKkMapSenseMapgen.exe",
+        "config/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml",
+        "licenses/MapSense-Map-Seed-Selector-MIT.txt": "d2rloader/licenses/mapsense/Map-Seed-Selector-MIT.txt"
+      }
+    },
+    {
+      "name": "MapSense Automap Sprites",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "be8c3cdf93834d0e9e6452419f8757dceaab6ec1",
+      "asset": "plugins/mapsense/tests/fixtures/RuffnecKkMapSenseAutomapSprites.msp",
+      "sha256": "ad86c7651d896461902b08a8c0933901bdb95f8830499d581ff958482ede85c0",
+      "files": {
+        "plugins/mapsense/tests/fixtures/RuffnecKkMapSenseAutomapSprites.msp": "d2rloader/plugins/RuffnecKkMapSenseAutomapSprites.msp"
+      }
+    },
+    {
+      "name": "MapSense MIT Notice",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c0aba69977a9e848141004ab6ba604aeb5fd4fca",
+      "asset": "LICENSE",
+      "sha256": "e9472fe982609a6d6d79f01dd17d895649303445506a8843f1c79969a939321f",
+      "files": {
+        "LICENSE": "d2rloader/licenses/mapsense/Suite-MIT.txt"
+      }
+    },
+    {
+      "name": "MapSense libd2 Notice",
+      "repo": "jaenster/libd2",
+      "commit": "ac4d735e57fcab6a3c356f810bb256da95a93716",
+      "asset": "LICENSE",
+      "sha256": "7175831f1f56aa591a47adb4a5d41e08b885b075a4bcaf420f814bff1705453d",
+      "files": {
+        "LICENSE": "d2rloader/licenses/mapsense/libd2-LICENSE.txt"
+      }
+    },
+    {
+      "name": "Auto Waypoint",
+      "repo": "D2R-Reimagined/d2r-reimagined-mod",
+      "tag": "3.1.1",
+      "asset": "D2R.Reimagined.Mod.-.3.1.1.R27.zip",
+      "sha256": "67e77c33f8e126bfd0a64a1689769e23c46444568a09bd0be1b81be7f2c67dce",
+      "files": {
+        "mods/Reimagined/d2rloader/plugins/d2rl-auto-waypoint.dll": "d2rloader/plugins/d2rl-auto-waypoint.dll"
+      }
+    },
+    {
       "name": "Potion Counter",
       "repo": "synpoox/d2r-tools",
       "tag": "release-2026.11.18.2",
