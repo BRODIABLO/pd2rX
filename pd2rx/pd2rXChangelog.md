@@ -18,6 +18,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Hovering Raise Skeleton or Dopplezon no longer crashes the game.
 - Revive now raises Champions and Uniques with their modifiers and auras, and revives follow you closely.
 - Shadow Master stays in melee and keeps its target instead of fleeing or picking a new one.
 - Blaze gives Phasing while active, as in PD2 Season 14: walk through monsters.
@@ -52,3 +53,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Waypoints
 
 - Offline characters share found waypoints: open a waypoint to use those your other characters found.
+
+#### Shadow Master
+
+- Press 9 to inspect the nearest Shadow's gear on a paper doll, in single player and for a TCP/IP joiner.
