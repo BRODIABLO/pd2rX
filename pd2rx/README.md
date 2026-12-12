@@ -35,7 +35,7 @@ point at another record. So records that carry a save-bearing ID are pinned in `
   excluded) when the namespace was first pinned. 16 generated filler rows (`pd2rx_filler_<id>`, every other cell
   empty except the table's explicit ID column) follow it, and custom IDs run on from `base + 16`. A PD2R append
   replaces the first filler; no later ID moves.
-- **Strings** start at 60000 and live in `files/data/local/lng/strings/pd2rx-custom.json`, which only the manifest
+- **Strings** start at 60000 and live in `pd2rx-custom.json` in the strings folder (`files/data/local/lng/strings/`), which only the manifest
   covers. Adding a string to PD2R's own files stays refused.
 - **The check** (`check_customizations.py`, every run and every sync) fails on a changed PD2R prefix, a key not at its
   pinned ID, an inexact filler, an unpinned row past the last ID, a name, string ID or string Key collision with PD2R,

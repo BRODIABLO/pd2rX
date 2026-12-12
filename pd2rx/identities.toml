@@ -17,7 +17,7 @@
 # id = 699                        # 683 + 16
 #
 # A table row also needs its `kind = "row"` entry in pd2rx/customizations/. A string goes in
-# files/data/local/lng/strings/pd2rx-custom.json, which the manifest alone covers.
+# pd2rx-custom.json in files/data/local/lng/strings/, which the manifest alone covers.
 
 reserve = 16
 string_start = 60000
