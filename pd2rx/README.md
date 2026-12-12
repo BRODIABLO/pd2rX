@@ -80,7 +80,7 @@ name must match `<n>-<slug>.md`). A PR is a customization PR when it changes
 - any `pd2rx/` file that is not exempt.
 
 It is **exempt** when it only changes files that reach no player: under `pd2rx/`, `pd2rx/tools/`, `pd2rx/tests/`,
-`pd2rx/changelog.d/`, any `*.md` and `pd2rx/customizations.toml`; outside `pd2rx/`, anything under `.github/`,
+`pd2rx/changelog.d/`, any `*.md`, `pd2rx/customizations.toml` and `pd2rx/identities.toml`; outside `pd2rx/`, anything under `.github/`,
 `tools/` or `docs/` and any `*.md` (CI workflows, PD2R tooling, docs, even when registered), plus any file no register
 entry names (the register check above catches an unregistered PD2R change). A PD2R sync PR (it moves `upstream` in the
 register) is exempt: PD2R's changelog covers it. On `push` to `main` and `workflow_dispatch` there is no base branch,

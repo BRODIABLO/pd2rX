@@ -11,7 +11,7 @@ A PR is a customization PR when it changes
 It then needs a new file `pd2rx/changelog.d/<n>-<slug>.md` (see pd2rx/changelog.d/README.md).
 
 Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.d/, pd2rx/tools/, pd2rx/tests/, pd2rx/hooks/, every
-*.md under pd2rx/, the register itself (pd2rx/customizations.toml and pd2rx/customizations/*.toml: it records the change; the fragment tells the player),
+*.md under pd2rx/, the register itself (pd2rx/customizations.toml, pd2rx/identities.toml and pd2rx/customizations/*.toml: it records the change; the fragment tells the player),
 every *.md and everything under .github/, tools/ and docs/ outside pd2rx/ (CI workflows, PD2R tooling, docs: registered
 or not, they reach no player), and everything else outside pd2rx/ that no register entry names.
 A PR that moves `upstream` in the register is a PD2R sync: PD2R's own changelog covers it, so it is exempt too.
@@ -34,6 +34,7 @@ import fold_changelog  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "pd2rx/customizations.toml"
+IDENTITIES = "pd2rx/identities.toml"  # the pinned-ID manifest: its rows reach a player through register entries (#912)
 ENTRIES = "pd2rx/customizations/"  # one [[change]] file per change
 FRAGMENTS = "pd2rx/changelog.d/"
 FRAGMENT_NAME = re.compile(r"^\d+-[a-z0-9]+(-[a-z0-9]+)*\.md$")
@@ -75,7 +76,7 @@ SHIPS_NOTHING = (".github/", "tools/", "docs/")  # outside pd2rx/: CI, PD2R tool
 def exempt(path: str) -> bool:
     """True when a change to `path` ships nothing the player sees."""
     if path.startswith("pd2rx/"):
-        return path.startswith(EXEMPT_PREFIXES) or path.endswith(".md") or path == REGISTER or path.startswith(ENTRIES)
+        return path.startswith(EXEMPT_PREFIXES) or path.endswith(".md") or path in (REGISTER, IDENTITIES) or path.startswith(ENTRIES)
     return path.startswith(SHIPS_NOTHING) or path.endswith(".md")
 
 
