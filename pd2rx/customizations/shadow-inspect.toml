@@ -6,7 +6,7 @@ id = "shadow-inspect"
 kind = "file"
 file = "plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp"
 contains = ["parts::PartReg g_part(50, \"inspect\", shadow_inspect::Install);", "action.logicalId = \"inspect-pet\";", "action.defaultPrimary = {D2RL::Input::Key::Number9, D2RL::Input::Modifier::None};", "channel.localChannelId = 307;", "auto NearestShadow() noexcept -> uint32_t {", "constexpr const char* CopyWideExport = \"CopyWideBaseStats\";"]
-why = "Key 9 (Inspect pet) reads the Shadow Warrior or Shadow Master nearest the local player from the server unit (in process on single player and a TCP/IP host, over a core-ui network channel for a joiner) and opens a paper doll panel of its gear: each slot shows the item's inventory art and the game's own preview tooltip. The console and a list overlay carry the same rows when the panel cannot open. Nothing is created in the player's inventory. D2RCore's CopyWideBaseStats export is witnessed by its first bytes; a different body leaves the part off."
+why = "Key 9 (Inspect pet) reads the Shadow Warrior or Shadow Master nearest the local player from the server unit (in process on single player and a TCP/IP host, over a core-ui network channel for a joiner) and opens a paper doll panel of its gear: each slot shows the item's inventory art and the game's own preview tooltip, and the stat rows show its life, defense and resistances read on the server unit as the native mercenary panel reads a hireling. The console and a list overlay carry the same rows when the panel cannot open. Nothing is created in the player's inventory. D2RCore's CopyWideBaseStats export is witnessed by its first bytes; a different body leaves the part off."
 verify = "Single player: summon a Shadow Warrior or Master, press 9 near it; the doll opens with its name and level and each worn item's art and tooltip. Host a TCP/IP game, join it, summon a Shadow on the joiner and press 9: the same doll opens. core-ui logs 'inspect on, bound to 9'."
 
 [[change]]
@@ -21,17 +21,17 @@ verify = "plugin/build.ps1 -Tests builds core-ui and runs shadow_inspect_check."
 id = "shadow-inspect-wire"
 kind = "file"
 file = "plugin/core-ui/shadow_inspect_parts/wire.h"
-contains = ["inline constexpr uint8_t WireVersion = 4;", "inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {"]
-why = "The host's reading of a Shadow's gear as bytes (header, items, stats) and its decoder; the joiner channel carries the same bytes."
+contains = ["inline constexpr uint8_t WireVersion = 5;", "struct WireStats {", "constexpr auto DisplayedResist(int32_t resist, int32_t maxBonus, int32_t penalty) noexcept -> int32_t {", "inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {"]
+why = "The host's reading of a Shadow as bytes (header, the stat block, items, item stats) and its decoder; the joiner channel carries the same bytes, so a joiner shows the host's life, defense and resistances, never its own incomplete client copy. DisplayedResist is the native mercenary panel's resistance display (penalty, -100 floor, 75 + max cap, 95 ceiling)."
 verify = "plugin/tests/shadow_inspect_check.cpp passes."
 
 [[change]]
 id = "shadow-inspect-layout"
 kind = "file"
 file = "plugin/core-ui/shadow_inspect_parts/doll_layout.h"
-contains = ["inline constexpr const char* PanelName = \"core-ui/ShadowDoll\";", "\\\"rect\\\": \\\"$InGamePanelTitleRect\\\""]
-why = "The Shadow paper doll's panel layout, built as text: the mercenary panel's background and ten slot rectangles, an art widget and a tooltip widget per slot, and the title in the mercenary panel's title place so it never runs under the helm slot."
-verify = "Press 9 near a Shadow with a helm: the title reads in full, clear of the helm slot."
+contains = ["inline constexpr const char* PanelName = \"core-ui/ShadowDoll\";", "\\\"rect\\\": \\\"$InGamePanelTitleRect\\\"", "inline constexpr StatLine StatLines[] = {"]
+why = "The Shadow paper doll's panel layout, built as text: the mercenary panel's background and ten slot rectangles, an art widget and a tooltip widget per slot, the title in the mercenary panel's title place so it never runs under the helm slot, and the mercenary panel's stat rows for life, defense and the four resistances (its positions, styles and @d2r:strchr labels; no XP bar, name, level, Strength or Dexterity, since the title already names the Shadow and its level)."
+verify = "Press 9 near a Shadow with a helm: the title reads in full, clear of the helm slot, and the lower half shows Life, Defense and the four resistances."
 
 [[change]]
 id = "shadow-inspect-art"
@@ -62,7 +62,7 @@ id = "shadow-inspect-check"
 kind = "file"
 file = "plugin/tests/shadow_inspect_check.cpp"
 contains = ["std::puts(\"shadow inspect: all checks passed\");"]
-why = "Host check of Shadow Inspect's wire format, tooltip reading, art choice and panel layout text."
+why = "Host check of Shadow Inspect's wire format (with the stat block), resistance display, tooltip reading, art choice and panel layout text."
 verify = "plugin/build.ps1 -Tests runs shadow_inspect_check and it prints 'shadow inspect: all checks passed'."
 
 [[change]]
