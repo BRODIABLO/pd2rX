@@ -1,3 +1,3 @@
 #### Items
 
-- Arrows, bolts, throwing weapons and tomes count as one item in the Horadric Cube.
+- Ammo, throwables and tomes count as one in the Cube; arrow and bolt swaps take two quivers.
