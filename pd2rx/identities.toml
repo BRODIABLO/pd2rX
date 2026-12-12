@@ -69,3 +69,52 @@ namespace = "strings"
 key = "pd2rxSoulPoints"
 id = 60004
 file = "item-modifiers.json"
+
+# BRODIABLO/Diablo#913 PR B: the seven Class Tokens' names and their shared description.
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenAmazon"
+id = 60005
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenSorceress"
+id = 60006
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenNecromancer"
+id = 60007
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenPaladin"
+id = 60008
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenBarbarian"
+id = 60009
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenDruid"
+id = 60010
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxTokenAssassin"
+id = 60011
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxClassTokenDesc"
+id = 60012
+file = "item-names.json"

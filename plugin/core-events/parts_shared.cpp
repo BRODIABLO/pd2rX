@@ -2,6 +2,7 @@
 // A lane adds its parts here, in its own folder, and never edits plugin.cpp. Orders are one global sequence.
 #include "part_registry.h"
 
+#include "beacon_drop.h"
 #include "key_drops.h"
 #include "max_level_aura.h"
 #include "placements.h"
@@ -31,8 +32,10 @@ void PlacementsCounters(char* out, size_t size) noexcept {
 parts::PartReg r55(55, "placements", InstallPlacementsPart);
 parts::PartReg r60(60, "keys", parts::Counted<InstallKeyDrops, 1>);
 parts::PartReg r61(61, "maxlevel", parts::Counted<InstallMaxLevelAura, 1>);
+parts::PartReg r62(62, "beacon", parts::Counted<InstallBeaconDrop, 1>);  // pd2rX, BRODIABLO/Diablo#913
 parts::CountersReg c50(50, KeyDropsCounters);
 parts::CountersReg c55(55, PlacementsCounters);
 parts::CountersReg c56(56, QuantityDropsCounters);
+parts::CountersReg c57(57, BeaconDropCounters);  // pd2rX, BRODIABLO/Diablo#913
 
 }  // namespace
