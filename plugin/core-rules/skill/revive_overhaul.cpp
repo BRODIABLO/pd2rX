@@ -1,0 +1,480 @@
+// Revive Overhaul (BRODIABLO/Diablo#849, decided in #834; ported from the standalone RuffnecKk plugin 2.4.0): revives
+// follow the player, elite revives (champion, unique, superunique) are allowed, and an Aura Enchanted elite keeps its
+// aura. Built on PD2R's own Revive code, whose sites stay PD2R's: the Revive do (srvdo 58, SrvDoRevive in
+// summon_think.cpp, which calls this file's CaptureAura / RestoreAura around D2R's revive), the revive's first think and
+// size cap (summon_think.cpp), its melee splash (aura event 32, revive_events.cpp, which replaces the standalone's own
+// splash) and PD2R's pet leash after the minion step (pet_leash.cpp, the pre-think call redirect).
+//
+// Follow: D2R's minion step before each think (0x4a3a20, the code pet_leash.cpp's redirect calls first) tests the
+// distance to the owner (0x596720, called at 0x4a3c05): within 1 it forces a scatter away from the owner, past 20 it
+// sets a catch-up velocity bonus of 40 (0x4a7270 at 0x4a3c4a) and walks to within 19 (0x4a8090 at 0x4a3c61). For a
+// monster in state 96 (revive) the three calls are redirected: no scatter; with no target (the unit its path is after,
+// not the owner, alive) the catch-up starts past 8, with bonus 80, to within 4. Every other monster gets D2R's values.
+// No SDK service runs inside an AI step, so each call is redirected (RedirectCall); the three are found by one unique
+// signature over the whole branch, and no function entry is hooked (the standalone's entry detour on 0x596720 sat on
+// every caller's path, town NPCs included: BRODIABLO/Diablo#654).
+//
+// Elite revives: D2R's server Revive validator (0x55a510; game, caster, corpse) rejects an elite. When it does, the
+// corpse is admitted if it is a monster with an elite type flag whose monstats2 row has corpsesel and revive, dead,
+// not consumed, and that D2R's switch-AI test (0x34c730) accepts with only its unique check off (boss, prime evil and
+// state checks stay). The client's Revive selector asks the same test (its call at 0x96648): for an elite there the
+// unique check is off too. After each table load, Revive's compiled row (id 95, Classic, LoD and RotW banks) moves from
+// D2R's route (selectproc 3, srvst 21, cltst 24, cltdo 0) to the one that submits an elite target (2, 0, 39, 36); an
+// unknown route is left alone and elite revives stay off. No SDK service validates a Revive target or answers the
+// switch-AI test, so the validator is hooked at its entry and the client call is redirected.
+//
+// Auras: before D2R's revive, an elite corpse with umod 30 (Aura Enchanted) has its right skill (the aura) and that
+// skill's owner id read; after a revive that succeeded the aura is started again through D2R's aura start (0x438a70),
+// unless another skill took the right slot. No aura is chosen or rerolled.
+#include "common.h"
+#include "registry.h"
+
+#include "revive_overhaul.h"
+
+#include "../item_rules.h"
+#include "log.h"
+#include "part_registry.h"
+#include "sig.h"
+#include "sig_hook.h"
+
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/lifecycle.h>
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+namespace {
+
+using d2r::At;
+using d2r::Game;
+using d2r::Unit;
+namespace rv = pd2rx::revive;
+
+constexpr int32_t UnitTypeMonster = 1;
+constexpr int GameDataContext = 0x106;                                   // uint8, the monstats2 lookup's first argument
+constexpr int SkillRecord = 0x00, SkillOwnerGuid = 0x4c;                // a unit skill: its skills.txt record, owner id
+constexpr uint32_t ReviveSkillId = 95, SkillsRowSize = 0x2ec;
+constexpr size_t RowSelectProc = 0x35, RowSrvSt = 0x4c, RowSrvDo = 0x4e, RowCltSt = 0x148, RowCltDo = 0x14a;
+constexpr uint32_t MaxLogs = 16;
+
+// The minion step's owner branch, from the distance call to the catch-up walk: distance (E8 at +0), the scatter
+// (`cmp eax,1 / jg`, then 0x4a7f50 with radius 0x13), the catch-up test (`cmp eax,0x14 / jle`), the velocity bonus
+// (`mov r9b,0x28`, E8 at +69) and the walk (`mov r9b,0x13`, E8 at +92). One match (0x4a3c05).
+constexpr const char* StepPattern =
+	"E8 ?? ?? ?? ?? 83 F8 01 7F 25 44 39 7E 40 75 82 41 B1 13 C7 44 24 20 01 00 00 00 4C 8B C5 48 8B D3 48 8B CF E8 ?? ?? ?? "
+	"?? 85 C0 75 34 EB 1B 83 F8 14 0F 8E ?? ?? ?? ?? 45 33 C0 41 B1 28 48 8B CB 41 8D 50 07 E8 ?? ?? ?? ?? 41 B1 13 66 44 89 "
+	"7C 24 20 4C 8B C5 48 8B D3 48 8B CF E8 ?? ?? ?? ?? B8 01 00 00 00 E9";
+constexpr uint32_t StepDistanceAt = 0, StepVelocityAt = 69, StepWalkAt = 92;
+
+// The server Revive validator (0x55a510): prologue, the corpse's unit-type call (E8 at +19), `cmp eax,1 / jne`, then
+// the line number 0x11e; the entry bytes the hook checks are the image's own.
+constexpr const char* ValidatePattern =
+	"48 89 5C 24 08 57 48 83 EC 30 48 8B F9 49 8B D8 49 8B C8 E8 ?? ?? ?? ?? 83 F8 01 75 3B 41 B8 1E 01 00 00";
+constexpr uint8_t ValidateEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x57, 0x48, 0x83, 0xec, 0x30, 0x48, 0x8b, 0xf9, 0x49, 0x8b, 0xd8,
+                                     0x49, 0x8b, 0xc8, 0xe8, 0xa8, 0x14, 0xdf, 0xff, 0x83, 0xf8, 0x01, 0x75, 0x3b, 0x41, 0xb8, 0x1e};
+// The client Revive selector's switch-AI test (call at 0x96648, E8 at +27): after its corpse test, the four flags 1, 1, 1, 1
+constexpr const char* ClientGatePattern =
+	"85 C0 0F 84 ?? ?? ?? ?? 41 B1 01 C6 44 24 20 01 45 0F B6 C1 41 0F B6 D1 48 8B CB E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 8B CB E8";
+constexpr uint32_t ClientGateAt = 27;
+// The switch-AI test (0x34c730; unit, state 143 check, unique check, boss check, switchai check)
+constexpr const char* SwitchAiPattern =
+	"48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48 83 EC 20 45 0F B6 F1 45 0F B6 F8";
+// The monster type-flag test (0x38e870; unit, mask): monster data (+0x10) word +0x1a against the mask
+constexpr const char* TypeFlagPattern =
+	"48 89 5C 24 10 57 48 83 EC 20 0F B7 FA 48 8B D9 48 85 C9 74 0A E8 ?? ?? ?? ?? 83 F8 01 74 19 48 8D 4C 24 30 C6 44 24 30 00 "
+	"E8 ?? ?? ?? ?? 84 C0 74 01 CC 48 85 DB 74 29 48 8B CB E8 ?? ?? ?? ?? 83 F8 01 75 1C 48 8B 43 10 48 85 C0 74 13 66 85 78 1A";
+// The umod list (0x38e310; unit): monster data +0x20
+constexpr const char* UModsPattern =
+	"40 53 48 83 EC 20 48 8B D9 48 85 C9 74 0A E8 ?? ?? ?? ?? 83 F8 01 74 19 48 8D 4C 24 30 C6 44 24 30 00 E8 ?? ?? ?? ?? 84 C0 "
+	"74 01 CC 48 85 DB 74 20 48 8B CB E8 ?? ?? ?? ?? 83 F8 01 75 13 48 8B 43 10 48 85 C0 74 0A 48 83 C0 20 48 83 C4 20 5B C3";
+// The monstats2 record (0x975b0; data context, class id)
+constexpr const char* MonStats2Pattern =
+	"48 89 5C 24 08 55 56 57 48 83 EC 30 48 63 F2 0F B6 E9 E8 ?? ?? ?? ?? 48 8B F8 48 8B DE 85 F6 78 09 48 3B 98 60 0F 00 00";
+// The corpse-consumed test (0x33a9a0; unit, 0)
+constexpr const char* CorpsePattern = "40 57 48 83 EC 20 48 8B F9 E8 ?? ?? ?? ?? 85 C0 74 46 41 B8 DB 0E 00 00";
+// D2R's aura start (0x438a70; unit, 0, skill, owner id), as merc_ai.cpp finds it, and its right-skill call (0x438af6 ->
+// 0x34b400; unit -> its right skill), E8 at +20
+constexpr const char* AuraStartPattern = "41 83 F8 05 0F 84 ?? ?? ?? ?? 44 89 4C 24 20 55 41 56 41 57 48 83 EC 40 48 89 5C 24 "
+                                         "60 45 8B F0 44 8B FA 48 8B E9 85 D2 75 1C 41 8D 57 55 E8";
+constexpr const char* RightSkillCallPattern = "45 85 FF 74 0F 44 8B 44 24 78 41 8B D6 E8 ?? ?? ?? ?? EB 18 E8 ?? ?? ?? ?? 44 8B 44 24 78";
+constexpr uint32_t RightSkillCallAt = 20;
+
+using DistanceFn = int32_t (*)(Unit* monster, Unit* owner) noexcept;
+using VelocityFn = void (*)(Unit* monster, int32_t mode, int32_t velocity, uint8_t bonus) noexcept;
+using WalkFn = int32_t (*)(Game*, Unit* monster, Unit* owner, uint8_t distance, uint16_t flags) noexcept;
+using HasStateFn = int32_t (*)(Unit*, int32_t) noexcept;
+using ValidateFn = int32_t (*)(Game*, Unit* caster, Unit* corpse) noexcept;
+using SwitchAiFn = bool (*)(Unit*, bool state143, bool unique, bool boss, bool switchAi) noexcept;
+using TypeFlagFn = bool (*)(Unit*, uint16_t mask) noexcept;
+using UModsFn = const uint8_t* (*)(Unit*) noexcept;
+using MonStats2Fn = const uint8_t* (*)(uint8_t context, int32_t classId) noexcept;
+using CorpseFn = int32_t (*)(Unit*, int32_t) noexcept;
+using UnitDeadFn = int32_t (*)(Unit*) noexcept;
+using RightSkillFn = void* (*)(Unit*) noexcept;
+using AuraStartFn = void (*)(Unit*, int32_t zero, int32_t skill, int32_t ownerGuid) noexcept;
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
+leash::Engine g_leash;
+HasStateFn g_hasState = nullptr;
+UnitDeadFn g_unitDead = nullptr;
+DistanceFn g_distance = nullptr;
+VelocityFn g_velocity = nullptr;
+WalkFn g_walk = nullptr;
+ValidateFn g_validate = nullptr;
+SwitchAiFn g_switchAi = nullptr;      // D2R's test itself (never hooked)
+SwitchAiFn g_clientSwitchAi = nullptr;  // the client call's old target
+TypeFlagFn g_typeFlag = nullptr;
+UModsFn g_umods = nullptr;
+MonStats2Fn g_monStats2 = nullptr;
+CorpseFn g_corpse = nullptr;
+RightSkillFn g_rightSkill = nullptr;
+AuraStartFn g_auraStart = nullptr;
+std::atomic<bool> g_followOn {false}, g_eliteOn {false}, g_auraOn {false}, g_routeReady {false};
+
+std::atomic<uint32_t> g_scatters {0}, g_catchUps {0}, g_follows {0}, g_eliteAdmits {0}, g_clientElites {0}, g_routes {0},
+	g_auraKept {0}, g_auraConflicts {0};
+
+// The minion step's monster and its policy, set by the distance call and read by the two calls after it in that branch
+thread_local Unit* t_stepMonster = nullptr;
+thread_local rv::Policy t_stepPolicy {};
+
+auto IsRevive(Unit* unit) noexcept -> bool {
+	return unit != nullptr && g_hasState(unit, pd2r::skills::StateRevive) != 0;
+}
+
+// The revive is after something: its path's unit, not the owner, alive
+auto HasTarget(Unit* monster, Unit* owner) noexcept -> bool {
+	Game* game = At<Game*>(monster, d2r::rva::UnitGame);
+	if (game == nullptr) {
+		return false;
+	}
+	Unit* target = g_leash.pathTarget(game, monster);
+	return target != nullptr && target != owner && target != monster && g_leash.isDead(target) == 0;
+}
+
+auto StepDistance(Unit* monster, Unit* owner) noexcept -> int32_t {
+	const int32_t distance = g_distance(monster, owner);
+	t_stepMonster = nullptr;
+	if (!IsRevive(monster)) {
+		return distance;
+	}
+	const rv::Policy policy = rv::SelectPolicy(true, HasTarget(monster, owner));
+	t_stepMonster = monster;
+	t_stepPolicy = policy;
+	const int32_t changed = rv::LeashDistance(distance, policy);
+	if (changed != distance) {
+		++(distance <= rv::ScatterMaxDistance ? g_scatters : g_catchUps);
+	}
+	return changed;
+}
+
+void StepVelocity(Unit* monster, int32_t mode, int32_t velocity, uint8_t bonus) noexcept {
+	if (monster != nullptr && monster == t_stepMonster) {
+		bonus = rv::CatchUpBonus(bonus, t_stepPolicy);
+	}
+	g_velocity(monster, mode, velocity, bonus);
+}
+
+auto StepWalk(Game* game, Unit* monster, Unit* owner, uint8_t distance, uint16_t flags) noexcept -> int32_t {
+	if (monster != nullptr && monster == t_stepMonster) {
+		const uint8_t changed = rv::WalkDistance(distance, t_stepPolicy);
+		if (changed != distance) {
+			const uint32_t total = ++g_follows;
+			if (total <= MaxLogs) {
+				plog::Info("revive overhaul: follow to %u (was %u) total=%u", changed, distance, total);
+			}
+		}
+		distance = changed;
+	}
+	t_stepMonster = nullptr;
+	return g_walk(game, monster, owner, distance, flags);
+}
+
+// An elite corpse that only D2R's unique rejection keeps from Revive
+auto IsEliteCorpse(Game* game, Unit* corpse) noexcept -> bool {
+	if (game == nullptr || corpse == nullptr || At<int32_t>(corpse, d2r::rva::UnitType) != UnitTypeMonster ||
+	    !g_typeFlag(corpse, rv::EliteMask)) {
+		return false;
+	}
+	const int32_t classId = At<int32_t>(corpse, d2r::rva::UnitClassId);
+	const uint8_t* monstats2 = classId >= 0 ? g_monStats2(At<uint8_t>(game, GameDataContext), classId) : nullptr;
+	return monstats2 != nullptr && rv::MonStats2AllowsRevive(monstats2[4], monstats2[5]) && g_unitDead(corpse) != 0 &&
+	       g_corpse(corpse, 0) != 0 && g_switchAi(corpse, true, false, true, true);
+}
+
+auto Validate(Game* game, Unit* caster, Unit* corpse) noexcept -> int32_t {
+	const int32_t stock = g_validate(game, caster, corpse);
+	if (stock != 0 || !g_routeReady.load(std::memory_order_acquire) || !IsEliteCorpse(game, corpse)) {
+		return stock;
+	}
+	const uint32_t total = ++g_eliteAdmits;
+	if (total <= MaxLogs) {
+		plog::Info("revive overhaul: elite corpse admitted classId=%d total=%u", At<int32_t>(corpse, d2r::rva::UnitClassId), total);
+	}
+	return 1;
+}
+
+auto ClientSwitchAi(Unit* monster, bool state143, bool unique, bool boss, bool switchAi) noexcept -> bool {
+	const bool elite = unique && monster != nullptr && g_routeReady.load(std::memory_order_acquire) && g_typeFlag(monster, rv::EliteMask);
+	const bool result = g_clientSwitchAi(monster, state143, elite ? false : unique, boss, switchAi);
+	if (elite && result) {
+		++g_clientElites;
+	}
+	return result;
+}
+
+auto ReadRoute(const void* row) noexcept -> rv::Route {
+	rv::Route route;
+	std::memcpy(&route.selectProc, static_cast<const uint8_t*>(row) + RowSelectProc, 1);
+	std::memcpy(&route.srvSt, static_cast<const uint8_t*>(row) + RowSrvSt, 2);
+	std::memcpy(&route.srvDo, static_cast<const uint8_t*>(row) + RowSrvDo, 2);
+	std::memcpy(&route.cltSt, static_cast<const uint8_t*>(row) + RowCltSt, 2);
+	std::memcpy(&route.cltDo, static_cast<const uint8_t*>(row) + RowCltDo, 2);
+	return route;
+}
+
+template <typename T>
+auto WriteField(void* row, size_t offset, T value) noexcept -> bool {
+	auto* at = static_cast<uint8_t*>(row) + offset;
+	DWORD old = 0;
+	if (VirtualProtect(at, sizeof(value), PAGE_READWRITE, &old) == 0) {
+		return false;
+	}
+	std::memcpy(at, &value, sizeof(value));
+	DWORD ignored = 0;
+	return VirtualProtect(at, sizeof(value), old, &ignored) != 0;
+}
+
+auto WriteRoute(void* row, const rv::Route& route) noexcept -> bool {
+	return WriteField(row, RowSelectProc, route.selectProc) && WriteField(row, RowSrvSt, route.srvSt) &&
+	       WriteField(row, RowCltSt, route.cltSt) && WriteField(row, RowCltDo, route.cltDo);
+}
+
+// Game thread, after each table load: Revive's row in each bank to the elite route, all three or none
+void __cdecl RouteRevive(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
+	namespace dt = D2RL::DataTables;
+	g_routeReady.store(false, std::memory_order_release);
+	void* rows[3] = {};
+	bool needs[3] = {};
+	bool valid = true;
+	int i = 0;
+	for (const dt::Bank bank : {dt::Bank::Classic, dt::Bank::Lod, dt::Bank::Rotw}) {
+		dt::RowView view {.structSize = dt::RowViewSize};
+		if (g_tables->findRowById(g_context, bank, dt::TableId::Skills, ReviveSkillId, &view) != dt::Result::Success ||
+		    view.row == nullptr || view.rowSize != SkillsRowSize || At<uint16_t>(view.row, 0) != ReviveSkillId) {
+			valid = false;
+			break;
+		}
+		const rv::Route route = ReadRoute(view.row);
+		rows[i] = const_cast<void*>(view.row);
+		needs[i] = rv::SameRoute(route, rv::NativeRoute);
+		if (!needs[i] && !rv::SameRoute(route, rv::EliteRoute)) {
+			plog::Warn("revive overhaul: Revive route in bank %d is %u/%d/%d/%d/%d, not D2R's: elite revives off", i, route.selectProc,
+			           route.srvSt, route.srvDo, route.cltSt, route.cltDo);
+			valid = false;
+			break;
+		}
+		++i;
+	}
+	int written = 0;
+	for (int j = 0; valid && j < 3; ++j) {
+		if (needs[j]) {
+			valid = WriteRoute(rows[j], rv::EliteRoute);
+			written += valid ? 1 : 0;
+		}
+	}
+	if (!valid) {
+		for (int j = 0; j < 3; ++j) {
+			if (rows[j] != nullptr && needs[j]) {
+				(void)WriteRoute(rows[j], rv::NativeRoute);
+			}
+		}
+		plog::Warn("revive overhaul: elite Revive route not set");
+		return;
+	}
+	g_routes += static_cast<uint32_t>(written);
+	g_routeReady.store(true, std::memory_order_release);
+	plog::Info("revive overhaul: elite Revive route on (%d rows set)", written);
+}
+
+// The unit's right skill: its skill id and owner id; false without one
+auto RightSkill(Unit* unit, int32_t* skill, int32_t* ownerGuid) noexcept -> bool {
+	void* current = g_rightSkill(unit);
+	const uint8_t* record = current != nullptr ? At<const uint8_t*>(current, SkillRecord) : nullptr;
+	if (record == nullptr) {
+		return false;
+	}
+	*skill = At<int16_t>(record, 0);
+	*ownerGuid = At<int32_t>(current, SkillOwnerGuid);
+	return true;
+}
+
+auto Callee(uint64_t base, uint64_t site) noexcept -> uint64_t {
+	int32_t rel = 0;
+	std::memcpy(&rel, reinterpret_cast<const void*>(base + site + 1), sizeof(rel));
+	return base + site + 5 + static_cast<int64_t>(rel);
+}
+
+auto Find(uint64_t base, const char* pattern, uint32_t at, uint64_t* address) noexcept -> bool {
+	uint64_t rva = 0;
+	if (sigscan::ScanUnique(base, pattern, 0, &rva) != 1) {
+		return false;
+	}
+	*address = at == UINT32_MAX ? base + rva : Callee(base, rva + at);
+	return true;
+}
+
+void ReviveCounters(char* out, size_t size) noexcept {
+	std::snprintf(out, size,
+	              "revive overhaul: scatters stopped %u, catch-ups %u, follows %u; elite admits %u, client elites %u, routes set %u; "
+	              "auras kept %u, conflicts %u",
+	              g_scatters.load(), g_catchUps.load(), g_follows.load(), g_eliteAdmits.load(), g_clientElites.load(), g_routes.load(),
+	              g_auraKept.load(), g_auraConflicts.load());
+}
+
+parts::CountersReg g_counters(160, ReviveCounters);
+
+auto SetUpFollow(const D2RL::PluginContext* context) noexcept -> bool {
+	if (d2r::sig::UnitHasState.state != sigscan::State::Ok || !leash::Find(context->exeBase, &g_leash)) {
+		return false;
+	}
+	g_hasState = d2r::Engine<HasStateFn>(d2r::sig::UnitHasState);
+	// All three or none: the velocity and walk redirects read the policy the distance redirect sets
+	uint64_t originals[3] = {};
+	if (!RedirectCall(context, StepPattern, StepVelocityAt, reinterpret_cast<uint64_t>(&StepVelocity), &originals[1])) {
+		return false;
+	}
+	g_velocity = reinterpret_cast<VelocityFn>(originals[1]);
+	if (!RedirectCall(context, StepPattern, StepWalkAt, reinterpret_cast<uint64_t>(&StepWalk), &originals[2])) {
+		return false;  // the velocity redirect alone changes nothing: t_stepMonster stays null
+	}
+	g_walk = reinterpret_cast<WalkFn>(originals[2]);
+	if (!RedirectCall(context, StepPattern, StepDistanceAt, reinterpret_cast<uint64_t>(&StepDistance), &originals[0])) {
+		return false;
+	}
+	g_distance = reinterpret_cast<DistanceFn>(originals[0]);
+	return true;
+}
+
+auto SetUpElite(const D2RL::PluginContext* context) noexcept -> const char* {
+	const uint64_t base = context->exeBase;
+	uint64_t switchAi = 0, typeFlag = 0, umods = 0, monStats2 = 0, corpse = 0;
+	if (d2r::sig::UnitDead.state != sigscan::State::Ok || !Find(base, SwitchAiPattern, UINT32_MAX, &switchAi) ||
+	    !Find(base, TypeFlagPattern, UINT32_MAX, &typeFlag) || !Find(base, UModsPattern, UINT32_MAX, &umods) ||
+	    !Find(base, MonStats2Pattern, UINT32_MAX, &monStats2) || !Find(base, CorpsePattern, UINT32_MAX, &corpse)) {
+		return "callee signature";
+	}
+	g_unitDead = d2r::Engine<UnitDeadFn>(d2r::sig::UnitDead);
+	g_switchAi = reinterpret_cast<SwitchAiFn>(switchAi);
+	g_typeFlag = reinterpret_cast<TypeFlagFn>(typeFlag);
+	g_umods = reinterpret_cast<UModsFn>(umods);
+	g_monStats2 = reinterpret_cast<MonStats2Fn>(monStats2);
+	g_corpse = reinterpret_cast<CorpseFn>(corpse);
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
+	                                                          .callback = RouteRevive};
+	D2RL::Lifecycle::ListenerHandle handle = D2RL::Lifecycle::InvalidHandle;
+	if (context->QueryService(&g_tables) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceRequiredSize) ||
+	    context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize)) {
+		return "table or lifecycle service";
+	}
+	uint64_t clientOriginal = 0;
+	if (!RedirectCall(context, ClientGatePattern, ClientGateAt, reinterpret_cast<uint64_t>(&ClientSwitchAi), &clientOriginal)) {
+		return "client selector call";
+	}
+	g_clientSwitchAi = reinterpret_cast<SwitchAiFn>(clientOriginal);
+	if (!sigscan::HookBySignature(context, "ReviveValidate", ValidatePattern, 0, ValidateEntry, sizeof(ValidateEntry), &Validate,
+	                              &g_validate)) {
+		return "server validator hook";  // the client redirect alone admits nothing: g_routeReady stays false
+	}
+	// Last: the route only turns on once both checks are in
+	if (lifecycle->registerDataTablesLoadedListener(context, &listener, &handle) != D2RL::Lifecycle::Result::Success) {
+		return "table listener";
+	}
+	return nullptr;
+}
+
+auto SetUpAura(const D2RL::PluginContext* context) noexcept -> bool {
+	uint64_t auraStart = 0, rightSkill = 0;
+	if (g_umods == nullptr || !Find(context->exeBase, AuraStartPattern, UINT32_MAX, &auraStart) ||
+	    !Find(context->exeBase, RightSkillCallPattern, RightSkillCallAt, &rightSkill)) {
+		return false;
+	}
+	g_auraStart = reinterpret_cast<AuraStartFn>(auraStart);
+	g_rightSkill = reinterpret_cast<RightSkillFn>(rightSkill);
+	return true;
+}
+
+}  // namespace
+
+namespace pd2rx::revive {
+
+auto CaptureAura(void* target) noexcept -> AuraSnapshot {
+	auto* unit = static_cast<Unit*>(target);
+	AuraSnapshot snapshot;
+	if (!g_auraOn.load(std::memory_order_acquire) || unit == nullptr || At<int32_t>(unit, d2r::rva::UnitType) != UnitTypeMonster ||
+	    !g_typeFlag(unit, EliteMask) || !HasAuraEnchanted(g_umods(unit))) {
+		return snapshot;
+	}
+	int32_t skill = 0, ownerGuid = -1;
+	if (RightSkill(unit, &skill, &ownerGuid) && skill > 0) {
+		snapshot = {skill, ownerGuid};
+	}
+	return snapshot;
+}
+
+void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept {
+	auto* unit = static_cast<Unit*>(target);
+	if (unit == nullptr || snapshot.skill <= 0 || !g_auraOn.load(std::memory_order_acquire)) {
+		return;
+	}
+	int32_t skill = 0, ownerGuid = -1;
+	const bool has = RightSkill(unit, &skill, &ownerGuid);
+	switch (ChooseAuraAction(snapshot, has, skill, ownerGuid)) {
+	case AuraAction::Restore: {
+		g_auraStart(unit, 0, snapshot.skill, snapshot.ownerGuid);
+		const uint32_t total = ++g_auraKept;
+		if (total <= MaxLogs) {
+			plog::Info("revive overhaul: aura kept skill=%d classId=%d total=%u", snapshot.skill, At<int32_t>(unit, d2r::rva::UnitClassId),
+			           total);
+		}
+		break;
+	}
+	case AuraAction::Conflict: {
+		const uint32_t total = ++g_auraConflicts;
+		if (total <= MaxLogs) {
+			plog::Info("revive overhaul: aura skill=%d not restarted, right skill is now %d total=%u", snapshot.skill, skill, total);
+		}
+		break;
+	}
+	case AuraAction::None:
+		break;
+	}
+}
+
+}  // namespace pd2rx::revive
+
+auto InstallReviveOverhaul(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	g_context = context;
+	const bool follow = SetUpFollow(context);
+	g_followOn.store(follow, std::memory_order_release);
+	const char* eliteWhy = SetUpElite(context);
+	g_eliteOn.store(eliteWhy == nullptr, std::memory_order_release);
+	const bool aura = SetUpAura(context);
+	g_auraOn.store(aura, std::memory_order_release);
+	plog::Info("revive overhaul: follow %s, elite revives %s%s%s, aura keep %s", follow ? "on" : "FAILED", eliteWhy == nullptr ? "on" : "FAILED (",
+	           eliteWhy == nullptr ? "" : eliteWhy, eliteWhy == nullptr ? "" : ")", aura ? "on" : "FAILED");
+	std::snprintf(report, reportSize, "revive overhaul: follow%s, elite%s, aura%s", follow ? "" : " FAILED", eliteWhy == nullptr ? "" : " FAILED",
+	              aura ? "" : " FAILED");
+	return follow && eliteWhy == nullptr && aura;
+}
+
+PD2R_RULE(InstallReviveOverhaul, 590)
