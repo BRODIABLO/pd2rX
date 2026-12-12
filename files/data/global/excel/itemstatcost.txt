@@ -654,3 +654,20 @@ cartographer_map_mon_splash2	651		1	11														10	512	10	512															
 item_quantity	652		1	9											577	102		8	100	9	100																251	19		ModItemQuantity	ModItemQuantity									2	0
 cartographer_map_fixed_layout	653		1	11														10	512	10	512																														0
 pd2r_noexp	654						1		1																																										0
+pd2rx_filler_655	655																																																		
+pd2rx_filler_656	656																																																		
+pd2rx_filler_657	657																																																		
+pd2rx_filler_658	658																																																		
+pd2rx_filler_659	659																																																		
+pd2rx_filler_660	660																																																		
+pd2rx_filler_661	661																																																		
+pd2rx_filler_662	662																																																		
+pd2rx_filler_663	663																																																		
+pd2rx_filler_664	664																																																		
+pd2rx_filler_665	665																																																		
+pd2rx_filler_666	666																																																		
+pd2rx_filler_667	667																																																		
+pd2rx_filler_668	668																																																		
+pd2rx_filler_669	669																																																		
+pd2rx_filler_670	670																																																		
+pd2rx_soul_points	671			16											102	20		10	10	11	10																999	3	2	pd2rxSoulPoints	pd2rxSoulPoints										0

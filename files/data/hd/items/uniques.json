@@ -3330,5 +3330,12 @@
    "uber": "pd2/cartoicon_red_56",
    "ultra": "pd2/cartoicon_red_56"
   }
+ },
+ {
+  "beacon_of_hope": {
+   "normal": "quest/mephisto_soul_stone",
+   "uber": "quest/mephisto_soul_stone",
+   "ultra": "quest/mephisto_soul_stone"
+  }
  }
 ]

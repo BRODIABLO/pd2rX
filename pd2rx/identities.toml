@@ -21,3 +21,43 @@
 
 reserve = 16
 string_start = 60000
+
+[base]
+uniqueitems = 521
+itemstatcost = 655
+
+# BRODIABLO/Diablo#913: the Beacon of Hope, its Soul Points, and the Soul Shard's strings.
+[[identity]]
+namespace = "uniqueitems"
+key = "Beacon of Hope"
+id = 537
+
+[[identity]]
+namespace = "itemstatcost"
+key = "pd2rx_soul_points"
+id = 671
+
+[[identity]]
+namespace = "strings"
+key = "Beacon of Hope"
+id = 60000
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxBeacon"
+id = 60001
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulShard"
+id = 60002
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulShardDesc"
+id = 60003
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulPoints"
+id = 60004
