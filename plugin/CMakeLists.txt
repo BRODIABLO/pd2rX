@@ -106,7 +106,7 @@ set(CORE_UI_VERSION "0.5.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp core-ui/bulk_skill_points_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 

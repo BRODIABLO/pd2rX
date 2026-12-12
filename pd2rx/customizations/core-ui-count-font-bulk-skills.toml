@@ -19,7 +19,7 @@ verify = "Stack of 2 or more arrows in the inventory: the count shows bottom rig
 [[change]]
 id = "core-ui-bulk-skill-points"
 kind = "file"
-file = "plugin/core-ui/bulk_skill_points.h"
+file = "plugin/common/bulk_skill_points.h"
 contains = ["constexpr auto ExtraFor(bool ctrlHeld, uint16_t extra, uint32_t perCtrlClick) noexcept -> uint16_t {", "constexpr auto ClampPerClick(int64_t configured) noexcept -> uint32_t {"]
 why = "Bulk Skill Point Allocation, ported from RuffnecKk's plugin (Suite plugins/bulk-skill-point-allocation 1.5.0): Ctrl + click on a skill spends the configured points in one packet. Not ported: its Shift confirmation dialog (D2R's Shift + click already sends all points) and its refund clicks."
 verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
@@ -27,7 +27,7 @@ verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
 [[change]]
 id = "core-ui-bulk-skill-points-impl"
 kind = "file"
-file = "plugin/core-ui/bulk_skill_points.cpp"
+file = "plugin/core-ui/bulk_skill_points_parts/bulk_skill_points.cpp"
 contains = ["constexpr uint64_t SendFiveBytePacket = 0xec700;", "HookSend", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
 why = "Hooks D2R's five-byte packet sender (RVA 0xec700, bytes checked) and sends the allocate-skill packet (opcode 0x3b) with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
 verify = "With 20 skill points, Ctrl + click on a skill with the default table spends 5; with SkillPointsPerCtrlClick changed to 3 in skillpoints.txt, it spends 3. The core-ui log line 'bulk skill points: ctrl-batch' names the points."
@@ -47,3 +47,11 @@ file = "plugin/tests/bulk_skill_points_check.cpp"
 contains = ['#include "bulk_skill_points.h"', "Ctrl + click of 5 sends an extra of 4"]
 why = "Host check of what a skill click sends."
 verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
+
+[[change]]
+id = "core-ui-bulk-skill-points-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-ui/bulk_skill_points_parts/*.cpp"]
+why = "core-ui builds the sources of the bulk_skill_points_parts folder (Bulk Skill Point Allocation)."
+verify = "plugin/build.ps1 builds core-ui with bulk_skill_points.cpp."

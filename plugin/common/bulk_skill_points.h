@@ -1,4 +1,4 @@
-// pd2rX Bulk Skill Point Allocation (BRODIABLO/Diablo#859), ported from RuffnecKk's plugin: Ctrl + click on a skill spends
+// core-ui: pd2rX Bulk Skill Point Allocation (BRODIABLO/Diablo#859), ported from RuffnecKk's plugin: Ctrl + click on a skill spends
 // the configured number of skill points in one packet. The amount is `SkillPointsPerCtrlClick` in core-ui's
 // data/global/excel/d2rloader/core-ui/skillpoints.txt (1 to 1000, 5 when the file or the value is missing or out of range).
 // Shift + click keeps D2R's own "all points" packet (extra 0xffff); a plain click is untouched.

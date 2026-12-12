@@ -1,4 +1,4 @@
-// Host self-check of plugin/core-ui/bulk_skill_points.h (BRODIABLO/Diablo#859): what a skill click sends.
+// Host self-check of plugin/common/bulk_skill_points.h (BRODIABLO/Diablo#859): what a skill click sends.
 #include "bulk_skill_points.h"
 
 #include <cstdio>
