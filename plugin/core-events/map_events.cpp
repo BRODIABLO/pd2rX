@@ -38,6 +38,7 @@
 #include "map_stack.h"
 #include "maps/native_map.h"
 #include "maps/native_unique.h"
+#include "maps/native_dungeon.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -723,6 +724,7 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	BeforeRoom(game, room, level, tier);
 	native_unique::ZharRoom(game, room, level);
 	native_unique::VoidRoom(game, room, level);
+	native_dungeon::PopulateRoom(game, room, level);
 	TempleRoom(game, room, level);
 	if (RathmaRoom(game, room, level) || native_unique::WarlordArenaRoom(game, room, level)) {
 		return;  // PD2 0x1036fef0: an arena room spawns none of its own monsters

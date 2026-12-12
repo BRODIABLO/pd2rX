@@ -4,21 +4,21 @@
  "token": "!8",
  "donor": "megademon1",
  "toolkit": {
-  "commit": "6918caf2e6ca7fc58b4ac35090229e9fd38cd540",
+  "commit": "1d5a6a644bd3a5fdcf3d38167e74d6e7bd7e299a",
   "dirty": false
  },
  "blender": "4.5.17 LTS",
  "inputs": {
-  "monster.json": "b488a6ede54ce757a24489699f425aa71106ab709cd562cfb265b8dfc6bd1919",
-  "master.blend": "7dc170f40652262559e1698906d319f84d62f85242a55557c23b1ccf9e1f54e2",
+  "monster.json": "23a110038f683fd54d892dd61ae9e586963fd5fe810aa242b07ecfdb6df4512b",
+  "master.blend": "135c57ea8fb9e1af1ed9746d21bbd48d1be454a3259e93f59fe68c87ed3bf5ea",
   "export.json": "6a1a68bb2204a541ec4aaf429d9300ef67a3bbfc3de80ab92fda4c6aa9a89668"
  },
  "outputs": [
   {
    "path": "hd/character/enemy/pd2r_iskatu/animation/combined.animations",
    "root": "overlay",
-   "bytes": 5674232,
-   "sha256": "2222c26e75b739cb0f1b898eb7db8f2c6772360a30cfa534945e15db285f69bb"
+   "bytes": 7222236,
+   "sha256": "c472b84744b2e75e97528d172373572741e313850d3b83b3d07b8698f12a4e57"
   },
   {
    "path": "hd/character/enemy/pd2r_iskatu/iskatu_alb.texture",
@@ -149,50 +149,50 @@
   {
    "path": "global/monsters/!8/tr/!8trlita1hth.dcc",
    "root": "data",
-   "bytes": 267530,
-   "sha256": "c5daa88bdbdafd9834ffc048c4dfcb07094d106028f75022ce63d5f4aa1678ec"
+   "bytes": 271316,
+   "sha256": "d162f9b03da676c20d93a5abb9283d2fc659c9c2bcc2777bdf451559ac069bbe"
   },
   {
    "path": "global/monsters/!8/tr/!8trlitddhth.dcc",
    "root": "data",
-   "bytes": 19381,
-   "sha256": "1a0d839f45fde74f3f922f30daf2edae5273515583c1321708b7e9556af28fc3"
+   "bytes": 20026,
+   "sha256": "fa2a9b342202deb366624fcff03b7c824f71c05a89c2abd362e5203faebbde26"
   },
   {
    "path": "global/monsters/!8/tr/!8trlitdthth.dcc",
    "root": "data",
-   "bytes": 427797,
-   "sha256": "92c466cab420dfdb7ce1b18a0fa4aa31aa2d1e11a973e0b7d11fc4e4e933d003"
+   "bytes": 397223,
+   "sha256": "a073430073379f1d0704a84791d767e9ffc24404b0231e42e565cda80160f8fd"
   },
   {
    "path": "global/monsters/!8/tr/!8trlitghhth.dcc",
    "root": "data",
-   "bytes": 102510,
-   "sha256": "ad58d933d50a22b2019dc68760814e30fa46952d9ec3a373ab44c794ae7eec80"
+   "bytes": 98724,
+   "sha256": "db421fc9c49f29bc3f511c60969010b9be2032759e22805832d667944c061450"
   },
   {
    "path": "global/monsters/!8/tr/!8trlitnuhth.dcc",
    "root": "data",
-   "bytes": 145040,
-   "sha256": "4dddec027e12ae9cecf7d95e0c7974e8445576da94982bbb66ac5dfc8faa923e"
+   "bytes": 144227,
+   "sha256": "e9ec906b62b46b11fce3805eab2c98a6949af12ecd13e979f37ad62e323ce4ea"
   },
   {
    "path": "global/monsters/!8/tr/!8trlits1hth.dcc",
    "root": "data",
-   "bytes": 170929,
-   "sha256": "f5da3784889c557feb81f1f41a672fbc6386303282ed97b6e2b2580fe9e1359f"
+   "bytes": 202219,
+   "sha256": "4670ba532421dd17f1cab4730e1bcf0ce1c96f8b10c6376f374c13452944976e"
   },
   {
    "path": "global/monsters/!8/tr/!8trlitwlhth.dcc",
    "root": "data",
-   "bytes": 161597,
-   "sha256": "a1738ee1308cbb0b90020d6d0e158392e6c624cab7c96b88246469a3170e1379"
+   "bytes": 161161,
+   "sha256": "6ec84cb64e0c30659868ab1502d173ed543d6b667e2793568685283bf94fb199"
   },
   {
    "path": "legacy_iskatu.json",
    "root": "data",
-   "bytes": 1035,
-   "sha256": "d362b4f77d395f9c9c0e39413184ab6a0935af627e1ac6c4dc266d3937ea8174"
+   "bytes": 1030,
+   "sha256": "9747d49800526281baa2acfbfc97091f6feae0304c30d9d475be5ad08e75695a"
   }
  ]
 }

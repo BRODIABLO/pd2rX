@@ -10,6 +10,8 @@ import struct
 import unittest
 from pathlib import Path
 
+from data_tables import committed_csv_rows
+
 ROOT = Path(__file__).resolve().parents[2]
 LEVELS = {189: "Realm of Terror", 194: "Sanctuary Of Sin Map", 212: "Imperial Boss Map"}
 # PD2's DS1s of those levels (lvlprest File1-6)
@@ -35,10 +37,15 @@ def presets(path: Path) -> set[int]:
 
 class TeleportBlockers(unittest.TestCase):
     def test_levels_keep_teleport_1(self):
-        with (ROOT / "files/data/global/excel/levels.txt").open(encoding="latin-1", newline="") as f:
-            rows = {r["Id"]: r for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)}
+        rows = committed_csv_rows("levels", quoting=csv.QUOTE_NONE)
+        by_id = {r["Id"]: r for r in rows}
+        by_name = {r["Name"]: r for r in rows}
         for level, name in LEVELS.items():
-            self.assertEqual(rows[str(level)]["Teleport"], "1", name)
+            self.assertIs(by_id[str(level)], by_name[name], name)
+            self.assertEqual(by_name[name]["Teleport"], "1", name)
+        # Duriel's lair keeps PD2 mode 2, and the cut Monastery Map uses D2R mode 1.
+        for name, mode in (("Act 2 - Duriel's Lair", "2"), ("Monastery Map", "1")):
+            self.assertEqual(by_name[name]["Teleport"], mode, name)
 
     def test_only_the_monastery_map_places_blockers(self):
         s14 = Path(os.environ.get("PD2R_S14") or ROOT.parent / "pd2-data/s14-alliance")

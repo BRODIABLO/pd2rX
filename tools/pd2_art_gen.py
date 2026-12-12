@@ -5,7 +5,7 @@ guide with the built-in image tool and `import` files the result. Runbook: docs/
   py -3 tools/pd2_art_gen.py scan --map frozenriver1 [--map ...] --out TILES.tsv
   py -3 tools/pd2_art_gen.py plan --spec SPEC.json --tiles TILES.tsv --out PLAN.json
   py -3 tools/pd2_art_gen.py guide --plan PLAN.json --batch NAME [--first N] [--max N]
-  py -3 tools/pd2_art_gen.py call --request DIR [--session ID]      (just before each image tool call)
+  py -3 tools/pd2_art_gen.py call --request DIR [--session ID] [--generated DIR]      (just before each image tool call)
   py -3 tools/pd2_art_gen.py import --request DIR --image PNG [--session ID]
   py -3 tools/pd2_art_gen.py ledger --event start|end|note [--limit TEXT] [--session ID] [--note TEXT]
 
@@ -237,6 +237,49 @@ def log(store: Path, **row) -> None:
 GENERATED = Path.home() / ".codex" / "generated_images"   # where the Codex image tool saves its pictures
 
 
+def output_id(generated: Path) -> str:
+    # Bind snapshots to their folder without recording a local profile path in the ledger.
+    return hashlib.sha256(os.fsencode(os.path.normcase(generated.resolve()))).hexdigest()
+
+
+def session_pngs(generated: Path, session: str) -> list[Path]:
+    """A missing folder is normal before the first image. An unreadable one is not an empty snapshot."""
+    if not session:
+        return []
+    if session in (".", "..") or Path(session).name != session:
+        raise SystemExit("pd2_art_gen: --session must be a session id")
+    folder = generated / session
+    try:
+        return sorted(f for f in folder.iterdir() if f.match("*.png") and f.is_file())
+    except FileNotFoundError:
+        return []
+
+
+def call_window(generated: Path, current: dict, following: dict | None) -> list[Path]:
+    """The image tool creates a fresh exec-<id>.png. Compare names at each boundary independently
+    so Windows file clock granularity cannot hide a new picture. Older rows have only timestamps."""
+    session = current.get("session", "")
+    if not session:
+        return []
+    if "pngs" in current and current["output_id"] != output_id(generated):
+        raise SystemExit(f"pd2_art_gen: use the same --generated folder as the call for {current['sheet']}")
+    files = session_pngs(generated, session)
+    if "pngs" in current:
+        before = set(current["pngs"][session])
+        files = [f for f in files if f.name not in before]
+    else:
+        files = [f for f in files if f.stat().st_mtime >= current["t"]]
+    if following:
+        if "pngs" in following and "pngs" in current:
+            if following["output_id"] != current["output_id"] or session not in following["pngs"]:
+                raise SystemExit(f"pd2_art_gen: missing closing snapshot for {current['sheet']}, import by hand")
+            at_end = set(following["pngs"][session])
+            files = [f for f in files if f.name in at_end]
+        else:
+            files = [f for f in files if f.stat().st_mtime < following["t"]]
+    return files
+
+
 def recover(store: Path, generated: Path, plan: str | None = None, batch: str | None = None) -> list:
     """Import what a stopped session left behind: a request with a `call` line and no result gets the one PNG the
     image tool saved in the caller's own folder, `generated`/<call's session id>, between that call and the next; other
@@ -245,18 +288,19 @@ def recover(store: Path, generated: Path, plan: str | None = None, batch: str | 
     in-flight sheet); the other batches' calls still end each window. -> the recovered sheets."""
     led = store / "ledger.jsonl"
     rows = [json.loads(x) for x in led.read_text("utf-8").splitlines()] if led.exists() else []
-    calls = sorted((r for r in rows if r.get("event") == "call"), key=lambda r: r["t"])
+    # Snapshots close the preceding ledger entry even if the wall clock moved backwards.
+    calls = [r for r in rows if r.get("event") == "call"]
+    if not any("pngs" in r for r in calls):
+        calls.sort(key=lambda r: r["t"])
     used = {r["raw"] for r in rows if r.get("event") == "import"}
     out = []
     for i, c in enumerate(calls):
         d = request_dir(store, c["request"])
         if (d / "result.json").exists() or (batch and (c.get("plan"), c.get("batch")) != (plan, batch)):
             continue
-        end = calls[i + 1]["t"] if i + 1 < len(calls) else float("inf")
-        own = generated / c["session"] if c.get("session") else None
-        pngs = sorted(own.glob("*.png")) if own and own.is_dir() else []
-        hits = [f for f in pngs if c["t"] <= f.stat().st_mtime < end
-                and hashlib.sha256(f.read_bytes()).hexdigest() not in used]
+        following = calls[i + 1] if i + 1 < len(calls) else None
+        hits = [f for f in call_window(generated, c, following)
+                if hashlib.sha256(f.read_bytes()).hexdigest() not in used]
         if len(hits) > 1:
             raise SystemExit(f"pd2_art_gen: {len(hits)} unimported pictures after the call for {c['sheet']}: "
                              f"import the right one by hand ({', '.join(map(str, hits))})")
@@ -267,7 +311,7 @@ def recover(store: Path, generated: Path, plan: str | None = None, batch: str | 
     return out
 
 
-def call(store: Path, request: Path, session: str) -> None:
+def call(store: Path, request: Path, session: str, generated: Path | None = None) -> None:
     """Note that the image tool is about to be called for a request, so a resume can find its picture (recover)."""
     req = json.loads((request / "request.json").read_text("utf-8"))
     if (request / "result.json").exists():
@@ -276,7 +320,21 @@ def call(store: Path, request: Path, session: str) -> None:
         exports = json.loads((store / "plans" / req["plan"] / req["batch"] / "status.json").read_text("utf-8")).get("exports", [])
     except (OSError, ValueError):
         exports = []
-    log(store, event="call", plan=req["plan"], batch=req["batch"], sheet=req["sheet"], request=req["key"],
+    # Each call also ends the previous window, even when a different batch or session starts.
+    ledger = store / "ledger.jsonl"
+    rows = reversed(ledger.read_text("utf-8").splitlines()) if ledger.exists() else ()
+    previous = next((r for r in map(json.loads, rows) if r.get("event") == "call"), {})
+    generated = generated or GENERATED
+    root_id = output_id(generated)
+    prior_session = previous.get("session")
+    if prior_session and "pngs" in previous and previous["output_id"] != root_id:
+        if not (request_dir(store, previous["request"]) / "result.json").exists():
+            raise SystemExit(f"pd2_art_gen: use the same --generated folder until {previous['sheet']} is resolved")
+        prior_session = None
+    pngs = {sid: [f.name for f in session_pngs(generated, sid)]
+            for sid in dict.fromkeys((prior_session, session)) if sid}
+    log(store, event="call", pngs=pngs, output_id=root_id,
+        plan=req["plan"], batch=req["batch"], sheet=req["sheet"], request=req["key"],
         session=session, t=time.time(), **({"exports": exports} if exports else {}))
 
 
@@ -362,6 +420,7 @@ def main(argv=None) -> int:
     a = sub.add_parser("call", help="record an image tool call for a request (just before it)")
     a.add_argument("--request", required=True)
     a.add_argument("--session", default="")
+    a.add_argument("--generated", default=str(GENERATED), help="same image output folder as guide")
     a = sub.add_parser("import", help="file a generated sheet as a request's result")
     a.add_argument("--request", required=True)
     a.add_argument("--image", required=True)
@@ -385,7 +444,7 @@ def main(argv=None) -> int:
         for r in guide(Path(o.plan), o.batch, store_root(), cache_root(), o.first, o.max, Path(o.generated)):
             print(json.dumps(r))
     elif o.cmd == "call":
-        call(store_root(), Path(o.request), o.session)
+        call(store_root(), Path(o.request), o.session, Path(o.generated))
     elif o.cmd == "import":
         print(json.dumps(import_sheet(store_root(), Path(o.request), Path(o.image), o.session)))
     else:

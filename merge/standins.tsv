@@ -56,8 +56,6 @@ skills	Energy Shield SelfAura	Might	cltstfunc	Paladin aura client start
 skills	Chilling Armor SelfAura	Might	cltdofunc	Paladin aura client do
 skills	Chilling Armor SelfAura	Might	cltstfunc	Paladin aura client start
 missiles	royalstrikechainlightning	=	pSrvHitFunc,pCltHitFunc	`*12` server hit
-missiles	sharptootharmageddoncontrol	armageddoncontrol	pSrvHitFunc,pCltHitFunc	Sharptooth's Armageddon
-missiles	sharptootharmageddonrock	armageddonrock	pSrvHitFunc,pCltHitFunc	Sharptooth's Armageddon
 missiles	boichaosice	-	pSrvHitFunc,pCltHitFunc	`*12` server hit
 misc	Pvp Map	-	pSpell	Map items
 misc	Pvp Map 2	-	pSpell	Map items
@@ -67,8 +65,12 @@ objects	UberAncientStatue1	-	OperateFn	PD2 object operate functions
 objects	UberAncientStatue2	-	OperateFn	PD2 object operate functions
 objects	UberAncientStatue3	-	OperateFn	PD2 object operate functions
 objects	UberAncientAltar	-	OperateFn	PD2 object operate functions
-objects	bossblocker_x_warp	-	OperateFn	PD2 object operate functions
-objects	bossblocker_y_warp	-	OperateFn	PD2 object operate functions
+objects	bossblocker_x_warp	-	OperateFn	Native dungeon blockers
+objects	bossblocker_y_warp	-	OperateFn	Native dungeon blockers
+objects	bossblocker_x	0	InitFn	Native dungeon blockers
+objects	bossblocker_y	0	InitFn	Native dungeon blockers
+objects	bossblocker_x_warp	0	InitFn	Native dungeon blockers
+objects	bossblocker_y_warp	0	InitFn	Native dungeon blockers
 objects	PVPTome1	-	OperateFn	PD2 object operate functions
 objects	Sacrifice Altar	-	OperateFn	PD2 object operate functions
 objects	PVPTome2	-	OperateFn	PD2 object operate functions

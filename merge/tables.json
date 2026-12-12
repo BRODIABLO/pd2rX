@@ -90,6 +90,9 @@
  "skillcalc": {},
  "skilldesc": {
   "cells": {
+   "Vampire Form": {"IconCel": "42"},
+   "Cow Form": {"IconCel": "44"},
+   "Delirium Form": {"IconCel": "46"},
    "force move": {"IconCel": "40"},
    "vigor": {"HireableIconCel": "38"},
    "meditation": {"HireableIconCel": "39"},

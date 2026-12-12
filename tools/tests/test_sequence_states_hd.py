@@ -7,12 +7,28 @@ import unittest
 from pathlib import Path
 
 FILES = Path(__file__).resolve().parents[2] / "files/data"
+sys.path.insert(0, str(FILES.parents[1] / "tools"))
+import pd2_sequence_states_hd as gen  # noqa: E402
+from reference_data import digest, json_digest, load, python_digest  # noqa: E402
+
 CLASSES = {"ama": "amazon", "sor": "sorceress", "pal": "paladin", "bar": "barbarian", "dru": "druid",
            "ass": "assassin", "war": "warlock", "nec": "necromancer"}
 
 
 def state_machine(cls: str) -> Path:
     return FILES / f"hd/character/player/{cls}/{cls}_state_machine.json"
+
+
+def reference(stock):
+    units, bows = {}, {}
+    for kind, unit in gen.STATES:
+        path = gen.hd(kind, unit).as_posix()
+        machine = gen.build_unit(json.loads(stock.text(f"data/{path}")), kind, unit)
+        units[path] = digest(json.dumps(machine, separators=(",", ":")).encode("utf-8"))
+    for bow in gen.NAVI_BOWS:
+        path = gen.navi_bow_state_machine(bow).as_posix()
+        bows[path] = json_digest(gen.build_navi_bow(json.loads(stock.text(f"data/{path}")), bow))
+    return {"generator": python_digest(Path(gen.__file__)), "units": units, "bows": bows}
 
 
 class SequenceStates(unittest.TestCase):
@@ -77,22 +93,14 @@ class SequenceStates(unittest.TestCase):
 
     def test_output_matches_the_generator(self):
         # every committed state machine is exactly what tools/pd2_sequence_states_hd.py writes from D2R's file
-        sys.path.insert(0, str(FILES.parents[1] / "tools"))
-        import pd2_sequence_states_hd as gen
-        if not gen.D2R_DATA.is_dir():
-            self.skipTest(f"trusted-tier: no D2R data at {gen.D2R_DATA}")
-        for kind, unit in gen.STATES:
-            with self.subTest(unit):
-                sm = json.loads((gen.D2R_DATA / gen.hd(kind, unit)).read_text("utf-8-sig"))
-                sm = gen.build_unit(sm, kind, unit)
-                self.assertEqual((FILES / gen.hd(kind, unit)).read_text("utf-8"), json.dumps(sm, separators=(",", ":")))
-        for bow in gen.NAVI_BOWS:
-            with self.subTest(bow):
-                path = gen.navi_bow_state_machine(bow)
-                stock = gen.D2R_DATA / path
-                if stock.exists():
-                    sm = json.loads(stock.read_text("utf-8-sig"))
-                    self.assertEqual(json.loads((FILES / path).read_text("utf-8")), gen.build_navi_bow(sm, bow))
+        stock = load("checks")["sequence_states_hd"]
+        self.assertEqual(python_digest(Path(gen.__file__)), stock["generator"], "regenerate sequence outputs")
+        for path, expected in stock["units"].items():
+            with self.subTest(path):
+                self.assertEqual(digest((FILES / path).read_text("utf-8").encode("utf-8")), expected)
+        for path, expected in stock["bows"].items():
+            with self.subTest(path):
+                self.assertEqual(json_digest(json.loads((FILES / path).read_text("utf-8"))), expected)
 
     def test_decoy_strafe_timeline_and_bindings(self):
         with (FILES / "global/excel/skills.txt").open(encoding="utf-8-sig", newline="") as stream:

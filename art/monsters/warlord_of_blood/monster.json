@@ -1,0 +1,133 @@
+{
+ "name": "WarlordOfBlood",
+ "unit": "warlord_of_blood",
+ "folder": "hd/character/enemy/warlord_of_blood",
+ "donor": "ancientbarb3",
+ "token": "0N",
+ "absent": [
+  "wing",
+  "tail"
+ ],
+ "scale": 1.0,
+ "modes": {
+  "NU": {
+   "clip": "neutral",
+   "frames": 8,
+   "speed": 120
+  },
+  "WL": {
+   "clip": "walk",
+   "frames": 8,
+   "speed": 200
+  },
+  "A1": {
+   "clip": "attack1",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "10": 1
+   }
+  },
+  "S1": {
+   "clip": "skill1",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "11": 2
+   }
+  },
+  "S2": {
+   "clip": "skill2",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "11": 2
+   }
+  },
+  "GH": {
+   "clip": "gethit",
+   "frames": 6,
+   "speed": 256
+  },
+  "DT": {
+   "clip": "death",
+   "frames": 19,
+   "speed": 256
+  },
+  "DD": {
+   "clip": "dead",
+   "frames": 1,
+   "speed": 256
+  }
+ },
+ "aliases": {
+  "knockback": "gethit",
+  "leap_windup_attack": "leap_air_attack"
+ },
+ "legacy": {
+  "comp": "tr",
+  "style": "lit",
+  "dirs": 8,
+  "wclass": "hth",
+  "canvas": [
+   320,
+   280
+  ],
+  "anchor": [
+   160,
+   210
+  ],
+  "palette": "act5"
+ },
+ "hd_clips": {
+  "leap_air_attack": {
+   "frames": 17,
+   "speed": 256,
+   "hd_length": 0.68
+  },
+  "leap_land": {
+   "frames": 8,
+   "speed": 256,
+   "hd_length": 0.32
+  },
+  "leap_land_attack": {
+   "frames": 10,
+   "speed": 256,
+   "hd_length": 0.4
+  }
+ },
+ "skills": {
+  "486": {
+   "name": "MonCharge",
+   "state": 15,
+   "clips": [
+    "leap_air_attack"
+   ],
+   "loop": false
+  },
+  "579": {
+   "name": "UberTalicWhirlwind",
+   "state": 16,
+   "clips": [
+    "leap_land"
+   ],
+   "loop": true
+  },
+  "578": {
+   "name": "UberTalicBlaze",
+   "state": 17,
+   "clips": [
+    "leap_land_attack"
+   ],
+   "loop": false
+  },
+  "429": {
+   "name": "Blink",
+   "state": 18,
+   "clips": [
+    "leap_land_attack"
+   ],
+   "loop": false
+  }
+ }
+}

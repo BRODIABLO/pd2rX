@@ -1,3 +1,4 @@
+import inspect
 import struct
 import shutil
 import sys
@@ -8,10 +9,41 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_panels as P  # noqa: E402
 from pd2_skilltrees import Image  # noqa: E402
-import pd2_table  # noqa: E402
 from data_tables import need, rows  # noqa: E402
+from reference_data import digest, json_digest, load, python_digest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+ALTAR_INPUTS = ("files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
+                "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
+
+
+def generator_digest():
+    dc6, _, images = P.pd2_art.modkit()
+    sources = [P.__file__, P.pd2_art.__file__, inspect.getfile(P.read_sprite), dc6.__file__, images.__file__]
+    return json_digest({Path(path).name: python_digest(Path(path)) for path in sources})
+
+
+def reference(stock):
+    paths = ["hd/global/ui/panel/inventory/classic_background.sprite", "global/palette/act1/pal.dat",
+             *(f"{P.CONTROLLER_INV}/{name}" for name in P.CONTROLLER_INV_ART)]
+    for path in paths:
+        stock.path("data/" + path)
+    with tempfile.TemporaryDirectory() as temporary:
+        target = Path(temporary)
+        for rel in ALTAR_INPUTS:
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / rel, target / rel)
+        for rel in (P.HD_ALTAR, P.SD_ALTAR, P.CONTROLLER_INV_OUT):
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+        P.build_altar(target, stock.root / "data")
+        P.build_controller_inventory(target, stock.root / "data")
+        controller = [f"{P.CONTROLLER_INV_OUT}/{name}" for name in P.CONTROLLER_INV_ART]
+        return {
+            "generator": generator_digest(),
+            "altar_inputs": {p: digest((ROOT / p).read_bytes()) for p in ALTAR_INPUTS},
+            "altar": {p: digest((target / p).read_bytes()) for p in (P.HD_ALTAR, P.SD_ALTAR)},
+            "controller": {p: digest((target / p).read_bytes()) for p in controller},
+        }
 
 
 def ramp(w: int, h: int) -> Image:
@@ -47,18 +79,11 @@ class PanelsTests(unittest.TestCase):
         _, wide = P.dc6_panel(out)
         self.assertEqual([wide.px[(1 * 5 + x) * 4] for x in range(5)], [0, 1, 2, 2, 4])
 
-    @unittest.skipUnless((pd2_table.D2R_DATA / "hd/global/ui/panel/inventory/classic_background.sprite").is_file(),
-                         "trusted-tier: D2R art not fetched: `modkit fetch`")
     def test_altar_art_rebuilds_byte_for_byte(self):  # #1413
-        with tempfile.TemporaryDirectory() as tmp:
-            art = [P.HD_ALTAR, P.HD_ALTAR.replace(".sprite", ".lowend.sprite"), P.SD_ALTAR]
-            for rel in (*art, "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
-                        "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6"):
-                (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(ROOT / rel, Path(tmp) / rel)
-            P.build_altar(Path(tmp))
-            for rel in art:
-                self.assertEqual((Path(tmp) / rel).read_bytes(), (ROOT / rel).read_bytes(), rel)
+        stock = load("checks")["panels"]
+        self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
+        for rel, expected in (stock["altar_inputs"] | stock["altar"]).items():
+            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
 
     def test_classic_and_expansion_use_the_shared_inventory_geometry(self):
         need(self)
@@ -78,14 +103,11 @@ class PanelsTests(unittest.TestCase):
         out = P.taller(img, at=1, cell=2, rows=2)
         self.assertEqual([out.px[y * 4] for y in range(out.h)], [0, 1, 2, 1, 2, 1, 2, 3, 4])
 
-    @unittest.skipUnless((pd2_table.D2R_DATA / P.CONTROLLER_INV / "inventorybg.sprite").is_file(),
-                         "trusted-tier: D2R art not fetched: `modkit fetch`")
     def test_controller_inventory_art_rebuilds_byte_for_byte(self):  # #1440
-        with tempfile.TemporaryDirectory() as tmp:
-            P.build_controller_inventory(Path(tmp))
-            for name in P.CONTROLLER_INV_ART:
-                rel = f"{P.CONTROLLER_INV_OUT}/{name}"
-                self.assertEqual((Path(tmp) / rel).read_bytes(), (ROOT / rel).read_bytes(), rel)
+        stock = load("checks")["panels"]
+        self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
+        for rel, expected in stock["controller"].items():
+            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
 
 
 if __name__ == "__main__":

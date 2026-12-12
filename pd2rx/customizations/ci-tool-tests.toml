@@ -12,8 +12,8 @@ verify = "python -m unittest tools.tests.test_no_game_files passes."
 id = "fork-validation-knows-pd2rx-ci"
 kind = "file"
 file = "tools/tests/test_fork_validation.py"
-contains = ['path.name == "pd2rx-ci.yml"', "PD2RX_TRUST = ", 'path.name == "merge-on-green.yml"']
-why = "pd2rx-ci.yml runs PR code on our self-hosted runner; the test requires its no-fork-PR guard. merge-on-green.yml runs on workflow_run on the same runner, with the default branch's code only."
+contains = ["PD2RX_TRUST = ", "PD2RX_JOBS = {", '("pd2rx-ci.yml", "ci"): PD2RX_TRUST,', 'path.name == "merge-on-green.yml"']
+why = "pd2rx-ci.yml runs PR code on our self-hosted runner; the test requires its no-fork-PR guard. merge-on-green.yml runs on workflow_run on the same runner, with the default branch's code only. PD2R's test (PD2R #3248) allows self-hosted jobs only in release.yml and no workflow_run, so pd2rX's runner jobs are listed apart, each checked against its repository guard."
 verify = "python -m unittest tools.tests.test_fork_validation passes."
 
 [[change]]

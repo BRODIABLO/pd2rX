@@ -44,3 +44,13 @@ files/data/hd/character/enemy/zhar/glow_s1_lod0.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s1_lod1.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s2_lod0.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s2_lod1.model :: \[email\]|@
+# This exact byte run is an artifact of deflating the stock JSON (#3244).
+tools/reference/stock.json.gz :: J@Ho\.U2
+# Warlord of Blood (#3263) authored maps and concept sheets, plus accidental binary byte matches.
+art/monsters/warlord_of_blood/parts/*/*.png :: ^screenshot$|@
+art/monsters/warlord_of_blood/ref/*.png :: ^screenshot$|@
+art/monsters/warlord_of_blood/warlord_of_blood.blend :: @
+files/data/hd/character/enemy/warlord_of_blood/animation/combined.animations :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod0.model :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod1.model :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod2.model :: @

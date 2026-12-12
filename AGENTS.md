@@ -13,8 +13,8 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
 - A PD2 bug we fix also gets `pd2-origin` and a row in `docs/pd2/origin-bugs.md`.
 - Controller PRs update `docs/controller.md`; binds mirror PD2 or D2R native binds, never invented.
 - Skip issues assigned to anyone but the owner (`synpoox`) or labelled `good first issue`/`help wanted`, unless handed out.
-- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until the pinned toolkit's approval check exits 0 (Git Bash, repo root): `pin=$(grep -xE '[0-9a-f]{40}' toolkit.version) && f=$(mktemp) && git -C "${D2R_TOOLKIT:?}" show "$pin:./tools/fork_approval.py" > "$f" && py -3 -I "$f" <n> --sha <sha> --repo synpoox/pd2-resurrected --owner synpoox`
-  (`docs/agents/fork-validation.md`). Agents never add, remove or re-add `owner-approved`.
+- Fork PRs to `next` run hosted CI after maintainer approval and merge directly after review of the current head.
+  Follow [fork validation](docs/agents/fork-validation.md).
 
 ## Tests
 
@@ -28,9 +28,10 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
 
 ## Merge gate
 
-- Every PR: CI `table-diff` and `unit` green on the final head, and MERGEABLE (docs-only PRs pass `table-diff` in seconds).
+- PRs to `next` need both required GitHub-hosted checks, `hosted-table-diff` and `hosted-unit`, green on the final head and a
+  MERGEABLE PR. The owner switches the `main` ruleset during the next promotion. See [CI tiers](docs/agents/ci-tiers.md).
 - Order: push, open the PR, then review and game check in parallel, then fixes, then squash-merge.
-- Data-only edits (`files/data/`) merge on review + CI, no game check even if asked. Other code changes get one brief game check.
+- Other code changes still get one brief in-game check as a separate maintainer step. Data-only edits (`files/data/`) merge on review and CI.
 - After merge, delete the branch on the remote and locally.
 
 ## Changelog

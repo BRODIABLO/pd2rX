@@ -5,8 +5,20 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 ## CI and gate
 
+`hosted-table-diff` and `hosted-unit` are required on `next`. Both use GitHub-hosted runners, including for approved
+external fork runs. The offline tools below support the hosted jobs and local checks. See [CI tiers](../docs/agents/ci-tiers.md)
+for the fork trial, the `main` promotion and the remaining self-hosted release jobs.
+
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
-- `pd2_diff.py`: the `table-diff` gate: committed tables against the PD2 baseline. No test: it is the gate itself (`.github/workflows/gate.yml`).
+- `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
+- `hosted_parity.py`: runs the full offline parity comparison and checks its baseline coverage in hosted CI.
+- `hosted_portability.py`: runs the pinned portability scanner and uses a first-parent diff when the PR base has a verified push.
+- `pd2_diff.py`: compares the committed tables to the PD2 baseline.
+- `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
+- `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.
+- `reference_data.py`: verifies and reads the compressed upstream reference metadata.
+- `reference_projection_audit.py`: detects complete upstream tables recoverable from combined fixtures.
+- `upstream_reference.py`: regenerates metadata from pinned source inputs or verifies it offline.
 
 ## Install
 

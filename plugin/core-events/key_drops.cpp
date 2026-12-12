@@ -15,6 +15,7 @@
 #include "quantity_drops.h"
 #include "death_steps.h"
 #include "maps/native_area.h"
+#include "maps/native_dungeon.h"
 #include "maps/native_unique.h"
 #include "tc_roll.h"
 
@@ -105,6 +106,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	const int32_t players = d2r::Engine<int32_t (*)(Game*) noexcept>(PlayerCount)(game);
 	auto* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(monster);
 	const DeathContext death {game, monster, event, players, seed};
+	native_dungeon::BossDeath(game, monster);
 	native_unique::UniqueMapDeath(game, monster);  // a unique map boss's portal and drops (#2364)
 	native_area::MapBossEssenceDrop(death);  // PD2 rolls after the Outer Void step and before the extra map loot (#3178)
 	UberDeathLate(death);

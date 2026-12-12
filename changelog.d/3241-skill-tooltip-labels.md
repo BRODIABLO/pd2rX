@@ -1,0 +1,1 @@
+- Fix Raise Skeleton and Decoy tooltip assertions while preserving their damage lines (#3241).

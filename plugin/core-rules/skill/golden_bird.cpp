@@ -114,4 +114,4 @@ auto InstallGoldenBird(const D2RL::PluginContext* context, char* report, size_t 
 	return installed;
 }
 
-PD2R_RULE(InstallGoldenBird, 550)
+PD2R_RULE(InstallGoldenBird, 600)
