@@ -1,0 +1,7 @@
+[[change]]
+id = "mapsense-companion"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"asset": "RuffnecKk-mapsense-v2.3.0.zip"', '"d2rloader/plugins/d2rl-ruffneckk-mapsense.dll"', '"d2rloader/plugins/RuffnecKkMapSenseMapgen.exe"', '"d2rloader/plugins/RuffnecKkMapSenseAutomapSprites.msp"', '"d2rloader/config/ruffneckk-mapsense.toml"']
+why = "BRODIABLO/Diablo#972 ships RuffnecKk's MapSense as a standalone mod-local companion. The author publishes the DLL, map generator and default settings on the D2RLoader Hub under MIT. The separately pinned Suite sprite pack matches the bytes in My Reimagined. The installer includes the Suite, libd2 and Map Seed Selector notices."
+verify = "Fetch companions with the pinned toolkit and confirm both helpers install next to the DLL. Open the automap in Cold Plains and the Pandemonium Fortress (level 170) on D2RLoader 1.4.1 and verify reveal and markers."
