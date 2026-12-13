@@ -32,6 +32,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Interface
 
+- Inventory and stash hotkeys are back to PD2R's; the Cube still fills from the bottom-right.
 - Character selection now uses Compendium artwork and a gold frame around the selected hero.
 - Shadow Inspect (key 9) now shows the Shadow's life, defense and resistances under its gear.
 - Item counts use the Exocet font and hide at 1; Ctrl + click on a skill spends several points (set in skillpoints.txt).
