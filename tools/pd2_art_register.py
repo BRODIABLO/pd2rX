@@ -40,7 +40,7 @@ shas, date, reviewer, approver; every entry's gates and art sha) goes in too; --
 objects are immutable: an existing object whose bytes do not hash to its name stops the run (never rewritten).
 Exit 1 when any entry fails; the passing ones are still stored. No network, no model call.
 
-Store: --store, else PD2R_ART_STORE (one is required, also for --dry-run); layout of the toolkit's hdkit.store
+Store: --store, else PD2R_ART_STORE (one is required, also for --dry-run); layout of the toolkit's assetkit.store
 (objects/sha256/<2 hex>/<sha256>), published exclusively (put). --out must be a new file outside the store.
 """
 import argparse
@@ -466,7 +466,7 @@ def png(px: np.ndarray) -> bytes:
 
 
 def put(data: bytes, store: Path) -> str:
-    """Bytes into the store (hdkit.store layout) -> sha256. Published exclusively: written under tmp/, hash checked,
+    """Bytes into the store (assetkit.store layout) -> sha256. Published exclusively: written under tmp/, hash checked,
     then hard-linked to its name, which fails when the name exists (no check-then-replace race); an existing object is
     only read, never rewritten."""
     digest = hashlib.sha256(data).hexdigest()

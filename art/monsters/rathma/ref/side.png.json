@@ -1,0 +1,9 @@
+{
+ "thread_id": "01a26978-e52b-78e0-8bb9-868b8f06bd49",
+ "prompt": "Rotate the exact original character 90 degrees to show his anatomical RIGHT side, nose pointing screen LEFT. Strict orthographic profile, near arm foreshortened down toward camera, no turn of face or hips. Right ragged shoulder mantle visible. Reveal thin lateral depth of pierced ribcage, silver hair trailing behind cheek to clavicles, tall narrow stepped bone tracery rooted organically in thoracic vertebrae behind hair, tallest near spire overlaps four far spires in profile. Preserve A pose, accurate proportions, head 25 percent down, belt midway, long continuous conical layered brocade skirt tapering into ONE suspended point, three hanging vials at anterior belt. Full height centered from spire tip to hem with margins. Plain flat light grey, physical 3D model, no floor, shadow, glow, flames or text.",
+ "refs": [
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "3c075ccb85842fa6160c27388a20bcd9cf4e6d1eab01718f04f42d41820e4e62"
+}

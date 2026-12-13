@@ -6,7 +6,7 @@ LINES, FIXED, KEYS, BUILTINS and BELOW are skilldesc.Mapping's fields (see its m
 from __future__ import annotations
 
 import pd2_table  # noqa: F401  (first: puts the toolkit on sys.path)
-from shared.classic_import.skilldesc import Mapping
+from shared.classic_import.skilldesc import Mapping, lines
 
 # PD2 function -> D2R function, and how text a/b and calc a/b are rebuilt (key: the line's D2R string with a format
 # code, after KEYS). "d2r": text a/b as a D2R line of that function lays the key out; "swap": PD2's text b, then
@@ -59,3 +59,27 @@ BUILTINS = {"8": {"": "StrSkill22"}, "9": {"": "StrSkill4"}, "10": _DAMAGE,
 BELOW = {"14": "StrSkillPoisonLengthSingular"}
 
 MAPPING = Mapping(lines=LINES, fixed=FIXED, keys=KEYS, builtins=BUILTINS, below=BELOW)
+
+
+def label_summon_life(t) -> None:
+    """Give each function 13 line with no text D2R's "Life: %d" key: D2R asserts without one (#3141, #3145). D2R uses
+    function 13 itself, so these lines are no clash and MAPPING never sees them."""
+    for i, j, (a, *_) in lines(t):
+        if t.rows[i][j] == "13" and not t.rows[i][a]:
+            t.rows[i][a] = "StrSkill42"
+
+
+def repair_tooltip_lines(t) -> None:
+    """Supply D2R's required summon labels and remove Decoy's stray synergy slot (#3241).
+
+    Function 34 uses its own damage calculations; BUILTINS would replace those with a vanilla line.
+    Only the empty Decoy slot is stray: populated labels and other function 76 lines must survive.
+    """
+    label_summon_life(t)
+    for i, j, (a, *_) in lines(t):
+        r = t.rows[i]
+        if r[j] == "34" and not r[a]:
+            r[a] = "StrSkill4"
+        elif (r[0] == "dopplezonnew" and t.header[j] == "dsc3line7"
+              and r[j] == "76" and not r[a]):
+            r[j] = ""

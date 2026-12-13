@@ -199,17 +199,13 @@ auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 // --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
 // Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
 // target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
-// Which unit's slow nodes for which event are hidden on this thread, and what one Begin changed (End undoes it). No node
-// pointer is kept: a node can be freed and another registered during the dispatch (#2849).
-struct SlowHidden {
-	d2r::Unit* unit = nullptr;
-	int32_t event = -1;
-};
+// Each active hit holds its scope on the caller's stack. Event nodes can be replaced during a dispatch (#2849).
 struct SlowNodes {
 	d2r::Unit* unit = nullptr;
 	int32_t event = -1;
-	int change = 0;  // 1: Begin hid the unit's slow nodes; -1: it showed them for a splash target
-	SlowHidden outer;
+	const SlowNodes* outer = nullptr;
+	bool prime = false;
+	bool outerPrime = false;  // nearest outer hit for this unit and event
 };
 auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;
 auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void;
@@ -728,8 +724,13 @@ constexpr int32_t StatCrushingBlow = 136;                       // itemstatcost 
 using QueueHitFn = void (*)(Game*, Unit*, Unit*, uint8_t*, uint8_t) noexcept;
 extern QueueHitFn g_queueHitOriginal;
 
-// D2R's hit queue (inline hook): Smite's hit gets its crushing-blow roll when it landed (D2R's own test there).
+// D2R's hit queue (inline hook): Smite's hit gets its crushing-blow roll when it landed (D2R's own test there), and
+// the Assassin charge-up hit is decided there.
 void QueueHitHook(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t flag) noexcept;
+
+// The charge-up part of QueueHitHook (charge_up.cpp): true when it handled the call, queue included.
+auto ChargeUpQueueHit(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t srcDam, uint64_t returnAddress)
+	noexcept -> bool;
 
 // srvdo 150 (D2R's Smite do, also MonSmite's, UberTalicSmite's, MonSmiteLucion's): only the Smite row rolls, as only
 // its PD2 start adds the event.

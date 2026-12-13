@@ -152,8 +152,12 @@ void CltDoChargeExplode(Unit* missile, float partFrame) noexcept {
 	if (missile == nullptr) {
 		return;
 	}
+	// The default step frees a missile that ends; D2R's own step loop finds it again by id, so do the same before
+	// reading it (a freed unit asserted in MissileCltFrames, Missile.cpp:413).
+	const int32_t id = static_cast<int32_t>(At<uint32_t>(missile, UnitIdField));
 	d2r::Engine<MissileCltDoFn>(MissileCltDoDefault)(missile, partFrame);
-	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile) != 1) {
+	if (d2r::Engine<Unit* (*)(int32_t, int32_t) noexcept>(ClientFindUnit)(id, 3) != missile ||
+	    d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile) != 1) {
 		return;
 	}
 	const uint8_t* row = CltMissileRecord(missile);
@@ -189,9 +193,14 @@ auto CltHitChargeBolt(Unit* missile, Unit* hit) noexcept -> int32_t {
 	params.flags = MissileAtXY;
 	params.owner = d2r::Engine<Unit* (*)(Unit*) noexcept>(ClientMissileOwner)(missile);
 	params.missile = At<int16_t>(row, MsCltHitSubMissile1);
+	// clawsofthunderbolt's Skill column is empty (-1), which D2R's create asserts on (Missile.cpp:194): fall back to
+	// the bolt's own skill, as CltDoChargeExplode does.
 	params.skill = At<int16_t>(row, MsSkill);
+	if (params.skill < 0) {
+		params.skill = d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileSkill)(missile);
+	}
 	params.skillLevel = d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileLevel)(missile);
-	if (!d2r::ValidMissile(dataFlag, params.missile) || !d2r::UnitXY(hit, &params.x, &params.y)) {
+	if (params.skill < 0 || !d2r::ValidMissile(dataFlag, params.missile) || !d2r::UnitXY(hit, &params.x, &params.y)) {
 		return 1;
 	}
 	Unit* bolt = d2r::api.clientCreateMissile(&params, 0);

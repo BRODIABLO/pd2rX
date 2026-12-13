@@ -1,0 +1,276 @@
+{
+ "monster": "Lucion",
+ "unit": "lucion",
+ "token": "$7",
+ "donor": "diablo",
+ "toolkit": {
+  "commit": "2a61688a6f598b59fcc2c3482136e3235317e620",
+  "dirty": false
+ },
+ "blender": "4.5.17 LTS",
+ "inputs": {
+  "monster.json": "5d1fcc3e3c565ae82912bc9bdaaf45fdc79765c5875369537a6c18cba524bb40",
+  "master.blend": "9dabdcbcfaa2e44e9ff5500f371881074dbce8b8cbe71e03ad9df42f264355c1",
+  "export.json": "239c1ba85c5eb308bc2c56168064f0be9666768f7e46ed8647ec7e1d8cd2d472"
+ },
+ "outputs": [
+  {
+   "path": "hd/character/enemy/lucion/animation/combined.animations",
+   "root": "overlay",
+   "bytes": 18973968,
+   "sha256": "881cf1d8835c89297af24a09aaf3a9a29e63ce64b109ae9aa81cd16237cb4d91"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "42d6b30be1d6bbb65cd520f0d31fa7be090c1405534daf2a6e7a72d7b21ab3dd"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "5f576cd5f46d1370f1498f83dbcdb0a641525dc10fa4643dd634428b79d464de"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "ccf45fc2d04d2ee90ebd7163ec56c006311f0dd04dc924c0726482ea96030418"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_s1_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "1b0a929023273ffd6df0293f90c05d766f438d2e5e936a22900db8ceb333c22f"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_s1_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_s1_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "178abb8ed7852ad63aaaad81c0b253d5dbb49e9347e98e4c85e1609f3c3d94de"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_s1_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "b86e1ffc050bea0a43f74eddef296697338f7ebca9b294574b6e48a4015d7091"
+  },
+  {
+   "path": "hd/character/enemy/lucion/Lucion_state_machine.json",
+   "root": "overlay",
+   "bytes": 123937,
+   "sha256": "89d232efe6e2dbca24f4b4990888805a683cc31522dfaaa475860130232a6ab5"
+  },
+  {
+   "path": "hd/character/enemy/lucion/skeleton/Lucion.skeleton",
+   "root": "overlay",
+   "bytes": 950792,
+   "sha256": "0ffabd583d01e7230d3119cae9abacd4d0696b72a3adb2db3e27012bf91aca4b"
+  },
+  {
+   "path": "hd/character/enemy/lucion/torso_lod0.model",
+   "root": "overlay",
+   "bytes": 1452016,
+   "sha256": "4244acfeeafe2d17cabff4d2552d35986c9039143f3cb183d0466a5bca7dfebe"
+  },
+  {
+   "path": "hd/character/enemy/lucion/torso_lod1.model",
+   "root": "overlay",
+   "bytes": 875700,
+   "sha256": "c06e296aa34276a2ee5df9f0ecc3182c5ee7b9d218238d37488650528054befb"
+  },
+  {
+   "path": "hd/character/enemy/lucion/torso_lod2.model",
+   "root": "overlay",
+   "bytes": 564212,
+   "sha256": "b535764be328ebab1210b5412aa050c8434184b9055d8f5dc69787a56b6443cc"
+  },
+  {
+   "path": "hd/character/enemy/lucion/torso_lod3.model",
+   "root": "overlay",
+   "bytes": 388232,
+   "sha256": "a5247109fd6153c27737ee06a562515a43f9b480ab34b1a9fd6b7f4d738b3305"
+  },
+  {
+   "path": "hd/character/enemy/lucion/torso_lod4.model",
+   "root": "overlay",
+   "bytes": 292852,
+   "sha256": "81a07b6165dd30104673f2ee78e9d5311cd6124a998f29609c50720aea11dc65"
+  },
+  {
+   "path": "hd/character/enemy/lucion.json",
+   "root": "overlay",
+   "bytes": 4043,
+   "sha256": "ff62c6934b11e72cd6ff86d893a944ac967bd35f117b01be27c5fe044f87438f"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7a1hth.cof",
+   "root": "data",
+   "bytes": 127,
+   "sha256": "0d4920f5a2c3b38a07907c0fe29e6127435ab5524688cce085f9729595846135"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7a2hth.cof",
+   "root": "data",
+   "bytes": 172,
+   "sha256": "aa10633c215db8f027693ca2ced6838e2b4553dab6b32d6e19253bf4ef0ef57c"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7ddhth.cof",
+   "root": "data",
+   "bytes": 46,
+   "sha256": "c4fe86c4c43e14110141483756f4a407ec84834b62fc34407d2e67b637f48587"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7dthth.cof",
+   "root": "data",
+   "bytes": 307,
+   "sha256": "6b0a4eb921e21cef021b6d660c917e78ac6d852e2e404f0cf90ac597caf6887e"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7ghhth.cof",
+   "root": "data",
+   "bytes": 73,
+   "sha256": "f8bc696c8122dbf5b938ac1f293f72a7573160ba52ee84676975b501044e009d"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7nuhth.cof",
+   "root": "data",
+   "bytes": 172,
+   "sha256": "6ab6a85ad09fd5a052b106e6d8cfee7c6221acdccccb07973935e14f544057ca"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7rnhth.cof",
+   "root": "data",
+   "bytes": 154,
+   "sha256": "0d65f9af8fa149067780bd4b88fb5d1d3b4267df58b3729f1212d7118cef44b6"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7s1hth.cof",
+   "root": "data",
+   "bytes": 127,
+   "sha256": "64dc21adfd56328911c09810a3d9c7e2f90e17b3539da2e72cbcac38236046dd"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7s2hth.cof",
+   "root": "data",
+   "bytes": 172,
+   "sha256": "0245d7e834b2c3cbb5914e3b5cffac950325ce2f525600011ac974264276c498"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7s3hth.cof",
+   "root": "data",
+   "bytes": 172,
+   "sha256": "afae6564ba6873971ba6a63a9601a5a47b3c10c0e6319687a03767d7fee1dab4"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7s4hth.cof",
+   "root": "data",
+   "bytes": 91,
+   "sha256": "bd76b4dce5d9eef5b5aee9438b47008e3f3cda3e7d5824b37b86b0db15b202ed"
+  },
+  {
+   "path": "global/monsters/$7/cof/$7wlhth.cof",
+   "root": "data",
+   "bytes": 145,
+   "sha256": "249fac1187f676bf67207e6683fbf30aba64a6a4329939a5942bc4cbee33a48f"
+  },
+  {
+   "path": "global/monsters/$7/cof/palshift.dat",
+   "root": "data",
+   "bytes": 2048,
+   "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlita1hth.dcc",
+   "root": "data",
+   "bytes": 341355,
+   "sha256": "b78e5067a3e37fd405d4082303f197dd3ad7ce6d3a823fd36e463849f805cae3"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlita2hth.dcc",
+   "root": "data",
+   "bytes": 481078,
+   "sha256": "acdf821b8ea9ae5cd19217783612012b83329caf446b7f6efbde3a68ddf58d8c"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitddhth.dcc",
+   "root": "data",
+   "bytes": 34132,
+   "sha256": "0052fd58513dab2e8cd12675814ffc17491740cff54174c0853aec514be15031"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitdthth.dcc",
+   "root": "data",
+   "bytes": 965987,
+   "sha256": "50538a73d5d46705bda117d3e148af511e41d46b4cde964b6250040a0d5cb601"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitghhth.dcc",
+   "root": "data",
+   "bytes": 140385,
+   "sha256": "ffd577d7fc7e71e715a984c82c9bf0d9c342089c7ba13d1a1a80d776c02340ec"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitnuhth.dcc",
+   "root": "data",
+   "bytes": 464843,
+   "sha256": "b9cbfd5547f1c40317fda847d6cb06401d2e74fdd072754831e4d89abe32ec36"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitrnhth.dcc",
+   "root": "data",
+   "bytes": 450375,
+   "sha256": "6deec6309d06f938d5be29e787230719c2e947a85ac23b66111893d0bd81932c"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlits1hth.dcc",
+   "root": "data",
+   "bytes": 284447,
+   "sha256": "b5f4648a68e3a4332f6a3b3758d71a447fa09577e6c922a88c0f71b059165db4"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlits2hth.dcc",
+   "root": "data",
+   "bytes": 397755,
+   "sha256": "0aad60d053ced11fec9f5a9597486922ddc0b1ffa49e938bc8da785b2d7caf9c"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlits3hth.dcc",
+   "root": "data",
+   "bytes": 429726,
+   "sha256": "3b39a6dd14a5e892f5939a3e4d2e440636fbd101c5eb8f1935eb6c7eaaac41a9"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlits4hth.dcc",
+   "root": "data",
+   "bytes": 212402,
+   "sha256": "62b2ebda3e129f044d90b59d6cd29af464c2ba424f53abf8a8fef09ca50a6445"
+  },
+  {
+   "path": "global/monsters/$7/tr/$7trlitwlhth.dcc",
+   "root": "data",
+   "bytes": 417499,
+   "sha256": "afb76a9283dfb87c618d973af11ec10756bdc9633ab85b9510c6cb25e20f795c"
+  },
+  {
+   "path": "legacy_Lucion.json",
+   "root": "data",
+   "bytes": 1778,
+   "sha256": "da43e385ea44edc49f22e7854ef905d7bf3d3c0f5a728ff727186f918d0acfa0"
+  }
+ ]
+}

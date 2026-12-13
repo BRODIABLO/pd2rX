@@ -90,6 +90,22 @@ class NativeMapBosses(unittest.TestCase):
             with self.subTest(key):
                 self.assertEqual(self.ids[got[key]], name)
 
+    def test_essence_boss_sets_by_pd2_monstats_name(self):
+        # ProjectDiablo.dll initializers 0x10199350, 0x10199430, 0x10199510, and 0x101995d0.
+        expected = (
+            ("megademonboss", "unravelerboss", "IceBoss", "TombBoss", "torajanBoss",
+             "act2hireTraitorBoss", "spiderboss", "westmarchMapBoss", "doomknight3LibraryBoss", "PoisonedWellBoss"),
+            ("ArcaneBoss", "ThroneBoss", "SewerBoss", "archerBoss", "CanyonBoss", "AshenBoss",
+             "lernaeanhydra2", "TortureHallsBoss", "DarkTempleBoss", "DescentBoss"),
+            ("baalminionboss", "BastionBoss", "CowBoss", "SiegeBoss", "MarketBoss", "leoricMapBoss",
+             "DemonRoadBoss", "SkovosBoss"),
+            ("fingermageboss", "siegebeastMapBoss", "KanemithBoss"),
+        )
+        for group, names in zip("ABCD", expected, strict=True):
+            with self.subTest(group=group):
+                ids = re.search(rf"MaterialBosses{group}\[\] = \{{([^}}]+)\}};", HEADER).group(1)
+                self.assertEqual(tuple(self.ids[int(i)] for i in ids.split(",")), names)
+
     def test_placeholders_and_hydra(self):
         consts = dict(re.findall(r"\b(Placeholder\w|PlaceholderMon|LernaeanHydra1) = (\d+)", HEADER))
         want = {"PlaceholderA": "lesserhydra1", "PlaceholderB": "lesserhydra2", "PlaceholderC": "lesserhydra3",

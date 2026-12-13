@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c1cc-7cc3-b5c3-d083de9afbcd",
+ "prompt": "Revise this side profile seen from his right side facing left: the near RIGHT shoulder piece now shows the full tall curved pointed upward flare, and the far left flare tip rises behind it at the same height. Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_side.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "432863cbb6e908f5cd7e1dbcd2d013f3eb76a3c5967e042b5ee71f76ca418562"
+}

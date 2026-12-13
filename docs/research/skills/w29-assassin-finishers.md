@@ -28,7 +28,8 @@ project, D2R side from the 93847 dump (`ImageStamp 0x6ab3782c`); other addresses
 
 1. Shared charges (above). At 3 every progressive list is freed and the count is 0.
 2. The target is the path's target unit (not the caster); `0x103049e0(unit, target, 5)` must pass. For a player
-   target, `0x1037c820` sets a flag that lets results with `0x8390` count as hits.
+   target in a PvP level (157, 159, 166: `0x1037c890`, then `0x1037c820`) a flag lets results with `0x8390` count as
+   hits.
 3. Roll: to-hit = the skill's ToHit (`0x1030b960`) + the unit's progressive_tohit (stat 325).
 4. On a hit (bit 0, and the player flag or none of `0x8390`): charges are added (PD2's AddCharge copy `0x1036efe0`)
    while this skill's count is at most the shared one, so it ends at the shared count + 1. Cobra Strike and
@@ -48,20 +49,33 @@ PD2 calls no hand-alternating function (D2R's srvdo 35 alternates claws before c
 **Port.** D2R's srvdo 34 (`0x570a70`) is the same hit with one charge: target, to-hit (`0x339040`), roll
 (`0x44b720`), queue (`0x44b600`), `AddCharge` (`0x56dae0`, D2R's copy of step 4's adder: list with stats 350/351,
 timer, +1 up to 3, aurastat2) when the queued hit has bit 0, apply (`0x44b2b0`). core-rules' `SrvDoChargeUp` does
-step 1, calls D2R's 34, and when the count went up adds charges to the shared count + 1, fires the prg function and
-sends `SendChargePacket` (`0x5396d0`). Building the hit in core-rules would mean rebuilding srvdo 34's damage block
-(an inline list and a tagged pointer with destructors), so the deviations stay (deviation list, server half):
+step 1 and calls D2R's 34; steps 4-6 run inside 34's queue call, so the damage block stays 34's own:
 
-- to-hit without progressive_tohit (whether D2R's `0x339040` adds stat 325 is not read);
-- a hit counts on the queued result: PD2's `0x8390` results on monsters build charges here, and a hit the fill turns
-  into a miss keeps its charge;
-- step 5's progressive bonuses are not run (D2R runs them only inside its release, `0x56bfe0`);
-- the prg function fires after D2R's 34 has applied the hit, where PD2 fires it before (a killing hit's prg missiles
-  aim at the target only if it is still the skill's target once dead: not checked; the game check's ring position
-  shows it);
-- the steal list is added before the call, whenever a hit would pass 2 charges (count at most 1, shared at least 1),
-  so it is there for that hit's leech; a miss keeps it its 3 frames. Built as PD2 builds it: `NewStatList`
-  (`0x2f7300`, flags 4, frame + 3) and `AttachStatList` (`0x2f2cb0`), no unit event.
+- **The queue** (`QueueHitHook`, shared with Smite): only the call returning to 34's queue site (`0x570c5d`, found by
+  a signature over 34's queue, queued-hit, `AddCharge` and apply calls at `0x570c58`, whose two call targets are
+  checked) while `SrvDoChargeUp` runs. A roll that counts adds the charges and, at the 2nd, the steal list (built as
+  PD2 builds it: `NewStatList` `0x2f7300`, flags 4, frame + 3, and `AttachStatList` `0x2f2cb0`, no unit event). Then
+  D2R's copies of step 5's vanilla functions, which its own release hits call around their fill (`0x42f040`):
+  `0x56d050(game, unit, &damage)` (vanilla `0x922a0`: each progressive list whose maker skill has record byte `+0x64`
+  = 1 adds its bonus, `0x5734c0`), the fill (`WeaponDamage` `0x44c030` with the queue's srcdam, then damage flag 2,
+  which tells `QueueHit` the hit is filled, `0x44b674`) and, on the first charge and not for aurastat1 319,
+  `0x56cbe0(game, unit, &damage)` (vanilla `0x91e30`: byte `+0x64` = 2 the steal, 3, and 4 the elemental `0x5736a0`).
+  Both are no-ops without bit 0. The fill runs only for a hit `QueueHit` would fill itself (bit 0, none of `0x8380`).
+  After the queue, the queued hit (`QueuedHit` `0x44d660`) is tested again: it still counts, the prg function fires and
+  `SendChargePacket` (`0x5396d0`) goes, before 34 applies the hit; it doesn't, and the added charges are taken back
+  (`SetListStat`, or the list dropped at 0). PD2 leaves the timer its adder reset; so does the port.
+- **34's own `AddCharge`** (the call returning to `0x570c99`) is skipped for that hit by an inline hook on `AddCharge`.
+- The player flag of step 2 is `0x1037c890(target)`: the target's level (path, room, room ex, level `+0x1d0`) is 157,
+  159 or 166, PD2's PvP Map, Pvp Map 2 and BR Arena. The port has no PvP, so `0x8390` results never count.
+- If a signature or hook is missing, `SrvDoChargeUp` keeps the earlier path (34's `AddCharge` is the first charge, the
+  count is topped up after 34 returns, the prg function fires after the hit is applied, the steal list goes on before
+  the roll) and the install report says `charge-up hit FAILED`.
+
+The deviation that stays (deviation list, server half): to-hit without progressive_tohit (whether D2R's `0x339040`
+adds stat 325 is not read).
+
+REA's Ghidra load of the same `ProjectDiablo.dll` (sha256 `e7eec256…903b`) places these functions `0x70` higher than
+the addresses in this note: srvdo 170 at `0x103b2cd0`, shared charges at `0x1036eef0`, the adder at `0x1036f050`.
 
 Only aurastat2 (progressive_tohit) is set on the finishers' rows, which both adders handle; PD2's also adds
 aurastat3-6.

@@ -5,16 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from data_tables import ROOT, table
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_missiles_hd as H  # noqa: E402
-from pd2_table import Table  # noqa: E402
-
-
-def table(text: str) -> Table:
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "t.txt"
-        p.write_bytes(text.replace("|", "\t").encode("latin-1"))
-        return Table(p)
+from pd2_table import Table, excel  # noqa: E402
 
 
 D2R = "Missile|CelFile\r\nthrowaxe|MissileHandAxe\r\nancient throwing axe|MissileHandAxe\r\nbighead1|BigHead\r\n" \
@@ -73,6 +68,106 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(list(written)[:len(MODELS)], list(MODELS))  # D2R's entries first, dependencies leading
         self.assertEqual(written["splitthrowaxe"], "missile_hand_axe")
         self.assertEqual(len(written), len(MODELS) + 7)
+
+
+CLASSIC_CELS = set("""bigheadredlightningmissile bonefingers electricnova_red firenova greenbonespeartrail holylight001 infernotrail
+iskatu_hurricane_rocks1 iskatu_hurricane_rocks2 iskatubliz iskatublizimpact iskatulighningmissile iskatumagicorb mslcpl
+mslcpm mslcps msllpl msllpm msllps necrofiremedium necrofiresmall necrofissurecrack necrofissuresmoke volcano_rock_white
+zhararmageddonfire zhararmageddonrock zharbolt zharexplode""".split())
+
+
+class CommittedMissileModels(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        data = ROOT / "files/data"
+        cls.models = json.loads((data / H.HD).read_text("utf-8-sig"))
+        cls.missiles = Table(excel(data) / "missiles.txt")
+        cls.names = {row[0] for row in cls.missiles.rows if row[0]}
+
+    def test_every_listed_missile_has_hd_model(self):
+        # #1588: validate both case spellings for every row using these classic DCCs.
+        column = self.missiles.header.index("CelFile")
+        seen = set()
+        for row in self.missiles.rows:
+            if row[0] and (cel := H.cel(row, column)) in CLASSIC_CELS:
+                seen.add(cel)
+                for key in {H.hd_key(row[0]), H.hd_key(row[0], lower=False)}:
+                    self.assertIn(key, self.models, row[0])
+        self.assertEqual(seen, CLASSIC_CELS)
+
+    def test_lucion_nova_draws_only_on_moving_carriers(self):
+        model = "lucion_nova_arc"
+        carriers = {"lucionnovaslow", "lucionnovafast"}
+        self.assertEqual({k for k, v in self.models.items() if v == model}, carriers)
+        for carrier in carriers:
+            self.assertIn(carrier, self.names)
+            self.assertIn(carrier + "hit", self.names)
+            self.assertEqual(self.models[carrier + "hit"], "null")
+        unit = json.loads((ROOT / f"files/data/hd/missiles/{model}.json").read_bytes())
+        path, = [c["filename"] for e in unit["entities"] for c in e["components"]
+                 if c["type"] == "VfxDefinitionComponent"]
+        self.assertEqual(path, f"data/hd/vfx/particles/missiles/lightning_strike/{model}.particles")
+        self.assertEqual(unit["dependencies"]["particles"], [{"path": path}])
+        self.assertTrue((ROOT / "files" / path).is_file())
+
+    def test_zhar_projectile_lookup_keys(self):
+        # Actual casts use word separators even though the table names have no spaces (#3107).
+        self.assertEqual(self.models["zhar_bolts"], self.models["firebolt"])
+        self.assertEqual(self.models["zhar_fireball"], self.models["fireball"])
+
+    def test_zhar_armageddon_effects_are_isolated(self):
+        folder = ROOT / "files/data/hd/missiles"
+        self.assertEqual(self.models["nova"], "electric_nova")
+        self.assertEqual(self.models["armageddonrock"], "expansion_armageddon_rock")
+        self.assertEqual(self.models["armageddonexplosion"], "exp_arrow_explode")
+        self.assertEqual(self.models["Zharexplodingarrowexp"], "exp_arrow_explode")
+        self.assertEqual(self.models["zhar_nova_orb_hit_missile"], "zhar_electric_nova")
+        for missile, model, skills in (
+            ("ZharNovaOrbHitMissile", "zhar_electric_nova", []),
+            ("Zhararmageddonrock", "zhar_armageddon_rock", []),
+            ("Zhararmageddonexplosion", "zhar_armageddon_burst", ["ZharArmageddon"]),
+        ):
+            with self.subTest(missile=missile):
+                self.assertIn(missile, self.names)
+                self.assertEqual(self.models[missile], model)
+                self.assertEqual(self.models[missile.lower()], model)
+                unit = json.loads((folder / f"{model}.json").read_bytes())
+                parts = [c for e in unit["entities"] for c in e["components"]]
+                self.assertEqual([c["sourceSkill"] for c in parts if "sourceSkill" in c], skills)
+                path, = [c["filename"] for c in parts if c["type"] == "VfxDefinitionComponent"]
+                self.assertEqual(unit["dependencies"]["particles"], [{"path": path}])
+                if model == "zhar_electric_nova":
+                    self.assertTrue(path.endswith("/electric_nova/electric_nova_missile.particles"))
+                else:
+                    self.assertEqual(path, f"data/hd/vfx/particles/missiles/zhar/{model}.particles")
+                    self.assertIn(b"rathmaBone_flame_gradient.texture", (ROOT / "files" / path).read_bytes())
+
+    def test_parents_of_empty_hd_trails_have_a_model(self):
+        # #2261: bone_spear_trail has no VFX. Its parents need their own models to draw in HD.
+        empty = "bone_spear_trail"
+        columns = [self.missiles.header.index(f"CltSubMissile{i}") for i in (1, 2, 3)]
+        parents = {row[0] for row in self.missiles.rows if row[0] and
+                   any(self.models.get(H.hd_key(row[i])) == empty for i in columns if row[i])}
+        self.assertLessEqual({"bonespear", "serpentspear", "putriddefilerdungeonspear"}, parents)
+        for name in sorted(parents):
+            self.assertNotIn(self.models.get(H.hd_key(name), "null"), ("null", empty), name)
+
+    def test_throw_fixture_missiles_have_hd_models(self):
+        fixtures = {
+            "split-throw": {"splitthrowaxe": "throwaxe", "splitthrowaxereturn": "throwaxe"},
+            "double-throw": {"doublethrowaxe": "throwaxe", "doublethrowknife": "throwknife", "doublethrowjav": "javelin"},
+        }
+        for name, expected in fixtures.items():
+            with self.subTest(fixture=name):
+                patch = ROOT / "tests/game/fixtures" / name / "patches" / f"010-{name}.json"
+                ops = json.loads(patch.read_text(encoding="utf-8"))["ops"]
+                self.assertEqual({op["key"] for op in ops if op["op"] == "clone_row" and op["table"] == "missiles"},
+                                 expected.keys())
+                self.assertEqual({op["missile"]: op["like"] for op in ops if op["op"] == "missile_hd"}, expected)
+                for row, donor in expected.items():
+                    self.assertIn(row, self.names)
+                    self.assertNotIn(self.models[donor], ("", "null"), donor)
+                    self.assertEqual(self.models[row], self.models[donor], row)
 
 
 if __name__ == "__main__":

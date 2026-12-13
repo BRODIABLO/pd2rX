@@ -5,16 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from data_tables import table
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_monsters_hd as H  # noqa: E402
-from pd2_table import Table  # noqa: E402
-
-
-def table(text: str) -> Table:
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "t.txt"
-        p.write_bytes(text.replace("|", "\t").encode("latin-1"))
-        return Table(p)
 
 
 D2R = "Id|BaseId|Code\r\nskeleton1|skeleton1|SK\r\nsk_archer1|sk_archer1|SK\r\nsk_archer2|sk_archer1|SK\r\n" \
@@ -83,6 +77,25 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(written["skeletonIce"], "skeleton1")
         self.assertNotIn("skeletonice", written)
         self.assertEqual(len(written), len(MODELS) + 6)
+
+
+class CommittedPortalTests(unittest.TestCase):
+    """#3165: both PD2 portals draw the black HD portal; Lucion's was mapped to the empty invisospawner."""
+
+    def test_portals_draw_the_black_portal(self):
+        root = Path(__file__).resolve().parents[2]
+        data = root / "files" / "data"
+        models = json.loads((data / H.HD).read_text("utf-8-sig"))
+        rules = H.read_lines(root / "merge" / "monsters-hd.tsv")
+        for monster in ("LucionSpawner", "InvaderPortal"):
+            self.assertEqual(models[monster], "invaderportal")
+            self.assertEqual(rules[monster.lower()], "=invaderportal")
+        unit = json.loads((data / "hd" / "character" / "enemy" / "invaderportal.json").read_text("utf-8"))
+        black = "data/hd/vfx/particles/objects/vfx_only/town_portal/vfx_invader_portal_black.particles"
+        self.assertEqual([d["path"] for d in unit["dependencies"]["particles"]], [black])
+        self.assertEqual([c["filename"] for e in unit["entities"] for c in e["components"]
+                          if c["type"] == "VfxDefinitionComponent"], [black])
+        self.assertTrue((root / "files" / black).is_file())
 
 
 if __name__ == "__main__":

@@ -3,16 +3,16 @@
 rathmaBone	nihlathakboss
 rathmaBoneClone	nihlathakboss
 butcherMap	smith
-leoricMapBoss	skeleton1
+leoricMapBoss	=pd2r_leoric
 # The Dark Ascendant: RuffnecKk's model (#1953); the Light Ascendant is the mod's own act4hireLight row, mapped in monsters.json
 act4hire	=ruff_a4_dark
 demonpillar	trappedsoul1
-ZharTheMad	summoner
-WarlordOfBlood	doomknight1
-Iskatu	summoner
+ZharTheMad	=zhar
+WarlordOfBlood	=warlord_of_blood
+Iskatu	=pd2r_iskatu
 Lucion	=lucion
-LucionSpawner	invisospawner
-clawviper3ImperialPalaceBoss	clawviper1
+LucionSpawner	=invaderportal
+clawviper3ImperialPalaceBoss	=writhing_deceiver
 InvaderPortal	=invaderportal
 InvaderAmazon	=invaderamazon
 InvaderAssassin	=invaderassassin

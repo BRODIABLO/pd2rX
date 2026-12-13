@@ -122,10 +122,11 @@ D2R's add-life is `0x451820 (unit, amount)`, called by the leech `0x450c90` (the
 PD2's event 16 (`0x103469a0`), disassembled; constants from the DLL:
 
 - Divisor: 10 on a player; on a monster, 10 for a hireling (D2Common #11104: class 271, 338, 359, 560, 561), else 8,
-  except a prime evil (monstats flag `0x80`, #10278): 30 when in PD2's boss sets (`0x10371290`, filled at run time),
+  except a prime evil (monstats flag `0x80`, #10278): 30 when in PD2's boss sets (`0x10371290`, installed `0x10371300`, filled at run time; the map bosses,
+  `native_area::IsMapBoss`),
   else `(100 - life %) * 10 + 70` (#11027). A non-hireling monster then adds `0xaf5f0(monster_playercount) / 50`
   (D2Game's table, 0 for 1 player and +1.4 for each player after it up to 8, as #2025 patches it; 2 less from 9). Other units: 8. Missile (event 6):
-  times 2 on levels 157, 159 and 166 (PD2 levels, not in the merged data), else times 1.5.
+  times 2 on levels 157, 159 and 166 (`0x1037c820`; PD2's PvP arenas, cut with PvP), else times 1.5.
 - Blow = life / (divisor / (efficiency / 100 + effectiveness)); efficiency = `item_crushingblow_efficiency` + its
   per-hand sum; effectiveness 1, or 1 + calc4 / 100 when the unit's current skill (`0x1030dd00`) is Smite (97),
   calc4 evaluated at the unit skill's `+0x28` (hard points). The chance adds the per-hand sum of `item_crushingblow`
@@ -135,7 +136,8 @@ PD2's event 16 (`0x103469a0`), disassembled; constants from the DLL:
 D2R's event 16 (`0x583150`) rolls and calls `0x581bd0 (game, unit, target, {damage, 4, 10, 10, missile})`, whose
 entry is `jmp [0x3e2a448]`. core-rules writes `CrushingBlow` into that qword: PD2's blow for every caller (D2R's
 event and [W19](https://github.com/synpoox/pd2-resurrected/issues/94)'s Smite roll), with Smite's calc4 (D2R's `CurrentSkill`, `UnitSkillLevel` with bonus 0) and
-the per-hand sums ([#321](https://github.com/synpoox/pd2-resurrected/issues/321)). Not ported: PD2's boss sets.
+the per-hand sums ([#321](https://github.com/synpoox/pd2-resurrected/issues/321)), and the boss sets' divisor 30 on
+the map bosses.
 
 ## Open and deep wounds
 

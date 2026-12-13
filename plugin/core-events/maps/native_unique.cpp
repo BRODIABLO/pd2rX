@@ -23,11 +23,13 @@
 #include "require_entries.h"
 #include "native_unique.h"
 
+#include "native_area.h"
 #include "native_map.h"
 #include "native_open.h"
 #include "part_registry.h"
 
 #include "ai_common.h"
+#include "corruption_roll.h"
 #include "log.h"
 #include "open_gate.h"
 
@@ -67,26 +69,26 @@ constexpr int32_t OuterVoidAct = 4;
 constexpr int32_t UnitObject = 2;
 constexpr int32_t MapEventState = 259;  // states `mapevent` (PD2 213)
 constexpr int32_t StatDamagePercent = 25, FirstMastery = 329, LastMastery = 332;  // the fire to poison masteries
-// PD2's three boss lists (0x105df4cc, 0x105df3c4, 0x105df544), which the death sets repeat, in port monstats ids
-constexpr int32_t BossesA[] = {1043, 817, 1042, 911, 940, 941, 943, 944, 1259, 1014};
-constexpr int32_t BossesB[] = {763, 1013, 767, 932, 1183, 1181, 1192, 1191, 1257, 1260};
-constexpr int32_t BossesC[] = {247, 248, 249, 841, 987, 988, 989, 990};
+using native_area::MaterialBossesA;
+using native_area::MaterialBossesB;
+using native_area::MaterialBossesC;
 struct BossList {
 	int32_t placeholder;  // lesserhydra1-3
 	const int32_t* ids;
 	size_t count;
 	uint32_t lifePercent;
 };
-constexpr BossList Bosses[] = {{VoidPlaceholderA, BossesA, std::size(BossesA), 200},
-                               {VoidPlaceholderA + 1, BossesB, std::size(BossesB), 175},
-                               {VoidPlaceholderA + 2, BossesC, std::size(BossesC), 150}};
+constexpr BossList Bosses[] = {
+	{VoidPlaceholderA, MaterialBossesA, std::size(MaterialBossesA), 200},
+	{VoidPlaceholderA + 1, MaterialBossesB, std::size(MaterialBossesB), 175},
+	{VoidPlaceholderA + 2, MaterialBossesC, std::size(MaterialBossesC), 150}};
 // Where the links lead, in subtiles from the level's origin: the three preset portals, then the two ghostly steps
 constexpr int32_t Links[][2] = {{0x18 * 5, 0x43 * 5}, {0x41 * 5, 0x86 * 5}, {0xa6 * 5, 0x2c * 5}, {485, 930}, {845, 590}};
-// PD2 0x105debc4: Uber Horn, Soul and Blood, Splinter, Rathma Ingredient, Torch Fragment, Lucion Keys A-C
+// PD2 walks 0x105debc4 in ascending packed-code order after taking CRT rand() modulo its size.
 constexpr uint32_t StepDrops[] = {
-	D2RL::Items::MakeItemCode("dcho"), D2RL::Items::MakeItemCode("dcso"), D2RL::Items::MakeItemCode("dcbl"),
-	D2RL::Items::MakeItemCode("rtmv"), D2RL::Items::MakeItemCode("rtmo"), D2RL::Items::MakeItemCode("cm2f"),
-	D2RL::Items::MakeItemCode("lucb"), D2RL::Items::MakeItemCode("lucc"), D2RL::Items::MakeItemCode("lucd")};
+	D2RL::Items::MakeItemCode("lucb"), D2RL::Items::MakeItemCode("lucc"), D2RL::Items::MakeItemCode("lucd"),
+	D2RL::Items::MakeItemCode("cm2f"), D2RL::Items::MakeItemCode("dcbl"), D2RL::Items::MakeItemCode("dcho"),
+	D2RL::Items::MakeItemCode("rtmo"), D2RL::Items::MakeItemCode("dcso"), D2RL::Items::MakeItemCode("rtmv")};
 // The placeholder objects' spots in voideventmap.ds1 (subtiles from the level's origin), A-C. The DS1 gives them PD2's
 // negative ids -310/-309/-308, which D2R drops (#2456), so each room places its own from here (#2477).
 // tools/tests/test_native_unique.py checks them against the DS1.
@@ -282,7 +284,12 @@ auto EmpowerBoss(Game* game, Unit* monster, uint32_t lifePercent) noexcept -> vo
 }
 
 // PD2 0x10379170: a death from the list of the level's step makes the next step. False when it does not.
-auto OuterVoidStep(Game* game, Unit* monster, int32_t monsterClass, uint32_t* seed) noexcept -> bool {
+auto OuterVoidStep(Game* game, Unit* monster, int32_t monsterClass) noexcept -> bool {
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(monster);
+	if (room == nullptr || !native_area::IsMaterialDropLevel(
+		    d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room))) {
+		return false;
+	}
 	int32_t* step = Counter(game, StepKey);
 	if (step == nullptr || *step < 0 || *step > 2) {
 		return false;
@@ -294,8 +301,7 @@ auto OuterVoidStep(Game* game, Unit* monster, int32_t monsterClass, uint32_t* se
 	const int done = (*step)++;
 	plog::Info("unique maps: Outer Void step %d by monster %d", done + 1, monsterClass);
 	// shortcut: the monster's item level, where PD2 drops at 130; these keys and parts roll no stats
-	Drop(game, monster, StepDrops[d2r::RandomBelow(seed, static_cast<uint32_t>(std::size(StepDrops)))],
-	     d2r::rva::QualityNormal, -1);
+	Drop(game, monster, StepDrops[static_cast<size_t>(RollRand()) % std::size(StepDrops)], d2r::rva::QualityNormal, -1);
 	if (done < 2) {
 		Link(game, Portal(game, monster, GhostlyPortal, OuterVoid), 3 + done);
 	} else {
@@ -426,8 +432,8 @@ sigscan::Entry* const Uses[] = {&d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent
                                 &d2r::sig::UnitId, &d2r::sig::UnitRoom, &d2r::sig::UnitSeed, &d2r::sig::UnitStat,
                                 &d2r::sig::WarpToLevel, &d2r::sig::UnitDead, &d2r::sig::AiIdle, &d2r::sig::AiUseSkill, &d2r::sig::AiSetDelay, &d2r::sig::SetUnitFlags, &d2r::sig::ModeCmdInit, &d2r::sig::MissileOwner, &d2r::sig::ModeCmdRun, &d2r::sig::ClientUnit};
 // Order 9: after nativearea (8)
-PartReg r9(9, "nativeunique", InstallNativeUniquePart, Uses);
-CountersReg c9(9, NativeUniqueCounters);
+parts::PartReg r9(9, "nativeunique", InstallNativeUniquePart, Uses);
+parts::CountersReg c9(9, NativeUniqueCounters);
 
 }  // namespace
 
@@ -482,7 +488,7 @@ void UniqueMapDeath(Game* game, Unit* monster) noexcept {
 		// level's own arrival spot
 		Portal(game, monster, RedPortal, ImperialArena);
 		Drop(game, monster, PuzzlePiece, QualityUnique, -1);
-	} else if (map == Map::OuterVoid && OuterVoidStep(game, monster, monsterClass, seed)) {
+	} else if (map == Map::OuterVoid && OuterVoidStep(game, monster, monsterClass)) {
 		++g_deaths;
 	} else {
 		return;

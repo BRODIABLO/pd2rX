@@ -1,0 +1,13 @@
+{
+ "prompt": "Pair approved clean model and lit hero with attachment and surface notes.",
+ "refs": [
+  "concept/front.png",
+  "concept/hero_vfx.png"
+ ],
+ "source_sha256": [
+  "8e99c8634a5532d387d2a4c03e69fc10174b224779db917fd3f25588b1d86848",
+  "02c77a6219b77112e66521f0301f162148b98616be8ca8fc0155f26885f2ec84"
+ ],
+ "generator": "src/final_sheets.py",
+ "sha256": "55906e3396176b314037b77deea516a61a15b723ec74351162b63ddf637e2b87"
+}

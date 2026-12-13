@@ -1,20 +1,44 @@
-# Project Diablo II: Resurrected
+<p align="center">
+  <img src="docs/images/readme-banner.svg" alt="Project Diablo II: Resurrected" width="100%">
+</p>
 
-Project Diablo II rebuilt as a Diablo II: Resurrected mod.
+<h3 align="center">The Project Diablo II experience, rebuilt for Resurrected.</h3>
 
-[Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
+<p align="center">
+  Accurate PD2 gameplay and mechanics, HD-remastered maps and endgame encounters,<br>
+  with single-player and TCP/IP co-op.
+</p>
 
-**Status: alpha 0.5.0** · Single-player and TCP/IP co-op (beta) playable
+<p align="center">
+  <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.6.0" src="https://img.shields.io/badge/release-alpha%200.6.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
+  <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
+  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.0-beta" src="https://img.shields.io/badge/D2RLoader-1.4.0--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-B58A54?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord: Join" src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&amp;labelColor=252127&amp;logo=discord&amp;logoColor=white"></a>
+</p>
 
-[Install](#install) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
+<p align="center">
+  <strong><a href="https://github.com/synpoox/resurrected-launcher">Get the launcher</a></strong>
+  &nbsp;·&nbsp; <a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a>
+</p>
 
-**Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
+<p align="center">
+  <a href="#install">Installation</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/deviations.md">Known differences</a>
+</p>
+
+---
+
+> [!IMPORTANT]
+> **Alpha software.** Back up characters before updating; save compatibility is not guaranteed. Bugs and incomplete functionality may remain.
 
 ## Requirements
 
 - Windows and Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock. One
   release runs on both: D2RLoader runs its own 3.3 engine image with the installed game's data.
-- [D2RLoader](https://d2rloader.net/) 1.4.x, prereleases included (tested on 1.4.0-beta); 1.3.1 is not supported.
+- [D2RLoader](https://d2rloader.net/) **1.4.0-beta** exactly; 1.4.1-beta and 1.3.1 are not supported.
   Update the loader yourself before updating the mod, and read [docs/loader-1.4.md](docs/loader-1.4.md) first: saves are one-way.
 - Disk space: the mod takes about 24.5 GB, and a launcher install needs about 26 GB more free during the first install.
 
@@ -47,13 +71,13 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 ## Roadmap
 
-![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and Original PD2 Maps are marked done in 2026. HD Remaster of PD2 Maps, Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
+![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and HD Remastered PD2 Maps are marked done in 2026. Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
 
 <details>
 <summary>Ongoing polish and known differences</summary>
 
 - Stability, save safety, skill and item accuracy, HD effects, animations, replacement artwork and controller usability remain ongoing priorities.
-- The HD remaster of the original PD2 maps is in progress. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
+- The HD remaster of the original PD2 maps is done. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
 - Hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
 
 </details>
@@ -66,7 +90,7 @@ No fixed release dates have been announced. Features can progress in parallel an
 
 The mod ships [Pyre Loot Filter](https://github.com/Pyre-Flies/D2R-Mods/blob/main/plugins/pyre-lootfilter/README.md) with seven profiles, from Starter (default) to Endgame.
 
-- Switch profiles or disable filtering in **Esc > Loot Filter**. Changes apply immediately and persist across updates.
+- Switch profiles or disable filtering in **Esc > Loot Filter**, for Classic, Expansion and RotW characters alike (HD graphics; D2R has no legacy loot filter screen). Changes apply immediately and persist across updates.
 - Create or edit a filter in the [PD2R loot filter builder](https://synpoox.github.io/pd2r-lootfilter/). Chrome and Edge can save directly to the game folder.
 - Save custom filters under a new name in `<D2R folder>\mods\PD2Resurrected\d2rloader\config\filter\`. Set `selected_filter` in `pyre-lootfilter.toml` to use your custom filter.
 - Updates replace shipped `pd2r-*.json` files, not custom filters. Native D2R `.fltr` filters are unavailable while Pyre is installed.

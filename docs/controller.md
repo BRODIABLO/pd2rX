@@ -44,6 +44,7 @@ No control is a PD2 mirror yet; see [PD2 binds](#pd2-binds) for each PD2 bind's 
 | START, then LB/RB to the altar tab | Removed (#1480): the altar opens only from the altar object in the Temple, so there is no altar tab | altar | Our own | cut (#1480) |
 | D-pad up / down | Moves focus between the amulet slot and the confirm button | altar | Our own | works (#1456: the first DOWN lights the confirm button); amulet pickup and place not proven |
 | A on the altar | Opens the altar panel with the pad frame, the help bar and focus on the amulet slot; B closes it | world | D2R native | works (#1456, `docs/research/controller/altar-world-focus.md`) |
+| Pause menu: D-pad down to Loot Filter, then A | Opens Pyre Loot Filter's settings panel and refreshes the active profile on each open (#3115). The Classic/Expansion pause layout places RotW's native Loot Filter button below Recreate Game (#3100). Without Pyre, RotW opens D2R's own screen and Classic/Expansion hide the button. | pause menu | D2R native button, our placement | Classic route checked (#3113). Layout and route covered by `tools/tests/test_pause_loot_filter.py`. |
 | D-pad | Moves focus over the mercenary's gear, laid out like the inventory's (gloves, belt and right ring below the torso row; boots, amulet and left ring on the right; taller panel, `controller/hirelinginventorypanelhd.json`, #1627, #1657) | mercenary | Our own | untested |
 | D-pad right from the gold button, then A | Focuses the inventory padlock (bottom right under the grid) and toggles Lock Inventory (`controller/playerinventoryoriginallayouthd.json`, #1660); focus stays on the padlock, so A again toggles back (one button under a locked-art image, help bar says Toggle, #1675) | inventory, mercenary | Our own | inventory and mercenary tabs verified in game (focus, A lock and unlock, locked item move refused; on the mercenary tab a locked merc helm pick-up and unequip are refused; #1675: A twice with no D-pad press locks then unlocks with focus kept, inventory and mercenary tabs) |
 | (display) Charm rows 5-8 tint | The inventory grid's rows 5-8, the only rows where charms count, carry the same `inventory_charm_tint` sprite as the mouse layout (`charm_tint` in `controller/playerinventoryoriginallayouthd.json`, grid x 216, y 893 + 4 * 98; #1701). A charm outside them is inactive and its cell is red | inventory | D2R native cell colours, our tint sprite | works (#1701, virtual pad): rows 5-8 show the tint; a small charm of Dexterity (+1) at cell (0,0) has a red cell and Dexterity stays 20, with a second one in row 8 it reads 21 |
@@ -75,7 +76,7 @@ One line per PD2 pad bind, with its status.
 - Per-skill auto-aim: covered by QoL (R3 in the skill tree).
 - Inventory LT/RT as Shift/Ctrl: replaced by QoL's LB modifier.
 - Identify, transfer, drop, Cube transfer and sell: covered by QoL LB chords and D2R prompts.
-- Multi-buy: gap (#1514). Chosen chord LB + Y on a shop item, not built: the SDK emits no shop event and has no buy call. QoL's LB+R3 fills potions and tomes only.
+- Multi-buy: additional PD2-style functionality cut by owner decision (#3180, 2026-12-10). Retain native D2R bulk-buy for supported items; no custom LB + Y shop chord or expansion. QoL's LB+R3 fills potions and tomes only.
 - Stack-tab "transfer 5": built as RB + A on a stack-tab cell (#1515), see the table.
 - Stack-tab stack to the Cube: built as LB + RB + A (#1472), up to 50 (#2899), see the table.
 - Gamble Refresh and Repair All: unverified.
@@ -95,7 +96,7 @@ orb names (#2249). Other item-name contexts keep their original formatting. No b
 - #1466: Holy Sword parry is missing (PD2's class-5 parry roll).
 - #1468: the Item Roll Ranges companion is dropped on loader 1.4 ([#2687](https://github.com/synpoox/pd2-resurrected/issues/2687)); the loader's own item stat ranges are not yet game-checked on 1.4 with a pad.
 - #1469: Potion Counter shows no counts under the controller HUD.
-- #1513, #1514, #1515: PD2 pad bind gaps (belt potion to mercenary, multi-buy, stack-tab transfer); #1516: owner pad check of the Cube chord.
+- #1513, #1515: PD2 pad bind gaps (belt potion to mercenary, stack-tab transfer); #1514: historical multi-buy research, cut in #3180; #1516: owner pad check of the Cube chord.
 - #1448: aim assist. Owner test of D2R's aim behaviour; Controller QoL's snap is untested.
 
 ## Rule

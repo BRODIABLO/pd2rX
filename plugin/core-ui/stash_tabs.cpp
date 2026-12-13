@@ -24,7 +24,7 @@
 // page right (LB+RT) is counted and consumed at page 15, and its tab switch past Runes or Personal opens our tabs (the
 // controller layout's pd2rPadTabs bar shows them lit; BankTabs stays on Shared, drawn unlit).
 #include "stash_tabs.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "log.h"
 #include "sig.h"
@@ -1082,7 +1082,7 @@ void Counters(char* out, size_t size) noexcept {
 
 namespace {
 
-PartReg g_tabsPart(90, "tabs", false, stash_tabs::Install);  // a second tab row with the Maps tab (tiers, bases, the cube) and the Bossing tab (#1553)
-CountersReg g_tabsCounters(60, stash_tabs::Counters);
+parts::PartReg g_tabsPart(90, "tabs", false, stash_tabs::Install);  // a second tab row with the Maps tab (tiers, bases, the cube) and the Bossing tab (#1553)
+parts::CountersReg g_tabsCounters(60, stash_tabs::Counters);
 
 }  // namespace

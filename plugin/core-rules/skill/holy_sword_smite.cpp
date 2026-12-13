@@ -88,8 +88,8 @@ auto SrvStSmite(Game* game, Unit* unit, int32_t, int32_t) noexcept -> int64_t {
 auto InstallSmite(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	uint8_t expected[8];
-	// The hit queue hook first (inert until the Smite wrapper runs), then Smite's do, D2R's (expected value), which the
-	// wrapper calls.
+	// The hit queue hook first (inert until the Smite or the charge-up wrapper runs), then Smite's do, D2R's (expected
+	// value), which the wrapper calls.
 	const uint64_t d2rSmite = d2r::imageBase + d2r::rva::SrvDoSmiteD2R;
 	std::memcpy(expected, &d2rSmite, sizeof(expected));
 	const bool smite = context->InstallInlineHook(d2r::rva::QueueHit, d2r::rva::QueueHitEntry,

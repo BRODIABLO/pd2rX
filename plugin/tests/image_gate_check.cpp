@@ -38,12 +38,12 @@ sigscan::Entry g_unresolved {"ProbeUnresolved", "test", sigscan::Kind::Code, 0, 
 sigscan::Entry* const ResolvedUses[] = {&g_resolved};
 
 // One of each kind that installs on a refused image without the gate, plus a plain engine part.
-PartReg g_uses(1, "usesprobe", InstallProbe, ResolvedUses);
-PartReg g_engine(2, "engineprobe", InstallProbe);
-PartReg g_listed(3, "offprobe", InstallProbe, ResolvedUses);
+parts::PartReg g_uses(1, "usesprobe", InstallProbe, ResolvedUses);
+parts::PartReg g_engine(2, "engineprobe", InstallProbe);
+parts::PartReg g_listed(3, "offprobe", InstallProbe, ResolvedUses);
 // The settings-host form: the gate's RecordOffsets alone, so a missing native signature cannot turn the part off.
 sigscan::Entry* const GateUses[] = {&d2r::sig::RecordOffsets};
-PartReg g_gate(5, "gateprobe", InstallProbe, GateUses);
+parts::PartReg g_gate(5, "gateprobe", InstallProbe, GateUses);
 parts::Part g_ui[] = {{"uiprobe", false, InstallProbe}};
 
 struct WrongImage {
@@ -66,7 +66,7 @@ void RefusedImage(const D2RL::PluginContext& context, uint64_t base, const char*
 	g_resolved.state = sigscan::State::Ok;  // the signatures resolved: the gate must still refuse
 	const bool known = image_gate::Bind(base);
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
+	parts::Part* list = parts::Parts(&count);
 	image_gate::InstallAll(list, count, &context, "core-maps", known);
 	image_gate::InstallAll(g_ui, std::size(g_ui), &context, "core-ui", known);
 	Check(!known && d2r::imageBase == 0, "Bind refuses the image");
@@ -117,7 +117,7 @@ int main() {
 	g_resolved.state = sigscan::State::Ok;
 	const bool known = image_gate::Bind(base, accept, "1.4.0-beta");
 	size_t count = 0;
-	parts::Part* list = Parts(&count);
+	parts::Part* list = parts::Parts(&count);
 	image_gate::InstallAll(list, count, &context, "core-maps", known);
 	image_gate::InstallAll(g_ui, std::size(g_ui), &context, "core-ui", known);
 	Check(image_gate::g_accepted && known && d2r::imageBase == base && d2r::ImageGuardFailure() == nullptr, "the guard accepts the image and binds imageBase to exeBase");

@@ -5,8 +5,20 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 ## CI and gate
 
+`hosted-table-diff` and `hosted-unit` are required on `next`. Both use GitHub-hosted runners, including for approved
+external fork runs. The offline tools below support the hosted jobs and local checks. See [CI tiers](../docs/agents/ci-tiers.md)
+for the fork trial, the `main` promotion and the remaining self-hosted release jobs.
+
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
-- `pd2_diff.py`: the `table-diff` gate: committed tables against the PD2 baseline. No test: it is the gate itself (`.github/workflows/gate.yml`).
+- `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
+- `hosted_parity.py`: runs the full offline parity comparison and checks its baseline coverage in hosted CI.
+- `hosted_portability.py`: runs the pinned portability scanner and uses a first-parent diff when the PR base has a verified push.
+- `pd2_diff.py`: compares the committed tables to the PD2 baseline.
+- `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
+- `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.
+- `reference_data.py`: verifies and reads the compressed upstream reference metadata.
+- `reference_projection_audit.py`: detects complete upstream tables recoverable from combined fixtures.
+- `upstream_reference.py`: regenerates metadata from pinned source inputs or verifies it offline.
 
 ## Install
 
@@ -72,7 +84,8 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `link_maps.py`: links an install to 2.5D maps already built, no key and no build (#3054).
 - `check_clean_rebuild.py`: a clean rebuild of the 2.5D maps equals the cached installed tree, by sha256 (#2938).
 - `pd2_25d_art.py`: puts stored per-tile repaint art on the 4x atlases between the upscale and the stage 4x (#2920).
-- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506).
+- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506); `install.ps1` runs it
+  in the background under 150 GB free. With the pinned toolkit as `--toolkit`, set `MODKIT_CASCLIB` (#3032).
 
 ## Art makers
 
@@ -80,6 +93,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
 - `make_legacy_stash.py`: the Legacy stash layout and its DC6 art. No test: run once; its output is committed.
 - `make_map_item_icons.py`: packs the owner-supplied map art into the map item paths (#2810). No test: run once; its output is committed.
+- `map_immunities.py`: writes each map item's immunity tooltip strings from the map monsters (#3122). Test: `test_map_immunities.py`.
 - `make_pad_stash_art.py`: the controller Maps and Bossing stash art (#1686). No test: run once; its output is committed.
 - `make_stash_glow.py`: the Maps tab's tier and base glow (#2116). No test: run once; its output is committed.
 

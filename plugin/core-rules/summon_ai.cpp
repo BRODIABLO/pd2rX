@@ -16,7 +16,7 @@
 // longer skips a target that has poison (state 2) or 100 poison resist; CycleOfLife (row 111, Carrion Vine, Solar
 // Creeper; +0xab26e, 0 -> 1) keeps its "owner is hurt" flag at 1, so the vine eats corpses at full life or mana too.
 #include "summon_ai.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "skill/common.h"
 #include "pd2_engine.h"
@@ -660,7 +660,7 @@ auto SummonAiCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(130, "summons", Counted<InstallSummonAi, SummonAiCount, 256>);
-CountersReg g_counters(130, SummonAiCounters);
+parts::PartReg g_part(130, "summons", parts::Counted<InstallSummonAi, SummonAiCount, 256>);
+parts::CountersReg g_counters(130, SummonAiCounters);
 
 }  // namespace

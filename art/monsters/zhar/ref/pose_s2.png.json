@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c241-7552-b70f-1de554974a23",
+ "prompt": "Revise this S2 spell-release key pose. Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_pose_s2.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "7d5621538b3f5ca5bb2e95be3902bdf667bfcb9409f3544084e8b70d213de28a"
+}

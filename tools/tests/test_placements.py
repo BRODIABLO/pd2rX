@@ -94,6 +94,7 @@ class PlacementsTests(unittest.TestCase):
         fort = {i: (int(x), int(y), int(a)) for i, x, y, a in
                 re.findall(r'\{"dclonefort", "(\w+)", (\d+), (\d+), 0, 0, (\d+)\}', text)}
         assert fort["centre"][:2] == (15129, 6548) and not any(v[2] for v in fort.values())
+        assert ("dclonefort", "arrival") not in places  # #3179: keep the native DS1 spawn
         # #2369: the fight units are the shipped DS1's own presets (Act IV monpreset 29-34), so no place spawns one
         assert "DcloneRoom" not in (ROOT / "plugin/core-events/map_events.cpp").read_text(encoding="utf-8")
         assert (ROOT / "files/data/global/tiles/pd2r25d/uberdiablolvl.ds1").is_file()
@@ -110,7 +111,7 @@ class PlacementsTests(unittest.TestCase):
                    ("uber_entry.cpp", "133, 134, 135, 136, 137, 176"),
                    ("lucion_ai.cpp", "StateInvis = 146"), ("map_events.cpp", "GheedMonster = 147"), ("gheed_store.cpp", "GheedClass = 147"),
                    ("uber_entry.cpp", "14,  151, 158"), ("uber_entry.cpp", "no level 170 DS1 installed"), ("uber_scaling.cpp", "AllSkills = 127"),
-                   ("megademon_ai.cpp", "StateArmageddon = 145"), ("native_unique.cpp", "BossesC, std::size(BossesC), 150"),
+                   ("megademon_ai.cpp", "StateArmageddon = 145"), ("native_unique.cpp", "MaterialBossesC, std::size(MaterialBossesC), 150"),
                    ("map_open.cpp", "{LucionChest, 133, 80}"),
                    ("native_unique.cpp", "{212, 834, 241}")}
         bad = []

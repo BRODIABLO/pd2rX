@@ -13,6 +13,7 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
+#include "charge_hit.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -27,6 +28,9 @@
 #include <map>
 #include <mutex>
 #include <span>
+#include <utility>
+
+#include <intrin.h>
 
 using namespace pd2r::skills;
 
@@ -121,25 +125,124 @@ void AddStealList(Game* game, Unit* unit, const uint8_t* skill, int32_t skillId,
 	d2r::Engine<void (*)(Unit*, void*, int32_t) noexcept>(AttachStatList)(unit, list, 1);
 }
 
-// PD2 srvdo 170 (ProjectDiablo.dll 0x103b2c60): a charge-up hit. Shared charges: a count of 3 on any progressive
-// state clears them all first; a hit then tops this skill up to the highest count + 1 (at most 3), fires
-// srvprgfunc[charges] at once and sends the charge packet. The hit itself is D2R's charge-up do function (srvdo 34,
-// whose AddCharge on a hit is the first charge); PD2 calls no hand-alternating 35.
-// shortcut: the hit is D2R's (to-hit without PD2's added progressive_tohit, a hit counted on the queued result
-// where PD2 skips results 0x8390 on monsters and takes back the charges if the applied hit misses), the prg function
-// fires after the hit is applied (PD2: just before), and PD2's in-build progressive bonuses (vanilla 0x922a0 /
-// 0x91e30, which D2R only runs inside its release) are not run.
-// Upgrade with a port of srvdo 34's hit if play shows the charge counts or damage off PD2's (docs/deviations.md).
+using AddChargeFn = int64_t (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t) noexcept;
+
+// A counted hit's charge (PD2 srvdo 170, before the hit is applied): srvprgfunc[charges] through the do table (bound
+// 191), then the charge packet, which is the release packet.
+void FireCharge(Game* game, Unit* unit, Unit* target, const uint8_t* skill, int32_t skillId, int32_t level,
+                int32_t charges) noexcept {
+	using namespace d2r::rva;
+	const int32_t n = std::min(charges, 3);
+	const int32_t prg = At<int16_t>(skill, SkSrvPrgFunc1 + (n - 1) * 2);
+	const SrvDoFn fn = prg > 0 && prg < SrvDoSlots ? VanillaSlot<SrvDoFn>(SrvDoTable, prg) : nullptr;
+	if (fn != nullptr) {
+		fn(game, unit, skillId, level);
+	}
+	// the packet's seed is the unit's next random number, the seed itself left as it was (PD2 and the release)
+	const uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
+	uint32_t next[2] = {seed[0], seed[1]};
+	d2r::RandomBelow(next, 1);
+	using PacketFn = void (*)(Unit*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept;
+	d2r::Engine<PacketFn>(SendChargePacket)(unit, target, skillId, level, static_cast<int32_t>(next[0]), 0, n);
+}
+
+// --- The charge-up hit (PD2 srvdo 170's steps 4-6, docs/research/skills/w29-assassin-finishers.md) ---------------------
+// D2R's srvdo 34 (0x570a70) rolls the hit, queues it (QueueHit, which fills it), adds one charge when the queued hit has
+// bit 0 and applies it. PD2's own copy of that hit decides the charges on the roll and again on the filled hit, and runs
+// vanilla's progressive bonuses inside it. No PluginSDK service sees a melee hit between its roll and its queue, so the
+// port wraps the queue call of srvdo 34 (QueueHitHook, holy_sword_parry.cpp) and skips srvdo 34's own AddCharge (an
+// inline hook on AddCharge, live only for that one call site while SrvDoChargeUp runs).
+struct ChargeHit {
+	Game* game;
+	Unit* unit;
+	const uint8_t* skill;
+	int32_t skillId, level, state, stat, shared;
+	bool owned;  // the queue took this hit: srvdo 34's AddCharge after it is skipped
+};
+thread_local ChargeHit* t_chargeHit = nullptr;
+
+// srvdo 34's queue, queued-hit read, AddCharge and apply calls (0x570c58 on 93847); calls masked. The return addresses
+// of its QueueHit (+5) and AddCharge (+0x41) calls are the only ones the hooks act on.
+constexpr const char* ChargeUpBodyPattern =
+	"e8 ?? ?? ?? ?? 49 8b d7 49 8b ce e8 ?? ?? ?? ?? 48 85 c0 74 2c f6 40 04 01 74 26 0f bf 47 74 45 8b cd 44 0f bf 97 "
+	"a0 00 00 00 45 8b c4 89 44 24 28 49 8b d6 48 8b ce 44 89 54 24 20 e8 ?? ?? ?? ??";
+constexpr uint32_t ChargeUpQueueCallAt = 0, ChargeUpAddCallAt = 0x3c;
+uint64_t g_queueReturn = 0, g_addReturn = 0;  // absolute addresses
+
+// Vanilla 0x922a0 and 0x91e30 as D2R keeps them, (game, unit, &damage), both a no-op unless the damage has bit 0; D2R
+// calls the two around its fill in the release's hits (0x42f040: 0x56d050, WeaponDamage, 0x56cbe0).
+// 0x56d050: every progressive list whose maker skill has byte +0x64 = 1 adds its bonus to the hit (0x5734c0).
+constexpr const char* ProgressiveDamagePattern =
+	"4d 85 c0 0f 84 ?? ?? ?? ?? 41 54 41 56 41 57 48 83 ec 30 41 f6 40 04 01 4d 8b e0 4c 8b fa 4c 8b f1";
+// 0x56cbe0: the same lists by byte +0x64 = 2 (the steal), 3 and 4 (elemental, 0x5736a0).
+constexpr const char* ProgressiveEffectsPattern =
+	"4d 85 c0 0f 84 ?? ?? ?? ?? 53 56 41 55 48 83 ec 60 41 f6 40 04 01 49 8b d8 48 8b f2 4c 8b e9";
+using ProgressiveFn = void (*)(Game*, Unit*, uint8_t*) noexcept;
+ProgressiveFn g_progressiveDamage = nullptr, g_progressiveEffects = nullptr;
+
+// AddCharge's entry: mov [rsp+0x10],rbx / mov [rsp+0x18],rbp / mov [rsp+0x20],rsi / push rdi
+constexpr uint8_t AddChargeEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x6c,
+                                      0x24, 0x18, 0x48, 0x89, 0x74, 0x24, 0x20, 0x57};
+AddChargeFn g_addChargeOriginal = nullptr;
+bool g_chargeHitReady = false;  // every part above resolved and both hooks are in
+
+// The damage block's flag that tells QueueHit the hit is filled already (it tests it at 0x44b674 before its fill).
+constexpr uint32_t DamageFilled = 2;
+using WeaponDamageFn = void (*)(Game*, Unit*, Unit*, uint8_t*, int32_t, uint8_t) noexcept;
+
+auto ChargeUpAddCharge(Game* game, Unit* unit, int32_t skillId, int32_t level, int32_t state, int32_t stat) noexcept
+	-> int64_t {
+	const ChargeHit* hit = t_chargeHit;
+	if (hit != nullptr && hit->owned && hit->game == game && hit->unit == unit &&
+	    reinterpret_cast<uint64_t>(_ReturnAddress()) == g_addReturn) {
+		return 1;  // the queue already added this hit's charges, or took them back
+	}
+	return g_addChargeOriginal(game, unit, skillId, level, state, stat);
+}
+
+// Why the charge-up hit can't install (null when it can).
+auto ChargeHitFault(const D2RL::PluginContext* context) noexcept -> const char* {
+	using sigscan::State;
+	if (g_queueHitOriginal == nullptr) {
+		return "hit queue hook off";
+	}
+	if (d2r::sig::AddCharge.state != State::Ok || d2r::sig::QueueHit.state != State::Ok ||
+	    d2r::sig::QueuedHit.state != State::Ok || d2r::sig::WeaponDamage.state != State::Ok) {
+		return "an engine entry did not resolve";
+	}
+	const uint64_t base = context->exeBase;
+	uint64_t body = 0, damage = 0, effects = 0;
+	if (sigscan::ScanUnique(base, ChargeUpBodyPattern, 0, &body) != 1 ||
+	    sigscan::ScanUnique(base, ProgressiveDamagePattern, 0, &damage) != 1 ||
+	    sigscan::ScanUnique(base, ProgressiveEffectsPattern, 0, &effects) != 1) {
+		return "signature";
+	}
+	const auto callTarget = [base](uint64_t at) noexcept {
+		int32_t rel = 0;
+		std::memcpy(&rel, reinterpret_cast<const void*>(base + at + 1), sizeof(rel));
+		return base + at + 5 + static_cast<int64_t>(rel);
+	};
+	if (callTarget(body + ChargeUpQueueCallAt) != d2r::sig::QueueHit.address ||
+	    callTarget(body + ChargeUpAddCallAt) != d2r::sig::AddCharge.address) {
+		return "srvdo 34 calls moved";
+	}
+	g_queueReturn = base + body + ChargeUpQueueCallAt + 5;
+	g_addReturn = base + body + ChargeUpAddCallAt + 5;
+	g_progressiveDamage = reinterpret_cast<ProgressiveFn>(base + damage);
+	g_progressiveEffects = reinterpret_cast<ProgressiveFn>(base + effects);
+	if (!context->InstallInlineHook(d2r::sig::AddCharge.rva, AddChargeEntry, sizeof(AddChargeEntry), ChargeUpAddCharge,
+	                                &g_addChargeOriginal)) {
+		return "AddCharge bytes differ";
+	}
+	return nullptr;
+}
 
 // PD2 srvdo 170 (ProjectDiablo.dll 0x103b2c60): a charge-up hit. Shared charges: a count of 3 on any progressive
-// state clears them all first; a hit then tops this skill up to the highest count + 1 (at most 3), fires
-// srvprgfunc[charges] at once and sends the charge packet. The hit itself is D2R's charge-up do function (srvdo 34,
-// whose AddCharge on a hit is the first charge); PD2 calls no hand-alternating 35.
-// shortcut: the hit is D2R's (to-hit without PD2's added progressive_tohit, a hit counted on the queued result
-// where PD2 skips results 0x8390 on monsters and takes back the charges if the applied hit misses), the prg function
-// fires after the hit is applied (PD2: just before), and PD2's in-build progressive bonuses (vanilla 0x922a0 /
-// 0x91e30, which D2R only runs inside its release) are not run.
-// Upgrade with a port of srvdo 34's hit if play shows the charge counts or damage off PD2's (docs/deviations.md).
+// state clears them all first. The hit is D2R's charge-up do function (srvdo 34); PD2 calls no hand-alternating 35.
+// With the hit hooks in (ChargeHit above), the queue does the rest as PD2 does. Without them, the old path: srvdo 34's
+// own AddCharge is the first charge, the count is then topped up to the shared count + 1, the prg function fires after
+// the hit is applied and the steal list goes on before the roll; a hit counts on the queued result alone.
+// shortcut: srvdo 34's to-hit is D2R's, without PD2's added progressive_tohit (stat 325).
 auto SrvDoChargeUp(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
 	using namespace d2r::rva;
 	const uint32_t dataFlag = d2r::DataFlag(game);
@@ -152,21 +255,25 @@ auto SrvDoChargeUp(Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 		SharedCharges(dataFlag, unit, true);
 		shared = 0;
 	}
-	const int32_t before = Charges(dataFlag, unit, skill);
 	const int32_t state = At<int16_t>(skill, SkAuraState), stat = At<int16_t>(skill, SkAuraStat1);
-	// PD2 adds the steal at the 2nd charge, before the hit's damage, so its leech counts on that hit. The hit isn't
-	// known yet here: the list goes on whenever a hit would pass 2, and a miss keeps it its 3 frames.
-	const bool steal = stat == ProgressiveSteal && before <= 1 && shared >= 1;
-	if (steal) {
+	const auto vanilla = VanillaSlot<SrvDoFn>(SrvDoTable, d2r::rva::SrvDoChargeUp);
+	if (g_chargeHitReady) {
+		ChargeHit hit {game, unit, skill, skillId, level, state, stat, shared, false};
+		ChargeHit* outer = std::exchange(t_chargeHit, &hit);
+		const int64_t ran = vanilla(game, unit, skillId, level);
+		t_chargeHit = outer;
+		return ran;
+	}
+	const int32_t before = Charges(dataFlag, unit, skill);
+	if (stat == ProgressiveSteal && before <= 1 && shared >= 1) {
 		AddStealList(game, unit, skill, skillId, level);
 	}
 	Unit* target = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(SkillTargetUnit)(game, unit);
-	const int64_t ran = VanillaSlot<SrvDoFn>(SrvDoTable, d2r::rva::SrvDoChargeUp)(game, unit, skillId, level);
+	const int64_t ran = vanilla(game, unit, skillId, level);
 	int32_t charges = Charges(dataFlag, unit, skill);
-	int32_t prg = 0, prgCalc = 0;
 	if (charges > before && state >= 0 && stat >= 0) {
 		g_chargeHits.fetch_add(1);
-		const auto addCharge = d2r::Engine<int64_t (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t) noexcept>(AddCharge);
+		const auto addCharge = d2r::Engine<AddChargeFn>(AddCharge);
 		while (charges <= shared && charges < 3) {
 			addCharge(game, unit, skillId, level, state, stat);
 			const int32_t now = Charges(dataFlag, unit, skill);
@@ -175,26 +282,83 @@ auto SrvDoChargeUp(Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 			}
 			charges = now;
 		}
-		const int32_t n = std::min(charges, 3);
-		prg = At<int16_t>(skill, SkSrvPrgFunc1 + (n - 1) * 2);
-		prgCalc = d2r::EvalCalc(game, unit, skill, SkPrgCalc1 + (n - 1) * 4, skillId, level);
-		const SrvDoFn fn = prg > 0 && prg < SrvDoSlots ? VanillaSlot<SrvDoFn>(SrvDoTable, prg) : nullptr;
-		if (fn != nullptr) {
-			fn(game, unit, skillId, level);
-		} else {
-			prg = 0;
-		}
-		// the packet's seed is the unit's next random number, the seed itself left as it was (PD2 and the release)
-		const uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
-		uint32_t next[2] = {seed[0], seed[1]};
-		d2r::RandomBelow(next, 1);
-		using PacketFn = void (*)(Unit*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept;
-		d2r::Engine<PacketFn>(SendChargePacket)(unit, target, skillId, level, static_cast<int32_t>(next[0]), 0, n);
+		FireCharge(game, unit, target, skill, skillId, level, charges);
 	}
 	return ran;
 }
 
-// The prg functions' charge (PD2 reads it with 0x1037ddf0 and runs only at 1-3) and the missile it picks.
+}  // namespace
+
+namespace pd2r::skills {
+
+// QueueHitHook's charge-up part: true when this queue call was srvdo 34's under SrvDoChargeUp and is handled here.
+// PD2 (0x103b2c60): a roll that counts (charge_hit.h) adds this skill's charges up to the shared count + 1, the steal
+// list at the 2nd; then vanilla 0x922a0, the fill, vanilla 0x91e30 on the first charge, and the queue. The filled hit
+// is tested again: if it still counts, the prg function fires and the packet goes, else the added charges are taken back
+// (the list dropped at 0; the timer AddCharge reset stays reset, as in PD2).
+auto ChargeUpQueueHit(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t srcDam, uint64_t returnAddress)
+	noexcept -> bool {
+	using namespace d2r::rva;
+	namespace ch = pd2::charge_hit;
+	ChargeHit* hit = t_chargeHit;
+	if (hit == nullptr || returnAddress != g_queueReturn || hit->game != game || hit->unit != unit ||
+	    target == nullptr || damage == nullptr) {
+		return false;
+	}
+	hit->owned = true;
+	const uint32_t dataFlag = d2r::DataFlag(game);
+	const uint16_t rolled = At<uint16_t>(damage, DamageResult);
+	int32_t charges = Charges(dataFlag, unit, hit->skill), added = 0;
+	if (ch::Counts(rolled) && hit->state >= 0 && hit->stat >= 0) {
+		const auto addCharge = d2r::Engine<AddChargeFn>(d2r::sig::AddCharge);
+		for (int32_t n = ch::ChargesToAdd(charges, hit->shared); n > 0; --n) {
+			addCharge(game, unit, hit->skillId, hit->level, hit->state, hit->stat);
+			const int32_t now = Charges(dataFlag, unit, hit->skill);
+			if (now <= charges) {
+				break;  // AddCharge made no list: stop rather than spin
+			}
+			charges = now;
+			++added;
+			if (hit->stat == ProgressiveSteal && charges == 2) {
+				AddStealList(game, unit, hit->skill, hit->skillId, hit->level);
+			}
+		}
+	}
+	// D2R's queue fills only a hit that landed (0x44b665); the same test gates the fill and the bonuses here
+	if ((rolled & ResultHit) != 0 && (rolled & ResultAvoided) == 0 && (At<uint32_t>(damage, DmgFlags) & DamageFilled) == 0) {
+		g_progressiveDamage(game, unit, damage);
+		d2r::Engine<WeaponDamageFn>(d2r::sig::WeaponDamage)(game, unit, target, damage, 0, srcDam);
+		*reinterpret_cast<uint32_t*>(damage + DmgFlags) |= DamageFilled;
+		if (ch::RunsProgressiveEffects(added, charges, hit->stat)) {
+			g_progressiveEffects(game, unit, damage);
+		}
+	}
+	g_queueHitOriginal(game, unit, target, damage, srcDam);
+	if (added == 0) {
+		return true;
+	}
+	const uint8_t* queued = d2r::Engine<const uint8_t* (*)(Unit*, Unit*) noexcept>(d2r::sig::QueuedHit)(unit, target);
+	if (queued != nullptr && ch::Counts(At<uint16_t>(queued, DamageResult))) {
+		g_chargeHits.fetch_add(1);
+		FireCharge(game, unit, target, hit->skill, hit->skillId, hit->level, charges);
+		return true;
+	}
+	void* list = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(unit, hit->state);
+	if (list != nullptr) {
+		const int32_t left = ch::TakeBack(ListStat(dataFlag, list, hit->stat), added);
+		if (left > 0) {
+			d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat)(dataFlag, list,
+			                                                                                      hit->stat, left, 0);
+		} else {
+			DropStateList(dataFlag, unit, hit->state);
+		}
+	}
+	return true;
+}
+
+}  // namespace pd2r::skills
+
+namespace {
 
 // The prg functions' charge (PD2 reads it with 0x1037ddf0 and runs only at 1-3) and the missile it picks.
 struct ChargeMissile {
@@ -455,6 +619,21 @@ auto CltPrgRing(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t 
 // (srvdo 102) skips the path one time in five.
 
 }  // namespace
+
+// The charge-up hit's hooks (ChargeHit): after InstallSmite, whose QueueHitHook carries the queue part. Off, the charge-ups
+// keep the old path (SrvDoChargeUp).
+auto InstallChargeHit(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	const char* fault = ChargeHitFault(context);
+	g_chargeHitReady = fault == nullptr;
+	const size_t used = std::strlen(report);
+	if (used < reportSize) {
+		std::snprintf(report + used, reportSize - used, "; charge-up hit%s%s%s", fault != nullptr ? " FAILED (" : "",
+		              fault != nullptr ? fault : "", fault != nullptr ? ")" : "");
+	}
+	return g_chargeHitReady;
+}
+
+PD2R_RULE(InstallChargeHit, 520)
 
 PD2R_SLOT(32, SrvDo, 184, static_cast<SrvDoFn>(SrvPrgSpread), "charge spread")
 PD2R_SLOT(33, SrvDo, 185, static_cast<SrvDoFn>(SrvPrgRing), "charge ring")

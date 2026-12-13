@@ -4,9 +4,12 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 ## Merge gate (owner side)
 
-- Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations/`): `table-diff` passes at its first step (#2551); they merge like any other PR once `table-diff` and `unit` are green.
-- Runners offline: run `tools/pd2_diff.py` locally and paste the report for the final commit.
-- Order: push, open the PR, then review (Opus) and game check in parallel, then fixes, then squash-merge.
+- Verify the two checks required by ruleset 27018002 on the final head of every PR to `next`. The docs-only shortcut
+  in `hosted-table-diff` verifies portability and fixtures, and `hosted-unit` runs in full. See [CI tiers](ci-tiers.md).
+- The owner switches ruleset 28514209 during the next `next` → `main` promotion. Keep the self-hosted runner service
+  running for manual and automatic releases. Any future service retirement requires explicit owner approval.
+- Use targeted local checks by default. Full local discovery is optional. In-game testing is a separate maintainer step.
+- Order: push, open the PR, then review (Opus) and game check in parallel, while CI runs, then fixes, then squash-merge.
 - After merge, delete the branch on the remote and locally.
 
 ## Worktrees and local tools
@@ -46,7 +49,8 @@ Fixed rules:
   A map check proves only: it opens from its item, its properties, the player's entry spot, the boss's spot.
 - Before queuing one, look for an earlier result: merged PRs, and the issue, its parent, sibling and gate issues.
   Drop a check (or issue) that is already proven or moot. A lane posts its result table on the issue it proves.
-- Stop only after 5 minutes with no progress; then unlock and open a `ready-for-human` issue with the steps left.
+- Stop after 5 minutes with no progress. Follow [slot closeout](game-slots.md#closeout-and-forward-refresh)
+  and open a `ready-for-human` issue with the steps left.
 - Tooltips and monster name plates are the owner's.
 - Report in words. Never commit, push or upload a screenshot, to any branch.
 
@@ -62,7 +66,8 @@ Fixed rules:
 - Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
 - Scratch scripts are named `l<issue>_*`; never run another lane's script.
 - Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
-- Agents finish their own CI waits before reporting, and every wait has a timeout. Stop any agent, watcher or
+- Lanes do not wait on CI: report once the PR is open and the targeted checks pass. Whoever merges reads CI on the final
+  head. Every wait has a timeout. Stop any agent, watcher or
   background shell as soon as its result is no longer needed (done, superseded or cut).
 
 ## Build pipelines and caches

@@ -1,6 +1,7 @@
 // Crushing blow, open wounds and deep wounds (IR3): PD2's hit events in place of D2R's.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
+#include "../../core-events/maps/native_area.h"
 
 namespace itemrules {
 
@@ -12,10 +13,9 @@ constexpr int32_t OverlayCrushingBlow = 147;  // PD2's 0x93
 
 std::atomic<uint32_t> g_blows {0};
 
-// PD2's divisor: 10 on a player or hireling; on a prime evil (monstats flag) 70 + 10 per missing life percent (1.13c's
-// D2Common #11027 is the life percent); 8 on others; a monster then adds its player count's life bonus / 50.
-// shortcut: PD2's divisor 30 for its own boss lists (0x10371290, built at run time) is not ported; those bosses
-// are PD2 content not in the merged data. Upgrade with them.
+// PD2's divisor: 10 on a player or hireling; on a prime evil (monstats flag) 30 when it is a map boss (installed
+// 0x10371300, PD2.gpr 0x10371290: PD2's six boss sets, native_area::IsMapBoss), else 70 + 10 per missing life percent
+// (1.13c's D2Common #11027 is the life percent); 8 on others; a monster then adds its player count's life bonus / 50.
 auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 	using namespace d2r::rva;
 	const int32_t type = At<int32_t>(target, UnitType);
@@ -34,9 +34,13 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 	double divisor = 8.0;
 	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(d2r::DataFlag(game), classId);
 	if (record != nullptr && (At<uint32_t>(record, MonFlags) & MonPrimeEvil) != 0) {
-		const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
-		const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
-		divisor = (100.0 - lifePercent) * 10.0 + 70.0;
+		if (native_area::IsMapBoss(classId)) {
+			divisor = 30.0;
+		} else {
+			const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
+			const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
+			divisor = (100.0 - lifePercent) * 10.0 + 70.0;
+		}
 	}
 	const int32_t players = std::max(Stat(target, StatPlayerCount), 1);
 	const int32_t bonus = players < 9 ? (players > 1 ? (players - 1) * 70 : 0) : (players - 2) * 50;  // D2Game 0xaf5f0 as PD2 patches it (#2025)

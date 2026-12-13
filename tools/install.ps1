@@ -185,6 +185,8 @@ if ($Data) {
                 py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
             }
             if ($LASTEXITCODE -ne 0) { throw "2.5D maps failed ($LASTEXITCODE)" }
+            # Under 150 GB free, prune the 2.5D cache in the background (#3032); its failure never fails the install
+            py -3 (Join-Path $Data "tools\prune_25d_cache.py") --auto --game $Game --toolkit $Toolkit
         }
     } finally {
         Pop-Location

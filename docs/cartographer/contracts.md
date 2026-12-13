@@ -35,7 +35,7 @@ None of it reads PD2 map items, affixes or recipes. PD2's map rows, code and hoo
 
 ## Id and file rules
 
-core-events sources live in `plugin/core-events/maps/` (map events and the Maps tab), `ubers/` (uber fights) and `generic/` (the cube part); `tools/tests/test_cartographer_base.py` checks the data base. Shared files (`merge/ids-*.tsv`, the committed `misc.txt`, `lvlmaze.txt`, `cartographer.txt`, `plugin/core-events/part_registry.cpp`, this file) change one PR at a time.
+core-events sources live in `plugin/core-events/maps/` (map events and the Maps tab), `ubers/` (uber fights) and `generic/` (the cube part); `tools/tests/test_cartographer_base.py` checks the data base. Shared files (`merge/ids-*.tsv`, the committed `misc.txt`, `lvlmaze.txt`, `cartographer.txt`, the toolkit part registrar, this file) change one PR at a time.
 
 - Appending new affix ids to `merge/ids-magic*.tsv` and `ids-rare*.tsv`: one PR at a time, always after the current maximum, so #948 and #949 cannot collide.
 - Uber-key recipes and uber tiers: recipe and tier behavior is core-rules and `generic/`; the uber-only access, rewards and fights that use them are `ubers/`.

@@ -1,0 +1,9 @@
+{
+ "thread_id": "01a25eea-cd9b-7b90-ab74-78f3bb547f5b",
+ "prompt": "Close-up concept sheet of the staff alone from the reference image, standing vertical, whole staff from the bronze ferrule at the butt to the top of the head in frame, front orthographic view, no hands, no character: a tall twisted shaft of blackened wood bound with oxidized aged bronze bands and bronze wire spirals; the head is an open bronze cage of curved claw-like prongs enclosing a fractured, cracked arcane crystal glowing unstable violet-white. Same design and colours as the reference, realistic weathered materials, flat plain light grey background, no text.",
+ "refs": [
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "93fd81ad62411e5ff8fddcffdc0a7bf8ebffc14b53b1eb3c0cceaa8e573c287a"
+}

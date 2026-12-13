@@ -16,7 +16,7 @@
 // Engine addresses are signatures: the three below are ours, the others are d2r::sig entries (resolved by d2r::Bind).
 // The part is installed only when every entry resolved. The 93847 addresses in the comments are for reference only.
 #include "shrine_rules.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "log.h"
 #include "pd2_engine.h"
@@ -239,7 +239,7 @@ auto ShrineCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(100, "shrines", Counted<InstallShrines, 1, 300>);
-CountersReg g_counters(100, ShrineCounters);
+parts::PartReg g_part(100, "shrines", parts::Counted<InstallShrines, 1, 300>);
+parts::CountersReg g_counters(100, ShrineCounters);
 
 }  // namespace

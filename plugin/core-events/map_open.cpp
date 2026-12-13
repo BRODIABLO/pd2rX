@@ -14,6 +14,7 @@
 #include "corruption_roll.h"
 #include "log.h"
 #include "maps/native_area.h"
+#include "maps/native_dungeon.h"
 #include "maps/native_stats.h"
 #include "maps/native_unique.h"
 #include "open_gate.h"
@@ -131,7 +132,8 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 		}
 	}
 	// A unique map's placeholders (#2364), a native map's boss swap, then its slot 5 extra boss (#2363)
-	if (native_unique::UniquePreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
+	if (native_dungeon::Preset(game, room, preset) ||
+	    native_unique::UniquePreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
 		return;
 	}
 	if (native_area::MapBossPreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {

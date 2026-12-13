@@ -1,6 +1,7 @@
-// Host checks for socket_stack.h (#2616): a stacked filler is never consumed before it is split, and every outcome keeps
-// cursor + rest + socket equal to the stack. The world below models D2R's put-back (the refused stack stays on the cursor)
-// and the deferred split, which a session change or disconnect may discard.
+// Host checks for socket_stack.h. A socket click on a held stack is refused before anything moves (D2R's click handler
+// asserts on a 0 from the insert, so the insert itself is never refused), a later game update splits the stack rest-first
+// (SplitOff, keep 1), and the next click inserts one. Every path keeps the stack's units: either one is socketed and the
+// other N-1 are with the owner, or nothing is socketed and all N are with the owner.
 #include "socket_stack.h"
 
 #include <cstdio>
@@ -17,81 +18,122 @@ void check(const char* name, bool ok) {
 	fail += ok ? 0 : 1;
 }
 
-// cursor: the original item (sameItem: still the packet's own unit); rest: the new inventory stack; socket: inserted.
+// What happens to the split job queued by the first click
+enum class Job {
+	Runs,        // the job runs and the player still holds the stack
+	Discarded,   // dropped before it runs (a session reset, a new game)
+	PlayerLeft,  // the job runs, but its player disconnected: no stack is found
+	NoRoom,      // the job runs and the rest cannot be made (a full inventory)
+	NoCut,       // the rest was made, the cursor stack could not be cut: the rest is taken back
+	NoUndo,      // as NoCut, but taking the rest back fails too
+};
+
+// One owner's units: on the cursor, in the inventory, in the target's sockets
 struct World {
-	int32_t stack, cursor, rest, socket;
-	bool sameItem;
-	Outcome outcome;
+	int32_t cursor = 0, inventory = 0, socket = 0;
+	int32_t classified = 0;  // what the handler saw on the first click
 };
 
-struct Faults {
-	bool discarded = false, fullInventory = false, cutFails = false, undoFails = false;
-};
-
-// One click on a socket with a stack held, then the deferred split, then a second click.
-auto Run(int32_t stack, Faults f) -> World {
-	World w {stack, stack, 0, 0, true, Outcome::NoRest};
-	if (!Refuses(w.cursor, true)) {
-		w.socket = w.cursor;  // a single goes in natively
-		w.cursor = 0;
-		return w;
-	}
-	// refused before the insert: nothing consumed, the put-back keeps the stack on the cursor
-	if (!f.discarded) {
-		w.outcome = SplitOff(
-		    w.cursor, 1,
-		    [&](int32_t left) {
-			    if (f.fullInventory) {
-				    return false;
-			    }
-			    w.rest = left;
-			    return true;
-		    },
-		    [&](int32_t quantity) {
-			    if (f.cutFails) {
-				    return false;
-			    }
-			    w.cursor = quantity;  // editItem keeps the handle: the same unit
-			    return true;
-		    },
-		    [&]() {
-			    if (!f.undoFails) {
-				    w.rest = 0;
-			    }
-		    });
-	}
-	if (w.cursor == 1) {  // the second click inserts the original single natively
-		w.socket = 1;
+// D2R's handler for one click: the classifier result (the hook's), then the insert only for SocketAccepted. The insert takes
+// the whole cursor unit, as D2R's does.
+void Click(World& w) {
+	const int32_t native = w.cursor > 0 ? SocketAccepted : 1;
+	w.classified = RefusesHeldStack(native, w.cursor > 0, w.cursor) ? SocketRefused : native;
+	if (w.classified == SocketAccepted) {
+		w.socket += w.cursor;
 		w.cursor = 0;
 	}
-	return w;
 }
 
-auto Kept(const World& w) -> bool {
-	return w.cursor + w.rest + w.socket >= w.stack;
+// The game update that runs the queued split (SplitStacks: the stack still held by that player, keep 1)
+void RunJob(World& w, Job job) {
+	if (job == Job::Discarded) {
+		return;
+	}
+	const int32_t held = job == Job::PlayerLeft ? 0 : w.cursor;
+	int32_t made = 0;
+	SplitOff(
+	    held, 1,
+	    [&](int32_t rest) {
+		    if (job == Job::NoRoom) {
+			    return false;
+		    }
+		    made = rest;
+		    w.inventory += rest;
+		    return true;
+	    },
+	    [&](int32_t keep) {
+		    if (job == Job::NoCut || job == Job::NoUndo) {
+			    return false;
+		    }
+		    w.cursor = keep;
+		    return true;
+	    },
+	    [&]() {
+		    if (job != Job::NoUndo) {
+			    w.inventory -= made;
+		    }
+	    });
+}
+
+auto Play(int32_t stack, Job job) -> World {
+	World w {.cursor = stack};
+	Click(w);
+	RunJob(w, job);
+	return w;
 }
 
 }  // namespace
 
 int main() {
-	check("a single goes straight in", !Refuses(1, true) && !Refuses(0, true));
-	check("a stack on the cursor is refused before the insert", Refuses(5, true));
-	check("a socketed child loaded from a save is never refused", !Refuses(5, false));
-	const World placed = Run(5, {});
-	check("split then second click: one in the socket, four in the inventory",
-	      placed.outcome == Outcome::Split && placed.socket == 1 && placed.rest == 4 && placed.cursor == 0);
-	check("the socketed single is the original cursor item", placed.sameItem);
-	const World discarded = Run(5, {.discarded = true});
-	check("discarded deferred work (session change, disconnect) leaves the stack whole on the cursor",
-	      discarded.cursor == 5 && discarded.rest == 0 && discarded.socket == 0);
-	const World full = Run(5, {.fullInventory = true});
-	check("a full inventory leaves the stack whole", full.outcome == Outcome::NoRest && full.cursor == 5 && full.rest == 0);
-	const World uncut = Run(5, {.cutFails = true});
-	check("a failed cut takes the rest back", uncut.outcome == Outcome::NoCut && uncut.cursor == 5 && uncut.rest == 0);
-	const World undo = Run(5, {.cutFails = true, .undoFails = true});
-	check("a failed undo keeps both, never fewer units", undo.cursor == 5 && undo.rest == 4);
-	const World two = Run(2, {});
-	check("a stack of two leaves a single rest", two.socket == 1 && two.rest == 1);
+	check("an accepted click of a held stack is refused", RefusesHeldStack(SocketAccepted, true, 2));
+	check("a single goes through D2R's path", !RefusesHeldStack(SocketAccepted, true, 1));
+	check("a source not on the cursor is never split", !RefusesHeldStack(SocketAccepted, false, 10));
+	check("a click the classifier already refused stays its own", !RefusesHeldStack(1, true, 10) && !RefusesHeldStack(4, true, 10));
+	check("the refusal is one of the classifier's own results", SocketRefused != SocketAccepted && SocketRefused >= 0 && SocketRefused <= 4);
+
+	for (const int32_t n : {2, 10}) {
+		const World first = Play(n, Job::Runs);
+		check(n == 2 ? "N=2: the first click inserts nothing" : "N=10: the first click inserts nothing",
+		      first.classified == SocketRefused && first.socket == 0);
+		check(n == 2 ? "N=2: the split leaves one on the cursor, one in the inventory"
+		             : "N=10: the split leaves one on the cursor, nine in the inventory",
+		      first.cursor == 1 && first.inventory == n - 1);
+		World second = first;
+		Click(second);
+		check(n == 2 ? "N=2: the second click inserts one through D2R" : "N=10: the second click inserts one through D2R",
+		      second.classified == SocketAccepted && second.socket == 1 && second.cursor == 0 && second.inventory == n - 1);
+
+		for (const Job job : {Job::Discarded, Job::PlayerLeft, Job::NoRoom, Job::NoCut}) {
+			const World w = Play(n, job);
+			check(n == 2 ? "N=2: a job that cannot split leaves all of the stack on the cursor"
+			             : "N=10: a job that cannot split leaves all of the stack on the cursor",
+			      w.socket == 0 && w.cursor == n && w.inventory == 0);
+			World retry = w;
+			Click(retry);
+			check(n == 2 ? "N=2: the next click is refused again, nothing inserted" : "N=10: the next click is refused again, nothing inserted",
+			      retry.socket == 0 && retry.cursor == n);
+		}
+		const World kept = Play(n, Job::NoUndo);
+		check(n == 2 ? "N=2: a failed undo keeps both stacks (never fewer units)" : "N=10: a failed undo keeps both stacks (never fewer units)",
+		      kept.socket == 0 && kept.cursor == n && kept.inventory == n - 1);
+
+		for (const Job job : {Job::Runs, Job::Discarded, Job::PlayerLeft, Job::NoRoom, Job::NoCut}) {
+			World w = Play(n, job);
+			Click(w);
+			const bool split = w.socket == 1 && w.cursor + w.inventory == n - 1;
+			const bool whole = w.socket == 0 && w.cursor + w.inventory == n;
+			check(n == 2 ? "N=2: one inserted and N-1 kept, or none inserted and N kept"
+			             : "N=10: one inserted and N-1 kept, or none inserted and N kept",
+			      split != whole);
+		}
+	}
+
+	const World single = Play(1, Job::Runs);
+	check("a single is inserted on the first click, no split", single.classified == SocketAccepted && single.socket == 1 &&
+	                                                                single.cursor == 0 && single.inventory == 0);
+
+	// SplitOff, also the stash deposit's split
 	int calls = 0;
 	check("no split of a single or a stack no longer held",
 	      SplitOff(1, 1, [&](int32_t) { return ++calls > 0; }, [&](int32_t) { return ++calls > 0; }, [&]() { ++calls; }) ==
@@ -99,12 +141,6 @@ int main() {
 	          SplitOff(0, 1, [&](int32_t) { return ++calls > 0; }, [&](int32_t) { return ++calls > 0; }, [&]() { ++calls; }) ==
 	              Outcome::NoRest &&
 	          calls == 0);
-	for (const World& w : {placed, discarded, full, uncut, undo, two}) {
-		check("cursor + rest + socket never fall below the stack", Kept(w));
-	}
-	for (const World& w : {placed, discarded, full, uncut, two}) {
-		check("cursor + rest + socket equal the stack", w.cursor + w.rest + w.socket == w.stack);
-	}
 	int32_t source = 9, rest = 0;
 	const auto made = [&](int32_t left) {
 		rest = left;
@@ -116,6 +152,12 @@ int main() {
 	};
 	check("keep 4 of 9: four stay on the source, five in the rest",
 	      SplitOff(9, 4, made, cut, [&]() { rest = 0; }) == Outcome::Split && source == 4 && rest == 5);
+	source = 9;
+	rest = 0;
+	check("a failed cut takes the rest back",
+	      SplitOff(9, 4, made, [&](int32_t) { return false; }, [&]() { rest = 0; }) == Outcome::NoCut && source == 9 && rest == 0);
+	check("a full inventory leaves the source whole",
+	      SplitOff(9, 4, [&](int32_t) { return false; }, cut, [&]() {}) == Outcome::NoRest && source == 9);
 	check("nothing to split when the source already fits",
 	      SplitOff(4, 4, [&](int32_t) { return ++calls > 0; }, [&](int32_t) { return ++calls > 0; }, [&]() { ++calls; }) ==
 	              Outcome::NoRest &&

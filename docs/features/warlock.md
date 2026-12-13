@@ -27,9 +27,13 @@ skill at a time. Balance targets and items were set in [#195](https://github.com
 
 ## Balance targets
 
-Each tree has one endgame build, measured against a PD2 reference build. Exactly one endgame build is top tier,
-bordering on overpowered; the other two sit mid-pack among PD2's classes. All picks are provisional: the owner has not
-played the Warlock yet, so each tree's work item opens with a play session that may change its pick, recorded here.
+The design targeted one endgame build per tree against a PD2 reference build. Chaos aimed for top tier and Demon
+and Eldritch aimed for mid-pack. On
+2026-12-10 the owner playtested and accepted the current Demon, Eldritch and Chaos balance for promotion to
+`next`. The sign-off was qualitative. The timed comparisons described below were not run.
+([Demon #2993](https://github.com/synpoox/pd2-resurrected/issues/2993),
+[Eldritch #2994](https://github.com/synpoox/pd2-resurrected/issues/2994),
+[Chaos #2995](https://github.com/synpoox/pd2-resurrected/issues/2995))
 
 | Tree | Endgame build | Reference build | Target |
 |---|---|---|---|
@@ -43,14 +47,14 @@ Hexes and Miasma stay as synergies or second builds with no target of their own.
 corruptions, high-end runewords and chase uniques from the shared drop pool, but no unique that drops from only one boss.
 Each work item writes its exact item list.
 
-**The test.** The reference build is played in the port itself (PD2's classes are complete and Exact from
+**Original benchmark plan.** The reference build would be played in the port itself (PD2's classes are complete and Exact from
 alpha 0.1.0), on the same spawned gear and in the same place, on a level 90+ character in Hell. Compared: kill time on a
 fixed Hell pack, kill time on one boss, and whether the build survives the pack. Mid-pack means a kill time within about
 ±20% of the reference's; top tier means at or faster than the Combustion Sorceress. [WL2](https://github.com/synpoox/pd2-resurrected/issues/234) may tune the ±20%.
 
 ## Warlock items
 
-The alpha adds no Warlock-only items. D2R's stay as they are (D2R-only content): the 15 grimoire bases, the uniques
+The alpha adds no Warlock-only items. It keeps D2R's item lineup: the 15 grimoire bases, the uniques
 Measured Wrath, Ars Dul'Mephistos, Ars Tor'Baalos and Ars Al'Diablolos, Horazon's Secrets, the runeword Vigilance on
 grimoires, the Warlock tree affixes and the Warlock skillers. What the alpha does is make PD2's per-class item rules reach
 the Warlock ([WL1](https://github.com/synpoox/pd2-resurrected/issues/233)): Hellfire Torch and Spirit Ward roll a class skill from classes 0-6 only (`randclassskill`), and
@@ -73,6 +77,7 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
   tree ones on daggers and grimoires as its other tree affixes, at ids 1042-1046 (the `+` lines in
   `merge/ids-magicprefix.tsv`).
 - PD2's grand-charm skillers also roll on the PvP charm (`lchp`); PvP is cut, so the Warlock's don't.
+- See [Item and mana changes](#item-and-mana-changes) for the adjustments made by the rebalance.
 
 ## Work items
 
@@ -87,3 +92,51 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 
 | Skill | Change | Why |
 |---|---|---|
+| Flame Wave | The two burn spawners use `flamewaveburn` instead of PD2's `meteorfire` | Restore D2R's burn ([#2986](https://github.com/synpoox/pd2-resurrected/issues/2986)) |
+| Cleave | Arc calculation uses `min(lvl+10,20)` | Reach the cap at level 10 and keep it at higher levels (#2986) |
+| Summon Goatman, Summon Tainted, Summon Defiler | Close unbalanced pet formulas (Goatman now also uses the synergy below) | Make all three formulas parse (#2986) |
+| Abyss | Cooldown 30 to 50 frames (1.2 to 2 seconds), matching the existing tooltip | Owner-approved delay (#2986) |
+| Sigil Lethargy | Slow is `-min(15 + level, 45)` (was a flat -50); defense cut stops at -60. Still not a curse. | PD2's Decrepify caps at -60 and slows bosses; a flat -50 on one point was too much ([#2988](https://github.com/synpoox/pd2-resurrected/issues/2988)) |
+| Sigil Rancor | Enrage chance 75% to 100% | PD2's Confuse value; removes the un-enraged quarter that hit harder |
+| Sigil Death | Normal-monster execute is `5 + hard points * 2/5` percent (5% at 1, 13% at 20; was a flat 13%); tooltip reads it. The champion, unique and superunique threshold is still 10% | Execute now scales with investment |
+| Sigil Death Explosion | 70-120% of the victim's life to 5-10% | PD2's Corpse Explosion values |
+| Blood Oath | Redirect `calc1` = `min(blvl,20)`: 1% per hard point, cap 20 | Hard points buy the redirect (#2987) |
+| Engorge | Life steal `Param11` 15 to 10, `min(ln21,50)` | Capped like PD2's Life Tap (#2987) |
+| Consume | Life `par3 + blvl` | Hard points buy the life (#2987) |
+| Bind Demon | Affix gates `calc2-5` read `blvl`; tooltip too | Champion and unique tiers by hard points (#2987) |
+| Bind Demon targets | Ship `monpet.txt` with PD2-only demon rows using D2R's stock values as templates ([#3013](https://github.com/synpoox/pd2-resurrected/issues/3013), [#3022](https://github.com/synpoox/pd2-resurrected/issues/3022)). The shipped table omits 54 candidate rows, so Bind Demon cannot bind them: the 22 stock superuniques, 17 boss rows (`boss=1`), 3 boss-fight summons and 12 event spawns (Baal's Minion waves, Void beasts, treasure fallen, Bitter Depths event pack). Boss-pack ordinary demons stay bindable. Removing a row may also stop Consume on that monster (unverified); the owner accepted that possible loss | Owner rule: no event, boss or boss-fight binds ([#2992](https://github.com/synpoox/pd2-resurrected/issues/2992)) |
+| Hex Siphon | Enemy damage `-(10 + blvl)` | Hard points buy the debuff, reaching -30% at 20 (#2987) |
+| Mirrored Blades | Blade count `calc5` reads `blvl` | Count on hard points (#2987) |
+| Summon Defiler, Blood Boil | `localdelay` 25 | Cooldowns (#2987) |
+| Summon Goatman | Own damage `Param5/6` 10/10 to 15/15; new synergy +12% per hard point of Summon Tainted and Summon Defiler (a literal 12 in the formula: calc codes read Param1-8 only, all in use); `localdelay` 25; duplicate pierce stat removed | Endgame pet (#2990) |
+| Summon Tainted | `localdelay` 25 | Cooldown (#2990) |
+| Tainted Fire Ball | Synergy `Param8` 20 to 8, sources Blood Boil and Summon Goatman | Flatter damage (#2990). Level brackets lowered (owner-approved as written): `EMinLev4/5` 48/50 to 38/36, `EMaxLev4/5` 50/55 to 40/38 |
+| Blood Oath | Demon life `Param5/6` 50/35 to 25/15; resist `Param8` 79 to 50 | PD2 pet size (#2990) |
+
+## Item and mana changes
+
+The grimoire bases and their automagic affixes use group 328. This avoids the collision with the movement penalty in
+group 306 ([#2986](https://github.com/synpoox/pd2-resurrected/issues/2986)).
+The other item and mana changes are from [#2991](https://github.com/synpoox/pd2-resurrected/issues/2991).
+
+- `charstats.txt` Warlock `ManaPerLevel` 6 to 9 (D10).
+- `armor.txt`: exceptional and elite grimoires (wa6-waf) get 3 sockets, as the Necromancer's heads do (I3, D6).
+- Dreadfang gains melee splash (`splash`, as PD2's melee uniques) (I4).
+- Ars Al'Diablolos Apocalypse +3-5 to +1-3 (I5, D7).
+- Horazon's Splendor: full-set Enchant oskill 30 to 18, and the two-piece fire pierce on Horazon's Secrets 25 to 15 (I6, D7).
+- The four Warlock charge suffixes that list `head` (Miasma Bolt, Lethargy, Rancor, Apocalypse) also roll on `grim` (I7).
+- Chaos and Demon tree prefixes (the eight Warlock grimoire-and-knife rows without `tkni`) exclude throwing knives (`tkni`) as Eldritch's do (I8).
+
+## Proposals omitted from the promotion
+
+- The owner kept the existing Hex Bane and Eldritch Blast damage, synergy values and sources. Hex Siphon's per-kill
+  bonus still scales with Engorge. The proposed base-damage rescaling and related synergy tooltip edits were also
+  dropped. ([#2989 owner decision](https://github.com/synpoox/pd2-resurrected/issues/2989#issuecomment-7470656276))
+- Psychic Ward keeps its original cooldown and stun values, Blade Warp keeps its flat 0.8-second cooldown, and the
+  Blood Boil radius tooltip was left as it was. The additional damage levers for Echoing Strike and Mirrored Blades
+  stayed out of the accepted balance.
+- The epic adds no Blade Warp or Apocalypse engine rule and no additional fire or Miasma damage tuning. The grimoire
+  skill-roll list and damage tally command were outside the promotion scope.
+
+The [historical proposal](../research/warlock/rebalance-proposal.md) records the original design and benchmarks.
+The [mechanics notes](../research/warlock/mechanics.md#runtime-checks-2985) record what the earlier checks observed.

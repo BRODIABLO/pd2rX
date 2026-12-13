@@ -4,14 +4,10 @@ files/data/local/lng/strings/ui.json :: @blizzard\.
 files/data/local/lng/strings-legacy/ui.json :: @blizzard\.
 files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.sprite :: \[email\]|@
 files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.sprite :: \[email\]|@
-files/data/global/monsters/$4/tr/$4trlita1hth.dcc :: \[email\]|@
-files/data/global/monsters/$4/tr/$4trlits2hth.dcc :: \[email\]|@
-files/data/global/monsters/$7/s1/$7s1litnuhth.dcc :: \[email\]|@
-files/data/global/monsters/$7/s1/$7s1lits3hth.dcc :: \[email\]|@
-files/data/global/monsters/$7/tr/$7trlita2hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlita1hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlita2hth.dcc :: \[email\]|@
-files/data/global/monsters/!3/tr/!3trlitghhth.dcc :: \[email\]|@
+files/data/global/monsters/*.dcc :: \[email\]|@
+files/data/hd/character/enemy/lucion/Lucion_nrm.texture :: \[email\]|@
+files/data/hd/character/enemy/lucion/animation/combined.animations :: \[email\]|@
+files/data/hd/character/enemy/lucion/torso_lod1.model :: \[email\]|@
 docs/pd2/data-inventory.md :: \[ip-address\]|\d+\.\d+\.\d+\.\d+
 files/data/hd/global/sfx/pd2/zhar/zhar_death1.flac :: \[email\]|@
 # Compressed image bytes in these 130x130 skill icons; neither PNG has text metadata.
@@ -29,3 +25,54 @@ tools/tests/test_pipeline.py :: ^[QZ]:[\\/]
 files/data/hd/global/ui/automap/default15/tiles.sprite :: \[email\]|@
 # The owner's roadmap artwork (#2982): window-sized PNGs by design, drawn art and not game screenshots. Screenshot check only.
 docs/roadmap-art/*.png :: screenshot
+art/monsters/iskatu/iskatu.blend :: \[email\]|@
+files/data/hd/character/enemy/pd2r_iskatu/torso_lod0.model :: \[email\]|@
+art/monsters/leoric/leoric.blend :: \[email\]|@
+art/monsters/lucion/lucion.blend :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod2.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod3.model :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/torso_lod4.model :: \[email\]|@
+art/monsters/zhar/zhar.blend :: \[email\]|@
+art/monsters/zhar/ref/pose_s1.webp :: \[email\]|@
+files/data/hd/character/enemy/zhar/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s0_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s0_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s1_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s1_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s2_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/zhar/glow_s2_lod1.model :: \[email\]|@
+# This exact byte run is an artifact of deflating the stock JSON (#3244).
+tools/reference/stock.json.gz :: J@Ho\.U2
+# Warlord of Blood (#3263) authored maps and concept sheets, plus accidental binary byte matches.
+art/monsters/warlord_of_blood/parts/*/*.png :: ^screenshot$|@
+art/monsters/warlord_of_blood/ref/*.png :: ^screenshot$|@
+art/monsters/warlord_of_blood/warlord_of_blood.blend :: @
+files/data/hd/character/enemy/warlord_of_blood/animation/combined.animations :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod0.model :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod1.model :: @
+files/data/hd/character/enemy/warlord_of_blood/torso_lod2.model :: @
+# Rathma (#3264) mesh bytes match the email pattern at LODs 0 and 1.
+files/data/hd/character/enemy/rathmabone/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod1.model :: \[email\]|@
+# Cistern Bloater (#3266), six binary runs in animation and mesh data.
+files/data/hd/character/enemy/pd2r_cistern_bloater/animation/combined.animations :: @5\.-1
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod0.model :: @P\.O|@m\.0
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod1.model :: @I0IKI\.I|@m\.0
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod2.model :: @m\.0
+# Na-Krul (#3265), email-like runs in binary mesh indices.
+files/data/hd/character/enemy/nakrul/torso_lod0.model :: @92959\.9A|@FGFIF\.FM|@M8M\.MEM|@Z\.Z|@j\.j|@j0j\.jA
+files/data/hd/character/enemy/nakrul/torso_lod1.model :: @0Q\.J0|@0M\.F0|@838\.8H
+
+# #3267. Authored PBR textures and approved concept. Binary bytes resemble addresses.
+art/monsters/writhing_deceiver/maps/*/normal.png :: ^screenshot$|@
+art/monsters/writhing_deceiver/maps/r2/*/*.png :: ^screenshot$|@
+art/monsters/writhing_deceiver/ref/B.png :: ^screenshot$
+art/monsters/writhing_deceiver/master.blend :: @
+files/data/hd/character/enemy/writhing_deceiver/torso_lod0.model :: @

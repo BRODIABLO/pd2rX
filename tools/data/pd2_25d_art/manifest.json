@@ -9819,18 +9819,6 @@
     448
    ]
   },
-  "0d4ab44a0aca7ae193d15864c9360a3b864b52115d368e753f4f89ae924cae51": {
-   "art": "bc0829b1771c888dc6b4f0cc5ed435bb48dc4e91bff9c3ac48fc3f393851347e",
-   "maps": [
-    "shadowsofwestmarchv1",
-    "shadowsofwestmarchv3"
-   ],
-   "provenance": "3ea92db8661c6a096b627eb00538e4e55f3241af8115fd34c75ee7851f2a3bab",
-   "size": [
-    92,
-    56
-   ]
-  },
   "0d4daf6304bfdb1db3da5696c963490f067a2a528453906c3288145564fd8946": {
    "art": "ef8220a4805a86c167c4f1f9d7104684eacae806d3d333a1cb134bb96f40f4a9",
    "maps": [
@@ -25683,6 +25671,18 @@
    "size": [
     292,
     896
+   ]
+  },
+  "24b0ee7f79c65f99d13aa19b864884399592fdc982eea1c36d05d1c5e92a0cdc": {
+   "art": "48a81a1ae872158ac60bc63ee783ee47e262714095b694f948ec36807bc3b2c1",
+   "maps": [
+    "shadowsofwestmarchv1",
+    "shadowsofwestmarchv3"
+   ],
+   "provenance": "d528164ca3e9f40d4e5ed4b0d32eb9052b166b584b473540430c5a2c74f7d903",
+   "size": [
+    640,
+    316
    ]
   },
   "24b2d16a612072348af107dfd9ca30ae7414481e77681f53478e75f0cd57a32c": {
@@ -56663,6 +56663,18 @@
     316
    ]
   },
+  "51f47511043c13f5b11f3fb293eaf38df89677f55f49fbc682977b9b5653988f": {
+   "art": "0c0223fca276ea7ae9f10cb087313a5a90f0d4c0e3608206590928c8ce6cc40b",
+   "maps": [
+    "shadowsofwestmarchv1",
+    "shadowsofwestmarchv3"
+   ],
+   "provenance": "d528164ca3e9f40d4e5ed4b0d32eb9052b166b584b473540430c5a2c74f7d903",
+   "size": [
+    640,
+    316
+   ]
+  },
   "51f67fcfbd9a33e535b494d8883ebcf3fe73f56f7fe49799551c6bf7c945f71e": {
    "art": "0e5b3febd8b9227dc313200f60247092388fd4b1bf5468b929175c4ad622bb98",
    "maps": [
@@ -73779,18 +73791,6 @@
    "size": [
     640,
     316
-   ]
-  },
-  "6aaeab71fc1a6a6872c2d4189f5e3dff48c1cac471a0289d028cb9263621919a": {
-   "art": "36ee7fa38e87fab5daa941b01b3bb86c73a525f385b45b008417f796179c7a6d",
-   "maps": [
-    "shadowsofwestmarchv1",
-    "shadowsofwestmarchv3"
-   ],
-   "provenance": "3ea92db8661c6a096b627eb00538e4e55f3241af8115fd34c75ee7851f2a3bab",
-   "size": [
-    376,
-    200
    ]
   },
   "6ab45addeb54af7eabedd04e44ead547c5ee846c73d9720b82d6ea5fa5caf4df": {

@@ -237,7 +237,7 @@ void WarlordAiCounters(char* out, size_t size) noexcept {
 	              g_thinks.load(), g_phases.load(), g_blinks.load(), g_returns.load(), g_combat.load());
 }
 
-PartReg r285(285, "warlordai", InstallWarlordAiPart);
-CountersReg c285(285, WarlordAiCounters);
+parts::PartReg r285(285, "warlordai", InstallWarlordAiPart);
+parts::CountersReg c285(285, WarlordAiCounters);
 
 }  // namespace

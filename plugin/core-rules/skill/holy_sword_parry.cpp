@@ -28,6 +28,8 @@
 #include <mutex>
 #include <span>
 
+#include <intrin.h>
+
 using namespace pd2r::skills;
 
 namespace {
@@ -184,10 +186,12 @@ namespace pd2r::skills {
 
 QueueHitFn g_queueHitOriginal = nullptr;
 
-// D2R's hit queue (inline hook): Smite's hit gets its crushing-blow roll when it landed (D2R's own test there).
-
-// D2R's hit queue (inline hook): Smite's hit gets its crushing-blow roll when it landed (D2R's own test there).
+// D2R's hit queue (inline hook): Smite's hit gets its crushing-blow roll when it landed (D2R's own test there), and
+// the Assassin charge-up hit (srvdo 34's queue under PD2's srvdo 170) is decided there (charge_up.cpp).
 void QueueHitHook(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t flag) noexcept {
+	if (ChargeUpQueueHit(game, unit, target, damage, flag, reinterpret_cast<uint64_t>(_ReturnAddress()))) {
+		return;
+	}
 	if (t_smiteLevel > 0 && game != nullptr && unit != nullptr && target != nullptr && damage != nullptr) {
 		const uint16_t result = At<uint16_t>(damage, d2r::rva::DamageResult);
 		if ((result & d2r::rva::ResultHit) != 0 && (result & d2r::rva::ResultAvoided) == 0) {

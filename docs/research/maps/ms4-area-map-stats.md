@@ -197,9 +197,9 @@ Sewer Bosses stood at the preset. The Library map can't show it: its DS1's boss 
 **The roll.** `0x103799d0`, PD2's odds-only TC rolls on a monster's death, calls `0x10381510(game, unit)` when the unit's
 level passes the map-area test `0x1037c510` and `0x10375ee0` hits TC 1020 `Unique Map Monsters` (Unique 4218, Set 10:
 1 in 42180), or TC 1021 `Unique Map MapBoss` (Unique 2250) when one of the death record's `+0x20`, `+0x28`, `+0x30` or
-`+0x38` is set. `0x103760a0` fills those from four monster id sets, the same ids as four of slot 5's sets:
-`0x105deb54` (= `0x105de938`), `0x105dea4c` (= `0x105de7d4`), `0x105debcc` (= `0x105de9c8`) and `0x105debdc`
-(= `0x105de9d8`). The mult (`+0x50`) is 2 when the monster has `map_glob_skirmish_mode` (PD2 493) and is no map boss
+`+0x38` is set. `0x103760a0` fills those from four monster ID sets. The
+[Essence audit](../../pd2/map-system-dll.md#pure-demonic-essence-and-outer-void-rewards) lists their
+exact membership from the DLL initializers. The mult (`+0x50`) is 2 when the monster has `map_glob_skirmish_mode` (PD2 493) and is no map boss
 (`+0x48`, which also counts `0x105debb4` and `0x105dea84`, slot 5's other two sets), else 1.
 
 **The drop.** `0x10381510` takes `0x1036f320(unit) & 7` (the unit's seed), then for each value: the map's base code from

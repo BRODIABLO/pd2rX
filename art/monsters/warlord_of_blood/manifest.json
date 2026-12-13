@@ -1,0 +1,318 @@
+{
+ "monster": "WarlordOfBlood",
+ "unit": "warlord_of_blood",
+ "token": "0N",
+ "donor": "ancientbarb3",
+ "toolkit": {
+  "commit": "1d5a6a644bd3a5fdcf3d38167e74d6e7bd7e299a",
+  "dirty": false
+ },
+ "blender": "4.5.17 LTS",
+ "inputs": {
+  "monster.json": "196f55ca346ad586dbb53853c4739339f609bdd6621ac8e49172c28c3eeb1b56",
+  "warlord_of_blood.blend": "9c843c71bd13be6b9153fe10b43f005e6d137a0e1561932649d509347dff1335",
+  "parts/front/gilt.png": "1d5805f940e186f02b80dd54adbc88eee0f8101cae5a788672699934293384cd",
+  "parts/front/giltorm.png": "438947eb3679ddc71a8edd5e2cc2cc4df630fe7a1926fff4928d89ebc8885019",
+  "parts/front/metal.png": "946821495d99398081e0b2cb803067ce194e9f86fe63adeda3590be327906b6b",
+  "parts/front/normal.png": "19bd70dceb504cc6e1471de85b596df743b0bb5c83e69833ec154d1c03d9decc",
+  "parts/front/roughness.png": "2af32c5cf144add18680bef6bea8b808b906b46db5d1c33089156ae95cf40599",
+  "parts/hands/gilt.png": "0ee88adc9f822e8490633f3d2e68c42292e1a881b48f75f45bfca04b98444755",
+  "parts/hands/giltorm.png": "9afa15e35835b65518c58744ddc613e05ec0882cbd32f362d732d49bea0b4895",
+  "parts/hands/metal.png": "b8a683cabb69075c43d8a93957123e2638feec03f35d1c40261cb8417c78ed98",
+  "parts/hands/plate_normal.png": "eeab41764958cd055d7b2246e3e0346ae7319f1d07ddb10e6fdb01484b8b3d4b",
+  "parts/hands/roughness.png": "1f23773c25690600512b23c29d64882d7eb230aaa9ef8ea2d01be20f2a6533cc",
+  "parts/head/gilt.png": "26e16de3ab6740d8066ff95afa4363d1fbe1d538f61d25e4961ab6f99dafbb6d",
+  "parts/head/giltorm.png": "69a61d1517f9f1ac944b9f681c16e870c33a4335c36e953cb847b487b2a94a33",
+  "parts/head/metal.png": "95d699b5f80ffc916c7cf635d4408294109e1ed90cafb1cd8cb7e664201ee3e7",
+  "parts/head/normal.png": "bb457e8ee593a11ffeeac468e8c446254f0d36c4a0174ab811e8f73e09d183e1",
+  "parts/head/roughness.png": "4448be06543f54d3f5575d87fb3df274e9537826bdf42e295851eba9b596bdfb",
+  "parts/shield/gilt.png": "97df5470e9f54d0d01faa39fd24d4954f7552eb8f0c55499c4f8af8fcb87789c",
+  "parts/shield/giltorm.png": "18cece3b978a25a3bc1986b41645e3700fa847adfa975fdf006d96eb949e5b5b",
+  "parts/shield/metal.png": "136eb0f5abdc6845cbc61e006ba9f5bbd0a64b0316ab029e94bca81c071a0243",
+  "parts/shield/normal.png": "7d1c1468ecbfae7baade86eaddab2704c26e4fcc0f00474cef1439488368dd4f",
+  "parts/shield/roughness.png": "d9d6c189179ec85d29d1588ce09781063c254289f4afd025d99ec873665444f6",
+  "parts/sword/gilt.png": "c2a2d21d3956522f7091d0e473a49c1d9340983cfbfbcc104e7a3a4f585ff053",
+  "parts/sword/giltorm.png": "c7df8ae494306d2918acb1da0c164a5b6463aa0274313709d40ca9c2aa71df2f",
+  "parts/sword/metal.png": "6661590ee67c38a01fb7999123f33f0cfa5e505176d81a47bf5fcdbca61a18e8",
+  "parts/sword/normal.png": "6141ddf3622d594fc1d15931b275c93901acdca37b1d5e8f370bd3476da895d5",
+  "parts/sword/roughness.png": "2b5c21f21c3837d57bac8c98d2a81c5ebf6b9aa806bd28d522a60f60a2675196"
+ },
+ "outputs": [
+  {
+   "path": "hd/character/enemy/warlord_of_blood/animation/combined.animations",
+   "root": "overlay",
+   "bytes": 1015456,
+   "sha256": "c3f37542248cf7ac649cbbf1fd12eb14d3645327b75f01d89fd5ca1da1a30540"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/skeleton/WarlordOfBlood.skeleton",
+   "root": "overlay",
+   "bytes": 455808,
+   "sha256": "e3b579e1ed7cc5ef18cccc16e5215da4e789e7dcf357282564c759f3ad6a509b"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/torso_lod0.model",
+   "root": "overlay",
+   "bytes": 1995168,
+   "sha256": "6fc648537a9243017a2a27b1cff99f6463e389420332466dc71a230c8f859a72"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/torso_lod1.model",
+   "root": "overlay",
+   "bytes": 1185540,
+   "sha256": "091edf3bcc4cfa32c2453b92ea4c4374db1b72d8d16ab518fb8c0fc1192b07d8"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/torso_lod2.model",
+   "root": "overlay",
+   "bytes": 753912,
+   "sha256": "d9649b9d414fc168cebf6eb672bd07f88dd6e0d969a06775b0e2242cbb011f79"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/torso_lod3.model",
+   "root": "overlay",
+   "bytes": 526492,
+   "sha256": "5de111e748a61cb53e32c556fb63285a7b7b40242fe47c67faf5ad6556ad5e68"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/torso_lod4.model",
+   "root": "overlay",
+   "bytes": 415140,
+   "sha256": "c6b4640c7c326172752e2e53ba890c75a6a3906a03c0c76c367c62b2d0cff5ec"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "eb403c9c1c7cafac0d9f00e4a730002b0dab0b68b8a2de6c8406215badbdf489"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "9f95bb3afb6da45ae8c9da4fde18485d3c6636141a8d46282424c7a2a69b7c56"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "b0dbb3bb9c1bb2d59c8cb685ddb94edca4f24716a74c98af00c4107e436dd291"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s1_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "7c22c9d70f899a66cb157c5a1f647cb9f418bf5568e27958813c09938f74f702"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s1_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s1_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "e39bfe5c3e7c95a9899bcaa6d869a9e22fc91ba5dd6b8d73cf4731c7db3fc46a"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s1_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "f9089a4886977f12ef69cd24b37879c7dd34ff9e4115a65962eb1d94428d768c"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s2_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "bb23c5260aa19743fe9f975ed69afa644ee675c7d3b4eb1b3630dee42ac2b0ea"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s2_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s2_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "ee455bcd525e6a2addcb67c108971831824f32a5705878a354d91abf92e80a79"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s2_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "b121afe913dc03bd8df05392fa24193a1f40eac66b493f537bd94be68a736f30"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s3_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "ec9c074fd4cded406642bf1d1d99f08a50fe8547d0099a75bd497e7fe148214f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s3_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s3_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "81cc78314542fdcb554841c3f94eabfdc04ee3f3151571a984ed2d2a2e92cf6f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s3_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "5e866172fb6c025d7a8c5fa58aa479357b6c4c5ca950b3385703b8359987747d"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s4_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "16f0befcc94fc951206c9f1c594bb1ee576d8bcfde8fb372f9d0266a3ee8a21b"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s4_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s4_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "fd844c865ce05b7f847293f4a02049e7b485b8f68eeadb576deb1dcdb88d19a8"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_s4_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "b2b9511089f14861fd1311cfcd3c30c979b0850dfa8d676fe52be471b2a66f55"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood/WarlordOfBlood_state_machine.json",
+   "root": "overlay",
+   "bytes": 69713,
+   "sha256": "9041f1323556449b57f13664ff001795c6e2140a3452fac64a232ec246410352"
+  },
+  {
+   "path": "hd/character/enemy/warlord_of_blood.json",
+   "root": "overlay",
+   "bytes": 4942,
+   "sha256": "9e8794bc9b02478408c66809dfedb24bb8ce33fd34956aacb7c2b06c3475c7da"
+  },
+  {
+   "path": "global/monsters/0n/cof/0na1hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "e3be9d195ded9fe647289332c040371f3172a4c9a0bbd217037de338d296e43d"
+  },
+  {
+   "path": "global/monsters/0n/cof/0nddhth.cof",
+   "root": "data",
+   "bytes": 46,
+   "sha256": "706496b7bcc9cf711e73233fa8eccf33e0b26172a9e7bbc8ea21d2f3bdd5d050"
+  },
+  {
+   "path": "global/monsters/0n/cof/0ndthth.cof",
+   "root": "data",
+   "bytes": 208,
+   "sha256": "dea88a9494ae68751021916e9ca8357744bb24ad96992671567ab85f04e1420c"
+  },
+  {
+   "path": "global/monsters/0n/cof/0nghhth.cof",
+   "root": "data",
+   "bytes": 91,
+   "sha256": "17f8ad653e71f7dda662218b2e5a8bf477a96301d27d261f908f3949047e485f"
+  },
+  {
+   "path": "global/monsters/0n/cof/0nnuhth.cof",
+   "root": "data",
+   "bytes": 109,
+   "sha256": "73fb1f95e946cc797716913b2754d48c4b9788bebf4b9328c91380f9f64b433e"
+  },
+  {
+   "path": "global/monsters/0n/cof/0ns1hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "e08e688458ba90847a6249f9125eebbb93587d260f3913281b9fbf08b232e42c"
+  },
+  {
+   "path": "global/monsters/0n/cof/0ns2hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "27b6702ebfe803a7dbcffb24c864afd09aca487cf4a3b10c572c52e3841b1923"
+  },
+  {
+   "path": "global/monsters/0n/cof/0nwlhth.cof",
+   "root": "data",
+   "bytes": 109,
+   "sha256": "7ad382533beb11b8d7b59c9a189e2c896a08f21d850e00142f0d50dd79809397"
+  },
+  {
+   "path": "global/monsters/0n/cof/palshift.dat",
+   "root": "data",
+   "bytes": 2048,
+   "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlita1hth.dcc",
+   "root": "data",
+   "bytes": 173839,
+   "sha256": "ac9fae0715889a872dbbe8ed7cb46131d8ff3cb6f327fab1cabcac9cae1daa88"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlitddhth.dcc",
+   "root": "data",
+   "bytes": 11566,
+   "sha256": "55ea32656f2759ee119e88c0b9404a96240a2af4a9a12837b67123522dbfe752"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlitdthth.dcc",
+   "root": "data",
+   "bytes": 215749,
+   "sha256": "d6f68702a8e3c83b0928333f08967de958e4f586b1e7b6d1e9d1d0ee99a76763"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlitghhth.dcc",
+   "root": "data",
+   "bytes": 61582,
+   "sha256": "865f85cffcc7c4d8b3898d9e74c39e8a25a8761c9d22721ed9fb621dcd2cb794"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlitnuhth.dcc",
+   "root": "data",
+   "bytes": 76480,
+   "sha256": "142db386add7d1a6b9b64cc1e4063464fc94d2426a0812e2e8ac342ca5a1949c"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlits1hth.dcc",
+   "root": "data",
+   "bytes": 163819,
+   "sha256": "2e513eae7d4f5b636a2cec5d51f1c97e4af15f84457499b60b49b2f1aec2dd6c"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlits2hth.dcc",
+   "root": "data",
+   "bytes": 168735,
+   "sha256": "9248647efee2ed1c0f47aecc00569327333df2fd5cf617ed617c5c8fdd6553c1"
+  },
+  {
+   "path": "global/monsters/0n/tr/0ntrlitwlhth.dcc",
+   "root": "data",
+   "bytes": 91550,
+   "sha256": "c4cb6d277959ad7b2a16c12193e390601fb4406fa0d9ac5f01fdeb8ee9311e5a"
+  }
+ ]
+}

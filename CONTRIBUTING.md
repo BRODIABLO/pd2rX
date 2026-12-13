@@ -60,26 +60,28 @@ py -3 <toolkit>/release/companions.py install --game DIR
 
 `<toolkit>` is the toolkit checkout. Run `modkit` and the last command with it on `PYTHONPATH`. `companions.py fetch` downloads the pinned companion plugins in `companions/manifest.json` (SHA-256 checked, never committed); `install` is `modkit install` plus the companions, plugin settings (`companions/config/`) and the vanilla tables the loot filter needs. The data is already committed, so no extract or merge runs per build. Only maintainers bump the toolkit pin.
 
-Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
+Before you push, run the tool tests that cover your change (no PD2 data needed); docs-only changes need none unless a test reads the changed file. The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
 py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
-py -3 -m unittest discover -s tools/tests
+py -3 -m unittest discover -s tools/tests -p "test_<area>*.py"
 ```
+
+The full suite (drop `-p`) is optional and never required to open a PR; CI runs it on the PR.
 
 ## Docs
 
-Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not the deviation list `docs/deviations/`) get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design; a maintainer merges them.
+Edit the Markdown and open a PR. On a verified docs-only PR, `hosted-table-diff` checks portability and the reference fixtures and `hosted-unit` runs in full. Changes to the deviation list run full parity and stock validation.
 
 ## Data tables
 
-Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in its section of [docs/deviations/](docs/deviations/README.md), which is the table-diff gate's input. Check your change with the tool tests and, for a work item's scope, paste the output into the PR:
+Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in its section of [docs/deviations/](docs/deviations/README.md), which is the table-diff gate's input. Check your change with the tool tests that cover it and, for a work item's scope, paste the output of this diff into the PR:
 
 ```bash
 py -3 tools/pd2_diff.py --scope P2
 ```
 
-The gate needs a PD2 install (`pd2-baseline.json`), which most contributors do not have: say so in the PR and a maintainer runs it.
+Hosted parity and stock validation use committed reference fixtures and run without a PD2 or D2R install. Run the hosted parity scope locally with `py -3 tools/pd2_diff.py --scope alpha` and stock validation with `py -3 tools/pd2_validate.py`.
 
 ## Art
 
@@ -108,17 +110,16 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ## Pull requests
 
 - Branch from and target the repository's default branch (the development branch, `default_branch` in `.d2r-project.toml`). It is `main` until the next/main cutover ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)); after it, `next` is the default and `main` takes only release and hotfix promotions.
-- The PR body opens with `Closes #<n>` (or `Part of #<n>`); open an issue first if there is none.
-- Add `changelog.d/<issue>-<slug>.md`, one plain sentence, for anything a player would notice. Never edit `CHANGELOG.md`.
-- Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally.
-- Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
+- Open an issue first (or name an existing one). The PR body opens with `Closes #<issue>` (or `Part of #<issue>`).
+- Add `changelog.d/<issue>-<slug>.md` (the issue number, not the PR number), one plain sentence under ~100 characters with no @mentions, for anything a player would notice. Never edit `CHANGELOG.md`.
+- Findings from one game check go in one PR.
+- Open the PR once your targeted local checks pass. The `next` ruleset requires `hosted-table-diff` and `hosted-unit` on GitHub-hosted runners. Both run alongside independent review. See [CI tiers](docs/agents/ci-tiers.md) for coverage.
+- Data-only changes (tables and JSON in `files/data/`) merge on review plus CI. Other code changes get a separate brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you. Say in the PR what you tested.
 
 ### Pull requests from forks
 
-- The hosted checks (`hosted / *`, `hosted-portability`) run on your PR on GitHub-hosted runners once a maintainer approves the run; every new push needs a new approval. Do not edit `.github/` or anything a workflow runs (`tools/ci_*`) unless the issue asks for it: such a PR is read in full before any run is approved.
-- `table-diff` and `unit` need the owner's self-hosted runner, which never runs fork code. On your PR they show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)). If your PR changes only `files/data/`, `docs/` or `changelog.d/`, a maintainer runs them after review on your exact head commit from a branch in this repository, and they turn green ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)). A PR that changes code (tools, plugin, tests, scripts) is not run on the shared runner. Any later push makes them red again until the new commit is reviewed and validated.
-- PRs from forks are never closed automatically. A maintainer reviews yours; after the owner approves it, a maintainer validates it (data and docs) or imports it into a branch of this repository with your commits and credit kept (code), and the import goes through the normal checks. A new push needs a new review and approval ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)).
-- In your own fork's Actions, `table-diff` and `unit` stop at once with the same message ([#2579](https://github.com/synpoox/pd2-resurrected/issues/2579)); dispatch the `hosted` workflow there to check a branch before you open the PR.
+- `hosted-table-diff` and `hosted-unit` run on your PR once a maintainer approves the workflow run. The maintainer reads changes to workflows and the files they run before approval. A new push requires review of the new head and any new GitHub approval. You can dispatch `hosted` from your fork to check your branch before opening the PR.
+- Maintainers squash-merge independently reviewed fork PRs directly from the reviewed head, preserving your contributor credit. See [fork validation](docs/agents/fork-validation.md).
 
 ## Finding a task and getting credit
 

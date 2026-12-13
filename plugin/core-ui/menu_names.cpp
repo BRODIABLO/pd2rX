@@ -1,7 +1,7 @@
 // NPC transaction menus (#2249) set the item-name line's color to gold themselves. Inline item-name color markers
 // belong to the tooltip font path; the menu's TextBox prints their fallback glyph and selector as `*4`.
 #include "menu_names.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "menu_text.h"
 #include "sig_hook.h"
@@ -36,6 +36,6 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 
 namespace {
 
-PartReg g_part(120, "menunames", menu_names::Install);  // gold shop confirmation names without inline color markers (#2249)
+parts::PartReg g_part(120, "menunames", menu_names::Install);  // gold shop confirmation names without inline color markers (#2249)
 
 }  // namespace

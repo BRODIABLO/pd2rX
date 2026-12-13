@@ -20,7 +20,7 @@
 // The merge ships the op-31 rows switched off, so D2R never runs them itself; this file switches them on after each
 // table load, and only when its hook and the SDK services are in.
 #include "cube_rules.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 #include "cube_stacks.h"
 
 #include "pd2_engine.h"
@@ -593,7 +593,7 @@ auto CubeRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(60, "cube", Counted<InstallCubeRules, CubeRuleCount>);
-CountersReg g_counters(40, CubeRuleCounters);
+parts::PartReg g_part(60, "cube", parts::Counted<InstallCubeRules, CubeRuleCount>);
+parts::CountersReg g_counters(40, CubeRuleCounters);
 
 }  // namespace

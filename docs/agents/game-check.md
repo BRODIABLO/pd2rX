@@ -1,7 +1,7 @@
 # Game check (pd2-resurrected)
 
 The generic recipe (lock, install, start, cheats, warp, shoot, close out, report) is the toolkit's
-`d2r-in-game-testing` skill. Run it. This file holds only what differs here. Rules in `AGENTS.md` ("Game checks") apply.
+`d2r-in-game-testing` skill. Run it. This file holds only what differs here. Rules in [`maintainer.md`](maintainer.md) ("Game checks") apply.
 
 ## Setup for this repo
 
@@ -14,9 +14,17 @@ Git Bash: `export MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTes
 
 - Slots: Slot2-5 only. Install steps: `docs/agents/game-slots.md`, "Steps" 3-4. `plugin\build.ps1` builds against the toolkit's PluginSDK.
 - No free slot: stop and file a `ready-for-agent` issue with the steps left (not `ready-for-human`).
+- Closeout for every eligible slot follows [the retention policy](game-slots.md#closeout-and-forward-refresh).
 - No DS1 pinning (retired with the converter, #965): skip skill steps 3 and 9's `force_ds1`.
 - Character: reuse a level 99 save already in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\PD2Resurrected-Slot<N>`. Only if none exists, make one with the skill's "The test character". No mercenary.
 - Cheats: `cheat god 1`. `nogethit` and `speedup` are unknown commands on loader 1.4 (toolkit `knowledge/cheat-commands.md`). `goto <level>` is typed bare (`goto 2`); `cheat goto` only prints its usage line. Loader 1.3.1 used `cheat goto`. Before spawning an item that must survive Save and Exit, `cheat savecheatitems 1` first (it applies at spawn time).
+
+## Driving a slot
+
+Follow [the toolkit testing guide's slot commands](https://github.com/synpoox/d2rAI-toolkit/blob/main/docs/testing.md#slot-commands-for-a-lane).
+Put each predictable sequence in one tool call and give it a foreground wait or yield longer than its expected
+runtime. Skip shell sleeps beside driver commands. Use the toolkit's condition waits when observing game state. In the game-check brief, group the actions
+and mark the screenshots that determine the next step.
 
 ## Proof
 
@@ -25,6 +33,13 @@ Git Bash: `export MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTes
 - Look at a screenshot at reduced size or zoomed to the region that matters. Open each one once. Report in words.
 - Tooltips and monster name plates are the owner's (hover reads fail through `game_ctl`).
 - Remove any test log line before the PR.
+
+## Check rules
+
+- `install.ps1` never builds 2.5D maps; it links the newest built tree via `tools/link_maps.py` (#3054). A 2.5D cache key missing for a PR head is expected and harmless: do not stop for it and do not run `pd2_25d_install.py`.
+- Asserts: PASS means no assert in the PR's paths or in combat. Setup-time asserts already on `next` are noted, not failed. The brief lists the known ones (currently #3145 empty skilldesc text key, #3156 skillDesc index).
+- Prove statically what can be proven (PD2 disassembly match, native host checks, signature uniqueness, `pd2_diff`) and game-check only the rest. The brief says which parts are already proven.
+- Combat checks: keep `cheat god 1` (the green aura is the level-99 aura), `cheat monfreeze 1` on the target, spawn the one weapon or item needed by console command (no save edits), and read hits from the debug Combat Log. Toolkit `game_ctl.py` has `hold` and `copylog` (toolkit `docs/testing.md`).
 
 ## Plugin test commands
 
@@ -55,7 +70,7 @@ Remove a worktree only with toolkit `tools/worktree_remove.ps1 -Path <worktree> 
 
 ## Host + client check (TCP/IP)
 
-Two slots on one PC: a host slot and a client slot (lock each, one attempt each; unlock both right after).
+Two slots on one PC: a host slot and a client slot. Lock each once and follow the retention closeout for both.
 
 - Both slots need identical plugin folders (`<slot>\mods\PD2Resurrected\d2rloader\plugins`), or the join fails with "D2RLoader environment does not match the host". Install on both, then copy the host slot's plugin folder over the client's; restore the client's original afterwards (back it up first, e.g. `C:\D2RTestSlots\backups\<lane>-s5plugins`).
 - Host on LAN (Multiplayer > Host Game, LAN Only, Hell, Create Game); the client joins 127.0.0.1 (Multiplayer > Browse Games > Direct Join; the field is prefilled). Start the host first.

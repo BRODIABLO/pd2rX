@@ -56,11 +56,13 @@ class PrepareRelease(unittest.TestCase):
             self.assertIn("2427-content-packs.md", [f.name for f in (root / packs["repos"]["fragments"]).iterdir()])
             legacy = release_config.load(prepare(root, packs=False))
             self.assertEqual((legacy["packs"]["fallback"], legacy["packs"]["groups"]), ("", []))
-            self.assertEqual(legacy["catalog"]["min_launcher_version"], "0.2.1")   # loader_series needs it
+            self.assertEqual(legacy["catalog"]["min_launcher_version"], "0.1.9")   # schema 3, exact loader versions
+            self.assertEqual(legacy["catalog"]["loader_versions"], ["1.4.0-beta"])
+            self.assertEqual(legacy["d2rloader"]["version"], "1.4.0-beta")   # the loader_from_game pin's label
             self.assertEqual([f.name for f in (root / legacy["repos"]["fragments"]).iterdir()], ["1-fix.md"])
             self.assertEqual({k: v for k, v in legacy.items() if k != "repos"},
                              {k: v for k, v in packs.items() if k not in ("repos", "packs", "catalog")}
-                             | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.2.1"}})
+                             | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.1.9"}})
 
 
 class ReleasePr(unittest.TestCase):

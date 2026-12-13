@@ -12,8 +12,7 @@ version = "3.4.0"        # the game the release is tested on; 3.3.0 (93847) runs
 build = "95032"
 
 [d2rloader]
-# The loader build this release is tested on (#2688): informational, for the release text. Players may run any 1.4.x
-# (catalog.loader_series); the plugins' image gate (plugin/common/image_gate.h) is the runtime check.
+# The loader build this release is tested on; stage.loader_from_game pins the official D2RLoader.exe at this version.
 version = "1.4.0-beta"
 url = "https://d2rloader.net/"
 
@@ -29,6 +28,7 @@ github = "synpoox/pd2-resurrected"
 plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host"]
 companions = true
 item_type_check = false   # not checked before the toolkit either: a mod table's item type ids are its own
+loader_from_game = true   # pin --game's official D2RLoader.exe in the catalog: it must be [d2rloader] version
 notes = "release/notes/{version}.md"   # the only player notes, without issue numbers (CHANGELOG.md keeps them)
 
 # Files players may edit: shipped_default in the launcher manifest, kept on Update and Repair.
@@ -43,9 +43,9 @@ product_id = "pd2r"
 feed_url = "https://github.com/synpoox/resurrected-launcher/releases/download/catalog/feed.json"
 feed_repo = "synpoox/resurrected-launcher"
 feed_tag = "catalog"
-min_launcher_version = "0.2.1"  # the first launcher that reads loader_series (launcher #313); 0.2.0 read schema 4 packs
-# Any D2RLoader 1.4.x, prereleases included (#2688): no exact loader version or hash, so a loader patch needs no release.
-loader_series = ["1.4"]
+min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
+# Exactly the tested loader (#3119): the launcher refuses Play on any other, later 1.4 patches included.
+loader_versions = ["1.4.0-beta"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = true
 # Loader 1.4 rewrites saves on first save (#2854); the 2.5M stash-gold loss is accepted for the alpha (#2693).

@@ -6,6 +6,27 @@ Moved out of `CONTRIBUTING.md` (#2526; the pin note is condensed): these steps n
 
 Bump the pin on purpose, in a commit named `chore: pin d2rAI-toolkit to <sha>`. `D2R_TOOLKIT_STRICT=1` makes a toolkit HEAD that differs from the pin an error (otherwise a warning).
 
+## Updating D2RLoader
+
+Before accepting any loader bump (including a patch within the supported series), compare the pause layouts PD2R
+ships with the new loader's copies. The mod overrides these entire files, so upstream changes would otherwise be
+masked (#3114).
+
+1. Extract `data/global/ui/layouts/pauselayouthd.json` and
+   `data/global/ui/layouts/controller/pauselayouthd.json` from the **new** loader's `d2rloader.mpq` into a scratch
+   folder outside the repository. Keep the prior loader's extracted copies for an upstream-to-upstream diff.
+2. Diff both new copies against the prior loader's copies and against the matching files under
+   `files/data/global/ui/layouts/`. Review all loader-owned fields and widgets, including Recreate Game, background
+   art, positions and controller navigation. If the prior copies are unavailable, review the full new-loader-to-mod diff.
+3. If either upstream layout changed, re-derive that mod layout from the new loader's copy, then reapply only the
+   Loot Filter integration from #3100: the `LootFilter` button with `PausePanelMessage:OpenLootFilter`, its placement
+   and controller focus links. Preserve the new loader's other rows, artwork and behavior. Keep extracted loader
+   assets out of Git; commit only the resulting mod layouts.
+4. Run `python -m unittest discover -s tools/tests -p test_pause_loot_filter.py -v`. These focused checks cover the
+   Loot Filter row, retained loader rows and controller focus; they do not compare against the new MPQ.
+5. Record the loader version, MPQ SHA-256 and the comparison result for **each** layout in the bump PR, including
+   unchanged results and any re-derived changes. Do not accept the bump until both comparisons are reviewed.
+
 ## Importing a new PD2 version
 
 Only when PD2 releases a version; the PD2 install in `pd2-baseline.json` is needed. A PD2 frame with no HD art in
@@ -67,6 +88,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 ```bash
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
 python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
+# --game: D2RLoader.exe there must be [d2rloader] version, its bytes are pinned in the manifest (#3119)
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
 python <toolkit>/release/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
 ```
@@ -81,8 +103,8 @@ unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose file
 release that first published them, so **never delete a published release**. Packs are content-addressed: a pack's URL
 may be on any earlier release, and the launcher fetches only the packs that hold files it is missing or that changed,
 so a player who skipped versions still downloads only what differs. `--dry-run` prints each pack, its size and
-whether it is new or reused. `catalog.loader_series` (#2688) needs launcher 0.2.1 in either mode: the precheck refuses
-a release before it is out, and `--no-packs` keeps `min_launcher_version` at 0.2.1. Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
+whether it is new or reused. `catalog.loader_versions` (#3119) pins the one supported D2RLoader build
+(`release-rehearsal.md`, Loader). Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
 until it is released the precheck refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`
 drops `[packs]`), which makes the old single 7z (schema 3, launcher 0.1.9) exactly as before #2427. A packs-off
 release leaves `changelog.d/2427-content-packs.md` out of its notes and in the folder for the first pack release.
@@ -92,7 +114,7 @@ launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads
 only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
 
 **Before the first pack release (owner):** set the repository variable `RESURRECTED_VALIDATE_RELEASE` to the
-launcher's validator. Build it from launcher tag `launcher-v0.2.1` or later (an older build refuses schema-4 and `loader_series`
+launcher's validator. Build it from launcher tag `launcher-v0.2.1` or later (an older build refuses schema-4
 manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
 exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (the toolkit's `release/release_validate.py`) and the publish job
@@ -110,8 +132,8 @@ D2R folder. The repository is public, so Settings > Actions > General > "Fork pu
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
 workflow to run on this runner. Read a fork PR's workflow changes before approving its run. Each runner also needs the
 job-started hook, the toolkit's `tools/ci_runner_guard.ps1` (set in its `.env`; install, refresh and verify: [Runner hook install and verify](../agents/fork-validation.md#runner-hook-install-and-verify)), which refuses fork PRs and any other untrusted run before
-a step starts; setup, and how a fork PR gets `table-diff` and `unit` on its reviewed commit:
-[docs/agents/fork-validation.md](../agents/fork-validation.md).
+a step starts. See [fork validation](../agents/fork-validation.md) for the hook and workflow approval procedure and
+[CI tiers](../agents/ci-tiers.md) for the remaining self-hosted consumers.
 
 
 The release workflow also updates the shared launcher feed (synpoox/resurrected-launcher, release `catalog`): add the repository secret `LAUNCHER_FEED_TOKEN` (Settings > Secrets and variables > Actions > Secrets), a fine-grained token with Contents: read and write on this repository and on synpoox/resurrected-launcher. The release job uses it for both the release and the feed; if the feed step fails, the release is already public: rerun `github_release.py <version> --feed <dist>` (toolkit `docs/release.md`, Shared catalog feed).
@@ -128,8 +150,9 @@ default branch, so `next` as default cannot release) its `detect` job (GitHub-ho
 - its tree equals its second parent's (exactly the validated `next` commit, nothing added by the merge),
 - the version is newer than `HEAD^1`'s (a higher `MAJOR.MINOR.PATCH`, or the same one dropping its `-suffix`),
 - tag `v<version>` does not exist on origin (a failed lookup refuses too), and
-- `table-diff` and `unit` (GitHub Actions check runs only) are green on the second parent. That is the promotion PR's head, where the `main release`
-  ruleset requires them; `table-diff` does not run on a `main` push of the same tree, so the merge commit itself is not used.
+- `hosted-table-diff` and `hosted-unit` (GitHub Actions app 15368) both concluded `success` on the second parent, the
+  promotion PR's exact head. Verify both jobs on its push to `next` before promoting the updated workflow. Until this
+  workflow reaches `main`, automatic release detection there still reads `table-diff` and `unit`.
 
 Then it calls `release.yml` on that exact commit (`github.sha` of the push): build, package and validate, and only if
 all pass the `publish` job tags, releases (draft, verify, public) and merges the launcher feed last. `publish` runs in

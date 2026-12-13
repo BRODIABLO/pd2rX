@@ -1,5 +1,7 @@
-"""#171: modkit validation is mandatory. Invalid data fails the build, valid data passes, a validator crash fails too,
-and install, the PR gate and the release never skip or soften it."""
+"""#171: modkit validation is mandatory. Invalid data and validator crashes fail the build.
+
+The hosted PR gate's validator exit handling is covered in test_hosted_workflow.
+"""
 import json
 import re
 import shutil
@@ -97,12 +99,6 @@ class ValidationIsMandatory(unittest.TestCase):
     def test_nothing_skips_validation(self):
         for path in [*(ROOT / ".github/workflows").glob("*.yml"), *TOOLS.glob("*.ps1"), *TOOLS.glob("*.py")]:
             self.assertNotIn("--no-validate", path.read_text(encoding="utf-8"), path.name)
-
-    def test_pr_gate_fails_on_validation(self):
-        gate = step(self.workflows["gate.yml"], "Modkit validation")
-        self.assertIn('py -3 -m modkit build .; if ($LASTEXITCODE) { throw', gate)
-        self.assertIn("if: ${{ steps.docs.outputs.docs_only != 'true' }}", gate)
-        self.assertNotIn("continue-on-error", gate)
 
     def test_release_build_fails_on_validation(self):
         release = self.workflows["release.yml"]

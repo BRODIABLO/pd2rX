@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a25ef8-c15b-7681-baac-d7263e370553",
+ "prompt": "Revise this back view (no chest chains or pendant visible from behind; both flares rise above the shoulders on each side of the hood). Keep everything else identical to the image being revised: pose, camera angle, framing, face, hood, collar, hands, staff and grip, chest chains and pendant, red wax seals on his right hip, asymmetric robe panels, palette, flat plain light grey background, no text. One change only: both shoulder pieces must be even and symmetric like the reference: layered gold-trimmed deep-violet stiffened fabric with gold embroidery, each sweeping up and outward into the same tall curved pointed upward flare, identical height and size on BOTH shoulders, raised upwards.",
+ "refs": [
+  "drafts/r1_back.png",
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "061519a57ae83046f7bff5720ebb426beae7dcb5f442c88f4f477790ff6d96d1"
+}

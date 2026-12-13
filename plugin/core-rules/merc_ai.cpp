@@ -24,7 +24,7 @@
 // PD2 keys its rules on its own hireling ids and skill ids; ours are renumbered, so these key on the merc's skills and
 // monstats class. A merc without the skill (a Classic hireling row, another merc type) keeps D2R's think.
 #include "merc_ai.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "item_rules.h"
 #include "log.h"
@@ -401,7 +401,7 @@ auto MercAiCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-PartReg g_part(140, "mercai", Counted<InstallMercAi, MercAiCount>, MercAiUses);
-CountersReg g_counters(140, MercAiCounters);
+parts::PartReg g_part(140, "mercai", parts::Counted<InstallMercAi, MercAiCount>, MercAiUses);
+parts::CountersReg g_counters(140, MercAiCounters);
 
 }  // namespace

@@ -1,24 +1,15 @@
 """pd2_port: the mod's data for the toolkit's classic import, on synthetic tables."""
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_port as P  # noqa: E402
-from pd2_table import IdError, Table  # noqa: E402
-
-
-def table(text: str) -> Table:
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "t.txt"
-        p.write_bytes(text.replace("|", "	").encode("latin-1"))
-        return Table(p)
+from pd2_table import IdError  # noqa: E402
 
 
 class PortTests(unittest.TestCase):
-    def test_every_listed_table_has_a_vanilla_size_or_row_rule(self):
-        self.assertTrue(set(P.VANILLA) <= set(P.TABLES) | set(P.VANILLA))
+    def test_skills_are_a_port_table(self):
         self.assertIn("skills", P.TABLES)
 
     def test_fixes_are_keyed_by_the_exact_pd2_value(self):

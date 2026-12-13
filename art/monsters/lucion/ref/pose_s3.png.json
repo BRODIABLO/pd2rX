@@ -1,0 +1,9 @@
+{
+ "thread_id": "01a25c96-aff4-76f1-861d-38c23df4eee1",
+ "prompt": "Revision of the init image. Owner's note: remove the glowing wisps of smoke rising from his shoulders and wing roots entirely; where they were, show only the plain light grey background (or the wing and body behind them, exactly as it would look). Change nothing else at all: same view, pose, framing, character, horns, wings, tails, gold armour, colours, lighting and flat plain light grey background, no text. Keep the dark vortex between his hands; only the shoulder smoke goes.",
+ "refs": [
+  "concept_v2/pose_s3.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "77ecf3abc9edef6fb255c2f3fa625c3ddb2c08c884f54864bf3ae1db13fce113"
+}

@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697b-37fc-7a61-9519-5c0690c4eb6a",
+ "prompt": "Radial commanding spell release frame five, both arms raised wide in a symmetrical high V, palms open to sky, fingers spread, chest expanded, head tipped back, surging blue energy from both hands. Whole original figure centered with space above fire and below pointed hem. Dynamic three-quarter from slightly above, deep slate background. Match front anatomy, five linked stepped bone spires highest on his right behind silver hair, ragged right mantle, bare ribs, 3 vials, continuous pointed brocade skirt, empty hands. Match second image intense blue fire flowing up back, spires and shoulders, smaller wisps around hands. No text, props, feet, other figures or ground effects.",
+ "refs": [
+  "concept/front.png",
+  "concept/hero_vfx.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "82db42e864914e6ee3a91ae64bffefa9f29603d534fa3e056c65b4d3d544e653"
+}

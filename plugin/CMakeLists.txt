@@ -6,6 +6,14 @@
 cmake_minimum_required(VERSION 3.29)
 project(pd2_resurrected_plugins LANGUAGES C CXX RC)
 
+if(MSVC AND DEFINED ENV{PD2R_MSVC_MP})
+	if(NOT "$ENV{PD2R_MSVC_MP}" MATCHES "^[1-4]$")
+		message(FATAL_ERROR "PD2R_MSVC_MP must be between 1 and 4")
+	endif()
+	# Apply before declaring targets so the plugins, native checks and SQLite all inherit the compiler limit.
+	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP$ENV{PD2R_MSVC_MP}>)
+endif()
+
 function(core_options target)
 	if(MSVC)
 		target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /EHsc /utf-8>)
@@ -71,11 +79,10 @@ if(MSVC)
 endif()
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.5.0")
+set(CORE_RULES_VERSION "0.6.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
-	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 	core-rules/plugin.rc  # ABI manifest resource: D2RLoader rejects a plugin DLL without it
 )
 # The per-encounter placement data (#947), one file per encounter: built into every plugin that reads placements.h.
@@ -89,7 +96,7 @@ file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/item
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
-set(CORE_EVENTS_VERSION "0.5.0")
+set(CORE_EVENTS_VERSION "0.6.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
 )
@@ -103,17 +110,16 @@ target_sources(plugin_core_events PRIVATE ${PD2R_CORE_EVENTS_OWN})
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.5.0")
+set(CORE_UI_VERSION "0.6.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
-	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 )
 file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.5.0")
+set(SETTINGS_HOST_VERSION "0.6.0")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc
@@ -122,10 +128,6 @@ target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
-set(PD2R_CHECK_EXTRA_parts_uses_check core-events/part_registry.cpp)
-set(PD2R_CHECK_EXTRA_image_gate_check core-events/part_registry.cpp)
-set(PD2R_CHECK_EXTRA_merc_gear_check core-events/part_registry.cpp)  # merc_rules.cpp registers its part
-set(PD2R_CHECK_EXTRA_stash_affinity_check core-events/part_registry.cpp)  # stash_tabs.cpp and stash_affinity.cpp register parts
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)

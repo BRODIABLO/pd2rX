@@ -1,0 +1,79 @@
+{
+ "front": {
+  "file": "../ref/01_front.webp",
+  "w": 1122,
+  "h": 1402,
+  "ppu": 140.8,
+  "cx": 478,
+  "feet": 1371,
+  "dir": [
+   0,
+   1,
+   0
+  ],
+  "right": [
+   1,
+   0,
+   0
+  ],
+  "mask": "mask_01_front.npy"
+ },
+ "left": {
+  "file": "../ref/02_side.webp",
+  "w": 1536,
+  "h": 1024,
+  "ppu": 101.3,
+  "cx": 560,
+  "feet": 994,
+  "dir": [
+   -1,
+   0,
+   0
+  ],
+  "right": [
+   0,
+   1,
+   0
+  ],
+  "mask": "mask_02_side.npy"
+ },
+ "right": {
+  "file": "../ref/02_side.webp",
+  "w": 1536,
+  "h": 1024,
+  "ppu": 101.3,
+  "cx": 975,
+  "feet": 994,
+  "dir": [
+   1,
+   0,
+   0
+  ],
+  "right": [
+   0,
+   -1,
+   0
+  ],
+  "flip": true,
+  "mask": "mask_02_side.npy"
+ },
+ "back": {
+  "file": "../ref/03_back.webp",
+  "w": 1536,
+  "h": 1024,
+  "ppu": 98.0,
+  "cx": 767.5,
+  "feet": 956,
+  "dir": [
+   0,
+   -1,
+   0
+  ],
+  "right": [
+   -1,
+   0,
+   0
+  ],
+  "mask": "mask_03_back.npy"
+ }
+}

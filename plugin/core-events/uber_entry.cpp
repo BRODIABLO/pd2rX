@@ -2,6 +2,7 @@
 // entry's area rules (heal, pets, buffs), the grey re-entry portals, the boss rooms kept and the uber levels' missing
 // waypoints. The ubers lane's (docs/features/uber-bosses.md); map_open.cpp keeps the item spell hooks and calls these.
 #include "uber_entry.h"
+#include "maps/native_dungeon.h"
 
 #include "ai_hooks.h"
 #include "arena_spots.h"
@@ -193,6 +194,10 @@ auto KeepBossRoom(void* act, void* room) noexcept -> int32_t {
 	using namespace d2r::rva;
 	for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(RoomFirstUnit)(room); unit != nullptr;
 	     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(NextUnitInRoom)(unit)) {
+		// Keep the stored boss and closed blockers available when the players leave their rooms.
+		if (native_dungeon::KeepsRoom(unit, room)) {
+			return 0;
+		}
 		// also an Outer Void boss (state `mapevent`): PD2 puts its list back when its room comes back (0x10371520 keeps
 		// the state in D2Game's monster store, 0x10371590 remakes the list); keeping the room keeps the list
 		if (At<int32_t>(unit, UnitType) == UnitMonster &&
@@ -207,8 +212,8 @@ auto KeepBossRoom(void* act, void* room) noexcept -> int32_t {
 	return g_releasableOriginal(act, room);
 }
 
-// D2R's warp lands a player at the level's default spawn, which in the Diablo Clone, Lucion and Rathma arenas is by
-// the boss (#1260): the arena's `arrival` spot moves them clear of it. No spot or no room: left as is.
+// The retired Dclone arena, Lucion and Rathma used arrival spots to move players clear of the boss (#1260).
+// Without an arrival spot or room, keep the warp's spawn, including the native Dclone fortress (#3179).
 auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	using namespace d2r::rva;
 	const placements::Binding* bound = placements::BindingAt(level);
@@ -219,7 +224,7 @@ auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	}
 	int32_t before[2] = {};
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(player, before);
-	// the arrival can be far from the warp's spot (170: about 50 subtiles), past the rooms by the player
+	// The arrival can be outside the rooms adjacent to the warp's spawn.
 	void* room = LevelRoomAt(game, near, level, at.x, at.y);
 	if (room == nullptr) {
 		plog::Warn("uber: no room at %s's arrival (%d, %d), player left at (%d, %d)", bound->encounter, at.x, at.y,

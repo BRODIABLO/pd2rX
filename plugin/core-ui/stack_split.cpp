@@ -21,7 +21,7 @@
 // moves there (executeExistingItemTransaction, SharedStashWrite), splitStack takes N-1 to the cursor, and the rest moves
 // back to its page and cell. No room in the inventory: no split, the stack stays down whole.
 #include "stack_split.h"
-#include "../core-events/part_registry.h"
+#include "part_registry.h"
 
 #include "controller_split.h"
 #include "log.h"
@@ -473,7 +473,7 @@ void Counters(char* out, size_t size) noexcept {
 
 namespace {
 
-PartReg g_part(10, "split", false, stack_split::Install);  // PD2's stack split: Ctrl+left-click with a stack held puts one item down (#316); SDK only
-CountersReg g_counters(10, stack_split::Counters);
+parts::PartReg g_part(10, "split", false, stack_split::Install);  // PD2's stack split: Ctrl+left-click with a stack held puts one item down (#316); SDK only
+parts::CountersReg g_counters(10, stack_split::Counters);
 
 }  // namespace

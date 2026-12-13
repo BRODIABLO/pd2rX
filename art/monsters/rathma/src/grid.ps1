@@ -1,0 +1,1 @@
+python -m assetkit.monster3d review clips --work . --unit hd/character/enemy/rathmabone.json --monster monster.json --root stage/overlay --root ../cache/casc/95032 --round 3 --size 376 | Tee-Object src/clips.log

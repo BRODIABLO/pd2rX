@@ -48,6 +48,19 @@ class Gate(unittest.TestCase):
             (Path(d) / "game.lock.3").write_text("x")
             self.assertFalse(qa.locks_only([str(Path(d) / "game.lock.*")]).free)
 
+    def test_modkit_game_alone_reaches_the_site_locks(self):
+        import os
+        import types
+        from unittest import mock
+        seen = []
+        site = types.SimpleNamespace(locks_of=lambda g: seen.append(g) or [], casc_game_dir=mock.Mock(side_effect=RuntimeError("none")))
+        env = {k: v for k, v in os.environ.items() if k not in ("ASSETKIT_CASC_GAME", "MODKIT_GAME")}
+        with mock.patch.dict(os.environ, {**env, "MODKIT_GAME": "G"}, clear=True), mock.patch.object(qa, "toolkit"),                 mock.patch.dict(sys.modules, {"assetkit": types.SimpleNamespace(site=site), "assetkit.site": site}):
+            self.assertTrue(qa.locks_only().free)
+        self.assertEqual(seen, ["G"])
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(qa, "toolkit"),                 mock.patch.dict(sys.modules, {"assetkit": types.SimpleNamespace(site=site), "assetkit.site": site}):
+            self.assertTrue(qa.locks_only().free)                  # no game folder: skipped, no crash
+
     def test_refusal_exits_3(self):
         with self.assertRaises(SystemExit) as e:
             qa.gate(0, check=lambda g: SimpleNamespace(free=False, why="lock held"), globs=[])

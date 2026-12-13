@@ -2,6 +2,8 @@
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
+#include "phasing.h"
+
 namespace itemrules {
 
 // --- Skill while equipped and phasing (docs/research/items/ir7-equipped-items.md) -------------------------------------
@@ -26,22 +28,25 @@ std::atomic<uint32_t> g_equipCallbacks {0};
 std::atomic<uint32_t> g_equipTicks {0};
 std::atomic<uint32_t> g_phasing {0};
 
-// PD2's 0x10380c50: while Phasing SelfAura is equipped, the unit's path leaves out the unit collision bits
-auto SetPhasing(Unit* unit, bool on) noexcept -> void {
+// PD2's 0x10380c50: while Phasing SelfAura is equipped or Blaze is active, the unit's path leaves out the unit
+// collision bits
+// True when the mask changed.
+auto SetPhasing(Unit* unit, bool on) noexcept -> bool {
 	using namespace d2r::rva;
 	uint8_t* path = At<uint8_t*>(unit, UnitPath);
 	const int32_t type = At<int32_t>(unit, UnitType);
 	if (path == nullptr || (type != UnitPlayer && type != UnitMonster)) {
-		return;
+		return false;
 	}
 	const uint32_t bits = type == UnitPlayer ? PhasingBitsPlayer : PhasingBitsMonster;
 	const uint32_t mask = At<uint32_t>(path, PathCollisionMask);
 	const uint32_t want = on ? mask & ~bits : mask | bits;
 	if (want == mask) {
-		return;
+		return false;
 	}
 	d2r::Engine<void (*)(uint8_t*, uint32_t) noexcept>(PathSetCollisionMask)(path, want);
 	++g_phasing;
+	return true;
 }
 
 // The key carries the game's id, not its pointer: a recount queued as a game ends can run after D2R freed it, and
@@ -52,20 +57,30 @@ auto RecountKey(Game* game, Unit* unit) noexcept -> uintptr_t {
 	       static_cast<uintptr_t>(At<uint16_t>(unit, UnitType)) << 32 | At<uint32_t>(unit, UnitIdField);
 }
 
-void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+// The live game and unit a RecountKey names, or null (the game or the unit is gone)
+auto KeyedUnit(uintptr_t key, Game** gameOut) noexcept -> Unit* {
 	using namespace d2r::rva;
-	const auto key = reinterpret_cast<uintptr_t>(user);
 	const auto id = static_cast<uint16_t>(key >> 48);
 	const uint64_t gameKey = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
 	Game* game = gameKey != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(gameKey) : nullptr;
 	if (game == nullptr || At<uint16_t>(game, GameIdField) != id) {
-		return;  // the game is gone: its units with it
+		return nullptr;  // the game is gone: its units with it
 	}
-	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
+	*gameOut = game;
+	return d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
 		game, static_cast<int32_t>(static_cast<uint16_t>(key >> 32)), static_cast<uint32_t>(key));
-	if (unit != nullptr) {
+}
+
+void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+	Game* game = nullptr;
+	if (Unit* unit = KeyedUnit(reinterpret_cast<uintptr_t>(user), &game); unit != nullptr) {
 		RefreshOpBase(unit, StatEquippedEth);
 	}
+}
+
+// Blaze's phasing (PD2 Season 14) lives in skill/blaze_phasing.cpp; it shares these through phasing.h
+auto HasState(Unit* unit, int32_t state) noexcept -> bool {
+	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(unit, state) != 0;
 }
 
 // --- Zero-charge skills stay on the skill list (#1992) -------------------------------------------------------------
@@ -164,7 +179,8 @@ auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, i
 	                                 newValue);
 	if (unit != nullptr) {
 		if (layer == static_cast<uint32_t>(SkillPhasing)) {
-			SetPhasing(unit, newValue > 0);  // item_aura's case starts the aura at newValue (0x4705f6)
+			// item_aura's case starts the aura at newValue (0x4705f6); taking the item off leaves Blaze's phasing
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), newValue > 0));
 		}
 		const uint32_t n = ++g_equipCallbacks;
 	}
@@ -228,7 +244,7 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 	    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) != 0) {
 		g_itemAuraTickOriginal(game, unit, key, skill, stateKey);  // finds no item_aura level: removes the event
 		if (skill == SkillPhasing) {
-			SetPhasing(unit, level > 0);
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), level > 0));
 		}
 		return;
 	}
@@ -292,3 +308,12 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
+
+namespace pd2::phasing {
+auto SetPhasing(d2r::Unit* unit, bool on) noexcept -> bool { return itemrules::SetPhasing(unit, on); }
+auto PhasingFromItem(d2r::Unit* unit) noexcept -> bool {
+	return itemrules::StatOf(unit, itemrules::StatSkillOnEquip, itemrules::SkillPhasing) > 0;
+}
+auto UnitKey(d2r::Game* game, d2r::Unit* unit) noexcept -> uintptr_t { return itemrules::RecountKey(game, unit); }
+auto KeyedUnit(uintptr_t key, d2r::Game** game) noexcept -> d2r::Unit* { return itemrules::KeyedUnit(key, game); }
+}  // namespace pd2::phasing

@@ -133,6 +133,12 @@ auto Cast(const Tick& t, int slot, Unit* target, int32_t x = 0, int32_t y = 0, b
 	using namespace d2r::rva;
 	const int32_t skill = At<int16_t>(t.rec, MonSkills + 2 * (slot - 1));
 	const int32_t mode = At<uint8_t>(t.rec, MonSkillModes + slot - 1);
+	if (skill < 0 || mode == 0) {  // an empty Skill<slot> (#3117): mode 0 is DT, which killed Leoric
+		// no mode starts, so the delay is what brings the next think (without it he stood frozen)
+		d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::sig::AiSetDelay)(
+			t.game, t.unit, At<uint8_t>(t.rec, d2r::rva::MonAiDel + Hell));
+		return;
+	}
 	d2r::Engine<int32_t (*)(Game*, Unit*, uint8_t, int32_t, Unit*, int32_t, int32_t, uint8_t) noexcept>(
 		d2r::sig::AiUseSkill)(t.game, t.unit, static_cast<uint8_t>(mode), skill, target, x, y, 0);
 	++(summon ? g_summons : g_bossCasts);  // counters only (the status command): no per-cast log line
@@ -234,7 +240,7 @@ auto Wander(const Tick& t, int32_t range) noexcept -> void {
 	(Rand(t.unit, 2) != 0 ? dy : dx) = Rand(t.unit, static_cast<uint32_t>(range));
 	dx = Rand(t.unit, 2) != 0 ? -dx : dx;
 	dy = Rand(t.unit, 2) != 0 ? -dy : dy;
-	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t) noexcept>(AiWalkTo.address)(t.game, t.unit, x + dx, y + dy);
+	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t) noexcept>(AiWalkTo)(t.game, t.unit, x + dx, y + dy);
 }
 
 void ThinkSharptooth(const Tick& t) noexcept {
