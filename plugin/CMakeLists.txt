@@ -48,6 +48,8 @@ add_subdirectory("${D2R_TOOLKIT_DIR}/shared/plugin-common" plugin-common)
 message(STATUS "plugin_common from ${D2R_TOOLKIT_DIR}")
 include(ModkitPlugin)  # modkit_add_plugin(): one plugin DLL per call, linked to plugin_common, /W4, static CRT
 
+include(buffhud/plugin.cmake)
+
 add_library(core_common INTERFACE)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(_grid_script "${CMAKE_CURRENT_SOURCE_DIR}/../tools/guest_item_grid.py")
@@ -170,5 +172,5 @@ if(MODKIT_BUILD_TESTS)
 	# The shipped DLLs rebuild byte for byte (#2537): linked /Brepro, no checkout or toolkit path inside.
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
-		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host>)
+		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>)
 endif()
