@@ -1,0 +1,32 @@
+# character-selection-ui.toml already tracks the three background pairs.
+# Keep the Compendium selection art and logo alignment with those panels.
+
+[[change]]
+id = "compendium-menu-selection"
+kind = "file"
+file = "files/data/global/ui/layouts/characterselectpanelhd.json"
+contains = ["ProjectMenu/CompendiumFocus", "ProjectMenu/Pentagram"]
+why = "Draw the gold frame and diamond on the selected character."
+verify = "Scroll the roster and change selection by mouse and keyboard. Both markers should move together."
+
+[[change]]
+id = "compendium-menu-ribbon"
+kind = "file"
+file = "files/data/global/ui/layouts/mainmenubuttonribbonhd.json"
+contains = ["LogoAnimation/Logo_BottomFlame", '"scale": 1.12', "LogoAnimation/ResurrectedText"]
+why = "Align the ribbon flame and subtitle with the roster logo."
+verify = "Check both animated flames between the title lines and open Options from the ribbon."
+
+[[change]]
+id = "compendium-menu-focus-standard"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/CompendiumFocus.sprite"
+why = "Supply the selected character's gold frame and diamond at standard texture quality."
+verify = "Check the frame and diamond at standard texture quality with a long character name."
+
+[[change]]
+id = "compendium-menu-focus-low"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/CompendiumFocus.lowend.sprite"
+why = "Supply the selected character's gold frame and diamond at low texture quality."
+verify = "Check the frame and diamond at low texture quality with a long character name."
