@@ -74,12 +74,21 @@ inline Pass g_pass;
 // Remote players (host only; #2186): each client's peer, whether its Maps or Bossing tab is open, and the inventory
 // stacks last seen. handle and open are set by network callbacks; the lists are the game thread's.
 namespace net = D2RL::Network;
-constexpr uint16_t ChannelId = 1, MessageTabOpen = 1;
-constexpr uint64_t ChannelToken = 0x5044325232313836ull;  // "PD2R2186"; client and host must match
+constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
+constexpr uint64_t ChannelToken = 0x5044325232313932ull;  // channel 1 revision with confirmed pages and Ctrl deposits
 constexpr int MaxPeers = 16;
+struct DepositRequest {
+	uint32_t id, code, page, base;
+	int32_t x, y;
+};
+static_assert(sizeof(DepositRequest) == 24);
 struct Peer {
 	std::atomic<net::PeerHandle> handle {net::InvalidPeerHandle};
 	std::atomic<bool> open {false};
+	std::atomic<uint32_t> want {0};
+	uint32_t page = 0;  // under g_peerLock, as is pending
+	DepositRequest pending {};
+	uint32_t shown = 0;  // game thread only
 	std::atomic<bool> reset {false};  // disconnect and reconnect may reuse the same numeric handle between passes
 	net::PeerHandle seen = net::InvalidPeerHandle;  // the handle the lists belong to (game thread only)
 	NotedList noted, kept;
@@ -89,6 +98,7 @@ inline std::mutex g_peerLock;  // slot claims and releases
 inline const D2RL::NetworkService* g_network = nullptr;
 inline net::ChannelHandle g_channel = net::InvalidChannelHandle;
 inline std::atomic<bool> g_connected {false};
+inline std::atomic<uint32_t> g_sent {0}, g_received {0}, g_deposited {0};
 inline std::atomic<bool> g_tabDirty {false}, g_sendLogged {false};  // the last tab state did not reach the host
 inline std::atomic<int> g_connectTries {0};
 
@@ -131,8 +141,8 @@ auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* u
 void ResendCursor(D2RL::PlayerHandle player, uint32_t cursorId) noexcept;
 void StackNow(const D2RL::PluginContext*, void* user) noexcept;
 void SyncReserved(const items::ItemInfo& item) noexcept;
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool;
-auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had) noexcept -> bool;
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown) noexcept -> bool;
+auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base = g_shown) noexcept -> bool;
 auto SplitHeld(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, bool& sums) noexcept -> items::Result;
 auto CutToStorage(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take, C destination) noexcept -> items::Result;
 void Withdraw(D2RL::PlayerHandle player, const Noted& noted) noexcept;
