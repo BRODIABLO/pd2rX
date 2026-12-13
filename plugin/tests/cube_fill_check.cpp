@@ -26,30 +26,6 @@ int main() {
 	CHECK("only a Cube search that found room", Applies(1, CubePage, 1, 2) && !Applies(0, CubePage, 1, 2) &&
 	                                               !Applies(1, 0, 1, 2) && !Applies(1, 4, 1, 2) && !Applies(1, CubePage, 0, 2));
 	CHECK("a one-row item keeps D2R's own bottom-right cell", !Applies(1, CubePage, 1, 1) && !Applies(1, CubePage, 2, 1));
-	// PlaceBottomRight: the first Exact cell that takes the item is BottomRight's, for any grid and item size
-	bool same = true;
-	for (int fill = 0; fill < 4 && same; ++fill) {
-		uintptr_t cube[W * H] = {};
-		if (fill >= 1) cube[3 * W + 2] = 1;
-		if (fill >= 2) for (int row = 0; row < H; ++row) cube[row * W + 2] = 1;
-		if (fill >= 3) cube[3 * W + 0] = cube[3 * W + 1] = 1;
-		for (uint8_t w = 1; w <= 3 && same; ++w) {
-			for (uint8_t h = 1; h <= 4 && same; ++h) {
-				int32_t wantX = -1, wantY = -1, gotX = -1, gotY = -1, tries = 0;
-				const bool want = BottomRight(cube, W, H, w, h, &wantX, &wantY);
-				const bool got = PlaceBottomRight([&](int32_t px, int32_t py) {
-					++tries;
-					if (px + w > W || py + h > H) return false;  // the SDK refuses a cell the item does not fit at
-					for (int row = 0; row < h; ++row) for (int column = 0; column < w; ++column) if (cube[(py + row) * W + px + column] != 0) return false;
-					gotX = px;
-					gotY = py;
-					return true;
-				});
-				same = got == want && (!got || (gotX == wantX && gotY == wantY)) && tries <= MaxSide * MaxSide;
-			}
-		}
-	}
-	CHECK("Exact tries in bottom-right order take BottomRight's cell", same);
 	std::printf("%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;
 }

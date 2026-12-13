@@ -1,25 +1,22 @@
-// PD2's inventory hotkeys, configurable (#1567). pd2rX defaults (BRODIABLO/Diablo#857), in the inventory, stash and Cube:
-//   Ctrl + right click          identify it with a Horadric Almanac, Tome of Identify or Scroll of Identify in the inventory
-//   Ctrl + Shift + right click  drop the item (with any panel open)
-//   Alt + right click           move it to the Cube, with the Cube panel shut (open, D2R's own Ctrl + click moves it)
-//   stash                       off (a bind moves it to the stash, or back to the inventory from the stash or Cube)
+// PD2's inventory hotkeys, configurable (#1567). Defaults, in the inventory, stash and Cube:
+//   Ctrl + right click          drop the item (with any panel open)
+//   Shift + right click         move it to the stash, or back to the inventory when it is in the stash or Cube
+//   Ctrl + Shift + right click  move it to the Cube (Cube open or not)
+//   Shift + left click          identify it with a Horadric Almanac, Tome of Identify or Scroll of Identify in the inventory; replaces D2R's Shift+Left equip
 // d2rloader\config\core-ui-hotkeys.toml (written on first run) rebinds each action as "modifiers+button", e.g. drop = "ctrl+right".
 //
 // Left clicks come from the SDK's item interaction event. D2R sends no event for a right click, so the grid widget's right-click
 // handler (93847 0x2c3310: widget, packed cell) is hooked by signature; it hands every other right click to D2R unchanged.
 // The moves and identify are SDK item transactions on the game thread, which move an item whole or leave it where it was.
 // Drop has no SDK route: D2R's own Ctrl + left click drops (or quick-moves with a panel open), so a drop bind calls the
-// widget's left-click handler with Ctrl down (Ctrl + right or, pd2rX, Ctrl + Shift + right; Shift held does not change D2R's
-// drop, checked in game). It blanks the panel-open table around that call so
+// widget's left-click handler, and needs Ctrl as its only modifier. It blanks the panel-open table around that call so
 // D2R sees the inventory alone. Every action plays its game sound (identify: sounds.txt 13; moves: the item's drop sound).
 // The stash move sends Gems/Materials/Runes tab items to their tab through D2R's own Ctrl+click deposit (#1774), and maps,
 // map currency and bossing items to their reserved shared page (stash affinity).
-// A tome's last Identify charge is spent natively (the SDK keeps counts positive: stash_affinity::SetStackCount).
-// shortcut: the stash bind sends other items to the personal stash (no tab pick).
+// shortcut: identify never spends a tome's last charge (SDK limit); other items go to the personal stash (no tab pick).
 #include "hotkeys.h"
 #include "part_registry.h"
 #include "almanac_identify.h"
-#include "cube_fill.h"
 #include "hotkey_gate.h"
 
 #include "inventory_lock.h"
@@ -69,29 +66,11 @@ const D2RL::GameRuleService* g_rules = nullptr;  // optional: without it a Cube 
 constexpr char DefaultFile[] =
     "# PD2 inventory hotkeys (core-ui). Each action is \"modifiers+button\": modifiers shift, ctrl, alt; button left or right.\n"
     "# \"off\" turns an action off. Restart the game after a change.\n"
-    "# drop uses D2R's own Ctrl + left click drop, so it must be \"ctrl+right\" or \"ctrl+shift+right\" (or off).\n"
-    "# cube runs only with the Cube panel shut; with it open, D2R's own Ctrl + left click moves into the Cube.\n"
-    "drop = \"ctrl+shift+right\"\n"
-    "stash = \"off\"\n"
-    "cube = \"alt+right\"\n"
-    "identify = \"ctrl+right\"\n";
-// PD2R's own first-run file (v0.5.0-alpha). Found unedited, it is PD2R's layout rather than the player's choice, so pd2rX
-// rewrites it with DefaultFile (BRODIABLO/Diablo#857); an edited file is kept as it is.
-constexpr char Pd2rDefaultFile[] =
-    "# PD2 inventory hotkeys (core-ui). Each action is \"modifiers+button\": modifiers shift, ctrl, alt; button left or right.\n"
-    "# \"off\" turns an action off. Restart the game after a change.\n"
     "# drop uses D2R's own Ctrl + left click drop, so it must be exactly \"ctrl+right\" (or off).\n"
     "drop = \"ctrl+right\"\n"
     "stash = \"shift+right\"\n"
     "cube = \"ctrl+shift+right\"\n"
     "identify = \"shift+left\"\n";
-
-auto WriteDefaultFile(const std::wstring& path) noexcept -> bool {
-	FILE* file = _wfopen(path.c_str(), L"wb");
-	if (file == nullptr) return false;
-	const bool ok = std::fwrite(DefaultFile, 1, sizeof DefaultFile - 1, file) == sizeof DefaultFile - 1;
-	return std::fclose(file) == 0 && ok;
-}
 
 auto Parse(const std::string& value, Bind* bind) noexcept -> bool {
 	Bind b;
@@ -115,36 +94,21 @@ auto Parse(const std::string& value, Bind* bind) noexcept -> bool {
 }
 
 void LoadConfig(const wchar_t* configPath) noexcept {
-	const char* defaults[] = {"ctrl+shift+right", "off", "alt+right", "ctrl+right"};  // drop, stash, cube, identify (#857)
-	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
-		g_binds[i] = Bind {};
-		Parse(defaults[i], &g_binds[i]);  // "off" does not parse: the bind stays off
-	}
+	const char* defaults[] = {"ctrl+right", "shift+right", "ctrl+shift+right", "shift+left"};
+	for (int i = 0; i < static_cast<int>(Act::Count); ++i) Parse(defaults[i], &g_binds[i]);
 	if (configPath != nullptr) {
 		std::wstring path = configPath;
 		const size_t slash = path.find_last_of(L"\\/");
 		path = (slash == std::wstring::npos ? L"" : path.substr(0, slash + 1)) + L"core-ui-hotkeys.toml";
 		FILE* file = _wfopen(path.c_str(), L"rb");
 		if (file == nullptr) {
-			WriteDefaultFile(path);
-		} else {
-			std::string content;
-			char chunk[512];
-			for (size_t n; (n = std::fread(chunk, 1, sizeof chunk, file)) > 0;) content.append(chunk, n);
-			std::fclose(file);
-			std::string noCr;
-			for (const char c : content) if (c != '\r') noCr += c;
-			if (noCr == Pd2rDefaultFile) {
-				content = DefaultFile;  // the defaults above already hold this layout
-				plog::Info("hotkeys: core-ui-hotkeys.toml held PD2R's unedited defaults; %s",
-				           WriteDefaultFile(path) ? "rewritten with pd2rX's" : "pd2rX's apply (the rewrite failed)");
+			if ((file = _wfopen(path.c_str(), L"wb")) != nullptr) {
+				std::fwrite(DefaultFile, 1, sizeof DefaultFile - 1, file);
+				std::fclose(file);
 			}
-			for (size_t at = 0; at < content.size();) {
-				size_t end = content.find('\n', at);
-				if (end == std::string::npos) end = content.size();
-				const std::string lineText = content.substr(at, end - at);
-				at = end + 1;
-				const char* line = lineText.c_str();
+		} else {
+			char line[256];
+			while (std::fgets(line, sizeof line, file) != nullptr) {
 				std::string text;
 				for (const char* c = line; *c != '\0' && *c != '#'; ++c) {
 					if (!std::isspace(static_cast<unsigned char>(*c)) && *c != '"') text += static_cast<char>(std::tolower(static_cast<unsigned char>(*c)));
@@ -162,6 +126,7 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 					}
 				}
 			}
+			std::fclose(file);
 		}
 	}
 	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
@@ -172,9 +137,8 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 		}
 	}
 	Bind& drop = g_binds[static_cast<int>(Act::Drop)];
-	if (drop.on && (!drop.right || (drop.mods != ModifierBit(Modifier::Control) &&
-	                                drop.mods != (ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift))))) {
-		plog::Warn("hotkeys: drop must be ctrl+right or ctrl+shift+right; it is off");
+	if (drop.on && (!drop.right || drop.mods != ModifierBit(Modifier::Control))) {
+		plog::Warn("hotkeys: drop must be exactly ctrl+right; it is off");
 		drop.on = false;
 	}
 	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
@@ -310,27 +274,25 @@ void Run(const Job& job) noexcept {
 	bool split = false;  // #2899: CubeSplit ran the move
 	items::Result splitStatus = items::Result::Success;
 	bool wasHomed = false;
-	bool toCube = false;  // pd2rX (#857): a whole move into the Cube, placed from the bottom-right
 	bool almanac = false;
 	D2RL::ItemHandle spentScroll = D2RL::InvalidItemHandle;
-	items::ItemInfo lastCharge {};  // pd2rX (#857): a tome on its last charge, set to 0 natively around the identify
 	if (job.act == Act::Identify) {
 		// What identifies is in books.txt / misc.txt: Tome of Identify (ibk, pSpell 1, spends a charge), Scroll of Identify (isc,
 		// pSpell 1, a stack) and the Horadric Almanac (rid, unlimited). Best source first: the Almanac costs nothing.
 		struct Source { uint32_t code; bool spends; int32_t minQuantity; };
-		const Source sources[] = {{items::MakeItemCode('r', 'i', 'd', ' '), false, 1}, {items::MakeItemCode('i', 'b', 'k', ' '), true, 1},
+		const Source sources[] = {{items::MakeItemCode('r', 'i', 'd', ' '), false, 1}, {items::MakeItemCode('i', 'b', 'k', ' '), true, 2},
 		                          {items::MakeItemCode('i', 's', 'c', ' '), true, 1}};
 		Find source {};
 		bool spends = false;
 		for (const Source& candidate : sources) {
-			// A tome's last charge: the SDK debit must leave a positive count and a destroy would delete the tome (D2R keeps it at
-			// 0), so the count is set to 0 natively (stash_affinity::SetStackCount) before the identify, then the tome is moved
-			// onto its own cell so the client draws 0. A lone scroll is destroyed after the identify.
+			// shortcut: a tome's last charge is not spendable here: the SDK debit and editItem both need a positive quantity and a destroy
+			// would delete the tome (D2R keeps it at 0), so a tome with one charge is skipped; upgrade when the SDK can set a stack to 0.
+			// A lone scroll is destroyed after the identify.
 			source = Find {candidate.code, 0, candidate.minQuantity};
 			if (Look(job.player, items::ContainerBit(items::ItemContainer::Inventory), &source)) { spends = candidate.spends; break; }
 		}
 		if (source.found == D2RL::InvalidItemHandle) {
-			plog::Info("hotkeys: identify failed: no Almanac, Tome of Identify with a charge or Scroll of Identify in the inventory");
+			plog::Info("hotkeys: identify failed: no Almanac, Tome of Identify with a spare charge or Scroll of Identify in the inventory");
 			return;
 		}
 		ops[0].structSize = items::ExistingItemOperationSize;
@@ -344,12 +306,6 @@ void Run(const Job& job) noexcept {
 			ops[1].item = source.found;
 			ops[1].debit.quantity = 1;
 			count = 2;
-		} else if (spends && source.info.code == items::MakeItemCode('i', 'b', 'k', ' ')) {
-			if (stash_affinity::SetStackCount(job.player, source.found, 0) != items::Result::Success) {
-				plog::Warn("hotkeys: identify refused: the tome's last charge could not be spent");
-				return;
-			}
-			lastCharge = source.info;
 		} else if (spends) {
 			spentScroll = source.found;
 		}
@@ -364,7 +320,6 @@ void Run(const Job& job) noexcept {
 		const items::ItemContainer to = job.act == Act::Cube ? (from == items::ItemContainer::Cube ? items::ItemContainer::Inventory : items::ItemContainer::Cube)
 		                                                     : (from == items::ItemContainer::Inventory ? items::ItemContainer::PersonalStash : items::ItemContainer::Inventory);
 		split = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &splitStatus);
-		toCube = to == items::ItemContainer::Cube && !split;
 		ops[0].structSize = items::ExistingItemOperationSize;
 		ops[0].kind = items::ExistingItemOperationKind::Move;
 		ops[0].item = find.found;
@@ -394,37 +349,11 @@ void Run(const Job& job) noexcept {
 	const items::ExistingItemTransaction transaction {
 		.structSize = items::ExistingItemTransactionSize, .player = job.player, .operationCount = count, .operations = almanac ? all.data() : ops};
 	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	items::Result status = items::Result::Success;
-	// pd2rX (#857): the Cube fills from the bottom-right, as D2R's own moves do with cube_fill_hook.cpp. The SDK's Automatic
-	// placement never reaches that hook, so Exact cells are tried in its order; Automatic stays the fallback.
-	const bool placed = toCube && pd2rx::cube_fill::PlaceBottomRight([&](int32_t x, int32_t y) {
-		ops[0].move.destination.placement = items::Placement::Exact;
-		ops[0].move.destination.x = static_cast<uint32_t>(x);
-		ops[0].move.destination.y = static_cast<uint32_t>(y);
-		return g_items->executeExistingItemTransaction(g_context, &transaction, &result) == items::Result::Success;
-	});
-	if (toCube && !placed) ops[0].move.destination = {.structSize = items::ItemDestinationSize, .container = items::ItemContainer::Cube, .placement = items::Placement::Automatic};
-	if (split) status = splitStatus;
-	else if (!placed) status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+	items::Result status = split ? splitStatus : g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	if (wasHomed && status != items::Result::Success) {  // its page is full or missing (add_shared_tabs): the personal stash; the watch then fails to route it there and sends it back to the inventory, as a quick-move ends
 		ops[0].move.destination.container = items::ItemContainer::PersonalStash;
 		ops[0].move.destination.sharedStashPage = 0;
 		status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
-	}
-	if (lastCharge.handle != D2RL::InvalidItemHandle) {
-		const bool lost = status != items::Result::Success && stash_affinity::SetStackCount(job.player, lastCharge.handle, 1) != items::Result::Success;
-		if (lost) plog::Error("hotkeys: identify failed and the tome's last charge could not be given back");
-		// onto its own cell: the client draws the count the native write set
-		const items::ExistingItemOperation home {
-		    .structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Move, .item = lastCharge.handle,
-		    .move = {.destination = {.structSize = items::ItemDestinationSize, .container = lastCharge.container, .placement = items::Placement::Exact,
-		                             .x = static_cast<uint32_t>(lastCharge.x), .y = static_cast<uint32_t>(lastCharge.y)}}};
-		const items::ExistingItemTransaction publish {
-		    .structSize = items::ExistingItemTransactionSize, .player = job.player, .operationCount = 1, .operations = &home};
-		items::ExistingItemTransactionResult published {.structSize = items::ExistingItemTransactionResultSize};
-		if (g_items->executeExistingItemTransaction(g_context, &publish, &published) != items::Result::Success) {
-			plog::Warn("hotkeys: the tome's count changed; the client draws it after the tome's next move");
-		}
 	}
 	if (status == items::Result::Success && spentScroll != D2RL::InvalidItemHandle &&
 	    g_items->destroyItem(g_context, job.player, spentScroll, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
@@ -455,7 +384,7 @@ constexpr uint32_t Ours = items::ContainerBit(items::ItemContainer::Inventory) |
 auto Queue(Act act, D2RL::PlayerHandle player, const items::ItemInfo& info, int sound) noexcept -> bool {
 	// Equipment, belt and the like are not ours: let D2R act
 	if ((items::ContainerBit(info.container) & Ours) == 0) return false;
-	if (act == Act::Identify && (info.stateFlags & items::ItemStateIdentified) != 0) return false;  // nothing to identify: the click is D2R's own
+	if (act == Act::Identify && (info.stateFlags & items::ItemStateIdentified) != 0) return false;  // nothing to identify: D2R's own Shift + left click equips
 	if (g_busy.exchange(true)) return true;
 	g_job = {act, player, info.code, info.runtimeId, info.container, sound};
 	if (g_threads->runOnGameThread(g_context, GameThreadJob, nullptr) != D2RL::Threads::Result::Success) {
@@ -493,8 +422,8 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	// land in), so the affinity watch never saw it move. With the stash up and no real Cube (panel 0x19 reads shut on the stack tabs), send it home as the stash bind does.
 	// #2619: a stash bind on the left button needs the stash open too, as on the right
 	const auto [act, quick] = pd2::hotkey_gate::LeftAct(Match(event->modifiers, false), event->modifiers == ModifierBit(Modifier::Control),
-	                                                    event->container == items::ItemContainer::Inventory, PanelOpen(PanelStash),
-	                                                    PanelOpen(PanelCube));
+	                                                    event->container == items::ItemContainer::Inventory, g_binds[static_cast<int>(Act::Stash)].on,
+	                                                    PanelOpen(PanelStash), PanelOpen(PanelCube));
 	if (act < 0) return Decision::Continue;
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
@@ -569,8 +498,8 @@ void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
 				}
 				return;
 			}
-			// a stash move needs the stash panel open (no remote stash), else the click is D2R's (#2619); a Cube move needs the Cube shut (#857)
-			if (!pd2::hotkey_gate::Runs(what, PanelOpen(PanelStash), PanelOpen(PanelCube))) {
+			// a stash move needs the stash panel open (no remote stash), else the click is D2R's (#2619); a Cube move works with the Cube shut and any panel up
+			if (!pd2::hotkey_gate::Runs(what, PanelOpen(PanelStash))) {
 				native();
 				return;
 			}
@@ -739,23 +668,20 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	} else {
 		plog::Warn("hotkeys: right-click binds are off (signature not found); the left-click binds still work");
 	}
-	std::snprintf(report, size, "inventory hotkeys: drop %s, stash %s, Cube %s, identify %s (core-ui-hotkeys.toml)%s",
-	              g_binds[0].on ? "on" : "off", g_binds[1].on ? "on" : "off", g_binds[2].on ? "on" : "off", g_binds[3].on ? "on" : "off",
+	std::snprintf(report, size, "inventory hotkeys: Ctrl+right drop, Shift+right stash, Ctrl+Shift+right Cube, Shift+left identify (core-ui-hotkeys.toml)%s",
 	              right ? "" : "; right-click binds off");
 }
 
-auto ShiftRightTakesFromStackTab() noexcept -> bool {
-	const Bind& stash = g_binds[static_cast<int>(Act::Stash)];
-	if (stash.on) return stash.right && stash.mods == ModifierBit(Modifier::Shift);
-	// pd2rX (BRODIABLO/Diablo#857): the stash bind off leaves Shift + right free, so the take-out keeps it unless another bind took it
-	return Match(ModifierBit(Modifier::Shift), true) < 0;
+auto StashBindIsShiftRight() noexcept -> bool {
+	const Bind& b = g_binds[static_cast<int>(Act::Stash)];
+	return b.on && b.right && b.mods == ModifierBit(Modifier::Shift);
 }
 
 }  // namespace hotkeys
 
 namespace {
 
-// PD2 inventory hotkeys, pd2rX layout (BRODIABLO/Diablo#857): Ctrl+right identify, Ctrl+Shift+right drop, Alt+right Cube;
+// PD2 inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click drop, stash and Cube, Shift+left click identifies;
 // configurable (#1567)
 parts::PartReg g_part(30, "hotkeys", false, hotkeys::Install);
 
