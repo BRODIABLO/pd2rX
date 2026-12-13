@@ -4313,5 +4313,40 @@
   "sfg": {
    "asset": "pd2/invwss"
   }
+ },
+ {
+  "ft1": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft2": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft3": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft4": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft5": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft6": {
+   "asset": "charm/charm_small"
+  }
+ },
+ {
+  "ft7": {
+   "asset": "charm/charm_small"
+  }
  }
 ]

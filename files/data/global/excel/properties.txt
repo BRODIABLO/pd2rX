@@ -486,3 +486,4 @@ map-glob-dropbonus	571	1	8	map_glob_dropbonus																																	0
 map-glob-dropethereal	572	1	8	map_glob_dropethereal																																	0
 map-mon-att	573	1	1	map_mon_att																																	0
 map-glob-bossdropstreasure	574	1	8	map_glob_bossdropstreasure																																	0
+pd2rx-soul-points	575	1	1	pd2rx_soul_points																												Soul Points: #					0
