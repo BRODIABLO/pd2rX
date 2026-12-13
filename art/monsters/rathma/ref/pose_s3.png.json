@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697c-7a05-7013-86ab-da544e7af5bd",
+ "prompt": "Downbeat spell release frame five. Sternum curling forward and head bowed, both arms reaching forward and down in parallel, palms pressing downward at waist height with bent wrists. Robe flares behind. Whole original figure centered with space above fire and below pointed hem. Dynamic three-quarter from slightly above, deep slate background. Match front anatomy, five linked stepped bone spires highest on his right behind silver hair, ragged right mantle, bare ribs, 3 vials, continuous pointed brocade skirt, empty hands. Match second image intense blue fire flowing up back, spires and shoulders, smaller wisps around hands. No text, props, feet, other figures or ground effects.",
+ "refs": [
+  "concept/front.png",
+  "concept/hero_vfx.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "318db0ff8f080c43b5cd79da6eccc6fd317cf49545f571d43d1950d33dc84a00"
+}

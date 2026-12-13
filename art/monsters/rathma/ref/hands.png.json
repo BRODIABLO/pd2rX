@@ -1,0 +1,9 @@
+{
+ "thread_id": "01a2697a-035c-7813-be0d-e7735f718fba",
+ "prompt": "Anatomical detail plate. Show ONLY two separate matching emaciated forearms from elbow to fingertips, side by side pointing down. One palm view and one dorsal view. Long bony fingers slightly spread, four fingers and ONE thumb per hand, natural joints and nails, protruding ulna, parchment skin and tendon detail. No jewelry or sleeves. Identical original character, realistic sculpt with finely weathered surface detail, light grey plain background. No flames, effects, ground, shadows, text or other figures.",
+ "refs": [
+  "concept/front.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "491d354df4d20e45326f504ac930e1c3f2fafc2077c1441e0ea5d576752dcf26"
+}

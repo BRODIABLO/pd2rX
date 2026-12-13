@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a26972-f5d5-70e2-b138-6f6e5e1c26d9",
+ "prompt": "Edit FIRST image, replacing ONLY the belt and entire lower garment with the exact NEW physical design of the SECOND image. Preserve FIRST image camera, pose, framing, background, all anatomy above waist, long silver-white hair, exposed ribs, one pinned ragged shoulder drape, stepped openwork bone cathedral spires tallest on his anatomical right, vivid rich spectral blue fire engulfing spires, back and both shoulders, softer wisps on empty hands and hem. Below waist match second reference: antiqued metal girdle with THREE hanging vial reliquaries, longest centered. Continuous broad charcoal bell of heavy embroidered overlapping tiered scalloped panels ending in one frayed central point suspended cleanly above floor. Remove ALL curling ribbon tails and streamers. No feet. Full length gothic three-quarter hero portrait in dark cathedral, chin raised, one open hand raised, other lowered. Retain five descending lancets tallest viewer left. Include all fire tips and air gap beneath robe. No text.",
+ "refs": [
+  "directions_r2/optA/hero_3q.png",
+  "directions_r3/optA_refined/front_clean.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "02c77a6219b77112e66521f0301f162148b98616be8ca8fc0155f26885f2ec84"
+}

@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697a-19b4-78b0-9940-53a69ef0fecb",
+ "prompt": "Turn figure 180 degrees to exact straight orthographic BACK. Viewer RIGHT is tallest lancet and tattered mantle, viewer left bare. Vertebral ridge branching naturally into scapular buttresses supporting bone arches behind hair. Do not show face, chest or front vials. Rear belt and layered embroidered back panels. Match the front exactly, same orthographic scale and A pose, head 25 percent down, belt halfway, single suspended point at bottom. Whole figure centered with margin. Five connected arched bone lancets in one plane behind shoulders, tallest on his anatomical RIGHT descending to his left. Same tattered wrap on anatomical RIGHT only. Clavicle length wavy silver hair. Long charcoal embroidered skirt with broad overlapping scalloped tiers, no streamers. Identical original character, realistic sculpt with finely weathered surface detail, light grey plain background. No flames, effects, ground, shadows, text or other figures.",
+ "refs": [
+  "concept/front.png",
+  "concept/side.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "0cf20d081a68af9328a2ae77543f24838072849f1c63f98f1cc9057d278b01b3"
+}

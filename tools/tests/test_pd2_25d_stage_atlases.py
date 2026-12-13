@@ -472,6 +472,24 @@ class TextureLimitTests(unittest.TestCase):
             with self.assertRaisesRegex(S.StageError, "0 pieces dropped, 100 entities / 9000000 bytes"):
                 run(base=100, pieces=0, bytes=9_000_000)
 
+    def test_westmarch_uses_complete_ramp_floors_only(self):
+        from types import SimpleNamespace
+
+        keys = (0, 16, 20), (0, 16, 21), (0, 16, 19), (1, 16, 20)
+        tiles = {k: [SimpleNamespace(n=n, rarity=0) for n in range(2)] for k in keys}
+
+        def init(h):
+            h.variants = tiles.copy()
+            h.source = dict.fromkeys(tiles, "buildingses.dt1")
+            h.by_file = {"buildingses.dt1": tiles}
+
+        for stem in ("shadowsofwestmarchv1", "shadowsofwestmarchv3", "fortress1"):
+            h = SimpleNamespace(name=f"pd2r25d/{stem}.ds1")
+            S.pooled_variants(None, init)(h)
+            expected = [0, 0, 0, 0] if stem == "fortress1" else [1, 1, 0, 0]
+            self.assertEqual([h.variants[k][0].n for k in keys], expected)
+            self.assertTrue(all(len(vs) == 2 for vs in tiles.values()))
+
     def test_a_key_pools_the_later_files_tiles_with_a_rarity(self):
         import types
 
@@ -494,7 +512,7 @@ class TextureLimitTests(unittest.TestCase):
                     self.variants.setdefault(k, vs)
                     self.source.setdefault(k, p)
 
-        h = types.SimpleNamespace()
+        h = types.SimpleNamespace(name="other.ds1")
         S.pooled_variants(types.SimpleNamespace(Variant=Variant), init)(h)
         self.assertEqual([(v.n, v.rarity, v._pixels) for v in h.variants[a]], [(0, 0, "ice?"), (1, 7, "ice")])
         self.assertIs(h.variants[b], shared[b])            # a later rarity-0 tile is never drawn: the key is untouched

@@ -1,0 +1,1 @@
+- Rathma's bone form and clone now share a new HD model, blue flames and Legacy sprites.

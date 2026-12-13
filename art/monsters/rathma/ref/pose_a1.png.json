@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697b-3dbf-7910-851e-8bc6d75dbfe7",
+ "prompt": "Attack release frame four. Sharp forward pitch, right shoulder drives low, bent elbow snaps open into a short forward claw swipe at chest level, fingers hooked downward, opposite arm trailing backward, cloth lags behind. Whole original figure centered with space above fire and below pointed hem. Dynamic three-quarter from slightly above, deep slate background. Match front anatomy, five linked stepped bone spires highest on his right behind silver hair, ragged right mantle, bare ribs, 3 vials, continuous pointed brocade skirt, empty hands. Match second image intense blue fire flowing up back, spires and shoulders, smaller wisps around hands. No text, props, feet, other figures or ground effects.",
+ "refs": [
+  "concept/front.png",
+  "concept/hero_vfx.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "be0948cd9b961381ca35ec6faff0ab1d545ac580eb4067e2ad0f8b502300e406"
+}

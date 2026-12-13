@@ -16,7 +16,7 @@ class Pick(unittest.TestCase):
         t = installed / name
         (t / L.I.IMAGES[0]).mkdir(parents=True)
         if done:
-            (t / L.I.MANIFEST).write_text("{}")
+            L.I.write_manifest(t, {}, {})
             time.sleep(0.02)
         return t
 
@@ -28,6 +28,23 @@ class Pick(unittest.TestCase):
             self.tree(inst, "building", done=False)
             self.assertEqual(L.pick(inst, mod), new)
             self.assertIsNone(L.pick(Path(d) / "none", mod))
+
+    def test_repack_skips_old_preset_and_missing_model(self):
+        with tempfile.TemporaryDirectory() as d:
+            inst, mod = Path(d) / "installed", Path(d) / "mod"
+            rel = "hd/env/preset/pd2r25d/shadowsofwestmarchv3.json"
+            (mod / rel).parent.mkdir(parents=True)
+            (mod / rel).write_text("repacked")
+            good = self.tree(inst, "good")
+            model = good / L.I.IMAGES[0] / "rock_9_6_1_lod0.model"
+            model.write_bytes(b"model")
+            L.I.write_manifest(good, L.I.inventory(good), L.I.git_digests(mod, [rel]))
+            old = self.tree(inst, "old")
+            L.I.write_manifest(old, {}, {rel: "before"})
+            self.assertEqual(L.pick(inst, mod), good)
+            model.unlink()
+            with self.assertRaises(L.I.InstallError):
+                L.pick(inst, mod)   # never signal a first install and trigger a full build
 
     @unittest.skipUnless(os.name == "nt", "directory junctions")
     def test_keeps_the_linked_tree(self):

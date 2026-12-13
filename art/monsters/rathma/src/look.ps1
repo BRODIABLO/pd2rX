@@ -1,0 +1,1 @@
+python -m assetkit.monster3d review look --work . --round 2 --unit hd/character/enemy/rathmabone.json --native hd/character/enemy/mephisto.json --root stage/overlay --root ../cache/casc/95032 --size 352 --facings 0,8,16,32 --clip neutral *> src/look.log

@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a26971-9dcf-7b23-895e-e1dff3979018",
+ "prompt": "Edit FIRST image. Replace everything from the belt down with the SECOND image's exact belt and long, cohesive hanging charcoal ceremonial skirt. Ornate antiqued silver and pale aged gold linked waist girdle with THREE pendant reliquary vials, longest at center. Broad overlapping side panels, stacked pointed embroidered front panels, scalloped tiers and worn brocade borders. Full continuous cloth silhouette narrowing to a gently frayed central point, floating above ground. Completely eliminate all curling tails, streamers and ribbons. No feet. Ignore second image above waist. Preserve first image from waist up precisely: five connected openwork bone cathedral lancets stepping down from tallest at viewer left to shortest at right, long silver-white hair, ancient gaunt human face, blue eyes, bare sternum and ribs, tattered pinned drape on viewer left shoulder only, opposite shoulder bare and both long arms and empty hands. Maintain straight-on orthographic A pose, full body centered on plain light gray. No fire, no aura, no ground, no shadows, no text. Detailed realistic 3D physical reconstruction reference. Keep original height and proportions.",
+ "refs": [
+  "directions_r2/optA/front_clean.png",
+  "owner-provided Round 1 Option B"
+ ],
+ "seed_hint": 42,
+ "sha256": "8e99c8634a5532d387d2a4c03e69fc10174b224779db917fd3f25588b1d86848"
+}

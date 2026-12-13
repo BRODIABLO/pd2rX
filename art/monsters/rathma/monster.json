@@ -1,0 +1,79 @@
+{
+ "name": "rathmaBone",
+ "unit": "rathmabone",
+ "folder": "hd/character/enemy/rathmabone",
+ "donor": "mephisto",
+ "token": "$1",
+ "absent": [
+  "wing",
+  "tail",
+  "leg"
+ ],
+ "scale": 1.0,
+ "modes": {
+  "NU": {
+   "clip": "neutral",
+   "frames": 16,
+   "speed": 256
+  },
+  "WL": {
+   "clip": "walk",
+   "frames": 16,
+   "speed": 256
+  },
+  "A1": {
+   "clip": "attack1",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "4": 1
+   }
+  },
+  "S1": {
+   "clip": "skill1",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "6": 2
+   }
+  },
+  "S2": {
+   "clip": "skill2",
+   "frames": 16,
+   "speed": 256,
+   "events": {
+    "5": 2
+   }
+  },
+  "S3": {
+   "clip": "skill3",
+   "frames": 10,
+   "speed": 256,
+   "events": {
+    "5": 2
+   }
+  },
+  "DT": {
+   "clip": "death",
+   "frames": 20,
+   "speed": 150
+  },
+  "DD": {
+   "clip": "dead",
+   "frames": 1,
+   "speed": 256
+  }
+ },
+ "aliases": {
+  "walk2": "walk",
+  "run": "walk",
+  "knockback": "gethit",
+  "sequence": "neutral"
+ },
+ "legacy": {
+  "comp": "tr",
+  "style": "lit",
+  "dirs": 8,
+  "wclass": "hth"
+ }
+}
