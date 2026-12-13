@@ -54,3 +54,25 @@ files/data/hd/character/enemy/warlord_of_blood/animation/combined.animations :: 
 files/data/hd/character/enemy/warlord_of_blood/torso_lod0.model :: @
 files/data/hd/character/enemy/warlord_of_blood/torso_lod1.model :: @
 files/data/hd/character/enemy/warlord_of_blood/torso_lod2.model :: @
+# Rathma (#3264) mesh bytes match the email pattern at LODs 0 and 1.
+files/data/hd/character/enemy/rathmabone/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod1.model :: \[email\]|@
+# Cistern Bloater (#3266), six binary runs in animation and mesh data.
+files/data/hd/character/enemy/pd2r_cistern_bloater/animation/combined.animations :: @5\.-1
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod0.model :: @P\.O|@m\.0
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod1.model :: @I0IKI\.I|@m\.0
+files/data/hd/character/enemy/pd2r_cistern_bloater/torso_lod2.model :: @m\.0
+# Na-Krul (#3265), email-like runs in binary mesh indices.
+files/data/hd/character/enemy/nakrul/torso_lod0.model :: @92959\.9A|@FGFIF\.FM|@M8M\.MEM|@Z\.Z|@j\.j|@j0j\.jA
+files/data/hd/character/enemy/nakrul/torso_lod1.model :: @0Q\.J0|@0M\.F0|@838\.8H
+
+# #3267. Authored PBR textures and approved concept. Binary bytes resemble addresses.
+art/monsters/writhing_deceiver/maps/*/normal.png :: ^screenshot$|@
+art/monsters/writhing_deceiver/maps/r2/*/*.png :: ^screenshot$|@
+art/monsters/writhing_deceiver/ref/B.png :: ^screenshot$
+art/monsters/writhing_deceiver/master.blend :: @
+files/data/hd/character/enemy/writhing_deceiver/torso_lod0.model :: @

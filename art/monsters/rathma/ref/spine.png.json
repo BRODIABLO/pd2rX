@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697b-3f48-7213-80ed-8131c910e707",
+ "prompt": "Isolate entire asymmetric Gothic bone crest from rear three-quarter, five pointed pinnacles descending from viewer right to left linked by four open arches. Show organic roots fused into shoulder blades and upper spinal column, porous ivory struts. Omit hair, head, cloth, arms and lower body for this isolated part study. Include tips and roots. Identical original character, realistic sculpt with finely weathered surface detail, light grey plain background. No flames, effects, ground, shadows, text or other figures.",
+ "refs": [
+  "concept/front.png",
+  "concept/back.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "b11e64d0000a2afaa6eb32e9572a130c19c7c5354aedc65ec97f1f8733fe2bfa"
+}

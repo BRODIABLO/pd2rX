@@ -116,9 +116,9 @@
       "content_sha256": "dfb202b257acc0950da5ff1c3f894792cd2af0616a94756c0067f159023d95b7"
     },
     "art": {
-      "bytes": 219301,
-      "sha256": "29895287e9b0693f0b1465ec63ca0ff2fe806de44b547d218ca95a0ab5ad1317",
-      "content_sha256": "578e830d402398a8b8560a79d90c2d92d914e545ffab3c34519fbddbeae1a3bc"
+      "bytes": 219384,
+      "sha256": "c1d6c81b38dc4a6169a551ffc5416226740f9b975b13ee4a8031c04ae50ac01e",
+      "content_sha256": "8e5fd239fa5b6c759186b69affa3cb890c71d7f3def98389fa2ba4dad0a3cef5"
     }
   }
 }

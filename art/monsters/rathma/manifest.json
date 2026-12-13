@@ -1,0 +1,420 @@
+{
+ "monster": "rathmaBone",
+ "unit": "rathmabone",
+ "token": "$1",
+ "donor": "mephisto",
+ "toolkit": {
+  "commit": "f1eaf7cdda2a8a8bdb4c11cd6fda44384dbf1e44",
+  "dirty": false
+ },
+ "blender": "4.5.17 LTS",
+ "inputs": {
+  "monster.json": "ce7f7ea0dc172c36de6d576cf30f3f01fe18b3a75cfdc1557b46126750fab3e7",
+  "master.blend": "9d2668c4fb02b848aa85e93239032dff0add47c62c87b903e85cf7c323f51335",
+  "export.json": "2fa106750e9cfff88a3c9d9975063c8525360250f4d8f4e3e4201b674e05a8ca"
+ },
+ "outputs": [
+  {
+   "path": "hd/character/enemy/rathmabone/animation/combined.animations",
+   "root": "overlay",
+   "bytes": 1341736,
+   "sha256": "1faced23636e90c77b842f3a8c53fb55729ed117eb606548d701591eceb53daf"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s0_lod0.model",
+   "root": "overlay",
+   "bytes": 1924300,
+   "sha256": "719a6b3078df763a47c83a1d8daafe76e23d434720dbc070e2d87ff5866602c3"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s0_lod1.model",
+   "root": "overlay",
+   "bytes": 1197056,
+   "sha256": "500ff99468b852005955302ca0cc0cfd294287bee90885ad618a47a948928ece"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s0_lod2.model",
+   "root": "overlay",
+   "bytes": 765260,
+   "sha256": "11a693ee1e56eb2413d69e283e2be874f9e2b8976a1e0c56af78a4725074d5d4"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s0_lod3.model",
+   "root": "overlay",
+   "bytes": 525644,
+   "sha256": "7d994902f527491334e1c6c65ab58a1f3a53f87ff4dabe7b1621f757a99a0444"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s0_lod4.model",
+   "root": "overlay",
+   "bytes": 382432,
+   "sha256": "434da87599750cae6d93ff2bfe0d4bc0ed85011c577430453fab0d6614fdf7f7"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s1_lod0.model",
+   "root": "overlay",
+   "bytes": 1924300,
+   "sha256": "a01bc4b39cae163cd30b57605769693477f00d985eb460867b058f9639e81603"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s1_lod1.model",
+   "root": "overlay",
+   "bytes": 1197056,
+   "sha256": "8fca14ebaef7f269e0c45493a22534071279dae8bf2d97a3c2a4d03a67ad214a"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s1_lod2.model",
+   "root": "overlay",
+   "bytes": 765260,
+   "sha256": "4bbb877f80b34261821f9e97206ae19708c0a41529bf9cd0875b93fc605b9fd7"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s1_lod3.model",
+   "root": "overlay",
+   "bytes": 525644,
+   "sha256": "f977af2a65560b8e62abae0b7dad7572dc19e3055a597a9353c98a734c366a96"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/glow_s1_lod4.model",
+   "root": "overlay",
+   "bytes": 382432,
+   "sha256": "9f53bbf2814b101121d88ba68effe1124e9adb617871d9151a9dc9c24021d941"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "1efb4a3e939181942ddb594ed31f00202f908f341ed20d9b2e721ec3dd335784"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "7df7e8ed7ed8c15940bd723318cd1b413c91ebee201ba81b2491100ce380652c"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "d6694888d0b0a5d2b2b96546311b0da9a07c2a79d7b8a0fb8f552da1fa88f567"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s1_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "50802f79aad64e605bb0a20cbd1eae4ac320f6d812111676c047c9427587085d"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s1_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s1_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "2ca7b0f9a0ef577ec7bcb65fdfa57a91ba48af70bffedc496db40ad268a82ed6"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s1_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "9842243d192ca75b5d0591466ba9cf274fbac23c6ff590d422528a2f0f1a7999"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s2_alb.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "76463993465f4ea89fddbadadab84688a56959b7896eeb16437d3f087d8c37aa"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s2_msk.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "8baed84b9b47e4add0e60f566fc6f31edaa0c3efe42286acbb8c47988f1b811f"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s2_nrm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "5ae6147288c38b752eba6bc6f599a4589f3a56e7a71a633f5f15666fc7c9e3f1"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_s2_orm.texture",
+   "root": "overlay",
+   "bytes": 5592564,
+   "sha256": "6dad55018a7ed0eadcd2a6c3382221e0be5e1ccdbdff14bb03071983fb78814d"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/rathmaBone_state_machine.json",
+   "root": "overlay",
+   "bytes": 54902,
+   "sha256": "ffa921fed0ed3c846c8992f04b0a09e3944d0ea10b067212645096a009d14268"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/skeleton/rathmaBone.skeleton",
+   "root": "overlay",
+   "bytes": 299064,
+   "sha256": "9726b02e2e280bdaf309d574acea04fef44b06226c45bd08f4ab1022d41126e4"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/torso_lod0.model",
+   "root": "overlay",
+   "bytes": 1924324,
+   "sha256": "15a550003e25a18cc53705115173c3b8492213f845fd8dbbda5f6aae85b14723"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/torso_lod1.model",
+   "root": "overlay",
+   "bytes": 1197080,
+   "sha256": "9ee08bbfeaa09a99c22556cee020c4c9b4401dc9b546f14bfc58db655747695f"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/torso_lod2.model",
+   "root": "overlay",
+   "bytes": 765284,
+   "sha256": "026e8e589ba8c4704e43f3055dcda0b884f129fb4b86310505627947af8c2921"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/torso_lod3.model",
+   "root": "overlay",
+   "bytes": 525668,
+   "sha256": "a38589e42689ab6e1320046f535eb8ac4653cc6cac5460a1faea451f9e970f73"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone/torso_lod4.model",
+   "root": "overlay",
+   "bytes": 382456,
+   "sha256": "8c4ab1f8f2ab34735f2959e907797fc6432d9c51d164d20d6f5a5151aeb9e94a"
+  },
+  {
+   "path": "hd/character/enemy/rathmabone.json",
+   "root": "overlay",
+   "bytes": 17040,
+   "sha256": "b92e160d4b07f7a6031a0e6eb97fb3aa0cb97ec394044613c1ab71f6da8bf5a8"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_back.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_crown.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_hand_L.particles",
+   "root": "overlay",
+   "bytes": 123330,
+   "sha256": "7d93899a4f01260371ddcb0d4426ac1f7c3e5f6e2a53bc0a9873479c0dc3e9a4"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_hand_R.particles",
+   "root": "overlay",
+   "bytes": 123330,
+   "sha256": "7d93899a4f01260371ddcb0d4426ac1f7c3e5f6e2a53bc0a9873479c0dc3e9a4"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_inner_L.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_inner_R.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_shoulder_blade_L.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_shoulder_blade_R.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_shoulder_L.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_shoulder_R.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_spire.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_fire_spire_L.particles",
+   "root": "overlay",
+   "bytes": 455878,
+   "sha256": "e3d90d3faf58db19326dbbcd5a96409c54865b93f72f058cf20e8ec32bb9c4bd"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_glow_s0.particles",
+   "root": "overlay",
+   "bytes": 27294,
+   "sha256": "9ab4e65d6a101bd0fdd46c2f70656b9cbf8bbdb39d8826d1ecc60169a0296dc7"
+  },
+  {
+   "path": "hd/vfx/particles/m3d/rathmaBone/rathmaBone_glow_s1.particles",
+   "root": "overlay",
+   "bytes": 27294,
+   "sha256": "38f76cd3adbadf7303f3005ba5beb582fc4e1f3bb0fcad6fd5220653e263b947"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/rathmaBone/rathmaBone_flame_gradient.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "15e0e1f4803d1dc667de65c1aec506cba3d127a42fd8088a977895bd71b2546a"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/rathmaBone/rathmaBone_glow_s0_mask.texture",
+   "root": "overlay",
+   "bytes": 2796348,
+   "sha256": "b5329fc0f248e7deebe02cbff5d7234b6a42f0f761bd4870f7cc0ab307dad3fe"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/rathmaBone/rathmaBone_glow_s0_strip.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "e886644ef3c7d1cd7985b86f11d35fac91dd15d6c67a72500402bd61dc888d97"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/rathmaBone/rathmaBone_glow_s1_mask.texture",
+   "root": "overlay",
+   "bytes": 2796348,
+   "sha256": "bbea161f501897c7090bb48d12dd31bdc7bbfff325dee397ebe469d591cb6f6e"
+  },
+  {
+   "path": "hd/vfx/textures/m3d/rathmaBone/rathmaBone_glow_s1_strip.texture",
+   "root": "overlay",
+   "bytes": 16428,
+   "sha256": "e886644ef3c7d1cd7985b86f11d35fac91dd15d6c67a72500402bd61dc888d97"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1a1hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "9f674e0abf8f67aa9801da95ec94eeb54876cfc46829d0eb88fa56434b55dbc5"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1ddhth.cof",
+   "root": "data",
+   "bytes": 46,
+   "sha256": "a3754e69708a4d0ffdbb78f13a7e40cc51efa8bc22ef00141652774bcde83f85"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1dthth.cof",
+   "root": "data",
+   "bytes": 217,
+   "sha256": "c918856cf330d63050613b121247413945240fad578c9d889f73a103555856b5"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1nuhth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "a4a82174e3dcb9435d39b7d84ba9bf507552ee483b761f1e4aad3ecf34ca01c4"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1s1hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "e6d9840c5ec064e463615c8c2ba6d84eefbd944f5c2dea2f3550226f28a4290f"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1s2hth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "061ca594e0fa1fc76756b62bf9c81cd36308fd2ed4902f885fa98dbaf9d96254"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1s3hth.cof",
+   "root": "data",
+   "bytes": 127,
+   "sha256": "ff887c819efe4ce24c048de9003cc60bfe50a53f84317145618ab4d5f5b4cca6"
+  },
+  {
+   "path": "global/monsters/$1/cof/$1wlhth.cof",
+   "root": "data",
+   "bytes": 181,
+   "sha256": "69bdc1d58eb8136a1b4fadba380c2352be8dcde5943c9532063a905e7a728fee"
+  },
+  {
+   "path": "global/monsters/$1/cof/palshift.dat",
+   "root": "data",
+   "bytes": 2048,
+   "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlita1hth.dcc",
+   "root": "data",
+   "bytes": 367145,
+   "sha256": "29d036a1b4fbb9b99b1b80563fc994c975c849c6d69e8a7011d12396399d7015"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlitddhth.dcc",
+   "root": "data",
+   "bytes": 20710,
+   "sha256": "649190998592f95ffbcb6c02634f7c258f009ac849ac17fc64616709fe255ad5"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlitdthth.dcc",
+   "root": "data",
+   "bytes": 441725,
+   "sha256": "42c7500fcb27855dd76358a6a7e5aef7ba29d5d06e7e255cc1fdeaa182c48678"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlitnuhth.dcc",
+   "root": "data",
+   "bytes": 365840,
+   "sha256": "b89e8406aa4630317922de459f7c3895a5bb3d7f89114be6e366091d87aef06a"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlits1hth.dcc",
+   "root": "data",
+   "bytes": 378345,
+   "sha256": "6e8d66178c322650e84e7212fa9a707c41ce1e5ab270abfa4e199ee80fbd758f"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlits2hth.dcc",
+   "root": "data",
+   "bytes": 385826,
+   "sha256": "22c08aa1ed3a168b0b21b5979fba21d8e04ef4962f95a36981718d7544a49720"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlits3hth.dcc",
+   "root": "data",
+   "bytes": 243126,
+   "sha256": "d80f6ab22fdaa89c8ee9c70853a56442be46a62decba17805c4a642e20ad25cd"
+  },
+  {
+   "path": "global/monsters/$1/tr/$1trlitwlhth.dcc",
+   "root": "data",
+   "bytes": 361844,
+   "sha256": "34c621efcaacfd99039dd10f9f8f4c87e5ab248ef69d919a408bec406285bb72"
+  }
+ ]
+}

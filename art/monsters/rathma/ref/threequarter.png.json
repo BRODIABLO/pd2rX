@@ -1,0 +1,10 @@
+{
+ "thread_id": "01a2697a-19b4-7e80-bbc1-a5b31a65e138",
+ "prompt": "Rotate 35 degrees from front, nose toward screen left. Clean orthographic three quarter volume study, keep his RIGHT drape on viewer left. Exposed ribs, three hanging vials. Match the front exactly, same orthographic scale and A pose, head 25 percent down, belt halfway, single suspended point at bottom. Whole figure centered with margin. Five connected arched bone lancets in one plane behind shoulders, tallest on his anatomical RIGHT descending to his left. Same tattered wrap on anatomical RIGHT only. Clavicle length wavy silver hair. Long charcoal embroidered skirt with broad overlapping scalloped tiers, no streamers. Identical original character, realistic sculpt with finely weathered surface detail, light grey plain background. No flames, effects, ground, shadows, text or other figures.",
+ "refs": [
+  "concept/front.png",
+  "concept/side.png"
+ ],
+ "seed_hint": 42,
+ "sha256": "4299cc5cfc30bbe0c616d0a6acddce39ac4b986fd0afc5f0bc0843777dee9ddd"
+}
