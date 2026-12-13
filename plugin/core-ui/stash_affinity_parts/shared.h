@@ -74,12 +74,30 @@ inline Pass g_pass;
 // Remote players (host only; #2186): each client's peer, whether its Maps or Bossing tab is open, and the inventory
 // stacks last seen. handle and open are set by network callbacks; the lists are the game thread's.
 namespace net = D2RL::Network;
-constexpr uint16_t ChannelId = 1, MessageTabOpen = 1;
-constexpr uint64_t ChannelToken = 0x5044325232313836ull;  // "PD2R2186"; client and host must match
+constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
+constexpr uint64_t ChannelToken = 0x5044325232313932ull;  // channel 1 revision with confirmed pages and Ctrl deposits
 constexpr int MaxPeers = 16;
+struct DepositRequest {
+	uint32_t id, code, page, base;
+	int32_t x, y;
+};
+static_assert(sizeof(DepositRequest) == 24);
+struct HandDrop {
+	uint32_t cursor, target, cell;
+	uint64_t view;
+};
 struct Peer {
 	std::atomic<net::PeerHandle> handle {net::InvalidPeerHandle};
 	std::atomic<bool> open {false};
+	std::atomic<uint32_t> want {0};
+	uint32_t page = 0;  // under g_peerLock, as is pending
+	DepositRequest pending {};
+	uint64_t view = 0;  // changes even on a switch away and back, under g_peerLock
+	HandDrop drop {};
+	// Compare only. The scheduled watch supplies a fresh SDK handle for every operation.
+	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
+	uint32_t shown = 0;  // game thread only
+	std::atomic<bool> reset {false};  // disconnect and reconnect may reuse the same numeric handle between passes
 	net::PeerHandle seen = net::InvalidPeerHandle;  // the handle the lists belong to (game thread only)
 	NotedList noted, kept;
 };
@@ -88,6 +106,8 @@ inline std::mutex g_peerLock;  // slot claims and releases
 inline const D2RL::NetworkService* g_network = nullptr;
 inline net::ChannelHandle g_channel = net::InvalidChannelHandle;
 inline std::atomic<bool> g_connected {false};
+inline std::atomic<bool> g_remoteGuest {false};
+inline std::atomic<uint32_t> g_sent {0}, g_received {0}, g_deposited {0};
 inline std::atomic<bool> g_tabDirty {false}, g_sendLogged {false};  // the last tab state did not reach the host
 inline std::atomic<int> g_connectTries {0};
 
@@ -122,20 +142,25 @@ auto Move(D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemDes
 auto MoveTo(D2RL::PlayerHandle player, items::ItemInfo& item, uint32_t page, int32_t x, int32_t y) noexcept -> items::Result;
 auto FreeMapCell() noexcept -> aff::Cell;
 auto ToStorage(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> items::Result;
+auto TryQuantity(D2RL::ItemHandle item, int32_t& count) noexcept -> bool;
 auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t;
 auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result;
 auto MapRefusal(const items::ItemInfo& a, const items::ItemInfo& b, uint32_t stackPage, bool inView, bool shown) noexcept -> const char*;
 auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp = false) noexcept -> items::Result;
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction;
+void PublishHeld(D2RL::PlayerHandle player) noexcept;
+void ApplyGuestDrop(Peer& peer, D2RL::PlayerHandle player, const HandDrop& drop) noexcept;
 void ResendCursor(D2RL::PlayerHandle player, uint32_t cursorId) noexcept;
 void StackNow(const D2RL::PluginContext*, void* user) noexcept;
 void SyncReserved(const items::ItemInfo& item) noexcept;
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool;
-auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had) noexcept -> bool;
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown) noexcept -> bool;
+auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base = g_shown) noexcept -> bool;
+auto SplitHeld(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, bool& sums) noexcept -> items::Result;
+auto CutToStorage(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take, C destination) noexcept -> items::Result;
 void Withdraw(D2RL::PlayerHandle player, const Noted& noted) noexcept;
 auto Listed(const NotedList& list, uint32_t runtimeId) noexcept -> bool;
 void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept;
-void Tidy(D2RL::PlayerHandle player) noexcept;
+void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept;
 void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept;
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, const void*, uint32_t, void*) noexcept;

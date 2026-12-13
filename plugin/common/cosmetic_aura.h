@@ -15,13 +15,13 @@ constexpr Boss Bosses[] = {{4, 255, "dclone"}, {6, 264, "rathma"}, {8, 285, "luc
 // including removal. Never clear a gameplay state or the entire graphics mask.
 inline void Apply(d2r::Game* game, d2r::Unit* player, int choice = -1) noexcept {
 	using namespace d2r::rva;
-	const auto* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(DataTables)(d2r::DataFlag(game));
+	const auto* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables)(d2r::DataFlag(game));
 	if (!tables || d2r::At<uint64_t>(tables, TablesStateCount) <= Bosses[2].state) return;
-	const auto has = d2r::Engine<int (*)(d2r::Unit*, int) noexcept>(UnitHasState);
+	const auto has = d2r::Engine<int (*)(d2r::Unit*, int) noexcept>(d2r::sig::UnitHasState);
 	const auto set = [&](int state, bool on) {
 		if ((has(player, state) != 0) == on) return;
-		d2r::Engine<void (*)(d2r::Unit*, int, int) noexcept>(SetStateBit)(player, state, on);
-		d2r::Engine<void (*)(d2r::Unit*, int, int) noexcept>(SetStateGfxFlag)(player, state, 1);
+		d2r::Engine<void (*)(d2r::Unit*, int, int) noexcept>(d2r::sig::SetStateBit)(player, state, on);
+		d2r::Engine<void (*)(d2r::Unit*, int, int) noexcept>(d2r::sig::SetStateGfxFlag)(player, state, 1);
 	};
 	int selected = 0;
 	for (auto boss : Bosses) {
@@ -29,7 +29,7 @@ inline void Apply(d2r::Game* game, d2r::Unit* player, int choice = -1) noexcept 
 		if (choice == boss.choice) selected = boss.state;
 		else if (choice >= 0) set(boss.state, false);
 	}
-	const bool eligible = d2r::Engine<int (*)(d2r::Unit*, int, int) noexcept>(UnitStat)(player, 12, 0) >= 99;
+	const bool eligible = d2r::Engine<int (*)(d2r::Unit*, int, int) noexcept>(d2r::sig::UnitStat)(player, 12, 0) >= 99;
 	if (eligible || selected) set(MaxLevelState, eligible && !selected);
 	if (selected) set(selected, true);
 }

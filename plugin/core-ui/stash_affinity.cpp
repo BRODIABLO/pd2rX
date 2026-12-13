@@ -15,12 +15,10 @@
 // not see the pad's quick-move. Why not a hook: the SDK's moves, edits and inventory reads cover it; only the stack
 // count is read natively, through the SDK's editNativeItem.
 //
-// A TCP/IP client has no game thread, so routing and the base swap run in single player and on the host only. The one
-// remote part is the quick-move withdraw (#2186): a client tells the host when its Maps or Bossing tab opens or closes
-// (a private channel), and with it open the host watches that peer's own inventory (getPeerPlayer) for a new stack past
-// WithdrawMax and cuts it as for its own player (QuickWithdraw); counts are read on the server, never sent by the client.
-// shortcut: a remote player's deposits are not routed home and its Maps tab shows no base (its maps go to their storage
-// row); upgrade by sending the shown base to the host.
+// A TCP/IP client has no game thread, so routing and the base swap run in single player and on the host only. Guest commands are handled in
+// inventory_lock.cpp (#2191). Keep the tab-open channel and inventory watcher
+// as a backstop for alternate withdrawals (#2186).
+// Channel 1 carries each guest's selected base and the host's successful deposit feedback.
 // shortcut: no chat line when a page is full (the item just comes back to the inventory, and the log says why); add
 // one with a string if players miss it.
 #include "stash_affinity_parts/shared.h"
@@ -41,7 +39,7 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 }  // namespace
 
 void ShowBase(uint32_t code) noexcept {
-	g_want.store(code);
+	if (g_want.exchange(code) != code) SendTabOpen(g_open.load());
 }
 
 namespace {
@@ -52,10 +50,11 @@ std::atomic<uint32_t> g_tabPage {0};
 // A reserved tab counts as open only while the stash shows it (#2620): a closed stash keeps its tab, so it opens again with it
 void ApplyOpen() noexcept {
 	const bool open = g_tabOpen.load() && g_stashShown.load();
-	if (g_open.exchange(open) != open || g_tabDirty.load()) {
+	const uint32_t page = open ? g_tabPage.load() : 0;
+	const bool changed = g_viewPage.exchange(page) != page;
+	if (g_open.exchange(open) != open || changed || g_tabDirty.load()) {
 		SendTabOpen(open);
 	}
-	g_viewPage.store(open ? g_tabPage.load() : 0);
 }
 
 }  // namespace
@@ -73,6 +72,22 @@ void SetStashOpen(bool open) noexcept {
 
 auto ViewPage() noexcept -> uint32_t {
 	return g_viewPage.load();
+}
+
+auto RefuseGuestDeposit(D2RL::PlayerHandle player, uint32_t id, uint32_t cell, uint32_t grid) noexcept -> bool {
+	if (!g_inventory || !g_items || player == D2RL::InvalidPlayerHandle || !id) return true;
+	Find source {.id = id};
+	if (grid != 0 || g_inventory->forEachInventoryItem(g_context, player, &InventoryOnly, FindStored, &source) !=
+	                     D2RL::Inventory::Result::Success || source.info.runtimeId != id) {
+		// Cube and belt moves bypass the backpack watch. Refresh at the real source.
+		ResendCursor(player, id);
+		return true;
+	}
+	const auto& item = source.info;
+	if (item.x == static_cast<int32_t>(cell & 0xffff) && item.y == static_cast<int32_t>(cell >> 16) &&
+	    aff::HomeOf(item.code).category != aff::Category::None) return false;
+	ResendCursor(player, id);
+	return true;
 }
 
 auto StackOnto(uint32_t cursorId, uint32_t targetId) noexcept -> bool {
@@ -192,8 +207,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 
 void Counters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
-	              "affinity: %u routed (%u merged, %u hand stacks), %u base swaps, %u sent back to the inventory, %u stuck in the stash; %u updates",
-	              g_routed.load(), g_merged.load(), g_handStacked.load(), g_swapped.load(), g_returned.load(), g_failed.load(), g_updates.load());
+	              "affinity: %u routed (%u merged, %u hand stacks), %u base swaps, %u sent back to the inventory, %u stuck in the stash; %u updates; guest Ctrl %u sent, %u received, %u deposited",
+	              g_routed.load(), g_merged.load(), g_handStacked.load(), g_swapped.load(), g_returned.load(), g_failed.load(), g_updates.load(),
+	              g_sent.load(), g_received.load(), g_deposited.load());
 }
 
 }  // namespace stash_affinity

@@ -142,11 +142,40 @@ Maps or Bossing tab is open, both answer "no" for the cursor item over a stash c
 and the click sends nothing. The message filter above stays as the net. Status: `red cell tests` in the inventory lock counters.
 
 Limits: tabs 15-19 are taken as they are. Items a player already keeps on 16-18 stay and share the space; on 15 and 19 the
-tidy pass moves them to the inventory (a migration for saves with more extra tabs is a later slice); a reserved page's free cells are found from item corners only, so a bigger
+tidy pass returns them to the inventory where safe (see the guest limits below). A reserved page's free cells are found from item corners only, so a bigger
 hand-placed item there can send a map back. A hand move whose pick-up and put-down land in one game update (a lag spike), or
 another plugin's inventory-to-stash move, is routed like a quick-move. The base boxes show no map count: that needs a loader
 widget service with `setText` (D2RLoader 1.4.0).
 
-TCP/IP clients ([#2186](https://github.com/synpoox/pd2-resurrected/issues/2186)): a client has no game thread, so it only tells the host over a private plugin channel (one byte, tab open or closed) when its Maps or Bossing tab opens or closes. With the tab open the host reads that peer's own inventory (`getPeerPlayer`) each update and cuts a new stack past 50 as for its own player (`QuickWithdraw`): 50 stay, the rest goes home on the peer's own stash. Counts are read on the server, never sent. A remote player's map goes to its storage row (the shown base is not sent).
+For TCP/IP guests ([#2191](https://github.com/synpoox/pd2-resurrected/issues/2191)), the host intercepts a shared-page hand take (0x46) or quick move to the backpack (0x55) before the native transfer. The sender's page owner identifies Maps or Bossing. The host refreshes the stored item and then the actual cursor while the sender handle is valid. It refuses swaps (0x14) against oversized stacks. For a take, the padlock channel supplies the peer even when unlocked. The game thread resolves that peer again and checks the item and server count before transferring anything. A plain stack over 50 gives 50 to the backpack or cursor. A hand take needs a free backpack cell for the split. The tab-open channel and guest backpack watch remain a fallback for alternate moves ([#2186](https://github.com/synpoox/pd2-resurrected/issues/2186)).
 
-Not yet: a chat line when a page is full; routing a remote player's deposits home, the base swap for a remote player, the Gems/Materials/Runes tab top-up (`TopUpNow`) for a remote player, and the tidy pass, the hand-drop merge (`StackNow`) and the hand-take split (`TakeOut`) (all host and single player only).
+The host tracks each guest's backpack separately, even on ordinary tabs. It matches a departed item's runtime ID and code
+against that guest's stash before routing it. Channel 1 carries the guest's reserved-tab state and selected Maps tier and
+base. The Ctrl-click fallback (#2115) on a confirmed Maps or Bossing page cannot queue a local game job on a joined
+client. It sends the item ID, code, backpack cell and current view over channel 1. The host accepts one pending click
+per peer and checks the view again on the next update. It resolves the peer, checks the actual backpack item, empty
+cursor and padlock, then routes using server counts. Personal keeps the native move and watch. Native 0x55 deposits
+still check the sender's page owner and packed source cell. Compare the guest Ctrl sent counter with received and
+deposited on the host to distinguish a missing request from a refused move.
+
+After a successful deposit the host sends the item code to that guest for the tab, tier and base glow. The existing
+UI suppresses glows on already visible destinations. Both sides need the updated channel protocol.
+
+A guest hand drop (`0x21`) names the cursor ID, target ID and cell but no page owner. The command wrapper matches
+the sender to the last channel 1 watch and queues one drop for that view. The SDK requires a scheduled callback
+for peer resolution, and the wrapper can see an empty stash. The next watch resolves the peer again and checks
+both IDs, the current page, base and cell before applying the local stacking rules using native counts.
+Changing tabs or losing the peer cancels the merge. A matching cell alone cannot authorize a drop.
+Only what fits merges. A refusal or partial merge refreshes the actual cursor. During a reserved tab or base switch,
+a missing target also triggers a refresh. A known ordinary target during the switch stays with D2R.
+Shared puts (`0x45`) and swaps (`0x14`) name the page owner. On Maps and Bossing the host checks the sender's
+confirmed view and the held item's home cell before allowing native placement. Oversized swaps stay blocked.
+
+Guest tidy runs on a confirmed reserved tab with an empty cursor and uses that guest's selected base. An item
+without an affinity home stays in storage if its native count is unreadable or exceeds 50. The backpack watch
+cannot split it later because it only tracks items with homes.
+
+Guests still lack inventory top-ups from Gems, Materials and Runes (`TopUpNow`). The guest backpack watch
+also cannot track native `0x55` quick deposits from the Cube or belt into Maps or Bossing. The host refuses
+those moves and refreshes the source in place. Future support needs source-container and cell validation,
+plus LAN checks for full destinations and unchanged counts after a refusal. Full pages still have no chat notice.
