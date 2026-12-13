@@ -1,0 +1,1 @@
+- Unlock account-wide auras with solo Tier 2 boss kills and choose one with /aura. (#3325)
