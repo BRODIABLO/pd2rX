@@ -94,7 +94,9 @@ It is **exempt** when it only changes files that reach no player: under `pd2rx/`
 `pd2rx/changelog.d/`, any `*.md`, `pd2rx/customizations.toml` and `pd2rx/identities.toml`; outside `pd2rx/`, anything under `.github/`,
 `tools/` or `docs/` and any `*.md` (CI workflows, PD2R tooling, docs, even when registered), plus any file no register
 entry names (the register check above catches an unregistered PD2R change). A PD2R sync PR (it moves `upstream` in the
-register) is exempt: PD2R's changelog covers it. On `push` to `main` and `workflow_dispatch` there is no base branch,
+register) is exempt: PD2R's changelog covers it. A PR that changes nothing the player sees (a refactor, a renumbering)
+carries a `Changelog: none` trailer line in one of its commits and is exempt, so the player changelog gets no filler
+line. On `push` to `main` and `workflow_dispatch` there is no base branch,
 and the check passes. Exit 0 = pass, 1 = FAIL.
 
 **The fold.** The `fold-changelog` job of `pd2rx-ci` runs on every push to `main`, on the `pd2rx` runner, never on PR
