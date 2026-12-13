@@ -45,7 +45,15 @@ struct ItemSnapshot {
 	bool statsComplete = true;  // false when the reader hit its stat cap and dropped the rest
 };
 
+// The stat block the paper doll shows under the slots, as the host computed it for display (see WireStats).
+struct UnitStats {
+	int32_t life = 0, maxLife = 0;  // whole points
+	int32_t defense = 0;
+	int32_t fire = 0, cold = 0, lightning = 0, poison = 0;  // as the mercenary panel displays them
+};
+
 struct Snapshot {
+	UnitStats stats;
 	std::vector<ItemSnapshot> items;
 };
 
@@ -85,12 +93,26 @@ struct WireStat {
 	uint16_t layer;
 	int32_t value;
 };
+// Follows the header of an Ok reading, before the items: the Shadow's stats as the host computed them for display. The
+// joiner reads them here, never from its own client copy of the Shadow (incomplete: a client never receives its items).
+struct WireStats {
+	int32_t life;     // current life, whole points (stat 6 >> 8)
+	int32_t maxLife;  // UnitMaxLife >> 8; the mercenary panel shows "life / max"
+	int32_t defense;  // the engine's defense total, the mercenary panel's ArmorClass
+	int32_t fire, cold, lightning, poison;  // MonsterResist of each
+};
 #pragma pack(pop)
-static_assert(sizeof(WireHeader) == 16 && sizeof(WireItem) == 22 && sizeof(WireStat) == 8);
+static_assert(sizeof(WireHeader) == 16 && sizeof(WireItem) == 22 && sizeof(WireStat) == 8 && sizeof(WireStats) == 28);
+
+// A Shadow's resistance as the server applies it to a hit. The Shadow is a monster without a hireling type, so the
+// damage code (D2MOO SUNITDMG_ApplyResistancesAndAbsorb) takes neither difficultylevels.txt's ResistPenalty nor the
+// 75/95 cap, which are for players and hirelings; it only floors the stat at -100. A Hell Shadow shows its full stat.
+constexpr auto MonsterResist(int32_t resist) noexcept -> int32_t { return resist > -100 ? resist : -100; }
+static_assert(MonsterResist(40) == 40 && MonsterResist(111) == 111 && MonsterResist(-150) == -100);
 
 // Version 2 added the base list and the item flags; version 3 the size, seeds, affix ids and rare name, which only the
-// copy check read; version 4 (Core UI 0.6.0) drops them with the copies.
-inline constexpr uint8_t WireVersion = 4;
+// copy check read; version 4 (Core UI 0.6.0) drops them with the copies; version 5 adds WireStats.
+inline constexpr uint8_t WireVersion = 5;
 // stateFlags bits, equal to the SDK's ItemState* bits (checked in shadow_inspect.h)
 inline constexpr uint8_t WireStateIdentified = 1, WireStateEthereal = 2;
 // itemFlags bits
@@ -100,7 +122,7 @@ inline constexpr uint8_t WireRuneword = 2;
 inline constexpr uint32_t MaxStatsPerItem = 64;  // affix stats
 inline constexpr uint32_t MaxBaseStatsPerItem = 32;
 inline constexpr uint32_t MaxBlob =
-    sizeof(WireHeader) + MaxSlots * (sizeof(WireItem) + (MaxStatsPerItem + MaxBaseStatsPerItem) * sizeof(WireStat));
+    sizeof(WireHeader) + sizeof(WireStats) + MaxSlots * (sizeof(WireItem) + (MaxStatsPerItem + MaxBaseStatsPerItem) * sizeof(WireStat));
 static_assert(MaxBlob <= UINT16_MAX);
 
 // One stat into an item's totals: the same (id, layer) adds up, a new one takes the next free entry while there is one.
@@ -152,17 +174,12 @@ static_assert(Split((188ULL << 32) | 49) == 18800049);        // skill tab, laye
 static_assert(Split((0x1'0000ULL << 32) | 1) == -1 && Split((7ULL << 32) | 0x1'0000) == -1);
 }  // namespace wide_key_test
 
-// Decodes a reading into its header and one ItemSnapshot per item, affix stats first, then base stats marked as base.
-// False, with the snapshot emptied, when the reading is cut short, in another version, or claims more stats than the
-// reader writes. A reading whose status is not Ok decodes with no items.
-
-
-// Decodes a reading into its header and one ItemSnapshot per item, affix stats first, then base stats marked as base.
-// False, with the snapshot emptied, when the reading is cut short, in another version, or claims more stats than the
-// reader writes. A reading whose status is not Ok decodes with no items.
-
+// Decodes a reading into its header, its stats and one ItemSnapshot per item, affix stats first, then base stats marked
+// as base. False, with the snapshot emptied, when the reading is cut short, in another version, or claims more stats
+// than the reader writes. A reading whose status is not Ok decodes with no stats and no items.
 inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header, Snapshot& snapshot) -> bool {
 	snapshot.items.clear();
+	snapshot.stats = {};
 	if (blob == nullptr || size < sizeof(WireHeader)) {
 		return false;
 	}
@@ -174,6 +191,12 @@ inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header
 		return true;
 	}
 	uint32_t at = sizeof(WireHeader);
+	WireStats unit;
+	if (size - at < sizeof(unit)) {
+		return false;
+	}
+	std::memcpy(&unit, blob + at, sizeof(unit));
+	at += sizeof(unit);
 	for (uint8_t i = 0; i < header.itemCount; ++i) {
 		WireItem wire;
 		if (size - at < sizeof(wire)) {
@@ -207,6 +230,7 @@ inline auto DecodeReading(const uint8_t* blob, uint32_t size, WireHeader& header
 		}
 		snapshot.items.push_back(std::move(item));
 	}
+	snapshot.stats = {unit.life, unit.maxLife, unit.defense, unit.fire, unit.cold, unit.lightning, unit.poison};
 	return true;
 }
 

@@ -29,9 +29,10 @@ void Check(bool ok, const char* what) {
 struct Reading {
 	std::vector<uint8_t> bytes;
 
-	explicit Reading(uint8_t items, uint8_t version = WireVersion) {
+	explicit Reading(uint8_t items, uint8_t version = WireVersion, WireStats stats = {1234, 1500, 812, 75, 40, -20, 95}) {
 		const WireHeader header{version, ReadStatus::Ok, items, 0, 418, 24, 77};
 		Append(&header, sizeof(header));
+		Append(&stats, sizeof(stats));
 	}
 	void Append(const void* data, size_t size) {
 		const auto* p = static_cast<const uint8_t*>(data);
@@ -68,6 +69,10 @@ void WireDecode() {
 	      "wire: a well-formed reading decodes");
 	Check(header.status == ReadStatus::Ok && header.monsterClass == 418 && header.level == 24 && header.unitId == 77,
 	      "wire: the header carries over");
+	const UnitStats& stats = snapshot.stats;
+	Check(stats.life == 1234 && stats.maxLife == 1500 && stats.defense == 812 && stats.fire == 75 && stats.cold == 40 &&
+	          stats.lightning == -20 && stats.poison == 95,
+	      "wire: the stat block carries over, field for field");
 	if (snapshot.items.size() != 1) {
 		Check(false, "wire: one item");
 		return;
@@ -123,6 +128,9 @@ void WireRefusals() {
 	const auto size = static_cast<uint32_t>(reading.bytes.size());
 	Check(!DecodeReading(reading.bytes.data(), size - 1, header, snapshot), "refuse: a reading cut short");
 	Check(!DecodeReading(reading.bytes.data(), sizeof(WireHeader) - 1, header, snapshot), "refuse: no full header");
+	Check(!DecodeReading(reading.bytes.data(), sizeof(WireHeader) + sizeof(WireStats) - 1, header, snapshot) &&
+	          snapshot.stats.life == 0 && snapshot.items.empty(),
+	      "refuse: a reading cut inside the stat block, with nothing kept");
 
 	Reading other(1, static_cast<uint8_t>(WireVersion - 1));
 	other.Add(RareGloves(), {}, {});
@@ -320,6 +328,30 @@ void Layout() {
 		namespaced &= colon != std::string::npos && colon < end;
 	}
 	Check(namespaced, "layout: every text reference has a namespace (@d2r: or @core-ui:)");
+
+	// The stat block: the mercenary panel's rows, names and labels, without the XP bar, name, level, Strength and Dexterity.
+	const auto has = [&](const std::string& text) { return json.find(text) != std::string::npos; };
+	Check(std::size(doll::StatLines) == 6, "layout: six stat rows (life, defense, four resistances)");
+	for (const doll::StatLine& line : doll::StatLines) {
+		Check(has(std::string("\"name\": \"") + line.titleName + "\"") && has(std::string("\"name\": \"") + line.valueName + "\"") &&
+		          has(std::string("\"text\": \"") + line.label + "\""),
+		      "layout: each stat row has its label widget, its label and its value widget");
+		Check(std::string_view(line.label).rfind("@d2r:strchr", 0) == 0, "layout: stat labels reuse the game's strchr strings");
+	}
+	Check(has("\"name\": \"HPStat\", \"fields\": { \"rect\": { \"x\": 328, \"y\": 1081, \"width\": 237, \"height\": 59 }") &&
+	          has("\"name\": \"PoisonText\", \"fields\": { \"rect\": { \"x\": 953, \"y\": 1412, \"width\": 115, \"height\": 59 }"),
+	      "layout: the rows keep the mercenary panel's positions");
+	for (const char* dropped : {"XpProgress", "ExpBarWidget", "CharacterName", "HireTypeText", "StrengthTitle", "StrengthStat",
+	                            "DexTitle", "DexStat", "strchrstr", "strchrdex"}) {
+		Check(!has(dropped), "layout: no XP bar, name, level, Strength or Dexterity");
+	}
+}
+
+// A Shadow's resistances as the server applies them to a monster: no difficulty penalty, no cap, floor -100.
+void Resists() {
+	Check(MonsterResist(30) == 30, "resist: shows the stat");
+	Check(MonsterResist(111) == 111, "resist: no 75/95 cap and no Hell penalty");
+	Check(MonsterResist(-200) == -100, "resist: never below -100");
 }
 
 
@@ -334,6 +366,7 @@ int main() {
 	Order();
 	Art();
 	Layout();
+	Resists();
 	if (failures != 0) {
 		std::fprintf(stderr, "%d check(s) failed\n", failures);
 		return 1;

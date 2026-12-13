@@ -64,6 +64,12 @@ constexpr uint32_t ScanCap = 4096;                  // units walked per press, a
 constexpr uint64_t ServerGame = 0x405790;           // () -> the in-process server game, or null
 constexpr uint64_t ItemFileIndex = 0x36ce70;        // (item) -> SetItems/UniqueItems row
 constexpr uint64_t StatListEx = 0x34b870;           // (unit) -> its StatListEx, whose own array is the base list
+// The stat block (WireStats), read as the native mercenary panel reads a hireling (image 0x69a774a9, its fill at RVA
+// 0x14f3940-0x14f4700): life from UnitMaxLife and stat 6, defense from the engine's defense total below. Resistances
+// differ from the panel's: it adds the difficulty penalty and caps, as for a hireling; a Shadow takes neither
+// (MonsterResist).
+constexpr uint64_t UnitDefense = 0x347b10;  // (unit) -> defense with its bonuses; the panel's ArmorClass value
+constexpr int32_t StatLife = 6, StatFireResist = 39, StatLightResist = 41, StatColdResist = 43, StatPoisonResist = 45;
 constexpr int UnitIdField = 0x08;
 constexpr uint32_t FlagEthereal = 0x400000, FlagRuneword = 0x4000000;
 constexpr uint32_t UnitMonster = 1;
@@ -244,6 +250,21 @@ auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 	return sizeof(WireItem) + (count + baseCount) * sizeof(WireStat);
 }
 
+// Writes the Shadow's WireStats at `out` and returns its size.
+auto ReadStats(Unit* unit, uint8_t* out) noexcept -> uint32_t {
+	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	const auto resist = [&](int32_t id) { return MonsterResist(stat(unit, id, 0)); };
+	const WireStats stats{stat(unit, StatLife, 0) >> 8,
+	                      Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit) >> 8,
+	                      Engine<int32_t (*)(Unit*) noexcept>(UnitDefense)(unit),
+	                      resist(StatFireResist),
+	                      resist(StatColdResist),
+	                      resist(StatLightResist),
+	                      resist(StatPoisonResist)};
+	std::memcpy(out, &stats, sizeof(stats));
+	return sizeof(stats);
+}
+
 // Writes the reading of server unit `id` into `out` and returns its size.
 auto ReadShadow(uint32_t id, uint8_t* out) noexcept -> uint32_t {
 	auto* header = reinterpret_cast<WireHeader*>(out);
@@ -266,6 +287,7 @@ auto ReadShadow(uint32_t id, uint8_t* out) noexcept -> uint32_t {
 	}
 	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
 	header->level = stat(unit, StatLevel, 0);
+	size += ReadStats(unit, out + size);
 	void* inventory = Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitInventory)(unit, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return size;
@@ -358,7 +380,21 @@ void CloseDoll() noexcept {
 
 // Opens the doll and puts each row's art and tooltip on its slot. False when the panel cannot open (the list overlay then
 // shows the rows). The log line it writes is the check's verdict: items placed and items with art.
-auto ShowDoll(const char* title, const std::vector<Row>& rows) noexcept -> bool {
+// One stat row's value text, as the mercenary panel writes it ("%d / %d" for life, "%d" for the rest).
+auto StatText(doll::StatRow row, const UnitStats& stats) -> std::string {
+	char text[32];
+	switch (row) {
+	case doll::StatRow::Life: std::snprintf(text, sizeof(text), "%d / %d", stats.life, stats.maxLife); break;
+	case doll::StatRow::Defense: std::snprintf(text, sizeof(text), "%d", stats.defense); break;
+	case doll::StatRow::Fire: std::snprintf(text, sizeof(text), "%d", stats.fire); break;
+	case doll::StatRow::Cold: std::snprintf(text, sizeof(text), "%d", stats.cold); break;
+	case doll::StatRow::Lightning: std::snprintf(text, sizeof(text), "%d", stats.lightning); break;
+	case doll::StatRow::Poison: std::snprintf(text, sizeof(text), "%d", stats.poison); break;
+	}
+	return text;
+}
+
+auto ShowDoll(const char* title, const std::vector<Row>& rows, const UnitStats& stats) noexcept -> bool {
 	if (g_doll == D2RL::Panels::InvalidHandle || g_widgets == nullptr) {
 		return false;
 	}
@@ -377,6 +413,11 @@ auto ShowDoll(const char* title, const std::vector<Row>& rows) noexcept -> bool 
 	}
 	if (const auto heading = ChildOf(panel, "Title"); heading != D2RL::Widgets::InvalidHandle) {
 		g_widgets->setText(g_context, heading, title);
+	}
+	for (const doll::StatLine& line : doll::StatLines) {
+		if (const auto value = ChildOf(panel, line.valueName); value != D2RL::Widgets::InvalidHandle) {
+			g_widgets->setText(g_context, value, StatText(line.row, stats).c_str());
+		}
 	}
 	for (const doll::Slot& slot : doll::Slots) {  // an earlier press's art and tooltips go first
 		const D2RL::Widgets::Rect box{slot.x, slot.y, slot.w, slot.h};
@@ -473,6 +514,10 @@ void BuildRows(const uint8_t* blob, uint32_t size) {
 	char line[300];
 	std::snprintf(line, sizeof(line), "Inspect: %s, %zu item%s.", title, rows.size(), rows.size() == 1 ? "" : "s");
 	Console(line);
+	const UnitStats& stats = snapshot.stats;
+	std::snprintf(line, sizeof(line), "  Life %d / %d, defense %d, resists fire %d, cold %d, lightning %d, poison %d.",
+	              stats.life, stats.maxLife, stats.defense, stats.fire, stats.cold, stats.lightning, stats.poison);
+	Console(line);
 	for (const Row& row : rows) {
 		std::string joined;
 		for (const tooltip_text::Line& part : tooltip_text::TopDown(row.lines, row.code)) {  // a display copy, name first
@@ -482,7 +527,7 @@ void BuildRows(const uint8_t* blob, uint32_t size) {
 		std::snprintf(line, sizeof(line), "  %s: %s", SlotName(row.bodyLoc), joined.c_str());
 		Console(line);
 	}
-	if (ShowDoll(title, rows)) {
+	if (ShowDoll(title, rows, stats)) {
 		g_dollShown.store(true);
 		g_open.store(false);  // the panel is the open state now; the list overlay stays closed
 		return;
