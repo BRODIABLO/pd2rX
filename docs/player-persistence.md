@@ -2,6 +2,19 @@
 
 PD2 Resurrected creates a SQLite database named **pd2r-player.sqlite3** in the active mod's save directory under Windows Saved Games. The mod's savepath selects the profile. SQLite ships in core-rules.dll.
 
+## Town portals
+
+Use **/portal** to check the Angelic Portal reward. At one million tracked monster kills across
+Hardcore and Softcore, the account unlocks it automatically. Retired and deleted saves still count,
+including older kills whose mode is unknown. Fortified non-boss map kills already count twice.
+
+Use **/portal angelic** to equip it on this character. **/portal default** returns control to the
+game's blue or Chronicle gold setting. Changes affect future casts. Each character keeps its own
+choice across games, separately from **/aura**. For LAN development, install the exact same data and
+plugin build on every machine, including late joiners. Two local builds can share a version string.
+A client with the old two-entry portal list can crash when it sees an Angelic Portal, even one
+that was open before it joined.
+
 ## Cosmetic auras
 
 Use **/aura** to list your rewards. **/aura dclone**, **/aura rathma** and **/aura lucion** select one
