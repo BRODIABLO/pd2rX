@@ -1,1 +1,0 @@
-- Reveal maps and see markers with MapSense, and activate waypoints by walking near them.

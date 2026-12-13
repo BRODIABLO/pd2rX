@@ -8,6 +8,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
+- Casting Teleport no longer stops the game with a sprite assertion.
 - Revive Overhaul and Rack Randomizer now both install together at startup.
 - Mercenaries no longer die in town from poison or other lingering damage.
 - Fists of Fire's meteor no longer crashes the game when it lands.
@@ -25,10 +27,14 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Reveal maps and see markers with MapSense, and activate waypoints by walking near them.
 - Characters at levels 20 to 24 get PD2's experience for killing higher-level monsters: full experience up to 2 levels above, three quarters from 3 levels above, and about 5% from 9 levels above (10 at levels 23 and 24).
 
 #### Interface
 
+- Shadow Inspect (key 9) now shows the Shadow's life, defense and resistances under its gear.
+- Item counts use the Exocet font and hide at 1; Ctrl + click on a skill spends several points (set in skillpoints.txt).
+- A Swap Weapons press made during an attack is queued and swaps when the animation ends.
 - New hotkeys: Ctrl + right click identifies, Ctrl + Shift + right click drops, Alt + right click sends to the Cube, Shift + right click no longer stashes; the Cube fills from the bottom-right and Ctrl + click moves an equipped item into an open Cube.
 
 #### Fixes
@@ -37,6 +43,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Hell Baal now drops a Beacon of Hope while a player in the game has none, and a player who already has one cannot pick up another. A Beacon kept in the shared stash counts. Cube Soul Shards with the Beacon for 1-3 Soul Points each (up to 2037 points; a deposit that could pass that is refused), cube the Beacon alone at 200 points to forge a Class Token, and cube a token alone to change its class.
+- New items: the Beacon of Hope, which holds Soul Points, and the Soul Shard (drops come later).
 - Ammo, throwables (throwing potions included) and tomes count as one in the Cube; arrow and bolt swaps take two quivers, and recipes that take a throwing potion now use the whole potion stack.
 - After you socket one rune or gem from a held stack, the rest now goes to its slot in your advanced stash tab, or to your inventory when that slot is full.
 - Offline weapon racks and armor stands pick their item base with a fresh random roll each time.
