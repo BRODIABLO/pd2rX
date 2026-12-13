@@ -7,16 +7,16 @@ namespace stash_affinity {
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexcept -> bool {
 	const aff::Home home = aff::HomeOf(item.code);
-	const bool atHome = aff::AtHome(home, item.code, g_shown, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
+	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {
 		return true;
 	}
 	items::Result moved = items::Result::Conflict;
 	bool full = false;  // the shown base's Maps view has no free cell (#2095)
 	if (home.category == aff::Category::Maps) {
-		const bool shown = g_shown != 0 && aff::Normal(item.code) == aff::Normal(g_shown);
+		const bool shown = base != 0 && aff::Normal(item.code) == aff::Normal(base);
 		// A stack of the same map below a full one takes it first (#1759), also a map quick-moved onto a free cell of its
 		// own page, which AtHome already calls home (#2096); a full stack or a failed merge falls through
 		const uint32_t stackPage = shown ? aff::MapsPage : home.page;
@@ -26,6 +26,8 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
 			    aff::Normal(stack.code) == aff::Normal(item.code) &&
 			    MapRefusal(item, stack, stackPage, aff::InMapView(stack.x, stack.y), shown) == nullptr) {
 				moved = Merge(player, item, stack);
+				// A committed sum left in the bag must never be retried or flashed.
+				if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 			}
 		}
 		if (moved == items::Result::Success) {
@@ -54,7 +56,9 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
 				on = -2;  // used by an item this pass did not read
 			}
 		} else if (on >= 0 && aff::Stacks(item.code) && aff::Normal(g_pass.reserved[on].code) == aff::Normal(item.code)) {
-			moved = Merge(player, item, g_pass.reserved[on], true);
+			auto& stack = g_pass.reserved[on];
+			moved = Merge(player, item, stack, true);
+			if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 		}
 	}
 	if (moved == items::Result::Success) {
@@ -93,7 +97,7 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
 // rest is made as a new stack (createItem; these currencies and boss parts carry no rolls) and sent home, and the source
 // is cut to WithdrawMax. False with everything put back when a step fails: Withdraw's cursor split then runs. True also when
 // a failed undo left a state that could not be restored (logged), so the cursor split never runs on top of it.
-auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had) noexcept -> bool {
+auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base) noexcept -> bool {
 	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
 	                                  .code = item.code,
 	                                  .quality = items::Quality::Normal,
@@ -135,7 +139,7 @@ auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32
 		return undo();
 	}
 	ResendCursor(player, item.runtimeId);  // the client still draws the old count: send the cut stack again
-	Route(player, rest);  // a rest that cannot go home stays in the inventory with a new runtimeId; the next pass cuts it into 50s here again
+	Route(player, rest, base);  // a rest that cannot go home stays in the inventory with a new runtimeId; the next pass cuts it into 50s here again
 	return true;
 }
 
@@ -159,49 +163,8 @@ void Withdraw(D2RL::PlayerHandle player, const Noted& noted) noexcept {
 	items::Result split = items::Result::Conflict;
 	bool busy = true, sums = true;
 	if (g_inventory->getCursorItem(g_context, player, &held) == D2RL::Inventory::Result::NotFound) {  // NotFound: an empty cursor
-		const items::SplitStackRequest request1 {.structSize = items::SplitStackRequestSize, .player = player,
-		                                         .sourceItem = item.handle, .quantity = 1};
-		items::SplitStackResult result {.structSize = items::SplitStackResultSize};
 		busy = false;
-		// splitStack refuses a source past its maxstack (Unavailable, Slot5): split 1 off a stack of 2, then set both counts.
-		// The source's rest is past 50 and only the native write sets it: without SetUnitStat nothing is touched. Every
-		// failure puts the counts back from what is read, never assumed, and keeps the source in the inventory.
-		D2RL::ItemHandle piece = D2RL::InvalidItemHandle;
-		if (d2r::sig::SetUnitStat.rva == 0 || had <= aff::WithdrawMax) {
-			split = items::Result::Unsupported;
-		} else if ((split = SetQuantity(player, item.handle, 2)) != items::Result::Success) {
-			if (SetQuantity(player, item.handle, had) != items::Result::Success) {
-				plog::Warn("affinity: %08x x%d: set to 2 failed and the count could not be put back", item.code, had);
-			}
-		} else if ((split = g_items->splitStack(g_context, &request1, &result)) != items::Result::Success) {
-			if (SetQuantity(player, item.handle, had) != items::Result::Success) {
-				plog::Warn("affinity: %08x x%d: split failed and the count could not be put back", item.code, had);
-			}
-		} else {
-			piece = result.cursorItem;  // source 1, piece 1
-			if ((split = SetQuantity(player, item.handle, had - aff::WithdrawMax)) != items::Result::Success) {
-				if (SetQuantity(player, item.handle, had - 1) != items::Result::Success) {
-					plog::Warn("affinity: %08x x%d: source write failed, piece 1, source %d", item.code, had, Quantity(item.handle));
-				}
-			} else if ((split = SetQuantity(player, piece, aff::WithdrawMax)) != items::Result::Success) {
-				int32_t got = Quantity(piece);  // 0: unreadable
-				if (got <= 0) {
-					const items::ItemEdit one {.structSize = items::ItemEditSize,
-					                           .fields = items::EditFieldBit(items::EditField::Quantity), .quantity = 1};
-					got = g_items->editItem(g_context, player, piece, &one) == items::Result::Success ? Quantity(piece) : 0;
-				}
-				if (got <= 0 || SetQuantity(player, item.handle, had - got) != items::Result::Success) {
-					plog::Warn("affinity: %08x x%d: piece write failed, piece %d, source %d", item.code, had, got, Quantity(item.handle));
-				}
-			}
-		}
-		// self-check, read back: the two items hold what the stack had
-		const int32_t source = Quantity(item.handle), cut = piece != D2RL::InvalidItemHandle ? Quantity(piece) : 0;
-		sums = source + cut == had;
-		if (!sums) {
-			plog::Error("affinity: %08x withdrawal does not add up: had %d, source %d + piece %d", item.code, had, source, cut);
-			split = split == items::Result::Success ? items::Result::Conflict : split;
-		}
+		split = SplitHeld(player, item, had, sums);
 	}
 	// An item with no home (Uber Ancients keys, #1785) has nowhere to route to: the rest stays in the inventory
 	// A busy cursor, or a second homeless stack in the same pass, stays whole and is not retried. The guard also keeps
@@ -265,21 +228,20 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 			}
 		}
 	}
-	g_shown = want;
 	++g_swapped;
 }
 
 // While a reserved tab is up: an item on a reserved page off its place (one put straight onto the page on show, left under
 // the buttons or the cube, or a save's map whose tier or row #2383 changed) goes where Route sends it; an item no rule
 // takes (a save's general item on a page that became a storage page) goes back to the inventory
-void Tidy(D2RL::PlayerHandle player) noexcept {
+void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 	for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 		const items::ItemInfo& item = g_pass.reserved[i];
 		if (item.code == 0 || !InCell(item.x, item.y)) {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);
-		if (aff::AtHome(home, item.code, g_shown, true, item.sharedStashPage, item.x, item.y)) {
+		if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
 			continue;
 		}
 		bool found = false;  // Route has it already, from its own copy
@@ -290,8 +252,14 @@ void Tidy(D2RL::PlayerHandle player) noexcept {
 			continue;
 		}
 		if (home.category != aff::Category::None) {
-			Route(player, item);
+			Route(player, item, base);
 			continue;
+		}
+		// NoteInventory ignores items without a home. Only return one to a guest
+		// when the native read succeeds (zero for a non-stack) and it fits whole.
+		if (guest) {
+			int32_t count = -1;
+			if (!TryQuantity(item.handle, count) || count < 0 || count > aff::WithdrawMax) continue;
 		}
 		const items::ItemDestination back {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 		                                   .placement = items::Placement::Automatic};
@@ -301,7 +269,7 @@ void Tidy(D2RL::PlayerHandle player) noexcept {
 			           item.code, item.sharedStashPage, item.x, item.y, static_cast<uint32_t>(moved));
 		}
 		// a stack past the inventory cap is split now, not left whole (#1785)
-		if (moved == items::Result::Success && aff::Stacks(item.code) && Quantity(item.handle) > aff::WithdrawMax) {
+		if (!guest && moved == items::Result::Success && aff::Stacks(item.code) && Quantity(item.handle) > aff::WithdrawMax) {
 			Withdraw(player, Noted {item.runtimeId, item.code, item.handle});
 		}
 	}
@@ -317,42 +285,7 @@ auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t {
 }
 
 auto CutToCube(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take) noexcept -> items::Result {
-	if (g_items == nullptr || take < 1 || take >= had) {
-		return items::Result::Unavailable;
-	}
-	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
-	                                  .code = item.code,
-	                                  .quality = items::Quality::Normal,
-	                                  .qualityRecordId = items::RandomQualityRecord,
-	                                  .itemLevel = item.itemLevel,
-	                                  .seedMode = items::SeedMode::Random,
-	                                  .quantity = static_cast<uint32_t>(take),
-	                                  .durability = items::DefaultValue,
-	                                  .stateFlags = item.stateFlags,
-	                                  .destination = {.structSize = items::ItemDestinationSize, .container = C::Cube,
-	                                                  .placement = items::Placement::Automatic}};
-	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
-	if (const items::Result created = g_items->createItem(g_context, player, &spec, &made); created != items::Result::Success) {
-		return created;  // nothing changed (a full Cube)
-	}
-	if (SetQuantity(player, item.handle, had - take) == items::Result::Success && Quantity(made) == take) {
-		// publish the cut count: a native write reaches the client on the item's next move (#1763)
-		Move(player, item.handle, {.structSize = items::ItemDestinationSize, .container = item.container, .placement = items::Placement::Exact,
-		                           .x = static_cast<uint32_t>(item.x), .y = static_cast<uint32_t>(item.y), .sharedStashPage = item.sharedStashPage});
-		return items::Result::Success;
-	}
-	// Put back without making or losing items, as QuickWithdraw's undo: the source first, then the new stack goes
-	const bool source = SetQuantity(player, item.handle, had) == items::Result::Success;
-	if (source && g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty) == items::Result::Success) {
-		return items::Result::Conflict;
-	}
-	const int32_t kept = Quantity(made);
-	if (source && kept > 0 && SetQuantity(player, item.handle, had - kept) == items::Result::Success) {
-		plog::Warn("cube take: %08x x%d: the new stack could not be removed; the source holds %d, the Cube %d", item.code, had, had - kept, kept);
-	} else {
-		plog::Error("cube take: %08x x%d: could not be undone (source %d, Cube %d)", item.code, had, Quantity(item.handle), kept);
-	}
-	return items::Result::Conflict;
+	return CutToStorage(player, item, had, take, C::Cube);
 }
 
 }  // namespace stash_affinity
