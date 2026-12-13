@@ -17,13 +17,14 @@
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/threads.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
-#include <atomic>
 #include <cstdio>
+#include <mutex>
 
 namespace pad_binds {
 
@@ -42,26 +43,45 @@ struct Job {
 	uint32_t runtimeId;
 	items::ItemContainer container;
 	int32_t quantity;
+	D2RL::ItemHandle found = D2RL::InvalidItemHandle;
 };
 Job g_job {};
-std::atomic<bool> g_busy {false};
+std::mutex g_guard;
+uintptr_t g_nextTicket {}, g_pending {};
+
+// The SDK discards queued game work on a session change. Never reuse a callback's ticket.
+void GameLeft(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
+	std::lock_guard lock(g_guard);
+	g_pending = 0;
+}
 
 // The UI thread's handle is the client's unit, stale on the game thread (as in stack_split.cpp): find the server's unit
 // by its code and unit id, which the two share
 auto FindItem(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
-	if (item->code == g_job.code && item->runtimeId == g_job.runtimeId) {
-		*static_cast<D2RL::ItemHandle*>(user) = item->handle;
+	auto& job = *static_cast<Job*>(user);
+	if (item->code == job.code && item->runtimeId == job.runtimeId) {
+		job.found = item->handle;
 		return D2RL::Inventory::IterationAction::Stop;
 	}
 	return D2RL::Inventory::IterationAction::Continue;
 }
 
-void MoveNow(const D2RL::PluginContext*, void*) noexcept {
-	const Job job = g_job;
-	D2RL::ItemHandle found = D2RL::InvalidItemHandle;
+void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
+	const auto ticket = reinterpret_cast<uintptr_t>(token);
+	Job job {};
+	{
+		std::lock_guard lock(g_guard);
+		if (!ticket || g_pending != ticket) return;
+		job = g_job;
+	}
 	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize, .containerMask = items::ContainerBit(job.container)};
-	g_inventory->forEachInventoryItem(g_context, job.player, &filter, FindItem, &found);
-	g_busy = false;
+	g_inventory->forEachInventoryItem(g_context, job.player, &filter, FindItem, &job);
+	{
+		std::lock_guard lock(g_guard);
+		if (g_pending != ticket) return;
+		g_pending = 0;
+	}
+	const auto found = job.found;
 	if (found == D2RL::InvalidItemHandle) {
 		plog::Info("padbinds: stack of %d to the Cube failed: item not found", job.quantity);
 		return;
@@ -102,10 +122,16 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 		return Decision::Continue;
 	}
 	// Once claimed, never let a repeat or a failed queue also take the stack to hand (#1772).
-	if (g_busy.exchange(true)) return Decision::Consume;
-	g_job = {event->player, info.code, info.runtimeId, event->container, info.quantity};
-	if (g_threads->runOnGameThread(g_context, MoveNow, nullptr) != D2RL::Threads::Result::Success) {
-		g_busy = false;
+	uintptr_t ticket;
+	{
+		std::lock_guard lock(g_guard);
+		if (g_pending) return Decision::Consume;
+		g_job = {event->player, info.code, info.runtimeId, event->container, info.quantity};
+		g_pending = ticket = ++g_nextTicket;
+	}
+	if (g_threads->runOnGameThread(g_context, MoveNow, reinterpret_cast<void*>(ticket)) != D2RL::Threads::Result::Success) {
+		std::lock_guard lock(g_guard);
+		if (g_pending == ticket) g_pending = 0;
 	}
 	return Decision::Consume;
 }
@@ -415,6 +441,17 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize)) {
 		std::snprintf(report, size, "FAILED (an item, item interaction, inventory or thread service is missing)");
+		return;
+	}
+	namespace life = D2RL::Lifecycle;
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	const life::GameplayEventListener left {.structSize = life::GameplayEventListenerSize,
+	    .kind = life::GameplayEventKind::GameLeft, .callback = GameLeft};
+	life::ListenerHandle leftHandle {};
+	if (context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) ||
+	    lifecycle->registerGameplayEventListener(context, &left, &leftHandle) != life::Result::Success) {
+		std::snprintf(report, size, "FAILED (no game leave listener)");
 		return;
 	}
 	// The stash and stack tab only; the shared stash bit needs the loader's supportedContainerMask field
