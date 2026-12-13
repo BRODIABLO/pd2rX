@@ -367,7 +367,7 @@ void OnActivateCell(void* widget, uint64_t focus) noexcept {
 }
 
 // #2180: Shift+right click on a stack-tab cell did nothing: the slot widget's right click (93847 0x2ce2c0, vtable 0x108) only acts with
-// Ctrl held, and the hotkeys' grid hook never sees this widget. With the stash bind on Shift+right (or off, pd2rX #857), it takes up to 50 out as Ctrl+click does
+// Ctrl held, and the hotkeys' grid hook never sees this widget. With the stash bind on Shift+right, it takes up to 50 out as Ctrl+click does
 // (TakeStack, else vtable 0xd8 mode 0 for one, with the same inventory top-up).
 using SlotRightFn = void (*)(void*) noexcept;
 SlotRightFn g_slotRight = nullptr;
@@ -376,7 +376,7 @@ constexpr size_t SlotTake = 0xd8;
 
 void OnSlotRightClick(void* widget) noexcept {
 	void* const slotItem = *reinterpret_cast<void**>(static_cast<char*>(widget) + WidgetItem);
-	if (g_key != nullptr && slotItem != nullptr && hotkeys::ShiftRightTakesFromStackTab() && g_key(0x10) != 0 && g_key(0x11) == 0 &&
+	if (g_key != nullptr && slotItem != nullptr && hotkeys::StashBindIsShiftRight() && g_key(0x10) != 0 && g_key(0x11) == 0 &&
 	    g_key(0x12) == 0) {
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;

@@ -1,0 +1,34 @@
+# --- BRODIABLO/Diablo#857: the Cube fills from the bottom-right (RuffnecKk's Cube Quick Move). #857's shortcut layout,
+# Alt+right to a shut Cube and Equipped Item to Cube were reverted to PD2R's shortcuts on 2026-12-13.
+
+[[change]]
+id = "cube-fill-rule"
+kind = "file"
+file = "plugin/common/cube_fill.h"
+contains = ["namespace pd2rx::cube_fill {", "inline auto BottomRight(const uintptr_t* cells,"]
+why = "The Cube fills from the bottom-right (RuffnecKk's Cube Quick Move) for D2R's own moves into it."
+verify = "plugin/build.ps1 -Tests runs cube_fill_check and it passes."
+
+[[change]]
+id = "cube-fill-check"
+kind = "file"
+file = "plugin/tests/cube_fill_check.cpp"
+contains = ['#include "cube_fill.h"']
+why = "Host check of the bottom-right fill."
+verify = "plugin/build.ps1 -Tests runs cube_fill_check and it passes."
+
+[[change]]
+id = "cube-fill-hook"
+kind = "file"
+file = "plugin/core-ui/cube_moves/cube_fill_hook.cpp"
+contains = ['PartReg g_part(35, "cubefill", Install, {}, State);']
+why = "core-ui hooks D2R's free-cell search so Cube moves land bottom-right."
+verify = "A 2x3 item Ctrl+clicked into an empty open Cube lands against its right and bottom edges; core-ui's status shows cubefill moved > 0."
+
+[[change]]
+id = "cube-moves-sources"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-ui/cube_moves/*.cpp"]
+why = "core-ui builds the Cube move hook from its own feature folder (layout rule 6)."
+verify = "plugin/build.ps1 builds core-ui and its status lists cubefill."
