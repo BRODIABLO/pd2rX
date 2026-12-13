@@ -7,7 +7,7 @@
 //
 // Left clicks come from the SDK's item interaction event. D2R sends no event for a right click, so the grid widget's right-click
 // handler (93847 0x2c3310: widget, packed cell) is hooked by signature; it hands every other right click to D2R unchanged.
-// The moves and identify are SDK item transactions on the game thread, which move an item whole or leave it where it was.
+// Local moves and identify are SDK item transactions. Joined clients use the native inventory action for Shift+left.
 // Drop has no SDK route: D2R's own Ctrl + left click drops (or quick-moves with a panel open), so a drop bind calls the
 // widget's left-click handler, and needs Ctrl as its only modifier. It blanks the panel-open table around that call so
 // D2R sees the inventory alone. Every action plays its game sound (identify: sounds.txt 13; moves: the item's drop sound).
@@ -18,6 +18,7 @@
 #include "binds/transfer.h"
 #include "part_registry.h"
 #include "almanac_identify.h"
+#include "binds/guest_identify.h"
 #include "hotkey_gate.h"
 #include "binds/guest_stash.h"
 #include "binds/receipt.h"
@@ -447,6 +448,9 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (g_items->getItemInfo(g_context, event->item, &info) != items::Result::Success) return Decision::Continue;
+	if (act == static_cast<int>(Act::Identify) && event->modifiers == ModifierBit(Modifier::Shift)) {
+		if (auto result = guest_identify::Activate(g_context, g_threads, g_inventory, *event, info)) return *result;
+	}
 	if (quick && pd2::affinity::HomeOf(info.code).category == pd2::affinity::Category::None) return Decision::Continue;
 	// Joined clients cannot queue #2115 on a local game thread. Only consume a reserved Ctrl-click
 	// once the host transport accepts it. Other tabs and all explicit binds keep their existing path.
@@ -735,6 +739,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		g_rules = nullptr;
 	}
 	LoadConfig(context->pluginConfigPath);
+	if (!guest_identify::Install(context)) plog::Warn("hotkeys: guest identify unavailable (signature mismatch)");
 	uint32_t mask = D2RL::ItemInteractions::DefaultContainerMask;
 	if (D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceSupportedContainerMaskFieldEnd)) {
 		mask |= interactions->supportedContainerMask & items::ContainerBit(items::ItemContainer::SharedStash);
