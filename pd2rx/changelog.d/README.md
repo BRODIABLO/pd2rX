@@ -15,4 +15,5 @@ The file holds one plain player-facing sentence under about 100 characters, as a
 
 Never edit PD2R's root `changelog.d/` or `CHANGELOG.md`, or `pd2rx/pd2rXChangelog.md`. When the PR merges, the
 `fold-changelog` job of `pd2rx-ci` folds the fragment into `pd2rx/pd2rXChangelog.md` under `## Unreleased` and deletes it.
-`pd2rx-ci` refuses a customization PR without a new fragment; see `pd2rx/README.md`.
+`pd2rx-ci` refuses a customization PR without a new fragment; see `pd2rx/README.md`. A PR the player cannot notice
+(a refactor) adds no fragment: put a `Changelog: none` trailer line in one of its commits instead.

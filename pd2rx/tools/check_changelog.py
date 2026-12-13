@@ -15,6 +15,8 @@ Exempt, so docs-only and tool-only PRs pass without a fragment: pd2rx/changelog.
 every *.md and everything under .github/, tools/ and docs/ outside pd2rx/ (CI workflows, PD2R tooling, docs: registered
 or not, they reach no player), and everything else outside pd2rx/ that no register entry names.
 A PR that moves `upstream` in the register is a PD2R sync: PD2R's own changelog covers it, so it is exempt too.
+A PR with a `Changelog: none` trailer line in one of its commits changes nothing the player sees (a refactor, a renumbering):
+it is exempt, so the player changelog gets no filler line.
 
 Exit codes: 0 = pass, 1 = FAIL (customization PR without a valid new fragment).
 """
@@ -39,6 +41,7 @@ ENTRIES = "pd2rx/customizations/"  # one [[change]] file per change
 FRAGMENTS = "pd2rx/changelog.d/"
 FRAGMENT_NAME = re.compile(r"^\d+-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 EXEMPT_PREFIXES = (FRAGMENTS, "pd2rx/tools/", "pd2rx/tests/", "pd2rx/hooks/")
+NO_CHANGELOG = re.compile(r"^Changelog:[ \t]*none[ \t]*$", re.IGNORECASE | re.MULTILINE)
 
 
 def git(repo: Path, *args: str) -> bytes:
@@ -50,6 +53,11 @@ def changed(repo: Path, base: str) -> list[tuple[str, str]]:
     out = git(repo, "diff", "--name-status", "--no-renames", "-z", f"{base}...HEAD").decode("utf-8")
     parts = [p for p in out.split("\0") if p]
     return [(status[0], path) for status, path in zip(parts[0::2], parts[1::2])]
+
+
+def declares_no_changelog(repo: Path, base: str) -> bool:
+    """True when a commit the PR adds (merge base with `base` to HEAD) carries a `Changelog: none` trailer line."""
+    return bool(NO_CHANGELOG.search(git(repo, "log", "--format=%B", f"{base}..HEAD").decode("utf-8")))
 
 
 def show(repo: Path, ref: str, path: str) -> dict:
@@ -111,10 +119,13 @@ def run(repo: Path, base: str) -> tuple[int, list[str]]:
         return 0, ["OK: no customization changed (docs, tools, tests and CI need no fragment)"]
     skipped = (f"{FRAGMENTS}README.md", f"{FRAGMENTS}.gitkeep")
     fragments = [p for s, p in changes if s == "A" and p.startswith(FRAGMENTS) and p not in skipped]
+    if not fragments and declares_no_changelog(repo, base):
+        return 0, ["OK: a commit declares `Changelog: none` (no player-visible change)"]
     if not fragments:
         shown = ", ".join(triggers[:3]) + (", ..." if len(triggers) > 3 else "")
         return 1, [f"customization changed ({shown}) but the PR adds no {FRAGMENTS}<diablo issue>-<slug>.md; "
-                   f"see pd2rx/changelog.d/README.md"]
+                   f"see pd2rx/changelog.d/README.md (a change no player sees: add a `Changelog: none` "
+                   f"commit trailer)"]
     problems = [m for m in (valid_fragment(repo, p) for p in fragments) if m]
     if problems:
         return 1, problems

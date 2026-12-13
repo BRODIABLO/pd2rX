@@ -330,4 +330,4 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 	return true;
 }
 
-PD2R_RULE(InstallSharedWaypoints, 570)
+PD2R_RULE(InstallSharedWaypoints, 10020)

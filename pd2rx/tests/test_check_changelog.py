@@ -152,6 +152,27 @@ class CheckChangelog(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], 0)
 
+    def test_changelog_none_trailer_is_exempt(self):
+        self.write("pd2rx/plugins/thing/thing.cpp", "int x;\n")
+        self.commit("refactor: renumber\n\nChangelog: none\n")
+        code, lines = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("Changelog: none", lines[0])
+
+    def test_changelog_none_outside_a_trailer_line_does_not_exempt(self):
+        self.write("pd2rx/plugins/thing/thing.cpp", "int x;\n")
+        self.commit("refactor: say Changelog: none inline\n")
+        self.assertEqual(self.check()[0], 1)
+
+    def test_changelog_none_in_the_base_does_not_exempt(self):
+        self.git("switch", "-q", "base")
+        self.git("commit", "-q", "--allow-empty", "-m", "old\n\nChangelog: none\n")
+        self.git("switch", "-q", "pr")
+        self.git("rebase", "-q", "base")
+        self.write("pd2rx/plugins/thing/thing.cpp", "int x;\n")
+        self.commit()
+        self.assertEqual(self.check()[0], 1)
+
     def test_existing_fragment_is_not_new(self):
         self.git("checkout", "-q", "base")
         self.write(FRAGMENT, "- Old entry.\n")
