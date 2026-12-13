@@ -73,7 +73,7 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 		noted.item[noted.count++] = n;
 	}
 	const uint32_t want = peer ? peer->want.load() : g_want.load();
-	const bool swap = want != shown, tidy = !peer && open && update % TidyEvery == 0;
+	const bool swap = want != shown, tidy = open && update % TidyEvery == 0;
 	if (g_pass.gone.count == 0 && !swap && !tidy && big.count == 0) {
 		saved = kept;
 		previous = noted;
@@ -116,15 +116,24 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 			}
 		}
 	}
-	if (tidy) {
-		Tidy(player);
+	if (tidy && current()) {
+		if (peer) {
+			// Routing and withdrawal may have consumed items from this snapshot.
+			D2RL::ItemHandle held {};
+			if (g_inventory->getCursorItem(g_context, player, &held) != D2RL::Inventory::Result::NotFound) return;
+			g_pass.gone.count = 0;
+			if ((g_pass.foundCount || big.count || swap) && !read()) return;
+			std::lock_guard lock(g_peerLock);
+			if (!current() || peer->page <= 1 || peer->want != shown) return;
+		}
+		Tidy(player, shown, peer != nullptr);
 	}
 }
 
 // Consume once on the next game update, even when the peer or item can no longer be resolved.
 // No quantity, destination cell or player handle comes from the guest.
 void DepositNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, const DepositRequest& request) noexcept {
-	if (!request.id || !peer.open || peer.shown != request.base || peer.want != request.base) return;
+	if (!request.id || peer.reset || peer.handle != handle || !peer.open || peer.shown != request.base || peer.want != request.base) return;
 	Find source {.id = request.id};
 	D2RL::ItemHandle held {};
 	if (g_inventory->getCursorItem(g_context, player, &held) != D2RL::Inventory::Result::NotFound ||
@@ -167,19 +176,42 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 		{
 			std::lock_guard lock(g_peerLock);
 			if (peer.handle != handle) continue;
+			// A disconnect after taking this request must leave reset set,
+			// even if the next connection gets the same numeric handle.
+			if (peer.reset.exchange(false) || handle != peer.seen) {
+				peer.seen = handle;
+				peer.owner = D2RL::InvalidPlayerHandle;
+				peer.drop = {};
+				peer.noted.count = peer.kept.count = 0;
+				peer.shown = 0;
+			}
 			request = std::exchange(peer.pending, DepositRequest {});
-		}
-		if (peer.reset.exchange(false) || handle != peer.seen) {
-			peer.seen = handle;
-			peer.noted.count = peer.kept.count = 0;
-			peer.shown = 0;
 		}
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		if (g_network->getPeerPlayer(g_context, g_channel, handle, &player) != net::Result::Success ||
 		    player == D2RL::InvalidPlayerHandle || player == local) {
+			std::lock_guard lock(g_peerLock);
+			// A missed update may refresh the cursor later, never replay a merge.
+			if (peer.handle == handle && !peer.reset && peer.drop.cursor) peer.drop.target = 0;
 			continue;  // the host's own in-process connection is the local player, handled by Update
 		}
-		WatchPlayer(player, peer.noted, peer.kept, peer.shown, 0, &peer, handle);
+		HandDrop drop {};
+		{
+			std::lock_guard lock(g_peerLock);
+			if (peer.handle != handle || peer.reset) continue;
+			if (peer.owner == player) {
+				drop = peer.drop;
+			} else if (peer.owner != D2RL::InvalidPlayerHandle) {
+				// A different player cannot inherit requests or a backpack snapshot.
+				request = {};
+				peer.noted.count = peer.kept.count = 0;
+				peer.shown = 0;
+			}
+			peer.drop = {};
+			peer.owner = player;
+		}
+		if (drop.cursor) ApplyGuestDrop(peer, player, drop);
+		WatchPlayer(player, peer.noted, peer.kept, peer.shown, g_updates.load(), &peer, handle);
 		DepositNow(peer, handle, player, request);
 	}
 }
@@ -248,7 +280,10 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
 		}
 	}
 	if (slot != nullptr) {
-		if (slot->page != state[0] || slot->want != want) slot->pending = {};
+		if (slot->page != state[0] || slot->want != want) {
+			slot->pending = {};
+			++slot->view;
+		}
 		slot->page = state[0];
 		slot->want = want;
 		slot->open = state[0] != 0;
@@ -302,6 +337,7 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 		for (Peer& p : g_peers) {
 			if (p.handle.load() == event->peer) {
 				p.pending = {};
+				p.drop = {};
 				p.page = 0;
 				p.want = 0;
 				p.open = false;
@@ -327,6 +363,7 @@ void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycl
 		std::lock_guard<std::mutex> lock(g_peerLock);  // a new game: the host makes it before any client joins
 		for (Peer& p : g_peers) {
 			p.pending = {};
+			p.drop = {};
 			p.page = 0;
 			p.want = 0;
 			p.open = false;

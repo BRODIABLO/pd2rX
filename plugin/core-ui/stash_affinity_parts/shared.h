@@ -82,12 +82,20 @@ struct DepositRequest {
 	int32_t x, y;
 };
 static_assert(sizeof(DepositRequest) == 24);
+struct HandDrop {
+	uint32_t cursor, target, cell;
+	uint64_t view;
+};
 struct Peer {
 	std::atomic<net::PeerHandle> handle {net::InvalidPeerHandle};
 	std::atomic<bool> open {false};
 	std::atomic<uint32_t> want {0};
 	uint32_t page = 0;  // under g_peerLock, as is pending
 	DepositRequest pending {};
+	uint64_t view = 0;  // changes even on a switch away and back, under g_peerLock
+	HandDrop drop {};
+	// Compare only. The scheduled watch supplies a fresh SDK handle for every operation.
+	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
 	uint32_t shown = 0;  // game thread only
 	std::atomic<bool> reset {false};  // disconnect and reconnect may reuse the same numeric handle between passes
 	net::PeerHandle seen = net::InvalidPeerHandle;  // the handle the lists belong to (game thread only)
@@ -133,11 +141,14 @@ auto Move(D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemDes
 auto MoveTo(D2RL::PlayerHandle player, items::ItemInfo& item, uint32_t page, int32_t x, int32_t y) noexcept -> items::Result;
 auto FreeMapCell() noexcept -> aff::Cell;
 auto ToStorage(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> items::Result;
+auto TryQuantity(D2RL::ItemHandle item, int32_t& count) noexcept -> bool;
 auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t;
 auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result;
 auto MapRefusal(const items::ItemInfo& a, const items::ItemInfo& b, uint32_t stackPage, bool inView, bool shown) noexcept -> const char*;
 auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp = false) noexcept -> items::Result;
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction;
+void PublishHeld(D2RL::PlayerHandle player) noexcept;
+void ApplyGuestDrop(Peer& peer, D2RL::PlayerHandle player, const HandDrop& drop) noexcept;
 void ResendCursor(D2RL::PlayerHandle player, uint32_t cursorId) noexcept;
 void StackNow(const D2RL::PluginContext*, void* user) noexcept;
 void SyncReserved(const items::ItemInfo& item) noexcept;
@@ -148,7 +159,7 @@ auto CutToStorage(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_
 void Withdraw(D2RL::PlayerHandle player, const Noted& noted) noexcept;
 auto Listed(const NotedList& list, uint32_t runtimeId) noexcept -> bool;
 void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept;
-void Tidy(D2RL::PlayerHandle player) noexcept;
+void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept;
 void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept;
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, const void*, uint32_t, void*) noexcept;
