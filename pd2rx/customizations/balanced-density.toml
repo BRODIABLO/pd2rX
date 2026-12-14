@@ -1,0 +1,1288 @@
+# Balanced campaign density. Keep monsters shared with maps out of group edits.
+
+[[change]]
+id = "balanced-levels-2"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "2" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Blood Moor."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-3"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "3" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Cold Plains."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-4"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "4" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Stony Field."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-5"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "5" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Dark Wood."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-6"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "6" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Black Marsh."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-7"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "7" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Tamoe Highland."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-9"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "9" }
+cells = { "MonDen" = "720", "MonDen(N)" = "720", "MonUMin(N)" = "5", "MonUMax(N)" = "7", "MonDen(H)" = "720", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Cave Level 1."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-11"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "11" }
+cells = { "MonDen" = "720", "MonDen(N)" = "720", "MonUMin(N)" = "5", "MonUMax(N)" = "7", "MonDen(H)" = "720", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Hole Level 1."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-12"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "12" }
+cells = { "MonDen" = "750", "MonDen(N)" = "750", "MonUMin(N)" = "5", "MonUMax(N)" = "7", "MonDen(H)" = "750", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Pit Level 1."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-13"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "13" }
+cells = { "MonDen" = "720", "MonDen(N)" = "720", "MonUMax(N)" = "4", "MonDen(H)" = "720", "MonUMax(H)" = "4" }
+why = "Increase campaign spawns in Cave Level 2."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-16"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "16" }
+cells = { "MonDen" = "750", "MonDen(N)" = "750", "MonUMax(N)" = "4", "MonDen(H)" = "750", "MonUMax(H)" = "4" }
+why = "Increase campaign spawns in Pit Level 2."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-17"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "17" }
+cells = { "MonDen" = "598", "MonDen(N)" = "598", "MonDen(H)" = "598" }
+why = "Increase campaign spawns in Burial Grounds."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-39"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "39" }
+cells = { "MonDen" = "960", "MonDen(N)" = "960", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "960", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Moo Moo Farm."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-41"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "41" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Rocky Waste."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-42"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "42" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Dry Hills."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-43"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "43" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Far Oasis."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-44"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "44" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Lost City."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-45"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "45" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Valley of Snakes."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-46"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "46" }
+cells = { "MonDen" = "1012", "MonDen(N)" = "1012", "MonDen(H)" = "1012" }
+why = "Increase campaign spawns in Canyon of the Magi."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-65"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "65" }
+cells = { "MonDen" = "816", "MonDen(N)" = "816", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "816", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Ancient Tunnels."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-76"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "76" }
+cells = { "MonDen" = "747", "MonDen(N)" = "747", "MonDen(H)" = "747" }
+why = "Increase campaign spawns in Spider Forest."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-77"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "77" }
+cells = { "MonDen" = "747", "MonDen(N)" = "747", "MonDen(H)" = "747" }
+why = "Increase campaign spawns in Great Marsh."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-78"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "78" }
+cells = { "MonDen" = "747", "MonDen(N)" = "747", "MonDen(H)" = "747" }
+why = "Increase campaign spawns in Flayer Jungle."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-79"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "79" }
+cells = { "MonDen" = "374", "MonDen(N)" = "374", "MonDen(H)" = "374" }
+why = "Increase campaign spawns in Lower Kurast."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-80"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "80" }
+cells = { "MonDen" = "374", "MonDen(N)" = "374", "MonDen(H)" = "374" }
+why = "Increase campaign spawns in Kurast Bazaar."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-81"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "81" }
+cells = { "MonDen" = "374", "MonDen(N)" = "374", "MonDen(H)" = "374" }
+why = "Increase campaign spawns in Upper Kurast."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-82"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "82" }
+cells = { "MonDen" = "374", "MonDen(N)" = "374", "MonDen(H)" = "374" }
+why = "Increase campaign spawns in Kurast Causeway."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-83"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "83" }
+cells = { "MonDen" = "374", "MonDen(N)" = "374", "MonDen(H)" = "374" }
+why = "Increase campaign spawns in Travincal."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-84"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "84" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "840", "MonUMin(H)" = "5", "MonUMax(H)" = "6" }
+why = "Increase campaign spawns in Arachnid Lair."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-86"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "86" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "840", "MonUMin(H)" = "6", "MonUMax(H)" = "7" }
+why = "Increase campaign spawns in Swampy Pit Level 1."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-87"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "87" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "840", "MonUMin(H)" = "6", "MonUMax(H)" = "6" }
+why = "Increase campaign spawns in Swampy Pit Level 2."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-104"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "104" }
+cells = { "MonDen" = "920", "MonDen(N)" = "920", "MonDen(H)" = "920" }
+why = "Increase campaign spawns in Outer Steppes."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-105"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "105" }
+cells = { "MonDen" = "920", "MonDen(N)" = "920", "MonDen(H)" = "920" }
+why = "Increase campaign spawns in Plains of Despair."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-106"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "106" }
+cells = { "MonDen" = "920", "MonDen(N)" = "920", "MonDen(H)" = "920" }
+why = "Increase campaign spawns in City of the Damned."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-107"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "107" }
+cells = { "MonDen" = "920", "MonDen(N)" = "920", "MonDen(H)" = "920" }
+why = "Increase campaign spawns in River of Flame."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-110"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "110" }
+cells = { "MonDen(N)" = "747", "MonDen(H)" = "747" }
+why = "Increase campaign spawns in Bloody Foothills."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-111"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "111" }
+cells = { "MonDen" = "518", "MonDen(N)" = "518", "MonDen(H)" = "518" }
+why = "Increase campaign spawns in Frigid Highlands."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-112"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "112" }
+cells = { "MonDen" = "402", "MonDen(N)" = "402", "MonDen(H)" = "402" }
+why = "Increase campaign spawns in Arreat Plateau."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-116"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "116" }
+cells = { "MonDen" = "750", "MonDen(N)" = "750", "MonUMin(N)" = "4", "MonUMax(N)" = "5", "MonDen(H)" = "750", "MonUMin(H)" = "7", "MonUMax(H)" = "10" }
+why = "Increase campaign spawns in Drifter Cavern."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-117"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "117" }
+cells = { "MonDen" = "633", "MonDen(N)" = "633", "MonDen(H)" = "633" }
+why = "Increase campaign spawns in Frozen Tundra."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-122"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "122" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in Halls of Anguish."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-123"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "123" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in Halls of Pain."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-124"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "124" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in Halls of Vaught."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-128"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "128" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in The Worldstone Keep Level 1."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-129"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "129" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in The Worldstone Keep Level 2."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-levels-130"
+kind = "row"
+file = "files/data/global/excel/levels.txt"
+key = { Id = "130" }
+cells = { "MonDen" = "840", "MonDen(N)" = "840", "MonDen(H)" = "840" }
+why = "Increase campaign spawns in The Worldstone Keep Level 3."
+verify = "Compare spawn counts on matching seeds across difficulties."
+
+[[change]]
+id = "balanced-monstats-skeleton2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "skeleton2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular skeleton2 groups by about half."
+verify = "Check skeleton2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-skeleton3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "skeleton3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular skeleton3 groups by about half."
+verify = "Check skeleton3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zombie1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zombie1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular zombie1 groups by about half."
+verify = "Check zombie1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zombie3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zombie3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular zombie3 groups by about half."
+verify = "Check zombie3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zombie4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zombie4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular zombie4 groups by about half."
+verify = "Check zombie4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zombie5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zombie5" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular zombie5 groups by about half."
+verify = "Check zombie5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-foulcrow4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "foulcrow4" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular foulcrow4 groups by about half."
+verify = "Check foulcrow4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fallen1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fallen1" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular fallen1 groups by about half."
+verify = "Check fallen1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fallen3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fallen3" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular fallen3 groups by about half."
+verify = "Check fallen3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-brute3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "brute3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "3" }
+why = "Increase regular brute3 groups by about half."
+verify = "Check brute3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-brute4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "brute4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular brute4 groups by about half."
+verify = "Check brute4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-brute5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "brute5" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular brute5 groups by about half."
+verify = "Check brute5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandraider2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandraider2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular sandraider2 groups by about half."
+verify = "Check sandraider2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandraider4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandraider4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular sandraider4 groups by about half."
+verify = "Check sandraider4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-wraith1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "wraith1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular wraith1 groups by about half."
+verify = "Check wraith1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-wraith4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "wraith4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular wraith4 groups by about half."
+verify = "Check wraith4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-corruptrogue2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "corruptrogue2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular corruptrogue2 groups by about half."
+verify = "Check corruptrogue2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-corruptrogue3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "corruptrogue3" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular corruptrogue3 groups by about half."
+verify = "Check corruptrogue3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-corruptrogue5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "corruptrogue5" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular corruptrogue5 groups by about half."
+verify = "Check corruptrogue5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-baboon3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "baboon3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular baboon3 groups by about half."
+verify = "Check baboon3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-baboon4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "baboon4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular baboon4 groups by about half."
+verify = "Check baboon4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-baboon5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "baboon5" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular baboon5 groups by about half."
+verify = "Check baboon5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-goatman1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "goatman1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular goatman1 groups by about half."
+verify = "Check goatman1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-goatman2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "goatman2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular goatman2 groups by about half."
+verify = "Check goatman2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-goatman3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "goatman3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular goatman3 groups by about half."
+verify = "Check goatman3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandleaper1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandleaper1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular sandleaper1 groups by about half."
+verify = "Check sandleaper1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandleaper2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandleaper2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular sandleaper2 groups by about half."
+verify = "Check sandleaper2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandleaper3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandleaper3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular sandleaper3 groups by about half."
+verify = "Check sandleaper3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandleaper4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandleaper4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular sandleaper4 groups by about half."
+verify = "Check sandleaper4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandleaper5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandleaper5" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular sandleaper5 groups by about half."
+verify = "Check sandleaper5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-pantherwoman1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "pantherwoman1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular pantherwoman1 groups by about half."
+verify = "Check pantherwoman1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-pantherwoman2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "pantherwoman2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular pantherwoman2 groups by about half."
+verify = "Check pantherwoman2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-pantherwoman3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "pantherwoman3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular pantherwoman3 groups by about half."
+verify = "Check pantherwoman3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-pantherwoman4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "pantherwoman4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular pantherwoman4 groups by about half."
+verify = "Check pantherwoman4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-swarm1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "swarm1" }
+cells = { "MinGrp" = "6", "MaxGrp" = "12" }
+why = "Increase regular swarm1 groups by about half."
+verify = "Check swarm1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-swarm4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "swarm4" }
+cells = { "MinGrp" = "11", "MaxGrp" = "14" }
+why = "Increase regular swarm4 groups by about half."
+verify = "Check swarm4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-mummy2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "mummy2" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular mummy2 groups by about half."
+verify = "Check mummy2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-mummy3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "mummy3" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular mummy3 groups by about half."
+verify = "Check mummy3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-vulture1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "vulture1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular vulture1 groups by about half."
+verify = "Check vulture1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-vulture2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "vulture2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular vulture2 groups by about half."
+verify = "Check vulture2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-vulture3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "vulture3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular vulture3 groups by about half."
+verify = "Check vulture3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-vulture4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "vulture4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular vulture4 groups by about half."
+verify = "Check vulture4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-mosquito1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "mosquito1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular mosquito1 groups by about half."
+verify = "Check mosquito1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-mosquito4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "mosquito4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular mosquito4 groups by about half."
+verify = "Check mosquito4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-arach1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "arach1" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular arach1 groups by about half."
+verify = "Check arach1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-arach5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "arach5" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular arach5 groups by about half."
+verify = "Check arach5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-thornhulk1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "thornhulk1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular thornhulk1 groups by about half."
+verify = "Check thornhulk1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-thornhulk2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "thornhulk2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular thornhulk2 groups by about half."
+verify = "Check thornhulk2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-thornhulk3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "thornhulk3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular thornhulk3 groups by about half."
+verify = "Check thornhulk3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-batdemon1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "batdemon1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular batdemon1 groups by about half."
+verify = "Check batdemon1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-batdemon4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "batdemon4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular batdemon4 groups by about half."
+verify = "Check batdemon4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-batdemon5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "batdemon5" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular batdemon5 groups by about half."
+verify = "Check batdemon5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fetish2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fetish2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular fetish2 groups by about half."
+verify = "Check fetish2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-cr-lancer2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "cr_lancer2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular cr_lancer2 groups by about half."
+verify = "Check cr_lancer2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-cr-lancer3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "cr_lancer3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular cr_lancer3 groups by about half."
+verify = "Check cr_lancer3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-blunderbore2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "blunderbore2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular blunderbore2 groups by about half."
+verify = "Check blunderbore2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zealot1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zealot1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular zealot1 groups by about half."
+verify = "Check zealot1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zealot2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zealot2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular zealot2 groups by about half."
+verify = "Check zealot2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-zealot3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "zealot3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular zealot3 groups by about half."
+verify = "Check zealot3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-baboon6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "baboon6" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular baboon6 groups by about half."
+verify = "Check baboon6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fingermage1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fingermage1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular fingermage1 groups by about half."
+verify = "Check fingermage1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fingermage3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fingermage3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular fingermage3 groups by about half."
+verify = "Check fingermage3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-regurgitator1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "regurgitator1" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular regurgitator1 groups by about half."
+verify = "Check regurgitator1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-regurgitator2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "regurgitator2" }
+cells = { "MinGrp" = "2", "MaxGrp" = "5" }
+why = "Increase regular regurgitator2 groups by about half."
+verify = "Check regurgitator2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-doomknight1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "doomknight1" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular doomknight1 groups by about half."
+verify = "Check doomknight1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-reanimatedhorde1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "reanimatedhorde1" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular reanimatedhorde1 groups by about half."
+verify = "Check reanimatedhorde1 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-reanimatedhorde4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "reanimatedhorde4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular reanimatedhorde4 groups by about half."
+verify = "Check reanimatedhorde4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-reanimatedhorde5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "reanimatedhorde5" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular reanimatedhorde5 groups by about half."
+verify = "Check reanimatedhorde5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-snowyeti2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "snowyeti2" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular snowyeti2 groups by about half."
+verify = "Check snowyeti2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-snowyeti4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "snowyeti4" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular snowyeti4 groups by about half."
+verify = "Check snowyeti4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-minion4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "minion4" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular minion4 groups by about half."
+verify = "Check minion4 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-minion6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "minion6" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular minion6 groups by about half."
+verify = "Check minion6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-minion7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "minion7" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular minion7 groups by about half."
+verify = "Check minion7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-frozenhorror2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "frozenhorror2" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular frozenhorror2 groups by about half."
+verify = "Check frozenhorror2 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-frozenhorror3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "frozenhorror3" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular frozenhorror3 groups by about half."
+verify = "Check frozenhorror3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-deathmauler3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "deathmauler3" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular deathmauler3 groups by about half."
+verify = "Check deathmauler3 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-goatman7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "goatman7" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular goatman7 groups by about half."
+verify = "Check goatman7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-goatman9"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "goatman9" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular goatman9 groups by about half."
+verify = "Check goatman9 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandraider9"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandraider9" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular sandraider9 groups by about half."
+verify = "Check sandraider9 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-sandraider10"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "sandraider10" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular sandraider10 groups by about half."
+verify = "Check sandraider10 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-cr-lancer7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "cr_lancer7" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular cr_lancer7 groups by about half."
+verify = "Check cr_lancer7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-cr-lancer8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "cr_lancer8" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular cr_lancer8 groups by about half."
+verify = "Check cr_lancer8 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-wraith7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "wraith7" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular wraith7 groups by about half."
+verify = "Check wraith7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-wraith8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "wraith8" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular wraith8 groups by about half."
+verify = "Check wraith8 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-skeleton6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "skeleton6" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular skeleton6 groups by about half."
+verify = "Check skeleton6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-batdemon6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "batdemon6" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular batdemon6 groups by about half."
+verify = "Check batdemon6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-batdemon7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "batdemon7" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular batdemon7 groups by about half."
+verify = "Check batdemon7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-bloodlord6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "bloodlord6" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular bloodlord6 groups by about half."
+verify = "Check bloodlord6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-bloodlord7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "bloodlord7" }
+cells = { "MinGrp" = "2", "MaxGrp" = "3" }
+why = "Increase regular bloodlord7 groups by about half."
+verify = "Check bloodlord7 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fetish8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fetish8" }
+cells = { "MinGrp" = "3", "MaxGrp" = "6" }
+why = "Increase regular fetish8 groups by about half."
+verify = "Check fetish8 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-baboon8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "baboon8" }
+cells = { "MinGrp" = "5", "MaxGrp" = "6" }
+why = "Increase regular baboon8 groups by about half."
+verify = "Check baboon8 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-minion9"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "minion9" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular minion9 groups by about half."
+verify = "Check minion9 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-minion11"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "minion11" }
+cells = { "MinGrp" = "5", "MaxGrp" = "8" }
+why = "Increase regular minion11 groups by about half."
+verify = "Check minion11 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-arach6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "arach6" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular arach6 groups by about half."
+verify = "Check arach6 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-megademon5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "megademon5" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular megademon5 groups by about half."
+verify = "Check megademon5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-fingermage5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "fingermage5" }
+cells = { "MinGrp" = "3", "MaxGrp" = "5" }
+why = "Increase regular fingermage5 groups by about half."
+verify = "Check fingermage5 groups against the configured range in campaign areas."
+
+[[change]]
+id = "balanced-monstats-mummy6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { Id = "mummy6" }
+cells = { "MinGrp" = "6", "MaxGrp" = "8" }
+why = "Increase regular mummy6 groups by about half."
+verify = "Check mummy6 groups against the configured range in campaign areas."

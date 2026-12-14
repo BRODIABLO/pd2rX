@@ -1,0 +1,1 @@
+- Grow regular monster groups and add more elite packs in selected campaign areas.
