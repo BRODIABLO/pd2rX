@@ -74,7 +74,7 @@ id = "caleb-item-nameaffixes-gsb"
 kind = "string"
 file = "files/data/local/lng/strings/item-nameaffixes.json"
 key = { id = 2248 }
-cells = { enUS = "ÿc3ÿc0 Sapphire", zhTW = "ÿc3ÿc0 藍寶石", deDE = "ÿc3ÿc0 Saphir", esES = "ÿc3ÿc0 Zafiro", frFR = "ÿc3ÿc0 Saphir", itIT = "ÿc3ÿc0 Zaffiro", koKR = "ÿc3ÿc0 사파이어", plPL = "ÿc3ÿc0 Szafir", esMX = "ÿc3ÿc0 [ms]Zafiro", jaJP = "ÿc3ÿc0 サファイア", ptBR = "ÿc3ÿc0 Safira", ruRU = "ÿc3ÿc0 [ms]Сапфир", zhCN = "ÿc3ÿc0 蓝宝石" }
+cells = { enUS = "ÿc3ÿc0 Sapphire", zhTW = "ÿc3ÿc0 藍寶石", deDE = "ÿc3ÿc0 Saphir", esES = "ÿc3ÿc0 Zafiro", frFR = "ÿc3ÿc0 Saphir", itIT = "ÿc3ÿc0 Zaffiro", koKR = "ÿc3ÿc0 사파이어", plPL = "ÿc3ÿc0 Szafir", esMX = "ÿc3ÿc0 [ms]Zafiro", jaJP = "ÿc3ÿc0 サファイア", ptBR = "ÿc3ÿc0 Safira", ruRU = "ÿc3ÿc0 [ms]Сапфир", zhCN = "ÿc3ÿc0 蓝宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -83,7 +83,7 @@ id = "caleb-item-nameaffixes-gsg"
 kind = "string"
 file = "files/data/local/lng/strings/item-nameaffixes.json"
 key = { id = 2254 }
-cells = { enUS = "ÿc2ÿc0 Emerald", zhTW = "ÿc2ÿc0 綠寶石", deDE = "ÿc2ÿc0 Smaragd", esES = "ÿc2ÿc0 Esmeralda", frFR = "ÿc2ÿc0 Émeraude", itIT = "ÿc2ÿc0 Smeraldo", koKR = "ÿc2ÿc0 에메랄드", plPL = "ÿc2ÿc0 Szmaragd", esMX = "ÿc2ÿc0 [fs]Esmeralda", jaJP = "ÿc2ÿc0 エメラルド", ptBR = "ÿc2ÿc0 Esmeralda", ruRU = "ÿc2ÿc0 [ms]Изумруд", zhCN = "ÿc2ÿc0 绿宝石" }
+cells = { enUS = "ÿc2ÿc0 Emerald", zhTW = "ÿc2ÿc0 綠寶石", deDE = "ÿc2ÿc0 Smaragd", esES = "ÿc2ÿc0 Esmeralda", frFR = "ÿc2ÿc0 Émeraude", itIT = "ÿc2ÿc0 Smeraldo", koKR = "ÿc2ÿc0 에메랄드", plPL = "ÿc2ÿc0 Szmaragd", esMX = "ÿc2ÿc0 [fs]Esmeralda", jaJP = "ÿc2ÿc0 エメラルド", ptBR = "ÿc2ÿc0 Esmeralda", ruRU = "ÿc2ÿc0 [ms]Изумруд", zhCN = "ÿc2ÿc0 绿宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -92,7 +92,7 @@ id = "caleb-item-nameaffixes-gsr"
 kind = "string"
 file = "files/data/local/lng/strings/item-nameaffixes.json"
 key = { id = 2258 }
-cells = { enUS = "ÿc1ÿc0 Ruby", zhTW = "ÿc1ÿc0 紅寶石", deDE = "ÿc1ÿc0 Rubin", esES = "ÿc1ÿc0 Rubí", frFR = "ÿc1ÿc0 Rubis", itIT = "ÿc1ÿc0 Rubino", koKR = "ÿc1ÿc0 루비", plPL = "ÿc1ÿc0 Rubin", esMX = "ÿc1ÿc0 [ms]Rubí", jaJP = "ÿc1ÿc0 ルビー", ptBR = "ÿc1ÿc0 Rubi", ruRU = "ÿc1ÿc0 [ms]Рубин", zhCN = "ÿc1ÿc0 红宝石" }
+cells = { enUS = "ÿc1ÿc0 Ruby", zhTW = "ÿc1ÿc0 紅寶石", deDE = "ÿc1ÿc0 Rubin", esES = "ÿc1ÿc0 Rubí", frFR = "ÿc1ÿc0 Rubis", itIT = "ÿc1ÿc0 Rubino", koKR = "ÿc1ÿc0 루비", plPL = "ÿc1ÿc0 Rubin", esMX = "ÿc1ÿc0 [ms]Rubí", jaJP = "ÿc1ÿc0 ルビー", ptBR = "ÿc1ÿc0 Rubi", ruRU = "ÿc1ÿc0 [ms]Рубин", zhCN = "ÿc1ÿc0 红宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -101,7 +101,7 @@ id = "caleb-item-nameaffixes-gsw"
 kind = "string"
 file = "files/data/local/lng/strings/item-nameaffixes.json"
 key = { id = 2263 }
-cells = { enUS = " Diamond", zhTW = " 鑽石", deDE = " Diamant", esES = " Diamante", frFR = " Diamant", itIT = " Diamante", koKR = " 다이아몬드", plPL = " Diament", esMX = " [ms]Diamante", jaJP = " ダイヤモンド", ptBR = " Diamante", ruRU = " [ms]Алмаз", zhCN = " 钻石" }
+cells = { enUS = " Diamond", zhTW = " 鑽石", deDE = " Diamant", esES = " Diamante", frFR = " Diamant", itIT = " Diamante", koKR = " 다이아몬드", plPL = " Diament", esMX = " [ms]Diamante", jaJP = " ダイヤモンド", ptBR = " Diamante", ruRU = " [ms]Алмаз", zhCN = " 钻石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2756,7 +2756,7 @@ id = "caleb-item-names-gcv"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2236 }
-cells = { enUS = "ÿc;ÿc0 Chipped Amethyst", zhTW = "ÿc;ÿc0 碎裂紫寶石", deDE = "ÿc;ÿc0 lädierter Amethyst", esES = "ÿc;ÿc0 Amatista fragmentada", frFR = "ÿc;ÿc0 Améthyste abîmée", itIT = "ÿc;ÿc0 Ametista Spezzata", koKR = "ÿc;ÿc0 최하급 자수정", plPL = "ÿc;ÿc0 Nadkruszony ametyst", esMX = "ÿc;ÿc0 Amatista mellada", jaJP = "ÿc;ÿc0 欠けたアメジスト", ptBR = "ÿc;ÿc0 Ametista Lascada", ruRU = "ÿc;ÿc0 Надколотый аметист", zhCN = "ÿc;ÿc0 碎裂的紫宝石" }
+cells = { enUS = "ÿc;ÿc0 Chipped Amethyst", zhTW = "ÿc;ÿc0 碎裂紫寶石", deDE = "ÿc;ÿc0 lädierter Amethyst", esES = "ÿc;ÿc0 Amatista fragmentada", frFR = "ÿc;ÿc0 Améthyste abîmée", itIT = "ÿc;ÿc0 Ametista Spezzata", koKR = "ÿc;ÿc0 최하급 자수정", plPL = "ÿc;ÿc0 Nadkruszony ametyst", esMX = "ÿc;ÿc0 Amatista mellada", jaJP = "ÿc;ÿc0 欠けたアメジスト", ptBR = "ÿc;ÿc0 Ametista Lascada", ruRU = "ÿc;ÿc0 Надколотый аметист", zhCN = "ÿc;ÿc0 碎裂的紫宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2765,7 +2765,7 @@ id = "caleb-item-names-gfv"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2237 }
-cells = { enUS = "ÿc;ÿc0 Flawed Amethyst", zhTW = "ÿc;ÿc0 瑕疵紫寶石", deDE = "ÿc;ÿc0 fehlerhafter Amethyst", esES = "ÿc;ÿc0 Amatista estropeada", frFR = "ÿc;ÿc0 Améthyste imparfaite", itIT = "ÿc;ÿc0 Ametista Incrinata", koKR = "ÿc;ÿc0 하급 자수정", plPL = "ÿc;ÿc0 Ametyst ze skazą", esMX = "ÿc;ÿc0 Amatista imperfecta", jaJP = "ÿc;ÿc0 傷のあるアメジスト", ptBR = "ÿc;ÿc0 Ametista Imperfeita", ruRU = "ÿc;ÿc0 Мутный аметист", zhCN = "ÿc;ÿc0 有瑕疵的紫宝石" }
+cells = { enUS = "ÿc;ÿc0 Flawed Amethyst", zhTW = "ÿc;ÿc0 瑕疵紫寶石", deDE = "ÿc;ÿc0 fehlerhafter Amethyst", esES = "ÿc;ÿc0 Amatista estropeada", frFR = "ÿc;ÿc0 Améthyste imparfaite", itIT = "ÿc;ÿc0 Ametista Incrinata", koKR = "ÿc;ÿc0 하급 자수정", plPL = "ÿc;ÿc0 Ametyst ze skazą", esMX = "ÿc;ÿc0 Amatista imperfecta", jaJP = "ÿc;ÿc0 傷のあるアメジスト", ptBR = "ÿc;ÿc0 Ametista Imperfeita", ruRU = "ÿc;ÿc0 Мутный аметист", zhCN = "ÿc;ÿc0 有瑕疵的紫宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2774,7 +2774,7 @@ id = "caleb-item-names-gsv"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2238 }
-cells = { enUS = "ÿc;ÿc0 Amethyst", zhTW = "ÿc;ÿc0 紫寶石", deDE = "ÿc;ÿc0 Amethyst", esES = "ÿc;ÿc0 Amatista", frFR = "ÿc;ÿc0 Améthyste", itIT = "ÿc;ÿc0 Ametista", koKR = "ÿc;ÿc0 자수정", plPL = "ÿc;ÿc0 Ametyst", esMX = "ÿc;ÿc0 Amatista", jaJP = "ÿc;ÿc0 アメジスト", ptBR = "ÿc;ÿc0 Ametista", ruRU = "ÿc;ÿc0 Аметист", zhCN = "ÿc;ÿc0 紫宝石" }
+cells = { enUS = "ÿc;ÿc0 Amethyst", zhTW = "ÿc;ÿc0 紫寶石", deDE = "ÿc;ÿc0 Amethyst", esES = "ÿc;ÿc0 Amatista", frFR = "ÿc;ÿc0 Améthyste", itIT = "ÿc;ÿc0 Ametista", koKR = "ÿc;ÿc0 자수정", plPL = "ÿc;ÿc0 Ametyst", esMX = "ÿc;ÿc0 Amatista", jaJP = "ÿc;ÿc0 アメジスト", ptBR = "ÿc;ÿc0 Ametista", ruRU = "ÿc;ÿc0 Аметист", zhCN = "ÿc;ÿc0 紫宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2783,7 +2783,7 @@ id = "caleb-item-names-gzv"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2239 }
-cells = { enUS = "ÿc;ÿc0 Flawless Amethyst", zhTW = "ÿc;ÿc0 無瑕紫寶石", deDE = "ÿc;ÿc0 makelloser Amethyst", esES = "ÿc;ÿc0 Amatista sin defectos", frFR = "ÿc;ÿc0 Améthyste sans défaut", itIT = "ÿc;ÿc0 Ametista Integra", koKR = "ÿc;ÿc0 상급 자수정", plPL = "ÿc;ÿc0 Ametyst bez skazy", esMX = "ÿc;ÿc0 Amatista impecable", jaJP = "ÿc;ÿc0 上質なアメジスト", ptBR = "ÿc;ÿc0 Ametista Impecável", ruRU = "ÿc;ÿc0 Безупречный аметист", zhCN = "ÿc;ÿc0 无瑕的紫宝石" }
+cells = { enUS = "ÿc;ÿc0 Flawless Amethyst", zhTW = "ÿc;ÿc0 無瑕紫寶石", deDE = "ÿc;ÿc0 makelloser Amethyst", esES = "ÿc;ÿc0 Amatista sin defectos", frFR = "ÿc;ÿc0 Améthyste sans défaut", itIT = "ÿc;ÿc0 Ametista Integra", koKR = "ÿc;ÿc0 상급 자수정", plPL = "ÿc;ÿc0 Ametyst bez skazy", esMX = "ÿc;ÿc0 Amatista impecable", jaJP = "ÿc;ÿc0 上質なアメジスト", ptBR = "ÿc;ÿc0 Ametista Impecável", ruRU = "ÿc;ÿc0 Безупречный аметист", zhCN = "ÿc;ÿc0 无瑕的紫宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2792,7 +2792,7 @@ id = "caleb-item-names-gpv"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2240 }
-cells = { enUS = "ÿc;ÿc0 Perfect Amethyst", zhTW = "ÿc;ÿc0 完美紫寶石", deDE = "ÿc;ÿc0 perfekter Amethyst", esES = "ÿc;ÿc0 Amatista perfecta", frFR = "ÿc;ÿc0 Améthyste parfaite", itIT = "ÿc;ÿc0 Ametista Perfetta", koKR = "ÿc;ÿc0 최상급 자수정", plPL = "ÿc;ÿc0 Doskonały ametyst", esMX = "ÿc;ÿc0 Amatista perfecta", jaJP = "ÿc;ÿc0 完璧なアメジスト", ptBR = "ÿc;ÿc0 Ametista Perfeita", ruRU = "ÿc;ÿc0 Идеальный аметист", zhCN = "ÿc;ÿc0 完美的紫宝石" }
+cells = { enUS = "ÿc;ÿc0 Perfect Amethyst", zhTW = "ÿc;ÿc0 完美紫寶石", deDE = "ÿc;ÿc0 perfekter Amethyst", esES = "ÿc;ÿc0 Amatista perfecta", frFR = "ÿc;ÿc0 Améthyste parfaite", itIT = "ÿc;ÿc0 Ametista Perfetta", koKR = "ÿc;ÿc0 최상급 자수정", plPL = "ÿc;ÿc0 Doskonały ametyst", esMX = "ÿc;ÿc0 Amatista perfecta", jaJP = "ÿc;ÿc0 完璧なアメジスト", ptBR = "ÿc;ÿc0 Ametista Perfeita", ruRU = "ÿc;ÿc0 Идеальный аметист", zhCN = "ÿc;ÿc0 完美的紫宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2801,7 +2801,7 @@ id = "caleb-item-names-gcy"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2241 }
-cells = { enUS = "ÿc9ÿc0 Chipped Topaz", zhTW = "ÿc9ÿc0 碎裂黃寶石", deDE = "ÿc9ÿc0 lädierter Topas", esES = "ÿc9ÿc0 Topacio fragmentado", frFR = "ÿc9ÿc0 Topaze abîmée", itIT = "ÿc9ÿc0 Topazio Spezzato", koKR = "ÿc9ÿc0 최하급 토파즈", plPL = "ÿc9ÿc0 Nadkruszony topaz", esMX = "ÿc9ÿc0 Topacio mellado", jaJP = "ÿc9ÿc0 欠けたトパーズ", ptBR = "ÿc9ÿc0 Topázio Lascado", ruRU = "ÿc9ÿc0 Надколотый топаз", zhCN = "ÿc9ÿc0 碎裂的黄宝石" }
+cells = { enUS = "ÿc9ÿc0 Chipped Topaz", zhTW = "ÿc9ÿc0 碎裂黃寶石", deDE = "ÿc9ÿc0 lädierter Topas", esES = "ÿc9ÿc0 Topacio fragmentado", frFR = "ÿc9ÿc0 Topaze abîmée", itIT = "ÿc9ÿc0 Topazio Spezzato", koKR = "ÿc9ÿc0 최하급 토파즈", plPL = "ÿc9ÿc0 Nadkruszony topaz", esMX = "ÿc9ÿc0 Topacio mellado", jaJP = "ÿc9ÿc0 欠けたトパーズ", ptBR = "ÿc9ÿc0 Topázio Lascado", ruRU = "ÿc9ÿc0 Надколотый топаз", zhCN = "ÿc9ÿc0 碎裂的黄宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2810,7 +2810,7 @@ id = "caleb-item-names-gfy"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2242 }
-cells = { enUS = "ÿc9ÿc0 Flawed Topaz", zhTW = "ÿc9ÿc0 瑕疵黃寶石", deDE = "ÿc9ÿc0 fehlerhafter Topas", esES = "ÿc9ÿc0 Topacio estropeado", frFR = "ÿc9ÿc0 Topaze imparfaite", itIT = "ÿc9ÿc0 Topazio Incrinato", koKR = "ÿc9ÿc0 하급 토파즈", plPL = "ÿc9ÿc0 Topaz ze skazą", esMX = "ÿc9ÿc0 Topacio imperfecto", jaJP = "ÿc9ÿc0 傷のあるトパーズ", ptBR = "ÿc9ÿc0 Topázio Imperfeito", ruRU = "ÿc9ÿc0 Мутный топаз", zhCN = "ÿc9ÿc0 有瑕疵的黄宝石" }
+cells = { enUS = "ÿc9ÿc0 Flawed Topaz", zhTW = "ÿc9ÿc0 瑕疵黃寶石", deDE = "ÿc9ÿc0 fehlerhafter Topas", esES = "ÿc9ÿc0 Topacio estropeado", frFR = "ÿc9ÿc0 Topaze imparfaite", itIT = "ÿc9ÿc0 Topazio Incrinato", koKR = "ÿc9ÿc0 하급 토파즈", plPL = "ÿc9ÿc0 Topaz ze skazą", esMX = "ÿc9ÿc0 Topacio imperfecto", jaJP = "ÿc9ÿc0 傷のあるトパーズ", ptBR = "ÿc9ÿc0 Topázio Imperfeito", ruRU = "ÿc9ÿc0 Мутный топаз", zhCN = "ÿc9ÿc0 有瑕疵的黄宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2819,7 +2819,7 @@ id = "caleb-item-names-gsy"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2243 }
-cells = { enUS = "ÿc9ÿc0 Topaz", zhTW = "ÿc9ÿc0 黃寶石", deDE = "ÿc9ÿc0 Topas", esES = "ÿc9ÿc0 Topacio", frFR = "ÿc9ÿc0 Topaze", itIT = "ÿc9ÿc0 Topazio", koKR = "ÿc9ÿc0 토파즈", plPL = "ÿc9ÿc0 Topaz", esMX = "ÿc9ÿc0 Topacio", jaJP = "ÿc9ÿc0 トパーズ", ptBR = "ÿc9ÿc0 Topázio", ruRU = "ÿc9ÿc0 Топаз", zhCN = "ÿc9ÿc0 黄宝石" }
+cells = { enUS = "ÿc9ÿc0 Topaz", zhTW = "ÿc9ÿc0 黃寶石", deDE = "ÿc9ÿc0 Topas", esES = "ÿc9ÿc0 Topacio", frFR = "ÿc9ÿc0 Topaze", itIT = "ÿc9ÿc0 Topazio", koKR = "ÿc9ÿc0 토파즈", plPL = "ÿc9ÿc0 Topaz", esMX = "ÿc9ÿc0 Topacio", jaJP = "ÿc9ÿc0 トパーズ", ptBR = "ÿc9ÿc0 Topázio", ruRU = "ÿc9ÿc0 Топаз", zhCN = "ÿc9ÿc0 黄宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2828,7 +2828,7 @@ id = "caleb-item-names-gly"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2244 }
-cells = { enUS = "ÿc9ÿc0 Flawless Topaz", zhTW = "ÿc9ÿc0 無瑕黃寶石", deDE = "ÿc9ÿc0 makelloser Topas", esES = "ÿc9ÿc0 Topacio sin defectos", frFR = "ÿc9ÿc0 Topaze sans défaut", itIT = "ÿc9ÿc0 Topazio Integro", koKR = "ÿc9ÿc0 상급 토파즈", plPL = "ÿc9ÿc0 Topaz bez skazy", esMX = "ÿc9ÿc0 Topacio impecable", jaJP = "ÿc9ÿc0 上質なトパーズ", ptBR = "ÿc9ÿc0 Topázio Impecável", ruRU = "ÿc9ÿc0 Безупречный топаз", zhCN = "ÿc9ÿc0 无瑕的黄宝石" }
+cells = { enUS = "ÿc9ÿc0 Flawless Topaz", zhTW = "ÿc9ÿc0 無瑕黃寶石", deDE = "ÿc9ÿc0 makelloser Topas", esES = "ÿc9ÿc0 Topacio sin defectos", frFR = "ÿc9ÿc0 Topaze sans défaut", itIT = "ÿc9ÿc0 Topazio Integro", koKR = "ÿc9ÿc0 상급 토파즈", plPL = "ÿc9ÿc0 Topaz bez skazy", esMX = "ÿc9ÿc0 Topacio impecable", jaJP = "ÿc9ÿc0 上質なトパーズ", ptBR = "ÿc9ÿc0 Topázio Impecável", ruRU = "ÿc9ÿc0 Безупречный топаз", zhCN = "ÿc9ÿc0 无瑕的黄宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2837,7 +2837,7 @@ id = "caleb-item-names-gpy"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2245 }
-cells = { enUS = "ÿc9ÿc0 Perfect Topaz", zhTW = "ÿc9ÿc0 完美黃寶石", deDE = "ÿc9ÿc0 perfekter Topas", esES = "ÿc9ÿc0 Topacio perfecto", frFR = "ÿc9ÿc0 Topaze parfaite", itIT = "ÿc9ÿc0 Topazio Perfetto", koKR = "ÿc9ÿc0 최상급 토파즈", plPL = "ÿc9ÿc0 Doskonały topaz", esMX = "ÿc9ÿc0 Topacio perfecto", jaJP = "ÿc9ÿc0 完璧なトパーズ", ptBR = "ÿc9ÿc0 Topázio Perfeito", ruRU = "ÿc9ÿc0 Идеальный топаз", zhCN = "ÿc9ÿc0 完美的黄宝石" }
+cells = { enUS = "ÿc9ÿc0 Perfect Topaz", zhTW = "ÿc9ÿc0 完美黃寶石", deDE = "ÿc9ÿc0 perfekter Topas", esES = "ÿc9ÿc0 Topacio perfecto", frFR = "ÿc9ÿc0 Topaze parfaite", itIT = "ÿc9ÿc0 Topazio Perfetto", koKR = "ÿc9ÿc0 최상급 토파즈", plPL = "ÿc9ÿc0 Doskonały topaz", esMX = "ÿc9ÿc0 Topacio perfecto", jaJP = "ÿc9ÿc0 完璧なトパーズ", ptBR = "ÿc9ÿc0 Topázio Perfeito", ruRU = "ÿc9ÿc0 Идеальный топаз", zhCN = "ÿc9ÿc0 完美的黄宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2846,7 +2846,7 @@ id = "caleb-item-names-gcb"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2246 }
-cells = { enUS = "ÿc3ÿc0 Chipped Sapphire", zhTW = "ÿc3ÿc0 碎裂藍寶石", deDE = "ÿc3ÿc0 lädierter Saphir", esES = "ÿc3ÿc0 Zafiro fragmentado", frFR = "ÿc3ÿc0 Saphir abîmé", itIT = "ÿc3ÿc0 Zaffiro Spezzato", koKR = "ÿc3ÿc0 최하급 사파이어", plPL = "ÿc3ÿc0 Nadkruszony szafir", esMX = "ÿc3ÿc0 Zafiro mellado", jaJP = "ÿc3ÿc0 欠けたサファイア", ptBR = "ÿc3ÿc0 Safira Lascada", ruRU = "ÿc3ÿc0 Надколотый сапфир", zhCN = "ÿc3ÿc0 碎裂的蓝宝石" }
+cells = { enUS = "ÿc3ÿc0 Chipped Sapphire", zhTW = "ÿc3ÿc0 碎裂藍寶石", deDE = "ÿc3ÿc0 lädierter Saphir", esES = "ÿc3ÿc0 Zafiro fragmentado", frFR = "ÿc3ÿc0 Saphir abîmé", itIT = "ÿc3ÿc0 Zaffiro Spezzato", koKR = "ÿc3ÿc0 최하급 사파이어", plPL = "ÿc3ÿc0 Nadkruszony szafir", esMX = "ÿc3ÿc0 Zafiro mellado", jaJP = "ÿc3ÿc0 欠けたサファイア", ptBR = "ÿc3ÿc0 Safira Lascada", ruRU = "ÿc3ÿc0 Надколотый сапфир", zhCN = "ÿc3ÿc0 碎裂的蓝宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2855,7 +2855,7 @@ id = "caleb-item-names-gfb"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2247 }
-cells = { enUS = "ÿc3ÿc0 Flawed Sapphire", zhTW = "ÿc3ÿc0 瑕疵藍寶石", deDE = "ÿc3ÿc0 fehlerhafter Saphir", esES = "ÿc3ÿc0 Zafiro estropeado", frFR = "ÿc3ÿc0 Saphir imparfait", itIT = "ÿc3ÿc0 Zaffiro Incrinato", koKR = "ÿc3ÿc0 하급 사파이어", plPL = "ÿc3ÿc0 Szafir ze skazą", esMX = "ÿc3ÿc0 Zafiro imperfecto", jaJP = "ÿc3ÿc0 傷のあるサファイア", ptBR = "ÿc3ÿc0 Safira Imperfeita", ruRU = "ÿc3ÿc0 Мутный сапфир", zhCN = "ÿc3ÿc0 有瑕疵的蓝宝石" }
+cells = { enUS = "ÿc3ÿc0 Flawed Sapphire", zhTW = "ÿc3ÿc0 瑕疵藍寶石", deDE = "ÿc3ÿc0 fehlerhafter Saphir", esES = "ÿc3ÿc0 Zafiro estropeado", frFR = "ÿc3ÿc0 Saphir imparfait", itIT = "ÿc3ÿc0 Zaffiro Incrinato", koKR = "ÿc3ÿc0 하급 사파이어", plPL = "ÿc3ÿc0 Szafir ze skazą", esMX = "ÿc3ÿc0 Zafiro imperfecto", jaJP = "ÿc3ÿc0 傷のあるサファイア", ptBR = "ÿc3ÿc0 Safira Imperfeita", ruRU = "ÿc3ÿc0 Мутный сапфир", zhCN = "ÿc3ÿc0 有瑕疵的蓝宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2864,7 +2864,7 @@ id = "caleb-item-names-glb"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2249 }
-cells = { enUS = "ÿc3ÿc0 Flawless Sapphire", zhTW = "ÿc3ÿc0 無瑕藍寶石", deDE = "ÿc3ÿc0 makelloser Saphir", esES = "ÿc3ÿc0 Zafiro sin defectos", frFR = "ÿc3ÿc0 Saphir sans défaut", itIT = "ÿc3ÿc0 Zaffiro Integro", koKR = "ÿc3ÿc0 상급 사파이어", plPL = "ÿc3ÿc0 Szafir bez skazy", esMX = "ÿc3ÿc0 Zafiro impecable", jaJP = "ÿc3ÿc0 上質なサファイア", ptBR = "ÿc3ÿc0 Safira Impecável", ruRU = "ÿc3ÿc0 Безупречный сапфир", zhCN = "ÿc3ÿc0 无瑕的蓝宝石" }
+cells = { enUS = "ÿc3ÿc0 Flawless Sapphire", zhTW = "ÿc3ÿc0 無瑕藍寶石", deDE = "ÿc3ÿc0 makelloser Saphir", esES = "ÿc3ÿc0 Zafiro sin defectos", frFR = "ÿc3ÿc0 Saphir sans défaut", itIT = "ÿc3ÿc0 Zaffiro Integro", koKR = "ÿc3ÿc0 상급 사파이어", plPL = "ÿc3ÿc0 Szafir bez skazy", esMX = "ÿc3ÿc0 Zafiro impecable", jaJP = "ÿc3ÿc0 上質なサファイア", ptBR = "ÿc3ÿc0 Safira Impecável", ruRU = "ÿc3ÿc0 Безупречный сапфир", zhCN = "ÿc3ÿc0 无瑕的蓝宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2873,7 +2873,7 @@ id = "caleb-item-names-gpb"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2250 }
-cells = { enUS = "ÿc3ÿc0 Perfect Sapphire", zhTW = "ÿc3ÿc0 完美藍寶石", deDE = "ÿc3ÿc0 perfekter Saphir", esES = "ÿc3ÿc0 Zafiro perfecto", frFR = "ÿc3ÿc0 Saphir parfait", itIT = "ÿc3ÿc0 Zaffiro Perfetto", koKR = "ÿc3ÿc0 최상급 사파이어", plPL = "ÿc3ÿc0 Doskonały szafir", esMX = "ÿc3ÿc0 Zafiro perfecto", jaJP = "ÿc3ÿc0 完璧なサファイア", ptBR = "ÿc3ÿc0 Safira Perfeita", ruRU = "ÿc3ÿc0 Идеальный сапфир", zhCN = "ÿc3ÿc0 完美的蓝宝石" }
+cells = { enUS = "ÿc3ÿc0 Perfect Sapphire", zhTW = "ÿc3ÿc0 完美藍寶石", deDE = "ÿc3ÿc0 perfekter Saphir", esES = "ÿc3ÿc0 Zafiro perfecto", frFR = "ÿc3ÿc0 Saphir parfait", itIT = "ÿc3ÿc0 Zaffiro Perfetto", koKR = "ÿc3ÿc0 최상급 사파이어", plPL = "ÿc3ÿc0 Doskonały szafir", esMX = "ÿc3ÿc0 Zafiro perfecto", jaJP = "ÿc3ÿc0 完璧なサファイア", ptBR = "ÿc3ÿc0 Safira Perfeita", ruRU = "ÿc3ÿc0 Идеальный сапфир", zhCN = "ÿc3ÿc0 完美的蓝宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2882,7 +2882,7 @@ id = "caleb-item-names-gcg"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2251 }
-cells = { enUS = "ÿc2ÿc0 Chipped Emerald", zhTW = "ÿc2ÿc0 碎裂綠寶石", deDE = "ÿc2ÿc0 lädierter Smaragd", esES = "ÿc2ÿc0 Esmeralda fragmentada", frFR = "ÿc2ÿc0 Émeraude abîmée", itIT = "ÿc2ÿc0 Smeraldo Spezzato", koKR = "ÿc2ÿc0 최하급 에메랄드", plPL = "ÿc2ÿc0 Nadkruszony szmaragd", esMX = "ÿc2ÿc0 Esmeralda mellada", jaJP = "ÿc2ÿc0 欠けたエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Lascada", ruRU = "ÿc2ÿc0 Надколотый изумруд", zhCN = "ÿc2ÿc0 碎裂的绿宝石" }
+cells = { enUS = "ÿc2ÿc0 Chipped Emerald", zhTW = "ÿc2ÿc0 碎裂綠寶石", deDE = "ÿc2ÿc0 lädierter Smaragd", esES = "ÿc2ÿc0 Esmeralda fragmentada", frFR = "ÿc2ÿc0 Émeraude abîmée", itIT = "ÿc2ÿc0 Smeraldo Spezzato", koKR = "ÿc2ÿc0 최하급 에메랄드", plPL = "ÿc2ÿc0 Nadkruszony szmaragd", esMX = "ÿc2ÿc0 Esmeralda mellada", jaJP = "ÿc2ÿc0 欠けたエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Lascada", ruRU = "ÿc2ÿc0 Надколотый изумруд", zhCN = "ÿc2ÿc0 碎裂的绿宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2891,7 +2891,7 @@ id = "caleb-item-names-gfg"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2252 }
-cells = { enUS = "ÿc2ÿc0 Flawed Emerald", zhTW = "ÿc2ÿc0 瑕疵綠寶石", deDE = "ÿc2ÿc0 fehlerhafter Smaragd", esES = "ÿc2ÿc0 Esmeralda estropeada", frFR = "ÿc2ÿc0 Émeraude imparfaite", itIT = "ÿc2ÿc0 Smeraldo Incrinato", koKR = "ÿc2ÿc0 하급 에메랄드", plPL = "ÿc2ÿc0 Szmaragd ze skazą", esMX = "ÿc2ÿc0 Esmeralda imperfecta", jaJP = "ÿc2ÿc0 傷のあるエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Imperfeita", ruRU = "ÿc2ÿc0 Мутный изумруд", zhCN = "ÿc2ÿc0 有瑕疵的绿宝石" }
+cells = { enUS = "ÿc2ÿc0 Flawed Emerald", zhTW = "ÿc2ÿc0 瑕疵綠寶石", deDE = "ÿc2ÿc0 fehlerhafter Smaragd", esES = "ÿc2ÿc0 Esmeralda estropeada", frFR = "ÿc2ÿc0 Émeraude imparfaite", itIT = "ÿc2ÿc0 Smeraldo Incrinato", koKR = "ÿc2ÿc0 하급 에메랄드", plPL = "ÿc2ÿc0 Szmaragd ze skazą", esMX = "ÿc2ÿc0 Esmeralda imperfecta", jaJP = "ÿc2ÿc0 傷のあるエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Imperfeita", ruRU = "ÿc2ÿc0 Мутный изумруд", zhCN = "ÿc2ÿc0 有瑕疵的绿宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2900,7 +2900,7 @@ id = "caleb-item-names-glg"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2253 }
-cells = { enUS = "ÿc2ÿc0 Flawless Emerald", zhTW = "ÿc2ÿc0 無瑕綠寶石", deDE = "ÿc2ÿc0 makelloser Smaragd", esES = "ÿc2ÿc0 Esmeralda sin defectos", frFR = "ÿc2ÿc0 Émeraude sans défaut", itIT = "ÿc2ÿc0 Smeraldo Integro", koKR = "ÿc2ÿc0 상급 에메랄드", plPL = "ÿc2ÿc0 Szmaragd bez skazy", esMX = "ÿc2ÿc0 Esmeralda impecable", jaJP = "ÿc2ÿc0 上質なエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Impecável", ruRU = "ÿc2ÿc0 Безупречный изумруд", zhCN = "ÿc2ÿc0 无瑕的绿宝石" }
+cells = { enUS = "ÿc2ÿc0 Flawless Emerald", zhTW = "ÿc2ÿc0 無瑕綠寶石", deDE = "ÿc2ÿc0 makelloser Smaragd", esES = "ÿc2ÿc0 Esmeralda sin defectos", frFR = "ÿc2ÿc0 Émeraude sans défaut", itIT = "ÿc2ÿc0 Smeraldo Integro", koKR = "ÿc2ÿc0 상급 에메랄드", plPL = "ÿc2ÿc0 Szmaragd bez skazy", esMX = "ÿc2ÿc0 Esmeralda impecable", jaJP = "ÿc2ÿc0 上質なエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Impecável", ruRU = "ÿc2ÿc0 Безупречный изумруд", zhCN = "ÿc2ÿc0 无瑕的绿宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2909,7 +2909,7 @@ id = "caleb-item-names-gpg"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2255 }
-cells = { enUS = "ÿc2ÿc0 Perfect Emerald", zhTW = "ÿc2ÿc0 完美綠寶石", deDE = "ÿc2ÿc0 perfekter Smaragd", esES = "ÿc2ÿc0 Esmeralda perfecta", frFR = "ÿc2ÿc0 Émeraude parfaite", itIT = "ÿc2ÿc0 Smeraldo Perfetto", koKR = "ÿc2ÿc0 최상급 에메랄드", plPL = "ÿc2ÿc0 Doskonały szmaragd", esMX = "ÿc2ÿc0 Esmeralda perfecta", jaJP = "ÿc2ÿc0 完璧なエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Perfeita", ruRU = "ÿc2ÿc0 Идеальный изумруд", zhCN = "ÿc2ÿc0 完美的绿宝石" }
+cells = { enUS = "ÿc2ÿc0 Perfect Emerald", zhTW = "ÿc2ÿc0 完美綠寶石", deDE = "ÿc2ÿc0 perfekter Smaragd", esES = "ÿc2ÿc0 Esmeralda perfecta", frFR = "ÿc2ÿc0 Émeraude parfaite", itIT = "ÿc2ÿc0 Smeraldo Perfetto", koKR = "ÿc2ÿc0 최상급 에메랄드", plPL = "ÿc2ÿc0 Doskonały szmaragd", esMX = "ÿc2ÿc0 Esmeralda perfecta", jaJP = "ÿc2ÿc0 完璧なエメラルド", ptBR = "ÿc2ÿc0 Esmeralda Perfeita", ruRU = "ÿc2ÿc0 Идеальный изумруд", zhCN = "ÿc2ÿc0 完美的绿宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2918,7 +2918,7 @@ id = "caleb-item-names-gcr"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2256 }
-cells = { enUS = "ÿc1ÿc0 Chipped Ruby", zhTW = "ÿc1ÿc0 碎裂紅寶石", deDE = "ÿc1ÿc0 lädierter Rubin", esES = "ÿc1ÿc0 Rubí fragmentado", frFR = "ÿc1ÿc0 Rubis abîmé", itIT = "ÿc1ÿc0 Rubino Spezzato", koKR = "ÿc1ÿc0 최하급 루비", plPL = "ÿc1ÿc0 Nadkruszony rubin", esMX = "ÿc1ÿc0 Rubí mellado", jaJP = "ÿc1ÿc0 欠けたルビー", ptBR = "ÿc1ÿc0 Rubi Lascado", ruRU = "ÿc1ÿc0 Надколотый рубин", zhCN = "ÿc1ÿc0 碎裂的红宝石" }
+cells = { enUS = "ÿc1ÿc0 Chipped Ruby", zhTW = "ÿc1ÿc0 碎裂紅寶石", deDE = "ÿc1ÿc0 lädierter Rubin", esES = "ÿc1ÿc0 Rubí fragmentado", frFR = "ÿc1ÿc0 Rubis abîmé", itIT = "ÿc1ÿc0 Rubino Spezzato", koKR = "ÿc1ÿc0 최하급 루비", plPL = "ÿc1ÿc0 Nadkruszony rubin", esMX = "ÿc1ÿc0 Rubí mellado", jaJP = "ÿc1ÿc0 欠けたルビー", ptBR = "ÿc1ÿc0 Rubi Lascado", ruRU = "ÿc1ÿc0 Надколотый рубин", zhCN = "ÿc1ÿc0 碎裂的红宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2927,7 +2927,7 @@ id = "caleb-item-names-gfr"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2257 }
-cells = { enUS = "ÿc1ÿc0 Flawed Ruby", zhTW = "ÿc1ÿc0 瑕疵紅寶石", deDE = "ÿc1ÿc0 fehlerhafter Rubin", esES = "ÿc1ÿc0 Rubí estropeado", frFR = "ÿc1ÿc0 Rubis imparfait", itIT = "ÿc1ÿc0 Rubino Incrinato", koKR = "ÿc1ÿc0 하급 루비", plPL = "ÿc1ÿc0 Rubin ze skazą", esMX = "ÿc1ÿc0 Rubí imperfecto", jaJP = "ÿc1ÿc0 傷のあるルビー", ptBR = "ÿc1ÿc0 Rubi Imperfeito", ruRU = "ÿc1ÿc0 Мутный рубин", zhCN = "ÿc1ÿc0 有瑕疵的红宝石" }
+cells = { enUS = "ÿc1ÿc0 Flawed Ruby", zhTW = "ÿc1ÿc0 瑕疵紅寶石", deDE = "ÿc1ÿc0 fehlerhafter Rubin", esES = "ÿc1ÿc0 Rubí estropeado", frFR = "ÿc1ÿc0 Rubis imparfait", itIT = "ÿc1ÿc0 Rubino Incrinato", koKR = "ÿc1ÿc0 하급 루비", plPL = "ÿc1ÿc0 Rubin ze skazą", esMX = "ÿc1ÿc0 Rubí imperfecto", jaJP = "ÿc1ÿc0 傷のあるルビー", ptBR = "ÿc1ÿc0 Rubi Imperfeito", ruRU = "ÿc1ÿc0 Мутный рубин", zhCN = "ÿc1ÿc0 有瑕疵的红宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2936,7 +2936,7 @@ id = "caleb-item-names-glr"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2259 }
-cells = { enUS = "ÿc1ÿc0 Flawless Ruby", zhTW = "ÿc1ÿc0 無瑕紅寶石", deDE = "ÿc1ÿc0 makelloser Rubin", esES = "ÿc1ÿc0 Rubí sin defectos", frFR = "ÿc1ÿc0 Rubis sans défaut", itIT = "ÿc1ÿc0 Rubino Integro", koKR = "ÿc1ÿc0 상급 루비", plPL = "ÿc1ÿc0 Rubin bez skazy", esMX = "ÿc1ÿc0 Rubí impecable", jaJP = "ÿc1ÿc0 上質なルビー", ptBR = "ÿc1ÿc0 Rubi Impecável", ruRU = "ÿc1ÿc0 Безупречный рубин", zhCN = "ÿc1ÿc0 无瑕的红宝石" }
+cells = { enUS = "ÿc1ÿc0 Flawless Ruby", zhTW = "ÿc1ÿc0 無瑕紅寶石", deDE = "ÿc1ÿc0 makelloser Rubin", esES = "ÿc1ÿc0 Rubí sin defectos", frFR = "ÿc1ÿc0 Rubis sans défaut", itIT = "ÿc1ÿc0 Rubino Integro", koKR = "ÿc1ÿc0 상급 루비", plPL = "ÿc1ÿc0 Rubin bez skazy", esMX = "ÿc1ÿc0 Rubí impecable", jaJP = "ÿc1ÿc0 上質なルビー", ptBR = "ÿc1ÿc0 Rubi Impecável", ruRU = "ÿc1ÿc0 Безупречный рубин", zhCN = "ÿc1ÿc0 无瑕的红宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2945,7 +2945,7 @@ id = "caleb-item-names-gpr"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2260 }
-cells = { enUS = "ÿc1ÿc0 Perfect Ruby", zhTW = "ÿc1ÿc0 完美紅寶石", deDE = "ÿc1ÿc0 perfekter Rubin", esES = "ÿc1ÿc0 Rubí perfecto", frFR = "ÿc1ÿc0 Rubis parfait", itIT = "ÿc1ÿc0 Rubino Perfetto", koKR = "ÿc1ÿc0 최상급 루비", plPL = "ÿc1ÿc0 Doskonały rubin", esMX = "ÿc1ÿc0 Rubí perfecto", jaJP = "ÿc1ÿc0 完璧なルビー", ptBR = "ÿc1ÿc0 Rubi Perfeito", ruRU = "ÿc1ÿc0 Идеальный рубин", zhCN = "ÿc1ÿc0 完美的红宝石" }
+cells = { enUS = "ÿc1ÿc0 Perfect Ruby", zhTW = "ÿc1ÿc0 完美紅寶石", deDE = "ÿc1ÿc0 perfekter Rubin", esES = "ÿc1ÿc0 Rubí perfecto", frFR = "ÿc1ÿc0 Rubis parfait", itIT = "ÿc1ÿc0 Rubino Perfetto", koKR = "ÿc1ÿc0 최상급 루비", plPL = "ÿc1ÿc0 Doskonały rubin", esMX = "ÿc1ÿc0 Rubí perfecto", jaJP = "ÿc1ÿc0 完璧なルビー", ptBR = "ÿc1ÿc0 Rubi Perfeito", ruRU = "ÿc1ÿc0 Идеальный рубин", zhCN = "ÿc1ÿc0 完美的红宝石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2954,7 +2954,7 @@ id = "caleb-item-names-gcw"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2261 }
-cells = { enUS = " Chipped Diamond", zhTW = " 碎裂鑽石", deDE = " lädierter Diamant", esES = " Diamante fragmentado", frFR = " Diamant abîmé", itIT = " Diamante Spezzato", koKR = " 최하급 다이아몬드", plPL = " Nadkruszony diament", esMX = " Diamante mellado", jaJP = " 欠けたダイヤモンド", ptBR = " Diamante Lascado", ruRU = " Надколотый бриллиант", zhCN = " 碎裂的钻石" }
+cells = { enUS = " Chipped Diamond", zhTW = " 碎裂鑽石", deDE = " lädierter Diamant", esES = " Diamante fragmentado", frFR = " Diamant abîmé", itIT = " Diamante Spezzato", koKR = " 최하급 다이아몬드", plPL = " Nadkruszony diament", esMX = " Diamante mellado", jaJP = " 欠けたダイヤモンド", ptBR = " Diamante Lascado", ruRU = " Надколотый бриллиант", zhCN = " 碎裂的钻石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2963,7 +2963,7 @@ id = "caleb-item-names-gfw"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2262 }
-cells = { enUS = " Flawed Diamond", zhTW = " 瑕疵鑽石", deDE = " fehlerhafter Diamant", esES = " Diamante estropeado", frFR = " Diamant imparfait", itIT = " Diamante Incrinato", koKR = " 하급 다이아몬드", plPL = " Diament ze skazą", esMX = " Diamante imperfecto", jaJP = " 傷のあるダイヤモンド", ptBR = " Diamante Imperfeito", ruRU = " Мутный бриллиант", zhCN = " 有瑕疵的钻石" }
+cells = { enUS = " Flawed Diamond", zhTW = " 瑕疵鑽石", deDE = " fehlerhafter Diamant", esES = " Diamante estropeado", frFR = " Diamant imparfait", itIT = " Diamante Incrinato", koKR = " 하급 다이아몬드", plPL = " Diament ze skazą", esMX = " Diamante imperfecto", jaJP = " 傷のあるダイヤモンド", ptBR = " Diamante Imperfeito", ruRU = " Мутный бриллиант", zhCN = " 有瑕疵的钻石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2972,7 +2972,7 @@ id = "caleb-item-names-glw"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2264 }
-cells = { enUS = " Flawless Diamond", zhTW = " 無瑕鑽石", deDE = " makelloser Diamant", esES = " Diamante sin defectos", frFR = " Diamant sans défaut", itIT = " Diamante Integro", koKR = " 상급 다이아몬드", plPL = " Diament bez skazy", esMX = " Diamante impecable", jaJP = " 上質なダイヤモンド", ptBR = " Diamante Impecável", ruRU = " Безупречный бриллиант", zhCN = " 无瑕的钻石" }
+cells = { enUS = " Flawless Diamond", zhTW = " 無瑕鑽石", deDE = " makelloser Diamant", esES = " Diamante sin defectos", frFR = " Diamant sans défaut", itIT = " Diamante Integro", koKR = " 상급 다이아몬드", plPL = " Diament bez skazy", esMX = " Diamante impecable", jaJP = " 上質なダイヤモンド", ptBR = " Diamante Impecável", ruRU = " Безупречный бриллиант", zhCN = " 无瑕的钻石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
@@ -2981,7 +2981,7 @@ id = "caleb-item-names-gpw"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2265 }
-cells = { enUS = " Perfect Diamond", zhTW = " 完美鑽石", deDE = " perfekter Diamant", esES = " Diamante perfecto", frFR = " Diamant parfait", itIT = " Diamante Perfetto", koKR = " 최상급 다이아몬드", plPL = " Doskonały diament", esMX = " Diamante perfecto", jaJP = " 完璧なダイヤモンド", ptBR = " Diamante Perfeito", ruRU = " Идеальный бриллиант", zhCN = " 完美的钻石" }
+cells = { enUS = " Perfect Diamond", zhTW = " 完美鑽石", deDE = " perfekter Diamant", esES = " Diamante perfecto", frFR = " Diamant parfait", itIT = " Diamante Perfetto", koKR = " 최상급 다이아몬드", plPL = " Doskonały diament", esMX = " Diamante perfecto", jaJP = " 完璧なダイヤモンド", ptBR = " Diamante Perfeito", ruRU = " Идеальный бриллиант", zhCN = " 完美的钻石" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
