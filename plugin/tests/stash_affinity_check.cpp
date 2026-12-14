@@ -6,6 +6,10 @@
 
 #include <cstdio>
 
+namespace inventory_lock {
+auto GuestRowAllowed(D2RL::PlayerHandle, int32_t) noexcept -> bool { return false; }
+}
+
 namespace {
 
 using D2RL::Inventory::IterationAction;
@@ -75,15 +79,21 @@ auto NoteInventory(const D2RL::PluginContext*, const items::ItemInfo* item, void
 	return IterationAction::Continue;
 }
 auto ReadStash(const D2RL::PluginContext*, const items::ItemInfo*, void*) noexcept -> IterationAction { return IterationAction::Continue; }
-auto FindStored(const D2RL::PluginContext*, const items::ItemInfo*, void*) noexcept -> IterationAction { return IterationAction::Stop; }
+auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> IterationAction {
+	auto& source = *static_cast<Find*>(user);
+	if (source.id == item->runtimeId) source.info = *item;
+	return IterationAction::Stop;
+}
 auto Quantity(D2RL::ItemHandle) noexcept -> int32_t { return 100; }
-auto QuickWithdraw(D2RL::PlayerHandle, const items::ItemInfo&, int32_t) noexcept -> bool { return true; }
+auto QuickWithdraw(D2RL::PlayerHandle, const items::ItemInfo&, int32_t, uint32_t) noexcept -> bool { return true; }
 auto Move(D2RL::PlayerHandle, D2RL::ItemHandle, const items::ItemDestination&) noexcept -> items::Result { return items::Result::Success; }
-auto Route(D2RL::PlayerHandle, items::ItemInfo) noexcept -> bool { return false; }
-void ResendCursor(D2RL::PlayerHandle, uint32_t) noexcept {}
+auto Route(D2RL::PlayerHandle, items::ItemInfo, uint32_t) noexcept -> bool { return false; }
+uint32_t refreshed = 0;
+void ResendCursor(D2RL::PlayerHandle, uint32_t id) noexcept { refreshed = id; }
 void StackNow(const D2RL::PluginContext*, void*) noexcept {}
-void Swap(D2RL::PlayerHandle, uint32_t want) noexcept { g_shown = want; }
-void Tidy(D2RL::PlayerHandle) noexcept {}
+void ApplyGuestDrop(Peer&, D2RL::PlayerHandle, const HandDrop&) noexcept {}
+void Swap(D2RL::PlayerHandle, uint32_t) noexcept {}
+void Tidy(D2RL::PlayerHandle, uint32_t, bool) noexcept {}
 void Withdraw(D2RL::PlayerHandle, const Noted& noted) noexcept { g_withdrawn += noted.runtimeId == BigId ? 1 : 0; }
 auto Listed(const NotedList& list, uint32_t runtimeId) noexcept -> bool {
 	for (uint32_t i = 0; i < list.count; ++i) {
@@ -105,6 +115,18 @@ int main() {
 	stash_affinity::detail::g_threads = &Threads;
 	stash_affinity::detail::g_generation = 1;
 	stash_tabs::g_pages = pd2::affinity::BossingPage + 1;
+	static constexpr D2RL::ItemService service {};
+	stash_affinity::detail::g_items = &service;
+	g_hasBig = true;
+	Check(!stash_affinity::RefuseGuestDeposit(Player, BigId, 0, 0), "a matching backpack source passes");
+	Check(stash_affinity::RefuseGuestDeposit(Player, BigId, 1, 0), "a stale backpack cell is refused");
+	Check(stash_affinity::RefuseGuestDeposit(Player, BigId + 1, 0, 0), "an unknown source is refused");
+	for (uint32_t grid : {2u, 3u}) {
+		stash_affinity::detail::refreshed = 0;
+		Check(stash_affinity::RefuseGuestDeposit(Player, BigId, 0, grid) && stash_affinity::detail::refreshed == BigId,
+		      "non-backpack quick input refused and refreshed");
+	}
+	g_hasBig = false;
 
 	Ui("OpenPanel", stash_tabs::Panel);
 	Ui("OpenPanel", "core-ui/StashTabMaps");

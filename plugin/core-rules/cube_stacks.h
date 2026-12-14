@@ -20,6 +20,11 @@ auto MakeCubeLeftovers() noexcept -> void;
 auto RunCubeRecipe(d2r::Game* game, d2r::Unit* player, const uint8_t* record) noexcept -> bool;
 auto CubeStackCounters(char* out, size_t size) noexcept -> void;
 
+// Shared by deferred stack recipes and Demonic Cube rerolls on the host.
+auto CubeJobLookups() noexcept -> bool;
+auto CubeLocalPlayerId() noexcept -> uint32_t;
+auto CubePresser(uint32_t gameId, uint32_t playerId, d2r::Game*& game) noexcept -> d2r::Unit*;
+
 // What a cube item counts as (BRODIABLO/Diablo#851, ported from My Reimagined's Core UI cube counting). PD2R counts a stack
 // as its quantity (stat 70). A tome (`tbk`, `ibk`: its quantity is its scrolls), a throwable (itemtypes `thro` and the types
 // under it: javelins, throwing knives, throwing axes and throwing potions, `tpot`) and ammo (`misl`: arrows and bolts, a

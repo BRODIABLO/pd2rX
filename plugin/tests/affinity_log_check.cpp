@@ -29,12 +29,15 @@ auto HasPage(uint32_t) noexcept -> bool { return true; }
 }  // namespace stash_tabs
 
 namespace stash_affinity::detail {
+auto SplitHeld(D2RL::PlayerHandle, const items::ItemInfo&, int32_t, bool&) noexcept -> items::Result { return items::Result::Conflict; }
+auto CutToStorage(D2RL::PlayerHandle, const items::ItemInfo&, int32_t, int32_t, C) noexcept -> items::Result { return items::Result::Conflict; }
 int32_t g_cell = 0;  // the home cell holds another item, so every route fails
 auto InCell(int32_t, int32_t) noexcept -> bool { return true; }
 auto At(uint32_t, int32_t, int32_t) noexcept -> int32_t& { return g_cell = 0; }
 auto MoveTo(D2RL::PlayerHandle, items::ItemInfo&, uint32_t, int32_t, int32_t) noexcept -> items::Result { return items::Result::Conflict; }
 auto FreeMapCell() noexcept -> aff::Cell { return {}; }
 auto ToStorage(D2RL::PlayerHandle, items::ItemInfo&) noexcept -> items::Result { return items::Result::Conflict; }
+auto TryQuantity(D2RL::ItemHandle, int32_t& count) noexcept -> bool { count = 1; return true; }
 auto Quantity(D2RL::ItemHandle) noexcept -> int32_t { return 1; }
 auto SetQuantity(D2RL::PlayerHandle, D2RL::ItemHandle, int32_t) noexcept -> items::Result { return items::Result::Conflict; }
 auto MapRefusal(const items::ItemInfo&, const items::ItemInfo&, uint32_t, bool, bool) noexcept -> const char* { return "no"; }

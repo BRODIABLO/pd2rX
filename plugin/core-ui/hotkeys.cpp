@@ -7,7 +7,7 @@
 //
 // Left clicks come from the SDK's item interaction event. D2R sends no event for a right click, so the grid widget's right-click
 // handler (93847 0x2c3310: widget, packed cell) is hooked by signature; it hands every other right click to D2R unchanged.
-// The moves and identify are SDK item transactions on the game thread, which move an item whole or leave it where it was.
+// Local moves and identify are SDK item transactions. Joined clients use the native inventory action for Shift+left.
 // Drop has no SDK route: D2R's own Ctrl + left click drops (or quick-moves with a panel open), so a drop bind calls the
 // widget's left-click handler, and needs Ctrl as its only modifier. It blanks the panel-open table around that call so
 // D2R sees the inventory alone. Every action plays its game sound (identify: sounds.txt 13; moves: the item's drop sound).
@@ -15,9 +15,14 @@
 // map currency and bossing items to their reserved shared page (stash affinity).
 // shortcut: identify never spends a tome's last charge (SDK limit); other items go to the personal stash (no tab pick).
 #include "hotkeys.h"
+#include "binds/transfer.h"
 #include "part_registry.h"
 #include "almanac_identify.h"
+#include "binds/guest_identify.h"
 #include "hotkey_gate.h"
+#include "binds/guest_stash.h"
+#include "binds/receipt.h"
+#include "stash_tabs.h"
 
 #include "inventory_lock.h"
 
@@ -185,8 +190,8 @@ auto FindItem(const D2RL::PluginContext*, const items::ItemInfo* item, void* use
 
 auto Look(D2RL::PlayerHandle player, uint32_t mask, Find* find) noexcept -> bool {
 	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize, .containerMask = mask};
-	g_inventory->forEachInventoryItem(g_context, player, &filter, FindItem, find);
-	return find->found != D2RL::InvalidItemHandle;
+	return g_inventory->forEachInventoryItem(g_context, player, &filter, FindItem, find) == D2RL::Inventory::Result::Success &&
+	       find->found != D2RL::InvalidItemHandle;
 }
 
 // D2R's client sound player (93847 0x1a0780: sound id, unit or null, 0, 0, 0): null unit is a UI sound, as the grid's own item
@@ -212,10 +217,14 @@ static_assert(!ToMapsPage(pd2::affinity::HomeOf(pd2::affinity::Code("imma")).cat
 
 }  // namespace
 
-auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Result* status) noexcept -> bool {
+auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Result* status, bool requireStack) noexcept -> bool {
 	// the count off the native item: ItemInfo.quantity misreads PD2's map currency and boss parts (#1628)
 	const int32_t native = stash_affinity::StackCount(item.handle);
-	const int32_t had = native > item.quantity ? native : item.quantity;
+	const int32_t had = pd2::affinity::CubeCount(item.quantity, native, requireStack);
+	if (requireStack && !had) {  // #2955: the pad deferred its stack check until stat 70 was available
+		*status = items::Result::Unsupported;
+		return true;
+	}
 	uint32_t max = 0;
 	if (pd2::affinity::HomeOf(item.code).category != pd2::affinity::Category::None) {
 		max = pd2::affinity::WithdrawMax;  // a reserved page's stack (#1763)
@@ -234,7 +243,7 @@ auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Re
 		*status = items::Result::Unsupported;
 		return true;
 	}
-	if (item.quantity == had) {
+	*status = TakeToCube(item.quantity == had, [&]() noexcept {
 		// the SDK reads the count right: one transaction debits the take in place and makes it in the Cube, or does nothing
 		const items::TransactionInput input {.item = item.handle, .quantity = static_cast<uint32_t>(take)};
 		const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
@@ -252,10 +261,8 @@ auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Re
 		const items::Transaction transaction {.structSize = items::TransactionSize, .player = player, .inputCount = 1, .outputCount = 1,
 		                                      .inputs = &input, .outputs = &spec, .outputItems = &made, .outputCapacity = 1};
 		items::TransactionResult result {.structSize = items::TransactionResultSize};
-		*status = g_items->executeTransaction(g_context, &transaction, &result);
-	} else {
-		*status = stash_affinity::CutToCube(player, item, had, take);  // the SDK cannot debit a count it misreads
-	}
+		return g_items->executeTransaction(g_context, &transaction, &result);
+	}, [&]() noexcept { return stash_affinity::CutToCube(player, item, had, take); });  // a misread count or a host's stash input
 	plog::Info("cube take: %08x x%d: %d to the Cube, %d stay (result %u)", item.code, had, take,
 	           *status == items::Result::Success ? had - take : had, static_cast<uint32_t>(*status));
 	return true;
@@ -263,11 +270,22 @@ auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Re
 
 namespace {
 
-void Run(const Job& job) noexcept {
+void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	Find find {job.code, job.runtimeId};
 	if (!Look(job.player, items::ContainerBit(job.container), &find)) {
-		plog::Info("hotkeys: %s failed: item not found", ActName[static_cast<int>(job.act)]);
+		if (!guest) plog::Info("hotkeys: %s failed: item not found", ActName[static_cast<int>(job.act)]);
 		return;
+	}
+	if (guest) {
+		// The host's panel and guest's selected tab cannot prove access to stored items.
+		D2RL::ItemHandle held {};
+		Find box {binds::Box, 0, 0};
+		const int bottom = binds::BottomRow(find.info);
+		if (!binds::Matches(*guest, find.info) || bottom < 0 ||
+		    g_inventory->getCursorItem(g_context, job.player, &held) != D2RL::Inventory::Result::NotFound ||
+		    !Look(job.player, items::ContainerBit(items::ItemContainer::Inventory), &box) ||
+		    box.info.container != items::ItemContainer::Inventory ||
+		    (job.container == items::ItemContainer::Inventory && !inventory_lock::GuestRowAllowed(job.player, bottom))) return;
 	}
 	items::ExistingItemOperation ops[2] {};
 	uint32_t count = 1;
@@ -313,7 +331,7 @@ void Run(const Job& job) noexcept {
 		if (job.act == Act::Cube && find.info.code == items::MakeItemCode('b', 'o', 'x', ' ')) return;  // the Horadric Cube never goes into itself
 		const items::ItemContainer from = job.container;
 		// the padlock (#1727) also keeps charm-row items put: this move never reaches the hooked message dispatch
-		if (from == items::ItemContainer::Inventory && find.info.y >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
+		if (!guest && from == items::ItemContainer::Inventory && find.info.y >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
 			plog::Info("hotkeys: %s refused: inventory lock, charm row %d", ActName[static_cast<int>(job.act)], find.info.y + 1);
 			return;
 		}
@@ -381,10 +399,15 @@ constexpr uint32_t Ours = items::ContainerBit(items::ItemContainer::Inventory) |
                           items::ContainerBit(items::ItemContainer::CustomPage);
 
 // UI thread. True when the action was queued or deliberately swallowed (the caller then drops D2R's own click).
-auto Queue(Act act, D2RL::PlayerHandle player, const items::ItemInfo& info, int sound) noexcept -> bool {
+auto Queue(Act act, D2RL::PlayerHandle player, const items::ItemInfo& info, int sound, bool quick = false) noexcept -> bool {
 	// Equipment, belt and the like are not ours: let D2R act
 	if ((items::ContainerBit(info.container) & Ours) == 0) return false;
 	if (act == Act::Identify && (info.stateFlags & items::ItemStateIdentified) != 0) return false;  // nothing to identify: D2R's own Shift + left click equips
+	if (!quick && SendGuestTransfer(act, info)) {
+		// a guest's host runs the move with no sound of its own; the guest checked the source, so sound the request (#2130)
+		PlayUi(sound);
+		return true;
+	}
 	if (g_busy.exchange(true)) return true;
 	g_job = {act, player, info.code, info.runtimeId, info.container, sound};
 	if (g_threads->runOnGameThread(g_context, GameThreadJob, nullptr) != D2RL::Threads::Result::Success) {
@@ -427,12 +450,16 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	if (act < 0) return Decision::Continue;
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (g_items->getItemInfo(g_context, event->item, &info) != items::Result::Success ||
-	    g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success) {
-		return Decision::Continue;
+	if (g_items->getItemInfo(g_context, event->item, &info) != items::Result::Success) return Decision::Continue;
+	if (act == static_cast<int>(Act::Identify) && event->modifiers == ModifierBit(Modifier::Shift)) {
+		if (auto result = guest_identify::Activate(g_context, g_threads, g_inventory, *event, info)) return *result;
 	}
 	if (quick && pd2::affinity::HomeOf(info.code).category == pd2::affinity::Category::None) return Decision::Continue;
-	if (!Queue(static_cast<Act>(act), player, info, quick ? ClickedItemSound(event, info.runtimeId) : SoundIdentify)) return Decision::Continue;
+	// Joined clients cannot queue #2115 on a local game thread. Only consume a reserved Ctrl-click
+	// once the host transport accepts it. Other tabs and all explicit binds keep their existing path.
+	if (quick && stash_affinity::SendGuestDeposit(info.runtimeId, info.code, info.x, info.y)) return Decision::Consume;
+	if (g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success) return Decision::Continue;
+	if (!Queue(static_cast<Act>(act), player, info, quick ? ClickedItemSound(event, info.runtimeId) : SoundIdentify, quick)) return Decision::Continue;
 	return Decision::Consume;
 }
 
@@ -448,6 +475,13 @@ constexpr int PanelCount = 32;  // D2R's own loop over the table is < 0x20; the 
 constexpr int PanelInventory = 1;
 constexpr int AlwaysOpen[] = {0, 20, 28, 29};  // open with only the inventory up (read in game; 28 only in town): HUD panels, no NPC, stash or Cube panel
 auto PanelOpen(int id) noexcept -> bool { return g_panel != nullptr && g_panel(id) != 0; }
+}  // namespace
+
+auto StashPanelsOpen() noexcept -> bool {
+	return PanelOpen(PanelStash) && PanelOpen(PanelInventory) && !PanelOpen(0xb) && !PanelOpen(0x16) && !PanelOpen(0xd);
+}
+
+namespace {
 uint8_t* g_panelTable = nullptr;  // the byte-per-panel "is open" table behind g_panel
 constexpr uint8_t RightEntry[] = {0x48, 0x89, 0x54, 0x24, 0x10, 0x53, 0x48, 0x83, 0xec, 0x20};
 // #1774: an inventory item of the RotW stash tabs (Gems, Materials, Runes: misc.txt AdvancedStashStackable) goes to its tab
@@ -459,6 +493,59 @@ using ToTabsFn = uint8_t (*)(void*) noexcept;
 ToTabsFn g_toTabs = nullptr;
 using DepositFn = void (*)(void*, uint64_t*) noexcept;
 DepositFn g_deposit = nullptr;
+
+// UI thread only. Queue the observer before asking the stock grid to withdraw.
+// A failed or interrupted second step leaves the real item in the backpack.
+binds::Receipt receipt {};
+uintptr_t observation = 0;
+
+bool ReadReceipt(binds::Snapshot& result) noexcept {
+	using Result = D2RL::Inventory::Result;
+	D2RL::PlayerHandle player {};
+	D2RL::ItemHandle held {};
+	const auto& source = receipt.source;
+	uint32_t ownerId = 0;
+	if (!receipt.Live(binds::CurrentGuest(), GetTickCount64()) ||
+	    !PanelOpen(PanelStash) || !PanelOpen(PanelInventory) || PanelOpen(PanelCube) || PanelOpen(0xb) ||
+	    PanelOpen(0x16) || PanelOpen(0xd) || inventory_lock::IsLocked() || stash_affinity::ViewPage() ||
+	    stash_tabs::OrdinaryView(source.container == binds::C::SharedStash, source.sharedStashPage) != receipt.view ||
+	    g_inventory->getLocalPlayer(g_context, &player) != Result::Success || player != receipt.player ||
+	    g_inventory->getCursorItem(g_context, player, &held) != Result::NotFound ||
+	    !guest_stash::Selected(source.container, ownerId) || ownerId != receipt.ownerId) return false;
+	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize, .containerMask = Ours};
+	return g_inventory->forEachInventoryItem(g_context, player, &filter,
+	    [](const D2RL::PluginContext*, const items::ItemInfo* item, void* out) noexcept {
+		    static_cast<binds::Snapshot*>(out)->Observe(*item, receipt.source);
+		    return D2RL::Inventory::IterationAction::Continue;
+	    }, &result) == Result::Success;
+}
+
+void ObserveWithdrawal(const D2RL::PluginContext* ctx, void* token) noexcept {
+	if (reinterpret_cast<uintptr_t>(token) != observation || !receipt.view) return;
+	binds::Snapshot now {};
+	const auto step = ReadReceipt(now) ? receipt.Next(now) : binds::Step::Cancel;
+	if (step == binds::Step::Send) {
+		receipt.sent = true;
+		if (!binds::Send(now.target, receipt.connection)) {
+			receipt.view = 0;
+			return;
+		}
+	}
+	if (step == binds::Step::Cancel ||
+	    g_threads->runOnUiThread(ctx, ObserveWithdrawal, token) != D2RL::Threads::Result::Success) receipt.view = 0;
+}
+
+void StageWithdrawal(void* widget, uint64_t cell, void* unit, D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
+	const auto connection = binds::CurrentGuest();
+	if (!connection.epoch || !binds::CanStage(item, cell)) return;
+	const auto view = stash_tabs::OrdinaryView(item.container == binds::C::SharedStash, item.sharedStashPage);
+	uint32_t ownerId = 0;
+	if (!view || !PanelOpen(PanelStash) || !guest_stash::Selected(item.container, ownerId)) return;
+	receipt = {connection, player, view, GetTickCount64() + 1500, item, ownerId};
+	if (!ReadReceipt(receipt.before) || !receipt.before.Ready(item) || receipt.before.target.container != item.container ||
+	    g_threads->runOnUiThread(g_context, ObserveWithdrawal, reinterpret_cast<void*>(++observation)) != D2RL::Threads::Result::Success ||
+	    !guest_stash::StartWithdrawal(widget, cell, unit, item.container)) receipt.view = 0;
+}
 
 // cubeOnly: the click came from OnMessage, so D2R has no click of its own to fall back to, and only a Cube item is ours
 void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
@@ -508,6 +595,14 @@ void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
 				return;
 			}
 			if (cubeOnly && find.info.container != items::ItemContainer::Cube) return;
+			if (receipt.view && !receipt.Live(binds::CurrentGuest(), GetTickCount64())) receipt.view = 0;
+			if (!cubeOnly && what == Act::Cube && mods == (ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift)) &&
+			    (find.info.container == binds::C::PersonalStash || find.info.container == binds::C::SharedStash) &&
+			    g_threads->runOnGameThread(g_context, [](const D2RL::PluginContext*, void*) noexcept {}, nullptr) == D2RL::Threads::Result::Unavailable) {
+				if (!receipt.view) StageWithdrawal(widget, cell, unit, player, find.info);
+				return;
+			}
+			if (what == Act::Cube && receipt.view && receipt.source.runtimeId == find.runtimeId) return;
 			if (what == Act::Stash && find.info.container == items::ItemContainer::Inventory && g_deposit != nullptr &&
 			    g_toTabs != nullptr && g_toTabs(unit) != 0) {
 				if (find.info.y >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
@@ -519,6 +614,18 @@ void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
 				return;
 			}
 			if (Queue(what, player, find.info, what == Act::Identify ? SoundIdentify : g_itemSound != nullptr ? g_itemSound(unit) : 0)) {
+				return;
+			}
+			// Only an ordinary guest stash click can fall back to D2R. Keep the
+			// SDK queue (including reserved deposits) and native tab deposits first.
+			const auto source = find.info.container;
+			if (!cubeOnly && what == Act::Stash && mods == ModifierBit(Modifier::Shift) &&
+			    guest_stash::Ordinary(source, find.info.code, stash_affinity::ViewPage()) &&
+			    g_threads->runOnGameThread(g_context, [](const D2RL::PluginContext*, void*) noexcept {}, nullptr) == D2RL::Threads::Result::Unavailable) {
+				if (PanelOpen(PanelStash) && PanelOpen(PanelInventory) && !PanelOpen(0xb) && !PanelOpen(0x16) &&
+				    !(source == items::ItemContainer::Inventory && find.info.y >= d2r::CharmFirstRow && inventory_lock::IsLocked())) {
+					guest_stash::TryMove(widget, cell, unit, source);
+				}
 				return;
 			}
 		}
@@ -612,6 +719,17 @@ bool InstallCubeMessage(const D2RL::PluginContext* context) noexcept {
 
 }  // namespace
 
+void binds::Execute(D2RL::PlayerHandle player, const binds::Request& request) noexcept {
+	if (binds::Valid(request)) Run({Act::Cube, player, request.code, request.id, request.from, 0}, &request);
+}
+
+auto SendGuestTransfer(Act act, const items::ItemInfo& item) noexcept -> bool {
+	if (act == Act::Cube) return binds::Send(item);
+	return act == Act::Stash && item.container == items::ItemContainer::Inventory &&
+	       pd2::affinity::HomeOf(item.code).category != pd2::affinity::Category::None &&
+	       stash_affinity::SendGuestDeposit(item.runtimeId, item.code, item.x, item.y);
+}
+
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
 	const D2RL::ItemInteractionService* interactions = nullptr;
@@ -631,6 +749,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		g_rules = nullptr;
 	}
 	LoadConfig(context->pluginConfigPath);
+	if (!guest_identify::Install(context)) plog::Warn("hotkeys: guest identify unavailable (signature mismatch)");
 	uint32_t mask = D2RL::ItemInteractions::DefaultContainerMask;
 	if (D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceSupportedContainerMaskFieldEnd)) {
 		mask |= interactions->supportedContainerMask & items::ContainerBit(items::ItemContainer::SharedStash);
@@ -642,6 +761,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (no item interaction listener)");
 		return;
 	}
+	if (!binds::Install(context, g_threads)) plog::Warn("hotkeys: guest Cube transfers unavailable");
 	uint64_t key = 0, rightRva = 0;
 	constexpr const char* RightSignature = "48 89 54 24 10 53 48 83 ec 20 48 8b d9 e8 ?? ?? ?? ?? 84 c0 74 5c 48 8b 03 48 8d 54 24 38 48 8b cb";
 	if (sigscan::ScanUnique(context->exeBase, RightSignature, 0, &rightRva) == 1) g_rightTarget = reinterpret_cast<void*>(context->exeBase + rightRva);
@@ -649,6 +769,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	                   sigscan::HookBySignature(context, "InventoryRightClick", RightSignature, 0,
 	                                            RightEntry, sizeof RightEntry, OnRightClick, &g_right);
 	if (!InstallCubeMessage(context)) plog::Warn("hotkeys: the Cube grid binds are off (message handler signature not found or changed)");
+	if (right && !guest_stash::Resolve(context->exeBase)) plog::Warn("hotkeys: guest stash moves off (grid signature missing or ambiguous)");
 	uint64_t panel = 0;
 	if (sigscan::ScanUnique(context->exeBase, "48 63 c1 48 8d 0d ?? ?? ?? ?? 0f b6 04 08 c3 cc 48 8b c4 48 89 50 10 4c 89 40 18", 0, &panel) == 1) g_panel = reinterpret_cast<PanelFn>(context->exeBase + panel);
 	uint64_t at = 0;
