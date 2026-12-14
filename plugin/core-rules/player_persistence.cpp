@@ -138,7 +138,13 @@ void RunWriter() noexcept {
 				const auto& work = *static_cast<const HomeWrite*>(request);
 				return work.clientId == 0 || lan::TicketActive(work.ticket);
 			};
-			const bool committed = g_writer->WriteHome(write.identity.View(), write.act, authorize, &write);
+			const bool committed = write.portalNotice
+			    ? write.clientId == 0 && g_writer->MarkPortalNotified()
+			    : write.portal >= 0
+			    ? write.clientId == 0 && g_writer->WritePortal(write.identity.View(), write.portal)
+			    : write.aura >= 0
+			    ? write.clientId == 0 && g_writer->WriteAura(write.identity.View(), write.aura)
+			    : g_writer->WriteHome(write.identity.View(), write.act, authorize, &write);
 			changed |= committed;
 			g_complete(write, committed);
 		} else if (batchCount) {
@@ -297,6 +303,26 @@ auto QueueLanWrites(std::span<const LanWrite> writes, bool finalTime) noexcept -
 	}
 	g_ready.notify_one();
 	return true;
+}
+
+auto ReadPortal(CharacterKey key) noexcept -> std::optional<PortalChoice> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadPortal(key) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
+}
+
+auto ReadAura(CharacterKey key) noexcept -> std::optional<AuraChoice> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadAura(key) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
 }
 
 auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> {

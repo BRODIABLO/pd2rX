@@ -60,8 +60,9 @@ auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uin
 		std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
 		int64_t fileCreated = 0;
 		verified = store::ResolveHomeIdentity(name, snapshot, identity, &fileCreated);
-		pd2::playtime::RememberLocal(game, unit, verified ? identity : store::HomeIdentity{}, fileCreated, mode);
+		// Settle an outgoing Recreate Game session before publishing the replacement clock.
 		RememberLocalHome(game, unit, verified ? &identity : nullptr);
+		pd2::playtime::RememberLocal(game, unit, verified ? identity : store::HomeIdentity{}, fileCreated, mode);
 		pd2::lan::RememberProgressHost(game, unit, verified ? identity : store::HomeIdentity{});
 	}
 	if (verified) {

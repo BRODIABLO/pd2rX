@@ -48,7 +48,16 @@ add_subdirectory("${D2R_TOOLKIT_DIR}/shared/plugin-common" plugin-common)
 message(STATUS "plugin_common from ${D2R_TOOLKIT_DIR}")
 include(ModkitPlugin)  # modkit_add_plugin(): one plugin DLL per call, linked to plugin_common, /W4, static CRT
 
+include(buffhud/plugin.cmake)
+
 add_library(core_common INTERFACE)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(_grid_script "${CMAKE_CURRENT_SOURCE_DIR}/../tools/guest_item_grid.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_grid_script}"
+    ../files/data/global/excel/armor.txt ../files/data/global/excel/weapons.txt ../files/data/global/excel/misc.txt)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${_grid_script}"
+    OUTPUT_VARIABLE _grid_cases COMMAND_ERROR_IS_FATAL ANY)
+file(CONFIGURE OUTPUT guest_item_grid.inc CONTENT "${_grid_cases}" @ONLY)
 target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
@@ -79,7 +88,7 @@ if(MSVC)
 endif()
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.6.0")
+set(CORE_RULES_VERSION "0.7.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
@@ -96,7 +105,7 @@ file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/item
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
-set(CORE_EVENTS_VERSION "0.6.0")
+set(CORE_EVENTS_VERSION "0.7.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
 )
@@ -110,11 +119,11 @@ target_sources(plugin_core_events PRIVATE ${PD2R_CORE_EVENTS_OWN})
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.6.0")
+set(CORE_UI_VERSION "0.7.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 file(GLOB PD2R_CORE_UI_BULK CONFIGURE_DEPENDS core-ui/bulk_skill_points_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_BULK})
@@ -123,7 +132,7 @@ target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_WEAPON_SWAP})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.6.0")
+set(SETTINGS_HOST_VERSION "0.7.0")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc
@@ -133,6 +142,8 @@ target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
+set(PD2R_CHECK_EXTRA_invader_owner_check core-events/quantity_drops.cpp)
+set(PD2R_CHECK_EXTRA_stack_split_network_check core-rules/item/stack_split_network.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	get_filename_component(_check "${_source}" NAME_WLE)
@@ -142,6 +153,8 @@ foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	target_compile_features(${_check} PRIVATE cxx_std_20)
 	core_options(${_check})
 endforeach()
+target_include_directories(plugin_core_ui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The one check that needs SQLite links the store library instead of a source.
 target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
 target_link_libraries(player_store_check PRIVATE player_store)
@@ -161,8 +174,7 @@ if(MODKIT_BUILD_TESTS)
 		add_test(NAME "${_check}" COMMAND "${_check}")
 	endforeach()
 	# The shipped DLLs rebuild byte for byte (#2537): linked /Brepro, no checkout or toolkit path inside.
-	find_package(Python3 REQUIRED COMPONENTS Interpreter)
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
-		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host>)
+		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>)
 endif()
