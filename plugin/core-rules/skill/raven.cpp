@@ -58,6 +58,21 @@ constexpr const char* RavenSummonCall = "45 8b 86 14 01 00 00 44 89 64 24 20 e8 
 
 constexpr uint32_t RavenSummonCallAt = 0x1b, RavenSummonFromEntry = 0x14f;
 
+// srvdo 114's last call (0x5772b6): 0x33efb0 (pet, skill, level, 0, file, line) gives the summon its monstats Skill1
+// (row +0x1c4, from 0x976e0) at the cast level. Infernal Descent's wildimp has no Skill1 (-1: its Imp AI casts Skill1),
+// which trips D2R's nSkill >= 0 check in the skill lookup (#3360). The redirect skips a negative id only.
+constexpr const char* RavenSkill1Call = "0f b6 8e 06 01 00 00 41 8b d5 e8 ?? ?? ?? ?? 48 85 c0 74 23 "
+                                        "0f bf 90 c4 01 00 00 "
+                                        "45 33 c9 48 8b 4d c8 45 8b c4 c7 44 24 28 57 00 00 00 4c 89 7c 24 20 e8";
+constexpr uint32_t RavenSkill1CallAt = 0x32, RavenSkill1FromEntry = 0x314;
+using AddSkillFn = void* (*)(Unit*, int32_t, int32_t, int32_t, const char*, int32_t) noexcept;
+AddSkillFn g_addSkill1 = nullptr;
+
+auto AddSkill1(Unit* pet, int32_t skillId, int32_t level, int32_t flags, const char* file, int32_t line) noexcept
+    -> void* {
+	return skillId < 0 ? nullptr : g_addSkill1(pet, skillId, level, flags, file, line);  // srvdo 114 drops the result
+}
+
 SrvDoFn g_srvDoRaven = nullptr;
 
 d2r::SummonPetFn g_ravenSummon = nullptr;
@@ -66,6 +81,8 @@ d2r::SummonPetFn g_ravenSummon = nullptr;
 struct RavenCast {
 	int32_t index, x, y, hits;
 	uint32_t* seed;
+	void (*onPet)(Game*, Unit*) noexcept = nullptr;  // Infernal Descent: each pet made
+	Game* game = nullptr;
 };
 
 thread_local RavenCast* t_raven = nullptr;  // set while SrvDoRaven runs D2R's do
@@ -107,24 +124,22 @@ auto RavenSummon(Game* game, d2r::SummonParams* params) noexcept -> Unit* {
 		params->y = cast->y + at.y;
 	}
 	Unit* pet = g_ravenSummon(game, params);
-	uint8_t* data = pet != nullptr && cast != nullptr ? At<uint8_t*>(pet, d2r::rva::UnitData) : nullptr;
+	// Infernal Descent's imps (onPet set) run the Imp AI, whose params are not a raven's hit count
+	uint8_t* data = pet != nullptr && cast != nullptr && cast->onPet == nullptr ? At<uint8_t*>(pet, d2r::rva::UnitData) : nullptr;
 	uint8_t* ai = data != nullptr ? At<uint8_t*>(data, MonDataAi) : nullptr;
 	if (ai != nullptr) {
 		*reinterpret_cast<int32_t*>(ai + d2r::rva::AiControlParams) = cast->hits;
+	}
+	if (pet != nullptr && cast != nullptr && cast->onPet != nullptr) {
+		cast->onPet(cast->game, pet);
 	}
 	return pet;
 }
 
 
-auto SrvDoRaven(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
+auto RunRavens(Game* game, Unit* unit, int32_t skillId, int32_t level, const uint8_t* skill, RavenCast& cast) noexcept
+    -> int64_t {
 	using namespace d2r::rva;
-	const uint8_t* skill = game != nullptr && unit != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), skillId)
-	                                                          : nullptr;
-	RavenCast cast {};
-	Unit* target = skill != nullptr ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(SkillTargetUnit)(game, unit) : nullptr;
-	if (skill == nullptr || !d2r::UnitXY(target != nullptr && target != unit ? target : unit, &cast.x, &cast.y)) {
-		return g_srvDoRaven(game, unit, skillId, level);  // D2R's refusals and one raven
-	}
 	const int32_t count = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
 	cast.hits = level < 1 ? 0 : At<int32_t>(skill, SkParam5) + (level - 1) * At<int32_t>(skill, SkParam6);
 	cast.seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
@@ -140,6 +155,18 @@ auto SrvDoRaven(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept
 	return result;
 }
 
+auto SrvDoRaven(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
+	using namespace d2r::rva;
+	const uint8_t* skill = game != nullptr && unit != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), skillId)
+	                                                          : nullptr;
+	RavenCast cast {};
+	Unit* target = skill != nullptr ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(SkillTargetUnit)(game, unit) : nullptr;
+	if (skill == nullptr || !d2r::UnitXY(target != nullptr && target != unit ? target : unit, &cast.x, &cast.y)) {
+		return g_srvDoRaven(game, unit, skillId, level);  // D2R's refusals and one raven
+	}
+	return RunRavens(game, unit, skillId, level, skill, cast);
+}
+
 // The creator call first: alone it only passes through (no cast is set). False when either is refused.
 
 // The creator call first: alone it only passes through (no cast is set). False when either is refused.
@@ -152,6 +179,13 @@ auto PatchRavenCount(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	const uint64_t d2rDo = context->exeBase + entry;
 	g_srvDoRaven = reinterpret_cast<SrvDoFn>(d2rDo);
+	uint64_t skill1 = 0;
+	const bool blankSkill1 =
+	    sigscan::ScanUnique(context->exeBase, RavenSkill1Call, 0, &skill1) == 1 &&
+	    skill1 == entry + RavenSkill1FromEntry &&
+	    RedirectCall(context, RavenSkill1Call, RavenSkill1CallAt, reinterpret_cast<uint64_t>(&AddSkill1),
+	                 reinterpret_cast<uint64_t*>(&g_addSkill1));
+	plog::Info("raven: blank Skill1 skip %s", blankSkill1 ? "on" : "FAILED (srvdo 114 Skill1 call signature)");
 	return RedirectCall(context, RavenSummonCall, RavenSummonCallAt, reinterpret_cast<uint64_t>(&RavenSummon),
 	                    reinterpret_cast<uint64_t*>(&g_ravenSummon)) &&
 	       SwapSlot(context, d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SrvDoRavenSlot) * 8, d2rDo,
@@ -163,6 +197,31 @@ auto PatchRavenCount(const D2RL::PluginContext* context) noexcept -> bool {
 // (docs/research/skills/w27-static-field-combustion.md). A ring of calc2 missiles of the skill's missile a around the caster.
 
 }  // namespace
+
+// Infernal Descent: the skill's calc3 summons (Raven AI: gone after Param5 attacks) at x/y for the caster,
+// each handed to onPet. 0 when the raven rule is off or the creator refused.
+auto SummonRavensAt(Game* game, Unit* caster, int32_t skillId, int32_t level, int32_t x, int32_t y,
+                    void (*onPet)(Game*, Unit*) noexcept) noexcept -> int64_t {
+	const uint8_t* skill = game != nullptr && caster != nullptr && g_ravenSummon != nullptr
+	                           ? d2r::api.getSkillRecord(d2r::DataFlag(game), skillId)
+	                           : nullptr;
+	if (skill == nullptr) {
+		return 0;
+	}
+	RavenCast cast {};
+	cast.x = x;
+	cast.y = y;
+	cast.onPet = onPet;
+	cast.game = game;
+	// D2R's srvdo 114 sets the caster's "do function ran" flag (+0x124 bit 0x40). Here no cast of the caster's is
+	// running: left set, it makes the engine skip the srvdo of the cast the caster is in now (#3360).
+	constexpr uint32_t SkillDone = 0x40;
+	auto* flags = reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(caster) + d2r::rva::UnitMainFlags);
+	const uint32_t done = *flags & SkillDone;
+	const int64_t result = RunRavens(game, caster, skillId, level, skill, cast);
+	*flags = (*flags & ~SkillDone) | done;
+	return result;
+}
 
 auto InstallRaven(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
