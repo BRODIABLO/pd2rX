@@ -2,6 +2,32 @@
 
 PD2 Resurrected creates a SQLite database named **pd2r-player.sqlite3** in the active mod's save directory under Windows Saved Games. The mod's savepath selects the profile. SQLite ships in core-rules.dll.
 
+## Town portals
+
+Use **/portal** to check the Angelic Portal reward. At one million tracked monster kills across
+Hardcore and Softcore, the account unlocks it automatically. Retired and deleted saves still count,
+including older kills whose mode is unknown. Fortified non-boss map kills already count twice.
+
+Use **/portal angelic** to equip it on this character. **/portal default** returns control to the
+game's blue or Chronicle gold setting. Changes affect future casts. Each character keeps its own
+choice across games, separately from **/aura**. For LAN development, install the exact same data and
+plugin build on every machine, including late joiners. Two local builds can share a version string.
+A client with the old two-entry portal list can crash when it sees an Angelic Portal, even one
+that was open before it joined.
+
+## Cosmetic auras
+
+Use **/aura** to list your rewards. **/aura dclone**, **/aura rathma** and **/aura lucion** select one
+boss aura for the current character. **/aura default** restores the level 99 glow, or no cosmetic aura
+below level 99. The choice survives game changes and respawns. Gameplay auras and portal choices are independent.
+
+One solo Tier 2 kill unlocks that boss across Hardcore and Softcore in this save directory.
+Existing solo and Tier 2 counters must agree for the same boss, character and session.
+Guest progress counts on the guest's profile after replication. Move to verify the character on a TCP/IP join.
+The host accepts a verified guest's cosmetic display choice from that guest's client.
+This display message cannot grant rewards or change saved selections.
+Schema 6 adds only the character's selection. Launch the updated mod once before using the updated catalog tools.
+
 ## Managed characters
 
 Launch the mod once to initialize the database. Close the game before changing the catalog or publishing a save pair. Use Python 3.11 or later on Windows with **tools/player_identity.py**, passing the active save directory as the first argument.

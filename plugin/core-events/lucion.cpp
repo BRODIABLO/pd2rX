@@ -20,6 +20,7 @@
 #include "map_open.h"
 #include "corruption_roll.h"
 #include "altar_panel.h"
+#include "ubers/altar_session.h"
 #include "placements.h"
 
 #include <D2RLPlugin/item.h>
@@ -324,15 +325,16 @@ auto Desecrate(Game* game, Unit* player, Unit* item) noexcept -> DesecrateResult
 		return DesecrateResult::Refused;
 	}
 	int32_t* stage = CounterOf(game, LucionStageKey);
-	if (*stage != LucionDeadStage) {
+	if (!altar::ClaimAttempt(*stage, LucionDeadStage, AttemptedStage)) {
 		plog::Info("desecration: refused (the stage is %d, not %d)", *stage, LucionDeadStage);
 		return DesecrateResult::Refused;
 	}
-	*stage = AttemptedStage;
 	const int32_t tier = *CounterOf(game, TierKey);
 	const int32_t chance = tier == 1 || tier == 2 ? 60 : 50;
 	const auto roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(player), 100));
-	const bool success = roll < chance && DesecrateItem(game, item);
+	const bool success = roll < chance;
+	// A failed native edit is not a losing roll. Keep the original amulet.
+	if (success && !DesecrateItem(game, item)) return DesecrateResult::Refused;
 	if (success) {
 		// Refresh the amulet on the client, as core-rules' reroll refreshes an item (item flag 1)
 		d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(SendItem)(
@@ -344,9 +346,13 @@ auto Desecrate(Game* game, Unit* player, Unit* item) noexcept -> DesecrateResult
 	return success ? DesecrateResult::Desecrated : DesecrateResult::Failed;
 }
 
+auto AtSacrificeAltar(Unit* player) noexcept -> bool {
+	return LevelOf(player) == Temple() && d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitDead)(player) == 0;
+}
+
 // The Sacrifice Altar (class 621, operate slot 35, map_events.cpp): PD2 takes the amulet on the cursor through its
 // panel; here the altar opens the plugin panel with one amulet slot (altar_panel.cpp) and confirm runs Desecrate.
-// One use per game (#1357): PD2's roll sets the stage to 9 and the altar then does nothing, so no panel opens at stage 9.
+// Stage 9 closes the altar for everyone after the first roll (#1357, #2135).
 // shortcut: the altar stays in mode 0 (PD2 sets mode 1 after an attempt), the HD altar may have no mode-1 art; upgrade once checked
 auto OperateSacrificeAltar(Game* game, Unit* player) noexcept -> int32_t {
 	if (game != nullptr && player != nullptr && *CounterOf(game, LucionStageKey) != AttemptedStage) {
