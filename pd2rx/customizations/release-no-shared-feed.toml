@@ -1,0 +1,37 @@
+# --- pd2rX publishes only to its own Releases, never into PD2R's shared launcher feed (synpoox/resurrected-launcher).
+
+[[change]]
+id = "release-no-shared-feed-config"
+kind = "file"
+file = "release.toml"
+contains = ["pd2rX publishes only to its own Releases"]
+excludes = ["feed_url =", "feed_repo =", "feed_tag ="]
+why = "Without catalog.feed_url the toolkit's github_release.py --assets puts feed.json on the pd2rX release and never merges into PD2R's shared launcher feed."
+verify = "A release.yml dry run builds and packages; dist/feed.json is listed in dist/SHA256SUMS."
+
+[[change]]
+id = "release-no-shared-feed-token"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["GH_TOKEN: ${{ github.token }}", "py -3 tools/release_precheck.py; if"]
+excludes = ["LAUNCHER_FEED_TOKEN", "release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw \"release precheck failed (retired converter output, or packs"]
+why = "publish uses this repo's own token, which cannot write synpoox/resurrected-launcher; the packs precheck skips the launcher-version gate, which reads the now-empty catalog.feed_repo."
+verify = "A release.yml dry run with packs on passes the precheck step."
+
+[[change]]
+id = "release-no-shared-feed-docs"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["pd2rX publishes only to its own Releases (BRODIABLO/pd2rX)"]
+excludes = ["LAUNCHER_FEED_TOKEN", "--feed <dist>"]
+why = "The maintainer steps no longer set up a launcher feed token or a feed-merge recovery."
+verify = "Read docs/process/maintainer-release.md: no LAUNCHER_FEED_TOKEN step."
+
+[[change]]
+id = "release-no-shared-feed-test"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ['self.assertIn("GH_TOKEN: ${{ github.token }}", publish)', 'self.assertNotIn("LAUNCHER_FEED_TOKEN", self.release)']
+excludes = ['self.assertIn("secrets.LAUNCHER_FEED_TOKEN", publish)']
+why = "PD2R's workflow test required the feed token in publish; pd2rX's publish must use its own github.token instead."
+verify = "python -m unittest tools.tests.test_release_workflows passes."

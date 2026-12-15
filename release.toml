@@ -35,14 +35,12 @@ notes = "release/notes/{version}.md"   # the only player notes, without issue nu
 [package]
 preserve = ["d2rloader/config/d2rloader.toml", "d2rloader/config/pyre-lootfilter.toml"]
 
-# release-manifest.json for the Resurrected launcher (schema 4 with [packs] below, schema 3 without); each release is
-# merged into the shared feed below (pass the tested D2R.exe with --game-exe).
+# release-manifest.json for the Resurrected launcher (schema 4 with [packs] below, schema 3 without); pass the tested
+# D2R.exe with --game-exe.
 [catalog]
 product_id = "pd2r"
-# The launcher reads this shared feed (the catalog release of the launcher repo).
-feed_url = "https://github.com/synpoox/resurrected-launcher/releases/download/catalog/feed.json"
-feed_repo = "synpoox/resurrected-launcher"
-feed_tag = "catalog"
+# No feed_url: pd2rX publishes only to its own Releases, with feed.json as a release asset. It never merges into
+# PD2R's shared launcher feed (synpoox/resurrected-launcher, release catalog); the toolkit merges only when feed_url is set.
 min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
 # Exactly the tested loader (#3119): the launcher refuses Play on any other, later 1.4 patches included.
 loader_versions = ["1.4.0-beta"]
