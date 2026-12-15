@@ -1177,69 +1177,6 @@ why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
 [[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_6_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_7_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_7_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_8_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_8_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmy-monster_pygmy_attack_9_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_attack_9_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
 id = "diablood-global-sfx-monster-pygmy-monster_pygmy_blowgun_1_hd_flac"
 kind = "file"
 file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_blowgun_1_hd.flac"
@@ -1408,41 +1345,6 @@ why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
 [[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_attack_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_attack_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_attack_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_attack_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_attack_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_attack_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_attack_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_attack_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_attack_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_attack_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
 id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_1_hd_flac"
 kind = "file"
 file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_1_hd.flac"
@@ -1516,90 +1418,6 @@ verify = "Kill the monster this file belongs to; the Diablood death effect or so
 id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_6_hd_flac"
 kind = "file"
 file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_6_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_neutral_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_neutral_6_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_spell_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_spell_6_hd.flac"
 why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
