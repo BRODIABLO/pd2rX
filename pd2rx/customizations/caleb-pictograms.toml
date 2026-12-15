@@ -2621,7 +2621,7 @@ id = "caleb-item-names-rvl"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2210 }
-cells = { enUS = "ÿc; ÿc0100%", zhTW = "ÿc; ÿc0100%", deDE = "ÿc; ÿc0100%", esES = "ÿc; ÿc0100%", frFR = "ÿc; ÿc0100%", itIT = "ÿc; ÿc0100%", koKR = "ÿc; ÿc0100%", plPL = "ÿc; ÿc0100%", esMX = "ÿc; ÿc0100%", jaJP = "ÿc; ÿc0100%", ptBR = "ÿc; ÿc0100%", ruRU = "ÿc; ÿc0100%", zhCN = "ÿc; ÿc0100%" }
+cells = { enUS = "ÿc; ÿc065%", zhTW = "ÿc; ÿc065%", deDE = "ÿc; ÿc065%", esES = "ÿc; ÿc065%", frFR = "ÿc; ÿc065%", itIT = "ÿc; ÿc065%", koKR = "ÿc; ÿc065%", plPL = "ÿc; ÿc065%", esMX = "ÿc; ÿc065%", jaJP = "ÿc; ÿc065%", ptBR = "ÿc; ÿc065%", ruRU = "ÿc; ÿc065%", zhCN = "ÿc; ÿc065%" }
 why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
 verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
 
