@@ -80,6 +80,12 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(sp.PackageError, "below"):
             sp.build(self.tree, self.manifest, self.root / "out", self.root / "no.dll", sp.V1_LIMIT)
 
+    def test_the_guide_names_this_mod_folder(self):
+        guide = sp.install_guide("M").decode("utf-8")
+        for path in ("M-<version>-standalone.7z", "`M.mpq`", "mods\\M`", 'default_mod = "M"', "mods\\M\\`"):
+            self.assertIn(path, guide)
+        self.assertNotIn("PD2Resurrected", guide)
+
     def test_filters_are_mutually_exclusive(self):
         man = json.loads(self.manifest.read_text("utf-8"))
         for dll in ("Pyre-LootFilter.dll", "LOOT-FILTER.dll"):
@@ -120,7 +126,7 @@ class PackageTests(unittest.TestCase):
                 if not rel.startswith("M.mpq/"):
                     self.assertEqual((mod / rel).read_bytes(), data, rel)
             self.assertTrue((mod / "d2rloader/patches").is_dir())
-            self.assertTrue((mod / "INSTALL.md").is_file())
+            self.assertEqual((mod / "INSTALL.md").read_bytes(), sp.install_guide("M"))
             self.assertTrue((mod / "M.mpq").is_file())
             self.assertLess((mod / "M.mpq").stat().st_size, 100_000)   # 240 KB of rows compressed past the first sector
             self.assertIn(final.name, (out / "SHA256SUMS").read_text("utf-8"))

@@ -108,3 +108,19 @@ contains = ['dist\pd2rX-$env:VERSION.7z']
 excludes = ["PD2Resurrected"]
 why = "stage.py names the complete archive after release.toml's name, pd2rX."
 verify = "The release workflow's standalone package step finds dist/pd2rX-<version>.7z."
+
+[[change]]
+id = "mod-identity-standalone-guide"
+kind = "file"
+file = "tools/standalone_package.py"
+contains = ['replace(b"PD2Resurrected", folder.encode("utf-8"))', '(mod / "INSTALL.md").write_bytes(install_guide(folder))']
+why = "docs/manual-install.md stays PD2R's text; the standalone archive's INSTALL.md must name pd2rX's folder, MPQ and Saved Games path so players back up and move pd2rX, not an installed PD2Resurrected."
+verify = "py -3 -m unittest tools.tests.test_standalone_package passes; INSTALL.md in pd2rX-<version>-standalone.7z has no PD2Resurrected."
+
+[[change]]
+id = "mod-identity-standalone-guide-test"
+kind = "file"
+file = "tools/tests/test_standalone_package.py"
+contains = ["def test_the_guide_names_this_mod_folder", 'self.assertNotIn("PD2Resurrected", guide)']
+why = "CI checks the renamed guide without StormLib; the round trip compares the archived INSTALL.md with it."
+verify = "py -3 -m unittest tools.tests.test_standalone_package passes."

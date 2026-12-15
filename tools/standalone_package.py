@@ -127,6 +127,11 @@ def entry_name(rel: str) -> bytes:
     return rel.replace("/", "\\").encode("ascii")
 
 
+def install_guide(folder: str) -> bytes:
+    """INSTALL.md for this mod folder: the upstream guide names PD2Resurrected's folder, MPQ and save paths."""
+    return INSTALL.read_bytes().replace(b"PD2Resurrected", folder.encode("utf-8"))
+
+
 def build_mpq(storm, content: Path, members: list, mpq: Path) -> None:
     archive = ctypes.c_void_p()
     # Keep open-addressing lookups for missing base-game files inexpensive.
@@ -242,7 +247,7 @@ def build(tree: Path, manifest: Path, out: Path, stormlib: Path, max_mpq: int = 
             if not rel.startswith(prefix):
                 (mod / rel).mkdir(parents=True, exist_ok=True)
         mod.mkdir(exist_ok=True)
-        shutil.copyfile(INSTALL, mod / "INSTALL.md")
+        (mod / "INSTALL.md").write_bytes(install_guide(folder))
         mpq = mod / f"{folder}.mpq"
         build_mpq(storm, tree / f"{folder}.mpq", sorted(packed), mpq)
         size = mpq.stat().st_size
