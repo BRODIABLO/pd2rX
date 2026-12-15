@@ -33,6 +33,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Interface
 
+- Tooltips and ground item labels are darker, the experience bar is redrawn, and lootable objects show a blue flame.
 - Inventory and stash hotkeys are back to PD2R's; the Cube still fills from the bottom-right.
 - Character selection now uses Compendium artwork and a gold frame around the selected hero.
 - Shadow Inspect (key 9) now shows the Shadow's life, defense and resistances under its gear.
