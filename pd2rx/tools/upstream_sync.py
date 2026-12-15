@@ -10,7 +10,12 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
    A conflict only in tables that pd2rx/identities.toml pins is regenerated first (identities.regenerate: PD2R's new rows,
    pd2rX's in-place edits, fresh fillers, the pinned rows at their IDs). It never renumbers: when PD2R changed a pinned
    table's columns, row order or a row pd2rX edited, or reached the reserve, the merge aborts and the issue says why.
+   A conflict in a release identity file (mod.json, release.toml: PD2R bumps its version there each release) takes
+   PD2R's side with PD2R's mod name renamed to pd2rX; the register check below confirms every customization survived.
+   A conflict in any other file still aborts and opens the issue.
 3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
+   A player-facing file in which the merge adds PD2R's mod name turns a clean check into a NEED, so it never merges on
+   green with a PD2Resurrected path pd2rX would miss.
 4. Push and open the PR, labelled `upstream-sync`. A clean check (exit 0) also gets the `merge-on-green` label and
    the marker comment, posted with the owner's token, so merge-on-green.yml merges it as a merge commit once
    pd2rx-ci is green. A NEED or FAIL leaves the PR for a person, with the check's output in its body.
@@ -37,6 +42,10 @@ MERGE_LABEL = "merge-on-green"
 BOT_NAME = "pd2rX upstream sync"
 BOT_EMAIL = "upstream-sync@users.noreply.github.com"
 UPSTREAM_LINE = re.compile(r'^upstream = "[^"]*"', re.MULTILINE)
+# Files whose every pd2rX customization is the mod name (mod-folder-pd2rx.toml), so a conflict resolves by renaming.
+RENAMED_FILES = ("mod.json", "release.toml")
+PD2R_NAMES = (b"PD2Resurrected", b"PD2 Resurrected")
+MOD_NAME = b"pd2rX"
 
 
 def branch_for(sha: str) -> str:
@@ -103,6 +112,54 @@ def resolve_identity_conflicts(files: list[str], base: str, sha: str, manifest: 
     return ""
 
 
+def rename_mod(data: bytes) -> bytes:
+    """PD2R's file with its mod name, in both spellings, renamed to pd2rX's."""
+    for name in PD2R_NAMES:
+        data = data.replace(name, MOD_NAME)
+    return data
+
+
+def resolve_conflicts(files: list[str], base: str, sha: str, manifest: identities.Manifest | None = None) -> str:
+    """Resolve the merge in progress: renamed release files from PD2R's side, pinned tables by regeneration. Returns
+    "" when it resolved every file, else why it did not (nothing is written then)."""
+    try:
+        renamed = {f: rename_mod(git_bytes("show", f"{sha}:{f}")) for f in files if f in RENAMED_FILES}
+    except subprocess.CalledProcessError:
+        return "PD2R deleted a release identity file"
+    rest = [f for f in files if f not in renamed]
+    if rest:
+        reason = resolve_identity_conflicts(rest, base, sha, manifest)
+        if reason:
+            return reason
+    for f, data in renamed.items():
+        (REPO_ROOT / f).write_bytes(data)
+        run("git", "add", f)
+    return ""
+
+
+def reaches_players(path: str) -> bool:
+    """False for docs and tests, which may name PD2R itself."""
+    parts = path.split("/")
+    return not (path.endswith(".md") or parts[0] == "docs" or "tests" in parts[:-1])
+
+
+def name_leaks(before: dict[str, int], after: dict[str, int]) -> list[str]:
+    """NEED lines for player-facing files in which the merge added PD2R's mod name (counts per file)."""
+    return [f"NEED {f}: the merge adds {n - before.get(f, 0)} PD2Resurrected reference(s); rename them to pd2rX "
+            "and register them, or confirm they name PD2R itself"
+            for f, n in sorted(after.items()) if n > before.get(f, 0) and reaches_players(f)]
+
+
+def name_counts(rev: str) -> dict[str, int]:
+    found = run("git", "grep", "-c", "-I", "-F", "-e", PD2R_NAMES[0].decode(), "-e", PD2R_NAMES[1].decode(), rev,
+                check=False).stdout
+    counts = {}
+    for line in found.splitlines():
+        path, _, n = line.removeprefix(f"{rev}:").rpartition(":")
+        counts[path] = int(n)
+    return counts
+
+
 def report_conflict(repo: str, sha: str, files: list[str], reason: str = "") -> None:
     title = "PD2R sync: merging next conflicts"
     listing = "\n".join(f"- `{f}`" for f in files)
@@ -143,7 +200,7 @@ def main() -> int:
                  check=False)
     if merged.returncode != 0:
         files = run("git", "diff", "--name-only", "--diff-filter=U").stdout.split()
-        reason = resolve_identity_conflicts(files, base, sha)
+        reason = resolve_conflicts(files, base, sha)
         if reason:
             run("git", "merge", "--abort")
             report_conflict(repo, sha, files, reason)
@@ -151,6 +208,10 @@ def main() -> int:
         run("git", "commit", "--quiet", "--no-edit")
 
     checked = run(sys.executable, "-B", "pd2rx/tools/check_customizations.py", "--sync", sha, check=False)
+    leaks = name_leaks(name_counts("HEAD^1"), name_counts("HEAD"))
+    if leaks:
+        code = checked.returncode or 2
+        checked = subprocess.CompletedProcess(checked.args, code, "\n".join([checked.stdout.rstrip(), *leaks]))
     raw = REGISTER.read_bytes().decode("utf-8")
     REGISTER.write_bytes(set_upstream(raw, sha).encode("utf-8"))
     run("git", "commit", "--quiet", "-am", f"chore(pd2rx): register PD2R {PD2R_BRANCH} {sha[:12]} as upstream")
