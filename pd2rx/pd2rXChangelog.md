@@ -27,6 +27,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Monster deaths are bloodier, with louder death sounds (Diablood by anwjrzlffj).
 - Grow regular monster groups and add more elite packs in selected campaign areas.
 - Reveal maps and see markers with MapSense, and activate waypoints by walking near them.
 - Characters at levels 20 to 24 get PD2's experience for killing higher-level monsters: full experience up to 2 levels above, three quarters from 3 levels above, and about 5% from 9 levels above (10 at levels 23 and 24).
