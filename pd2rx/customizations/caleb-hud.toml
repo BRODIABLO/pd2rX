@@ -1,0 +1,1227 @@
+# Caleb's Loot Filter (D2RMM, v1.4.4) readability features (BRODIABLO/Diablo#1108).
+# Dark tooltips and ground labels, the experience bar sprites, and a blue flame on lootable objects.
+# Layouts and object JSONs are the game's own files with only Caleb's change applied; PD2R ships none of them.
+
+[[change]]
+id = "caleb-hud-global-ui-layouts-profilehd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/_profilehd.json"
+contains = ['"backgroundColor": [ 0, 0, 0, 1.0 ]', '"inGameBackgroundColor": [ 0, 0, 0, 0.8 ]']
+why = "Dark tooltips: tooltip background opacity 1.0 (game 0.75) and ground label background 0.8 (game 0.6), from Caleb's Loot Filter."
+verify = "Hover an item: the tooltip background is solid black. Ground item labels are darker than the game's."
+
+[[change]]
+id = "caleb-hud-global-ui-layouts-profilelv-json"
+kind = "file"
+file = "files/data/global/ui/layouts/_profilelv.json"
+contains = ['"backgroundColor": [ 0, 0, 0, 1.0 ]']
+why = "Dark tooltips in legacy graphics: tooltip background opacity 1.0 (game 0.95); ground labels stay at the game's 0.95."
+verify = "Hover an item: the tooltip background is solid black. Ground item labels are darker than the game's."
+
+[[change]]
+id = "caleb-hud-global-ui-layouts-controller-profilelv-json"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/_profilelv.json"
+contains = ['"backgroundColor": [ 0, 0, 0, 1.0 ]']
+why = "Dark tooltips in legacy graphics: tooltip background opacity 1.0 (game 0.95); ground labels stay at the game's 0.95."
+verify = "Hover an item: the tooltip background is solid black. Ground item labels are darker than the game's."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-controller-hud-expbar-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hud/expbar.lowend.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for controller."
+verify = "In game, the experience bar and HUD frame show Caleb's art at low texture quality."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-controller-hud-expbar-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hud/expbar.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for controller."
+verify = "In game, the experience bar and HUD frame show Caleb's art."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-controller-hud-hudbase-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hud/hudbase.lowend.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for controller."
+verify = "In game, the experience bar and HUD frame show Caleb's art at low texture quality."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-controller-hud-hudbase-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hud/hudbase.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for controller."
+verify = "In game, the experience bar and HUD frame show Caleb's art."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-panel-hud-02-experience-bar-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/hud_02/experience_bar.lowend.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for mouse and keyboard."
+verify = "In game, the experience bar and HUD frame show Caleb's art at low texture quality."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-panel-hud-02-experience-bar-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/hud_02/experience_bar.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for mouse and keyboard."
+verify = "In game, the experience bar and HUD frame show Caleb's art."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-panel-hud-02-front-panel-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/hud_02/front_panel.lowend.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for mouse and keyboard."
+verify = "In game, the experience bar and HUD frame show Caleb's art at low texture quality."
+
+[[change]]
+id = "caleb-hud-hd-global-ui-panel-hud-02-front-panel-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/hud_02/front_panel.sprite"
+why = "Experience bar from Caleb's Loot Filter: HUD art for mouse and keyboard."
+verify = "In game, the experience bar and HUD frame show Caleb's art."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-armor-stand-1-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/armor_stand_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-armor-stand-2-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/armor_stand_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-armor-stand-left-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/armor_stand_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-armor-stand-right-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/armor_stand_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-weapon-rack-1-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/weapon_rack_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-weapon-rack-2-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/weapon_rack_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-weapon-rack-left-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/weapon_rack_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-armor-weapons-weapon-rack-right-json"
+kind = "file"
+file = "files/data/hd/objects/armor_weapons/weapon_rack_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-act-3-dungeon-casket-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/act_3_dungeon_casket.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-arcane-casket-1-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/arcane_casket_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-baal-tomb-1-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/baal_tomb_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-baal-tomb-2-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/baal_tomb_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-baal-tomb-3-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/baal_tomb_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-1-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-2-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-3-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-4-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-5-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_5.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-casket-6-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/casket_6.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-desert-coffin-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/desert_coffin.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-ground-tomb-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/ground_tomb.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-mummy-casket-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/mummy_casket.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-act-2-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_act_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-1-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-2-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-3-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-4-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-5-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_5.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-6-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_6.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-7-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_7.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-8-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_8.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-tomb-baal-9-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/tomb_baal_9.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-caskets-yet-another-tomb-json"
+kind = "file"
+file = "files/data/hd/objects/caskets/yet_another_tomb.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-burned-body-1-act-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/burned_body_1_act_1.json"
+contains = ['vfx_burned_body1_act1']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-corpse-1-act-3-json"
+kind = "file"
+file = "files/data/hd/objects/characters/corpse_1_act_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-corpse-2-act-3-json"
+kind = "file"
+file = "files/data/hd/objects/characters/corpse_2_act_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-corpse-3-json"
+kind = "file"
+file = "files/data/hd/objects/characters/corpse_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-corpse-skeleton-json"
+kind = "file"
+file = "files/data/hd/objects/characters/corpse_skeleton.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-damned-v-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/damned_v_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-damned-v-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/damned_v_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-dead-barbarian-json"
+kind = "file"
+file = "files/data/hd/objects/characters/dead_barbarian.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-dead-palace-guard-json"
+kind = "file"
+file = "files/data/hd/objects/characters/dead_palace_guard.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-dead-person-json"
+kind = "file"
+file = "files/data/hd/objects/characters/dead_person.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-dead-person-again-json"
+kind = "file"
+file = "files/data/hd/objects/characters/dead_person_again.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-dungeon-guy-json"
+kind = "file"
+file = "files/data/hd/objects/characters/dungeon_guy.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-guard-corpse-2-act-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/guard_corpse_2_act_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-guard-on-a-stick-json"
+kind = "file"
+file = "files/data/hd/objects/characters/guard_on_a_stick.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-harem-guard-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/harem_guard_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-harem-guard-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/harem_guard_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-harem-guard-3-json"
+kind = "file"
+file = "files/data/hd/objects/characters/harem_guard_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-harem-guard-4-json"
+kind = "file"
+file = "files/data/hd/objects/characters/harem_guard_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-rogue-corpse-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/rogue_corpse_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-rogue-corpse-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/rogue_corpse_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-rogue-rolling-corpse-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/rogue_rolling_corpse_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-rogue-staked-corpse-1-json"
+kind = "file"
+file = "files/data/hd/objects/characters/rogue_staked_corpse_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-rogue-staked-corpse-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/rogue_staked_corpse_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-sewer-dungeon-body-json"
+kind = "file"
+file = "files/data/hd/objects/characters/sewer_dungeon_body.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-skeleton-spawn-hell-json"
+kind = "file"
+file = "files/data/hd/objects/characters/skeleton_spawn_hell.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-skeleton-spawn-hell-2-json"
+kind = "file"
+file = "files/data/hd/objects/characters/skeleton_spawn_hell_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-wirt-json"
+kind = "file"
+file = "files/data/hd/objects/characters/wirt.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-characters-yet-another-dead-body-json"
+kind = "file"
+file = "files/data/hd/objects/characters/yet_another_dead_body.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-arcane-chest-1-json"
+kind = "file"
+file = "files/data/hd/objects/chests/arcane_chest_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-arcane-chest-2-json"
+kind = "file"
+file = "files/data/hd/objects/chests/arcane_chest_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-arcane-chest-3-json"
+kind = "file"
+file = "files/data/hd/objects/chests/arcane_chest_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-arcane-chest-4-json"
+kind = "file"
+file = "files/data/hd/objects/chests/arcane_chest_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-1-b-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_1_b.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-2-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-2-b-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_2_b.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-3-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-3-b-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_3_b.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-4-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-5-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_5.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-6-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_6.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-7-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_7.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-8-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_8.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-bur-i-all-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_bur_i_all.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-burial-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_burial_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-outdoor-1-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_outdoor_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-outdoor-2-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_outdoor_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-outdoor-3-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_outdoor_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-chest-outdoor-4-json"
+kind = "file"
+file = "files/data/hd/objects/chests/chest_outdoor_4.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-cloth-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/cloth_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-cloth-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/cloth_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-consolation-chest-json"
+kind = "file"
+file = "files/data/hd/objects/chests/consolation_chest.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-jungle-chest-json"
+kind = "file"
+file = "files/data/hd/objects/chests/jungle_chest.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-jungle-chest-2-json"
+kind = "file"
+file = "files/data/hd/objects/chests/jungle_chest_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-large-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/large_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-large-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/large_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-sewer-chest-json"
+kind = "file"
+file = "files/data/hd/objects/chests/sewer_chest.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-sewer-chest-large-left-json"
+kind = "file"
+file = "files/data/hd/objects/chests/sewer_chest_large_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-sewer-chest-med-right-json"
+kind = "file"
+file = "files/data/hd/objects/chests/sewer_chest_med_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-sewer-chest-tall-left-json"
+kind = "file"
+file = "files/data/hd/objects/chests/sewer_chest_tall_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-sewer-chest-tall-right-json"
+kind = "file"
+file = "files/data/hd/objects/chests/sewer_chest_tall_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-cloth-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_cloth_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-cloth-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_cloth_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-wood-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_wood_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-snow-wood-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/snow_wood_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-special-chest-100-json"
+kind = "file"
+file = "files/data/hd/objects/chests/special_chest_100.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-tomb-chest-1-json"
+kind = "file"
+file = "files/data/hd/objects/chests/tomb_chest_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-tomb-chest-2-json"
+kind = "file"
+file = "files/data/hd/objects/chests/tomb_chest_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-travincal-chest-large-left-json"
+kind = "file"
+file = "files/data/hd/objects/chests/travincal_chest_large_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-travincal-chest-large-right-json"
+kind = "file"
+file = "files/data/hd/objects/chests/travincal_chest_large_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-travincal-chest-med-left-json"
+kind = "file"
+file = "files/data/hd/objects/chests/travincal_chest_med_left.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-travincal-chest-med-right-json"
+kind = "file"
+file = "files/data/hd/objects/chests/travincal_chest_med_right.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-wood-chest-l-json"
+kind = "file"
+file = "files/data/hd/objects/chests/wood_chest_l.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-chests-wood-chest-r-json"
+kind = "file"
+file = "files/data/hd/objects/chests/wood_chest_r.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-destructibles-ice-cave-evil-urn-json"
+kind = "file"
+file = "files/data/hd/objects/destructibles/ice_cave_evil_urn.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-manmade-barrel-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_manmade/barrel_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-manmade-hole-in-ground-json"
+kind = "file"
+file = "files/data/hd/objects/env_manmade/hole_in_ground.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-organic-cocoon-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_organic/cocoon_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-organic-cocoon-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_organic/cocoon_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-organic-goo-pile-json"
+kind = "file"
+file = "files/data/hd/objects/env_organic/goo_pile.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-organic-sewer-rat-nest-json"
+kind = "file"
+file = "files/data/hd/objects/env_organic/sewer_rat_nest.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-ice-cave-object-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/ice_cave_object_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-jungle-pillar-0-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/jungle_pillar_0.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-jungle-pillar-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/jungle_pillar_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-jungle-pillar-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/jungle_pillar_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-jungle-pillar-3-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/jungle_pillar_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-mephisto-pillar-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/mephisto_pillar_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-mephisto-pillar-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/mephisto_pillar_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-mephisto-pillar-3-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/mephisto_pillar_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-obelisk-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/obelisk_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-obelisk-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/obelisk_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-object-1-temple-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/object_1_temple.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-object-2-temple-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/object_2_temple.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-snowy-generic-name-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/snowy_generic_name.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-steeg-stone-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/steeg_stone.json"
+contains = ['vfx_steeg_stone']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-pillars-stone-stash-json"
+kind = "file"
+file = "files/data/hd/objects/env_pillars/stone_stash.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-e-shit-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/e_shit.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-hell-bone-pile-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/hell_bone_pile.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-inner-hell-object-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/inner_hell_object_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-inner-hell-object-2-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/inner_hell_object_2.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-inner-hell-object-3-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/inner_hell_object_3.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-outer-hell-object-1-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/outer_hell_object_1.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-outer-hell-skeleton-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/outer_hell_skeleton.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-skeletons-skull-pile-json"
+kind = "file"
+file = "files/data/hd/objects/env_skeletons/skull_pile.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-stone-hidden-stash-json"
+kind = "file"
+file = "files/data/hd/objects/env_stone/hidden_stash.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-stone-rock-json"
+kind = "file"
+file = "files/data/hd/objects/env_stone/rock.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-stone-rock-c-json"
+kind = "file"
+file = "files/data/hd/objects/env_stone/rock_c.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-stone-rock-d-json"
+kind = "file"
+file = "files/data/hd/objects/env_stone/rock_d.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
+
+[[change]]
+id = "caleb-hud-hd-objects-env-wood-log-json"
+kind = "file"
+file = "files/data/hd/objects/env_wood/log.json"
+contains = ['vfx_shrine_baal_magic']
+why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
+verify = "Find this object in game: a blue flame burns on it."
