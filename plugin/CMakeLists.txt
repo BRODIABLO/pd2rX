@@ -63,6 +63,26 @@ target_link_libraries(core_common INTERFACE plugin_common)
 
 # SQLite is part of core-rules.dll. Only a build needs the pinned source archive.
 include(FetchContent)
+# Read the same MPQ format used in the #3124 trial. Link statically so packed installs need no extra DLL.
+set(STORM_UNICODE ON)
+set(STORM_SKIP_INSTALL ON)
+set(STORM_USE_BUNDLED_LIBRARIES ON)
+FetchContent_Declare(stormlib
+    URL https://codeload.github.com/ladislav-zezula/StormLib/zip/44ebfbfc109d76e2a85bbd5d8b0c949df7e65c6f
+    URL_HASH SHA256=f41099372958a149134751090047105d75020f5c0ad0003505151b4b5d6c2fac)
+FetchContent_MakeAvailable(stormlib)
+if(MSVC)
+    set_property(TARGET storm PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    file(TO_NATIVE_PATH "${stormlib_SOURCE_DIR}" _storm_root)
+    target_compile_options(storm PRIVATE /Brepro "/d1trimfile:${_storm_root}")
+endif()
+add_library(mod_resources STATIC common/mod_resources.cpp)
+target_compile_features(mod_resources PRIVATE cxx_std_20)
+target_compile_definitions(mod_resources PRIVATE UNICODE _UNICODE)
+target_link_libraries(mod_resources PRIVATE plugin_common StormLib::storm)
+core_options(mod_resources)
+target_link_libraries(core_common INTERFACE mod_resources)
+
 FetchContent_Declare(sqlite
     URL https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
     URL_HASH SHA256=0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9)
@@ -88,7 +108,7 @@ if(MSVC)
 endif()
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.7.0")
+set(CORE_RULES_VERSION "0.8.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
@@ -101,11 +121,11 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
+file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/cosmetics/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
-set(CORE_EVENTS_VERSION "0.7.0")
+set(CORE_EVENTS_VERSION "0.8.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
 )
@@ -119,7 +139,7 @@ target_sources(plugin_core_events PRIVATE ${PD2R_CORE_EVENTS_OWN})
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.7.0")
+set(CORE_UI_VERSION "0.8.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
@@ -128,7 +148,7 @@ target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.7.0")
+set(SETTINGS_HOST_VERSION "0.8.0")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc
@@ -154,6 +174,8 @@ target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_D
 # The one check that needs SQLite links the store library instead of a source.
 target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
 target_link_libraries(player_store_check PRIVATE player_store)
+target_compile_definitions(mod_resources_check PRIVATE UNICODE _UNICODE)
+target_link_libraries(mod_resources_check PRIVATE StormLib::storm)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

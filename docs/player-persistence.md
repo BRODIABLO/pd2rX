@@ -4,22 +4,27 @@ PD2 Resurrected creates a SQLite database named **pd2r-player.sqlite3** in the a
 
 ## Town portals
 
+Inventory > Cosmetics is the place to equip portals, backlights and footsteps, including the native Chronicle
+rewards, with the mouse, the controller menu's Cosmetics tab or the Legacy (G) view; see
+[the tab notes](research/cosmetics/inventory-tab-prototype.md). Each character keeps one choice per category
+(`cosmetic_portal`, `cosmetic_aura` and, from schema 9, `cosmetic_footsteps`: None or Chronicle Footsteps).
+**/portal** and **/aura** only report status and point to the tab (#3426); they equip nothing.
+
 Use **/portal** to check the Angelic Portal reward. At one million tracked monster kills across
 Hardcore and Softcore, the account unlocks it automatically. Retired and deleted saves still count,
 including older kills whose mode is unknown. Fortified non-boss map kills already count twice.
 
-Use **/portal angelic** to equip it on this character. **/portal default** returns control to the
-game's blue or Chronicle gold setting. Changes affect future casts. Each character keeps its own
-choice across games, separately from **/aura**. For LAN development, install the exact same data and
+Equip it in Inventory > Cosmetics. **Default** returns control to the game's blue or Chronicle gold
+setting. Changes affect future casts. Each character keeps its own choice across games, separately
+from its backlight. For LAN development, install the exact same data and
 plugin build on every machine, including late joiners. Two local builds can share a version string.
 A client with the old two-entry portal list can crash when it sees an Angelic Portal, even one
 that was open before it joined.
 
 ## Cosmetic auras
 
-Use **/aura** to list your rewards. **/aura dclone**, **/aura rathma** and **/aura lucion** select one
-boss aura for the current character. **/aura default** restores the level 99 glow, or no cosmetic aura
-below level 99. The choice survives game changes and respawns. Gameplay auras and portal choices are independent.
+Use **/aura** to list your rewards. Inventory > Cosmetics equips one boss backlight (Diablo Clone,
+Rathma or Lucion) for the current character, or the level 99 glow, which shows only at level 99. A character that never chose shows no backlight; **None** and the Chronicle backlight are picked in the tab. The choice survives game changes and respawns. Gameplay auras and portal choices are independent.
 
 One solo Tier 2 kill unlocks that boss across Hardcore and Softcore in this save directory.
 Existing solo and Tier 2 counters must agree for the same boss, character and session.
@@ -53,7 +58,7 @@ Authenticated admission is opt-in and currently qualified for D2R 3.4.95032 with
 
 1. The guest enrolls their selected character and runs **tools/lan_admission.py SAVE_DIR describe CHARACTER**. This prints their profile UUID, character UUID and verified D2S SHA-256.
 2. Generate a random 32-byte profile key and exchange it with the host over a trusted channel. On the host run **tools/lan_admission.py SAVE_DIR enroll PROFILE** and enter the key at the hidden prompt. Run **authorize PROFILE CHARACTER SHA256** to admit that revision. Update the authorized digest after the guest reconciles a changed native save. The guest relay verifies the pair again on every new connection. Running **enroll** again rotates the credential. **revoke PROFILE** retires the credential and the relay closes existing streams when it observes the change.
-3. Put a single pipe name such as **pd2r-lan-private** in **pd2r-lan-host.txt** alongside the active mod's modinfo.json on the host. Restart the game and check the core-rules log for authenticated admission. Create a LAN-only game on native TCP port 4000 with automatic port mapping disabled. Start **tools/lan_admission.py SAVE_DIR host --pipe pd2r-lan-private --bind HOST_ADDRESS --certificate HOST_CERT --private-key HOST_KEY**. The TLS relay defaults to port 42802.
+3. Put a single pipe name such as **pd2r-lan-private** in **pd2r-lan-host.txt** in the active mod folder on the host. For a packed install, put it in the folder containing the MPQ file. Restart the game and check the core-rules log for authenticated admission. Create a LAN-only game on native TCP port 4000 with automatic port mapping disabled. Start **tools/lan_admission.py SAVE_DIR host --pipe pd2r-lan-private --bind HOST_ADDRESS --certificate HOST_CERT --private-key HOST_KEY**. The TLS relay defaults to port 42802.
 4. On the guest run **tools/lan_admission.py SAVE_DIR guest CHARACTER --remote HOST_ADDRESS --tls-name HOST_CERT_NAME --certificate HOST_CERT** and enter the profile key at the hidden prompt. Set the guest Loader's game_port to the proxy's loopback port, 42801 by default, and direct-join 127.0.0.1 with the selected character. Restart the guest proxy when selecting a different character. Both directions use relay protocol v2, with the native stream forwarded unchanged. Updated host and guest tools negotiate playtime snapshots through TLS. Older guests continue to receive kill snapshots.
 5. In town enter **/set-home 0â€“5** and move the character within eight seconds. The native movement command lets the host correlate the SDK peer with the exact live client. The reply is sent after the host commits the UUID-scoped preference.
 
