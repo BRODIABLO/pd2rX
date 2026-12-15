@@ -32,3 +32,22 @@ file = "plugin/tests/revive_overhaul_check.cpp"
 contains = ["#include \"skill/revive_overhaul.h\"", "only a revive with no target gets the tighter follow"]
 why = "Host check of the overhaul's pure rules."
 verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
+
+# --- BRODIABLO/Diablo#1115: revives come back after leaving the game. First part: the keep/restore rules and their host
+# check; the engine side (capture at leave, restore at join) is still to come.
+
+[[change]]
+id = "revive-persist-rules"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.h"
+contains = ["namespace pd2rx::revive::persist {", "inline constexpr char Header[] = \"pd2rx-revives 1\";", "constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {"]
+why = "The pure rules of keeping a character's revives at leave and raising them on the next join: the per-character record format (a damaged record is ignored), the character-name guard and the pet-cap restore count."
+verify = "revive_persist_check builds and passes."
+
+[[change]]
+id = "revive-persist-check"
+kind = "file"
+file = "plugin/tests/revive_persist_check.cpp"
+contains = ["#include \"skill/revive_persist.h\"", "a damaged line after good ones", "revives already out count against the cap"]
+why = "Host check of the keep/restore rules."
+verify = "revive_persist_check passes in plugin/build.ps1 -Tests."

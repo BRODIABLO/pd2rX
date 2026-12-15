@@ -1,0 +1,125 @@
+// Revives come back (BRODIABLO/Diablo#1115, after the Revive Overhaul, #849): the pure rules of keeping a character's
+// revives when it leaves a game and raising them again on its next join. Host-checked by
+// plugin/tests/revive_persist_check.cpp; the engine side (capture at leave, restore at join) is not written yet.
+//
+// Record: one small text file per character, read once on join and removed then. Its first line is the header, then
+// one line per revive, "<monstats class id> <monster level>". Any line that does not parse, a value out of range, more
+// lines than MaxKept, or a missing header makes the whole record damaged: it is ignored (and removed), never fatal.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+namespace pd2rx::revive::persist {
+
+inline constexpr char Header[] = "pd2rx-revives 1";
+inline constexpr size_t MaxKept = 32;                 // far over any petmax Revive reaches; a bigger file is damaged
+inline constexpr int32_t MaxClassId = 0xffff, MaxLevel = 255;
+inline constexpr size_t MaxRecordBytes = 1024;        // Header + 32 lines of at most 12 characters
+
+struct Kept {
+	int32_t classId = -1;
+	int32_t level = 0;
+};
+
+constexpr auto ValidKept(const Kept& kept) noexcept -> bool {
+	return kept.classId >= 0 && kept.classId <= MaxClassId && kept.level >= 1 && kept.level <= MaxLevel;
+}
+
+// D2R character names: 2 to 15 characters, letters, '-' and '_'. Anything else gets no record (no path is built from it).
+inline auto ValidCharacterName(const char* name) noexcept -> bool {
+	if (name == nullptr) {
+		return false;
+	}
+	const size_t length = std::strlen(name);
+	if (length < 2 || length > 15) {
+		return false;
+	}
+	for (size_t i = 0; i < length; ++i) {
+		const char c = name[i];
+		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_')) {
+			return false;
+		}
+	}
+	return true;
+}
+
+// Writes the record; returns its length, or 0 when nothing valid is kept or the buffer is too small (no record then)
+inline auto Serialize(const Kept* kept, size_t count, char* out, size_t size) noexcept -> size_t {
+	if (out == nullptr || size == 0 || count == 0 || count > MaxKept) {
+		return 0;
+	}
+	int n = std::snprintf(out, size, "%s\n", Header);
+	if (n <= 0 || static_cast<size_t>(n) >= size) {
+		return 0;
+	}
+	size_t used = static_cast<size_t>(n);
+	size_t written = 0;
+	for (size_t i = 0; i < count; ++i) {
+		if (!ValidKept(kept[i])) {
+			continue;
+		}
+		n = std::snprintf(out + used, size - used, "%d %d\n", kept[i].classId, kept[i].level);
+		if (n <= 0 || static_cast<size_t>(n) >= size - used) {
+			return 0;
+		}
+		used += static_cast<size_t>(n);
+		++written;
+	}
+	return written != 0 ? used : 0;
+}
+
+namespace detail {
+// A decimal without sign or leading zero, at most 5 digits; advances `at`
+inline auto ReadNumber(const char*& at, const char* end, int32_t* value) noexcept -> bool {
+	int32_t result = 0;
+	int digits = 0;
+	const char* start = at;
+	while (at < end && *at >= '0' && *at <= '9') {
+		if (++digits > 5) {
+			return false;
+		}
+		result = result * 10 + (*at - '0');
+		++at;
+	}
+	if (digits == 0 || (digits > 1 && *start == '0')) {
+		return false;
+	}
+	*value = result;
+	return true;
+}
+}  // namespace detail
+
+// Parses a record into `out` (room for MaxKept). Returns the count, or 0 for a damaged or empty record.
+inline auto Parse(const char* text, size_t length, Kept* out) noexcept -> size_t {
+	const size_t header = sizeof(Header) - 1;
+	if (text == nullptr || out == nullptr || length > MaxRecordBytes || length < header + 1 || std::memcmp(text, Header, header) != 0 ||
+	    text[header] != '\n') {
+		return 0;
+	}
+	const char* at = text + header + 1;
+	const char* end = text + length;
+	size_t count = 0;
+	while (at < end) {
+		Kept kept;
+		if (count == MaxKept || !detail::ReadNumber(at, end, &kept.classId) || at >= end || *at++ != ' ' ||
+		    !detail::ReadNumber(at, end, &kept.level) || at >= end || *at++ != '\n' || !ValidKept(kept)) {
+			return 0;
+		}
+		out[count++] = kept;
+	}
+	return count;
+}
+
+// How many kept revives come back: Revive's pet cap less the revives the character already has, never below 0
+constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {
+	if (petMax <= 0 || current >= petMax) {
+		return 0;
+	}
+	const auto room = static_cast<size_t>(petMax - (current > 0 ? current : 0));
+	return kept < room ? kept : room;
+}
+
+}  // namespace pd2rx::revive::persist
