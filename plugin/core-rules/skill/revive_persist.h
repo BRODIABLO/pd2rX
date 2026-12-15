@@ -5,6 +5,11 @@
 // Record: one small text file per character, read once on join and removed then. Its first line is the header, then
 // one line per revive, "<monstats class id> <monster level>". Any line that does not parse, a value out of range, more
 // lines than MaxKept, or a missing header makes the whole record damaged: it is ignored (and removed), never fatal.
+//
+// Elite revives (BRODIABLO/Diablo#1116): version 2 adds an optional elite part to a line,
+// "<class> <level> e <type flags> <name seed> <superunique> <umods> <aura skill> <aura level>", umods dash-joined
+// ("5-9-30", "0" for none). A version 1 record still loads (its lines have no elite part); a damaged elite part damages
+// the record like any other line.
 #pragma once
 
 #include <cstddef>
@@ -14,18 +19,113 @@
 
 namespace pd2rx::revive::persist {
 
-inline constexpr char Header[] = "pd2rx-revives 1";
+inline constexpr char Header[] = "pd2rx-revives 2";
+inline constexpr char HeaderV1[] = "pd2rx-revives 1";  // #1115's records: plain lines only
 inline constexpr size_t MaxKept = 32;                 // far over any petmax Revive reaches; a bigger file is damaged
 inline constexpr int32_t MaxClassId = 0xffff, MaxLevel = 255;
-inline constexpr size_t MaxRecordBytes = 1024;        // Header + 32 lines of at most 12 characters
+inline constexpr size_t MaxRecordBytes = 4096;        // Header + 32 lines of at most 100 characters
+
+// The elite identity a revive keeps: monster data's type flags (+0x1a; superunique 2, champion 4, unique 8), name seed
+// (+0x18), superunique row (+0x2a), umod list (+0x20, 0-terminated, at most 9), and for Aura Enchanted (umod 30) the
+// aura it runs (its right skill) and that skill's level.
+inline constexpr uint16_t EliteTypeMask = 0x000e;
+inline constexpr size_t MaxUMods = 9;
+inline constexpr uint8_t AuraEnchanted = 30;
+inline constexpr int32_t MaxAuraSkill = 0xffff;
+
+struct Elite {
+	uint16_t typeFlags = 0;  // 0: not an elite
+	uint16_t nameSeed = 0;
+	uint16_t superUnique = 0;
+	uint8_t umods[MaxUMods] {};
+	int32_t auraSkill = 0;  // 0: no aura kept
+	int32_t auraLevel = 0;
+};
 
 struct Kept {
 	int32_t classId = -1;
 	int32_t level = 0;
+	Elite elite {};
 };
 
+constexpr auto IsElite(const Elite& elite) noexcept -> bool {
+	return (elite.typeFlags & EliteTypeMask) != 0;
+}
+
+constexpr auto UModCount(const Elite& elite) noexcept -> size_t {
+	size_t n = 0;
+	while (n < MaxUMods && elite.umods[n] != 0) {
+		++n;
+	}
+	return n;
+}
+
+constexpr auto HasUMod(const Elite& elite, uint8_t umod) noexcept -> bool {
+	for (size_t i = 0; i < UModCount(elite); ++i) {
+		if (elite.umods[i] == umod) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// D2R's Revive appends umod 21 (killself) to the monster it raises, so a kept revive's list ends with it. The remake
+// leaves that last 21 off: the Revive that raises the remade monster appends it again (live check r2: X-21 came back as
+// X-21-21 when the remake kept it).
+inline constexpr uint8_t ReviveUMod = 21;
+
+constexpr auto RemadeUModCount(const Elite& elite) noexcept -> size_t {
+	const size_t n = UModCount(elite);
+	return n > 0 && elite.umods[n - 1] == ReviveUMod ? n - 1 : n;
+}
+
+// Not an elite: every elite field is 0. An elite: a type flag in EliteTypeMask, the umod list 0-terminated (nothing after
+// the first 0), and an aura only with Aura Enchanted, with a level of 1 to MaxLevel.
+constexpr auto ValidElite(const Elite& elite) noexcept -> bool {
+	if (!IsElite(elite)) {
+		if (elite.typeFlags != 0 || elite.nameSeed != 0 || elite.superUnique != 0 || elite.auraSkill != 0 || elite.auraLevel != 0) {
+			return false;
+		}
+		for (uint8_t umod : elite.umods) {
+			if (umod != 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+	for (size_t i = UModCount(elite); i < MaxUMods; ++i) {
+		if (elite.umods[i] != 0) {
+			return false;
+		}
+	}
+	if (elite.auraSkill == 0) {
+		return elite.auraLevel == 0;
+	}
+	return elite.auraSkill > 0 && elite.auraSkill <= MaxAuraSkill && elite.auraLevel >= 1 && elite.auraLevel <= MaxLevel &&
+	       HasUMod(elite, AuraEnchanted);
+}
+
 constexpr auto ValidKept(const Kept& kept) noexcept -> bool {
-	return kept.classId >= 0 && kept.classId <= MaxClassId && kept.level >= 1 && kept.level <= MaxLevel;
+	return kept.classId >= 0 && kept.classId <= MaxClassId && kept.level >= 1 && kept.level <= MaxLevel && ValidElite(kept.elite);
+}
+
+// "5-9-30", or "0" with no umod; the log lines and the record write it the same way. Returns the length (0: no room).
+inline auto FormatUMods(const Elite& elite, char* out, size_t size) noexcept -> size_t {
+	if (out == nullptr || size == 0) {
+		return 0;
+	}
+	const size_t count = UModCount(elite);
+	int n = count == 0 ? std::snprintf(out, size, "0") : 0;
+	size_t used = n > 0 ? static_cast<size_t>(n) : 0;
+	for (size_t i = 0; i < count; ++i) {
+		n = std::snprintf(out + used, size - used, i == 0 ? "%u" : "-%u", static_cast<unsigned>(elite.umods[i]));
+		if (n <= 0 || static_cast<size_t>(n) >= size - used) {
+			out[0] = '\0';
+			return 0;
+		}
+		used += static_cast<size_t>(n);
+	}
+	return used;
 }
 
 // D2R character names: 2 to 15 characters, letters, '-' and '_'. Anything else gets no record (no path is built from it).
@@ -61,7 +161,18 @@ inline auto Serialize(const Kept* kept, size_t count, char* out, size_t size) no
 		if (!ValidKept(kept[i])) {
 			continue;
 		}
-		n = std::snprintf(out + used, size - used, "%d %d\n", kept[i].classId, kept[i].level);
+		const Elite& elite = kept[i].elite;
+		if (IsElite(elite)) {
+			char umods[MaxUMods * 4 + 1] {};
+			if (FormatUMods(elite, umods, sizeof(umods)) == 0) {
+				return 0;
+			}
+			n = std::snprintf(out + used, size - used, "%d %d e %u %u %u %s %d %d\n", kept[i].classId, kept[i].level,
+			                  static_cast<unsigned>(elite.typeFlags), static_cast<unsigned>(elite.nameSeed),
+			                  static_cast<unsigned>(elite.superUnique), umods, elite.auraSkill, elite.auraLevel);
+		} else {
+			n = std::snprintf(out + used, size - used, "%d %d\n", kept[i].classId, kept[i].level);
+		}
 		if (n <= 0 || static_cast<size_t>(n) >= size - used) {
 			return 0;
 		}
@@ -90,13 +201,52 @@ inline auto ReadNumber(const char*& at, const char* end, int32_t* value) noexcep
 	*value = result;
 	return true;
 }
+
+// " <number>" with the number at most `max`
+inline auto ReadField(const char*& at, const char* end, int32_t max, int32_t* value) noexcept -> bool {
+	return at < end && *at++ == ' ' && ReadNumber(at, end, value) && *value <= max;
+}
+
+// The elite part after "<class> <level>": " e <flags> <seed> <superunique> <umods> <aura> <aura level>"
+inline auto ReadElite(const char*& at, const char* end, Elite* elite) noexcept -> bool {
+	if (end - at < 2 || at[0] != ' ' || at[1] != 'e') {
+		return false;
+	}
+	at += 2;
+	int32_t flags = 0, seed = 0, superUnique = 0;
+	if (!ReadField(at, end, 0xffff, &flags) || !ReadField(at, end, 0xffff, &seed) || !ReadField(at, end, 0xffff, &superUnique) ||
+	    at >= end || *at++ != ' ') {
+		return false;
+	}
+	elite->typeFlags = static_cast<uint16_t>(flags);
+	elite->nameSeed = static_cast<uint16_t>(seed);
+	elite->superUnique = static_cast<uint16_t>(superUnique);
+	for (size_t i = 0;; ++i) {
+		int32_t umod = 0;
+		if (i == MaxUMods || !ReadNumber(at, end, &umod) || umod > 255 || (umod == 0 && i != 0)) {
+			return false;
+		}
+		elite->umods[i] = static_cast<uint8_t>(umod);
+		if (umod == 0 || at >= end || *at != '-') {
+			break;
+		}
+		++at;
+	}
+	return ReadField(at, end, MaxAuraSkill, &elite->auraSkill) && ReadField(at, end, MaxLevel, &elite->auraLevel) &&
+	       IsElite(*elite);
+}
 }  // namespace detail
 
-// Parses a record into `out` (room for MaxKept). Returns the count, or 0 for a damaged or empty record.
+// Parses a record into `out` (room for MaxKept). Returns the count, or 0 for a damaged or empty record. A version 1
+// record (HeaderV1) holds plain lines only.
 inline auto Parse(const char* text, size_t length, Kept* out) noexcept -> size_t {
 	const size_t header = sizeof(Header) - 1;
-	if (text == nullptr || out == nullptr || length > MaxRecordBytes || length < header + 1 || std::memcmp(text, Header, header) != 0 ||
-	    text[header] != '\n') {
+	static_assert(sizeof(Header) == sizeof(HeaderV1));
+	if (text == nullptr || out == nullptr || length > MaxRecordBytes || length < header + 1 || text[header] != '\n') {
+		return 0;
+	}
+	const bool v2 = std::memcmp(text, Header, header) == 0;
+	if (!v2 && std::memcmp(text, HeaderV1, header) != 0) {
 		return 0;
 	}
 	const char* at = text + header + 1;
@@ -105,7 +255,13 @@ inline auto Parse(const char* text, size_t length, Kept* out) noexcept -> size_t
 	while (at < end) {
 		Kept kept;
 		if (count == MaxKept || !detail::ReadNumber(at, end, &kept.classId) || at >= end || *at++ != ' ' ||
-		    !detail::ReadNumber(at, end, &kept.level) || at >= end || *at++ != '\n' || !ValidKept(kept)) {
+		    !detail::ReadNumber(at, end, &kept.level) || at >= end) {
+			return 0;
+		}
+		if (*at == ' ' && (!v2 || !detail::ReadElite(at, end, &kept.elite))) {
+			return 0;
+		}
+		if (at >= end || *at++ != '\n' || !ValidKept(kept)) {
 			return 0;
 		}
 		out[count++] = kept;

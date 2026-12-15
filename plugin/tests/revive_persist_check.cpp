@@ -1,4 +1,4 @@
-// Host self-check of core-rules/skill/revive_persist.h (BRODIABLO/Diablo#1115).
+// Host self-check of core-rules/skill/revive_persist.h (BRODIABLO/Diablo#1115, elite part #1116).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target revive_persist_check
 #include "skill/revive_persist.h"
 
@@ -17,8 +17,8 @@ int main() {
 	// Keep, then restore: three revives round-trip
 	const Kept three[] = {{1, 20}, {437, 85}, {0, 1}};
 	const size_t written = Serialize(three, 3, buffer, sizeof(buffer));
-	check("three revives are written", written == std::strlen("pd2rx-revives 1\n1 20\n437 85\n0 1\n") &&
-	                                       std::strcmp(buffer, "pd2rx-revives 1\n1 20\n437 85\n0 1\n") == 0);
+	check("three revives are written", written == std::strlen("pd2rx-revives 2\n1 20\n437 85\n0 1\n") &&
+	                                       std::strcmp(buffer, "pd2rx-revives 2\n1 20\n437 85\n0 1\n") == 0);
 	check("and read back as kept", Parse(buffer, written, out) == 3 && out[0].classId == 1 && out[0].level == 20 &&
 	                                   out[1].classId == 437 && out[1].level == 85 && out[2].classId == 0 && out[2].level == 1);
 
@@ -28,13 +28,13 @@ int main() {
 	check("only invalid revives, no record", Serialize(invalid, 2, buffer, sizeof(buffer)) == 0);
 	const Kept mixed[] = {{-1, 5}, {7, 12}};
 	check("an invalid revive is left out of the record", Serialize(mixed, 2, buffer, sizeof(buffer)) > 0 &&
-	                                                        std::strcmp(buffer, "pd2rx-revives 1\n7 12\n") == 0);
+	                                                        std::strcmp(buffer, "pd2rx-revives 2\n7 12\n") == 0);
 	check("a buffer too small writes no record", Serialize(three, 3, buffer, 20) == 0);
 
 	// A damaged record is ignored
 	check("an empty file", Parse("", 0, out) == 0);
 	check("a header alone", parse("pd2rx-revives 1\n", out) == 0);
-	check("another header", parse("pd2rx-revives 2\n1 20\n", out) == 0);
+	check("another header", parse("pd2rx-revives 3\n1 20\n", out) == 0);
 	check("a truncated line", parse("pd2rx-revives 1\n1 20\n437", out) == 0);
 	check("a missing last newline", parse("pd2rx-revives 1\n1 20", out) == 0);
 	check("a letter in a number", parse("pd2rx-revives 1\n1x 20\n", out) == 0);
@@ -107,6 +107,64 @@ int main() {
 	check("a full cap restores none", RestoreCount(3, 4, 4) == 0 && RestoreCount(3, 6, 4) == 0);
 	check("no Revive skill (cap 0) restores none", RestoreCount(3, 0, 0) == 0 && RestoreCount(3, 0, -1) == 0);
 	check("a negative current count is treated as 0", RestoreCount(3, -2, 2) == 2);
+
+	// Elite revives (#1116): type, name, umods and aura round-trip beside a plain revive
+	{
+		Kept elites[3] {};
+		elites[0] = {437, 85, {0x0008, 1234, 0, {5, 9, 30}, 543, 13}};  // unique, Aura Enchanted with Mon Holy Shock 13
+		elites[1] = {1, 20, {}};                                        // a plain revive
+		elites[2] = {21, 40, {0x0005, 77, 0, {36}, 0, 0}};              // champion, no aura
+		const size_t length = Serialize(elites, 3, buffer, sizeof(buffer));
+		const char* expected = "pd2rx-revives 2\n437 85 e 8 1234 0 5-9-30 543 13\n1 20\n21 40 e 5 77 0 36 0 0\n";
+		check("an elite record is written with its elite part", length == std::strlen(expected) && std::strcmp(buffer, expected) == 0);
+		const size_t back = Parse(buffer, length, out);
+		const Elite& unique = out[0].elite;
+		check("the elite type, name seed and umods read back", back == 3 && unique.typeFlags == 8 && unique.nameSeed == 1234 &&
+		                                                          unique.superUnique == 0 && UModCount(unique) == 3 && unique.umods[0] == 5 &&
+		                                                          unique.umods[1] == 9 && unique.umods[2] == 30);
+		check("the Aura Enchanted aura and its level read back", unique.auraSkill == 543 && unique.auraLevel == 13 &&
+		                                                             HasUMod(unique, AuraEnchanted));
+		check("a plain line beside elites stays plain", back == 3 && !IsElite(out[1].elite) && out[1].classId == 1);
+		check("a champion without aura reads back", back == 3 && out[2].elite.typeFlags == 5 && UModCount(out[2].elite) == 1 &&
+		                                               out[2].elite.auraSkill == 0);
+		check("a superunique keeps its row", parse("pd2rx-revives 2\n300 30 e 2 9 37 30-17 542 5\n", out) == 1 &&
+		                                         out[0].elite.superUnique == 37 && out[0].elite.auraSkill == 542);
+		check("an elite with no umods writes 0", parse("pd2rx-revives 2\n300 30 e 4 9 0 0 0 0\n", out) == 1 &&
+		                                             UModCount(out[0].elite) == 0);
+	}
+	// The remake leaves off the Revive's own last umod 21, which the raising Revive appends again
+	{
+		const Elite revived {0x0009, 1, 0, {30, 21}, 548, 1};
+		const Elite earlier21 {0x0008, 1, 0, {21, 5, 21}, 0, 0};
+		const Elite no21 {0x0008, 1, 0, {5, 9}, 0, 0};
+		check("a kept revive's last umod 21 is not remade", RemadeUModCount(revived) == 1);
+		check("only the last umod 21 is left off", RemadeUModCount(earlier21) == 2);
+		check("a list without a last 21 is remade whole", RemadeUModCount(no21) == 2 && RemadeUModCount(Elite {}) == 0);
+	}
+	check("a version 1 record still loads", parse("pd2rx-revives 1\n1 20\n437 85\n", out) == 2 && !IsElite(out[0].elite));
+	check("a version 1 record with an elite part is damaged", parse("pd2rx-revives 1\n437 85 e 8 1 0 5 0 0\n", out) == 0);
+	check("an elite part without the type flag is damaged", parse("pd2rx-revives 2\n437 85 e 1 1 0 5 0 0\n", out) == 0);
+	check("an aura without Aura Enchanted is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 5-9 543 13\n", out) == 0);
+	check("an aura of level 0 is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 5-30 543 0\n", out) == 0);
+	check("a level with no aura is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 5 0 4\n", out) == 0);
+	check("ten umods are damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 1-2-3-4-5-6-7-8-9-10 0 0\n", out) == 0);
+	check("a umod over 255 is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 256 0 0\n", out) == 0);
+	check("a 0 inside the umod list is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 5-0 0 0\n", out) == 0);
+	check("a truncated elite part is damaged", parse("pd2rx-revives 2\n437 85 e 8 1 0 5\n", out) == 0);
+	check("an unknown tail is damaged", parse("pd2rx-revives 2\n437 85 x\n", out) == 0);
+	check("a damaged elite line damages the record", parse("pd2rx-revives 2\n1 20\n437 85 e 8 1 0 5-30 543\n", out) == 0);
+	{
+		Kept invalidElite[] = {{437, 85, {0x0008, 1, 0, {5}, 543, 13}}};  // aura without umod 30
+		check("an invalid elite is left out of the record", Serialize(invalidElite, 1, buffer, sizeof(buffer)) == 0);
+	}
+	{
+		char many[MaxRecordBytes] {};
+		size_t used = static_cast<size_t>(std::snprintf(many, sizeof(many), "%s\n", Header));
+		for (size_t i = 0; i < MaxKept; ++i) {
+			used += static_cast<size_t>(std::snprintf(many + used, sizeof(many) - used, "65535 255 e 65535 65535 65535 1-2-3-4-5-6-7-8-30 65535 255\n"));
+		}
+		check("MaxKept elite lines of the longest form fit MaxRecordBytes", used < MaxRecordBytes && Parse(many, used, out) == MaxKept);
+	}
 
 	std::printf("%s (%d failed)\n", fail == 0 ? "ALL PASS" : "FAILED", fail);
 	return fail == 0 ? 0 : 1;

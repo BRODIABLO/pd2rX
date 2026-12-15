@@ -4,6 +4,8 @@
 // makes around D2R's revive so an Aura Enchanted elite keeps its aura.
 #pragma once
 
+#include "revive_persist.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -51,8 +53,24 @@ constexpr auto CatchUpBonus(uint8_t bonus, Policy policy) noexcept -> uint8_t {
 }
 
 // --- Elite revives ---
-// monstats type flags (monster data +0x1a, what D2R's 0x38e870 tests): champion 2, unique 4, superunique 8
+// monster type flags (monster data +0x1a, what D2R's 0x38e870 tests): superunique 2, champion 4, unique 8 (a unique
+// zombie logs type 0x109; sheet_to_hit.cpp reads 0x02 superunique and 0x08 unique)
 inline constexpr uint16_t EliteMask = 0x000e;
+inline constexpr uint16_t SuperUniqueFlag = 0x0002;
+
+// D2R's switch-AI test (0x34c730) takes four check switches after the unit: state 143, unique (type flags 2|8), boss
+// (monstats flags +0x3c, boss and prime evil) and switchai (monstats flags +0x3e). The fifth argument gates only the
+// switchai test. For a Revive target, an elite drops the unique check, and a superunique also drops the switchai check
+// (BRODIABLO/Diablo#1116: Lord De Seis, doomknight3, has no switchai). The boss check always stays, so act bosses and the
+// boss-flagged superuniques (Griswold, Radament, The Summoner, Nihlathak) are still refused.
+struct SwitchAiChecks {
+	bool unique = true;
+	bool switchAi = true;
+};
+
+constexpr auto ReviveSwitchAiChecks(bool elite, bool superUnique) noexcept -> SwitchAiChecks {
+	return {!elite, !(elite && superUnique)};
+}
 // monstats2 flag bytes (+4, +5): corpsesel is 0x80 of the first (flags bit 7); in the second, isatt is 0x01 (bit 8)
 // and revive 0x02 (bit 9, what curses.cpp's StateRefused tests)
 inline constexpr uint8_t CorpseSelBit = 0x80, ReviveBit = 0x02;
@@ -122,5 +140,15 @@ void TrackRevive(void* monster, void* owner) noexcept;
 // The monster a join is raising as a revive on this thread, or null: PD2R's Revive do targets it and the server
 // validator admits it, though it is alive.
 auto RestoringRevive() noexcept -> void*;
+
+// --- Elite revives that come back (BRODIABLO/Diablo#1116) ---
+// Game thread. ReadElite fills `out` with an elite monster's type flags, name seed, superunique row, umods and, with
+// Aura Enchanted, the aura it runs (its right skill and level); false (and `out` cleared) for a non-elite or when the
+// part is off. MakeElite gives a freshly spawned monster that identity before Revive's do raises it: the fields are
+// written, D2R's umod inits run for every umod but Aura Enchanted (whose init would pick an aura), and the kept aura is
+// added and started as its right skill, so SrvDoRevive's CaptureAura / RestoreAura keep it through the revive. False when
+// the part is off or the aura did not become the right skill.
+auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool;
+auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool;
 
 }  // namespace pd2rx::revive

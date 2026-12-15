@@ -80,7 +80,7 @@ verify = "Covered by the revive-persist entry's check."
 id = "revive-persist-rules"
 kind = "file"
 file = "plugin/core-rules/skill/revive_persist.h"
-contains = ["namespace pd2rx::revive::persist {", "inline constexpr char Header[] = \"pd2rx-revives 1\";", "constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {"]
+contains = ["namespace pd2rx::revive::persist {", "inline constexpr char Header[] = \"pd2rx-revives 2\";", "constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {"]
 why = "The pure rules of keeping a character's revives at leave and raising them on the next join: the per-character record format (a damaged record is ignored), the character-name guard and the pet-cap restore count."
 verify = "revive_persist_check builds and passes."
 
@@ -91,3 +91,67 @@ file = "plugin/tests/revive_persist_check.cpp"
 contains = ["#include \"skill/revive_persist.h\"", "a damaged line after good ones", "revives already out count against the cap"]
 why = "Host check of the keep/restore rules."
 verify = "revive_persist_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "revive-elite-keep-record"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.h"
+contains = ["struct Elite {", "inline constexpr char HeaderV1[] = \"pd2rx-revives 1\";", "inline auto ReadElite(const char*& at, const char* end, Elite* elite) noexcept -> bool {"]
+why = "BRODIABLO/Diablo#1116: the revive record (version 2) keeps an elite revive's type flags, name seed, superunique row, umod list and Aura Enchanted aura (skill and level) as an optional part of its line; version 1 records still load and a damaged elite part damages the record."
+verify = "revive_persist_check builds and passes (elite round-trip, version 1 load, damaged elite parts)."
+
+[[change]]
+id = "revive-elite-keep-overhaul"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool {", "auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {", "auto SetUpKeep(const D2RL::PluginContext* context) noexcept -> bool {"]
+why = "BRODIABLO/Diablo#1116: reads an elite revive's identity and gives it back to the monster a join raises: monster data fields written, D2R's umod applier (0x49e860) runs every kept umod but Aura Enchanted and the last umod 21 (killself, which the raising Revive appends again), and the kept aura is added (0x33efb0) and started (0x438a70) as the right skill so the overhaul's CaptureAura / RestoreAura keep it through the revive. Nothing is rerolled."
+verify = "Core-rules logs 'elite keep on'; after Save and Exit with an Aura Enchanted elite revive, 'revive persist: kept elite revive ...' and, on rejoin, a matching 'revive persist: restored elite revive ...' line."
+
+[[change]]
+id = "revive-elite-keep-header"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.h"
+contains = ["#include \"revive_persist.h\"", "auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool;"]
+why = "BRODIABLO/Diablo#1116: declares the elite read and remake the revive record uses."
+verify = "Covered by the revive-elite-keep-overhaul entry's check."
+
+[[change]]
+id = "revive-elite-keep-persist"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.cpp"
+contains = ["pd2rx::revive::ReadElite(unit, &slot->elite);", "pd2rx::revive::MakeElite(monster, kept[i].elite)", "LogElite(\"restored\", kept[i].classId, back);"]
+why = "BRODIABLO/Diablo#1116: an elite revive's identity is read when first tracked, written with its record line at leave, given back before the do on join, and read back from the raised revive for the restored log line."
+verify = "Covered by the revive-elite-keep-overhaul entry's check."
+
+[[change]]
+id = "revive-elite-keep-check"
+kind = "file"
+file = "plugin/tests/revive_persist_check.cpp"
+contains = ["an elite record is written with its elite part", "a version 1 record still loads"]
+why = "BRODIABLO/Diablo#1116: host check of the elite record."
+verify = "revive_persist_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "revive-superunique-switchai"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["const rv::SwitchAiChecks checks = rv::ReviveSwitchAiChecks(true, g_typeFlag(corpse, rv::SuperUniqueFlag));", "return g_switchAi(corpse, true, checks.unique, true, checks.switchAi);", "const bool result = g_clientSwitchAi(monster, state143, unique && checks.unique, boss, switchAi && checks.switchAi);"]
+why = "BRODIABLO/Diablo#1116: superuniques are revivable whatever their monstats switchai. D2R's switch-AI test (0x34c730) refuses a class with an empty switchai through its fifth argument only; for a superunique corpse (type flag 2) the server elite gate and the client selector's call pass it as off. The boss check stays on, so act bosses and the boss-flagged superuniques (Griswold, Radament, The Summoner, Nihlathak) stay refused, and monstats2 corpsesel and revive still apply (The Smith, The Feature Creep and the Ancients have neither). Newly revivable: Lord De Seis (doomknight3) and Baal Subject 5 (baalminion1)."
+verify = "Spawn Lord De Seis (cheat monster super:37), kill him and cast Revive on his corpse: 'revive overhaul: elite corpse admitted classId=...' and he fights as a revive."
+
+[[change]]
+id = "revive-superunique-switchai-header"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.h"
+contains = ["inline constexpr uint16_t SuperUniqueFlag = 0x0002;", "constexpr auto ReviveSwitchAiChecks(bool elite, bool superUnique) noexcept -> SwitchAiChecks {"]
+why = "BRODIABLO/Diablo#1116: the pure rule for which switch-AI checks a Revive target keeps (elite: no unique check; superunique: no switchai check either)."
+verify = "revive_overhaul_check builds and passes."
+
+[[change]]
+id = "revive-superunique-switchai-check"
+kind = "file"
+file = "plugin/tests/revive_overhaul_check.cpp"
+contains = ["a superunique also drops the switchai check (Lord De Seis)"]
+why = "BRODIABLO/Diablo#1116: host check of the superunique switch-AI rule."
+verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
