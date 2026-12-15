@@ -1,6 +1,6 @@
 # Maintainer build, import and release
 
-Moved out of `CONTRIBUTING.md` (#2526; the pin note is condensed): these steps need the owner's PD2 install, self-hosted runner, tokens or launcher feed. Contributors do not need them; see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Moved out of `CONTRIBUTING.md` (#2526; the pin note is condensed): these steps need the owner's PD2 install, self-hosted runner or tokens. Contributors do not need them; see [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Toolkit pin
 
@@ -40,7 +40,7 @@ sibling `..\realesrgan-ncnn-vulkan` or named by `REALESRGAN`, and numpy and Pill
 
 ## Release PR
 
-A release starts as a PR that only prepares it (#2447). Nothing in it tags, publishes or writes the launcher feed.
+A release starts as a PR that only prepares it (#2447). Nothing in it tags or publishes.
 
 ```bash
 python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--no-packs] --dry-run   # the plan only
@@ -87,7 +87,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 
 ```bash
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
-python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
+python tools/release_precheck.py   # retired converter output (no --config: its launcher gate needs catalog.feed_repo, which pd2rX leaves empty)
 # --game: D2RLoader.exe there must be [d2rloader] version, its bytes are pinned in the manifest (#3119)
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
 python <toolkit>/release/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
@@ -169,7 +169,7 @@ a step starts. See [fork validation](../agents/fork-validation.md) for the hook 
 [CI tiers](../agents/ci-tiers.md) for the remaining self-hosted consumers.
 
 
-The release workflow also updates the shared launcher feed (synpoox/resurrected-launcher, release `catalog`): add the repository secret `LAUNCHER_FEED_TOKEN` (Settings > Secrets and variables > Actions > Secrets), a fine-grained token with Contents: read and write on this repository and on synpoox/resurrected-launcher. The release job uses it for both the release and the feed; if the feed step fails, the release is already public: rerun `github_release.py <version> --feed <dist>` (toolkit `docs/release.md`, Shared catalog feed).
+pd2rX publishes only to its own Releases (BRODIABLO/pd2rX), never into PD2R's shared launcher feed (synpoox/resurrected-launcher, release `catalog`): `release.toml` sets no `catalog.feed_url`, so the toolkit puts `feed.json` on the release itself, and the `publish` job uses this repository's own `github.token`, which cannot write any other repository. No feed token or secret is needed.
 
 `D2R_GAME_EXTRA_EXE`: a D2R.exe of the other supported build (3.4 if D2R_GAME is 3.3); the launcher manifest lists both (#1796). The release builds the 2.5D maps against whichever of the two is 3.4, because the shared cache is keyed on 3.4 (#2503).
 
@@ -188,9 +188,9 @@ default branch, so `next` as default cannot release) its `detect` job (GitHub-ho
   workflow reaches `main`, automatic release detection there still reads `table-diff` and `unit`.
 
 Then it calls `release.yml` on that exact commit (`github.sha` of the push): build, package and validate, and only if
-all pass the `publish` job tags, releases (draft, verify, public) and merges the launcher feed last. `publish` runs in
+all pass the `publish` job tags, releases (draft, verify, public). `publish` runs in
 the `release` environment and runs only for a manual dispatch or a call from `release-auto.yml` on `main`; `build`
-never sees `LAUNCHER_FEED_TOKEN`. `publish` refuses an existing tag again on its own (only a 404 counts as no tag).
+has only a read token. `publish` refuses an existing tag again on its own (only a 404 counts as no tag).
 Both workflows share the `release` concurrency group, so one release runs at a time. GitHub keeps only the newest
 *pending* run per group: if two promotions land while a release runs, the older pending one is cancelled. Promotions
 are owner-merged one at a time, so this should not happen; if it does, publish the cancelled version by hand.
@@ -204,14 +204,13 @@ but never publish; `1`, publish. **Off:** delete the variable (or set it to `dry
 
 1. Create the `release` environment before this workflow first runs (a job naming a missing environment makes an
    unprotected one): deployment branches "Selected branches and tags", branch `main`, no tag pattern; required reviewer
-   the owner, with "prevent self-review" off (one account runs and approves). Copy `LAUNCHER_FEED_TOKEN` into it.
+   the owner, with "prevent self-review" off (one account runs and approves). It needs no secret.
 2. Dispatch `release` by hand from `main` with `dry_run` on: build and package pass, `publish` is skipped. Dispatch it
    from `next`: `build` is skipped.
 3. Set `PD2R_AUTO_PUBLISH=dry-run`; on the next promotion merge the run detects the version and builds, `publish` is
    skipped. A squash merge into `main` (before the `main release` ruleset) shows `detect` green with "nothing to publish".
-4. Set `PD2R_AUTO_PUBLISH=1` for the first real promotion (#2450), then delete the repo-level secret per the cutover plan.
+4. Set `PD2R_AUTO_PUBLISH=1` for the first real promotion (#2450).
 
 **Retry and partial publication.** Nothing is tagged before `build` passes, so a failed build or validation is rerun
 with "Re-run all jobs". A failed `publish` before the release is public leaves a draft and no tag: "Re-run failed jobs"
-reuses the draft. Once public, the tag exists and every rerun refuses it; if only the feed merge failed, run
-`github_release.py <version> --feed <dist>` (Release, above). Never rerun with a bumped version to get past a refused tag.
+reuses the draft. Once public, the tag exists and every rerun refuses it. Never rerun with a bumped version to get past a refused tag.

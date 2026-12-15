@@ -2,14 +2,14 @@ name: release
 # The full build and the release 7z (issue #109). Runs only on the owner's self-hosted runner: it needs a D2R install,
 # which never goes to GitHub (ADR 0007). Run it by hand (Actions > release > Run
 # workflow). A green build publishes a GitHub release v<mod.json version>, marked Latest so the repo page shows it, with
-# the 7z, release-manifest.json and SHA256SUMS (the toolkit's github_release.py --assets), which then merges it into the shared launcher feed, and keeps them as a workflow artifact too. The publish step needs the LAUNCHER_FEED_TOKEN secret. Runner setup: docs/process/maintainer-release.md.
+# the 7z, release-manifest.json and SHA256SUMS (the toolkit's github_release.py --assets) and feed.json, on BRODIABLO/pd2rX only, and keeps them as a workflow artifact too. It never writes PD2R's shared launcher feed: release.toml sets no catalog.feed_url, and the publish token is this repo's own. Runner setup: docs/process/maintainer-release.md.
 # With packs (release.toml [packs], schema 4, #2427) the release carries only the content-addressed packs that changed
 # (pack-<content_id>.7z) and reuses the others by URL from the earlier releases that published them: never delete one.
 # Two jobs, as the toolkit's template: "build" has a read-only token; only "publish" (needs build) may write.
 # Runs only from refs/heads/main (pinned by name, not the default branch, so the flip to next cannot release from next):
 # by hand (workflow_dispatch, the recovery path) or called by release-auto.yml on a promotion merge into main (#2448).
-# dry_run (the default by hand) builds, packages and validates, then skips the publish job: no tag, release or feed.
-# publish runs in the release environment (main only, owner reviewer, LAUNCHER_FEED_TOKEN): create it before the first
+# dry_run (the default by hand) builds, packages and validates, then skips the publish job: no tag or release.
+# publish runs in the release environment (main only, owner reviewer): create it before the first
 # run, or GitHub makes an unprotected one (docs/process/maintainer-release.md, Automatic publication).
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ on:
         type: boolean
         default: true
       dry_run:
-        description: "Build, package and validate only: no tag, GitHub release or launcher feed"
+        description: "Build, package and validate only: no tag or GitHub release"
         type: boolean
         default: true
   workflow_call:
@@ -110,7 +110,8 @@ jobs:
           } else {
             if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
             py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
-            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
+            # no --config: its launcher-version gate reads catalog.feed_repo, which pd2rX leaves empty (no shared feed)
+            py -3 tools/release_precheck.py; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output)" }
             # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
             $last = gh release view -R $env:GITHUB_REPOSITORY --json tagName -q .tagName; if ($LASTEXITCODE -or -not $last) { throw "no latest release of $env:GITHUB_REPOSITORY" }
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE" --previous-manifest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$last/release-manifest.json"
@@ -153,10 +154,9 @@ jobs:
     permissions:
       contents: write
     env:
-      # --assets also merges into the shared feed in synpoox/resurrected-launcher once the release is public, so one token
-      # covers both repos: a fine-grained PAT, Contents read/write on this repo and on resurrected-launcher.
-      # If the feed merge fails after the release is public, rerun: github_release.py <v> --feed <dist>
-      GH_TOKEN: ${{ secrets.LAUNCHER_FEED_TOKEN }}
+      # This repo's own token (contents: write above): it cannot write any other repository, so no release can reach
+      # PD2R's shared launcher feed (synpoox/resurrected-launcher) even if release.toml sets catalog.feed_url again.
+      GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.build.outputs.version }}
       PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
     steps:
@@ -177,7 +177,6 @@ jobs:
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           $v = $env:VERSION
-          if (-not $env:GH_TOKEN) { throw "set the LAUNCHER_FEED_TOKEN secret (contents: write on this repo and on synpoox/resurrected-launcher)" }
           # the tag must be new: gh would attach a release to an existing bare tag, maybe on another commit
           # Windows PowerShell 5.1 ends the step on a native command's stderr under 'Stop', and a new tag answers "Not Found"
           $ErrorActionPreference = 'Continue'
@@ -190,9 +189,9 @@ jobs:
           $sums = Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1
           if (-not $sums) { throw "no SHA256SUMS in the build artifact" }
           $d = $sums.DirectoryName
-          # draft, upload the new packs (with packs) + the complete 7z + release-manifest.json + SHA256SUMS, verify, then public and Latest (the shared feed is not a release asset).
+          # draft, upload the new packs (with packs) + the complete 7z + release-manifest.json + feed.json + SHA256SUMS, verify, then public and Latest.
           # Packs: every reused pack is checked on its earlier release before anything is uploaded, the new ones after; only then
-          # is the release made public, and only once it is public does the feed point at it (packs first, feed last).
+          # is the release made public, which moves releases/latest/download/feed.json to it (packs first, feed last).
           # Packs on: the toolkit runs the launcher's validate-release once on the whole set (new packs, the complete 7z,
           # --reused for the rest) before the upload and again on what it downloads back; the build job checked the same set
           # before the artifact upload. Packs off: as before #2427, no launcher validator on the runner.
@@ -203,4 +202,4 @@ jobs:
           } else {
             py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA --skip-launcher-validation
           }
-          if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run leaves a draft or, after public, an unmerged feed: see the GH_TOKEN comment)" }
+          if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run before public leaves a draft: rerun failed jobs)" }

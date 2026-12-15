@@ -41,7 +41,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("environment: release", publish)
         # only publish reads a secret; build has a read-only token
         self.assertEqual(self.release.count("secrets."), publish.count("secrets."))
-        self.assertIn("secrets.LAUNCHER_FEED_TOKEN", publish)
+        # pd2rX: publish uses this repo's own token, never a feed token for PD2R's shared launcher feed
+        self.assertIn("GH_TOKEN: ${{ github.token }}", publish)
+        self.assertNotIn("LAUNCHER_FEED_TOKEN", self.release)
         self.assertIn("contents: read", job(self.release, "build"))
         self.assertIn("permissions:\n  contents: read\n", self.release)
 
