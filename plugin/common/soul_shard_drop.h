@@ -1,10 +1,10 @@
-// core-events: which Soul Shard gate a Hell monster death rolls (BRODIABLO/Diablo#914, parent #300's P1 odds), with no
-// engine types so it builds on the host. One category per kill, resolved in this order: an Act boss by its monstats class,
+// core-events: which Soul Shard gate a Hell monster death rolls (BRODIABLO/Diablo#914 and #915, parent #300's P1 odds), with
+// no engine types so it builds on the host. One category per kill, resolved in this order: an Act boss by its monstats class,
 // then the minion flag (a unique's minion rolls the regular rate), then superunique, champion, random unique, and the
-// ordinary monster last. Hell campaign levels only: Normal and Nightmare, the native map levels (#915) and the uber
-// fights (#916) have no shard here. A Desecrated Zone is D2R's Terror Zone (InTerrorZone). The gate names are the
-// treasureclassex rows pd2rx/tools/soul_drops.py writes ("tables"); #915 and #916 add categories to Category, never
-// reorder what is here.
+// ordinary monster last. Hell campaign levels only: Normal and Nightmare and the uber fights (#916) have no shard here. A
+// Desecrated Zone is D2R's Terror Zone (InTerrorZone). The native map levels of tier 1-4 (#915) have their own categories
+// (ClassifyMap, Encounters) and a completion roll. The gate names are the treasureclassex rows pd2rx/tools/soul_drops.py
+// writes ("tables"); #916 adds categories to Category, never reorder what is here.
 #pragma once
 
 #include <cstdint>
@@ -31,6 +31,13 @@ enum class Category : uint8_t {
 	Mephisto,
 	Diablo,
 	Baal,
+	// A native map level of tier 1-4 (#915); the tier picks the ordinary and completion gate
+	MapOrdinary,
+	MapChampion,
+	MapRandomUnique,
+	MapSuperunique,
+	MapMiniboss,
+	MapCompletion,
 	Count
 };
 inline constexpr int CategoryCount = static_cast<int>(Category::Count);
@@ -46,6 +53,12 @@ constexpr const char* CategoryName(Category category) noexcept {
 	case Category::Mephisto: return "Mephisto";
 	case Category::Diablo: return "Diablo";
 	case Category::Baal: return "Baal";
+	case Category::MapOrdinary: return "map ordinary";
+	case Category::MapChampion: return "map champion";
+	case Category::MapRandomUnique: return "map random unique";
+	case Category::MapSuperunique: return "map superunique";
+	case Category::MapMiniboss: return "map miniboss";
+	case Category::MapCompletion: return "map completion";
 	default: return "none";
 	}
 }
@@ -86,10 +99,133 @@ constexpr auto Classify(uint32_t difficulty, bool campaign, int32_t monClass, ui
 	return Category::Ordinary;
 }
 
-// The gate treasure class of a category outside or inside a Desecrated Zone. Every gate is Picks 1, NoDrop 16 and one
-// payload entry of weight 16; its payload rows carry the odds (pd2rx/docs/soul-drops.md).
-constexpr auto GateName(Category category, bool desecrated) noexcept -> const char* {
+// --- Native maps T1-T4 (#915) ---------------------------------------------------------------------------------------------
+
+inline constexpr int32_t FirstTier = 1, LastTier = 4;  // #300 sets no odds for T5 (and level 220 has no tier)
+
+// The three Tier 4 entrance bosses (monstats willowispboss, RadamentBoss, SharpToothBoss; native_dungeon.cpp's Dungeons):
+// the map minibosses. The other minibosses #300's doc names (Zhar's, the Warlord's, Imperial, Ureh) stand in Tier 5 maps.
+constexpr auto IsMiniboss(int32_t monClass) noexcept -> bool {
+	return monClass == 760 || monClass == 1121 || monClass == 1122;
+}
+
+// The monstats rows whose death completes a T1-T4 map level: its swapped boss (native_area.h Swaps), or the class its preset
+// names itself on levels 208 and 209. River of Blood needs both. A Tier 4 map completes on its second level; the entrance
+// boss is a miniboss and does not complete it. pd2rx/tests/test_soul_drops.py reads each row's name back from monstats.
+struct Encounter {
+	int16_t level;
+	int16_t boss[2];  // 0: none
+};
+inline constexpr Encounter Encounters[] = {
+	{171, {1043, 0}},   // lernaeanhydra2
+	{172, {900, 0}},    // SiegeBoss
+	{173, {901, 0}},    // SewerBoss
+	{174, {817, 0}},    // ArcaneBoss
+	{175, {767, 0}},    // unravelerboss
+	{176, {772, 770}},  // baalminionboss and griswoldmap
+	{177, {763, 0}},    // megademonboss
+	{178, {878, 0}},    // IceBoss
+	{179, {981, 0}},    // MarketBoss
+	{180, {896, 0}},    // torajanBoss
+	{181, {826, 0}},    // BastionBoss
+	{182, {899, 0}},    // ThroneBoss
+	{183, {887, 0}},    // TombBoss
+	{184, {843, 0}},    // CowBoss
+	{185, {910, 0}},    // act2hireTraitorBoss
+	{186, {911, 0}},    // archerBoss
+	{187, {932, 0}},    // spiderboss
+	{188, {980, 0}},    // CanyonBoss
+	{190, {764, 0}},    // fingermageboss (Realm of Terror's second level)
+	{191, {1014, 0}},   // doomknight3LibraryBoss
+	{192, {1013, 0}},   // westmarchMapBoss
+	{193, {1015, 0}},   // leoricMapBoss
+	{195, {1017, 0}},   // siegebeastMapBoss (Sanctuary of Sin's second level)
+	{196, {1042, 0}},   // AshenBoss
+	{207, {1120, 0}},   // KanemithBoss (Steppes of Daken-Shar's second level)
+	{208, {1139, 0}},   // SkovosBoss (its preset names the class: no swap)
+	{209, {1138, 0}},   // DemonRoadBoss (likewise)
+	{211, {1166, 0}},   // TortureHallsBoss
+	{219, {1209, 0}},   // KyovoshadBoss
+	{221, {1259, 0}},   // PoisonedWellBoss
+	{222, {1257, 0}},   // DarkTempleBoss
+	{223, {1260, 0}},   // DescentBoss
+};
+
+inline constexpr int32_t Consumed = 0x80;  // the encounter's progress bit: its completion roll has been taken
+
+// The bit of `monClass` among the level's required bosses (0 or 1), -1 when it is none
+constexpr auto RequiredBit(int32_t level, int32_t monClass) noexcept -> int {
+	for (const Encounter& e : Encounters) {
+		if (e.level == level) {
+			return e.boss[0] == monClass ? 0 : (e.boss[1] != 0 && e.boss[1] == monClass ? 1 : -1);
+		}
+	}
+	return -1;
+}
+
+// The bits every required boss of the level sets, 0 when it has no encounter
+constexpr auto RequiredMask(int32_t level) noexcept -> int32_t {
+	for (const Encounter& e : Encounters) {
+		if (e.level == level) {
+			return e.boss[1] != 0 ? 3 : 1;
+		}
+	}
+	return 0;
+}
+
+// Records a required boss's death in the level's progress and says whether it completes the encounter. True at most once per
+// progress value: the last required boss to die takes it, in either order, and the guard bit is set before the roll whether
+// it hits or misses, so a repeat death or a second copy of the boss (the extra boss slot) never rolls it again.
+constexpr auto Advance(int32_t& progress, int bit, int32_t required) noexcept -> bool {
+	if (bit < 0 || required == 0 || (progress & Consumed) != 0) {
+		return false;
+	}
+	progress |= 1 << bit;
+	if ((progress & required) != required) {
+		return false;
+	}
+	progress |= Consumed;
+	return true;
+}
+
+// The category of a death in a T1-T4 native map level, before the completion step: a miniboss class first, then the minion
+// flag (a unique's minion rolls the regular rate), superunique, champion, random unique and the ordinary monster.
+constexpr auto ClassifyMap(int32_t tier, int32_t monClass, uint8_t typeFlags) noexcept -> Category {
+	if (tier < FirstTier || tier > LastTier) {
+		return Category::None;
+	}
+	if (IsMiniboss(monClass)) {
+		return Category::MapMiniboss;
+	}
+	if ((typeFlags & TypeMinion) != 0) {
+		return Category::MapOrdinary;
+	}
+	if ((typeFlags & TypeSuperUnique) != 0) {
+		return Category::MapSuperunique;
+	}
+	if ((typeFlags & TypeChampion) != 0) {
+		return Category::MapChampion;
+	}
+	if ((typeFlags & TypeUnique) != 0) {
+		return Category::MapRandomUnique;
+	}
+	return Category::MapOrdinary;
+}
+
+// The gate treasure class of a category outside or inside a Desecrated Zone. The tier picks a map's ordinary and completion
+// gate; the other map gates share their rate across tiers. Every gate is Picks 1, NoDrop 16 and one payload entry of
+// weight 16; its payload rows carry the odds (pd2rx/docs/soul-drops.md).
+constexpr auto GateName(Category category, bool desecrated, int32_t tier = FirstTier) noexcept -> const char* {
+	const bool tiered = tier >= FirstTier && tier <= LastTier;
 	switch (category) {
+	case Category::MapOrdinary:
+		return !tiered ? nullptr : tier == 1 ? "Soul Gate MapT1" : tier == 2 ? "Soul Gate MapT2" : tier == 3 ? "Soul Gate MapT3" : "Soul Gate MapT4";
+	case Category::MapCompletion:
+		return !tiered ? nullptr : tier == 1 ? "Soul Gate DoneT1" : tier == 2 ? "Soul Gate DoneT2" : tier == 3 ? "Soul Gate DoneT3" : "Soul Gate DoneT4";
+	case Category::MapChampion: return "Soul Gate MapChampion";
+	case Category::MapRandomUnique: return "Soul Gate MapUnique";
+	case Category::MapSuperunique: return "Soul Gate MapSuper";
+	case Category::MapMiniboss: return "Soul Gate MapMini";
 	case Category::Ordinary: return desecrated ? "Soul Gate OrdinaryD" : "Soul Gate Ordinary";
 	case Category::Champion: return "Soul Gate Champion";
 	case Category::RandomUnique: return "Soul Gate Unique";

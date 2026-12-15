@@ -70,7 +70,7 @@ class SoulShardOdds(unittest.TestCase):
 
 
 class CommittedHellGates(unittest.TestCase):
-    """BRODIABLO/Diablo#914: the rows in files/data and the plugin header that names them."""
+    """BRODIABLO/Diablo#914 and #915: the rows in files/data and the plugin header that names them."""
 
     HEADER = lab.ROOT / "plugin" / "common" / "soul_shard_drop.h"
 
@@ -86,7 +86,7 @@ class CommittedHellGates(unittest.TestCase):
             self.assertIn(line, lines)
 
     def test_every_gate_hits_its_p1_target_and_scales_like_native_nodrop(self):
-        for key, source in lab.HELL_GATES.items():
+        for key, source in lab.COMMITTED_GATES.items():
             target = lab.TARGETS[source]
             gate = f"Soul Gate {key}"
             self.assertEqual((self.rows[gate].picks, self.rows[gate].no_drop), (1, 16))
@@ -100,7 +100,7 @@ class CommittedHellGates(unittest.TestCase):
                 self.assertLessEqual(sum(w for _, w in tc.entries), 1000)
 
     def test_nearby_party_and_stat_cap_follow_the_same_gate(self):
-        for key, source in lab.HELL_GATES.items():
+        for key, source in lab.COMMITTED_GATES.items():
             target = lab.TARGETS[source]
             for players, multiplier in zip(lab.PLAYERS, (F(1), F(16, 9), F(2), F(2))):
                 items = lab.distribution(self.rows, f"Soul Gate {key}", lab.exponent(players, players), cap=1)
@@ -115,8 +115,8 @@ class CommittedHellGates(unittest.TestCase):
 
     def test_header_names_every_gate_and_the_act_boss_classes(self):
         text = self.HEADER.read_text(encoding="utf-8")
-        used = set(re.findall(r'"Soul Gate ([A-Za-z]+)"', text))
-        self.assertEqual(used, set(lab.HELL_GATES))
+        used = set(re.findall(r'"Soul Gate ([A-Za-z0-9]+)"', text))
+        self.assertEqual(used, set(lab.COMMITTED_GATES))
         monstats = lab.read_rows(lab.ROOT, "monstats")
         for header_name, mon_id in (("Andariel", "andariel"), ("Duriel", "duriel"), ("Mephisto", "mephisto"),
                                     ("Diablo", "diablo"), ("Baal", "baalcrab")):
@@ -127,6 +127,102 @@ class CommittedHellGates(unittest.TestCase):
         classes = self.rows
         self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate OrdinaryD", 1, cap=1)), F(3, 1000000))
         self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate Ordinary", 1, cap=1)), F(1, 500000))
+
+
+class MapGates(unittest.TestCase):
+    """BRODIABLO/Diablo#915: the T1-T4 map categories, their completion encounters and the shared classes."""
+
+    HEADER = (lab.ROOT / "plugin" / "common" / "soul_shard_drop.h").read_text(encoding="utf-8")
+    AREA = (lab.ROOT / "plugin" / "core-events" / "maps" / "native_area.h").read_text(encoding="utf-8")
+    OPEN = (lab.ROOT / "plugin" / "core-events" / "maps" / "native_open.h").read_text(encoding="utf-8")
+    DUNGEON = (lab.ROOT / "plugin" / "core-events" / "maps" / "native_dungeon.cpp").read_text(encoding="utf-8")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = lab.load_tcs(lab.ROOT)
+        # monstats rows count without the Expansion divider, as the game does (native_area.h)
+        cls.names = [row["Id"] for row in lab.read_rows(lab.ROOT, "monstats") if row["Id"] != "Expansion"]
+        block = cls.OPEN[cls.OPEN.index("Tiers[] = {"):]
+        block = block[:block.index("};")]
+        cls.tiers = [int(n) for line in block.splitlines()[1:] for n in re.findall(r"(?<![\w/])\d(?=,)", line.split("//")[0])]
+        cls.encounters = {int(m[1]): [int(m[2]), int(m[3])] for m in re.finditer(
+            r"\{(\d+), \{(\d+), (\d+)\}\},\s+//", cls.HEADER[cls.HEADER.index("Encounters[] = {"):])}
+        cls.comments = dict(re.findall(r"\{(\d+), \{\d+, \d+\}\},\s+// (\w+)", cls.HEADER))
+
+    def tier(self, level):
+        return self.tiers[level - 171]
+
+    def test_every_map_target_is_a_committed_gate_at_its_tier(self):
+        for tier in (1, 2, 3, 4):
+            self.assertEqual(lab.MAP_GATES[f"MapT{tier}"], f"Ordinary T{tier}")
+            self.assertEqual(lab.MAP_GATES[f"DoneT{tier}"], f"T{tier} completion")
+        self.assertEqual(len(self.tiers), 53)
+        self.assertEqual(lab.TARGETS["Ordinary T1"], F(1, 250000))
+        self.assertEqual(lab.TARGETS["T4 completion"], F(1, 20))
+        for gate, target in (("MapChampion", F(1, 25000)), ("MapUnique", F(1, 5000)), ("MapSuper", F(1, 1000)),
+                             ("MapMini", F(1, 200))):
+            items = lab.distribution(self.rows, f"Soul Gate {gate}", 1, cap=1)
+            self.assertEqual(lab.shard_probability(items), target)
+
+    def test_each_encounter_boss_is_the_named_monster(self):
+        self.assertTrue(self.encounters)
+        for level, bosses in self.encounters.items():
+            self.assertEqual(self.names[bosses[0]], self.comments[str(level)], level)
+        self.assertEqual({self.names[b] for b in self.encounters[176]}, {"baalminionboss", "griswoldmap"})
+
+    def test_the_encounters_are_the_tier_one_to_four_final_levels(self):
+        tiered = {171 + i for i, tier in enumerate(self.tiers) if 1 <= tier <= 4}
+        # the three Tier 4 entrance levels hold a miniboss; their second level holds the final
+        self.assertEqual(tiered - set(self.encounters), {189, 194, 206})
+        self.assertEqual(set(self.encounters) - tiered, set())
+
+    def test_the_encounter_bosses_are_the_swapped_bosses_of_native_area(self):
+        swaps = {}
+        for m in re.finditer(r"\{(\d+), Placeholder[ABC], (\d+)\},", self.AREA):
+            swaps.setdefault(int(m[1]), set()).add(int(m[2]))
+        for level, bosses in self.encounters.items():
+            expected = {b for b in bosses if b}
+            if level in (208, 209):
+                self.assertNotIn(level, swaps, "the preset names the class: no swap")
+                self.assertEqual(self.names[next(iter(expected))], {208: "SkovosBoss", 209: "DemonRoadBoss"}[level])
+            else:
+                self.assertEqual(swaps[level], expected, level)
+
+    def test_the_miniboss_classes_are_the_native_dungeon_bosses(self):
+        dungeon = {int(m[1]): int(m[2]) for m in re.finditer(r"\{(\d+), (\d+), \d+, \d+\},", self.DUNGEON)}
+        header = {int(n) for n in re.findall(r"monClass == (\d+)", self.HEADER)}
+        self.assertEqual(header, set(dungeon.values()))
+        self.assertEqual({self.names[c] for c in header}, {"willowispboss", "RadamentBoss", "SharpToothBoss"})
+        for level in dungeon:
+            self.assertEqual(self.tier(level), 4)
+
+    def test_no_map_level_lists_a_campaign_act_boss_and_the_map_copies_are_other_classes(self):
+        campaign = {"andariel", "duriel", "mephisto", "diablo", "baalcrab"}
+        copies = {name + "Map" for name in campaign}
+        monsters = {row["Id"] for row in lab.read_rows(lab.ROOT, "monstats")}
+        self.assertTrue(copies <= monsters)
+        classes = {name: self.names.index(name) for name in campaign | copies}
+        self.assertEqual(len(set(classes.values())), 10)
+        for row in lab.read_rows(lab.ROOT, "levels"):
+            if row["Id"].isdigit() and 171 <= int(row["Id"]) <= 223:
+                listed = {value for key, value in row.items() if key.startswith(("mon", "nmon", "umon"))}
+                self.assertFalse(listed & (campaign | copies), row["Id"])
+        for level, bosses in self.encounters.items():
+            self.assertFalse({self.names[b] for b in bosses if b} & (campaign | copies), level)
+
+    def test_expected_shards_per_clear_rise_with_tier_and_players(self):
+        population = lab.CLEAR_DEFAULTS
+        for nearby in (False, True):
+            by_tier = [[lab.expected_shards_per_clear(self.rows, tier, p, nearby, 8, population) for p in lab.PLAYERS]
+                       for tier in (1, 2, 3, 4)]
+            for tier_values in by_tier:
+                self.assertEqual(tier_values, sorted(tier_values))
+            for players in range(4):
+                column = [values[players] for values in by_tier]
+                self.assertEqual(column, sorted(column))
+        # P1: the completion roll plus every kill's own rate
+        t1 = lab.expected_shards_per_clear(self.rows, 1, 1, False, 8, population)
+        self.assertEqual(t1, F(599, 250000) + 25 * F(1, 25000) + 12 * F(1, 5000) + F(1, 1000) + F(1, 50))
 
 
 if __name__ == "__main__":

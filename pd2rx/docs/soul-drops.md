@@ -9,8 +9,46 @@ candidate treasure classes (TCs) in memory. The Soul Shard is item `sfg` (#913).
 champion, random unique, superunique, and the five Act bosses, each with its Desecrated rate): `soul_drops.py tables`
 writes their rows into `treasureclassex.txt` (`Soul Gate <key>`, `Soul Pay <key> <n>`, `Soul Miss`), and
 `plugin/core-events/ubers/soul_shard.cpp` rolls the gate once per eligible kill as the last step of the death listener
-(`plugin/common/soul_shard_drop.h` holds the category order). A Desecrated Zone is D2R's Terror Zone. Native maps, uber
-fights and the other rows below are #915 and #916; they add categories to the same header and `HELL_GATES` list.
+(`plugin/common/soul_shard_drop.h` holds the category order). A Desecrated Zone is D2R's Terror Zone.
+[Issue #915](https://github.com/BRODIABLO/Diablo/issues/915) adds the T1-T4 native maps ([below](#native-maps-t1-t4-915)).
+Uber fights and the other rows below are #916; they add categories to the same header and gate list.
+
+## Native maps T1-T4 (#915)
+
+A native map level is 171-223 (`native_map::IsNativeMapLevel`); its tier is `native_map::NativeMapTier(level)`, so a
+multi-level map takes the tier of the level where the monster dies. Tier 5 maps and the event level 220 have no target in #300
+and roll nothing. Every kill in a tier 1-4 level rolls one category (`ClassifyMap`, then the dispatcher's completion step):
+
+| Category | Gate | Odds (P1) |
+| --- | --- | ---: |
+| Ordinary, and any minion | `Soul Gate MapT1` ... `MapT4` | 1 in 250,000 / 200,000 / 160,000 / 100,000 |
+| Champion | `Soul Gate MapChampion` | 1 in 25,000 |
+| Random unique | `Soul Gate MapUnique` | 1 in 5,000 |
+| Superunique | `Soul Gate MapSuper` | 1 in 1,000 |
+| Map miniboss | `Soul Gate MapMini` | 1 in 200 |
+| Completion | `Soul Gate DoneT1` ... `DoneT4` | 2% / 3% / 4% / 5% |
+
+`soul_drops.py tables` writes the rows; the elite and miniboss gates serve every tier. The miniboss is a Tier 4 entrance
+boss (`willowispboss`, `RadamentBoss`, `SharpToothBoss`, the three `native_dungeon.cpp` bosses): the Zhar, Warlord, Imperial and
+Ureh minibosses of the table above stand in Tier 5 maps, which have no row. A monster takes at most one category: the miniboss
+class first, then the minion flag, superunique, champion, random unique, ordinary.
+
+**One completion roll per encounter.** `Encounters` in `soul_shard_drop.h` lists, per tier 1-4 level, the monstats rows whose
+death completes it: the boss `native_area.h` swaps in, or the class a preset names itself (Skovos 208, Demon Road 209). A Tier 4
+map completes on its second level (`fingermageboss`, `siegebeastMapBoss`, `KanemithBoss`); its entrance boss is the miniboss.
+River of Blood needs both `baalminionboss` and `griswoldmap`. The progress is a per-game counter `'NS'` + level
+(`soul::Advance`): each required boss sets its bit, the last one to die takes the completion gate in place of its own category
+(the 2-5% is not added to a boss's elite roll), and the consumed bit is set before the roll, so a miss, a repeat death, a second
+copy from the extra-boss slot or a second map in the level never rolls it again. `test_soul_drops.py` reads every boss back from
+monstats and from the swap table. The map copies of the Act bosses (`andarielMap` ... `baalcrabMap`, rows 1133-1137) share the
+campaign treasure class names but are other classes: no tier 1-4 level lists them or a campaign boss, the Hell Act boss
+categories match the campaign classes only, and in a map they take a map category like any monster.
+
+**Expected shards per clear.** `soul_drops.py clears` multiplies the exact gate rates (NoDrop scaling at P1, P3, P5 and P8 included)
+by the kills of one clear. The engine fills a region from MonDen, the pack counts and the level shape, so the population is an
+input (`--kills`, `--champions`, `--uniques`, `--supers`; the defaults are 600, 25, 12 and 1). With those defaults one clear is
+worth, at P1, 0.0268 / 0.0374 / 0.0481 / 0.0654 shards in T1 / T2 / T3 / T4, of which the completion is 0.02 / 0.03 / 0.04 / 0.05;
+at P8 0.0504 / 0.0704 / 0.0906 / 0.1231. The completion is most of a clear: an ordinary kill adds 0.0004%-0.001%.
 
 ## One native roll after existing rewards
 
