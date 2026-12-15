@@ -1,0 +1,2161 @@
+# Diablood v2.0 by anwjrzlffj (Nexus mods 305), ported at Vincent's request: bloodier monster deaths and louder death sounds.
+# Corrupt rogues (Blood Raven, Dark Archer/Lancer/Rogue) keep the vanilla death ghost and sounds at Vincent's request.
+
+[[change]]
+id = "diablood-character-enemy-arach1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/arach1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-baalminion1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/baalminion1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-baboon1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/baboon1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-baboon6-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/baboon6/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-batdemon1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/batdemon1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-bighead1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/bighead1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-bloodlord1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/bloodlord1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-blunderbore1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/blunderbore1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-brute2-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/brute2/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-textures-zakarum_priest_fur_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/textures/zakarum_priest_fur_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-textures-zakarum_priest_fur_ktint_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/textures/zakarum_priest_fur_ktint.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-textures-zakarum_priest_fur_nrm_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/textures/zakarum_priest_fur_nrm.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-textures-zakarum_priest_fur_orm_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/textures/zakarum_priest_fur_orm.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1-textures-zakarum_priest_hair_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1/textures/zakarum_priest_hair_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cantor1_json"
+kind = "file"
+file = "files/data/hd/character/enemy/cantor1.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-clawviper1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/clawviper1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-councilmember1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/councilmember1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-cowking-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/cowking/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-darkelder-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/darkelder/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-deathmauler1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/deathmauler1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight1_json"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight1.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight2-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight2/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight2_json"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight2.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight3-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight3/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-doomknight3_json"
+kind = "file"
+file = "files/data/hd/character/enemy/doomknight3.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fallen1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fallen1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fallenshaman1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fallenshaman1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fetish1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fetish1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fetishblow1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fetishblow1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fetishshaman1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fetishshaman1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-fingermage1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/fingermage1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-foulcrow1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/foulcrow1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-goatman1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/goatman1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-griswold-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/griswold/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-hellbovine-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/hellbovine/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-imp1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/imp1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-imp1-textures-imp_ash_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/imp1/textures/imp_ash_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-imp1-textures-imp_ash_orm_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/imp1/textures/imp_ash_orm.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-maggotbaby1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/maggotbaby1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-megademon1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/megademon1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-minion1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/minion1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-mosquito1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/mosquito1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-mummy1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/mummy1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-mummy1_json"
+kind = "file"
+file = "files/data/hd/character/enemy/mummy1.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-overseer1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/overseer1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-pantherwoman1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/pantherwoman1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-putriddefiler1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/putriddefiler1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-quillrat1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/quillrat1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-radament-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/radament/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-regurgitator1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/regurgitator1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-sandleaper1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/sandleaper1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-sandmaggot1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/sandmaggot1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-sandraider1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/sandraider1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-scarab1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/scarab1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-siegebeast1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/siegebeast1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-slinger1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/slinger1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-slinger5-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/slinger5/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-smith-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/smith/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-snowyeti1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/snowyeti1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-succubus1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/succubus1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-succubus1-textures-succubus_skeleton_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/succubus1/textures/succubus_skeleton_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-succubus1-textures-succubusdeath_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/succubus1/textures/succubusdeath_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-succubuswitch1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/succubuswitch1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-succubuswitch1-textures-succubuswitch_death_alb_texture"
+kind = "file"
+file = "files/data/hd/character/enemy/succubuswitch1/textures/succubuswitch_death_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-suicideminion1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/suicideminion1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-tentaclehead1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/tentaclehead1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-unraveler1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/unraveler1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-vampire1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/vampire1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-vilechild1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/vilechild1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-vilemother1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/vilemother1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-vulture1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/vulture1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-zealot1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/zealot1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-character-enemy-zombie1-animation-combined_timelines"
+kind = "file"
+file = "files/data/hd/character/enemy/zombie1/animation/combined.timelines"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baalminion-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baalminion/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baalminion-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baalminion/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baalminion-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baalminion/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baalminion-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baalminion/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baboondemon-monster_baboondemon_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baboondemon/monster_baboondemon_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baboondemon-monster_baboondemon_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baboondemon/monster_baboondemon_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baboondemon-monster_baboondemon_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baboondemon/monster_baboondemon_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baboondemon-monster_baboondemon_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baboondemon/monster_baboondemon_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-baboondemon-monster_baboondemon_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/baboondemon/monster_baboondemon_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bighead-monster_bighead_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bighead/monster_bighead_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bighead-monster_bighead_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bighead/monster_bighead_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bighead-monster_bighead_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bighead/monster_bighead_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bighead-monster_bighead_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bighead/monster_bighead_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bloodlord-monster_bloodlord_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bloodlord/monster_bloodlord_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bloodlord-monster_bloodlord_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bloodlord/monster_bloodlord_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bloodlord-monster_bloodlord_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bloodlord/monster_bloodlord_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-bloodlord-monster_bloodlord_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/bloodlord/monster_bloodlord_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-deathmauler-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/deathmauler/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-deathmauler-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/deathmauler/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-deathmauler-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/deathmauler/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-deathmauler-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/deathmauler/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-fingermage-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/fingermage/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-fingermage-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/fingermage/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-fingermage-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/fingermage/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-fingermage-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/fingermage/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-frogdemon-monster_frogdemon_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/frogdemon/monster_frogdemon_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-frogdemon-monster_frogdemon_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/frogdemon/monster_frogdemon_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-frogdemon-monster_frogdemon_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/frogdemon/monster_frogdemon_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-frogdemon-monster_frogdemon_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/frogdemon/monster_frogdemon_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-frogdemon-monster_frogdemon_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/frogdemon/monster_frogdemon_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-greatermummy-monster_greatermummy_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/greatermummy/monster_greatermummy_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-greatermummy-monster_greatermummy_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/greatermummy/monster_greatermummy_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-greatermummy-monster_greatermummy_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/greatermummy/monster_greatermummy_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-greatermummy-monster_greatermummy_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/greatermummy/monster_greatermummy_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-greatermummy-monster_greatermummy_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/greatermummy/monster_greatermummy_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-hawknest-monster_hawknest_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/hawknest/monster_hawknest_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-hawknest-monster_hawknest_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/hawknest/monster_hawknest_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-hawknest-monster_hawknest_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/hawknest/monster_hawknest_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-imp-monster_imp_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/imp/monster_imp_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-imp-monster_imp_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/imp/monster_imp_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-imp-monster_imp_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/imp/monster_imp_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-imp-monster_imp_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/imp/monster_imp_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-megademon-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/megademon/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-megademon-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/megademon/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-megademon-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/megademon/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-megademon-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/megademon/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-megademon-death5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/megademon/death5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-mosquito-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/mosquito/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-mosquito-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/mosquito/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-mosquito-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/mosquito/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-mosquito-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/mosquito/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-overseer-monster_overseer_death_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/overseer/monster_overseer_death_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pinhead-monster_pinhead_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pinhead/monster_pinhead_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pinhead-monster_pinhead_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pinhead/monster_pinhead_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pinhead-monster_pinhead_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pinhead/monster_pinhead_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pinhead-monster_pinhead_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pinhead/monster_pinhead_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pinhead-monster_pinhead_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pinhead/monster_pinhead_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-putriddefiler-monster_putriddefiler_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/putriddefiler/monster_putriddefiler_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-putriddefiler-monster_putriddefiler_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/putriddefiler/monster_putriddefiler_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-putriddefiler-monster_putriddefiler_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/putriddefiler/monster_putriddefiler_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-putriddefiler-monster_putriddefiler_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/putriddefiler/monster_putriddefiler_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_blowgun_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_blowgun_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_blowgun_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_blowgun_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_blowgun_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_blowgun_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_blowgun_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_blowgun_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_death_7_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_death_7_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_7_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_7_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_gethit_8_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_gethit_8_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_neutral_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_neutral_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_neutral_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_neutral_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_neutral_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_neutral_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_neutral_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_neutral_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmy-monster_pygmy_neutral_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmy/monster_pygmy_neutral_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_death_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_death_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-pygmyshaman-monster_pygmyshaman_gethit_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/pygmyshaman/monster_pygmyshaman_gethit_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-regurgitator-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/regurgitator/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-regurgitator-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/regurgitator/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-regurgitator-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/regurgitator/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-regurgitator-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/regurgitator/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandmaggot-monster_sandmaggot_death_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandmaggot/monster_sandmaggot_death_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandraider-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandraider/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandraider-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandraider/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandraider-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandraider/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandraider-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandraider/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-sandraider-death5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/sandraider/death5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-serpentdemon-monster_serpentdemon_death_6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/serpentdemon/monster_serpentdemon_death_6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-siegebeast-monster_siegebeast_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/siegebeast/monster_siegebeast_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-siegebeast-monster_siegebeast_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/siegebeast/monster_siegebeast_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-siegebeast-monster_siegebeast_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/siegebeast/monster_siegebeast_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-siegebeast-monster_siegebeast_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/siegebeast/monster_siegebeast_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-siegebeast-monster_siegebeast_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/siegebeast/monster_siegebeast_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-succubus-monster_succubus_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/succubus/monster_succubus_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-succubus-monster_succubus_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/succubus/monster_succubus_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-succubus-monster_succubus_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/succubus/monster_succubus_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-succubus-monster_succubus_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/succubus/monster_succubus_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-tentaclehead-monster_tentaclehead_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/tentaclehead/monster_tentaclehead_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-tentaclehead-monster_tentaclehead_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/tentaclehead/monster_tentaclehead_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-tentaclehead-monster_tentaclehead_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/tentaclehead/monster_tentaclehead_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-tentaclehead-monster_tentaclehead_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/tentaclehead/monster_tentaclehead_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-undeadhorror-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/undeadhorror/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-undeadhorror-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/undeadhorror/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-undeadhorror-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/undeadhorror/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-undeadhorror-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/undeadhorror/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vampire-monster_vampire_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vampire/monster_vampire_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vampire-monster_vampire_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vampire/monster_vampire_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vampire-monster_vampire_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vampire/monster_vampire_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vampire-monster_vampire_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vampire/monster_vampire_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vampire-monster_vampire_death_5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vampire/monster_vampire_death_5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-attack1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/attack1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-attack2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/attack2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-attack3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/attack3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-attack4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/attack4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-attack5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/attack5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-death5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/death5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-gethit1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/gethit1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-gethit2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/gethit2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-gethit3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/gethit3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-gethit4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/gethit4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-gethit5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/gethit5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-walk1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/walk1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-walk2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/walk2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-walk3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/walk3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-walk4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/walk4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilechild-walk5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilechild/walk5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-attack1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/attack1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-attack2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/attack2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-attack3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/attack3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-attack4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/attack4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-attack5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/attack5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-birth1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/birth1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-birth2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/birth2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-birth3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/birth3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-birth4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/birth4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-death1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/death1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-death2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/death2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-death3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/death3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-death4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/death4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-gethit6_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/gethit6_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-neutral1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/neutral1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-neutral2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/neutral2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-neutral3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/neutral3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-neutral4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/neutral4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-vilemother-neutral5_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/vilemother/neutral5_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-yeti-monster_yeti_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/yeti/monster_yeti_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-yeti-monster_yeti_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/yeti/monster_yeti_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-yeti-monster_yeti_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/yeti/monster_yeti_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-yeti-monster_yeti_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/yeti/monster_yeti_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumhighpriest-monster_zakarumhighpriest_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumhighpriest/monster_zakarumhighpriest_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumhighpriest-monster_zakarumhighpriest_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumhighpriest/monster_zakarumhighpriest_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumhighpriest-monster_zakarumhighpriest_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumhighpriest/monster_zakarumhighpriest_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumhighpriest-monster_zakarumhighpriest_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumhighpriest/monster_zakarumhighpriest_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumpriest-monster_zakarumpriest_death_1_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumpriest/monster_zakarumpriest_death_1_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumpriest-monster_zakarumpriest_death_2_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumpriest/monster_zakarumpriest_death_2_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumpriest-monster_zakarumpriest_death_3_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumpriest/monster_zakarumpriest_death_3_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-global-sfx-monster-zakarumpriest-monster_zakarumpriest_death_4_hd_flac"
+kind = "file"
+file = "files/data/hd/global/sfx/monster/zakarumpriest/monster_zakarumpriest_death_4_hd.flac"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-missiles-corpse_explode_guts_json"
+kind = "file"
+file = "files/data/hd/missiles/corpse_explode_guts.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-overlays-monster-megademondeath_json"
+kind = "file"
+file = "files/data/hd/overlays/monster/megademondeath.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-overlays-monster-undeadhorrordeath_json"
+kind = "file"
+file = "files/data/hd/overlays/monster/undeadhorrordeath.json"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-meshes-lit_mesh-bonewall-texture_source-bonewall_props_alb_texture"
+kind = "file"
+file = "files/data/hd/vfx/meshes/lit_mesh/bonewall/texture_source/bonewall_props_alb.texture"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-particles-character-enemy-bloodgolem-spawn-vfx_harpy_bloodsplat_particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/character/enemy/bloodgolem/spawn/vfx_harpy_bloodsplat.particles"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-particles-missiles-corpse_explode_guts-vfx_common_bloodsplat_particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_common_bloodsplat.particles"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-particles-missiles-corpse_explode_guts-vfx_corpse_explosion_particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_corpse_explosion.particles"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-particles-missiles-corpse_explode_guts-vfx_extreme_bloodsplat_particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_extreme_bloodsplat.particles"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-vfx-particles-missiles-corpse_explode_guts-vfx_minor_bloodsplat_particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_minor_bloodsplat.particles"
+why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
+verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
+
+[[change]]
+id = "diablood-sound-baalminion_death_hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "baalminion_death_hd1" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-baalminion_death_hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "baalminion_death_hd2" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-baalminion_death_hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "baalminion_death_hd3" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-baalminion_death_hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "baalminion_death_hd4" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-mosquito_death_hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "mosquito_death_hd1" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-mosquito_death_hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "mosquito_death_hd2" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-mosquito_death_hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "mosquito_death_hd3" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-mosquito_death_hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "mosquito_death_hd4" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd1" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd2" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd3" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd4" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd5" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-sandmaggot_death_hd6"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sandmaggot_death_hd6" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-vilechild_death_hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "vilechild_death_hd1" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-vilechild_death_hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "vilechild_death_hd2" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-vilechild_death_hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "vilechild_death_hd3" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-vilechild_death_hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "vilechild_death_hd4" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."
+
+[[change]]
+id = "diablood-sound-vilechild_death_hd5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "vilechild_death_hd5" }
+cells = { "Volume Min" = "200", "Volume Max" = "200" }
+why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
+verify = "Kill the monster; its death sound is louder."

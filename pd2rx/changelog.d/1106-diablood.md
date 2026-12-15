@@ -1,0 +1,1 @@
+- Monster deaths are bloodier, with louder death sounds (Diablood by anwjrzlffj).
