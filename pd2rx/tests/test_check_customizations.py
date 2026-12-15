@@ -256,5 +256,48 @@ class CheckCustomizations(unittest.TestCase):
         self.assertIn("bad.toml: `upstream` belongs in register.toml only", report.fails[0])
 
 
+class ItemStatCostPinWarnings(unittest.TestCase):
+    """An itemstatcost pin needs PD2R's ItemStatCostRows constant and a descpriority below 255 (BRODIABLO/Diablo#995)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name)
+        self.manifest = cc.identities.Manifest(entries=[{"namespace": "itemstatcost", "key": "pd2rx_pin", "id": 2}])
+
+    def tree(self, constant, priority="10"):
+        for path, text in ((cc.EXCEL + "/itemstatcost.txt", f"Stat\t*ID\tdescpriority\r\na\t0\t1\r\nb\t1\t2\r\npd2rx_pin\t2\t{priority}\r\n"),
+                           (cc.ENGINE_HEADER, f"inline constexpr int32_t ItemStatCostRows = {constant};\n")):
+            (self.repo / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.repo / path).write_text(text, encoding="utf-8", newline="")
+
+    def warnings(self):
+        report = cc.Report()
+        cc.check_itemstatcost_pin(self.repo, self.manifest, report)
+        return report.warnings
+
+    def test_constant_moved_with_the_pin_is_quiet(self):
+        self.tree(3)
+        self.assertEqual(self.warnings(), [])
+
+    def test_pin_without_the_constant_change_warns(self):
+        self.tree(2)
+        self.assertIn("ItemStatCostRows is 2", self.warnings()[0])
+        self.assertIn("itemstatcost-rows-constant", self.warnings()[0])
+
+    def test_priority_at_corrupted_warns(self):
+        self.tree(3, priority="255")
+        self.assertIn("descpriority 255", self.warnings()[0])
+
+    def test_no_pin_no_warning(self):
+        self.tree(2)
+        self.manifest = cc.identities.Manifest()
+        self.assertEqual(self.warnings(), [])
+
+    def test_warning_leaves_the_exit_code(self):
+        report = cc.Report(warnings=["w"])
+        self.assertEqual(report.code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

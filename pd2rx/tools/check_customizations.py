@@ -8,6 +8,8 @@ Usage:
 Every run also diffs the tree against the PD2R tag (`upstream`, or the --sync tag) and fails any changed table row,
 string or file outside pd2rx/ that no [[change]] entry covers (BRODIABLO/Diablo#847).
 
+Pinned itemstatcost rows also WARN (exit code unchanged) when ItemStatCostRows or a descpriority would fail PD2R's tests (#995).
+
 Exit codes: 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a numbered row / string ID was added),
 2 = NEED (only upstream-touched customizations: the merge may be clean, but a person must review them).
 """
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -44,6 +47,7 @@ NUMBERED_TABLES = (
 class Report:
     fails: list[str] = field(default_factory=list)
     needs: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # printed, never change the exit code
 
     @property
     def code(self) -> int:
@@ -150,6 +154,40 @@ def check_no_new_ids(repo: Path, upstream: str, report: Report, manifest: identi
     added = string_ids(repo, None) - string_ids(repo, upstream) - pinned
     if added:
         report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pd2rX adds no string ids (#839)")
+
+
+ENGINE_HEADER = "plugin/common/pd2_engine.h"
+CORRUPTED_PRIORITY = 255  # PD2R's test_tooltip_order: "corrupted" is the only stat at 255 or above
+
+
+def check_itemstatcost_pin(repo: Path, manifest: identities.Manifest, report: Report) -> None:
+    """Warn when a pinned itemstatcost row lacks its two companion changes (BRODIABLO/Diablo#995).
+
+    PD2R's test_itemstatcost_rows ties ItemStatCostRows (plugin/common/pd2_engine.h) to the row count, and its
+    test_tooltip_order keeps every descpriority below Corrupted's 255. Vincent approved the header edit for pins
+    (#913); register it as `itemstatcost-rows-constant`.
+    """
+    pins = manifest.of("itemstatcost")
+    table, header = repo / EXCEL / "itemstatcost.txt", repo / ENGINE_HEADER
+    if not pins or not table.is_file():
+        return
+    columns, rows = parse_table(table.read_bytes())
+    found = re.search(r"ItemStatCostRows\s*=\s*(\d+)", header.read_text(encoding="utf-8")) if header.is_file() else None
+    if not found or int(found.group(1)) != len(rows):
+        report.warnings.append(
+            f"itemstatcost has {len(rows)} rows but {ENGINE_HEADER} ItemStatCostRows is "
+            f"{found.group(1) if found else 'missing'}; an itemstatcost pin moves that constant (PD2R's "
+            f"test_itemstatcost_rows fails otherwise): set it to {len(rows)} and register it as "
+            f"`itemstatcost-rows-constant` (pd2rx/README.md, Identities)")
+    if "descpriority" in columns:
+        at = columns.index("descpriority")
+        for pin in pins:
+            for row in rows:
+                value = row[at] if len(row) > at else ""
+                if row[0] == pin["key"] and value.isdigit() and int(value) >= CORRUPTED_PRIORITY:
+                    report.warnings.append(
+                        f"itemstatcost {pin['key']}: descpriority {value} is not below Corrupted's "
+                        f"{CORRUPTED_PRIORITY} (PD2R's test_tooltip_order fails otherwise)")
 
 
 def custom_strings(repo: Path) -> list[dict]:
@@ -349,6 +387,7 @@ def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | N
     for entry in entries:
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
     check_no_new_ids(repo, sync_to or upstream, report, manifest)
+    check_itemstatcost_pin(repo, manifest, report)
     check_unregistered(repo, entries, sync_to or upstream, report, manifest)
     return report
 
@@ -364,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL {line}")
     for line in report.needs:
         print(f"NEED {line}")
+    for line in report.warnings:
+        print(f"WARN {line}")
     if report.code == 0:
         print("OK: every customization is registered and in place, and no numbered rows or string ids were added")
     return report.code
