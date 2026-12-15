@@ -1,0 +1,305 @@
+# Rune drop effects ported from My Reimagined (BKVince Enhanced Effects, Vincent's own mod).
+# Lem to Zod get a light pillar, ground glow and flash on drop; Vex to Zod speak their name through the loot filter.
+
+[[change]]
+id = "rune-drop-fx-hd-lem"
+kind = "file"
+file = "files/data/hd/items/misc/rune/lem_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+why = "My Reimagined drop effect: the Lem rune shows a glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Lem rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-pul"
+kind = "file"
+file = "files/data/hd/items/misc/rune/pul_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Pul rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Pul rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-um"
+kind = "file"
+file = "files/data/hd/items/misc/rune/um_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Um rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Um rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-mal"
+kind = "file"
+file = "files/data/hd/items/misc/rune/mal_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Mal rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Mal rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-ist"
+kind = "file"
+file = "files/data/hd/items/misc/rune/ist_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Ist rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Ist rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-gul"
+kind = "file"
+file = "files/data/hd/items/misc/rune/gul_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Gul rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Gul rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-vex"
+kind = "file"
+file = "files/data/hd/items/misc/rune/vex_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Vex rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Vex rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-ohm"
+kind = "file"
+file = "files/data/hd/items/misc/rune/ohm_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Ohm rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Ohm rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-lo"
+kind = "file"
+file = "files/data/hd/items/misc/rune/lo_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Lo rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Lo rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-sur"
+kind = "file"
+file = "files/data/hd/items/misc/rune/sur_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Sur rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Sur rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-ber"
+kind = "file"
+file = "files/data/hd/items/misc/rune/ber_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Ber rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Ber rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-jah"
+kind = "file"
+file = "files/data/hd/items/misc/rune/jah_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Jah rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Jah rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-cham"
+kind = "file"
+file = "files/data/hd/items/misc/rune/cham_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Cham rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Cham rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-hd-zod"
+kind = "file"
+file = "files/data/hd/items/misc/rune/zod_rune.json"
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
+why = "My Reimagined drop effect: the Zod rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+verify = "Drop a Zod rune (/drop or kill); the effect plays where it lands."
+
+[[change]]
+id = "rune-drop-fx-sound-vex"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Vex_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Vex.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Vex rune drop, played by the loot filter rule Runes: Vex (voice)."
+verify = "Drop a Vex rune with drop sounds on; the voice says Vex."
+
+[[change]]
+id = "rune-drop-fx-flac-vex"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Vex.flac"
+why = "Audio for Vex_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Vex rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-ohm"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Ohm_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Ohm.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Ohm rune drop, played by the loot filter rule Runes: Ohm (voice)."
+verify = "Drop a Ohm rune with drop sounds on; the voice says Ohm."
+
+[[change]]
+id = "rune-drop-fx-flac-ohm"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Ohm.flac"
+why = "Audio for Ohm_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Ohm rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-lo"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Lo_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Lo.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Lo rune drop, played by the loot filter rule Runes: Lo (voice)."
+verify = "Drop a Lo rune with drop sounds on; the voice says Lo."
+
+[[change]]
+id = "rune-drop-fx-flac-lo"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Lo.flac"
+why = "Audio for Lo_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Lo rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-sur"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Sur_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Sur.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Sur rune drop, played by the loot filter rule Runes: Sur (voice)."
+verify = "Drop a Sur rune with drop sounds on; the voice says Sur."
+
+[[change]]
+id = "rune-drop-fx-flac-sur"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Sur.flac"
+why = "Audio for Sur_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Sur rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-ber"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Ber_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Ber.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Ber rune drop, played by the loot filter rule Runes: Ber (voice)."
+verify = "Drop a Ber rune with drop sounds on; the voice says Ber."
+
+[[change]]
+id = "rune-drop-fx-flac-ber"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Ber.flac"
+why = "Audio for Ber_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Ber rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-jah"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Jah_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Jah.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Jah rune drop, played by the loot filter rule Runes: Jah (voice)."
+verify = "Drop a Jah rune with drop sounds on; the voice says Jah."
+
+[[change]]
+id = "rune-drop-fx-flac-jah"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Jah.flac"
+why = "Audio for Jah_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Jah rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-cham"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Cham_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Cham.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Cham rune drop, played by the loot filter rule Runes: Cham (voice)."
+verify = "Drop a Cham rune with drop sounds on; the voice says Cham."
+
+[[change]]
+id = "rune-drop-fx-flac-cham"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Cham.flac"
+why = "Audio for Cham_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Cham rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-sound-zod"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "Zod_drop" }
+cells = { "Channel" = "master", "FileName" = "rune\\Zod.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "4", "LFEMix" = "0", "3dSpread" = "90", "Priority" = "255", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "1", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Voice line for a Zod rune drop, played by the loot filter rule Runes: Zod (voice)."
+verify = "Drop a Zod rune with drop sounds on; the voice says Zod."
+
+[[change]]
+id = "rune-drop-fx-flac-zod"
+kind = "file"
+file = "files/data/hd/global/sfx/rune/Zod.flac"
+why = "Audio for Zod_drop (BKVince Enhanced Effects, Vincent's own mod)."
+verify = "Drop a Zod rune; the voice plays."
+
+[[change]]
+id = "rune-drop-fx-filter-endgame"
+kind = "file"
+file = "companions/config/filter/pd2r-endgame.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-regular"
+kind = "file"
+file = "companions/config/filter/pd2r-regular.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-semi-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-semi-strict.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-starter"
+kind = "file"
+file = "companions/config/filter/pd2r-starter.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-strict.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-ultra-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-ultra-strict.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[change]]
+id = "rune-drop-fx-filter-very-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-very-strict.json"
+contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": "Lo_drop"', '"dropSound": "Sur_drop"', '"dropSound": "Ber_drop"', '"dropSound": "Jah_drop"', '"dropSound": "Cham_drop"', '"dropSound": "Zod_drop"']
+excludes = ['"ruleName": "Runes: Chase"']
+why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
+verify = "Drop each of Vex to Zod with this profile selected; each says its name once."

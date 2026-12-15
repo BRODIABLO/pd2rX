@@ -11955,3 +11955,11 @@ Filter13			sfx/items_hd	item\Filter13.flac	0	0	0	0	0	200	255	100	100	0	0	0	0	0	0
 Filter14			sfx/items_hd	item\Filter14.flac	0	0	0	0	0	200	255	100	100	0	0	0	0	0	0	1	0	0	1	0	120	242	0	0	0	0	0	-1	-1	-1	0	0	
 Filter15			sfx/items_hd	item\Filter15.flac	0	0	0	0	0	200	255	100	100	0	0	0	0	0	0	1	0	0	1	0	120	240	0	0	0	0	0	-1	-1	-1	0	0	
 Filter16			sfx/items_hd	item\Filter16.flac	0	0	0	0	0	200	255	100	100	0	0	0	0	0	0	1	0	0	1	0	120	241	0	0	0	0	0	-1	-1	-1	0	0	
+Vex_drop			master	rune\Vex.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Ohm_drop			master	rune\Ohm.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Lo_drop			master	rune\Lo.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Sur_drop			master	rune\Sur.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Ber_drop			master	rune\Ber.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Jah_drop			master	rune\Jah.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Cham_drop			master	rune\Cham.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
+Zod_drop			master	rune\Zod.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	4	0	90	255	0	0	1	1	0	-1	-1	-1	0	0	
