@@ -53,9 +53,10 @@ constexpr auto CatchUpBonus(uint8_t bonus, Policy policy) noexcept -> uint8_t {
 }
 
 // --- Elite revives ---
-// monstats type flags (monster data +0x1a, what D2R's 0x38e870 tests): champion 2, unique 4, superunique 8
+// monster type flags (monster data +0x1a, what D2R's 0x38e870 tests): superunique 2, champion 4, unique 8 (a unique
+// zombie logs type 0x109; sheet_to_hit.cpp reads 0x02 superunique and 0x08 unique)
 inline constexpr uint16_t EliteMask = 0x000e;
-inline constexpr uint16_t SuperUniqueFlag = 0x0008;
+inline constexpr uint16_t SuperUniqueFlag = 0x0002;
 
 // D2R's switch-AI test (0x34c730) takes four check switches after the unit: state 143, unique (type flags 2|8), boss
 // (monstats flags +0x3c, boss and prime evil) and switchai (monstats flags +0x3e). The fifth argument gates only the

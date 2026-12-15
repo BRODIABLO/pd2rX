@@ -46,7 +46,7 @@ int main() {
 	check("an elite drops only the unique check", !elite.unique && elite.switchAi);
 	check("a superunique also drops the switchai check (Lord De Seis)", !superUnique.unique && !superUnique.switchAi);
 	check("the superunique flag needs the elite route", ReviveSwitchAiChecks(false, true).unique && ReviveSwitchAiChecks(false, true).switchAi);
-	check("the superunique flag is inside the elite mask", SuperUniqueFlag == 8 && (EliteMask & SuperUniqueFlag) == SuperUniqueFlag);
+	check("the superunique flag is inside the elite mask", SuperUniqueFlag == 2 && (EliteMask & SuperUniqueFlag) == SuperUniqueFlag);
 	check("D2R's Revive route is recognized", SameRoute(Route {3, 21, 58, 24, 0}, NativeRoute));
 	check("the elite route keeps PD2R's srvdo 58", EliteRoute.srvDo == 58 && SameRoute(Route {2, 0, 58, 39, 36}, EliteRoute));
 	check("another route is neither", !SameRoute(Route {3, 21, 57, 24, 0}, NativeRoute) && !SameRoute(Route {3, 21, 57, 24, 0}, EliteRoute));

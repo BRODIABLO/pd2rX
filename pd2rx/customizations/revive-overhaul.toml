@@ -137,14 +137,14 @@ id = "revive-superunique-switchai"
 kind = "file"
 file = "plugin/core-rules/skill/revive_overhaul.cpp"
 contains = ["const rv::SwitchAiChecks checks = rv::ReviveSwitchAiChecks(true, g_typeFlag(corpse, rv::SuperUniqueFlag));", "return g_switchAi(corpse, true, checks.unique, true, checks.switchAi);", "const bool result = g_clientSwitchAi(monster, state143, unique && checks.unique, boss, switchAi && checks.switchAi);"]
-why = "BRODIABLO/Diablo#1116: superuniques are revivable whatever their monstats switchai. D2R's switch-AI test (0x34c730) refuses a class with an empty switchai through its fifth argument only; for a superunique corpse (type flag 8) the server elite gate and the client selector's call pass it as off. The boss check stays on, so act bosses and the boss-flagged superuniques (Griswold, Radament, The Summoner, Nihlathak) stay refused, and monstats2 corpsesel and revive still apply (The Smith, The Feature Creep and the Ancients have neither). Newly revivable: Lord De Seis (doomknight3) and Baal Subject 5 (baalminion1)."
+why = "BRODIABLO/Diablo#1116: superuniques are revivable whatever their monstats switchai. D2R's switch-AI test (0x34c730) refuses a class with an empty switchai through its fifth argument only; for a superunique corpse (type flag 2) the server elite gate and the client selector's call pass it as off. The boss check stays on, so act bosses and the boss-flagged superuniques (Griswold, Radament, The Summoner, Nihlathak) stay refused, and monstats2 corpsesel and revive still apply (The Smith, The Feature Creep and the Ancients have neither). Newly revivable: Lord De Seis (doomknight3) and Baal Subject 5 (baalminion1)."
 verify = "Spawn Lord De Seis (cheat monster super:37), kill him and cast Revive on his corpse: 'revive overhaul: elite corpse admitted classId=...' and he fights as a revive."
 
 [[change]]
 id = "revive-superunique-switchai-header"
 kind = "file"
 file = "plugin/core-rules/skill/revive_overhaul.h"
-contains = ["inline constexpr uint16_t SuperUniqueFlag = 0x0008;", "constexpr auto ReviveSwitchAiChecks(bool elite, bool superUnique) noexcept -> SwitchAiChecks {"]
+contains = ["inline constexpr uint16_t SuperUniqueFlag = 0x0002;", "constexpr auto ReviveSwitchAiChecks(bool elite, bool superUnique) noexcept -> SwitchAiChecks {"]
 why = "BRODIABLO/Diablo#1116: the pure rule for which switch-AI checks a Revive target keeps (elite: no unique check; superunique: no switchai check either)."
 verify = "revive_overhaul_check builds and passes."
 
