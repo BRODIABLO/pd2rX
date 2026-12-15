@@ -4,23 +4,16 @@
   "rules": [
     {
       "show": {
-        "ruleName": "Runes: Chase",
+        "ruleName": "Runes: Zod (voice)",
         "conditions": {
-          "code": [
-            "r33",
-            "r32",
-            "r31",
-            "r30",
-            "r29",
-            "r28"
-          ]
+          "code": "r33"
         },
         "tooltip": {
           "textColor": "RGBA(140, 92, 0, 1)",
           "borderColor": "RGBA(140, 92, 0, 1)",
           "backgroundColor": "RGBA(255, 255, 255, 0.95)"
         },
-        "dropSound": "Filter06",
+        "dropSound": "Zod_drop",
         "minimapIcon": {
           "shape": "star",
           "borderColor": "RGBA(255, 255, 255, 1)",
@@ -31,11 +24,149 @@
     },
     {
       "show": {
+        "ruleName": "Runes: Cham (voice)",
+        "conditions": {
+          "code": "r32"
+        },
+        "tooltip": {
+          "textColor": "RGBA(140, 92, 0, 1)",
+          "borderColor": "RGBA(140, 92, 0, 1)",
+          "backgroundColor": "RGBA(255, 255, 255, 0.95)"
+        },
+        "dropSound": "Cham_drop",
+        "minimapIcon": {
+          "shape": "star",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 68, 68, 1)",
+          "size": 24
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Jah (voice)",
+        "conditions": {
+          "code": "r31"
+        },
+        "tooltip": {
+          "textColor": "RGBA(140, 92, 0, 1)",
+          "borderColor": "RGBA(140, 92, 0, 1)",
+          "backgroundColor": "RGBA(255, 255, 255, 0.95)"
+        },
+        "dropSound": "Jah_drop",
+        "minimapIcon": {
+          "shape": "star",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 68, 68, 1)",
+          "size": 24
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Ber (voice)",
+        "conditions": {
+          "code": "r30"
+        },
+        "tooltip": {
+          "textColor": "RGBA(140, 92, 0, 1)",
+          "borderColor": "RGBA(140, 92, 0, 1)",
+          "backgroundColor": "RGBA(255, 255, 255, 0.95)"
+        },
+        "dropSound": "Ber_drop",
+        "minimapIcon": {
+          "shape": "star",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 68, 68, 1)",
+          "size": 24
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Sur (voice)",
+        "conditions": {
+          "code": "r29"
+        },
+        "tooltip": {
+          "textColor": "RGBA(140, 92, 0, 1)",
+          "borderColor": "RGBA(140, 92, 0, 1)",
+          "backgroundColor": "RGBA(255, 255, 255, 0.95)"
+        },
+        "dropSound": "Sur_drop",
+        "minimapIcon": {
+          "shape": "star",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 68, 68, 1)",
+          "size": 24
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Lo (voice)",
+        "conditions": {
+          "code": "r28"
+        },
+        "tooltip": {
+          "textColor": "RGBA(140, 92, 0, 1)",
+          "borderColor": "RGBA(140, 92, 0, 1)",
+          "backgroundColor": "RGBA(255, 255, 255, 0.95)"
+        },
+        "dropSound": "Lo_drop",
+        "minimapIcon": {
+          "shape": "star",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 68, 68, 1)",
+          "size": 24
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Ohm (voice)",
+        "conditions": {
+          "code": "r27"
+        },
+        "tooltip": {
+          "textColor": "RGBA(255, 255, 255, 1)",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "backgroundColor": "RGBA(140, 92, 0, 0.95)"
+        },
+        "dropSound": "Ohm_drop",
+        "minimapIcon": {
+          "shape": "diamond",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 145, 0, 1)",
+          "size": 18
+        }
+      }
+    },
+    {
+      "show": {
+        "ruleName": "Runes: Vex (voice)",
+        "conditions": {
+          "code": "r26"
+        },
+        "tooltip": {
+          "textColor": "RGBA(255, 255, 255, 1)",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "backgroundColor": "RGBA(140, 92, 0, 0.95)"
+        },
+        "dropSound": "Vex_drop",
+        "minimapIcon": {
+          "shape": "diamond",
+          "borderColor": "RGBA(255, 255, 255, 1)",
+          "fillColor": "RGBA(255, 145, 0, 1)",
+          "size": 18
+        }
+      }
+    },
+    {
+      "show": {
         "ruleName": "Runes: High Value",
         "conditions": {
           "code": [
-            "r27",
-            "r26",
             "r25",
             "r24",
             "r23"
