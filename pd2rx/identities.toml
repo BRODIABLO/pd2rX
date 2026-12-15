@@ -28,6 +28,8 @@ string_start = 60000
 [base]
 uniqueitems = 521
 itemstatcost = 655
+skills = 685
+monstats = 1324
 
 # BRODIABLO/Diablo#913: the Beacon of Hope, its Soul Points, and the Soul Shard's strings.
 [[identity]]
