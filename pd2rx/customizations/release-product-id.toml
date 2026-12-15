@@ -1,0 +1,10 @@
+# --- pd2rX's release catalog identity is its own, never PD2R's.
+
+[[change]]
+id = "release-product-id-pd2rx"
+kind = "file"
+file = "release.toml"
+contains = ['product_id = "pd2rx"']
+excludes = ['product_id = "pd2r"']
+why = "PD2R's product_id is pd2r: a launcher reading pd2rX's manifest would treat it as PD2R's install. pd2rX release IDs are pd2rx-<version>."
+verify = "A release.yml dry run writes dist/release-manifest.json with product_id pd2rx and release_id pd2rx-<version>."
