@@ -318,6 +318,149 @@ class ChangedPaths(unittest.TestCase):
         self.assertEqual(ci_local.changed_paths(self.repo, "1" * 40, head), ["pd2rx/b.py"])
 
 
+class PushedCommit(unittest.TestCase):
+    """gate() tests the pushed commit, so the pushing checkout's uncommitted edits can neither fail nor pass it
+    (BRODIABLO/Diablo#1156): in place when the checkout is clean at that commit and stays so for the run, else on a
+    temporary checkout. A fixture repository stands in for pd2rX, one step for its steps."""
+
+    def setUp(self):
+        git_fixture.isolate_tool(self, ci_local)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name) / "repo"
+        self.parent = Path(self.tmp.name) / "gates"
+        self.repo.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        (self.repo / "check.py").write_text("import sys\nsys.exit(open('marker.txt').read().strip() != 'good')\n",
+                                            encoding="utf-8")
+        self.head = self.commit("good")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        step = ci_local.Step("Marker", (("python", "check.py"),), ("python check.py",))
+        self.trees = []
+        self.during_first_run = None  # an edit a test makes while the first run is going
+
+        def prepare(tree, home):
+            self.trees.append((tree, home))
+            if len(self.trees) == 1 and self.during_first_run:
+                self.during_first_run()
+            return dict(os.environ), {"python": sys.executable}, []
+        for name, value in (("REPO", self.repo), ("STEPS", (step,)), ("prepare_environment", prepare),
+                            ("ascii_temp", lambda env, repo: self.parent)):
+            self.enterContext(mock.patch.object(ci_local, name, value))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        return git_fixture.run(["git", "-C", str(self.repo), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    def commit(self, marker):
+        self.mark(marker)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", marker)
+        return self.git("rev-parse", "HEAD")
+
+    def mark(self, marker):
+        (self.repo / "marker.txt").write_text(marker, encoding="utf-8")
+
+    def gate(self, head):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = ci_local.gate(types.SimpleNamespace(head=head, base=None, full=False))
+        self.output = out.getvalue()
+        return code
+
+    def ran_in(self):
+        """Where each run went: "repo" for the pushing checkout, "checkout" for a temporary one."""
+        return ["repo" if tree == self.repo else "checkout" if tree.parent == self.parent and home == self.repo else tree
+                for tree, home in self.trees]
+
+    def worktrees(self):
+        return len(self.git("worktree", "list", "--porcelain").split("\n\n"))
+
+    # the two acceptance cases
+    def test_a_dirty_invalid_edit_does_not_fail_a_clean_commit(self):
+        self.mark("bad")
+        self.assertEqual(self.gate(self.head), 0, self.output)
+        self.assertEqual(self.ran_in(), ["checkout"])
+
+    def test_an_invalid_commit_fails_with_a_clean_tree(self):
+        head = self.commit("bad")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.gate(head), 1)
+        self.assertIn("FAIL Marker", self.output)
+
+    def test_a_dirty_valid_edit_does_not_pass_an_invalid_commit(self):
+        head = self.commit("bad")
+        self.mark("good")
+        self.assertEqual(self.gate(head), 1)
+
+    # the paths
+    def test_a_clean_checkout_at_the_pushed_commit_runs_in_place(self):
+        self.assertEqual(self.gate(self.head), 0, self.output)
+        self.assertEqual(self.ran_in(), ["repo"])
+        self.assertEqual(list(self.parent.glob("*")), [])
+
+    def test_a_checkout_at_another_commit_runs_on_a_checkout_of_the_pushed_one(self):
+        bad = self.commit("bad")
+        self.git("checkout", "-q", "--detach", self.head)
+        self.assertEqual(self.gate(bad), 1)
+        self.assertEqual(self.ran_in(), ["checkout"])
+
+    def test_an_edit_during_an_in_place_run_voids_it_and_reruns_on_a_checkout(self):
+        self.during_first_run = lambda: self.mark("bad")  # the #1116 case: the run would fail on an edit made during it
+        self.assertEqual(self.gate(self.head), 0, self.output)
+        self.assertEqual(self.ran_in(), ["repo", "checkout"])
+        self.assertIn("changed during the run", self.output)
+
+    def test_an_edit_during_an_in_place_run_cannot_pass_an_invalid_commit(self):
+        head = self.commit("bad")
+        self.during_first_run = lambda: self.mark("good")
+        self.assertEqual(self.gate(head), 1)
+        self.assertEqual(self.ran_in(), ["repo", "checkout"])
+
+    def test_a_commit_during_an_in_place_run_voids_it(self):
+        def commit_more():
+            (self.repo / "other.txt").write_text("x", encoding="utf-8")
+            self.git("add", "-A")
+            self.git("commit", "-q", "-m", "more")
+        self.during_first_run = commit_more
+        self.gate(self.head)
+        self.assertEqual(self.ran_in(), ["repo", "checkout"])
+
+    def test_without_head_the_working_tree_is_tested(self):
+        self.mark("bad")
+        self.assertEqual(self.gate(None), 1)
+        self.assertEqual(self.ran_in(), ["repo"])
+
+    # the temporary checkout
+    def test_the_temporary_checkout_is_removed(self):
+        self.mark("bad")
+        self.gate(self.head)
+        self.assertFalse(self.trees[0][0].exists())
+        self.assertEqual(self.worktrees(), 1)
+
+    def test_the_temporary_checkout_is_removed_when_a_step_raises(self):
+        with self.assertRaises(KeyboardInterrupt):
+            with ci_local.commit_checkout(self.repo, self.head, self.parent) as tree:
+                raise KeyboardInterrupt
+        self.assertFalse(tree.exists())
+        self.assertEqual(self.worktrees(), 1)
+
+    def test_a_killed_run_s_leftover_is_removed_by_the_next_checkout(self):
+        leftover = self.parent / "pd2rx-gate-killed"
+        (leftover / "files").mkdir(parents=True)
+        self.mark("bad")
+        self.assertEqual(self.gate(self.head), 0, self.output)
+        self.assertFalse(leftover.exists())
+
+    def test_an_unknown_commit_fails_the_checkout(self):
+        self.enterContext(mock.patch.object(ci_local, "changed_paths", return_value=[]))  # the range step fails it first
+        self.assertEqual(self.gate("1" * 40), 1)
+        self.assertIn("FAIL Checkout of", self.output)
+        self.assertEqual((list(self.parent.iterdir()), self.worktrees()), ([], 1))
+
+
 HOOK = ROOT / "pd2rx" / "hooks" / "pre-push"
 SH = shutil.which("sh") or next((p for p in (r"C:\Program Files\Git\bin\sh.exe", r"C:\Program Files\Git\usr\bin\sh.exe") if Path(p).exists()), None)
 

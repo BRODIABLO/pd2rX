@@ -1,9 +1,16 @@
 """Run `pd2rx-ci`'s `ci` job steps locally, in the workflow's order (BRODIABLO/Diablo#869).
 
 Usage:
-    python pd2rx/tools/ci_local.py                       # the branch against origin/main, as a pull request is
+    python pd2rx/tools/ci_local.py                       # the working tree, the branch against origin/main
     python pd2rx/tools/ci_local.py --full                # also build the plugins and run their tests
     python pd2rx/tools/ci_local.py --base <sha> --head <sha>   # a pushed range, as pd2rx/hooks/pre-push passes it
+
+With --head the gate tests that commit, so an uncommitted edit to the files the steps test, even one made during the
+run, can neither fail nor pass a push (BRODIABLO/Diablo#1156). A clean checkout at that commit runs in place, and a
+change to the working tree during the run voids the result and reruns on a temporary detached worktree of the commit;
+a dirty checkout, or one at another commit, runs on that worktree at once. The worktree is removed afterwards. The
+gate's own code (this file and the hook) still runs from the checkout. Without --head the steps run on the working
+tree, uncommitted edits included.
 
 The steps are the `ci` job's steps in .github/workflows/pd2rx-ci.yml, minus the runner setup (Environment, Pin the
 toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/test_ci_local.py fails when the two lists
@@ -27,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -176,6 +184,36 @@ def plugin_needed(paths: list[str], full: bool = False) -> bool:
     return full or any(p.startswith(PLUGIN_TRIGGERS) for p in paths)
 
 
+class CheckoutFailed(Exception):
+    """The temporary checkout of the pushed commit could not be made."""
+
+
+@contextlib.contextmanager
+def commit_checkout(repo: Path, commit: str, parent: Path):
+    """A temporary detached worktree of `commit` in a new folder under `parent`, removed afterwards. The gate runs there,
+    so an uncommitted edit to the files the steps test, even one made during the run, can neither fail nor pass the push
+    (BRODIABLO/Diablo#1156). The caller holds the gate lock, so any older pd2rx-gate-* folder under `parent` is a killed
+    run's leftover (or one a lingering build process kept open) and is removed first."""
+    try:
+        parent.mkdir(parents=True, exist_ok=True)
+        for stale in parent.glob("pd2rx-gate-*"):
+            shutil.rmtree(stale, ignore_errors=True)
+        git(repo, "worktree", "prune", check=False)
+        folder = Path(tempfile.mkdtemp(prefix="pd2rx-gate-", dir=parent))
+    except OSError as err:
+        raise CheckoutFailed(str(err)) from err
+    try:
+        try:
+            git(repo, "worktree", "add", "-q", "--detach", str(folder), commit)
+        except RuntimeError as err:
+            raise CheckoutFailed(str(err)) from err
+        yield folder
+    finally:
+        git(repo, "worktree", "remove", "--force", str(folder), check=False)
+        shutil.rmtree(folder, ignore_errors=True)
+        git(repo, "worktree", "prune", check=False)
+
+
 def find_toolkit(repo: Path) -> Path | None:
     """D2R_TOOLKIT, else the nearest d2rAI-toolkit up the tree (what plugin/build.ps1 does)."""
     if os.environ.get("D2R_TOOLKIT"):
@@ -202,27 +240,35 @@ def resolve_ruff() -> str | None:
     return shutil.which("ruff")
 
 
-def prepare_environment(repo: Path) -> tuple[dict, dict, list[str]]:
-    """(environment, tool paths, problems): what the workflow's Environment, Pin the toolkit and Python packages steps set."""
+def ascii_temp(env, repo: Path) -> Path | None:
+    """The temp folder to use instead of TEMP when TEMP's path has accents, else None."""
+    # an 8.3 short name (C:\Users\VINCEN~1) is ASCII, but Python and git expand it to the accented long path
+    if all(os.path.realpath(env[n]).isascii() for n in ("TEMP", "TMP", "TMPDIR") if env.get(n)):
+        return None
+    windir = os.environ.get("SystemRoot")  # os.environ is case-insensitive on Windows; a copy of it is not
+    temp = (Path(windir) / "Temp" if windir else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
+    temp.mkdir(parents=True, exist_ok=True)
+    return temp
+
+
+def prepare_environment(tree: Path, home: Path | None = None) -> tuple[dict, dict, list[str]]:
+    """(environment, tool paths, problems): what the workflow's Environment, Pin the toolkit and Python packages steps set.
+    `tree` is the folder the steps run in; the toolkit is looked for above `home` (default `tree`), the pushing checkout."""
     env, problems = dict(os.environ), []
     if not os.path.realpath(sys.executable).isascii():
         problems.append(
             f"this Python's path has accents ({sys.executable}); the install tests fail on it. Use a Python on an ASCII path:\n"
             "    py -3 -m venv C:\\pd2rx-venv\n"
             "    C:\\pd2rx-venv\\Scripts\\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 "
-            f"ruff=={workflow_pin('ruff', repo)}\n"
+            f"ruff=={workflow_pin('ruff', tree)}\n"
             "  then set PYTHON=C:\\pd2rx-venv\\Scripts\\python.exe (the pre-push hook honours it).")
-    names = ("TEMP", "TMP", "TMPDIR")
-    # an 8.3 short name (C:\Users\VINCEN~1) is ASCII, but Python and git expand it to the accented long path
-    if not all(os.path.realpath(env[n]).isascii() for n in names if env.get(n)):
+    temp = ascii_temp(env, tree)
+    if temp:
         # CI sets TEMP and TMP to the runner temp: git output decoding breaks on an accented profile path.
-        windir = os.environ.get("SystemRoot")  # os.environ is case-insensitive on Windows; the copy in env is not
-        temp = (Path(windir) / "Temp" if windir else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
-        temp.mkdir(parents=True, exist_ok=True)
-        for n in names:
+        for n in ("TEMP", "TMP", "TMPDIR"):
             if n != "TMPDIR" or n in env:
                 env[n] = str(temp)
-    ruff, pin = resolve_ruff(), workflow_pin("ruff", repo)
+    ruff, pin = resolve_ruff(), workflow_pin("ruff", tree)
     install = f"python -m pip install ruff=={pin}"
     if not ruff:
         problems.append(f"ruff is not installed, and {WORKFLOW} runs it: {install}")
@@ -230,7 +276,7 @@ def prepare_environment(repo: Path) -> tuple[dict, dict, list[str]]:
         version = subprocess.run([ruff, "--version"], capture_output=True, text=True).stdout.split()[-1:]
         if version != [pin]:
             problems.append(f"ruff {version[0] if version else '?'} found, {WORKFLOW} pins {pin}: {install}")
-    toolkit, pinned = find_toolkit(repo), toolkit_pin(repo)
+    toolkit, pinned = find_toolkit(home or tree), toolkit_pin(tree)
     if not toolkit or not (toolkit / ".git").exists():
         problems.append("no d2rAI-toolkit: set D2R_TOOLKIT to a clone, or clone it beside a parent folder of this checkout "
                         "(https://github.com/synpoox/d2rAI-toolkit)")
@@ -270,7 +316,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--full", action="store_true", help="also run the plugin build and tests")
     parser.add_argument("--base", help="the remote's current commit for the pushed ref (zeros: a new branch)")
-    parser.add_argument("--head", default="HEAD", help="the commit being pushed")
+    parser.add_argument("--head", help="the commit being pushed: the steps run on a temporary checkout of it, not on "
+                                       "the working tree (default: the working tree, compared at HEAD)")
     args = parser.parse_args(argv)
     scrub_git_env(os.environ)
     for stream in (sys.stdout, sys.stderr):  # a step's output may hold characters the console code page lacks
@@ -287,15 +334,49 @@ def main(argv: list[str] | None = None) -> int:
 
 def gate(args) -> int:
     try:
-        run_plugin = plugin_needed(changed_paths(REPO, args.base, args.head), args.full)
+        run_plugin = plugin_needed(changed_paths(REPO, args.base, args.head or "HEAD"), args.full)
     except RuntimeError as err:
         print(f"FAIL range: {err}\nFetch origin first: git fetch origin main", flush=True)
         return 1
-    env, tools, problems = prepare_environment(REPO)
+    if not args.head:
+        return run_in(REPO, run_plugin)
+    pushed = git(REPO, "rev-parse", "--verify", "--quiet", f"{args.head}^{{commit}}", check=False)
+    before = tree_state(REPO)
+    if before == (pushed, ""):
+        # The checkout is the pushed commit and clean: run in place, keeping the incremental plugin build, unless an
+        # edit during the run voids the result (BRODIABLO/Diablo#1156).
+        code = run_in(REPO, run_plugin)
+        if tree_state(REPO) == before:
+            return code
+        print("note: the working tree changed during the run, so its result does not count: rerunning on a checkout "
+              "of the pushed commit", flush=True)
+    else:
+        print("note: the working tree has uncommitted changes or is not at the pushed commit: running on a checkout of "
+              "the pushed commit", flush=True)
+    started = time.monotonic()
+    try:
+        with commit_checkout(REPO, args.head, ascii_temp(os.environ, REPO) or Path(tempfile.gettempdir())) as tree:
+            print(f"ok   Checkout of {args.head[:12]} ({time.monotonic() - started:.0f}s)", flush=True)
+            return run_in(tree, run_plugin)
+    except CheckoutFailed as err:
+        print(f"FAIL Checkout of {args.head}: {err}", flush=True)
+        return 1
+
+
+def tree_state(repo: Path) -> tuple[str, str]:
+    """(HEAD, `git status`) of the checkout. Two equal states bracket a run no commit or edit touched, except an edit
+    undone before the run ended; ignored files are not covered, as CI has none."""
+    return (git(repo, "rev-parse", "HEAD", check=False),
+            git(repo, "status", "--porcelain", "--untracked-files=all", check=False))
+
+
+def run_in(tree: Path, run_plugin: bool) -> int:
+    """Run the steps in `tree`: the pushing checkout, or a temporary checkout of the pushed commit."""
+    env, tools, problems = prepare_environment(tree, REPO)
     if problems:
         print("FAIL Environment:\n  " + "\n  ".join(problems), flush=True)
         return 1
-    ok, _ = run_steps(STEPS, REPO, env, tools, run_plugin)
+    ok, _ = run_steps(STEPS, tree, env, tools, run_plugin)
     return 0 if ok else 1
 
 

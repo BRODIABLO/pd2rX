@@ -143,8 +143,20 @@ git config core.hooksPath pd2rx/hooks
 
 A lane never bypasses the hook (`--no-verify`). A push then runs `pd2rx/hooks/pre-push`, a POSIX `sh` script (git runs
 it with Git Bash on Windows) that reads git's list of pushed refs, runs `ci_local.py` for each branch with its range,
-and refuses the push when a step fails. Branch deletions and tags are not checked. The gate tests the checked-out tree,
-so push what you have checked out.
+and refuses the push when a step fails. Branch deletions and tags are not checked.
+
+The gate tests the pushed commit, not the working tree, so uncommitted edits to the files the steps test, even ones made
+during the run, can neither fail nor pass a push (BRODIABLO/Diablo#1156):
+
+- A clean checkout at the pushed commit, the usual case, runs in place at no extra cost. When `git status` or `HEAD`
+  differs after the run, an edit or commit happened during it: its result does not count and the gate reruns as below.
+- A checkout with uncommitted changes, or at another commit, runs on a temporary detached worktree of the pushed commit
+  (20 to 40 s to check out), removed afterwards. As in CI, it holds only committed files: the plugin build starts cold
+  (CMake fetches its dependencies), and tests that read local-only data such as `pd2-data/` skip.
+
+So push from a clean checkout and leave it alone while the gate runs. The gate's own code (`ci_local.py` and the hook)
+always runs from your checkout, and edits to ignored files are not detected. A manual `ci_local.py` run without
+`--head` tests the working tree, uncommitted edits included.
 
 **One gate at a time** (BRODIABLO/Diablo#965). `ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock`
 (`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it
