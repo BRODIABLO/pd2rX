@@ -5,7 +5,8 @@
 //
 // Capture: the overhaul's minion step (revive_overhaul.cpp StepDistance, game thread) reports every monster in state 96
 // with its owner; a revive of the local player is stamped with the game frame (game +0x170). The SDK's monster death
-// event drops a revive that died. At GameLeft (UI thread) the revives still out (StillOut) are written to
+// event drops a revive something killed; leaving kills every pet with no killer before GameLeft, so a killerless death
+// is only stamped (KeptAtLeave). At GameLeft (UI thread) the revives still out are written to
 // "<character>.pd2rx-revives", or any old record is removed when none is out. Only the local player's revives are kept:
 // a guest leaving a hosted game keeps none (shortcut: the host writes no record for another machine's character).
 //
@@ -82,6 +83,7 @@ struct Tracked {
 	int32_t classId = -1;
 	int32_t level = 0;
 	int32_t frame = 0;
+	int32_t diedFrame = persist::NotDead;
 };
 
 const D2RL::ThreadService* g_threads = nullptr;
@@ -105,21 +107,41 @@ auto RedirectedTarget(Game* game, Unit* unit) noexcept -> Unit* {
 	return t_restoring != nullptr ? t_restoring : g_target(game, unit);
 }
 
-void Forget(uint32_t monsterId) noexcept {
+constexpr uint32_t MaxLogs = 16;
+std::atomic<uint32_t> g_logs {0};
+
+auto Forget(uint32_t monsterId) noexcept -> bool {
 	for (size_t i = 0; i < g_trackedCount; ++i) {
 		if (g_tracked[i].monsterId == monsterId) {
 			g_tracked[i] = g_tracked[--g_trackedCount];
-			return;
+			return true;
 		}
 	}
+	return false;
 }
 
+// Server thread. A death with a killer drops the revive; a killerless one is stamped with the frame: the leave's
+// teardown kills every pet that way (KeptAtLeave tells it from Revive's duration running out).
 void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDeathEvent* event, void*) noexcept {
 	if (event == nullptr) {
 		return;
 	}
+	const bool killerless = event->killer.id == D2RL::Lifecycle::InvalidUnitId;
+	Game* game = killerless ? d2r::FindHostGame().game : nullptr;
+	const int32_t frame = game != nullptr ? At<int32_t>(game, d2r::rva::GameFrame) : persist::NotDead;
 	std::lock_guard lock(g_lock);
-	Forget(event->monster.id);
+	if (frame == persist::NotDead) {
+		if (Forget(event->monster.id) && ++g_logs <= MaxLogs) {
+			plog::Info("revive persist: revive %u killed, not kept", event->monster.id);
+		}
+		return;
+	}
+	for (size_t i = 0; i < g_trackedCount; ++i) {
+		if (g_tracked[i].monsterId == event->monster.id) {
+			g_tracked[i].diedFrame = frame;
+			return;
+		}
+	}
 }
 
 auto RecordPath(const char* name) -> std::filesystem::path {
@@ -135,14 +157,16 @@ void Leave() noexcept {
 	persist::Kept kept[persist::MaxKept] {};
 	size_t count = 0;
 	char name[NameSize] {};
+	size_t tracked = 0;
 	{
 		std::lock_guard lock(g_lock);
+		tracked = g_trackedCount;
 		if (g_localId == NoPlayer) {
 			g_trackedCount = 0;
 			return;  // no local authoritative game this session (a guest): its record stays for the next one
 		}
 		for (size_t i = 0; i < g_trackedCount && count < persist::MaxKept; ++i) {
-			if (persist::StillOut(g_tracked[i].frame, g_newestFrame)) {
+			if (persist::KeptAtLeave(g_tracked[i].frame, g_tracked[i].diedFrame, g_newestFrame)) {
 				kept[count++] = {g_tracked[i].classId, g_tracked[i].level};
 			}
 		}
@@ -162,7 +186,7 @@ void Leave() noexcept {
 		std::error_code error;
 		if (length == 0) {
 			std::filesystem::remove(path, error);
-			plog::Info("revive persist: kept 0 revives at leave");
+			plog::Info("revive persist: kept 0 revives at leave (%zu tracked, %zu still out)", tracked, count);
 			return;
 		}
 		auto temp = path;
@@ -182,7 +206,7 @@ void Leave() noexcept {
 			return;
 		}
 		g_kept += static_cast<uint32_t>(count);
-		plog::Info("revive persist: kept %zu revives at leave", count);
+		plog::Info("revive persist: kept %zu revives at leave (%zu tracked)", count, tracked);
 	} catch (...) {
 		plog::Warn("revive persist: could not write the record");
 	}
@@ -211,20 +235,31 @@ auto TakeRecord(const char* name, persist::Kept* out) noexcept -> int {
 	}
 }
 
+// The spot search starts from the player and, when that fails, from points around them: in game the second and third
+// spawns from the player's own cell found no spot once the first revive stood there.
+constexpr int32_t SpawnStarts[][2] = {{0, 0}, {3, 0}, {-3, 0}, {0, 3}, {0, -3}, {3, 3}, {-3, -3}, {3, -3}, {-3, 3}};
+
 auto SpawnNear(Game* game, Unit* player, int32_t classId) noexcept -> Unit* {
-	int32_t xy[2] = {};
-	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(player, xy);
+	int32_t origin[2] = {};
+	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(player, origin);
 	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(player);
-	void* at = room != nullptr ? d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, xy[0], xy[1]) : nullptr;
-	if (at == nullptr) {
-		return nullptr;
+	for (const auto& start : SpawnStarts) {
+		int32_t xy[2] = {origin[0] + start[0], origin[1] + start[1]};
+		void* at = room != nullptr ? d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, xy[0], xy[1]) : nullptr;
+		if (at == nullptr) {
+			continue;
+		}
+		void* found = nullptr;
+		d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(d2r::sig::FindFreeSpot)(
+			game, at, xy, SpotSize, SpotMask, &found, SpotRings, SpotTries);
+		Unit* monster = found == nullptr ? nullptr
+		                                 : d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
+		                                       d2r::sig::SpawnMonster)(game, found, xy[0], xy[1], classId, ModeNeutral, -1, SpawnFlags);
+		if (monster != nullptr) {
+			return monster;
+		}
 	}
-	void* found = nullptr;
-	d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(d2r::sig::FindFreeSpot)(
-		game, at, xy, SpotSize, SpotMask, &found, SpotRings, SpotTries);
-	return found == nullptr ? nullptr
-	                        : d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
-	                              d2r::sig::SpawnMonster)(game, found, xy[0], xy[1], classId, ModeNeutral, -1, SpawnFlags);
+	return nullptr;
 }
 
 void RemoveMonster(Game* game, Unit* monster) noexcept {
@@ -284,13 +319,17 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		Unit* monster = SpawnNear(game, player, kept[i].classId);
 		if (monster == nullptr) {
 			++failed;
+			plog::Warn("revive persist: kept revive classId=%d not spawned next to the player", kept[i].classId);
 			continue;
 		}
 		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(monster, StatLevel, kept[i].level, 0);
 		t_restoring = monster;
 		const int64_t result = pd2r::skills::SrvDoRevive(game, player, ReviveSkill, level);
 		t_restoring = nullptr;
-		if (result == 0 || d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(monster, StateRevive) == 0) {
+		const int32_t revived = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(monster, StateRevive);
+		if (result == 0 || revived == 0) {
+			plog::Warn("revive persist: kept revive classId=%d not raised (do result %lld, state 96 %d, mode %d); removed", kept[i].classId,
+			           static_cast<long long>(result), revived, At<int32_t>(monster, d2r::rva::UnitMode));
 			RemoveMonster(game, monster);
 			++failed;
 			continue;
@@ -343,6 +382,9 @@ void TrackRevive(void* monster, void* owner) noexcept {
 	const uint32_t id = At<uint32_t>(unit, d2r::rva::UnitIdField);
 	std::lock_guard lock(g_lock);
 	if (ownerId != g_localId) {
+		if (++g_logs <= MaxLogs) {
+			plog::Info("revive persist: revive %u of player %u, not the local player %u", id, ownerId, g_localId);
+		}
 		return;
 	}
 	if (frame > g_newestFrame) {
@@ -361,8 +403,12 @@ void TrackRevive(void* monster, void* owner) noexcept {
 		}
 		slot = &g_tracked[g_trackedCount++];
 		slot->monsterId = id;
+		slot->diedFrame = persist::NotDead;
 		slot->classId = At<int32_t>(unit, d2r::rva::UnitClassId);
 		slot->level = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, StatLevel, 0);
+		if (++g_logs <= MaxLogs) {
+			plog::Info("revive persist: tracking revive %u classId=%d level=%d", id, slot->classId, slot->level);
+		}
 	}
 	slot->frame = frame;
 }

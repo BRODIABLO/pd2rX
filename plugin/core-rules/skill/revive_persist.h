@@ -134,6 +134,19 @@ constexpr auto StillOut(int32_t seenFrame, int32_t newestFrame) noexcept -> bool
 	return seenFrame <= newestFrame && newestFrame - seenFrame <= StaleFrames;
 }
 
+// Leaving kills the player's pets: D2R sends a death with no killer for each revive, after every revive's last step and
+// before GameLeft (seen in game: all three revives "died" in the same millisecond as Save and Exit). A killerless death at
+// or after the newest step is that teardown and the revive is still kept; a killerless death earlier (Revive's duration
+// ran out while others still stepped) is not. A death with a killer drops the revive at once (diedFrame stays NotDead).
+inline constexpr int32_t NotDead = -1;
+
+constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame) noexcept -> bool {
+	if (diedFrame != NotDead) {
+		return diedFrame >= newestFrame && StillOut(seenFrame, newestFrame);
+	}
+	return StillOut(seenFrame, newestFrame);
+}
+
 // How many kept revives come back: Revive's pet cap less the revives the character already has, never below 0
 constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {
 	if (petMax <= 0 || current >= petMax) {

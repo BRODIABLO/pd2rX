@@ -78,6 +78,10 @@ int main() {
 	check("a revive stepping now is out", StillOut(1000, 1000) && StillOut(1000 - StaleFrames, 1000));
 	check("a revive that stopped stepping is not kept", !StillOut(1000 - StaleFrames - 1, 1000));
 	check("a frame after the newest is not trusted", !StillOut(1001, 1000));
+	check("a revive killed by the leave's teardown is kept", KeptAtLeave(1000, 1000, 1000) && KeptAtLeave(998, 1003, 1000));
+	check("a killerless death before the newest step is not kept", !KeptAtLeave(990, 995, 1000));
+	check("a living revive stepping now is kept", KeptAtLeave(1000, NotDead, 1000));
+	check("a teardown death of a long-stale revive is not kept", !KeptAtLeave(1000 - StaleFrames - 1, 1000, 1000));
 
 	// Revive's pet cap
 	check("all come back under the cap", RestoreCount(3, 0, 5) == 3);
