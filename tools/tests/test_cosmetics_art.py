@@ -1,0 +1,106 @@
+"""The inventory Cosmetics tab: the shipped options table (files/data/global/excel/d2rloader/core-rules/cosmetics.txt),
+the local-only art, and the art tool's pure steps (tools/cosmetics_art.py)."""
+import csv
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import cosmetics_art  # noqa: E402
+
+COLUMNS = ["Category", "Choice", "Name", "Note", "Requirement", "Preview", "Effect", "Unit", "Attr"]
+
+
+def table(path):
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+class OptionsTable(unittest.TestCase):
+    def test_shipped_rows_are_the_real_choices(self):
+        text = cosmetics_art.TABLE.read_bytes()
+        self.assertTrue(text.endswith(b"\n") and b"\r" not in text, "the loader's table needs LF lines")
+        rows = table(cosmetics_art.TABLE)
+        self.assertEqual(list(rows[0]), COLUMNS)
+        store = (ROOT / "plugin/common/player_store.h").read_text(encoding="utf-8")
+        aura = dict(re.findall(r"(MaxLevel|None|Chronicle) = (\d+)", store.split("struct AuraChoice")[1].split("};")[0]))
+        portal = dict(re.findall(r"(Follow|Chronicle|Angelic|Blue) = (\d+)", store.split("struct PortalChoice")[1].split("};")[0]))
+        bosses = re.findall(r"\{(\d+), \d+, \"(\w+)\"\}", (ROOT / "plugin/common/cosmetic_aura.h").read_text())
+        # None first and never locked; then D2R's own reward, the level 99 aura and the three boss rewards. No filler.
+        self.assertEqual([(r["Choice"], r["Requirement"] == "") for r in rows if r["Category"] == "aura"],
+                         [(aura["None"], True), (aura["Chronicle"], False), (aura["MaxLevel"], False)] +
+                         [(c, False) for c, _ in bosses])
+        self.assertEqual([(r["Choice"], r["Requirement"] == "") for r in rows if r["Category"] == "portal"],
+                         [(portal["Blue"], True), (portal["Chronicle"], False), (portal["Angelic"], False)])
+        for r in rows:
+            effect = r["Effect"]
+            self.assertTrue(effect.startswith("data/hd/vfx/particles/") or effect.startswith("data:data/hd/global/ui/panel/chronicle/rewardanims/")
+                            or (r["Name"] == "None" and not effect), r)
+            self.assertEqual(effect.startswith("data:"), r["Preview"].startswith("chronicle_"), r)
+            self.assertLess(len(r["Category"]), 16, r)
+            self.assertLess(max(len(r["Name"]), len(r["Preview"]) + 1), 40, r)
+            self.assertLess(max(len(r["Note"]), len(r["Requirement"])), 64, r)
+            self.assertTrue(all(32 <= ord(ch) < 127 for v in r.values() for ch in v), r)
+
+
+class GeneratedArt(unittest.TestCase):
+    def test_derived_art_is_gitignored(self):
+        # derived from Blizzard art: rendered for the release package, never committed
+        names = [f"files/data/{cosmetics_art.PANEL}/cosmetics_{n}.sprite" for n in ("backdrop", "tab", "preview_aura_rathma")]
+        names += ["files/data/global/ui/panel/pd2r/cosmetics_card.dc6",
+                  "files/data/global/ui/panel/chronicle/rewardanims/chroniclereward_footsteps_a.dc6"]
+        out = subprocess.run(["git", "check-ignore", *names], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        self.assertEqual(sorted(out), sorted(names))
+
+    def test_the_release_renders_it(self):
+        self.assertIn("tools/cosmetics_art.py", (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))
+
+
+class Art(unittest.TestCase):
+    def test_inset_frame_keeps_the_border_and_opens_the_centre(self):
+        panel = np.full((300, 200, 4), 255.0)
+        panel[10:-10, 10:-10, :3] = 5  # a light border round a dark inside
+        frame = cosmetics_art.inset_frame(panel, (500, 400), c=30)
+        self.assertEqual(frame.shape, (400, 500, 4))
+        inside = cosmetics_art.opening(frame)
+        self.assertTrue(inside[200, 250] and inside[11, 11] and not inside[5, 5] and not inside[395, 495])
+
+    def test_whole_effect_fits_the_slot_and_locked_is_grey(self):
+        effect = np.zeros((800, 700, 3))
+        effect[200:300, 100:600] = [200, 40, 40]  # wider than the slot's shape: shrunk to fit, not cropped
+        out = cosmetics_art.frame_effect(effect)
+        self.assertEqual(out.shape, (296, 210, 4))
+        ys, xs = np.nonzero(out[..., 0] > 100)
+        self.assertAlmostEqual((xs.max() - xs.min() + 1) / 210, 0.88, delta=0.02)
+        self.assertTrue(xs.min() > 8 and xs.max() < 202)
+        grey = cosmetics_art.locked(out)
+        self.assertTrue(np.allclose(grey[..., 0], grey[..., 2]))
+        self.assertGreater(grey[..., 0].max() - grey[..., 0].min(), 150)
+
+
+class NoEffect(unittest.TestCase):
+    def test_none_tile_is_a_readable_no_sign(self):
+        tile = cosmetics_art.nothing()
+        self.assertEqual(tile.shape, (296, 210, 4))
+        self.assertGreater(tile[148, 105, 0], 120)          # the slash crosses the centre
+        self.assertGreater(tile[148, 105 + 52, 0], 120)     # the ring
+        self.assertLess(tile[148 + 30, 105 - 30, 0], 60)    # dark inside, off the slash
+
+
+class Loop(unittest.TestCase):
+    def test_loop_ends_where_it_starts(self):
+        frames = [np.full((2, 2, 3), float(i)) for i in range(60)]
+        out = cosmetics_art.loop(frames, 48, 12)
+        self.assertEqual(len(out), 48)
+        self.assertEqual(out[0][0, 0, 0], 48)    # frame 48 continues frame 47
+        self.assertEqual(out[47][0, 0, 0], 47)
+        self.assertEqual(out[12][0, 0, 0], 12)
+
+
+if __name__ == "__main__":
+    unittest.main()

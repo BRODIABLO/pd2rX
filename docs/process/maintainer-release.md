@@ -95,7 +95,7 @@ python <toolkit>/release/release_validate.py dist   # packs only: the launcher's
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
 toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, companion plugins, loader config: everything no
-group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
+group matches), `pyre-lookups` (the loot filter's tables and sounds), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
 (`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
 `art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet), `hd-ui`, `release-meta` (`d2rloader/metadata.json`, which carries the
 version) and `plugins` (the four DLLs this repo builds, byte-reproducible: `tools/check_plugin_repro.py`, #2537). A group over 1 GiB
@@ -119,6 +119,39 @@ manifests), in that checkout's `src-tauri` with `cargo build --locked --release 
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
 exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (the toolkit's `release/release_validate.py`) and the publish job
 (`github_release.py --assets`) both run it; packs-off runs do not use it.
+
+**Loot filter (#3441).** Pyre reads files directly. `prepare_release.py` adds the companion's `filter_tables`
+from the current build and its 16 selectable sounds to the release overlay. Both distributions keep these managed
+copies under the mod's `data/` beside the MPQ. The standalone check compares each to its archive member in the
+shared release manifest before publication. Keep the full sound set for custom profiles when updating Pyre.
+
+**Local filter builds (#3446).** After the regular install, run
+`tools/install.ps1 -Game <slot> -LootFilterBundle <folder>` for a trusted build that keeps the Pyre ID and ABI.
+The folder must contain `pyre-lootfilter.dll` and `pyre-lootfilter.dll.sha256` with its hex digest.
+The command replaces only the installed DLL, reports its backup and leaves TOML, JSON, sounds and tables in place.
+Use `-DryRun` to check the bundle. The next normal companion install can restore the published pin.
+Local builds stay out of both public packages.
+
+**Replacement gate (#3446).** Keep the current pin until the standalone MIT plugin has a tested release.
+Before changing the guard in `prepare_release.py`, compare the seven unchanged profiles and custom v1 through v3 filters
+on loose and packed installs. Check named and numeric stats, skill and type lookups, rule order, labels, names,
+colors, icons and all sounds. Verify more than 32 eligible labels, model hiding, both reveal inputs, beam matches
+and misses, frame times, pickup, save and rejoin. Record the exact DLL and player entry result.
+Test launcher update, repair, manual upgrade and rollback. Keep the selection, custom TOML and JSON byte-for-byte,
+including when filtering is disabled. Check both plugin directories before launch. Never load both DLLs.
+Retain the loader settings and verify redistribution terms for every asset independently of the plugin license.
+
+**Packed MPQ size and standalone package (#3237).** After `stage.py`, the build job runs
+`tools/standalone_package.py` on the complete 7z and `release-manifest.json`. It checks every file against the manifest,
+packs `PD2Resurrected.mpq/` as one MPQ v1 (zlib, listfile, attributes), reads it back, and prints its exact size. At
+3.75 GiB (4,026,531,840 bytes) or more the job fails, so nothing is published; v1 ends at 4 GiB. It writes
+`dist/standalone/`: the manual and Nexus `PD2Resurrected-<version>-standalone.7z` with
+[the install guide](../manual-install.md) inside as `INSTALL.md`, and its `SHA256SUMS`. The 7z's size is printed
+separately. It is a workflow artifact only (`standalone`, 14 days), never a GitHub release asset: at full size it is
+over GitHub's 2 GiB asset limit. Uploading it anywhere is a separate owner step. The runner needs StormLib at pin
+`44ebfbfc109d` ([local tools](../agents/local-tools.md)); set the repository variable `PD2R_STORMLIB` when the DLL is
+not under the runner user's profile. The packed layout needs plugins that read from the archive (#3235): do not hand
+out the standalone 7z from a build without them.
 
 The `release` workflow (Actions > release > Run workflow, from `main` only; untick `dry_run`, on by default, to
 publish) runs the whole build and this script, then publishes a GitHub

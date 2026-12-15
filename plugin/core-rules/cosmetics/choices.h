@@ -9,18 +9,28 @@ namespace pd2::playtime {
 // default choice, whereas a failed query must leave the last known look alone.
 struct CosmeticChoices {
 	int aura = -1;
+	bool auraStored = false;  // false: never chosen; the Chronicle sync records the first choice
 	int portal = -1;
 	bool unlocked = false;
+	int footsteps = -1;  // client only: D2R's server sets the Chronicle footsteps state, so no host display carries it
+	bool footstepsStored = false;
 	bool refresh = true;
 
-	void Update(std::optional<persistence::AuraChoice> marker,
-	            std::optional<persistence::PortalChoice> reward) noexcept {
-		if (marker) aura = marker->selected;
+	void Update(std::optional<persistence::AuraChoice> marker, std::optional<persistence::PortalChoice> reward,
+	            std::optional<persistence::FootstepsChoice> steps) noexcept {
+		if (marker) {
+			aura = marker->selected;
+			auraStored = marker->stored;
+		}
 		if (reward) {
 			portal = reward->selected;
 			unlocked = reward->unlocked;
 		}
-		refresh = !marker || !reward;
+		if (steps) {
+			footsteps = steps->selected;
+			footstepsStored = steps->stored;
+		}
+		refresh = !marker || !reward || !steps;
 	}
 
 	// The original short message updates the aura alone. An unknown portal must

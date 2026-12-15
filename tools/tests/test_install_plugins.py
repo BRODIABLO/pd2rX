@@ -1,4 +1,5 @@
 """install.ps1 installs our plugins mod-scoped and moves our old game-wide copies out (#1017, #1180)."""
+import hashlib
 import json
 import os
 import re
@@ -38,6 +39,8 @@ if head == "-c":  # the toolkit's move_retired: run it for real
     sys.exit(subprocess.call([sys.executable, *a]))
 elif head.endswith("install_target.py"):
     print("backup=" + os.environ["FAKE_BACKUP"])
+    if os.environ.get("FAKE_SLOT"):
+        print("slot=3")
 elif head == "-m" and "install" in a:
     base_install()
 elif a[:3] == ["-m", "modkit", "build"]:
@@ -71,6 +74,47 @@ elif head.endswith("link_maps.py"):
 
 
 class KnownPlugins(unittest.TestCase):
+    def test_death_recap_package_and_load_order(self):
+        import io
+        import zipfile
+
+        sys.path.insert(0, str(KIT))
+        from release.companions import fetch, load_manifest, overlay
+
+        data = load_manifest(TOOLS.parent)
+        recap, = [c for c in data["companions"] if c["name"] == "Death Recap"]
+        self.assertEqual((recap["repo"], recap["tag"], recap["asset"]),
+                         ("synpoox/d2r-tools", "release-2026.12.15.1", "death-recap-0.1.0-alpha.2.zip"))
+        self.assertEqual(recap["sha256"], "92c2b7f2383357a5cf5eae1b3ba75d02be46b6aa29bf48dd221dafbe7867b207")
+        target = "d2rloader/plugins/zz-death-recap.dll"
+        release = tomllib.loads((TOOLS.parent / "release.toml").read_text("utf-8"))
+        peers = [f"d2rloader/plugins/{name}.dll" for name in release["stage"]["plugins"]]
+        peers.extend(dst for c in data["companions"] if c is not recap
+                     for dst in c["files"].values() if dst.lower().endswith(".dll"))
+        # The loader uses filename order, independent of manifest order.
+        for peer in peers:
+            self.assertLess(peer.casefold(), target.casefold())
+
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("death-recap.dll", b"published DLL")
+            z.writestr("LICENSE", b"license")
+        payload = archive.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mod = root / "mod"
+            bindings = mod / "d2rloader/config/input-bindings.toml"
+            bindings.parent.mkdir(parents=True)
+            bindings.write_bytes(b"player bindings")
+            fixture = dict(recap, sha256=hashlib.sha256(payload).hexdigest())
+            manifest = root / "fixture.json"
+            manifest.write_text(json.dumps({"companions": [fixture], "config": []}), "utf-8")
+            fetch(root, download=lambda *_: payload, manifest=manifest)
+            overlay(root, mod, manifest=manifest, prune=True)
+            self.assertEqual((mod / target).read_bytes(), b"published DLL")
+            self.assertEqual((mod / "licenses/death-recap/LICENSE").read_bytes(), b"license")
+            self.assertEqual(bindings.read_bytes(), b"player bindings")
+
     def test_buffhud_source_dll_and_stock_resources(self):
         root = TOOLS.parent
         data = json.loads((root / "companions/manifest.json").read_text("utf-8"))
@@ -124,7 +168,9 @@ class InstallHarness(unittest.TestCase):
         (repo / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
         (repo / "companions").mkdir()
         shutil.copy(TOOLS.parent / "companions" / "manifest.json", repo / "companions" / "manifest.json")
-        shutil.copytree(TOOLS.parent / "plugin/buffhud/licenses", repo / "plugin/buffhud/licenses")
+        for source in json.loads((repo / "companions/manifest.json").read_text("utf-8"))["project_files"]:
+            (repo / source).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(TOOLS.parent / source, repo / source)
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
         for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud"):
@@ -166,6 +212,81 @@ class ManualInstallSavepaths(InstallHarness):
             info = json.loads((self.game / "mods" / MOD / rel).read_text(encoding="utf-8"))
             self.assertEqual(info["savepath"], save, rel)
         return r.returncode
+
+    def test_local_filter_upgrade_is_atomic_and_preserves_profiles(self):
+        loader = self.game / "mods" / MOD / "d2rloader"
+        target = loader / "plugins/pyre-lootfilter.dll"
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b"old")
+        paths = [loader / "config/pyre-lootfilter.toml", loader / "config/filter/custom.json"]
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"player edits")
+        bundle = self.tmp / "candidate"
+        bundle.mkdir()
+        dll = bundle / target.name
+        dll.write_bytes(b"replacement")
+        digest = bundle / (target.name + ".sha256")
+        digest.write_text("0" * 64)
+
+        def run(*args):
+            return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                                   str(self.repo / "tools/install.ps1"), "-Game", str(self.game), "-Toolkit", str(KIT),
+                                   "-LootFilterBundle", str(bundle), *args], env=self.env, capture_output=True, text=True)
+
+        self.assertIn("checksum mismatch", run().stderr)
+        digest.write_text(hashlib.sha256(dll.read_bytes()).hexdigest())
+        self.assertEqual(run("-DryRun").returncode, 0)
+        self.assertEqual(target.read_bytes(), b"old")
+        conflict = target.with_name("loot-filter.dll")
+        conflict.write_bytes(b"other")
+        self.assertIn("Conflicting loot filter", run().stderr)
+        conflict.unlink()
+        # A backup destination that cannot be written must leave the original installed.
+        backup = Path(self.env["FAKE_BACKUP"])
+        backup.write_bytes(b"occupied")
+        self.assertNotEqual(run().returncode, 0)
+        self.assertEqual(target.read_bytes(), b"old")
+        self.assertFalse(list(target.parent.glob("*.new")))
+        backup.unlink()
+        # CI may have only one volume. Local runs can exercise a second SSD.
+        if other := os.environ.get("PD2_TEST_BACKUP_ROOT"):
+            backup = Path(self.enterContext(tempfile.TemporaryDirectory(dir=other)))
+            self.env["FAKE_BACKUP"] = str(backup)
+        result = run()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(target.read_bytes(), b"replacement")
+        self.assertEqual([p.read_bytes() for p in backup.glob("*.dll")], [b"old"])
+        self.assertIn("current", run().stdout)
+        self.assertEqual([p.read_bytes() for p in paths], [b"player edits"] * 2)
+        self.assertEqual(self.calls(), [])
+
+        # The next normal overlay restores the pinned DLL without replacing player files.
+        sys.path.insert(0, str(KIT))
+        from release.companions import overlay
+        pinned = self.repo / "generated/companions/d2rloader/plugins" / target.name
+        pinned.parent.mkdir(parents=True)
+        pinned.write_bytes(b"old")
+        overlay(self.repo, loader.parent, prune=True, backup=backup)
+        self.assertEqual(target.read_bytes(), b"old")
+        self.assertEqual([p.read_bytes() for p in paths], [b"player edits"] * 2)
+
+    def test_conflicting_filter_stops_before_install(self):
+        for base in (self.game, self.game / "mods" / MOD):
+            with self.subTest(base=base):
+                other = base / "d2rloader/plugins/loot-filter.dll"
+                other.parent.mkdir(parents=True, exist_ok=True)
+                other.write_bytes(b"standalone")
+                config = base / "d2rloader/config/filter/mine.json"
+                config.parent.mkdir(parents=True, exist_ok=True)
+                config.write_bytes(b"custom")
+                result = self.run_install("", "-KeepExtras")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Cannot install pyre-lootfilter.dll", result.stderr)
+                self.assertEqual(self.calls(), [])
+                self.assertEqual(other.read_bytes(), b"standalone")
+                self.assertEqual(config.read_bytes(), b"custom")
+                other.unlink()
 
     def test_success(self):
         self.assertEqual(self.install(), 0)
@@ -210,6 +331,85 @@ class ManualInstallSavepaths(InstallHarness):
 
 
 @unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
+class DeathRecapUpgrade(InstallHarness):
+    def setUp(self):
+        super().setUp()
+        self.loader = self.game / "mods" / MOD / "d2rloader"
+        self.old = self.loader / "plugins/death-recap.dll"
+        self.new = self.loader / "plugins/zz-death-recap.dll"
+        self.old.parent.mkdir(parents=True)
+        self.settings = self.loader / "config/death-recap.toml"
+        self.bindings = self.game / "d2rloader/config/input-bindings.toml"
+        self.player = {self.settings: b"[death-recap]\nwindow_seconds = 17\nhistory_limit = 7\n",
+                       self.bindings: b'[bindings."controller-qol-updates/aim-toggle"]\nprimary_key = 119\n'}
+        for path, data in self.player.items():
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+        self.env["HUD_OVERLAY"] = "1"
+        cached = self.repo / "generated/companions/d2rloader/plugins" / self.new.name
+        cached.parent.mkdir(parents=True)
+        cached.write_bytes(b"published")
+
+    def mode(self, slot):
+        self.env["FAKE_SLOT"] = "3" if slot else ""
+        self.env["MODKIT_RUN"] = "fixture"
+
+    def check_player(self):
+        for path, data in self.player.items():
+            self.assertEqual(path.read_bytes(), data)
+
+    def test_global_copies_refused_before_writes(self):
+        for slot in (False, True):
+            self.mode(slot)
+            for filename in ("death-recap.dll", "ZZ-Death-Recap.dll"):
+                conflict = self.game / "d2rloader/plugins" / filename
+                conflict.parent.mkdir(exist_ok=True)
+                conflict.write_bytes(b"player")
+                for flags in ((), ("-KeepExtras",)):
+                    with self.subTest(slot=slot, filename=filename, flags=flags):
+                        result = self.run_install("", *flags)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("game-wide plugins folder", result.stderr)
+                        self.assertEqual(self.calls(), [])
+                        self.assertFalse(self.new.exists())
+                        self.assertEqual(conflict.read_bytes(), b"player")
+                        self.check_player()
+                conflict.unlink()
+
+    def test_keep_extras_cannot_leave_mod_duplicate(self):
+        self.old.write_bytes(b"standalone")
+        self.new.write_bytes(b"prior")
+        for slot in (False, True):
+            self.mode(slot)
+            result = self.run_install("", "-KeepExtras")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("without -KeepExtras", result.stderr)
+            self.assertEqual(self.calls(), [])
+            self.assertEqual(self.old.read_bytes(), b"standalone")
+            self.assertEqual(self.new.read_bytes(), b"prior")
+            self.check_player()
+
+    def upgrade(self, slot):
+        self.mode(slot)
+        self.old.write_bytes(b"standalone")
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.old.exists())
+        self.assertEqual((self.tmp / "backup/d2rloader/plugins/death-recap.dll").read_bytes(), b"standalone")
+        self.assertEqual(self.new.read_bytes(), b"published")
+        self.check_player()
+        result = self.run_install("", "-KeepExtras")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.new.read_bytes(), b"published")
+        self.check_player()
+
+    def test_manual_upgrade(self):
+        self.upgrade(False)
+
+    def test_slot_upgrade(self):
+        self.upgrade(True)
+
+
 class DroppedCompanionCleanup(InstallHarness):
     """#1920, #2687, #2875: a full -Data install backs up, through the toolkit's move_retired, every unlisted DLL that is
     not ours with its config, and the dropped companions' configs; listed companions, first-party plugins and

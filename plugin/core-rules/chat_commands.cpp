@@ -19,6 +19,7 @@
 #include <D2RLPlugin/threads.h>
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -49,6 +50,7 @@ const D2RL::ChatCommandService* g_chat = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PluginContext* g_context = nullptr;
 bool g_writable = false;
+std::atomic<bool> g_cosmeticCommands {false};  // /portal and /aura are registered
 bool g_timeAvailable = false;
 
 struct Pending {
@@ -318,11 +320,11 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		if (!command.local) {
 			if (lan::IsCosmeticDisplay(command.text, command.size)) {
 				const int choice = command.text[13] - '0';
-				if (choice != 0 && choice != 4 && choice != 6 && choice != 8) continue;
+				if (!store::AuraChoice{store::AuraChoice::None, 0x150}.Allows(choice)) continue;  // any known value
 				if (command.size == sizeof("aura-display 0 0 0")) {
 					const int portal = command.text[15] - '0';
 					if (command.text[14] != ' ' || command.text[16] != ' ' ||
-					    (portal != 0 && portal != store::PortalChoice::Angelic) ||
+					    !store::PortalChoice{0, true}.Allows(portal) ||
 					    (command.text[17] != '0' && command.text[17] != '1')) continue;
 					if (lan::SetGuestPortal(command.ticket, portal, command.text[17] == '1'))
 						NotifyPortalUnlock(client);
@@ -407,23 +409,18 @@ void QueryAura(const char* args, store::HomeWrite write, Reply reply) noexcept {
 		reply("Cosmetic auras are unavailable.");
 		return;
 	}
-	if (!args || !*args) {
-		reply("/aura default restores the level 99 aura at level 99.");
-		for (auto boss : pd2::aura::Bosses) {
-			char line[64];
-			std::snprintf(line, sizeof(line), "/aura %s (%s)", boss.name,
-			    aura->selected == boss.choice ? "selected" : aura->Allows(boss.choice) ? "unlocked" : "locked");
-			reply(line);
-		}
-		return;
+	// informational only: Inventory > Cosmetics is the one place to equip (#3426)
+	(void)args;
+	constexpr const char* Titles[] = {"Diablo Clone", "Rathma", "Lucion"};
+	static_assert(std::size(Titles) == std::size(pd2::aura::Bosses));
+	for (size_t i = 0; i < std::size(Titles); ++i) {
+		const auto& boss = pd2::aura::Bosses[i];
+		char line[80];
+		std::snprintf(line, sizeof(line), "%s aura: %s", Titles[i],
+		    aura->selected == boss.choice ? "equipped" : aura->Allows(boss.choice) ? "unlocked" : "locked (solo Tier 2 kill)");
+		reply(line);
 	}
-	if (_stricmp(args, "default") == 0) write.aura = 0;
-	for (auto boss : pd2::aura::Bosses)
-		if (_stricmp(args, boss.name) == 0) write.aura = boss.choice;
-	if (write.aura < 0) reply("Use /aura default, dclone, rathma or lucion.");
-	else if (!aura->Allows(write.aura)) reply("Locked. Defeat this boss solo on Tier 2.");
-	else if (!store::QueueHomeWrite(write)) reply("Could not save cosmetic aura.");
-	else if (!write.gameKey) reply("Saving cosmetic aura.");
+	reply("Equip backlights in Inventory > Cosmetics.");
 }
 
 template<class Reply>
@@ -433,18 +430,11 @@ void QueryPortal(const char* args, store::HomeWrite write, Reply reply) noexcept
 		reply("Town portals are unavailable.");
 		return;
 	}
-	if (!args || !*args) {
-		reply("/portal default uses your normal or Chronicle portal.");
-		reply(portal->selected ? "/portal angelic (selected)" :
-		      portal->unlocked ? "/portal angelic (unlocked)" : "/portal angelic (requires 1,000,000 kills)");
-		return;
-	}
-	if (_stricmp(args, "default") == 0) write.portal = 0;
-	if (_stricmp(args, "angelic") == 0) write.portal = store::PortalChoice::Angelic;
-	if (write.portal < 0) reply("Use /portal default or /portal angelic.");
-	else if (!portal->Allows(write.portal)) reply("Locked. Reach 1,000,000 account monster kills.");
-	else if (!store::QueueHomeWrite(write)) reply("Could not save town portal.");
-	else if (!write.gameKey) reply("Saving town portal.");
+	// informational only: Inventory > Cosmetics is the one place to equip (#3426)
+	(void)args;
+	reply(portal->selected == store::PortalChoice::Angelic ? "Angelic Portal: equipped" :
+	      portal->unlocked ? "Angelic Portal: unlocked" : "Angelic Portal: locked (1,000,000 account monster kills)");
+	reply("Equip town portals in Inventory > Cosmetics.");
 }
 
 void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
@@ -487,7 +477,7 @@ void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
 	if (write.portalNotice) return;
-	if (write.aura >= 0 || write.portal >= 0) {
+	if (write.aura >= 0 || write.portal >= 0 || write.footsteps >= 0) {
 		if (committed) characterTime::RefreshCosmetics();
 		else plog::Warn("Could not save cosmetic choice");
 		if (!write.gameKey) return;  // replica, no local server
@@ -685,7 +675,7 @@ sigscan::Entry* const ChatCommandUses[4] = {
 
 void NotifyPortalUnlock(void* client) noexcept {
 	if (d2r::sig::SendChat.state == sigscan::State::Ok)
-		Say(client, "Angelic Portal unlocked! Use /portal angelic to equip it.");
+		Say(client, "Angelic Portal unlocked! Equip it in Inventory > Cosmetics.");
 }
 
 void NotifyGuestTimeBinding(void* client, bool verified) noexcept {
@@ -740,6 +730,7 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	static char auraVerb[] = "aura";
 	const bool aura = g_timeAvailable && chatAvailable &&
 	    g_chat->registerCommand(context, auraVerb, OnCombatCommand, auraVerb) == D2RL::ChatCommands::Result::Success;
+	g_cosmeticCommands = portal && aura;
 	static char verbs[][13] = {"kills", "deaths", "allstats", "accountstats"};
 	bool combat = g_timeAvailable && chatAvailable;
 	if (combat) {
@@ -756,8 +747,21 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 
 auto LanChatHostAvailable() noexcept -> bool { return g_writable; }
 
+auto CosmeticCommandsAvailable() noexcept -> bool { return g_cosmeticCommands; }
+
+// The Cosmetics tab and the Chronicle sync save a choice here, with no chat: the bound character's row (a host's own
+// character, or a guest's replica on the guest's store), checked by the store, then the read that sends it to the host.
+auto EquipCosmetic(Cosmetic category, int choice) noexcept -> bool {
+	if (!g_cosmeticCommands) return false;
+	store::HomeWrite write {};
+	write.identity = characterTime::CosmeticIdentity();
+	(category == Cosmetic::Portal ? write.portal : category == Cosmetic::Aura ? write.aura : write.footsteps) = choice;
+	return write.identity.key[0] && store::QueueHomeWrite(write);
+}
+
 void StopChatCommands() noexcept {
 	SetNoExpCommandAvailable(false);
+	g_cosmeticCommands = false;
 	{
 		std::lock_guard lock(g_mail);
 		g_context = nullptr;

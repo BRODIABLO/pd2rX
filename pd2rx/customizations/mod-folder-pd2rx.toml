@@ -81,3 +81,21 @@ contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
 excludes = ["PD2Resurrected"]
 why = "The game-check fixture loads into the pd2rX mod folder."
 verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-pyre-sounds"
+kind = "file"
+file = "tools/prepare_release.py"
+contains = ['generated/companions/pd2rX.mpq/']
+excludes = ["PD2Resurrected"]
+why = "companions/manifest.json routes the pinned companion's item sounds into pd2rX.mpq, so Pyre's filter sounds come from there."
+verify = "py -3 tools/prepare_release.py lists the 16 Filter sounds from generated/companions/pd2rX.mpq/."
+
+[[change]]
+id = "mod-identity-standalone-package"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ['dist\pd2rX-$env:VERSION.7z']
+excludes = ["PD2Resurrected"]
+why = "stage.py names the complete archive after release.toml's name, pd2rX."
+verify = "The release workflow's standalone package step finds dist/pd2rX-<version>.7z."
