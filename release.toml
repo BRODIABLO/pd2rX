@@ -39,7 +39,7 @@ preserve = ["d2rloader/config/d2rloader.toml", "d2rloader/config/pyre-lootfilter
 # release-manifest.json for the Resurrected launcher (schema 4 with [packs] below, schema 3 without); pass the tested
 # D2R.exe with --game-exe.
 [catalog]
-product_id = "pd2r"
+product_id = "pd2rx"  # pd2rX's own ID, never PD2R's "pd2r": release IDs are pd2rx-<version>
 # No feed_url: pd2rX publishes only to its own Releases, with feed.json as a release asset. It never merges into
 # PD2R's shared launcher feed (synpoox/resurrected-launcher, release catalog); the toolkit merges only when feed_url is set.
 min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
