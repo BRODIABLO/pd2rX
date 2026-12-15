@@ -17,7 +17,7 @@
 #include "maps/native_area.h"
 #include "maps/native_dungeon.h"
 #include "maps/native_unique.h"
-#include "soul_shard.h"
+#include "ubers/soul_shard.h"
 #include "tc_roll.h"
 
 #include <D2RLPlugin/item.h>

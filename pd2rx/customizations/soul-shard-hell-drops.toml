@@ -322,7 +322,7 @@ verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls 
 [[change]]
 id = "soul-shard-dispatch"
 kind = "file"
-file = "plugin/core-events/soul_shard.cpp"
+file = "plugin/core-events/ubers/soul_shard.cpp"
 contains = ["SoulShardDrop", "soul::Classify", "d2r::sig::TcDrop", "InTerrorZone", "parts::CountersReg c58(58, SoulShardCounters)"]
 why = "Rolls the monster's Soul Shard gate once per eligible Hell kill with the dying monster and its resolved player killer, an item array of one and a budget of one, so the existing loot, its picks and the six-item cap stay as they were and TcDrop scales the gate's NoDrop by the player count (#914, #300's P1 odds)."
 verify = "Read the 'core-events' status line 'soul shards:' before and after a Hell kill: the category's kills +1 (desecrated column inside a Terror Zone), its shards +1 on a drop; Normal and Nightmare kills change nothing."
@@ -330,7 +330,7 @@ verify = "Read the 'core-events' status line 'soul shards:' before and after a H
 [[change]]
 id = "soul-shard-dispatch-header"
 kind = "file"
-file = "plugin/core-events/soul_shard.h"
+file = "plugin/core-events/ubers/soul_shard.h"
 contains = ["SoulShardDrop", "SoulShardCounters"]
 why = "The Soul Shard dispatcher's entry and counters (#914)."
 verify = "core-events builds."
@@ -355,6 +355,6 @@ verify = "cmake --build plugin/build --config Release --target soul_shard_drop_c
 id = "soul-shard-key-drops-call"
 kind = "file"
 file = "plugin/core-events/key_drops.cpp"
-contains = ['#include "soul_shard.h"', "SoulShardDrop(death);"]
+contains = ['#include "ubers/soul_shard.h"', "SoulShardDrop(death);"]
 why = "The death listener calls the Soul Shard dispatcher last, after the uber steps, Item Quantity, native map drops and the key rolls (#914)."
 verify = "A Hell kill moves the 'soul shards:' counters in the core-events status."
