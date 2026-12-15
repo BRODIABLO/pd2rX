@@ -124,3 +124,11 @@ file = "tools/tests/test_standalone_package.py"
 contains = ["def test_the_guide_names_this_mod_folder", 'self.assertNotIn("PD2Resurrected", guide)']
 why = "CI checks the renamed guide without StormLib; the round trip compares the archived INSTALL.md with it."
 verify = "py -3 -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "mod-identity-readme-manual-install"
+kind = "file"
+file = "README.md"
+contains = ["**Manual installation (pd2rX):** Use a `pd2rX-<version>.7z` or `pd2rX-<version>-standalone.7z` archive.", "set `pd2rX` as D2RLoader’s default mod"]
+why = "PD2R's line sent manual installs to PD2R Releases and the PD2Resurrected folder; pd2rX archives install to mods/pd2rX with their own saves."
+verify = "README's manual installation bullet names pd2rX archives, the pd2rX default mod and the archive's INSTALL.md."
