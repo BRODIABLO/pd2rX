@@ -1,0 +1,19 @@
+# --- BRODIABLO/Diablo#1114: revives never expire during a game (follows the revive overhaul, #849).
+
+[[change]]
+id = "revive-permanent-duration"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { skill = "Revive" }
+cells = { calc2 = "0" }
+why = "A revive stays until it is killed. D2R arms a revive's removal timer only when Revive's duration formula (calc2, ln34: 300 s + 10 s per level) is above 0 (D2MOO SkillNec.cpp, the revive setup after SrvDo058: umod 21 and an EVENTTYPE_MONUMOD event), so 0 leaves a revive with no timer."
+verify = "Raise a level-1 Revive and wait more than 300 s: it is still alive and follows the player."
+
+[[change]]
+id = "revive-permanent-tooltip"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { skilldesc = "revive" }
+cells = { descline2 = "74", desctexta2 = "StrSkillDamagePercent", desctextb2 = "", desccalca2 = "lvl*par2 + skill('Poison Explosion'.blvl)*par8", desccalcb2 = "", descline3 = "2", desctexta3 = "StrElemDmg", desctextb3 = "StrSkill23", desccalca3 = "lvl*par6 + (skill('Poison Explosion'.blvl))*par8 / 2", desccalcb3 = "", descline4 = "", desctexta4 = "", desctextb4 = "", desccalca4 = "", desccalcb4 = "" }
+why = "Revive's tooltip loses its Duration line (StrSkillDurationSingular, ln34), as a revive no longer expires; the damage and elemental damage lines move up one line each, so no empty line sits between them (line 4 is left empty)."
+verify = "Hover Revive: no Duration line; the damage lines follow the first line."
