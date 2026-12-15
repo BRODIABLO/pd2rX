@@ -103,6 +103,18 @@ constexpr const char* AuraStartPattern = "41 83 F8 05 0F 84 ?? ?? ?? ?? 44 89 4C
                                          "60 45 8B F0 44 8B FA 48 8B E9 85 D2 75 1C 41 8D 57 55 E8";
 constexpr const char* RightSkillCallPattern = "45 85 FF 74 0F 44 8B 44 24 78 41 8B D6 E8 ?? ?? ?? ?? EB 18 E8 ?? ?? ?? ?? 44 8B 44 24 78";
 constexpr uint32_t RightSkillCallAt = 20;
+// BRODIABLO/Diablo#1116, elite revives that come back. D2R's umod applier (0x49e860; unit): runs the umod init table
+// (0x142395fe0, fn(unit, umod, 1)) for each umod in the unit's list, as the champion maker (0x49ab40) calls it after
+// appending a umod. One match.
+constexpr const char* ApplyUModsPattern =
+	"40 55 56 48 83 EC 68 48 8B F1 E8 ?? ?? ?? ?? 48 8B E8 48 85 C0 0F 84 ?? ?? ?? ?? 48 89 9C 24 80 00 00 00";
+// D2R's add skill (0x33efb0; unit, skill, level, 0, file, line), as summon_ai.cpp's Shadow Warrior think calls it
+// (AiThink4.cpp line 0xbdd, E8 at +31 -> 0x5cf070); a skill added with no owner is found with owner id -1.
+constexpr const char* AddSkillCallPattern =
+	"C7 44 24 28 DD 0B 00 00 48 8D 05 ?? ?? ?? ?? 45 33 C9 44 8B C3 48 89 44 24 20 8B D6 49 8B CE E8";
+constexpr uint32_t AddSkillCallAt = 31;
+constexpr int MonDataNameSeed = 0x18, MonDataTypeFlags = 0x1a, MonDataSuperUnique = 0x2a;  // 0x38e370, 0x38e870, 0x38e3d0
+constexpr int32_t NoOwner = -1;
 
 using DistanceFn = int32_t (*)(Unit* monster, Unit* owner) noexcept;
 using VelocityFn = void (*)(Unit* monster, int32_t mode, int32_t velocity, uint8_t bonus) noexcept;
@@ -117,6 +129,8 @@ using CorpseFn = int32_t (*)(Unit*, int32_t) noexcept;
 using UnitDeadFn = int32_t (*)(Unit*) noexcept;
 using RightSkillFn = void* (*)(Unit*) noexcept;
 using AuraStartFn = void (*)(Unit*, int32_t zero, int32_t skill, int32_t ownerGuid) noexcept;
+using ApplyUModsFn = void (*)(Unit*) noexcept;
+using AddSkillFn = void* (*)(Unit*, int32_t skill, int32_t level, int32_t zero, const char* file, int32_t line) noexcept;
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::DataTableService* g_tables = nullptr;
@@ -135,7 +149,9 @@ MonStats2Fn g_monStats2 = nullptr;
 CorpseFn g_corpse = nullptr;
 RightSkillFn g_rightSkill = nullptr;
 AuraStartFn g_auraStart = nullptr;
-std::atomic<bool> g_followOn {false}, g_eliteOn {false}, g_auraOn {false}, g_routeReady {false};
+ApplyUModsFn g_applyUMods = nullptr;
+AddSkillFn g_addSkill = nullptr;
+std::atomic<bool> g_followOn {false}, g_eliteOn {false}, g_auraOn {false}, g_routeReady {false}, g_keepOn {false};
 
 std::atomic<uint32_t> g_scatters {0}, g_catchUps {0}, g_follows {0}, g_eliteAdmits {0}, g_clientElites {0}, g_routes {0},
 	g_auraKept {0}, g_auraConflicts {0};
@@ -417,6 +433,19 @@ auto SetUpAura(const D2RL::PluginContext* context) noexcept -> bool {
 	return true;
 }
 
+// Elite revives that come back (#1116): needs the elite and aura parts, D2R's umod applier and its add skill
+auto SetUpKeep(const D2RL::PluginContext* context) noexcept -> bool {
+	uint64_t apply = 0, addSkill = 0;
+	if (!g_eliteOn.load(std::memory_order_acquire) || !g_auraOn.load(std::memory_order_acquire) ||
+	    d2r::sig::UnitSkillLevel.state != sigscan::State::Ok || !Find(context->exeBase, ApplyUModsPattern, UINT32_MAX, &apply) ||
+	    !Find(context->exeBase, AddSkillCallPattern, AddSkillCallAt, &addSkill)) {
+		return false;
+	}
+	g_applyUMods = reinterpret_cast<ApplyUModsFn>(apply);
+	g_addSkill = reinterpret_cast<AddSkillFn>(addSkill);
+	return true;
+}
+
 }  // namespace
 
 namespace pd2rx::revive {
@@ -464,6 +493,75 @@ void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept {
 	}
 }
 
+auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool {
+	auto* unit = static_cast<Unit*>(monster);
+	*out = {};
+	if (!g_keepOn.load(std::memory_order_acquire) || unit == nullptr || At<int32_t>(unit, d2r::rva::UnitType) != UnitTypeMonster ||
+	    !g_typeFlag(unit, EliteMask)) {
+		return false;
+	}
+	const auto* data = At<const uint8_t*>(unit, d2r::rva::UnitData);
+	const uint8_t* umods = g_umods(unit);
+	if (data == nullptr) {
+		return false;
+	}
+	out->typeFlags = At<uint16_t>(data, MonDataTypeFlags);
+	out->nameSeed = At<uint16_t>(data, MonDataNameSeed);
+	out->superUnique = At<uint16_t>(data, MonDataSuperUnique);
+	for (size_t i = 0; umods != nullptr && i < persist::MaxUMods && umods[i] != 0; ++i) {
+		out->umods[i] = umods[i];
+	}
+	int32_t skill = 0, ownerGuid = NoOwner;
+	if (persist::HasUMod(*out, persist::AuraEnchanted) && RightSkill(unit, &skill, &ownerGuid) && skill > 0 && skill <= persist::MaxAuraSkill) {
+		const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, g_rightSkill(unit), 1);
+		if (level >= 1 && level <= persist::MaxLevel) {
+			out->auraSkill = skill;
+			out->auraLevel = level;
+		}
+	}
+	return persist::ValidElite(*out);
+}
+
+auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {
+	auto* unit = static_cast<Unit*>(monster);
+	if (!g_keepOn.load(std::memory_order_acquire) || unit == nullptr || !persist::IsElite(elite) || !persist::ValidElite(elite) ||
+	    At<int32_t>(unit, d2r::rva::UnitType) != UnitTypeMonster) {
+		return false;
+	}
+	auto* data = At<uint8_t*>(unit, d2r::rva::UnitData);
+	auto* umods = const_cast<uint8_t*>(g_umods(unit));
+	if (data == nullptr || umods == nullptr) {
+		return false;
+	}
+	std::memcpy(data + MonDataTypeFlags, &elite.typeFlags, sizeof(uint16_t));
+	std::memcpy(data + MonDataNameSeed, &elite.nameSeed, sizeof(uint16_t));
+	std::memcpy(data + MonDataSuperUnique, &elite.superUnique, sizeof(uint16_t));
+	// D2R's umod inits run for every kept umod but Aura Enchanted: its init (the loader's) would pick an aura, and the kept
+	// one is given back below instead. The full list is written after.
+	size_t n = 0;
+	for (size_t i = 0; i < persist::MaxUMods; ++i) {
+		umods[i] = 0;
+	}
+	for (size_t i = 0; i < persist::UModCount(elite); ++i) {
+		if (elite.umods[i] != persist::AuraEnchanted) {
+			umods[n++] = elite.umods[i];
+		}
+	}
+	g_applyUMods(unit);
+	for (size_t i = 0; i < persist::MaxUMods; ++i) {
+		umods[i] = elite.umods[i];
+	}
+	// The kept aura as the monster's right skill, running: SrvDoRevive's CaptureAura then reads it and RestoreAura starts
+	// it again after the revive, as for an Aura Enchanted corpse (#849)
+	if (elite.auraSkill > 0) {
+		g_addSkill(unit, elite.auraSkill, elite.auraLevel, 0, "revive_overhaul.cpp", __LINE__);
+		g_auraStart(unit, 0, elite.auraSkill, NoOwner);
+		int32_t skill = 0, ownerGuid = NoOwner;
+		return RightSkill(unit, &skill, &ownerGuid) && skill == elite.auraSkill;
+	}
+	return true;
+}
+
 }  // namespace pd2rx::revive
 
 auto InstallReviveOverhaul(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
@@ -474,11 +572,14 @@ auto InstallReviveOverhaul(const D2RL::PluginContext* context, char* report, siz
 	g_eliteOn.store(eliteWhy == nullptr, std::memory_order_release);
 	const bool aura = SetUpAura(context);
 	g_auraOn.store(aura, std::memory_order_release);
-	plog::Info("revive overhaul: follow %s, elite revives %s%s%s, aura keep %s", follow ? "on" : "FAILED", eliteWhy == nullptr ? "on" : "FAILED (",
-	           eliteWhy == nullptr ? "" : eliteWhy, eliteWhy == nullptr ? "" : ")", aura ? "on" : "FAILED");
-	std::snprintf(report, reportSize, "revive overhaul: follow%s, elite%s, aura%s", follow ? "" : " FAILED", eliteWhy == nullptr ? "" : " FAILED",
-	              aura ? "" : " FAILED");
-	return follow && eliteWhy == nullptr && aura;
+	const bool keep = SetUpKeep(context);
+	g_keepOn.store(keep, std::memory_order_release);
+	plog::Info("revive overhaul: follow %s, elite revives %s%s%s, aura keep %s, elite keep %s", follow ? "on" : "FAILED",
+	           eliteWhy == nullptr ? "on" : "FAILED (", eliteWhy == nullptr ? "" : eliteWhy, eliteWhy == nullptr ? "" : ")",
+	           aura ? "on" : "FAILED", keep ? "on" : "FAILED");
+	std::snprintf(report, reportSize, "revive overhaul: follow%s, elite%s, aura%s, elite keep%s", follow ? "" : " FAILED",
+	              eliteWhy == nullptr ? "" : " FAILED", aura ? "" : " FAILED", keep ? "" : " FAILED");
+	return follow && eliteWhy == nullptr && aura && keep;
 }
 
 PD2R_RULE(InstallReviveOverhaul, 10040)

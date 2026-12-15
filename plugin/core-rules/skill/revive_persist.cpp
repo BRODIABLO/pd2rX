@@ -22,6 +22,12 @@
 // returns it, PD2R's do targets it and the validator admits it. A monster the do does not turn into a revive is
 // removed again (RoomUnitRemoved, RemoveUnit, as core-events' invaders.cpp removes a unit).
 //
+// Elite revives (BRODIABLO/Diablo#1116): when first seen, an elite revive's type flags, name seed, superunique row, umods
+// and Aura Enchanted aura are read (revive_overhaul.cpp ReadElite) and kept on its record line; on restore the spawned
+// monster is given them back (MakeElite: fields written, D2R's umod inits run, the kept aura added and started) before
+// the do, whose CaptureAura / RestoreAura keep the aura through the revive. Nothing is rerolled. Each elite kept or
+// restored logs one line; the restored one is read back from the raised revive.
+//
 // No SDK service spawns a server monster, raises a revive or names a do's target, so the target call is redirected
 // (RedirectCall, found by one unique signature) and D2R's functions are called directly.
 #include "common.h"
@@ -86,6 +92,7 @@ struct Tracked {
 	int32_t diedFrame = persist::NotDead;
 	int32_t bornFrame = 0;
 	int32_t lifetime = 0;  // frames, Revive's calc2 at the owner's level when first seen
+	persist::Elite elite {};  // #1116: read when first seen
 };
 
 const D2RL::ThreadService* g_threads = nullptr;
@@ -153,6 +160,23 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	}
 }
 
+// One line per elite revive kept or restored (#1116): the log check matches a restored line to a kept one
+void LogElite(const char* what, int32_t classId, const persist::Elite& elite) noexcept {
+	if (!persist::IsElite(elite)) {
+		return;
+	}
+	char umods[persist::MaxUMods * 4 + 1] {};
+	persist::FormatUMods(elite, umods, sizeof(umods));
+	plog::Info("revive persist: %s elite revive classId=%d type=0x%x seed=%u superunique=%u umods=%s aura=%d auraLevel=%d", what, classId,
+	           static_cast<unsigned>(elite.typeFlags), static_cast<unsigned>(elite.nameSeed), static_cast<unsigned>(elite.superUnique),
+	           umods, elite.auraSkill, elite.auraLevel);
+}
+
+auto SameElite(const persist::Elite& a, const persist::Elite& b) noexcept -> bool {
+	return a.typeFlags == b.typeFlags && a.nameSeed == b.nameSeed && a.superUnique == b.superUnique &&
+	       std::memcmp(a.umods, b.umods, sizeof(a.umods)) == 0 && a.auraSkill == b.auraSkill && a.auraLevel == b.auraLevel;
+}
+
 auto RecordPath(const char* name) -> std::filesystem::path {
 	char file[NameSize + sizeof(persist::RecordSuffix)] {};
 	if (g_folder.empty() || !persist::RecordFileName(name, file, sizeof(file))) {
@@ -176,7 +200,7 @@ void Leave() noexcept {
 		}
 		for (size_t i = 0; i < g_trackedCount && count < persist::MaxKept; ++i) {
 			if (persist::KeptAtLeave(g_tracked[i].frame, g_tracked[i].diedFrame, g_newestFrame)) {
-				kept[count++] = {g_tracked[i].classId, g_tracked[i].level};
+				kept[count++] = {g_tracked[i].classId, g_tracked[i].level, g_tracked[i].elite};
 			}
 		}
 		std::memcpy(name, g_localName, sizeof(name));
@@ -216,6 +240,9 @@ void Leave() noexcept {
 		}
 		g_kept += static_cast<uint32_t>(count);
 		plog::Info("revive persist: kept %zu revives at leave (%zu tracked)", count, tracked);
+		for (size_t i = 0; i < count; ++i) {
+			LogElite("kept", kept[i].classId, kept[i].elite);
+		}
 	} catch (...) {
 		plog::Warn("revive persist: could not write the record");
 	}
@@ -331,6 +358,14 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 			plog::Warn("revive persist: kept revive classId=%d not spawned next to the player", kept[i].classId);
 			continue;
 		}
+		const bool elite = persist::IsElite(kept[i].elite);
+		if (elite && !pd2rx::revive::MakeElite(monster, kept[i].elite)) {
+			plog::Warn("revive persist: kept elite revive classId=%d not made elite again; removed", kept[i].classId);
+			RemoveMonster(game, monster);
+			++failed;
+			continue;
+		}
+		// After the umods: a level umod (leveladd) does not move the kept level
 		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(monster, StatLevel, kept[i].level, 0);
 		t_restoring = monster;
 		const int64_t result = pd2r::skills::SrvDoRevive(game, player, ReviveSkill, level);
@@ -342,6 +377,20 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 			RemoveMonster(game, monster);
 			++failed;
 			continue;
+		}
+		if (elite) {
+			persist::Elite back {};
+			pd2rx::revive::ReadElite(monster, &back);
+			if (SameElite(back, kept[i].elite)) {
+				LogElite("restored", kept[i].classId, back);
+			} else {
+				char want[persist::MaxUMods * 4 + 1] {}, got[persist::MaxUMods * 4 + 1] {};
+				persist::FormatUMods(kept[i].elite, want, sizeof(want));
+				persist::FormatUMods(back, got, sizeof(got));
+				plog::Warn("revive persist: elite revive classId=%d came back as type=0x%x umods=%s aura=%d, kept type=0x%x umods=%s aura=%d",
+				           kept[i].classId, static_cast<unsigned>(back.typeFlags), got, back.auraSkill,
+				           static_cast<unsigned>(kept[i].elite.typeFlags), want, kept[i].elite.auraSkill);
+			}
 		}
 		++restored;
 	}
@@ -433,6 +482,7 @@ void TrackRevive(void* monster, void* owner) noexcept {
 		slot->lifetime = ReviveLifetime(game, player);
 		slot->classId = At<int32_t>(unit, d2r::rva::UnitClassId);
 		slot->level = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, StatLevel, 0);
+		pd2rx::revive::ReadElite(unit, &slot->elite);  // cleared for a plain revive
 		if (++g_logs <= MaxLogs) {
 			plog::Info("revive persist: tracking revive %u classId=%d level=%d lifetime=%d", id, slot->classId, slot->level, slot->lifetime);
 		}

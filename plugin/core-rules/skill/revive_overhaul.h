@@ -4,6 +4,8 @@
 // makes around D2R's revive so an Aura Enchanted elite keeps its aura.
 #pragma once
 
+#include "revive_persist.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -122,5 +124,15 @@ void TrackRevive(void* monster, void* owner) noexcept;
 // The monster a join is raising as a revive on this thread, or null: PD2R's Revive do targets it and the server
 // validator admits it, though it is alive.
 auto RestoringRevive() noexcept -> void*;
+
+// --- Elite revives that come back (BRODIABLO/Diablo#1116) ---
+// Game thread. ReadElite fills `out` with an elite monster's type flags, name seed, superunique row, umods and, with
+// Aura Enchanted, the aura it runs (its right skill and level); false (and `out` cleared) for a non-elite or when the
+// part is off. MakeElite gives a freshly spawned monster that identity before Revive's do raises it: the fields are
+// written, D2R's umod inits run for every umod but Aura Enchanted (whose init would pick an aura), and the kept aura is
+// added and started as its right skill, so SrvDoRevive's CaptureAura / RestoreAura keep it through the revive. False when
+// the part is off or the aura did not become the right skill.
+auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool;
+auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool;
 
 }  // namespace pd2rx::revive
