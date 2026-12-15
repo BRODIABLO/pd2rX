@@ -65,6 +65,19 @@ int main() {
 	check("a D2R name is valid", ValidCharacterName("Necro_Test") && ValidCharacterName("ab") && ValidCharacterName("A-b"));
 	check("path characters are refused", !ValidCharacterName("..\\x") && !ValidCharacterName("a/b") && !ValidCharacterName("a.b"));
 	check("length bounds", !ValidCharacterName("a") && !ValidCharacterName("abcdefghijklmnop") && !ValidCharacterName(nullptr));
+	{
+		char file[64] {};
+		check("the record file sits beside the character", RecordFileName("Necro_Test", file, sizeof(file)) &&
+		                                                     std::strcmp(file, "Necro_Test.pd2rx-revives") == 0);
+		check("no record file for an unsafe name", !RecordFileName("..\\x", file, sizeof(file)) && !RecordFileName(nullptr, file, sizeof(file)));
+		char small[8] {};
+		check("no record file in a short buffer", !RecordFileName("Necro_Test", small, sizeof(small)));
+	}
+
+	// Capture at leave: a revive counts while it stepped within StaleFrames of the newest step
+	check("a revive stepping now is out", StillOut(1000, 1000) && StillOut(1000 - StaleFrames, 1000));
+	check("a revive that stopped stepping is not kept", !StillOut(1000 - StaleFrames - 1, 1000));
+	check("a frame after the newest is not trusted", !StillOut(1001, 1000));
 
 	// Revive's pet cap
 	check("all come back under the cap", RestoreCount(3, 0, 5) == 3);

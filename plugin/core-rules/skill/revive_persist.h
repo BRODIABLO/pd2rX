@@ -1,6 +1,6 @@
 // Revives come back (BRODIABLO/Diablo#1115, after the Revive Overhaul, #849): the pure rules of keeping a character's
 // revives when it leaves a game and raising them again on its next join. Host-checked by
-// plugin/tests/revive_persist_check.cpp; the engine side (capture at leave, restore at join) is not written yet.
+// plugin/tests/revive_persist_check.cpp; the engine side (capture at leave, restore at join) is skill/revive_persist.cpp.
 //
 // Record: one small text file per character, read once on join and removed then. Its first line is the header, then
 // one line per revive, "<monstats class id> <monster level>". Any line that does not parse, a value out of range, more
@@ -111,6 +111,27 @@ inline auto Parse(const char* text, size_t length, Kept* out) noexcept -> size_t
 		out[count++] = kept;
 	}
 	return count;
+}
+
+// The record's file in the mod's save folder, beside the character's .d2s: "<name>.pd2rx-revives". False (no file) for a
+// name ValidCharacterName refuses or a buffer too small.
+inline constexpr char RecordSuffix[] = ".pd2rx-revives";
+
+inline auto RecordFileName(const char* name, char* out, size_t size) noexcept -> bool {
+	if (out == nullptr || size == 0 || !ValidCharacterName(name)) {
+		return false;
+	}
+	const int n = std::snprintf(out, size, "%s%s", name, RecordSuffix);
+	return n > 0 && static_cast<size_t>(n) < size;
+}
+
+// Capture: the overhaul's minion step stamps each revive with the game frame it last stepped. At leave a revive still
+// counts as out when it stepped within StaleFrames of the newest step seen (a revive thinks every few frames; a paused
+// game steps none and moves no frame). One that stopped stepping earlier died or was removed without a death event.
+inline constexpr int32_t StaleFrames = 250;  // 10 seconds at 25 frames a second
+
+constexpr auto StillOut(int32_t seenFrame, int32_t newestFrame) noexcept -> bool {
+	return seenFrame <= newestFrame && newestFrame - seenFrame <= StaleFrames;
 }
 
 // How many kept revives come back: Revive's pet cap less the revives the character already has, never below 0

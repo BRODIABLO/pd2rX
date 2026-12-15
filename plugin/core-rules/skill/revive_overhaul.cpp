@@ -164,6 +164,7 @@ auto StepDistance(Unit* monster, Unit* owner) noexcept -> int32_t {
 	if (!IsRevive(monster)) {
 		return distance;
 	}
+	rv::TrackRevive(monster, owner);  // BRODIABLO/Diablo#1115: kept at leave
 	const rv::Policy policy = rv::SelectPolicy(true, HasTarget(monster, owner));
 	t_stepMonster = monster;
 	t_stepPolicy = policy;
@@ -209,6 +210,9 @@ auto IsEliteCorpse(Game* game, Unit* corpse) noexcept -> bool {
 }
 
 auto Validate(Game* game, Unit* caster, Unit* corpse) noexcept -> int32_t {
+	if (corpse != nullptr && corpse == rv::RestoringRevive()) {
+		return 1;  // BRODIABLO/Diablo#1115: a kept revive raised on join, alive by design
+	}
 	const int32_t stock = g_validate(game, caster, corpse);
 	if (stock != 0 || !g_routeReady.load(std::memory_order_acquire) || !IsEliteCorpse(game, corpse)) {
 		return stock;

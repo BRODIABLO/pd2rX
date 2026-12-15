@@ -115,4 +115,12 @@ constexpr auto ChooseAuraAction(const AuraSnapshot& before, bool hasRightSkill, 
 auto CaptureAura(void* target) noexcept -> AuraSnapshot;
 void RestoreAura(void* target, const AuraSnapshot& snapshot) noexcept;
 
+// --- Revives that come back (BRODIABLO/Diablo#1115, skill/revive_persist.cpp) ---
+// The overhaul's minion step reports each revive it steps (game thread), with its owner; the record written at GameLeft
+// holds the local player's revives seen there.
+void TrackRevive(void* monster, void* owner) noexcept;
+// The monster a join is raising as a revive on this thread, or null: PD2R's Revive do targets it and the server
+// validator admits it, though it is alive.
+auto RestoringRevive() noexcept -> void*;
+
 }  // namespace pd2rx::revive
