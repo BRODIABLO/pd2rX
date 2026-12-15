@@ -82,6 +82,23 @@ int main() {
 	check("a killerless death before the newest step is not kept", !KeptAtLeave(990, 995, 1000));
 	check("a living revive stepping now is kept", KeptAtLeave(1000, NotDead, 1000));
 	check("a teardown death of a long-stale revive is not kept", !KeptAtLeave(1000 - StaleFrames - 1, 1000, 1000));
+	// Revive level 20: 7500 + 19 * 250 = 12250 frames (490 s).
+	check("a revive dying at the end of its duration expired", Expired(100, 100 + 12250 - 10, 12250) && Expired(100, 100 + 12250, 12250));
+	check("a revive dying before its duration ends did not expire", !Expired(100, 100 + 12250 - ExpiryMargin - 1, 12250));
+	check("an unknown lifetime never expires", !Expired(0, 100000, 0));
+	{
+		struct E { int32_t frame; int32_t diedFrame; int id; };
+		E table[4] = {{1000, NotDead, 1}, {990, 995, 2}, {1000 - StaleFrames - 1, NotDead, 3}, {1000, 1000, 4}};
+		const size_t left = Prune(table, 4, 1000);
+		bool kept1 = false, kept4 = false;
+		for (size_t i = 0; i < left; ++i) {
+			kept1 = kept1 || table[i].id == 1;
+			kept4 = kept4 || table[i].id == 4;
+		}
+		check("pruning drops dead and stale entries, keeps the living and the teardown deaths", left == 2 && kept1 && kept4);
+		E full[3] = {{5, 6, 1}, {7, 8, 2}, {1, NotDead, 3}};
+		check("a table of dead entries empties once another revive steps later", Prune(full, 3, 1000) == 0);
+	}
 
 	// Revive's pet cap
 	check("all come back under the cap", RestoreCount(3, 0, 5) == 3);

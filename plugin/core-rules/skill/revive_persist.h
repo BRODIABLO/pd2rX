@@ -140,6 +140,29 @@ constexpr auto StillOut(int32_t seenFrame, int32_t newestFrame) noexcept -> bool
 // ran out while others still stepped) is not. A death with a killer drops the revive at once (diedFrame stays NotDead).
 inline constexpr int32_t NotDead = -1;
 
+// Revive's duration (skills.txt calc2 ln34: Param3 + Param4 per level, in frames) also ends in a killerless death. The
+// first step is seen a few frames after the raise, so a death within ExpiryMargin frames of the lifetime is expiry.
+inline constexpr int32_t ExpiryMargin = 25;
+
+constexpr auto Expired(int32_t bornFrame, int32_t diedFrame, int32_t lifetime) noexcept -> bool {
+	return lifetime > 0 && diedFrame - bornFrame >= lifetime - ExpiryMargin;
+}
+
+constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame) noexcept -> bool;
+
+// Drops the entries that can no longer be kept at leave (swap-remove), so dead or stale revives never fill the table.
+template <typename Entry>
+constexpr auto Prune(Entry* entries, size_t count, int32_t newestFrame) noexcept -> size_t {
+	for (size_t i = 0; i < count;) {
+		if (KeptAtLeave(entries[i].frame, entries[i].diedFrame, newestFrame)) {
+			++i;
+		} else {
+			entries[i] = entries[--count];
+		}
+	}
+	return count;
+}
+
 constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame) noexcept -> bool {
 	if (diedFrame != NotDead) {
 		return diedFrame >= newestFrame && StillOut(seenFrame, newestFrame);

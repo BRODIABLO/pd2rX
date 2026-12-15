@@ -84,6 +84,8 @@ struct Tracked {
 	int32_t level = 0;
 	int32_t frame = 0;
 	int32_t diedFrame = persist::NotDead;
+	int32_t bornFrame = 0;
+	int32_t lifetime = 0;  // frames, Revive's calc2 at the owner's level when first seen
 };
 
 const D2RL::ThreadService* g_threads = nullptr;
@@ -138,7 +140,14 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	}
 	for (size_t i = 0; i < g_trackedCount; ++i) {
 		if (g_tracked[i].monsterId == event->monster.id) {
-			g_tracked[i].diedFrame = frame;
+			if (persist::Expired(g_tracked[i].bornFrame, frame, g_tracked[i].lifetime)) {
+				g_tracked[i] = g_tracked[--g_trackedCount];
+				if (++g_logs <= MaxLogs) {
+					plog::Info("revive persist: revive %u expired, not kept", event->monster.id);
+				}
+			} else {
+				g_tracked[i].diedFrame = frame;
+			}
 			return;
 		}
 	}
@@ -368,6 +377,21 @@ parts::CountersReg g_counters(161, PersistCounters);
 
 }  // namespace
 
+namespace {
+
+// Revive's duration in frames at the owner's current Revive level (skills.txt calc2), 0 when unknown.
+auto ReviveLifetime(Game* game, Unit* player) noexcept -> int32_t {
+	if (game == nullptr) {
+		return 0;
+	}
+	void* skill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, ReviveSkill, 0);
+	const int32_t level = skill != nullptr ? d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(player, skill, 1) : 0;
+	const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), ReviveSkill);
+	return level > 0 && record != nullptr ? d2r::EvalCalc(game, player, record, d2r::rva::SkCalc2, ReviveSkill, level) : 0;
+}
+
+}  // namespace
+
 namespace pd2rx::revive {
 
 void TrackRevive(void* monster, void* owner) noexcept {
@@ -398,16 +422,19 @@ void TrackRevive(void* monster, void* owner) noexcept {
 		}
 	}
 	if (slot == nullptr) {
+		g_trackedCount = persist::Prune(g_tracked.data(), g_trackedCount, g_newestFrame);
 		if (g_trackedCount == g_tracked.size()) {
 			return;
 		}
 		slot = &g_tracked[g_trackedCount++];
 		slot->monsterId = id;
 		slot->diedFrame = persist::NotDead;
+		slot->bornFrame = frame;
+		slot->lifetime = ReviveLifetime(game, player);
 		slot->classId = At<int32_t>(unit, d2r::rva::UnitClassId);
 		slot->level = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, StatLevel, 0);
 		if (++g_logs <= MaxLogs) {
-			plog::Info("revive persist: tracking revive %u classId=%d level=%d", id, slot->classId, slot->level);
+			plog::Info("revive persist: tracking revive %u classId=%d level=%d lifetime=%d", id, slot->classId, slot->level, slot->lifetime);
 		}
 	}
 	slot->frame = frame;
