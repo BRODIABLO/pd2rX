@@ -8,7 +8,7 @@ candidate treasure classes (TCs) in memory. The Soul Shard is item `sfg` (#913).
 [Issue #914](https://github.com/BRODIABLO/Diablo/issues/914) implements the Hell and Hell Desecrated categories (ordinary,
 champion, random unique, superunique, and the five Act bosses, each with its Desecrated rate): `soul_drops.py tables`
 writes their rows into `treasureclassex.txt` (`Soul Gate <key>`, `Soul Pay <key> <n>`, `Soul Miss`), and
-`plugin/core-events/soul_shard.cpp` rolls the gate once per eligible kill as the last step of the death listener
+`plugin/core-events/ubers/soul_shard.cpp` rolls the gate once per eligible kill as the last step of the death listener
 (`plugin/common/soul_shard_drop.h` holds the category order). A Desecrated Zone is D2R's Terror Zone. Native maps, uber
 fights and the other rows below are #915 and #916; they add categories to the same header and `HELL_GATES` list.
 
