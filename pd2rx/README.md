@@ -22,7 +22,7 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   in `customizations.toml`'s header). `customizations.toml` holds only `upstream` and that format; never add entries
   to it or to another change's file, so two open PRs never edit the same lines. The check reads every file in the
   folder; ids must be unique across them.
-- **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`.
+- **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`, with the one exception below: the `ItemStatCostRows` constant (Identities).
 
 ## Identities
 
@@ -45,6 +45,16 @@ point at another record. So records that carry a save-bearing ID are pinned in `
   pinned ID, an inexact filler, an unpinned row past the last ID, a name, string ID or string Key collision with PD2R,
   an exhausted reserve, or a pinned string not at the end of its named file. Pinned string IDs and Keys are checked
   against PD2R's records only. A custom table row still needs its `kind = "row"` entry.
+- **An `itemstatcost` pin** has two companion rules (BRODIABLO/Diablo#995; Vincent approved the first on #913):
+  - It moves PD2R's `ItemStatCostRows` in `plugin/common/pd2_engine.h` to the table's new row count, the one edit of
+    PD2R's `plugin/` or `tools/` that pd2rX makes. PD2R's `test_itemstatcost_rows` ties the constant to the row count and
+    the map stack compare reads stats `0..rows-1`. Register it as `itemstatcost-rows-constant` (`kind = "file"`, `contains`
+    the new value, `excludes` the old).
+  - The stat's `descpriority` stays below Corrupted's 255: PD2R's `test_tooltip_order` allows no other stat at 255 or above
+    (999 failed #913's first push).
+
+  `check_customizations.py` prints `WARN` (exit code unchanged) when the constant differs from the row count or a pinned
+  row's `descpriority` is 255 or more.
 - **The sync** regenerates a merge conflict that sits only in pinned tables (PD2R's new rows, pd2rX's in-place edits,
   fresh fillers, the pinned rows), and checks the result. It never renumbers: a changed column set or row order, a row
   both sides edited, a collision or an exhausted reserve aborts the merge, and the `upstream-sync` issue says why.

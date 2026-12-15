@@ -4,7 +4,8 @@
 // file can go back to the SDK version (WidgetService + InventoryService + OverlayService, commit e8da7c5 of PR #402).
 // Everything native sits in this file.
 //
-// The hook replaces D2R's item draw 0x2a72d0 (widget, item), which every item widget calls once per item: it does
+// The hook replaces D2R's grid item draw (widget, item; 0x2a72d0 on the captured game image, found by
+// GridItemDrawPattern in item_quantity.h, BRODIABLO/Diablo#990), which every item widget calls once per item: it does
 // what D2R does (picture rect from the grid's vtable, then the picture), then for a stackable item draws its quantity
 // stat (70) with D2R's text draw 0x902e20, in the picture rect aligned right and bottom. Drawn inside the grid's own
 // draw, so tooltips and the cursor item cover it, as they cover the picture.
@@ -29,6 +30,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 
 namespace item_quantity {
 
@@ -39,17 +41,14 @@ using d2r::Unit;
 static_assert(TextRect({100, 200, 98, 196}, 6).width == 92 && TextRect({100, 200, 98, 196}, 6).height == 190);
 static_assert(TextRect({100, 200, 98, 196}, 6).x == 100 && TextRect({100, 200, 98, 196}, 6).y == 200);
 
-// Grid item draw (widget, item); its first 15 bytes: test rdx,rdx / jz +0xd7 / push rsi / push rdi / sub rsp,0x68.
-// The hook never calls the original, so the relative jz in them needs no trampoline.
-constexpr uint64_t GridItemDraw = 0x2a72d0;
-constexpr uint8_t GridItemDrawEntry[] = {0x48, 0x85, 0xd2, 0x0f, 0x84, 0xd7, 0x00, 0x00, 0x00, 0x56, 0x57, 0x48, 0x83, 0xec, 0x68};
-// What 0x2a72d0 calls, in its order
-constexpr uint64_t WidgetScale = 0x1e6750;  // (parent widget) -> UI scale; null parent: the float at 0x1cba904
-constexpr uint64_t BaseScale = 0x1cba904;
-constexpr uint64_t ItemCells = 0x371850;    // (item, u8* width, u8* height, file, line): items record +0x11e/+0x11f
+// The grid item draw's first 15 bytes, which the hook overwrites: test rdx,rdx / jz rel32 / push rsi / push rdi /
+// sub rsp,0x68. The hook never calls the original, so the relative jz in them needs no trampoline.
+constexpr uint32_t GridItemDrawEntrySize = 15;
+// What the draw calls, read from the match (GridCallees: 0x1e6750, 0x1cba904, 0x371850, 0x15bb80 on the captured game
+// image): the widget scale (null parent: the base scale float), the item's cells (items record +0x11e/+0x11f), the picture
+GridCallees g_callees {};
 constexpr uint32_t ItemInfoSlot = 0xc0 / 8;   // grid vtable: (widget, out, item) -> first qword: the item's cell
 constexpr uint32_t PlacementSlot = 0xf8 / 8;  // (widget, int32 rect[4] out, height << 32 | width, cell) -> rect
-constexpr uint64_t ItemPicture = 0x15bb80;  // (item, y << 32 | x, scale, out)
 // D2R's text draw (TextBoxWidget::Draw 0x86d410 calls it): (text, int32 rect[4] screen px, D2WinFont*, scale)
 constexpr uint64_t DrawText = 0x902e20;
 // Numbers only on InventoryGridWidget (inventory, cube, stash pages, trade and vendor grids, HD and legacy layouts):
@@ -126,22 +125,23 @@ void DrawNumber(Unit* item, const int32_t* picture, uint8_t height, float scale)
 	}
 }
 
-// 0x2a72d0, as D2R does it, then the number
+// The grid item draw, as D2R does it, then the number
 void Draw(void* widget, Unit* item) noexcept {
 	if (item == nullptr) {
 		return;
 	}
 	auto* parent = d2r::At<void*>(widget, 0x30);
-	float scale = parent != nullptr ? d2r::Engine<ScaleFn>(WidgetScale)(parent) : d2r::At<float>(reinterpret_cast<void*>(d2r::imageBase), static_cast<int>(BaseScale));
+	float scale = parent != nullptr ? d2r::Engine<ScaleFn>(g_callees.widgetScale)(parent)
+	                                : d2r::At<float>(reinterpret_cast<void*>(d2r::imageBase), static_cast<int>(g_callees.baseScale));
 	scale *= d2r::At<float>(widget, 0x80);
 	uint8_t width = 0, height = 0;
-	d2r::Engine<CellsFn>(ItemCells)(item, &width, &height, __FILE__, __LINE__);
+	d2r::Engine<CellsFn>(g_callees.itemCells)(item, &width, &height, __FILE__, __LINE__);
 	uint64_t info[4] {};
 	const uint64_t cell = *Slot<InfoFn>(widget, ItemInfoSlot)(widget, info, item);
 	int32_t picture[4] {};
 	Slot<PlaceFn>(widget, PlacementSlot)(widget, picture, static_cast<uint64_t>(height) << 32 | width, cell);
 	uint8_t out[8] {};
-	d2r::Engine<PictureFn>(ItemPicture)(item, static_cast<uint64_t>(static_cast<uint32_t>(picture[1])) << 32 | static_cast<uint32_t>(picture[0]), scale, out);
+	d2r::Engine<PictureFn>(g_callees.itemPicture)(item, static_cast<uint64_t>(static_cast<uint32_t>(picture[1])) << 32 | static_cast<uint32_t>(picture[0]), scale, out);
 	g_drawn.fetch_add(1, std::memory_order_relaxed);
 	if (g_on.load(std::memory_order_relaxed) && d2r::At<uint64_t>(widget, 0) == d2r::imageBase + InventoryGridVtable) {
 		DrawNumber(item, picture, height, scale);
@@ -215,8 +215,21 @@ void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	const bool hook = context->InstallInlineHook(GridItemDraw, GridItemDrawEntry, sizeof(GridItemDrawEntry), Draw);
-	std::snprintf(report, size, hook ? "stacks in item grids show their quantity" : "FAILED (grid item draw bytes differ)");
+	uint64_t rva = 0;
+	const int matches = sigscan::ScanUnique(context->exeBase, GridItemDrawPattern, 0, &rva);
+	if (matches != 1) {
+		plog::Warn(matches < 0 ? "skipped GridItemDraw: bad pattern" : "skipped GridItemDraw: %d matches", matches);
+		std::snprintf(report, size, "FAILED (grid item draw signature: %d matches, needs 1)", matches);
+		return;
+	}
+	plog::Info("found GridItemDraw at 0x%llx", static_cast<unsigned long long>(rva));
+	const auto* match = reinterpret_cast<const uint8_t*>(context->exeBase + rva);
+	g_callees = CalleesOf(match, rva);
+	// The pattern fixes these bytes but the jz's rel32, which the hook drops with the rest of the body
+	uint8_t entry[GridItemDrawEntrySize];
+	std::memcpy(entry, match, sizeof(entry));
+	const bool hook = context->InstallInlineHook(rva, entry, sizeof(entry), Draw);
+	std::snprintf(report, size, hook ? "stacks in item grids show their quantity" : "FAILED (grid item draw hook refused)");
 }
 
 void Counters(char* out, size_t size) noexcept {

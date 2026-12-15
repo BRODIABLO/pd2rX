@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#990: core-ui finds D2R's grid item draw by a unique signature, not the fixed RVA 0x2a72d0.
+
+[[change]]
+id = "core-ui-grid-item-draw-signature"
+kind = "file"
+file = "plugin/core-ui/item_quantity.cpp"
+contains = ["sigscan::ScanUnique(context->exeBase, GridItemDrawPattern, 0, &rva)", "g_callees = CalleesOf(match, rva);"]
+excludes = ["constexpr uint64_t GridItemDraw = 0x2a72d0;"]
+why = "The quantity hook resolves the grid item draw by a unique signature and reads the functions it replays from the match, as pd2rX's AGENTS.md asks; when the signature does not match exactly once, only the quantity part turns off. PD2R hooked the fixed RVA 0x2a72d0 and called four fixed callee RVAs."
+verify = "Startup log: `found GridItemDraw at 0x2a72d0` and the quantity part's report; a stack of 2 or more in the inventory shows its count bottom right."
+
+[[change]]
+id = "core-ui-grid-item-draw-pattern"
+kind = "file"
+file = "plugin/core-ui/item_quantity.h"
+contains = ["constexpr const char* GridItemDrawPattern =", "constexpr auto CalleesOf(const uint8_t* match, uint64_t matchRva) noexcept -> GridCallees {"]
+why = "The grid item draw's signature and the reads of its callees from a match, shared by the hook and its host check."
+verify = "plugin/build.ps1 -Tests runs grid_item_draw_check and it passes."
+
+[[change]]
+id = "core-ui-grid-item-draw-check"
+kind = "file"
+file = "plugin/tests/grid_item_draw_check.cpp"
+contains = ['#include "item_quantity.h"']
+why = "Host check of the grid item draw signature against the captured game image's bytes: one match, two copies not unique, a hooked entry no match, callees read from the match."
+verify = "plugin/build.ps1 -Tests runs grid_item_draw_check and it passes."
