@@ -84,6 +84,8 @@ jobs:
           $game34 = foreach ($g in @($env:MODKIT_GAME, (Split-Path $env:EXTRA_GAME_EXE))) { $bi = Join-Path $g ".build.info"; if (Test-Path $bi) { $l = Get-Content $bi; $c = ($l[0] -split "\|") | ForEach-Object { $_ -replace "!.*" }; if ((($l[1] -split "\|")[[array]::IndexOf($c, "Version")]) -like "3.4.*") { $g; break } } }
           if (-not $game34) { throw "neither D2R_GAME nor D2R_GAME_EXTRA_EXE is a 3.4 build (#2503)" }
           py -3 tools/pd2_25d_install.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "2.5D images failed" }
+          # the Cosmetics tab art (gitignored, derived from Blizzard art) goes into the package the same way: players never render it
+          py -3 tools/cosmetics_art.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "Cosmetics tab art failed" }
           # validates (#171): a validation error or a validator crash exits non-zero and stops the release here
           py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
@@ -116,6 +118,21 @@ jobs:
             # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
             py -3 "$env:D2R_TOOLKIT\release\release_validate.py" dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
           }
+      # Release precheck (#3237): the complete 7z is the staged tree; packs its content as one MPQ v1, prints the exact
+      # size and fails at the limit. The standalone 7z goes to its own artifact, never to the GitHub release.
+      - name: Packed MPQ size and standalone package
+        env:
+          PD2R_STORMLIB: ${{ vars.PD2R_STORMLIB }}  # optional: the StormLib.dll of docs/agents/local-tools.md
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          py -3 tools/standalone_package.py --tree "dist\pd2rX-$env:VERSION.7z" --manifest dist\release-manifest.json
+          if ($LASTEXITCODE) { throw "packed MPQ size check or standalone package failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: dist/standalone/*
+          retention-days: 14
+          compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: release

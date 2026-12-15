@@ -81,3 +81,54 @@ contains = ['"name": "pd2rX"', '"savepath": "pd2rX/"']
 excludes = ["PD2Resurrected"]
 why = "The game-check fixture loads into the pd2rX mod folder."
 verify = "Installing the fixture into a slot lands it in mods/pd2rX."
+
+[[change]]
+id = "mod-identity-pyre-sounds"
+kind = "file"
+file = "tools/prepare_release.py"
+contains = ['generated/companions/pd2rX.mpq/']
+excludes = ["PD2Resurrected"]
+why = "companions/manifest.json routes the pinned companion's item sounds into pd2rX.mpq, so Pyre's filter sounds come from there."
+verify = "py -3 tools/prepare_release.py lists the 16 Filter sounds from generated/companions/pd2rX.mpq/."
+
+[[change]]
+id = "mod-identity-pyre-sounds-test"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ['generated/companions/pd2rX.mpq/']
+excludes = ["PD2Resurrected"]
+why = "The test expects the Filter sounds where pd2rX's prepare_release.py reads them."
+verify = "py -3 -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
+id = "mod-identity-standalone-package"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ['dist\pd2rX-$env:VERSION.7z']
+excludes = ["PD2Resurrected"]
+why = "stage.py names the complete archive after release.toml's name, pd2rX."
+verify = "The release workflow's standalone package step finds dist/pd2rX-<version>.7z."
+
+[[change]]
+id = "mod-identity-standalone-guide"
+kind = "file"
+file = "tools/standalone_package.py"
+contains = ['replace(b"PD2Resurrected", folder.encode("utf-8"))', '(mod / "INSTALL.md").write_bytes(install_guide(folder))']
+why = "docs/manual-install.md stays PD2R's text; the standalone archive's INSTALL.md must name pd2rX's folder, MPQ and Saved Games path so players back up and move pd2rX, not an installed PD2Resurrected."
+verify = "py -3 -m unittest tools.tests.test_standalone_package passes; INSTALL.md in pd2rX-<version>-standalone.7z has no PD2Resurrected."
+
+[[change]]
+id = "mod-identity-standalone-guide-test"
+kind = "file"
+file = "tools/tests/test_standalone_package.py"
+contains = ["def test_the_guide_names_this_mod_folder", 'self.assertNotIn("PD2Resurrected", guide)']
+why = "CI checks the renamed guide without StormLib; the round trip compares the archived INSTALL.md with it."
+verify = "py -3 -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "mod-identity-readme-install"
+kind = "file"
+file = "README.md"
+contains = ['<a href="https://github.com/BRODIABLO/pd2rX/releases/latest">Download pd2rX</a>', "pd2rX installs by hand from this repository's [Releases](https://github.com/BRODIABLO/pd2rX/releases).", 'Set `default_mod = "pd2rX"`']
+why = "PD2R's install section sends players to the Resurrected launcher and PD2R Releases, which install PD2Resurrected; pd2rX installs by hand from BRODIABLO/pd2rX Releases into mods/pd2rX with its own saves."
+verify = "README's header link and Install section point at BRODIABLO/pd2rX Releases, the pd2rX default mod and the pd2rX save folder."

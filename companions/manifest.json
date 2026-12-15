@@ -4,6 +4,7 @@
     "companions/config/"
   ],
   "project_files": {
+    "plugin/common/packed-mpq-v1.txt": "d2rloader/packed-mpq-v1.txt",
     "plugin/buffhud/licenses/Buff-HUD.txt": "licenses/pd2r-buffhud/Buff-HUD.txt",
     "plugin/buffhud/licenses/PD2R.txt": "licenses/pd2r-buffhud/PD2R.txt",
     "plugin/buffhud/licenses/PluginSDK.txt": "licenses/pd2r-buffhud/PluginSDK.txt",
@@ -127,9 +128,9 @@
     {
       "name": "DPS Counter",
       "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.11.24.1",
-      "asset": "dps-counter-1.0.1.zip",
-      "sha256": "a0dec84115ce530f47b4df0f392768bfec950d38de5e2ddce0cfafd8dfe53a3b",
+      "tag": "release-2026.12.14.1",
+      "asset": "dps-counter-1.1.0.zip",
+      "sha256": "2a0bfbd14c8a7f38e50d94c267ccabf5d18e0c0a7c538324d18c4f98bc497555",
       "files": {
         "dps-counter.dll": "d2rloader/plugins/dps-counter.dll"
       }
@@ -204,6 +205,17 @@
       "sha256": "cddcf117c03836fcae533cd216bc746f0d4f0643e30c6d7690b317ca2a42b124",
       "files": {
         "potion-counter.dll": "d2rloader/plugins/potion-counter.dll"
+      }
+    },
+    {
+      "name": "Death Recap",
+      "repo": "synpoox/d2r-tools",
+      "tag": "release-2026.12.15.1",
+      "asset": "death-recap-0.1.0-alpha.2.zip",
+      "sha256": "92c2b7f2383357a5cf5eae1b3ba75d02be46b6aa29bf48dd221dafbe7867b207",
+      "files": {
+        "death-recap.dll": "d2rloader/plugins/zz-death-recap.dll",
+        "LICENSE": "licenses/death-recap/LICENSE"
       }
     }
   ]

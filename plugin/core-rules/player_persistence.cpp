@@ -2,6 +2,7 @@
 
 #include "log.h"
 #include "lan_identity.h"
+#include "mod_resources.h"
 #include "set_home.h"
 
 #include <D2RLPlugin/api.h>
@@ -17,7 +18,6 @@
 #include <condition_variable>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
 #include <mutex>
 #include <thread>
 
@@ -48,21 +48,10 @@ bool g_stopping = false;
 bool g_checkpoint = false;
 
 auto SaveDirectory(const D2RL::PluginContext* context) -> std::filesystem::path {
-	if (context->modDirectory == nullptr || context->activeMod == nullptr || context->activeMod[0] == '\0') {
-		return {};
-	}
-	const std::filesystem::path mod = context->modDirectory;
-	std::ifstream info(mod / "modinfo.json", std::ios::binary);
-	if (!info) {
-		info.open(mod / (std::string(context->activeMod) + ".mpq") / "modinfo.json", std::ios::binary);
-	}
-	if (!info) {
-		return {};
-	}
-	char json[8192] {};
-	info.read(json, sizeof(json) - 1);
+	std::string json;
 	char savepath[260];
-	if (info.bad() || !info.eof() || !sethome::SavePath(json, savepath, sizeof(savepath))) {
+	if (!resources::Read(context, "modinfo.json", &json, 8190) ||
+	    !sethome::SavePath(json.c_str(), savepath, sizeof(savepath))) {
 		return {};
 	}
 	const std::filesystem::path profile = savepath;
@@ -144,6 +133,8 @@ void RunWriter() noexcept {
 			    ? write.clientId == 0 && g_writer->WritePortal(write.identity.View(), write.portal)
 			    : write.aura >= 0
 			    ? write.clientId == 0 && g_writer->WriteAura(write.identity.View(), write.aura)
+			    : write.footsteps >= 0
+			    ? write.clientId == 0 && g_writer->WriteFootsteps(write.identity.View(), write.footsteps)
 			    : g_writer->WriteHome(write.identity.View(), write.act, authorize, &write);
 			changed |= committed;
 			g_complete(write, committed);
@@ -320,6 +311,16 @@ auto ReadAura(CharacterKey key) noexcept -> std::optional<AuraChoice> {
 	try {
 		auto reader = ReadPlayerStore(g_database);
 		return reader ? reader->ReadAura(key) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
+}
+
+auto ReadFootsteps(CharacterKey key) noexcept -> std::optional<FootstepsChoice> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadFootsteps(key) : std::nullopt;
 	} catch (...) {
 		return std::nullopt;
 	}

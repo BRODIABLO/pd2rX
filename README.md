@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.7.0" src="https://img.shields.io/badge/release-alpha%200.7.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.8.1" src="https://img.shields.io/badge/release-alpha%200.8.1-B58A54?style=flat-square&amp;labelColor=252127"></a>
   <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
   <a href="#install"><img alt="Platforms: Windows and Linux (Wine/Proton)" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%28Wine%2FProton%29-455F78?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.0-beta" src="https://img.shields.io/badge/D2RLoader-1.4.0--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/synpoox/resurrected-launcher">Get the launcher</a></strong>
+  <strong><a href="https://github.com/BRODIABLO/pd2rX/releases/latest">Download pd2rX</a></strong>
   &nbsp;·&nbsp; <a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a>
 </p>
 
@@ -47,25 +47,33 @@
 | --- | --- |
 | ![Combat amid the ice cliffs of Ancestral Trial.](https://github.com/user-attachments/assets/0f9458bf-f2b3-41e5-86ad-a550782ed49e) | ![Two players face Lucion as he casts in the arena.](https://github.com/user-attachments/assets/17363a1a-94e4-4ceb-b1ba-939a486fd305) |
 
+| Sacrifice Altar | Rolled Shadows of Westmarch map |
+| --- | --- |
+| [![A corrupted amulet sits in the Sacrifice Altar’s amulet slot.](https://github.com/user-attachments/assets/b4a008e0-9701-4bd3-811e-837d2b06ae17)](https://github.com/user-attachments/assets/b4a008e0-9701-4bd3-811e-837d2b06ae17) | [![A rare Shadows of Westmarch map showing its tier, immunities, and rolled modifiers.](https://github.com/user-attachments/assets/2c978305-524a-4616-bb33-92e873f8262f)](https://github.com/user-attachments/assets/2c978305-524a-4616-bb33-92e873f8262f) |
+
 ## Install
 
-1. Install [D2RLoader 1.4.0-beta](https://d2rloader.net/download.html). PD2R currently requires that exact version.
-2. [Download and run the launcher installer](https://github.com/synpoox/resurrected-launcher/releases/latest). In **Settings**, select your Diablo II: Resurrected folder.
-3. Select **Project Diablo II: Resurrected**, then **Install** and **Play**. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
+pd2rX installs by hand from this repository's [Releases](https://github.com/BRODIABLO/pd2rX/releases). The Resurrected launcher and PD2R's releases install PD2Resurrected, not pd2rX.
+
+1. Install [D2RLoader 1.4.0-beta](https://d2rloader.net/download.html). pd2rX currently requires that exact version.
+2. From the latest [pd2rX release](https://github.com/BRODIABLO/pd2rX/releases/latest), download `pd2rX-<version>.7z`, not the `pack-*.7z` files.
+3. Close the game and D2RLoader, then extract the archive into the game’s `mods` folder. You should have `mods\pd2rX\pd2rX.mpq`.
+4. Set `default_mod = "pd2rX"` in `<D2R>\d2rloader\config\d2rloader.toml`, then start `D2RLoader.exe`. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
 
 <details>
-<summary>Game versions, disk space, and manual install</summary>
+<summary>Game versions, disk space, saves, and updates</summary>
 
-- Supported D2R versions: **3.4.0 or 3.3.0** with Reign of the Warlock. Allow about **51 GB free** for the first launcher install, including temporary files; the installed mod takes about **24.5 GB**.
-- **Updating?** Back up your characters first. Alpha updates can break save compatibility. If you’re coming from an older loader, read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
-- **Manual installation:** Get the `PD2Resurrected-<version>.7z` archive from [PD2R Releases](https://github.com/synpoox/pd2-resurrected/releases), not the launcher’s `pack-*.7z` files. Extract it into the game’s `mods` folder, set `PD2Resurrected` as D2RLoader’s default mod, and start `D2RLoader.exe`. For updates, see the release instructions before replacing an existing installation.
+- Supported D2R versions: **3.4.0 or 3.3.0** with Reign of the Warlock. The installed mod takes about **24.5 GB**, plus room for the archive while you extract it.
+- **Saves:** pd2rX keeps its own `mods\pd2rX` folder and its own saves in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\`. An installed PD2Resurrected and its saves stay untouched.
+- **Updating?** Alpha updates can break save compatibility. Close the game, back up the whole `Saved Games\...\mods\pd2rX\` folder, and move the old `mods\pd2rX` folder out of `mods`. Do not extract over it. Extract the new archive, copy back only your own settings from `d2rloader\config\`, then delete the old folder once your characters load.
+- **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
 </details>
 
 **Linux:** [Installation guide for Wine and Proton](docs/linux.md).
 
 ## Roadmap
 
-![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and HD Remastered PD2 Maps are marked done in 2026. Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
+![2026–2027 development roadmap. The first four milestones are Core Gameplay, Core Endgame, HD Remastered PD2 Maps, and Play with Friends.](docs/roadmap-art/development-roadmap-guilds.png)
 
 [Technical roadmap](docs/roadmap.md)
 
