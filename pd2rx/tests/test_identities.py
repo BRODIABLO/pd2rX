@@ -417,5 +417,34 @@ class SimulatedUpstreamGrowth(unittest.TestCase):
         self.assertTrue(all("file" in e for e in manifest.of("strings")), "D2R does not load pd2rx-custom.json (#913)")
 
 
+class MonstatsFiller(unittest.TestCase):
+    """A monstats filler links MonStatsEx to one harmless monstats2 row: the modkit refuses a blank link (#917)."""
+
+    HEADER = ["Id", "*hcIdx", "MonStatsEx", "AI"]
+
+    def test_filler_carries_the_monstats2_link_and_nothing_else(self):
+        self.assertEqual(ids.filler_row(self.HEADER, "monstats", 7), [f"{ids.FILLER}7", "7", "skeleton1", ""])
+
+    def test_layout_check_accepts_the_linked_filler_and_refuses_a_blank_one(self):
+        mf = manifest(namespace="monstats", entries=("amamon1",))
+        up = [["A", "0", "a", "x"], ["B", "1", "b", "x"], ["C", "2", "c", "x"]]
+        ours = [*up, *(ids.filler_row(self.HEADER, "monstats", i) for i in range(3, 7)), ["amamon1", "7", "m", "x"]]
+        self.assertEqual(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours, mf), [])
+        ours[3] = [f"{ids.FILLER}3", "3", "", ""]
+        self.assertTrue(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours, mf))
+
+    def test_a_pinned_base_with_no_entry_is_laid_out_with_fillers(self):
+        mf = ids.Manifest(4, 60000, {"monstats": 3}, [])
+        self.assertIn("monstats", mf.tables())
+        up = [["A", "0", "a", "x"], ["B", "1", "b", "x"], ["C", "2", "c", "x"]]
+        ours = [*up, *(ids.filler_row(self.HEADER, "monstats", i) for i in range(3, 7))]
+        self.assertEqual(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours, mf), [])
+        self.assertTrue(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours[:-1], mf))
+
+    def test_real_monstats2_holds_the_linked_row(self):
+        _, rows2 = ids.parse_table((REPO / EXCEL / "monstats2.txt").read_bytes())
+        self.assertIn(ids.FILLER_CELLS["monstats"]["MonStatsEx"], {r[0] for r in rows2})
+
+
 if __name__ == "__main__":
     unittest.main()
