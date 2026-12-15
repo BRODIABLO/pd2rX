@@ -20,6 +20,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Revives no longer expire: they stay until killed.
 - Your revives come back with you when you leave a game and join the next one.
 - Elite revives come back as elites: same mods, and an Aura Enchanted one keeps its aura.
 - Revive can raise superuniques such as Lord De Seis; act bosses still cannot be revived.
