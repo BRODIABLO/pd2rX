@@ -2,6 +2,11 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.8.1-alpha (2026-12-14)
+
+- Inventory no longer shows Cosmetics cards over its grid after starting another game (#3439).
+- Fixed loot filter rules and custom drop sounds in packed installs.
+
 ### 0.8.0-alpha (2026-12-15)
 
 - Packed mod installs now load the same plugin data as loose installs.
