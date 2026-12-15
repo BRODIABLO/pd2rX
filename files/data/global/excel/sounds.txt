@@ -8983,11 +8983,11 @@ corrupt_attack_hd3	8980		sfx/monster_hd	monster\corrupt\monster_corrupt_attack_3
 corrupt_attack_hd4	8981		sfx/monster_hd	monster\corrupt\monster_corrupt_attack_4_hd.flac	0	0	0	0	0	127	200	90	105	0	0	0	0	0	0	1	0	8	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 corrupt_attack_hd5	8982		sfx/monster_hd	monster\corrupt\monster_corrupt_attack_5_hd.flac	0	0	0	0	0	127	200	90	105	0	0	0	0	0	0	1	0	8	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 corrupt_attack_hd6	8983		sfx/monster_hd	monster\corrupt\monster_corrupt_attack_6_hd.flac	0	0	0	0	0	127	200	90	105	0	0	0	0	0	0	1	0	8	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
-corrupt_death_hd1	8984		sfx/monster_hd	monster\corrupt\monster_corrupt_die_1_hd.flac	0	0	0	0	0	200	200	95	105	5	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-corrupt_death_hd2	8985		sfx/monster_hd	monster\corrupt\monster_corrupt_die_2_hd.flac	0	0	0	0	0	200	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-corrupt_death_hd3	8986		sfx/monster_hd	monster\corrupt\monster_corrupt_die_3_hd.flac	0	0	0	0	0	200	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-corrupt_death_hd4	8987		sfx/monster_hd	monster\corrupt\monster_corrupt_die_4_hd.flac	0	0	0	0	0	200	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-corrupt_death_hd5	8988		sfx/monster_hd	monster\corrupt\monster_corrupt_die_5_hd.flac	0	0	0	0	0	200	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+corrupt_death_hd1	8984		sfx/monster_hd	monster\corrupt\monster_corrupt_die_1_hd.flac	0	0	0	0	0	160	200	95	105	5	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+corrupt_death_hd2	8985		sfx/monster_hd	monster\corrupt\monster_corrupt_die_2_hd.flac	0	0	0	0	0	160	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+corrupt_death_hd3	8986		sfx/monster_hd	monster\corrupt\monster_corrupt_die_3_hd.flac	0	0	0	0	0	160	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+corrupt_death_hd4	8987		sfx/monster_hd	monster\corrupt\monster_corrupt_die_4_hd.flac	0	0	0	0	0	160	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+corrupt_death_hd5	8988		sfx/monster_hd	monster\corrupt\monster_corrupt_die_5_hd.flac	0	0	0	0	0	160	200	95	105	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 corrupt_hit_hd1	8989		sfx/monster_hd	monster\corrupt\monster_corrupt_gethit_1_hd.flac	0	0	0	0	0	200	200	90	105	6	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 corrupt_hit_hd2	8990		sfx/monster_hd	monster\corrupt\monster_corrupt_gethit_2_hd.flac	0	0	0	0	0	200	200	90	105	0	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 corrupt_hit_hd3	8991		sfx/monster_hd	monster\corrupt\monster_corrupt_gethit_3_hd.flac	0	0	0	0	0	200	200	90	105	0	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	

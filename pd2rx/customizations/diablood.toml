@@ -1,4 +1,5 @@
 # Diablood v2.0 by anwjrzlffj (Nexus mods 305), ported at Vincent's request: bloodier monster deaths and louder death sounds.
+# Corrupt rogues (Blood Raven, Dark Archer/Lancer/Rogue) keep the vanilla death ghost and sounds at Vincent's request.
 
 [[change]]
 id = "diablood-character-enemy-arach1-animation-combined_timelines"
@@ -46,13 +47,6 @@ verify = "Kill the monster this file belongs to; the Diablood death effect or so
 id = "diablood-character-enemy-bloodlord1-animation-combined_timelines"
 kind = "file"
 file = "files/data/hd/character/enemy/bloodlord1/animation/combined.timelines"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-character-enemy-bloodraven-animation-combined_timelines"
-kind = "file"
-file = "files/data/hd/character/enemy/bloodraven/animation/combined.timelines"
 why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
@@ -127,13 +121,6 @@ why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
 [[change]]
-id = "diablood-character-enemy-corruptrogue1-animation-combined_timelines"
-kind = "file"
-file = "files/data/hd/character/enemy/corruptrogue1/animation/combined.timelines"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
 id = "diablood-character-enemy-councilmember1-animation-combined_timelines"
 kind = "file"
 file = "files/data/hd/character/enemy/councilmember1/animation/combined.timelines"
@@ -144,20 +131,6 @@ verify = "Kill the monster this file belongs to; the Diablood death effect or so
 id = "diablood-character-enemy-cowking-animation-combined_timelines"
 kind = "file"
 file = "files/data/hd/character/enemy/cowking/animation/combined.timelines"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-character-enemy-cr_archer1-animation-combined_timelines"
-kind = "file"
-file = "files/data/hd/character/enemy/cr_archer1/animation/combined.timelines"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-character-enemy-cr_lancer1-animation-combined_timelines"
-kind = "file"
-file = "files/data/hd/character/enemy/cr_lancer1/animation/combined.timelines"
 why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
@@ -669,167 +642,6 @@ verify = "Kill the monster this file belongs to; the Diablood death effect or so
 id = "diablood-global-sfx-monster-bloodlord-monster_bloodlord_death_4_hd_flac"
 kind = "file"
 file = "files/data/hd/global/sfx/monster/bloodlord/monster_bloodlord_death_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_attack_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_attack_6_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_die_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_die_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_die_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_die_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_die_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_die_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_die_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_die_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_die_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_die_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_gethit_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_gethit_6_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_1_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_1_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_2_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_2_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_3_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_3_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_4_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_4_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_5_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_5_hd.flac"
-why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
-verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
-
-[[change]]
-id = "diablood-global-sfx-monster-corrupt-monster_corrupt_neutral_6_hd_flac"
-kind = "file"
-file = "files/data/hd/global/sfx/monster/corrupt/monster_corrupt_neutral_6_hd.flac"
 why = "Diablood v2.0 (anwjrzlffj): bloodier monster death effects and sounds."
 verify = "Kill the monster this file belongs to; the Diablood death effect or sound plays."
 
@@ -2209,51 +2021,6 @@ id = "diablood-sound-baalminion_death_hd4"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { Sound = "baalminion_death_hd4" }
-cells = { "Volume Min" = "200", "Volume Max" = "200" }
-why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
-verify = "Kill the monster; its death sound is louder."
-
-[[change]]
-id = "diablood-sound-corrupt_death_hd1"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { Sound = "corrupt_death_hd1" }
-cells = { "Volume Min" = "200", "Volume Max" = "200" }
-why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
-verify = "Kill the monster; its death sound is louder."
-
-[[change]]
-id = "diablood-sound-corrupt_death_hd2"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { Sound = "corrupt_death_hd2" }
-cells = { "Volume Min" = "200", "Volume Max" = "200" }
-why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
-verify = "Kill the monster; its death sound is louder."
-
-[[change]]
-id = "diablood-sound-corrupt_death_hd3"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { Sound = "corrupt_death_hd3" }
-cells = { "Volume Min" = "200", "Volume Max" = "200" }
-why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
-verify = "Kill the monster; its death sound is louder."
-
-[[change]]
-id = "diablood-sound-corrupt_death_hd4"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { Sound = "corrupt_death_hd4" }
-cells = { "Volume Min" = "200", "Volume Max" = "200" }
-why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
-verify = "Kill the monster; its death sound is louder."
-
-[[change]]
-id = "diablood-sound-corrupt_death_hd5"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { Sound = "corrupt_death_hd5" }
 cells = { "Volume Min" = "200", "Volume Max" = "200" }
 why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
 verify = "Kill the monster; its death sound is louder."
