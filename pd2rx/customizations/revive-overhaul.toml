@@ -105,7 +105,7 @@ id = "revive-elite-keep-overhaul"
 kind = "file"
 file = "plugin/core-rules/skill/revive_overhaul.cpp"
 contains = ["auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool {", "auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {", "auto SetUpKeep(const D2RL::PluginContext* context) noexcept -> bool {"]
-why = "BRODIABLO/Diablo#1116: reads an elite revive's identity and gives it back to the monster a join raises: monster data fields written, D2R's umod applier (0x49e860) runs every kept umod but Aura Enchanted, and the kept aura is added (0x33efb0) and started (0x438a70) as the right skill so the overhaul's CaptureAura / RestoreAura keep it through the revive. Nothing is rerolled."
+why = "BRODIABLO/Diablo#1116: reads an elite revive's identity and gives it back to the monster a join raises: monster data fields written, D2R's umod applier (0x49e860) runs every kept umod but Aura Enchanted and the last umod 21 (killself, which the raising Revive appends again), and the kept aura is added (0x33efb0) and started (0x438a70) as the right skill so the overhaul's CaptureAura / RestoreAura keep it through the revive. Nothing is rerolled."
 verify = "Core-rules logs 'elite keep on'; after Save and Exit with an Aura Enchanted elite revive, 'revive persist: kept elite revive ...' and, on rejoin, a matching 'revive persist: restored elite revive ...' line."
 
 [[change]]

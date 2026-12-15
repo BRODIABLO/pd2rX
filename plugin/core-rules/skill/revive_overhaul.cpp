@@ -537,19 +537,21 @@ auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {
 	std::memcpy(data + MonDataNameSeed, &elite.nameSeed, sizeof(uint16_t));
 	std::memcpy(data + MonDataSuperUnique, &elite.superUnique, sizeof(uint16_t));
 	// D2R's umod inits run for every kept umod but Aura Enchanted: its init (the loader's) would pick an aura, and the kept
-	// one is given back below instead. The full list is written after.
+	// one is given back below instead. The full list is written after, without the Revive's own last umod 21, which the
+	// Revive that raises this monster appends again.
+	const size_t count = persist::RemadeUModCount(elite);
 	size_t n = 0;
 	for (size_t i = 0; i < persist::MaxUMods; ++i) {
 		umods[i] = 0;
 	}
-	for (size_t i = 0; i < persist::UModCount(elite); ++i) {
+	for (size_t i = 0; i < count; ++i) {
 		if (elite.umods[i] != persist::AuraEnchanted) {
 			umods[n++] = elite.umods[i];
 		}
 	}
 	g_applyUMods(unit);
 	for (size_t i = 0; i < persist::MaxUMods; ++i) {
-		umods[i] = elite.umods[i];
+		umods[i] = i < count ? elite.umods[i] : 0;
 	}
 	// The kept aura as the monster's right skill, running: SrvDoRevive's CaptureAura then reads it and RestoreAura starts
 	// it again after the revive, as for an Aura Enchanted corpse (#849)

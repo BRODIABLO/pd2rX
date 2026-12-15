@@ -132,6 +132,15 @@ int main() {
 		check("an elite with no umods writes 0", parse("pd2rx-revives 2\n300 30 e 4 9 0 0 0 0\n", out) == 1 &&
 		                                             UModCount(out[0].elite) == 0);
 	}
+	// The remake leaves off the Revive's own last umod 21, which the raising Revive appends again
+	{
+		const Elite revived {0x0009, 1, 0, {30, 21}, 548, 1};
+		const Elite earlier21 {0x0008, 1, 0, {21, 5, 21}, 0, 0};
+		const Elite no21 {0x0008, 1, 0, {5, 9}, 0, 0};
+		check("a kept revive's last umod 21 is not remade", RemadeUModCount(revived) == 1);
+		check("only the last umod 21 is left off", RemadeUModCount(earlier21) == 2);
+		check("a list without a last 21 is remade whole", RemadeUModCount(no21) == 2 && RemadeUModCount(Elite {}) == 0);
+	}
 	check("a version 1 record still loads", parse("pd2rx-revives 1\n1 20\n437 85\n", out) == 2 && !IsElite(out[0].elite));
 	check("a version 1 record with an elite part is damaged", parse("pd2rx-revives 1\n437 85 e 8 1 0 5 0 0\n", out) == 0);
 	check("an elite part without the type flag is damaged", parse("pd2rx-revives 2\n437 85 e 1 1 0 5 0 0\n", out) == 0);

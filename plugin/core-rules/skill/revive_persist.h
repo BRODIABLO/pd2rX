@@ -69,6 +69,16 @@ constexpr auto HasUMod(const Elite& elite, uint8_t umod) noexcept -> bool {
 	return false;
 }
 
+// D2R's Revive appends umod 21 (killself) to the monster it raises, so a kept revive's list ends with it. The remake
+// leaves that last 21 off: the Revive that raises the remade monster appends it again (live check r2: X-21 came back as
+// X-21-21 when the remake kept it).
+inline constexpr uint8_t ReviveUMod = 21;
+
+constexpr auto RemadeUModCount(const Elite& elite) noexcept -> size_t {
+	const size_t n = UModCount(elite);
+	return n > 0 && elite.umods[n - 1] == ReviveUMod ? n - 1 : n;
+}
+
 // Not an elite: every elite field is 0. An elite: a type flag in EliteTypeMask, the umod list 0-terminated (nothing after
 // the first 0), and an aura only with Aura Enchanted, with a level of 1 to MaxLevel.
 constexpr auto ValidElite(const Elite& elite) noexcept -> bool {
