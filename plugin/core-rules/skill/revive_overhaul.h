@@ -2,6 +2,8 @@
 // own Revive code. The rule is skill/revive_overhaul.cpp; this header holds its pure rules (host-checked by
 // plugin/tests/revive_overhaul_check.cpp) and the two calls PD2R's Revive do (SrvDoRevive, skill/summon_think.cpp)
 // makes around D2R's revive so an Aura Enchanted elite keeps its aura.
+// Permanence is not code (BRODIABLO/Diablo#1114): a revive never expires because Revive's duration formula (calc2 in
+// skills.txt) is 0, so D2R arms no removal timer for it; skilldesc.txt drops the tooltip's Duration line.
 #pragma once
 
 #include "revive_persist.h"
