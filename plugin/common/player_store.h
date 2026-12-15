@@ -37,23 +37,36 @@ inline auto ModeFromSave(std::span<const uint8_t> save) noexcept -> ProgressMode
 	return (save[0x14] & 4) ? ProgressMode::Hardcore : ProgressMode::Softcore;
 }
 
+// The cosmetic stores keep each character's choice only. A Chronicle option is a preference: D2R's own server check
+// (Chronicle completion) decides whether it shows, so the store cannot grant one.
 struct AuraChoice {
-	int selected = 0;  // 0 = automatic, 4/6/8 = the durable solo Tier 2 counter
+	static constexpr int MaxLevel = 0, None = 1, Chronicle = 2;
+	int selected = None;  // MaxLevel: the level 99 aura at level 99; 4/6/8: the durable solo Tier 2 counter
 	int unlocked = 0;
+	bool stored = false;  // false: never chosen; the first Chronicle sync records one (cosmetics/chronicle.h)
 	auto Allows(int choice) const noexcept -> bool {
-		return choice == 0 || ((choice == 4 || choice == 6 || choice == 8) && (unlocked & (1 << choice)));
+		return choice == MaxLevel || choice == None || choice == Chronicle ||
+		       ((choice == 4 || choice == 6 || choice == 8) && (unlocked & (1 << choice)));
 	}
 };
 
 struct PortalChoice {
-	static constexpr int Angelic = 2;
+	static constexpr int Follow = 0, Chronicle = 1, Angelic = 2, Blue = 3;
 	static constexpr int64_t Threshold = 1'000'000;
-	int selected = 0;  // 0 delegates to the game's own blue/Chronicle choice.
+	int selected = Follow;  // Follow: never chosen, or /portal default; the Chronicle sync resolves it to Chronicle or Blue
 	bool unlocked = false;
 	bool notified = false;
 	auto Allows(int choice) const noexcept -> bool {
-		return choice == 0 || (choice == Angelic && unlocked);
+		return choice == Follow || choice == Chronicle || choice == Blue || (choice == Angelic && unlocked);
 	}
+};
+
+// D2R's Chronicle footsteps (state 219) or none: no PD2R footsteps exist, so both choices are always allowed.
+struct FootstepsChoice {
+	static constexpr int None = 1, Chronicle = 2;
+	int selected = None;
+	bool stored = false;  // false: never chosen; the first Chronicle sync records one
+	static auto Allows(int choice) noexcept -> bool { return choice == None || choice == Chronicle; }
 };
 
 struct AccountTotals {
@@ -104,6 +117,8 @@ public:
 	virtual auto WriteAura(CharacterKey key, int choice) noexcept -> bool = 0;
 	virtual auto ReadPortal(CharacterKey key) noexcept -> std::optional<PortalChoice> = 0;
 	virtual auto WritePortal(CharacterKey key, int choice) noexcept -> bool = 0;
+	virtual auto ReadFootsteps(CharacterKey key) noexcept -> std::optional<FootstepsChoice> = 0;
+	virtual auto WriteFootsteps(CharacterKey key, int choice) noexcept -> bool = 0;
 	virtual auto MarkPortalNotified() noexcept -> bool = 0;
 	virtual auto ReadHome(CharacterKey key) noexcept -> std::optional<int> = 0;
 	virtual auto WriteHome(CharacterKey key, int act, HomeAuthorization authorize = nullptr,

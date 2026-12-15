@@ -1,0 +1,2526 @@
+// The controller's Cosmetics page (plugin/core-rules/cosmetics/tab.cpp registers it after Inventory in the UI switcher;
+// tab.cpp parks the route's paired inventory off screen while it is open). Stock art only: the menu's own frame shows
+// behind it.
+{
+  "type": "Panel",
+  "name": "core-rules/CosmeticsPanel",
+  "fields": {
+    "rect": {
+      "x": -1584,
+      "y": -648,
+      "width": 2984,
+      "height": 1486,
+      "scale": "$ConsoleUIScale"
+    },
+    "anchor": "$LeftPanelAnchor",
+    "defaultWidget": "PadOpt0"
+  },
+  "children": [
+    {
+      "type": "ClickCatcherWidget",
+      "name": "click_catcher",
+      "fields": {
+        "fitToParent": true
+      }
+    },
+    {
+      "type": "ScrollViewWidget",
+      "name": "PageFrameClip",
+      "fields": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 2984,
+          "height": 1565
+        }
+      },
+      "children": [
+        {
+          "type": "Widget",
+          "name": "PageFrameContent",
+          "fields": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2984,
+              "height": 1565
+            }
+          },
+          "children": [
+            {
+              "type": "ImageWidget",
+              "name": "PageFrame",
+              "fields": {
+                "rect": {
+                  "x": 144,
+                  "y": -110
+                },
+                "filename": "Controller/Panel/MainPanelBG",
+                "frame": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "title",
+      "fields": {
+        "rect": {
+          "x": 685,
+          "y": 100,
+          "width": 1795,
+          "height": 70
+        },
+        "text": "Cosmetics",
+        "style": {
+          "fontColor": "$FontColorGoldYellow",
+          "pointSize": "$LargeFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "PadCat0",
+      "fields": {
+        "rect": {
+          "x": 1173,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "normalFrame": 0,
+        "hoveredFrame": 0,
+        "pressedFrame": 1,
+        "disabledFrame": 0,
+        "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCat0",
+        "focusIndicatorPadding": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "buttonLegendAction": "select",
+        "buttonLegendString": "Choose",
+        "navigation": {
+          "down": {
+            "name": "PadOpt0"
+          },
+          "up": {
+            "name": "PadCat0"
+          },
+          "left": {
+            "name": "PadCat0"
+          },
+          "right": {
+            "name": "PadCat1"
+          }
+        }
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "PadCat0On",
+      "fields": {
+        "rect": {
+          "x": 1173,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "frame": 1,
+        "visible": false
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "PadCat1",
+      "fields": {
+        "rect": {
+          "x": 1449,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "normalFrame": 0,
+        "hoveredFrame": 0,
+        "pressedFrame": 1,
+        "disabledFrame": 0,
+        "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCat1",
+        "focusIndicatorPadding": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "buttonLegendAction": "select",
+        "buttonLegendString": "Choose",
+        "navigation": {
+          "down": {
+            "name": "PadOpt0"
+          },
+          "up": {
+            "name": "PadCat1"
+          },
+          "left": {
+            "name": "PadCat0"
+          },
+          "right": {
+            "name": "PadCat2"
+          }
+        }
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "PadCat1On",
+      "fields": {
+        "rect": {
+          "x": 1449,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "frame": 1,
+        "visible": false
+      }
+    },
+    {
+      "type": "ButtonWidget",
+      "name": "PadCat2",
+      "fields": {
+        "rect": {
+          "x": 1725,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "normalFrame": 0,
+        "hoveredFrame": 0,
+        "pressedFrame": 1,
+        "disabledFrame": 0,
+        "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCat2",
+        "focusIndicatorPadding": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "buttonLegendAction": "select",
+        "buttonLegendString": "Choose",
+        "navigation": {
+          "down": {
+            "name": "PadOpt0"
+          },
+          "up": {
+            "name": "PadCat2"
+          },
+          "left": {
+            "name": "PadCat1"
+          },
+          "right": {
+            "name": "PadCat2"
+          }
+        }
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "PadCat2On",
+      "fields": {
+        "rect": {
+          "x": 1725,
+          "y": 190
+        },
+        "filename": "Panel\\Chronicle\\Chronicle_Tabs",
+        "frame": 1,
+        "visible": false
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat0Text",
+      "fields": {
+        "rect": {
+          "x": 1173,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Town Portal",
+        "style": {
+          "fontColor": "$FontColorLightGold",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat0TextOn",
+      "fields": {
+        "rect": {
+          "x": 1173,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Town Portal",
+        "style": {
+          "fontColor": "$FontColorGoldYellow",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat1Text",
+      "fields": {
+        "rect": {
+          "x": 1449,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Backlight",
+        "style": {
+          "fontColor": "$FontColorLightGold",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat1TextOn",
+      "fields": {
+        "rect": {
+          "x": 1449,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Backlight",
+        "style": {
+          "fontColor": "$FontColorGoldYellow",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat2Text",
+      "fields": {
+        "rect": {
+          "x": 1725,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Footsteps",
+        "style": {
+          "fontColor": "$FontColorLightGold",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadCat2TextOn",
+      "fields": {
+        "rect": {
+          "x": 1725,
+          "y": 190,
+          "width": 266,
+          "height": 113
+        },
+        "text": "Footsteps",
+        "style": {
+          "fontColor": "$FontColorGoldYellow",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "PadPreviewFrame",
+      "fields": {
+        "rect": {
+          "x": 760,
+          "y": 340,
+          "scale": 1.3
+        },
+        "filename": "PANEL\\Chronicle\\Slot_Reward",
+        "frame": 0
+      }
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PadPreviewArt",
+      "fields": {
+        "rect": {
+          "x": 773,
+          "y": 353
+        },
+        "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+        "fps": 30,
+        "playing": true,
+        "loop": true,
+        "visible": false
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadName",
+      "fields": {
+        "rect": {
+          "x": 700,
+          "y": 910,
+          "width": 510,
+          "height": 64
+        },
+        "text": "",
+        "style": {
+          "fontColor": "$FontColorGoldYellow",
+          "pointSize": "$MediumLargeFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadNote",
+      "fields": {
+        "rect": {
+          "x": 700,
+          "y": 980,
+          "width": 510,
+          "height": 90
+        },
+        "text": "",
+        "style": {
+          "fontColor": "$FontColorLightGold",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "top"
+          },
+          "options": {
+            "newlineHandling": "standard",
+            "lineWrap": true
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadRule",
+      "fields": {
+        "rect": {
+          "x": 700,
+          "y": 1075,
+          "width": 510,
+          "height": 110
+        },
+        "text": "",
+        "style": {
+          "fontColor": "$FontColorRed",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "top"
+          },
+          "options": {
+            "newlineHandling": "standard",
+            "lineWrap": true
+          }
+        }
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "PadEquipped",
+      "fields": {
+        "rect": {
+          "x": 700,
+          "y": 1195,
+          "width": 510,
+          "height": 56
+        },
+        "text": "",
+        "style": {
+          "fontColor": "$FontColorLightGray",
+          "pointSize": "$MediumFontSize",
+          "alignment": {
+            "h": "center",
+            "v": "center"
+          }
+        }
+      }
+    },
+    {
+      "type": "ScrollControllerWidget",
+      "name": "PadScroll",
+      "fields": {
+        "rect": {
+          "x": 2248,
+          "y": 370,
+          "width": 26,
+          "height": 1020
+        },
+        "upArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollUpBtn",
+        "downArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollDownBtn",
+        "barFilepath": "PauseMenu\\VerticalIndicator",
+        "viewName": "PadOptions",
+        "wheelScrollSound": "cursor_scroll_hd",
+        "visible": false
+      }
+    },
+    {
+      "type": "ScrollViewWidget",
+      "name": "PadOptions",
+      "fields": {
+        "rect": {
+          "x": 1260,
+          "y": 340,
+          "width": 964,
+          "height": 1080
+        },
+        "scrollControllerName": "PadScroll"
+      },
+      "children": [
+        {
+          "type": "Widget",
+          "name": "PadOptionsContent",
+          "fields": {
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "width": 948,
+              "height": 2400
+            }
+          },
+          "children": [
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt0",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell0",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt0"
+                  },
+                  "right": {
+                    "name": "PadOpt1"
+                  },
+                  "up": {
+                    "name": "PadCat1"
+                  },
+                  "down": {
+                    "name": "PadOpt3"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt0On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt0Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 14
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt0Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 371,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt1",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell1",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt0"
+                  },
+                  "right": {
+                    "name": "PadOpt2"
+                  },
+                  "up": {
+                    "name": "PadCat1"
+                  },
+                  "down": {
+                    "name": "PadOpt4"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt1On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt1Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 14
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt1Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 371,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt2",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell2",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt1"
+                  },
+                  "right": {
+                    "name": "PadOpt2"
+                  },
+                  "up": {
+                    "name": "PadCat1"
+                  },
+                  "down": {
+                    "name": "PadOpt5"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt2On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 0,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt2Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 14
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt2Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 371,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt3",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell3",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt3"
+                  },
+                  "right": {
+                    "name": "PadOpt4"
+                  },
+                  "up": {
+                    "name": "PadOpt0"
+                  },
+                  "down": {
+                    "name": "PadOpt6"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt3On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt3Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 459
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt3Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 816,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt4",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell4",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt3"
+                  },
+                  "right": {
+                    "name": "PadOpt5"
+                  },
+                  "up": {
+                    "name": "PadOpt1"
+                  },
+                  "down": {
+                    "name": "PadOpt7"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt4On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt4Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 459
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt4Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 816,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt5",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell5",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt4"
+                  },
+                  "right": {
+                    "name": "PadOpt5"
+                  },
+                  "up": {
+                    "name": "PadOpt2"
+                  },
+                  "down": {
+                    "name": "PadOpt8"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt5On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 445,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt5Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 459
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt5Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 816,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt6",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell6",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt6"
+                  },
+                  "right": {
+                    "name": "PadOpt7"
+                  },
+                  "up": {
+                    "name": "PadOpt3"
+                  },
+                  "down": {
+                    "name": "PadOpt9"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt6On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt6Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 904
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt6Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 1261,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt7",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell7",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt6"
+                  },
+                  "right": {
+                    "name": "PadOpt8"
+                  },
+                  "up": {
+                    "name": "PadOpt4"
+                  },
+                  "down": {
+                    "name": "PadOpt10"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt7On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt7Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 904
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt7Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 1261,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt8",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell8",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt7"
+                  },
+                  "right": {
+                    "name": "PadOpt8"
+                  },
+                  "up": {
+                    "name": "PadOpt5"
+                  },
+                  "down": {
+                    "name": "PadOpt11"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt8On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 890,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt8Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 904
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt8Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 1261,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt9",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell9",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt9"
+                  },
+                  "right": {
+                    "name": "PadOpt10"
+                  },
+                  "up": {
+                    "name": "PadOpt6"
+                  },
+                  "down": {
+                    "name": "PadOpt12"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt9On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt9Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 1349
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt9Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 1706,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt10",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell10",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt9"
+                  },
+                  "right": {
+                    "name": "PadOpt11"
+                  },
+                  "up": {
+                    "name": "PadOpt7"
+                  },
+                  "down": {
+                    "name": "PadOpt13"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt10On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt10Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 1349
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt10Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 1706,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt11",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell11",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt10"
+                  },
+                  "right": {
+                    "name": "PadOpt11"
+                  },
+                  "up": {
+                    "name": "PadOpt8"
+                  },
+                  "down": {
+                    "name": "PadOpt14"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt11On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 1335,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt11Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 1349
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt11Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 1706,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt12",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell12",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt12"
+                  },
+                  "right": {
+                    "name": "PadOpt13"
+                  },
+                  "up": {
+                    "name": "PadOpt9"
+                  },
+                  "down": {
+                    "name": "PadOpt15"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt12On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt12Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 1794
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt12Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 2151,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt13",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell13",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt12"
+                  },
+                  "right": {
+                    "name": "PadOpt14"
+                  },
+                  "up": {
+                    "name": "PadOpt10"
+                  },
+                  "down": {
+                    "name": "PadOpt16"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt13On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt13Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 1794
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt13Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 2151,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt14",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell14",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt13"
+                  },
+                  "right": {
+                    "name": "PadOpt14"
+                  },
+                  "up": {
+                    "name": "PadOpt11"
+                  },
+                  "down": {
+                    "name": "PadOpt17"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt14On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 1780,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt14Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 1794
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt14Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 2151,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt15",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell15",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt15"
+                  },
+                  "right": {
+                    "name": "PadOpt16"
+                  },
+                  "up": {
+                    "name": "PadOpt12"
+                  },
+                  "down": {
+                    "name": "PadOpt18"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt15On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt15Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 2239
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt15Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 2596,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt16",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell16",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt15"
+                  },
+                  "right": {
+                    "name": "PadOpt17"
+                  },
+                  "up": {
+                    "name": "PadOpt13"
+                  },
+                  "down": {
+                    "name": "PadOpt19"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt16On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt16Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 2239
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt16Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 2596,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt17",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell17",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt16"
+                  },
+                  "right": {
+                    "name": "PadOpt17"
+                  },
+                  "up": {
+                    "name": "PadOpt14"
+                  },
+                  "down": {
+                    "name": "PadOpt20"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt17On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 2225,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt17Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 2239
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt17Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 2596,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt18",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell18",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt18"
+                  },
+                  "right": {
+                    "name": "PadOpt19"
+                  },
+                  "up": {
+                    "name": "PadOpt15"
+                  },
+                  "down": {
+                    "name": "PadOpt21"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt18On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt18Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 2684
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt18Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 3041,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt19",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell19",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt18"
+                  },
+                  "right": {
+                    "name": "PadOpt20"
+                  },
+                  "up": {
+                    "name": "PadOpt16"
+                  },
+                  "down": {
+                    "name": "PadOpt22"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt19On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt19Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 2684
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt19Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 3041,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt20",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell20",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt19"
+                  },
+                  "right": {
+                    "name": "PadOpt20"
+                  },
+                  "up": {
+                    "name": "PadOpt17"
+                  },
+                  "down": {
+                    "name": "PadOpt23"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt20On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 2670,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt20Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 2684
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt20Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 3041,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt21",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell21",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt21"
+                  },
+                  "right": {
+                    "name": "PadOpt22"
+                  },
+                  "up": {
+                    "name": "PadOpt18"
+                  },
+                  "down": {
+                    "name": "PadOpt21"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt21On",
+              "fields": {
+                "rect": {
+                  "x": 0,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt21Art",
+              "fields": {
+                "rect": {
+                  "x": 14,
+                  "y": 3129
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt21Check",
+              "fields": {
+                "rect": {
+                  "x": 250,
+                  "y": 3486,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt22",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell22",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt21"
+                  },
+                  "right": {
+                    "name": "PadOpt23"
+                  },
+                  "up": {
+                    "name": "PadOpt19"
+                  },
+                  "down": {
+                    "name": "PadOpt22"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt22On",
+              "fields": {
+                "rect": {
+                  "x": 324,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt22Art",
+              "fields": {
+                "rect": {
+                  "x": 338,
+                  "y": 3129
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt22Check",
+              "fields": {
+                "rect": {
+                  "x": 574,
+                  "y": 3486,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            },
+            {
+              "type": "ButtonWidget",
+              "name": "PadOpt23",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "normalFrame": 0,
+                "hoveredFrame": 1,
+                "pressedFrame": 1,
+                "disabledFrame": 0,
+                "visible": false,
+                "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/PadCell23",
+                "focusIndicatorPadding": {
+                  "left": 0,
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0
+                },
+                "buttonLegendAction": "select",
+                "buttonLegendString": "Equip",
+                "navigation": {
+                  "left": {
+                    "name": "PadOpt22"
+                  },
+                  "right": {
+                    "name": "PadOpt23"
+                  },
+                  "up": {
+                    "name": "PadOpt20"
+                  },
+                  "down": {
+                    "name": "PadOpt23"
+                  }
+                }
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt23On",
+              "fields": {
+                "rect": {
+                  "x": 648,
+                  "y": 3115,
+                  "scale": 1.0
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward",
+                "frame": 1,
+                "visible": false
+              }
+            },
+            {
+              "type": "AnimatedImageWidget",
+              "name": "PadOpt23Art",
+              "fields": {
+                "rect": {
+                  "x": 662,
+                  "y": 3129
+                },
+                "filename": "PANEL\\Chronicle\\Slot_Reward_BG",
+                "fps": 30,
+                "playing": true,
+                "loop": true,
+                "visible": false
+              }
+            },
+            {
+              "type": "ImageWidget",
+              "name": "PadOpt23Check",
+              "fields": {
+                "rect": {
+                  "x": 898,
+                  "y": 3486,
+                  "scale": 0.42
+                },
+                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                "frame": 4,
+                "visible": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

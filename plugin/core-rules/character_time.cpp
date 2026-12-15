@@ -3,6 +3,7 @@
 #include "host_game.h"
 #include "cosmetic_aura.h"
 #include "cosmetics/choices.h"
+#include "cosmetics/tab.h"
 #include "cosmetics/portal.h"
 #include "log.h"
 #include "socket_rules.h"
@@ -37,7 +38,6 @@ struct Actor {
 	Clock::time_point started;
 	Clock::time_point lastSeen;
 	uint32_t nextEvent;
-	bool restoreGold = false;
 };
 struct Local {
 	d2r::Game* game;
@@ -169,7 +169,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		} else {
 			const auto index = static_cast<size_t>(current - live.begin());
 			if (portalOwners[index]) {
-				portal::Apply(game, portalOwners[index], portalChoices[index], actor.restoreGold);
+				portal::Apply(game, portalOwners[index], portalChoices[index]);
 				if (!current->guest && g_portalNotice) {
 					NotifyPortalUnlock(nativeClients[index]);
 					store::HomeWrite notice {};
@@ -221,10 +221,11 @@ void LoadCosmetics(const D2RL::PluginContext* context) noexcept {
 		if (!g_choices.refresh && (!portal || !portal->unlocked) && (g_local.game || !g_displayRetries)) return;
 	}
 	const auto choice = store::ReadAura(identity.View());
+	const auto footsteps = store::ReadFootsteps(identity.View());
 	std::lock_guard lock(g_lock);
 	if (!g_ready || revision != g_cosmeticRevision) return;
 	auto next = g_choices;
-	next.Update(choice, portal);
+	next.Update(choice, portal, footsteps);
 	const bool notify = portal && portal->unlocked && !portal->notified;
 	if (!g_local.game) {
 		// RequestChat has one pending slot per peer. Send the two selections atomically.
@@ -233,7 +234,7 @@ void LoadCosmetics(const D2RL::PluginContext* context) noexcept {
 		if (!size) return;
 		const bool changed = next.aura != g_choices.aura || next.portal != g_choices.portal ||
 		                     next.unlocked != g_choices.unlocked;
-		if ((changed || g_displayRetries || notify) && !SendChatCommandToHost(context, display, size)) return;
+		if ((changed || g_displayRetries || notify) && !QueueChatCommandToHost(context, display, size)) return;
 		// A host can miss the first display while binding the peer. Replay only these cosmetic choices.
 		if (changed) g_displayRetries = 2;
 		else if (g_displayRetries) --g_displayRetries;
@@ -311,6 +312,7 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 				DrainFinalTime();
 				VerifyReplicaBinding();
 				LoadCosmetics(context);
+				pd2::cosmetics::PollTab();
 				read(context);
 				std::lock_guard lock(g_lock);
 				if (!g_enabled || !g_ready || !g_local.game || g_sampleQueued) continue;
@@ -414,6 +416,15 @@ auto CosmeticIdentity() noexcept -> store::HomeIdentity {
 	return g_local.game ? g_local.identity : g_replica;
 }
 
+auto LoadedCosmetics() noexcept -> std::optional<std::pair<store::HomeIdentity, CosmeticChoices>> {
+	std::lock_guard lock(g_lock);
+	if (!g_ready || (g_local.game && g_local.unit != g_readyUnit) || g_choices.refresh || g_choices.aura < 0 ||
+	    g_choices.portal < 0 || g_choices.footsteps < 0) return std::nullopt;
+	auto identity = g_local.game ? g_local.identity : g_replica;
+	if (!identity.key[0]) return std::nullopt;
+	return std::pair {identity, g_choices};
+}
+
 void RefreshCosmetics() noexcept {
 	std::lock_guard lock(g_lock);
 	g_choices.refresh = true;
@@ -433,7 +444,7 @@ auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool 
 		if (!g_ready || g_local.game || !g_replicaNonce[0] || g_replica.key[0]) return false;
 		std::snprintf(request, sizeof(request), "%s%s", lan::TimeBindPrefix, g_replicaNonce);
 	}
-	return SendChatCommandToHost(context, request, sizeof(request));
+	return QueueChatCommandToHost(context, request, sizeof(request));
 }
 
 void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept {
