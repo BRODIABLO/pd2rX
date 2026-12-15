@@ -16,9 +16,11 @@
 //
 // Elite revives: D2R's server Revive validator (0x55a510; game, caster, corpse) rejects an elite. When it does, the
 // corpse is admitted if it is a monster with an elite type flag whose monstats2 row has corpsesel and revive, dead,
-// not consumed, and that D2R's switch-AI test (0x34c730) accepts with only its unique check off (boss, prime evil and
-// state checks stay). The client's Revive selector asks the same test (its call at 0x96648): for an elite there the
-// unique check is off too. After each table load, Revive's compiled row (id 95, Classic, LoD and RotW banks) moves from
+// not consumed, and that D2R's switch-AI test (0x34c730) accepts with its unique check off and, for a superunique, its
+// switchai check off too (BRODIABLO/Diablo#1116: an empty monstats switchai no longer refuses Lord De Seis); the boss,
+// prime evil and state checks stay, so act bosses are still refused. The Revive do (0x55e7e0) asks the same validator
+// (call at 0x55e8ec). The client's Revive selector asks the switch-AI test (its call at 0x96648): for an elite there
+// the same checks are off. After each table load, Revive's compiled row (id 95, Classic, LoD and RotW banks) moves from
 // D2R's route (selectproc 3, srvst 21, cltst 24, cltdo 0) to the one that submits an elite target (2, 0, 39, 36); an
 // unknown route is left alone and elite revives stay off. No SDK service validates a Revive target or answers the
 // switch-AI test, so the validator is hooked at its entry and the client call is redirected.
@@ -221,8 +223,12 @@ auto IsEliteCorpse(Game* game, Unit* corpse) noexcept -> bool {
 	}
 	const int32_t classId = At<int32_t>(corpse, d2r::rva::UnitClassId);
 	const uint8_t* monstats2 = classId >= 0 ? g_monStats2(At<uint8_t>(game, GameDataContext), classId) : nullptr;
-	return monstats2 != nullptr && rv::MonStats2AllowsRevive(monstats2[4], monstats2[5]) && g_unitDead(corpse) != 0 &&
-	       g_corpse(corpse, 0) != 0 && g_switchAi(corpse, true, false, true, true);
+	if (monstats2 == nullptr || !rv::MonStats2AllowsRevive(monstats2[4], monstats2[5]) || g_unitDead(corpse) == 0 ||
+	    g_corpse(corpse, 0) == 0) {
+		return false;
+	}
+	const rv::SwitchAiChecks checks = rv::ReviveSwitchAiChecks(true, g_typeFlag(corpse, rv::SuperUniqueFlag));
+	return g_switchAi(corpse, true, checks.unique, true, checks.switchAi);
 }
 
 auto Validate(Game* game, Unit* caster, Unit* corpse) noexcept -> int32_t {
@@ -242,7 +248,8 @@ auto Validate(Game* game, Unit* caster, Unit* corpse) noexcept -> int32_t {
 
 auto ClientSwitchAi(Unit* monster, bool state143, bool unique, bool boss, bool switchAi) noexcept -> bool {
 	const bool elite = unique && monster != nullptr && g_routeReady.load(std::memory_order_acquire) && g_typeFlag(monster, rv::EliteMask);
-	const bool result = g_clientSwitchAi(monster, state143, elite ? false : unique, boss, switchAi);
+	const rv::SwitchAiChecks checks = rv::ReviveSwitchAiChecks(elite, elite && g_typeFlag(monster, rv::SuperUniqueFlag));
+	const bool result = g_clientSwitchAi(monster, state143, unique && checks.unique, boss, switchAi && checks.switchAi);
 	if (elite && result) {
 		++g_clientElites;
 	}

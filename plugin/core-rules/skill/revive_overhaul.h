@@ -55,6 +55,21 @@ constexpr auto CatchUpBonus(uint8_t bonus, Policy policy) noexcept -> uint8_t {
 // --- Elite revives ---
 // monstats type flags (monster data +0x1a, what D2R's 0x38e870 tests): champion 2, unique 4, superunique 8
 inline constexpr uint16_t EliteMask = 0x000e;
+inline constexpr uint16_t SuperUniqueFlag = 0x0008;
+
+// D2R's switch-AI test (0x34c730) takes four check switches after the unit: state 143, unique (type flags 2|8), boss
+// (monstats flags +0x3c, boss and prime evil) and switchai (monstats flags +0x3e). The fifth argument gates only the
+// switchai test. For a Revive target, an elite drops the unique check, and a superunique also drops the switchai check
+// (BRODIABLO/Diablo#1116: Lord De Seis, doomknight3, has no switchai). The boss check always stays, so act bosses and the
+// boss-flagged superuniques (Griswold, Radament, The Summoner, Nihlathak) are still refused.
+struct SwitchAiChecks {
+	bool unique = true;
+	bool switchAi = true;
+};
+
+constexpr auto ReviveSwitchAiChecks(bool elite, bool superUnique) noexcept -> SwitchAiChecks {
+	return {!elite, !(elite && superUnique)};
+}
 // monstats2 flag bytes (+4, +5): corpsesel is 0x80 of the first (flags bit 7); in the second, isatt is 0x01 (bit 8)
 // and revive 0x02 (bit 9, what curses.cpp's StateRefused tests)
 inline constexpr uint8_t CorpseSelBit = 0x80, ReviveBit = 0x02;
