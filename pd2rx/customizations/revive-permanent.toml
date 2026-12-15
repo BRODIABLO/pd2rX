@@ -17,3 +17,19 @@ key = { skilldesc = "revive" }
 cells = { descline2 = "74", desctexta2 = "StrSkillDamagePercent", desctextb2 = "", desccalca2 = "lvl*par2 + skill('Poison Explosion'.blvl)*par8", desccalcb2 = "", descline3 = "2", desctexta3 = "StrElemDmg", desctextb3 = "StrSkill23", desccalca3 = "lvl*par6 + (skill('Poison Explosion'.blvl))*par8 / 2", desccalcb3 = "", descline4 = "", desctexta4 = "", desctextb4 = "", desccalca4 = "", desccalcb4 = "" }
 why = "Revive's tooltip loses its Duration line (StrSkillDurationSingular, ln34), as a revive no longer expires; the damage and elemental damage lines move up one line each, so no empty line sits between them (line 4 is left empty)."
 verify = "Hover Revive: no Duration line; the damage lines follow the first line."
+
+[[change]]
+id = "revive-permanent-deviation"
+kind = "file"
+file = "docs/deviations/01-features-cut.md"
+contains = ["| Revives never expire | cut |"]
+why = "PD2 gives a revive a duration; the owner chose revives that stay until killed, so the deviation list names it."
+verify = "tools/tests/test_deviation_tables.py passes."
+
+[[change]]
+id = "revive-permanent-gate-pattern"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["| Revives never expire | `skills.Revive.calc2` |"]
+why = "The table-diff gate counts Revive's calc2 (0, PD2's ln34) as the deviation list's Revives never expire entry."
+verify = "pd2_diff.py --scope alpha reports no open skills.Revive.calc2."
