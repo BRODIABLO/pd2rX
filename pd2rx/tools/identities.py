@@ -7,7 +7,8 @@ old ID would then point at another record. The scheme (decided under #839 and #9
 - `pd2rx/identities.toml` pins each custom record: namespace, key (first column, or the string Key) and ID.
 - In `skills`, `itemstatcost`, `uniqueitems` and `monstats`, `base` is PD2R's row count when the namespace was
   first pinned and `reserve` (16) generated filler rows follow it. The first custom ID is `base + reserve`. A filler
-  is blank but for its name, its ID and the fixed cells in `FILLER_CELLS` (a monstats filler's MonStatsEx link).
+  is blank but for its name, its ID and the fixed cells in `FILLER_CELLS` (a monstats filler's own BaseId and its
+  MonStatsEx link).
   An upstream append replaces the first filler; every later ID stays put.
 - Custom strings take IDs from `string_start` (60000). A string entry with no `file` lives in its own file,
   `pd2rx-custom.json`, which PD2R never touches. D2R does not load that file, so a string entry may name a PD2R
@@ -32,10 +33,14 @@ MANIFEST = Path(__file__).resolve().parents[1] / "identities.toml"
 # Namespace -> the table's explicit ID column, filled in each filler row.
 ID_COLUMNS = {"skills": "*Id", "itemstatcost": "*ID", "uniqueitems": "*ID", "monstats": "*hcIdx"}
 FILLER = "pd2rx_filler_"
-# Namespace -> the fixed cells a filler row carries besides its name and ID. The modkit validator refuses a monstats
-# row with a blank MonStatsEx, so a monstats filler links to one existing, harmless monstats2 row; the filler is never
-# spawned (Vincent's decision, BRODIABLO/Diablo#917).
-FILLER_CELLS = {"monstats": {"MonStatsEx": "skeleton1"}}
+# Namespace -> the fixed cells a filler row carries besides its name and ID; `OWN_NAME` stands for the filler's own
+# name. The modkit validator refuses a monstats row with a blank MonStatsEx, so a monstats filler links to one
+# existing, harmless monstats2 row (BRODIABLO/Diablo#917, decision 7722790553). The D2RLoader 1.4.1 table loader
+# refuses a blank BaseId ("Use the monster's own Id for a new family"), so a monstats filler is its own family
+# (decision 7723358251). The loader's other monstats rules (unique Id, NextInClass empty or existing) already hold.
+# A filler is never spawned.
+OWN_NAME = object()
+FILLER_CELLS = {"monstats": {"BaseId": OWN_NAME, "MonStatsEx": "skeleton1"}}
 RESERVE = 16
 STRING_START = 60000
 
@@ -123,7 +128,7 @@ def filler_row(header: list[str], namespace: str, index: int) -> list[str]:
         cells[header.index(ID_COLUMNS[namespace])] = str(index)
     for column, value in FILLER_CELLS.get(namespace, {}).items():
         if column in header:
-            cells[header.index(column)] = value
+            cells[header.index(column)] = cells[0] if value is OWN_NAME else value
     return cells
 
 
