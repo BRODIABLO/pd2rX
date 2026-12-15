@@ -92,6 +92,15 @@ why = "companions/manifest.json routes the pinned companion's item sounds into p
 verify = "py -3 tools/prepare_release.py lists the 16 Filter sounds from generated/companions/pd2rX.mpq/."
 
 [[change]]
+id = "mod-identity-pyre-sounds-test"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ['generated/companions/pd2rX.mpq/']
+excludes = ["PD2Resurrected"]
+why = "The test expects the Filter sounds where pd2rX's prepare_release.py reads them."
+verify = "py -3 -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
 id = "mod-identity-standalone-package"
 kind = "file"
 file = ".github/workflows/release.yml"
