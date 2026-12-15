@@ -20,6 +20,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Your revives come back with you when you leave a game and join the next one.
+- Elite revives come back as elites: same mods, and an Aura Enchanted one keeps its aura.
+- Revive can raise superuniques such as Lord De Seis; act bosses still cannot be revived.
 - Hovering Raise Skeleton or Dopplezon no longer crashes the game.
 - Revive now raises Champions and Uniques with their modifiers and auras, and revives follow you closely.
 - Shadow Master stays in melee and keeps its target instead of fleeing or picking a new one.
@@ -48,6 +51,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Elite and exceptional bases drop a little more often; normal bases a little less.
+- Soul Shards drop from Hell monsters, bosses and Desecrated Zones, rare and rarer for stronger foes.
 - Pul to Zod runes have larger ground labels, so they are easier to pick up.
 - Item names show Caleb icons; potions show an icon and tier, Superior items show sup.
 - Lem and higher runes light up when they drop, and Vex to Zod say their name.
