@@ -1,0 +1,912 @@
+# --- Light elite base boost (BRODIABLO/Diablo#1113): divide the downgrade weight (Prob9) of the act equipment treasure classes by 1.25.
+# Same rows as the D2RMM "Increase Elite Items Droprate" mod (BotSarge), at x1.25 instead of its x10 default.
+# Hell Act 5 base drops go from about 48/27/25 to 40/30/30 normal/exceptional/elite.
+
+[[change]]
+id = "elite-drop-125-act-2-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Equip A" }
+cells = { Prob9 = "24" }
+why = "Elite base boost x1.25: downgrade weight 30 -> 24, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Equip B" }
+cells = { Prob9 = "48" }
+why = "Elite base boost x1.25: downgrade weight 60 -> 48, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Equip C" }
+cells = { Prob9 = "64" }
+why = "Elite base boost x1.25: downgrade weight 80 -> 64, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Equip A" }
+cells = { Prob9 = "80" }
+why = "Elite base boost x1.25: downgrade weight 100 -> 80, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Equip B" }
+cells = { Prob9 = "160" }
+why = "Elite base boost x1.25: downgrade weight 200 -> 160, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Equip C" }
+cells = { Prob9 = "272" }
+why = "Elite base boost x1.25: downgrade weight 340 -> 272, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Equip A" }
+cells = { Prob9 = "344" }
+why = "Elite base boost x1.25: downgrade weight 430 -> 344, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Equip B" }
+cells = { Prob9 = "400" }
+why = "Elite base boost x1.25: downgrade weight 500 -> 400, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Equip A" }
+cells = { Prob9 = "503" }
+why = "Elite base boost x1.25: downgrade weight 629 -> 503, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Equip B" }
+cells = { Prob9 = "584" }
+why = "Elite base boost x1.25: downgrade weight 731 -> 584, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Equip C" }
+cells = { Prob9 = "666" }
+why = "Elite base boost x1.25: downgrade weight 833 -> 666, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Equip A" }
+cells = { Prob9 = "748" }
+why = "Elite base boost x1.25: downgrade weight 935 -> 748, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Equip B" }
+cells = { Prob9 = "884" }
+why = "Elite base boost x1.25: downgrade weight 1105 -> 884, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Equip C" }
+cells = { Prob9 = "816" }
+why = "Elite base boost x1.25: downgrade weight 1020 -> 816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Equip A" }
+cells = { Prob9 = "986" }
+why = "Elite base boost x1.25: downgrade weight 1233 -> 986, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Equip B" }
+cells = { Prob9 = "884" }
+why = "Elite base boost x1.25: downgrade weight 1105 -> 884, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Equip C" }
+cells = { Prob9 = "1054" }
+why = "Elite base boost x1.25: downgrade weight 1318 -> 1054, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Equip A" }
+cells = { Prob9 = "952" }
+why = "Elite base boost x1.25: downgrade weight 1190 -> 952, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Equip B" }
+cells = { Prob9 = "1156" }
+why = "Elite base boost x1.25: downgrade weight 1445 -> 1156, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Equip C" }
+cells = { Prob9 = "1020" }
+why = "Elite base boost x1.25: downgrade weight 1275 -> 1020, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Equip A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Equip B" }
+cells = { Prob9 = "1088" }
+why = "Elite base boost x1.25: downgrade weight 1360 -> 1088, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Equip C" }
+cells = { Prob9 = "1326" }
+why = "Elite base boost x1.25: downgrade weight 1658 -> 1326, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Equip A" }
+cells = { Prob9 = "1156" }
+why = "Elite base boost x1.25: downgrade weight 1445 -> 1156, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Equip B" }
+cells = { Prob9 = "1394" }
+why = "Elite base boost x1.25: downgrade weight 1743 -> 1394, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Equip C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Equip A" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Equip B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Equip C" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Equip A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Equip B" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Equip C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Equip A" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Equip B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Equip C" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Equip A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Equip B" }
+cells = { Prob9 = "1428" }
+why = "Elite base boost x1.25: downgrade weight 1785 -> 1428, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Equip C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-equip-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Equip A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Equip A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-equip-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Equip B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Equip B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-equip-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Equip C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Equip C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Melee A" }
+cells = { Prob9 = "24" }
+why = "Elite base boost x1.25: downgrade weight 30 -> 24, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Melee B" }
+cells = { Prob9 = "48" }
+why = "Elite base boost x1.25: downgrade weight 60 -> 48, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-melee-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 Melee C" }
+cells = { Prob9 = "72" }
+why = "Elite base boost x1.25: downgrade weight 90 -> 72, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 Melee C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Melee A" }
+cells = { Prob9 = "96" }
+why = "Elite base boost x1.25: downgrade weight 120 -> 96, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Melee B" }
+cells = { Prob9 = "120" }
+why = "Elite base boost x1.25: downgrade weight 150 -> 120, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-melee-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 Melee C" }
+cells = { Prob9 = "144" }
+why = "Elite base boost x1.25: downgrade weight 180 -> 144, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 Melee C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Melee A" }
+cells = { Prob9 = "168" }
+why = "Elite base boost x1.25: downgrade weight 210 -> 168, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Melee B" }
+cells = { Prob9 = "208" }
+why = "Elite base boost x1.25: downgrade weight 260 -> 208, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Melee A" }
+cells = { Prob9 = "320" }
+why = "Elite base boost x1.25: downgrade weight 400 -> 320, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Melee B" }
+cells = { Prob9 = "391" }
+why = "Elite base boost x1.25: downgrade weight 489 -> 391, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-melee-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Melee C" }
+cells = { Prob9 = "503" }
+why = "Elite base boost x1.25: downgrade weight 629 -> 503, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Melee C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Melee A" }
+cells = { Prob9 = "615" }
+why = "Elite base boost x1.25: downgrade weight 769 -> 615, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Melee B" }
+cells = { Prob9 = "748" }
+why = "Elite base boost x1.25: downgrade weight 935 -> 748, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Melee A" }
+cells = { Prob9 = "918" }
+why = "Elite base boost x1.25: downgrade weight 1148 -> 918, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Melee B" }
+cells = { Prob9 = "816" }
+why = "Elite base boost x1.25: downgrade weight 1020 -> 816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Melee A" }
+cells = { Prob9 = "850" }
+why = "Elite base boost x1.25: downgrade weight 1063 -> 850, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Melee B" }
+cells = { Prob9 = "884" }
+why = "Elite base boost x1.25: downgrade weight 1105 -> 884, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Melee A" }
+cells = { Prob9 = "1071" }
+why = "Elite base boost x1.25: downgrade weight 1339 -> 1071, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Melee B" }
+cells = { Prob9 = "952" }
+why = "Elite base boost x1.25: downgrade weight 1190 -> 952, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Melee A" }
+cells = { Prob9 = "1020" }
+why = "Elite base boost x1.25: downgrade weight 1275 -> 1020, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Melee B" }
+cells = { Prob9 = "1394" }
+why = "Elite base boost x1.25: downgrade weight 1743 -> 1394, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-melee-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Melee C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Melee C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Melee A" }
+cells = { Prob9 = "1424" }
+why = "Elite base boost x1.25: downgrade weight 1781 -> 1424, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Melee B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Melee A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Melee B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Melee A" }
+cells = { Prob9 = "1424" }
+why = "Elite base boost x1.25: downgrade weight 1781 -> 1424, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Melee B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Melee A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Melee B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-melee-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Melee A" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Melee A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-melee-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Melee B" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Melee B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-melee-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Melee C" }
+cells = { Prob9 = "1224" }
+why = "Elite base boost x1.25: downgrade weight 1530 -> 1224, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Melee C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Bow A" }
+cells = { Prob9 = "88" }
+why = "Elite base boost x1.25: downgrade weight 110 -> 88, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 Bow B" }
+cells = { Prob9 = "144" }
+why = "Elite base boost x1.25: downgrade weight 180 -> 144, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Bow A" }
+cells = { Prob9 = "216" }
+why = "Elite base boost x1.25: downgrade weight 270 -> 216, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Bow B" }
+cells = { Prob9 = "304" }
+why = "Elite base boost x1.25: downgrade weight 380 -> 304, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-bow-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 Bow C" }
+cells = { Prob9 = "400" }
+why = "Elite base boost x1.25: downgrade weight 500 -> 400, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 Bow C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Bow A" }
+cells = { Prob9 = "504" }
+why = "Elite base boost x1.25: downgrade weight 630 -> 504, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-n-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (N) Bow B" }
+cells = { Prob9 = "616" }
+why = "Elite base boost x1.25: downgrade weight 770 -> 616, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (N) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Bow A" }
+cells = { Prob9 = "736" }
+why = "Elite base boost x1.25: downgrade weight 920 -> 736, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-n-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (N) Bow B" }
+cells = { Prob9 = "856" }
+why = "Elite base boost x1.25: downgrade weight 1070 -> 856, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (N) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Bow A" }
+cells = { Prob9 = "976" }
+why = "Elite base boost x1.25: downgrade weight 1220 -> 976, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-n-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (N) Bow B" }
+cells = { Prob9 = "1096" }
+why = "Elite base boost x1.25: downgrade weight 1370 -> 1096, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (N) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Bow A" }
+cells = { Prob9 = "1216" }
+why = "Elite base boost x1.25: downgrade weight 1520 -> 1216, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-n-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (N) Bow B" }
+cells = { Prob9 = "1336" }
+why = "Elite base boost x1.25: downgrade weight 1670 -> 1336, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (N) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Bow A" }
+cells = { Prob9 = "1456" }
+why = "Elite base boost x1.25: downgrade weight 1820 -> 1456, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Bow B" }
+cells = { Prob9 = "1576" }
+why = "Elite base boost x1.25: downgrade weight 1970 -> 1576, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-n-bow-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (N) Bow C" }
+cells = { Prob9 = "1696" }
+why = "Elite base boost x1.25: downgrade weight 2120 -> 1696, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (N) Bow C: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Bow A" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-1-h-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 1 (H) Bow B" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 1 (H) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Bow A" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-2-h-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 2 (H) Bow B" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 2 (H) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Bow A" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-3-h-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 3 (H) Bow B" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 3 (H) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Bow A" }
+cells = { Prob9 = "1816" }
+why = "Elite base boost x1.25: downgrade weight 2270 -> 1816, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-4-h-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 4 (H) Bow B" }
+cells = { Prob9 = "1664" }
+why = "Elite base boost x1.25: downgrade weight 2080 -> 1664, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 4 (H) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-bow-a"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Bow A" }
+cells = { Prob9 = "1664" }
+why = "Elite base boost x1.25: downgrade weight 2080 -> 1664, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Bow A: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-bow-b"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Bow B" }
+cells = { Prob9 = "1664" }
+why = "Elite base boost x1.25: downgrade weight 2080 -> 1664, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Bow B: more exceptional and elite bases, fewer normal bases."
+
+[[change]]
+id = "elite-drop-125-act-5-h-bow-c"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Act 5 (H) Bow C" }
+cells = { Prob9 = "1324" }
+why = "Elite base boost x1.25: downgrade weight 1655 -> 1324, so the class falls through to the one below less often."
+verify = "Large drop sample from a monster using Act 5 (H) Bow C: more exceptional and elite bases, fewer normal bases."
