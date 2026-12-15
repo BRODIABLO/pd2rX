@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction as F
@@ -12,9 +13,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXCEL = Path("files/data/global/excel")
 PLAYERS = (1, 3, 5, 8)
-SHARD = "S01"
+SHARD = "sfg"  # misc.txt Soul Shard (#913)
 MISS = "Soul lab miss"
 GATE = "Soul lab gate"
+# BRODIABLO/Diablo#914: the committed rows. Gate suffix -> its approved source; plugin/common/soul_shard_drop.h GateName
+# uses the same suffixes. #915 and #916 add their categories here.
+COMMITTED_MISS = "Soul Miss"
+HELL_GATES = {
+    "Ordinary": "Ordinary Hell", "OrdinaryD": "Ordinary Hell Desecrated",
+    "Champion": "Hell champion", "Unique": "Hell random unique", "Super": "Hell superunique",
+    "Andariel": "Andariel", "AndarielD": "Desecrated Andariel",
+    "Duriel": "Duriel", "DurielD": "Desecrated Duriel",
+    "Mephisto": "Mephisto", "MephistoD": "Desecrated Mephisto",
+    "Diablo": "Diablo", "DiabloD": "Desecrated Diablo",
+    "Baal": "Baal", "BaalD": "Desecrated Baal",
+}
 
 # Every approved P1 target in BRODIABLO/Diablo#300, in issue order.
 TARGETS = {
@@ -101,6 +114,34 @@ def lab_graph(target):
         child = name
     classes[GATE] = TC(1, 16, ((child, 16),))
     return classes
+
+
+def committed_rows():
+    """The Hell and Desecrated rows #914 commits, children before parents: (name, picks, no_drop, entries)."""
+    rows = [(COMMITTED_MISS, -1, 0, ())]
+    for key, source in HELL_GATES.items():
+        factors = payload_factors(TARGETS[source] * 2)
+        names = [f"Soul Pay {key} {step}" for step in range(1, len(factors) + 1)]
+        child = SHARD
+        for step in range(len(factors), 0, -1):
+            chance = factors[step - 1]
+            rows.append((names[step - 1], 1, 0,
+                         ((child, chance.numerator), (COMMITTED_MISS, chance.denominator - chance.numerator))))
+            child = names[step - 1]
+        rows.append((f"Soul Gate {key}", 1, 16, ((child, 16),)))
+    return rows
+
+
+def committed_lines(header):
+    """Each committed row as a table line (no line ending), columns in `header` order."""
+    lines = []
+    for name, picks, no_drop, entries in committed_rows():
+        cells = dict.fromkeys(header, "")
+        cells.update({"Treasure Class": name, "Picks": str(picks), "NoDrop": str(no_drop), "*eol": "0"})
+        for i, (item, weight) in enumerate(entries, 1):
+            cells[f"Item{i}"], cells[f"Prob{i}"] = item, str(weight)
+        lines.append("\t".join(cells[column] for column in header))
+    return lines
 
 
 @dataclass(frozen=True)
@@ -251,12 +292,15 @@ def report_impact(classes, stat100, nearby_party):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("section", choices=("rates", "weights", "sources", "impact"))
+    parser.add_argument("section", choices=("rates", "weights", "sources", "impact", "tables"))
     parser.add_argument("--root", type=Path, default=ROOT, help="pd2rX checkout")
     parser.add_argument("--stat100", type=int, default=8, help="NoDrop exponent cap")
     parser.add_argument("--nearby-party", action="store_true", help="all players are nearby party members")
     args = parser.parse_args()
-    if args.section == "rates":
+    if args.section == "tables":
+        header = list(read_rows(args.root, "treasureclassex")[0])
+        sys.stdout.buffer.write("".join(line + "\r\n" for line in committed_lines(header)).encode("utf-8"))
+    elif args.section == "rates":
         report_rates(args.stat100, args.nearby_party)
     elif args.section == "weights":
         report_weights()

@@ -17,6 +17,7 @@
 #include "maps/native_area.h"
 #include "maps/native_dungeon.h"
 #include "maps/native_unique.h"
+#include "soul_shard.h"
 #include "tc_roll.h"
 
 #include <D2RLPlugin/item.h>
@@ -136,6 +137,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 			game, monster, row, QualityNormal, 0, 0);
 		const uint32_t hits = g_hits[i].fetch_add(1, std::memory_order_relaxed) + 1;
 	}
+	SoulShardDrop(death);  // last: its own native call after every existing reward (#914)
 }
 
 }  // namespace
