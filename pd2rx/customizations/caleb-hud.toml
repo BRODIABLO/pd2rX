@@ -7,7 +7,7 @@ id = "caleb-hud-global-ui-layouts-profilehd-json"
 kind = "file"
 file = "files/data/global/ui/layouts/_profilehd.json"
 contains = ['"backgroundColor": [ 0, 0, 0, 1.0 ]', '"inGameBackgroundColor": [ 0, 0, 0, 0.8 ]']
-why = "Dark tooltips: tooltip background opacity 1.0 (game 0.75) and ground label background 0.8 (game 0.6), from Caleb's Loot Filter."
+why = "Dark tooltips: tooltip background opacity 1.0 (game 0.75) and ground label background 0.8 (game 0.6), from Caleb's Loot Filter. The game's repeated SettingsSliderValueFields style is written once, with the same result."
 verify = "Hover an item: the tooltip background is solid black. Ground item labels are darker than the game's."
 
 [[change]]

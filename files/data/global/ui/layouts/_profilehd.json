@@ -440,9 +440,12 @@
 
     "SettingsSliderValueFields": {
         "rect": "$OptionsSliderValueRect",
-        "style": "$StyleSettingsNumeric",
+        // One definition of the game's "$StyleSettingsNumeric" + { "alignment": { "h": "right" } } pair (pd2rX tools/tests/test_layout_keys.py)
         "style": {
-            "alignment": { "h": "right" },
+            "fontFace": "Exocet",
+            "pointSize": "$MediumFontSize",
+            "fontColor": "$FontColorWhite",
+            "alignment": { "h": "right", "v": "center" },
         },
     },
 
