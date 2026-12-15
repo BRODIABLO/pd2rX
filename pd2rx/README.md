@@ -10,7 +10,8 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 - **Sync:** pd2rX tracks PD2R's `next`. `.github/workflows/upstream-sync.yml` merges it every three hours on a
   `sync/pd2r-<sha>` branch, sets `upstream` in `customizations.toml` to the merged commit, and opens a PR that lands
   as a merge commit (a squash would drop PD2R's history). A clean register check merges it on green; a conflict or
-  a NEED waits for a person. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
+  a NEED waits for a person. A conflict in `mod.json` or `release.toml` resolves itself: PD2R's side with PD2R's mod
+  name renamed to pd2rX. A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
   numbered table and no string ids (#839), except the entries of `identities.toml` (Identities). Every change to a PD2R file gets a `[[change]]` entry in the register:
