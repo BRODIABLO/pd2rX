@@ -50,9 +50,12 @@ constexpr const char* CategoryName(Category category) noexcept {
 	}
 }
 
-// The level is a Hell campaign location: not a native map level, not an uber fight level. The caller supplies both tests.
-constexpr auto CampaignLevel(bool nativeMap, bool uberFight) noexcept -> bool {
-	return !nativeMap && !uberFight;
+// The level is a Hell campaign location: not a native map level, not an uber fight level, and not a level any placements
+// encounter binds. The `uber` binding flag is false for the mini-Uber arenas (133-135), Rathma's later levels (225, 226) and
+// the Lucion temple, so the last test is what keeps every encounter arena out (their rewards are #916's). The caller
+// supplies the three tests.
+constexpr auto CampaignLevel(bool nativeMap, bool uberFight, bool encounterBound) noexcept -> bool {
+	return !nativeMap && !uberFight && !encounterBound;
 }
 
 // The category of a death, or None when no shard rolls: difficulty other than Hell, or a level that is not campaign.

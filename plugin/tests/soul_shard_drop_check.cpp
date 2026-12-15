@@ -2,6 +2,29 @@
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target soul_shard_drop_check
 #include "soul_shard_drop.h"
 
+#include "placements.h"
+
+#include <iterator>
+// The encounter files register their bindings from static initializers; include them to read the real set.
+namespace file_bitterdepths {
+#include "../placements/bitterdepths.cpp"
+}
+namespace file_dclone {
+#include "../placements/dclone.cpp"
+}
+namespace file_lucion {
+#include "../placements/lucion.cpp"
+}
+namespace file_miniubers {
+#include "../placements/miniubers.cpp"
+}
+namespace file_rathma {
+#include "../placements/rathma.cpp"
+}
+namespace file_uber_entry {
+#include "../placements/uber_entry.cpp"
+}
+
 #include <cstdio>
 #include <cstring>
 
@@ -14,7 +37,15 @@ int main() {
 	check("Normal and Nightmare roll nothing", Classify(0, true, Zombie, 0) == Category::None && Classify(1, true, Zombie, 0) == Category::None &&
 	                                           Classify(0, true, BaalClass, 0) == Category::None && Classify(1, true, DiabloClass, TypeUnique) == Category::None);
 	check("a level outside the Hell campaign rolls nothing", Classify(Hell, false, Zombie, 0) == Category::None && Classify(Hell, false, BaalClass, 0) == Category::None);
-	check("campaign level: a map and an uber fight are not", CampaignLevel(false, false) && !CampaignLevel(true, false) && !CampaignLevel(false, true));
+	check("campaign level: a map, an uber fight and an encounter level are not", CampaignLevel(false, false, false) && !CampaignLevel(true, false, false) && !CampaignLevel(false, true, false) && !CampaignLevel(false, false, true));
+	{
+		bool excluded = true;
+		for (const int32_t level : {133, 134, 135, 136, 170, 224, 225, 226, 227, 228}) {
+			excluded = excluded && placements::BindingAt(level) != nullptr;
+		}
+		check("every Uber encounter level (mini-Ubers 133-135, Rathma 224-226 and the others) is bound, so excluded", excluded);
+		check("a normal Hell level (2) is admitted", placements::BindingAt(2) == nullptr && CampaignLevel(false, false, placements::BindingAt(2) != nullptr));
+	}
 	check("ordinary monster", Classify(Hell, true, Zombie, 0) == Category::Ordinary);
 	check("champion", Classify(Hell, true, Zombie, TypeChampion) == Category::Champion);
 	check("random unique", Classify(Hell, true, Zombie, TypeUnique) == Category::RandomUnique);

@@ -63,7 +63,8 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 		return;
 	}
 	const int32_t level = death.event->levelId;
-	const bool campaign = soul::CampaignLevel(native_map::IsNativeMapLevel(level), placements::IsUberLevel(level));
+	const bool campaign = soul::CampaignLevel(native_map::IsNativeMapLevel(level), placements::IsUberLevel(level),
+	                                         placements::BindingAt(level) != nullptr);
 	if (!campaign) {
 		return;
 	}
