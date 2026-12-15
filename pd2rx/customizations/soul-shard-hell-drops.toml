@@ -1,0 +1,360 @@
+# --- BRODIABLO/Diablo#914: Soul Shards from Hell monsters and Hell Desecrated Zones (#300's P1 odds).
+# One gate per category and Desecrated state (Picks 1, NoDrop 16, one payload entry of weight 16), payload rows that carry the
+# approved odds, and one empty row for the misses. The plugin (core-events soul_shard.cpp) calls the gate once per eligible
+# kill; pd2rx/tools/soul_drops.py "tables" writes these rows and pd2rx/tests/test_soul_drops.py proves them.
+# Treasure classes are not numbered, so each row is a plain [[change]] with every filled column.
+
+[[change]]
+id = "soul-tc-soul-miss"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Miss" }
+cells = { "Picks" = "-1", "NoDrop" = "0", "*eol" = "0" }
+why = "Soul Shard drops (#914): the empty outcome every payload miss selects (Picks -1, no entries; Soul drops lab, #911)."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-ordinary-2"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Ordinary 2" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-ordinary-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Ordinary 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Ordinary 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "249", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-ordinary"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Ordinary" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Ordinary 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-ordinaryd-2"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay OrdinaryD 2" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-ordinaryd-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay OrdinaryD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay OrdinaryD 2", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "497", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-ordinaryd"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate OrdinaryD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay OrdinaryD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-champion-2"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Champion 2" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-champion-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Champion 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Champion 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "24", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-champion"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Champion" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Champion 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-unique-2"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Unique 2" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-unique-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Unique 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Unique 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "4", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-unique"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Unique" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Unique 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-super-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Super 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-super"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Super" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Super 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-andariel-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Andariel 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "199", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-andariel"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Andariel" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Andariel 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-andarield-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay AndarielD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-andarield"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate AndarielD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay AndarielD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-duriel-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Duriel 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-duriel"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Duriel" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Duriel 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-durield-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay DurielD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "197", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-durield"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate DurielD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay DurielD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-mephisto-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Mephisto 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-mephisto"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Mephisto" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Mephisto 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-mephistod-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay MephistoD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "197", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-mephistod"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate MephistoD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay MephistoD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-diablo-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Diablo 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "49", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-diablo"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Diablo" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Diablo 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-diablod-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay DiabloD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "97", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-diablod"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate DiabloD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay DiabloD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-baal-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Baal 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "24", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-baal"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Baal" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Baal 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-baald-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay BaalD 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "19", "*eol" = "0" }
+why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-baald"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate BaalD" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay BaalD 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-shard-dispatch"
+kind = "file"
+file = "plugin/core-events/ubers/soul_shard.cpp"
+contains = ["SoulShardDrop", "soul::Classify", "d2r::sig::TcDrop", "InTerrorZone", "parts::CountersReg c58(58, SoulShardCounters)"]
+why = "Rolls the monster's Soul Shard gate once per eligible Hell kill with the dying monster and its resolved player killer, an item array of one and a budget of one, so the existing loot, its picks and the six-item cap stay as they were and TcDrop scales the gate's NoDrop by the player count (#914, #300's P1 odds)."
+verify = "Read the 'core-events' status line 'soul shards:' before and after a Hell kill: the category's kills +1 (desecrated column inside a Terror Zone), its shards +1 on a drop; Normal and Nightmare kills change nothing."
+
+[[change]]
+id = "soul-shard-dispatch-header"
+kind = "file"
+file = "plugin/core-events/ubers/soul_shard.h"
+contains = ["SoulShardDrop", "SoulShardCounters"]
+why = "The Soul Shard dispatcher's entry and counters (#914)."
+verify = "core-events builds."
+
+[[change]]
+id = "soul-shard-categories"
+kind = "file"
+file = "plugin/common/soul_shard_drop.h"
+contains = ["Classify", "GateName", "CampaignLevel", "AndarielClass = 156"]
+why = "The category order (Act boss, minion, superunique, champion, random unique, ordinary) and the gate names, with no engine types, shared by the plugin and its host check (#914)."
+verify = "plugin/tests/soul_shard_drop_check.cpp passes."
+
+[[change]]
+id = "soul-shard-categories-check"
+kind = "file"
+file = "plugin/tests/soul_shard_drop_check.cpp"
+contains = ["a minion rolls the regular rate whatever else it carries", "Normal and Nightmare roll nothing"]
+why = "Host check of the Soul Shard category order and gate names (#914)."
+verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
+
+[[change]]
+id = "soul-shard-key-drops-call"
+kind = "file"
+file = "plugin/core-events/key_drops.cpp"
+contains = ['#include "ubers/soul_shard.h"', "SoulShardDrop(death);"]
+why = "The death listener calls the Soul Shard dispatcher last, after the uber steps, Item Quantity, native map drops and the key rolls (#914)."
+verify = "A Hell kill moves the 'soul shards:' counters in the core-events status."

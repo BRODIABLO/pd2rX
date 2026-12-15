@@ -1,5 +1,6 @@
 """Validate the #911 probability proof and its source-table witnesses."""
 
+import re
 import sys
 import unittest
 from fractions import Fraction as F
@@ -66,6 +67,66 @@ class SoulShardOdds(unittest.TestCase):
             for field in ("TreasureClass(H)", "TreasureClassQuest(H)"):
                 with self.subTest(boss=boss, field=field):
                     self.assertEqual(monstats[boss][field], monstats[boss + "Map"][field])
+
+
+class CommittedHellGates(unittest.TestCase):
+    """BRODIABLO/Diablo#914: the rows in files/data and the plugin header that names them."""
+
+    HEADER = lab.ROOT / "plugin" / "common" / "soul_shard_drop.h"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = lab.load_tcs(lab.ROOT)
+
+    def test_the_table_holds_the_generated_rows(self):
+        path = lab.ROOT / lab.EXCEL / "treasureclassex.txt"
+        lines = path.read_bytes().decode("utf-8").split("\r\n")
+        header = lines[0].split("\t")
+        for line in lab.committed_lines(header):
+            self.assertIn(line, lines)
+
+    def test_every_gate_hits_its_p1_target_and_scales_like_native_nodrop(self):
+        for key, source in lab.HELL_GATES.items():
+            target = lab.TARGETS[source]
+            gate = f"Soul Gate {key}"
+            self.assertEqual((self.rows[gate].picks, self.rows[gate].no_drop), (1, 16))
+            for players, multiplier in zip(lab.PLAYERS, (F(1), F(32, 21), F(16, 9), F(32, 17))):
+                with self.subTest(gate=gate, players=players):
+                    items = lab.distribution(self.rows, gate, lab.exponent(players), cap=1)
+                    success = target * multiplier
+                    # one call, at most one result: no existing item can appear, whatever the player count
+                    self.assertEqual(items, {lab.Drop(): 1 - success, lab.Drop(shards=1): success})
+            for tc in (self.rows[gate], *(self.rows[n] for n in self.rows if n.startswith(f"Soul Pay {key} "))):
+                self.assertLessEqual(sum(w for _, w in tc.entries), 1000)
+
+    def test_nearby_party_and_stat_cap_follow_the_same_gate(self):
+        for key, source in lab.HELL_GATES.items():
+            target = lab.TARGETS[source]
+            for players, multiplier in zip(lab.PLAYERS, (F(1), F(16, 9), F(2), F(2))):
+                items = lab.distribution(self.rows, f"Soul Gate {key}", lab.exponent(players, players), cap=1)
+                self.assertEqual(lab.shard_probability(items), target * multiplier)
+
+    def test_no_existing_class_names_a_soul_row(self):
+        soul = {name for name in self.rows if name.startswith("Soul ")}
+        self.assertEqual(len(soul), len(lab.committed_rows()))
+        for name, tc in self.rows.items():
+            if name not in soul:
+                self.assertFalse({item for item, _ in tc.entries} & soul, name)
+
+    def test_header_names_every_gate_and_the_act_boss_classes(self):
+        text = self.HEADER.read_text(encoding="utf-8")
+        used = set(re.findall(r'"Soul Gate ([A-Za-z]+)"', text))
+        self.assertEqual(used, set(lab.HELL_GATES))
+        monstats = lab.read_rows(lab.ROOT, "monstats")
+        for header_name, mon_id in (("Andariel", "andariel"), ("Duriel", "duriel"), ("Mephisto", "mephisto"),
+                                    ("Diablo", "diablo"), ("Baal", "baalcrab")):
+            index = int(next(row["*hcIdx"] for row in monstats if row["Id"] == mon_id))
+            self.assertIn(f"{header_name}Class = {index}", text)
+
+    def test_desecrated_ordinary_is_a_third_of_a_million(self):
+        classes = self.rows
+        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate OrdinaryD", 1, cap=1)), F(3, 1000000))
+        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate Ordinary", 1, cap=1)), F(1, 500000))
 
 
 if __name__ == "__main__":
