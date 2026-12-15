@@ -63,16 +63,6 @@
       }
     },
     {
-      "name": "Controller QOL Updates",
-      "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.12.02.1",
-      "asset": "Controller-QOL-Updates-1.4.0+rev.0-PyreFly.zip",
-      "sha256": "c83ed2cf4111d934b27ff1e580ed521b37fa6d4f295a0d34f97083dc11b42dd6",
-      "files": {
-        "d2rloader/plugins/Controller QOL Updates.dll": "d2rloader/plugins/Controller QOL Updates.dll"
-      }
-    },
-    {
       "name": "Buff HUD",
       "repo": "Pyre-Flies/d2rl-buff-hud",
       "tag": "v1.3.1+rev.3",

@@ -1,0 +1,46 @@
+# --- BRODIABLO/Diablo#1160: pd2rX stops shipping the Controller QOL Updates companion.
+
+[[change]]
+id = "drop-controller-qol-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"name": "Pyre Stash Search"', '"name": "Buff HUD"']
+excludes = ["Controller QOL Updates", "Controller-QOL-Updates"]
+why = "Its pinned 1.4.0+rev.0 build fails two safety checks on loader 1.4.1; Vincent decided pd2rX does not ship it."
+verify = "companions/manifest.json lists no Controller QOL Updates; the installed mod has no Controller QOL Updates.dll."
+
+[[change]]
+id = "drop-controller-qol-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["| Pyre Loot Filter, Pyre Stash Search |", "### PyreFly plugins (Pyre Loot Filter and Pyre Stash Search)"]
+excludes = ["Controller QOL Updates"]
+why = "The companion is no longer shipped, so its notice goes."
+verify = "NOTICE.md names no Controller QOL Updates."
+
+[[change]]
+id = "drop-controller-qol-docs"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ["- **Dropped:** Controller QOL Updates."]
+excludes = ["| Controller QOL Updates |"]
+why = "The loader 1.4 guide lists the shipped companions."
+verify = "docs/loader-1.4.md has no Controller QOL Updates row in its companion table."
+
+[[change]]
+id = "drop-controller-qol-controller-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ["pd2rX no longer ships the Controller QOL Updates companion (#1160)"]
+excludes = ["| Controller QoL |", "controller-qol-updates.toml"]
+why = "The controller controls table lists only what the mod ships."
+verify = "docs/controller.md has no Controller QoL source rows."
+
+[[change]]
+id = "drop-controller-qol-manual-install"
+kind = "file"
+file = "docs/manual-install.md"
+contains = ["`d2rloader\\config\\bind-and-summon\\` | Per-character binds, if present"]
+excludes = ["controller-qol-skills"]
+why = "The Controller QOL Updates companion is dropped, so its per-character skill profiles no longer exist."
+verify = "docs/manual-install.md names no controller-qol-skills folder."

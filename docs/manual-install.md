@@ -46,7 +46,7 @@ a file, and old plugin DLLs would stay behind. A safe clean moves the whole old 
    |---|---|
    | `d2rloader\config\d2rloader.toml` and `pyre-lootfilter.toml` | Keep your loader and filter settings |
    | Other TOML files | Transfer only your own edits to new defaults |
-   | `d2rloader\config\bind-and-summon\`, `controller-qol-skills\` | Per-character binds, if present |
+   | `d2rloader\config\bind-and-summon\` | Per-character binds, if present |
    | `d2rloader\config\*.locked` | Inventory locks |
    | `d2rloader\config\*-off.txt` | Parts you switched off |
    | your own files in `d2rloader\config\filter\` | Custom loot filters. Not the `pd2r-*.json` that came with the mod |
