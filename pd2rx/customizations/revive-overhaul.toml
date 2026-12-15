@@ -13,7 +13,7 @@ verify = "Core-rules logs 'revive overhaul: follow on, elite revives on, aura ke
 id = "revive-overhaul-header"
 kind = "file"
 file = "plugin/core-rules/skill/revive_overhaul.h"
-contains = ["namespace pd2rx::revive {", "inline constexpr int32_t CatchUpDistance = 8;", "inline constexpr Route EliteRoute {2, 0, 58, 39, 36};", "auto CaptureAura(void* target) noexcept -> AuraSnapshot;"]
+contains = ["namespace pd2rx::revive {", "inline constexpr int32_t CatchUpDistance = 8;", "inline constexpr Route EliteRoute {2, 0, 58, 39, 36};", "auto CaptureAura(void* target) noexcept -> AuraSnapshot;", "void TrackRevive(void* monster, void* owner) noexcept;"]
 why = "The overhaul's pure rules (follow distances, elite route, aura choice) and the two aura calls PD2R's Revive do makes."
 verify = "Core-rules and revive_overhaul_check build; the check passes."
 
@@ -32,3 +32,62 @@ file = "plugin/tests/revive_overhaul_check.cpp"
 contains = ["#include \"skill/revive_overhaul.h\"", "only a revive with no target gets the tighter follow"]
 why = "Host check of the overhaul's pure rules."
 verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
+
+# --- BRODIABLO/Diablo#1115: revives come back after leaving the game: the keep/restore rules and their host check, the
+# capture in the overhaul's minion step, the record at GameLeft and the restore at the next join.
+
+[[change]]
+id = "revive-persist"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.cpp"
+contains = ["PD2R_RULE(InstallRevivePersist, 10060)", "constexpr uint32_t TargetCallAt = 15;", "void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {", "revive persist: restored %u of %d kept revives"]
+why = "When the local player leaves a game, each of their revives' monster class and level is kept in '<character>.pd2rx-revives' in the mod's save folder; on the next join each comes back next to the player as their revive (state 96, owner, Revive's summon stats at the current Revive level, the overhaul's follow), within Revive's petmax less the revives already out, and the record is removed (a damaged one is ignored and removed). Capture: the overhaul's minion step stamps each local revive with the game frame, the SDK's monster death event drops one something killed (the killerless deaths of leaving's pet teardown are kept), and GameLeft writes those still stepping. A spawn tries spots around the player when the player's own cell is taken. Restore, on the game thread after LocalPlayerReady: the monster is spawned next to the player with the kept level and PD2R's Revive do (srvdo 58) raises it; D2R's do reads its target from one SkillTargetUnit call (redirected while a restore runs, found by signature) and the overhaul's validator hook admits that one live monster. A monster the do does not raise is removed. Only the local player's revives are kept."
+verify = "Core-rules logs 'revive persist: on'. With 3 revives out, Save and Exit logs 'revive persist: kept 3 revives at leave'; rejoining logs 'revive persist: restored 3 of 3 kept revives' and the 3 follow the player."
+
+[[change]]
+id = "revive-persist-save-folder"
+kind = "file"
+file = "plugin/core-rules/skill/save_folder.h"
+contains = ["auto ModSaveFolder(const D2RL::PluginContext* context, const char** why) -> std::filesystem::path;"]
+why = "Shared Waypoints' mod save folder lookup, declared for the revive record."
+verify = "Core-rules builds."
+
+[[change]]
+id = "revive-persist-shared-waypoints-folder"
+kind = "file"
+file = "plugin/core-rules/skill/shared_waypoints.cpp"
+contains = ["auto ModSaveFolder(const D2RL::PluginContext* context, const char** why) -> std::filesystem::path {", "g_folder = ModSaveFolder(context, &why);"]
+why = "Shared Waypoints' save folder lookup (unchanged) leaves the file's anonymous namespace as pd2::waypoints::ModSaveFolder, so the revive record finds the same folder."
+verify = "Core-rules logs 'shared waypoints: on' and 'revive persist: on'."
+
+[[change]]
+id = "revive-persist-overhaul-hooks"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["rv::TrackRevive(monster, owner);", "if (corpse != nullptr && corpse == rv::RestoringRevive()) {"]
+why = "The overhaul's minion step reports each revive to the capture, and its server validator hook admits the one live monster a join is raising."
+verify = "Covered by the revive-persist entry's check."
+
+[[change]]
+id = "revive-persist-revive-do"
+kind = "file"
+file = "plugin/core-rules/skill/summon_think.cpp"
+contains = ["auto* restoring = static_cast<Unit*>(pd2rx::revive::RestoringRevive());"]
+why = "PD2R's Revive do targets the monster a join is raising, so its aura, skill events and size cap apply to it."
+verify = "Covered by the revive-persist entry's check."
+
+[[change]]
+id = "revive-persist-rules"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.h"
+contains = ["namespace pd2rx::revive::persist {", "inline constexpr char Header[] = \"pd2rx-revives 1\";", "constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {"]
+why = "The pure rules of keeping a character's revives at leave and raising them on the next join: the per-character record format (a damaged record is ignored), the character-name guard and the pet-cap restore count."
+verify = "revive_persist_check builds and passes."
+
+[[change]]
+id = "revive-persist-check"
+kind = "file"
+file = "plugin/tests/revive_persist_check.cpp"
+contains = ["#include \"skill/revive_persist.h\"", "a damaged line after good ones", "revives already out count against the cap"]
+why = "Host check of the keep/restore rules."
+verify = "revive_persist_check passes in plugin/build.ps1 -Tests."

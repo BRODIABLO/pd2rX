@@ -24,6 +24,7 @@
 #include "../shared_waypoints/store.h"
 
 #include "registry.h"
+#include "save_folder.h"
 
 #include "part_registry.h"
 
@@ -200,9 +201,13 @@ int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {
 	return result;
 }
 
+}  // namespace
+
+namespace pd2::waypoints {
+
 // The ledger's folder: the mod's modinfo.json savepath under Saved Games (shared_waypoints/profile.h); empty, and sharing
-// off, on any doubt.
-auto SaveFolder(const D2RL::PluginContext* context, const char** why) -> std::filesystem::path {
+// off, on any doubt. Revives that come back (revive_persist.cpp, BRODIABLO/Diablo#1115) keep their record there too.
+auto ModSaveFolder(const D2RL::PluginContext* context, const char** why) -> std::filesystem::path {
 	*why = "a -save argument on the command line";
 	if (!PermitsSaveArguments(GetCommandLineW())) {
 		return {};
@@ -265,6 +270,10 @@ auto SaveFolder(const D2RL::PluginContext* context, const char** why) -> std::fi
 	return !error && folder.parent_path() == mods ? folder : std::filesystem::path {};
 }
 
+}  // namespace pd2::waypoints
+
+namespace {
+
 void SharedWaypointsCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size, "shared waypoints inherited %u, discoveries %u, refused %u, last merge 0x%llX -> 0x%llX",
 	              g_inherited.load(), g_discovered.load(), g_refused.load(), static_cast<unsigned long long>(g_lastBefore.load()),
@@ -305,7 +314,7 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 			}
 		}
 		if (why == nullptr) {
-			g_folder = SaveFolder(context, &why);
+			g_folder = ModSaveFolder(context, &why);
 			if (!g_folder.empty()) {
 				why = nullptr;
 			}

@@ -121,7 +121,10 @@ static void CapReviveSize(Unit* pet) noexcept {
 namespace pd2r::skills {
 
 auto SrvDoRevive(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
-	Unit* target = game != nullptr && unit != nullptr
+	// pd2rX: a kept revive raised on join (BRODIABLO/Diablo#1115) is the target, not the caster's skill target
+	auto* restoring = static_cast<Unit*>(pd2rx::revive::RestoringRevive());
+	Unit* target = restoring != nullptr ? restoring
+	               : game != nullptr && unit != nullptr
 	                   ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::rva::SkillTargetUnit)(game, unit)
 	                   : nullptr;
 	const pd2rx::revive::AuraSnapshot aura = pd2rx::revive::CaptureAura(target);  // pd2rX Revive Overhaul (BRODIABLO/Diablo#849)
