@@ -85,3 +85,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Controller
 
 - Controller QOL Updates is no longer bundled: its pad shortcuts and aim cursor are gone.
+
+#### Graphics
+
+- Arrows are longer and thicker in HD, so they are easier to see in flight.
