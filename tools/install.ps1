@@ -24,7 +24,6 @@ param(
     [switch]$NoValidate,  # no-op since #171 (validation is mandatory); kept so older lane briefs still run
     [switch]$KeepExtras,  # keep third-party plugins in <Game>\d2rloader\plugins on a slot (a manual install always keeps them)
     [string]$BackupDir = "",  # where moved plugins go (default: MODKIT_BACKUPS, else <testing config folder>\backups, else ~\.d2r-modkit\backups)
-    [string]$LootFilterBundle = "",  # replace only the installed Pyre-compatible DLL from a local test bundle
     [switch]$DryRun  # print what would be installed and moved; write nothing
 )
 $ErrorActionPreference = 'Stop'
@@ -57,42 +56,8 @@ if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_
 # runs core-rules before Cast Triggers (d2rl-ruffneckk-cast-triggers.dll) with no load_order.
 $repoMod = (Get-Content (Join-Path $PSScriptRoot "..\mod.json") -Raw | ConvertFrom-Json).name
 $plugins = Join-Path $Game "mods\$repoMod\d2rloader\plugins"
-# A compatible local build keeps the existing DLL name, settings namespace, sounds and tables.
-# Run separately from the data overlay so it cannot rewrite a profile or its selection.
-if ($LootFilterBundle) {
-    if ($Data) { throw "Install data first. Run -LootFilterBundle on its own." }
-    $leaf = "pyre-lootfilter.dll"
-    $target = Join-Path $plugins $leaf
-    $globalPlugins = Join-Path $Game "d2rloader\plugins"
-    foreach ($other in @((Join-Path $globalPlugins $leaf), (Join-Path $globalPlugins "loot-filter.dll"),
-                          (Join-Path $plugins "loot-filter.dll"))) {
-        if (Test-Path -LiteralPath $other) { throw "Conflicting loot filter at $other" }
-    }
-    if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Missing installed companion: $target" }
-    $source = Join-Path $LootFilterBundle $leaf
-    $digest = (Get-Content -LiteralPath "$source.sha256" -Raw).Trim()
-    if ($digest -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $source).Hash -ne $digest) {
-        throw "Loot filter bundle checksum mismatch"
-    }
-    if ((Get-FileHash -LiteralPath $target).Hash -eq $digest) { Write-Output "Loot filter is current"; return }
-    if ($DryRun) { Write-Output "would replace $target with verified $digest"; return }
-    $id = [guid]::NewGuid().ToString('N')
-    $temp = "$target.$id.new"
-    $savedDll = Join-Path $backup "pyre-lootfilter-$id.dll"
-    New-Item -ItemType Directory -Force $backup | Out-Null
-    try {
-        [IO.File]::Copy((Resolve-Path -LiteralPath $source).Path, $temp)
-        if ((Get-FileHash -LiteralPath $temp).Hash -ne $digest) { throw "Staged filter checksum mismatch" }
-        # Replace requires a same-volume backup. Copy first so a failed backup leaves the game untouched.
-        [IO.File]::Copy($target, $savedDll)
-        [IO.File]::Replace($temp, $target, [System.Management.Automation.Language.NullString]::Value)
-    } finally {
-        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }
-    }
-    Write-Output "Loot filter installed $digest"
-    Write-Output "previous=$savedDll"
-    return
-}
+. (Join-Path $PSScriptRoot "loot_filter_upgrade.ps1")
+Assert-LootFilterFolders $Game (Join-Path $Game "mods\$repoMod")
 $hudMpq = Join-Path $plugins "d2rl-buffhud.mpq"
 $installHud = ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) -or
     ((Test-Path $hudMpq -PathType Leaf) -and
@@ -112,8 +77,12 @@ $dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings
 $keepOthers = $KeepExtras -or -not $slot
 $gamePlugins = Join-Path $Game "d2rloader\plugins"
 $harness = @("test-harness.dll", "d2r-testharness-console.txt")  # the toolkit's test harness stays game-wide
-$companionDlls = @((Get-Content (Join-Path $PSScriptRoot "..\companions\manifest.json") -Raw | ConvertFrom-Json).companions |
-    ForEach-Object { $_.files.PSObject.Properties.Value } | Where-Object { $_ -like "d2rloader/plugins/*.dll" } | ForEach-Object { Split-Path $_ -Leaf })
+function Get-CompanionTargets($manifest) {
+    $manifest.companions | ForEach-Object { $_.files.PSObject.Properties.Value }
+    $manifest.project_files.PSObject.Properties.Value
+}
+$repoManifest = Get-Content (Join-Path $PSScriptRoot "..\companions\manifest.json") -Raw | ConvertFrom-Json
+$companionDlls = @(Get-CompanionTargets $repoManifest | Where-Object { $_ -like "d2rloader/plugins/*.dll" } | ForEach-Object { Split-Path $_ -Leaf })
 # Both names export the same plugin ID. Never relocate a standalone installation
 # shared by other mods, even on a slot that would normally move game-wide extras.
 foreach ($name in @("death-recap.dll", "zz-death-recap.dll")) {
@@ -124,21 +93,38 @@ foreach ($name in @("death-recap.dll", "zz-death-recap.dll")) {
 }
 $upstreamRecap = Join-Path $plugins "death-recap.dll"
 $installRecap = $false
+$filterTarget = $null
 # Refuse before overlay, including -KeepExtras. Never move a player's standalone filter or settings.
 if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
-    $targets = @((Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json).companions |
-        ForEach-Object { $_.files.PSObject.Properties.Value })
-    $installRecap = $targets -contains "d2rloader/plugins/zz-death-recap.dll"
-    if ($installRecap -and $targets -contains "d2rloader/plugins/death-recap.dll") {
+    $manifest = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
+    $targets = @(Get-CompanionTargets $manifest)
+    $filterTarget = "d2rloader/plugins/loot-filter.dll"
+    $filterSource = "plugin/loot-filter/loot-filter.dll"
+    $filterPath = Join-Path $Data $filterSource
+    if ($manifest.project_files.$filterSource -ne $filterTarget -or
+        @($targets | Where-Object { $_ -eq $filterTarget }).Count -ne 1 -or
+        !(Test-Path -LiteralPath $filterPath -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $filterPath).Hash -ne $manifest.loot_filter_sha256) {
+        throw "Expected one verified project loot filter. Check the manifest and DLL."
+    }
+    $recapTarget = "d2rloader/plugins/zz-death-recap.dll"
+    $recapSource = "plugin/death-recap/death-recap.dll"
+    $recapPath = Join-Path $Data $recapSource
+    $recapLayout = Join-Path $Data "files/data/global/ui/layouts/youdiedmodalhd.json"
+    if ($manifest.project_files.$recapSource -ne $recapTarget -or
+        @($targets | Where-Object { $_ -eq $recapTarget }).Count -ne 1 -or
+        !(Test-Path -LiteralPath $recapPath -PathType Leaf) -or
+        !(Test-Path -LiteralPath $recapLayout -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $recapPath).Hash -ne $manifest.death_recap_sha256 -or
+        (Get-FileHash -LiteralPath $recapLayout).Hash -ne $manifest.death_recap_layout_sha256) {
+        throw "Expected one verified Death Recap DLL and matching HD layout. Check the project files."
+    }
+    $installRecap = $true
+    if ($targets -contains "d2rloader/plugins/death-recap.dll") {
         throw "Death Recap conflict: keep only zz-death-recap.dll in the companion manifest."
     }
-    foreach ($pair in @("pyre-lootfilter.dll", "loot-filter.dll")) {
-        if ($targets -notcontains "d2rloader/plugins/$pair") { continue }
-        $other = if ($pair -eq "loot-filter.dll") { "pyre-lootfilter.dll" } else { "loot-filter.dll" }
-        if ($targets -contains "d2rloader/plugins/$other" -or (Test-Path (Join-Path $plugins $other)) -or
-            (Test-Path (Join-Path $gamePlugins $other))) {
-            throw "Cannot install $pair alongside $other. Keep only one loot filter active."
-        }
+    if ($targets -contains "d2rloader/plugins/pyre-lootfilter.dll" -or $targets -contains "d2rloader/plugins/unhoarder.dll") {
+        throw "Legacy filter conflicts with loot-filter.dll."
     }
 }
 # Only a full install without -KeepExtras backs up the old mod DLL.
@@ -232,8 +218,10 @@ if ($Data) {
             if ($companions) {
                 Push-Location $Data
                 try {
-                    py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True)" $Toolkit $root
-                    if ($LASTEXITCODE -ne 0) { throw "companions overlay failed ($LASTEXITCODE)" }
+                    Invoke-LootFilterOverlay $root $backup $manifest.loot_filter_sha256 {
+                        py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True)" $Toolkit $root
+                        if ($LASTEXITCODE -ne 0) { throw "companions overlay failed ($LASTEXITCODE)" }
+                    }
                     $companionsInstalled = $true
                 } finally { Pop-Location }
             }
@@ -242,8 +230,10 @@ if ($Data) {
             # so it is the one base install (#2617).
             Push-Location $Data
             try {
-                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
-                if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
+                Invoke-LootFilterOverlay $root $backup $manifest.loot_filter_sha256 {
+                    py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
+                    if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
+                }
                 $companionsInstalled = $true
             } finally { Pop-Location }
         } else {
