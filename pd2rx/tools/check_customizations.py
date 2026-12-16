@@ -92,6 +92,12 @@ def string_ids(repo: Path, ref: str | None) -> set[int]:
 def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: str | None) -> None:
     name, path = entry["id"], entry["file"]
     current = (repo / path).read_bytes() if (repo / path).is_file() else None
+    if entry.get("deleted"):  # a PD2R file pd2rX deliberately removes: only a kind = "file" entry may say so
+        if entry["kind"] != "file":
+            report.fails.append(f"{name}: `deleted` belongs to a kind = \"file\" entry")
+        elif current is not None:
+            report.fails.append(f"{name}: {path} exists, but the register says pd2rX deletes it")
+        return
     if current is None:
         report.fails.append(f"{name}: {path} is missing")
         return
@@ -350,6 +356,8 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
         elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
             pinned = frozenset(e["id"] for e in manifest.tail(Path(path).name))
             check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report, pinned)
+        elif ours is None and any(e["kind"] == "file" and e.get("deleted") for e in file_entries):
+            continue  # an explicit register entry marks this deletion as deliberate
         elif ours is None:
             report.fails.append(f"{path}: deleted; pd2rX does not delete PD2R files (see pd2rx/README.md)")
         elif not any(e["kind"] == "file" for e in file_entries):
