@@ -54,7 +54,7 @@ Full syntax: `docs/console-commands.md` (grep the command, don't read the whole 
 - Build d2r-test-harness from its origin/main in a scratch detached worktree, never the main harness checkout.
 - d2r-test-harness `tools/pad.py --slot N press <BTN>`, 150 ms presses. Run `game_ctl.py --slot N release` before the first press (d2r-test-harness#4). After that, no mouse input through `game_ctl`.
 - Close every panel first: START opens the inventory only when none is open. No grid has focus until the first D-pad press ("Hold to Sort" shows when it does; focus is a green cell).
-- LT/RT page the main menu tabs, LB/RB the skill tabs (with Controller QoL, LB is the item modifier). Use the D-pad for cells, not the right stick.
+- LT/RT page the main menu tabs, LB/RB the skill tabs. Use the D-pad for cells, not the right stick.
 - Stand-in art: identify spawned items by tooltip, not icon.
 
 ## Items and places not to test with

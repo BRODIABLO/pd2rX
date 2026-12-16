@@ -1,14 +1,13 @@
 # Controller controls
 
-Every controller control the mod ships: D2R's own binds, Controller QoL's (PyreFly's plugin, pinned in #1453) and ours.
+Every controller control the mod ships: D2R's own binds and ours. pd2rX no longer ships the Controller QOL Updates companion (#1160), so D2R's native binds apply wherever a row is missing.
 Status is from the [controller audit](research/controller/controller-audit.md) and the merged controller PRs.
 "Untested" means no in-game check yet. Parent issue: [#340](https://github.com/synpoox/pd2-resurrected/issues/340).
-Controller QoL ships with `[aim] cast_observer_enabled = false` (`companions/config/controller-qol-updates.toml`) so Cast Triggers can hook the cast input (#1517); aim, snapping and reticles are unaffected.
-Decoy (#2068): QoL's reticle aim is on for Decoy in a new skill profile (`[aim.amazon]` in the same file; an existing profile keeps its own setting, R3 in the skill tree). Without the reticle, core-rules sends a Decoy cast beside the character to the nearest enemy within 20 subtiles.
+Decoy (#2068): core-rules sends a Decoy cast beside the character to the nearest enemy within 20 subtiles.
 To drive the pad in a game slot, see [Driving the pad](agents/game-check.md#driving-the-pad).
 
 
-Source: **PD2 mirror** (PD2's bind), **D2R native** (D2R's bind, unchanged), **Controller QoL**, or **Our own**.
+Source: **PD2 mirror** (PD2's bind), **D2R native** (D2R's bind, unchanged), or **Our own**.
 No control is a PD2 mirror yet; see [PD2 binds](#pd2-binds) for each PD2 bind's status.
 
 | Control | What it does | Works in | Source | Status |
@@ -20,33 +19,15 @@ No control is a PD2 mirror yet; see [PD2 binds](#pd2-binds) for each PD2 bind's 
 | LB / RB | Previous / next detail page | full recap after revival | Death Recap | #3449 |
 | START | Continue after death | death screen | D2R native | unchanged (#3449) |
 | Left stick | Moves the character | world | D2R native | works (audit, section 1) |
-| Right stick | Moves the aim cursor | world, menus | Controller QoL | works (audit, section 6) |
-| Right stick, snap | Snaps the aim to an enemy near the cursor | world | Controller QoL | untested (#1448) |
 | A | Interacts with a world object (altar, portal, map device); picks up and places items | world, inventory | D2R native | works (audit, sections 1 and 2; #1449 for the 10 x 8 grid) |
 | X | Tapped on a focused stash item, drops it on the ground at the character's feet, a stack whole; held, it seems to move it to the inventory (the help bar, cut off on screen, reads "X ...op (Held to Move to I...") | stash | D2R native | tap: works (#1637); hold: untested. A 40-Eld stack tapped with X in the Personal tab left the stash and lay on the ground as "40x Eld Rune"; nothing is lost, but the ground is hidden while the stash is open |
 | D-pad | Drinks belt potions. The harness pad's D-pad moved no inventory focus (#1449); D2R's D-pad moves focus in the altar panel (#1454) | world, inventory, altar | D2R native | works for potions and the altar (audit, section 2 altar row; #1454); inventory focus not moved (#1449) |
 | START | Opens the tabbed game menu on the Inventory tab | world | D2R native | works (audit, section 2) |
 | B | Closes the menu | inventory, Cube, skill tree, altar | D2R native | works (audit, section 2; #1454 for the altar) |
-| LB | Switches to the previous skill tab | skill tree | Controller QoL | untested with QoL (the audit ran the native LB before the remap) |
-| RB | Switches to the skill tab (was the main menu page) | skill tree | Controller QoL | works (audit, section 6) |
-| LT | Switches to the previous main menu page | menu | Controller QoL | untested with QoL (the audit ran the native LT before the remap) |
-| RT | Switches the main menu page, Inventory to Cosmetics to Skill Tree (was the skill tab) | menu | Controller QoL | works (audit, section 6) |
 | LS | Opens the Horadric Cube | inventory | D2R native | works (audit, section 2); focus start open (#1444) |
 | Y | Transmutes | Cube | D2R native | works (audit, section 2) |
-| Modifier (LB) + B | Transmutes | Cube | Controller QoL | untested (log says "available") |
-| Hold LB | Labels up to seven ground items with X, A, Y, B, RB, RT and LT | world | Controller QoL | works with X, A and Y (audit, section 6); B, RB, RT and LT untested |
-| LB + X | Picks up the labelled ground item into belt slot 1 (potions) | world | Controller QoL | works (audit, section 6) |
-| LB + A | Picks up the labelled ground item into the inventory | world | Controller QoL | works (audit, section 6) |
-| LB + Y | Picks up the labelled ground item | world | Controller QoL | untested (Y label seen, pickup not run) |
-| LB + A | Identifies the focused item | inventory | Controller QoL | works on an unidentified ring (audit, section 2) |
-| LB + X | Transfers the focused item to the stash | inventory, stash | Controller QoL | untested |
-| LB + X | Sells the focused item in a shop | shop | Controller QoL | untested |
-| LB + Y | Sends the focused item to the Cube | inventory | Controller QoL | Verified on a TCP/IP guest with a Holy Cap of Wraith. LB + X returned it from the Cube (#2131). |
-| LB + X | Returns the focused item to inventory | Cube | Controller QoL | Verified on a TCP/IP guest (#2131). |
-| LB + R3 | Fills the belt with potions from the inventory | inventory | Controller QoL | untested |
-| LB + L3 or LB + R3 | Fills the merchant with potions and tomes | shop | Controller QoL | untested |
-| Modifier (LB) + A | Splits a stack on the cursor, as Ctrl-click does | inventory | Our own (the modifier is Controller QoL's setting) | works (#1459); a legend "LB + A Split Stack" shows in the right margin beside the inventory grid only while the cursor holds a splittable stack (more than one item, not a tome): `pd2rSplitLegendLB` + `pd2rSplitLegend` (`controller/playerinventoryexpansionlayouthd.json`, hidden by default, #387), shown and hidden by `stack_split.cpp`'s cursor watch through the SDK WidgetService (findPanel, findWidget, setWidgetVisible; on a state change or a reopened panel; no hook). Two widgets as a ButtonLegendWidget draws its presets A first; the LB glyph follows `cycleLeft`. Seen in game, covering nothing (a left-margin spot hid behind the Cube panel) |
-| Modifier (LB) + RB + A | Sends the stack under the pad focus (stash or stack tab) to the Cube, at most 50 (its max stack): a stash stack past 50 (up to 255) gives 50 and the rest stays home, the same path as Ctrl+Shift+right click (#2899). The SDK has no focused-item read, so the chord is held with A on the focused item (#1472) | stash, stack tab | Our own (the modifier is Controller QoL's setting) | Maps currency uses the native count when the SDK undercounts (#2955). A stack of 250 should leave 200 in Maps and put 50 in the Cube. This fix awaits a game check. Personal stash verified before #2955: with a real LB + RB on the virtual pad and the 40-rune stack focused, LB+RB+A logged `chord on container 7 page 4 cell 0,0` and `stack of 40 to the Cube moved`, and the stash cell emptied (#1516) |
+| Modifier (LB) + A | Splits a stack on the cursor, as Ctrl-click does | inventory | Our own (the modifier is LB) | works (#1459); a legend "LB + A Split Stack" shows in the right margin beside the inventory grid only while the cursor holds a splittable stack (more than one item, not a tome): `pd2rSplitLegendLB` + `pd2rSplitLegend` (`controller/playerinventoryexpansionlayouthd.json`, hidden by default, #387), shown and hidden by `stack_split.cpp`'s cursor watch through the SDK WidgetService (findPanel, findWidget, setWidgetVisible; on a state change or a reopened panel; no hook). Two widgets as a ButtonLegendWidget draws its presets A first; the LB glyph follows `cycleLeft`. Seen in game, covering nothing (a left-margin spot hid behind the Cube panel) |
+| Modifier (LB) + RB + A | Sends the stack under the pad focus (stash or stack tab) to the Cube, at most 50 (its max stack): a stash stack past 50 (up to 255) gives 50 and the rest stays home, the same path as Ctrl+Shift+right click (#2899). The SDK has no focused-item read, so the chord is held with A on the focused item (#1472) | stash, stack tab | Our own (the modifier is LB) | Maps currency uses the native count when the SDK undercounts (#2955). A stack of 250 should leave 200 in Maps and put 50 in the Cube. This fix awaits a game check. Personal stash verified before #2955: with a real LB + RB on the virtual pad and the 40-rune stack focused, LB+RB+A logged `chord on container 7 page 4 cell 0,0` and `stack of 40 to the Cube moved`, and the stash cell emptied (#1516) |
 | RB + A | On a stack-tab cell (Runes, Gems), moves 5 to the inventory and merges them onto carried stacks of that item, as a Ctrl+click take does (#2131); LB + RB + A there moves up to 50 to the Cube (#2899). Hooks D2R's stack-cell activate by signature and calls D2R's own bulk move (#1515) | stack tab | Our own | works from the Runes tab (#1515): RB + A took the stack 80 to 75 and put 5 in the inventory, RB did not change the tab; LB + RB + A filled the Cube (16 runes, then the Cube was full: the stack 75 to 59) |
 | START, then LB/RB to the altar tab | Removed (#1480): the altar opens only from the altar object in the Temple, so there is no altar tab | altar | Our own | cut (#1480) |
 | D-pad up / down | Moves focus between the amulet slot and the confirm button | altar | Our own | works (#1456: the first DOWN lights the confirm button); amulet pickup and place not proven |
@@ -82,20 +63,20 @@ One line per PD2 pad bind, with its status.
 - LT minimap: D2R's Automap is used instead, since LT clashes.
 - RT swap weapons: covered by D2R (R3).
 - RT attack with the right skill: covered by D2R.
-- LB show loot: covered by D2R and QoL.
+- LB show loot: covered by D2R.
 - Always show loot: covered by D2R's Show Items.
 - Belt potion to mercenary: covered natively by D2R's LT + D-pad left/right, proven in game 2026-11-21, no plugin bind (#1513).
 - Run/walk: covered by D2R (L3).
 - Resync: cut, since D2R has no resync.
-- Per-skill auto-aim: covered by QoL (R3 in the skill tree).
-- Inventory LT/RT as Shift/Ctrl: replaced by QoL's LB modifier.
-- Identify, transfer, drop, Cube transfer and sell: covered by QoL LB chords and D2R prompts.
-- Multi-buy: additional PD2-style functionality cut by owner decision (#3180, 2026-12-10). Retain native D2R bulk-buy for supported items; no custom LB + Y shop chord or expansion. QoL's LB+R3 fills potions and tomes only.
+- Per-skill auto-aim: cut with the Controller QoL companion (#1160).
+- Inventory LT/RT as Shift/Ctrl: replaced by the LB modifier of our stack split.
+- Identify, transfer, drop, Cube transfer and sell: D2R prompts only; the Controller QoL LB chords are gone (#1160).
+- Multi-buy: additional PD2-style functionality cut by owner decision (#3180, 2026-12-10). Retain native D2R bulk-buy for supported items; no custom LB + Y shop chord or expansion.
 - Stack-tab "transfer 5": built as RB + A on a stack-tab cell (#1515), see the table.
 - Stack-tab stack to the Cube: built as LB + RB + A (#1472), up to 50 (#2899), see the table.
 - Gamble Refresh and Repair All: unverified.
 
-PD2's own combos can't be mirrored: its LT + X multi-buy clashes with Controller QoL's LT/RT page change, and its other three are keyboard-only in PD2.
+PD2's own combos can't be mirrored: its LT + X multi-buy was cut (#3180), and its other three are keyboard-only in PD2.
 
 ## Shop confirmation text
 
@@ -106,15 +87,15 @@ orb names (#2249). Other item-name contexts keep their original formatting. No b
 
 - #1444: Cube focus starts on the wrong widget (the belt slot, not the grid).
 - #1457: closed by #1480 (the altar tab is gone, so no "Missing string" tab).
-- #1463: stack split with modifier + A onto an occupied cell, and without Controller QoL. The slot 4 check (2026-11-18) reached neither case: the harness pad moved no inventory focus (#1449) and the free pad cursor would not land on a spawned item. From the code, `ModifierHeld()` falls back to LB when Controller QoL is absent, so LB + A on a held stack would split there too. Not proven in game.
+- #1463: stack split with modifier + A onto an occupied cell, and without Controller QoL (now the shipped case). The slot 4 check (2026-11-18) reached neither case: the harness pad moved no inventory focus (#1449) and the free pad cursor would not land on a spawned item. From the code, `ModifierHeld()` falls back to LB when Controller QoL's config is absent, so LB + A on a held stack would split there too. Not proven in game.
 - #1466: Holy Sword parry is missing (PD2's class-5 parry roll).
 - #1468: the Item Roll Ranges companion is dropped on loader 1.4 ([#2687](https://github.com/synpoox/pd2-resurrected/issues/2687)); the loader's own item stat ranges are not yet game-checked on 1.4 with a pad.
 - #1469: Potion Counter shows no counts under the controller HUD.
 - #1513, #1515: PD2 pad bind gaps (belt potion to mercenary, stack-tab transfer); #1514: historical multi-buy research, cut in #3180; #1516: owner pad check of the Cube chord.
-- #1448: aim assist. Owner test of D2R's aim behaviour; Controller QoL's snap is untested.
+- #1448: aim assist. Owner test of D2R's aim behaviour.
 
 ## Rule
 
-- Controller binds mirror PD2 where possible, or reuse D2R's or Controller QoL's own binds.
+- Controller binds mirror PD2 where possible, or reuse D2R's own binds.
 - No new binds without the owner's approval.
 - Every controller PR updates this file.

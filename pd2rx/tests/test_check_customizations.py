@@ -37,6 +37,8 @@ class CheckCustomizations(unittest.TestCase):
         self.git("config", "user.name", "t")
         self.write(RUNES, table("r01\t1", "r33\t69"))
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}]')
+        self.write("companions.toml", b"a = 1\n")
+        self.write("other.toml", b"b = 1\n")
         self.commit_tag("v1")
 
     def git(self, *args):
@@ -172,6 +174,30 @@ class CheckCustomizations(unittest.TestCase):
     def test_deleted_file_fails(self):
         (self.repo / STRINGS).unlink()
         self.assertTrue(any("deleted" in f for f in self.run_check().fails))
+
+    def entry_deleting(self, path):
+        return f'[[change]]\nid = "d"\nkind = "file"\nfile = "{path}"\ndeleted = true\n'
+
+    def test_registered_deletion_passes(self):
+        (self.repo / "companions.toml").unlink()
+        self.assertEqual(self.run_check(self.entry_deleting("companions.toml")).code, 0)
+
+    def test_registered_deletion_covers_only_its_file(self):
+        (self.repo / "companions.toml").unlink()
+        (self.repo / "other.toml").unlink()
+        report = self.run_check(self.entry_deleting("companions.toml"))
+        self.assertEqual(report.code, 1)
+        self.assertTrue(any("other.toml" in f and "deleted" in f for f in report.fails))
+
+    def test_deletion_entry_for_a_present_file_fails(self):
+        report = self.run_check(self.entry_deleting("companions.toml"))
+        self.assertEqual(report.code, 1)
+        self.assertIn("pd2rX deletes it", report.fails[0])
+
+    def test_deletion_entry_must_be_a_file_entry(self):
+        (self.repo / "companions.toml").unlink()
+        entry = '[[change]]\nid = "d"\nkind = "row"\nfile = "companions.toml"\nkey = {}\ncells = {}\ndeleted = true\n'
+        self.assertEqual(self.run_check(entry).code, 1)
 
     def test_added_row_in_unnumbered_table_does_not_shift_others(self):
         tc = "files/data/global/excel/treasureclassex.txt"
