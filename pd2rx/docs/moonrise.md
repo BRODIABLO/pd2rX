@@ -46,17 +46,17 @@ a new temporary directory and use the checked-in albedo as the texture header te
 ```powershell
 $root = (Get-Location).Path
 $dest = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
-$tools = Join-Path $root 'pd2rx/tools/moonrise'
-$art = Join-Path $root 'pd2rx/art/character-selection/moonrise'
+$scriptsDir = Join-Path $root 'pd2rx/tools/moonrise'
+$sourceDir = Join-Path $root 'pd2rx/art/character-selection/moonrise'
 $base = Join-Path $root 'files/data'
 $texture = Join-Path $base 'hd/env/texture/global/ui/px_chapel_alb.texture'
 Push-Location $dest.FullName
 try {
     New-Item -ItemType Directory -Path 'data/global/ui/layouts','data/hd/global/ui/px_cathedral' -Force
     Copy-Item "$base/global/ui/layouts/mainmenupanelhd.json" 'data/global/ui/layouts/'
-    node "$tools/firelight.mjs" .
-    node "$tools/glass-mask.mjs"
-    node "$tools/transcode.mjs" ffmpeg "$art/reference.png" $texture px_chapel_alb.texture
+    node "$scriptsDir/firelight.mjs" .
+    node "$scriptsDir/glass-mask.mjs"
+    node "$scriptsDir/transcode.mjs" ffmpeg "$sourceDir/reference.png" $texture px_chapel_alb.texture
 } finally {
     Pop-Location
 }
