@@ -52,3 +52,11 @@ file = "companions/config/controller-qol-updates.toml"
 deleted = true
 why = "The Controller QOL Updates companion is no longer shipped, so its config is not either."
 verify = "companions/config/ has no controller-qol-updates.toml."
+
+[[change]]
+id = "drop-controller-qol-layout-test"
+kind = "file"
+file = "tools/tests/test_layout.py"
+contains = ['SKIP_SOURCES = ("pd2rx/customizations/", ']
+why = "A register entry that marks a deleted PD2R file names a path that no longer exists; the dangling-path rule must not read the register."
+verify = "python -m unittest tools.tests.test_layout passes with controller-qol-updates.toml named in pd2rx/customizations/."
