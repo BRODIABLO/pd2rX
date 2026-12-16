@@ -1,0 +1,25 @@
+# BKVince HD arrow (Vincent's own Enhanced Effects art), ported from My Reimagined (BRODIABLO/Diablo#194).
+# Longer, thicker, raised arrow model with its own albedo and ORM textures. It applies to every missile whose
+# CelFile is Arrow (player and monster arrows, Multiple Shot, Strafe) and to rmd_safe_arrowm, which shares the textures.
+
+[[change]]
+id = "bkvince-hd-arrow-unit"
+kind = "file"
+file = "files/data/hd/missiles/arrow.json"
+contains = ['"x": 5.0,', '"lightMask":5,']
+why = "Arrows are easier to see in flight than vanilla's."
+verify = "Fire Normal Attack, Multiple Shot and Strafe with a bow; the arrows read clearly at close and far range."
+
+[[change]]
+id = "bkvince-hd-arrow-albedo"
+kind = "file"
+file = "files/data/hd/missiles/arrow/missiles_arrow_alb.texture"
+why = "BKVince arrow albedo texture."
+verify = "Arrows show the BKVince look, not vanilla's."
+
+[[change]]
+id = "bkvince-hd-arrow-orm"
+kind = "file"
+file = "files/data/hd/missiles/arrow/missiles_arrow_orm.texture"
+why = "BKVince arrow occlusion, roughness and metal texture."
+verify = "Arrows show the BKVince look, not vanilla's."
