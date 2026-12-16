@@ -31,8 +31,7 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   config turns both options on, unless you already set them yourself. Neither is yet game-checked on 1.4.
 - **Dropped:** Controller QOL Updates. pd2rX no longer ships it, so its controller features are gone. Delete `Controller QOL Updates.dll`
   from `d2rloader\plugins\` if an earlier release left it there.
-- **New builds for 1.4:** Bind and Summon (rewritten: it no longer crashes the game on exit), Left Click Auras, Pyre
-  Loot Filter and Pyre Stash Search.
+- **New builds for 1.4:** Bind and Summon (rewritten: it no longer crashes the game on exit), Left Click Auras, the project loot filter and Pyre Stash Search.
 
 The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file no
 release shipped, such as a config a plugin wrote itself. With a manual install, delete these from
@@ -51,14 +50,14 @@ checked is **not yet game-checked on 1.4**.
 
 | Companion | Source and version | Load result on 1.4.0-beta | Known restrictions on 1.4 |
 |---|---|---|---|
-| Pyre Loot Filter | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors; reads the starter filter and registers `/filter` ([#2725][p2725]) | labels, filtering and sounds not yet game-checked on 1.4 |
-| Pyre Stash Search | same release, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
+| Loot Filter | `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Packed verification required before distribution |
+| Pyre Stash Search | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
 | Buff HUD | Pyre-Flies/d2rl-buff-hud `v1.3.1+rev.3` (a 1.3.1-era build) | loads ([runtime audit][r]) | the Blood Golem aura opt-out needs a 3.3 game; the HUD itself is not yet game-checked on 1.4 |
 | Left Click Auras | synpoox/d2r-tools `release-2026.12.03.3`, 0.1.1 | 0.1.0 loaded with every part on and passed a mouse and virtual-pad check ([#2738][p2738]) | the pinned 0.1.1 is not yet game-checked on 1.4; TCP/IP with several players is unchecked |
 | Cast Triggers | synpoox/d2r-tools, 1.2.0 (`companions/manifest.json`) | activated on loader 1.4 ([#2540][i2540]); the retired Hub build 1.1.12 loaded inert ([runtime audit][r]) | live skill-on-cast (Ormus' Robes, cast-skill items) and skill-on-block procs not yet game-checked on 1.4 |
 | Ethereal Item Rules | RuffDood/RuffnecKk-D2RLoader-Suite `v1.4.2`, 1.0.3 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
 | Progressive Affixes | same suite, 0.3.5 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
-| [Death Recap](#death-recap) | synpoox/d2r-tools 0.1.0-alpha.2 | mod-scoped, after gameplay plugins (#3449) | partial observations, see below |
+| [Death Recap](#death-recap) | [project build 034bbab4](https://github.com/synpoox/d2r-tools/tree/034bbab4eb3c0fe2e7951da49ccc6fc835aab05f/plugins/death-recap) | mod-scoped, after gameplay plugins (#3449) | partial observations, see below |
 | DPS Counter | synpoox/d2r-tools `release-2026.11.24.1`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4 |
 | Potion Counter | synpoox/d2r-tools `release-2026.11.18.2`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4; no counts under the controller HUD ([#1469][i1469]) |
 | Bind And Summon | synpoox/d2r-tools `release-2026.12.07.1`, 1.0.1 | source build `038113a2` loaded; summons and bound demons came back after a full restart, clean exits ([#2701][i2701]) | the check used that source build, not the release download; TCP/IP not yet game-checked on 1.4 |
@@ -76,14 +75,17 @@ While dead, click the chart beside Continue or press RB. Hover an attacker or da
 On controller, use D-pad up/down for attackers and left/right for damage types. Click the chart again
 or press LB to hide it. Continue remains available with Escape or Start. The summary never opens automatically.
 
-After revival, press Ctrl+F8 to review the latest timeline and Escape to dismiss it. If an earlier installation
-saved a different shortcut, change **Toggle latest death recap** in Options > Controls.
-In the full recap, use D-pad up/down to select a section, A to expand or collapse it, left/right to scroll,
-LB/RB to change detail pages and B to dismiss. These controls apply after revival.
+The summary closes on revival. There is no shortcut to open it while alive. Old bindings are preserved but inactive.
 
-Reports cover a limited window. A busy fight can fill it early. Unknown sources and missing hits stay unknown.
-Damage components can differ from life lost and do not establish mitigation or the killing blow.
-Joined clients have replicated snapshots only. TCP/IP coverage is unverified.
+The headline counts recorded HP lost, including verified periodic damage. Healing does not subtract from that
+total. Hits Taken counts hits that removed HP. Periodic ticks do not add hits. Damage Taken shows damage types
+before overkill. When several types land together, the game caps their combined damage. The summary shows
+overkill separately and never guesses how much of each type removed the last HP.
+
+A partial window or recording gap can leave the totals incomplete. Unassigned HP is already included in the
+recorded loss. A separate net change shows what happened to HP where damage and healing could not be
+separated. Joined TCP/IP guests see net HP changes only. Replicated updates cannot establish individual
+hits, damage types or attackers.
 
 The installer names the mod copy `zz-death-recap.dll` so gameplay plugins claim shared hooks first in
 filename order. Keep that order if customizing the loader. Before installing, move any game-wide

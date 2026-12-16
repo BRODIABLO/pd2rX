@@ -14,16 +14,50 @@ from prepare_release import prepare
 
 
 class PrepareRelease(unittest.TestCase):
+    def test_only_pinned_project_recap_can_be_staged(self):
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "companions/manifest.json").read_text("utf-8"))
+        prepare_release.verify_recap(repo, manifest)
+        for pin in ("death_recap_sha256", "death_recap_layout_sha256"):
+            with self.assertRaisesRegex(ValueError, "mismatched Death Recap"):
+                prepare_release.verify_recap(repo, manifest | {pin: "0" * 64})
+        manifest["companions"].append({"files": {"death-recap.dll": prepare_release.RECAP_TARGET}})
+        with self.assertRaisesRegex(ValueError, "single project Death Recap"):
+            prepare_release.verify_recap(repo, manifest)
+
     def test_unverified_filter_cannot_enter_either_distribution(self):
         for key in ("companions", "project_files"):
             manifest = json.loads((Path(__file__).resolve().parents[2] / "companions/manifest.json").read_text("utf-8"))
-            target = {"candidate": "d2rloader/plugins/Loot-Filter.dll"}
+            target = {"candidate": "d2rloader/plugins/Pyre-LootFilter.dll"}
             if key == "companions":
                 manifest[key].append({"files": target})
             else:
                 manifest[key].update(target)
-            with self.assertRaisesRegex(ValueError, "packed migration gate"):
-                prepare_release.pyre_lookups(manifest)
+            with self.assertRaisesRegex(ValueError, "legacy filter conflicts"):
+                prepare_release.filter_lookups(manifest)
+
+    def test_filter_must_be_the_single_reviewed_project_file(self):
+        repo = Path(__file__).resolve().parents[2]
+        manifest = json.loads((repo / "companions/manifest.json").read_text("utf-8"))
+        self.assertEqual(manifest["loot_filter_sha256"], "dc22a8982b64327ea3632b9d40a1c8c46421076867fb244956e38c7d30aea33c")
+        preserve = tomllib.loads((repo / "release.toml").read_text("utf-8"))["package"]["preserve"]
+        presets = list((repo / "companions/config/filter").glob("*.json"))
+        self.assertEqual(len(presets), 7)
+        for preset in presets:
+            self.assertIn(f"d2rloader/config/filter/{preset.name}", preserve)
+        prepare_release.verify_filter(repo, manifest)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dll = root / prepare_release.FILTER_SOURCE
+            dll.parent.mkdir(parents=True)
+            for data in (None, b"wrong"):
+                if data:
+                    dll.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "mismatched loot filter"):
+                    prepare_release.verify_filter(root, manifest)
+        manifest["companions"][0]["files"]["old.dll"] = prepare_release.FILTER_TARGET.upper()
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            prepare_release.verify_filter(repo, manifest)
 
     def test_packaging_uses_a_seed_copy_and_keeps_sources_and_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -60,6 +94,9 @@ class PrepareRelease(unittest.TestCase):
                 shutil.copy2(repo / name, root / name)
             (root / "companions").mkdir()
             shutil.copy2(repo / "companions/manifest.json", root / "companions")
+            for rel in (prepare_release.FILTER_SOURCE, prepare_release.RECAP_SOURCE, "files/" + prepare_release.RECAP_LAYOUT):
+                (root / rel).parent.mkdir(parents=True)
+                shutil.copy2(repo / rel, root / rel)
             (root / "changelog.d").mkdir()
             (root / "changelog.d/2427-content-packs.md").write_text("- Packs.\n")
             (root / "changelog.d/1-fix.md").write_text("- Fix.\n")
@@ -72,7 +109,7 @@ class PrepareRelease(unittest.TestCase):
             self.assertEqual(staged["project_files"], {
                 **original["project_files"],
                 **{f"out/{p}": p for p in excel},
-                **{f"generated/companions/pd2rX.mpq/{p}": p for p in sounds},
+                **{f"out/{p}": p for p in sounds},
             })
             self.assertEqual(staged["companions"], original["companions"])
             self.assertTrue((excel | sounds).isdisjoint(packs["package"]["preserve"]))
@@ -97,7 +134,8 @@ class ReleasePr(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
-        names = {p for p, *_ in prepare_release.SITES} | {"CHANGELOG.md", "release.toml", "companions/manifest.json"}
+        names = {p for p, *_ in prepare_release.SITES} | {"CHANGELOG.md", "release.toml", "companions/manifest.json", prepare_release.FILTER_SOURCE}
+        names.update((prepare_release.RECAP_SOURCE, "files/" + prepare_release.RECAP_LAYOUT))
         for name in names:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(self.repo / name, self.root / name)

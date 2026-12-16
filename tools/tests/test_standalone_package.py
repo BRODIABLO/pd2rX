@@ -86,6 +86,19 @@ class ManifestTests(unittest.TestCase):
             self.assertIn(path, guide)
         self.assertNotIn("PD2Resurrected", guide)
 
+    def test_recap_dll_and_layout_must_match_and_be_managed(self):
+        man = json.loads(self.manifest.read_text("utf-8"))
+        pins = json.loads((sp.ROOT / "companions/manifest.json").read_text("utf-8"))
+        dll = dict(path=sp.RECAP_TARGET, ownership="managed", sha256=pins["death_recap_sha256"])
+        layout = dict(path="M.mpq/" + sp.RECAP_LAYOUT, ownership="managed", sha256=pins["death_recap_layout_sha256"])
+        self.manifest.write_text(json.dumps(man | {"files": [dll, layout]}), "utf-8")
+        sp.read_manifest(self.manifest)
+        for files in ([dll], [dll, layout | {"sha256": "0" * 64}], [dll | {"ownership": "shipped_default"}, layout],
+                      [dll, layout, {"path": "d2rloader/plugins/Death-Recap.dll"}]):
+            self.manifest.write_text(json.dumps(man | {"files": files}), "utf-8")
+            with self.assertRaisesRegex(sp.PackageError, "Death Recap"):
+                sp.read_manifest(self.manifest)
+
     def test_filters_are_mutually_exclusive(self):
         man = json.loads(self.manifest.read_text("utf-8"))
         for dll in ("Pyre-LootFilter.dll", "LOOT-FILTER.dll"):
@@ -94,11 +107,16 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(sp.PackageError, "two loot filters"):
             sp.read_manifest(self.manifest)
 
-    def test_pyre_requires_managed_copies_from_this_archive(self):
+    def test_filter_requires_managed_copies_from_this_archive(self):
         man = json.loads(self.manifest.read_text("utf-8"))
-        man["files"].append({"path": "d2rloader/plugins/pyre-lootfilter.dll"})
         companions = json.loads((sp.ROOT / "companions/manifest.json").read_text("utf-8"))
-        for rel in sp.pyre_lookups(companions).values():
+        dll = dict(path=sp.FILTER_TARGET, ownership="managed", sha256=companions["loot_filter_sha256"])
+        for edits in ({"sha256": "0" * 64}, {"ownership": "shipped_default"}):
+            self.manifest.write_text(json.dumps(man | {"files": man["files"] + [dll | edits]}), "utf-8")
+            with self.assertRaisesRegex(sp.PackageError, "managed loot filter"):
+                sp.read_manifest(self.manifest)
+        man["files"].append(dll)
+        for rel in sp.filter_lookups(companions).values():
             for prefix in ("M.mpq/", ""):
                 man["files"].append(dict(path=prefix + rel, size=1, sha256="a" * 64, ownership="managed"))
         self.manifest.write_text(json.dumps(man), "utf-8")
@@ -107,7 +125,7 @@ class ManifestTests(unittest.TestCase):
         for edits in (None, {"ownership": "shipped_default"}, {"sha256": "b" * 64}):
             entries = man["files"] + ([] if edits is None else [lookup | edits])
             self.manifest.write_text(json.dumps(man | {"files": entries}), "utf-8")
-            with self.assertRaisesRegex(sp.PackageError, "Pyre lookup"):
+            with self.assertRaisesRegex(sp.PackageError, "filter lookup"):
                 sp.read_manifest(self.manifest)
 
 
