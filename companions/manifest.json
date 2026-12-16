@@ -3,7 +3,7 @@
   "config": [
     "companions/config/"
   ],
-  "loot_filter_sha256": "6ea161095b355b7304b2c0432a487e2526d59ef33a70161f2574e3a411ca7d66",
+  "loot_filter_sha256": "01d19f0431d82beeb418daff41f2ecb550b08fc1073ca24b5ca8756a4f330604",
   "death_recap_sha256": "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93",
   "death_recap_layout_sha256": "293be2db40f78cb4480e6ff3f3c8ff39e8cf307d010e78caa743b7f3b04190cb",
   "project_files": {
