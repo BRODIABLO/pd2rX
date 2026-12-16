@@ -52,6 +52,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Health and mana potions have brighter, easier-to-spot icons.
 - Elite and exceptional bases drop a little more often; normal bases a little less.
 - Soul Shards drop from Hell monsters, bosses and Desecrated Zones, rare and rarer for stronger foes.
 - Pul to Zod runes have larger ground labels, so they are easier to pick up.
@@ -80,3 +81,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Shadow Master
 
 - Press 9 to inspect the nearest Shadow's gear on a paper doll, in single player and for a TCP/IP joiner.
+
+#### Controller
+
+- Controller QOL Updates is no longer bundled: its pad shortcuts and aim cursor are gone.
