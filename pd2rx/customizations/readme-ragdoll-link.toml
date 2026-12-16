@@ -1,0 +1,7 @@
+[[change]]
+id = "readme-ragdoll-link"
+kind = "file"
+file = "README.md"
+contains = ['https://www.nexusmods.com/diablo2resurrected/mods/1402']
+why = "Points players to 4Spartah's D2R Ragdoll Physics Mod on Nexus as an optional add-on; its license forbids bundling it."
+verify = "README's Install section has an 'Optional, Ragdoll Physics' line linking to the Nexus page."

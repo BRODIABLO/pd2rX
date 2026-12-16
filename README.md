@@ -69,6 +69,8 @@ pd2rX installs by hand from this repository's [Releases](https://github.com/BROD
 - **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
 </details>
 
+**Optional, Ragdoll Physics:** [D2R Ragdoll Physics Mod](https://www.nexusmods.com/diablo2resurrected/mods/1402) by 4Spartah adds ragdoll deaths and hit reactions. It is a separate download and is not bundled with pd2rX: take the D2RLoader edition from Nexus and follow its readme. Offline only; built for D2RLoader 1.3.1 and not yet tested with pd2rX.
+
 **Linux:** [Installation guide for Wine and Proton](docs/linux.md).
 
 ## Roadmap
