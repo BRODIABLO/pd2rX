@@ -1,0 +1,10 @@
+#kind none
+extern float self.invLife = "self.invLife" [4 0 2];
+extern float self._0 = "0" [4 0 2];
+extern int2 self._1 = "1" [4 0 2];
+extern none;
+extern int EffectID = "EffectID" [4 2 1];
+
+self.invLife = 0.0;
+self._0 = -1.0;
+self._1 = 0;
