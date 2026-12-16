@@ -131,7 +131,9 @@
                                         ],
                                         "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
-                                        "textColor": "$FontColorLightGold"
+                                        "textColor": "$FontColorLightGold",
+                                        "tooltipString": "Select a filter or turn filtering off.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     }
                                 }
                             ]
@@ -167,12 +169,67 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_minimap_icons"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_minimap_icons",
+                                        "tooltipString": "Mark matching drops on the minimap.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
                                             "type": "ImageWidget",
                                             "name": "loot-filter/loot-filter_minimap_icons:on",
+                                            "fields": {
+                                                "rect": {
+                                                    "x": 0,
+                                                    "y": 0
+                                                },
+                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "frame": 4,
+                                                "visible": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "type": "TableRowWidget",
+                            "name": "Row loot-filter/loot-filter_light_beams",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget",
+                                    "name": "loot-filter/loot-filter_light_beams:text",
+                                    "fields": {
+                                        "text": "Light Beams",
+                                        "style": "$StyleSettingsText"
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Widget",
+                                            "name": "AutoPartyInvite"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "ButtonWidget",
+                                    "name": "loot-filter/loot-filter_light_beams:off",
+                                    "fields": {
+                                        "rect": "$OptionsToggleRect",
+                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "normalFrame": 0,
+                                        "pressedFrame": 1,
+                                        "hoveredFrame": 3,
+                                        "disabledFrame": 2,
+                                        "sound": "cursor_menu_select_hd",
+                                        "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
+                                        "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_light_beams",
+                                        "tooltipString": "Show beams for marked drops.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "ImageWidget",
+                                            "name": "loot-filter/loot-filter_light_beams:on",
                                             "fields": {
                                                 "rect": {
                                                     "x": 0,
@@ -218,7 +275,9 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_drop_sounds"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_drop_sounds",
+                                        "tooltipString": "Play alerts for matching drops.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
@@ -269,7 +328,9 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_drop_sound_3d_attenuation"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_drop_sound_3d_attenuation",
+                                        "tooltipString": "Make alerts directional and quieter at a distance.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
@@ -320,7 +381,9 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_auto_show_items_on_join"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_auto_show_items_on_join",
+                                        "tooltipString": "Show ground labels on join in Toggle mode.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
@@ -371,7 +434,9 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_alt_pickup_override"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_alt_pickup_override",
+                                        "tooltipString": "Hold Ctrl with labels on to reveal and pick up hidden items.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
@@ -422,7 +487,9 @@
                                         "sound": "cursor_menu_select_hd",
                                         "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
                                         "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
-                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_auto_reload"
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/loot-filter/loot-filter_auto_reload",
+                                        "tooltipString": "Reload the filter when its file changes.",
+                                        "tooltipStyle": { "showAfterDelay": true }
                                     },
                                     "children": [
                                         {
