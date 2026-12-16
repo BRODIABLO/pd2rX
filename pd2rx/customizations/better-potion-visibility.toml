@@ -1,0 +1,130 @@
+# Better Potion Visibility (Nexus Mods D2R #72): brighter HD inventory icons for 8 health and mana potions.
+# Third-party art; the middle tier (healing_potion2, mana_potion2), full and rejuvenation potions are not covered.
+
+[[change]]
+id = "better-potion-visibility-greater_healing_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/greater_healing_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-greater_healing_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/greater_healing_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-greater_mana_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/greater_mana_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-greater_mana_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/greater_mana_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-lesser_healing_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/lesser_healing_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-lesser_healing_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/lesser_healing_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-lesser_mana_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/lesser_mana_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-lesser_mana_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/lesser_mana_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-light_healing_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/light_healing_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-light_healing_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/light_healing_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-light_mana_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/light_mana_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-light_mana_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/light_mana_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-strong_healing_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/strong_healing_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-strong_healing_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/strong_healing_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-strong_mana_potion-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/strong_mana_potion.lowend.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[change]]
+id = "better-potion-visibility-strong_mana_potion-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/potion/strong_mana_potion.sprite"
+contains = ["SpA1"]
+why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
+verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
