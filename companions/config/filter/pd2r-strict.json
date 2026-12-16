@@ -44,6 +44,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 68, 68, 1)",
           "size": 24
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 63,
+          "height": 610
         }
       }
     },
@@ -64,6 +69,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 68, 68, 1)",
           "size": 24
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 63,
+          "height": 610
         }
       }
     },
@@ -84,6 +94,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 68, 68, 1)",
           "size": 24
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 63,
+          "height": 610
         }
       }
     },
@@ -104,6 +119,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 68, 68, 1)",
           "size": 24
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 63,
+          "height": 610
         }
       }
     },
@@ -124,6 +144,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 68, 68, 1)",
           "size": 24
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 63,
+          "height": 610
         }
       }
     },
@@ -144,6 +169,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 145, 0, 1)",
           "size": 18
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 51,
+          "height": 455
         }
       }
     },
@@ -164,6 +194,11 @@
           "borderColor": "RGBA(255, 255, 255, 1)",
           "fillColor": "RGBA(255, 145, 0, 1)",
           "size": 18
+        },
+        "lightBeam": {
+          "color": "RGBA(255, 140, 0, 1)",
+          "width": 51,
+          "height": 455
         }
       }
     },
