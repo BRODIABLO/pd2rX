@@ -83,7 +83,8 @@ verify = "Verify the inherited behavior and native states with pd2rx/docs/lightn
 id = "lightning-ui-layouts-hirelinginventorypanelhd-json"
 kind = "file"
 file = "files/data/global/ui/layouts/hirelinginventorypanelhd.json"
-why = "Apply the approved Lightning stone and aged-gold UI while retaining native interactions."
+contains = ["pd2rx_mercenary_c/equipment_desktop"]
+why = "Use the dark mercenary panel with brighter separators while retaining the native equipment controls."
 verify = "Check the consuming screen and quality variant against pd2rx/docs/lightning-ui/coverage.csv."
 
 [[change]]

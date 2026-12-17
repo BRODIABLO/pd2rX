@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "files/data/global/ui/layouts/controller/hirelinginventorypanelhd.json": "38326e7e92295213dc890ffb7a6c68953f73737c8ec9ae87d3e2d2077373ee8f",
+    "files/data/global/ui/layouts/controller/hiremenupanelhd.json": "0b000335f050b8cedfd6739b4d7b2ddcc1a9c16d23b96bbfac9a2b3e7e8aecaf",
+    "files/data/global/ui/layouts/hirelinginventorypanelhd.json": "4391ca6fa139ea4f3b2a90892175ccc9f672d97b76ee9ac4fee538119af068ed",
+    "files/data/global/ui/layouts/hiremenupanelhd.json": "f8400ec8e4fe6aeff6ccff238a75560e930980db938dbb35a05b14dc887338b4"
+  },
+  "files": {
+    "files/data/global/ui/layouts/controller/hirelinginventorypanelhd.json": "e903ad74e04439155e03366a1d41e31a1f3403eb95ae7f6c80ff26739af882e7",
+    "files/data/global/ui/layouts/controller/hiremenupanelhd.json": "eae4e6d7593372c2ce8e3fd57a0ed3825ce0f5117264853666f9a6c782f9ef36",
+    "files/data/global/ui/layouts/hirelinginventorypanelhd.json": "54b95b5362c21011858597cc1f79ce6dd46ac3b91492c4808b8869ffb2a59ca8",
+    "files/data/global/ui/layouts/hiremenupanelhd.json": "91572ebde5c9be2e7dd58bcc08d894b2c758d98c6591a5f17bfcdbf92889b52b",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_background.lowend.sprite": "11c72bc9299dad9ec8e7aeb5c3434b13490b1798916b82dba69617e50e5936c0",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_background.sprite": "23fbd34e1c2cd911876b6ddf2e9a2991e2139f814d15fcc16e05f0ad7c1351e9",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.lowend.sprite": "72b583573bf2f7598d45fa75460f26b53b9cd49f0414d0edea73198f18ff6066",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.sprite": "4ed126fb5419f9ef7e489e73906cdb153a15b21a3149c5559559876f0c201cb5",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.lowend.sprite": "20354863b9cdfa9e6571f77a741084c72b419154b43022218c1931d9aec88ab9",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.sprite": "4e8d3ab2315a85454e0226ac1c169d1b4ee7c284f0dd8c1edda334bf9f25febb",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_row.lowend.sprite": "4fe744c69b40481318bfc9b90112a20ff64270a69032cefb6b200a58270944b1",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_row.sprite": "018e54085a40aaa9f7aa73c25a10db37380331b031985b5101ff4da708fe8a6b",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.lowend.sprite": "3a2ad2cfb113b2f46b3be6c3941340d814a92b69ce76a229895d956ff80aebdf",
+    "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.sprite": "4618417ee13745ec6caf26ee47e41c80181efd7ca0feab93a89a67c7ffa4628f",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.lowend.sprite": "567b30eb625a22a4cb04645989473e979777b424bdbc063f53ab0aae07a82b0e",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.sprite": "526f5ab03479fcbeb6874e41e3a8d83fd9bf0cb690d98cc83bc0fb1b9f5983c7",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.lowend.sprite": "87734f0ba95ecb1b4900645a6d2b301ec3711175cacc64173de306f9ea054e17",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.sprite": "a879f7d88aed7c5687a369106045ed8bb5c756d789bdccecd94e96a38774da7b",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.lowend.sprite": "c3987225397126ccb0253b922ec48d72555a4b042df28ab538cc9e2618d0d08f",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.sprite": "19816515c91ef815105fd88856c647212830a747c0f187ac91174988a70ee697",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.lowend.sprite": "b09b426f87e05a889d39fd84fe79ca6d049dcfc0882932d1224e2c5f0901afc0",
+    "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.sprite": "50c0c7c6ac56efdf21cf223d0d1cd9452a29acc6330c5082009cc07c75ea151e",
+    "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.lowend.sprite": "dc197d84d439dd75f92c5add14897bb02accf3f1aefbafc3e3bd8688d33e8e92",
+    "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.sprite": "a47da117ae11834d8b999121a6f497e6478a246728bac3b5a4e29a3e65e461a9",
+    "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.lowend.sprite": "f1b8ea10840abfcb6d7de5e8898e5583bf1d71f0b026d8d3c7df2aacf569cc02",
+    "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.sprite": "89b14dab50490ec5a9b60163d9542a581367cfdb81f2d8d70dc06131f92b1ae7"
+  }
+}

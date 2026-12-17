@@ -2,6 +2,18 @@
 
 Start with [Pass 6](pass6/README.md), the [acceptance ledger](pass6/ACCEPTANCE.csv) and [31 screen families](pass6/UI-COVERAGE.csv). [Pass 3](pass3/README.md) and [Pass 2](pass2/README.md) are historical inputs. Use the current verifier before preparing a new run.
 
+## Mercenary equipment and hiring
+
+The [mercenary receipt](mercenary.json) tracks four layout inputs, their resulting files and 22 unmodified sprites from pd2rX-Mercenary-Panels-Native-Codex.zip. The equipment overrides retain the Lightning slots, XP and stats. The two native HireMenuPanel layouts keep their selection messages, list offsets and scrolling. Desktop draws the new trim after the original clipping overlay. Controller overrides the trim and keeps a separate focus indicator.
+
+Check both qualities on mouse and controller. Inspect empty and equipped slots, XP progress, costs and gold, selected and focused rows, and scrolling at both ends of the hiring list.
+
+## Vendor C
+
+The [ten inputs](vendor-c.json) use the four supplied sprite pairs unchanged from pd2rX-Vendor-C-Native-Sprites-Codex.zip (ae39a6830075f465de20f5c61e2f26b1ffac45a8d9571c0fa40af3f799346409). The HD layouts extend D2RLoader 1.4.1 (899d6cec1791a97d94997203b4c20afb7b94194a9dc0f2c4540914710668e882). Recheck the loader layouts when upgrading it.
+
+The desktop grid ends at y=1213. The footer starts at y=1214 behind live controls. Controller hides the inherited footer and uses its own backgrounds. Check smith repair and repair all, trade and gambling refresh, the gold amount, item placement and controller focus in both qualities. Offline checks do not exercise live stock refresh or disabled states.
+
 ## HUD A and frameless loading
 
 Use the four native files under `replacements/` in `pd2rX-HUD-A-Frameless-Loading-Codex.zip` (SHA-256 `b1db37ea59dad0898e8dc4066d2c91c43cc5fced5450b7e0752261bb9dba73ab`). The [hash list](hud-loading.json) maps their basenames to the exact override paths. Apply them after the earlier passes. The desktop HUD shell replaces the earlier tint. The inherited HD loading layout uses the same ten-stage atlas for both language routes. Controller HUD, dynamic overlays, timings and layouts stay unchanged.
@@ -41,4 +53,4 @@ The [runtime manifest](../../lightning-ui/runtime/manifest.json) pins 167 inputs
 
 Compiled DLLs are local build products. Supply the five plugins under `pd2rx/lightning-ui/runtime/d2rloader/plugins/` with the hashes listed above. The three unchanged plugins come from the original Thin snapshot. For Core UI and Pyre, apply the [Shared source patch](../../lightning-ui/shared-pages.patch) in a separate BRODIABLO/Diablo checkout at 682adefa9fc36c857367c5d2fab7b84e4c0f505c. In the Compendium tooltip-proof experiment, stage the Thin bank layout and use build_map_core.py and footer_search.py with the existing Core and Pyre pins. Build both targets in x64 Release. The verifier rejects mismatched plugin builds.
 
-After generating the [Cosmetics prerequisites](pass6/README.md), run `python -B pd2rx/docs/lightning-ui/verify_corrections.py --candidate-output <new-file.json>` with Pillow installed. This writes 3,986 destinations using checkout-local files. The optional `--diablo` check additionally compares the art against the historical donor snapshot.
+After generating the [Cosmetics prerequisites](pass6/README.md), run `python -B pd2rx/docs/lightning-ui/verify_corrections.py --candidate-output <new-file.json>` with Pillow installed. This writes 4,021 destinations using checkout-local files. The optional `--diablo` check additionally compares the art against the historical donor snapshot.

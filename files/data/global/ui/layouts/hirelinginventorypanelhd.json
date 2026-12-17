@@ -39,7 +39,7 @@
             "type": "ImageWidget", "name": "Background",
             "fields": {
                 "rect": { "x": 0, "y": 0 },
-                "filename": "PANEL\\pd2r\\hireling_background"
+                "filename": "pd2rx_mercenary_c/equipment_desktop"
             },
         },
         {

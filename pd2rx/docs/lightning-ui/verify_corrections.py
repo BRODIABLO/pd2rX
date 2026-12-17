@@ -143,6 +143,89 @@ def verify_panels():
             assert not any(raw[start+4*(396//scale)+3:start+4*(fw-right//scale):4]), branch
 
 
+def vendor_files():
+    """Verify the existing loader routes and the desktop-only footer."""
+    entries = load(DOCS/"vendor-c.json")
+    layout = "vendorpanellayouthd.json"
+    art = "pd2rx_vendor_c/"
+    files = {(LAYOUT / prefix / layout).relative_to(ROOT).as_posix() for prefix in ("", "controller")}
+    for name in ("footer", "repair_button", "repairall_button", "refresh_button"):
+        for ext, scale in ((".sprite", 1), (".lowend.sprite", 2)):
+            sprite = UI / art / (name + ext)
+            files.add(sprite.relative_to(ROOT).as_posix())
+            with sprite.open("rb") as stream:
+                _, _, fw, w, h, _, n, _, _, _, _ = struct.unpack("<4sHH8I", stream.read(40))
+            size = (1162, 240, 1) if name == "footer" else (116, 116, 4)
+            assert (fw * scale, h * scale, n) == size and w == fw * n, sprite
+    assert set(entries) == files
+    desktop = jsonc(LAYOUT / layout)["children"]
+    names = [x["name"] for x in desktop]
+    footer = "pd2rx_vendor_footer_art"
+    assert names.index(footer) == names.index("background_repair") + 1
+    fields = {x["name"]: x["fields"] for x in desktop if "fields" in x}
+    assert fields[footer] == {"filename": art + "footer", "rect": dict(x=0, y=1214)}
+    assert fields["grid"]["rect"]["y"] + 10 * jsonc(LAYOUT / "_profilehd.json")["ItemCellSize"]["y"] < 1214
+    assert fields["D2RLoaderTradeRepairSlot"]["rect"] == dict(x=100, y=1277)
+    assert fields["D2RLoaderTradeRefreshSlot"]["rect"] == dict(x=169, y=1277)
+    for key, symbol, action in (("button_repair", "repair", "Repair"),
+                                ("button_repair_all", "repairall", "RepairAll"),
+                                ("button_refresh", "refresh", "RefreshAll"),
+                                ("D2RLoaderRefreshStock", "refresh", "RefreshTradeStock")):
+        control = fields[key]
+        assert control["filename"] == art + symbol + "_button"
+        assert control["onClickMessage"] == "VendorPanelMessage:" + action
+        assert [control[s+"Frame"] for s in ("normal", "pressed", "hovered", "disabled")] == [0, 1, 2, 3]
+    pad = jsonc(LAYOUT / "controller" / layout)
+    assert pad["basedOn"].lower() == layout
+    assert [x["fields"] for x in pad["children"] if x["name"] == footer] == [
+        {"visible": False, "rect": dict(x=0, y=0, width=0, height=0)}]
+    return entries
+
+
+def apply_mercenary(final):
+    receipt = load(DOCS / "mercenary.json")
+    files = receipt["files"]
+    layouts = receipt["baseline"]
+    existing = (LAYOUT / "hirelinginventorypanelhd.json").relative_to(ROOT).as_posix()
+    assert len(layouts) == 4 and len(files) == 26 and set(layouts) <= set(files)
+    assert set(final) & set(files) == {existing} and final[existing] == layouts[existing]
+    used = set()
+    for mode in ("desktop", "controller"):
+        folder = LAYOUT if mode == "desktop" else LAYOUT / "controller"
+        equipment = jsonc(folder / "hirelinginventorypanelhd.json")
+        menu = jsonc(folder / "hiremenupanelhd.json")
+
+        def child(node, name):
+            match, = [c for c in node["children"] if c.get("name") == name]
+            return match
+
+        def check(widget, resource, key="filename"):
+            assert widget["fields"][key] == resource, resource
+            for suffix in (".sprite", ".lowend.sprite"):
+                used.add((UI / (resource + suffix)).relative_to(ROOT).as_posix())
+
+        check(child(equipment, "Background"), "pd2rx_mercenary_c/equipment_" + mode)
+        prefix = "pd2rx_hire_c/" + mode + "_"
+        check(child(menu, "BackgroundImage"), prefix + "background")
+        listing = child(menu, "ListContainer")
+        option = child(listing, "OptionTemplate")
+        check(child(option, "DialogBackground"), prefix + "row")
+        check(child(listing, "Selection"), prefix + "selection")
+        assert listing["fields"]["itemSelectionMessage"] == "DialogMessage:HireMenuSelection"
+        trim = child(menu, "pd2rx_hire_list_trim")
+        check(trim, prefix + "list_trim")
+        if mode == "controller":
+            check(option, prefix + "focus", "focusIndicatorFilename")
+            assert trim["fields"]["rect"] == dict(x=18, y=8)
+        else:
+            overlay = child(menu, "Overlay")
+            assert menu["children"].index(trim) == menu["children"].index(overlay) + 1
+            assert trim["fields"]["rect"] == overlay["fields"]["rect"] == dict(x=150, y=166)
+            assert overlay["fields"]["filename"].endswith("Hirables_Overlay")
+    assert used == set(files) - set(layouts)
+    final.update(files)
+
+
 def verify_sources():
     first = load(DOCS/"corrections-sha256.json")
     groups = load(DOCS/"corrections.json")
@@ -167,6 +250,10 @@ def verify_sources():
                         for suffix in (".sprite", ".lowend.sprite")}
     assert set(art) & set(final) == {hud + suffix for suffix in (".sprite", ".lowend.sprite")}
     final.update(art)
+    vendor = vendor_files()
+    assert vendor.keys().isdisjoint(final)
+    final.update(vendor)
+    apply_mercenary(final)
     for name, expected in final.items():
         assert name.startswith(("files/data/hd/global/ui/", "files/data/global/ui/layouts/",
                                 "companions/manifest.json", "pd2rx/companions/")), name
@@ -191,7 +278,7 @@ def verify_sources():
             assert "ProjectWordmark" in raw
             assert not re.search("Logo_BottomFlame|BottomFlames|PXFooterFlame",raw)
     assert all(k not in changed for k in groups["C04"])
-    print(f"Verified {len(final)} UI files including the six Character and Skill Tree backgrounds.")
+    print(f"Verified {len(final)} UI files including Vendor C, mercenary equipment and hiring.")
     return final
 
 
@@ -239,7 +326,7 @@ def combined(root, diablo, final, before=None):
         merged[dest] = (root/name,expected)
     assert used == banks
     assert merged["d2rloader/plugins/d2rl-ruffneckk-pd2rx-exit-art.dll"][0].is_file()
-    assert len(merged) == len(set(key.casefold() for key in merged)) == 3897+len(generated)
+    assert len(merged) == len(set(key.casefold() for key in merged)) == 3932+len(generated)
     print(f"Checked {len(merged)} unique offline destinations including the optional Thin overlay.")
     return [f"{key}={file.resolve()}@{value}" for key,(file,value) in sorted(merged.items())]
 

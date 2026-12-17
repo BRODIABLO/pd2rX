@@ -1,0 +1,199 @@
+[[change]]
+id = "lightning-mercenary-controller-hirelinginventorypanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/hirelinginventorypanelhd.json"
+contains = ["pd2rx_mercenary_c"]
+why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-hiremenupanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/hiremenupanelhd.json"
+contains = ["pd2rx_hire_c"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-hiremenupanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/hiremenupanelhd.json"
+contains = ["pd2rx_hire_c"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-background-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_background.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-background-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_background.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-focus-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-focus-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-list-trim-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-list-trim-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-row-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_row.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-row-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_row.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-selection-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-controller-selection-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-background-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-background-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-list-trim-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-list-trim-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-row-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-row-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-selection-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.lowend.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-desktop-selection-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.sprite"
+contains = ["SpA1"]
+why = "Apply the charcoal hiring menu art while preserving native list selection, controller focus and scrolling."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-equipment-controller-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.lowend.sprite"
+contains = ["SpA1"]
+why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-equipment-controller-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.sprite"
+contains = ["SpA1"]
+why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-equipment-desktop-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.lowend.sprite"
+contains = ["SpA1"]
+why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[change]]
+id = "lightning-mercenary-equipment-desktop-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.sprite"
+contains = ["SpA1"]
+why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
