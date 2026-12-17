@@ -1,4 +1,5 @@
-// Soul Shards from Hell monsters (BRODIABLO/Diablo#914, parent #300's P1 odds; design and proof in pd2rx/docs/soul-drops.md).
+// Soul Shards from Hell monsters and T1-T4 native maps (BRODIABLO/Diablo#914 and #915, parent #300's P1 odds; design and proof
+// in pd2rx/docs/soul-drops.md).
 //
 // The trigger is key_drops' monster-death listener (the SDK's), on the server thread after D2R's own drop and every other
 // death step. The shard is a separate native TC call, so the existing loot, its picks and the six-item cap stay as they
@@ -7,7 +8,9 @@
 // native scaling #300 asks to keep. The call passes the dying monster and its resolved player killer, an item array of one
 // and a budget of one, so a hit is one S01 ("sfg") and never more.
 //
-// One category per kill (common/soul_shard_drop.h Classify). Hell campaign levels only; Desecrated is D2R's Terror Zone.
+// One category per kill (common/soul_shard_drop.h Classify and ClassifyMap). Hell campaign levels and the native map levels of
+// tier 1-4 only; Desecrated is D2R's Terror Zone. A native map's final boss takes the completion roll instead of its own
+// category, once per map level and game: its progress is a game counter, 'NS' + the level.
 #include "soul_shard.h"
 
 #include "log.h"
@@ -29,18 +32,40 @@ namespace soul = pd2rx::soul;
 
 constexpr int32_t StatLevel = 12;
 constexpr uint32_t ShardCode = 0x20676673;  // 'sfg ' as ItemCode returns it (misc.txt Soul Shard)
+constexpr uint32_t ProgressKey = 0x4e530000;  // 'NS' + level << 8: a native map level's completion progress (soul::Advance)
 
 std::atomic<uint32_t> g_judged[soul::CategoryCount][2] {};  // eligible kills by category and Desecrated
 std::atomic<uint32_t> g_shards[soul::CategoryCount][2] {};
 std::atomic<uint32_t> g_missingGate {0}, g_otherItem {0};
 std::atomic<int32_t> g_lastClass {-1}, g_lastFlags {-1}, g_lastCategory {0}, g_lastDesecrated {0}, g_lastPlayers {0};
+std::atomic<int32_t> g_lastTier {0}, g_lastLevel {0};
+std::atomic<uint32_t> g_encounters {0};  // map encounters completed
 
 auto Ready() noexcept -> bool {
 	using sigscan::State;
 	return d2r::sig::DataTables.state == State::Ok && d2r::sig::TcIndexByName.state == State::Ok &&
 	       d2r::sig::TcRecord.state == State::Ok && d2r::sig::TcDrop.state == State::Ok &&
 	       d2r::sig::UnitStat.state == State::Ok && d2r::sig::InTerrorZone.state == State::Ok &&
-	       d2r::sig::ItemCode.state == State::Ok;
+	       d2r::sig::ItemCode.state == State::Ok && d2r::sig::GameCounter.state == State::Ok;
+}
+
+// The map level's completion progress for this game, or nullptr when the counter cannot be made
+auto Progress(Game* game, int32_t level) noexcept -> int32_t* {
+	uint32_t key = ProgressKey | (static_cast<uint32_t>(level & 0xff) << 8);
+	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
+		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
+}
+
+// A death in a T1-T4 native map level: the completion roll when it is the last required boss to die, else its own category
+auto MapCategory(Game* game, int32_t level, int32_t tier, int32_t monClass, uint8_t flags) noexcept -> soul::Category {
+	const int bit = soul::RequiredBit(level, monClass);
+	if (bit >= 0) {
+		int32_t* progress = Progress(game, level);
+		if (progress != nullptr && soul::Advance(*progress, bit, soul::RequiredMask(level))) {
+			return soul::Category::MapCompletion;
+		}
+	}
+	return soul::ClassifyMap(tier, monClass, flags);
 }
 
 auto Gate(Game* game, const char* name) noexcept -> const uint8_t* {
@@ -63,10 +88,11 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 		return;
 	}
 	const int32_t level = death.event->levelId;
-	const bool campaign = soul::CampaignLevel(native_map::IsNativeMapLevel(level), placements::IsUberLevel(level),
-	                                         placements::BindingAt(level) != nullptr);
-	if (!campaign) {
-		return;
+	const bool nativeMap = native_map::IsNativeMapLevel(level);
+	const int32_t tier = nativeMap ? native_map::NativeMapTier(level) : 0;
+	const bool campaign = soul::CampaignLevel(nativeMap, placements::IsUberLevel(level), placements::BindingAt(level) != nullptr);
+	if (!campaign && (tier < soul::FirstTier || tier > soul::LastTier)) {
+		return;  // T5, the event level and every uber or encounter level have no shard here (#916 owns the encounters)
 	}
 	const auto* data = At<const uint8_t*>(death.monster, UnitData);
 	if (data == nullptr) {
@@ -74,16 +100,22 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 	}
 	const uint8_t flags = data[MonDataTypeFlags];
 	const int32_t monClass = At<int32_t>(death.monster, UnitClassId);
-	const soul::Category category = soul::Classify(death.event->difficulty, campaign, monClass, flags);
-	if (category == soul::Category::None) {
-		return;
-	}
 	// An allied or no-treasure unit, or one with no player owner, drops nothing
 	Unit* killer = KillerPlayer(death);
 	if (killer == nullptr) {
 		return;
 	}
-	const bool desecrated = d2r::Engine<bool (*)(Game*, int32_t) noexcept>(d2r::sig::InTerrorZone)(death.game, level);
+	const soul::Category category = campaign ? soul::Classify(death.event->difficulty, campaign, monClass, flags)
+	                                         : MapCategory(death.game, level, tier, monClass, flags);
+	if (category == soul::Category::None) {
+		return;
+	}
+	if (category == soul::Category::MapCompletion) {
+		g_encounters.fetch_add(1, std::memory_order_relaxed);
+	}
+	g_lastTier.store(tier, std::memory_order_relaxed);
+	g_lastLevel.store(level, std::memory_order_relaxed);
+	const bool desecrated = campaign && d2r::Engine<bool (*)(Game*, int32_t) noexcept>(d2r::sig::InTerrorZone)(death.game, level);
 	const int slot = desecrated ? 1 : 0;
 	const int index = static_cast<int>(category);
 	g_judged[index][slot].fetch_add(1, std::memory_order_relaxed);
@@ -92,7 +124,7 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 	g_lastCategory.store(index, std::memory_order_relaxed);
 	g_lastDesecrated.store(slot, std::memory_order_relaxed);
 	g_lastPlayers.store(death.players, std::memory_order_relaxed);
-	const char* name = soul::GateName(category, desecrated);
+	const char* name = soul::GateName(category, desecrated, tier);
 	const uint8_t* gate = Gate(death.game, name);
 	if (gate == nullptr) {
 		if (g_missingGate.fetch_add(1, std::memory_order_relaxed) == 0) {
@@ -121,10 +153,10 @@ auto SoulShardCounters(char* out, size_t size) noexcept -> void {
 		                   g_shards[c][0].load(), g_judged[c][0].load(), g_shards[c][1].load(), g_judged[c][1].load());
 	}
 	if (n > 0 && static_cast<size_t>(n) < size) {
-		std::snprintf(out + n, size - n, " shards/kills; no gate %u, other items %u; last: class %d, type flags 0x%02x, %s%s, %d player(s)",
-		              g_missingGate.load(), g_otherItem.load(), g_lastClass.load(), static_cast<unsigned>(g_lastFlags.load()),
+		std::snprintf(out + n, size - n, " shards/kills; no gate %u, other items %u; map encounters completed %u; last: class %d, type flags 0x%02x, %s%s, level %d tier %d, %d player(s)",
+		              g_missingGate.load(), g_otherItem.load(), g_encounters.load(), g_lastClass.load(), static_cast<unsigned>(g_lastFlags.load()),
 		              soul::CategoryName(static_cast<soul::Category>(g_lastCategory.load())), g_lastDesecrated.load() ? " desecrated" : "",
-		              g_lastPlayers.load());
+		              g_lastLevel.load(), g_lastTier.load(), g_lastPlayers.load());
 	}
 }
 

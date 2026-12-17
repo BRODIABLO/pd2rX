@@ -17,7 +17,7 @@ SHARD = "sfg"  # misc.txt Soul Shard (#913)
 MISS = "Soul lab miss"
 GATE = "Soul lab gate"
 # BRODIABLO/Diablo#914: the committed rows. Gate suffix -> its approved source; plugin/common/soul_shard_drop.h GateName
-# uses the same suffixes. #915 and #916 add their categories here.
+# uses the same suffixes. #916 adds its categories here.
 COMMITTED_MISS = "Soul Miss"
 HELL_GATES = {
     "Ordinary": "Ordinary Hell", "OrdinaryD": "Ordinary Hell Desecrated",
@@ -29,24 +29,35 @@ HELL_GATES = {
     "Baal": "Baal", "BaalD": "Desecrated Baal",
 }
 
-# Every approved P1 target in BRODIABLO/Diablo#300, in issue order.
+# BRODIABLO/Diablo#915: the native map gates, T1-T4. The ordinary and completion odds follow the tier; the elite and miniboss
+# odds are shared across tiers (#300).
+MAP_GATES = {
+    "MapT1": "Ordinary T1", "MapT2": "Ordinary T2", "MapT3": "Ordinary T3", "MapT4": "Ordinary T4",
+    "MapChampion": "Map champion", "MapUnique": "Map random unique", "MapSuper": "Map superunique",
+    "MapMini": "Map miniboss",
+    "DoneT1": "T1 completion", "DoneT2": "T2 completion", "DoneT3": "T3 completion", "DoneT4": "T4 completion",
+}
+COMMITTED_GATES = {**HELL_GATES, **MAP_GATES}
+
+# Every approved P1 target in BRODIABLO/Diablo#300, in issue order. Revised on 2026-12-16 (PR BRODIABLO/pd2rX#86 review): every
+# rate x5 except the Act bosses; Andariel, Duriel and Mephisto drop to a fifth of Diablo; Diablo and Baal stay.
 TARGETS = {
-    "Ordinary Hell": F(1, 500000), "Ordinary Hell Desecrated": F(3, 1000000),
-    "Ordinary T1": F(1, 250000), "Ordinary T2": F(1, 200000),
-    "Ordinary T3": F(1, 160000), "Ordinary T4": F(1, 100000),
-    "Hell champion": F(1, 50000), "Map champion": F(1, 25000),
-    "Hell random unique": F(1, 10000), "Map random unique": F(1, 5000),
-    "Hell superunique": F(1, 2000), "Map superunique": F(1, 1000),
-    "Map miniboss": F(1, 200),
-    "Andariel": F(1, 400), "Desecrated Andariel": F(1, 200),
-    "Duriel": F(1, 200), "Desecrated Duriel": F(3, 400),
-    "Mephisto": F(1, 200), "Desecrated Mephisto": F(3, 400),
+    "Ordinary Hell": F(1, 100000), "Ordinary Hell Desecrated": F(3, 200000),
+    "Ordinary T1": F(1, 50000), "Ordinary T2": F(1, 40000),
+    "Ordinary T3": F(1, 32000), "Ordinary T4": F(1, 20000),
+    "Hell champion": F(1, 10000), "Map champion": F(1, 5000),
+    "Hell random unique": F(1, 2000), "Map random unique": F(1, 1000),
+    "Hell superunique": F(1, 400), "Map superunique": F(1, 200),
+    "Map miniboss": F(1, 40),
+    "Andariel": F(1, 500), "Desecrated Andariel": F(3, 1000),
+    "Duriel": F(1, 500), "Desecrated Duriel": F(3, 1000),
+    "Mephisto": F(1, 500), "Desecrated Mephisto": F(3, 1000),
     "Diablo": F(1, 100), "Desecrated Diablo": F(3, 200),
     "Baal": F(1, 50), "Desecrated Baal": F(1, 40),
-    "T1 completion": F(1, 50), "T2 completion": F(3, 100),
-    "T3 completion": F(1, 25), "T4 completion": F(1, 20),
-    "Mini-Uber": F(1, 50), "Uber Tristram completion": F(1, 20),
-    "Diablo Clone": F(1, 10), "Rathma": F(1, 10), "Lucion": F(1, 10),
+    "T1 completion": F(1, 10), "T2 completion": F(3, 20),
+    "T3 completion": F(1, 5), "T4 completion": F(1, 4),
+    "Mini-Uber": F(1, 10), "Uber Tristram completion": F(1, 4),
+    "Diablo Clone": F(1, 2), "Rathma": F(1, 2), "Lucion": F(1, 2),
 }
 
 
@@ -117,9 +128,9 @@ def lab_graph(target):
 
 
 def committed_rows():
-    """The Hell and Desecrated rows #914 commits, children before parents: (name, picks, no_drop, entries)."""
+    """The Hell, Desecrated and native map rows #914 and #915 commit, children before parents: (name, picks, no_drop, entries)."""
     rows = [(COMMITTED_MISS, -1, 0, ())]
-    for key, source in HELL_GATES.items():
+    for key, source in COMMITTED_GATES.items():
         factors = payload_factors(TARGETS[source] * 2)
         names = [f"Soul Pay {key} {step}" for step in range(1, len(factors) + 1)]
         child = SHARD
@@ -276,6 +287,40 @@ def report_sources(root, classes):
         print(f"{name}: {classes[name]}")
 
 
+# BRODIABLO/Diablo#915: the kills of one T1-T4 map clear. The engine fills a region from MonDen, the pack counts and the level's
+# shape, so the lab takes the population as input instead of inferring it from levels.txt: a clear of `kills` ordinary
+# monsters, `champions` champions, `uniques` random uniques, `supers` superuniques and, in T4, the entrance miniboss.
+CLEAR_DEFAULTS = {"kills": 600, "champions": 25, "uniques": 12, "supers": 1}
+
+
+def clear_rate(rows, gate, players, nearby_party, stat100):
+    return shard_probability(distribution(rows, gate, exponent(players, players if nearby_party else 1, stat100), cap=1))
+
+
+def expected_shards_per_clear(rows, tier, players, nearby_party, stat100, population):
+    """Expected shards of one clear of `tier`: every kill's category once, plus the completion roll (the final boss kill rolls
+    the completion instead of its own category, so it takes one ordinary kill off the count)."""
+    def rate(gate):
+        return clear_rate(rows, f"Soul Gate {gate}", players, nearby_party, stat100)
+    kills = population["kills"] - 1
+    miniboss = 1 if tier == 4 else 0
+    return (kills * rate(f"MapT{tier}") + population["champions"] * rate("MapChampion") +
+            population["uniques"] * rate("MapUnique") + population["supers"] * rate("MapSuper") +
+            miniboss * rate("MapMini") + rate(f"DoneT{tier}"))
+
+
+def report_clears(root, stat100, nearby_party, population):
+    rows = load_tcs(root)
+    print(f"One clear: {population['kills']} kills, {population['champions']} champions, {population['uniques']} random "
+          f"uniques, {population['supers']} superuniques, one completion (T4 adds its entrance miniboss)")
+    print("| Tier | P1 | P3 | P5 | P8 | of which completion at P1 |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: |")
+    for tier in (1, 2, 3, 4):
+        values = [expected_shards_per_clear(rows, tier, p, nearby_party, stat100, population) for p in PLAYERS]
+        done = clear_rate(rows, f"Soul Gate DoneT{tier}", 1, nearby_party, stat100)
+        print(f"| T{tier} | " + " | ".join(f"{float(v):.5f}" for v in values) + f" | {float(done):.5f} |")
+
+
 def report_impact(classes, stat100, nearby_party):
     print("root / P setting | old expected | old P(cap=6) | old expected if shard consumes a slot with 100% success")
     for root in ("Act 1 (H) H2H A", "Map H2H t3", "Map Swarm t3", "Act 1 (H) Champ A", "Map Unique t3",
@@ -292,14 +337,18 @@ def report_impact(classes, stat100, nearby_party):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("section", choices=("rates", "weights", "sources", "impact", "tables"))
+    parser.add_argument("section", choices=("rates", "weights", "sources", "impact", "tables", "clears"))
     parser.add_argument("--root", type=Path, default=ROOT, help="pd2rX checkout")
     parser.add_argument("--stat100", type=int, default=8, help="NoDrop exponent cap")
     parser.add_argument("--nearby-party", action="store_true", help="all players are nearby party members")
+    for name, value in CLEAR_DEFAULTS.items():
+        parser.add_argument(f"--{name}", type=int, default=value, help="clears: monsters of this kind in one map clear")
     args = parser.parse_args()
     if args.section == "tables":
         header = list(read_rows(args.root, "treasureclassex")[0])
         sys.stdout.buffer.write("".join(line + "\r\n" for line in committed_lines(header)).encode("utf-8"))
+    elif args.section == "clears":
+        report_clears(args.root, args.stat100, args.nearby_party, {name: getattr(args, name) for name in CLEAR_DEFAULTS})
     elif args.section == "rates":
         report_rates(args.stat100, args.nearby_party)
     elif args.section == "weights":
