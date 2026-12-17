@@ -24,6 +24,12 @@ PaletteShiftFn g_paletteShift = nullptr;
 ItemDrawFn g_itemDrawOriginal = nullptr;
 SpriteDrawFn g_spriteDrawOriginal = nullptr;
 thread_local int32_t g_drawDye = -1;  // the dye of the item whose HD draw is running, -1 none
+// pd2rX alternate skins (alt_skins.cpp): during an alt-skinned item's HD draw, DyedItemColor returns no palette shift for
+// that item, so the draw writes no colour transform and the sprite keeps its own colours. These hooks own the HD draw
+// sites, so alt_skins.cpp installs none of its own here.
+thread_local Unit* g_drawPlainItem = nullptr;  // the alt-skinned item whose HD draw is running
+bool g_dyeTintPlainOn = false;                  // both parts are in: alt_skins.cpp turns its sprite on only then
+auto AltSkinned(Unit* item) noexcept -> bool;  // alt_skins.cpp
 
 // RGB multiplier per colors.txt row, in its order (the test checks the codes).
 constexpr float DyeRgb[21][3] = {
@@ -56,6 +62,11 @@ auto DyeOf(Unit* item) noexcept -> int32_t {
 }
 
 auto DyedItemColor(Unit* player, Unit* item, uint8_t* index, int32_t inventory) noexcept -> const uint8_t* {
+	if (item != nullptr && item == g_drawPlainItem) {
+		// An alternate skin is drawn in its own colours: no shift makes the HD draw (0xc7020) skip the invtransform.
+		*index = 0;
+		return nullptr;
+	}
 	const int32_t color = DyeOf(item);
 	const auto* row = color >= 0 ? d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(
 	                                   d2r::api.unitDataFlag(item), At<int32_t>(item, d2r::rva::UnitClassId))
@@ -72,8 +83,10 @@ auto DyedItemColor(Unit* player, Unit* item, uint8_t* index, int32_t inventory) 
 
 auto DyedItemDraw(Unit* item, void* sprite, uint64_t xy, float scale, void* alpha) noexcept -> void {
 	g_drawDye = DyeOf(item);
+	g_drawPlainItem = g_drawDye < 0 && AltSkinned(item) ? item : nullptr;  // a dye wins: it already drops the transform
 	g_itemDrawOriginal(item, sprite, xy, scale, alpha);
 	g_drawDye = -1;
+	g_drawPlainItem = nullptr;
 }
 
 auto DyedSpriteDraw(void* sprite, int32_t* xy, float* record, float scale) noexcept -> void {
@@ -114,6 +127,7 @@ auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char* 
 	                sigscan::HookBySignature(context, "HdItemDraw",
 	                                         "4c 8b dc 55 57 41 57 49 8d ab 48 ff ff ff 48 81 ec a0 01 00 00 41 0f 29 73 b8", 0,
 	                                         DrawEntry, sizeof(DrawEntry), DyedItemDraw, &g_itemDrawOriginal);
+	g_dyeTintPlainOn = legacy && hd;
 	return legacy && hd ? ""
 	       : hd         ? " FAILED (legacy colour: signature or bytes differ)"
 	       : legacy     ? " FAILED (HD sprite: signature, bytes or relay)"
