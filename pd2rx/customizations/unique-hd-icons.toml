@@ -1,0 +1,540 @@
+# HD inventory icons for 53 uniques (BRODIABLO/Diablo#1274): Vincent's own Codex-made art, from
+# pd2rx/art/unique-icons/ through pd2rx/tools/make_unique_icons.py. Rerun that tool to remake every file below.
+
+[[change]]
+id = "unique-hd-icons-uniques-json"
+kind = "file"
+file = "files/data/hd/items/uniques.json"
+contains = ['"normal": "axe/pd2rx_achilles_strike"', '"normal": "h2h/pd2rx_aidans_scar"', '"normal": "scepter/pd2rx_akarats_devotion"', '"normal": "armor/pd2rx_arkaines_valor"', '"normal": "belt/pd2rx_band_of_skulls"', '"normal": "bow/pd2rx_bloodravens_charge"', '"normal": "staff/pd2rx_brimstone_rain"', '"normal": "armor/pd2rx_cage_of_the_unsullied"', '"normal": "bow/pd2rx_crackleshot"', '"normal": "helmet/pd2rx_cyclopean_roar"', '"normal": "armor/pd2rx_dark_abyss"', '"normal": "pelt/pd2rx_denmother"', '"normal": "bow/pd2rx_ebonbane"', '"normal": "orb/pd2rx_embersworn"', '"normal": "shield/pd2rx_ephemeral"', '"normal": "pelt/pd2rx_fenris"', '"normal": "polearm/pd2rx_giant_maimer"', '"normal": "sword/pd2rx_hadriels_hand"', '"normal": "boot/pd2rx_itheraels_path"', '"normal": "voodoo_head/pd2rx_kalans_legacy"', '"normal": "sword/pd2rx_leorics_mithril_blade"', '"normal": "h2h/pd2rx_mage_slayer"', '"normal": "voodoo_head/pd2rx_martyr"', '"normal": "boot/pd2rx_mermans_speed"', '"normal": "shield/pd2rx_mirror_shield"', '"normal": "wand/pd2rx_nethercrux"', '"normal": "pelt/pd2rx_nightmares_feast"', '"normal": "glove/pd2rx_occultist"', '"normal": "sword/pd2rx_odium"', '"normal": "helmet/pd2rx_overlords_helm"', '"normal": "armor/pd2rx_purgatory"', '"normal": "pelt/pd2rx_quetzalcoatl"', '"normal": "helmet/pd2rx_raekors_virtue"', '"normal": "voodoo_head/pd2rx_sacred_totem"', '"normal": "helmet/pd2rx_sages_defiance"', '"normal": "shield/pd2rx_sankekurs_fall"', '"normal": "knife/pd2rx_shatterblade"', '"normal": "belt/pd2rx_sigurds_staunch"', '"normal": "orb/pd2rx_skorn"', '"normal": "orb/pd2rx_skyfall"', '"normal": "shield/pd2rx_skywarden"', '"normal": "armor/pd2rx_spectral_plate"', '"normal": "h2h/pd2rx_stalkers_cull"', '"normal": "orb/pd2rx_tempest"', '"normal": "glove/pd2rx_titangrip"', '"normal": "javelin/pd2rx_true_silver"', '"normal": "spear/pd2rx_uldyssians_awakening"', '"normal": "helmet/pd2rx_veil_of_steel"', '"normal": "shield/pd2rx_warrivs_warder"', '"normal": "h2h/pd2rx_whispering_mirage"', '"normal": "helmet/pd2rx_wildspeaker"', '"normal": "armor/pd2rx_wraithskin"', '"normal": "spear/pd2rx_zeraes_resolve"']
+why = "53 uniques show their own HD inventory icon instead of their base item's picture."
+verify = "Spawn Achilles Strike, Aidan's Scar and Occultist: each shows its own icon in the HD inventory, filling its cells."
+
+[[change]]
+id = "unique-hd-icons-achilles-strike"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/axe/pd2rx_achilles_strike.sprite"
+
+[[change]]
+id = "unique-hd-icons-achilles-strike-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/axe/pd2rx_achilles_strike.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-aidans-scar"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_aidans_scar.sprite"
+
+[[change]]
+id = "unique-hd-icons-aidans-scar-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_aidans_scar.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-akarats-devotion"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/scepter/pd2rx_akarats_devotion.sprite"
+
+[[change]]
+id = "unique-hd-icons-akarats-devotion-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/scepter/pd2rx_akarats_devotion.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-arkaines-valor"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_arkaines_valor.sprite"
+
+[[change]]
+id = "unique-hd-icons-arkaines-valor-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_arkaines_valor.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-band-of-skulls"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/belt/pd2rx_band_of_skulls.sprite"
+
+[[change]]
+id = "unique-hd-icons-band-of-skulls-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/belt/pd2rx_band_of_skulls.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-bloodravens-charge"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_bloodravens_charge.sprite"
+
+[[change]]
+id = "unique-hd-icons-bloodravens-charge-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_bloodravens_charge.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-brimstone-rain"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_brimstone_rain.sprite"
+
+[[change]]
+id = "unique-hd-icons-brimstone-rain-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_brimstone_rain.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-cage-of-the-unsullied"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_cage_of_the_unsullied.sprite"
+
+[[change]]
+id = "unique-hd-icons-cage-of-the-unsullied-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_cage_of_the_unsullied.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-crackleshot"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_crackleshot.sprite"
+
+[[change]]
+id = "unique-hd-icons-crackleshot-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_crackleshot.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-cyclopean-roar"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_cyclopean_roar.sprite"
+
+[[change]]
+id = "unique-hd-icons-cyclopean-roar-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_cyclopean_roar.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-dark-abyss"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_dark_abyss.sprite"
+
+[[change]]
+id = "unique-hd-icons-dark-abyss-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_dark_abyss.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-denmother"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_denmother.sprite"
+
+[[change]]
+id = "unique-hd-icons-denmother-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_denmother.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-ebonbane"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_ebonbane.sprite"
+
+[[change]]
+id = "unique-hd-icons-ebonbane-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_ebonbane.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-embersworn"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_embersworn.sprite"
+
+[[change]]
+id = "unique-hd-icons-embersworn-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_embersworn.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-ephemeral"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_ephemeral.sprite"
+
+[[change]]
+id = "unique-hd-icons-ephemeral-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_ephemeral.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-fenris"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_fenris.sprite"
+
+[[change]]
+id = "unique-hd-icons-fenris-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_fenris.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-giant-maimer"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/polearm/pd2rx_giant_maimer.sprite"
+
+[[change]]
+id = "unique-hd-icons-giant-maimer-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/polearm/pd2rx_giant_maimer.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-hadriels-hand"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_hadriels_hand.sprite"
+
+[[change]]
+id = "unique-hd-icons-hadriels-hand-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_hadriels_hand.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-itheraels-path"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/boot/pd2rx_itheraels_path.sprite"
+
+[[change]]
+id = "unique-hd-icons-itheraels-path-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/boot/pd2rx_itheraels_path.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-kalans-legacy"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_kalans_legacy.sprite"
+
+[[change]]
+id = "unique-hd-icons-kalans-legacy-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_kalans_legacy.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-leorics-mithril-blade"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_leorics_mithril_blade.sprite"
+
+[[change]]
+id = "unique-hd-icons-leorics-mithril-blade-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_leorics_mithril_blade.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-mage-slayer"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_mage_slayer.sprite"
+
+[[change]]
+id = "unique-hd-icons-mage-slayer-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_mage_slayer.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-martyr"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_martyr.sprite"
+
+[[change]]
+id = "unique-hd-icons-martyr-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_martyr.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-mermans-speed"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/boot/pd2rx_mermans_speed.sprite"
+
+[[change]]
+id = "unique-hd-icons-mermans-speed-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/boot/pd2rx_mermans_speed.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-mirror-shield"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_mirror_shield.sprite"
+
+[[change]]
+id = "unique-hd-icons-mirror-shield-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_mirror_shield.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-nethercrux"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/wand/pd2rx_nethercrux.sprite"
+
+[[change]]
+id = "unique-hd-icons-nethercrux-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/wand/pd2rx_nethercrux.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-nightmares-feast"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_nightmares_feast.sprite"
+
+[[change]]
+id = "unique-hd-icons-nightmares-feast-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_nightmares_feast.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-occultist"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/glove/pd2rx_occultist.sprite"
+
+[[change]]
+id = "unique-hd-icons-occultist-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/glove/pd2rx_occultist.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-odium"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_odium.sprite"
+
+[[change]]
+id = "unique-hd-icons-odium-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_odium.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-overlords-helm"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_overlords_helm.sprite"
+
+[[change]]
+id = "unique-hd-icons-overlords-helm-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_overlords_helm.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-purgatory"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_purgatory.sprite"
+
+[[change]]
+id = "unique-hd-icons-purgatory-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_purgatory.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-quetzalcoatl"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_quetzalcoatl.sprite"
+
+[[change]]
+id = "unique-hd-icons-quetzalcoatl-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_quetzalcoatl.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-raekors-virtue"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_raekors_virtue.sprite"
+
+[[change]]
+id = "unique-hd-icons-raekors-virtue-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_raekors_virtue.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-sacred-totem"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_sacred_totem.sprite"
+
+[[change]]
+id = "unique-hd-icons-sacred-totem-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/voodoo_head/pd2rx_sacred_totem.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-sages-defiance"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_sages_defiance.sprite"
+
+[[change]]
+id = "unique-hd-icons-sages-defiance-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_sages_defiance.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-sankekurs-fall"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_sankekurs_fall.sprite"
+
+[[change]]
+id = "unique-hd-icons-sankekurs-fall-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_sankekurs_fall.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-shatterblade"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/knife/pd2rx_shatterblade.sprite"
+
+[[change]]
+id = "unique-hd-icons-shatterblade-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/knife/pd2rx_shatterblade.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-sigurds-staunch"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/belt/pd2rx_sigurds_staunch.sprite"
+
+[[change]]
+id = "unique-hd-icons-sigurds-staunch-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/belt/pd2rx_sigurds_staunch.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-skorn"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_skorn.sprite"
+
+[[change]]
+id = "unique-hd-icons-skorn-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_skorn.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-skyfall"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_skyfall.sprite"
+
+[[change]]
+id = "unique-hd-icons-skyfall-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_skyfall.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-skywarden"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_skywarden.sprite"
+
+[[change]]
+id = "unique-hd-icons-skywarden-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_skywarden.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-spectral-plate"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_spectral_plate.sprite"
+
+[[change]]
+id = "unique-hd-icons-spectral-plate-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_spectral_plate.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-stalkers-cull"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_stalkers_cull.sprite"
+
+[[change]]
+id = "unique-hd-icons-stalkers-cull-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_stalkers_cull.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-tempest"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_tempest.sprite"
+
+[[change]]
+id = "unique-hd-icons-tempest-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/orb/pd2rx_tempest.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-titangrip"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/glove/pd2rx_titangrip.sprite"
+
+[[change]]
+id = "unique-hd-icons-titangrip-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/glove/pd2rx_titangrip.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-true-silver"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/javelin/pd2rx_true_silver.sprite"
+
+[[change]]
+id = "unique-hd-icons-true-silver-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/javelin/pd2rx_true_silver.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-uldyssians-awakening"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_uldyssians_awakening.sprite"
+
+[[change]]
+id = "unique-hd-icons-uldyssians-awakening-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_uldyssians_awakening.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-veil-of-steel"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_veil_of_steel.sprite"
+
+[[change]]
+id = "unique-hd-icons-veil-of-steel-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_veil_of_steel.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-warrivs-warder"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_warrivs_warder.sprite"
+
+[[change]]
+id = "unique-hd-icons-warrivs-warder-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/shield/pd2rx_warrivs_warder.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-whispering-mirage"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_whispering_mirage.sprite"
+
+[[change]]
+id = "unique-hd-icons-whispering-mirage-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/h2h/pd2rx_whispering_mirage.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-wildspeaker"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_wildspeaker.sprite"
+
+[[change]]
+id = "unique-hd-icons-wildspeaker-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_wildspeaker.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-wraithskin"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_wraithskin.sprite"
+
+[[change]]
+id = "unique-hd-icons-wraithskin-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/armor/armor/pd2rx_wraithskin.lowend.sprite"
+
+[[change]]
+id = "unique-hd-icons-zeraes-resolve"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_zeraes_resolve.sprite"
+
+[[change]]
+id = "unique-hd-icons-zeraes-resolve-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_zeraes_resolve.lowend.sprite"

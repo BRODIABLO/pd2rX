@@ -1723,9 +1723,9 @@
  },
  {
   "veil_of_steel": {
-   "normal": "helmet/great_helm",
-   "uber": "helmet/great_helm",
-   "ultra": "helmet/great_helm"
+   "normal": "helmet/pd2rx_veil_of_steel",
+   "uber": "helmet/pd2rx_veil_of_steel",
+   "ultra": "helmet/pd2rx_veil_of_steel"
   }
  },
  {
@@ -1737,9 +1737,9 @@
  },
  {
   "arkaines_valor": {
-   "normal": "armor/splint_mail",
-   "uber": "armor/splint_mail",
-   "ultra": "armor/splint_mail"
+   "normal": "armor/pd2rx_arkaines_valor",
+   "uber": "armor/pd2rx_arkaines_valor",
+   "ultra": "armor/pd2rx_arkaines_valor"
   }
  },
  {
@@ -2255,9 +2255,9 @@
  },
  {
   "bloodravens_charge": {
-   "normal": "bow/stag_bow",
-   "uber": "bow/stag_bow",
-   "ultra": "bow/stag_bow"
+   "normal": "bow/pd2rx_bloodravens_charge",
+   "uber": "bow/pd2rx_bloodravens_charge",
+   "ultra": "bow/pd2rx_bloodravens_charge"
   }
  },
  {
@@ -2850,9 +2850,9 @@
  },
  {
   "odium": {
-   "normal": "sword/flamberge",
-   "uber": "sword/flamberge",
-   "ultra": "sword/flamberge"
+   "normal": "sword/pd2rx_odium",
+   "uber": "sword/pd2rx_odium",
+   "ultra": "sword/pd2rx_odium"
   }
  },
  {
@@ -2864,107 +2864,107 @@
  },
  {
   "warrivs_warder": {
-   "normal": "shield/buckler",
-   "uber": "shield/buckler",
-   "ultra": "shield/buckler"
+   "normal": "shield/pd2rx_warrivs_warder",
+   "uber": "shield/pd2rx_warrivs_warder",
+   "ultra": "shield/pd2rx_warrivs_warder"
   }
  },
  {
   "mermans_speed": {
-   "normal": "boot/leather_boots",
-   "uber": "boot/leather_boots",
-   "ultra": "boot/leather_boots"
+   "normal": "boot/pd2rx_mermans_speed",
+   "uber": "boot/pd2rx_mermans_speed",
+   "ultra": "boot/pd2rx_mermans_speed"
   }
  },
  {
   "sigurds_staunch": {
-   "normal": "belt/girdle_h",
-   "uber": "belt/girdle_h",
-   "ultra": "belt/girdle_h"
+   "normal": "belt/pd2rx_sigurds_staunch",
+   "uber": "belt/pd2rx_sigurds_staunch",
+   "ultra": "belt/pd2rx_sigurds_staunch"
   }
  },
  {
   "itheraels_path": {
-   "normal": "boot/light_plate_boots",
-   "uber": "boot/light_plate_boots",
-   "ultra": "boot/light_plate_boots"
+   "normal": "boot/pd2rx_itheraels_path",
+   "uber": "boot/pd2rx_itheraels_path",
+   "ultra": "boot/pd2rx_itheraels_path"
   }
  },
  {
   "overlords_helm": {
-   "normal": "helmet/bone_helm",
-   "uber": "helmet/bone_helm",
-   "ultra": "helmet/bone_helm"
+   "normal": "helmet/pd2rx_overlords_helm",
+   "uber": "helmet/pd2rx_overlords_helm",
+   "ultra": "helmet/pd2rx_overlords_helm"
   }
  },
  {
   "dark_abyss": {
-   "normal": "armor/gothic_plate",
-   "uber": "armor/gothic_plate",
-   "ultra": "armor/gothic_plate"
+   "normal": "armor/pd2rx_dark_abyss",
+   "uber": "armor/pd2rx_dark_abyss",
+   "ultra": "armor/pd2rx_dark_abyss"
   }
  },
  {
   "aidans_scar": {
-   "normal": "h2h/scissors_katar",
-   "uber": "h2h/scissors_katar",
-   "ultra": "h2h/scissors_katar"
+   "normal": "h2h/pd2rx_aidans_scar",
+   "uber": "h2h/pd2rx_aidans_scar",
+   "ultra": "h2h/pd2rx_aidans_scar"
   }
  },
  {
   "hadriels_hand": {
-   "normal": "sword/broad_sword",
-   "uber": "sword/broad_sword",
-   "ultra": "sword/broad_sword"
+   "normal": "sword/pd2rx_hadriels_hand",
+   "uber": "sword/pd2rx_hadriels_hand",
+   "ultra": "sword/pd2rx_hadriels_hand"
   }
  },
  {
   "true_silver": {
-   "normal": "javelin/maiden_javelin",
-   "uber": "javelin/maiden_javelin",
-   "ultra": "javelin/maiden_javelin"
+   "normal": "javelin/pd2rx_true_silver",
+   "uber": "javelin/pd2rx_true_silver",
+   "ultra": "javelin/pd2rx_true_silver"
   }
  },
  {
   "quetzalcoatl": {
-   "normal": "pelt/hawk_helm",
-   "uber": "pelt/hawk_helm",
-   "ultra": "pelt/hawk_helm"
+   "normal": "pelt/pd2rx_quetzalcoatl",
+   "uber": "pelt/pd2rx_quetzalcoatl",
+   "ultra": "pelt/pd2rx_quetzalcoatl"
   }
  },
  {
   "cyclopean_roar": {
-   "normal": "helmet/jawbone_cap",
-   "uber": "helmet/jawbone_cap",
-   "ultra": "helmet/jawbone_cap"
+   "normal": "helmet/pd2rx_cyclopean_roar",
+   "uber": "helmet/pd2rx_cyclopean_roar",
+   "ultra": "helmet/pd2rx_cyclopean_roar"
   }
  },
  {
   "sankekurs_fall": {
-   "normal": "shield/heraldic_shield",
-   "uber": "shield/heraldic_shield",
-   "ultra": "shield/heraldic_shield"
+   "normal": "shield/pd2rx_sankekurs_fall",
+   "uber": "shield/pd2rx_sankekurs_fall",
+   "ultra": "shield/pd2rx_sankekurs_fall"
   }
  },
  {
   "mage_slayer": {
-   "normal": "h2h/katar",
-   "uber": "h2h/katar",
-   "ultra": "h2h/katar"
+   "normal": "h2h/pd2rx_mage_slayer",
+   "uber": "h2h/pd2rx_mage_slayer",
+   "ultra": "h2h/pd2rx_mage_slayer"
   }
  },
  {
   "kalans_legacy": {
-   "normal": "voodoo_head/preserved_head",
-   "uber": "voodoo_head/preserved_head",
-   "ultra": "voodoo_head/preserved_head"
+   "normal": "voodoo_head/pd2rx_kalans_legacy",
+   "uber": "voodoo_head/pd2rx_kalans_legacy",
+   "ultra": "voodoo_head/pd2rx_kalans_legacy"
   }
  },
  {
   "tempest": {
-   "normal": "orb/eagle_orb",
-   "uber": "orb/eagle_orb",
-   "ultra": "orb/eagle_orb"
+   "normal": "orb/pd2rx_tempest",
+   "uber": "orb/pd2rx_tempest",
+   "ultra": "orb/pd2rx_tempest"
   }
  },
  {
@@ -2990,16 +2990,16 @@
  },
  {
   "band_of_skulls": {
-   "normal": "belt/heavy_belt",
-   "uber": "belt/heavy_belt",
-   "ultra": "belt/heavy_belt"
+   "normal": "belt/pd2rx_band_of_skulls",
+   "uber": "belt/pd2rx_band_of_skulls",
+   "ultra": "belt/pd2rx_band_of_skulls"
   }
  },
  {
   "cage_of_the_unsullied": {
-   "normal": "armor/chain_mail",
-   "uber": "armor/chain_mail",
-   "ultra": "armor/chain_mail"
+   "normal": "armor/pd2rx_cage_of_the_unsullied",
+   "uber": "armor/pd2rx_cage_of_the_unsullied",
+   "ultra": "armor/pd2rx_cage_of_the_unsullied"
   }
  },
  {
@@ -3018,170 +3018,170 @@
  },
  {
   "zeraes_resolve": {
-   "normal": "spear/maiden_pike",
-   "uber": "spear/maiden_pike",
-   "ultra": "spear/maiden_pike"
+   "normal": "spear/pd2rx_zeraes_resolve",
+   "uber": "spear/pd2rx_zeraes_resolve",
+   "ultra": "spear/pd2rx_zeraes_resolve"
   }
  },
  {
   "occultist": {
-   "normal": "glove/light_gauntlets",
-   "uber": "glove/light_gauntlets",
-   "ultra": "glove/light_gauntlets"
+   "normal": "glove/pd2rx_occultist",
+   "uber": "glove/pd2rx_occultist",
+   "ultra": "glove/pd2rx_occultist"
   }
  },
  {
   "brimstone_rain": {
-   "normal": "staff/battle_staff",
-   "uber": "staff/battle_staff",
-   "ultra": "staff/battle_staff"
+   "normal": "staff/pd2rx_brimstone_rain",
+   "uber": "staff/pd2rx_brimstone_rain",
+   "ultra": "staff/pd2rx_brimstone_rain"
   }
  },
  {
   "akarats_devotion": {
-   "normal": "scepter/grand_scepter",
-   "uber": "scepter/grand_scepter",
-   "ultra": "scepter/grand_scepter"
+   "normal": "scepter/pd2rx_akarats_devotion",
+   "uber": "scepter/pd2rx_akarats_devotion",
+   "ultra": "scepter/pd2rx_akarats_devotion"
   }
  },
  {
   "martyr": {
-   "normal": "voodoo_head/unraveller_head",
-   "uber": "voodoo_head/unraveller_head",
-   "ultra": "voodoo_head/unraveller_head"
+   "normal": "voodoo_head/pd2rx_martyr",
+   "uber": "voodoo_head/pd2rx_martyr",
+   "ultra": "voodoo_head/pd2rx_martyr"
   }
  },
  {
   "stalkers_cull": {
-   "normal": "h2h/claws",
-   "uber": "h2h/claws",
-   "ultra": "h2h/claws"
+   "normal": "h2h/pd2rx_stalkers_cull",
+   "uber": "h2h/pd2rx_stalkers_cull",
+   "ultra": "h2h/pd2rx_stalkers_cull"
   }
  },
  {
   "purgatory": {
-   "normal": "armor/light_plate",
-   "uber": "armor/light_plate",
-   "ultra": "armor/light_plate"
+   "normal": "armor/pd2rx_purgatory",
+   "uber": "armor/pd2rx_purgatory",
+   "ultra": "armor/pd2rx_purgatory"
   }
  },
  {
   "raekors_virtue": {
-   "normal": "helmet/avenger_guard",
-   "uber": "helmet/avenger_guard",
-   "ultra": "helmet/avenger_guard"
+   "normal": "helmet/pd2rx_raekors_virtue",
+   "uber": "helmet/pd2rx_raekors_virtue",
+   "ultra": "helmet/pd2rx_raekors_virtue"
   }
  },
  {
   "nightmares_feast": {
-   "normal": "pelt/spirit_mask",
-   "uber": "pelt/spirit_mask",
-   "ultra": "pelt/spirit_mask"
+   "normal": "pelt/pd2rx_nightmares_feast",
+   "uber": "pelt/pd2rx_nightmares_feast",
+   "ultra": "pelt/pd2rx_nightmares_feast"
   }
  },
  {
   "uldyssians_awakening": {
-   "normal": "spear/spetum",
-   "uber": "spear/spetum",
-   "ultra": "spear/spetum"
+   "normal": "spear/pd2rx_uldyssians_awakening",
+   "uber": "spear/pd2rx_uldyssians_awakening",
+   "ultra": "spear/pd2rx_uldyssians_awakening"
   }
  },
  {
   "leorics_mithril_blade": {
-   "normal": "sword/claymore",
-   "uber": "sword/claymore",
-   "ultra": "sword/claymore"
+   "normal": "sword/pd2rx_leorics_mithril_blade",
+   "uber": "sword/pd2rx_leorics_mithril_blade",
+   "ultra": "sword/pd2rx_leorics_mithril_blade"
   }
  },
  {
   "mirror_shield": {
-   "normal": "shield/large_shield",
-   "uber": "shield/large_shield",
-   "ultra": "shield/large_shield"
+   "normal": "shield/pd2rx_mirror_shield",
+   "uber": "shield/pd2rx_mirror_shield",
+   "ultra": "shield/pd2rx_mirror_shield"
   }
  },
  {
   "wraithskin": {
-   "normal": "armor/ring_mail",
-   "uber": "armor/ring_mail",
-   "ultra": "armor/ring_mail"
+   "normal": "armor/pd2rx_wraithskin",
+   "uber": "armor/pd2rx_wraithskin",
+   "ultra": "armor/pd2rx_wraithskin"
   }
  },
  {
   "titangrip": {
-   "normal": "glove/gloves_l",
-   "uber": "glove/gloves_l",
-   "ultra": "glove/gloves_l"
+   "normal": "glove/pd2rx_titangrip",
+   "uber": "glove/pd2rx_titangrip",
+   "ultra": "glove/pd2rx_titangrip"
   }
  },
  {
   "shatterblade": {
-   "normal": "knife/dirk",
-   "uber": "knife/dirk",
-   "ultra": "knife/dirk"
+   "normal": "knife/pd2rx_shatterblade",
+   "uber": "knife/pd2rx_shatterblade",
+   "ultra": "knife/pd2rx_shatterblade"
   }
  },
  {
   "denmother": {
-   "normal": "pelt/hawk_helm",
-   "uber": "pelt/hawk_helm",
-   "ultra": "pelt/hawk_helm"
+   "normal": "pelt/pd2rx_denmother",
+   "uber": "pelt/pd2rx_denmother",
+   "ultra": "pelt/pd2rx_denmother"
   }
  },
  {
   "ebonbane": {
-   "normal": "bow/reflex_bow",
-   "uber": "bow/reflex_bow",
-   "ultra": "bow/reflex_bow"
+   "normal": "bow/pd2rx_ebonbane",
+   "uber": "bow/pd2rx_ebonbane",
+   "ultra": "bow/pd2rx_ebonbane"
   }
  },
  {
   "whispering_mirage": {
-   "normal": "h2h/hatchet_hands",
-   "uber": "h2h/hatchet_hands",
-   "ultra": "h2h/hatchet_hands"
+   "normal": "h2h/pd2rx_whispering_mirage",
+   "uber": "h2h/pd2rx_whispering_mirage",
+   "ultra": "h2h/pd2rx_whispering_mirage"
   }
  },
  {
   "skywarden": {
-   "normal": "shield/crown_shield",
-   "uber": "shield/crown_shield",
-   "ultra": "shield/crown_shield"
+   "normal": "shield/pd2rx_skywarden",
+   "uber": "shield/pd2rx_skywarden",
+   "ultra": "shield/pd2rx_skywarden"
   }
  },
  {
   "skorn": {
-   "normal": "orb/sacred_globe",
-   "uber": "orb/sacred_globe",
-   "ultra": "orb/sacred_globe"
+   "normal": "orb/pd2rx_skorn",
+   "uber": "orb/pd2rx_skorn",
+   "ultra": "orb/pd2rx_skorn"
   }
  },
  {
   "achilles_strike": {
-   "normal": "axe/balanced_axe",
-   "uber": "axe/balanced_axe",
-   "ultra": "axe/balanced_axe"
+   "normal": "axe/pd2rx_achilles_strike",
+   "uber": "axe/pd2rx_achilles_strike",
+   "ultra": "axe/pd2rx_achilles_strike"
   }
  },
  {
   "wildspeaker": {
-   "normal": "helmet/fanged_helm",
-   "uber": "helmet/fanged_helm",
-   "ultra": "helmet/fanged_helm"
+   "normal": "helmet/pd2rx_wildspeaker",
+   "uber": "helmet/pd2rx_wildspeaker",
+   "ultra": "helmet/pd2rx_wildspeaker"
   }
  },
  {
   "fenris": {
-   "normal": "pelt/wolf_head",
-   "uber": "pelt/wolf_head",
-   "ultra": "pelt/wolf_head"
+   "normal": "pelt/pd2rx_fenris",
+   "uber": "pelt/pd2rx_fenris",
+   "ultra": "pelt/pd2rx_fenris"
   }
  },
  {
   "sacred_totem": {
-   "normal": "voodoo_head/zombie_head",
-   "uber": "voodoo_head/zombie_head",
-   "ultra": "voodoo_head/zombie_head"
+   "normal": "voodoo_head/pd2rx_sacred_totem",
+   "uber": "voodoo_head/pd2rx_sacred_totem",
+   "ultra": "voodoo_head/pd2rx_sacred_totem"
   }
  },
  {
@@ -3270,58 +3270,58 @@
  },
  {
   "crackleshot": {
-   "normal": "bow/hunters_bow",
-   "uber": "bow/hunters_bow",
-   "ultra": "bow/hunters_bow"
+   "normal": "bow/pd2rx_crackleshot",
+   "uber": "bow/pd2rx_crackleshot",
+   "ultra": "bow/pd2rx_crackleshot"
   }
  },
  {
   "nethercrux": {
-   "normal": "wand/yew_wand",
-   "uber": "wand/yew_wand",
-   "ultra": "wand/yew_wand"
+   "normal": "wand/pd2rx_nethercrux",
+   "uber": "wand/pd2rx_nethercrux",
+   "ultra": "wand/pd2rx_nethercrux"
   }
  },
  {
   "embersworn": {
-   "normal": "orb/smoked_sphere",
-   "uber": "orb/smoked_sphere",
-   "ultra": "orb/smoked_sphere"
+   "normal": "orb/pd2rx_embersworn",
+   "uber": "orb/pd2rx_embersworn",
+   "ultra": "orb/pd2rx_embersworn"
   }
  },
  {
   "skyfall": {
-   "normal": "orb/clasped_orb",
-   "uber": "orb/clasped_orb",
-   "ultra": "orb/clasped_orb"
+   "normal": "orb/pd2rx_skyfall",
+   "uber": "orb/pd2rx_skyfall",
+   "ultra": "orb/pd2rx_skyfall"
   }
  },
  {
   "sages_defiance": {
-   "normal": "helmet/full_helm",
-   "uber": "helmet/full_helm",
-   "ultra": "helmet/full_helm"
+   "normal": "helmet/pd2rx_sages_defiance",
+   "uber": "helmet/pd2rx_sages_defiance",
+   "ultra": "helmet/pd2rx_sages_defiance"
   }
  },
  {
   "giant_maimer": {
-   "normal": "polearm/voulge",
-   "uber": "polearm/voulge",
-   "ultra": "polearm/voulge"
+   "normal": "polearm/pd2rx_giant_maimer",
+   "uber": "polearm/pd2rx_giant_maimer",
+   "ultra": "polearm/pd2rx_giant_maimer"
   }
  },
  {
   "ephemeral": {
-   "normal": "shield/targe",
-   "uber": "shield/targe",
-   "ultra": "shield/targe"
+   "normal": "shield/pd2rx_ephemeral",
+   "uber": "shield/pd2rx_ephemeral",
+   "ultra": "shield/pd2rx_ephemeral"
   }
  },
  {
   "spectral_plate": {
-   "normal": "armor/breast_plate",
-   "uber": "armor/breast_plate",
-   "ultra": "armor/breast_plate"
+   "normal": "armor/pd2rx_spectral_plate",
+   "uber": "armor/pd2rx_spectral_plate",
+   "ultra": "armor/pd2rx_spectral_plate"
   }
  },
  {
