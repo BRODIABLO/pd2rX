@@ -305,3 +305,13 @@ kind = "file"
 file = "files/data/hd/model_lod_desc.bin"
 why = "Match the Amazon and Druid head bounds, layer masks and bone counts to the equipped and bare meshes at all five levels."
 verify = "Run test_mr_helmet_fit.py and check both heads through an equip and unequip cycle at different zoom levels."
+
+# D2R 3.4.95032 with eight crossfadeSeconds overrides. Keep Run_Start -> Run at zero
+# because the end pose already matches the first stride. Rebase on new game graphs.
+[[change]]
+id = "mr-paladin-run-blends"
+kind = "file"
+file = "files/data/hd/character/player/paladin/paladin_state_machine.json"
+contains = ['"crossfadeSeconds":0.14,"to":33', '"crossfadeSeconds":0.255,"to":33', '"crossfadeSeconds":0.225,"to":3', '"crossfadeSeconds":0.24,"to":34', '"crossfadeSeconds":0.24,"to":35']
+why = "Ease the Paladin into the MR stride and back to idle in town and in the field without changing the run cycle."
+verify = "Check short taps, long runs and stops on either foot in town and outside. Compare boot contact and shield movement."
