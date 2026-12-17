@@ -1445,3 +1445,28 @@ file = "plugin/tests/soul_gate_check.cpp"
 contains = ["a second unlock is refused", "past tier 10 is refused"]
 why = "Host check of the Soul tier rule (#917)."
 verify = "cmake --build plugin/build --config Release --target soul_gate_check exits 0."
+
+# Vincent's second exception to the no-PD2R-file-edits rule, for all seven Souls (BRODIABLO/Diablo#917, 2026-12-17).
+[[change]]
+id = "souls-aitype-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["| pd2rX Souls: Amazon skills the Soul casts carry an `aitype` | approximated |"]
+why = "PD2R's table-diff gate needs zero open deviations; the Soul's five approved aitype cells on PD2R's Amazon skill rows are a listed deviation (Vincent, #917)."
+verify = "python -m unittest tools.tests.test_upstream_reference passes; python tools/pd2_diff.py --scope alpha shows skills 0 open."
+
+[[change]]
+id = "souls-aitype-gate-patterns"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype`"]
+why = "Gate patterns that cover the Soul's five aitype cells under the deviation row above (#917)."
+verify = "python tools/pd2_diff.py --scope alpha shows skills 0 open."
+
+[[change]]
+id = "souls-param-bits-skip-pinned"
+kind = "file"
+file = "tools/tests/test_item_skill_param_bits.py"
+contains = ["if sid in PINNED:", "pd2rx/identities.toml"]
+why = "Soul tier skills (701+) are pinned past 9 param bits; an extended save stores their 32-bit layer (#909), so the test skips skills pinned in identities.toml (Vincent, #917)."
+verify = "python -m unittest tools.tests.test_item_skill_param_bits passes; a Soul survives save/reload in the live check."
