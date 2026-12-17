@@ -13,7 +13,8 @@ writes their rows into `treasureclassex.txt` (`Soul Gate <key>`, `Soul Pay <key>
 `plugin/core-events/ubers/soul_shard.cpp` rolls the gate once per eligible kill as the last step of the death listener
 (`plugin/common/soul_shard_drop.h` holds the category order). A Desecrated Zone is D2R's Terror Zone.
 [Issue #915](https://github.com/BRODIABLO/Diablo/issues/915) adds the T1-T4 native maps ([below](#native-maps-t1-t4-915)).
-Uber fights and the other rows below are #916; they add categories to the same header and gate list.
+[Issue #916](https://github.com/BRODIABLO/Diablo/issues/916) adds the pinnacle encounters ([below](#pinnacle-encounters-916)); the
+rows of the table below that no issue has implemented yet stay design notes.
 
 ## Native maps T1-T4 (#915)
 
@@ -51,6 +52,32 @@ by the kills of one clear. The engine fills a region from MonDen, the pack count
 input (`--kills`, `--champions`, `--uniques`, `--supers`; the defaults are 600, 25, 12 and 1). With those defaults one clear is
 worth, at P1, 0.134 / 0.187 / 0.241 / 0.327 shards in T1 / T2 / T3 / T4, of which the completion is 0.10 / 0.15 / 0.20 / 0.25;
 at P8 0.252 / 0.352 / 0.453 / 0.615. The completion is most of a clear: an ordinary kill adds 0.002%-0.005%.
+
+## Pinnacle encounters (#916)
+
+A pinnacle boss rolls its own gate, in Hell only, by the monster's class in the encounter's own level (the placements binding's
+name, `ClassifyPinnacle`). The rates are #300's revised P1 targets:
+
+| Encounter | Rolls on | Gate | Odds (P1) |
+| --- | --- | --- | ---: |
+| Mini-Uber (levels 133-135) | each Uber Izual, Uber Andariel and Uber Duriel death | `Soul Gate MiniUber` | 10% |
+| Uber Tristram (136) | the last of the three primes (Mephisto, Diablo, Baal) to die | `Soul Gate Tristram` | 25% |
+| Diablo Clone (145, 170) | `uberdiablonew`'s death, in either of its levels | `Soul Gate Clone` | 50% |
+| Rathma (226) | the second of his two final clones to die | `Soul Gate Rathma` | 50% |
+| Lucion (227) | Lucion's death | `Soul Gate Lucion` | 50% |
+
+The roll is the same separate native call as every other category (one result, after every existing reward), so existing
+encounter rewards and their caps are untouched, and the player count scales it through the gate's NoDrop as for any drop: at
+P1 / P3 / P5 / P8 a 10% gate gives 10% / 15.2% / 17.8% / 18.8%, a 25% gate 25% / 38.1% / 44.4% / 47.1% and a 50% gate 50% /
+76.2% / 88.9% / 94.1%. The 10% and 25% gates reach a payload row; a 50% gate names the shard directly, as its admission
+(`16 / (16 + NoDrop)`) is the whole roll.
+
+**One roll per encounter.** Uber Tristram and Rathma span several monsters. Each keeps a per-game progress counter (`'SPTR'`
+and `'SPRA'`, `soul::Advance`): every required boss sets its bit, the last to die takes the roll in any order, and the
+consumed bit is set before it, so a repeat death or a second copy rolls nothing (all six prime orders and both clone orders are
+in `soul_shard_drop_check.cpp`). Rathma's first forms (Bone and Poison, levels 224 and 225), Lucion's adds and control unit, the
+Temple (228) and the other `diabloclone` rows are other classes or levels and roll nothing. Diablo Clone and Lucion are single
+bosses, so each death is its roll; the mini-Uber bosses each stand alone in their arena.
 
 ## One native roll after existing rewards
 

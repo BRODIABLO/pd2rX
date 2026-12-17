@@ -1711,3 +1711,10 @@ Soul Pay DoneT3 1			1					0	sfg	2	Soul Miss	3																										0
 Soul Gate DoneT3			1					16	Soul Pay DoneT3 1	16																												0
 Soul Pay DoneT4 1			1					0	sfg	1	Soul Miss	1																										0
 Soul Gate DoneT4			1					16	Soul Pay DoneT4 1	16																												0
+Soul Pay MiniUber 1			1					0	sfg	1	Soul Miss	4																										0
+Soul Gate MiniUber			1					16	Soul Pay MiniUber 1	16																												0
+Soul Pay Tristram 1			1					0	sfg	1	Soul Miss	1																										0
+Soul Gate Tristram			1					16	Soul Pay Tristram 1	16																												0
+Soul Gate Clone			1					16	sfg	16																												0
+Soul Gate Rathma			1					16	sfg	16																												0
+Soul Gate Lucion			1					16	sfg	16																												0

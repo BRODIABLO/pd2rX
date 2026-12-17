@@ -1,10 +1,11 @@
 // core-events: which Soul Shard gate a Hell monster death rolls (BRODIABLO/Diablo#914 and #915, parent #300's P1 odds), with
 // no engine types so it builds on the host. One category per kill, resolved in this order: an Act boss by its monstats class,
 // then the minion flag (a unique's minion rolls the regular rate), then superunique, champion, random unique, and the
-// ordinary monster last. Hell campaign levels only: Normal and Nightmare and the uber fights (#916) have no shard here. A
+// ordinary monster last. Hell campaign levels only: Normal and Nightmare have no shard here, and the uber fights have their own
+// pinnacle categories (ClassifyPinnacle, #916). A
 // Desecrated Zone is D2R's Terror Zone (InTerrorZone). The native map levels of tier 1-4 (#915) have their own categories
 // (ClassifyMap, Encounters) and a completion roll. The gate names are the treasureclassex rows pd2rx/tools/soul_drops.py
-// writes ("tables"); #916 adds categories to Category, never reorder what is here.
+// writes ("tables"); #916 appended the pinnacle categories to Category, never reorder what is here.
 #pragma once
 
 #include <cstdint>
@@ -38,6 +39,12 @@ enum class Category : uint8_t {
 	MapSuperunique,
 	MapMiniboss,
 	MapCompletion,
+	// The pinnacle encounters (#916)
+	MiniUber,
+	UberTristram,
+	DiabloClone,
+	Rathma,
+	Lucion,
 	Count
 };
 inline constexpr int CategoryCount = static_cast<int>(Category::Count);
@@ -59,13 +66,18 @@ constexpr const char* CategoryName(Category category) noexcept {
 	case Category::MapSuperunique: return "map superunique";
 	case Category::MapMiniboss: return "map miniboss";
 	case Category::MapCompletion: return "map completion";
+	case Category::MiniUber: return "mini-Uber";
+	case Category::UberTristram: return "Uber Tristram";
+	case Category::DiabloClone: return "Diablo Clone";
+	case Category::Rathma: return "Rathma";
+	case Category::Lucion: return "Lucion";
 	default: return "none";
 	}
 }
 
 // The level is a Hell campaign location: not a native map level, not an uber fight level, and not a level any placements
 // encounter binds. The `uber` binding flag is false for the mini-Uber arenas (133-135), Rathma's later levels (225, 226) and
-// the Lucion temple, so the last test is what keeps every encounter arena out (their rewards are #916's). The caller
+// the Lucion temple, so the last test is what keeps every encounter arena out of the campaign categories (ClassifyPinnacle rolls them). The caller
 // supplies the three tests.
 constexpr auto CampaignLevel(bool nativeMap, bool uberFight, bool encounterBound) noexcept -> bool {
 	return !nativeMap && !uberFight && !encounterBound;
@@ -235,8 +247,68 @@ constexpr auto GateName(Category category, bool desecrated, int32_t tier = First
 	case Category::Mephisto: return desecrated ? "Soul Gate MephistoD" : "Soul Gate Mephisto";
 	case Category::Diablo: return desecrated ? "Soul Gate DiabloD" : "Soul Gate Diablo";
 	case Category::Baal: return desecrated ? "Soul Gate BaalD" : "Soul Gate Baal";
+	case Category::MiniUber: return "Soul Gate MiniUber";
+	case Category::UberTristram: return "Soul Gate Tristram";
+	case Category::DiabloClone: return "Soul Gate Clone";
+	case Category::Rathma: return "Soul Gate Rathma";
+	case Category::Lucion: return "Soul Gate Lucion";
 	default: return nullptr;
 	}
+}
+
+// --- Pinnacle encounters (#916) -------------------------------------------------------------------------------------------
+// One category per pinnacle, by the monster's merged monstats class (*hcIdx) in the encounter's own level (the placements
+// binding's name), Hell only. The mini-Uber bosses and Diablo Clone and Lucion roll on their own death. Uber Tristram rolls once,
+// on the last of its three primes to die, and Rathma once, on the last of his two final clones: `Advance` over the game
+// counter of each, so a repeat or a copy of a boss rolls nothing and either death order takes the roll.
+inline constexpr int32_t UberIzualClass = 706, UberAndarielClass = 707, UberDurielClass = 708;  // uberizual, uberandariel, uberduriel
+inline constexpr int32_t UberMephistoClass = 704, UberDiabloClass = 705, UberBaalClass = 709;   // the Uber Tristram primes
+inline constexpr int32_t DiabloCloneClass = 806;                                              // uberdiablonew
+inline constexpr int32_t RathmaBoneCloneClass = 952, RathmaPoisonCloneClass = 953;             // rathmaBoneClone, rathmaPoisonClone
+inline constexpr int32_t LucionClass = 1129;                                                  // Lucion
+
+inline constexpr int32_t TristramRequired = 7, RathmaRequired = 3;  // the bits of every required boss
+
+// The bit of `monClass` among Uber Tristram's primes, -1 when it is none
+constexpr auto TristramBit(int32_t monClass) noexcept -> int {
+	return monClass == UberMephistoClass ? 0 : monClass == UberDiabloClass ? 1 : monClass == UberBaalClass ? 2 : -1;
+}
+// The bit of `monClass` among Rathma's two final clones, -1 when it is none
+constexpr auto RathmaBit(int32_t monClass) noexcept -> int {
+	return monClass == RathmaBoneCloneClass ? 0 : monClass == RathmaPoisonCloneClass ? 1 : -1;
+}
+
+constexpr auto SameName(const char* a, const char* b) noexcept -> bool {
+	while (*a != '\0' && *a == *b) {
+		++a;
+		++b;
+	}
+	return *a == *b;
+}
+
+// The pinnacle category a death in the placements encounter `encounter` (null: no binding) can roll, before the completion
+// step of Uber Tristram and Rathma. None outside Hell, in another level or for any other monster of the encounter.
+constexpr auto ClassifyPinnacle(uint32_t difficulty, const char* encounter, int32_t monClass) noexcept -> Category {
+	if (difficulty != Hell || encounter == nullptr) {
+		return Category::None;
+	}
+	if ((SameName(encounter, "miniuber1") || SameName(encounter, "miniuber2") || SameName(encounter, "miniuber3")) &&
+	    (monClass == UberIzualClass || monClass == UberAndarielClass || monClass == UberDurielClass)) {
+		return Category::MiniUber;
+	}
+	if (SameName(encounter, "tristram") && TristramBit(monClass) >= 0) {
+		return Category::UberTristram;
+	}
+	if ((SameName(encounter, "dclone") || SameName(encounter, "dclonefort")) && monClass == DiabloCloneClass) {
+		return Category::DiabloClone;
+	}
+	if (SameName(encounter, "rathma3") && RathmaBit(monClass) >= 0) {
+		return Category::Rathma;
+	}
+	if (SameName(encounter, "lucion") && monClass == LucionClass) {
+		return Category::Lucion;
+	}
+	return Category::None;
 }
 
 }  // namespace pd2rx::soul

@@ -1,0 +1,92 @@
+# --- BRODIABLO/Diablo#916: Soul Shards from the pinnacle encounters (#300's revised P1 odds): 10% per mini-Uber boss,
+# 25% on Uber Tristram's last prime, 50% each for Diablo Clone, Rathma's last clone and Lucion. One gate per encounter (Picks 1,
+# NoDrop 16); the 10% and 25% gates reach their payload row, the 50% gates name the shard (their admission is the whole roll).
+# The plugin (core-events ubers/soul_shard.cpp) calls the gate once per encounter roll; pd2rx/tools/soul_drops.py "tables"
+# writes these rows and pd2rx/tests/test_soul_drops.py proves them.
+
+[[change]]
+id = "soul-tc-soul-pay-miniuber-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay MiniUber 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "4", "*eol" = "0" }
+why = "Soul Shard drops (#916): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-miniuber"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate MiniUber" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay MiniUber 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#916): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-tristram-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay Tristram 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "1", "*eol" = "0" }
+why = "Soul Shard drops (#916): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-tristram"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Tristram" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay Tristram 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#916): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-clone"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Clone" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "sfg", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#916): the gate: NoDrop 16 scales with the player count as native NoDrop does; its one entry is the shard, so the admission is the whole 50% roll at P1."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-rathma"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Rathma" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "sfg", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#916): the gate: NoDrop 16 scales with the player count as native NoDrop does; its one entry is the shard, so the admission is the whole 50% roll at P1."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-lucion"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate Lucion" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "sfg", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shard drops (#916): the gate: NoDrop 16 scales with the player count as native NoDrop does; its one entry is the shard, so the admission is the whole 50% roll at P1."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a pinnacle boss kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-shard-pinnacle-categories"
+kind = "file"
+file = "plugin/common/soul_shard_drop.h"
+contains = ["ClassifyPinnacle", "TristramBit", "RathmaBit", "TristramRequired", "Soul Gate Lucion"]
+why = "The pinnacle categories (mini-Uber, Uber Tristram, Diablo Clone, Rathma, Lucion): the boss classes, the encounter level each rolls in and the bit of each required boss, with no engine types so the host check runs them (#916)."
+verify = "plugin/tests/soul_shard_drop_check.cpp passes; pd2rx/tests/test_soul_drops.py reads each boss class back from monstats."
+
+[[change]]
+id = "soul-shard-pinnacle-dispatch"
+kind = "file"
+file = "plugin/core-events/ubers/soul_shard.cpp"
+contains = ["PinnacleCompletion", "ClassifyPinnacle", "TristramKey", "RathmaKey"]
+why = "A pinnacle boss's death rolls its gate once with the dying monster and its killer: each mini-Uber, Diablo Clone and Lucion on their own death, Uber Tristram on the last of its three primes and Rathma on the last of his two final clones, once per game in either order (#916, #300's P1 odds)."
+verify = "Read the 'core-events' status line 'soul shards:' before and after a pinnacle kill in Hell: that category's kills +1, shards +1 on a drop; the second Rathma clone or third Tristram prime moves it once."
+
+[[change]]
+id = "soul-shard-pinnacle-categories-check"
+kind = "file"
+file = "plugin/tests/soul_shard_drop_check.cpp"
+contains = ["Uber Tristram rolls once, on the third distinct prime, in any order", "Rathma rolls once, on the second clone to die"]
+why = "Host check of the pinnacle categories, gates and once-only completions (#916)."
+verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
