@@ -2303,6 +2303,16 @@ pd2rX Beacon - Cycle Paladin Token to Barbarian Token	1				100					1	ft4							f
 pd2rX Beacon - Cycle Barbarian Token to Druid Token	1				100					1	ft5							ft6																																																																																							0
 pd2rX Beacon - Cycle Druid Token to Assassin Token	1				100					1	ft6							ft7																																																																																							0
 pd2rX Beacon - Cycle Assassin Token to Amazon Token	1				100					1	ft7							ft1																																																																																							0
+pd2rX Beacon - Unlock the Amazon Soul (Tier 1)	1				100					2	boh	ft1						useitem				oskill		701	1	1																																																																															0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 2	1				100					3	boh	ft1,qty=2						useitem				oskill		702	1	1	oskill		701	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 3	1				100					4	boh	ft1,qty=3						useitem				oskill		703	1	1	oskill		702	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 4	1				100					5	boh	ft1,qty=4						useitem				oskill		704	1	1	oskill		703	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 5	1				100					6	boh	ft1,qty=5						useitem				oskill		705	1	1	oskill		704	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 6	1				100					7	boh	ft1,qty=6						useitem				oskill		706	1	1	oskill		705	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 7	1				100					8	boh	ft1,qty=7						useitem				oskill		707	1	1	oskill		706	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 8	1				100					9	boh	ft1,qty=8						useitem				oskill		708	1	1	oskill		707	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 9	1				100					10	boh	ft1,qty=9						useitem				oskill		709	1	1	oskill		708	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Amazon Soul to Tier 10	1				100					11	boh	ft1,qty=10						useitem				oskill		710	1	1	oskill		709	-1	-1																																																																										0
 t1 map upgrade mag to rare	1				100	18	414	0		4	"t1me,mag"	"rune,qty=1"	"ggm4,qty=1"	"upma,qty=1"				"usetype,rar"			100																																																																																				0
 t1 map reroll rare	1				100	18	414	0		4	"t1me,rar"	"rune,qty=1"	"ggm4,qty=1"	"rera,qty=1"				"usetype,rar"			100																																																																																				0
 t1 map imbue magic	1				100	18	414	0		3	"t1me,nor,qty=1"	"jewg,qty=1"	"imma,qty=1"					"usetype,mag"			100																																																																																				0
