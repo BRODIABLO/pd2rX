@@ -123,10 +123,10 @@ class CommittedHellGates(unittest.TestCase):
             index = int(next(row["*hcIdx"] for row in monstats if row["Id"] == mon_id))
             self.assertIn(f"{header_name}Class = {index}", text)
 
-    def test_desecrated_ordinary_is_a_third_of_a_million(self):
+    def test_desecrated_ordinary_is_one_and_a_half_ordinary(self):
         classes = self.rows
-        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate OrdinaryD", 1, cap=1)), F(3, 1000000))
-        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate Ordinary", 1, cap=1)), F(1, 500000))
+        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate OrdinaryD", 1, cap=1)), F(3, 200000))
+        self.assertEqual(lab.shard_probability(lab.distribution(classes, "Soul Gate Ordinary", 1, cap=1)), F(1, 100000))
 
 
 class MapGates(unittest.TestCase):
@@ -157,10 +157,10 @@ class MapGates(unittest.TestCase):
             self.assertEqual(lab.MAP_GATES[f"MapT{tier}"], f"Ordinary T{tier}")
             self.assertEqual(lab.MAP_GATES[f"DoneT{tier}"], f"T{tier} completion")
         self.assertEqual(len(self.tiers), 53)
-        self.assertEqual(lab.TARGETS["Ordinary T1"], F(1, 250000))
-        self.assertEqual(lab.TARGETS["T4 completion"], F(1, 20))
-        for gate, target in (("MapChampion", F(1, 25000)), ("MapUnique", F(1, 5000)), ("MapSuper", F(1, 1000)),
-                             ("MapMini", F(1, 200))):
+        self.assertEqual(lab.TARGETS["Ordinary T1"], F(1, 50000))
+        self.assertEqual(lab.TARGETS["T4 completion"], F(1, 4))
+        for gate, target in (("MapChampion", F(1, 5000)), ("MapUnique", F(1, 1000)), ("MapSuper", F(1, 200)),
+                             ("MapMini", F(1, 40))):
             items = lab.distribution(self.rows, f"Soul Gate {gate}", 1, cap=1)
             self.assertEqual(lab.shard_probability(items), target)
 
@@ -222,7 +222,7 @@ class MapGates(unittest.TestCase):
                 self.assertEqual(column, sorted(column))
         # P1: the completion roll plus every kill's own rate
         t1 = lab.expected_shards_per_clear(self.rows, 1, 1, False, 8, population)
-        self.assertEqual(t1, F(599, 250000) + 25 * F(1, 25000) + 12 * F(1, 5000) + F(1, 1000) + F(1, 50))
+        self.assertEqual(t1, F(599, 50000) + 25 * F(1, 5000) + 12 * F(1, 1000) + F(1, 200) + F(1, 10))
 
 
 if __name__ == "__main__":

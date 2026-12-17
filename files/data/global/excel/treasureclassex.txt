@@ -1650,30 +1650,29 @@ Map Miniboss t3			-4					3																														0
 Corrupted Zone T1 Maps				450																																		0
 Soul Miss			-1					0																														0
 Soul Pay Ordinary 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay Ordinary 1			1					0	Soul Pay Ordinary 2	1	Soul Miss	249																										0
+Soul Pay Ordinary 1			1					0	Soul Pay Ordinary 2	1	Soul Miss	49																										0
 Soul Gate Ordinary			1					16	Soul Pay Ordinary 1	16																												0
 Soul Pay OrdinaryD 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay OrdinaryD 1			1					0	Soul Pay OrdinaryD 2	3	Soul Miss	497																										0
+Soul Pay OrdinaryD 1			1					0	Soul Pay OrdinaryD 2	3	Soul Miss	97																										0
 Soul Gate OrdinaryD			1					16	Soul Pay OrdinaryD 1	16																												0
 Soul Pay Champion 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay Champion 1			1					0	Soul Pay Champion 2	1	Soul Miss	24																										0
+Soul Pay Champion 1			1					0	Soul Pay Champion 2	1	Soul Miss	4																										0
 Soul Gate Champion			1					16	Soul Pay Champion 1	16																												0
-Soul Pay Unique 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay Unique 1			1					0	Soul Pay Unique 2	1	Soul Miss	4																										0
+Soul Pay Unique 1			1					0	sfg	1	Soul Miss	999																										0
 Soul Gate Unique			1					16	Soul Pay Unique 1	16																												0
-Soul Pay Super 1			1					0	sfg	1	Soul Miss	999																										0
+Soul Pay Super 1			1					0	sfg	1	Soul Miss	199																										0
 Soul Gate Super			1					16	Soul Pay Super 1	16																												0
-Soul Pay Andariel 1			1					0	sfg	1	Soul Miss	199																										0
+Soul Pay Andariel 1			1					0	sfg	1	Soul Miss	249																										0
 Soul Gate Andariel			1					16	Soul Pay Andariel 1	16																												0
-Soul Pay AndarielD 1			1					0	sfg	1	Soul Miss	99																										0
+Soul Pay AndarielD 1			1					0	sfg	3	Soul Miss	497																										0
 Soul Gate AndarielD			1					16	Soul Pay AndarielD 1	16																												0
-Soul Pay Duriel 1			1					0	sfg	1	Soul Miss	99																										0
+Soul Pay Duriel 1			1					0	sfg	1	Soul Miss	249																										0
 Soul Gate Duriel			1					16	Soul Pay Duriel 1	16																												0
-Soul Pay DurielD 1			1					0	sfg	3	Soul Miss	197																										0
+Soul Pay DurielD 1			1					0	sfg	3	Soul Miss	497																										0
 Soul Gate DurielD			1					16	Soul Pay DurielD 1	16																												0
-Soul Pay Mephisto 1			1					0	sfg	1	Soul Miss	99																										0
+Soul Pay Mephisto 1			1					0	sfg	1	Soul Miss	249																										0
 Soul Gate Mephisto			1					16	Soul Pay Mephisto 1	16																												0
-Soul Pay MephistoD 1			1					0	sfg	3	Soul Miss	197																										0
+Soul Pay MephistoD 1			1					0	sfg	3	Soul Miss	497																										0
 Soul Gate MephistoD			1					16	Soul Pay MephistoD 1	16																												0
 Soul Pay Diablo 1			1					0	sfg	1	Soul Miss	49																										0
 Soul Gate Diablo			1					16	Soul Pay Diablo 1	16																												0
@@ -1684,32 +1683,31 @@ Soul Gate Baal			1					16	Soul Pay Baal 1	16																												0
 Soul Pay BaalD 1			1					0	sfg	1	Soul Miss	19																										0
 Soul Gate BaalD			1					16	Soul Pay BaalD 1	16																												0
 Soul Pay MapT1 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay MapT1 1			1					0	Soul Pay MapT1 2	1	Soul Miss	124																										0
+Soul Pay MapT1 1			1					0	Soul Pay MapT1 2	1	Soul Miss	24																										0
 Soul Gate MapT1			1					16	Soul Pay MapT1 1	16																												0
 Soul Pay MapT2 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay MapT2 1			1					0	Soul Pay MapT2 2	1	Soul Miss	99																										0
+Soul Pay MapT2 1			1					0	Soul Pay MapT2 2	1	Soul Miss	19																										0
 Soul Gate MapT2			1					16	Soul Pay MapT2 1	16																												0
 Soul Pay MapT3 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay MapT3 1			1					0	Soul Pay MapT3 2	1	Soul Miss	79																										0
+Soul Pay MapT3 1			1					0	Soul Pay MapT3 2	1	Soul Miss	15																										0
 Soul Gate MapT3			1					16	Soul Pay MapT3 1	16																												0
 Soul Pay MapT4 2			1					0	sfg	1	Soul Miss	999																										0
-Soul Pay MapT4 1			1					0	Soul Pay MapT4 2	1	Soul Miss	49																										0
+Soul Pay MapT4 1			1					0	Soul Pay MapT4 2	1	Soul Miss	9																										0
 Soul Gate MapT4			1					16	Soul Pay MapT4 1	16																												0
 Soul Pay MapChampion 2			1					0	sfg	1	Soul Miss	499																										0
-Soul Pay MapChampion 1			1					0	Soul Pay MapChampion 2	1	Soul Miss	24																										0
+Soul Pay MapChampion 1			1					0	Soul Pay MapChampion 2	1	Soul Miss	4																										0
 Soul Gate MapChampion			1					16	Soul Pay MapChampion 1	16																												0
-Soul Pay MapUnique 2			1					0	sfg	1	Soul Miss	499																										0
-Soul Pay MapUnique 1			1					0	Soul Pay MapUnique 2	1	Soul Miss	4																										0
+Soul Pay MapUnique 1			1					0	sfg	1	Soul Miss	499																										0
 Soul Gate MapUnique			1					16	Soul Pay MapUnique 1	16																												0
-Soul Pay MapSuper 1			1					0	sfg	1	Soul Miss	499																										0
+Soul Pay MapSuper 1			1					0	sfg	1	Soul Miss	99																										0
 Soul Gate MapSuper			1					16	Soul Pay MapSuper 1	16																												0
-Soul Pay MapMini 1			1					0	sfg	1	Soul Miss	99																										0
+Soul Pay MapMini 1			1					0	sfg	1	Soul Miss	19																										0
 Soul Gate MapMini			1					16	Soul Pay MapMini 1	16																												0
-Soul Pay DoneT1 1			1					0	sfg	1	Soul Miss	24																										0
+Soul Pay DoneT1 1			1					0	sfg	1	Soul Miss	4																										0
 Soul Gate DoneT1			1					16	Soul Pay DoneT1 1	16																												0
-Soul Pay DoneT2 1			1					0	sfg	3	Soul Miss	47																										0
+Soul Pay DoneT2 1			1					0	sfg	3	Soul Miss	7																										0
 Soul Gate DoneT2			1					16	Soul Pay DoneT2 1	16																												0
-Soul Pay DoneT3 1			1					0	sfg	2	Soul Miss	23																										0
+Soul Pay DoneT3 1			1					0	sfg	2	Soul Miss	3																										0
 Soul Gate DoneT3			1					16	Soul Pay DoneT3 1	16																												0
-Soul Pay DoneT4 1			1					0	sfg	1	Soul Miss	9																										0
+Soul Pay DoneT4 1			1					0	sfg	1	Soul Miss	1																										0
 Soul Gate DoneT4			1					16	Soul Pay DoneT4 1	16																												0

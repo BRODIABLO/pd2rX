@@ -27,7 +27,7 @@ id = "soul-tc-soul-pay-ordinary-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Ordinary 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Ordinary 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "249", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Ordinary 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "49", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -54,7 +54,7 @@ id = "soul-tc-soul-pay-ordinaryd-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay OrdinaryD 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay OrdinaryD 2", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "497", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay OrdinaryD 2", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "97", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -81,7 +81,7 @@ id = "soul-tc-soul-pay-champion-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Champion 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Champion 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "24", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Champion 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "4", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -95,20 +95,11 @@ why = "Soul Shard drops (#914): the gate: NoDrop 16 scales with the player count
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
 [[change]]
-id = "soul-tc-soul-pay-unique-2"
-kind = "row"
-file = "files/data/global/excel/treasureclassex.txt"
-key = { "Treasure Class" = "Soul Pay Unique 2" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
-why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
-verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
-
-[[change]]
 id = "soul-tc-soul-pay-unique-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Unique 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay Unique 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "4", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -126,7 +117,7 @@ id = "soul-tc-soul-pay-super-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Super 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "199", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -144,7 +135,7 @@ id = "soul-tc-soul-pay-andariel-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Andariel 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "199", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "249", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -162,7 +153,7 @@ id = "soul-tc-soul-pay-andarield-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay AndarielD 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "497", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -180,7 +171,7 @@ id = "soul-tc-soul-pay-duriel-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Duriel 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "249", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -198,7 +189,7 @@ id = "soul-tc-soul-pay-durield-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay DurielD 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "197", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "497", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -216,7 +207,7 @@ id = "soul-tc-soul-pay-mephisto-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay Mephisto 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "99", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "249", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 
@@ -234,7 +225,7 @@ id = "soul-tc-soul-pay-mephistod-1"
 kind = "row"
 file = "files/data/global/excel/treasureclassex.txt"
 key = { "Treasure Class" = "Soul Pay MephistoD 1" }
-cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "197", "*eol" = "0" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "497", "*eol" = "0" }
 why = "Soul Shard drops (#914): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
 verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a Hell kill rolls this class once (core-events status, soul shards)."
 

@@ -1,7 +1,9 @@
 # Soul Shard drop probability lab
 
 [Issue #911](https://github.com/BRODIABLO/Diablo/issues/911) proves the P1 targets in
-[the approved economy](https://github.com/BRODIABLO/Diablo/issues/300) under a concrete native NoDrop model.
+[the approved economy](https://github.com/BRODIABLO/Diablo/issues/300) under a concrete native NoDrop model. The targets were
+revised on 2026-12-16: every rate ×5 except the Act bosses; Andariel, Duriel and Mephisto drop to 0.2% (0.3% Desecrated), a fifth
+of Diablo; Diablo and Baal keep their rates.
 The source snapshot is pd2rX `2afd7d0d18c0f8c99ef1506d98295b0241990194`. The lab reads committed tables and builds its
 candidate treasure classes (TCs) in memory. The Soul Shard is item `sfg` (#913).
 
@@ -21,12 +23,12 @@ and roll nothing. Every kill in a tier 1-4 level rolls one category (`ClassifyMa
 
 | Category | Gate | Odds (P1) |
 | --- | --- | ---: |
-| Ordinary, and any minion | `Soul Gate MapT1` ... `MapT4` | 1 in 250,000 / 200,000 / 160,000 / 100,000 |
-| Champion | `Soul Gate MapChampion` | 1 in 25,000 |
-| Random unique | `Soul Gate MapUnique` | 1 in 5,000 |
-| Superunique | `Soul Gate MapSuper` | 1 in 1,000 |
-| Map miniboss | `Soul Gate MapMini` | 1 in 200 |
-| Completion | `Soul Gate DoneT1` ... `DoneT4` | 2% / 3% / 4% / 5% |
+| Ordinary, and any minion | `Soul Gate MapT1` ... `MapT4` | 1 in 50,000 / 40,000 / 32,000 / 20,000 |
+| Champion | `Soul Gate MapChampion` | 1 in 5,000 |
+| Random unique | `Soul Gate MapUnique` | 1 in 1,000 |
+| Superunique | `Soul Gate MapSuper` | 1 in 200 |
+| Map miniboss | `Soul Gate MapMini` | 1 in 40 |
+| Completion | `Soul Gate DoneT1` ... `DoneT4` | 10% / 15% / 20% / 25% |
 
 `soul_drops.py tables` writes the rows; the elite and miniboss gates serve every tier. The miniboss is a Tier 4 entrance
 boss (`willowispboss`, `RadamentBoss`, `SharpToothBoss`, the three `native_dungeon.cpp` bosses): the Zhar, Warlord, Imperial and
@@ -38,7 +40,7 @@ death completes it: the boss `native_area.h` swaps in, or the class a preset nam
 map completes on its second level (`fingermageboss`, `siegebeastMapBoss`, `KanemithBoss`); its entrance boss is the miniboss.
 River of Blood needs both `baalminionboss` and `griswoldmap`. The progress is a per-game counter `'NS'` + level
 (`soul::Advance`): each required boss sets its bit, the last one to die takes the completion gate in place of its own category
-(the 2-5% is not added to a boss's elite roll), and the consumed bit is set before the roll, so a miss, a repeat death, a second
+(the 10-25% is not added to a boss's elite roll), and the consumed bit is set before the roll, so a miss, a repeat death, a second
 copy from the extra-boss slot or a second map in the level never rolls it again. `test_soul_drops.py` reads every boss back from
 monstats and from the swap table. The map copies of the Act bosses (`andarielMap` ... `baalcrabMap`, rows 1133-1137) share the
 campaign treasure class names but are other classes: no tier 1-4 level lists them or a campaign boss, the Hell Act boss
@@ -47,8 +49,8 @@ categories match the campaign classes only, and in a map they take a map categor
 **Expected shards per clear.** `soul_drops.py clears` multiplies the exact gate rates (NoDrop scaling at P1, P3, P5 and P8 included)
 by the kills of one clear. The engine fills a region from MonDen, the pack counts and the level shape, so the population is an
 input (`--kills`, `--champions`, `--uniques`, `--supers`; the defaults are 600, 25, 12 and 1). With those defaults one clear is
-worth, at P1, 0.0268 / 0.0374 / 0.0481 / 0.0654 shards in T1 / T2 / T3 / T4, of which the completion is 0.02 / 0.03 / 0.04 / 0.05;
-at P8 0.0504 / 0.0704 / 0.0906 / 0.1231. The completion is most of a clear: an ordinary kill adds 0.0004%-0.001%.
+worth, at P1, 0.134 / 0.187 / 0.241 / 0.327 shards in T1 / T2 / T3 / T4, of which the completion is 0.10 / 0.15 / 0.20 / 0.25;
+at P8 0.252 / 0.352 / 0.453 / 0.615. The completion is most of a clear: an ordinary kill adds 0.002%-0.005%.
 
 ## One native roll after existing rewards
 
@@ -161,46 +163,46 @@ spend a successful pick without creating the item when the engine cannot place i
 [Native player count and placement](https://github.com/BRODIABLO/Diablo/blob/5929e12b6a724c79d6db1a1bea57779f1f69c9e1/tools/d2rai-toolkit/knowledge/items-inventory.md#2-death-drop-inputs)
 
 - **Ordinary Hell.** `zombie1` can enter `Act 1 (H) H2H A` for its existing loot. That root has one pick, `D=95` and
-  `W=316+241+316+30=903`. The shard uses `16/(16+D') × 1/250 × 1/1000`. At P1 this is `1/2 × 1/250 × 1/1000 = 1/500000`.
+  `W=316+241+316+30=903`. The shard uses `16/(16+D') × 1/50 × 1/1000`. At P1 this is `1/2 × 1/50 × 1/1000 = 1/100000`.
 - **Ordinary T3.** `zombieSiege` uses `Map H2H t3` with the same root weights and `Map Good t3` downstream. That child has
-  a T3 tier roll, gems, jewels, runes and Worldstone Shards. The shard uses `16/(16+D') × 1/80 × 1/1000`. At P1 this is
-  `1/2 × 1/80 × 1/1000 = 1/160000`. A T3 swarm already has a different `D=415`, `W=601` and nonetheless uses the same
+  a T3 tier roll, gems, jewels, runes and Worldstone Shards. The shard uses `16/(16+D') × 1/16 × 1/1000`. At P1 this is
+  `1/2 × 1/16 × 1/1000 = 1/32000`. A T3 swarm already has a different `D=415`, `W=601` and nonetheless uses the same
   T3 shard gate in the lab.
 
 | Source | P1 | P3 | P5 | P8 |
 | --- | ---: | ---: | ---: | ---: |
-| Ordinary Hell | 0.0002% | 0.0003047619% | 0.0003555556% | 0.0003764706% |
-| Ordinary Hell Desecrated | 0.0003% | 0.0004571429% | 0.0005333333% | 0.0005647059% |
-| Ordinary T1 | 0.0004% | 0.0006095238% | 0.0007111111% | 0.0007529412% |
-| Ordinary T2 | 0.0005% | 0.0007619048% | 0.0008888889% | 0.0009411765% |
-| Ordinary T3 | 0.000625% | 0.0009523810% | 0.0011111111% | 0.0011764706% |
-| Ordinary T4 | 0.001% | 0.0015238095% | 0.0017777778% | 0.0018823529% |
-| Hell champion | 0.002% | 0.0030476190% | 0.0035555556% | 0.0037647059% |
-| Map champion | 0.004% | 0.0060952381% | 0.0071111111% | 0.0075294118% |
-| Hell random unique | 0.01% | 0.0152380952% | 0.0177777778% | 0.0188235294% |
-| Map random unique | 0.02% | 0.0304761905% | 0.0355555556% | 0.0376470588% |
-| Hell superunique | 0.05% | 0.0761904762% | 0.0888888889% | 0.0941176471% |
-| Map superunique | 0.1% | 0.1523809524% | 0.1777777778% | 0.1882352941% |
-| Map miniboss | 0.5% | 0.7619047619% | 0.8888888889% | 0.9411764706% |
-| Andariel | 0.25% | 0.3809523810% | 0.4444444444% | 0.4705882353% |
-| Desecrated Andariel | 0.5% | 0.7619047619% | 0.8888888889% | 0.9411764706% |
-| Duriel | 0.5% | 0.7619047619% | 0.8888888889% | 0.9411764706% |
-| Desecrated Duriel | 0.75% | 1.1428571429% | 1.3333333333% | 1.4117647059% |
-| Mephisto | 0.5% | 0.7619047619% | 0.8888888889% | 0.9411764706% |
-| Desecrated Mephisto | 0.75% | 1.1428571429% | 1.3333333333% | 1.4117647059% |
-| Diablo | 1% | 1.5238095238% | 1.7777777778% | 1.8823529412% |
-| Desecrated Diablo | 1.5% | 2.2857142857% | 2.6666666667% | 2.8235294118% |
-| Baal | 2% | 3.0476190476% | 3.5555555556% | 3.7647058824% |
-| Desecrated Baal | 2.5% | 3.8095238095% | 4.4444444444% | 4.7058823529% |
-| T1 completion | 2% | 3.0476190476% | 3.5555555556% | 3.7647058824% |
-| T2 completion | 3% | 4.5714285714% | 5.3333333333% | 5.6470588235% |
-| T3 completion | 4% | 6.0952380952% | 7.1111111111% | 7.5294117647% |
-| T4 completion | 5% | 7.6190476190% | 8.8888888889% | 9.4117647059% |
-| Mini-Uber | 2% | 3.0476190476% | 3.5555555556% | 3.7647058824% |
-| Uber Tristram completion | 5% | 7.6190476190% | 8.8888888889% | 9.4117647059% |
-| Diablo Clone | 10% | 15.2380952381% | 17.7777777778% | 18.8235294118% |
-| Rathma | 10% | 15.2380952381% | 17.7777777778% | 18.8235294118% |
-| Lucion | 10% | 15.2380952381% | 17.7777777778% | 18.8235294118% |
+| Ordinary Hell | 0.001% | 0.001523809524% | 0.001777777778% | 0.001882352941% |
+| Ordinary Hell Desecrated | 0.0015% | 0.002285714286% | 0.002666666667% | 0.002823529412% |
+| Ordinary T1 | 0.002% | 0.003047619048% | 0.003555555556% | 0.003764705882% |
+| Ordinary T2 | 0.0025% | 0.00380952381% | 0.004444444444% | 0.004705882353% |
+| Ordinary T3 | 0.003125% | 0.004761904762% | 0.005555555556% | 0.005882352941% |
+| Ordinary T4 | 0.005% | 0.007619047619% | 0.008888888889% | 0.009411764706% |
+| Hell champion | 0.01% | 0.01523809524% | 0.01777777778% | 0.01882352941% |
+| Map champion | 0.02% | 0.03047619048% | 0.03555555556% | 0.03764705882% |
+| Hell random unique | 0.05% | 0.07619047619% | 0.08888888889% | 0.09411764706% |
+| Map random unique | 0.1% | 0.1523809524% | 0.1777777778% | 0.1882352941% |
+| Hell superunique | 0.25% | 0.380952381% | 0.4444444444% | 0.4705882353% |
+| Map superunique | 0.5% | 0.7619047619% | 0.8888888889% | 0.9411764706% |
+| Map miniboss | 2.5% | 3.80952381% | 4.444444444% | 4.705882353% |
+| Andariel | 0.2% | 0.3047619048% | 0.3555555556% | 0.3764705882% |
+| Desecrated Andariel | 0.3% | 0.4571428571% | 0.5333333333% | 0.5647058824% |
+| Duriel | 0.2% | 0.3047619048% | 0.3555555556% | 0.3764705882% |
+| Desecrated Duriel | 0.3% | 0.4571428571% | 0.5333333333% | 0.5647058824% |
+| Mephisto | 0.2% | 0.3047619048% | 0.3555555556% | 0.3764705882% |
+| Desecrated Mephisto | 0.3% | 0.4571428571% | 0.5333333333% | 0.5647058824% |
+| Diablo | 1% | 1.523809524% | 1.777777778% | 1.882352941% |
+| Desecrated Diablo | 1.5% | 2.285714286% | 2.666666667% | 2.823529412% |
+| Baal | 2% | 3.047619048% | 3.555555556% | 3.764705882% |
+| Desecrated Baal | 2.5% | 3.80952381% | 4.444444444% | 4.705882353% |
+| T1 completion | 10% | 15.23809524% | 17.77777778% | 18.82352941% |
+| T2 completion | 15% | 22.85714286% | 26.66666667% | 28.23529412% |
+| T3 completion | 20% | 30.47619048% | 35.55555556% | 37.64705882% |
+| T4 completion | 25% | 38.0952381% | 44.44444444% | 47.05882353% |
+| Mini-Uber | 10% | 15.23809524% | 17.77777778% | 18.82352941% |
+| Uber Tristram completion | 25% | 38.0952381% | 44.44444444% | 47.05882353% |
+| Diablo Clone | 50% | 76.19047619% | 88.88888889% | 94.11764706% |
+| Rathma | 50% | 76.19047619% | 88.88888889% | 94.11764706% |
+| Lucion | 50% | 76.19047619% | 88.88888889% | 94.11764706% |
 
 ## Existing loot impact
 

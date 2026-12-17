@@ -39,24 +39,25 @@ MAP_GATES = {
 }
 COMMITTED_GATES = {**HELL_GATES, **MAP_GATES}
 
-# Every approved P1 target in BRODIABLO/Diablo#300, in issue order.
+# Every approved P1 target in BRODIABLO/Diablo#300, in issue order. Revised on 2026-12-16 (PR BRODIABLO/pd2rX#86 review): every
+# rate x5 except the Act bosses; Andariel, Duriel and Mephisto drop to a fifth of Diablo; Diablo and Baal stay.
 TARGETS = {
-    "Ordinary Hell": F(1, 500000), "Ordinary Hell Desecrated": F(3, 1000000),
-    "Ordinary T1": F(1, 250000), "Ordinary T2": F(1, 200000),
-    "Ordinary T3": F(1, 160000), "Ordinary T4": F(1, 100000),
-    "Hell champion": F(1, 50000), "Map champion": F(1, 25000),
-    "Hell random unique": F(1, 10000), "Map random unique": F(1, 5000),
-    "Hell superunique": F(1, 2000), "Map superunique": F(1, 1000),
-    "Map miniboss": F(1, 200),
-    "Andariel": F(1, 400), "Desecrated Andariel": F(1, 200),
-    "Duriel": F(1, 200), "Desecrated Duriel": F(3, 400),
-    "Mephisto": F(1, 200), "Desecrated Mephisto": F(3, 400),
+    "Ordinary Hell": F(1, 100000), "Ordinary Hell Desecrated": F(3, 200000),
+    "Ordinary T1": F(1, 50000), "Ordinary T2": F(1, 40000),
+    "Ordinary T3": F(1, 32000), "Ordinary T4": F(1, 20000),
+    "Hell champion": F(1, 10000), "Map champion": F(1, 5000),
+    "Hell random unique": F(1, 2000), "Map random unique": F(1, 1000),
+    "Hell superunique": F(1, 400), "Map superunique": F(1, 200),
+    "Map miniboss": F(1, 40),
+    "Andariel": F(1, 500), "Desecrated Andariel": F(3, 1000),
+    "Duriel": F(1, 500), "Desecrated Duriel": F(3, 1000),
+    "Mephisto": F(1, 500), "Desecrated Mephisto": F(3, 1000),
     "Diablo": F(1, 100), "Desecrated Diablo": F(3, 200),
     "Baal": F(1, 50), "Desecrated Baal": F(1, 40),
-    "T1 completion": F(1, 50), "T2 completion": F(3, 100),
-    "T3 completion": F(1, 25), "T4 completion": F(1, 20),
-    "Mini-Uber": F(1, 50), "Uber Tristram completion": F(1, 20),
-    "Diablo Clone": F(1, 10), "Rathma": F(1, 10), "Lucion": F(1, 10),
+    "T1 completion": F(1, 10), "T2 completion": F(3, 20),
+    "T3 completion": F(1, 5), "T4 completion": F(1, 4),
+    "Mini-Uber": F(1, 10), "Uber Tristram completion": F(1, 4),
+    "Diablo Clone": F(1, 2), "Rathma": F(1, 2), "Lucion": F(1, 2),
 }
 
 
