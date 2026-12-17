@@ -1,0 +1,108 @@
+# BRODIABLO/Diablo#1272. Five head models share one set of skin-matched textures.
+# MR preserves all 16 original walks. Only the 13 start and stop blend times change in the state machine.
+# Approved bank SHA-256 9c09e4d7e286f525644d56f4bb1e5f4951bc8666015dcc789b57275a756063fc
+
+[[change]]
+id = "necromancer-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod0.model"
+why = "Fit the shorter neck to the original collar and body weights at detail level 0."
+verify = "Zoom through the character detail levels while running and check that the neck stays attached."
+
+[[change]]
+id = "necromancer-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod1.model"
+why = "Fit the shorter neck to the original collar and body weights at detail level 1."
+verify = "Zoom through the character detail levels while running and check that the neck stays attached."
+
+[[change]]
+id = "necromancer-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod2.model"
+why = "Fit the shorter neck to the original collar and body weights at detail level 2."
+verify = "Zoom through the character detail levels while running and check that the neck stays attached."
+
+[[change]]
+id = "necromancer-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod3.model"
+why = "Fit the shorter neck to the original collar and body weights at detail level 3."
+verify = "Zoom through the character detail levels while running and check that the neck stays attached."
+
+[[change]]
+id = "necromancer-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod4.model"
+why = "Fit the shorter neck to the original collar and body weights at detail level 4."
+verify = "Zoom through the character detail levels while running and check that the neck stays attached."
+
+[[change]]
+id = "necromancer-head-alb"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_alb.texture"
+why = "Match the new head geometry with its own skin tone and silver hair."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-nrm"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_nrm.texture"
+why = "Match the new head geometry with its own surface normals."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-orm"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_orm.texture"
+why = "Match the new head geometry with its own occlusion, roughness and metalness."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-sss"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_SSS.texture"
+why = "Match the new head geometry with its own subsurface shading."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-thumbnails"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = [
+    'data/hd/character/player/necromancer/textures/Necro_Head_SSS.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_alb.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_nrm.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_orm.texture',
+]
+why = "Match the four cached head thumbnails to the new textures."
+verify = "Check for the old face or a color flash while the head textures load."
+
+[[change]]
+id = "necromancer-run-bank"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/animation/combined.animations"
+why = "Use the eight My Reimagined runs and their connected motions with the original walks."
+verify = "Toggle run and walk in town and outside, both unarmed and with equipment."
+
+[[change]]
+id = "necromancer-run-transitions"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/necromancer_state_machine.json"
+contains = [
+    '"Neutral_transition_to_Run","crossfadeSeconds":0.217,"to":3}',
+    '"Neutral_transitions_transition010","crossfadeSeconds":0.233,"to":29}',
+    '"Run_transition_to_Neutral","crossfadeSeconds":0.233,"to":1}',
+    '"Run_transition_to_TownNeutral","crossfadeSeconds":0.233,"to":5}',
+    '"Run_transitions_transition011","crossfadeSeconds":0.217,"to":30}',
+    '"Run_transitions_transition016","crossfadeSeconds":0.217,"to":34}',
+    '"TownNeutral_transition_to_Run","crossfadeSeconds":0.2,"to":3}',
+    '"TownNeutral_transitions_transition010","crossfadeSeconds":0.2,"to":29}',
+    '"AnimationState010_transitiongroup_transition001","crossfadeSeconds":0.167,"to":1}',
+    '"AnimationState010_transitiongroup_transition003","crossfadeSeconds":0.083,"to":3}',
+    '"AnimationState010_transitiongroup_transition005","crossfadeSeconds":0.167,"to":5}',
+    '"AnimationState011_transitiongroup_transition001","crossfadeSeconds":0.133,"to":1}',
+    '"AnimationState015_transitiongroup_transition005","crossfadeSeconds":0.133,"to":5}',
+]
+why = "Ease into the running stride and back to standing, including interrupted starts."
+verify = "Compare a short movement tap and a sustained run followed by a stop in town and outside."
