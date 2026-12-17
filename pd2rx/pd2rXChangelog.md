@@ -52,6 +52,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- 53 uniques now show their own HD inventory icon instead of their base item's picture.
 - Some uniques and Natalya's Shadow can now drop with a rare alternate skin.
 - Soul Shards now drop in tier 1 to 4 maps, and on completing a map.
 - Hell monsters drop Soul Shards five times as often. Andariel, Duriel and Mephisto now drop them at 0.2% (0.3% in Terror Zones); Diablo and Baal are unchanged.
