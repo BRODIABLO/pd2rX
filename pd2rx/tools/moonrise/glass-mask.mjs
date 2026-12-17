@@ -66,6 +66,7 @@ function encode(name,a,n){
     const levels=1+Math.log2(n), table=Buffer.alloc(36+8*levels)
     header.copy(table)
     table.writeUInt32LE(n,8);table.writeUInt32LE(n,12);table.writeUInt32LE(levels,28)
+    table[7]=levels
     const blocks=[table]
     let offset=table.length
     for(let i=0;i<levels;i++){

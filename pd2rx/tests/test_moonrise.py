@@ -55,6 +55,24 @@ class Moonrise(unittest.TestCase):
             self.assertTrue(any(d["path"] == path for d in self.scene["dependencies"]["textures"]), path)
             self.assertTrue((DATA.parent / path).is_file())
 
+    def test_texture_headers_declare_their_real_mip_count(self):
+        # D2R sizes the GPU texture from header byte 7 and reads one mip-table entry per level.
+        # A byte larger than the table made the menu upload a mip past glass.texture's data
+        # (access violation in UploadTextureSubresourceInBands on return to character select).
+        for path in (DATA / "hd").rglob("*.texture"):
+            if not path.stem.startswith("px_") and path.parent.name != "px_moonrise":
+                continue
+            with self.subTest(texture=path.name):
+                data = path.read_bytes()
+                levels = int.from_bytes(data[28:32], "little")
+                self.assertEqual(data[7], levels)
+                width, height = (int.from_bytes(data[i:i + 4], "little") for i in (8, 12))
+                self.assertEqual(levels, max(width, height).bit_length())
+                for level in range(levels):
+                    size = int.from_bytes(data[36 + 8 * level:40 + 8 * level], "little")
+                    start = 40 + 8 * level + int.from_bytes(data[40 + 8 * level:44 + 8 * level], "little")
+                    self.assertLessEqual(start + size, len(data))
+
     def test_rear_windows_are_never_drawn_over_the_character(self):
         strips = [w["fields"]["filename"] for w in self.widgets
                   if w.get("fields", {}).get("filename", "").startswith("px_cathedral/")]

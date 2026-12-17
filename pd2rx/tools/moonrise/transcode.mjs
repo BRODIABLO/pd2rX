@@ -9,6 +9,7 @@ readFileSync(header).copy(table,0,0,36)
 table.writeUInt32LE(4096,8)
 table.writeUInt32LE(2048,12)
 table.writeUInt32LE(levels,28)
+table[7]=levels
 const files=[table]
 const {round,min,max}=Math
 const clr=new Float64Array(48),palette=new Float64Array(12)

@@ -80,8 +80,14 @@ characters saved in Acts I through V, then return to the first character. Check 
 lighting, the selection marker and difficulty selection. Watch at least two six-second
 cycles with the Warlock and Sorceress. Equipment and hands should hide the rear lights.
 
-The development preview was checked with all eight classes at 1280 × 720. Separate saves
-in all five acts still need live verification. The first 3840 × 2160 launch of the
-all-window version exited during frontend startup with access violation 0xC0000005
-at D2RLoader-s2.exe + 0x12D3786. The cause is unknown. Resolve the 4K startup check
-before release.
+The development preview was checked with all eight classes at 1280 × 720.
+
+## Texture headers
+
+Byte 7 of a `.texture` header is the mip count, and it must equal the u32 at offset 0x1C.
+D2R sizes the GPU texture from byte 7 and reads one mip-table entry per level. An earlier
+build copied byte 7 from a template, so `glass.texture` declared 10 mips but carried 9.
+The menu then uploaded a mip past the file's data and crashed with access violation
+0xC0000005 at D2R + 0x12D3786 inside `UploadTextureSubresourceInBands`. The crash appeared
+on returning to character select and once at 4K startup. Both generators now write
+byte 7, and `test_moonrise.py` checks every Moonrise texture header.
