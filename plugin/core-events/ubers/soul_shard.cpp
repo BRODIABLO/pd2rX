@@ -1,4 +1,4 @@
-// Soul Shards from Hell monsters and T1-T4 native maps (BRODIABLO/Diablo#914 and #915, parent #300's P1 odds; design and proof
+// Soul Shards from Hell monsters, T1-T4 native maps and the pinnacle encounters (BRODIABLO/Diablo#914, #915 and #916, parent #300's P1 odds; design and proof
 // in pd2rx/docs/soul-drops.md).
 //
 // The trigger is key_drops' monster-death listener (the SDK's), on the server thread after D2R's own drop and every other
@@ -10,7 +10,9 @@
 //
 // One category per kill (common/soul_shard_drop.h Classify and ClassifyMap). Hell campaign levels and the native map levels of
 // tier 1-4 only; Desecrated is D2R's Terror Zone. A native map's final boss takes the completion roll instead of its own
-// category, once per map level and game: its progress is a game counter, 'NS' + the level.
+// category, once per map level and game: its progress is a game counter, 'NS' + the level. The pinnacle bosses (mini-Uber, Uber
+// Tristram, Diablo Clone, Rathma, Lucion) take their own category by class and encounter level; Tristram and Rathma roll once, on the
+// last required boss, through the same Advance step ('SPTR', 'SPRA').
 #include "soul_shard.h"
 
 #include "log.h"
@@ -33,6 +35,8 @@ namespace soul = pd2rx::soul;
 constexpr int32_t StatLevel = 12;
 constexpr uint32_t ShardCode = 0x20676673;  // 'sfg ' as ItemCode returns it (misc.txt Soul Shard)
 constexpr uint32_t ProgressKey = 0x4e530000;  // 'NS' + level << 8: a native map level's completion progress (soul::Advance)
+constexpr uint32_t TristramKey = 0x53505452;  // 'SPTR': which Uber Tristram primes have died, one bit each (soul::Advance)
+constexpr uint32_t RathmaKey = 0x53505241;    // 'SPRA': which of Rathma's two final clones have died
 
 std::atomic<uint32_t> g_judged[soul::CategoryCount][2] {};  // eligible kills by category and Desecrated
 std::atomic<uint32_t> g_shards[soul::CategoryCount][2] {};
@@ -50,10 +54,26 @@ auto Ready() noexcept -> bool {
 }
 
 // The map level's completion progress for this game, or nullptr when the counter cannot be made
-auto Progress(Game* game, int32_t level) noexcept -> int32_t* {
-	uint32_t key = ProgressKey | (static_cast<uint32_t>(level & 0xff) << 8);
+auto ProgressOf(Game* game, uint32_t key) noexcept -> int32_t* {
 	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
+}
+auto Progress(Game* game, int32_t level) noexcept -> int32_t* {
+	return ProgressOf(game, ProgressKey | (static_cast<uint32_t>(level & 0xff) << 8));
+}
+
+// A death of a pinnacle encounter's boss (#916): the category itself, except that Uber Tristram and Rathma roll once, on the
+// last of their required bosses to die (either order; a repeat or a copy rolls nothing, the consumed bit is set before the roll)
+auto PinnacleCompletion(Game* game, soul::Category category, int32_t monClass) noexcept -> soul::Category {
+	if (category != soul::Category::UberTristram && category != soul::Category::Rathma) {
+		return category;
+	}
+	const bool tristram = category == soul::Category::UberTristram;
+	int32_t* progress = ProgressOf(game, tristram ? TristramKey : RathmaKey);
+	const int bit = tristram ? soul::TristramBit(monClass) : soul::RathmaBit(monClass);
+	return progress != nullptr && soul::Advance(*progress, bit, tristram ? soul::TristramRequired : soul::RathmaRequired)
+	           ? category
+	           : soul::Category::None;
 }
 
 // A death in a T1-T4 native map level: the completion roll when it is the last required boss to die, else its own category
@@ -88,25 +108,33 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 		return;
 	}
 	const int32_t level = death.event->levelId;
+	const int32_t monClass = At<int32_t>(death.monster, UnitClassId);
+	const placements::Binding* binding = placements::BindingAt(level);
+	const soul::Category pinnacle = soul::ClassifyPinnacle(death.event->difficulty, binding != nullptr ? binding->encounter : nullptr, monClass);
 	const bool nativeMap = native_map::IsNativeMapLevel(level);
 	const int32_t tier = nativeMap ? native_map::NativeMapTier(level) : 0;
-	const bool campaign = soul::CampaignLevel(nativeMap, placements::IsUberLevel(level), placements::BindingAt(level) != nullptr);
-	if (!campaign && (tier < soul::FirstTier || tier > soul::LastTier)) {
-		return;  // T5, the event level and every uber or encounter level have no shard here (#916 owns the encounters)
+	const bool campaign = soul::CampaignLevel(nativeMap, placements::IsUberLevel(level), binding != nullptr);
+	if (pinnacle == soul::Category::None && !campaign && (tier < soul::FirstTier || tier > soul::LastTier)) {
+		return;  // T5, the event level and every other uber or encounter level or monster have no shard here
 	}
 	const auto* data = At<const uint8_t*>(death.monster, UnitData);
 	if (data == nullptr) {
 		return;
 	}
 	const uint8_t flags = data[MonDataTypeFlags];
-	const int32_t monClass = At<int32_t>(death.monster, UnitClassId);
+	// A required boss's completion step runs even when no player is credited, so the encounter's one roll is not left unconsumed
+	const soul::Category pinnacleRoll = PinnacleCompletion(death.game, pinnacle, monClass);
+	if (pinnacle != soul::Category::None && pinnacleRoll == soul::Category::None) {
+		return;
+	}
 	// An allied or no-treasure unit, or one with no player owner, drops nothing
 	Unit* killer = KillerPlayer(death);
 	if (killer == nullptr) {
 		return;
 	}
-	const soul::Category category = campaign ? soul::Classify(death.event->difficulty, campaign, monClass, flags)
-	                                         : MapCategory(death.game, level, tier, monClass, flags);
+	const soul::Category category = pinnacle != soul::Category::None ? pinnacleRoll
+	                                : campaign                        ? soul::Classify(death.event->difficulty, campaign, monClass, flags)
+	                                                                  : MapCategory(death.game, level, tier, monClass, flags);
 	if (category == soul::Category::None) {
 		return;
 	}

@@ -227,3 +227,47 @@ class MapGates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinnacleGates(unittest.TestCase):
+    """BRODIABLO/Diablo#916: the pinnacle encounters' gates, classes and once-only completions."""
+
+    HEADER = (lab.ROOT / "plugin" / "common" / "soul_shard_drop.h").read_text(encoding="utf-8")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = lab.load_tcs(lab.ROOT)
+        monstats = lab.read_rows(lab.ROOT, "monstats")
+        cls.names = [row["Id"] for row in monstats if row["Id"] != "Expansion"]
+
+    def test_the_pinnacle_targets_are_the_revised_p1_odds(self):
+        self.assertEqual({key: lab.TARGETS[source] for key, source in lab.PINNACLE_GATES.items()},
+                         {"MiniUber": F(1, 10), "Tristram": F(1, 4), "Clone": F(1, 2), "Rathma": F(1, 2), "Lucion": F(1, 2)})
+
+    def test_a_fifty_percent_gate_names_the_shard_directly(self):
+        for key in ("Clone", "Rathma", "Lucion"):
+            self.assertEqual(self.rows[f"Soul Gate {key}"].entries, (("sfg", 16),))
+            self.assertFalse([name for name in self.rows if name.startswith(f"Soul Pay {key} ")])
+        for key in ("MiniUber", "Tristram"):
+            self.assertEqual(self.rows[f"Soul Gate {key}"].entries, ((f"Soul Pay {key} 1", 16),))
+
+    def test_each_pinnacle_class_in_the_header_is_the_named_monster(self):
+        for header_name, mon_id in (("UberIzualClass", "uberizual"), ("UberAndarielClass", "uberandariel"),
+                                    ("UberDurielClass", "uberduriel"), ("UberMephistoClass", "ubermephisto"),
+                                    ("UberDiabloClass", "uberdiablo"), ("UberBaalClass", "uberbaal"),
+                                    ("DiabloCloneClass", "uberdiablonew"), ("RathmaBoneCloneClass", "rathmaBoneClone"),
+                                    ("RathmaPoisonCloneClass", "rathmaPoisonClone"), ("LucionClass", "Lucion")):
+            index = self.names.index(mon_id)
+            self.assertRegex(self.HEADER, rf"\b{header_name} = {index}\b", header_name)
+
+    def test_the_first_rathma_forms_and_the_other_diablo_rows_are_not_pinnacle_classes(self):
+        for mon_id in ("rathmaBone", "rathmaPoison", "diabloclone", "diabloMap", "LucionControl"):
+            self.assertNotRegex(self.HEADER, rf"Class = {self.names.index(mon_id)}\b", mon_id)
+
+    def test_pinnacle_odds_scale_with_players_and_never_exceed_one_shard(self):
+        for key, source in lab.PINNACLE_GATES.items():
+            target = lab.TARGETS[source]
+            for players, multiplier in zip(lab.PLAYERS, (F(1), F(32, 21), F(16, 9), F(32, 17))):
+                with self.subTest(gate=key, players=players):
+                    items = lab.distribution(self.rows, f"Soul Gate {key}", lab.exponent(players), cap=1)
+                    self.assertEqual(items, {lab.Drop(): 1 - target * multiplier, lab.Drop(shards=1): target * multiplier})

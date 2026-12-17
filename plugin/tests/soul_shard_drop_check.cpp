@@ -130,6 +130,47 @@ int main() {
 		                                                                !Advance(progress, RequiredBit(189, 760), RequiredMask(189)) && progress == 0);
 	}
 
+	// --- Pinnacle encounters (#916)
+	{
+		const auto at = [](int32_t level) { const auto* b = placements::BindingAt(level); return b != nullptr ? b->encounter : nullptr; };
+		check("each mini-Uber boss rolls in its arena (133-135), every class in any of the three",
+		      ClassifyPinnacle(Hell, at(133), UberIzualClass) == Category::MiniUber && ClassifyPinnacle(Hell, at(134), UberAndarielClass) == Category::MiniUber &&
+		          ClassifyPinnacle(Hell, at(135), UberDurielClass) == Category::MiniUber && ClassifyPinnacle(Hell, at(133), UberDurielClass) == Category::MiniUber &&
+		          ClassifyPinnacle(Hell, at(133), Zombie) == Category::None);
+		check("every active variant: the Uber Tristram primes, Diablo Clone in both levels, Rathma's clones, Lucion",
+		      ClassifyPinnacle(Hell, at(136), UberMephistoClass) == Category::UberTristram && ClassifyPinnacle(Hell, at(136), UberDiabloClass) == Category::UberTristram &&
+		          ClassifyPinnacle(Hell, at(136), UberBaalClass) == Category::UberTristram && ClassifyPinnacle(Hell, at(145), DiabloCloneClass) == Category::DiabloClone &&
+		          ClassifyPinnacle(Hell, at(170), DiabloCloneClass) == Category::DiabloClone && ClassifyPinnacle(Hell, at(226), RathmaBoneCloneClass) == Category::Rathma &&
+		          ClassifyPinnacle(Hell, at(226), RathmaPoisonCloneClass) == Category::Rathma && ClassifyPinnacle(Hell, at(227), LucionClass) == Category::Lucion);
+		check("a pinnacle boss out of its own level, its adds and another encounter's boss roll nothing",
+		      ClassifyPinnacle(Hell, at(2), DiabloCloneClass) == Category::None && ClassifyPinnacle(Hell, at(224), RathmaBoneCloneClass) == Category::None &&
+		          ClassifyPinnacle(Hell, at(227), 1130) == Category::None && ClassifyPinnacle(Hell, at(227), 1131) == Category::None && ClassifyPinnacle(Hell, at(136), Zombie) == Category::None &&
+		          ClassifyPinnacle(Hell, at(170), LucionClass) == Category::None && ClassifyPinnacle(Hell, nullptr, LucionClass) == Category::None &&
+		          ClassifyPinnacle(Hell, at(228), LucionClass) == Category::None);
+		check("Normal and Nightmare pinnacles roll nothing", ClassifyPinnacle(0, at(227), LucionClass) == Category::None && ClassifyPinnacle(1, at(136), UberBaalClass) == Category::None);
+		check("each pinnacle has its own gate", std::strcmp(GateName(Category::MiniUber, false), "Soul Gate MiniUber") == 0 &&
+		                                        std::strcmp(GateName(Category::UberTristram, false), "Soul Gate Tristram") == 0 && std::strcmp(GateName(Category::DiabloClone, false), "Soul Gate Clone") == 0 &&
+		                                        std::strcmp(GateName(Category::Rathma, false), "Soul Gate Rathma") == 0 && std::strcmp(GateName(Category::Lucion, false), "Soul Gate Lucion") == 0);
+	}
+	for (const int order : {0, 1, 2, 3, 4, 5}) {  // all six death orders of the three primes
+		static constexpr int32_t orders[6][3] = {{704, 705, 709}, {704, 709, 705}, {705, 704, 709}, {705, 709, 704}, {709, 704, 705}, {709, 705, 704}};
+		int32_t progress = 0;
+		bool first = Advance(progress, TristramBit(orders[order][0]), TristramRequired);
+		bool repeat = Advance(progress, TristramBit(orders[order][0]), TristramRequired);
+		bool second = Advance(progress, TristramBit(orders[order][1]), TristramRequired);
+		bool third = Advance(progress, TristramBit(orders[order][2]), TristramRequired);
+		bool again = Advance(progress, TristramBit(orders[order][2]), TristramRequired) || Advance(progress, TristramBit(orders[order][0]), TristramRequired);
+		check("Uber Tristram rolls once, on the third distinct prime, in any order", !first && !repeat && !second && third && !again);
+	}
+	for (const int order : {0, 1}) {
+		int32_t progress = 0;
+		const int32_t one = order == 0 ? RathmaBoneCloneClass : RathmaPoisonCloneClass, two = order == 0 ? RathmaPoisonCloneClass : RathmaBoneCloneClass;
+		const bool a = Advance(progress, RathmaBit(one), RathmaRequired), b = Advance(progress, RathmaBit(one), RathmaRequired);
+		const bool c = Advance(progress, RathmaBit(two), RathmaRequired), d = Advance(progress, RathmaBit(two), RathmaRequired);
+		check(order == 0 ? "Rathma rolls once, on the second clone to die (Bone first)" : "Rathma rolls once, on the second clone to die (Poison first)", !a && !b && c && !d);
+	}
+	check("neither the first Rathma forms nor a non-prime advance an encounter", RathmaBit(950) == -1 && RathmaBit(951) == -1 && TristramBit(Zombie) == -1 && TristramBit(UberIzualClass) == -1);
+
 	check("the Desecrated gate differs only where the rate does",
 	      std::strcmp(GateName(Category::Ordinary, true), GateName(Category::Ordinary, false)) != 0 &&
 	          std::strcmp(GateName(Category::Baal, true), GateName(Category::Baal, false)) != 0 &&

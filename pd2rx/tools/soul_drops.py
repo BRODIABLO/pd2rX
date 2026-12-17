@@ -17,7 +17,7 @@ SHARD = "sfg"  # misc.txt Soul Shard (#913)
 MISS = "Soul lab miss"
 GATE = "Soul lab gate"
 # BRODIABLO/Diablo#914: the committed rows. Gate suffix -> its approved source; plugin/common/soul_shard_drop.h GateName
-# uses the same suffixes. #916 adds its categories here.
+# uses the same suffixes. #916's pinnacle gates are PINNACLE_GATES below.
 COMMITTED_MISS = "Soul Miss"
 HELL_GATES = {
     "Ordinary": "Ordinary Hell", "OrdinaryD": "Ordinary Hell Desecrated",
@@ -37,7 +37,14 @@ MAP_GATES = {
     "MapMini": "Map miniboss",
     "DoneT1": "T1 completion", "DoneT2": "T2 completion", "DoneT3": "T3 completion", "DoneT4": "T4 completion",
 }
-COMMITTED_GATES = {**HELL_GATES, **MAP_GATES}
+
+# BRODIABLO/Diablo#916: the pinnacle gates. Rates revised x5 with the rest (10% mini-Uber, 25% Uber Tristram completion, 50% each
+# for Diablo Clone, Rathma and Lucion at P1).
+PINNACLE_GATES = {
+    "MiniUber": "Mini-Uber", "Tristram": "Uber Tristram completion", "Clone": "Diablo Clone",
+    "Rathma": "Rathma", "Lucion": "Lucion",
+}
+COMMITTED_GATES = {**HELL_GATES, **MAP_GATES, **PINNACLE_GATES}
 
 # Every approved P1 target in BRODIABLO/Diablo#300, in issue order. Revised on 2026-12-16 (PR BRODIABLO/pd2rX#86 review): every
 # rate x5 except the Act bosses; Andariel, Duriel and Mephisto drop to a fifth of Diablo; Diablo and Baal stay.
@@ -132,6 +139,9 @@ def committed_rows():
     rows = [(COMMITTED_MISS, -1, 0, ())]
     for key, source in COMMITTED_GATES.items():
         factors = payload_factors(TARGETS[source] * 2)
+        if factors == (F(1),):  # a 50% target: the gate's own admission is the whole roll, so it names the shard directly
+            rows.append((f"Soul Gate {key}", 1, 16, ((SHARD, 16),)))
+            continue
         names = [f"Soul Pay {key} {step}" for step in range(1, len(factors) + 1)]
         child = SHARD
         for step in range(len(factors), 0, -1):
