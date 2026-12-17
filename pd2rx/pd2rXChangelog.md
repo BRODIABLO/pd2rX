@@ -88,4 +88,5 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- The Necromancer has a new face, fitted helmets and smoother starts and stops when running.
 - Arrows are longer and thicker in HD, so they are easier to see in flight.
