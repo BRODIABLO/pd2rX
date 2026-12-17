@@ -1,0 +1,121 @@
+# The main menu and shared frontend preset are registered in character-selection-ui.toml.
+
+[[change]]
+id = "moonrise-px-chapel-lod0"
+kind = "file"
+file = "files/data/hd/env/model/ui/ui_skybox/px_chapel_lod0.model"
+contains = ["px_chapel_alb.texture"]
+why = "Show the same Moonrise cathedral and cemetery in all five acts."
+verify = "Switch among characters saved in Acts I through V and check framing and lighting."
+
+[[change]]
+id = "moonrise-px-chapel-alb"
+kind = "file"
+file = "files/data/hd/env/texture/global/ui/px_chapel_alb.texture"
+contains = ["<DE("]
+why = "Show the same Moonrise cathedral and cemetery in all five acts."
+verify = "Switch among characters saved in Acts I through V and check framing and lighting."
+
+[[change]]
+id = "moonrise-px-chapel-orm"
+kind = "file"
+file = "files/data/hd/env/texture/global/ui/px_chapel_orm.texture"
+contains = ["<DE("]
+why = "Show the same Moonrise cathedral and cemetery in all five acts."
+verify = "Switch among characters saved in Acts I through V and check framing and lighting."
+
+[[change]]
+id = "moonrise-ui-frontend-act5-vignette"
+kind = "file"
+file = "files/data/hd/env/vis/ui_frontend_act5_vignette.json"
+contains = ["playerUnitLightPower"]
+why = "Show the same Moonrise cathedral and cemetery in all five acts."
+verify = "Switch among characters saved in Acts I through V and check framing and lighting."
+
+[[change]]
+id = "moonrise-bell-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/bell.lowend.sprite"
+contains = ["SpA1"]
+why = "Animate the swinging bell in Moonrise at low texture quality."
+verify = "Check the swinging bell at low texture quality when switching acts."
+
+[[change]]
+id = "moonrise-bell"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/bell.sprite"
+contains = ["SpA1"]
+why = "Animate the swinging bell in Moonrise at standard texture quality."
+verify = "Check the swinging bell at standard texture quality when switching acts."
+
+[[change]]
+id = "moonrise-threshold-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/threshold.lowend.sprite"
+contains = ["SpA1"]
+why = "Animate the doorway glow in Moonrise at low texture quality."
+verify = "Check the doorway glow at low texture quality when switching acts."
+
+[[change]]
+id = "moonrise-threshold"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/threshold.sprite"
+contains = ["SpA1"]
+why = "Animate the doorway glow in Moonrise at standard texture quality."
+verify = "Check the doorway glow at standard texture quality when switching acts."
+
+[[change]]
+id = "moonrise-veil-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/veil.lowend.sprite"
+contains = ["SpA1"]
+why = "Animate the moving mist in Moonrise at low texture quality."
+verify = "Check the moving mist at low texture quality when switching acts."
+
+[[change]]
+id = "moonrise-veil"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/veil.sprite"
+contains = ["SpA1"]
+why = "Animate the moving mist in Moonrise at standard texture quality."
+verify = "Check the moving mist at standard texture quality when switching acts."
+
+[[change]]
+id = "moonrise-west-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/west.lowend.sprite"
+contains = ["SpA1"]
+why = "Animate the first window glow in Moonrise at low texture quality."
+verify = "Check the first window glow at low texture quality when switching acts."
+
+[[change]]
+id = "moonrise-west"
+kind = "file"
+file = "files/data/hd/global/ui/px_cathedral/west.sprite"
+contains = ["SpA1"]
+why = "Animate the first window glow in Moonrise at standard texture quality."
+verify = "Check the first window glow at standard texture quality when switching acts."
+
+[[change]]
+id = "moonrise-glass-emission"
+kind = "file"
+file = "files/data/hd/vfx/particles/px_moonrise/glass.particles"
+contains = ["Moonrise"]
+why = "Keep the three rear window lights behind the selected character."
+verify = "Watch a full glow cycle as the Warlock moves his hand in front of the windows."
+
+[[change]]
+id = "moonrise-glass"
+kind = "file"
+file = "files/data/hd/vfx/textures/px_moonrise/glass.texture"
+contains = ["<DE("]
+why = "Keep the three rear window lights behind the selected character."
+verify = "Watch a full glow cycle as the Warlock moves his hand in front of the windows."
+
+[[change]]
+id = "moonrise-unit"
+kind = "file"
+file = "files/data/hd/vfx/textures/px_moonrise/unit.texture"
+contains = ["<DE("]
+why = "Keep the three rear window lights behind the selected character."
+verify = "Watch a full glow cycle as the Warlock moves his hand in front of the windows."

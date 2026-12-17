@@ -1,0 +1,18 @@
+#kind 5
+extern float self.lifeRatio = "self.lifeRatio" [4 0 3];
+extern float self._0 = "0" [4 0 3];
+extern int2 self._1 = "1" [4 0 3];
+extern float scene.dt = "scene.dt" [4 2 1];
+extern ctx ParticleContextS = "ParticleContextS" [4 2 1];
+extern ctx ParticleContextI = "ParticleContextI" [4 2 1];
+extern ctx RandContext = "RandContext" [4 2 1];
+extern event Signal = "Signal" [2 2 3];
+extern eventstream EventStream = "EventStream" [2 2 1];
+extern none;
+extern int EffectID = "EffectID" [4 2 1];
+
+bool start = self._0 < 0.0;
+self._0 = 1.0;
+int3 birth = trigger(start, 0.0);
+Signal.kick(Signal.initPayload(0,birth));
+self.lifeRatio = effect.isRunning() ? 0.0 : 1.0;

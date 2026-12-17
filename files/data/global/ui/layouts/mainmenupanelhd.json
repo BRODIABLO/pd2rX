@@ -79,33 +79,33 @@
       "name": "Act2Camera",
       "fields": {
         "yawDegrees": -90,
-        "pitchDegrees": -1.0,
+        "pitchDegrees": -1,
         "fovDegrees": 42,
         "position": [
-          80,
+          50,
           4,
-          110
+          483
         ],
         "activateOnMessage": "CharacterSelect:SelectAct:Act2",
         "frustumBoundsMin": [
-          -60.0,
-          0.0,
-          60.0
+          -300.0,
+          -2.0,
+          430.0
         ],
         "frustumBoundsMax": [
-          70.0,
-          10.0,
-          120.2
+          60.0,
+          60.0,
+          550.0
         ],
         "playerBoundsMin": [
-          60.0,
+          30.0,
           0.0,
-          105.0
+          475.0
         ],
         "playerBoundsMax": [
-          75.0,
+          40.0,
           10.0,
-          115.0
+          490.0
         ],
         "enableOutdoorShadow": true,
         "overrideFrustumBoundsOnActivate": true,
@@ -118,33 +118,33 @@
       "name": "Act3Camera",
       "fields": {
         "yawDegrees": -90,
-        "pitchDegrees": -1.0,
+        "pitchDegrees": -1,
         "fovDegrees": 42,
         "position": [
-          23,
+          50,
           4,
-          -313.5
+          483
         ],
         "activateOnMessage": "CharacterSelect:SelectAct:Act3",
         "frustumBoundsMin": [
-          -200.0,
-          0.0,
-          -250
+          -300.0,
+          -2.0,
+          430.0
         ],
         "frustumBoundsMax": [
           60.0,
-          20.0,
-          -350
+          60.0,
+          550.0
         ],
         "playerBoundsMin": [
+          30.0,
           0.0,
-          0.0,
-          -307
+          475.0
         ],
         "playerBoundsMax": [
-          17.0,
+          40.0,
           10.0,
-          -320
+          490.0
         ],
         "enableOutdoorShadow": true,
         "overrideFrustumBoundsOnActivate": true,
@@ -157,33 +157,33 @@
       "name": "Act4Camera",
       "fields": {
         "yawDegrees": -90,
-        "pitchDegrees": -1.0,
+        "pitchDegrees": -1,
         "fovDegrees": 42,
         "position": [
-          30,
+          50,
           4,
-          -789
+          483
         ],
         "activateOnMessage": "CharacterSelect:SelectAct:Act4",
         "frustumBoundsMin": [
-          -100.0,
-          0.0,
-          -700.0
+          -300.0,
+          -2.0,
+          430.0
         ],
         "frustumBoundsMax": [
           60.0,
-          50.0,
-          -850.0
+          60.0,
+          550.0
         ],
         "playerBoundsMin": [
+          30.0,
           0.0,
-          0.0,
-          -780.0
+          475.0
         ],
         "playerBoundsMax": [
-          30.0,
-          15.0,
-          -800.0
+          40.0,
+          10.0,
+          490.0
         ],
         "enableOutdoorShadow": true,
         "overrideFrustumBoundsOnActivate": true,
@@ -196,33 +196,33 @@
       "name": "Act5Camera",
       "fields": {
         "yawDegrees": -90,
-        "pitchDegrees": -1.0,
+        "pitchDegrees": -1,
         "fovDegrees": 42,
         "position": [
-          34,
+          50,
           4,
-          -1258.5
+          483
         ],
         "activateOnMessage": "CharacterSelect:SelectAct:Act5",
         "frustumBoundsMin": [
-          -60.0,
-          -15.0,
-          -1200.0
+          -300.0,
+          -2.0,
+          430.0
         ],
         "frustumBoundsMax": [
-          30.0,
-          30.0,
-          -1280.0
+          60.0,
+          60.0,
+          550.0
         ],
         "playerBoundsMin": [
-          10.0,
-          -2.0,
-          -1250.0
+          30.0,
+          0.0,
+          475.0
         ],
         "playerBoundsMax": [
-          30.0,
+          40.0,
           10.0,
-          -1270.0
+          490.0
         ],
         "enableOutdoorShadow": true,
         "overrideFrustumBoundsOnActivate": true,
@@ -341,9 +341,9 @@
       "name": "Act2Player",
       "fields": {
         "position": [
-          66,
+          36,
           0.5,
-          110.0
+          483.0
         ],
         "yawDegrees": 75,
         "activateOnMessage": "CharacterSelect:SelectAct:Act2"
@@ -354,9 +354,9 @@
       "name": "Act3Player",
       "fields": {
         "position": [
-          9,
+          36,
           0.5,
-          -313.5
+          483.0
         ],
         "yawDegrees": 75,
         "activateOnMessage": "CharacterSelect:SelectAct:Act3"
@@ -367,9 +367,9 @@
       "name": "Act4Player",
       "fields": {
         "position": [
-          16,
+          36,
           0.5,
-          -789
+          483.0
         ],
         "yawDegrees": 75,
         "activateOnMessage": "CharacterSelect:SelectAct:Act4"
@@ -380,9 +380,9 @@
       "name": "Act5Player",
       "fields": {
         "position": [
-          20.0,
+          36,
           0.5,
-          -1258.5
+          483.0
         ],
         "yawDegrees": 75,
         "activateOnMessage": "CharacterSelect:SelectAct:Act5"
@@ -774,6 +774,91 @@
           ]
         }
       ]
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PXMoonVeil",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "rect": {
+          "x": -1260,
+          "y": 152,
+          "scale": 5
+        },
+        "filename": "px_cathedral/veil",
+        "fps": 8
+      }
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PXHighWisps",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "rect": {
+          "x": -147,
+          "y": -42,
+          "scale": 5
+        },
+        "filename": "px_cathedral/veil",
+        "fps": 6
+      }
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PXBelfry",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "rect": {
+          "x": -393,
+          "y": 249,
+          "scale": 1.27
+        },
+        "filename": "px_cathedral/bell",
+        "fps": 20
+      }
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PXThresholdGlow",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "rect": {
+          "x": -954,
+          "y": 918,
+          "scale": 1.5
+        },
+        "filename": "px_cathedral/threshold",
+        "fps": 14
+      }
+    },
+    {
+      "type": "AnimatedImageWidget",
+      "name": "PXWestGlow",
+      "fields": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "rect": {
+          "x": -669,
+          "y": 849,
+          "scale": 1.5
+        },
+        "filename": "px_cathedral/west",
+        "fps": 14
+      }
     }
   ]
 }
