@@ -1,0 +1,376 @@
+# My Reimagined ca42c8a4, local character assets recorded under BRODIABLO/Diablo#194.
+# The matching Necromancer bank is already covered by necromancer-head-run.toml (#1272).
+# Use pd2rX actors, armor and skill timelines. The heads occupy the existing five detail levels.
+# For all four classes, layer 32 keeps the original bare geometry. Previously collapsed
+# slots carry fitted heads for layers 64 and 128. Druid circlets and Ondal's still select 32.
+# Paladin face color and normals keep the eight MR BC3 levels. The 4x4, 2x2 and 1x1 levels
+# complete the 3.4 chains. The face color uses the native sRGB format.
+
+[[change]]
+id = "mr-amazon-motion"
+kind = "file"
+file = "files/data/hd/character/player/amazon/animation/combined.animations"
+contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run', 'bow_attack1', '1ht_neutral']
+why = "Keep the MR stride and carry. Match the run starts, bow draw and recovery to the ready poses and align javelin foot targets."
+verify = "Run with a bow and javelin, stop and check the ready stance. Switch to walking in town."
+
+[[change]]
+id = "mr-amazon-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/amazon/head_lod0.model"
+why = "Keep the bare MR Amazon ponytail and fit the hair and head under helmets at detail level 0."
+verify = "Check the Amazon with a circlet, mask and great helm. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-amazon-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/amazon/head_lod1.model"
+why = "Keep the bare MR Amazon ponytail and fit the hair and head under helmets at detail level 1."
+verify = "Check the Amazon with a circlet, mask and great helm. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-amazon-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/amazon/head_lod2.model"
+why = "Keep the bare MR Amazon ponytail and fit the hair and head under helmets at detail level 2."
+verify = "Check the Amazon with a circlet, mask and great helm. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-amazon-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/amazon/head_lod3.model"
+why = "Keep the bare MR Amazon ponytail and fit the hair and head under helmets at detail level 3."
+verify = "Check the Amazon with a circlet, mask and great helm. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-amazon-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/amazon/head_lod4.model"
+why = "Keep the bare MR Amazon ponytail and fit the hair and head under helmets at detail level 4."
+verify = "Check the Amazon with a circlet, mask and great helm. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-amazon-ponytail-alb"
+kind = "file"
+file = "files/data/hd/character/player/amazon/textures/amazon_hair_alb.texture"
+why = "Match the MR Amazon ponytail with its color."
+verify = "Check the Amazon ponytail at selection and in town under changing light."
+
+[[change]]
+id = "mr-amazon-face-alb"
+kind = "file"
+file = "files/data/hd/character/player/amazon/textures/amazon_head_alb.texture"
+why = "Match the MR Amazon face with its color."
+verify = "Check the Amazon face at selection and in town under changing light."
+
+[[change]]
+id = "mr-amazon-face-nrm"
+kind = "file"
+file = "files/data/hd/character/player/amazon/textures/amazon_head_nrm.texture"
+why = "Match the MR Amazon face with its surface normals."
+verify = "Check the Amazon face at selection and in town under changing light."
+
+[[change]]
+id = "mr-amazon-face-orm"
+kind = "file"
+file = "files/data/hd/character/player/amazon/textures/amazon_head_orm.texture"
+why = "Match the MR Amazon face with its occlusion, roughness and metalness."
+verify = "Check the Amazon face at selection and in town under changing light."
+
+[[change]]
+id = "mr-assassin-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/assassin/head_lod0.model"
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 0."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-assassin-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/assassin/head_lod1.model"
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 1."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-assassin-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/assassin/head_lod2.model"
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 2."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-assassin-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/assassin/head_lod3.model"
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 3."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-assassin-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/assassin/head_lod4.model"
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 4."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-assassin-face-alb"
+kind = "file"
+file = "files/data/hd/character/player/assassin/textures/Assassin_Face_alb.texture"
+why = "Match the MR Assassin face with its color."
+verify = "Check the Assassin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-assassin-face-nrm"
+kind = "file"
+file = "files/data/hd/character/player/assassin/textures/Assassin_Face_nrm.texture"
+why = "Match the MR Assassin face with its surface normals."
+verify = "Check the Assassin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-assassin-face-orm"
+kind = "file"
+file = "files/data/hd/character/player/assassin/textures/Assassin_Face_orm.texture"
+why = "Match the MR Assassin face with its occlusion, roughness and metalness."
+verify = "Check the Assassin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-druid-motion"
+kind = "file"
+file = "files/data/hd/character/player/druid/animation/combined.animations"
+contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run']
+why = "Use the MR athletic run with the corrected belt motion."
+verify = "Run in human form and check the belt and feet, then switch to walking and shapeshift."
+
+[[change]]
+id = "mr-druid-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/druid/head_lod0.model"
+why = "Keep the bare MR Druid hair and beard and tuck them under helmets at detail level 0."
+verify = "Check the Druid with a skull cap, great helm and spirit mask. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-druid-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/druid/head_lod1.model"
+why = "Keep the bare MR Druid hair and beard and tuck them under helmets at detail level 1."
+verify = "Check the Druid with a skull cap, great helm and spirit mask. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-druid-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/druid/head_lod2.model"
+why = "Keep the bare MR Druid hair and beard and tuck them under helmets at detail level 2."
+verify = "Check the Druid with a skull cap, great helm and spirit mask. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-druid-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/druid/head_lod3.model"
+why = "Keep the bare MR Druid hair and beard and tuck them under helmets at detail level 3."
+verify = "Check the Druid with a skull cap, great helm and spirit mask. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-druid-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/druid/head_lod4.model"
+why = "Keep the bare MR Druid hair and beard and tuck them under helmets at detail level 4."
+verify = "Check the Druid with a skull cap, great helm and spirit mask. Run, zoom out and remove the helmet to check the bare head."
+
+[[change]]
+id = "mr-druid-face-sss"
+kind = "file"
+file = "files/data/hd/character/player/druid/textures/Face_SSS.texture"
+why = "Match the MR Druid face with its subsurface scattering."
+verify = "Check the Druid face at selection and in town under changing light."
+
+[[change]]
+id = "mr-druid-face-alb"
+kind = "file"
+file = "files/data/hd/character/player/druid/textures/Face_alb.texture"
+why = "Match the MR Druid face with its color."
+verify = "Check the Druid face at selection and in town under changing light."
+
+[[change]]
+id = "mr-druid-face-nrm"
+kind = "file"
+file = "files/data/hd/character/player/druid/textures/Face_nrm.texture"
+why = "Match the MR Druid face with its surface normals."
+verify = "Check the Druid face at selection and in town under changing light."
+
+[[change]]
+id = "mr-druid-face-orm"
+kind = "file"
+file = "files/data/hd/character/player/druid/textures/Face_orm.texture"
+why = "Match the MR Druid face with its occlusion, roughness and metalness."
+verify = "Check the Druid face at selection and in town under changing light."
+
+[[change]]
+id = "mr-paladin-motion"
+kind = "file"
+file = "files/data/hd/character/player/paladin/animation/combined.animations"
+contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run']
+why = "Use the MR run, shield carry, Charge and Smite motions."
+verify = "Run and stop with a shield, then use Charge and Smite and check the return to idle."
+
+[[change]]
+id = "mr-paladin-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/paladin/head_lod0.model"
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 0."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-paladin-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/paladin/head_lod1.model"
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 1."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-paladin-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/paladin/head_lod2.model"
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 2."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-paladin-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/paladin/head_lod3.model"
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 3."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-paladin-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/paladin/head_lod4.model"
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 4."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
+
+[[change]]
+id = "mr-paladin-face-sss"
+kind = "file"
+file = "files/data/hd/character/player/paladin/textures/paladin_face_SSS.texture"
+why = "Match the MR Paladin face with its subsurface scattering."
+verify = "Check the Paladin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-paladin-face-alb"
+kind = "file"
+file = "files/data/hd/character/player/paladin/textures/paladin_face_alb.texture"
+why = "Match the MR Paladin face with its color."
+verify = "Check the Paladin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-paladin-face-nrm"
+kind = "file"
+file = "files/data/hd/character/player/paladin/textures/paladin_face_nrm.texture"
+why = "Match the MR Paladin face with its surface normals."
+verify = "Check the Paladin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-paladin-face-orm"
+kind = "file"
+file = "files/data/hd/character/player/paladin/textures/paladin_face_orm.texture"
+why = "Match the MR Paladin face with its occlusion, roughness and metalness."
+verify = "Check the Paladin face at selection and in town under changing light."
+
+[[change]]
+id = "mr-head-textures"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = [
+    'data/hd/character/player/amazon/textures/Amazon_Hair_ALB.texture',
+    'data/hd/character/player/amazon/textures/amazon_head_alb.texture',
+    'data/hd/character/player/amazon/textures/amazon_head_nrm.texture',
+    'data/hd/character/player/amazon/textures/amazon_head_orm.texture',
+    'data/hd/character/player/assassin/textures/Assassin_Face_alb.texture',
+    'data/hd/character/player/assassin/textures/Assassin_Face_nrm.texture',
+    'data/hd/character/player/assassin/textures/Assassin_Face_orm.texture',
+    'data/hd/character/player/druid/textures/Face_SSS.texture',
+    'data/hd/character/player/druid/textures/Face_alb.texture',
+    'data/hd/character/player/druid/textures/Face_nrm.texture',
+    'data/hd/character/player/druid/textures/Face_orm.texture',
+    'data/hd/character/player/paladin/textures/paladin_face_SSS.texture',
+    'data/hd/character/player/paladin/textures/paladin_face_alb.texture',
+    'data/hd/character/player/paladin/textures/paladin_face_nrm.texture',
+    'data/hd/character/player/paladin/textures/paladin_face_orm.texture',
+]
+why = "Match the four heads to their actual thumbnail data, including the 4096-pixel Druid face."
+verify = "Check the faces and hair for color or detail changes as textures load at character selection."
+
+[[change]]
+id = "mr-head-helmet-layers"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Match all four head bounds, layer masks and bone counts to the equipped and bare meshes at all five levels."
+verify = "Run test_mr_helmet_fit.py and check all four heads through an equip and unequip cycle at different zoom levels."
+
+# D2R 3.4.95032 with eight crossfadeSeconds overrides. Keep Run_Start -> Run at zero
+# because the end pose already matches the first stride. Rebase on new game graphs.
+[[change]]
+id = "mr-paladin-run-blends"
+kind = "file"
+file = "files/data/hd/character/player/paladin/paladin_state_machine.json"
+contains = ['"crossfadeSeconds":0.14,"to":33', '"crossfadeSeconds":0.255,"to":33', '"crossfadeSeconds":0.225,"to":3', '"crossfadeSeconds":0.24,"to":34', '"crossfadeSeconds":0.24,"to":35']
+why = "Ease the Paladin into the MR stride and back to idle in town and in the field without changing the run cycle."
+verify = "Check short taps, long runs and stops on either foot in town and outside. Compare boot contact and shield movement."
+
+
+# The graph shares Attack1 across equipment. Only the bow shot clip changes.
+[[change]]
+id = "mr-amazon-transitions"
+kind = "file"
+file = "files/data/hd/character/player/amazon/amazon_state_machine.json"
+contains = ['"crossfadeSeconds":0.15,"to":37', '"crossfadeSeconds":0.15,"to":38', '"crossfadeSeconds":0.067,"to":7', '"crossfadeSeconds":0.26,"to":36']
+why = "Ease the Amazon into and out of the custom stride and smooth moving attacks without changing skill modes or timelines."
+verify = "Run test_amazon_transitions.py. Check town and field stops, javelin stance, running shots, Strafe and melee at high attack speed."
+
+[[change]]
+id = "mr-player-sequence-coverage"
+kind = "file"
+file = "tools/tests/test_sequence_states_hd.py"
+contains = ['self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon", "druid"})']
+why = "The Paladin, Amazon and Druid ship state machines. Require sequence coverage for Charge, Jab and Arctic Blast alongside the existing classes."
+verify = "Run python -m unittest tools.tests.test_sequence_states_hd.SequenceStates.test_every_player_sq_skill_has_a_state."
+
+# D2R 3.4.95032. Both zones share Run_Stop, which ends close to the field idle.
+[[change]]
+id = "mr-druid-run-blends"
+kind = "file"
+file = "files/data/hd/character/player/druid/druid_state_machine.json"
+contains = ['"crossfadeSeconds":0.225,"to":28', '"crossfadeSeconds":0.24,"to":28', '"crossfadeSeconds":0.13,"to":29', '"crossfadeSeconds":0.15,"to":1', '"crossfadeSeconds":0.24,"to":5', '"crossfadeSeconds":0.225,"to":3']
+why = "Ease the human Druid into and out of his MR stride without changing the run cycle or the corrected belt motion."
+verify = "Run test_druid_transitions.py and compare short and sustained runs in town and outside. Check both stop phases and the return to idle."
+
+[[change]]
+id = "mr-assassin-circlet"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/circlet.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the circlet so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-coronet"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/coronet.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the coronet so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-diadem"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/diadem.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the diadem so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-tiara"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/tiara.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the tiara so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."

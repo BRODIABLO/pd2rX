@@ -1,0 +1,62 @@
+"""Guard the Amazon overrides and every unrelated D2R 3.4.95032 state and binding."""
+from pathlib import Path
+import hashlib
+import json
+import unittest
+
+
+ASSETS = Path(__file__).resolve().parents[2] / "files/data/hd/character/player/amazon"
+STOCK = "a0e3dbfa44ba081039a274a85f390b8fecb0bc15d20ad4ff07cd361640d6c3ea"
+BLENDS = {
+    ("Neutral", "Run"): (0.2, 0.23),
+    ("TownNeutral", "Run"): (0.2, 0.23),
+    ("Run", "Neutral"): (0.2, 0.23),
+    ("Run", "TownNeutral"): (0.2, 0.23),
+    ("Run", "Stop_Run"): (0.05, 0.15),
+    ("Run", "Stop_Run_Town"): (0.05, 0.15),
+    ("Stop_Run", "Neutral"): (0.05, 0.15),
+    ("Stop_Run_Town", "TownNeutral"): (0.01, 0.1),
+    ("Stop_Run_Town", "Run"): (0.01, 0.2),
+    ("Run", "Walk"): (0.2, 0.23),
+    ("Run", "TownWalk"): (0.2, 0.23),
+    ("Walk", "Run"): (0.2, 0.23),
+    ("TownWalk", "Run"): (0.2, 0.23),
+    ("Run", "Attack1"): (0.0, 0.067),
+    ("Walk", "Attack1"): (0.0, 0.067),
+    ("TownNeutral", "Start_Run"): (0.2, 0.26),
+    ("Attack1", "Run"): (0.1, 0.15),
+}
+
+
+class AmazonTransitions(unittest.TestCase):
+    def test_only_expected_fades_change(self):
+        raw = (ASSETS / "amazon_state_machine.json").read_bytes()
+        graph = json.loads(raw)
+        states = {s["stateId"]: s["_name"] for s in graph["states"]}
+        remaining = BLENDS.copy()
+        for group in graph["transitions"]:
+            for item in group["settings"]:
+                pair = states[group["from"]], states[item["to"]]
+                if pair not in remaining:
+                    continue
+                old, new = remaining.pop(pair)
+                self.assertEqual(item["crossfadeSeconds"], new, pair)
+                encoded = json.dumps(item, separators=(",", ":")).encode()
+                self.assertEqual(raw.count(encoded), 1, pair)
+                original = dict(item, crossfadeSeconds=old)
+                raw = raw.replace(encoded, json.dumps(original, separators=(",", ":")).encode())
+        self.assertFalse(remaining)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), STOCK)
+
+    def test_bow_binding_and_corrected_bank(self):
+        graph = json.loads((ASSETS / "amazon_state_machine.json").read_bytes())
+        states = {s["_name"]: s for s in graph["states"]}
+        for name in ("Attack1", "Attack2", "Strafe_FirstAttack", "Strafe_FollowUpAttack"):
+            self.assertEqual(states[name]["animationBindings"]["bow"], ["bow_attack1"])
+        # The native readback and Blender measurements apply to this exact bank.
+        digest = hashlib.sha256((ASSETS / "animation/combined.animations").read_bytes()).hexdigest()
+        self.assertEqual(digest, "2afa83b1c1e0c8ab45c1e590085d5e0771604bbcee4ff80412f0fec295aee1b1")
+
+
+if __name__ == "__main__":
+    unittest.main()
