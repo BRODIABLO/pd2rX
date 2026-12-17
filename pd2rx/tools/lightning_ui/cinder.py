@@ -13,6 +13,8 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
+from masters import source
+
 PREFIX = "pd2rX.mpq/data/hd/global/ui/"
 ALTAR = "panel/pd2r/altar_bg"
 SIDES = ("left", "top", "right", "bottom")
@@ -135,7 +137,7 @@ def bake(raw, job, folder, kit, stone):
     return validate(raw, b, allowed, ink)
 
 
-def compose(root, merged, output):
+def compose(root, merged, output, *, standard=False):
     folder = root / "pd2rx/lightning-ui/cinder"
     spec = json.loads((folder / "frames.json").read_bytes())
     ui = root / "files/data/hd/global/ui"
@@ -144,6 +146,11 @@ def compose(root, merged, output):
     jobs = spec["panels"]
     if len(jobs) != spec["pairs"]*2:
         raise ValueError("Incomplete exterior set")
+    if standard:
+        optional = json.loads((folder.parent / "thin.json").read_bytes())["inputs"]
+        jobs = {k: j for k, j in jobs.items() if PREFIX + k not in optional}
+        if len(jobs) != 108:
+            raise ValueError("Expected 108 standard Bronze frames")
     if output is not None:
         output.mkdir(parents=True, exist_ok=False)
     for key, job in jobs.items():
@@ -153,8 +160,8 @@ def compose(root, merged, output):
             raise ValueError(key)
         dest = PREFIX + key
         if merged is None:
-            path = thin / key if (thin / key).is_file() else ui / key
-        elif key in (ALTAR+".sprite", ALTAR+".lowend.sprite"):
+            path = thin / key if (thin / key).is_file() else source(root, ui.relative_to(root) / key)
+        elif not standard and key in (ALTAR+".sprite", ALTAR+".lowend.sprite"):
             path = ui / key
         else:
             path, expected = merged[dest]

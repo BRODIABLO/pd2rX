@@ -1,5 +1,7 @@
 """Offline invariants for the last Lightning UI composition layer."""
 import json
+import tempfile
+import shutil
 from pathlib import Path
 import sys
 import unittest
@@ -24,7 +26,7 @@ class ExteriorFrames(unittest.TestCase):
     def render(self, key):
         job = self.jobs[key]
         path = self.thin / key
-        before = (path if path.is_file() else self.ui / key).read_bytes()
+        before = (path if path.is_file() else c.source(ROOT, Path("files/data/hd/global/ui") / key)).read_bytes()
         after, count = c.bake(before, job, self.folder, self.kit, self.stone)
         self.assertEqual((c.digest(after), count), (job["after"], job["changed"]), key)
         self.assertEqual(before[:40], after[:40])
@@ -65,6 +67,43 @@ class ExteriorFrames(unittest.TestCase):
             self.assertTrue(np.array_equal(b[:depth], art[:depth]))
             raw = c.pixels((self.ui / key).read_bytes())
             self.assertTrue(np.array_equal(b[32:-32, 32:-32], raw[32:-32, 32:-32]))
+
+    def test_release_outputs(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf8")
+        step = "py -3 pd2rx/tools/lightning_ui/release.py"
+        self.assertIn(step, workflow.split("modkit build .")[1].split("- name: Package")[0])
+        import release
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            for key in self.jobs:
+                if (self.ui / key).is_file():
+                    dst = data / "hd/global/ui" / key
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(self.ui / key, dst)
+            for rel, entry in release.overrides(ROOT).items():
+                if entry["before"]:
+                    dst = data / rel
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / "files/data" / rel, dst)
+            release.stage(ROOT, data)
+            output = data / "hd/global/ui"
+            delivered = {k for k in self.jobs if (output / k).is_file()}
+            self.assertEqual(len(delivered), 108)
+            for key in delivered:
+                self.assertEqual(c.digest((output / key).read_bytes()), self.jobs[key]["after"], key)
+            from verify_options import jsonc, widgets
+            pause = jsonc(data / "global/ui/layouts/pauselayoutgardenhd.json")
+            self.assertEqual(pause["name"], "PauseLayoutGarden")
+            buttons = [w for w in widgets(pause) if w.get("type") == "ButtonWidget"]
+            for name, message in (("LootFilter", "PausePanelMessage:OpenLootFilter"),
+                                  ("Chronicle", "PanelManager:OpenPanel:ChroniclePanel"),
+                                  ("RecreateGame", "PausePanelMessage:RecreateGame")):
+                routed = [w["name"] for w in buttons if w["fields"].get("onClickMessage") == message]
+                self.assertEqual(routed, [name])
+                self.assertEqual(sum(w["name"] == name for w in buttons), 1)
+            (output / "pd2rx_hire_c/desktop_background.sprite").write_bytes(b"drift")
+            with self.assertRaisesRegex(ValueError, "desktop_background"):
+                release.verify(ROOT, data)
 
     def test_perimeters_and_scopes(self):
         self.assertEqual(len(self.jobs), 128)

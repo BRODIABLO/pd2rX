@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from masters import source as master_source
 import re
 import struct
 
@@ -50,7 +51,8 @@ def signature(path):
 
 def verify(root, fallback=None, *, helper=None):
     def path(p):
-        return fallback/p if fallback and not (root/p).exists() else root/p
+        current = master_source(root, p)
+        return fallback/p if fallback and not current.exists() else current
 
     def art(key, ext):
         return path(UI/(key+ext))

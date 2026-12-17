@@ -4,6 +4,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+from masters import source as master_source
 import struct
 
 from verify_options import jsonc, widgets
@@ -120,7 +121,8 @@ def check_layouts(path, report):
 
 def verify(root, fallback=None):
     def path(p):
-        return fallback/p if fallback and not (root/p).exists() else root/p
+        current = master_source(root, p)
+        return fallback/p if fallback and not current.exists() else current
 
     report = json.loads((root/RECEIPT).read_bytes())
     baseline = path(PREVIOUS).read_bytes()

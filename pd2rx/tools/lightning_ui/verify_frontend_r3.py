@@ -2,6 +2,7 @@
 from pathlib import Path
 import struct
 
+from masters import source
 from verify_options import jsonc, widgets
 
 UI = Path("files/data/hd/global/ui")
@@ -56,9 +57,9 @@ def verify(root):
         with (root/UI/(focus["focusIndicatorFilename"]+ext)).open("rb") as file:
             assert struct.unpack_from("<HII",file.read(40),6)==dimensions
     for name in ("mainmenubuttonribbonhd","pauselayouthd","pauselayoutgardenhd"):
-        raw = (layout/(name+".json")).read_text(encoding="utf8")
+        raw = (source(root, LAY/(name+".json"))).read_text(encoding="utf8")
         assert all(forbidden not in raw for forbidden in ("Logo_BottomFlame","PXFooterFlame","BottomFlames"))
-        doc = jsonc(layout/(name+".json"))
+        doc = jsonc(source(root, LAY/(name+".json")))
         mark, logo, glow, legend = [fields(doc,key) for key in ("ProjectWordmark","Logo","FullGlow","ResurrectedText")]
         assert logo["filename"]=="LogoAnimation/LogoAnimation" and glow["filename"]=="LogoAnimation/FullGlow_PC"
         assert legend["filename"]=="LogoAnimation/ResurrectedText"

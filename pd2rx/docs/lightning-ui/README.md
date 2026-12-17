@@ -49,7 +49,7 @@ Options use dedicated local aliases derived from current native settings, video,
 
 ## Engraved Bronze exterior frames
 
-The [frame pass](../../tools/lightning_ui/cinder.py) runs after resolving the active Lightning and Thin layers. It leaves the source artwork and its historical receipts intact. The source check renders and verifies the 64 HD/low-end pairs in memory. With `--candidate-output`, keep the sibling `<list>.frames/` directory with the candidate. The ordinary files-only installer has no Lightning composition step.
+The [frame pass](../../tools/lightning_ui/cinder.py) runs after resolving the active Lightning and Thin layers. It leaves the source artwork and its historical receipts intact. The source check renders and verifies the 64 HD/low-end pairs in memory. With `--candidate-output`, keep the sibling `<list>.frames/` directory with the candidate. The release workflow applies Bronze to the built player data before packaging. A raw copy of files/data does not include this step.
 
 The [job ledger](../../lightning-ui/cinder/frames.json) pins the Engraved Bronze package, 126 supplied PNGs, local source digests, perimeter masks and outputs. The Sacrifice Altar reuses the matching skill panel frame in both resolutions. The generic panel and legacy controller settings field have no confirmed exterior consumer and are excluded. All changes live in the final composition layer under pd2rx. No upstream file is replaced.
 
@@ -59,7 +59,7 @@ The current Pyre build maps Ctrl plus wheel up to the next public Shared page. C
 
 ## Optional Thin build
 
-Run `python -B pd2rx/docs/lightning-ui/verify_corrections.py` from this checkout for source and art verification without compiled plugins. Use Python 3.13 with Pillow and NumPy. The standard installer is unchanged. The optional Thin composition replaces the two standalone banks and pins 3,126 Thin sprites, 162 other runtime files, six plugins and the [89 generated Cosmetics assets](cosmetics-sha256.json). The [runtime manifest](../../lightning-ui/runtime/manifest.json) checks all six DLLs. The current Shared changes have offline qualification only.
+Run `python -B pd2rx/docs/lightning-ui/verify_corrections.py` from this checkout for source and art verification without compiled plugins. Use Python 3.13 with Pillow and NumPy. The standard release runs independently of Thin and its six plugin inputs. The optional Thin composition replaces the two standalone banks and pins 3,126 Thin sprites, 162 other runtime files, six plugins and the [89 generated Cosmetics assets](cosmetics-sha256.json). The [runtime manifest](../../lightning-ui/runtime/manifest.json) checks all six DLLs. The current Shared changes have offline qualification only.
 
 ### Reproduce the reviewed candidate with the local input archive
 
@@ -108,6 +108,22 @@ python -B pd2rx/docs/lightning-ui/verify_corrections.py --plugins "$out/plugins"
 
 CMake fetches the two SHA-256 pinned archives in Core's CMakeLists.txt. For offline use add `--archives <directory>` to build_candidate.py and supply those exact archives as `stormlib.zip` and `sqlite.zip`. A different compiler can change a DLL hash. Investigate any mismatch before qualifying new receipts. The build runs both Shared tests and never installs or starts a runtime.
 
-### Panel rebuild
+### Standard release and upstream panel rebuilds
 
-Set `PD2_PANEL_DATA` to extracted stock D2R data and run `python -B -m unittest discover -s tools/tests -p test_panels.py` with the pinned toolkit. The full rebuild compares three altar outputs, the cube and four controller panels in a temporary directory. Without stock inputs the rebuild case skips. The other checks still verify the master receipts and reject altered stock output.
+Keep upstream tools, their tests, the stock Cube and four controller inventory sprites unchanged.
+The desktop Garden pause override and five authored sprites live in [masters](../../lightning-ui/masters).
+The [manifest](../../lightning-ui/masters.json) pins both sides of each substitution. No master goes into files/data.
+
+Run the normal release preparation steps, including Cosmetics, then run these commands from the checkout.
+
+```powershell
+python -B -m modkit build .
+python -B tools/mirror_base_bank.py
+python -B pd2rx/tools/lightning_ui/release.py
+```
+
+The last command requires a fresh out/data. It checks the six inputs, prepares the replacements, then verifies
+108 standard Bronze sprites and five other overrides in the tree read by the packager. The Cube receives its
+master before Bronze. Rebuild out/data before retrying a failed release. The optional candidate path checks
+all 128 framed sprites, including the 20 Thin-only sprites. Run the regression checks with
+`python -B -m unittest discover -s pd2rx/tests -p test_cinder_exteriors.py`.

@@ -1,5 +1,15 @@
 # Controller controls
 
+## Lightning UI
+
+The controller inventory, stash, vendor, mercenary equipment and hiring panels use the controller layouts.
+Engraved Bronze changes their outside frames. The focus indicator and the hiring list remain separate from the frame.
+Keep the native selection, scrolling and back controls. No new binding is required.
+
+The fullscreen review covered the visual candidate. Offline checks cover both texture qualities and frame joins.
+Controller focus at both ends of the hiring list, scrolling, equipment swaps and stash tab navigation still need
+an in-game check with a controller.
+
 Every controller control the mod ships: D2R's own binds and ours. pd2rX no longer ships the Controller QOL Updates companion (#1160), so D2R's native binds apply wherever a row is missing.
 Status is from the [controller audit](research/controller/controller-audit.md) and the merged controller PRs.
 "Untested" means no in-game check yet. Parent issue: [#340](https://github.com/synpoox/pd2-resurrected/issues/340).

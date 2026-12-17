@@ -15,6 +15,7 @@ R6 = DOCS / "pass6"
 PASS = DOCS / "pass3"
 PREVIOUS = DOCS / "pass2"
 sys.path.insert(0, str(ROOT / "pd2rx/tools/lightning_ui"))
+from masters import source as master_source  # noqa: E402
 from panel_trim import apply_trim  # noqa: E402
 from cinder import compose as compose_cinder  # noqa: E402
 from verify_frontend_r3 import verify as frontend  # noqa: E402
@@ -263,7 +264,7 @@ def verify_sources():
     for name, expected in final.items():
         assert name.startswith(("files/data/hd/global/ui/", "files/data/global/ui/layouts/",
                                 "companions/manifest.json", "pd2rx/companions/")), name
-        file = ROOT/name
+        file = master_source(ROOT, name)
         assert digest(file) == expected, name
         if name.endswith(".sprite"):
             twin = name.replace(".lowend.sprite",".sprite") if ".lowend." in name else name[:-7]+".lowend.sprite"
@@ -280,7 +281,7 @@ def verify_sources():
             assert file.stat().st_size >= 40+4*w*h and fmt in (0,4), name
     for path in groups["C03"]:
         if "ribbon" in path or "pauselayout" in path:
-            raw = (ROOT/path).read_text(encoding="utf8")
+            raw = master_source(ROOT, path).read_text(encoding="utf8")
             assert "ProjectWordmark" in raw
             assert not re.search("Logo_BottomFlame|BottomFlames|PXFooterFlame",raw)
     assert all(k not in changed for k in groups["C04"])
@@ -331,7 +332,7 @@ def combined(root, diablo, final, plugins, before=None, frames=None):
             used.add(dest)
             continue
         assert dest not in merged, dest
-        merged[dest] = (root/name,expected)
+        merged[dest] = (master_source(root, name), expected)
     assert used == banks
     assert len([key for key in merged if key.endswith(".dll")]) == 6
     assert merged["d2rloader/plugins/" + EXIT][0].is_file()

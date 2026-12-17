@@ -1,0 +1,26 @@
+{
+  "global/ui/layouts/pauselayoutgardenhd.json": {
+    "after": "18dba4382d42ca4f8a54dd5961b9f1964ad28b35eabc1e4fc18f8c14bf5a9537",
+    "before": null
+  },
+  "hd/global/ui/controller/panel/pd2r/inventorybg.lowend.sprite": {
+    "after": "4d7d19b077658e21022eead0b0a3849d78bde5b9707ef3f90242a173a4610cb5",
+    "before": "25a69daad7ce3e5b9a548c66d02d02da673694e212123d64c0b81a45408f131e"
+  },
+  "hd/global/ui/controller/panel/pd2r/inventorybg.sprite": {
+    "after": "a8096bfbc884f57205d0e1f4f2da0ab1a2dd273d2816839c38db51b167c24ccc",
+    "before": "37ec83de3e8bafaad2666154bb785eff5b0641d035da7a9cd1f18b2d17094f76"
+  },
+  "hd/global/ui/controller/panel/pd2r/inventorybg_classic.lowend.sprite": {
+    "after": "9c21ce7b1ef62d003b5720e243d59271ffbdc6f6b335caa2bed0c15b37c9203d",
+    "before": "1fc5c9c2b5dcd96582e755709c0c909cb1aff651430ee1d6d11f3e018ba62446"
+  },
+  "hd/global/ui/controller/panel/pd2r/inventorybg_classic.sprite": {
+    "after": "501a8a06d0079b357f42027642e30d550f967c90b82a8a1572ecb3be478459e6",
+    "before": "440ec15eef01ba48317473304193a5ffd2ef52f79dc48241f5bd0095e20bf336"
+  },
+  "hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite": {
+    "after": "ee207a774016823856ba374264370b4fe3fc27db39e4a821b5a97c5569453378",
+    "before": "51de63a17aeffe4ba42e0a4fd9fc8976e6a5ff28fbe69ceaad15e2cf964aafb5"
+  }
+}

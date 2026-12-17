@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import struct
 
+from masters import source
 from verify_options import UI, LAY, EXT, jsonc, signature
 
 
@@ -199,7 +200,7 @@ def verify(root, before=None):
             check_tabs(root/UI/(alias+ext), pad, scale)
             for classic, background in enumerate((live["background"]["fields"], inherited["background"])):
                 relative = UI / (background["filename"].lower().replace("\\", "/")+ext)
-                check_background(root/relative, before/relative if before else None,
+                check_background(source(root, relative), before/relative if before else None,
                                  pad, classic, scale, center, bottom)
     return "Inventory: 4 inherited layout variants, 8 backgrounds, both Gothic tints and 4 jewel-free two-state sheets passed."
 

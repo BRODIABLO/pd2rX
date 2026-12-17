@@ -1,12 +1,10 @@
 import inspect
-import os
-import json
 import struct
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_panels as P  # noqa: E402
@@ -15,9 +13,8 @@ from data_tables import need, rows  # noqa: E402
 from reference_data import digest, json_digest, load, python_digest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-ALTAR_INPUTS = (P.CUBE_OUT, *P.SD_INPUTS)
-STOCK_INPUTS = (P.CUBE, "hd/global/ui/panel/inventory/classic_background.sprite", "global/palette/act1/pal.dat",
-                *(f"{P.CONTROLLER_INV}/{name}" for name in P.CONTROLLER_INV_ART))
+ALTAR_INPUTS = ("files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
+                "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
 
 
 def generator_digest():
@@ -27,16 +24,25 @@ def generator_digest():
 
 
 def reference(stock):
-    for path in STOCK_INPUTS:
+    paths = ["hd/global/ui/panel/inventory/classic_background.sprite", "global/palette/act1/pal.dat",
+             *(f"{P.CONTROLLER_INV}/{name}" for name in P.CONTROLLER_INV_ART)]
+    for path in paths:
         stock.path("data/" + path)
     with tempfile.TemporaryDirectory() as temporary:
         target = Path(temporary)
-        P.build_stock(target, stock.root / "data")
+        for rel in ALTAR_INPUTS:
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / rel, target / rel)
+        for rel in (P.HD_ALTAR, P.SD_ALTAR, P.CONTROLLER_INV_OUT):
+            (target / rel).parent.mkdir(parents=True, exist_ok=True)
+        P.build_altar(target, stock.root / "data")
+        P.build_controller_inventory(target, stock.root / "data")
+        controller = [f"{P.CONTROLLER_INV_OUT}/{name}" for name in P.CONTROLLER_INV_ART]
         return {
             "generator": generator_digest(),
-            "altar_inputs": {p: digest((target / p).read_bytes()) for p in ALTAR_INPUTS},
-            "altar": {p: digest((target / p).read_bytes()) for p in P.ALTARS},
-            "controller": {p: digest((target / p).read_bytes()) for p in P.CONTROLLER},
+            "altar_inputs": {p: digest((ROOT / p).read_bytes()) for p in ALTAR_INPUTS},
+            "altar": {p: digest((target / p).read_bytes()) for p in (P.HD_ALTAR, P.SD_ALTAR)},
+            "controller": {p: digest((target / p).read_bytes()) for p in controller},
         }
 
 
@@ -73,46 +79,11 @@ class PanelsTests(unittest.TestCase):
         _, wide = P.dc6_panel(out)
         self.assertEqual([wide.px[(1 * 5 + x) * 4] for x in range(5)], [0, 1, 2, 2, 4])
 
-    def test_stock_generator_and_unmodified_altar_art(self):
+    def test_altar_art_rebuilds_byte_for_byte(self):  # #1413
         stock = load("checks")["panels"]
         self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
-        for rel in P.SD_INPUTS:
-            self.assertEqual(digest((ROOT / rel).read_bytes()), stock["altar_inputs"][rel], rel)
-        for rel in P.ALTARS:
-            self.assertEqual(digest((ROOT / rel).read_bytes()), stock["altar"][rel], rel)
-
-    def test_lightning_masters_match_approved_receipts(self):
-        for receipt, paths in (("pass2", (P.CUBE_OUT,)), ("pass3", P.CONTROLLER)):
-            hashes = json.loads((ROOT / "pd2rx/docs/lightning-ui" / receipt / "changes.json").read_bytes())
-            for rel in paths:
-                self.assertEqual(digest((ROOT / rel).read_bytes()), hashes[rel], rel)
-
-    def test_overlay_replaces_only_verified_stock_and_rejects_drift(self):
-        paths = (P.CUBE_OUT, *P.CONTROLLER)
-        stock = {"altar_inputs": {}, "altar": {}, "controller": {rel: digest(b"stock") for rel in paths}}
-        with tempfile.TemporaryDirectory() as temporary, patch.object(P, "load", return_value={"panels": stock}):
-            stage = Path(temporary)
-            for rel in paths:
-                (stage / rel).parent.mkdir(parents=True, exist_ok=True)
-                (stage / rel).write_bytes(b"stock")
-            (stage / paths[-1]).write_bytes(b"drift")
-            with self.assertRaisesRegex(ValueError, "stock panel mismatch"):
-                P.apply_lightning(stage)
-            self.assertEqual((stage / P.CUBE_OUT).read_bytes(), b"stock")
-            (stage / paths[-1]).write_bytes(b"stock")
-            P.apply_lightning(stage)
-            for rel in paths:
-                self.assertEqual(digest((stage / rel).read_bytes()), digest((ROOT / rel).read_bytes()), rel)
-
-    def test_rebuild_stock_and_lightning_byte_for_byte(self):
-        data = Path(os.environ.get("PD2_PANEL_DATA", P.pd2_table.D2R_DATA))
-        if "PD2_PANEL_DATA" not in os.environ and not all((data / p).is_file() for p in STOCK_INPUTS):
-            self.skipTest("set PD2_PANEL_DATA to extracted D2R data for the full rebuild")
-        with tempfile.TemporaryDirectory() as temporary:
-            target = Path(temporary)
-            P.build_panels(target, data)
-            for rel in (*P.ALTARS, P.CUBE_OUT, *P.CONTROLLER):
-                self.assertEqual(digest((target / rel).read_bytes()), digest((ROOT / rel).read_bytes()), rel)
+        for rel, expected in (stock["altar_inputs"] | stock["altar"]).items():
+            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
 
     def test_classic_and_expansion_use_the_shared_inventory_geometry(self):
         need(self)
@@ -131,6 +102,12 @@ class PanelsTests(unittest.TestCase):
             img.px[y * 4] = y
         out = P.taller(img, at=1, cell=2, rows=2)
         self.assertEqual([out.px[y * 4] for y in range(out.h)], [0, 1, 2, 1, 2, 1, 2, 3, 4])
+
+    def test_controller_inventory_art_rebuilds_byte_for_byte(self):  # #1440
+        stock = load("checks")["panels"]
+        self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
+        for rel, expected in stock["controller"].items():
+            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
 
 
 if __name__ == "__main__":
