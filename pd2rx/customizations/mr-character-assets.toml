@@ -1,7 +1,7 @@
 # My Reimagined ca42c8a4, local character assets recorded under BRODIABLO/Diablo#194.
 # The matching Necromancer bank is already covered by necromancer-head-run.toml (#1272).
 # Use pd2rX actors, armor and skill timelines. The heads occupy the existing five detail levels.
-# For Amazon and Druid, layer 32 keeps the original bare geometry. Previously collapsed
+# For all four classes, layer 32 keeps the original bare geometry. Previously collapsed
 # slots carry fitted heads for layers 64 and 128. Druid circlets and Ondal's still select 32.
 # Paladin face color and normals keep the eight MR BC3 levels. The 4x4, 2x2 and 1x1 levels
 # complete the 3.4 chains. The face color uses the native sRGB format.
@@ -81,36 +81,36 @@ verify = "Check the Amazon face at selection and in town under changing light."
 id = "mr-assassin-head-lod0"
 kind = "file"
 file = "files/data/hd/character/player/assassin/head_lod0.model"
-why = "Use the MR Assassin custom face at detail level 0."
-verify = "Inspect the Assassin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 0."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-assassin-head-lod1"
 kind = "file"
 file = "files/data/hd/character/player/assassin/head_lod1.model"
-why = "Use the MR Assassin custom face at detail level 1."
-verify = "Inspect the Assassin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 1."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-assassin-head-lod2"
 kind = "file"
 file = "files/data/hd/character/player/assassin/head_lod2.model"
-why = "Use the MR Assassin custom face at detail level 2."
-verify = "Inspect the Assassin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 2."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-assassin-head-lod3"
 kind = "file"
 file = "files/data/hd/character/player/assassin/head_lod3.model"
-why = "Use the MR Assassin custom face at detail level 3."
-verify = "Inspect the Assassin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 3."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-assassin-head-lod4"
 kind = "file"
 file = "files/data/hd/character/player/assassin/head_lod4.model"
-why = "Use the MR Assassin custom face at detail level 4."
-verify = "Inspect the Assassin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Assassin face and fit the equipped variants at detail level 4."
+verify = "Check the Assassin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-assassin-face-alb"
@@ -216,36 +216,36 @@ verify = "Run and stop with a shield, then use Charge and Smite and check the re
 id = "mr-paladin-head-lod0"
 kind = "file"
 file = "files/data/hd/character/player/paladin/head_lod0.model"
-why = "Use the MR Paladin custom head and neck at detail level 0."
-verify = "Inspect the Paladin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 0."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-paladin-head-lod1"
 kind = "file"
 file = "files/data/hd/character/player/paladin/head_lod1.model"
-why = "Use the MR Paladin custom head and neck at detail level 1."
-verify = "Inspect the Paladin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 1."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-paladin-head-lod2"
 kind = "file"
 file = "files/data/hd/character/player/paladin/head_lod2.model"
-why = "Use the MR Paladin custom head and neck at detail level 2."
-verify = "Inspect the Paladin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 2."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-paladin-head-lod3"
 kind = "file"
 file = "files/data/hd/character/player/paladin/head_lod3.model"
-why = "Use the MR Paladin custom head and neck at detail level 3."
-verify = "Inspect the Paladin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 3."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-paladin-head-lod4"
 kind = "file"
 file = "files/data/hd/character/player/paladin/head_lod4.model"
-why = "Use the MR Paladin custom head and neck at detail level 4."
-verify = "Inspect the Paladin without a helmet at selection, then zoom in and out in town and check the neck."
+why = "Preserve the bare MR Paladin head and neck and fit the equipped variants at detail level 4."
+verify = "Check the Paladin with a circlet, mask and full helm at multiple zoom levels. Remove the helmet and verify the bare head."
 
 [[change]]
 id = "mr-paladin-face-sss"
@@ -303,8 +303,8 @@ verify = "Check the faces and hair for color or detail changes as textures load 
 id = "mr-head-helmet-layers"
 kind = "file"
 file = "files/data/hd/model_lod_desc.bin"
-why = "Match the Amazon and Druid head bounds, layer masks and bone counts to the equipped and bare meshes at all five levels."
-verify = "Run test_mr_helmet_fit.py and check both heads through an equip and unequip cycle at different zoom levels."
+why = "Match all four head bounds, layer masks and bone counts to the equipped and bare meshes at all five levels."
+verify = "Run test_mr_helmet_fit.py and check all four heads through an equip and unequip cycle at different zoom levels."
 
 # D2R 3.4.95032 with eight crossfadeSeconds overrides. Keep Run_Start -> Run at zero
 # because the end pose already matches the first stride. Rebase on new game graphs.
@@ -342,3 +342,35 @@ file = "files/data/hd/character/player/druid/druid_state_machine.json"
 contains = ['"crossfadeSeconds":0.225,"to":28', '"crossfadeSeconds":0.24,"to":28', '"crossfadeSeconds":0.13,"to":29', '"crossfadeSeconds":0.15,"to":1', '"crossfadeSeconds":0.24,"to":5', '"crossfadeSeconds":0.225,"to":3']
 why = "Ease the human Druid into and out of his MR stride without changing the run cycle or the corrected belt motion."
 verify = "Run test_druid_transitions.py and compare short and sustained runs in town and outside. Check both stop phases and the return to idle."
+
+[[change]]
+id = "mr-assassin-circlet"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/circlet.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the circlet so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-coronet"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/coronet.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the coronet so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-diadem"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/diadem.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the diadem so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[change]]
+id = "mr-assassin-tiara"
+kind = "file"
+file = "files/data/hd/items/armor/circlet/tiara.json"
+contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
+why = "Select the fitted Assassin head for the tiara so hair stays inside the band."
+verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
