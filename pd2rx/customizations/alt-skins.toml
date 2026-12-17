@@ -1,17 +1,8 @@
 # Rare alternate inventory skins (PD2's Alternative Item Skins, rolled on drop; stat item_shiny_appearance).
-# Wiki-style alternates: pd2rX-Wiki-Alternate-Sprites package edited from pd2rX's own HD sprites.
+# PD2's 23 uniques use PD2R's pd2r_alt_* sprites (synpoox/pd2-resurrected#3481, the same bytes pd2rX shipped);
+# this file holds only pd2rX's additions.
 # ReMoDDeD alternates (Hexfire, Crainte Vomir, The Grandfather _remodded, Blood Raven's Charge, Shadowdancer,
 # Ravenlore, Arachnid Mesh, Natalya's Shadow): ReMoDDeD RMD-MP 0.9.9.9GG (032026), credited to its authors.
-
-[[change]]
-id = "alt-skins-pd2rx-alt-guardian-angel-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_guardian_angel.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-guardian-angel"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_guardian_angel.sprite"
 
 [[change]]
 id = "alt-skins-pd2rx-alt-natalyas-shadow-lowend"
@@ -24,56 +15,6 @@ kind = "file"
 file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_natalyas_shadow.sprite"
 
 [[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-cold-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_cold.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-cold"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_cold.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-fire-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_fire.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-fire"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_fire.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-lightning-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_lightning.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ormus-robes-lightning"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_ormus_robes_lightning.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-shaftstop-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_shaftstop.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-shaftstop"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_shaftstop.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-spirit-shroud-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_spirit_shroud.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-spirit-shroud"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/armor/pd2rx_alt_spirit_shroud.sprite"
-
-[[change]]
 id = "alt-skins-pd2rx-alt-arachnid-mesh-lowend"
 kind = "file"
 file = "files/data/hd/global/ui/items/armor/belt/pd2rx_alt_arachnid_mesh.lowend.sprite"
@@ -82,16 +23,6 @@ file = "files/data/hd/global/ui/items/armor/belt/pd2rx_alt_arachnid_mesh.lowend.
 id = "alt-skins-pd2rx-alt-arachnid-mesh"
 kind = "file"
 file = "files/data/hd/global/ui/items/armor/belt/pd2rx_alt_arachnid_mesh.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-string-of-ears-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/belt/pd2rx_alt_string_of_ears.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-string-of-ears"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/belt/pd2rx_alt_string_of_ears.sprite"
 
 [[change]]
 id = "alt-skins-pd2rx-alt-shadowdancer-lowend"
@@ -104,66 +35,6 @@ kind = "file"
 file = "files/data/hd/global/ui/items/armor/boot/pd2rx_alt_shadowdancer.sprite"
 
 [[change]]
-id = "alt-skins-pd2rx-alt-war-traveler-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/boot/pd2rx_alt_war_traveler.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-war-traveler"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/boot/pd2rx_alt_war_traveler.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-chance-guards-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/glove/pd2rx_alt_chance_guards.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-chance-guards"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/glove/pd2rx_alt_chance_guards.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-venom-grip-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/glove/pd2rx_alt_venom_grip.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-venom-grip"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/glove/pd2rx_alt_venom_grip.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-giant-skull-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_alt_giant_skull.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-giant-skull"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_alt_giant_skull.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-harlequin-crest-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_alt_harlequin_crest.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-harlequin-crest"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/helmet/pd2rx_alt_harlequin_crest.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-fenris-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_alt_fenris.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-fenris"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_alt_fenris.sprite"
-
-[[change]]
 id = "alt-skins-pd2rx-alt-ravenlore-lowend"
 kind = "file"
 file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_alt_ravenlore.lowend.sprite"
@@ -174,56 +45,6 @@ kind = "file"
 file = "files/data/hd/global/ui/items/armor/pelt/pd2rx_alt_ravenlore.sprite"
 
 [[change]]
-id = "alt-skins-pd2rx-alt-head-hunters-glory-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_head_hunters_glory.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-head-hunters-glory"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_head_hunters_glory.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-herald-of-zakarum-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_herald_of_zakarum.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-herald-of-zakarum"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_herald_of_zakarum.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-medusas-gaze-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_medusas_gaze.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-medusas-gaze"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_medusas_gaze.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-stormshield-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_stormshield.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-stormshield"
-kind = "file"
-file = "files/data/hd/global/ui/items/armor/shield/pd2rx_alt_stormshield.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-hellslayer-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/axe/pd2rx_alt_hellslayer.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-hellslayer"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/axe/pd2rx_alt_hellslayer.sprite"
-
-[[change]]
 id = "alt-skins-pd2rx-alt-bloodravens-charge-lowend"
 kind = "file"
 file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_alt_bloodravens_charge.lowend.sprite"
@@ -232,66 +53,6 @@ file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_alt_bloodravens_charge.lo
 id = "alt-skins-pd2rx-alt-bloodravens-charge"
 kind = "file"
 file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_alt_bloodravens_charge.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-buriza-do-kyanon-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_alt_buriza_do_kyanon.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-buriza-do-kyanon"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/bow/pd2rx_alt_buriza_do_kyanon.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-earth-shifter-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/hammer/pd2rx_alt_earth_shifter.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-earth-shifter"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/hammer/pd2rx_alt_earth_shifter.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-fleshripper-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/knife/pd2rx_alt_fleshripper.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-fleshripper"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/knife/pd2rx_alt_fleshripper.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-stormspire-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/polearm/pd2rx_alt_stormspire.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-stormspire"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/polearm/pd2rx_alt_stormspire.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-mang-songs-lesson-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_alt_mang_songs_lesson.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-mang-songs-lesson"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_alt_mang_songs_lesson.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ribcracker-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_alt_ribcracker.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-ribcracker"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/staff/pd2rx_alt_ribcracker.sprite"
 
 [[change]]
 id = "alt-skins-pd2rx-alt-crainte-vomir-lowend"
@@ -312,16 +73,6 @@ file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_hexfire.lowend.spri
 id = "alt-skins-pd2rx-alt-hexfire"
 kind = "file"
 file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_hexfire.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-the-grandfather-lowend"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_the_grandfather.lowend.sprite"
-
-[[change]]
-id = "alt-skins-pd2rx-alt-the-grandfather"
-kind = "file"
-file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_the_grandfather.sprite"
 
 [[change]]
 id = "alt-skins-pd2rx-alt-the-grandfather-remodded-lowend"

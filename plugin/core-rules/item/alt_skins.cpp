@@ -1,6 +1,7 @@
 // pd2rX: rare alternate inventory skins (PD2's Alternative Item Skins). A unique or set item from the table below can
-// drop with stat item_shiny_appearance (value = the skin variant); the client then draws the item with its pd2rX_alt_*
-// HD sprite instead of its uniques.json/sets.json art, with no inventory colour transform, and its tooltip says so.
+// drop with stat item_shiny_appearance (value = the skin variant); the client then draws the item with its HD sprite
+// (PD2R's pd2r_alt_* for PD2's 23 uniques, pd2rx_alt_* for pd2rX's additions) instead of its uniques.json/sets.json
+// art, with no inventory colour transform, and its tooltip says so.
 //
 // - Roll (server): no PluginSDK service reports a fresh drop or adds a saved stat to an existing item (lifecycle's
 //   MonsterDeathListener runs after the drop; ItemEdit has no stats; StatService writes the base list, which items do not
@@ -29,10 +30,8 @@
 #include <D2RLPlugin/shared_events.h>
 
 #include <array>
+#include <map>
 #include <vector>
-
-auto AltSkinned(Unit* item) noexcept -> bool;  // below, outside the anonymous namespace (dye_tint.cpp calls it too)
-extern bool g_dyeTintPlainOn;                  // dye_tint.cpp
 
 namespace {
 
@@ -53,37 +52,37 @@ struct Skin {
 
 // alt-skins table: one row per item (kind, row name, id, base N, pick, sprite paths)
 constexpr Skin Skins[] = {
-    {false, "Mang Song's Lesson", 322, 40, Pick::Fixed, {"weapon/staff/pd2rx_alt_mang_songs_lesson"}},
-    {false, "Earthshifter", 385, 50, Pick::Fixed, {"weapon/hammer/pd2rx_alt_earth_shifter"}},
-    {false, "Herald of Zakarum", 285, 50, Pick::Fixed, {"armor/shield/pd2rx_alt_herald_of_zakarum"}},
+    {false, "Mang Song's Lesson", 322, 40, Pick::Fixed, {"weapon/staff/pd2r_alt_mang_songs_lesson"}},
+    {false, "Earthshifter", 385, 50, Pick::Fixed, {"weapon/hammer/pd2r_alt_earth_shifter"}},
+    {false, "Herald of Zakarum", 285, 50, Pick::Fixed, {"armor/shield/pd2r_alt_herald_of_zakarum"}},
     {false, "Shadowdancer", 309, 50, Pick::Fixed, {"armor/boot/pd2rx_alt_shadowdancer"}},
-    {false, "Giantskull", 379, 60, Pick::Fixed, {"armor/helmet/pd2rx_alt_giant_skull"}},
-    {false, "Ribcracker", 184, 60, Pick::Fixed, {"weapon/staff/pd2rx_alt_ribcracker"}},
-    {false, "Headhunter's Glory", 390, 60, Pick::Fixed, {"armor/shield/pd2rx_alt_head_hunters_glory"}},
-    {false, "Wartraveler", 240, 60, Pick::Fixed, {"armor/boot/pd2rx_alt_war_traveler"}},
-    {false, "Stormspire", 264, 60, Pick::Fixed, {"weapon/polearm/pd2rx_alt_stormspire"}},
+    {false, "Giantskull", 379, 60, Pick::Fixed, {"armor/helmet/pd2r_alt_giant_skull"}},
+    {false, "Ribcracker", 184, 60, Pick::Fixed, {"weapon/staff/pd2r_alt_ribcracker"}},
+    {false, "Headhunter's Glory", 390, 60, Pick::Fixed, {"armor/shield/pd2r_alt_head_hunters_glory"}},
+    {false, "Wartraveler", 240, 60, Pick::Fixed, {"armor/boot/pd2r_alt_war_traveler"}},
+    {false, "Stormspire", 264, 60, Pick::Fixed, {"weapon/polearm/pd2r_alt_stormspire"}},
     {false, "The Grandfather", 261, 60, Pick::Random,
-     {"weapon/sword/pd2rx_alt_the_grandfather", "weapon/sword/pd2rx_alt_the_grandfather_remodded"}},
+     {"weapon/sword/pd2r_alt_the_grandfather", "weapon/sword/pd2rx_alt_the_grandfather_remodded"}},
     {false, "Ormus' Robes", 358, 60, Pick::Element,
-     {"armor/armor/pd2rx_alt_ormus_robes_fire", "armor/armor/pd2rx_alt_ormus_robes_cold",
-      "armor/armor/pd2rx_alt_ormus_robes_lightning"}},
-    {false, "Medusa's Gaze", 349, 80, Pick::Fixed, {"armor/shield/pd2rx_alt_medusas_gaze"}},
-    {false, "Guardian Angel", 218, 80, Pick::Fixed, {"armor/armor/pd2rx_alt_guardian_angel"}},
+     {"armor/armor/pd2r_alt_ormus_robes_fire", "armor/armor/pd2r_alt_ormus_robes_cold",
+      "armor/armor/pd2r_alt_ormus_robes_lightning"}},
+    {false, "Medusa's Gaze", 349, 80, Pick::Fixed, {"armor/shield/pd2r_alt_medusas_gaze"}},
+    {false, "Guardian Angel", 218, 80, Pick::Fixed, {"armor/armor/pd2r_alt_guardian_angel"}},
     {false, "Arachnid Mesh", 373, 80, Pick::Fixed, {"armor/belt/pd2rx_alt_arachnid_mesh"}},
     {true, "Natalya's Shadow", 64, 80, Pick::Fixed, {"armor/armor/pd2rx_alt_natalyas_shadow"}},
-    {false, "Stormshield", 253, 90, Pick::Fixed, {"armor/shield/pd2rx_alt_stormshield"}},
-    {false, "Buriza-Do Kyanon", 198, 100, Pick::Fixed, {"weapon/bow/pd2rx_alt_buriza_do_kyanon"}},
+    {false, "Stormshield", 253, 90, Pick::Fixed, {"armor/shield/pd2r_alt_stormshield"}},
+    {false, "Buriza-Do Kyanon", 198, 100, Pick::Fixed, {"weapon/bow/pd2r_alt_buriza_do_kyanon"}},
     {false, "Bloodraven's Charge", 332, 100, Pick::Fixed, {"weapon/bow/pd2rx_alt_bloodravens_charge"}},
     {false, "Ravenlore", 350, 100, Pick::Fixed, {"armor/pelt/pd2rx_alt_ravenlore"}},
-    {false, "Harlequin Crest", 248, 110, Pick::Fixed, {"armor/helmet/pd2rx_alt_harlequin_crest"}},
-    {false, "Fleshripper", 304, 110, Pick::Fixed, {"weapon/knife/pd2rx_alt_fleshripper"}},
-    {false, "Shaftstop", 215, 130, Pick::Fixed, {"armor/armor/pd2rx_alt_shaftstop"}},
-    {false, "Fenris", 487, 140, Pick::Fixed, {"armor/pelt/pd2rx_alt_fenris"}},
-    {false, "String of Ears", 242, 140, Pick::Fixed, {"armor/belt/pd2rx_alt_string_of_ears"}},
-    {false, "The Spirit Shroud", 209, 140, Pick::Fixed, {"armor/armor/pd2rx_alt_spirit_shroud"}},
-    {false, "Chance Guards", 104, 160, Pick::Fixed, {"armor/glove/pd2rx_alt_chance_guards"}},
-    {false, "Venom Grip", 232, 160, Pick::Fixed, {"armor/glove/pd2rx_alt_venom_grip"}},
-    {false, "Hellslayer", 254, 160, Pick::Fixed, {"weapon/axe/pd2rx_alt_hellslayer"}},
+    {false, "Harlequin Crest", 248, 110, Pick::Fixed, {"armor/helmet/pd2r_alt_harlequin_crest"}},
+    {false, "Fleshripper", 304, 110, Pick::Fixed, {"weapon/knife/pd2r_alt_fleshripper"}},
+    {false, "Shaftstop", 215, 130, Pick::Fixed, {"armor/armor/pd2r_alt_shaftstop"}},
+    {false, "Fenris", 487, 140, Pick::Fixed, {"armor/pelt/pd2r_alt_fenris"}},
+    {false, "String of Ears", 242, 140, Pick::Fixed, {"armor/belt/pd2r_alt_string_of_ears"}},
+    {false, "The Spirit Shroud", 209, 140, Pick::Fixed, {"armor/armor/pd2r_alt_spirit_shroud"}},
+    {false, "Chance Guards", 104, 160, Pick::Fixed, {"armor/glove/pd2r_alt_chance_guards"}},
+    {false, "Venom Grip", 232, 160, Pick::Fixed, {"armor/glove/pd2r_alt_venom_grip"}},
+    {false, "Hellslayer", 254, 160, Pick::Fixed, {"weapon/axe/pd2r_alt_hellslayer"}},
     {false, "Crainte Vomir", 162, 160, Pick::Fixed, {"weapon/sword/pd2rx_alt_crainte_vomir"}},
     {false, "Hexfire", 156, 160, Pick::Fixed, {"weapon/sword/pd2rx_alt_hexfire"}},
 };
@@ -362,14 +361,13 @@ void InstallAltSkins(const D2RL::PluginContext* context, pd2r::ItemReport& rule)
 	// The HD item sprite path resolver's one call of the uniques/sets name lookup (1.4.x: 0xc787f, at +14 of this match)
 	// Off unless dye_tint's hooks are in (item rule 210, installed before this one): an alternate is never drawn tinted.
 	const bool resolver = ResolverMatches(context);
-	const uint64_t stub = g_stat >= 0 && g_dyeTintPlainOn && resolver ? BuildNameStub() : 0;
+	const bool tint = DyeDrawHooked();
+	const uint64_t stub = g_stat >= 0 && tint && resolver ? BuildNameStub() : 0;
 	const bool sprite = stub != 0 && RedirectCall(context, NameCallPattern, NameCallAt, stub, reinterpret_cast<uint64_t*>(&g_nameOriginal));
-	if (stub != 0 && !sprite) {
-		VirtualFree(reinterpret_cast<void*>(stub), 0, MEM_RELEASE);
-	}
+	// The stub page stays allocated on failure: RedirectCall keeps its relay, which jumps to the stub, when it cannot confirm the rollback.
 	rule(sprite, "alt skin sprite",
 	     g_stat < 0             ? " FAILED (no item_shiny_appearance row)"
-	     : !g_dyeTintPlainOn    ? " FAILED (dye tint hooks are off)"
+	     : !tint                ? " FAILED (dye tint hooks are off)"
 	     : !resolver            ? " FAILED (resolver signature or bytes differ)"
 	     : stub == 0            ? " FAILED (stub page)"
 	                            : " FAILED (relay)");
@@ -398,7 +396,7 @@ void InstallAltSkins(const D2RL::PluginContext* context, pd2r::ItemReport& rule)
 }  // namespace
 
 // For dye_tint.cpp's HD item draw: true for an identified item drawn with its alternate skin (no colour transform).
-auto AltSkinned(Unit* item) noexcept -> bool {
+auto itemrules::AltSkinned(Unit* item) noexcept -> bool {
 	const auto testFlag = d2r::Engine<int32_t (*)(Unit*, uint32_t) noexcept>(d2r::sig::ItemTestFlag);
 	return g_spriteOn && AltSprite(item) != nullptr && testFlag != nullptr && testFlag(item, ItemIdentified) != 0;
 }

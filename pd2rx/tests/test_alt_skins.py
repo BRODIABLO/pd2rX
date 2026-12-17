@@ -67,7 +67,8 @@ class AltSkinTable(unittest.TestCase):
                     for suffix in (".sprite", ".lowend.sprite"):
                         rel = f"files/data/hd/global/ui/items/{sprite}{suffix}"
                         self.assertTrue((ROOT / rel).is_file(), rel)
-                        self.assertIn(f'file = "{rel}"', register)
+                        if "/pd2rx_alt_" in rel:  # pd2r_alt_* are PD2R's own files (synpoox/pd2-resurrected#3481)
+                            self.assertIn(f'file = "{rel}"', register)
                     self.assertIn(sprite.split("/")[0], ("armor", "weapon"))  # the resolver adds this folder itself
 
     def test_picks(self):
