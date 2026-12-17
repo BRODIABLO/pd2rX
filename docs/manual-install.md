@@ -1,8 +1,8 @@
 # Manual install and upgrade (standalone package)
 
 This is for `PD2Resurrected-<version>-standalone.7z`. It needs no launcher. The mod's content is one file,
-`PD2Resurrected.mpq`. Keep the adjacent `data` folder too. The loot filter reads its item tables and drop sounds
-there. Settings and plugins stay in `d2rloader`.
+`PD2Resurrected.mpq`. Keep the adjacent `data` folder too. The loot filter reads its item tables, drop sounds
+and beam/glow effect files there. Settings and plugins stay in `d2rloader`.
 
 **Needs:** Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock, and
 [D2RLoader 1.4.0-beta](https://github.com/D2RLoader/D2RLoader/releases/tag/v1.4.0-beta) (download the official `D2RLoader-1.4.0-beta.zip`; use that exact version). Alpha updates can break saves.
@@ -34,6 +34,28 @@ Put your JSON profile in `<mod>\d2rloader\config\filter\` under its own filename
 settings. Leave the bundled profiles intact. Custom profiles use the same item names, types, stats and drop sounds
 as the bundled profiles. You can keep your own plugins in `<mod>\d2rloader\plugins\`.
 
+### Beams and glows
+
+In **Esc > Loot Filter**, **Light Beams** controls the vertical shafts and **Light Glows** controls the circular
+auras. Both start on. You can switch either effect off for all drops without editing your rules. The settings
+are `light_beams` and `light_glows` under `[loot-filter]` in `loot-filter.toml`.
+
+Inside a `show` rule, put `lightGlow` alongside `lightBeam`. You can also use it alone. This rule gives a Zod rune
+a blue glow without a shaft.
+
+```json
+{
+  "show": {
+    "ruleName": "Blue Zod glow",
+    "conditions": { "code": ["r33"] },
+    "lightGlow": { "enabled": true, "color": "RGBA(35, 100, 255, 1)" }
+  }
+}
+```
+
+For a beam without an aura, add `"lightGlow": {"enabled": false}` to the same `show` block as the beam.
+Omitting `lightGlow` keeps the usual warm glow on drops with a configured beam.
+
 ## Upgrade from 0.7.0 or earlier (and every later update)
 
 Do not extract over the old install. Older installs have a **folder** named `PD2Resurrected.mpq` where this package has
@@ -47,7 +69,7 @@ a file, and old plugin DLLs would stay behind. A safe clean moves the whole old 
 3. **Move** `<mod>` out of `<D2R>\mods\`, for example to `<D2R>\PD2Resurrected-old`. Do not delete it yet, and do not
    leave the copy inside `mods\`.
 4. Extract the new archive into `<D2R>\mods\`. Keep its `data` folder with the matching MPQ. Never copy the old
-   filter tables or sounds over the new ones.
+   filter tables, sounds or effect files over the new ones.
 5. Copy your settings and overrides from the old folder into the new one. Keep the new defaults for settings you never changed.
 
    | From the old folder | What it is |
