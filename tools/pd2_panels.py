@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import json
 import struct
+import tempfile
 from pathlib import Path
 
 import pd2_art
 import pd2_table
+from reference_data import digest, load
 from pd2_skilltrees import Image, read_sprite
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -216,13 +218,12 @@ def altar_sd(root: Path, d2r_data: Path) -> bytes:
 
 def _dc6_bytes(dc6, frames) -> bytes:
     """dc6.write only writes a path: write to a temp file and read it back."""
-    import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         dc6.write(Path(tmp) / "a.dc6", frames)
         return (Path(tmp) / "a.dc6").read_bytes()
 
 
-def build_altar(root: Path = ROOT, d2r_data: Path = pd2_table.D2R_DATA) -> None:
+def build_altar(root: Path, d2r_data: Path) -> None:
     """Rebuild the altar panel's three art files under root from root's cube art and D2R's inventory art."""
     _, _, im = pd2_art.modkit()
     cube = im.read_sprite(root / "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite")[0]
@@ -241,7 +242,7 @@ CONTROLLER_INV_ART = {"inventorybg.sprite": (948, 98), "inventorybg_classic.spri
                       "inventorybg.lowend.sprite": (474, 49), "inventorybg_classic.lowend.sprite": (474, 49)}
 
 
-def build_controller_inventory(root: Path = ROOT, d2r_data: Path = pd2_table.D2R_DATA) -> None:
+def build_controller_inventory(root: Path, d2r_data: Path) -> None:
     """Rebuild the four taller controller inventory sprites under root from D2R's pristine ones."""
     for name, (at, cell) in CONTROLLER_INV_ART.items():
         head, img, _ = read_sprite(d2r_data / CONTROLLER_INV / name)
@@ -254,7 +255,56 @@ def build_controller_inventory(root: Path = ROOT, d2r_data: Path = pd2_table.D2R
         dest.write_bytes(bytes(head) + tall.px)
 
 
+CUBE = "hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite"
+CUBE_OUT = "files/data/" + CUBE
+SD_INPUTS = ("files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
+CONTROLLER = tuple(f"{CONTROLLER_INV_OUT}/{name}" for name in CONTROLLER_INV_ART)
+ALTARS = (HD_ALTAR, HD_ALTAR.replace(".sprite", ".lowend.sprite"), SD_ALTAR)
+
+
+def build_stock(stage: Path, d2r_data: Path) -> None:
+    """Keep the altar independent of the authored cube and generate stock controller art in staging only."""
+    grid = json.loads((ROOT / "merge/panel-grids.json").read_bytes())[CUBE]
+    head, cube = read_sprite(d2r_data / CUBE)[:2]
+    widen(cube, **grid)
+    for rel in (CUBE_OUT, HD_ALTAR, *SD_INPUTS):
+        (stage / rel).parent.mkdir(parents=True, exist_ok=True)
+    (stage / CUBE_OUT).write_bytes(head + cube.px)
+    for rel in SD_INPUTS:
+        (stage / rel).write_bytes((ROOT / rel).read_bytes())
+    build_altar(stage, d2r_data)
+    build_controller_inventory(stage, d2r_data)
+
+
+def apply_lightning(stage: Path, source: Path = ROOT) -> None:
+    """Only overlay reviewed master sprites after the underlying stock build passed its own checks."""
+    stock = load("checks")["panels"]
+    for rel, expected in (stock["altar_inputs"] | stock["altar"] | stock["controller"]).items():
+        if digest((stage / rel).read_bytes()) != expected:
+            raise ValueError(f"stock panel mismatch: {rel}")
+    for receipt, paths in (("pass2", (CUBE_OUT,)), ("pass3", CONTROLLER)):
+        hashes = json.loads((ROOT / "pd2rx/docs/lightning-ui" / receipt / "changes.json").read_bytes())
+        for rel in paths:
+            art = (source / rel).read_bytes()
+            if digest(art) != hashes[rel]:
+                raise ValueError(f"Lightning panel mismatch: {rel}")
+            (stage / rel).write_bytes(art)
+
+
+def build_panels(root: Path = ROOT, d2r_data: Path = pd2_table.D2R_DATA) -> None:
+    """Rebuild in isolation. Never replace the authored masters in files/data with stock output."""
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        build_stock(stage, d2r_data)
+        apply_lightning(stage)
+        for rel in (*ALTARS, CUBE_OUT, *CONTROLLER):
+            dest = root / rel
+            data = (stage / rel).read_bytes()
+            if not dest.exists() or dest.read_bytes() != data:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
+
+
 if __name__ == "__main__":
-    build_altar()
-    build_controller_inventory()
-    print("altar and controller inventory panel art rebuilt")
+    build_panels()
+    print("altar and Lightning inventory panels rebuilt")

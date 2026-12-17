@@ -48,7 +48,7 @@ def signature(path):
     return fw, h, n, raw
 
 
-def verify(root, fallback=None):
+def verify(root, fallback=None, *, helper=None):
     def path(p):
         return fallback/p if fallback and not (root/p).exists() else root/p
 
@@ -73,11 +73,10 @@ def verify(root, fallback=None):
     rect = f["Confirm"]["rect"]
     assert rect["x"] + 531 < f["Dismiss"]["rect"]["x"] <= 1245 - 531
     assert rect["y"] == f["Dismiss"]["rect"]["y"] and rect["y"] > 142+176
-    dll = "d2rl-ruffneckk-pd2rx-exit-art.dll"
-    assert path(Path("pd2rx/companions/exit-art/exit.cpp")).is_file()
-    helper = path(Path("pd2rx/companions")/dll).read_bytes()
-    assert b"d2r:QuitGameConfirmation" in helper and b"QuitReference" not in helper
-    assert b"ProjectMenu/QuitDemon" in helper
+    source = path(Path("pd2rx/companions/exit-art/exit.cpp")).read_bytes()
+    for payload in (source,) if helper is None else (source, helper.read_bytes()):
+        assert b"d2r:QuitGameConfirmation" in payload and b"QuitReference" not in payload
+        assert b"ProjectMenu/QuitDemon" in payload
 
     profile = jsonc(path(LAY/"_profilehd.json"))
     used = set()

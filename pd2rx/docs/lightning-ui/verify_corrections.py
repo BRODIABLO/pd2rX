@@ -15,13 +15,14 @@ R6 = DOCS / "pass6"
 PASS = DOCS / "pass3"
 PREVIOUS = DOCS / "pass2"
 sys.path.insert(0, str(ROOT / "pd2rx/tools/lightning_ui"))
-from panel_trim import apply_trim
-from verify_frontend_r3 import verify as frontend
-from verify_inventory import verify as inventory
-from verify_buttons_r6 import verify as buttons
-from verify_cosmetics_r6 import check_routing, verify as cosmetics
-from verify_skills_r6 import verify as skills
-from verify_options import jsonc, verify as options, widgets
+from panel_trim import apply_trim  # noqa: E402
+from cinder import compose as compose_cinder  # noqa: E402
+from verify_frontend_r3 import verify as frontend  # noqa: E402
+from verify_inventory import verify as inventory  # noqa: E402
+from verify_buttons_r6 import verify as buttons  # noqa: E402
+from verify_cosmetics_r6 import check_routing, verify as cosmetics  # noqa: E402
+from verify_skills_r6 import verify as skills  # noqa: E402
+from verify_options import jsonc, verify as options, widgets  # noqa: E402
 
 
 def digest(file):
@@ -226,6 +227,9 @@ def apply_mercenary(final):
     final.update(files)
 
 
+EXIT = "d2rl-ruffneckk-pd2rx-exit-art.dll"
+
+
 def verify_sources():
     first = load(DOCS/"corrections-sha256.json")
     groups = load(DOCS/"corrections.json")
@@ -254,6 +258,8 @@ def verify_sources():
     assert vendor.keys().isdisjoint(final)
     final.update(vendor)
     apply_mercenary(final)
+    # This historical receipt includes a build product. Only composition needs binaries.
+    del final["pd2rx/companions/" + EXIT]
     for name, expected in final.items():
         assert name.startswith(("files/data/hd/global/ui/", "files/data/global/ui/layouts/",
                                 "companions/manifest.json", "pd2rx/companions/")), name
@@ -282,7 +288,7 @@ def verify_sources():
     return final
 
 
-def combined(root, diablo, final, before=None):
+def combined(root, diablo, final, plugins, before=None, frames=None):
     """Yield the exact candidate list without launching, installing or changing the game."""
     from verify_stash import verify
     from verify_stash_r6 import verify as check_tabs
@@ -293,17 +299,21 @@ def combined(root, diablo, final, before=None):
     # tab without its backdrop. Validate every asset and stage the complete set.
     generated = {"files/data/"+k: v for k, v in cosmetics(root).items()}
     assert len(generated) == 89 and generated.keys().isdisjoint(final)
+    assert generated == load(DOCS / "cosmetics-sha256.json"), "Cosmetics inputs changed"
     final = final | generated
     patch = load(root/"pd2rx/lightning-ui/thin.json")["inputs"]
-    # The optional Thin build uses the tested Shared page fixes in Core UI and Pyre.
+    # The optional Thin build pins the offline Shared page fixes in Core UI and Pyre.
     runtime = root/"pd2rx/lightning-ui/runtime"
     base = load(runtime/"manifest.json")
-    assert len(base) == 167 and base.keys().isdisjoint(patch)
+    assert len(base) == 168 and base.keys().isdisjoint(patch)
     merged = {}
     for dest, expected in (base | {k: v["sha256"] for k, v in patch.items()}).items():
         assert dest.startswith(("pd2rX.mpq/data/", "d2rloader/plugins/")) and ".." not in dest
         source = root/patch[dest]["path"] if dest in patch else runtime/dest
-        assert digest(source) == expected, dest
+        if dest.endswith(".dll"):
+            source = plugins / Path(dest).name
+        if not source.is_file() or digest(source) != expected:
+            raise ValueError(f"{dest}: missing or incorrect build input {source}, expected SHA256 {expected}")
         merged[dest] = (source, expected)
     # Standalone bank layouts and the optional Thin banks deliberately
     # occupy the same two paths. Thin must use its own full widget trees.
@@ -313,8 +323,6 @@ def combined(root, diablo, final, before=None):
     for name, expected in final.items():
         if name.startswith("files/"):
             dest = "pd2rX.mpq/"+name[6:]
-        elif name.endswith(".dll"):
-            dest = "d2rloader/plugins/"+Path(name).name
         else:
             continue
         if dest in banks:
@@ -325,8 +333,14 @@ def combined(root, diablo, final, before=None):
         assert dest not in merged, dest
         merged[dest] = (root/name,expected)
     assert used == banks
-    assert merged["d2rloader/plugins/d2rl-ruffneckk-pd2rx-exit-art.dll"][0].is_file()
+    assert len([key for key in merged if key.endswith(".dll")]) == 6
+    assert merged["d2rloader/plugins/" + EXIT][0].is_file()
     assert len(merged) == len(set(key.casefold() for key in merged)) == 3932+len(generated)
+    # Resolve native and optional bank overrides first. The same exterior pass
+    # then covers both, plus the altar from the pinned base mod.
+    if frames is not None:
+        compose_cinder(root, merged, frames)
+        assert len(merged) == len({key.casefold() for key in merged}) == 4023
     print(f"Checked {len(merged)} unique offline destinations including the optional Thin overlay.")
     return [f"{key}={file.resolve()}@{value}" for key,(file,value) in sorted(merged.items())]
 
@@ -334,21 +348,32 @@ def combined(root, diablo, final, before=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--diablo", type=Path, help="Verify the pinned Thin merge too (requires Pillow).")
-    parser.add_argument("--candidate-output", type=Path, help="Write a new offline candidate list only.")
+    parser.add_argument("--plugins", type=Path, help="Fresh build_candidate.py plugins directory for Thin composition.")
+    parser.add_argument("--candidate-output", type=Path, help="Write a fresh offline list and its sibling .frames directory.")
     parser.add_argument("--before-pass3", type=Path, help="Also compare against the frozen corrected Pass 3 tree.")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run with Python assertions enabled")
+    if (args.diablo or args.candidate_output) and not args.plugins:
+        parser.error("Thin composition requires --plugins from build_candidate.py (see README.md)")
+    frames = None
+    if args.candidate_output:
+        frames = args.candidate_output.with_name(args.candidate_output.name + ".frames")
+        if args.candidate_output.exists() or frames.exists():
+            parser.error("Choose a fresh candidate filename and frame directory")
     final = verify_sources()
     verify_panels()
-    options(ROOT)
+    options(ROOT, helper=args.plugins / EXIT if args.plugins else None)
     print(frontend(ROOT))
     print(inventory(ROOT))
     buttons(ROOT)
     print(skills(ROOT, args.before_pass3))
     check_routing(ROOT/"files/data")
+    if frames is None:
+        compose_cinder(ROOT, None, None)
     if args.diablo or args.candidate_output:
-        records = combined(ROOT, args.diablo.resolve() if args.diablo else None, final, args.before_pass3)
+        records = combined(ROOT, args.diablo.resolve() if args.diablo else None, final,
+                           args.plugins, args.before_pass3, frames)
         if args.candidate_output:
             with args.candidate_output.open("x", encoding="utf8") as out:
                 json.dump(records,out,indent=2)

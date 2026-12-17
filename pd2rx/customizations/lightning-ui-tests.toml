@@ -2,7 +2,7 @@
 id = "lightning-ui-panel-receipts"
 kind = "file"
 file = "tools/tests/test_panels.py"
-contains = ["def lightning_digest", "pass2", "pass3"]
+contains = ["test_rebuild_stock_and_lightning_byte_for_byte", "test_overlay_replaces_only_verified_stock_and_rejects_drift"]
 why = "Check the five authored Cube and controller inventory sprites against Lightning receipts and retain stock checks for other panels."
 verify = "python -m unittest discover -s tools/tests -p test_panels.py"
 
@@ -13,3 +13,26 @@ file = "tools/tests/test_pause_loot_filter.py"
 contains = ["test_rotw_keeps_one_native_loot_filter_and_chronicle", "PauseLayoutGarden"]
 why = "Check that the Lightning desktop pause layout has exactly one Loot Filter, Chronicle and Recreate Game route."
 verify = "python -m unittest discover -s tools/tests -p test_pause_loot_filter.py"
+
+[[change]]
+id = "lightning-panel-staging"
+kind = "file"
+file = "tools/pd2_panels.py"
+contains = ["def build_stock", "def apply_lightning", "def build_panels"]
+why = "Derive the altar from the pristine widened cube before applying verified Lightning masters."
+verify = "Set PD2_PANEL_DATA to extracted stock data and run the panel tests."
+
+[[change]]
+id = "lightning-panel-checks"
+kind = "file"
+file = "tools/reference/checks.json.gz"
+why = "Pin the stock cube input, low-end altar and generator alongside the existing checks."
+verify = "Run the panel and reference tests."
+
+[[change]]
+id = "lightning-panel-manifest"
+kind = "file"
+file = "tools/reference/manifest.json"
+contains = ['"checks"']
+why = "Match the refreshed compressed panel reference checks."
+verify = "Run the reference integrity tests."

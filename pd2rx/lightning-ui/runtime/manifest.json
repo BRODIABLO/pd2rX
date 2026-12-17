@@ -1,9 +1,10 @@
 {
   "d2rloader/plugins/core-events.dll": "67701ed441437c40576b8739debc1ba282a4ffebf2b92de2566a5718820f6da9",
   "d2rloader/plugins/core-rules.dll": "58b8013df91b26b81b968dd51cf36c958ef933a37f45a703ab2d17a09b2e380b",
-  "d2rloader/plugins/core-ui.dll": "4f641dd1a7fcda2e03f308a2eecea5e3c2abc2530138bb574f691b8751c24a27",
-  "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll": "593785ee2d6ebb1f08884e2bdb4aba76eda36fb4723d393372785e12f8c183b6",
-  "d2rloader/plugins/pyre-stashsearch.dll": "92ae058e8b7eb9bb489bbfecdbe855f9c1476298562df33104ac8c74b08340ae",
+  "d2rloader/plugins/core-ui.dll": "c595fb9e99a04095c9a1d4976882d343452aa4ecec42ce2f191be716e803d844",
+  "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll": "de2788e27d6673d7a4337d6c75a48da37d019107345b1b1d199a4737401686d7",
+  "d2rloader/plugins/d2rl-ruffneckk-pd2rx-exit-art.dll": "def274ad67f0a0e5ec3ea970fffaafbe09f76c924c105e970599f5a534f9ac4a",
+  "d2rloader/plugins/pyre-stashsearch.dll": "47fe9e2df0b285c5d8206fd733e00c7bf20790172a301bbdcdc1acdfa01bef80",
   "pd2rX.mpq/data/global/ui/layouts/bankexpansionlayouthd.json": "abcea4aa527e78c116f596bc2ca8591e2bfd77c492d148cc496e2e7b15b0692b",
   "pd2rX.mpq/data/global/ui/layouts/controller/bankexpansionlayouthd.json": "b95596fa295bfe513ab699a6650d7cef0372eda612234661ddca3f70ba9eda3b",
   "pd2rX.mpq/data/hd/global/ui/compendium/base0.lowend.sprite": "f7b4b953aed7ca45ab8480e264302d0743b505a4cc4d306dfc975cda78b130b6",
