@@ -25,7 +25,9 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
   in `customizations.toml`'s header). `customizations.toml` holds only `upstream` and that format; never add entries
   to it or to another change's file, so two open PRs never edit the same lines. The check reads every file in the
   folder; ids must be unique across them.
-- **Own code:** plugins, tools and docs live under `pd2rx/`. Never edit PD2R's `plugin/` or `tools/`, with the one exception below: the `ItemStatCostRows` constant (Identities).
+- **Own code:** pd2rX's own plugins, tools and docs live under `pd2rx/`. pd2rX changes PD2R's `plugin/` and `tools/`
+  like any other PD2R file: a `kind = "file"` entry per changed or added file. A core-rules change is a rule file under
+  `plugin/core-rules/` (skill rules, `item/` rules), following PD2R's `AGENTS.md` "Plugin code".
 
 ## Identities
 
@@ -49,10 +51,9 @@ point at another record. So records that carry a save-bearing ID are pinned in `
   an exhausted reserve, or a pinned string not at the end of its named file. Pinned string IDs and Keys are checked
   against PD2R's records only. A custom table row still needs its `kind = "row"` entry.
 - **An `itemstatcost` pin** has two companion rules (BRODIABLO/Diablo#995; Vincent approved the first on #913):
-  - It moves PD2R's `ItemStatCostRows` in `plugin/common/pd2_engine.h` to the table's new row count, the one edit of
-    PD2R's `plugin/` or `tools/` that pd2rX makes. PD2R's `test_itemstatcost_rows` ties the constant to the row count and
-    the map stack compare reads stats `0..rows-1`. Register it as `itemstatcost-rows-constant` (`kind = "file"`, `contains`
-    the new value, `excludes` the old).
+  - It moves PD2R's `ItemStatCostRows` in `plugin/common/pd2_engine.h` to the table's new row count. PD2R's
+    `test_itemstatcost_rows` ties the constant to the row count and the map stack compare reads stats `0..rows-1`.
+    Register it as `itemstatcost-rows-constant` (`kind = "file"`, `contains` the new value, `excludes` the old).
   - The stat's `descpriority` stays below Corrupted's 255: PD2R's `test_tooltip_order` allows no other stat at 255 or above
     (999 failed #913's first push).
 
