@@ -38,6 +38,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Interface
 
+- Character selection now shows the moonlit cathedral in every act.
 - Tooltips and ground item labels are darker, the experience bar is redrawn, and lootable objects show a blue flame.
 - Inventory and stash hotkeys are back to PD2R's; the Cube still fills from the bottom-right.
 - Character selection now uses Compendium artwork and a gold frame around the selected hero.
@@ -52,6 +53,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
 - 53 uniques now show their own HD inventory icon instead of their base item's picture.
 - Some uniques and Natalya's Shadow can now drop with a rare alternate skin.
 - Soul Shards now drop in tier 1 to 4 maps, and on completing a map.
