@@ -1,0 +1,1440 @@
+{
+  "files/data/hd/global/ui/panel/options/frontendoptionsbg.sprite": {
+    "source": "pre-R2 panel/options/frontendoptionsbg.sprite",
+    "original": "8e38a9598425ac8faaabbb752966d5e6bcfd1b401a35a0b123e87eb4d2a8b92a",
+    "sha256": "11336e9d77e88e17738de4e2c720334eabbcf1ee27d39439fc00a96bfb82a24d",
+    "frame_width": 1950,
+    "atlas": [
+      1950,
+      1635
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "4c871f7c64920f660e21b4fcac08d9084e6e6313f24ab87a55c14be945239e80"
+    ]
+  },
+  "files/data/hd/global/ui/panel/options/frontendoptionsbg.lowend.sprite": {
+    "source": "pre-R2 panel/options/frontendoptionsbg.lowend.sprite",
+    "original": "1321f2f109a6ef1be044f3103a71bce0e66a3da996b0ca496b628a5d4d009054",
+    "sha256": "8ac20f0f306edf9891713f27bfa4bcfda7f7da2d76b574d82f7861d7c0a41d27",
+    "frame_width": 975,
+    "atlas": [
+      975,
+      817
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "bfc496b5d9598cff46741502fa1e21a3fdd12a753b9127a25d4c39ea5fefbee2"
+    ]
+  },
+  "files/data/hd/global/ui/controller/panel/options/panel_options_bg.sprite": {
+    "source": "pre-R2 controller/panel/options/panel_options_bg.sprite",
+    "original": "382c90272ffc96fc5a82980445bf4b0bf24701c23d7bcd3d6d744a46d31d2b4d",
+    "sha256": "ea9311381bad15f0ea039e84fd3aa39115324fc5fcdbd9ca351daf7b2c9e39ca",
+    "frame_width": 1795,
+    "atlas": [
+      1795,
+      1417
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "4c11c91938e7ec1ac27ba6001cf46f60abca513ae794556487ec0506ed6743c9"
+    ]
+  },
+  "files/data/hd/global/ui/controller/panel/options/panel_options_bg.lowend.sprite": {
+    "source": "pre-R2 controller/panel/options/panel_options_bg.lowend.sprite",
+    "original": "168a779972745d4ead21b0faff152449ae5a378e7cf04bbb3ef0586d3ed79976",
+    "sha256": "b3c2e760785625e59f7eede2e79079aabf4e1305c97a1688a7e61702a42c3697",
+    "frame_width": 897,
+    "atlas": [
+      897,
+      708
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "0450db6370e2f80f4511e839d397bc346f678a4e7b8e9b33f7e85bfb2652402a"
+    ]
+  },
+  "files/data/hd/global/ui/d2rloader/controller/pauseoptionsbg.sprite": {
+    "source": "pre-R2 d2rloader/controller/pauseoptionsbg.sprite",
+    "original": "8f2f31811bf8d742fc12e377f1ec5ab74e949f212177e1c3063661277044c5a8",
+    "sha256": "f8bc5a34d932670398abf389aeb5331303c72b124943346a1e70d9dc0bf02c2a",
+    "frame_width": 1792,
+    "atlas": [
+      1792,
+      1416
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "fb68630b61c31711acc70dba209cf601cd231ed0b9f6d0a93bd6ebcbe4420e5e"
+    ]
+  },
+  "files/data/hd/global/ui/d2rloader/controller/pauseoptionsbg.lowend.sprite": {
+    "source": "pre-R2 d2rloader/controller/pauseoptionsbg.lowend.sprite",
+    "original": "43fdd57e5ce2d94b599a6022bea66ebbb0d96910130c9756041b21605153c472",
+    "sha256": "999173f104b8cf160ee5ed4232cbb22ee1f4dd89c6d2cef60d907ac65ceeeaae",
+    "frame_width": 896,
+    "atlas": [
+      896,
+      708
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "3552e7ec51a2091efacc49582186f7d8e2820e47a98b7856ad61a1c46f83c4e2"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_R.sprite",
+    "original": "e6b29130892ceb83cea668a31378b065aabe8f7a8c474c0a99a2a53d2167f39e",
+    "sha256": "10ce21c0a783ea17bd73ee90952f58b711fd9346ceea9ebbfcbb94a5f90dc8ce",
+    "frame_width": 1245,
+    "atlas": [
+      1245,
+      490
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "62c382a4f81f6cf920d6c3d3f8d64e31a03d5a4f11956fa0e0d5fe8f4fdbd90f"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.lowend.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_R.lowend.sprite",
+    "original": "59753b5f6c06b1d834173e5bb763d721a6c27748d3aac78bcce5c942e43476d8",
+    "sha256": "4a5d19cb09361d244b24795f8c0032ef82ed81fd0610978a38985d002467f7bc",
+    "frame_width": 622,
+    "atlas": [
+      622,
+      245
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "a945865e49c743bc98eb75588534ad4e58bdbb14f66e5a8f95531248ab411640"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_Yes.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_Yes.sprite",
+    "original": "aad87dd411ab05278dde4122d7e14cffefa2d7666abf2789e5e08a177f6b2a20",
+    "sha256": "466236f63b56a674e0c07d423c2ddd7c565a344db77d2299ae211f2fe0a11c07",
+    "frame_width": 370,
+    "atlas": [
+      1480,
+      168
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "9054c3cd4aa1cb8ac144a6e14e9dbdb30abb133b2483dbb71161fedcd83ba737",
+      "98a98d3d8ab5957c509eae710c643c1e4fc3378133b6cf453ee9b0286de68486",
+      "0400ec3cedc7758706a69409c52f8ebc73aa6d4e870d340ef1c3de37e8d52272",
+      "3a14e3f20697d2ee95be6a31607f2a44b49df102f97fdfaa97b5b98d07ba2bb4"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_Yes.lowend.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_Yes.lowend.sprite",
+    "original": "56646b6853b21b04ef57b32bfe2864d6075ef0a6b5fe65c49482ac93228db1f2",
+    "sha256": "cad91fdd209897c5aa569491b1c7cb182517d14be63845c51be158c29a48257e",
+    "frame_width": 185,
+    "atlas": [
+      740,
+      84
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c81dab445c03c12a9000016dc6bfdc4da4015bfe243015e0f353ca424ff6ccfa",
+      "eb5faefb87bb920f94233cebcab18c4b009651eda22a1b4244003157cf4f2567",
+      "6e4a72b63b0f459467895c98feed876cfd8dcdb0cc38c070f69c5237f8d88127",
+      "e7ade91bf937be73f8f2b3d4231aad46d8cba18dc0be9ebfc593be8c14b50a03"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_No.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_No.sprite",
+    "original": "3cdff1dc0313a45bcffc4396881801bab22719928e399ecb7b8f2d51bb974158",
+    "sha256": "963d819e31d886e10cbf077cb2105ff083e2591928c236792b02654bf1471b04",
+    "frame_width": 312,
+    "atlas": [
+      1248,
+      158
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "400e7dd844103db4982955c3a83af542959ef4782158b7ae7f3416e6d21b959e",
+      "d2a671a9bad9a244907ac5396c7282e90a55d155fe017121b9cfc9a2b5966ff3",
+      "ceea16d82e39a06d0bf3e9dd8851ec8162e05648d387f7ec43c8921437f72b64",
+      "813ebd9f7c313acd0ef6ff788c87ee0283bfe9713e6233e51c7d7253e2c93b7c"
+    ]
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_No.lowend.sprite": {
+    "source": "pre-R2 ProjectMenu/ConfirmBG_No.lowend.sprite",
+    "original": "db377f5872b77891c50abcf169cfc1d6cb8977c84d7b05ef5bca91e4f7dc6ed0",
+    "sha256": "9a743d1c3eb798fa8be49e71771e5afe54d89e64076dd08ce86da6eff209e01c",
+    "frame_width": 156,
+    "atlas": [
+      624,
+      79
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "0495845d805f2da804065cc95769521785f7a177d7f9846cac9605a80f71d2df",
+      "a9d136feccf974a45e9eb3a2c161bdb550fa8317171e6f23f685efefe065176a",
+      "b274c96504b8489c3633b13f27e4ada5e42fc17b4613447976c60f0b20062fa7",
+      "086c97dd7a0d2d3a964807f7ce9a4531bbcc8a40dbb894c8072ed5cf4ccbb0c6"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/action.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/action.sprite",
+    "original": "972317ba829554dae5a6ffdeaf39cf52e7759d92a7e7e71072c2d9f6d63b4911",
+    "sha256": "cee84de55c46a015179a08269a72bb04a92046427b0d25f6c7a83d533d29bfeb",
+    "frame_width": 470,
+    "atlas": [
+      1888,
+      118
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "2e44a5beae89acb7da18eed947e325577f49c38247ebf5c555b744efa8df2779",
+      "28e6fb46d8d48fbefba31edc1d635a0b4b6c0e61140abfae925213bb9bcaa4f2",
+      "0313f488c9ec3fcd9ff7ebf19cce270a8347851d6eb478511b4c6bc8c3512ce3",
+      "56b38404f5a8a8e04107289826229bce1983f4fbb2fe6427e35347c9e4f8860b"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/action.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/action.lowend.sprite",
+    "original": "f475148ed32a830096d5c262b795730df1b36f1f1996caa5d57bd40b3b47a57e",
+    "sha256": "6af4ec159e51a780eb4c78fe4bfc13dc320ef9b75c2d1f72c3b0b4592daee4b1",
+    "frame_width": 235,
+    "atlas": [
+      948,
+      59
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "26cbe253dcdd4b591d54e30b591720b9cd052388e949ee9c0bb64fc95d17125b",
+      "69935438751290240d2b4d3469c7930f6c4167e0bee1ddc2e4dd77d409696cbf",
+      "056661c0fc68f7bc9f1335e5238e44c413667dc4c3b98d6db4bcdd0b2490096a",
+      "6452631867437ae6f0945b2a31ac97648a1b7ea76d215db2f349e831d5ec2a2b"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/calibration.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/calibration.sprite",
+    "original": "ae4439d1d45368a282c7fce198391b98799c6e3782d384ddea99fb56d9087089",
+    "sha256": "203d810d2eeb58430c98a41ffa85e03155b930c2c90ee9a20c774fd7c1477126",
+    "frame_width": 658,
+    "atlas": [
+      2635,
+      121
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "5a1321a9f90640caf785e9ed1c96656ef8378f3e211ac655a01205118f244411",
+      "e02542cbdb8255b8dd99445e544a7645a38e958b4b0f06efd78f37809e296df0",
+      "b5a69d2c4c7e9345da5d39ab6eb309835a699c75a5f086770269063d6a48203e",
+      "2e590ae580c1a3fbf97aef4f04b82f248eadf239a80e8650b1569b58bd0796b3"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/calibration.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/calibration.lowend.sprite",
+    "original": "768f8528f019dd69790ed31074de7873f37ccff05978e286e31a3cec8fbd2c44",
+    "sha256": "63a141852819df33a09d6242b91393c9750034ff2ba76ce919f7c5f90b528e1d",
+    "frame_width": 329,
+    "atlas": [
+      1317,
+      60
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "d519c1905ca4194729af8346acfd55281a5b87071d3373e654072e10f273f603",
+      "6b1345e183e95abf247f1a75b492a223da3003b76987b33b00d8a702be88d27d",
+      "81d102b838bb58b41cc70c5cb7f929e990c437a8ed6a41d647c5d790ae9596c2",
+      "2acf0e3be5fee300d40b9590a31f43f0a105f5271c603359e1e54eac67ada8da"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/close.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/close.sprite",
+    "original": "5ba34cb45a8d322e2b2ee862b1ccf8dc51216525c6ea1bf0ef31e69cb52526aa",
+    "sha256": "1d29aefbf63c397ca90c409957aa21468d25649f23a5f3eadfc8ebb9a65931a4",
+    "frame_width": 83,
+    "atlas": [
+      332,
+      84
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "eabae76d4a28f91d32887d6ea43ba6ed8465d75504e4147f5415a7808c40b89b",
+      "4c3dd8b059595caf366cccc9df6175ab639f32012baa41ce919ba9a323e12a68",
+      "053963dc0127f654e250e4be2841830203ef564b909edd2ff97a5835e02726cd",
+      "8b36da29f22276539c3deea3b21e6b885f1fcdfb04c24e50f1cd2c58d1d42305"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/close.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/close.lowend.sprite",
+    "original": "722dd112f187b4ee045b521ccad54f05e1f28b176cddeebc9e2b44244c3b83fd",
+    "sha256": "1503f1d92b5b3ef3c567d5525de06515676e685f4f17fda191604562549db004",
+    "frame_width": 41,
+    "atlas": [
+      166,
+      42
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "092b22a3b283e1e1f2bc431ec79b4febe380d0e72a82930997437a62d4749a7f",
+      "55c4f69c34775e2489e3932be87108b619fb550ac526a9e81d96c8286259d4ec",
+      "f21ff78b647ce66bc5a976ce675d6db49026409240ba62d567954ac2c5ca7c71",
+      "419b772cf13b9b9cdb3aae783b511ad3180328a5c1fa70ef11d27d6be215699c"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/small.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/small.sprite",
+    "original": "9714d1fc8cbd2a46c6a2ac982dc6a0496a3e8e5c91a65319e1f1382ff9ff85c0",
+    "sha256": "7e23b953f86e2db31186d443c85eb5def4da6cca7bf9ee18fde751c2be8917a3",
+    "frame_width": 366,
+    "atlas": [
+      1466,
+      93
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "6cd2a036bdd3c37befa65e4108ed15ec90110c78c3d612a39ea4764969e2be53",
+      "d5357844ffbf44beb9e1dd43c03c3e322dbd207680bca71ba66d0f57e3a68878",
+      "9960f9f98f57b7805e232668c01f720bececd4b45b826308402ccf984d7929a8",
+      "4ca1b9e9558f26f89b39be3d04fa8f545f72277b800d394766665eb301978870"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/small.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/small.lowend.sprite",
+    "original": "ca7ded5d0f5b55e6673ebc54f417e4dcbcdfef78b2d4f5c1610af2b650091975",
+    "sha256": "e7a4c8006337f603230e38dc6e731f7eb76d45ca203152384e843a2f6d1b90ff",
+    "frame_width": 183,
+    "atlas": [
+      733,
+      46
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c39171bc69af5903e8ea0fa3d289e3af364fc1dd1a466b907b1e61daea6849ad",
+      "306211a174781bbaa933a6b0394260ece042468c7b36ae76c28320609b1e3cbe",
+      "a07fe3ce5d37d57c2968cb36bdc9362312f35cc1c147d39b203cd542f88bbbdb",
+      "c36682ecf21374aa51073776256ac3bd01c1da4ab03c51e1620237db007f2ae5"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/tabs.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/tabs.sprite",
+    "original": "21972638e8e6e32ef3c2c92a0ea3337620a243a8b7691e7ea2264c6c720fed0d",
+    "sha256": "2f6315e713b7ce6050c343024bebd7b2d3c15c4fe674d02c939f669ac1dd9d8d",
+    "frame_width": 269,
+    "atlas": [
+      1079,
+      120
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "f21c038d49509248b598d2ef02079ac2702178109dc70b1f71da08d9fce7d42d",
+      "76c1def630799211474594779f6753460bffa76d0dd423f7d68c6e273e272987",
+      "22a007605fa77b7b5d651fa161ee37c0e1e8e7d97f6c90f04cbf8524ce087d3b",
+      "33703223e978f7f4d95eeb2fb3e45c6dde6a391329221c8d49a2cdee2c599e68"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/tabs.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/tabs.lowend.sprite",
+    "original": "a97abb8916d042c27fba05d71def1db3e0cc282b12cfbe51b1d0fe01b8e96056",
+    "sha256": "87abf986dbc7441b0515625bdbec1db972380f2f897dc8a4fe5141064171139e",
+    "frame_width": 134,
+    "atlas": [
+      539,
+      60
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "4be8cf3246cb352a660f7e10f9d15d7caf4850d11d036e6707f137480a6acfdf",
+      "df8dc7dd5d679b523f874a824453854c12375f3b85bd6f714e1a378b3b946cdc",
+      "b695fb29ca091f3e729dcc20f32adcec360348b7314b993447f765ca711992f5",
+      "4759b0e3b15189a27747c39e1a7c910a5ecbe20ae4bb9724aca036f2454b6651"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/padbackground.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/padbackground.sprite",
+    "original": "7618fde3af4e3c76208c3f2fea31c4ef8a6da7ca241f2abcd0d5da215a5ac61d",
+    "sha256": "ce132d4f63c6c68bc2e5c51ee5868d6fb966cbe77d44cab3329ddf2955b5cb49",
+    "frame_width": 1950,
+    "atlas": [
+      1950,
+      1635
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "4c871f7c64920f660e21b4fcac08d9084e6e6313f24ab87a55c14be945239e80"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/padbackground.lowend.sprite": {
+    "source": "pre-R2 panel/pd2rx/lightning/settings/padbackground.lowend.sprite",
+    "original": "11a8074c47a109d5f5f7066b734af1d73c404766ea106e540df84539b9d6cd60",
+    "sha256": "db68e17826083421b2e2fc6deb458a5987cd916257417c31ec8e7c8e278feb09",
+    "frame_width": 975,
+    "atlas": [
+      975,
+      817
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "bfc496b5d9598cff46741502fa1e21a3fdd12a753b9127a25d4c39ea5fefbee2"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketleft.sprite": {
+    "source": "CASC frontend/hd/frontend_bracketleft.sprite",
+    "original": "5e07510c418e4840924dbad7d2a4518b62faf7f416900fc8b317b9c64f76dbac",
+    "sha256": "0db6d28e599dae0fa82cd6218644725250030d5bbe240e080ac61f46e77055f4",
+    "frame_width": 54,
+    "atlas": [
+      219,
+      44
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "13444c4ab93a296a65ff027d7081f81f0195701b6208f2791374d192c1bc9a3b",
+      "e67ad9ef929c9a39febda5fd8c72a3004cdd724cc6b157423473489b58fdd482",
+      "0e23658774d5964bcb85aa2b81f6a99693ea65a9eaa3bbf7c435b87231489923",
+      "2dd7dc0f502a0696e9f52c38182c5f957f99db80ff54d997425cb8b3708a343f"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketleft.lowend.sprite": {
+    "source": "CASC frontend/hd/frontend_bracketleft.lowend.sprite",
+    "original": "9918667427a634baaaf79a116b069ac06f197388b40fb6b7cf895994c61e60ec",
+    "sha256": "c61b580709da2229a648f09fead01171223c875df1d833ad3a13a91e6eed0ec0",
+    "frame_width": 27,
+    "atlas": [
+      109,
+      22
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "40892fff226567bc28640aab7cfeedd966ad39b7c2a19817fba4eea3fe498dae",
+      "fe4f34e85dc7a95a822bc11bcc6da7745be20db519158145dc5688f8e3f49a27",
+      "fd5a1d35c62e15d072d66e7fa6984eba5b106171eacbb86d6669b93528facd6a",
+      "88b4126a42664d26b585f5a058877d579b53f62321b751e0bfb43a6a48c3aea5"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketright.sprite": {
+    "source": "CASC frontend/hd/frontend_bracketright.sprite",
+    "original": "be0e1b3531e8364eaf1426a6ef038bdda9130d345060626cd8820810c55d174f",
+    "sha256": "ac2120c3945dfb93af30c2c1afd12b34a6246b062a2e7054220dc25786439b08",
+    "frame_width": 54,
+    "atlas": [
+      219,
+      44
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "f106356a77d165b1b2293abe0262a11bd08dfa910039cdb8bdd48e70b6c6c933",
+      "cf2bde3cd529248d277992bfd7b71dee053167dbb7e6f8915c062422a12c7d74",
+      "07dafc423e7da84cb05a4803f5c569d5f40d3cfa4ff74bd0a7705c3d964caac7",
+      "471d94127e0efa114f408c43b09ba0ae016640e9deb3fad334e4a50a1a48660e"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketright.lowend.sprite": {
+    "source": "CASC frontend/hd/frontend_bracketright.lowend.sprite",
+    "original": "f439ebc8f0052a133f45e9389270049acbc850edae370f0f34a73eea84527ac5",
+    "sha256": "09000cfacf434ae3f4cf3cd2e64aa8aea30362f66c16106e0551dc8dc55aa98b",
+    "frame_width": 27,
+    "atlas": [
+      109,
+      22
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c44b1fa48c86feb2e1c0b728320332d31381b9bb27c5dc78ca9d59fcfa16e966",
+      "8d2536c233e1d95d1fc67e9a6507a85d80514f7659c3bd5f7f32720c988330fa",
+      "4d308f955ab6ba7e4fe89c0d24930bcd30ab91012c00a97903644c8e0c0b5fc1",
+      "5858f550de884fd338dbf396ccc97b4ddd75c22241af9b00208186ea82ed51fa"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_left.sprite": {
+    "source": "CASC panel/dropdownbutton_left.sprite",
+    "original": "0cb889201c06b84de80dae247d51e23f8bac31a01a8dda3c5118601ef8ccf493",
+    "sha256": "ca48c35c7d7a73242174a33ad5c04aa15339d00e1c07c3496d6ce52e7c01783c",
+    "frame_width": 106,
+    "atlas": [
+      432,
+      56
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "125904b1ac28e41e4f86be364b8173294a48e131152c67a1a0da3c21743d6156",
+      "50963ba0a3b93e0ffd12d060d37ef093aee7935aa59d967d4cde761f6aed2700",
+      "47cf8fdec4dc50e903bdc2ec81e47ddc150ffb20961e0b5fa434fd3e939bd800",
+      "98610f99999c6120b387900a3eb4efe9ef4f203011cb6bec4261b3331bbfced3"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_left.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_left.lowend.sprite",
+    "original": "85665f20bca9b006002484c114321ec029293cd849d3c6c57fa255be162aa63f",
+    "sha256": "b0e9ca1d0ad74917e9b80119f2064caeef785245165eea9b64ba295b4a39f08a",
+    "frame_width": 53,
+    "atlas": [
+      220,
+      28
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "2c9db98209316a5f9e017a8f5c9784be86d220081a9e039141ff8d745a63e668",
+      "04b85592bbbc26a83c9846b4e9be503ac7db18102e70ab9ae92b3f532c17f269",
+      "b463189e505e81034fba32859e56d63db2d8673d4b885001336d19eb0b17a511",
+      "7a3d1f21da31f9dc4833d27c67ff76a57a313a7596625c8eef9aaf53ee3cfd9c"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_center.sprite": {
+    "source": "CASC panel/dropdownbutton_center.sprite",
+    "original": "80cb63be95fc67ec943d2901faab1f1d69dd25dde9e41aafc132bde6267692fa",
+    "sha256": "6d0a633f0a4c9c3a6d11f4586a40d81a0e752258dc23fffb8b34e0a2a1e2f56e",
+    "frame_width": 13,
+    "atlas": [
+      60,
+      56
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "eba8c374e1997420a220ef869e36c8a3df33429a92cea8b70f579b435cfb2d42",
+      "48fc0e9c6919fa6253e3985efb69356a236da845f6055909e987d63a94e0af5f",
+      "e339dd9a6c1cda6e3f40a84d02f0a44c433940f40ab2037b5a65fb9e35fa8361",
+      "f40582ae7e1ba60f86eb4cc14053ad0f4789c7f2aae73dbcbc13f7a405938243"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_center.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_center.lowend.sprite",
+    "original": "7e077514d8a0a93b82a3d798555ab17a735b1ccd3269fde859a892ba28627c83",
+    "sha256": "6e62194c2ac91d75bab1817bf5a31c5823fa127d5ae2d767781ecf37f1a76fcc",
+    "frame_width": 6,
+    "atlas": [
+      32,
+      28
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "4a583d203e6fd6fca42801330417575dda73a0965e1ffcf47e49e4984fdaa2ac",
+      "8e2dd4d10cb449a0733bb086366a6651721534427b8ce12a9b78f968da2c3cbb",
+      "9800e33361c4330840311dbe843bcae1ca5bdb6791e1831caff6533ba296dff4",
+      "aa94afb9712115a3ede164bb2d503918517d1ba8e973e310075572b42acf6ac8"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_right.sprite": {
+    "source": "CASC panel/dropdownbutton_right.sprite",
+    "original": "b5d726747105f4120c6cec076528de4d4a5b9cb45a4d75b5325aa778970545ad",
+    "sha256": "be7624e4b3b9292508b040eb84faca3839ff91dced2551574f0faee667a6d9d1",
+    "frame_width": 131,
+    "atlas": [
+      532,
+      56
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c849d34b182b3fe33ff1ffe261cdb1813ef6c8efd5f7a73b5bc7de09d7e5af9e",
+      "5fe1f056de5de94aaf444478f48e532e8bb73537bacfcd7beff5e277705ba829",
+      "cd1601de4daaa41d45b79380f48ccdc333679152b6168d6a4b8e8be0c46b481e",
+      "75c157fb403708331a5cc2b33c4a8533f07bed686a449ab5d961b39042fc795d"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_right.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_right.lowend.sprite",
+    "original": "e0d6bdc4ea4fd55912cbf6080f84b095c3e777efd5556b9447c1bd0050dcb19b",
+    "sha256": "9419c7c9f13269cbfd2a5f921480f0b4437c7661323cb9ca0bf39b889f073186",
+    "frame_width": 65,
+    "atlas": [
+      268,
+      28
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "1de11d55cefb20ee6b22cb1f1938a560305b238bcef8b830057db67d8c283efa",
+      "c3871d9a1ae883dd0f3fae90e4ab2a3befc2ccfe22ebbb94b800fb09e8cd60b8",
+      "475124e7e10400599bc5cff7d9b16617163ffbb293a82bb47dffa392df56ecb1",
+      "cda4f4d70f35a0d8518594883e0100cf5af14f0ffddee784b0731805287d1d44"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_left.sprite": {
+    "source": "CASC panel/dropdownbutton_large_left.sprite",
+    "original": "e6e153d9a231847c698ce2e37597c95e950e237af72c1096bbc752fa578ee8b7",
+    "sha256": "5de4de2449752a7e77706873ff614304e092da7b70c0fbff357930547bda82b3",
+    "frame_width": 116,
+    "atlas": [
+      472,
+      111
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "7294ff2028d9599d3040b6da9b4a727dcd475b60090da4aa4f74a252899d042e",
+      "99cdab23683c3caf1e33bdff690969e78acc2af7a76225c7da7bd46de5e08485",
+      "75ea118767ddea431d08a17a3d1f366042281c999b951707b119a0f27955fa9a",
+      "95c2775d13e1b7a271830f76e6fca4e6846f8e27f919e66575d4ca29fc613b0c"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_left.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_large_left.lowend.sprite",
+    "original": "1015679d01a17e1021c638b6a05aad13d0bc809fc973d020235bec727be096a1",
+    "sha256": "44b891d16f30f554708ebef92dc0e8beebb31350e18c347dbcbe0742002fbde8",
+    "frame_width": 58,
+    "atlas": [
+      240,
+      55
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "fc79c36c0fda1547f1de714b1a2c716d14c13eed3d54ff9cdd6fcdb0155f3771",
+      "4a5cd228b5a8f2222bcf30bd7b64c955e217755e73a267503cd8bfc66242a921",
+      "10dd31518583bd34d0b9b5afd3fb59ed15e5d9906eb04a507669be60f136b037",
+      "6bafc4b3a1771396e9c5cc99bf3e50a4b7f7b02dbb7a6c433fca0de1e2f75917"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_center.sprite": {
+    "source": "CASC panel/dropdownbutton_large_center.sprite",
+    "original": "c49d10455f61b21f7e87bb855d993fde32815f0d22d0cb1c448dd9a43367f393",
+    "sha256": "aa58c82ed2ddc685c5c992747c7fe5e11ed6b621f164001928f5a5914d7f7f00",
+    "frame_width": 4,
+    "atlas": [
+      24,
+      111
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "f8a2085254098a47584ace1a7e55225610d01f69442df861c23a8f2daefadb57",
+      "f6f24a4da98bddaea899cc6fe443148f162551e921edbef4b83e89bd318b0d07",
+      "7a0b9f0f8159ddada8c78902060a0013d9622124ab3d5505188dc47c1d2a7870",
+      "6c36bb2612759da7303bb0f2462eab39ec774ca18973625a353be7ac80c4ce24"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_center.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_large_center.lowend.sprite",
+    "original": "095896a2cdd7690f180edf6dce57c6b3debad691a6264f03bca70b4f047017af",
+    "sha256": "22a8afb95fff558e5e72dfe40b2f7152acd3df7a65652480ce94c2a3e9045a5f",
+    "frame_width": 4,
+    "atlas": [
+      24,
+      55
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "e00a6091cf998a2bf6382fa402de1e66dd8b529ce2bf2a1b44877966eb2d0512",
+      "fae4b136287e98c806246368fb863df0bb6ef0629015de7a533efa7dbe2812a4",
+      "98cae3df59f9e2c7ca2e284bf37264a431b693018fb36d539dc32ecb30c74c1a",
+      "497e8d39d2f93cc693ec3cbc672dc8baebb6938ae5cf1b4ec7b8f4ab7934f57a"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_right.sprite": {
+    "source": "CASC panel/dropdownbutton_large_right.sprite",
+    "original": "45901ea4578597e1dab924b3478d6a7f6034f5322359c9940080719ba5cc162d",
+    "sha256": "6ca655ccdeb4e0324d77b29add06e675feb25b3049226d66166987350d6cab6e",
+    "frame_width": 177,
+    "atlas": [
+      716,
+      111
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "65ad361c023e2efa7e007e4646316e24fa172dea9db266b7da172944968acf37",
+      "e50f599a375c1fb992dd20e16a65cba63aaac392c78a8decfca77fdf3395964c",
+      "0f042e2ae87b74d4fa5d15592a29c4862930039f786562fb1d49572ade2ceaa2",
+      "6d2e96a8d66161f496356d5102d10e08e54b6404e4e7373a5ce65c42f279bf8e"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_right.lowend.sprite": {
+    "source": "CASC panel/dropdownbutton_large_right.lowend.sprite",
+    "original": "f3745eb09314429eb3517c29ae32411b4f04239d807207bf4157f42c3d074891",
+    "sha256": "1e9e25044d3f578221c56dbfc1872e45988bdbc070146ac615ba6315d6cc84c7",
+    "frame_width": 88,
+    "atlas": [
+      360,
+      55
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "5508eea50380222545db34a482c768161b90fa7af0d224191888d71c4a254018",
+      "7b319508c9893358b93a549e360c51a17ef2effb86c8b5933b4b017d14b37975",
+      "5488ae39c17bc644dff4be8df7da2fe78204197cdeb680105989d00c9f784995",
+      "38dcefee11951a4c9b84d2e08e6cbe8aff3911f614722c3ee0bf48fe981bc365"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_left.sprite": {
+    "source": "CASC panel/dropdowntile_left.sprite",
+    "original": "2b16374dc99e113dae1ed6491095de810347773acc04928aa1a057711802541f",
+    "sha256": "266a6cd516314a67be9dbfc31f8b81208f4c3ab4c8f6831165c34f65234864b9",
+    "frame_width": 127,
+    "atlas": [
+      508,
+      43
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "6aad41d145c650c9db5cf0778daf3126ddf7dd4e665da9835ecf157fe21ee99d",
+      "db34cdee2346dcab30a0f2050b51a675af20356ef560e1da14378a8954cd1ab1",
+      "daf44fd6377c78f1da6714a33ea9db79630ebe56f9ff4dcbc63580127483349d",
+      "80311fc09a40447b7de7680889adda6d5deae5f6b25e884949fc4accc0e59e06"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_left.lowend.sprite": {
+    "source": "CASC panel/dropdowntile_left.lowend.sprite",
+    "original": "c027cbbee7361b431cdcf5b273c9dd938cad0a0008f0f56f1e50750d832f4318",
+    "sha256": "2ce9af17b560e1935562a2d8693094c5b33c978166e01b70c926ba4347f64c7c",
+    "frame_width": 63,
+    "atlas": [
+      254,
+      21
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "5a97e08f51971ac3cf1cb8f7fc9dc4129f382715ea9e08395c7137c4253b85db",
+      "13389f136e6cd52a60216e5dea77fce0fff09bc2d6e7a220138bf2f801282d42",
+      "7722643c2f72f1979344da16a6d0be92ccbf0d1d4fd49fffbe3f0238799de3c8",
+      "7b3f26ece74492126e5789bf95cb7078b41e81d668382e30f8d948e4ca81f11f"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_center.sprite": {
+    "source": "CASC panel/dropdowntile_center.sprite",
+    "original": "ed4e6f17be716bfea437b062e4ac640f722a8c0d215594882b78eb78fdbfa994",
+    "sha256": "9405590a0bca7f1d264756e1d6bf5e79877341c634b543d1dea63a5d21a31b6a",
+    "frame_width": 4,
+    "atlas": [
+      16,
+      43
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "fdef84af30d929dae12a2307927dd8ff9a519d3072aa3e559519d383460686d2",
+      "c8fca7537f4f37a7de41d3e51828dcee33e4ea66a54b01c1404c2fd6afcad456",
+      "0252362bdb118559c712c9f1e893445bfd4a8ceb07e0ebc40e397a3d384998af",
+      "3af873f411e6559a9effd9b6fd0830c4fdd2dc02b610e2f74752f8190a9398c1"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_center.lowend.sprite": {
+    "source": "CASC panel/dropdowntile_center.lowend.sprite",
+    "original": "36136f5b05f42d00c488e7edc6691410011049b594f1a6f16fbe1a273cdd71c6",
+    "sha256": "fddb8715a197b9211f521dd58e38e0b5c3687eee49f36dccf798fd882bb1c51f",
+    "frame_width": 2,
+    "atlas": [
+      8,
+      21
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "0699adef3724ba5b98ee7d347b73586173a70eb931bd04ad85dff8f9d78b9db4",
+      "bda87389f6d854348f0461bbd719858c259c009770f65c5eba753e27a0194292",
+      "5b1fbb78f140ed872a29f804130bdd1e337466974a4cbf312c7d5d44fcda68a0",
+      "60212ab6f946f7134b86778d04bd25c303cb18059a7b718e932b52616c24aff5"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_right.sprite": {
+    "source": "CASC panel/dropdowntile_right.sprite",
+    "original": "d8f6424347614600b47670764a7dbe25fc2d35f8ed9e2988d3c813996efe9856",
+    "sha256": "2f92a92d15bf00445ddca32e3636f16a4e287d53f96c6c4efcfd2f10622790a2",
+    "frame_width": 127,
+    "atlas": [
+      508,
+      43
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c786baf86e81a9fdeaa7c6a349883e36084018fc816a8c734bc65e99abc22325",
+      "f3705caa312b9e6f4ecd2c1b61701ee04649c387c8c1c575b9abbb7dd1cb3224",
+      "d7005ece074c6f73dac7b2d0331171790741fb5bbc658aaed3d94be25995f795",
+      "9319e8c74873d8d67e261a70e2ae6dde023b546c02ff3ffb9dad3c3bf289eabe"
+    ]
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_right.lowend.sprite": {
+    "source": "CASC panel/dropdowntile_right.lowend.sprite",
+    "original": "1bcc77f9f0a6591e0bd5b13a33303c0ecb90dae8fc8bec56df94073031003012",
+    "sha256": "dd505511480412ef3ca8fbce21cae0c07f922918f19541eb5fe1acefdc5f499f",
+    "frame_width": 63,
+    "atlas": [
+      254,
+      21
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "fa7c3be1dd73ae523bc06170640a3fd89b765e048196b755699c36755a35d104",
+      "317f4d26e0f0d52724f52f1b136f5d9b6baab779aa25166674052c9f842b339d",
+      "9caad4c3ff236c39cc9cf6616e5aabb0d969474d57b64ebf038aa69570fc996a",
+      "2944d8caa3e204f85aa9961ae84a8769e444596e838eaa1fa91f64fca4bac4b5"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalindicator.sprite": {
+    "source": "CASC pausemenu/horizontalindicator.sprite",
+    "original": "43eb3c6a67c74930cac947ed13f75bd449fe74cce01986e5de936cc6208cfb6e",
+    "sha256": "14b48b4166f14e96da377e16e86c31787fee88f46b8e47c49a8f71a18505690f",
+    "frame_width": 63,
+    "atlas": [
+      63,
+      44
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "d60a2aac457954b529c21eba0351d9214b84c4e601572b62d89cc1af8b995196"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalindicator.lowend.sprite": {
+    "source": "CASC pausemenu/horizontalindicator.lowend.sprite",
+    "original": "5b516842639bf8ee5e8b67ae4953a365efcebd173e6140eae6d8bcc228c94531",
+    "sha256": "d836375306a511a21aa4a02a34e86176a63d217cbfa5275fd45ec24b4cfd10fb",
+    "frame_width": 31,
+    "atlas": [
+      31,
+      22
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "2fd400f1fc5a55b2686b85b91fa84b57a8677bfeed5f9e5670c249fa004411b8"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalscroll.sprite": {
+    "source": "CASC pausemenu/horizontalscroll.sprite",
+    "original": "da28a56718297c3f8576d695c30e593a399ab1b7b6066062e74e9d12efaf762b",
+    "sha256": "512f18d43153c28e55314c0c9c0a867efb288cad9449e08a79b845a05f19819f",
+    "frame_width": 619,
+    "atlas": [
+      619,
+      61
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "3bcf88ff027345e2ef20e420511109d1ada961a7f281c0c4bd41850ef7fcb474"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalscroll.lowend.sprite": {
+    "source": "CASC pausemenu/horizontalscroll.lowend.sprite",
+    "original": "1a40dcf37cd6c925e055000a1c7e3c3a28f952a70d1604102d46d5502f85ac4b",
+    "sha256": "7e16a2a1e7541be974ac360ac7d231c9c4a2d594b8f61e5cff7a79f9e7777129",
+    "frame_width": 309,
+    "atlas": [
+      309,
+      30
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "a96ba93dbb4446ab6263e65c8839be94a1a3478a76d487530f640a88a92c31e2"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/leftarrow.sprite": {
+    "source": "CASC pausemenu/leftarrow.sprite",
+    "original": "5e07510c418e4840924dbad7d2a4518b62faf7f416900fc8b317b9c64f76dbac",
+    "sha256": "0db6d28e599dae0fa82cd6218644725250030d5bbe240e080ac61f46e77055f4",
+    "frame_width": 54,
+    "atlas": [
+      219,
+      44
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "13444c4ab93a296a65ff027d7081f81f0195701b6208f2791374d192c1bc9a3b",
+      "e67ad9ef929c9a39febda5fd8c72a3004cdd724cc6b157423473489b58fdd482",
+      "0e23658774d5964bcb85aa2b81f6a99693ea65a9eaa3bbf7c435b87231489923",
+      "2dd7dc0f502a0696e9f52c38182c5f957f99db80ff54d997425cb8b3708a343f"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/leftarrow.lowend.sprite": {
+    "source": "CASC pausemenu/leftarrow.lowend.sprite",
+    "original": "9918667427a634baaaf79a116b069ac06f197388b40fb6b7cf895994c61e60ec",
+    "sha256": "c61b580709da2229a648f09fead01171223c875df1d833ad3a13a91e6eed0ec0",
+    "frame_width": 27,
+    "atlas": [
+      109,
+      22
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "40892fff226567bc28640aab7cfeedd966ad39b7c2a19817fba4eea3fe498dae",
+      "fe4f34e85dc7a95a822bc11bcc6da7745be20db519158145dc5688f8e3f49a27",
+      "fd5a1d35c62e15d072d66e7fa6984eba5b106171eacbb86d6669b93528facd6a",
+      "88b4126a42664d26b585f5a058877d579b53f62321b751e0bfb43a6a48c3aea5"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/rightarrow.sprite": {
+    "source": "CASC pausemenu/rightarrow.sprite",
+    "original": "be0e1b3531e8364eaf1426a6ef038bdda9130d345060626cd8820810c55d174f",
+    "sha256": "ac2120c3945dfb93af30c2c1afd12b34a6246b062a2e7054220dc25786439b08",
+    "frame_width": 54,
+    "atlas": [
+      219,
+      44
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "f106356a77d165b1b2293abe0262a11bd08dfa910039cdb8bdd48e70b6c6c933",
+      "cf2bde3cd529248d277992bfd7b71dee053167dbb7e6f8915c062422a12c7d74",
+      "07dafc423e7da84cb05a4803f5c569d5f40d3cfa4ff74bd0a7705c3d964caac7",
+      "471d94127e0efa114f408c43b09ba0ae016640e9deb3fad334e4a50a1a48660e"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/rightarrow.lowend.sprite": {
+    "source": "CASC pausemenu/rightarrow.lowend.sprite",
+    "original": "f439ebc8f0052a133f45e9389270049acbc850edae370f0f34a73eea84527ac5",
+    "sha256": "09000cfacf434ae3f4cf3cd2e64aa8aea30362f66c16106e0551dc8dc55aa98b",
+    "frame_width": 27,
+    "atlas": [
+      109,
+      22
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "c44b1fa48c86feb2e1c0b728320332d31381b9bb27c5dc78ca9d59fcfa16e966",
+      "8d2536c233e1d95d1fc67e9a6507a85d80514f7659c3bd5f7f32720c988330fa",
+      "4d308f955ab6ba7e4fe89c0d24930bcd30ab91012c00a97903644c8e0c0b5fc1",
+      "5858f550de884fd338dbf396ccc97b4ddd75c22241af9b00208186ea82ed51fa"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalindicator.sprite": {
+    "source": "CASC pausemenu/verticalindicator.sprite",
+    "original": "47b6d1be11072baf2dcdf94c4967a2c04c2526eecfccfa312c732ad8c6a8df02",
+    "sha256": "58c56d4c8877ee0de31cf3855ce51fdb5bb79f937eaf2b6eca54ae06650e57eb",
+    "frame_width": 26,
+    "atlas": [
+      26,
+      33
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "00b07fdb2073aeac49234dec3c2f98ddf38a459aa5b3df3565703fa87d70c6d2"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalindicator.lowend.sprite": {
+    "source": "CASC pausemenu/verticalindicator.lowend.sprite",
+    "original": "39852952b7fd6408728250091ea69dd12c6cd6723b40cad6c9308dd09d4bdc81",
+    "sha256": "e958332819da89675f3cd08e51758b9643c3bdd415803be4b667d1445ac86295",
+    "frame_width": 13,
+    "atlas": [
+      13,
+      16
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "6c31e0fc445aa507fda8f1281a118923740082ef73d2f3b60f72f61e6dbcd9d7"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll.sprite": {
+    "source": "CASC pausemenu/verticalscroll.sprite",
+    "original": "a4f635c1c6baf857b1d9add6efd2f125480e1a7794d2ba66f533ee1106ab655f",
+    "sha256": "36dc568b37392e80609a601c05ac64b369fc8cf83726cb3ee5a583f93abd707a",
+    "frame_width": 36,
+    "atlas": [
+      36,
+      1272
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "4224c2f6be7ecb68b0a1acd131b9cf39a6188fd40343dade37d03dc2fb78c32c"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll.lowend.sprite": {
+    "source": "CASC pausemenu/verticalscroll.lowend.sprite",
+    "original": "3d56d918fce301f32647be7cd26bc36a380242314ee0d6c99b767bc6368e188e",
+    "sha256": "477f0f960b8e1d23245950eca02b9bd00d1992106dd3be29d874cd1315eeaf7b",
+    "frame_width": 18,
+    "atlas": [
+      18,
+      636
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "0261fc462c2c0264bfc9d6fede94e72a643c28540ae0676b25dd11cccc1f8990"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll_keymapping.sprite": {
+    "source": "CASC pausemenu/verticalscroll_keymapping.sprite",
+    "original": "4dc8883a35ea5a9989b3376c23d646f31064adfb91d3b958b618120e74de58fb",
+    "sha256": "ac62602c4c19be7997a2107f38b35f09b0bab7d75b6cc175c240d1633dbec3d5",
+    "frame_width": 36,
+    "atlas": [
+      36,
+      1142
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "24ca22f09a1df1a4f979943f7e4379a4471c05866c560be750898bc329408ea4"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll_keymapping.lowend.sprite": {
+    "source": "CASC pausemenu/verticalscroll_keymapping.lowend.sprite",
+    "original": "93f110e2786efbe54c9b73f2b8f8c5b94befc60ad1cf1d98ee61224c8f7046e0",
+    "sha256": "9584b30d7e0587ef1dff71790682aceaae781b6315e72e3ad184a25b50bf9866",
+    "frame_width": 18,
+    "atlas": [
+      18,
+      571
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "80ba051785aa5326dd356f3bd9c80dc90422d494b53f2bad1d3bc398138e2c22"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/divider.sprite": {
+    "source": "CASC pausemenu/divider.sprite",
+    "original": "e624507879da8cbf1800af687ea4dbdb3c1a412599269db84aabc92e414d336e",
+    "sha256": "6fe786f2932fc674375c471688a367802029bf500d12d6343f9dd3b0b9b54628",
+    "frame_width": 1663,
+    "atlas": [
+      1663,
+      16
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "133c4e9c4b5dbd083b873026c19c4c9b5e86d1260d4fef91d784ad3c35175a9b"
+    ]
+  },
+  "files/data/hd/global/ui/pausemenu/divider.lowend.sprite": {
+    "source": "CASC pausemenu/divider.lowend.sprite",
+    "original": "5a1959e25cf9e71e0ca8b5b2436098aad77f1c97f607bb56111b20384f112400",
+    "sha256": "eebc7f015a8746fc635971e7227b82fb8455e5308146ecf0dd8f254f934d8b25",
+    "frame_width": 831,
+    "atlas": [
+      831,
+      8
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "f847e9fa6882d81fb640c7f59da5ec9b623b061278b52d96537e8be8ad1ff898"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollupbtn.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrollupbtn.sprite",
+    "original": "2169929094e1a5497500d12f8687c9df058621280ec53808b06aa5a365c87c63",
+    "sha256": "c2f839c9bc73fcb95d7d15c6cb06d8aa4e779f6006b62a4e74b44b1d6fc44780",
+    "frame_width": 26,
+    "atlas": [
+      104,
+      24
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "b4947f123015c597b3d6d9da2e041d57665ce9d3b767d396f182c6aa40d06e6e",
+      "b2e6b6c8314f5cf96c29a884b1bff05a7ea418b9a5a2db4a5ae84280c1836267",
+      "30a34079522f65846c94aa9ec9dfaef23b10e9383a5b0d138bb046d2b8eee883",
+      "b049dffd6555365357786e74ba5e465d77f4a4bcda403f07183f7a88c9eb5399"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollupbtn.lowend.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrollupbtn.lowend.sprite",
+    "original": "b4f084cd2b838fb711a1df0cf68fdcc453bbd666e4ba85cb0d0147dc8106bfc9",
+    "sha256": "1b0ad684af1338aff4a39821b0039988fb409cce2dbe9fe088b2b6c351b6e14a",
+    "frame_width": 13,
+    "atlas": [
+      52,
+      12
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "a7a63a503daf9724956d4378bd3f94b05f158ebe987856815c2fa46824754f65",
+      "6f18ea9b4e3c7dc040e2e47229973ec723b78ff7c74008ac1628944d32079c04",
+      "c6aa1ab6af9384ed27ab99c455d130db743988b0c8d0e54f80b2ea313fde72e1",
+      "fe88a10877ded0b6971b09a4eaec193c06612e9f6ec8b49f1c89c90a14862ce7"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrolldownbtn.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrolldownbtn.sprite",
+    "original": "e2df070d4c8c4d83fcc6f867a234b9d878c75dc536f434d3283b96443f20aff7",
+    "sha256": "089697089a8c6ad157fbb69b7d8a59170a17ab60f33aad9e927ec65cfec4f7f5",
+    "frame_width": 26,
+    "atlas": [
+      104,
+      24
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "a61c5c1db4ee66179f49fbbe9d3aefb1227d2cc12eb9d0b42111caefeb1b93c2",
+      "8e1681c51508005f45a84aa39c93e9a33e04c2d81dd300c1225e0c5d22d7a157",
+      "cc25920a9cdf7cd1ca9164e455388ada7a293a2aff0b8fd69f2ed0110a61f26a",
+      "4c3ee0f45872b5fae793876d5feecbbf3628cbc82150ff0d15519b2c3feaa092"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrolldownbtn.lowend.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrolldownbtn.lowend.sprite",
+    "original": "42ee28c15988245c973966ba7901d1a22d1785e0a6a8b9205ff8f7f891c3dc67",
+    "sha256": "ad2081dd5b10f791f6f85612c06099b8af930c4c23bbb3a4deb3d6eb8b832a0e",
+    "frame_width": 13,
+    "atlas": [
+      52,
+      12
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "05f56c21721e117a59ac0378d3d4b8c623aa0b8c9b14fb0fa4162d758cfcfd0b",
+      "9641366888688e263524d34838dcaba7d6770cc23a9f39b329212f0e9623e57d",
+      "a51b3c06642d0fb406d6e560145f3688f049804d31eded4a81014b359da7609b",
+      "517f166970d1f4f15d588d5305aa4e794b9897ca846e56bff119482c741be615"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollindicator.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrollindicator.sprite",
+    "original": "1c66b755ee9aa5134d3515e614b03e4bd411aebed2666143b090413a99bf0231",
+    "sha256": "9add4adb6cb7072104e8d566e9437d63df1a7578b1b1848ea8bec1682a37dc76",
+    "frame_width": 26,
+    "atlas": [
+      26,
+      33
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "a7df211559c2413b00f65047ade54e798f3a3704bf9d1e9a7a646e6a583581ec"
+    ]
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollindicator.lowend.sprite": {
+    "source": "CASC frontend/hd/final/frontend_scrollindicator.lowend.sprite",
+    "original": "c37fc73451d0b55bcdf1025fe4f47485c235e2fdd8c38047a72e08adc573a56a",
+    "sha256": "108a8d0e8afe36f916da8909b6d16da372869722a79a171f99a50d7323d51f3c",
+    "frame_width": 13,
+    "atlas": [
+      13,
+      16
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "bfc0d11e3ba932ce4a56ebf15d009b3de656e7d994a462eee2ebc9f60ab7cde6"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/checkbox_hover.sprite": {
+    "source": "CASC controller/hoverimages/checkbox_hover.sprite",
+    "original": "c0ca44e424accb2e4f02f652456a23095903db51b7b056294d4b8cf54a2e74af",
+    "sha256": "341fed8b401a3ef96cc024db9472626c1843cc271a813e787517716740dbaa89",
+    "frame_width": 96,
+    "atlas": [
+      96,
+      96
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "b3fd830b30f7c4aa6cfbce48b6eaf67990767a09a63df120b00e5a7862d03f23"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/checkbox_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/checkbox_hover.lowend.sprite",
+    "original": "00c1af85ca5460bcda5ab1eb27552d36398f1ed17af7dfc28b05d441db0dd431",
+    "sha256": "c83df63e8bea97ae9249a68bbfee05cbd7930a0d1ef26946d1f2dcae446a66c6",
+    "frame_width": 48,
+    "atlas": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "8a8d5f11f90b99cba6c44a61d1429c45c890950e856ab4e3c5b4b828b182fe18"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/dropdown_hover.sprite": {
+    "source": "CASC controller/hoverimages/dropdown_hover.sprite",
+    "original": "d6e165e3d069ad6e905b2876dc6b07a264624046aa6407a1c669292c327d0bd4",
+    "sha256": "d834c857dd7b78d1384a0599e841da3e7209b0a45e55117903f3352e6b53d2c0",
+    "frame_width": 668,
+    "atlas": [
+      668,
+      102
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "defc6451acefe59f104a76ce4ae8ddbda708c97d04d2fad84b2b599542eff625"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/dropdown_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/dropdown_hover.lowend.sprite",
+    "original": "81b4493ec87355be72adc00abdd2bd0a8ee011764e2a5a47ebe82933f2f7b67b",
+    "sha256": "ed77cd5d1c9cb97b466479141e8fb7ad711f0f241b9cc0f38f57ab5b4bc6acdd",
+    "frame_width": 334,
+    "atlas": [
+      334,
+      51
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "f425d06e68a9bce1fe10d55526d3d49548d21b7d7a6142b9f5efcfa90bfc4413"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/numericinput_hover.sprite": {
+    "source": "CASC controller/hoverimages/numericinput_hover.sprite",
+    "original": "0aa92812ae565900d7baffbddbe41eb4b76780e0860cbb9fa0ae016b56f73256",
+    "sha256": "1d633ca4d60e02056112a39741bc1223277d0d231a73cb720e457d97c1cc1b6c",
+    "frame_width": 190,
+    "atlas": [
+      190,
+      90
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "9646d51d85cc66369b0d86f95a761c83eeb6e445d111dcfac67e48008b7b04c6"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/numericinput_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/numericinput_hover.lowend.sprite",
+    "original": "5ca85993d764f87c7aae99582d895d4bf3f7c7511c4a32ab2a9f0eafd2a70d63",
+    "sha256": "31818e9bec8509f1b45546a268e927161dd2b9b69b0c5bd63da249d60b86e03d",
+    "frame_width": 95,
+    "atlas": [
+      95,
+      45
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "75fca6386bbccfbcc712da095571ee980dadfd2f41de6e3facb63c910e53a4d4"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/carousel_hover.sprite": {
+    "source": "CASC controller/hoverimages/carousel_hover.sprite",
+    "original": "22922ce25ee9f75d14fde4090df549619b2f675b8c547367606997fcef2331f6",
+    "sha256": "5b34dafe028a020e648a68a2748928dc6150dfcefdc03f6a517a388c7ca43ef1",
+    "frame_width": 630,
+    "atlas": [
+      630,
+      86
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "e21f072554648df096e8ebe54faaf9e585479a1b55ea4edb3c4bab15447f00ff"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/carousel_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/carousel_hover.lowend.sprite",
+    "original": "85255dec9a1159e32227256b0bf92a611986fa44957830b73abdf65571f0f5ac",
+    "sha256": "c88737066cce0c5f94a3c99759ffc46a1eeee36da7d5d013f9be510fd535a2b7",
+    "frame_width": 315,
+    "atlas": [
+      315,
+      43
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "178018b75564234554703938c7cc81814e6be70d4bcb9574dcedd37f45aea18f"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/slider_hover.sprite": {
+    "source": "CASC controller/hoverimages/slider_hover.sprite",
+    "original": "09d75bee20b2b1a7c6951d64f99ed9547c0d5640c42d981ac306590b65a864cd",
+    "sha256": "80f0edd34f200c3545ba72919ccc187c24201838eb2a0b4bda2154bf8683450f",
+    "frame_width": 654,
+    "atlas": [
+      654,
+      92
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "5338ab74e4e317c68ef048b48aeaf063862e394dec69f4b9da4577c4fa453aa1"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/slider_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/slider_hover.lowend.sprite",
+    "original": "1287cb699ab3e9f3152d12b05cb0698a6f9ff8903af3069570f938a22e1a5cfd",
+    "sha256": "33a2e9b664420b29a4c3c969c97a4db9ef66141b2d3728826efbd23dbce94f50",
+    "frame_width": 327,
+    "atlas": [
+      327,
+      46
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "014da770cc7d6f257148b81dd5247aaf55597abf87bb256ec1635102351441f3"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/controller_vram_hover.sprite": {
+    "source": "CASC controller/hoverimages/controller_vram_hover.sprite",
+    "original": "153f0190a0a3ea5912d640994988142940eed6d489b5c3ca640246efb5c0d0fd",
+    "sha256": "4d224f1b53c53d1c63f3e2bc00631891cafaf6d277c1e5e7cf0b74b0ea07cba4",
+    "frame_width": 564,
+    "atlas": [
+      564,
+      170
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "dded81549de4f90b2be78bfe61f0d3b79e85167014327fea6d8b6ff15d2c3dc0"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/controller_vram_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/controller_vram_hover.lowend.sprite",
+    "original": "34caadfcff90cc18c055fca68056742069a650745b5867fce89b1754e3b4d707",
+    "sha256": "1ca7fc19c2804160ae3dd05ec6184605e0ba9be1d0261623e311d939247bd966",
+    "frame_width": 282,
+    "atlas": [
+      282,
+      85
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "a2f2910934d8ce4e6ca0a76101e6e42bbedf6e2efe980f65bf188cb4b0323531"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/modalbutton_hover.sprite": {
+    "source": "CASC controller/hoverimages/modalbutton_hover.sprite",
+    "original": "5be2a8f02db0a7291f40b674a191d082c0819f8df8be96a35e630aa73e7ebda9",
+    "sha256": "228282cc7865e481f5055af7e5c6f8d1d124890c1f7daa4353fe32a281184374",
+    "frame_width": 574,
+    "atlas": [
+      574,
+      144
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "937fd530bb52b935997297abdccfb0db4606281d31460cd0dfc05103667a6540"
+    ]
+  },
+  "files/data/hd/global/ui/controller/hoverimages/modalbutton_hover.lowend.sprite": {
+    "source": "CASC controller/hoverimages/modalbutton_hover.lowend.sprite",
+    "original": "768eac690b5a5ae064b7e35f3aa314829e705e5d318ea8024ba9bcefb03d7139",
+    "sha256": "d3c2d5c6e4f1507b49055a523caa9a7e78a046fbea2a3479eabe6873d9e4f4e4",
+    "frame_width": 287,
+    "atlas": [
+      287,
+      72
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "34cdea1a5f71ee7064829c5f3c9e3ad98ed44f70463604bebc56ef7729b7d6b8"
+    ]
+  },
+  "files/data/hd/global/ui/lobby/creategame/numbercounterslot.sprite": {
+    "source": "CASC lobby/creategame/numbercounterslot.sprite",
+    "original": "f8fd0a81f8c816910d59f5266da63219da14a312971c299103bbacc955af64cf",
+    "sha256": "d1b7baa45b77f784bd6536ccd50529843cefc26b5a0386e26fcf76fc791cd425",
+    "frame_width": 121,
+    "atlas": [
+      121,
+      72
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "2abcd6776bad08644989b65bf8844b4b257bb7a6acf14a5af5f866f259c28c33"
+    ]
+  },
+  "files/data/hd/global/ui/lobby/creategame/numbercounterslot.lowend.sprite": {
+    "source": "CASC lobby/creategame/numbercounterslot.lowend.sprite",
+    "original": "f41f5e57bc863e0983c82c17736fb387f32caae05ede135e7b7d3cabc7c91f01",
+    "sha256": "708fc2bbf553eb9b55e27bfecf378088c8898bae49b9747fb4b3de5a5cf4e20d",
+    "frame_width": 60,
+    "atlas": [
+      60,
+      36
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "33c159b0a5f3c9115b8b57c6d9d5b4b724e73025e4ee404aa0f26585c28f5fa2"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/smallfocus.sprite": {
+    "source": "CASC controller/hoverimages/frontendbuttonsmall_hover.sprite",
+    "original": "e07ead849bb83eafbcf64dcbba2ab47936d8008a4a33e1fff1a0517c34f409c0",
+    "sha256": "6bd60f6bde60f0c1c3273a8026fd24ced134d78496cc66a141a81078cae95e89",
+    "frame_width": 404,
+    "atlas": [
+      404,
+      128
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "0048cb60b13a6bf347ef21ab2e0a518b029b6b5353c0bc7ccff8ba725430591b"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/smallfocus.lowend.sprite": {
+    "source": "CASC controller/hoverimages/frontendbuttonsmall_hover.lowend.sprite",
+    "original": "201e7d54b06fd9ad9864e7c4f02a5a914861856e2959e6690fc659aa76a01aa8",
+    "sha256": "27e4ddeaa4a9529e456266038e9313d7d2b2d5d86f7a763c1007a0f59de7ae97",
+    "frame_width": 202,
+    "atlas": [
+      202,
+      64
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "3dd4be0f0662eacb959618697a26e73e6166331459d60e5130b7edfe54b3e922"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/modalbutton.sprite": {
+    "source": "CASC panel/modals/modalbutton.sprite",
+    "original": "8869d6b7283add00b915d1e822b634a748128b06ab378201a4eabec3e78d0332",
+    "sha256": "5d37f7d6ce5e72fd11d798965c99f51d26ba62bbfd1ba27303b03add936e7aec",
+    "frame_width": 531,
+    "atlas": [
+      2127,
+      102
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "5e4f9a687d9e6865c5a824c0ddeab5046de18abdacfde993ef2150c89c1301d9",
+      "129d02fe540f8aa516674369243527537668224831da7c1e5e179edc80f3a41a",
+      "2dde5e228926ab91c9ec8cda9b7744c27aec8d4351db306b8007743fb7f77357",
+      "b9433f3064c5197e71a8576857af6c637fa749d8bc54f427a107e8a8ddaeaaac"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/modalbutton.lowend.sprite": {
+    "source": "CASC panel/modals/modalbutton.lowend.sprite",
+    "original": "7d8b368bfaee98a83933fe7bd53c74d246331c4087c0d6827eb38645356a8d96",
+    "sha256": "563754227a40ce473d470a51831a9c846fcf21926d037b86b7129fe7a6c0df29",
+    "frame_width": 265,
+    "atlas": [
+      1063,
+      51
+    ],
+    "frames": 4,
+    "state_hashes": [
+      "3a26c7003a93713f6d067226839ac9c4b4203fabaac3863c46b0850c079c6d23",
+      "d147263255182b16c0dda47ae1d05281f26afd4bbcce7d783713cb61ad5d5180",
+      "b1206efd6e877aec663fdf09386376ceb01c955ba127a739300871268a4f4558",
+      "f05ede7bb21db4ad1bf531ecab81fc3622a0dcabea49fbbde8b9fa6743410605"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/check.sprite": {
+    "source": "CASC lobby/creategame/creategame_advancedcheckbox.sprite",
+    "original": "cd48a455f63cbc4e5085de6e0a3632e5468c6e9e60f34325e3ed7665c7e9ae21",
+    "sha256": "681a277fe9045cde31f72537469bcfc56e259e1226fb2105df8106f6b1e50133",
+    "frame_width": 70,
+    "atlas": [
+      496,
+      66
+    ],
+    "frames": 7,
+    "state_hashes": [
+      "af1622b9b2172fa29657510260310f040415ba3c85a13de6492a0b8c90ea4b4d",
+      "27cf897911fb74c21c85234b2ce0637e474405a0c2d8297bdfbd7214cac80a45",
+      "b2e5a6364a6acc5e70e7de0d443cdd44cea6f9189612b1d4d333f02544beda66",
+      "7ffa52bc5aed98ca3d92dd2ed77565f4e99b564e3b8230a81c64cdd71b5c2935",
+      "ce72a5c42ad694ca11eb951ef6225a22b5620a3d5785b8ced544422278b16dba",
+      "e823fb8dcda55953a946fe6b16f5528052f27a4335920805b468de3eec2554fe",
+      "3ebe3c6dea0654a19851fceac066aa3d5438e21290d1192c4c2c7a49df046a7b"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/check.lowend.sprite": {
+    "source": "CASC lobby/creategame/creategame_advancedcheckbox.lowend.sprite",
+    "original": "919796aa8f52fad21bfdf794919e6a89af0cc8e88e1a0907c34e3e2d40227ba5",
+    "sha256": "f5c20f962713acb481972062620ecc5473c05beee823059a391aec9d509bc1e5",
+    "frame_width": 35,
+    "atlas": [
+      248,
+      33
+    ],
+    "frames": 7,
+    "state_hashes": [
+      "f74a0f5b9c6439ee77bfb1925cbc2b29ddab54c283186a959c99c24a8530aa90",
+      "a00465349fbc8e0bad63833cdbe94e7f4ee5f3af1ab3c0e8d71829de86dbd3d2",
+      "de5124384108b08607da7f3bb8796018220b0c90bf372ca5530f6c6f6f7ec864",
+      "e46357f53b7e58010335dc7b16f33cfd554ba6f02c1a723960acaaf395fb3159",
+      "4af8eeea4d248ccd0c1d50d0b706b6550d07b2b9954631c7e88fcde06f7bbf50",
+      "33b7329f6ddc2cf29397d190a8a260ff641149633665e216d8f98fdd847d7d84",
+      "d0686a16225c92c819ca81438704a41fba8fdeedde851c7fab8aac2ed1e7bf57"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/innerclear.sprite": {
+    "source": "pre-R2 controller/panel/options/panel_options_bg.sprite",
+    "original": "382c90272ffc96fc5a82980445bf4b0bf24701c23d7bcd3d6d744a46d31d2b4d",
+    "sha256": "fff1c6aef72909508d364a76a473665c024c82d5378771477fb87c2b972bb4c2",
+    "frame_width": 1795,
+    "atlas": [
+      1795,
+      1417
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "e4eefbd6fa37b588ac41f877f18a6bc8054e438ddd8e4a463bae020d66609fc3"
+    ]
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/innerclear.lowend.sprite": {
+    "source": "pre-R2 controller/panel/options/panel_options_bg.lowend.sprite",
+    "original": "168a779972745d4ead21b0faff152449ae5a378e7cf04bbb3ef0586d3ed79976",
+    "sha256": "dd7091e31eed67c27be48736c1424bfea4c49e41249845ece714848154c09165",
+    "frame_width": 897,
+    "atlas": [
+      897,
+      708
+    ],
+    "frames": 1,
+    "state_hashes": [
+      "4a8c3a826ad842378ad74a0036152612477528709c33f0c3e4965bb95585088f"
+    ]
+  }
+}

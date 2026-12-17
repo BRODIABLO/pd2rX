@@ -1,0 +1,478 @@
+{
+	"basedOn": "CharacterCreatePanelHD.json",
+	"type": "CharacterCreatePanel",
+	"name": "CharacterCreatePanel",
+	"fields": {
+		"defaultWidget": "Barbarian",
+	},
+	"children": [
+		{
+			"type": "Camera3DWidget",
+			"name": "Camera",
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Amazon",
+			"fields": {
+				"navigation": {
+					"right": {
+						"name": "Assassin"
+					},
+					"down": {
+						"name": "CharacterModelDropdown"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Assassin",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Amazon"
+					},
+					"right": {
+						"name": "Necromancer"
+					},
+					"down": {
+						"name": "CharacterModelDropdown"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Necromancer",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Assassin"
+					},
+					"right": {
+						"name": "Barbarian"
+					},
+					"down": {
+						"name": "InputText"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Barbarian",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Necromancer"
+					},
+					"right": {
+						"name": "Paladin"
+					},
+					"down": {
+						"name": "InputText"
+					}
+				},
+			},
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Paladin",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Barbarian"
+					},
+					"right": {
+						"name": "Sorceress"
+					},
+					"down": {
+						"name": "InputText"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Sorceress",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Paladin"
+					},
+					"right": {
+						"name": "Warlock"
+					},
+					"down": {
+						"name": "GameVersionInfoButton"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Druid",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Warlock"
+					},
+					"down": {
+						"name": "GameVersionInfoButton"
+					}
+				},
+			}
+		},
+		{
+			"type": "HDCharacterSelectorWidget",
+			"name": "Warlock",
+			"fields": {
+				"navigation": {
+					"left": {
+						"name": "Sorceress"
+					},
+					"right": {
+						"name": "Druid"
+					},
+					"down": {
+						"name": "GameVersionInfoButton"
+					}
+				},
+			}
+		},
+		{
+			"type": "TextBoxWidget",
+			"name": "Title",
+		},
+		// navigation buttons
+		{
+			"type": "Widget",
+			"name": "LeftAnchor",
+			"children": [
+				{
+					"type": "Widget",
+					"name": "CharacterModelContainer",
+					"children": [
+						{
+							"type": "TextBoxWidget",
+							"name": "CharacterModelLabel",
+						},
+						{
+							"type": "DropdownListWidget",
+							"name": "CharacterModelDropdown",
+							"fields": {
+								"rect": {
+									"x": 0,
+									"y": 73,
+									"width": 975,
+									"height": 105
+								},
+								"background/rect": {
+									"width": 975,
+									"height": 105
+								},
+								"navigation": {
+									"up": {
+										"name": "Amazon"
+									},
+									"right": {
+										"name": "InputText"
+									},
+									"down": {
+										"name": "ToMainMenu"
+									}
+								},
+								"states": [
+									""
+								] // D2RLoader fills the states from the playable models of the selected class
+							}
+						}
+					]
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "ToMainMenu",
+					"fields": {
+						"navigation": {
+							"right": {
+								"name": "LadderToggle"
+							},
+							"up": {
+								"name": "CharacterModelDropdown"
+							},
+						}
+					}
+				},
+			]
+		},
+		{
+			"type": "Widget",
+			"name": "RightAnchor",
+			"children": [
+				{
+					// Toggle between SD/HD
+					"type": "ButtonWidget",
+					"name": "ToggleLegacy",
+					"fields": {
+						"navigation": {
+							"down": {
+								"name": "Barbarian"
+							},
+						}
+					}
+				},
+				{
+					"type": "Widget",
+					"name": "GameVersionContainer",
+					"children": [
+						{
+							"type": "TextBoxWidget",
+							"name": "GameVersionLabel",
+							"fields": {
+								"rect": {
+									"x": -363,
+									"y": 0,
+									"width": 525,
+									"height": 62
+								},
+							}
+						},
+						{
+							"type": "ButtonWidget",
+							"name": "GameVersionInfoButton",
+							"fields": {
+								"rect": {
+									"x": 536,
+									"y": 0
+								},
+								"navigation": {
+									"left": {
+										"name": "HardcoreCheckbox"
+									},
+									"up": {
+										"name": "Druid"
+									},
+									"down": {
+										"name": "GameVersionDropdown"
+									}
+								}
+							}
+						},
+						{
+							"type": "DropdownListWidget",
+							"name": "GameVersionDropdown",
+							"fields": {
+								"rect": {
+									"x": -363,
+									"y": 73,
+									"width": 975,
+									"height": 105
+								},
+								"background/rect": {
+									"width": 975,
+									"height": 105
+								},
+								"navigation": {
+									"left": {
+										"name": "HardcoreCheckbox"
+									},
+									"up": {
+										"name": "GameVersionInfoButton"
+									},
+									"down": {
+										"name": "ToGame"
+									}
+								},
+								"states": [
+									""
+								] // States will be populated in code based on "gameVersionNames" at the top
+							}
+						}
+					]
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "ToGame",
+					"fields": {
+						"navigation": {
+							"left": {
+								"name": "HardcoreCheckbox"
+							},
+							"up": {
+								"name": "GameVersionDropdown"
+							},
+							"down": {
+								"name": "UpsellButton"
+							},
+							"right": {
+								"name": "UpsellButton"
+							}
+						}
+					}
+				},
+				{
+					"type": "TextBoxWidget",
+					"name": "UpsellDescription",
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "UpsellButton",
+					"fields": {
+						"navigation": {
+							"left": {
+								"name": "HardcoreCheckbox"
+							},
+							"up": {
+								"name": "GameVersionDropdown"
+							},
+						}
+					}
+				},
+			]
+		},
+		{
+			"type": "Widget",
+			"name": "InfoContainer",
+			"children": [
+				{
+					"type": "TextBoxWidget",
+					"name": "ClassTitle",
+				},
+				{
+					"type": "TextBoxWidget",
+					"name": "ClassDescription",
+				},
+			]
+		},
+		{
+			"type": "Widget",
+			"name": "InputContainer",
+			"fields": {
+				"rect": {
+					"x": 0,
+					"y": -50
+				}
+			},
+			"children": [
+				{
+					"type": "TextBoxWidget",
+					"name": "NameLabel",
+				},
+				{
+					"type": "ImageWidget",
+					"name": "InputBackground",
+				},
+				{
+					"type": "InputTextBoxWidget",
+					"name": "InputText",
+					"fields": {
+						"navigation": {
+							"up": {
+								"name": "Barbarian"
+							},
+							"right": {
+								"name": "ToGame"
+							},
+							"left": {
+								"name": "ToMainMenu"
+							},
+							"down": {
+								"name": "HardcoreCheckbox"
+							},
+						},
+					}
+				},
+				{
+					"type": "ToggleButtonWidget",
+					"name": "ClassicToggle",
+					"fields": {
+						"navigation": {
+							"up": {
+								"name": "InputText"
+							},
+							"right": {
+								"name": "ToGame"
+							},
+							"left": {
+								"name": "HardcoreCheckbox"
+							},
+						},
+					}
+				},
+				{
+					"type": "ToggleButtonWidget",
+					"name": "HardcoreCheckbox",
+					"fields": {
+						"navigation": {
+							"up": {
+								"name": "InputText"
+							},
+							"right": {
+								"name": "ToGame"
+							},
+							"left": {
+								"name": "LadderToggle"
+							},
+						},
+					}
+				},
+				{
+					"type": "ToggleButtonWidget",
+					"name": "LadderToggle",
+					"fields": {
+						"navigation": {
+							"up": {
+								"name": "InputText"
+							},
+							"right": {
+								"name": "HardcoreCheckbox"
+							},
+							"left": {
+								"name": "ToMainMenu"
+							},
+						},
+					}
+				},
+			]
+		},
+		{
+			"type": "ButtonLegendWidget",
+			"name": "CharacterCreateLegend",
+			"fields": {
+				"rect": {
+					"x": -600,
+					"y": 1990,
+					"width": 1200,
+					"height": 186
+				},
+				"text": {
+					"style": {
+						"fontColor": "$FontColorWhite"
+					}
+				},
+			}
+		},
+		{
+			"type": "RectangleWidget",
+			"name": "LoadingScreen",
+			"children": [
+				{
+					"type": "ClickCatcherWidget",
+					"name": "catcher",
+				},
+				{
+					"type": "AnimatedImageWidget",
+					"name": "FullGlow",
+				},
+				{
+					"type": "AnimatedImageWidget",
+					"name": "Logo",
+				},
+				{
+					"type": "ImageWidget",
+					"name": "ResurrectedText",
+				},
+			]
+		},
+	]
+}

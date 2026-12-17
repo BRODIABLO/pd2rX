@@ -13,9 +13,10 @@ verify = "Scroll the roster and change selection by mouse and keyboard. Both mar
 id = "compendium-menu-ribbon"
 kind = "file"
 file = "files/data/global/ui/layouts/mainmenubuttonribbonhd.json"
-contains = ["LogoAnimation/Logo_BottomFlame", '"scale": 1.12', "LogoAnimation/ResurrectedText"]
-why = "Align the ribbon flame and subtitle with the roster logo."
-verify = "Check both animated flames between the title lines and open Options from the ribbon."
+contains = ["ProjectMenu/ProjectWordmark", "LogoAnimation/LogoAnimation", "LogoAnimation/FullGlow_PC", "LogoAnimation/ResurrectedText"]
+excludes = ["LogoAnimation/Logo_BottomFlame", "BottomFlames", "PXFooterFlame"]
+why = "Keep the compact PROJECT stack with the native animated wordmark and subtitle."
+verify = "Check a full flame cycle and open Options from the ribbon."
 
 [[change]]
 id = "compendium-menu-focus-standard"

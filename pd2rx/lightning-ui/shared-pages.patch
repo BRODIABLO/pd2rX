@@ -1,0 +1,287 @@
+diff --git a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/build_map_core.py b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/build_map_core.py
+index 94dc3e0fa..f1a0af156 100644
+--- a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/build_map_core.py
++++ b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/build_map_core.py
+@@ -77,15 +77,21 @@ edit("core-ui/hotkeys.cpp","from == items::ItemContainer::Inventory && home.cate
+ from materials_core import configure
+ configure(edit,tabs)
+ # Match the native Shared counter and both input paths to the public storage limit.
++edit(tabs, '#include "stash_home.h"', '#include "stash_home.h"\n#include "shared_pages.h"')
++edit(tabs, "void OpenPage(uint32_t page) noexcept {",
++     "void OpenPage(uint32_t page, int32_t leftPresses = LeftPresses) noexcept {")
++edit(tabs, "i < LeftPresses; ++i", "i < leftPresses; ++i")
+ start = changes["plugin/"+tabs].index("// The player's page step")
+ end = changes["plugin/"+tabs].index("// #1808:", start)
+ edit(tabs,changes["plugin/"+tabs][start:end],"auto PlayerPage(bool right, const char* how) noexcept -> bool;\n\n")
+ edit(tabs,"auto SharedPageConfirmed() noexcept -> bool {",
+      (src/"shared_navigation.inc").read_text()+"\nauto SharedPageConfirmed() noexcept -> bool {")
+ edit(tabs,"    const bool materials=!g_legacyLayout", """    static Named sharedContainer{"SharedStashTabContainer"};
+-    if(g_view==View::None && visible(sharedContainer) && visible(g_navigation))
+-        RefreshSharedNavigation();
+     const bool materials=!g_legacyLayout""")
++edit(tabs,"    const bool maps=g_legacyLayout ? g_view==View::Maps : visible(g_background);",
++     """    const bool maps=g_legacyLayout ? g_view==View::Maps : visible(g_background);
++    if(g_view==View::None && !maps && !materials && visible(sharedContainer) && visible(g_navigation))
++        RefreshSharedNavigation();""")
+ watch = "core-ui/stash_affinity_parts/watch.cpp"
+ route = "core-ui/stash_affinity_parts/routing.cpp"
+ main = "core-ui/stash_affinity.cpp"
+@@ -375,7 +381,7 @@ write(dest/"plugin/core-events/maps/discovery_feedback_keys.h",render(rows).enco
+ for name in archive.namelist():
+     if not name.endswith("/"):
+         write(dest/name,changes[name].encode() if name in changes else archive.read(name))
+-for name in ("map_slots.h","map_piece.inc","map_watch.inc","map_dispatch.inc","map_ui.inc","map_transfer.h","stock_ui.inc","cursor_sample.inc","road_feedback.h"):
++for name in ("shared_pages.h","map_slots.h","map_piece.inc","map_watch.inc","map_dispatch.inc","map_ui.inc","map_transfer.h","stock_ui.inc","cursor_sample.inc","road_feedback.h"):
+     write(dest/"plugin/common"/name,(src/name).read_bytes())
+ # The pinned core owns direct stack splitting, including its guest path.
+ write(source_pin,(ref+"\n").encode("ascii"))
+diff --git a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/footer_search.py b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/footer_search.py
+index a8d44d9da..6c34cc069 100644
+--- a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/footer_search.py
++++ b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/footer_search.py
+@@ -1,11 +1,20 @@
+ """Stage the pinned merged Pyre source, leaving the Hybrid build intact."""
++import argparse
+ import hashlib
+ import shutil
++import subprocess
+ from pathlib import Path
+ 
++here=Path(__file__).resolve().parent
+ base=Path(__file__).resolve().parents[2]/"builds"
+ src=base/"materials/pyre"
+-dest=base/"thin-v2/pyre"
++parser=argparse.ArgumentParser(description=__doc__)
++parser.add_argument("--output",type=Path,default=base/"thin-v2/pyre")
++dest=parser.parse_args().output.resolve()
++root=base.parents[2]
++relative=dest.relative_to(root)
++if "builds" not in relative.parts or dest==src:
++    parser.error("Choose a separate build directory")
+ raw=(src/"src/plugin.cpp").read_bytes()
+ assert hashlib.sha256(raw).hexdigest()=="8d8c0daf51bdbb8a5326ffa375062c4d9e24a136552a804a927a20ba960c0426"
+ shutil.copytree(src,dest,dirs_exist_ok=True)
+@@ -47,5 +56,11 @@ patch("if (shouldDrawSearchText) {", """if (shouldDrawSearchText) {
+                 }
+             }
+         }""")
++# Pin the whole preimage before applying the zero-context patch.
++if hashlib.sha256(text.encode()).hexdigest()!="a5fa52a88dad72e647666371911890cb6c7320b6c8b71e4fb7899102440b4e2d":
++    raise ValueError("Pyre footer source changed, review the Shared page integration")
+ (dest/"src/plugin.cpp").write_bytes(text.encode())
++shutil.copyfile(here/"shared_pages.h",dest/"src/shared_pages.h")
++subprocess.run(["git","apply","--no-index","--unidiff-zero","--directory="+relative.as_posix(),
++                str(here/"ten-tabs/optional/pyre-shared-pages.patch")],cwd=root,check=True)
+ 
+diff --git a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_navigation.inc b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_navigation.inc
+index 9f3a476b4..4b6da36e7 100644
+--- a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_navigation.inc
++++ b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_navigation.inc
+@@ -1,6 +1,7 @@
+ // One-based display pages. The first reserved index is the ordinary page count.
++static_assert(pd2rx_shared::publicPages == aff::FirstReservedPage);
+ constexpr uint32_t SharedLimit(uint32_t total) noexcept {
+-    return total<aff::FirstReservedPage ? total : aff::FirstReservedPage;
++    return pd2rx_shared::count(total);
+ }
+ constexpr bool SharedAllowed(uint32_t page,uint32_t total,bool right) noexcept {
+     return page && page<=SharedLimit(total) && (right ? page<SharedLimit(total) : page>1);
+@@ -40,8 +41,26 @@ struct SharedCounter {
+ };
+ 
+ void RefreshSharedNavigation() noexcept {
++    // An external page jump can bypass PlayerPage. Only the visible stock Shared
++    // view may unwind it. Never send a pending reset into a later Maps selection.
++    static uint64_t recoveryRevision{};
+     SharedCounter counter;
+-    if(g_head!=g_tail || !counter.read() || counter.page>SharedLimit(counter.total)) return;
++    if(g_head!=g_tail || g_pending || g_dispatching || g_wantShared || g_layoutReplay || !counter.read()) return;
++    if(counter.page>SharedLimit(counter.total)) {
++        if(recoveryRevision==g_viewRevision) return;
++        recoveryRevision=g_viewRevision;
++        plog::Info("stash tabs: returning Shared from reserved page %u to page 1",counter.page);
++        // The counter validates the bound. Use the existing native arrow path,
++        // then wait for a fresh counter before changing the label or enabling input.
++        OpenPage(0,static_cast<int32_t>(counter.page-1));
++        while(g_head<g_tail && Send()) {}
++        if(g_head!=g_tail) {
++            g_head=g_tail=g_sendFails=0;
++            plog::Warn("stash tabs: Shared reset interrupted, reopen the stash to retry");
++        }
++        return;
++    }
++    recoveryRevision=0;
+     g_page=counter.page-1;
+     static Named display{"RXSharedPage"};
+     const auto output=Find(display);
+diff --git a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_pages.h b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_pages.h
+new file mode 100644
+index 000000000..22805a004
+--- /dev/null
++++ b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/shared_pages.h
+@@ -0,0 +1,16 @@
++#pragma once
++#include <cstdint>
++
++// Both Thin plugins use zero-based storage indices and one-based player labels.
++// Core checks this boundary against the first storage page owned by Maps.
++namespace pd2rx_shared {
++inline constexpr std::uint32_t publicPages = 15;
++
++constexpr std::uint32_t count(std::uint64_t nativeCount) noexcept {
++    return nativeCount < publicPages ? static_cast<std::uint32_t>(nativeCount) : publicPages;
++}
++
++constexpr bool accepts(std::uint64_t index, std::uint64_t nativeCount) noexcept {
++    return index < count(nativeCount);
++}
++}
+diff --git a/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/ten-tabs/optional/pyre-shared-pages.patch b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/ten-tabs/optional/pyre-shared-pages.patch
+new file mode 100644
+index 000000000..f20a00955
+--- /dev/null
++++ b/plugin-dev/pd2rx-compendium/experiments/tooltip-proof/ten-tabs/optional/pyre-shared-pages.patch
+@@ -0,0 +1,143 @@
++--- a/src/plugin.cpp
+++++ b/src/plugin.cpp
++@@ -2,0 +3 @@
+++#include "shared_pages.h"
++@@ -20,0 +22,22 @@
+++// Pages after the ordinary Shared range belong to the specialized stash tabs.
+++uint64_t PublicSharedCount(uintptr_t bankPanel) noexcept {
+++	uint64_t count = 0;
+++	if (!bankPanel || !g_Native.fnBankPanelGetSharedCount ||
+++		!SafeCall_U64FromPtr(g_Native.fnBankPanelGetSharedCount, bankPanel, &count)) {
+++		return 0;
+++	}
+++	return pd2rx_shared::count(count);
+++}
+++
+++SlashPageCommand PublicPageCommand(std::wstring_view query, uint64_t count) noexcept {
+++	auto command = ParseSlashPageCommand(query);
+++	if (command.state == SlashCommandState::ValidPage && (command.pageNumber == 0 || command.pageNumber > count)) {
+++		return { SlashCommandState::InvalidNumber, 0 };
+++	}
+++	return command;
+++}
+++
+++std::wstring SharedPageLabel(std::wstring_view label, uint64_t index) {
+++	return std::wstring(label) + L" " + std::to_wstring(index + 1);
+++}
+++
++@@ -26,0 +50 @@
+++std::wstring             g_TabLabelShared  = L"Shared";
++@@ -289,0 +314 @@
+++	g_TabLabelShared    = L"Shared";
++@@ -705 +730 @@
++-			const SlashPageCommand slashCmd = ParseSlashPageCommand(g_QueryText);
+++			const SlashPageCommand slashCmd = PublicPageCommand(g_QueryText, pd2rx_shared::publicPages);
++@@ -2231,0 +2257 @@
+++	uint64_t                       sharedPageCount,
++@@ -2243 +2269 @@
++-	const SlashPageCommand slashCmd = ParseSlashPageCommand(rawQuery);
+++	const SlashPageCommand slashCmd = PublicPageCommand(rawQuery, sharedPageCount);
++@@ -2307 +2333 @@
++-		while (sharedNode != 0 && nodeSteps < 256) {
+++		while (sharedNode != 0 && sharedIndex < sharedPageCount && nodeSteps < 256) {
++@@ -2468 +2494 @@
++-void RefreshMatchesIfNeeded(uint64_t nowTickMs) {
+++void RefreshMatchesIfNeeded(uintptr_t bankPanel, uint64_t nowTickMs) {
++@@ -2484 +2510 @@
++-		std::vector<MatchEntry>       built = BuildSearchResults(querySnapshot, &duplicateUnits);
+++		std::vector<MatchEntry>       built = BuildSearchResults(PublicSharedCount(bankPanel), querySnapshot, &duplicateUnits);
++@@ -2504 +2530,2 @@
++-	if (!SafeCall_U64FromPtr(g_Native.fnBankPanelGetSharedCount, bankPanel, &pageCount) || pageIndex >= pageCount) {
+++	if (!SafeCall_U64FromPtr(g_Native.fnBankPanelGetSharedCount, bankPanel, &pageCount) ||
+++		!pd2rx_shared::accepts(pageIndex, pageCount)) {
++@@ -2614,13 +2641,19 @@
++-void PrewriteSharedStashSubpageSlot(uintptr_t bankPanel, uint64_t pageIndex) noexcept {
++-	if (bankPanel == 0 || g_Native.fnBankPanelGetSharedCount == 0 || g_Native.fnBankPanelIsPrevSeason == 0) {
++-		return;
++-	}
++-	uint64_t pageCount    = 0;
++-	uint8_t  isPrevSeason = 0;
++-	if (SafeCall_U64FromPtr(g_Native.fnBankPanelGetSharedCount, bankPanel, &pageCount) &&
++-		pageIndex < pageCount &&
++-		SafeCall_BoolFromPtr(g_Native.fnBankPanelIsPrevSeason, bankPanel, &isPrevSeason)) {
++-		auto* const subpageSlot = reinterpret_cast<uint64_t*>(
++-			bankPanel + 0x168 + (isPrevSeason != 0 ? 8ULL : 0ULL));
++-		SafeWriteU64(subpageSlot, pageIndex);
++-	}
+++bool PrewriteSharedStashSubpageSlot(uintptr_t bankPanel, uint64_t pageIndex, bool restore = false) noexcept {
+++	const uint64_t count = PublicSharedCount(bankPanel);
+++	uint8_t isPrevSeason = 0;
+++	if (pageIndex >= count || !g_Native.fnBankPanelIsPrevSeason ||
+++		!SafeCall_BoolFromPtr(g_Native.fnBankPanelIsPrevSeason, bankPanel, &isPrevSeason)) {
+++		return false;
+++	}
+++	auto* const subpageSlot = reinterpret_cast<uint64_t*>(
+++		bankPanel + 0x168 + (isPrevSeason != 0 ? 8ULL : 0ULL));
+++	if (restore) {
+++		uint64_t current = 0;
+++		if (!SafeReadU64(subpageSlot, &current)) {
+++			return false;
+++		}
+++		if (current < count) {
+++			return true;
+++		}
+++	}
+++	return SafeWriteU64(subpageSlot, pageIndex);
++@@ -2657,2 +2690 @@
++-			} else {
++-				PrewriteSharedStashSubpageSlot(bankPanel, pageIndex);
+++			} else if (PrewriteSharedStashSubpageSlot(bankPanel, pageIndex)) {
++@@ -2681,2 +2713,2 @@
++-	uint64_t pageCount = 0;
++-	if (!SafeCall_U64FromPtr(g_Native.fnBankPanelGetSharedCount, bankPanel, &pageCount) || pageCount == 0) {
+++	const uint64_t pageCount = PublicSharedCount(bankPanel);
+++	if (pageCount == 0) {
++@@ -2757 +2789,3 @@
++-					SafeSelectBankParentTab(bankPanel, targetTab, &didSwitch);
+++					if (targetTab != 1 || PrewriteSharedStashSubpageSlot(bankPanel, 0, true)) {
+++						SafeSelectBankParentTab(bankPanel, targetTab, &didSwitch);
+++					}
++@@ -2801 +2834,0 @@
++-			PrewriteSharedStashSubpageSlot(bankPanel, static_cast<uint64_t>(nextPage));
++@@ -2803 +2836,3 @@
++-			SafeSelectBankParentTab(bankPanel, 1, &tabSwitched);
+++			if (PrewriteSharedStashSubpageSlot(bankPanel, static_cast<uint64_t>(nextPage))) {
+++				SafeSelectBankParentTab(bankPanel, 1, &tabSwitched);
+++			}
++@@ -3368,0 +3404 @@
+++	std::wstring_view                                      sharedLbl,
++@@ -3685,0 +3722,3 @@
+++				for (size_t i = 0; i < sharedPageCount; ++i) {
+++					measureCandidate(SharedPageLabel(sharedLbl, i));
+++				}
++@@ -3688 +3727 @@
++-						const std::wstring formatted = std::to_wstring(idx + 1) + L" - " + customName;
+++						const std::wstring formatted = SharedPageLabel(sharedLbl, idx) + L" - " + customName;
++@@ -3694 +3733 @@
++-						std::to_wstring(renamingTabPageIndex + 1) + L" - " + std::wstring(tabRenameText) + L"|";
+++						SharedPageLabel(sharedLbl, renamingTabPageIndex) + L" - " + std::wstring(tabRenameText) + L"|";
++@@ -4225,0 +4265 @@
+++	std::wstring sharedLbl  = L"Shared";
++@@ -4230,0 +4271 @@
+++	LookupLocalizedString("shared", 6, sharedLbl);
++@@ -4239,0 +4281 @@
+++		g_TabLabelShared    = std::move(sharedLbl);
++@@ -4568,0 +4611 @@
+++	std::wstring                                   sharedLbl;
++@@ -4623,0 +4667 @@
+++		sharedLbl          = g_TabLabelShared;
++@@ -4693,0 +4738 @@
+++		sharedLbl,
++@@ -4758,0 +4804 @@
+++				sharedLbl,
++@@ -4952 +4998 @@
++-					const std::wstring prefix = isShared ? (std::to_wstring(pageIdx + 1) + L" - ") : std::wstring{};
+++					const std::wstring prefix = isShared ? (SharedPageLabel(sharedLbl, pageIdx) + L" - ") : std::wstring{};
++@@ -5018,2 +5064,2 @@
++-								   ? std::to_wstring(pageIdx + 1)
++-								   : (std::to_wstring(pageIdx + 1) + L" - " + customName);
+++								   ? SharedPageLabel(sharedLbl, pageIdx)
+++								   : (SharedPageLabel(sharedLbl, pageIdx) + L" - " + customName);
++@@ -5425 +5471 @@
++-	RefreshMatchesIfNeeded(nowTickMs);
+++	RefreshMatchesIfNeeded(panelAddr, nowTickMs);

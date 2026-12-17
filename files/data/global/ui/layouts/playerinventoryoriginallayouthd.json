@@ -28,7 +28,7 @@
             "type": "ImageWidget", "name": "RightHinge",
             "fields": {
                 "rect": { "x": 1076, "y": 803 },
-                "filename": "$RightHingeSprite"
+                "visible": false, "filename": "$RightHingeSprite"
             },
         },
         {
@@ -42,7 +42,7 @@
         {
             "type": "TextBoxWidget", "name": "gold_amount",
             "fields": {
-                "rect": { "x": 487, "y": 1714, "width": 249, "height": 48 },
+                "rect": { "x": 305, "y": 1712, "width": 249, "height": 48 },
                 "style": "$StyleGoldAmount",
             },
             "children": [
@@ -58,7 +58,7 @@
         {
             "type": "ButtonWidget", "name": "gold_button",
             "fields": {
-                "rect": { "x": 429, "y": 1713 },
+                "rect": { "x": 247, "y": 1711 },
                 "filename": "PANEL\\GoldButton",
                 "hoveredFrame": 3,
                 "tooltipString": "@strGoldDrop",
@@ -225,10 +225,10 @@
         },
         // PD2R Cosmetics tab prototype (core-rules/cosmetics/tab.cpp): hidden until core-rules shows it;
         // playerinventoryexpansionlayouthd.json lists each by name
-        {"type": "ButtonWidget", "name": "CosmeticsTabInventory", "fields": {"rect": {"x": 262, "y": 70}, "filename": "PANEL\\pd2r\\cosmetics_tab", "normalFrame": 0, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 0, "visible": false, "textString": "@strpanel4", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsInactiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Inventory"}},
-        {"type": "ButtonWidget", "name": "CosmeticsTabInventoryOn", "fields": {"rect": {"x": 262, "y": 70}, "filename": "PANEL\\pd2r\\cosmetics_tab", "normalFrame": 2, "hoveredFrame": 2, "pressedFrame": 2, "disabledFrame": 2, "visible": false, "textString": "@strpanel4", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsActiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Inventory"}},
-        {"type": "ButtonWidget", "name": "CosmeticsTabCosmetics", "fields": {"rect": {"x": 592, "y": 70}, "filename": "PANEL\\pd2r\\cosmetics_tab", "normalFrame": 0, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 0, "visible": false, "textString": "Cosmetics", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsInactiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Cosmetics"}},
-        {"type": "ButtonWidget", "name": "CosmeticsTabCosmeticsOn", "fields": {"rect": {"x": 592, "y": 70}, "filename": "PANEL\\pd2r\\cosmetics_tab", "normalFrame": 2, "hoveredFrame": 2, "pressedFrame": 2, "disabledFrame": 2, "visible": false, "textString": "Cosmetics", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsActiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Cosmetics"}},
+        {"type": "ButtonWidget", "name": "CosmeticsTabInventory", "fields": {"rect": {"x": 262, "y": 70}, "filename": "panel/pd2rx/lightning/cosmetics_tab", "normalFrame": 0, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 0, "visible": false, "textString": "@strpanel4", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsInactiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Inventory"}},
+        {"type": "ButtonWidget", "name": "CosmeticsTabInventoryOn", "fields": {"rect": {"x": 262, "y": 70}, "filename": "panel/pd2rx/lightning/cosmetics_tab", "normalFrame": 2, "hoveredFrame": 2, "pressedFrame": 2, "disabledFrame": 2, "visible": false, "textString": "@strpanel4", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsActiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Inventory"}},
+        {"type": "ButtonWidget", "name": "CosmeticsTabCosmetics", "fields": {"rect": {"x": 592, "y": 70}, "filename": "panel/pd2rx/lightning/cosmetics_tab", "normalFrame": 0, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 0, "visible": false, "textString": "Cosmetics", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsInactiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Cosmetics"}},
+        {"type": "ButtonWidget", "name": "CosmeticsTabCosmeticsOn", "fields": {"rect": {"x": 592, "y": 70}, "filename": "panel/pd2rx/lightning/cosmetics_tab", "normalFrame": 2, "hoveredFrame": 2, "pressedFrame": 2, "disabledFrame": 2, "visible": false, "textString": "Cosmetics", "pointSize": "$MediumLargeFontSize", "textColor": "$TabsActiveTextColor", "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Cosmetics"}},
         {"type": "ImageWidget", "name": "CosmeticsBackdrop", "fields": {"rect": {"x": 93, "y": 897}, "filename": "PANEL\\pd2r\\cosmetics_backdrop", "visible": false}},
         {"type": "ButtonWidget", "name": "CosmeticsEquip0", "fields": {"rect": {"x": 208, "y": 1142, "scale": 0.7}, "filename": "PANEL\\Chronicle\\Slot_Reward", "normalFrame": 0, "hoveredFrame": 1, "pressedFrame": 1, "disabledFrame": 0, "visible": false, "onClickMessage": "PanelManager:OpenPanel:core-rules/Cosmetics/Box0"}},
         {"type": "ImageWidget", "name": "CosmeticsEquip0On", "fields": {"rect": {"x": 208, "y": 1142, "scale": 0.7}, "filename": "PANEL\\Chronicle\\Slot_Reward", "frame": 1, "visible": false}},

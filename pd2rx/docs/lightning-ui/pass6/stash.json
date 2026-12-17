@@ -1,0 +1,1279 @@
+{
+  "scope": [
+    "IT-02",
+    "IT-03",
+    "IT-04",
+    "IT-05",
+    "CTL-01",
+    "CTL-03"
+  ],
+  "before_thin_sha256": "73157aa0619965c50f06a15e8b81164baf159feac5cf63d7fa9af40bcda99269",
+  "thin_sha256": "4cd40670f83c18c26a4d6434ed7a70ffa5b4e8756f9313f0b9860550fbd1c203",
+  "manifest_sha256": "64b77e4f7925fde2fc5851d8a37e1439f04cd4b745bf246c6107d2c859e7ce2c",
+  "bindings": {
+    "BankTabs": "Native desktop and controller 0 inactive, 1 active. Preserve the native padding below the face and clear the entire jewel extension.",
+    "VendorPanel": "Desktop Armor, Weapons, Weapons and Misc share Stash_Tabs 0 inactive, 1 active. The two red variants remain red. The controller uses separate VendorTabs.",
+    "Compendium": "Both bank layouts share 0 normal, 1 hover, 2 press, 3 disabled and separate frame 4 selection. Hover on the five storage tabs uses transparent TabHover5 through TabHover9.",
+    "Category": "Use extra-thin C for the linked Grail item categories, four Set selectors and five Map tiers. Use the Sets All gold star for the first Grail category. Preserve all other per-state symbols.",
+    "MapTier": "Thin On uses 4 for idle and hover, 2 for press and 3 for disabled. Both standalone banks use 2 for selected and pressed.",
+    "Filters": "The two filter-hit proxies stay transparent. Each mode has its own visible normal, hover/focus and down images. Modes 1 and 2 are active filters.",
+    "Inputs": "MeterHover and SearchHover keep the existing transparent centers. The native map selection overlay sits below the item icon.",
+    "Actions": "The fifth spare frame of each momentary action remains unused. Convert has normal, pressed and hover in that order."
+  },
+  "preserved": [
+    "Bank layouts, button rectangles, actions and hit regions",
+    "Discovery sockets, item and rune artwork",
+    "Map affinity, invalid and valid placement colors",
+    "Header, Maps flanks, footer and card artwork"
+  ],
+  "outputs": {
+    "files/data/hd/global/ui/panel/stash/mkb_tabs_195_tga.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "selected"
+      ],
+      "before": "0d89ebfdb77a61c3a7cebe37bb45872719d9e367af75ae90537822903271fe0c",
+      "sha256": "4b010a05913b7e66fb70a9f78dc3fb0099cac0402daa71b598e730427ceda393",
+      "header": "d4041904619b82f4e985214e227d3eb58b3aef2616b230a9a1cc51ae6ea65f0f"
+    },
+    "files/data/hd/global/ui/panel/stash/mkb_tabs_195_tga.lowend.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "selected"
+      ],
+      "before": "6a598c54ecb9e95c94b129cbf2449661920d82af69c57703f8a6144801813e86",
+      "sha256": "ef63334f8a1acacbb7ad053d94a521bf0a482d3e9642f9c2f2ff0b6844a84ea9",
+      "header": "98405cd2fba908a08aaaa81ed652ccd43d6e84d33e76144a091dbea8f5c453bf"
+    },
+    "files/data/hd/global/ui/controller/panel/stash/v2/additionalstash/ctrl_tabs_215_tga.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "selected"
+      ],
+      "before": "2b29d002282157f6b7acc07c5f36c093ef50d179cc83808cd26684e63761b41e",
+      "sha256": "20aff30800ae361f3218faec1239cfe3d3335f88aedd5ae2a45e53ff661ca7e8",
+      "header": "c8429fc4f7f6ce940f655b7e949a2d3b60e389f68d6e98e5ba1c180a9864a114"
+    },
+    "files/data/hd/global/ui/controller/panel/stash/v2/additionalstash/ctrl_tabs_215_tga.lowend.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "selected"
+      ],
+      "before": "49c02e3c5ec7e9c155c0f7d77bb796fe2c6425ee189e40971abaea5eec58a4cb",
+      "sha256": "05cf53d1ddf48950d52d2ea2964c2bd85bf3d4e04969d6a175721221396a90fd",
+      "header": "301d586759ad9eb781455ff98cb7ef8938714c621becf8e6204b333c186f2533"
+    },
+    "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.sprite": {
+      "profile": "bank",
+      "states": [
+        "selected",
+        "normal",
+        "selected",
+        "normal"
+      ],
+      "before": "c1f43eeed8a79fff9d85c1191586098f21ae4b4b6919db8d01f5a17fbd6e6214",
+      "sha256": "2d5af22936d80663823d4ae3639f5e29a4b24b02c8b30624ed4c51bafda5dd70",
+      "header": "b9d001be8f18fe1440f2fcafe32c727f9b71821105e3180c7601a1f27f6c3a25"
+    },
+    "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.lowend.sprite": {
+      "profile": "bank",
+      "states": [
+        "selected",
+        "normal",
+        "selected",
+        "normal"
+      ],
+      "before": "bd5cd4bb24fd7f90b48ac16dc487dc099abb043801df84bbd0cbb62b5ed7a129",
+      "sha256": "8ea45827c78a092cd58b4755eccae69d7bd01fe3f8734082e2c390edd3a15768",
+      "header": "f3c3cdf41bd26e2cf3211f49abe0c38b77aad0599b90077c3d82f03f7aa774d6"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_tabs.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "selected",
+        "normal",
+        "selected"
+      ],
+      "before": "d1ed9b28bfc65666c7e59be5a80c26c4396a947e491bbba86d534792cafde72e",
+      "sha256": "d17451a51bfb765e862a1479f0272200a6c9e3fb7c7479ae913ef8ba1ef559ca",
+      "header": "2df3618e23c5d0ed36ef0571b3894a7e2fec84e7ffd4d1529e9a1c78507582a3"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_tabs.lowend.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "selected",
+        "normal",
+        "selected"
+      ],
+      "before": "060a4b8de1e2475f8ea1e99e9f3348cca13740096d979255c3c92aaebc7bff1f",
+      "sha256": "f1f4580232367a8448ccb984dafd8aac9b5377e1b3dae2ab79ee2b3a28f87083",
+      "header": "2bd5f4c6e91ac3a92906d8cc5bdac5743f6cecb88fea41fc6bed6c30c5921bb8"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_leftarrow.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "before": "c5a7ae119754a15a7f38cb0fc68eda43d8c497ae52c6a97ee679ada9e0c711db",
+      "sha256": "9d6b89ee1aecf347d2d74edf9a691d6a7dd0c826a005127b0b768f7e595e4f0c",
+      "header": "04ede4af53c34bc3cc00801ecd8a9c2fda2e17e6f033da152c4e0ff29f605fba"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_leftarrow.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "before": "cae91ad8eb6047a8da222a2022b2ec9f69961053939e32e35535926e05759f09",
+      "sha256": "0b563689c3364eebe6c9df73b53729817b0f0d3b585d910a8a629c20fecaacfd",
+      "header": "c37c0589a62022966a678b8cad67cacd21dadecbbb7d4254cb1c4f4d7a427bf3"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_rightarrow.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "before": "3742228911a4d4e3a8abd222e355075d8a3909a883b8153f4cca7b4897b4745b",
+      "sha256": "14f270947168084504f5513e291166f945b4c03d789a83ddabe07c126c946e73",
+      "header": "04ede4af53c34bc3cc00801ecd8a9c2fda2e17e6f033da152c4e0ff29f605fba"
+    },
+    "files/data/hd/global/ui/panel/stash/stash_rightarrow.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "before": "9d26e1eb0389d45190fa4f8b66a0d02d5eed55f62ad7e4cd56c14be8bd03bc98",
+      "sha256": "2706dfda919b374072883a0179afbeb7e5ab87542e38f47d5b31ccd82accd201",
+      "header": "c37c0589a62022966a678b8cad67cacd21dadecbbb7d4254cb1c4f4d7a427bf3"
+    },
+    "files/data/hd/global/ui/panel/pd2r/stash_tier_button.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "selected"
+      ],
+      "before": "680a03792495edbf6428f33e2abc81439476f656d5abb981afbb5fe10543028f",
+      "sha256": "125dc0295a367e13b8e2a9930564fa553f9f9ecd2f53efbcf344091e0d0cbb7f",
+      "header": "e6b3796b8bfa16235d67f1d395b17078e670f3e126fde5f6f3dcac752d9879d4"
+    },
+    "files/data/hd/global/ui/panel/pd2r/stash_tier_button.lowend.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "selected"
+      ],
+      "before": "6e3974aa3497773e7aa2457849bcb46e616a3256d9657a75fa893cad30b77f20",
+      "sha256": "77dfd3aa6b1658f22377b1e1211b0034649949eb5519ebab3ae39f8764620aaa",
+      "header": "de1ac8bb706cfbf07056f39ae35abde9acf349bd918ce3f6ba1f09e3c209163a"
+    },
+    "files/data/hd/global/ui/panel/pd2r/stash_base_select.sprite": {
+      "profile": "selection",
+      "states": [
+        "selected"
+      ],
+      "before": "dc7a0116679490c58ac3ce9736320603ae9cc8c6815ec7bb85d3c78859bc0bcb",
+      "sha256": "58f3b13d60acc70686d1ab3575c33db99b904621328972a8534d23ec10989a14",
+      "header": "988dedfb6ef77a0f68e7f7ddb6def968041c7a4dbc61deeb067daf34b097220a"
+    },
+    "files/data/hd/global/ui/panel/pd2r/stash_base_select.lowend.sprite": {
+      "profile": "selection",
+      "states": [
+        "selected"
+      ],
+      "before": "9af60b332b748ce4acbb646b7362caca7d0742b62161d3ed65ac140657484cca",
+      "sha256": "fe8bdc8c7d693d032c31f038b2927153c9b0af9132d8e7593749d0a657711b0d",
+      "header": "557a209cbf86e8fb45cc2d96b7a09cef826531511ab342e5aa27a920e2322ad5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/tabs.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "1db38b9bc95eb86837e55fec5e018fc0aae6258c57718f87cb0a5fdb997f0ec1",
+      "sha256": "33ffe60835e825ff26f6ca4d47a5075a8149e647a91886031cbf3e0f2d819301",
+      "header": "a7f3f8ad4360a276adac3cd4a9406bf6c4465a324f8719020cf28bca9331f8e9"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/tabs.lowend.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "a3f67b67f4053a952325b509da74ab0af28d3474435c154a060b23bb03990c54",
+      "sha256": "dad3429651cd25f465455e1b618463bbac59ad0caa77652481bbd57507ae753b",
+      "header": "3ba1bfa1a191f1403ec8316e7a94b5a4b16aeb127bcf2969efe42356cdbb04a5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/tabs_edge.sprite": {
+      "profile": "overlay",
+      "states": [
+        "hover"
+      ],
+      "before": "8327591cc074cee40d182a00480241ad183f85487ac20ac063fceb0e08ef834a",
+      "sha256": "f07528dafb6ac9756c73d99d9389c5bb4c8966fc481325a760e4a6df89ad9bfe",
+      "header": "a1f3a2d24fe0f3c2562ba49643ecc057c97bf3be4c63ee6b75865124fb1c7b46"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/tabs_edge.lowend.sprite": {
+      "profile": "overlay",
+      "states": [
+        "hover"
+      ],
+      "before": "1d936e4525ecd815728af1464565c32d15367e363c2915636d941424017ce9e8",
+      "sha256": "7d4f4e1c1ca1b2d122964f63956bcfc57fd7e73d9a1f586917910f2a6b307686",
+      "header": "378e6d7cb93f0602204c1fc1c8e64c630dbf3d74a1f0ea8d7f8dfda37d9650c8"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "b8bba5e0521a6ee7f2f288e94ea8014ee5025bc723f8f8fffc7154689359c1dd",
+      "sha256": "d97b96f9aa0d23a273a29687463be3ec2d26c8b48488d45024cde9be33baddc9",
+      "header": "0f71eb1d624a5dbfea4103ba2f91088b1d8771c94e885cecaed11cfcdb219b42"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs.lowend.sprite": {
+      "profile": "bank",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "4360c312b8d9488b6cdfb69727730d3fb67b56b79f9ec83767b218244a6217c4",
+      "sha256": "bbcc9c9064521e2c16a0097832526f2ab8f19c919330c689d7c8d3e4602adce7",
+      "header": "4883e97076a6c289678df853bf48e1167fa4ab45451cfa7a7ba49808a79d2ab3"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs_edge.sprite": {
+      "profile": "overlay",
+      "states": [
+        "hover"
+      ],
+      "before": "02f3ed0717af9d3e79a79954767c7c2f86e9dabba84afdcd1270a301c2345254",
+      "sha256": "b4bf8a265cd453564a10f30bf3a38127e9ea370ea61c86f2d1aaee220c08c5de",
+      "header": "96994907ad568c858a0021bfdda54f4946a3f8c7eea5de571b07dcba694165a3"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs_edge.lowend.sprite": {
+      "profile": "overlay",
+      "states": [
+        "hover"
+      ],
+      "before": "a2a82dd7e86d87568e82b7e1f41634104b740f5b5876dacb0375aac8bcd809bb",
+      "sha256": "f81d20478603e0c58e7b037d4c96377cb7178252d76de4f45860f65f79f93c70",
+      "header": "19433a10302ff222dbf68c54d8a49299a763ed128dabcd1eefb65d736afb4e45"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/maptier.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "5f55120d4987bfc2216ee6579b60247693d99df2f0ad84d1e33f3e7349bcb11c",
+      "sha256": "0887cc9c33daf531b201710d0595216f206d72cb7d1032636dcdb27c60045715",
+      "header": "2180c6baa725781821af8f0a6c46836536209d38b4034f73d3906d90649f533e"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/maptier.lowend.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "a627d576e3fc4f6df860c2bf4abd1703b1e554e6c3e6f62c3860698b105f91fd",
+      "sha256": "79e74bf9c25c1d847c1367f63ee5c10c541b46790a6a611e78a9598da6eeb228",
+      "header": "bb968f8771a0609489c1a7db8765f632d9f8213937fe21d442c0c6b62ac32f09"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/category.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "f12ea616c981ac09a409b213ecc2f34a73d674eb931eb4bd4f6d673508d0c977",
+      "sha256": "ac2d869576285558e12fc7136b6bae9bcb1de6f983c2dd087af6363dee55272c",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/category.lowend.sprite": {
+      "profile": "secondary",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "bd9d41417cb4fdbb272adc0173a5fd62d4afe7feda678cc7f3e199014e00705e",
+      "sha256": "256087607eda96e43a969da1e830950279c61a2f8af37ddcd3096ad984386c43",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_all.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "6b5fd462c9128b5ee1495a6a117b55bec4fa39ececb9ebe43da7695e8dc75e89",
+      "sha256": "cbf0150e6535d9c978057bebcd0b2ce08c49db1dca05d7bac7e8b4128cbb1ded",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_all.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "da9dae95a2c4e941e9e0d03e973c362ec9491191da688f0f5437ead2ced78935",
+      "sha256": "7a57440187b913aaadd719fa0a9aaba508e305dad7e137468cd60571d17337cf",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_common.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "765ac0f059f9d02b6b8704bf8e24cf2472f20bd940b5ae3e6a0460f9c9e66e1a",
+      "sha256": "1c610138e8a426a2c2ba8185a185c339db330876d4987e19677b747e30f47cf1",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_common.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "d418bfd31795ba4e8ebd4a3041ab2c0cb7a2d06788ca4d6deffdc624909c3431",
+      "sha256": "3aff3377093ec90b8a54eb5f9dfcf692530013e5427b250d5d7f733be97bfbf4",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_uncommon.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "8b0cb16884e36db15bd9372020e9c8dc01c745fc5094f67d981115156a23182b",
+      "sha256": "14166f01abeaa745f0d729a9b6ee34d241bc6e6cc7f20a92899e0396730b4127",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_uncommon.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "75e5aa72b46c162a9a09ea7cd9f186682a6c00c7dd04631113be6054098f1563",
+      "sha256": "a9fec6b3bc5135cdb7110fda474567552e3cb7e31b2bac6a870d3cdbbf53cdaa",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_class.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "114006cf44eb07490a441405644974db66f28b3df916913cb3fb50a227943d05",
+      "sha256": "d8ce21d85054b3053843d26f79b12990b6c4a6888e18b32b8d1191bb4a8abb98",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/set_class.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "0922b809dae799a0ae54d94b643fa1c209545643381b5f25ecced3e3838681c9",
+      "sha256": "06f91b8cc745e7d53feb91c1d8e48986d1117532af6578b72d3aa7bd4aa5ae7c",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base0.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "a702af2d8b04cffa72476b049073f7d9201d8927e05d5214bed1d46fdb42a72a",
+      "sha256": "cbf0150e6535d9c978057bebcd0b2ce08c49db1dca05d7bac7e8b4128cbb1ded",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base0.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "f995cf8954a0db938bb2a5020953238f74ac1edb990c80842a346c53f09d3f83",
+      "sha256": "7a57440187b913aaadd719fa0a9aaba508e305dad7e137468cd60571d17337cf",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base1.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "79cde2dc2dc124d25d0cef3956fb593ac286b053d0a2f9d286ed1488b65af596",
+      "sha256": "a3b8869d5122b851cc8fc9e68182975d0851ce48e37e9c5f0c36d023bb72ef17",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base1.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "0b2118be947248d842e435de6c4fe2966f0901eccbd21e8cc33964d3a7ab0c03",
+      "sha256": "d4e8d3b72827a849dac8c25475d704e96cc984734c0d989afe670e971ffbc316",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base2.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "df5ef81117f6050fbb05d9bef4761b1a372c7a098eed17fde95169bfdbbca814",
+      "sha256": "a05ba83bbd4535ea2c0b7ab454e8a5a91fa5eb8cf33ae5df530d000be0df0c79",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base2.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "268bd828c5bf6ca4d1a813bc31e97e897acde83906c9f9c5359e9338437ebdde",
+      "sha256": "f56aedf909e43293345b0100675fb31ab14ed9e4d66cd1589ba25e4b8a389b84",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base3.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "7232d65ef5b4f5654bb65208fe38fb31f47cdcfd9f763e6a931e814c9932058f",
+      "sha256": "45aac3a35d28ec4e5333cb196940ef2420378637589c80bbbb73bd38abcb20d1",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base3.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "9153a1d9062c29f3dbd14d979b9ba449c5e8d5becb9ea6ae8ffe0bcf01e0a139",
+      "sha256": "14fc3b502ee636b4b30abff17317826d8cf3744101c7ccf42e3e10aa8f004d3b",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base4.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "2be8db33399a4c6d4b6f412151d568a3ba43fdb37d88dbbed6df6de9432684d6",
+      "sha256": "9c086abdc19cdf94b0a34775d8c5f93e30ee6219910a6740f6cc31b903a933d3",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base4.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "4c76d304387aa7d5d5f6d8998536bb373b5fa96693cc6e24b652e22c8078207c",
+      "sha256": "c94bf385d09e83438850827974507fbcee03d6c192e3d1ac5ff2ff2b210fa493",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base5.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "8feb9789d64648503c2153e93dcfde3c7bff90353fb8b936a2548405f2f509fd",
+      "sha256": "8a25bcb55243158ce5199679c8c5a43a5b3bf6ea8b839b1983ab53260891d84b",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base5.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "a48f1aa11529b28818ccde02daf3f3e4f81dc209131c21a4bb23e5ab7cde4d2b",
+      "sha256": "53fbe46ae04fafb7bf2c940fc046adf5118109f842db357b68586f1daba95f42",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base6.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "6ca220e352e1bf1b32c55bdca66908e2187f2bb53c2b77ff559bc14859cd0ad5",
+      "sha256": "c2f605ac154e50e84902860ae66df2f110389db91ff9eb3f0013ea839f94cbeb",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base6.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "faed8d5f2697570b9677e4eff07595a74a80946bd80e476ef5ad6eb303b88c6f",
+      "sha256": "591358cd6bfc44c7754713522de5a41645ebf351b2ed6d945e785ae1cca4baa0",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base7.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "798369c058a4c7af4d0e06db89f5040e0aaf694426f9b4703cef5eca9b7359a8",
+      "sha256": "b1fe49c2ef66748af43c4b11e0acec4ff1e6308ee09672fb444c747c56d560b5",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base7.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "c0a88205b13c1333a3bb9b5309556587685c4197cb8409fe8d02a5fcb4c87036",
+      "sha256": "574518560e200371eae45b76fd9f06e6d19ce84daa7026b84227b4e7897cc908",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base8.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "1e519964a398d1dfee3677897ba3142dfb50937ab4126dfd056dd5533a5b5944",
+      "sha256": "df6c9fbb652cc38e23a15c0409c912307b543ee71d20dfd85b6717b1ecd95c3c",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base8.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "5b3b85735b3ff2983b77c2f09356da7028de11f958ef6e9d5888be41f20544ce",
+      "sha256": "724cb6e73528cf8097f029368b419a41bf2ca764b5472e6da689d81aff286e71",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base9.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "17e17b9347732b0e151243986945a25846127fc003ac47cdef27a2118e943994",
+      "sha256": "c4f0e7283cd3e73dd077c0e620004899dca2327efe75bc641da5306c649123da",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base9.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "eb770b843c785de850ba79b6d42913f18fd5bd170709d12a20fbe160020d6491",
+      "sha256": "ebc8f25f388c5de1d028bd37abaf59b004752605c7a6867ae19d8579824af3d3",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base10.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "4ee7bf0959c49dd66f0a3627f097d501a59a61c036698dfbc3240ff0574b4871",
+      "sha256": "a06cd242855c85c9a43ca3d737a3b67f4efed4a4e71b978f5b26bdf10d2dea97",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base10.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "150ad8a015c216dd89cba25b98910390eb5756856d5d2783e4e67bde10ec380f",
+      "sha256": "762c2c9e5fd0dc3131c5663dc98d4a2c5cfae5929ba836354b9e612d68edcb4b",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base11.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "f44defa0b6bf52f18983c7f0db9410f8b0efdd8a6617b2166916b3ffd98ca7e4",
+      "sha256": "16cd5b10c54fae8c811b4e59fa7c0e3a35f1cd7b16a5c4466ceaeab1f21a263e",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base11.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "5b9e34fcc4132e89b9aab8d67306df2886d9d7cc9c01df42429aacf7fec12378",
+      "sha256": "27d0ef896090e0c72c0fc90a99e35dfb6a13a9778316eeb85968efd287c028dc",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base12.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "6f8c0b2b02f3c08249d97c9fb4d5d37b5bc3140926a553ea43a43e7d6c2af00e",
+      "sha256": "a57ccf7b5e7ff40f2f91695c16b620543f867d5e520ee27ae8e1402a6cffdf1e",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base12.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "eae59a72afdc5947bb34e5cf83d4b9de6929ad17b7de1d9721d98be7acde8cfb",
+      "sha256": "fb4fbf62dfa50f4e739aa13e1718b84f16dfdfbf43110643e385faf7b3db5ab4",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base13.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "4c7b2eaabd6b863982c6772176745a9f231d4e638486b3e6ebdfafd328ea61b3",
+      "sha256": "6ea4aaf4a36f00dc0d83d215d4663f354ed8b0697879d4fc2d94ae5ca11de968",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base13.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "4274f017ac4a17a29e5ec194fe2370ad1cf0f89544732d5a3a8f6f2c69359877",
+      "sha256": "48b035922b024efb11a134894c8c3fb88959c4536e353ae01636a32a46a9625a",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base14.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "ee44589179130210343571b1ed42cdd11e6949fc42cc0269f5adb43a5be7e95f",
+      "sha256": "2ee4a0dc5a6b658826875aa8adbca8b39894ffc9907861d520db447a82a7c2be",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base14.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "5b6c6862e7321edddf2b398bf2b2797cfafe3c1e21238427e8acefe571810188",
+      "sha256": "6dc5db6b2513dcf24749fc9a5f5a339f095bb8d28dea725de64008091afd56de",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base15.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "76a0cef6664b5e7c1157b86768e6be0aa68463d6ac1fd22a8512b733a4c0a3c9",
+      "sha256": "9c813a23e51ea745f337c72ce34fa1704793519bd2cb8cf563f1a1b996eeb5e8",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base15.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "555db8228cde72f8bf5dd5a4e7acbeae6d8020d891fa458bf035d8d4567d9cb9",
+      "sha256": "858e374bdf49dd48799161de08494f079ce006f18cb4b7ec95b667d25d530460",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base16.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "d13eafc4a0031a5cb3f016c9a191a8e0afd4ce8b56613dd0ae8eae03b813b98a",
+      "sha256": "0a6e0fc5c8b1a6f2611a5461481084a204fd0065dcb738013cc99120477e95c4",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base16.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "39723ef39dfdcb201e638341cb3f03ee9d9882b4a8969c3414a89e1489cbfd2e",
+      "sha256": "209f4a37f726547dfa298048b35924243e21b9d93d15a0fe6a78bf384bb08a09",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base17.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "3437d98596ce39519866df5b2829d74c1825fc4fa1d290f7a94bbd8e8e1b135d",
+      "sha256": "68a7ead20b0e245fb54feb8881325c9f7b11ade0b75f6e838a22752386c6fc73",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base17.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "d089a1a81261d60ee999848aaa696bbb45ba94c79e01d97f2fae8049124ae0b7",
+      "sha256": "d24acc3e69d4c95cfbb6e2bff34ab159b4a91dc56bfb02c563fd744a15a05c95",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base18.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "46d4ae10997041317bf8a881e65817e24d9c7ea07935c829b267b322f3f336c6",
+      "sha256": "6cdbe157c1d633802cb216b1ca4d121332092127cf71d3b9e054cb7a90a42338",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base18.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "0162172d0c38e4ce5f576e326363d46700b866bd41ccf90036dc68961afad7e0",
+      "sha256": "96cdec7bbcfae7e56ece63424ad56454978213be80842e659ed37bdf8ec09a11",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base19.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "8c224e764b9e6faf298048a4dd9d51c5e571975c60d36011f0ff34c128235c01",
+      "sha256": "6e89afe10fbf5749cd2ac349463bc647f88b71e7f9f9051a2d17185840607886",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base19.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "c6d67becdc4878ed0560ad563cbba660d99802628255533a68fdcf31574d2c39",
+      "sha256": "0f2cdaf0e380ce671898b8a4bf1d13dde1a043bb8f1c0574531296e8215259c2",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base20.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "0f3bb442b7cbbcd1d7e1f8781afe7af47f0fe13ef49dc4e75b783b5dc97741d0",
+      "sha256": "a0356f672fbbafb90d8208f20f6fe0d3b4c030bd7571d848df85d4450d568a4e",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base20.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "f9aca8a2dd53c4c5f588a4613e1fe428ad0d9c178569b09915e2c44f9f097aa6",
+      "sha256": "28d667ce1b057b652bb5806a273422363be064b354291d862daae0b4d13324e4",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base21.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "078b6672eda1f30845356f934ee54f000881323b5bf8b343b43bb8ebfe5e1c89",
+      "sha256": "278ed6766b50034eadee7aa8996e1ff7257df55fd9ed5096e85beef5d27f0543",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base21.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "70c434f4a693b51c3a521da5b033e3510695e998412c8806e094c9fcf9c516eb",
+      "sha256": "9ad2edda3bcf6f615dab508cd619409da3a03fd11123a40602cf70b82509e371",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base22.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "72d5841bd1aeb36af6da367e81c714dc39fe65173329510efcbe895614d44c28",
+      "sha256": "ecfd24d4435ba9e88d09193e62addad403677e2440838aca70a06af5b0a00615",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base22.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "81def80a1022338017d938bd98af811aa682ef638d983567c2906eb261cf6bee",
+      "sha256": "34b37905fbce56e72e548783ba23a6201ac2e24e1805f942222425b945339e6e",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base23.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "7d40df3982be4e61e6dc59fcffda662afd9a53f8318746876c3b9bc66b17a281",
+      "sha256": "7e7a0135d24aff6226c192e14c9a0d6276ddb71df70534eb4512178bf6d71bfa",
+      "header": "38c3029961c21904df0795bc5e0590c937d1efba28bfe44acceedf22c5c74024"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/compendium/grail_base23.lowend.sprite": {
+      "profile": "symbol",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected"
+      ],
+      "before": "8a8a5ab0bbadbc5cddf9002e64f26dcc9f63ff421452a176e42f8e4cc984116d",
+      "sha256": "0d682bfac32ccdb39c0eaf653984b025088990c3711beef4852509a887fa02c3",
+      "header": "dc58006693175842eb61048f2c80952465df8eefeff3fc0b0f2c1b43087306fc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/prev.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "f85dd4bb75c96bc5fbeb3ecab47db0a1352c53e46685a5dd75fa29242ed80a28",
+      "sha256": "859fb426d9b5230757fcaa0cd91859ac8ba56a55b112b16911d02bcd3174f7bc",
+      "header": "82c2dba88c43b4833e0a6a1165c39e4d73797f3a2bd7065a2ce70d18b006cb1b"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/prev.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "47b63164f4001e3dc9b3995988f0346fbff0877823893007f5db5d7fe12c2cd5",
+      "sha256": "f01e4724c5ddbcf7799c52bfe47af887c4e56b352d94ab3c33a77c29e4ee9134",
+      "header": "d4efd6546c2c36c6e2fde5973d3b02836f920eaf990fdd86579a265164c931b5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/next.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "ff7dc51151310ea2292777c913c349fbf483ede8da4ea10a57cbd0a3dec64b24",
+      "sha256": "27c06cfea41f97807c92c2ae7e4ba7f2a4f3d92b48d364b87d30f318dfe1951d",
+      "header": "82c2dba88c43b4833e0a6a1165c39e4d73797f3a2bd7065a2ce70d18b006cb1b"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/next.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "9b0066395f1e86f21ea0aa00325bb7332634ee0177eb06f19862cea32b31e5b6",
+      "sha256": "04de11a01e5cc45a67991b7956de4b4427ddb553021ae7180ad935b4b9390c58",
+      "header": "d4efd6546c2c36c6e2fde5973d3b02836f920eaf990fdd86579a265164c931b5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/close.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "bfab9f75f57168e144fa8d00d04ea04403a49702865600648e2c41435f52aaad",
+      "sha256": "51a91c2630ce3b0d85c2e9de881024914fbb430e29b410ea29f970644d4678ab",
+      "header": "51930e6509abb57c0f94f6f203a47fca945ee3c546d9e0133d296e904901eee6"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/close.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "unused"
+      ],
+      "before": "99c98454bca149f4725f8487e2cb8f72ad1366b333d5d7efd72f58986d5880dc",
+      "sha256": "c77ce83b15cb124cf9a771d941c5a5f0c1348704057744856325cd03885e7be9",
+      "header": "cce767f86a714c0216af1065e76b049a74ea98e2645ac725df1a608f902a6fe5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/transmutebutton-stash.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "before": "0bc38c466e86d9dafa81d2e5e77a18bede1851306914d9d5eb9ae80ff940bc13",
+      "sha256": "fe07fb2eb8a7352a37f63d606504320e1d578cf362a38858920194def71b4488",
+      "header": "e811662a5ae9d91fc80fc832abf2ecd96994c2019ec2c12ace3c7055344bb1dc"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/transmutebutton-stash.lowend.sprite": {
+      "profile": "action",
+      "states": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "before": "e0c8891cff70a1f6ed9923b587f4a4a2ff3ca3ee024012d3d71c28251a0ffed2",
+      "sha256": "30fd780041c5f851c1149a0576bcb96077deeab9bbba7057084a5ce2cca98587",
+      "header": "4116532cd588cacccb701c3872611b3deaa743f1acae5f996674aa3954776fad"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/filter-modes.sprite": {
+      "profile": "mode",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ],
+      "before": "a3e8848ae2c11014369f4345dd6a9e141779ca1ffefc6a3b48bc34107e444da3",
+      "sha256": "58a71e4d0b6f9e05dca2ba26f2e1d5ecbe6b6155d8bc71c830b0c1231a06b43a",
+      "header": "01c2bc7b23d065ea2c1d0f1aa5e84e9c8115317a7529184fc2f74a657f6fd3f8"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/filter-modes.lowend.sprite": {
+      "profile": "mode",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ],
+      "before": "444178ac9179a6b36a564dec9dcc38e983d9e19eee3115e9d296e6f347f4c1f4",
+      "sha256": "99205f9f26c479bc83ac9902d2c5f4447ea22c010f8f403baaa720437c45a44f",
+      "header": "2005ec0bb371a5b088d72f47f9f95bb5a58865c2c148467b225328d0b3d8ac6a"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/ruby-modes.sprite": {
+      "profile": "mode",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ],
+      "before": "f376f95d92f4b4ab092fecbe0f1202859e99322c2064cb955aff669ed942cdde",
+      "sha256": "57744422661d1f1eba07c6bfc3988269885dfa46f0dc1e1a705003ce8be552a5",
+      "header": "01c2bc7b23d065ea2c1d0f1aa5e84e9c8115317a7529184fc2f74a657f6fd3f8"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/ruby-modes.lowend.sprite": {
+      "profile": "mode",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed",
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ],
+      "before": "42a0e4b89985c6496f44fa0350d8f4561945838661ca4cde5558a8367cc7c2a2",
+      "sha256": "2fd59a1c89d6c2e5f9130cf394b339aceff6b875cc8283ae368d71a2d5d3c40b",
+      "header": "2005ec0bb371a5b088d72f47f9f95bb5a58865c2c148467b225328d0b3d8ac6a"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.sprite": {
+      "profile": "field",
+      "states": [
+        "hover"
+      ],
+      "before": "653ceeafaccaccb8e719633d07506ea7ee2bf0bb7fd2004965d49be6f01b4725",
+      "sha256": "6b09daa419b7b79bb1655d8838042cf646edde30c381d4c880986a61fbb0deaf",
+      "header": "de4137b3ce43b9a5fe9b326f28c02bd5ed3396682a76de4d2fca0607210a8012"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.lowend.sprite": {
+      "profile": "field",
+      "states": [
+        "hover"
+      ],
+      "before": "5a3e22a0f4b0e18c3f4d32a2cfd20b4d53327d48ff16ea16d0f6d1bcff9b3755",
+      "sha256": "190f0c1e19c796155695a3839e1a252cdb88cee49c218c3e56cc596908737495",
+      "header": "4c9523fee49c2d5cd314bb26ea2d9d276f5c61904cb4718b6974b642347d73a5"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/meter_edge.sprite": {
+      "profile": "field",
+      "states": [
+        "hover"
+      ],
+      "before": "1b5eaa826f50e43a27753388328935a3ba47922bc8f1fbba636634a865543f35",
+      "sha256": "f3017da9b5459193ad27fd3837cd32c9bb3537fa84c0104b1c60a6092332b349",
+      "header": "d74eaff2c8837c470957d541480ca3577a32381a07a2dc2e410f072900b29676"
+    },
+    "pd2rx/lightning-ui/thin/pd2rX.mpq/data/hd/global/ui/panel/pd2rx/collection/unified/meter_edge.lowend.sprite": {
+      "profile": "field",
+      "states": [
+        "hover"
+      ],
+      "before": "965e5efb94353fc732aee9600cc6396d924816ed44caa362993a775604b1f959",
+      "sha256": "a5422621727a36d14ccebca75bf46f9fc3a55faa0c4167ff37e9f436c0e21b64",
+      "header": "4dfd9f5c4e0ee851edc88c9f771ddcf5410a01f5706051e82626985ec838befa"
+    }
+  }
+}

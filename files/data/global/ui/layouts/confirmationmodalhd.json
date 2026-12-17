@@ -20,6 +20,19 @@
       },
       "children": [
         {
+          "type": "ImageWidget",
+          "name": "QuitIllustration",
+          "fields": {
+            "visible": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          }
+        },
+        {
           "type": "ClickCatcherWidget",
           "name": "ClickCatcher",
           "fields": {
@@ -31,8 +44,8 @@
           "name": "Prompt",
           "fields": {
             "rect": {
-              "x": 82,
-              "y": -2,
+              "x": 78,
+              "y": 85,
               "width": 1076,
               "height": 170
             },
@@ -44,22 +57,15 @@
           "name": "Confirm",
           "fields": {
             "rect": {
-              "x": 179,
-              "y": 252,
-              "scale": 0.5
+              "x": 79,
+              "y": 323
             },
-            "filename": "ProjectMenu/ConfirmBG_Yes",
+            "filename": "panel/pd2rx/lightning/settings/modalbutton",
             "focusIndicatorFilename": "Controller/HoverImages/ModalButton_Hover",
             "hoveredFrame": 3,
             "onClickMessage": "ModalMessage:Confirm",
             "textColor": "$LightButtonTextColor",
-            "text/style": {
-              "pointSize": 0,
-              "fontColor": "$LightButtonTextColor",
-              "dropShadow": "$DefaultDropShadow",
-              "spacing": "$MinimumSpacing"
-            },
-            "pointSize": 0,
+            "text/style": "$StyleFEButtonText",
             "pressedFrame": 1,
             "disabledFrame": 2
           }
@@ -69,22 +75,15 @@
           "name": "Dismiss",
           "fields": {
             "rect": {
-              "x": 875,
-              "y": 252,
-              "scale": 0.5
+              "x": 625,
+              "y": 323
             },
-            "filename": "ProjectMenu/ConfirmBG_No",
+            "filename": "panel/pd2rx/lightning/settings/modalbutton",
             "focusIndicatorFilename": "Controller/HoverImages/ModalButton_Hover",
             "hoveredFrame": 3,
             "onClickMessage": "ModalMessage:Dismiss",
             "textColor": "$LightButtonTextColor",
-            "text/style": {
-              "pointSize": 0,
-              "fontColor": "$LightButtonTextColor",
-              "dropShadow": "$DefaultDropShadow",
-              "spacing": "$MinimumSpacing"
-            },
-            "pointSize": 0,
+            "text/style": "$StyleFEMultiLineButtonText",
             "pressedFrame": 1,
             "disabledFrame": 2
           }

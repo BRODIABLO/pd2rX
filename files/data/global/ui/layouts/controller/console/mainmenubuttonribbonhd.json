@@ -1,0 +1,180 @@
+{
+	"basedOn": "Controller/MainMenuButtonRibbonHD.json",
+	"type": "Panel",
+	"name": "MainMenuButtonRibbon",
+	"fields": {
+		"defaultWidget": "QuickPlayButton",
+	},
+	"children": [
+		{
+			"type": "ImageWidget",
+			"name": "Ribbon",
+			"children": [
+				{
+					"type": "ControllerCursorBoundsWidget",
+					"name": "ControllerCursorBounds",
+					"fields": {
+						"fitToParent": true,
+					},
+				},
+				{"type": "ImageWidget", "name": "ProjectWordmark"},
+				{
+					"type": "AnimatedImageWidget",
+					"name": "Logo",
+				},
+				{
+					"type": "ImageWidget",
+					"name": "ResurrectedText",
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "QuickPlayButton",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 725
+						},
+						"filename": "FrontEnd\\HD\\Final\\FrontEnd_ButtonMed",
+						"textString": "@d2r:PlayButton",
+						"onClickMessage": "MainMenuHD:Play",
+						"fontType": "10ptE",
+						"textColor": "$LightButtonTextColor",
+						"text/style": "$StyleFEButtonText",
+						"focusIndicatorFilename": "Controller/HoverImages/FrontEndButtonMed",
+						"focusIndicatorOffset": {
+							"x": -2,
+							"y": 0
+						},
+						"hoveredFrame": 3,
+						"focusIndicatorVisible": true,
+						"disabledFrame": 2,
+						"navigation": {
+							"down": {
+								"name": "TCP"
+							},
+							"up": {
+								"panelBoundary": true
+							},
+							"right": {
+								"panelBoundary": true
+							},
+						}
+					}
+				},
+				{
+					"type": "ToggleButtonWidget",
+					"name": "TCP",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 875
+						},
+						"filename": "FrontEnd\\HD\\Final\\FrontEnd_ButtonMed",
+						"textString": "@d2rloader:D2RLoaderTcpIp",
+						"onClickMessage": "PanelManager:OpenPanel:D2RLoaderMultiplayerPanel",
+						"text/style": "$StyleFEButtonText",
+						"textColor": "$LightButtonTextColor",
+						"hoveredFrame": 3,
+						"disabledFrame": 2,
+						"disabledTint": {
+							"a": 1.0
+						},
+						"navigation": {
+							"up": {
+								"name": "QuickPlayButton"
+							},
+							"down": {
+								"name": "Settings"
+							},
+						}
+					}
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "Settings",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 1025
+						},
+						"navigation": {
+							"up": {
+								"name": "TCP"
+							},
+							"down": {
+								"name": "Cinematics"
+							},
+							"right": {
+								"panelBoundary": true
+							},
+						}
+					}
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "Cinematics",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 1175
+						},
+						"navigation": {
+							"up": {
+								"name": "Settings"
+							},
+							"down": {
+								"name": "Credits"
+							},
+							"right": {
+								"panelBoundary": true
+							},
+						}
+					}
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "Credits",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 1325
+						},
+						"navigation": {
+							"up": {
+								"name": "Cinematics"
+							},
+							"down": {
+								"name": "Exit"
+							},
+							"right": {
+								"panelBoundary": true
+							},
+						}
+					}
+				},
+				{
+					"type": "ButtonWidget",
+					"name": "Exit",
+					"fields": {
+						"rect": {
+							"x": 164,
+							"y": 1475
+						},
+						"onClickMessage": "FrontEndNavigation:ToExit",
+						"navigation": {
+							"up": {
+								"name": "Credits"
+							},
+							"down": {
+								"panelBoundary": true
+							},
+							"right": {
+								"panelBoundary": true
+							},
+						}
+					}
+				},
+			]
+		},
+	]
+}

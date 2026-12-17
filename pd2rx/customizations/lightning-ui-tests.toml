@@ -1,0 +1,15 @@
+[[change]]
+id = "lightning-ui-panel-receipts"
+kind = "file"
+file = "tools/tests/test_panels.py"
+contains = ["def lightning_digest", "pass2", "pass3"]
+why = "Check the five authored Cube and controller inventory sprites against Lightning receipts and retain stock checks for other panels."
+verify = "python -m unittest discover -s tools/tests -p test_panels.py"
+
+[[change]]
+id = "lightning-ui-pause-routes"
+kind = "file"
+file = "tools/tests/test_pause_loot_filter.py"
+contains = ["test_rotw_keeps_one_native_loot_filter_and_chronicle", "PauseLayoutGarden"]
+why = "Check that the Lightning desktop pause layout has exactly one Loot Filter, Chronicle and Recreate Game route."
+verify = "python -m unittest discover -s tools/tests -p test_pause_loot_filter.py"

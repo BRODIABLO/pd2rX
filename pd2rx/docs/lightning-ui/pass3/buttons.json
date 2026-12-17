@@ -1,0 +1,4112 @@
+{
+  "donor": {
+    "sources": {
+      "files/data/hd/global/ui/spells/skill_trees/amskilltree.sprite": "65ebb100ee4071397b3eb4f47ce725992f8376325bc1045ebf5016125a50493f",
+      "files/data/hd/global/ui/spells/skill_trees/asskilltree.sprite": "658e30fd20ee881b6058f0a86e3368bb8f3e01b87192ef7bc39410df4a7f70ff",
+      "files/data/hd/global/ui/spells/skill_trees/baskilltree.sprite": "b3dd045d5a655d7880fc59a0171236c8ec9cd60bae08b53503ce10f40e4f9c61",
+      "files/data/hd/global/ui/spells/skill_trees/drskilltree.sprite": "dea6a0102defc38e8fb2c1e3d9ec22ccbf93de0da0dff86b01b7352bfd9d0553",
+      "files/data/hd/global/ui/spells/skill_trees/neskilltree.sprite": "84b4a34c8d7eccefc2399598658132f9ab6810ddb73a719be11cfe395b1265f5",
+      "files/data/hd/global/ui/spells/skill_trees/paskilltree.sprite": "4666334af3088544573e598173e9ebe53865696a8d19442a48f60de9190509b6",
+      "files/data/hd/global/ui/spells/skill_trees/soskilltree.sprite": "c9523e5c21ff1aa24e7ec6a6c357290b30e7823a8bf31a8a1aff94fd5c9eb046",
+      "files/data/hd/global/ui/spells/skill_trees/waskilltree.sprite": "3d9c1649d47045cc5e3e3d6d4eaebed3baedd2c193d0def67ebe5503a405288c",
+      "files/data/hd/global/ui/controller/panel/spells/v2/amskilltree.sprite": "a430ecbfd8e1e3dccc453725666bec857296abbd358f7dbc07338946127fce86",
+      "files/data/hd/global/ui/controller/panel/spells/v2/asskilltree.sprite": "55dd85ae152c851ba96ff5745fc0ead0fbd1d398454016e15dae017d8bf5164d",
+      "files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.sprite": "5254b79398eac88735f238aa335330ed17526f1b07d556482a2d1ecdb3bb1768",
+      "files/data/hd/global/ui/controller/panel/spells/v2/drskilltree.sprite": "817101f34befeffba6000d20ac67e06f22ab72e9979f28e3d33221dbdd2974f2",
+      "files/data/hd/global/ui/controller/panel/spells/v2/neskilltree.sprite": "4bd9b5970c970c1fbc3aaed9f30633ef8629cfaa267450063d51fc238319066e",
+      "files/data/hd/global/ui/controller/panel/spells/v2/paskilltree.sprite": "9ef77a78b41abfaa0b906d074510395fd6cc73eac4fae9b5da6cd05491924e0d",
+      "files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.sprite": "9965f8f1ae928d85c7122f80e6c5526d326f48a7d78068eba64a02cff869ee65",
+      "files/data/hd/global/ui/controller/panel/spells/v2/waskilltree.sprite": "f1acfe45581a8d0aa6339aa6ed0ab941972aec0463392a51e93bbea0a541ac5d",
+      "files/data/hd/global/ui/spells/amazon/amskillicon.sprite": "4ede60a96eeb6de2ce5c5125480801c196563e470dda6968f9b6ad400d5d01f5",
+      "files/data/hd/global/ui/spells/assassin/asskillicon.sprite": "e417a3b19f1658705279c6c286ae2e39f3dfa3f4d380faa87334de9831c8aca4",
+      "files/data/hd/global/ui/spells/barbarian/baskillicon.sprite": "715322d9886e287f63e94a9097965cda6504086adb9f6593500e1765421052c7",
+      "files/data/hd/global/ui/spells/druid/drskillicon.sprite": "a7c0b8d2cb71f3acbbb8b76eb6365629bc116687e3233601d58f7144c5959543",
+      "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite": "21a8d6aa03b3676bacc2b7ed95575564bbd968e7ee02bdfa6e2525acf75a967d",
+      "files/data/hd/global/ui/spells/paladin/paskillicon.sprite": "78c0cd2754b4c05b4c8b6ec32991956fce74dd89a8d90b962c42aa2f2836827d",
+      "files/data/hd/global/ui/spells/sorceress/soskillicon.sprite": "0306bf097de01a03efe788a62efacb5f3d57b8c99e0c08f31685eed83771ab6d",
+      "files/data/hd/global/ui/spells/warlock/waskillicon.sprite": "9debb148ceb13d974775174716708a5b14b5c0a518818e026b8bf437b4fdedec",
+      "files/data/global/ui/layouts/skillstreepanelhd.json": "917109d7c6a4c4afdea6296956faf63584ae67e1da2124a0a0af2c380ca50466",
+      "files/data/global/ui/layouts/controller/skillstreepanelhd.json": "47c776bfd7eb5cdc79cccb2de767d5df53a65edead018ece7d45f8f4951941e5"
+    },
+    "selected": [
+      160,
+      113,
+      56,
+      29
+    ],
+    "inactive": [
+      0,
+      0,
+      0,
+      88
+    ],
+    "hover_rgb": [
+      1.5,
+      1.447,
+      1.335
+    ],
+    "pressed_rgb": [
+      0.86949123,
+      0.87440586,
+      0.88546705
+    ],
+    "icon_pairs": 259,
+    "tab": "Actual Pass 2 skill pages, 0/1/2 select a class branch. The local .36 trim is at 100% or 74% opacity. Preserve each consumer's existing jewel.",
+    "hover": "SkillsTreePanel.hoverButtonTint, RGB only. Preserve original alpha masks.",
+    "press": "Median per-channel gain on nonempty HD class skillButtonFile normal/pressed pairs.",
+    "disabled": "The skill tabs have no disabled frame. For controls that own one, attenuate the inactive surface again using its measured alpha."
+  },
+  "legend": {
+    "N": "rest or untoggled",
+    "P": "pressed",
+    "H": "hover",
+    "S": "selected or checked",
+    "SP": "selected pressed",
+    "SH": "selected hover",
+    "D": "disabled",
+    "F": "focus layer",
+    "-": "keep source, no separate supported state"
+  },
+  "controls": {
+    "ProjectMenu/NavGold": {
+      "family": "FE-01",
+      "route": "MainMenuButtonRibbon, NavGold overlay only",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "mainmenubuttonribbonhd.json filename hoveredFrame=3 disabledFrame=2 (e.g. Cinematics, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "e9774632b798b786689280124bbbd2b2c7080ea0c71a33ca640435e0d2f6e67e",
+        "after": "5b8c39ade13d1117e7c6bbfd0d8d7944a8a1686d2d50eb80589ef4b00c3c308c",
+        "size": [
+          472,
+          60
+        ],
+        "alpha": "7f9023afb57fe569cdc85e4f24f6893aba024d4010d6044003ecbb793166729f"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "07023c5ca613656e0c73abe028a898518fbd24a25d0b5818da1754550787bf22",
+        "after": "ac8376e49a77258b73229f961ceaf0f52057bb47872f05a430909fe8efd5baf4",
+        "size": [
+          236,
+          30
+        ],
+        "alpha": "74cb1ea2586840dbece083b72688dc65d9e5f9ef28c71d5246dfa60d19c820ca"
+      }
+    },
+    "ProjectMenu/Create": {
+      "family": "FE-03",
+      "route": "CharacterSelectPanel Create shares 1 for disabled and default press",
+      "order": [
+        "N",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterselectpanelhd.json filename hoveredFrame=2 disabledFrame=1 (e.g. CreateCharacter, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "7a0b4ab03d295a2a321a9bd1cc830670424605b192f7dee5cec07f7685593b9d",
+        "after": "06ac189c42e273a2f5cd8c2703be7b0f4c4b35d5d382f41d9e9c8fc7e3743e58",
+        "size": [
+          90,
+          88
+        ],
+        "alpha": "b71aa105af3492c5ce67aad7bb769f24eb8b09c4e753c2e0041964961c8383a6"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "2fd7978db6dc494d62155d88e45fcdeb2cabbce0fe47e4e2f0c2b6c4f3879338",
+        "after": "651dae210692a378f923940ef20266ba8e9622508ed2e0d2ccc882722585fa42",
+        "size": [
+          45,
+          44
+        ],
+        "alpha": "599a984f85eb5b10b35f2a383846c5521e59250ac8b3b8403e390d46b40e7aed"
+      }
+    },
+    "frontend/hd/final/frontend_delete": {
+      "family": "FE-03 FE-09",
+      "route": "CharacterSelectPanel Delete / Convert, MainMenuPanel settings",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterselectpanelhd.json filename hoveredFrame=2 disabledFrame=3 (e.g. DeleteCharacter, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "474ffb309f59dba5bda34c86732a256e672d4070df43d20a1be8d4a0cc98c916",
+        "after": "deb3a4edd395d26b22caafc01b419e0c95e25209e47ffe18e79c70c372deb4d1",
+        "size": [
+          92,
+          88
+        ],
+        "alpha": "1fd8558ab9764368a588637a3dbddcf167045c48f6499bc456c6dc5e6420c425"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "bb148fc604f5b8d8cd4872232086f27df8093db3b49fc45df8a3d0a1c7930bf7",
+        "after": "94a5a28b2270e6480515a0569caae92a803c9c5d8038e5cfefef31c47aa0556d",
+        "size": [
+          46,
+          44
+        ],
+        "alpha": "093a87211a6d357463a85846f728be42bfc2335807af4999a23f55b7c01864ff"
+      }
+    },
+    "frontend/hd/final/frontend_convert": {
+      "family": "FE-03 FE-09",
+      "route": "CharacterSelectPanel Delete / Convert, MainMenuPanel settings",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterselectpanelhd.json filename hoveredFrame=2 disabledFrame=3 (e.g. ConvertCharacter, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "caef6438819a20c1028b8434ea086352a05825f4479e745eedc03d752adca326",
+        "after": "b06c68011e293b931f987581f5789898b812e77f378e2c2618f88461fc66cc9e",
+        "size": [
+          93,
+          88
+        ],
+        "alpha": "d1aacb82feaf165b1a36c297dac2caafe73017bdc984bf885a3e4fdaead96c74"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "5a0c67b0fe7b4a83c5a3e9d6d4879311f982ef351c9c877390b137c067736d60",
+        "after": "d2a098201c5ceed689a24863b419a1f5030e1b0757404811cb030ed9006d73a5",
+        "size": [
+          46,
+          44
+        ],
+        "alpha": "af20264f53f505a83102b651a3252a81e65f854c804c154749dbdf71bd72e7e5"
+      }
+    },
+    "frontend/hd/final/frontend_d2rloader_cog": {
+      "family": "FE-03 FE-09",
+      "route": "CharacterSelectPanel Delete / Convert, MainMenuPanel settings",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "mainmenupanelhd.json filename hoveredFrame=2 disabledFrame=3 (e.g. D2RLoaderSettingsButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "1fd96ba1beea78469e4407da7261a6342ca3013d6b7cc89407adfb2816e81a0a",
+        "after": "96ea8403b66fad0f501533ee8ea30a191e794b83114992e5c95984160173f773",
+        "size": [
+          92,
+          88
+        ],
+        "alpha": "82fa474577fe8cce487fb7fd7fe3a50c41491dca7e8915778daa9d7ce968e256"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "99c90f9a19cc87fc30b771d3340779d08910816764d11ebb8102b1567d8f8a49",
+        "after": "61840387b6c048f2030d3da976381eca5dc34d88e369134d288405df435d0538",
+        "size": [
+          46,
+          44
+        ],
+        "alpha": "e9d16a7c664e8f9a2f9723ce9126c34227eca4bdc04fbffb6d1a96ced505575d"
+      }
+    },
+    "frontend/hd/final/frontend_d2rloader_notifications": {
+      "family": "FE-09",
+      "route": "MainMenuPanel notifications",
+      "order": [
+        "N",
+        "H",
+        "P",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "mainmenupanelhd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=2 disabledFrame=3 (e.g. D2RLoaderNotificationButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "8ae005a3f991affe708d62c9618e8117f20c09777875e369fbf6556643c09eeb",
+        "after": "e5fe86817f30a7c368d5aecb7cb608b479bb3f3820380f0b68e35b5095d890e8",
+        "size": [
+          128,
+          128
+        ],
+        "alpha": "0e32c3a0e5df95ede454fa5b1dd6e1b53a5acb45723b6f4797bbe2cb9fadd5f4"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "cb6a1f39315d9becbba859632a65f1ae88d71fd563d4953a071032f40c20faed",
+        "after": "2ef44fb4c5768a889f461c9d50400fd3784a3b6227da985a98c5526e78a82b59",
+        "size": [
+          64,
+          64
+        ],
+        "alpha": "b051efe7ce72bec511a8f7f38404eb464f16163d068777abd12db2c74a80f848"
+      }
+    },
+    "ProjectMenu/Shop_Button": {
+      "family": "FE-10",
+      "route": "MainMenuPanel TCP also uses 0 disabled",
+      "order": [
+        "N",
+        "H",
+        "P"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "mainmenupanelhd.json filename hoveredFrame=1 disabledFrame=0 pressedFrame=2 (e.g. TCP, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2d58e6d157d8c355cd91e45bf0f6da26b041576a025e47a18b5fe9029d119c2c",
+        "after": "6f08536a1f6970690ac99e087aeb6de5ea50d574f651bcf3b3da992a9c727781",
+        "size": [
+          117,
+          116
+        ],
+        "alpha": "214326fb68ced953929d1797381868b9089b75e60a9848e1990b67a27b62f97b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "fb8bdd22a00e9e9acf9ecc62eee95eb3fa6e5f3eeb45f254508c37786cbec796",
+        "after": "307f4fa41be65c705c66da56abadcbbf9f09d01e0e64e9d398336f99c83fe936",
+        "size": [
+          58,
+          58
+        ],
+        "alpha": "78b1143a920fd9b94961b0d179daf826c1354ce476c265b707fc4438438bfef0"
+      }
+    },
+    "frontend/hd/final/frontend_tabs": {
+      "family": "FE-03",
+      "route": "CharacterSelectPanel active, inactive, disabled first tab only",
+      "order": [
+        "S",
+        "N",
+        "D"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "characterselectpanelhd.json filename inactiveFrames=[1, 1] activeFrames=[0, 0] disabledFrames=[2, -1] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "850fd58e1443ef9d8b4d88012d9e6786ff519442e230faadd19482b12e7352b8",
+        "after": "53b129609c03774fb20cf384a3929df76ed9212d8f8f4b2e0d499c9fd94f61f5",
+        "size": [
+          332,
+          83
+        ],
+        "alpha": "4fcb2f8e00c1f531772d8ebab8fbebceefe1edba993d04560aba3db582d52786"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "34a812e9b2ec58de1550557703b09b9f0c900b1b21224ed04fe77352bd0066ce",
+        "after": "d0ea25e2271e3f50d1956e61432734f9bd9893507c7b1e24ed3a1f6d99d37fd8",
+        "size": [
+          166,
+          41
+        ],
+        "alpha": "74a37b24259e3fce583eb7fde022187fbe68795ce925eb87329378a9605bee82"
+      }
+    },
+    "frontend/hd/final/frontend_hardcoreiconlarge": {
+      "family": "FE-04",
+      "route": "CharacterCreatePanel toggles share 1 for pressed and selected",
+      "order": [
+        "H",
+        "S",
+        "N",
+        "SH"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "charactercreatepanelhd.json filename untoggledFrame=2 toggledFrame=1 toggledPressedFrame=1 untoggledPressedFrame=1 toggledHoveredFrame=3 untoggledHoveredFrame=0 (e.g. HardcoreCheckbox, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "e7af3d9b190110460d461f0feec0ad03c5378f761b296b8e83c434d5ad460979",
+        "after": "514d8de904625a02aa53c00474a05f2d3971bd593677352850476a04e62c4ead",
+        "size": [
+          119,
+          167
+        ],
+        "alpha": "124202f43bfe3783962cfe3625977ef0cf6f85876c9e1d5ae1b6a28f48a9a86c"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "7b23fb1504e15e39793d020cc04722432d0199b82dd08bc6049a876e9066d2dc",
+        "after": "980693c84d701f4934c12770b9b851ed365d981bd4de69b6a552edd60091d629",
+        "size": [
+          59,
+          83
+        ],
+        "alpha": "273199167a750c3a839fd8b906d967c7679d5bdc0dca238d075d072a108e21d8"
+      }
+    },
+    "frontend/hd/final/frontend_laddericonlarge": {
+      "family": "FE-04",
+      "route": "CharacterCreatePanel toggles share 1 for pressed and selected",
+      "order": [
+        "H",
+        "S",
+        "N",
+        "SH"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "charactercreatepanelhd.json filename untoggledFrame=2 toggledFrame=1 toggledPressedFrame=1 untoggledPressedFrame=1 toggledHoveredFrame=3 untoggledHoveredFrame=0 (e.g. LadderToggle, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "1450db525b78e4a52e6379fd1f0b163d18a5d143821cc83147aecda925b0bc42",
+        "after": "798e00a6a44e91ffc6a8a3d32ed565b40385839acf8d145dd92654ea7df2bc76",
+        "size": [
+          119,
+          167
+        ],
+        "alpha": "124202f43bfe3783962cfe3625977ef0cf6f85876c9e1d5ae1b6a28f48a9a86c"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "1ffbaafc002dcdff87dcc297050d28e766cbfefeb708323b7c34143a5f52766d",
+        "after": "1d021d497c5da003fed84028930276fa3c1af160edf3380575bedc5b6614a980",
+        "size": [
+          59,
+          83
+        ],
+        "alpha": "273199167a750c3a839fd8b906d967c7679d5bdc0dca238d075d072a108e21d8"
+      }
+    },
+    "frontend/hd/final/frontend_buttonlarge": {
+      "family": "FE-04 FE-11 FE-10",
+      "route": "CharacterCreatePanel, CreditsModal, TCPIPPanel",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "charactercreatepanelhd.json filename pressedFrame=1 hoveredFrame=3 disabledFrame=2 (e.g. ToGame, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "39aefcabac70de0e98a04d01daaaa6e678cd3ad9c204dc46114054c303a12455",
+        "after": "5f10615d17e770fb4a30520472764cf3c99eb655f47ae0cb053e8ffcbd5f90b0",
+        "size": [
+          609,
+          145
+        ],
+        "alpha": "f981ce45201ee75cd2d50fcc4c2e96eb2bf2bf7c93cfb46f402b42b521a263d7"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "a3115fef28f07a92fe5916f41da178058505490a2053aa71a161fbf452b460cb",
+        "after": "21eb87ac88af474c8a7160c550ced355caf844e14b8a6c6045864a6696eeb005",
+        "size": [
+          304,
+          72
+        ],
+        "alpha": "ce264a8dde579f5caa1faa5e8e7ef482949e65610d75f61f88fa8648dc30150f"
+      }
+    },
+    "frontend/hd/final/frontend_buttonmed": {
+      "family": "FE-04 FE-11 FE-10",
+      "route": "CharacterCreatePanel, CreditsModal, TCPIPPanel",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "charactercreatepanelhd.json filename pressedFrame=1 hoveredFrame=3 disabledFrame=2 (e.g. ToMainMenu, 2 matching widgets)",
+        "controller/console/mainmenubuttonribbonhd.json filename hoveredFrame=3 disabledFrame=2 (e.g. QuickPlayButton, 2 matching widgets)",
+        "creditsmodalhd.json filename hoveredFrame=3 (e.g. ExitButton, 1 matching widgets)",
+        "tcpippanelhd.json filename (e.g. HostGame, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "e6d4daa41eda7af3d43f3630740dce0c1e456f4e55543796143fb2d3a4015c74",
+        "after": "b0f2e92e67d3e549711acd19f70fbaee60136c665cf559c1424633dddb8460fe",
+        "size": [
+          470,
+          118
+        ],
+        "alpha": "ea3eca9233ebcc19c878377c8f900a8a23d9a14338cadff3b17f0b6a87487135"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1e64eccc2a35589b3e0afb2a6d31e642fee1e51beedd02f8ce427ea18c4c2240",
+        "after": "b711c0756604311fdf8b702164ca88abfe859cf020e125b1a72dd013a1527165",
+        "size": [
+          235,
+          59
+        ],
+        "alpha": "4eb182dd157f776a42d1e588518532366a0f0fac403f5ef58bf1f7d8529e000d"
+      }
+    },
+    "frontend/hd/final/cinematics/cinematicsbtn": {
+      "family": "FE-11",
+      "route": "CinematicsModal",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "cinematicsmodalhd.json filename hoveredFrame=3 (e.g. Option0, 7 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "d78f71a8cda9d9a14f0c5ad87167df7a90ee0c4450dd3be8dcb31aa7f81608f5",
+        "after": "dbde214e80cec97c46e0a80b783fbceee983430c28945a86d4f0eadf10629040",
+        "size": [
+          841,
+          140
+        ],
+        "alpha": "f7b70c62a6be09478a70a2bdcb03b27ddf6ed53aee75cf51a4ac133696509781"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1cdc30769ed10c9ccd35f6bca525681974740ad6b87576b61231988d4cbcd57f",
+        "after": "0a1930c9de08e97272512092e099c65419fa3ad6f39932be9dd0a66e225357ba",
+        "size": [
+          420,
+          70
+        ],
+        "alpha": "28852ffb9e6aa8999867ec9c1e46a8628af73e41c05492573e702c927e3003dd"
+      }
+    },
+    "ProjectMenu/ButtonMed_R": {
+      "family": "FE-05",
+      "route": "CharacterDifficultyModal",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "characterdifficultymodalhd.json filename hoveredFrame=3 pressedFrame=1 disabledFrame=2 (e.g. Hell, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "b92fff80d5f9b9c1e73f86eb48302435a10341e131d9bb961cef794bf8f7fbb1",
+        "after": "4015fda0006918ae363a978bb3af1ae44c859b046818b9cdea4b0ce098fff945",
+        "size": [
+          472,
+          87
+        ],
+        "alpha": "7ccf26664c02abb843b5f2d2a5dc70a144f657bad2a5eb7efe72b4c4f7f6ec92"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "0079a3648f1352731f82019dad60591cf3da475e008a032b6edd8bd4bc96596b",
+        "after": "b73a66f43ed8f4491ca705e150d0030bdd7a9093d96eac9f4c0a82ace968b30c",
+        "size": [
+          236,
+          43
+        ],
+        "alpha": "129796cd36bd184d3c44f167f2b7bcd48bb81de911493cadedd2e5491d7a4582"
+      }
+    },
+    "panel/pd2rx/lightning/settings/modalbutton": {
+      "family": "FE-06 FE-07 NAV-01",
+      "route": "ConfirmationModal Confirm / Dismiss and NPC dialog",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "confirmationmodalhd.json filename hoveredFrame=3 pressedFrame=1 disabledFrame=2 (e.g. Confirm, 2 matching widgets)",
+        "npcdialogpanelhd.json filename (e.g. ButtonTemplate, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "5d37f7d6ce5e72fd11d798965c99f51d26ba62bbfd1ba27303b03add936e7aec",
+        "after": "5f20293cbcae7babb351c60dc299e0bca963a63f567002dd3b7394f914e91358",
+        "size": [
+          531,
+          102
+        ],
+        "alpha": "04c8d9e762d1922c42e608f960a1e27d6b73da86b7ac99db89815a52c7e8e98b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "563754227a40ce473d470a51831a9c846fcf21926d037b86b7129fe7a6c0df29",
+        "after": "3986e64cc29c2682d537e8645b5ef94155994dd66a96c2ae7c2f4fb19055141f",
+        "size": [
+          265,
+          51
+        ],
+        "alpha": "030a0cf0542293a45ad38709de2ff0d5dd7759defdb45621d7205d0cce12afff"
+      }
+    },
+    "panel/modals/modalbutton": {
+      "family": "FE-07",
+      "route": "Fallback shared modal sheet, matched to settings/modalbutton",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "5d37f7d6ce5e72fd11d798965c99f51d26ba62bbfd1ba27303b03add936e7aec",
+        "after": "5f20293cbcae7babb351c60dc299e0bca963a63f567002dd3b7394f914e91358",
+        "size": [
+          531,
+          102
+        ],
+        "alpha": "04c8d9e762d1922c42e608f960a1e27d6b73da86b7ac99db89815a52c7e8e98b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "563754227a40ce473d470a51831a9c846fcf21926d037b86b7129fe7a6c0df29",
+        "after": "3986e64cc29c2682d537e8645b5ef94155994dd66a96c2ae7c2f4fb19055141f",
+        "size": [
+          265,
+          51
+        ],
+        "alpha": "030a0cf0542293a45ad38709de2ff0d5dd7759defdb45621d7205d0cce12afff"
+      }
+    },
+    "panel/pd2rx/lightning/settings/action": {
+      "family": "FE-08 IG-02",
+      "route": "SettingsPanel, calibration and keybinding widgets",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "settingspanelhd.json filename hoveredFrame=3 disabledFrame=2 (e.g. AcceptButton, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "cee84de55c46a015179a08269a72bb04a92046427b0d25f6c7a83d533d29bfeb",
+        "after": "fad16b7ad2d3919478a11f8f7318c11329d69212021c293c3d1e85502119fae6",
+        "size": [
+          470,
+          118
+        ],
+        "alpha": "4943a2864e859aef383f99efe0705cf83ad46f54bdb7b542b114b4f25456bb9d"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "6af4ec159e51a780eb4c78fe4bfc13dc320ef9b75c2d1f72c3b0b4592daee4b1",
+        "after": "dae08d1cb1819658cbd145398f8894ac653236b80430a1391ec5fef90f3e4d1e",
+        "size": [
+          235,
+          59
+        ],
+        "alpha": "2a838eca6c439b01fccb9a455bbd76c592908545422daaf7ff4cc865f5b41716"
+      }
+    },
+    "panel/pd2rx/lightning/settings/calibration": {
+      "family": "FE-08 IG-02",
+      "route": "SettingsPanel, calibration and keybinding widgets",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "colorblindcalibrationpanelhd.json filename pressedFrame=1 disabledFrame=2 hoveredFrame=3 (e.g. CloseButton, 2 matching widgets)",
+        "screenspacecalibrationpanelhd.json filename pressedFrame=1 disabledFrame=2 hoveredFrame=3 (e.g. CloseButton, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "203d810d2eeb58430c98a41ffa85e03155b930c2c90ee9a20c774fd7c1477126",
+        "after": "c578d6fd28cbab27824e1417be50759ff2eccb1c3336352b552e422e6b54438f",
+        "size": [
+          658,
+          121
+        ],
+        "alpha": "c6116c821e469417ed537317bffcb2c227fa50580760ac35e68b8eb051e15cb7"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "63a141852819df33a09d6242b91393c9750034ff2ba76ce919f7c5f90b528e1d",
+        "after": "82192755a0b3ed511e18eb5d18168bf48dc63d24877b16a261ff52b4e9c92ed0",
+        "size": [
+          329,
+          60
+        ],
+        "alpha": "8ad7e606b161f4e93f67cfeba5fa28e1e90e72fc7ccc0b62429bb6acc99854b8"
+      }
+    },
+    "panel/pd2rx/lightning/settings/small": {
+      "family": "FE-08 IG-02",
+      "route": "SettingsPanel, calibration and keybinding widgets",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "gameplayoptionspanelhd.json filename pressedFrame=1 disabledFrame=2 hoveredFrame=3 (e.g. ColorBlindCalibration, 1 matching widgets)",
+        "keybindingmenuhd.json filename hoveredFrame=3 disabledFrame=2 (e.g. DeleteCustomButton, 2 matching widgets)",
+        "videooptionspanelhd.json filename pressedFrame=1 disabledFrame=2 hoveredFrame=3 (e.g. GammaCalibration, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "7e23b953f86e2db31186d443c85eb5def4da6cca7bf9ee18fde751c2be8917a3",
+        "after": "06b35c7f80b9b501c454bf2db56421407540c2b91df20f10e4d5db83d78060e9",
+        "size": [
+          366,
+          93
+        ],
+        "alpha": "dcdecb0dfa26326e00c16307164f2f6e4fa8f9a290f0dcb007313a9fb2f211e1"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "e7a4c8006337f603230e38dc6e731f7eb76d45ca203152384e843a2f6d1b90ff",
+        "after": "7602d605dafe7875bae6f3ade36bfb1065357c06fe31fcac043765a3d22e257d",
+        "size": [
+          183,
+          46
+        ],
+        "alpha": "173c5610b190c60b2f31e73cba80dea43759e52129b11e560574a599ee122385"
+      }
+    },
+    "panel/pd2rx/lightning/settings/tabs": {
+      "family": "FE-08 IG-02",
+      "route": "SettingsPanel active0 inactive1, spare pair preserved",
+      "order": [
+        "S",
+        "N",
+        "-",
+        "-"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "settingspanelhd.json filename inactiveFrames=[1, 1, 1, 1] activeFrames=[0, 0, 0, 0] (e.g. OptionsTabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2f6315e713b7ce6050c343024bebd7b2d3c15c4fe674d02c939f669ac1dd9d8d",
+        "after": "a1ea5f3c065c1a409f16636637e76697638b9c2e6f0b58a9ce36ad20154276d6",
+        "size": [
+          269,
+          120
+        ],
+        "alpha": "8fb194b772b1eace5881f9496d2901339f817d8bfc714cdd555b3ec2df3d3f60"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "87abf986dbc7441b0515625bdbec1db972380f2f897dc8a4fe5141064171139e",
+        "after": "7a1f10956a8725f0fc366cd714e559f6f4c8c10124064c65270e741d2cdc9e42",
+        "size": [
+          134,
+          60
+        ],
+        "alpha": "9f521a030f620e04bf70603f6098187b86e9920b5619f64a26a9846c55c07b13"
+      }
+    },
+    "panel/pd2rx/lightning/settings/check": {
+      "family": "FE-08 IG-02 IG-03 CH-02 CH-03 IT-02",
+      "route": "ToggleButtonWidget and static checked overlays",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H",
+        "S",
+        "SP",
+        "SH"
+      ],
+      "kind": "check",
+      "bindings": [
+        "aa-settings-host/lootfilterhd.json filename normalFrame=0 pressedFrame=1 hoveredFrame=3 disabledFrame=2 (e.g. pyre-lootfilter/pyre-lootfilter_alt_pickup_override:off, 6 matching widgets)",
+        "aa-settings-host/lootfilterhd.json filename frame=4 (e.g. pyre-lootfilter/pyre-lootfilter_alt_pickup_override:on, 6 matching widgets)",
+        "colorblindcalibrationpanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. TextToSpeechToggle, 1 matching widgets)",
+        "gameplayoptionspanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. AllowChat, 28 matching widgets)",
+        "gameplayoptionspanelhd.json filename normalFrame=0 pressedFrame=1 hoveredFrame=3 disabledFrame=2 (e.g. controller-qol-updates/aim_overlay_enabled:off, 5 matching widgets)",
+        "gameplayoptionspanelhd.json filename frame=4 (e.g. controller-qol-updates/aim_overlay_enabled:on, 5 matching widgets)",
+        "soundoptionspanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. ControllerFeedback, 3 matching widgets)",
+        "videooptionspanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. BlendedShadows, 5 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "681a277fe9045cde31f72537469bcfc56e259e1226fb2105df8106f6b1e50133",
+        "after": "dda8c2790471bb2175ee30a0c81447c3814aa238dee2b6341fffea64bbcbdae8",
+        "size": [
+          70,
+          66
+        ],
+        "alpha": "a4a5e21e55af729107e362cd2750c8933c128bc304bedd8c411554fac0fbbeb9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "f5c20f962713acb481972062620ecc5473c05beee823059a391aec9d509bc1e5",
+        "after": "ccdfdf136328b7efc48c0fee8ab4a060e02b112b60f2ef895a02be57610c40d2",
+        "size": [
+          35,
+          33
+        ],
+        "alpha": "09037ecad2a3be623ac3f8cac9bf8290ea4f4fab257a7f5044ecef1359fae8ec"
+      }
+    },
+    "lobby/creategame/creategame_advancedcheckbox": {
+      "family": "FE-08 IG-02 IG-03 CH-02 CH-03 IT-02",
+      "route": "ToggleButtonWidget and static checked overlays",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H",
+        "S",
+        "SP",
+        "SH"
+      ],
+      "kind": "check",
+      "bindings": [
+        "bankexpansionlayouthd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. ShowPreviousLadderSeasonToggle, 1 matching widgets)",
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. EliteQualityCheck, 3 matching widgets)",
+        "chroniclerewardspanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. ToggleSkillCheck, 1 matching widgets)",
+        "cinematicsmodalhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. LegacyCheckbox, 1 matching widgets)",
+        "controller/bankexpansionlayouthd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=3 untoggledDisabledFrame=2 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. ShowPreviousLadderSeasonToggle, 1 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename frame=4 (e.g. PadOpt0Check, 24 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename frame=4 (e.g. PadOpt0Check, 24 matching widgets)",
+        "playerinventoryexpansionlayouthd.json filename frame=4 (e.g. CosmeticsPick0Check, 24 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename frame=4 (e.g. CosmeticsPick0Check, 24 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "681a277fe9045cde31f72537469bcfc56e259e1226fb2105df8106f6b1e50133",
+        "after": "dda8c2790471bb2175ee30a0c81447c3814aa238dee2b6341fffea64bbcbdae8",
+        "size": [
+          70,
+          66
+        ],
+        "alpha": "a4a5e21e55af729107e362cd2750c8933c128bc304bedd8c411554fac0fbbeb9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "f5c20f962713acb481972062620ecc5473c05beee823059a391aec9d509bc1e5",
+        "after": "ccdfdf136328b7efc48c0fee8ab4a060e02b112b60f2ef895a02be57610c40d2",
+        "size": [
+          35,
+          33
+        ],
+        "alpha": "09037ecad2a3be623ac3f8cac9bf8290ea4f4fab257a7f5044ecef1359fae8ec"
+      }
+    },
+    "pausemenu/pausebutton": {
+      "family": "IG-01 IG-03",
+      "route": "PauseLayout and controller EscapeMenu",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "pauselayoutgardenhd.json filename hoveredFrame=3 (e.g. Chronicle, 6 matching widgets)",
+        "pauselayouthd.json filename hoveredFrame=3 (e.g. Exit, 5 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "fdc49fe3c353a42401a448862622463a3803e9d993fdbc78163229d866b87d00",
+        "after": "aa78495c84622732f5246385af2c4a6547885bc7d6bef4ec9333bc66a04af3cb",
+        "size": [
+          658,
+          121
+        ],
+        "alpha": "c6116c821e469417ed537317bffcb2c227fa50580760ac35e68b8eb051e15cb7"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "0c3cd2e296fb0085c456e4a3154c93371dd8c4f679f35fdebb410f556785dc6c",
+        "after": "c92141fd6a972763c2f2bef4b222dc7a1c5691eb718fb86fe0ea569878bbdc0a",
+        "size": [
+          329,
+          60
+        ],
+        "alpha": "8ad7e606b161f4e93f67cfeba5fa28e1e90e72fc7ccc0b62429bb6acc99854b8"
+      }
+    },
+    "controller/panel/escapemenu/escapeoptions_button": {
+      "family": "IG-01 IG-03",
+      "route": "PauseLayout and controller EscapeMenu",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "controller/pauselayouthd.json filename hoveredFrame=3 disabledFrame=2 (e.g. Exit, 6 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "b47a12270f0495e1c37a112cf903187fea70bb4d7d46b638b8027e1281a76167",
+        "after": "fd49f979736b5726c1a37c956ea3f1bf52ccd9bb6235d2ed5d6d9656fa1a5d80",
+        "size": [
+          661,
+          120
+        ],
+        "alpha": "e9d5ec44b1b41859efd6339560c21a8d4963f0f6434b01636fd9414130d980c3"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "d21b7da59c185b07ddde1c9e6f280c0277ec3cfeb4eef2c87077a5f283fffba0",
+        "after": "6c0c16bf4f294c4c7cfa0d4e34638e298ca5ad0905c6a038f3b87bb419069816",
+        "size": [
+          330,
+          60
+        ],
+        "alpha": "bc07db0bc65a28b8e844246749142dba57e482386b096374664df9e8b5984a00"
+      }
+    },
+    "panel/chronicle/chronicle_tabs": {
+      "family": "CH-01 IT-01",
+      "route": "ChronicleTabs, CosmeticsPanel tab overlays share pressed/selected 1",
+      "order": [
+        "N",
+        "S"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "chroniclepanelhd.json filename inactiveFrames=[0, 0, 0] activeFrames=[1, 1, 1] (e.g. ChronicleTabs, 1 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename normalFrame=0 hoveredFrame=0 pressedFrame=1 disabledFrame=0 (e.g. PadCat0, 3 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename frame=1 (e.g. PadCat0On, 3 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename normalFrame=0 hoveredFrame=0 pressedFrame=1 disabledFrame=0 (e.g. PadCat0, 3 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename frame=1 (e.g. PadCat0On, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2e923381749ef6cd5d9d018fe3f19cdcd8cbf12657ce922925ceac7e5af73411",
+        "after": "76e845fdb3d1bf5338f2da27527b4f740722f6e97117c94aebee7f51f6c78ffb",
+        "size": [
+          273,
+          117
+        ],
+        "alpha": "a31f151cfefc5e30fdb920f5d9a5d071483f01f5f086d446c00eeb80178067a3"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "7c959626b34d3960754bbc1bfef68a712cc75e47fe86e1e639ba37e4baf09f0a",
+        "after": "bff4e88f719d2d7ad8981e3f4ef3071b0ea0d811d9c78b10103707b7311f4cde",
+        "size": [
+          136,
+          58
+        ],
+        "alpha": "cfca18fcfba21e98571c53d879a9006fa191b0a9a7ecbeacd1932dd4c3479b4a"
+      }
+    },
+    "panel/chronicle/slot_list_small": {
+      "family": "CH-02",
+      "route": "ChronicleBaseListPanel category toggles",
+      "order": [
+        "N",
+        "S"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 toggledFrame=1 (e.g. CategoryButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "ef5cac247c18992cf30daed8f7c5f2d56d11a0816ce99e96975849a41426d6e1",
+        "after": "7d013959b2fef42491600e63d519dbe48259ad035ce2a1a7d66ae4e445bc7113",
+        "size": [
+          358,
+          94
+        ],
+        "alpha": "c4622874edf9b6359f277c212565410002405dacbbbc815866cc07bf0bf8156a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "7e2a91f5cb0e392aa4db2ef90771a3884738046688dc864e059e81a8abea1a56",
+        "after": "e2e6c71aae9edf0aa377078aff67959fc08a6d6299a31c156ad278367dd8fc28",
+        "size": [
+          179,
+          47
+        ],
+        "alpha": "67a20e9b698fa46c5cba03ff7e8763a49059ae58a00ae144d4fc6aac00d8503b"
+      }
+    },
+    "panel/chronicle/slot_list_medium": {
+      "family": "CH-02",
+      "route": "ChronicleBaseListPanel category toggles",
+      "order": [
+        "N",
+        "S"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 toggledFrame=1 (e.g. CategoryButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "35dac360191b746a32051f66d8b8251587dc242095d686439cee52df9de9f634",
+        "after": "f236c09b442d52d519422b1718f65b3dd956f0c1580b5b4c196fa31cecbe095a",
+        "size": [
+          454,
+          94
+        ],
+        "alpha": "47419a142b5fef6dec2fbd11a6fcd88e2b6a966b56c08e88b76344817a66f69e"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "5cc2521f82b2e7bbb95936bcdf6e7c903f8d09da67951c754170c74171d79d02",
+        "after": "a03c6d5717a84d60ea444c9ed43aa4ba9a07bd402d3335c90a23865bd362f43a",
+        "size": [
+          227,
+          47
+        ],
+        "alpha": "d5b6c847940ff48456e8ffc95b61a4257f12e750b7b6619f86cd9bb6fb6c0055"
+      }
+    },
+    "panel/chronicle/slot_list_small_golddeco": {
+      "family": "CH-02",
+      "route": "ChronicleBaseListPanel decorated category",
+      "order": [
+        "N",
+        "S"
+      ],
+      "kind": "decorated",
+      "bindings": [
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 toggledFrame=1 (e.g. CategoryButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "331cea6ae0b4840c7ad8d84b02f5d38b015c277724cbf4c8d023ef376ccacb2a",
+        "after": "43a23a813ca4e3b1f5c5185259e23e8e92d8c4987219925548659fef53a4d05d",
+        "size": [
+          358,
+          94
+        ],
+        "alpha": "21f25148e8da82f020e986587406dd9c19007dcc6538ea5f075bb43c8dcc8d4f"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "76300e53707ba07881596db62d0235fb2a797e5affc17d5796b8ee493da41fcc",
+        "after": "169156b0c5bba0aaaa1bd0471ce449a65f6934ed39c9fb0a52f963b2dcd2d0ac",
+        "size": [
+          179,
+          47
+        ],
+        "alpha": "f0e1987b6a078667c813041bb4fb0fe79a1078f1c928bb7938c46c02f6d06a18"
+      }
+    },
+    "panel/chronicle/btn_collapse": {
+      "family": "CH-02",
+      "route": "ChronicleBaseListPanel BtnCollapse",
+      "order": [
+        "N",
+        "H",
+        "P",
+        "D",
+        "S",
+        "SH",
+        "SP",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 untoggledPressedFrame=2 untoggledHoveredFrame=1 untoggledDisabledFrame=3 toggledFrame=4 toggledPressedFrame=6 toggledHoveredFrame=5 (e.g. CategoryExpandButton, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "490e1c3324d4dc77128eef93bcea6b40380d17539e516b3bc50c8864db377e54",
+        "after": "66c0f31b03041fcb32e2ef98d4775a5f45fec10d321abec0cc82ae8fb3e94b39",
+        "size": [
+          94,
+          94
+        ],
+        "alpha": "847cf681725e451334368ae2353d15fdf7be67902f57cb659960c69e8b0c37ce"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1f269dda1eeba2707b2c3241f6087bd734e6e7a278236bda42b0d2efffddcaf4",
+        "after": "edeed273f6e2859e34b33e6c8abb1152fb8a44407500ca6ba80684c59f7a5dad",
+        "size": [
+          47,
+          47
+        ],
+        "alpha": "dc66e337f803913e6511f9af30ffb2b1235a581baeac5125801c8e6bd9644494"
+      }
+    },
+    "panel/chronicle/btn_view_rewards": {
+      "family": "CH-02 CH-03",
+      "route": "Chronicle rewards opener shares both toggle banks",
+      "order": [
+        "N",
+        "H",
+        "P",
+        "D"
+      ],
+      "kind": "action",
+      "bindings": [
+        "chroniclebaselistpanelhd.json filename untoggledFrame=0 untoggledPressedFrame=2 untoggledHoveredFrame=1 untoggledDisabledFrame=3 toggledFrame=0 toggledPressedFrame=2 toggledHoveredFrame=1 (e.g. RewardsButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "c79ef60069d6c43aa0c2ee22affeb2ec13fcb0016824b91aa07358aefe46b535",
+        "after": "ad62ceb05394249d59e6b460e1ec8a8b71026d15a2565053427f0f8ba94ae5b7",
+        "size": [
+          452,
+          105
+        ],
+        "alpha": "4a99144edf4c21f71c6b7be88d323fd6c109289160b960161c231598d6632e15"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "a0e92bf213bf82f6fa7f122262efe01d08ed4852d0819486f87d37e4fe92dbde",
+        "after": "fe815d05787514b5ffb854ec1d4afe95f17cf6bde1adb449f889e4e4145dd8ec",
+        "size": [
+          226,
+          52
+        ],
+        "alpha": "737b47755932ef455464fe13d7251bdd3bbb752fff785f21ad05ba4e5f288926"
+      }
+    },
+    "panel/chronicle/slot_reward": {
+      "family": "IT-01 CH-03",
+      "route": "CosmeticsPanel picks and highlight layer, 1 also hover/press",
+      "order": [
+        "N",
+        "S",
+        "-"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "chroniclerewardspanelhd.json filename (e.g. EntrySlot, 1 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=1 disabledFrame=0 (e.g. PadOpt0, 24 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename frame=1 (e.g. PadOpt0On, 24 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json filename frame=0 (e.g. PadPreviewFrame, 1 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=1 disabledFrame=0 (e.g. PadOpt0, 24 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename frame=1 (e.g. PadOpt0On, 24 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json filename frame=0 (e.g. PadPreviewFrame, 1 matching widgets)",
+        "playerinventoryexpansionlayouthd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=1 disabledFrame=0 (e.g. CosmeticsPick0, 24 matching widgets)",
+        "playerinventoryexpansionlayouthd.json filename frame=1 (e.g. CosmeticsPick0On, 24 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=1 disabledFrame=0 (e.g. CosmeticsEquip0, 30 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename frame=1 (e.g. CosmeticsEquip0On, 30 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "a4556e964ef7b997a390019c12ea16e7056d5bbd108138f7857f043a2ebb41d3",
+        "after": "2475633d226331ec0a871e736eccb848a297f681565ace502dd749a441d86342",
+        "size": [
+          300,
+          421
+        ],
+        "alpha": "b775cf01f225f566de2857ad40610d334de59c9b7bdfff64d0e8b6bfdecc260f"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "cdeb7c1b770c783a60827e4439d233fba4f72ebbd8c570bc7faa668cd5cae064",
+        "after": "ddc9255f11660a0ba1331c20f2ad917ea377fdaa2d012316f96f1a5e1e41942d",
+        "size": [
+          150,
+          210
+        ],
+        "alpha": "882669e1ba3bc106a3183b69c9683424f635a4734ee8aa2bb70449d6c5542937"
+      }
+    },
+    "panel/pd2rx/lightning/advance": {
+      "family": "PN-01 PN-02",
+      "route": "CharacterStatsPanel and HirelingInventoryPanel advanced stats",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterstatspanelhd.json filename hoveredFrame=3 (e.g. AdvancedStats, 1 matching widgets)",
+        "hirelinginventorypanelhd.json filename hoveredFrame=3 (e.g. AdvancedStats, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "902e94eca98fa159d5c23d2b50200241ee9b7e83d457c717294a1a361bf9990f",
+        "after": "66d2d7d2fd1d4d9256e130763e4410da8f7004da3b8a6f73d9a8ba821ad267f0",
+        "size": [
+          50,
+          68
+        ],
+        "alpha": "3408db266d3d2e924dcf38f974315c87634368fe581697f2012ad11325ea87df"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "ffb3563d7737fea930404e251894bb0a851ebf1a1dc0781b9a3646af1bdd174a",
+        "after": "21555fae91232ee5977d50acbd7640b6bde69ccf5a150707665ceea98a78716d",
+        "size": [
+          25,
+          34
+        ],
+        "alpha": "a12fbd845ac2a1562d0d764c3465937db3c4e577404bfa30f209cda59a1fc7b4"
+      }
+    },
+    "panel/pd2rx/lightning/character_sheet_levelupbutton": {
+      "family": "PN-01",
+      "route": "Attribute plus, desktop explicit and controller icon sheet",
+      "order": [
+        "N",
+        "H",
+        "P",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterstatspanelhd.json filename hoveredFrame=1 pressedFrame=2 (e.g. DexPointButton, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "65b2765640d347dea89be6e2bdaad28fc5106ba70234b6f076f5659ef8250a10",
+        "after": "0b2462fd4e9741392d091dbef5775f0795b4c7e7ed3b46ccdcdac75e1bb0c513",
+        "size": [
+          83,
+          84
+        ],
+        "alpha": "b35ddbc5fcb2b375cd8a38e5716fe917a961683f635fbb9c0376439276409d9b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "5673246e7f8521b13133b1e50eedf79eb6e3cc4ecc7b3313cc2d1d59525fd950",
+        "after": "c4d1b8c93c1d8db98594237fc1dc3e6b9d83b45f13afd2fd05855bef44c3c281",
+        "size": [
+          41,
+          42
+        ],
+        "alpha": "aa1b400f8d7d6805411b906f164be07c618776afff4f4f3620ec52b980c199af"
+      }
+    },
+    "panel/pd2rx/lightning/pad_charactersheet_v2_levelupbutton": {
+      "family": "PN-01",
+      "route": "Attribute plus, desktop explicit and controller icon sheet",
+      "order": [
+        "N",
+        "H",
+        "P",
+        "D"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/characterstatspanelhd.json filename (e.g. DexPointButton, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "4a95f020b4dff5cd2502e2b465f25675faddc707206660268994c5df4d0ef5f8",
+        "after": "24667fa3d90965315a2ec8f6a41d4921193ffb9223a31586a46be25c25d80dde",
+        "size": [
+          107,
+          104
+        ],
+        "alpha": "56b563eb6f229d634debe493f812869fc2995440f810525b52bd79242b1c1e2d"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "016d19aaad16e44db3f6ba394987abf735e8b8fa2bde74424785ed2cbd2c9851",
+        "after": "966a2331d29080b3da82ed83f9861845d726db24efc434a00e7326f9ccf80a4a",
+        "size": [
+          53,
+          52
+        ],
+        "alpha": "46d81bcaa04d6d1c910427a6d1ff1f2f5713e3095dd71c236ba3fae4b698045a"
+      }
+    },
+    "panel/pd2rx/lightning/quest_log_questlogtab": {
+      "family": "PN-03",
+      "route": "QuestLog original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "questlogpanelexpansionhd.json filename inactiveFrames=[1, 1, 1, 1, 1] activeFrames=[0, 0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "84fc8b62e8004e37cdb4c82e4f99281837082c2df775f0509c07604e9f63218e",
+        "after": "da3870329726f4a445f4e07d7eed727a116b0c8c8a74ce25f67aad905a279cce",
+        "size": [
+          205,
+          83
+        ],
+        "alpha": "d0dda3883aaaec8962aba972846280a4e10b39a1e1b577fd38a2640463fa81f7"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "fc54012269ad265e9f8fbed12633ec9c3c449cc325056dae5cba204e449544df",
+        "after": "780c5f5434dee01cf522555ba4fbe6896bf19caf84b0af7a1d28eb26baf86e0b",
+        "size": [
+          102,
+          41
+        ],
+        "alpha": "948b7851f81d76a9306c3fcb5bb90e2e8c6796dd697ee440caa878ee47e941d8"
+      }
+    },
+    "panel/pd2rx/lightning/quest_log_questlogtab_classic": {
+      "family": "PN-03",
+      "route": "QuestLog original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "questlogpaneloriginalhd.json filename inactiveFrames=[1, 1, 1, 1] activeFrames=[0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "8ffe1283a7ba7d317015b97a484804190f2c6519079eb9deec06cc4dc9d11582",
+        "after": "a46f661f4d34d31ed4cf29aa20da05854da844380ce525869b1faec045cb4e3f",
+        "size": [
+          253,
+          81
+        ],
+        "alpha": "ed700b2ff8ae8bc4e7ff385a2e8e3a00a5f9619f956c094ae40ec5e213148eb6"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "67f455e54c75f2edae357a6052ad58ee9de546ce441a0b864bf1d0e75898900e",
+        "after": "26b3e281908256d53bf03436ee91527a872c1c24937415a9d65b28150a54abd7",
+        "size": [
+          126,
+          40
+        ],
+        "alpha": "b05115624534f7205a39d0c06793581cd116bc5023dce66539bb5c2123154590"
+      }
+    },
+    "panel/pd2rx/lightning/pad_questlog_v2_questlogtab": {
+      "family": "PN-03",
+      "route": "QuestLog original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "controller/questlogpanelexpansionhd.json filename inactiveFrames=[1, 1, 1, 1, 1] activeFrames=[0, 0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "8c00f9823d6363204b686ff45488d3451cef74790ae28d9a2a6f2e7cebbe296a",
+        "after": "655ba8c2381af3b50cead98a608b35e435aed4d97514f984a594b5d23887f637",
+        "size": [
+          315,
+          121
+        ],
+        "alpha": "87865cdfb4b4b317bf8f48eef8fed5b8d3ea9e2d040441f1bfde3ee8d8195c79"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "9c05fa1ce4b4a9497148286354ef2621dcfce5eac5b9ec0b81f20091762016f6",
+        "after": "edc7e0d700da05d7bee4c86f5f350b560c47d610709557306470b12c8a68989a",
+        "size": [
+          157,
+          60
+        ],
+        "alpha": "53a0fe30a11130571ac68bb82c5d8c9ddf6c439d085730e3829dd8d37d7ed3c4"
+      }
+    },
+    "panel/pd2rx/lightning/pad_questlog_v2_questlogtab_classic": {
+      "family": "PN-03",
+      "route": "QuestLog original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "controller/questlogpaneloriginalhd.json filename (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "005d327a7774b14fe95988350aa2c645001d7ac6e81f85d82920f05c84629dd8",
+        "after": "b04e07ff902ea6592d134dbcbf063f6bd1e20d0faf6c48157358923d8ffc0a66",
+        "size": [
+          393,
+          121
+        ],
+        "alpha": "b3795b49c560174b0841e9e6d3552dfca596e568ecba527ab4b2c41cc274d080"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "75998378a64c44fcc0507468ed80869cb1a3d44577f9c2c72e8d46cbaa5be8fb",
+        "after": "b04cab644aa6e5439bc61b40e277ded3ce14c80be0f07ecddd91a8c45521d561",
+        "size": [
+          196,
+          60
+        ],
+        "alpha": "218868329dd01fb820b0475b11b27cf24c33ec7e61cf0086d367e9ccb2972530"
+      }
+    },
+    "panel/pd2rx/lightning/dialogue_red": {
+      "family": "PN-03",
+      "route": "QuestLog speech and cancel",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "questlogpaneloriginalhd.json filename hoveredFrame=3 (e.g. Speech, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "9cbad13d2664c79b7b73ed2b5177eb5a3655f4ce745358f5e87019b3d47cb102",
+        "after": "fd11f1cd49ddda5f340fff20e17b66964a55f3c0a7c008e02ac5dadd404036e3",
+        "size": [
+          472,
+          87
+        ],
+        "alpha": "7ccf26664c02abb843b5f2d2a5dc70a144f657bad2a5eb7efe72b4c4f7f6ec92"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1a8e7190718fcb59f81e2c58afc4e95210bec44849a03e0948952a772a66842f",
+        "after": "3c8e98f52f1f297a094e3d86b6edbf838b1be83bfd6175554d670e092afdab14",
+        "size": [
+          236,
+          43
+        ],
+        "alpha": "129796cd36bd184d3c44f167f2b7bcd48bb81de911493cadedd2e5491d7a4582"
+      }
+    },
+    "panel/pd2rx/lightning/cosmetics_tab": {
+      "family": "IT-01",
+      "route": "PlayerInventoryOriginalLayout hidden on/off tab pair, press also uses 2",
+      "order": [
+        "N",
+        "H",
+        "S"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "playerinventoryoriginallayouthd.json filename normalFrame=0 hoveredFrame=1 pressedFrame=2 disabledFrame=0 (e.g. CosmeticsTabCosmetics, 2 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename normalFrame=2 hoveredFrame=2 pressedFrame=2 disabledFrame=2 (e.g. CosmeticsTabCosmeticsOn, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "cosmetics_art.py geometry",
+        "before": "7cdad7ae449060ba4da12f814eeaa7e1037fe9a9a1c03cc7981e6dc6843ca81e",
+        "after": "2ff71cb21e19a087390730798612026f852707fb5d325e1232a731d10b1aa482",
+        "size": [
+          300,
+          60
+        ],
+        "alpha": "a1a9f3f234fd046e93fc67a71fa0d70c4e3fe2ebf80a276e84d8daa0a62ae085"
+      },
+      "lowend": {
+        "source": "cosmetics_art.py geometry",
+        "before": "53a3e9869700123b0079980eff09ddf5f7380756f2ef149b2422d110d105705e",
+        "after": "1de4321e5d3d41e9a01ad829f85c7859d9e327a8090b5755bc5b3e2dd3d9dcff",
+        "size": [
+          150,
+          30
+        ],
+        "alpha": "7e399249e3749d6be0b7c56c0a7abe439043485ebe3076ef417aac0c719ddaf8"
+      }
+    },
+    "panel/pd2r/inventory_lock": {
+      "family": "IT-01 IT-04",
+      "route": "PlayerInventory lock overlays, hover and disabled follow resting frames",
+      "order": [
+        "N",
+        "P",
+        "S",
+        "SP"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/playerinventoryoriginallayouthd.json filename normalFrame=0 pressedFrame=1 hoveredFrame=0 disabledFrame=0 (e.g. InventoryLock, 1 matching widgets)",
+        "controller/playerinventoryoriginallayouthd.json filename frame=2 (e.g. InventoryLockOnArt, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename normalFrame=0 pressedFrame=1 hoveredFrame=0 disabledFrame=0 (e.g. InventoryLock, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename normalFrame=2 pressedFrame=3 hoveredFrame=2 disabledFrame=2 (e.g. InventoryLockOn, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "95dbd6654c466eaaf1fe1ebafa3f1acdc568398fdb2d8a34004aa3598aa81de1",
+        "after": "94511372335bed2287f8da2707665bdb045c70f67bf1a741464c74b90d65d1de",
+        "size": [
+          96,
+          96
+        ],
+        "alpha": "2733ee2df8ad28149a08dc7cef1c7c36b01eb2daf42908354946d2276652cc13"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "78d451d5b6e59eb51fe2d7d701a8a02b481d7fc6858047c898ac69e06eaa52ad",
+        "after": "fc426a24ec8d9cbe6625fb8259a6ffabd25cdd4d7094e1ccd01e18b0aa53e784",
+        "size": [
+          48,
+          48
+        ],
+        "alpha": "f86170d679fc901537cd65c88d0171fc6a5e69cb061f6217d1b281e8f76fff4e"
+      }
+    },
+    "panel/goldbutton": {
+      "family": "IT-01 IT-02 IT-04",
+      "route": "Inventory / stash gold and controller gold_button",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "bankexpansionlayouthd.json filename hoveredFrame=3 (e.g. gold_withdraw, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename hoveredFrame=3 (e.g. gold_button, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "eb860235bad22f8331ec200f0c813fb3073c800edcdc83b21552362e017602d8",
+        "after": "5685cd4b488a6b620a21db8a9f225cec23d290fbda4ccd6c3726a81af727d400",
+        "size": [
+          48,
+          49
+        ],
+        "alpha": "1a1b154be839c47ca8d9904f9957c5d035e49728c92d5f2f67681732e4741c6d"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "b3da9d8d0b5ed8fe03c8c934302865d87f3c816e0eb75c6f3dc9b0753813199f",
+        "after": "5d660b38dcf0519bb9384d89095bb31df00e5e527bffc3507c10b8108bc39326",
+        "size": [
+          24,
+          24
+        ],
+        "alpha": "0b4da76eb879cd6600819b5e36d5d49bbebc9f8cbe3c27eee8abdfa8f2376a00"
+      }
+    },
+    "controller/panel/stash/v2/button_small": {
+      "family": "IT-01 IT-02 IT-04",
+      "route": "Inventory / stash gold and controller gold_button",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/bankexpansionlayouthd.json filename (e.g. gold_withdraw, 1 matching widgets)",
+        "controller/playerinventoryoriginallayouthd.json filename (e.g. gold_button, 1 matching widgets)",
+        "controller/vendorpanellayouthd.json filename (e.g. gold_icon, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "40d00f43abbe9af307cd6222571cc86d8a7b0b34803ea7db8a1e786539cde6b2",
+        "after": "e04262635d25897847e97edb40638e1b081196055d469be5a5a8020f9e4588d6",
+        "size": [
+          45,
+          45
+        ],
+        "alpha": "76f7d2b901d60046ffc46890787a8e5f7870b07dd05e106fdbecb8d55b6200f4"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "c36cc434c4708a5d0ca6f0bc748644bf4e258a5cac078cc21c0991ab6b0596cf",
+        "after": "61edb2177c45efec4915f0bc8cc2621aae7e9ec600deeab40accb99fd39d4aa5",
+        "size": [
+          22,
+          22
+        ],
+        "alpha": "a13e10a44850d94e8bf0cb1d171d680f5d524c6a6d77971047d367fd71c318f3"
+      }
+    },
+    "panel/horadric_cube/transmutebutton": {
+      "family": "IT-05",
+      "route": "HoradricCube, SacrificeAltar and VendorPanel service actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "bankexpansionlayouthd.json filename hoveredFrame=2 (e.g. convert, 1 matching widgets)",
+        "controller/bankexpansionlayouthd.json filename hoveredFrame=2 (e.g. convert, 1 matching widgets)",
+        "controller/core-maps/SacrificeAltarhd.json filename hoveredFrame=2 (e.g. confirm, 1 matching widgets)",
+        "controller/horadriccubelayouthd.json filename hoveredFrame=2 (e.g. convert, 1 matching widgets)",
+        "core-maps/SacrificeAltarhd.json filename hoveredFrame=2 (e.g. confirm, 1 matching widgets)",
+        "horadriccubelayouthd.json filename hoveredFrame=2 (e.g. convert, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "e98c6b3e68a1cfc3d27b8d058bffbd4c27addb34798599e0b883f406103cf05b",
+        "after": "907647da0fcdecab926e21d4f1c87633570cc895fa67943d763a176cf4f23bb1",
+        "size": [
+          117,
+          116
+        ],
+        "alpha": "565a03a25983a24d450c8dccf837ce5f85368ac65e1a0af30c73ac2df5d3a105"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "fca4c36aa6797113d05d37f30fbc3aa12be8797fec401a892fca9873b6ea3965",
+        "after": "00209eb063a77e3d597ac8a2bbc29788f6ddb763c841d8470847ef560375a492",
+        "size": [
+          58,
+          58
+        ],
+        "alpha": "9e2322da4a8340516b65d15df40f3172e9a68e776faee868e91b2928f26b1478"
+      }
+    },
+    "panel/vendors/gambling_refresh_button": {
+      "family": "IT-05",
+      "route": "HoradricCube, SacrificeAltar and VendorPanel service actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "vendorpanellayouthd.json filename hoveredFrame=2 (e.g. button_refresh, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "796a365b852537d3c1ac3545ab08542dbe4e8863b0604ef66e3cdd1250398f0c",
+        "after": "1b6d456b8842967df68264b455b198cf26ab01f0f2bd52d69ea59fcbb7bb65eb",
+        "size": [
+          116,
+          116
+        ],
+        "alpha": "dff91a83f5a5533715269a6a6ac659aa88972229f4f45f58e5cd8dfde3363843"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c53dd9df78790f03ec922386db5da3c74ba54bb1dbd7d1a667c4b9cc1a59efc3",
+        "after": "05a5c5805340b1270909681707cb18aff0c2879db4fb96bf55630ef392cda89d",
+        "size": [
+          58,
+          58
+        ],
+        "alpha": "d0ecba74db40f2e1fb92ab591cd29588ca8adc57f802e22444d8c84c79e908b5"
+      }
+    },
+    "panel/vendors/repair_button": {
+      "family": "IT-05",
+      "route": "HoradricCube, SacrificeAltar and VendorPanel service actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "vendorpanellayouthd.json filename hoveredFrame=2 (e.g. button_repair, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "f84782ce06d76e578235d7cf3b27686eb5de6b124cbbe999b88d2cdfd1c95f5d",
+        "after": "c92bb6844a0f0cbf368e941e426bfc67c34ae26631884780453504645b88d5af",
+        "size": [
+          116,
+          116
+        ],
+        "alpha": "dff91a83f5a5533715269a6a6ac659aa88972229f4f45f58e5cd8dfde3363843"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "80da30339031fa29dd50e8928524272106064c872a01c83f762b64720aecc6ac",
+        "after": "a12ebfcc752495bf55bcf63890a1274e1d28245a78cd8e3968212fdf9ca09cfd",
+        "size": [
+          58,
+          58
+        ],
+        "alpha": "d0ecba74db40f2e1fb92ab591cd29588ca8adc57f802e22444d8c84c79e908b5"
+      }
+    },
+    "panel/vendors/repairall_button": {
+      "family": "IT-05",
+      "route": "HoradricCube, SacrificeAltar and VendorPanel service actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "vendorpanellayouthd.json filename hoveredFrame=2 (e.g. button_repair_all, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "587e46964152c159f4f7acbd4e5aa5cc44a423016d025417b34f55e46c79af45",
+        "after": "e3cfa0bb60e3c90a3a85e8fbb683472027b4974e7c4b89727a9955c2518e2649",
+        "size": [
+          116,
+          116
+        ],
+        "alpha": "6c3b3d21a4a49bafce98a3e6b31aac456ceab0235f7b8dbd9e838e9c1a0944bf"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "7da5629ea9966fcc3e36fab550ee6cb35a1c2c917685e31fa7120ec0c11d9955",
+        "after": "86470164d0d4eb9f15eaf2c350b0b6a17dfb1e7bcf4e1d7136f82b545b693077",
+        "size": [
+          58,
+          58
+        ],
+        "alpha": "7634210590a1f743945d91c01410eafa25994a78dd880514ccf6dc7f9e38cb5f"
+      }
+    },
+    "panel/trade/acceptbutton": {
+      "family": "IT-05",
+      "route": "TradeLayout and controller Accept",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/tradelayouthd.json filename (e.g. ready_them, 2 matching widgets)",
+        "tradelayouthd.json filename normalFrame=0 pressedFrame=1 (e.g. ready_them, 1 matching widgets)",
+        "tradelayouthd.json filename hoveredFrame=3 normalFrame=0 pressedFrame=1 (e.g. ready_us, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "18385c6758320e904f4ad8feb00a065b12be46d1deec5f77c1df8b115059e102",
+        "after": "4972593b8427cd7628cc142866063f57985f43bdb15c021f20a8d21b2c0e90e0",
+        "size": [
+          75,
+          75
+        ],
+        "alpha": "25660926d767a0fb5c681d3468663d0d5dd460d422c8f1d51d4818617e8c79af"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "58efa70aa2ec7b9b35b68e5706b446e33749879ef0a9ed7e7ba845e10c6d60fb",
+        "after": "0cd5126b5cd91a169c675c83e9bcfd3d8d78791d55de67422bb6a8a394070862",
+        "size": [
+          37,
+          37
+        ],
+        "alpha": "822247d06b52fcebf0fc650b9a0e59d96ac090474b9c7b0d8baf1964c170c2da"
+      }
+    },
+    "controller/panel/vendor/v2/vendortabs": {
+      "family": "IT-05",
+      "route": "Controller VendorPanel tabs",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "controller/vendorpanellayouthd.json filename inactiveFrames=[1, 1, 1, 1] activeFrames=[0, 0, 0, 0] (e.g. tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "622cc1022891dfb228666258a8e00dad89edfe3d4b605b287bf6989bb78c2f81",
+        "after": "9665f8297cec58144347e7b4f5acf3eb55849e9dcf87e947b25ec7bc47cdf647",
+        "size": [
+          269,
+          121
+        ],
+        "alpha": "990a1ba044c517f295ee45227972792303fba2fa1849bd6d0759e73dc0303c2d"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "8c30bace10ecd55a888d86a580d31dcbe02f81ebd7218f81fba6f5509f557aba",
+        "after": "5aadb05795d687294bdf2ec60b9903bd358f2a55d345eb46c19006f1eed98405",
+        "size": [
+          134,
+          60
+        ],
+        "alpha": "a375928940fb0e40e19d65fac06029f967616742db331602ae493c0dd9a225c9"
+      }
+    },
+    "panel/waypoints/waypoints_tab": {
+      "family": "NAV-01",
+      "route": "Waypoint panels, original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "waypointspanelexpansionhd.json filename inactiveFrames=[1, 1, 1, 1, 1] activeFrames=[0, 0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "5916c77d9ad9d6a509a7d47ecfe8de824c133b28094a3e44d35a1567362788bd",
+        "after": "ccba1b8c5fc4f64dda66150851c0401c705c2f06f7696420e984240922ace269",
+        "size": [
+          174,
+          82
+        ],
+        "alpha": "daac0f1b68e752b365308c63dd47f805337226a3c8988a4e4b883f7bd0ab056e"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "b0fe8e75ebf2ab508c26fe27446cba5a8b2a208092dd44945de31a88cfa59c5e",
+        "after": "ffea5b8e66918009c810dedc6936f44adfe8c2f6f031451625c77c3c7148b28a",
+        "size": [
+          87,
+          41
+        ],
+        "alpha": "e2f40f8733dc502a98c9dcbc3ca11dcffd9c075264ebd6706162af17cdcbfad1"
+      }
+    },
+    "panel/waypoints/waypoints_tab_original": {
+      "family": "NAV-01",
+      "route": "Waypoint panels, original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "waypointspaneloriginalhd.json filename inactiveFrames=[1, 1, 1, 1] activeFrames=[0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "87fb14be60f3cd8b8bba288048af1162e976bd2c5bf213175dfe5e432b4aa5fe",
+        "after": "ab1fc24ba0cdc3e61f3318802d99db70dcc03adf70b848b8d0cd10b37f10fccf",
+        "size": [
+          216,
+          81
+        ],
+        "alpha": "ec8712fbc9aebe10624d93e64c01a0b9d064ae8a0b2cd93683c7216ba1fa68e8"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "f5390acfdc68e0e342aad47aaab39d18a781f46a14672a2a1b859e41b3543cf6",
+        "after": "0c7729b251176ad4e0977cf03eaa6b555432cd37e76c683403b1277ae693b745",
+        "size": [
+          108,
+          40
+        ],
+        "alpha": "5a48b2b4f71115f75cad1cdf17d1bafd4ff55c1d239b537094f2de18abcaf238"
+      }
+    },
+    "controller/panel/waypoints/v2/waypointstab": {
+      "family": "NAV-01",
+      "route": "Waypoint panels, original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "controller/waypointspanelexpansionhd.json filename inactiveFrames=[1, 1, 1, 1, 1] activeFrames=[0, 0, 0, 0, 0] (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "d8e5c04d252421b4c787cd2fa04cd8e66f76a494ed1c8f9db47d46b2219c3cfe",
+        "after": "a54fca41e88ed8c5b053e745102a816bef3586d93be88791b88a476de5f184eb",
+        "size": [
+          315,
+          121
+        ],
+        "alpha": "fb16afaf6cbd3e2e9aebdd0f5d28e8af79b4a18c8e7b84a862743a913bbbc086"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "0ec4a06528b14f3ea0890a0086b02c1ef0798a069d9f31b8078f9f1df63b2dcb",
+        "after": "8ee5b06d3e9a5a15e168127d054eaef238184ced6079313133268da95ed32843",
+        "size": [
+          157,
+          60
+        ],
+        "alpha": "4cf68df38f0920cd2d8a809fd93a199c983a87fb56b78518f164300719259260"
+      }
+    },
+    "controller/panel/waypoints/v2/waypointstab_classic": {
+      "family": "NAV-01",
+      "route": "Waypoint panels, original and inherited expansion, both input modes",
+      "order": [
+        "S",
+        "N"
+      ],
+      "kind": "tab",
+      "bindings": [
+        "controller/waypointspaneloriginalhd.json filename (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "951deebf9212d9d5f3d826cbb840f9e24292d8bae18384a40371a6c5ee8ef6c1",
+        "after": "593d5da59b4fcc7b4a1581d0624a72f2f6d2ba8372ed6705d3213fdb212b2979",
+        "size": [
+          393,
+          121
+        ],
+        "alpha": "a549546f4d9736dfafe270b811416a1880f2c3b4599f777675f066ef54865b72"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "98732bd2b7d1fe740217ba34888cc0f8ed5f381d11c38637d01ded8702504849",
+        "after": "cb2918f1d7c6d02aa56c5ffebf010460ad26c3ee8680b276936f09282d878379",
+        "size": [
+          196,
+          60
+        ],
+        "alpha": "ddefed4f50aca4981d5668d4a4ad7c5b7c90ed294a3e2661f02e21114d6b22cf"
+      }
+    },
+    "panel/closebtn_4x": {
+      "family": "CTL-01",
+      "route": "CloseButton, SettingsPanel, QuestLog, Stats, Chronicle, Cube, Waypoints",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "chroniclepanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)",
+        "cinematicsmodalhd.json filename hoveredFrame=3 (e.g. Close, 1 matching widgets)",
+        "core-maps/SacrificeAltarhd.json filename hoveredFrame=3 (e.g. close, 1 matching widgets)",
+        "helppanelhd.json filename (e.g. Close, 1 matching widgets)",
+        "hirelinginventorypanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)",
+        "horadriccubelayouthd.json filename hoveredFrame=3 (e.g. close, 1 matching widgets)",
+        "lootfilteroptionspanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)",
+        "partypanelhd.json filename hoveredFrame=3 (e.g. close, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json filename hoveredFrame=3 (e.g. close, 1 matching widgets)",
+        "skillstreepanelhd.json filename hoveredFrame=3 (e.g. Cancel, 1 matching widgets)",
+        "tcpippanelhd.json filename hoveredFrame=3 (e.g. Cancel, 1 matching widgets)",
+        "tradelayouthd.json filename hoveredFrame=3 normalFrame=0 pressedFrame=1 (e.g. close, 1 matching widgets)",
+        "vendorpanellayouthd.json filename hoveredFrame=3 (e.g. close, 1 matching widgets)",
+        "waypointspaneloriginalhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "743a669aeeb1b40c8246e8d80d2ab16825e3fe166b2b71228013a4acdf10bcec",
+        "after": "3eab472b8f02f681b65daf464d5cf67de431c9cf0ac506f39e2f0b31dea2b164",
+        "size": [
+          83,
+          84
+        ],
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "28c30487c2d220fad6ad4cc2c7f0125021fe06f74828f00b59004d3abd05523b",
+        "after": "640d78674c63fade97f51e0bbf4d7f2da1092c4b6790a721baa16698b65b5302",
+        "size": [
+          41,
+          42
+        ],
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/closebtn_4x": {
+      "family": "CTL-01",
+      "route": "CloseButton, SettingsPanel, QuestLog, Stats, Chronicle, Cube, Waypoints",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "advancedstatspanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2961b3a450be37758b47c082a2abf8215422c5c7361e3620a49afa80af8ce130",
+        "after": "bee92981cb0e7a48195bf14d725c4c476304d5ecd429a5b4eabbd8cee57779f4",
+        "size": [
+          83,
+          84
+        ],
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "e413da6fb98f02bb493365b9b26faec78547779b2a19ad6ed0bf558a711b8d56",
+        "after": "bf1e889ca3d198ad1de3408d68343ff36daa23c4da05b87dfafa63e2744c159e",
+        "size": [
+          41,
+          42
+        ],
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/exit_red": {
+      "family": "CTL-01",
+      "route": "CloseButton, SettingsPanel, QuestLog, Stats, Chronicle, Cube, Waypoints",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "characterstatspanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)",
+        "questlogpaneloriginalhd.json filename hoveredFrame=3 (e.g. Cancel, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2961b3a450be37758b47c082a2abf8215422c5c7361e3620a49afa80af8ce130",
+        "after": "bee92981cb0e7a48195bf14d725c4c476304d5ecd429a5b4eabbd8cee57779f4",
+        "size": [
+          83,
+          84
+        ],
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "e413da6fb98f02bb493365b9b26faec78547779b2a19ad6ed0bf558a711b8d56",
+        "after": "bf1e889ca3d198ad1de3408d68343ff36daa23c4da05b87dfafa63e2744c159e",
+        "size": [
+          41,
+          42
+        ],
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/settings/close": {
+      "family": "CTL-01",
+      "route": "CloseButton, SettingsPanel, QuestLog, Stats, Chronicle, Cube, Waypoints",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "aa-settings-host/lootfilterhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)",
+        "settingspanelhd.json filename hoveredFrame=3 (e.g. CloseButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "1d29aefbf63c397ca90c409957aa21468d25649f23a5f3eadfc8ebb9a65931a4",
+        "after": "8a0936086ebee95cd41f3990a433c4cda028736ab1270d1d1a9f4d0aa36471d1",
+        "size": [
+          83,
+          84
+        ],
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1503f1d92b5b3ef3c567d5525de06515676e685f4f17fda191604562549db004",
+        "after": "6fac08b7942ccb27ed0dc0d87c885ab5370805037e37d8821188d7de540c46c9",
+        "size": [
+          41,
+          42
+        ],
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "pausemenu/leftarrow": {
+      "family": "CTL-02",
+      "route": "_profilehd SettingsSliderLeft/RightButtonFields and SettingsNumericUp/DownButtonFields",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "_profilehd.json filename hoveredFrame=3 (e.g. SettingsSliderLeftButtonFields, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "0db6d28e599dae0fa82cd6218644725250030d5bbe240e080ac61f46e77055f4",
+        "after": "6f9aae991e71e44b9fad476cd5138245f62d02d91f7acae3e8d5c71a8766b002",
+        "size": [
+          54,
+          44
+        ],
+        "alpha": "ef952ef1ecb45d0ae0645633dcc62f75ce81ce7421b203e73aa5d0efe1c0127a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c61b580709da2229a648f09fead01171223c875df1d833ad3a13a91e6eed0ec0",
+        "after": "be40629f7e1e2cf7b1e3cd276dd331214e081d8eb88793c3f2ea16ae16b2e16b",
+        "size": [
+          27,
+          22
+        ],
+        "alpha": "d84fe238af1e5a758e0a5f721f4014944c09a79f72637173656f08676a9046a9"
+      }
+    },
+    "pausemenu/rightarrow": {
+      "family": "CTL-02",
+      "route": "_profilehd SettingsSliderLeft/RightButtonFields and SettingsNumericUp/DownButtonFields",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "_profilehd.json filename hoveredFrame=3 (e.g. SettingsSliderRightButtonFields, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "ac2120c3945dfb93af30c2c1afd12b34a6246b062a2e7054220dc25786439b08",
+        "after": "2ca38f097414a1d0e6fa51653d1a3820a2889890b5a3cedd55efe63910fcdd64",
+        "size": [
+          54,
+          44
+        ],
+        "alpha": "75cdd52af1942129a01ff200927d6b5afbcddee33a4c1fc53238461eabe71bab"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "09000cfacf434ae3f4cf3cd2e64aa8aea30362f66c16106e0551dc8dc55aa98b",
+        "after": "a4e1c4957ee0f6a5ac1c38dcbc5e96d95e66b4fe754c4b22a1b87cd3afb680be",
+        "size": [
+          27,
+          22
+        ],
+        "alpha": "3e7d12b4ba5afa267f0d4d841cc45722a531e5a38fcb57d8c04439e2b4903bf6"
+      }
+    },
+    "frontend/hd/final/frontend_scrolldownbtn": {
+      "family": "CTL-02",
+      "route": "_profilehd SettingsSliderLeft/RightButtonFields and SettingsNumericUp/DownButtonFields",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "_profilehd.json filename hoveredFrame=3 disabledFrame=2 (e.g. SettingsNumericDownButtonFields, 1 matching widgets)",
+        "chatpanelhd.json downArrowFilepath (e.g. ChannelsScrollController, 1 matching widgets)",
+        "chroniclebaselistpanelhd.json downArrowFilepath (e.g. ItemScrollController, 2 matching widgets)",
+        "chroniclerewardspanelhd.json downArrowFilepath (e.g. RewardScrollController, 1 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json downArrowFilepath (e.g. PadScroll, 1 matching widgets)",
+        "controller/messagelogpanelhd.json downArrowFilepath (e.g. ScrollBar, 1 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json downArrowFilepath (e.g. PadScroll, 1 matching widgets)",
+        "gameplayoptionspanelhd.json downArrowFilepath (e.g. ScrollController, 1 matching widgets)",
+        "keybindingmenuhd.json downArrowFilepath (e.g. ScrollBar, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json downArrowFilepath (e.g. CosmeticsPickerScroll, 1 matching widgets)",
+        "soundoptionspanelhd.json downArrowFilepath (e.g. ScrollController, 1 matching widgets)",
+        "videooptionspanelhd.json downArrowFilepath (e.g. ScrollController, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "089697089a8c6ad157fbb69b7d8a59170a17ab60f33aad9e927ec65cfec4f7f5",
+        "after": "c1f660e66af25877b899ed83da706b23a9d321381a38e422d5c30151a162bd63",
+        "size": [
+          26,
+          24
+        ],
+        "alpha": "847d25a081b21ad46fa0f4cb1b9de14c6e12bf21d693443e750565d67a00da5b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "ad2081dd5b10f791f6f85612c06099b8af930c4c23bbb3a4deb3d6eb8b832a0e",
+        "after": "4e96bff3eaac680004840bb6899d4d47a96f156244b160190fa190b12722fc04",
+        "size": [
+          13,
+          12
+        ],
+        "alpha": "64ab8ab49a7cfb1a35df682870d5bb8167e63f558eb93dc5ba85e3195303ac39"
+      }
+    },
+    "frontend/hd/final/frontend_scrollupbtn": {
+      "family": "CTL-02",
+      "route": "_profilehd SettingsSliderLeft/RightButtonFields and SettingsNumericUp/DownButtonFields",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "_profilehd.json filename hoveredFrame=3 disabledFrame=2 (e.g. SettingsNumericUpButtonFields, 1 matching widgets)",
+        "chatpanelhd.json upArrowFilepath (e.g. ChannelsScrollController, 1 matching widgets)",
+        "chroniclebaselistpanelhd.json upArrowFilepath (e.g. ItemScrollController, 2 matching widgets)",
+        "chroniclerewardspanelhd.json upArrowFilepath (e.g. RewardScrollController, 1 matching widgets)",
+        "controller/core-rules/CosmeticsPanelhd.json upArrowFilepath (e.g. PadScroll, 1 matching widgets)",
+        "controller/messagelogpanelhd.json upArrowFilepath (e.g. ScrollBar, 1 matching widgets)",
+        "core-rules/CosmeticsPanelhd.json upArrowFilepath (e.g. PadScroll, 1 matching widgets)",
+        "gameplayoptionspanelhd.json upArrowFilepath (e.g. ScrollController, 1 matching widgets)",
+        "keybindingmenuhd.json upArrowFilepath (e.g. ScrollBar, 1 matching widgets)",
+        "playerinventoryoriginallayouthd.json upArrowFilepath (e.g. CosmeticsPickerScroll, 1 matching widgets)",
+        "soundoptionspanelhd.json upArrowFilepath (e.g. ScrollController, 1 matching widgets)",
+        "videooptionspanelhd.json upArrowFilepath (e.g. ScrollController, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "c2f839c9bc73fcb95d7d15c6cb06d8aa4e779f6006b62a4e74b44b1d6fc44780",
+        "after": "713fa9746c2c619b3c83f5a845fb65e1c72c1daddd899e33b69b451c99891b4c",
+        "size": [
+          26,
+          24
+        ],
+        "alpha": "3cc2124901a92c34d3cce6cece9bb259deba61209cd7c88bf2e3dfc554ab25d1"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1b0ad684af1338aff4a39821b0039988fb409cce2dbe9fe088b2b6c351b6e14a",
+        "after": "c6725a40167fa09829f95674bf1c97888f372699bffb03152f0fd767c3c2cbfb",
+        "size": [
+          13,
+          12
+        ],
+        "alpha": "a49c039ffe26d437966e6b68804d01bc62e870bc7a219958f24f2902280445ea"
+      }
+    },
+    "frontend/hd/frontend_bracketleft": {
+      "family": "CTL-02",
+      "route": "Implicit CarouselWidget bracket pair",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "0db6d28e599dae0fa82cd6218644725250030d5bbe240e080ac61f46e77055f4",
+        "after": "6f9aae991e71e44b9fad476cd5138245f62d02d91f7acae3e8d5c71a8766b002",
+        "size": [
+          54,
+          44
+        ],
+        "alpha": "ef952ef1ecb45d0ae0645633dcc62f75ce81ce7421b203e73aa5d0efe1c0127a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c61b580709da2229a648f09fead01171223c875df1d833ad3a13a91e6eed0ec0",
+        "after": "be40629f7e1e2cf7b1e3cd276dd331214e081d8eb88793c3f2ea16ae16b2e16b",
+        "size": [
+          27,
+          22
+        ],
+        "alpha": "d84fe238af1e5a758e0a5f721f4014944c09a79f72637173656f08676a9046a9"
+      }
+    },
+    "frontend/hd/frontend_bracketright": {
+      "family": "CTL-02",
+      "route": "Implicit CarouselWidget bracket pair",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "ac2120c3945dfb93af30c2c1afd12b34a6246b062a2e7054220dc25786439b08",
+        "after": "2ca38f097414a1d0e6fa51653d1a3820a2889890b5a3cedd55efe63910fcdd64",
+        "size": [
+          54,
+          44
+        ],
+        "alpha": "75cdd52af1942129a01ff200927d6b5afbcddee33a4c1fc53238461eabe71bab"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "09000cfacf434ae3f4cf3cd2e64aa8aea30362f66c16106e0551dc8dc55aa98b",
+        "after": "a4e1c4957ee0f6a5ac1c38dcbc5e96d95e66b4fe754c4b22a1b87cd3afb680be",
+        "size": [
+          27,
+          22
+        ],
+        "alpha": "3e7d12b4ba5afa267f0d4d841cc45722a531e5a38fcb57d8c04439e2b4903bf6"
+      }
+    },
+    "panel/dropdownbutton_left": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "ca48c35c7d7a73242174a33ad5c04aa15339d00e1c07c3496d6ce52e7c01783c",
+        "after": "0c5767f87a36895eeb1510b29dcd7545d268cf611ead9ed1ccd214a09b750194",
+        "size": [
+          106,
+          56
+        ],
+        "alpha": "60928d4373e21004381bd12bae000df6470a07f5098bc4bfc0edb78053a40908"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "b0e9ca1d0ad74917e9b80119f2064caeef785245165eea9b64ba295b4a39f08a",
+        "after": "140abbad47c1f12df62da961c38c37dc2c680aa606b0360ecf91278b539e1311",
+        "size": [
+          53,
+          28
+        ],
+        "alpha": "fb48fd0367c38550b73947b0bda8d1bcf0d48ac3b67ebd886e1c4a5f15f45ebf"
+      }
+    },
+    "panel/dropdownbutton_right": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "be7624e4b3b9292508b040eb84faca3839ff91dced2551574f0faee667a6d9d1",
+        "after": "8205fc536f55b4297f252bb5d9ee90b910e8ba145f8a94d9db1ad55cfc7b6280",
+        "size": [
+          131,
+          56
+        ],
+        "alpha": "db591bb071bef42e3c3238e2e13c7bf0c5accff7486f2eda5befc52e69e529ce"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "9419c7c9f13269cbfd2a5f921480f0b4437c7661323cb9ca0bf39b889f073186",
+        "after": "835a0ee435dfa54a87215834a1d3a3ae47e0e9cfcd76c8f31d2c583f97c9f32e",
+        "size": [
+          65,
+          28
+        ],
+        "alpha": "01d6a1de9fa7d3cda2b103120a87974cbc0829357ec430a98642f15f0644cab2"
+      }
+    },
+    "panel/dropdownbutton_center": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "6d0a633f0a4c9c3a6d11f4586a40d81a0e752258dc23fffb8b34e0a2a1e2f56e",
+        "after": "bd5b309627f2abeec3f638bfa5e38c5b01e2bff9a92361e00b13b6affb1be3b7",
+        "size": [
+          13,
+          56
+        ],
+        "alpha": "5e0747259321f86c42590aa8e4b4235a7663687440f48ab8ecca4e63f751c15b"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "6e62194c2ac91d75bab1817bf5a31c5823fa127d5ae2d767781ecf37f1a76fcc",
+        "after": "0c2dc3db6075dfff66d7f9b08cee31ee9422b216631ab4db906eb63728107044",
+        "size": [
+          6,
+          28
+        ],
+        "alpha": "ae63aaebb8f35d285f57db2ccc6a741f13cdf637c1019f984dded5fdd0402596"
+      }
+    },
+    "panel/dropdownbutton_large_left": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "5de4de2449752a7e77706873ff614304e092da7b70c0fbff357930547bda82b3",
+        "after": "e300145897dc7141ed501193e185b4afc315cc284b1c7e44a8a2c803263c3a2f",
+        "size": [
+          116,
+          111
+        ],
+        "alpha": "f9cd6907aa3f32e5ddf1ce4ba41471d241a1a8ba9dbcb7783d7602f1b436602d"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "44b891d16f30f554708ebef92dc0e8beebb31350e18c347dbcbe0742002fbde8",
+        "after": "0cda8681a5ca219c287b4df629609bb0c9948a66ef889a5db4cad1dbf787ce85",
+        "size": [
+          58,
+          55
+        ],
+        "alpha": "4a5157df56cf49079a359a6cb2fad6564555351ad8f96797b2079e2398d159b2"
+      }
+    },
+    "panel/dropdownbutton_large_right": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "6ca655ccdeb4e0324d77b29add06e675feb25b3049226d66166987350d6cab6e",
+        "after": "2c09e22e80cbadd565d063a3b1e19d6b79c9a777ec94e044b8e9afe1669b8bb3",
+        "size": [
+          177,
+          111
+        ],
+        "alpha": "70971501306003d78f9035258430e5ec11bddeebeee2a71f87181c99db48319e"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "1e9e25044d3f578221c56dbfc1872e45988bdbc070146ac615ba6315d6cc84c7",
+        "after": "357eede7e88ffccda592435b439ef26cc1b9b1e089f1cd4d7061a77225e4ff03",
+        "size": [
+          88,
+          55
+        ],
+        "alpha": "974f03e72f4f7e77f6979ad8479d697b2ee66b09694b9d509378cece4fc83f4d"
+      }
+    },
+    "panel/dropdownbutton_large_center": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "aa58c82ed2ddc685c5c992747c7fe5e11ed6b621f164001928f5a5914d7f7f00",
+        "after": "c359e822a25b617bf4fc43a11fb6cacfd720f3a656ffe292207ac328833d12fa",
+        "size": [
+          4,
+          111
+        ],
+        "alpha": "99a7dc884f557fe5ae87566129a30fe9324d3ab7027ed8025f12dfce0ea7a1c2"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "22a8afb95fff558e5e72dfe40b2f7152acd3df7a65652480ce94c2a3e9045a5f",
+        "after": "541fe61e1c0e053608921e4493f1ccc7c8cd96bfa09dd98f898a1340ada12810",
+        "size": [
+          4,
+          55
+        ],
+        "alpha": "47720974887ba72fe35f6dea116d39b5dca940dc93e30af947527d1e4187a9b6"
+      }
+    },
+    "panel/dropdowntile_left": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "266a6cd516314a67be9dbfc31f8b81208f4c3ab4c8f6831165c34f65234864b9",
+        "after": "f66706077d59ba00c00c11af66d393253332e412cf1c3666964b4fcf404eda69",
+        "size": [
+          127,
+          43
+        ],
+        "alpha": "e777c30d1e6f69bbb6451c5ae4477f69ce01159c27868bb43970fdf238fc404f"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "2ce9af17b560e1935562a2d8693094c5b33c978166e01b70c926ba4347f64c7c",
+        "after": "9f83fa13634170ad3c84df39488bda73da2d4244b61e1506e31c19caafb12da9",
+        "size": [
+          63,
+          21
+        ],
+        "alpha": "eab657e716ff9dafc924d50f967204d971542ccde21975273f0f630ed2ea04ea"
+      }
+    },
+    "panel/dropdowntile_right": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "2f92a92d15bf00445ddca32e3636f16a4e287d53f96c6c4efcfd2f10622790a2",
+        "after": "eee1c87e717d575f0d9c7d5550617e72bf3b209ea6969a1d1b9e58b35d42d86a",
+        "size": [
+          127,
+          43
+        ],
+        "alpha": "2a57063c88141d8354654f1b5f2e0bc8e1c198216cab767e1881e48e14835632"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "dd505511480412ef3ca8fbce21cae0c07f922918f19541eb5fe1acefdc5f499f",
+        "after": "6cc2deb3d0703a44dcb8c3b2673142e5d2ab1b6291f9222414e7d9f6ddc98aa8",
+        "size": [
+          63,
+          21
+        ],
+        "alpha": "17bf0eb889490babc14f77753863dd028fc5c7a4d2201828c53c6f6134203eda"
+      }
+    },
+    "panel/dropdowntile_center": {
+      "family": "CTL-02",
+      "route": "Implicit DropdownListWidget cap/tile sets, keep the three pieces aligned",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "Implicit resource or fallback. See route."
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "9405590a0bca7f1d264756e1d6bf5e79877341c634b543d1dea63a5d21a31b6a",
+        "after": "40300f470efac4a295f235b8e469bd6e8a71545b04259b5b3a3013700a751c6b",
+        "size": [
+          4,
+          43
+        ],
+        "alpha": "631146c1eaa9f8d53fc3dbe16218a4217a429d5dc294e39c4aa18e1734744ac6"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "fddb8715a197b9211f521dd58e38e0b5c3687eee49f36dccf798fd882bb1c51f",
+        "after": "f3badc70708074d834a0c4cae6d60972e2c558e582e6193beaf495e222a6991e",
+        "size": [
+          2,
+          21
+        ],
+        "alpha": "d4aeb32717fdf59836f8b090ed470955826756e10de9db193f79fbe5794f110f"
+      }
+    },
+    "panel/party/eyebtn": {
+      "family": "CTL-04",
+      "route": "Party eye and HUD quest actions",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "partypanelhd.json filename disabledFrame=2 hoveredFrame=3 (e.g. ShowHidePasswordButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "9428f1b252fe86ea553e783ebcfc0c751175fc29aeebe3c89257fc890f309551",
+        "after": "f820a0db5d79e143fc373cff9356855f5a20c460f7e9a1e5e651c2e0a4b7ae2e",
+        "size": [
+          41,
+          40
+        ],
+        "alpha": "e534a715ab9cc63edb874ead3128e1c32af2fc89094da6a49c72f3a40eb27d63"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "7a1247bd4d8c29995047ee901f35d136c27ff92880e04fa7ea13a69164d2f94b",
+        "after": "311e7be970429d69afa2b29477336611aa7dbe8608fd89c68bedaf7e87addf82",
+        "size": [
+          20,
+          20
+        ],
+        "alpha": "b92d52696af3353a80d0be2ef2c1785e284325000819abf21b722520e583b7a5"
+      }
+    },
+    "panel/hud_02/quest_button": {
+      "family": "CTL-04",
+      "route": "Party eye and HUD quest actions",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=3 disabledFrame=2 (e.g. QuestAlert, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "2804d5c6a8f34824a4f4047c70bf6f094bf44a4a806ceb5970c00d6259261c01",
+        "after": "69f160cb8e7d710f5b289f567073c55f86054bad1d174e83b6ca9650733331ce",
+        "size": [
+          120,
+          120
+        ],
+        "alpha": "6d5ce66866b632848361469295fe5ade1fe04747c9b7c76bfaea6f9e385d2719"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "3e1500e8385d01227a67bd0150af168bf6b5464e25b8de2065a27e5b9b53972c",
+        "after": "39cb06439c9594b905528b236fa39ce17ba250f529bf838a88df5dc00179d039",
+        "size": [
+          60,
+          60
+        ],
+        "alpha": "129078bd4de9d49aaeb6775787fdd606c5147e61b45b636a241ca0e89dc1db57"
+      }
+    },
+    "panel/party/invitebutton": {
+      "family": "CTL-04",
+      "route": "PartyPanel invite and leave",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "partypanelhd.json filename hoveredFrame=3 (e.g. InviteButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "648748adc0f828115a9eacb4a3ced3f0d6a8f60699abf5d3b4ca6ae399235270",
+        "after": "ac16d7b130ff33fd17ba942a8ed46dd3f078ad182a3fbb5c91999b2a7fd5c08f",
+        "size": [
+          279,
+          79
+        ],
+        "alpha": "7ff0315ece186e4309b674cc9a5f7a457d54abdbff42fc1569df763e2e668893"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "8a20f03c5bd3ed30183f1b167ba45048b1b388581973ce4772efed3221dbe597",
+        "after": "c9a4e7a69c0b04954969deeda88c3a6e28f8770d39f8a55fadac2f04cbe03d2a",
+        "size": [
+          139,
+          39
+        ],
+        "alpha": "a5f5579ab3bcbe7c2d6939425e25c70659e5bc7aa25631963d24f3dfd4b4d919"
+      }
+    },
+    "panel/party/leavepartybutton": {
+      "family": "CTL-04",
+      "route": "PartyPanel invite and leave",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H"
+      ],
+      "kind": "action",
+      "bindings": [
+        "partypanelhd.json filename disabledFrame=2 hoveredFrame=3 (e.g. LeavePartyButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "abfd7049489010cb1d90a086b40d8be019d95c846faff314de02fd461c6bcc43",
+        "after": "8fdf903ad2aeef73726b9c4f38c0afa20d5ae72ad42d589a77bfd50b72cc620b",
+        "size": [
+          472,
+          120
+        ],
+        "alpha": "6293e88dae08abfb69a03c7470559d796954ccc7c7ac960ea1fb2512965849fe"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "1420533fe613921c3cd731fcfd8e8c3ab76cf4073b39361dc4d8abaadf2483ee",
+        "after": "b2182af5a975c80c8734daabfbeb0e89d7b75d4b10a19d2d304992343840f371",
+        "size": [
+          236,
+          60
+        ],
+        "alpha": "75885baf921043e1345e2d2deffb07e78db592341d74e38ceb7e7ef7c4969287"
+      }
+    },
+    "panel/party/lootbody": {
+      "family": "CTL-04",
+      "route": "PartyPanel off/on",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H",
+        "S",
+        "SP",
+        "SH"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "partypanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledDisabledFrame=2 untoggledHoveredFrame=3 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. LootBodyButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "63b0a1ba2e0a54d8c9f26b5fa3057d9e2535da61dc0f4061442dc5c3e3474fe0",
+        "after": "fbfedd03e9fd4afd27534d03e33afbd0506558e50057acc808053bab21d3ba63",
+        "size": [
+          75,
+          75
+        ],
+        "alpha": "d373d53fb45f9f85e37eb731ed46b9110fcec5a52796bb5d9244a75cb2624935"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "f68d619410ba78bdbe9cf55422f22b9213f725bb68387112eabc22b023b2f00a",
+        "after": "2cca914446d439175318990d14c69fc1724878d0ec4164b3895782fe89a9b7dc",
+        "size": [
+          37,
+          37
+        ],
+        "alpha": "f3988a31af8d90d15ecc336233c810d148770a00059f1d74bfefd8723b5c1279"
+      }
+    },
+    "panel/party/squelch": {
+      "family": "CTL-04",
+      "route": "PartyPanel off/on",
+      "order": [
+        "N",
+        "P",
+        "D",
+        "H",
+        "S",
+        "SP",
+        "SH"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "partypanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledDisabledFrame=2 untoggledHoveredFrame=3 toggledFrame=4 toggledPressedFrame=5 toggledHoveredFrame=6 (e.g. SquelchPlayerButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "3531fd0ea11ebdc6003c5461ee6ea198ca60abf776a3c77defe15431665b7a33",
+        "after": "64abe4645247271b8a882ca6659fe40013e8dc2d4d23cd4f3352b73c5ba463d7",
+        "size": [
+          75,
+          75
+        ],
+        "alpha": "d373d53fb45f9f85e37eb731ed46b9110fcec5a52796bb5d9244a75cb2624935"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "9c895846e62bcc2939f33784a6a56df0e49511660e5310421d53b1835e9f31e7",
+        "after": "1acb9e3fd9b1c890e192d810a3d00d1759ec069db0e7231785cb27bfc01f8111",
+        "size": [
+          37,
+          37
+        ],
+        "alpha": "f3988a31af8d90d15ecc336233c810d148770a00059f1d74bfefd8723b5c1279"
+      }
+    },
+    "panel/party/pvp": {
+      "family": "CTL-04",
+      "route": "PartyPanel PvP reverses the toggle banks",
+      "order": [
+        "S",
+        "SP",
+        "D",
+        "SH",
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "partypanelhd.json filename untoggledFrame=4 untoggledPressedFrame=5 untoggledHoveredFrame=6 toggledFrame=0 toggledPressedFrame=1 toggledHoveredFrame=3 (e.g. HostileButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "599cf6164484bbe5926e6ed058f5c6adb83f746fa2b99062c439dfad214dbcd7",
+        "after": "4a3604c7966ed7b88a14d5a27f3d8e567b06814b40edc92d39d45de1e9e904e1",
+        "size": [
+          76,
+          75
+        ],
+        "alpha": "ef7074371da9cc5b567a627a38478ebccaf10cb552a98373b2153881e7c18fb7"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "52d1a0cd422cbcd23747bab7893db6dc911b232af2ba097d5a59a77dbed3cc7b",
+        "after": "4564d74f0b8fa589806ba3f446e7e8ecfa56cc5b870dd9cfb8a4f28b150056b6",
+        "size": [
+          38,
+          37
+        ],
+        "alpha": "1694d9d18ba5280dc7a6ce33ff620d30e8726eb9ce7db43cbc1ade23929eec64"
+      }
+    },
+    "lobby/final/friends_button": {
+      "family": "CTL-04",
+      "route": "ChatPanel friends and dropdown, dropdown also uses 2 when open",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "chatpanelhd.json filename hoveredFrame=2 (e.g. FriendsListButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "c877fe3375cacc1a7be8d108d841db1bd58b608712d39caf62159539ea48ff0e",
+        "after": "25d203e3b23a094fec2d5dc8de9322a013fbff2dab94b57221750512e75c57a9",
+        "size": [
+          94,
+          90
+        ],
+        "alpha": "810e857118526a078b50aba9ef643d537b042231da54ca4dce15bcfe6cc68d06"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "0bb732d62ba9c9d00d03f1ec6e2136c8e74e53ed96fb144dff26958147c30e4b",
+        "after": "11742b76a1e80d826f231ec0aa692e1b959c553e33a4cef28583c6a2c72aa586",
+        "size": [
+          47,
+          45
+        ],
+        "alpha": "bd58dad65ff7389e9abcfb852361b23866fa236d59bea62735d6cadada7eebf2"
+      }
+    },
+    "lobby/final/lobbydropdown": {
+      "family": "CTL-04",
+      "route": "ChatPanel friends and dropdown, dropdown also uses 2 when open",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "chatpanelhd.json filename untoggledFrame=0 untoggledPressedFrame=1 untoggledHoveredFrame=2 toggledFrame=2 toggledPressedFrame=1 (e.g. ChannelDropDownButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "23c14b5036ffc0a58869b63d553f46dede723e664661f38d4b3073a931fe1f53",
+        "after": "78b3590fe1af7b3d36da35a8f6be63a132ab9c289c8a3ce3aa15798e4d72b987",
+        "size": [
+          57,
+          55
+        ],
+        "alpha": "5cf01d19d5f488d8ae1781361e6ac76150597c7706f8c75b6fe55eaabf6d2397"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "3cf2bbd7d9d75ee908f7e10e073241ffef9edae1130690276cdfca98a9b94b63",
+        "after": "a0d3bba5cb8c98be2f371165d68d98fcdf2f705d692428669f215886dbeab944",
+        "size": [
+          28,
+          27
+        ],
+        "alpha": "b682a098d9a6b05c7ba97cc104c50d3edc780b81d0edb1b0073af645abedcf57"
+      }
+    },
+    "panel/hud_02/automap": {
+      "family": "CTL-04",
+      "route": "HUD actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 (e.g. MiniMenuAutoMap, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "8da9e6cdb6059ff1c7ef0d42b23bab8a03b3eb47e8656c43a6e7d48ec4dc9c24",
+        "after": "e466e44c2467cee113cfeadd8af26767f289f346f9ae686c3f2682cfc5c34646",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "76fbecb57c83076effdad4b3e446badc49577586372a09604ffe82624af6eabd",
+        "after": "5360f2bfd92d7cfee9977d8d034fd1b7dfc0dc78b2a21cb6e156077cdf0ca9c2",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/inventory": {
+      "family": "CTL-04",
+      "route": "HUD actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 (e.g. MiniMenuInventory, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "331c65af33c4dc3e7b33b3b8c9a1c009ec8e342f15b497d0802349af7f89b63f",
+        "after": "6522013f9d34b1fa5164833fa1a309a6ee17fc1bf814ee28cfee6a16e39c07cd",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c97d8330086939be2f15d1c785a18aaa5d2bc9c12687ecea4fcb7225c314595e",
+        "after": "a79e470d37961eaa489edd64353cc6fc6048fa7ebc08c15ff37b559bb73d429e",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/messages": {
+      "family": "CTL-04",
+      "route": "HUD actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 (e.g. MiniMenuParty, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "45feb50ea105ffecdfcc51fb9f584e0e886fe8f1c312f53da8811d42327f7cf7",
+        "after": "74157529adb02eaf4daabc4e9a465c81374c0d2daf3c810c7775f5ce863e6478",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "d4fc93667e163b1d1f4f98c545023427333cb8b3264d9c0f04f8e5e8426b4313",
+        "after": "1aa2c26ff06e56c4138721d9bceafd6a5504021e437b99062026bf8cf52a1458",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/pausemenu": {
+      "family": "CTL-04",
+      "route": "HUD actions",
+      "order": [
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 (e.g. MiniMenuPauseMenu, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "4e230bdc44e8dac5119c6a2279e1fb313f16ff89650653f622efacd60cb7b78c",
+        "after": "5f392f8d687b73981420ffd59e829e10270884685609bd72f6b0ab20e8d566f6",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "3bbdb97c1ecc4d651d88eff7b26957cfc2e2b5044fa23b3f934a424f9081a3d9",
+        "after": "54345db9d9208a61220cd3160b8c8e8a10a3c9fc4f99d5c837fab6a0fa4d3054",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/character": {
+      "family": "CTL-04",
+      "route": "HUD statusUpdate repeats N/P/H with alert red, preserve it",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 statusUpdateNormalFrame=3 statusUpdatePressedFrame=4 statusUpdateHoveredFrame=5 (e.g. MiniMenuCharacter, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "cc95ce74fc4e87a802937280ef485f5decfd612519a78bf47711995f1585c24f",
+        "after": "1177274459c13b8cef3951b375de6b7d6acb4bdd19281a4a8f2f0cd61d52cad9",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "c642d06e4f8474d33ba0320aa00ef9fd18d71acd91fd69c4540aaaf97e959159"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "4268c79c9ef50e755753c383d4a645a379d7a802458f208df38a0fa5b1f6754f",
+        "after": "9e70043a37e6afed663e39549f089ea8d8882736cefbe12b4536787cdf7045f1",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "a594c2d507f378d29f091e41d260d46c8ee7892f8e4763f422f62c0f02376d01"
+      }
+    },
+    "panel/hud_02/questlog": {
+      "family": "CTL-04",
+      "route": "HUD statusUpdate repeats N/P/H with alert red, preserve it",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 statusUpdateNormalFrame=3 statusUpdatePressedFrame=4 statusUpdateHoveredFrame=5 (e.g. MiniMenuQuestLog, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "7f1dc7ba9b1c71139e4eefba527d2b9dbda29aa861dbbb2c3add1319ba037d19",
+        "after": "7fafd69526254e8ee2bc4abdb36b91c191de6ab8336b8f2dba7068542392b122",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "a5a132b7e1f364176d05a1cab3bb8444b24db4b7fe2175a9cc59b2d65db7c318"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "203f2cb03113e3cd9b92380c39f94f738e572a7b3674bf12312c77ca38c2c62e",
+        "after": "73b9a6cd41efb536c89542ee576088525465d3701c130af656490444fe1267ee",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "cd9be2cacd1a31ce528ce0eabfbb8859806aa1eee86e96fc1ed381e34c68b4a0"
+      }
+    },
+    "panel/hud_02/skilltree": {
+      "family": "CTL-04",
+      "route": "HUD statusUpdate repeats N/P/H with alert red, preserve it",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "N",
+        "P",
+        "H"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename hoveredFrame=2 statusUpdateNormalFrame=3 statusUpdatePressedFrame=4 statusUpdateHoveredFrame=5 (e.g. MiniMenuSkillTree, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "fd486d08f6a1fc589a8ea1b5c24ad966fa90f3e9d9f3e2ccd5c66f339c7facb8",
+        "after": "b6cc4f4bb5693b6acb4f016e2e35f6e191441e516a6af1b84d298bb800ec7464",
+        "size": [
+          72,
+          72
+        ],
+        "alpha": "a5a132b7e1f364176d05a1cab3bb8444b24db4b7fe2175a9cc59b2d65db7c318"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "63a2c5a9c2a5d9a57c69f6cc8b448ac4117203b8dc6513bbe187a142ddcd7449",
+        "after": "dd0b4c18bb5815455b6b396e663e5ed32a179ee5d1bf43b9fdd66df2ce8fa17a",
+        "size": [
+          36,
+          36
+        ],
+        "alpha": "cd9be2cacd1a31ce528ce0eabfbb8859806aa1eee86e96fc1ed381e34c68b4a0"
+      }
+    },
+    "panel/hud_02/sprint": {
+      "family": "CTL-04",
+      "route": "HUD RunButton inactive/active banks",
+      "order": [
+        "N",
+        "P",
+        "H",
+        "S",
+        "SP",
+        "SH"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "hudpanelhd.json filename inactiveNormalFrame=0 inactivePressedFrame=1 inactiveHoveredFrame=2 activeNormalFrame=3 activePressedFrame=4 activeHoveredFrame=5 (e.g. RunButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "637d021a09fd15fe7b879e0480a74057c02976ad3aeb1562e3e03353799219ff",
+        "after": "a09fe54208009b13003c0801d31a30f57099dfbef321b7062fa355339386e249",
+        "size": [
+          40,
+          39
+        ],
+        "alpha": "479fbeccfa052900837ce9c6214f4bcdb1c34c8ba2957c7844cf1c244e1b9f66"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "de2d6c630cbbda3d42dcd8786d8d47fc5c965bc6dfd509f578b083ad3103584b",
+        "after": "cd7aa4c2d852f96f3f9b2c65073614cc388148d4f0d350ec63accec2af45347b",
+        "size": [
+          20,
+          19
+        ],
+        "alpha": "6bbe72ff67d39a3801b160e8e03a4cef208ac8d768ece96ae4f1f573975307d1"
+      }
+    },
+    "controller/hud/sprint": {
+      "family": "CTL-04",
+      "route": "Controller RunButton, identical walk and run pairs, no distinct press imagery",
+      "order": [
+        "N",
+        "N",
+        "S",
+        "S"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/hudpanelhd.json filename (e.g. RunButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "dcf1cbf97cfa8d67f51e557cd1b3782192521c33c57b5859015003a94b329bc4",
+        "after": "1a1ae39fb06852257621c9476b92beb3b6fd7183fda9d138c0f660a15aa8c6e9",
+        "size": [
+          51,
+          50
+        ],
+        "alpha": "3ebd7c6bd7d2450e46f940d260db5a8015f66e97980fb3fc55c30c8f6ad2c632"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "56f4e862433a8bc15d91667a4bae4a124fda303049c3a2abf8c40e4a6cdc6398",
+        "after": "4f11cb4ac6be7f3dd929cf0018637e009411ff831249cef4cf30a6363c4c4166",
+        "size": [
+          25,
+          25
+        ],
+        "alpha": "63cd7f2c8caf701193484bd274abe2d05c1240c23c8367a2373fda24d18c9476"
+      }
+    },
+    "controller/hud/levelupbutton": {
+      "family": "CTL-04",
+      "route": "Controller HUD level up, only two visible cells",
+      "order": [
+        "N",
+        "P"
+      ],
+      "kind": "glyph",
+      "bindings": [
+        "controller/hudpanelhd.json filename disabledFrame=2 (e.g. LevelUpButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "3ad007ca443d46fa0bfb4a4eea8500736f976981a680aa8697f81259c63030db",
+        "after": "b0ea0cc8ba198ecc58ba64ab2c54d13984ff581b4b5bf3cef052b790d01af3a5",
+        "size": [
+          124,
+          121
+        ],
+        "alpha": "06e24ff3fa9fb041c6d901f67bd1394cf49e755fc2c6743b2779150ee0da8bd2"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "a1288f8e28108dbca6c9f58fba7cdf459854ac8fa262932b14025d7b65c30a52",
+        "after": "b722df4a0c1c212fb3d54a1ba2566b0d5746538cb2cb9f49181be07f7c48ec5e",
+        "size": [
+          62,
+          60
+        ],
+        "alpha": "5b3462a72060188e803db1b7b662ad538f19086cb519c5ed3024b98bb9008b72"
+      }
+    },
+    "controller/hoverimages/frontendbuttonmed": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "charactercreatepanelhd.json focusIndicatorFilename (e.g. ToMainMenu, 2 matching widgets)",
+        "characterdifficultymodalhd.json focusIndicatorFilename (e.g. Hell, 3 matching widgets)",
+        "controller/characterselectpanelhd.json focusIndicatorFilename (e.g. CreateCharacter, 1 matching widgets)",
+        "controller/console/mainmenubuttonribbonhd.json focusIndicatorFilename (e.g. QuickPlayButton, 1 matching widgets)",
+        "controller/mainmenubuttonribbonhd.json focusIndicatorFilename (e.g. Cinematics, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "47e11e985766a15513c1f6a59e115368f69607cf02836de4ea4355df513915d1",
+        "after": "aff4d8889bb5396784b143c34a272c31ad1ac17696e85c3e0070c893964f2f33",
+        "size": [
+          512,
+          158
+        ],
+        "alpha": "7048638d83a3cd67f4b637850b9856dcf90523e37d460f9e3534aa26d5b9c850"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "d6b605d95a430bbe1bb90a13df39433ff516821e6243eab0b9671f34112f7b20",
+        "after": "bd048c80d3644540f7090240251989d0541fb93293ae7bc55dacf465b38497a6",
+        "size": [
+          256,
+          79
+        ],
+        "alpha": "3b4fe690a4c3479308f8c2157254abe24da5960af768a545c4c4a05b7fc9de1b"
+      }
+    },
+    "controller/hoverimages/frontendbuttonlarge_hover": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/mainmenupanelhd.json focusIndicatorFilename (e.g. QuickPlayButton, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "0bfcec74ed69b54e839164e7247cdcc24bf06eac161d93f3c022d0fb9f4a350a",
+        "after": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "size": [
+          652,
+          186
+        ],
+        "alpha": "2a649b9cb09b30635cc90d0bd3ddd37ea292ad761a03a4be3c999ca871387554"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "3ea3b69f1685818d4c368324d7390814d1a616ab40294fd103e19003a62f183e",
+        "after": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "size": [
+          326,
+          93
+        ],
+        "alpha": "34c4a2e4530110ae79475137d6d27c01d62b8bef88cb473a48a89abe693a82f2"
+      }
+    },
+    "controller/hoverimages/frontendbuttonlarge": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "charactercreatepanelhd.json focusIndicatorFilename (e.g. ToGame, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "0bfcec74ed69b54e839164e7247cdcc24bf06eac161d93f3c022d0fb9f4a350a",
+        "after": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "size": [
+          652,
+          186
+        ],
+        "alpha": "2a649b9cb09b30635cc90d0bd3ddd37ea292ad761a03a4be3c999ca871387554"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "3ea3b69f1685818d4c368324d7390814d1a616ab40294fd103e19003a62f183e",
+        "after": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "size": [
+          326,
+          93
+        ],
+        "alpha": "34c4a2e4530110ae79475137d6d27c01d62b8bef88cb473a48a89abe693a82f2"
+      }
+    },
+    "controller/hoverimages/characterlistselection_hover": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/characterselectpanelhd.json focusIndicatorFilename (e.g. CharacterTemplate, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "c3820e40b5e2911272cd1759991ac094d80ed2e1ead41255a6cac5953b61f6e3",
+        "after": "8b55c06fd63589107797d2d0f8aa175e681b9385ba88306134b7aa29ccb61106",
+        "size": [
+          653,
+          220
+        ],
+        "alpha": "6e58e3f1d702f5e10283ee9e3961b78615cea6ed12ecd3f670a119dde2643aa7"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "28b37f2a904560c4767b13decff08253d2fb37186bcb18e45cea7f038c4d3e7e",
+        "after": "cb8b7f5f04fd9c0bff00e30a54ae66b9d3278666d2fc43ad4c008b79e2de0aa5",
+        "size": [
+          326,
+          110
+        ],
+        "alpha": "64595e51d1fe62ab28f089a63e04fad1d1fef73f8633f598d9678411fa2d1145"
+      }
+    },
+    "controller/hoverimages/charactertoggle_hover": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "charactercreatepanelhd.json focusIndicatorFilename (e.g. HardcoreCheckbox, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "90a976f8feb4f8afc1d899f41c054ef5b460d1653871d08231ff472a9e50abb9",
+        "after": "fb38d16ea0570d39db8440f8bc8a5bf19bba30b2cbed5c4318325b303c67041e",
+        "size": [
+          151,
+          185
+        ],
+        "alpha": "e240b077d03cefcf143aa593571ce0effd277e66026114eff5cab5fad44ed9f1"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "58793a64e50d885777a42bb01a38cbe2cc088e880b3499da70661ab979657832",
+        "after": "a32b93b14810b68adf8595d3ea0ed005dfc597e334f13e8c3628656d5a8a32af",
+        "size": [
+          75,
+          92
+        ],
+        "alpha": "2bde1f4c40815d41bc1c79271ba5dce15874c4980e4a256c389405b34035b071"
+      }
+    },
+    "controller/hoverimages/cinematics_hover": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/cinematicsmodalhd.json focusIndicatorFilename (e.g. Option0, 7 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "d4fa0cb8edd1a8c54d4b67e3143318af6cb545cc6d2a776fb0ca075001a6b561",
+        "after": "63a56bd22f07e63f5972a9e01d821586de9725e707ca884c560e16fc66a3c1a4",
+        "size": [
+          897,
+          178
+        ],
+        "alpha": "15010250879f19755e313a835a5e5f313bd005680d9704b3220dd9687351963a"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "261c48b936dc707b605e85fa2708ae59638e38e178236223bea02a555f5d1777",
+        "after": "fc44e87eea751ad5eb5e0d2630fe5b43ba57a0ed545d7b96c53907ac60555f7b",
+        "size": [
+          448,
+          89
+        ],
+        "alpha": "2adc4196f95471b9e4c98a9d63ac53ab1f1b2796d34895d2c1fd8b2e5158399d"
+      }
+    },
+    "controller/hoverimages/onlinegameplay_hover": {
+      "family": "FE-01 FE-03 FE-04 FE-05 FE-10 FE-11",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/mainmenupanelhd.json focusIndicatorFilename (e.g. OnlinePlaySettingsButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "de9fb2e1086c597dd6db7b077d4832c7379aed1a21a3da95c5bd8587edf093db",
+        "after": "44e4e2bd28140909686fc258d25679185ca63ca90ca24aab38b74fb9aef3315d",
+        "size": [
+          120,
+          116
+        ],
+        "alpha": "8f422baa43b9acc224a8ada4acb1b13c0f5ac8f14b30ed7aac32b3509e7d0aad"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "4e6c7b04bc112c4b9aec96193c8454e9d67be74635301ea7ca160051e973cadb",
+        "after": "e5928cfe8c329da769dc0f54b56f8d1448fd8a916845e34ce76031845dbbe91f",
+        "size": [
+          60,
+          58
+        ],
+        "alpha": "b45c7485364450db63bc872dd227127b7c4d554411ecca7a5f26ca6e0d21f281"
+      }
+    },
+    "controller/hoverimages/modalbutton_hover": {
+      "family": "FE-06 FE-07 IG-01",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "confirmationmodalhd.json focusIndicatorFilename (e.g. Confirm, 2 matching widgets)",
+        "controller/confirmationmodalhd.json focusIndicatorFilename (e.g. ConfirmLegend, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "228282cc7865e481f5055af7e5c6f8d1d124890c1f7daa4353fe32a281184374",
+        "after": "2aa0709e55a4d248ec2953c72ee05265940d72896a95441e26e1b6bb37cb82ca",
+        "size": [
+          574,
+          144
+        ],
+        "alpha": "61dac4b12956fcede09a93b5d9f87e005381d58edebda2860194354d6da666a9"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "d3c2d5c6e4f1507b49055a523caa9a7e78a046fbea2a3479eabe6873d9e4f4e4",
+        "after": "317e46607fffd20445a13c1d352acf6ade0d7f26e9e8aad3ec86879a3cd7d60e",
+        "size": [
+          287,
+          72
+        ],
+        "alpha": "1c8dcb1e71a00e1ef75c6d9cc0267ab58f6644d26564556ecd92fb731a6902f6"
+      }
+    },
+    "controller/hoverimages/escapeoptionsbutton_hover": {
+      "family": "FE-06 FE-07 IG-01",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/pauselayouthd.json focusIndicatorFilename (e.g. Exit, 6 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "e15b9e0cb7736c3e96736560a00fb368fe9694f9cfbf8e33453658dbc956124a",
+        "after": "4579d571065e8a0a421d807e8868657f57b6ccebec546b7418d83bbda828dc3d",
+        "size": [
+          696,
+          156
+        ],
+        "alpha": "f02ec919d3dcdca44e8b2376623e913184bdf1c744312ebdba8a22367c64f103"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "9e887d6d4309d853d86f48c0b299b2d3d840daabb58710d0a244ef87fb4cab7e",
+        "after": "472d29c627d6485c49207794f6518c572553b9a1cc6f7e1aa81d8f1d96b42a46",
+        "size": [
+          348,
+          78
+        ],
+        "alpha": "d2d56872d31d5c89dd1edeb7428f8a977f346532beddb032328953a127565131"
+      }
+    },
+    "controller/hoverimages/carousel_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "_profilehd.json filename (e.g. OptionsCarouselFocusIndicatorFilename, 1 matching widgets)",
+        "colorblindcalibrationpanelhd.json focusIndicatorFilename (e.g. ColorBlindMode, 1 matching widgets)",
+        "gameplayoptionspanelhd.json focusIndicatorFilename (e.g. AutomapAutoOpen, 8 matching widgets)",
+        "soundoptionspanelhd.json focusIndicatorFilename (e.g. AdvancedAudioPreset, 4 matching widgets)",
+        "videooptionspanelhd.json focusIndicatorFilename (e.g. AmbientOcclusionQuality, 14 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "5b34dafe028a020e648a68a2748928dc6150dfcefdc03f6a517a388c7ca43ef1",
+        "after": "96aa9fb8fede2073883fae84d7381ba7402893af4a5cadba5d097dec0e4e008f",
+        "size": [
+          630,
+          86
+        ],
+        "alpha": "143b55cf0507ac2ea8398103a9394d889ca3993d2825bd41f32675ac5a0a29af"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c88737066cce0c5f94a3c99759ffc46a1eeee36da7d5d013f9be510fd535a2b7",
+        "after": "2e975f7103dc131dd219b8994c3c388fc04d538e966f83f96e2de739c9aeb80d",
+        "size": [
+          315,
+          43
+        ],
+        "alpha": "d38ea15e199b92cb934a5288b4c4d7a3f2f477a76a7aa968948ca9009251f729"
+      }
+    },
+    "controller/hoverimages/checkbox_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "_profilehd.json filename (e.g. OptionsToggleFocusIndicatorFilename, 1 matching widgets)",
+        "aa-settings-host/lootfilterhd.json focusIndicatorFilename (e.g. pyre-lootfilter/pyre-lootfilter_alt_pickup_override:off, 6 matching widgets)",
+        "chroniclerewardspanelhd.json focusIndicatorFilename (e.g. ToggleSkillCheck, 1 matching widgets)",
+        "colorblindcalibrationpanelhd.json focusIndicatorFilename (e.g. TextToSpeechToggle, 1 matching widgets)",
+        "controller/cinematicsmodalhd.json focusIndicatorFilename (e.g. LegacyCheckbox, 1 matching widgets)",
+        "controller/partypanelhd.json focusIndicatorFilename (e.g. ShowHidePasswordButton, 1 matching widgets)",
+        "gameplayoptionspanelhd.json focusIndicatorFilename (e.g. AllowChat, 33 matching widgets)",
+        "soundoptionspanelhd.json focusIndicatorFilename (e.g. ControllerFeedback, 3 matching widgets)",
+        "videooptionspanelhd.json focusIndicatorFilename (e.g. BlendedShadows, 5 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "341fed8b401a3ef96cc024db9472626c1843cc271a813e787517716740dbaa89",
+        "after": "dd9068e034446cf5df240699581332a57d127d083bd48ec6b517d255aa40b5bf",
+        "size": [
+          96,
+          96
+        ],
+        "alpha": "7ffb2541e38030945fc1cb477a23c60ed597162f80af878946743178c8658378"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c83df63e8bea97ae9249a68bbfee05cbd7930a0d1ef26946d1f2dcae446a66c6",
+        "after": "a54e131d3529a611507c9797540f8590231d40a3f13662f3ef35964c9e6316e3",
+        "size": [
+          48,
+          48
+        ],
+        "alpha": "c58f513b8a63e9707c25a37da07ed8ec9b7b3067ad1893c2dfd1c75bab3ed1ed"
+      }
+    },
+    "controller/hoverimages/dropdown_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "_profilehd.json filename (e.g. OptionsDropDownFocusIndicatorFilename, 1 matching widgets)",
+        "aa-settings-host/lootfilterhd.json focusIndicatorFilename (e.g. pyre-lootfilter:pyre-lootfilter_selected_filter, 1 matching widgets)",
+        "gameplayoptionspanelhd.json focusIndicatorFilename (e.g. controller-qol-updates:aim_ground_reticle_color, 2 matching widgets)",
+        "videooptionspanelhd.json focusIndicatorFilename (e.g. DLSS, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "d834c857dd7b78d1384a0599e841da3e7209b0a45e55117903f3352e6b53d2c0",
+        "after": "4cc4b981bb3449892d5aa1e19031ebfca4e2513e3f69323ebebdadded7322e17",
+        "size": [
+          668,
+          102
+        ],
+        "alpha": "8715ef825e4ba0cb4d993ae3f3b81cda969c595fd18dd513b7eb11c49c836cfa"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "ed77cd5d1c9cb97b466479141e8fb7ad711f0f241b9cc0f38f57ab5b4bc6acdd",
+        "after": "d1f8c5acba459b600fddb8fde0fa3320e76cb91ad7a1f3bbed1649a43e926fe1",
+        "size": [
+          334,
+          51
+        ],
+        "alpha": "19c4f9c51f3309c639a8802ac62fd76c87eb2c9eb1c429ae59b3041db18295af"
+      }
+    },
+    "controller/hoverimages/numericinput_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "_profilehd.json filename (e.g. OptionsNumInputFocusIndicatorFilename, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "1d633ca4d60e02056112a39741bc1223277d0d231a73cb720e457d97c1cc1b6c",
+        "after": "ed3c7dc3d0f12db4c11f2b992482466c59192295a956ac078fa2d77b97a4cd56",
+        "size": [
+          190,
+          90
+        ],
+        "alpha": "e9e1e8c58b7518ed3b23c4384e6b9a597a4ddf726776682a3e1789c75f801333"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "31818e9bec8509f1b45546a268e927161dd2b9b69b0c5bd63da249d60b86e03d",
+        "after": "ea85f3953d24a7c6df2dea34b1cf7064af31cb8040a21275446728127efb75c8",
+        "size": [
+          95,
+          45
+        ],
+        "alpha": "9636a0f8adbd81f7dbac6e7dafa20adf60dd85965265a79e6a4e1ae209d4bbd4"
+      }
+    },
+    "controller/hoverimages/slider_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "_profilehd.json filename (e.g. OptionsSliderFocusIndicatorFilename, 1 matching widgets)",
+        "colorblindcalibrationpanelhd.json focusIndicatorFilename (e.g. ColorBlindStrength, 1 matching widgets)",
+        "gameplayoptionspanelhd.json focusIndicatorFilename (e.g. AutomapFadeAllOpacity, 3 matching widgets)",
+        "soundoptionspanelhd.json focusIndicatorFilename (e.g. AdvancedAmbient, 12 matching widgets)",
+        "videooptionspanelhd.json focusIndicatorFilename (e.g. Contrast, 5 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "80f0edd34f200c3545ba72919ccc187c24201838eb2a0b4bda2154bf8683450f",
+        "after": "7083f2e2cb2a7d9096b0534ac3953eec4ccf440c04251f94540d15ff301ebb0c",
+        "size": [
+          654,
+          92
+        ],
+        "alpha": "3215f6ab191d647308ccc03f5ee99579e698208b73c25fe0fbc2f86f437798e4"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "33a2e9b664420b29a4c3c969c97a4db9ef66141b2d3728826efbd23dbce94f50",
+        "after": "b6c7365beed29af34585639fcbef6ba5c92a9568acd0a88c36a33691361d85eb",
+        "size": [
+          327,
+          46
+        ],
+        "alpha": "82225fe77455c0c42a89f541613670bf553ae059f50e0de022ecaf50875ed6a4"
+      }
+    },
+    "controller/hoverimages/createtextinputl_hover": {
+      "family": "FE-08 IG-02 CTL-02 CTL-03",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "charactercreatepanelhd.json focusIndicatorFilename (e.g. InputText, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "f63f64605d7dce03e49f3ad582e2e9177c6c998b97079b4179998cb6b5134ca5",
+        "after": "7dc15f7ede888ae27199b18e81976b644b993b1dee84f197387989368c1d96bf",
+        "size": [
+          780,
+          124
+        ],
+        "alpha": "03ccf267aae6e04106086dbba80db98289bc48eb78d230065f13fa016c6a9f2b"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "63cf64b8b77ec6f9fb06ff8f4108431b6566ee8b92f3c604975a126952404211",
+        "after": "fd0570dff201a9b37c916f41988515707f4140d0054e2892e2cbe3992c6bcc83",
+        "size": [
+          390,
+          62
+        ],
+        "alpha": "d878637f4d3d8c4ad596ca1e25ca45138413c8bc2d16e535750485d4e93d4c26"
+      }
+    },
+    "controller/hoverimages/levelupbutton_hover": {
+      "family": "PN-01 PN-03 PN-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/characterstatspanelhd.json focusIndicatorFilename (e.g. DexPointButton, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "437e63e9860c30939549c62b465b1c4a55677fadb0b6f9d03f79ef853d5974f5",
+        "after": "18e41f9cfae1ef59a0858b06e1de80f0fd49e5b8cf0d1670ba663f38f411082a",
+        "size": [
+          139,
+          136
+        ],
+        "alpha": "597aa19178d24a44aa85c53cdc45c83dd52f072ce88b8f99b94d758d6d26ba1f"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "dd63604fec75c93eb7d9df997af41124ab955b321235cf447ba44d994ff3054b",
+        "after": "24ea1155c5d0b694a40fefb1d29c56e01df9ed624aa80d81c29e404ebf9302f9",
+        "size": [
+          69,
+          68
+        ],
+        "alpha": "122586922acde99df76cb3f64eb27a9bda8d7741c8821dd2b4e1b91124d90014"
+      }
+    },
+    "controller/hoverimages/questtab_hover": {
+      "family": "PN-01 PN-03 PN-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/questlogpanelexpansionhd.json focusIndicatorFilename (e.g. Tabs, 1 matching widgets)",
+        "controller/skillstreepanelhd.json focusIndicatorFilename (e.g. Tab0, 4 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "af54c197da1294da382e510c4df849e3e602b05ec3c406ab275f04e2f2795652",
+        "after": "42f270997b3c70d95ffdeb9874efa392b45136dcbb59026d668848899f808506",
+        "size": [
+          350,
+          148
+        ],
+        "alpha": "b37185640e157589871655007be3e4bdc96e789a16d050d74b15073d0e12c58c"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "e3db2527da4d2d87ac0abd1a612ef5873db79ac4ea896c5a85c57f0b59e5b971",
+        "after": "9e11cd9d3ffa8d17a50f7bf6510c05c9dcf60a6c22b46a6cb123fd1f83888953",
+        "size": [
+          175,
+          74
+        ],
+        "alpha": "11a962bdc3bd27c27d9a6ef05fbb3057a6c54cc10f6b060994143c1a8f97c983"
+      }
+    },
+    "controller/hoverimages/classicquesttab_hover": {
+      "family": "PN-01 PN-03 PN-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/questlogpaneloriginalhd.json focusIndicatorFilename (e.g. Tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "aa0ae5640ec21d3d437509f286bc7732fcafaeace5739ee13789f4d3192a6608",
+        "after": "ed31f099d235920586ff55c6fa4fd863786520a1d288701fd31cac527c7f84b9",
+        "size": [
+          419,
+          138
+        ],
+        "alpha": "b2b3c82b02c0daae3de32946d0cf858e01b97a7b85492bcedf87d962f46e63b3"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "72f3d50d398d56873527cbe053cd02ae639f60a28a3f2bf5b36bdd9ba8da3497",
+        "after": "904571ff8bda0247911fd628557e5f35c8db6b5eac0efa782d47f38b5028b0a2",
+        "size": [
+          209,
+          69
+        ],
+        "alpha": "d1abf960766f9656747ac955c6b7f6ffbb7a275238972d171fcb998bd823d643"
+      }
+    },
+    "controller/hoverimages/goldbutton_hover": {
+      "family": "IT-01 IT-04 IT-05",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/playerinventoryoriginallayouthd.json focusIndicatorFilename (e.g. gold_button, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "1e19ac9a59ab079908b456abc53c38eedcfa45be9ed9bd0deacf4acea25cc536",
+        "after": "b3a122d61d89f0f377d396e17d052ade2e8fb1c0ccdc4fa53c50f623f19d14a5",
+        "size": [
+          342,
+          87
+        ],
+        "alpha": "7dfcc90b0e858410106b19f7ff5d2342ac61dd7437e53a73184623e76b1a78fb"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "726a4c0401cd0d777ed389f9c026de807d10845fd7da1b40e0f66397de9aeb41",
+        "after": "5e5c3a8877b053faaef5962656dcd262c6ace0dfcaa8d85b915a03beabfcf521",
+        "size": [
+          171,
+          43
+        ],
+        "alpha": "7d89bdb0a1fd7b9b3412ff00091197d71419fe5afe85d49f98c425cc8778c20f"
+      }
+    },
+    "controller/hoverimages/transmute_hover": {
+      "family": "IT-01 IT-04 IT-05",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/core-maps/SacrificeAltarhd.json focusIndicatorFilename (e.g. confirm, 1 matching widgets)",
+        "controller/horadriccubelayouthd.json focusIndicatorFilename (e.g. convert, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "f9da95a7f97dd2b0b074554bc1b9832df150ab84ac9c1bf7fee7f3187fe3c165",
+        "after": "db3f346798f7232039ca64f3dad5a29f1567bfb79eb13a6aa0668d18cfce413f",
+        "size": [
+          152,
+          151
+        ],
+        "alpha": "c71e9008b875dd4a90731bfe06d943a2e2934af74df6bb956dd35f126d8b99f5"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "9e17bb4d22922695ea34200e82d7b397a1e7f494f23909558c64a5738d2c6965",
+        "after": "7099709067dd5631b0abb67c3bfb06bd112e0b251a939e1324a276f6eae5bac3",
+        "size": [
+          76,
+          75
+        ],
+        "alpha": "fb343230595d8698a55f4539e63997edf2b10138b0b5ac5784783ea77ee7cbec"
+      }
+    },
+    "controller/hoverimages/stashtab_hover": {
+      "family": "IT-01 IT-04 IT-05",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/vendorpanellayouthd.json focusIndicatorFilename (e.g. tabs, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "5b1561d87df45a699f44b26f89258be8a1966be8f6932de5c2c1a1a675783b0b",
+        "after": "6273aa8ed0ae85724c1987623c8f9e5bf8d31ef91bb161396b8732abe7939e29",
+        "size": [
+          293,
+          134
+        ],
+        "alpha": "c9591d8df8ba21fcb902037b6574bed4a2ebb0c4bd5ac360352f0748e6900011"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "18777108ae4cd83d1942d7302801e11a05db07f2e10cba962bc108a8f848ddbf",
+        "after": "4c8b1e914f4323f474884708dd3ce89536cfd61b29586bf8b4b4842cc3a560cb",
+        "size": [
+          146,
+          67
+        ],
+        "alpha": "adf885f0c288fc78511c13cf790c51388cf23e74d762db59232bca22e5aff8fe"
+      }
+    },
+    "controller/hoverimages/accepttrade_hover": {
+      "family": "IT-01 IT-04 IT-05",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/tradelayouthd.json focusIndicatorFilename (e.g. ready_them, 2 matching widgets)",
+        "tradelayouthd.json focusIndicatorFilename (e.g. ready_them, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "2c35a9f17a78d575fce9b84b175ad10daacbb0ccd87122c75a734ed9ad10e53e",
+        "after": "db52daa284d1bc1813cd8a2ac51e04a71590180e5074a6815300ed3291aaf4e9",
+        "size": [
+          95,
+          94
+        ],
+        "alpha": "54811728600d66ad47362bb0f8b80f97449190494dbd00bd79044010e53e6a3e"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "649c939ad43e0a86fcba661dbbd5641e594c21bb56c41ffaa6762df669a986c3",
+        "after": "fe43c9f85e688ea4e11950c9ccf4f21f416cb538b8505b0767a3609d2a71bd15",
+        "size": [
+          47,
+          47
+        ],
+        "alpha": "1e19a81a9a9164e905d4559acdc59757b66b21a873a6bb3f73da8bef26387b66"
+      }
+    },
+    "controller/hoverimages/waypointitem_hover": {
+      "family": "NAV-01",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/waypointspaneloriginalhd.json focusIndicatorFilename (e.g. UnselectableButtonTemplate, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "4d27bc840a5c0c3157f6cec6abdf0a99ece6a553350abc9300e7eefecabfa2be",
+        "after": "fb1ee510a6edfd1f9cce3f27a184df263af8ce4019236c079b57703df42c3462",
+        "size": [
+          1773,
+          175
+        ],
+        "alpha": "07e42579f4a7147f0830676d5cb6a31466e8bab7fc5fd8334e771e22bf4a796c"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "c19f1768d260579c520acaf10fa85d297250b6f91d8d96620f6e563059c34435",
+        "after": "cd966c9a2b6609e15337610b0edc9a7d72151f598c59b8b5f02ae24fe3c8a440",
+        "size": [
+          886,
+          87
+        ],
+        "alpha": "a1496e393468ecf8ad8fed27d7a1f36df7f62ff753fa8a6cb3f7e720a5bd2bb9"
+      }
+    },
+    "controller/hoverimages/chatdropdown_hover": {
+      "family": "CTL-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "chatpanelhd.json focusIndicatorFilename (e.g. ChannelDropDownButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "96e07ed460b5252fb1eae79373a85abdf1b19cd6333ede5f368ccee92a1bd494",
+        "after": "92154190c589f4ce533feef9ca2d7262540f772915b444cead03eae0c5966c5d",
+        "size": [
+          81,
+          79
+        ],
+        "alpha": "85c03e3e61f842fb8ef73f5d98dbd0e27cb4eb3354af8330df23cd3d7f8fedb5"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "1c7785523b2b63fcdc13b0db472ce251d0752a93cd4ca23511ab5b52deb6da36",
+        "after": "c3ec0fa33b27fcfd20b063a5c8e177a51923077cb1b56a91abff11916a840477",
+        "size": [
+          40,
+          39
+        ],
+        "alpha": "e4ef91cea10597ccd76e4cf60c4d91e13186cc78919785de9ecc2d2b2f57d501"
+      }
+    },
+    "controller/hoverimages/partybutton_hover": {
+      "family": "CTL-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/partypanelhd.json focusIndicatorFilename (e.g. HostileButton, 3 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "fdfd4a342be68575db599ebf6df28dd7b7f708396c3a6fa4a4cc3f00f042716a",
+        "after": "26a776c770fa06a73b366af5e389f2882685def4bf21143eb3110f8f1af8fbef",
+        "size": [
+          94,
+          94
+        ],
+        "alpha": "f5723cb0e5d161fd5e63db1efc77e97d93e87ce019e2be50bb46039150a4c6a1"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "a52f98c800b1f3e6255802dadcfeff6cd554ffad469dca38ec90457c0b017f95",
+        "after": "2d322bd242c8fddf502c7ec1f8495a5512a0ec37dac236892ed464e05a90615f",
+        "size": [
+          47,
+          47
+        ],
+        "alpha": "688a36341a48db6e23810524d2896dd64771da0fcd12c0dcbf4fafbf6cc8de08"
+      }
+    },
+    "controller/hoverimages/invite_hover": {
+      "family": "CTL-04",
+      "route": "Controller focusIndicatorFilename or inherited focus profile",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "controller/partypanelhd.json focusIndicatorFilename (e.g. InviteButton, 1 matching widgets)"
+      ],
+      "hd": {
+        "source": "stock",
+        "before": "ac5887c591da778c444332a1966123b9d6abfdd43441b05e61e1ba370cdd2207",
+        "after": "b6d718ac2a152bba31d816accf9032f972399ff942a9c7ab4d57437e65aa3c8b",
+        "size": [
+          315,
+          115
+        ],
+        "alpha": "511de017f06dbf918ec682c58eb6b23222c7fa4c82915846cda35d56540af871"
+      },
+      "lowend": {
+        "source": "stock",
+        "before": "0cdeb6da272fec756b4ef59c57ceaf21b51dd09494eeee12de2f3ee347bb645e",
+        "after": "5aa6bf1c1862d852157560a392877306cdc6faa93614985249871a1e2f6cd899",
+        "size": [
+          157,
+          57
+        ],
+        "alpha": "c489a56f8c3372f718bf08a8878fc32299f8d5d67edd9fb83abf6814cfdec009"
+      }
+    },
+    "panel/pd2rx/lightning/settings/smallfocus": {
+      "family": "FE-08 IG-02",
+      "route": "Small action controller focus",
+      "order": [
+        "F"
+      ],
+      "kind": "focus",
+      "bindings": [
+        "gameplayoptionspanelhd.json focusIndicatorFilename (e.g. ColorBlindCalibration, 1 matching widgets)",
+        "videooptionspanelhd.json focusIndicatorFilename (e.g. GammaCalibration, 2 matching widgets)"
+      ],
+      "hd": {
+        "source": "Pass 2",
+        "before": "6bd60f6bde60f0c1c3273a8026fd24ced134d78496cc66a141a81078cae95e89",
+        "after": "d578867e52f2b5f8f57a14dd0eb0e2e28576a2e1f4d98e0fea6a36c4337af2e9",
+        "size": [
+          404,
+          128
+        ],
+        "alpha": "260876fdf8ce2e941b6aa969a02079cc7ccb62c3b58a10a31086f10493528ade"
+      },
+      "lowend": {
+        "source": "Pass 2",
+        "before": "27e4ddeaa4a9529e456266038e9313d7d2b2d5d86f7a763c1007a0f59de7ae97",
+        "after": "345a4d85f455aab9b7a6c3e87cd4b4908877e600c19dcdc984fba2e3ad64620e",
+        "size": [
+          202,
+          64
+        ],
+        "alpha": "44dd9ae3ecd00d658036add4a5ae033c2fd3d8d81168fff4dd638b5d028cc109"
+      }
+    }
+  },
+  "scope": [
+    "Offline art and binding evidence only. No live focus, action or pressed timing qualification.",
+    "No buttons on FE-02 itself. PN-04 supplies the donor. IT-03 and related Stash/Thin, weapon swap and waypoint row controls are built separately.",
+    "No generic remap for shared pressed/disabled frames, passive thumbs, invisible QuickPlay art, quest status sheets, HUD indicators or map hit proxies.",
+    "Native controller HUD levelup has two cells despite disabledFrame 2. No invented cell. Panel/BuySellBtn was absent in the stock data extraction.",
+    "GameVersionInfoButton explicitly shares frame 0 for press and rest. Other icon frames lack an established route. The source is unchanged.",
+    "Validation of loader-created widgets, runtime-selected aliases and semantic overlays still requires gameplay."
+  ]
+}

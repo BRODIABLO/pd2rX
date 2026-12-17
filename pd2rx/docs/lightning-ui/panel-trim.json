@@ -1,0 +1,26 @@
+{
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_character_background.lowend.sprite": {
+    "after": "bf61b070860c420baa6d86629fa7404c6af14802ea0ee4609e509224d2433a89",
+    "before": "3fe8a896fe3fe70196d84c3f0175128d6faf09822013c61218b95a87fb4aae56"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_character_background.sprite": {
+    "after": "90c373701b81045b1a34f06e98b5ed41ccd83f103b066486d583b84f222a0323",
+    "before": "d1f26e0f7062b72405bd77cfac577713227ad478ca346d38152cf673be1944f5"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.lowend.sprite": {
+    "after": "81b7052d449646f82184e78d650a1b2ab0acc4a282c4c20ba73beabd576966f0",
+    "before": "0c60c807b0f6b1a78e6a98e4d13b3227a8554787bdba7122358ca128f1669cfc"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.sprite": {
+    "after": "a5ace1d5e642b7ed40499aeef07a041040a27784f0dbffcb561a1a02396489ab",
+    "before": "e1ea6dcc994604fabf9069e45433d757ce3448126bd805c030a060d2e290645c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.lowend.sprite": {
+    "after": "75085eebbcc09493a1323ba2f29991826c4935b2e7e1db93864780bcd91ac95a",
+    "before": "70a53a08092aba55c3933f446f6095f5022f88382343f13d67dde1a4d956b8f6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.sprite": {
+    "after": "5ea9c5427a98bfdd636a46e71dfbaf72ab194b756d0e9b0546f911ba1e99a082",
+    "before": "4bc81ec57377fb23cfdddb9596246f1e9ebc5d8ba4355b7a10aee4afd6f37ff0"
+  }
+}

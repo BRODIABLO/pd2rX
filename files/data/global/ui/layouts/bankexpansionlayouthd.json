@@ -975,7 +975,7 @@
 				{
 					"type": "ImageWidget", "name": "horadriccube_cover",
 					"fields": {
-						"rect": { "x": 383, "y": 786 },
+						"rect": { "x": 382, "y": 784 },
 						"filename": "PANEL\\Stash\\AdditionalStash\\HoradricCubeCover"
 					}
 				},

@@ -1,0 +1,1753 @@
+{
+  "runtime_tested": false,
+  "source": "Frozen Pass 3. Donor paths below are relative to LIGHTNING_R6/audit/donors.",
+  "donors": {
+    "quest/source/compendium-narrative-frame-donor.png": "7a11aee9e9e045fb871f533d5dfdbe13174d3077031725425abb44cdf5cd0ba0",
+    "quest/source/compendium-fine-divider-donor.png": "448c569d90a14f4547d1dce04f996c13f7bb52d804fce5dd409e6554d114ef70",
+    "warlock-chaos/donors/warlock-chaos-underlay-original.png": "e4df554c72ce4b891e94afb4f10a3473065ac911e0f9889a9ba7ad2700e23f6e",
+    "warlock-chaos/donors/warlock-chaos-underlay-normalized.png": "aa9061f3587dc07bba36308798e52c137d7141fab52c15b378064fafce010cad",
+    "warlock-chaos/donors/warlock-chaos-engraving-mask.png": "14ad86194e1b5afe150cffa2ec600eb78a82329d63e2c37c1d52ae3bb11f6187"
+  },
+  "skills": {
+    "branches": 96,
+    "general": 2,
+    "frames": "0, 1, 2 select the corresponding visible tabs. General uses its own sheet.",
+    "band_height_hd": {
+      "desktop": 270,
+      "controller": 130,
+      "general": 126
+    },
+    "chaos": "Page 3, frame 0. The previous cut at donor x512 dropped the curl. Register donor (256,768)..(1024,1536) at 376/512, keeping the 19px right and 17px lower insets. Add just the missing left 188px (94 lowend), using the existing calibrated mask. No previously visible graph or corner pixels overlap."
+  },
+  "quests": {
+    "registration": "Boxes below are half-open. Frame coordinates are local to the background. Live text remains in parent coordinates. The inherited background begins at (18,0).",
+    "desktop": {
+      "frame": [
+        175,
+        801,
+        948,
+        1368
+      ],
+      "divider_center_y": 922,
+      "body": [
+        220,
+        1012,
+        940,
+        1352
+      ],
+      "act_iv_cover_local": [
+        64,
+        496,
+        1069,
+        804
+      ]
+    },
+    "controller": {
+      "frame": [
+        149,
+        826,
+        1649,
+        1386
+      ],
+      "divider_center_y": 964,
+      "title": [
+        175,
+        850,
+        1617,
+        937
+      ],
+      "old_body": [
+        180,
+        1020,
+        1622,
+        1398
+      ],
+      "body": [
+        180,
+        992,
+        1622,
+        1370
+      ],
+      "fit": "The old body extended four pixels into the outer rail. Move its origin up 28px only. Preserve all 1442 x 378 pixels, leave 16px below it and a 55px title-to-body gap for the divider."
+    },
+    "restoration": "Inset 40px corners, alpha .82, centered unscaled divider at .56. Act IV desktop cover re-sampled from corrected top rail. No change to live labels, state routing, quest icons or dialogue."
+  },
+  "waypoints": {
+    "native_layout_witnesses_sha256": {
+      "waypointspaneloriginalhd.json": "35563fd6f034a8ab0fe1fba6b598c81d4b0db6198f770a829123e26a51872c49",
+      "waypointspanelexpansionhd.json": "de64be9b8f89936c9107cb6df7e051cf1aaf6958a21b908f9a1af3ca4887ef59",
+      "controller/waypointspaneloriginalhd.json": "bf2bd905097423c661b0f1288428e2f5692c52c0c6c0855a9c36b4e982287195",
+      "controller/waypointspanelexpansionhd.json": "1a85afa1d1fb87551b178b141d7892b1c5fb1ab749c026984eb300f94a87e293"
+    },
+    "routing": "Native Waypoints:SelectTab and Waypoints:SelectWaypoint. Four or five Acts. Current, selectable and locked are separate aliases. Preserve all functional symbols, their halos, terror zones, focus geometry and divider pixels.",
+    "row_order": "First two selectable frames use native [0,1]. The existing third desktop cell retains its darker press appearance. Runtime reachability untested."
+  },
+  "proof": "Offline composites only. Labels and sample line breaks are illustrative. No availability or runtime interaction was tested.",
+  "preserved": {
+    "files/data/global/ui/layouts/controller/questlogpanelexpansionhd.json": "163cd753504ea03a49633bd1087f7c86e0ab1db054b7f8ccc8b3c358d4c64078",
+    "files/data/global/ui/layouts/controller/skillstreepanelhd.json": "47c776bfd7eb5cdc79cccb2de767d5df53a65edead018ece7d45f8f4951941e5",
+    "files/data/global/ui/layouts/questlogpanelexpansionhd.json": "9e0a7601500fc231d8108877c51f0a08e3e269ded606a936f8138816e82a16e9",
+    "files/data/global/ui/layouts/questlogpaneloriginalhd.json": "b374ffcbeb6cc232d31c9637d68c47455eeb9fdd5a36d1230f63746b35a78709",
+    "files/data/global/ui/layouts/skillstreepanelhd.json": "917109d7c6a4c4afdea6296956faf63584ae67e1da2124a0a0af2c380ca50466",
+    "files/data/hd/global/ui/controller/panel/spells/v2/centerpanelbg_skilltrees.lowend.sprite": "4b66e502c4854e52fc1730bdaf417ee1ac42cd831f9fed652f5d42605b7ef7b3",
+    "files/data/hd/global/ui/controller/panel/spells/v2/centerpanelbg_skilltrees.sprite": "2dd9a130e2ef528989b806df8ea7327a2c3b008d708b28b12fe1f9306f2c2282",
+    "files/data/hd/global/ui/controller/panel/spells/v2/skillfooter.lowend.sprite": "ecc8656fbac69a6d5871817dad637dcf0b10b5e1b2c3c6782e482ed5ecc77028",
+    "files/data/hd/global/ui/controller/panel/spells/v2/skillfooter.sprite": "0ff441ff3cf05f8927340732c8ed441886e2c94d2ea22f0146ad5fd72fe800ab",
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointsbg.lowend.sprite": "6b3b337ed4d3fa635fe351a3b2e2da2b5302eac1ea7166cb44de51bfed5fecf4",
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointsbg.sprite": "8208ccdbebb913394d123c4415f1109a7ebe46a9b7f0df2b7b0e46ecc6ed05ba",
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlog_panelcover.lowend.sprite": "3149a4d7703e79ca6d2b2cb7f773155169090276f7af3023db84dbddcc0a37ad",
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlog_panelcover.sprite": "73b1a79b373af5455377a330cf72c9850b6db21dd59ec9527ead89e84d44e62f",
+    "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.lowend.sprite": "70a53a08092aba55c3933f446f6095f5022f88382343f13d67dde1a4d956b8f6",
+    "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.sprite": "4bc81ec57377fb23cfdddb9596246f1e9ebc5d8ba4355b7a10aee4afd6f37ff0",
+    "files/data/hd/global/ui/panel/waypoints/waypoints_base.lowend.sprite": "96e57ff86c9ad3016755881cd1a9c174187a06f64450622fe77281ea8c67a6ca",
+    "files/data/hd/global/ui/panel/waypoints/waypoints_base.sprite": "c062ab1e2645cfdf3764bad69eb187be2ba1f468fdbf42310a49e6f530fc6e67",
+    "files/data/hd/global/ui/panel/waypoints/waypoints_overlay.lowend.sprite": "45d664270061e4df1f9add996fdc5ecf61969e1ba291275cfe452bf008643d06",
+    "files/data/hd/global/ui/panel/waypoints/waypoints_overlay.sprite": "670936be966e9646eda2ef18aa73084739f9aaff7c7cf7a7dc3844cbb1c148b7",
+    "files/data/hd/global/ui/spells/amazon/amskillicon.lowend.sprite": "f31d4640978f812e5ba282e1b39472668fe5c33f55eb3edebb0c2ab3aa07bd61",
+    "files/data/hd/global/ui/spells/amazon/amskillicon.sprite": "4ede60a96eeb6de2ce5c5125480801c196563e470dda6968f9b6ad400d5d01f5",
+    "files/data/hd/global/ui/spells/assassin/asskillicon.lowend.sprite": "479f781f089cecf46ffce2f4a8438430c7c2744dd7be69df978248bf9dd2f004",
+    "files/data/hd/global/ui/spells/assassin/asskillicon.sprite": "e417a3b19f1658705279c6c286ae2e39f3dfa3f4d380faa87334de9831c8aca4",
+    "files/data/hd/global/ui/spells/barbarian/baskillicon.lowend.sprite": "ff12e0a5c008fb7a8a50ae4a043509f9ea38dcebf84a99a397ce094363a224fe",
+    "files/data/hd/global/ui/spells/barbarian/baskillicon.sprite": "715322d9886e287f63e94a9097965cda6504086adb9f6593500e1765421052c7",
+    "files/data/hd/global/ui/spells/druid/drskillicon.lowend.sprite": "74a3ced629efabc913c39a0947eb8157191b5888bf70e8d7aff5e71aa7a39968",
+    "files/data/hd/global/ui/spells/druid/drskillicon.sprite": "a7c0b8d2cb71f3acbbb8b76eb6365629bc116687e3233601d58f7144c5959543",
+    "files/data/hd/global/ui/spells/necromancer/neskillicon.lowend.sprite": "f43edc3b4826b772553fcc810a55ebe1a4c9146a248127853fa5e3c46fb8ba36",
+    "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite": "21a8d6aa03b3676bacc2b7ed95575564bbd968e7ee02bdfa6e2525acf75a967d",
+    "files/data/hd/global/ui/spells/paladin/paskillicon.lowend.sprite": "65c64db1145609d80860ebefaf63d71d5a277bd4460e11d0b5e8585d76fec997",
+    "files/data/hd/global/ui/spells/paladin/paskillicon.sprite": "78c0cd2754b4c05b4c8b6ec32991956fce74dd89a8d90b962c42aa2f2836827d",
+    "files/data/hd/global/ui/spells/skill_trees/panel_skilltreebg.lowend.sprite": "6aa633822718354c4ed76713b417b264ec55d4b945d911276c4f972d5585d807",
+    "files/data/hd/global/ui/spells/skill_trees/panel_skilltreebg.sprite": "d8bf2566383d73dd905dabfdbc39627f605e1b504debce4300b46b67274f656b",
+    "files/data/hd/global/ui/spells/sorceress/soskillicon.lowend.sprite": "ed75205e9462ef9cc5adbbff7e324c6240c54eeff5451248517db1b30821126b",
+    "files/data/hd/global/ui/spells/sorceress/soskillicon.sprite": "0306bf097de01a03efe788a62efacb5f3d57b8c99e0c08f31685eed83771ab6d",
+    "files/data/hd/global/ui/spells/warlock/waskillicon.lowend.sprite": "055717d7549f3f1e9d3d57296b50d5e18165bc574ddee591ca15a8bd660e59f7",
+    "files/data/hd/global/ui/spells/warlock/waskillicon.sprite": "9debb148ceb13d974775174716708a5b14b5c0a518818e026b8bf437b4fdedec"
+  },
+  "files": {
+    "files/data/global/ui/layouts/controller/questlogpaneloriginalhd.json": {
+      "source": "b720d4ad2cfd739efd05a0f28c25583093801eb3029a37ce80e11261de888320",
+      "sha256": "c25cecf73bbc1d91cc1c0adf0934bc70f8d29de89385ac417e8242024d110200",
+      "changed": true,
+      "widget": "LongDescription",
+      "y_before": 1020,
+      "y_after": 992
+    },
+    "files/data/hd/global/ui/controller/hoverimages/classicquesttab_hover.lowend.sprite": {
+      "source": "904571ff8bda0247911fd628557e5f35c8db6b5eac0efa782d47f38b5028b0a2",
+      "sha256": "cd257819a0a5ae4484e05042da10eaf21ab1332c75816316129ea38cf321b24f",
+      "changed": true,
+      "header": [
+        31,
+        209,
+        209,
+        69,
+        0,
+        1,
+        0,
+        0,
+        57684,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/hoverimages/classicquesttab_hover.sprite": {
+      "source": "ed31f099d235920586ff55c6fa4fd863786520a1d288701fd31cac527c7f84b9",
+      "sha256": "9b7f7aaf996412244796e5670fa14b0794533e10ce44e7e96cbbc2b351a1a431",
+      "changed": true,
+      "header": [
+        31,
+        419,
+        419,
+        138,
+        0,
+        1,
+        0,
+        0,
+        231288,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/hoverimages/questtab_hover.lowend.sprite": {
+      "source": "9e11cd9d3ffa8d17a50f7bf6510c05c9dcf60a6c22b46a6cb123fd1f83888953",
+      "sha256": "ef7ca41ac163e2ed9e822c6e665f916a2ac246858911911e7b72678919fce8c2",
+      "changed": true,
+      "header": [
+        31,
+        175,
+        175,
+        74,
+        0,
+        1,
+        0,
+        0,
+        51800,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/hoverimages/questtab_hover.sprite": {
+      "source": "42f270997b3c70d95ffdeb9874efa392b45136dcbb59026d668848899f808506",
+      "sha256": "54d1b8b00d257c6917f64cbef85e7b83ba09426a4fe26f9270b26c211c276c56",
+      "changed": true,
+      "header": [
+        31,
+        350,
+        350,
+        148,
+        0,
+        1,
+        0,
+        1056964608,
+        207200,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/hoverimages/waypointitem_hover.lowend.sprite": {
+      "source": "cd966c9a2b6609e15337610b0edc9a7d72151f598c59b8b5f02ae24fe3c8a440",
+      "sha256": "2e7ccd0e084ed84b5b96efd90f2e8a7c72fde1002656323959f0f9c6f7ceeb3c",
+      "changed": true,
+      "header": [
+        31,
+        886,
+        886,
+        87,
+        0,
+        1,
+        0,
+        1056964608,
+        308328,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/hoverimages/waypointitem_hover.sprite": {
+      "source": "fb1ee510a6edfd1f9cce3f27a184df263af8ce4019236c079b57703df42c3462",
+      "sha256": "2271e97f1ad035e0ca6ef7a0e26c00ec16e469823e70b506c419b3c088d7818d",
+      "changed": true,
+      "header": [
+        31,
+        1773,
+        1773,
+        175,
+        0,
+        1,
+        0,
+        0,
+        1241100,
+        4
+      ],
+      "states": [
+        "focus"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/amskilltree.lowend.sprite": {
+      "source": "7cdff05f71b832d3fb113f1319a04c2399254e118a469ad744ce8ebf9a3f1be0",
+      "sha256": "3e2238f09b81b1a69233ef2ee8684488239b021ffbb0109c45065ac50937d2d2",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/amskilltree.sprite": {
+      "source": "a430ecbfd8e1e3dccc453725666bec857296abbd358f7dbc07338946127fce86",
+      "sha256": "d40bcc5938960a287b68e47c060bf2abcde8f10e6c3364759e3c6fdb33a5d2f5",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/asskilltree.lowend.sprite": {
+      "source": "390aff82e209c75f6e4537904f7036fa02416e1fd2f7ce84a25aff92040c57ba",
+      "sha256": "73672a6f12b30c07fba094ebdc302c41934cec2deef9f7f8938d0877e12b9a7f",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/asskilltree.sprite": {
+      "source": "55dd85ae152c851ba96ff5745fc0ead0fbd1d398454016e15dae017d8bf5164d",
+      "sha256": "f22f2c4e2e8e3fa988be03dad6223f215107e6a6c7de1b102d6451ec04bc2b41",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.lowend.sprite": {
+      "source": "3e8627ad0faa4e1a29547275479b1b1ab50c73ead363c762706d65ec52de80ab",
+      "sha256": "383c4f75acc312ff76cbfe531ed1cb85f8a4a05a588adec62ed1b39253a3e711",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.sprite": {
+      "source": "5254b79398eac88735f238aa335330ed17526f1b07d556482a2d1ecdb3bb1768",
+      "sha256": "59ef1e148c84f86342c2d29650d360d4dee68de9926836679df542a59e8ad154",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/drskilltree.lowend.sprite": {
+      "source": "1256a174d9636e16a9d8035888691c52d5bcaf8a7cde6ef66636b07b4f5749e3",
+      "sha256": "7390b593ac60a4ccb0a6f329324e1a41c1175efae8a9e1d91400043b39e77771",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/drskilltree.sprite": {
+      "source": "817101f34befeffba6000d20ac67e06f22ab72e9979f28e3d33221dbdd2974f2",
+      "sha256": "a4631d91bf967425c73c92ffb0ad8ce57364d1b8f7a648ac106453519fe4972c",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/neskilltree.lowend.sprite": {
+      "source": "0f87f8c5ffd0ae0065708407669305a7cc99817cdb46a3829bc896826c417f28",
+      "sha256": "f6973c7f735c8b12938db249d30fe696e1518d5e58279024bb51dfc02c66720e",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/neskilltree.sprite": {
+      "source": "4bd9b5970c970c1fbc3aaed9f30633ef8629cfaa267450063d51fc238319066e",
+      "sha256": "9b63b258f33c096f0e2cddb1f436bae91b91d9ec0309e0436f0d5f2449991373",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/paskilltree.lowend.sprite": {
+      "source": "29a033e6e83579ee593c0963f365509ada3dcc64b441ad093422a81bd56d0215",
+      "sha256": "b918664e9b95cc0e9a81860354d04a66867fcd766bb2c4627d68bf9763cf8b6f",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/paskilltree.sprite": {
+      "source": "9ef77a78b41abfaa0b906d074510395fd6cc73eac4fae9b5da6cd05491924e0d",
+      "sha256": "f68cdb34c977160dbaa015bd776f573dc68351ef1ddb0ed0fab340a716c6976a",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/skilltreeextra.lowend.sprite": {
+      "source": "cf035474d20d941d06898390ede74ca348903dac649d2f1729cd5c02f7eb294e",
+      "sha256": "c68967c6d6f66932c15e429fb7fd76a4d4b379fcec2d604a7d407c391159f218",
+      "changed": true,
+      "header": [
+        31,
+        878,
+        878,
+        666,
+        0,
+        1,
+        0,
+        0,
+        2338992,
+        4
+      ],
+      "states": [
+        "general"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/skilltreeextra.sprite": {
+      "source": "617e8e0f0d1116d50bf2b6391717fea8401faee620946daf923c3aa900ed42f5",
+      "sha256": "cccfd7ee1f0dbe8a3757b44f6997c1a1c82de351ef5ade714f6737fe24f46a61",
+      "changed": true,
+      "header": [
+        31,
+        1756,
+        1756,
+        1333,
+        0,
+        1,
+        0,
+        0,
+        9362992,
+        4
+      ],
+      "states": [
+        "general"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.lowend.sprite": {
+      "source": "a640858d26d9b4f4c68258bf1f8bd4b8410c2502f7291db71be9cc6643022e62",
+      "sha256": "6114c298a5542682b6710dda2b3fe5f00bf872d472da17785889ded95183dd55",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.sprite": {
+      "source": "9965f8f1ae928d85c7122f80e6c5526d326f48a7d78068eba64a02cff869ee65",
+      "sha256": "91b88dad6a2cc0b4e250b0c57cee73314cc003b395744765e2d96c10921c028d",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/waskilltree.lowend.sprite": {
+      "source": "c8382497ad331af0bd0437d238b3bbfe27321a2d2014e6218f7ae074f8e41035",
+      "sha256": "6e64f3c8e8c8072a2434c3951b48fffcc403a896a69564ab8536d33305323048",
+      "changed": true,
+      "header": [
+        31,
+        896,
+        2694,
+        708,
+        0,
+        3,
+        0,
+        0,
+        7629408,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/spells/v2/waskilltree.sprite": {
+      "source": "f1acfe45581a8d0aa6339aa6ed0ab941972aec0463392a51e93bbea0a541ac5d",
+      "sha256": "418b853016c93f30bb01bf08c5b3a6175ee0e8c96538b5e8820024714a89d379",
+      "changed": true,
+      "header": [
+        31,
+        1793,
+        5385,
+        1416,
+        0,
+        3,
+        0,
+        0,
+        30500640,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointcurrent.lowend.sprite": {
+      "source": "9c051c9f40907fa5b89e3f6c410f16fcc40052bffd39a3741618feec5ba812ef",
+      "sha256": "550e17415645c722c4cc0e5313cdfa952cc0c0cc77d205350cfb0e04c3faa78e",
+      "changed": true,
+      "header": [
+        31,
+        869,
+        869,
+        70,
+        0,
+        1,
+        0,
+        0,
+        243320,
+        4
+      ],
+      "states": [
+        "selected"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointcurrent.sprite": {
+      "source": "5c258a0fc5c661b2b62af78cff8a1759811685e7e7893e80c651634711d32ef0",
+      "sha256": "10f391eeeeac50b7f56ca0ac5bdb0804111d467ce1290042015aef7b0e60e732",
+      "changed": true,
+      "header": [
+        31,
+        1739,
+        1739,
+        141,
+        0,
+        1,
+        0,
+        0,
+        980796,
+        4
+      ],
+      "states": [
+        "selected"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointselectable.lowend.sprite": {
+      "source": "ae6c2f1f740646b680f25995116b7ff7be93478b0d040986006d174e2444f7ac",
+      "sha256": "aef2c18ba33bea9893152192ed2da2d439fe7b00ca20608536c2e61f973fd851",
+      "changed": true,
+      "header": [
+        31,
+        869,
+        1739,
+        70,
+        0,
+        2,
+        0,
+        0,
+        486920,
+        4
+      ],
+      "states": [
+        "normal",
+        "hover"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointselectable.sprite": {
+      "source": "ed00bf8fea635033bac658fa9032a4f504c40af72aa22c29380dcf37ea3e8226",
+      "sha256": "75db751d346d0a9ecb28b7753fd66154af6b100ed5fa4f0fc0dc7e6c89913d71",
+      "changed": true,
+      "header": [
+        31,
+        1739,
+        3479,
+        141,
+        0,
+        2,
+        0,
+        0,
+        1962156,
+        4
+      ],
+      "states": [
+        "normal",
+        "hover"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab.lowend.sprite": {
+      "source": "8ee5b06d3e9a5a15e168127d054eaef238184ced6079313133268da95ed32843",
+      "sha256": "170dfe8899e81a3a86dd08df7f55795c5ece4c6b41e4b5fada23bc61cd159cf2",
+      "changed": true,
+      "header": [
+        31,
+        157,
+        315,
+        60,
+        0,
+        2,
+        0,
+        0,
+        75600,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab.sprite": {
+      "source": "a54fca41e88ed8c5b053e745102a816bef3586d93be88791b88a476de5f184eb",
+      "sha256": "38439d098736cb2b25672f906e77a870a746dd4604b95fed31f42dfef501845d",
+      "changed": true,
+      "header": [
+        31,
+        315,
+        631,
+        121,
+        0,
+        2,
+        0,
+        1006632960,
+        305404,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab_classic.lowend.sprite": {
+      "source": "cb2918f1d7c6d02aa56c5ffebf010460ad26c3ee8680b276936f09282d878379",
+      "sha256": "f92226a3b83ceb31c451185d9cd0b7432d0fe85e30d60b19c90b3269c8e1ef89",
+      "changed": true,
+      "header": [
+        31,
+        196,
+        393,
+        60,
+        0,
+        2,
+        0,
+        0,
+        94320,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab_classic.sprite": {
+      "source": "593d5da59b4fcc7b4a1581d0624a72f2f6d2ba8372ed6705d3213fdb212b2979",
+      "sha256": "cdbf86ea8fe2c799a38f824c8a175b5df68a0c0a84fcdf5e621d33158d07619c",
+      "changed": true,
+      "header": [
+        31,
+        393,
+        786,
+        121,
+        0,
+        2,
+        0,
+        0,
+        380424,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointunselectable.lowend.sprite": {
+      "source": "da1bb51e477592c6488725ec015602a19039869872eae9e3db1617ba1deffdf1",
+      "sha256": "da1bb51e477592c6488725ec015602a19039869872eae9e3db1617ba1deffdf1",
+      "changed": false,
+      "header": [
+        31,
+        869,
+        869,
+        70,
+        0,
+        1,
+        0,
+        1006632960,
+        243320,
+        4
+      ],
+      "states": [
+        "disabled"
+      ]
+    },
+    "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointunselectable.sprite": {
+      "source": "8bf8ad089c278d073b223df31a9986e997a2d8bcd897bc2f1150972410dcc257",
+      "sha256": "8bf8ad089c278d073b223df31a9986e997a2d8bcd897bc2f1150972410dcc257",
+      "changed": false,
+      "header": [
+        31,
+        1739,
+        1739,
+        141,
+        0,
+        1,
+        0,
+        0,
+        980796,
+        4
+      ],
+      "states": [
+        "disabled"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/dialogue_red.lowend.sprite": {
+      "source": "3c8e98f52f1f297a094e3d86b6edbf838b1be83bfd6175554d670e092afdab14",
+      "sha256": "3da6e13f88c8e441b9194dc971c3c49ce04064d6b21422641833c1d4635e981b",
+      "changed": true,
+      "header": [
+        31,
+        236,
+        944,
+        43,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/dialogue_red.sprite": {
+      "source": "fd11f1cd49ddda5f340fff20e17b66964a55f3c0a7c008e02ac5dadd404036e3",
+      "sha256": "4d5f728239f917d2bead8071e37b3f15d5294d3d4440b7205b3293b996ede064",
+      "changed": true,
+      "header": [
+        31,
+        472,
+        1888,
+        87,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "states": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.lowend.sprite": {
+      "source": "e7c62dad38292982598745f8399219d0e3c8607c75d37a36876d5dc0e74b530e",
+      "sha256": "31651ab22f41bb0897372107d9fdb8ac3b9244ccc9613830c4698a689c287d9d",
+      "changed": true,
+      "header": [
+        31,
+        892,
+        892,
+        705,
+        0,
+        1,
+        0,
+        0,
+        2515440,
+        4
+      ],
+      "states": [
+        "narrative"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.sprite": {
+      "source": "3df0c52f1740905e88dc174d4b8edeafcd9232c94f20ef3e7c75a326489f1350",
+      "sha256": "7b3cd5775f1983781e945d72651f1a872b40a525de4320e8b4b638c31619bf74",
+      "changed": true,
+      "header": [
+        31,
+        1785,
+        1785,
+        1410,
+        0,
+        1,
+        0,
+        0,
+        10067400,
+        4
+      ],
+      "states": [
+        "narrative"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab.lowend.sprite": {
+      "source": "edc7e0d700da05d7bee4c86f5f350b560c47d610709557306470b12c8a68989a",
+      "sha256": "b37c5a4c82a81a2150f4245cf0cca9f8273af5af5b1be76a90a40d1f538b0e03",
+      "changed": true,
+      "header": [
+        31,
+        157,
+        315,
+        60,
+        0,
+        2,
+        0,
+        0,
+        75600,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab.sprite": {
+      "source": "655ba8c2381af3b50cead98a608b35e435aed4d97514f984a594b5d23887f637",
+      "sha256": "9ec54d43925e2430b1d198c15e2c54bc221641562d097cf5630370cf897e7e75",
+      "changed": true,
+      "header": [
+        31,
+        315,
+        631,
+        121,
+        0,
+        2,
+        0,
+        1006632960,
+        305404,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab_classic.lowend.sprite": {
+      "source": "b04cab644aa6e5439bc61b40e277ded3ce14c80be0f07ecddd91a8c45521d561",
+      "sha256": "db9bb113cea25e6f6287001ac5db13b158177771e90cb276dcd9625903488b50",
+      "changed": true,
+      "header": [
+        31,
+        196,
+        393,
+        60,
+        0,
+        2,
+        0,
+        0,
+        94320,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab_classic.sprite": {
+      "source": "b04e07ff902ea6592d134dbcbf063f6bd1e20d0faf6c48157358923d8ffc0a66",
+      "sha256": "d535b8e81b358a179ee6292a7ebdac69c423af9c36a862a0c4d561fc0b0b589b",
+      "changed": true,
+      "header": [
+        31,
+        393,
+        786,
+        121,
+        0,
+        2,
+        0,
+        1023410176,
+        380424,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_qlpanelcover.lowend.sprite": {
+      "source": "eccbddea2771ced74536136b85818e7218d223cb91805aa231792f7d233256e2",
+      "sha256": "df2f35903147f8a6a1df9479b94f8bb059db902032b3986a7e1694939cee0db7",
+      "changed": true,
+      "header": [
+        31,
+        502,
+        502,
+        154,
+        0,
+        1,
+        0,
+        1040187392,
+        309232,
+        4
+      ],
+      "states": [
+        "act_iv"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_qlpanelcover.sprite": {
+      "source": "0f845dbb9f551197232e330161b55c8594456cbe428c2ff1336e286b92fb5cc2",
+      "sha256": "5682fa1bdb05a3c6d1900919a125641732e6e4e162740d67f41387ec5dfeeae9",
+      "changed": true,
+      "header": [
+        31,
+        1005,
+        1005,
+        308,
+        0,
+        1,
+        0,
+        0,
+        1238160,
+        4
+      ],
+      "states": [
+        "act_iv"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab.lowend.sprite": {
+      "source": "780c5f5434dee01cf522555ba4fbe6896bf19caf84b0af7a1d28eb26baf86e0b",
+      "sha256": "b03c869c3e13fed996e74fc44c6d8aaced0882274c3f0ac266925f9ddfdd8034",
+      "changed": true,
+      "header": [
+        31,
+        102,
+        205,
+        41,
+        0,
+        2,
+        0,
+        0,
+        33620,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab.sprite": {
+      "source": "da3870329726f4a445f4e07d7eed727a116b0c8c8a74ce25f67aad905a279cce",
+      "sha256": "1128ae7dfbb86a5df6358964431acc85ae1af5a38d3dffb39cb931d10f8f86b9",
+      "changed": true,
+      "header": [
+        31,
+        205,
+        410,
+        83,
+        0,
+        2,
+        0,
+        0,
+        136120,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab_classic.lowend.sprite": {
+      "source": "26b3e281908256d53bf03436ee91527a872c1c24937415a9d65b28150a54abd7",
+      "sha256": "5db7be0227485068ac2bda873d5732f1bb314fffe66b666691e0bae19baac611",
+      "changed": true,
+      "header": [
+        31,
+        126,
+        253,
+        40,
+        0,
+        2,
+        0,
+        0,
+        40480,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab_classic.sprite": {
+      "source": "a46f661f4d34d31ed4cf29aa20da05854da844380ce525869b1faec045cb4e3f",
+      "sha256": "48b66a6b6d0f6417e3fec2b5cf9ff7dc3d0035374219f942a573c143074f83e3",
+      "changed": true,
+      "header": [
+        31,
+        253,
+        507,
+        81,
+        0,
+        2,
+        0,
+        0,
+        164268,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_red.lowend.sprite": {
+      "source": "172b6a09e64fae5a39f4ba102ddf91e99f7d14f81e12bfb93f331852108c49b7",
+      "sha256": "eee84fe9edcaa0cd560e39f02f3d7dae81a8628a10b1130f5235fd8d1b557566",
+      "changed": true,
+      "header": [
+        31,
+        563,
+        563,
+        760,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "states": [
+        "narrative"
+      ]
+    },
+    "files/data/hd/global/ui/panel/pd2rx/lightning/quest_red.sprite": {
+      "source": "9b7bc759bf3abfb1dea532458747cde153c3a93911668edf91f3d1824bf02601",
+      "sha256": "5e882a11e7ef1523a6826a424e72b79e1cb8f878a60edbe7cb10ceed33f02905",
+      "changed": true,
+      "header": [
+        31,
+        1126,
+        1126,
+        1520,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "states": [
+        "narrative"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button.lowend.sprite": {
+      "source": "7368db86b08288c93aabb773d93c913a61fecbfa2621f9835ca74b42ba157a00",
+      "sha256": "72aba2b1d5c939328074d4f2dbc45abdd8ee37f39bec7dfcf1b1dd395b8a83f5",
+      "changed": true,
+      "header": [
+        31,
+        429,
+        1287,
+        64,
+        0,
+        3,
+        0,
+        973078528,
+        329472,
+        4
+      ],
+      "states": [
+        "normal",
+        "hover",
+        "pressed"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button.sprite": {
+      "source": "bc7b13d55c81d01d3a96a430dfc932912ee432620f0dd5d7181ffca840855feb",
+      "sha256": "92afe146538fff4362f670a4eca7497127330dda11eb000930af07981c35e6ef",
+      "changed": true,
+      "header": [
+        31,
+        858,
+        2574,
+        129,
+        0,
+        3,
+        0,
+        0,
+        1328184,
+        4
+      ],
+      "states": [
+        "normal",
+        "hover",
+        "pressed"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button_active.lowend.sprite": {
+      "source": "46b8ebd8e72d7469a5a2149ad98730ed004692961c2b4f3ce4c2c1f221cf738e",
+      "sha256": "112ca160144da9f2771e8858130de06630cd9ae8361d76d56dc4c26a27559841",
+      "changed": true,
+      "header": [
+        31,
+        429,
+        1287,
+        64,
+        0,
+        3,
+        0,
+        973078528,
+        329472,
+        4
+      ],
+      "states": [
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button_active.sprite": {
+      "source": "0848c800eb134ae87abe88dc6fd7fb672ac98d3339f76a79a64e5f58ac9fbb9e",
+      "sha256": "4ca4878993573e1bd7050aa6fc0e7d80e18e4e712d80ef8b4469606da937bb7b",
+      "changed": true,
+      "header": [
+        31,
+        858,
+        2574,
+        129,
+        0,
+        3,
+        0,
+        0,
+        1328184,
+        4
+      ],
+      "states": [
+        "selected",
+        "selected_hover",
+        "selected_pressed"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button_disabled.lowend.sprite": {
+      "source": "067989d803f1220f549ba15d13963294ff476cd1f8a1f4cbb87e40f0dd509a50",
+      "sha256": "067989d803f1220f549ba15d13963294ff476cd1f8a1f4cbb87e40f0dd509a50",
+      "changed": false,
+      "header": [
+        31,
+        428,
+        857,
+        64,
+        0,
+        2,
+        0,
+        0,
+        219392,
+        4
+      ],
+      "states": [
+        "disabled",
+        "disabled"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_button_disabled.sprite": {
+      "source": "8783cd5ea314990a267238a8d19f61f8e71a633de3cc1f5315d9edf71239d821",
+      "sha256": "8783cd5ea314990a267238a8d19f61f8e71a633de3cc1f5315d9edf71239d821",
+      "changed": false,
+      "header": [
+        31,
+        857,
+        1714,
+        129,
+        0,
+        2,
+        0,
+        0,
+        884424,
+        4
+      ],
+      "states": [
+        "disabled",
+        "disabled"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_tab.lowend.sprite": {
+      "source": "ffea5b8e66918009c810dedc6936f44adfe8c2f6f031451625c77c3c7148b28a",
+      "sha256": "4658c19149631587069e90ec75bade76b34221748cab22bc6a15605a86f0247e",
+      "changed": true,
+      "header": [
+        31,
+        87,
+        174,
+        41,
+        0,
+        2,
+        0,
+        0,
+        28536,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_tab.sprite": {
+      "source": "ccba1b8c5fc4f64dda66150851c0401c705c2f06f7696420e984240922ace269",
+      "sha256": "3b89da297265dc52910233d96f94270b0fbd1b3dd669115df0c9c34a5c1dd4b1",
+      "changed": true,
+      "header": [
+        31,
+        174,
+        349,
+        82,
+        0,
+        2,
+        0,
+        0,
+        114472,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_tab_original.lowend.sprite": {
+      "source": "0c7729b251176ad4e0977cf03eaa6b555432cd37e76c683403b1277ae693b745",
+      "sha256": "85016de425ee986d261b6622be58345662214db0965508bfd7231084dd4a71cb",
+      "changed": true,
+      "header": [
+        31,
+        108,
+        216,
+        40,
+        0,
+        2,
+        0,
+        0,
+        34560,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/panel/waypoints/waypoints_tab_original.sprite": {
+      "source": "ab1fc24ba0cdc3e61f3318802d99db70dcc03adf70b848b8d0cd10b37f10fccf",
+      "sha256": "b7d1407aa0ce76a500c9341d94d834a6fcd032a6ac4de4e4ce593ac86bb0feac",
+      "changed": true,
+      "header": [
+        31,
+        216,
+        432,
+        81,
+        0,
+        2,
+        0,
+        0,
+        139968,
+        4
+      ],
+      "states": [
+        "selected",
+        "normal"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/amskilltree.lowend.sprite": {
+      "source": "5cdce6d671b579d0e8995ebca4239d3bab6cf0dcdfa0775fde81a4597fde1bdd",
+      "sha256": "8d14d22f4417cdcaf6a9127213ef1f7ef2e90c8916025a8c45065454093c4dce",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/amskilltree.sprite": {
+      "source": "65ebb100ee4071397b3eb4f47ce725992f8376325bc1045ebf5016125a50493f",
+      "sha256": "0b13d7316379031d1de986ebb32e9177be42f73f1ab7a49c76818c8990a4bc79",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/asskilltree.lowend.sprite": {
+      "source": "e310ed7257bc448cc19d31c986bb20bce725aab67b14239198541e1be8848d6a",
+      "sha256": "c8a5b964776a585b0d99e4db3db4ced2a10f65334b735c0fe02490fc827da8ea",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/asskilltree.sprite": {
+      "source": "658e30fd20ee881b6058f0a86e3368bb8f3e01b87192ef7bc39410df4a7f70ff",
+      "sha256": "43a6bc84dcb521fe02c04a294caa917cda41572b26c83e28023e8c81dbd2b306",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/baskilltree.lowend.sprite": {
+      "source": "187fab7ce0d8f6e3e231e7fca5d539134814113e4999244e9c56f883d515f82b",
+      "sha256": "007ec472d18f1bcd83b4cb0f79e0597c5a4017214725a96837c73ea5a739cddc",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/baskilltree.sprite": {
+      "source": "b3dd045d5a655d7880fc59a0171236c8ec9cd60bae08b53503ce10f40e4f9c61",
+      "sha256": "5f9695983a424a17e433b73a86ae46d1c086e018c39a722e4f7c0a678ed837c0",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/drskilltree.lowend.sprite": {
+      "source": "77b4706d5e9e5e8661bf007c7c313ebe697113d021eb13059317ea9d28117950",
+      "sha256": "b9eb3ccabf058514393a2e101cce7e6dfb8b992852e6dadd3171ca06673414ec",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/drskilltree.sprite": {
+      "source": "dea6a0102defc38e8fb2c1e3d9ec22ccbf93de0da0dff86b01b7352bfd9d0553",
+      "sha256": "e158b9560a2ca3c264c72da151c392cf321270a7865e6cc22d3ec0f03d4f9185",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/neskilltree.lowend.sprite": {
+      "source": "dcb653aa59713c633d2396cf8ff3c874ae1a73dbfccbd4984a361a2888498104",
+      "sha256": "da28863e4fc0f28293550f50359ca5bf9f98ce9d5038fbef150f64758c8c059e",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/neskilltree.sprite": {
+      "source": "84b4a34c8d7eccefc2399598658132f9ab6810ddb73a719be11cfe395b1265f5",
+      "sha256": "90e8ac1a1a48611cde0122c2c4504aadae8bc38a8360c49123055e3b8b6b188e",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/paskilltree.lowend.sprite": {
+      "source": "095bc7003ac283da1893734a001265b83f49c22c01814cefe63c6d2f1837a41f",
+      "sha256": "65ba71da03e6c9e2f99089ae99d842b4f7c41e5830d0b46633985adf07f83766",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/paskilltree.sprite": {
+      "source": "4666334af3088544573e598173e9ebe53865696a8d19442a48f60de9190509b6",
+      "sha256": "30209d40ebf9696077d8356023b1641ae61eb9bd4706fb9ba76dc1c925a0d142",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/soskilltree.lowend.sprite": {
+      "source": "2dfd67a08a7ee50747d717633e440237d1b644413393c689afae770a843e4521",
+      "sha256": "05297bd6f5c6c787ec5ed2baad8104e5f789eec95f1bd8e98ebb65e8c287d55d",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/soskilltree.sprite": {
+      "source": "c9523e5c21ff1aa24e7ec6a6c357290b30e7823a8bf31a8a1aff94fd5c9eb046",
+      "sha256": "5e17014fe7ec5f6fef5f58d7e1d198b14392e2695acebcdeede8fe7fe6d49807",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/waskilltree.lowend.sprite": {
+      "source": "f1dee7a3a2ced9c25f5aa5e36648be7c8ceb79dca05a935c2d1e708a84838433",
+      "sha256": "beae493a09fa102864fc395034b31eeb80d6eba679bb475fde2066c7f17cee1b",
+      "changed": true,
+      "header": [
+        31,
+        581,
+        1749,
+        753,
+        0,
+        3,
+        0,
+        0,
+        5267988,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    },
+    "files/data/hd/global/ui/spells/skill_trees/waskilltree.sprite": {
+      "source": "3d9c1649d47045cc5e3e3d6d4eaebed3baedd2c193d0def67ebe5503a405288c",
+      "sha256": "3384b7bbc4adc393e274c6b8c85ffbde45002308613a279f2c2b9c0321f13ed9",
+      "changed": true,
+      "header": [
+        31,
+        1162,
+        3492,
+        1507,
+        0,
+        3,
+        0,
+        0,
+        21049776,
+        4
+      ],
+      "states": [
+        "tab0",
+        "tab1",
+        "tab2"
+      ]
+    }
+  }
+}

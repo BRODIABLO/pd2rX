@@ -1,4 +1,5 @@
 import inspect
+import json
 import struct
 import shutil
 import sys
@@ -15,6 +16,18 @@ from reference_data import digest, json_digest, load, python_digest  # noqa: E40
 ROOT = Path(__file__).resolve().parents[2]
 ALTAR_INPUTS = ("files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
                 "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
+
+
+def lightning_digest(rel, stock):
+    # Stock generation is still pinned separately. Only the five authored
+    # replacements use the reviewed Lightning output receipts.
+    cube = "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite"
+    inventory = {f"files/data/hd/global/ui/controller/panel/pd2r/{name}{suffix}.sprite"
+                 for name in ("inventorybg", "inventorybg_classic") for suffix in ("", ".lowend")}
+    if rel != cube and rel not in inventory:
+        return stock
+    receipt = "pass2" if rel == cube else "pass3"
+    return json.loads((ROOT / "pd2rx/docs/lightning-ui" / receipt / "changes.json").read_bytes())[rel]
 
 
 def generator_digest():
@@ -83,7 +96,7 @@ class PanelsTests(unittest.TestCase):
         stock = load("checks")["panels"]
         self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
         for rel, expected in (stock["altar_inputs"] | stock["altar"]).items():
-            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
+            self.assertEqual(digest((ROOT / rel).read_bytes()), lightning_digest(rel, expected), rel)
 
     def test_classic_and_expansion_use_the_shared_inventory_geometry(self):
         need(self)
@@ -107,7 +120,7 @@ class PanelsTests(unittest.TestCase):
         stock = load("checks")["panels"]
         self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
         for rel, expected in stock["controller"].items():
-            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
+            self.assertEqual(digest((ROOT / rel).read_bytes()), lightning_digest(rel, expected), rel)
 
 
 if __name__ == "__main__":

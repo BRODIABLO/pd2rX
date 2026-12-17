@@ -10,6 +10,9 @@
             "type": "ClickCatcherWidget", "name": "click_catcher",
         },
         {
+            "type": "ImageWidget", "name": "InventoryStone"
+        },
+        {
             "type": "ImageWidget", "name": "background",
             "fields": {
                 "filename": "Controller/Panel/pd2r/InventoryBG",
@@ -21,39 +24,39 @@
         {
             "type": "ImageWidget", "name": "background_right_arm_selected",
             "fields": {
-                "rect": { "x": 215, "y": 134 },
-                "filename": "Controller/Panel/InventoryPanel/V2/WeaponSwap",
+                "rect": { "x": 212, "y": 121 },
+                "filename": "panel/pd2rx/lightning/inventory_swap_pad",
                 "frame": 1,
             },
         },
         {
             "type": "ImageWidget", "name": "background_left_arm_selected",
             "fields": {
-                "rect": { "x": 985, "y": 134 },
-                "filename": "Controller/Panel/InventoryPanel/V2/WeaponSwap",
+                "rect": { "x": 982, "y": 122 },
+                "filename": "panel/pd2rx/lightning/inventory_swap_pad",
                 "frame": 1,
             },
         },
         {
             "type": "ImageWidget", "name": "background_right_arm",
             "fields": {
-                "rect": { "x": 215, "y": 134 },
-                "filename": "Controller/Panel/InventoryPanel/V2/WeaponSwap",
+                "rect": { "x": 212, "y": 121 },
+                "filename": "panel/pd2rx/lightning/inventory_swap_pad",
                 "frame": 0,
             },
         },
         {
             "type": "ImageWidget", "name": "background_left_arm",
             "fields": {
-                "rect": { "x": 985, "y": 134 },
-                "filename": "Controller/Panel/InventoryPanel/V2/WeaponSwap",
+                "rect": { "x": 982, "y": 122 },
+                "filename": "panel/pd2rx/lightning/inventory_swap_pad",
                 "frame": 0,
             },
         },
         {
             "type": "TextBoxWidget", "name": "text_i_left",
             "fields": {
-                "rect": { "x": 227, "y": 131, "width": 84, "height": 48 },
+                "rect": { "x": 212, "y": 121, "width": 110, "height": 48 },
                 "text": "I",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -61,7 +64,7 @@
         {
             "type": "TextBoxWidget", "name": "text_ii_left",
             "fields": {
-                "rect": { "x": 332, "y": 131, "width": 84, "height": 48 },
+                "rect": { "x": 322, "y": 121, "width": 110, "height": 48 },
                 "text": "II",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -69,7 +72,7 @@
         {
             "type": "TextBoxWidget", "name": "text_i_right",
             "fields": {
-                "rect": { "x": 998, "y": 131, "width": 84, "height": 48 },
+                "rect": { "x": 982, "y": 122, "width": 110, "height": 48 },
                 "text": "I",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -77,7 +80,7 @@
         {
             "type": "TextBoxWidget", "name": "text_ii_right",
             "fields": {
-                "rect": { "x": 1104, "y": 131, "width": 84, "height": 48 },
+                "rect": { "x": 1092, "y": 122, "width": 110, "height": 48 },
                 "text": "II",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -148,7 +151,7 @@
         {
             "type": "ButtonLegendWidget", "name": "WeaponSwapRightLegend",
             "fields": {
-                "rect": { "x": 220, "y": 69, "width": 197, "height": 48 },
+                "rect": { "x": 212, "y": 69, "width": 220, "height": 48 },
                 "text": { "style": "$StyleButtonLegend" },
                 "presets": [
                     {
@@ -160,7 +163,7 @@
         {
             "type": "ButtonLegendWidget", "name": "WeaponSwapLeftLegend",
             "fields": {
-                "rect": { "x": 996, "y": 69, "width": 197, "height": 48 },
+                "rect": { "x": 982, "y": 69, "width": 220, "height": 48 },
                 "text": { "style": "$StyleButtonLegend" },
                 "presets": [
                     {
