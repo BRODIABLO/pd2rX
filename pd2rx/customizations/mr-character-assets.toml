@@ -10,8 +10,8 @@
 id = "mr-amazon-motion"
 kind = "file"
 file = "files/data/hd/character/player/amazon/animation/combined.animations"
-contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run']
-why = "Use the MR stride, ready poses and corrected bow and javelin carry."
+contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run', 'bow_attack1', '1ht_neutral']
+why = "Keep the MR stride and carry. Match the run starts, bow draw and recovery to the ready poses and align javelin foot targets."
 verify = "Run with a bow and javelin, stop and check the ready stance. Switch to walking in town."
 
 [[change]]
@@ -315,3 +315,21 @@ file = "files/data/hd/character/player/paladin/paladin_state_machine.json"
 contains = ['"crossfadeSeconds":0.14,"to":33', '"crossfadeSeconds":0.255,"to":33', '"crossfadeSeconds":0.225,"to":3', '"crossfadeSeconds":0.24,"to":34', '"crossfadeSeconds":0.24,"to":35']
 why = "Ease the Paladin into the MR stride and back to idle in town and in the field without changing the run cycle."
 verify = "Check short taps, long runs and stops on either foot in town and outside. Compare boot contact and shield movement."
+
+
+# The graph shares Attack1 across equipment. Only the bow shot clip changes.
+[[change]]
+id = "mr-amazon-transitions"
+kind = "file"
+file = "files/data/hd/character/player/amazon/amazon_state_machine.json"
+contains = ['"crossfadeSeconds":0.15,"to":37', '"crossfadeSeconds":0.15,"to":38', '"crossfadeSeconds":0.067,"to":7', '"crossfadeSeconds":0.26,"to":36']
+why = "Ease the Amazon into and out of the custom stride and smooth moving attacks without changing skill modes or timelines."
+verify = "Run test_amazon_transitions.py. Check town and field stops, javelin stance, running shots, Strafe and melee at high attack speed."
+
+[[change]]
+id = "mr-player-sequence-coverage"
+kind = "file"
+file = "tools/tests/test_sequence_states_hd.py"
+contains = ['self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon"})']
+why = "The Paladin and Amazon now ship state machines. Require the sequence test to check Charge and Jab alongside the existing classes."
+verify = "Run python -m unittest tools.tests.test_sequence_states_hd.SequenceStates.test_every_player_sq_skill_has_a_state."
