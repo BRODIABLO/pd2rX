@@ -1,0 +1,26 @@
+# Rare alternate inventory skins: the core-rules item rule that rolls, draws and describes them (sprites: alt-skins.toml).
+
+[[change]]
+id = "alt-skins-rule"
+kind = "file"
+file = "plugin/core-rules/item/alt_skins.cpp"
+contains = ["PD2R_ITEM_RULE(InstallAltSkins, 10010)", "constexpr uint32_t RollScale = 64, RollHits = 100;", "auto AltDrop(Game* game, Unit* source, int32_t row, int32_t quality, int32_t index, uint32_t flags) noexcept -> Unit* {", "auto AltNameGate(void* assets, Unit* item, bool* alt) noexcept -> const char* {", "auto AltSkinned(Unit* item) noexcept -> bool {"]
+why = "29 uniques and Natalya's Shadow can drop with a rare alternate inventory skin, PD2's Alternative Item Skins: on a treasure class drop of a table item, the dropping unit's seed rolls `roll % (N * 64) < 100` (1.5625 / N, N per item), and a hit puts stat item_shiny_appearance (value = the skin variant; The Grandfather picks one of two) on the item's saved magic list with D2R's ApplyCubeMod. The client draws an alt-skinned item with its pd2rx_alt_* HD sprite (Ormus' Robes by its skill's element), with no inventory colour transform, and its tooltip ends with 'Alternate Skin'. Two call redirects by signature (TreasureClassDropCore's DropItemAt call; the HD sprite path resolver's uniques/sets name lookup), a SharedEventService tooltip listener; rows resolve by name from uniqueitems.txt and setitems.txt."
+verify = "Core-rules installs 'alt skin roll; alt skin sprite; alt skin tooltip'. With N forced to 1 for Harlequin Crest, a dropped Shako shows the alternate sprite in the inventory, cursor and stash, untinted, with 'Alternate Skin' at the tooltip's bottom, and keeps it after save and reload."
+
+[[change]]
+id = "alt-skins-dye-tint"
+kind = "file"
+file = "plugin/core-rules/item/dye_tint.cpp"
+contains = ["thread_local Unit* g_drawPlainItem = nullptr;", "bool g_dyeTintPlainOn = false;", "auto AltSkinned(Unit* item) noexcept -> bool;  // alt_skins.cpp", "if (item != nullptr && item == g_drawPlainItem) {"]
+why = "During an alt-skinned item's HD draw (0xc7020, hooked here), the legacy colour hook returns no palette shift for that item, so the draw writes no colour transform and the alternate shows its own colours; a dye still wins. dye_tint.cpp owns these draw sites, so the alternate skins add no second hook there, and their sprite stays off unless both dye tint parts installed (g_dyeTintPlainOn)."
+verify = "An alt-skinned Harlequin Crest draws with the sprite's own colours; a dyed item still takes its dye."
+
+[[change]]
+id = "alt-skins-stat-no-native-line"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "item_shiny_appearance" }
+cells = { "descfunc" = "" }
+why = "PD2R's row has descfunc 30 with no strings, so D2R printed an empty line at the top of every alt-skinned item's stat list (descpriority 255). The plugin's tooltip listener writes the only skin line."
+verify = "An alt-skinned item's tooltip has no blank line between Max Sockets and its first magic stat; 'Alternate Skin' is still the last stat line."
