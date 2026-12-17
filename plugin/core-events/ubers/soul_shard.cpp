@@ -167,9 +167,7 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 		d2r::sig::TcDrop)(death.game, death.monster, killer, gate, 0, ilvl, 0, items, &count, 1);
 	for (int32_t i = 0; i < count && i < 6; ++i) {
 		if (items[i] != nullptr && d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(items[i]) == ShardCode) {
-			const uint32_t total = g_shards[index][slot].fetch_add(1, std::memory_order_relaxed) + 1;
-			plog::Info("soul shards: %s dropped a Soul Shard at level %d (%u so far, %d player(s))", soul::CategoryName(category), level, total,
-			           death.players);
+			g_shards[index][slot].fetch_add(1, std::memory_order_relaxed);  // no per-drop log (AGENTS.md): the status counters prove it
 		} else {
 			g_otherItem.fetch_add(1, std::memory_order_relaxed);
 		}
