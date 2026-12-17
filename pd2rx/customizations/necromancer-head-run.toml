@@ -1,0 +1,164 @@
+# BRODIABLO/Diablo#1272. Five head models share one set of skin-matched textures.
+# MR preserves all 16 original walks. Only the 13 start and stop blend times change in the state machine.
+# Approved bank SHA-256 9c09e4d7e286f525644d56f4bb1e5f4951bc8666015dcc789b57275a756063fc
+
+[[change]]
+id = "necromancer-head-lod0"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod0.model"
+why = "Keep the collar and switch between bare, half and full helmet hair at level 0."
+verify = "Zoom and run bareheaded, with a circlet and with a helm. Check the collar and hairline."
+
+[[change]]
+id = "necromancer-head-lod1"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod1.model"
+why = "Keep the collar and switch between bare, half and full helmet hair at level 1."
+verify = "Zoom and run bareheaded, with a circlet and with a helm. Check the collar and hairline."
+
+[[change]]
+id = "necromancer-head-lod2"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod2.model"
+why = "Keep the collar and switch between bare, half and full helmet hair at level 2."
+verify = "Zoom and run bareheaded, with a circlet and with a helm. Check the collar and hairline."
+
+[[change]]
+id = "necromancer-head-lod3"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod3.model"
+why = "Keep the collar and switch between bare, half and full helmet hair at level 3."
+verify = "Zoom and run bareheaded, with a circlet and with a helm. Check the collar and hairline."
+
+[[change]]
+id = "necromancer-head-lod4"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/head_lod4.model"
+why = "Keep the collar and switch between bare, half and full helmet hair at level 4."
+verify = "Zoom and run bareheaded, with a circlet and with a helm. Check the collar and hairline."
+
+[[change]]
+id = "necromancer-head-alb"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_alb.texture"
+why = "Match the new head geometry with its own skin tone and silver hair."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-nrm"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_nrm.texture"
+why = "Match the new head geometry with its own surface normals."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-orm"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_orm.texture"
+why = "Match the new head geometry with its own occlusion, roughness and metalness."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-sss"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/textures/Necro_Head_SSS.texture"
+why = "Match the new head geometry with its own subsurface shading."
+verify = "Check the face and neck against the chest in town and in the field."
+
+[[change]]
+id = "necromancer-head-thumbnails"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = [
+    'data/hd/character/player/necromancer/textures/Necro_Head_SSS.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_alb.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_nrm.texture',
+    'data/hd/character/player/necromancer/textures/Necro_Head_orm.texture',
+]
+why = "Match the four cached head thumbnails to the new textures."
+verify = "Check for the old face or a color flash while the head textures load."
+
+[[change]]
+id = "necromancer-run-bank"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/animation/combined.animations"
+why = "Use the eight My Reimagined runs and their connected motions with the original walks."
+verify = "Toggle run and walk in town and outside, both unarmed and with equipment."
+
+[[change]]
+id = "necromancer-run-transitions"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/necromancer_state_machine.json"
+contains = [
+    '"Neutral_transition_to_Run","crossfadeSeconds":0.217,"to":3}',
+    '"Neutral_transitions_transition010","crossfadeSeconds":0.233,"to":29}',
+    '"Run_transition_to_Neutral","crossfadeSeconds":0.233,"to":1}',
+    '"Run_transition_to_TownNeutral","crossfadeSeconds":0.233,"to":5}',
+    '"Run_transitions_transition011","crossfadeSeconds":0.217,"to":30}',
+    '"Run_transitions_transition016","crossfadeSeconds":0.217,"to":34}',
+    '"TownNeutral_transition_to_Run","crossfadeSeconds":0.2,"to":3}',
+    '"TownNeutral_transitions_transition010","crossfadeSeconds":0.2,"to":29}',
+    '"AnimationState010_transitiongroup_transition001","crossfadeSeconds":0.167,"to":1}',
+    '"AnimationState010_transitiongroup_transition003","crossfadeSeconds":0.083,"to":3}',
+    '"AnimationState010_transitiongroup_transition005","crossfadeSeconds":0.167,"to":5}',
+    '"AnimationState011_transitiongroup_transition001","crossfadeSeconds":0.133,"to":1}',
+    '"AnimationState015_transitiongroup_transition005","crossfadeSeconds":0.133,"to":5}',
+]
+why = "Ease into the running stride and back to standing, including interrupted starts."
+verify = "Compare a short movement tap and a sustained run followed by a stop in town and outside."
+
+[[change]]
+id = "necromancer-helmet-bone-helm"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/bone_helm.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":-0.027,"z":-0.07},"rotation":{"x":0.0,"y":0.0,"z":0.0},"scale":{"x":1.07,"y":1.06,"z":1.1}}']
+why = "Align Bone Helm with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Bone Helm and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-coif-of-glory"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/coif_of_glory.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.082,"z":-0.01},"rotation":{"x":3.0,"y":0.0,"z":0.0},"scale":{"x":1.08,"y":0.9,"z":1.18}}']
+why = "Align Coif Of Glory with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Coif Of Glory and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-duskdeep"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/duskdeep.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.097,"z":-0.036},"rotation":{"x":10.0,"y":0.0,"z":0.0},"scale":{"x":1.1,"y":0.9,"z":1.18}}']
+why = "Align Duskdeep with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Duskdeep and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-full-helm"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/full_helm.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.071,"z":-0.078},"rotation":{"x":9.0,"y":0.0,"z":0.0},"scale":{"x":1.1,"y":0.977,"z":1.15}}']
+why = "Align Full Helm with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Full Helm and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-great-helm"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/great_helm.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.015,"z":-0.045},"rotation":{"x":0.0,"y":0.0,"z":0.0},"scale":{"x":1.1,"y":0.95,"z":1.255}}']
+why = "Align Great Helm with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Great Helm and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-mask"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/mask.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":-0.083,"z":-0.085},"rotation":{"x":3.0,"y":0.0,"z":0.0},"scale":{"x":1.04,"y":1.18,"z":1.255}}']
+why = "Align Mask with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Mask and check the eye openings, nose and rim while turning."
+
+[[change]]
+id = "necromancer-helmet-wormskull"
+kind = "file"
+file = "files/data/hd/items/armor/helmet/wormskull.json"
+contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.028,"z":-0.063},"rotation":{"x":5.0,"y":0.0,"z":0.0},"scale":{"x":1.1,"y":1.05,"z":1.32}}']
+why = "Align Wormskull with the shorter Necromancer head. Preserve all other class transforms."
+verify = "Equip Wormskull and check the eye openings, nose and rim while turning."
