@@ -52,6 +52,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Soul Shards now drop in tier 1 to 4 maps, and on completing a map.
+- Hell monsters drop Soul Shards five times as often. Andariel, Duriel and Mephisto now drop them at 0.2% (0.3% in Terror Zones); Diablo and Baal are unchanged.
 - Health and mana potions have brighter, easier-to-spot icons.
 - Elite and exceptional bases drop a little more often; normal bases a little less.
 - Soul Shards drop from Hell monsters, bosses and Desecrated Zones, rare and rarer for stronger foes.
