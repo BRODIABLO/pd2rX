@@ -57,7 +57,7 @@ class SequenceStates(unittest.TestCase):
             checked.add(cls)
             self.assertTrue(any(s["modeId"] == 18 and s["skillIndex"] == int(row[1]) for s in sm["states"]),
                             f"{d['skill']} ({row[1]}) has no sequence state in the {cls} state machine")
-        self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon"})
+        self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon", "druid"})
 
     def test_monster_states_follow_their_skill_rows(self):
         # #1858, #1964, #2083, #2092: the HD clip is picked by skill id, so the copied states must carry the merged row of PD2's skill

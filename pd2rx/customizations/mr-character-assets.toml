@@ -330,6 +330,15 @@ verify = "Run test_amazon_transitions.py. Check town and field stops, javelin st
 id = "mr-player-sequence-coverage"
 kind = "file"
 file = "tools/tests/test_sequence_states_hd.py"
-contains = ['self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon"})']
-why = "The Paladin and Amazon now ship state machines. Require the sequence test to check Charge and Jab alongside the existing classes."
+contains = ['self.assertEqual(checked, {"sorceress", "barbarian", "assassin", "paladin", "amazon", "druid"})']
+why = "The Paladin, Amazon and Druid ship state machines. Require sequence coverage for Charge, Jab and Arctic Blast alongside the existing classes."
 verify = "Run python -m unittest tools.tests.test_sequence_states_hd.SequenceStates.test_every_player_sq_skill_has_a_state."
+
+# D2R 3.4.95032. Both zones share Run_Stop, which ends close to the field idle.
+[[change]]
+id = "mr-druid-run-blends"
+kind = "file"
+file = "files/data/hd/character/player/druid/druid_state_machine.json"
+contains = ['"crossfadeSeconds":0.225,"to":28', '"crossfadeSeconds":0.24,"to":28', '"crossfadeSeconds":0.13,"to":29', '"crossfadeSeconds":0.15,"to":1', '"crossfadeSeconds":0.24,"to":5', '"crossfadeSeconds":0.225,"to":3']
+why = "Ease the human Druid into and out of his MR stride without changing the run cycle or the corrected belt motion."
+verify = "Run test_druid_transitions.py and compare short and sustained runs in town and outside. Check both stop phases and the return to idle."
