@@ -21,7 +21,11 @@ TOP = {".claude", ".github", ".gitignore", ".gitattributes", "AGENTS.md", "CHANG
 FILTER = "plugin/loot-filter/loot-filter.dll"
 FILTER_SHA256 = "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b"
 RECAP = "plugin/death-recap/death-recap.dll"
-REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93"}
+COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/compendium/README.md
+REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93",
+            COMPENDIUM: "de2788e27d6673d7a4337d6c75a48da37d019107345b1b1d199a4737401686d7",
+            "plugin/pyre-stashsearch/pyre-stashsearch.dll":  # plugin/pyre-stashsearch/README.md
+                "47fe9e2df0b285c5d8206fd733e00c7bf20790172a301bbdcdc1acdfa01bef80"}
 
 
 def reviewed_plugin(root: Path, path: str) -> bool:

@@ -15,6 +15,22 @@ from reference_data import digest, json_digest, load, python_digest  # noqa: E40
 ROOT = Path(__file__).resolve().parents[2]
 ALTAR_INPUTS = ("files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
                 "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
+# These files ship as the owner-approved Engraved Bronze art (slot 3, 2026-12-17): the generator's output with the
+# Bronze exterior frame drawn on, committed as final bytes. Every other generated file must still match "checks".
+FRAMED = {
+    "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite":
+        "5f0d15f32f858dc2d435593c3079299995b97fb145a8d82cf18f6c6760fb6e18",
+    "files/data/hd/global/ui/panel/pd2r/altar_bg.sprite":
+        "65e3e0e31f945317a466052791b085a346717ff9cdb37df0e68788da5b9e4ead",
+    "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.sprite":
+        "a8096bfbc884f57205d0e1f4f2da0ab1a2dd273d2816839c38db51b167c24ccc",
+    "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.lowend.sprite":
+        "4d7d19b077658e21022eead0b0a3849d78bde5b9707ef3f90242a173a4610cb5",
+    "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.sprite":
+        "501a8a06d0079b357f42027642e30d550f967c90b82a8a1572ecb3be478459e6",
+    "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.lowend.sprite":
+        "9c21ce7b1ef62d003b5720e243d59271ffbdc6f6b335caa2bed0c15b37c9203d",
+}
 
 
 def generator_digest():
@@ -83,7 +99,7 @@ class PanelsTests(unittest.TestCase):
         stock = load("checks")["panels"]
         self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
         for rel, expected in (stock["altar_inputs"] | stock["altar"]).items():
-            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
+            self.assertEqual(digest((ROOT / rel).read_bytes()), FRAMED.get(rel, expected), rel)
 
     def test_classic_and_expansion_use_the_shared_inventory_geometry(self):
         need(self)
@@ -107,7 +123,7 @@ class PanelsTests(unittest.TestCase):
         stock = load("checks")["panels"]
         self.assertEqual(generator_digest(), stock["generator"], "regenerate panel reference outputs")
         for rel, expected in stock["controller"].items():
-            self.assertEqual(digest((ROOT / rel).read_bytes()), expected, rel)
+            self.assertEqual(digest((ROOT / rel).read_bytes()), FRAMED.get(rel, expected), rel)
 
 
 if __name__ == "__main__":

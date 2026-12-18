@@ -1,12 +1,4 @@
 [[change]]
-id = "lightning-release"
-kind = "file"
-file = ".github/workflows/release.yml"
-contains = ["py -3 pd2rx/tools/lightning_ui/release.py"]
-why = "Apply the approved standard Lightning masters and Bronze exteriors to the built player data before packaging."
-verify = "Run the Lightning release tests and compare staged hashes to the approved frame ledger."
-
-[[change]]
 id = "lightning-controller-coverage"
 kind = "file"
 file = "docs/controller.md"

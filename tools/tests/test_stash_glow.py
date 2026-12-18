@@ -32,6 +32,10 @@ def parent(text, at):
 
 def widgets(text):
     """name -> (type, x, y, position in the file, its children list's position)"""
+    try:  # one-line form, so the patterns read a pretty-printed layout (the Compendium bank) the same way
+        text = json.dumps(json.loads(text))
+    except json.JSONDecodeError:
+        pass
     out = {}
     for m in WIDGET.finditer(text):
         r = RECT.search(text, m.end())
@@ -53,10 +57,12 @@ class StashGlow(unittest.TestCase):
         tiers = int(re.search(r"constexpr int32_t Tiers = (\d+);", text).group(1))
         lists = re.findall(r"const char\* Tier(\d+)\[\] = \{([^}]*)\}", text)
         self.assertEqual(sorted(int(n) for n, _ in lists), list(range(1, tiers + 1)))
-        for layout in LAYOUTS:  # every tier and base has its buttons
+        for layout in LAYOUTS:  # every tier has its button; the legacy layout also every base
             w = widgets(layout.read_text("utf-8"))
             for n, body in lists:
-                names = [f"pd2rTier{n}"] + [f"pd2rBase{n}_{i}" for i in range(len(re.findall(r'"\w+"', body)))]
+                names = [f"pd2rTier{n}"]
+                if layout == LEGACY:  # the HD Compendium stash draws the bases as its own map slots (map_ui.inc)
+                    names += [f"pd2rBase{n}_{i}" for i in range(len(re.findall(r'"\w+"', body)))]
                 for name in names:
                     self.assertIn(name, w, layout.name)
 

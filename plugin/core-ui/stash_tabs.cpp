@@ -30,6 +30,10 @@
 #include "sig.h"
 #include "stash_affinity.h"
 #include "stash_home.h"
+#include "road_feedback.h"
+#include "map_slots.h"
+#include "stock_counts.h"
+#include "shared_pages.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
 
@@ -137,6 +141,20 @@ auto FadeAlpha(float left) noexcept -> float {
 }
 
 // Our tab `i`'s icon: on or off (alpha < 0), else its alpha. The mouse layout's own bar (tab 1), else the pad's BankTabs (tab 5 or 6)
+
+bool RuneNotice() noexcept {
+    if(!g_glowOk) return false;
+    const auto panel=reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
+    if(!panel) return false;
+    const auto find=reinterpret_cast<void* (*)(void*,const char*) noexcept>(FindChild.address);
+    const auto bank=static_cast<const unsigned char*>(find(panel,"BankTabs"));
+    if(!bank || !find(panel,"RXMapTitle")) return false;
+    // The existing resolved TabBarNotify signature stores the per-tab bool
+    // at [bar + index + displacement]. Read only the fifth tab's flag.
+    uint32_t offset{};
+    std::memcpy(&offset,reinterpret_cast<const unsigned char*>(TabNotify.address)+13,sizeof offset);
+    return offset && offset<65536 && bank[offset+4]==1;
+}
 void Glow(int i, bool on, float alpha = -1.0f) noexcept {
 	void* panel = g_glowOk ? reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel) : nullptr;
 	if (panel == nullptr) {
@@ -145,7 +163,11 @@ void Glow(int i, bool on, float alpha = -1.0f) noexcept {
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	int32_t tab = 1;
 	void* bar = find(panel, i == 0 ? "pd2rMapsTabs" : "pd2rBossingTabs");
-	if (bar == nullptr && find(panel, "pd2rPadTabs") != nullptr) {
+	if (!bar && find(panel,"RXMapTitle")) {
+        bar = find(panel,"BankTabs");
+        tab = i==0 ? 4 : i==2 ? 2 : 3;
+    }
+    if (bar == nullptr && find(panel, "pd2rPadTabs") != nullptr) {
 		bar = find(panel, "BankTabs");
 		tab = 5 + i;
 	}
@@ -175,22 +197,9 @@ bool g_stashOpen = false;           // UI thread
 uint64_t g_viewRevision = 1;
 void* g_activeTabBar = nullptr;
 bool g_legacyLayout = false;
-constexpr const char* TabNames[] = {"Personal", "Shared", "Gems", "Materials", "Runes"};
+constexpr const char* TabNames[] = {"Personal", "Shared", "Gems", "Materials", "Maps"};
 
-// The player's page step on the stock Shared tab (`how` names a right step); false: it would reach a reserved page
-auto PlayerPage(bool right, const char* how) noexcept -> bool {
-	if (!right) {
-		g_page -= g_page > 0 ? 1 : 0;
-		return true;
-	}
-	if (g_page + 1 >= aff::FirstReservedPage) {  // the reserved pages are the Maps and Bossing tabs'
-		plog::Info("stash tabs: Shared %s at page %u stops (pages %u-%u are reserved)", how, g_page + 1, aff::FirstReservedPage + 1,
-		           aff::LastReservedPage + 1);
-		return false;
-	}
-	++g_page;
-	return true;
-}
+auto PlayerPage(bool right, const char* how) noexcept -> bool;
 
 // #1808: the mod's d2rloader.toml lost its live add_shared_tabs (a rewritten template, a kept old file): put 19 back in it (#1854: 3 stock pages + 19 reach tier 5's maps for Classic/LoD), the
 // loader reads it at game start. A .bak of the file is kept once; the write is a temp file moved over it. Never the game-wide file.
@@ -305,10 +314,10 @@ auto SelectShared() noexcept -> bool {
 }
 
 // The stash, already on its Shared tab, to shared page `page` (0-based)
-void OpenPage(uint32_t page) noexcept {
+void OpenPage(uint32_t page, int32_t leftPresses = LeftPresses) noexcept {
 	g_page = page;
 	g_head = g_tail = 0;
-	for (int32_t i = 0; i < LeftPresses; ++i) {
+	for (int32_t i = 0; i < leftPresses; ++i) {
 		g_queue[g_tail++] = "SharedStashLeft";
 	}
 	for (uint32_t i = 0; i < page; ++i) {
@@ -343,7 +352,7 @@ auto Send() noexcept -> bool {
 
 void ShowTier(int32_t tier) noexcept {
 	g_tier = tier;
-	stash_affinity::ShowBase(aff::BaseCode(tier, g_base[tier]));
+	stash_affinity::ShowBase(g_legacyLayout ? aff::BaseCode(tier, g_base[tier]) : 0);
 }
 
 auto Open(View view) noexcept -> bool {
@@ -380,6 +389,16 @@ void SyncLayout() noexcept {
 	}
 	const bool hadLayout = std::exchange(g_activeTabBar, bar) != nullptr;
 	g_legacyLayout = legacy;
+    if (hadLayout && !legacy && g_view!=View::None) {
+        const int next=g_view==View::Maps ? 4 : 3;
+        g_view=View::None;
+        g_pending=g_wantShared=g_layoutReplay=false;
+        g_head=g_tail=0;
+        g_padTab=0;
+        stash_affinity::SetTabOpen(false);
+        SelectStock(next);
+        return;
+    }
 	if (hadLayout && g_view != View::None && Open(g_view)) {
 		g_opened = g_frames;
 		g_layoutReplay = true;
@@ -390,10 +409,26 @@ void SyncLayout() noexcept {
 void Click(const char* what) noexcept {
 	++g_clicks;
 	int32_t t = 0, i = 0;
-	if (g_view != View::Maps) {
-		return;  // a tier or base button of a hidden Maps tab
+	const int active=map_slots::activeTier.load();
+    if (g_view != View::Maps && active!=g_tier &&
+        !(active==map_slots::materialsView && (!std::strncmp(what,"Take",4) || !std::strncmp(what,"Put",3)))) {
+        return;
 	}
-	if (sscanf_s(what, "Tier%d", &t) == 1 && t >= 1 && t <= aff::Tiers) {
+	const bool put=sscanf_s(what, "Put%d", &i)==1;
+    if (put || sscanf_s(what, "Take%d", &i)==1) {
+        if(map_slots::gesture.message(i,(GetKeyState(VK_LBUTTON)&0x8000)!=0)) return;
+        if(!g_pending && g_stashOpen && map_slots::available(i,map_slots::activeTier.load())) {
+            uint32_t runtime=0;
+            const int held=stash_affinity::MapCursorSlot(&runtime);
+            const int n=map_slots::total[i].load();
+            if(put ? !map_slots::dropTarget(i,n,held) : !map_slots::selectable(i,n,held)) return;
+            const bool quick=!held && (GetKeyState(VK_CONTROL)&0x8000);
+            const bool modified=((GetKeyState(VK_SHIFT)|GetKeyState(VK_MENU)|GetKeyState(VK_RBUTTON))&0x8000)!=0;
+            stash_affinity::QueueMapClick(held ? i+map_slots::putOffset : quick ? -i : i,runtime,false,modified);
+        }
+        return;
+    }
+    if (sscanf_s(what, "Tier%d", &t) == 1 && t >= 1 && t <= aff::Tiers) {
 		ShowTier(t - 1);
 	} else if (sscanf_s(what, "Base%d_%d", &t, &i) == 2 && t >= 1 && t <= aff::Tiers && aff::BaseCode(t - 1, i) != 0) {
 		g_base[t - 1] = i;
@@ -451,6 +486,107 @@ Named g_background {"pd2rMapsBackground"}, g_bossingBackground {"pd2rBossingBack
 	g_cubeWithdraw {"withdraw_button"}, g_sharedOff {"pd2rSharedOff"}, g_mapsOn {"pd2rMapsTabsOn"}, g_mapsOnText {"pd2rMapsTabsOnText"},
 	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"};
 Named g_grid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
+
+// One-based display pages. The first reserved index is the ordinary page count.
+static_assert(pd2rx_shared::publicPages == aff::FirstReservedPage);
+constexpr uint32_t SharedLimit(uint32_t total) noexcept {
+    return pd2rx_shared::count(total);
+}
+constexpr bool SharedAllowed(uint32_t page,uint32_t total,bool right) noexcept {
+    return page && page<=SharedLimit(total) && (right ? page<SharedLimit(total) : page>1);
+}
+constexpr bool CheckSharedArrows() noexcept {
+    for(uint32_t total=1;total<=60;++total) {
+        const auto last=total<15 ? total : 15U;
+        for(uint32_t p=1;p<=total;++p) {
+            if(SharedAllowed(p,total,true)!=(p<last)) return false;
+            if(SharedAllowed(p,total,false)!=(p>1 && p<=last)) return false;
+        }
+    }
+    return true;
+}
+static_assert(CheckSharedArrows());
+
+struct SharedCounter {
+    uint32_t page{},total{};
+    char text[160]{};
+    char* second{};
+    char* suffix{};
+    bool read() noexcept {
+        if(!D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceGetTextFieldEnd) || !g_widgets->getText) return false;
+        const auto label=Find(g_sharedPageText);
+        uint32_t needed{};
+        if(label==D2RL::Widgets::InvalidHandle ||
+           g_widgets->getText(g_context,label,text,sizeof text,&needed)!=Result::Success) return false;
+        auto* first=std::strpbrk(text,"0123456789");
+        if(!first) return false;
+        char* end{};
+        page=std::strtoul(first,&end,10);
+        second=std::strpbrk(end,"0123456789");
+        if(!second) return false;
+        total=std::strtoul(second,&suffix,10);
+        return page && page<=total && total<=60;
+    }
+};
+
+void RefreshSharedNavigation() noexcept {
+    // An external page jump can bypass PlayerPage. Only the visible stock Shared
+    // view may unwind it. Never send a pending reset into a later Maps selection.
+    static uint64_t recoveryRevision{};
+    SharedCounter counter;
+    if(g_head!=g_tail || g_pending || g_dispatching || g_wantShared || g_layoutReplay || !counter.read()) return;
+    if(counter.page>SharedLimit(counter.total)) {
+        if(recoveryRevision==g_viewRevision) return;
+        plog::Info("stash tabs: returning Shared from reserved page %u to page 1",counter.page);
+        // The counter validates the bound. Use the existing native arrow path,
+        // then wait for a fresh counter before changing the label or enabling input.
+        OpenPage(0,static_cast<int32_t>(counter.page-1));
+        while(g_head<g_tail && Send()) {}
+        // Synchronous BankPanelMessage callbacks can advance the revision even
+        // under g_dispatching. Latch after the last attempt, including failures,
+        // so a stale label cannot restart the reset on the next refresh.
+        recoveryRevision=g_viewRevision;
+        if(g_head!=g_tail) {
+            g_head=g_tail=g_sendFails=0;
+            plog::Warn("stash tabs: Shared reset interrupted, reopen the stash to retry");
+        }
+        return;
+    }
+    recoveryRevision=0;
+    g_page=counter.page-1;
+    static Named display{"RXSharedPage"};
+    const auto output=Find(display);
+    if(output!=D2RL::Widgets::InvalidHandle || counter.total>SharedLimit(counter.total)) {
+        // Replace just the denominator, keeping the game's language and spacing.
+        *counter.second=0;
+        char formatted[176]{};
+        std::snprintf(formatted,sizeof formatted,"%s%u%s",counter.text,SharedLimit(counter.total),counter.suffix);
+        if(output!=D2RL::Widgets::InvalidHandle)
+            std::snprintf(formatted,sizeof formatted,"%u/%u",counter.page,SharedLimit(counter.total));
+        g_widgets->setText(g_context,output!=D2RL::Widgets::InvalidHandle ?
+            output : Find(g_sharedPageText),formatted);
+    }
+    static Named arrows[]={{"StashLeftArrow"},{"StashRightArrow"}};
+    for(int i=0;i<2;++i) {
+        const auto h=Find(arrows[i]);
+        if(h!=D2RL::Widgets::InvalidHandle)
+            g_widgets->setWidgetEnabled(g_context,h,SharedAllowed(counter.page,counter.total,i==1));
+    }
+}
+
+auto PlayerPage(bool right,const char* how) noexcept -> bool {
+    if(g_head!=g_tail || g_dispatching) return false;
+    SharedCounter counter;
+    const bool live=counter.read();
+    const auto page=live ? counter.page : g_page+1;
+    const auto total=live ? counter.total : g_pages;
+    if(!SharedAllowed(page,total,right)) {
+        plog::Info("stash tabs: Shared boundary %s at %u of %u",how,page,SharedLimit(total));
+        return false;
+    }
+    g_page=right ? page : page-2;
+    return true;
+}
 
 auto SharedPageConfirmed() noexcept -> bool {
 	if (!(g_legacyLayout || g_layoutReplay) ||
@@ -535,7 +671,7 @@ void Leave() noexcept {
 	g_wantShared = false;
 	OpenPage(0);  // the stash is still on Shared under ours: page 1 now, so a stock Shared tab never opens on a reserved page
 	g_pending = false;
-	if (g_legacyLayout || g_layoutReplay) {
+	if (g_legacyLayout || g_layoutReplay || map_slots::activeTier.load()>=0) {
 		ShowButton(g_grid, true);
 	}
 	g_layoutReplay = false;
@@ -559,6 +695,7 @@ void OpenPad(View view) noexcept {
 
 // The pad's LT/RT along Personal..Runes, Maps, Bossing (round from either end); true: done here, the press is consumed
 auto PadTab(bool right) noexcept -> bool {
+    if (!g_legacyLayout) return false;
 	if (!g_select) {
 		return false;  // no Shared select: our tabs are the mouse's only
 	}
@@ -616,8 +753,8 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 		}
 		return g_tab == 1 && !PlayerPage(id == CycleRight, "pad page right");
 	case Option3:  // the left stick's click: nothing in the stash uses it (the right stick's is Hold to Sort, option4)
-		if (g_view != View::Maps) {
-			return false;
+		if (g_view != View::Maps && map_slots::activeTier.load()!=g_tier) {
+        return false;
 		}
 		StepTier();  // the next tier, as a click on its button
 		return true;
@@ -737,6 +874,8 @@ void WrapOnMessage() noexcept {
 	vtable = g_vtable + 1;
 }
 
+std::atomic<int32_t> g_request {0};
+constexpr int32_t CombinedGemsRequest = 5;
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
 	-> D2RL::SharedEvents::UiMessageAction {
 	using Action = D2RL::SharedEvents::UiMessageAction;
@@ -744,7 +883,12 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 		return Action::Continue;
 	}
 	const char* text = event->text != nullptr ? event->text : "";
-	if (std::strcmp(event->target, "BankPanelMessage") == 0) {
+	if (std::strcmp(event->target, "PanelManager") == 0 &&
+        std::strcmp(event->command, "OpenPanel") == 0 && std::strcmp(text, "compendium/Stock4") == 0) {
+        if (g_select) g_request = CombinedGemsRequest;
+        return Action::Consume;
+    }
+    if (std::strcmp(event->target, "BankPanelMessage") == 0) {
 		if (std::strcmp(event->command, "SelectTab") == 0 || std::strcmp(event->command, "SharedStashLeft") == 0 ||
 		    std::strcmp(event->command, "SharedStashRight") == 0 || std::strcmp(event->command, "TogglePreviousSeasonTabs") == 0)
 			++g_viewRevision;
@@ -786,6 +930,13 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 		return Action::Continue;
 	}
 	const char* what = text + sizeof Prefix - 1;
+    if (!g_legacyLayout) {
+        const bool boss = !std::strcmp(what,"TabBossing") || !std::strcmp(what,"PadBossing");
+        if (boss || !std::strcmp(what,"TabMaps") || !std::strcmp(what,"PadMaps")) {
+            if (g_select) g_request = boss ? 2 : 3;
+            return Action::Consume;
+        }
+    }
 	if (std::strcmp(what, "TabMaps") == 0 || std::strcmp(what, "TabBossing") == 0) {
 		if (Open(what[3] == 'M' ? View::Maps : View::Bossing)) {
 			g_opened = g_frames;
@@ -805,7 +956,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 
 // Console `core-ui stash <tab>` (#1740): the request is read on the UI thread, as the console may not run there.
 // g_request: 0 none, 1-4 Personal/Materials/Maps/Bossing, 100 + n shared page n (1-based)
-std::atomic<int32_t> g_request {0};
+
 int32_t g_act = 0, g_actFrame = 0;  // UI thread: the request waiting for the opened stash, and the frame to act on
 
 auto DispatchPanel(const char* command, const char* text) noexcept -> Result {
@@ -833,7 +984,15 @@ void RunRequest() noexcept {
 		return;
 	}
 	const int32_t what = std::exchange(g_act, 0);
-	if (what == 3 || what == 4) {
+	if (!g_legacyLayout && (what==3 || what==4 || what==CombinedGemsRequest)) {
+        if (!g_select || !g_stashOpen) return;
+        g_tab = what==3 ? 4 : what==4 ? 3 : 2;
+        SelectStock(g_tab);
+        g_opened=g_frames;
+        return;
+    }
+    if (what == CombinedGemsRequest) return;
+    if (what == 3 || what == 4) {
 		if (const Result r = DispatchPanel("OpenPanel", what == 3 ? "core-ui/StashTabMaps" : "core-ui/StashTabBossing"); r != Result::Success) {
 			plog::Warn("stash tabs: console open failed (%u)", static_cast<uint32_t>(r));
 			return;
@@ -857,6 +1016,9 @@ void RunRequest() noexcept {
 }
 
 // UI thread
+#include "cursor_sample.inc"
+#include "stock_ui.inc"
+#include "map_ui.inc"
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void*) noexcept {
 	++g_frames;
 	if (g_notice != nullptr && g_inGame.load() && g_noticeLeft > 0.0f) {
@@ -927,9 +1089,37 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 			ShowButton(g_mapsBar, false);
 		}
 	}
-	const uint32_t glow = stash_affinity::TakeGlow();
+	static Named materialLayer{"advancedstash_materialsCells"};
+    const auto visible=[](Named& widget) noexcept {
+        D2RL::Widgets::State state{};
+        return g_stashOpen && g_hasWidgetState && Find(widget) &&
+            g_widgets->getWidgetState(g_context,Find(widget),&state)==Result::Success && state.visible;
+    };
+    static Named sharedContainer{"SharedStashTabContainer"};
+    const bool materials=!g_legacyLayout && visible(materialLayer);
+    static Named gemLayer{"advancedstash_gemsCells"};
+    cursorCell=nullptr;
+    StockColors(!g_legacyLayout && visible(gemLayer),materials);
+    const bool maps=g_legacyLayout ? g_view==View::Maps : visible(g_background);
+    if(g_view==View::None && !maps && !materials && visible(sharedContainer) && visible(g_navigation))
+        RefreshSharedNavigation();
+    static float runeLeft{};
+    if(!g_stashOpen || g_legacyLayout) runeLeft=0;
+    else if(g_glowLeft[0]<=0 && RuneNotice()) {
+        Glow(0,false);
+        if(!visible(gemLayer)) {
+            runeLeft=GlowTotal;
+            Glow(2,true);
+        }
+    }
+    if(runeLeft>0) {
+        runeLeft=visible(gemLayer)?0:runeLeft-frame->deltaTimeSeconds;
+        if(runeLeft<=0) Glow(2,false);
+        else Glow(2,true,FadeAlpha(runeLeft));
+    }
+    const uint32_t glow = stash_affinity::TakeGlow();
 	for (int i = 0; i < 2; ++i) {
-		const bool open = g_view == (i == 0 ? View::Maps : View::Bossing);  // an item onto the open tab is seen there
+		const bool open = i==0 ? maps : (materials || g_view==View::Bossing);  // an item onto the open tab is seen there
 		if (!open && (glow & (i == 0 ? stash_affinity::GlowMaps : stash_affinity::GlowBossing)) != 0) {
 			g_glowLeft[i] = GlowTotal;
 			Glow(i, true);
@@ -945,12 +1135,12 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		}
 		Glow(i, true, FadeAlpha(g_glowLeft[i]));
 	}
-	const bool ours = g_view != View::None, maps = g_view == View::Maps;
+	const bool ours = g_view != View::None;
 	for (int t = 0; t < aff::Tiers; ++t) {
 		const uint32_t homed = stash_affinity::TakeMapGlow(t);
 		Tick(g_tierFade[t], maps && t != g_tier && homed != 0, !maps || t == g_tier, frame->deltaTimeSeconds);
 		for (int i = 0; i < aff::PageWidth && aff::BaseCode(t, i) != 0; ++i) {
-			const bool other = maps && t == g_tier && g_base[t] != i;
+			const bool other = g_legacyLayout && maps && t == g_tier && g_base[t] != i;
 			Tick(g_bases[t][i].fade, other && (homed >> i & 1) != 0, !other, frame->deltaTimeSeconds);
 		}
 	}
@@ -958,7 +1148,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	Show(g_mapsOnText, maps);
 	Show(g_bossingOn, g_view == View::Bossing);
 	Show(g_bossingOnText, g_view == View::Bossing);
-	Show(g_background, maps);
+	if(g_legacyLayout) Show(g_background, maps);
+    DrawMapSlots(maps,materials);
+    SampleStashCursor(maps,materials,visible(gemLayer),visible(sharedContainer));
 	Show(g_mapsLegend, maps);
 	Show(g_bossingBackground, g_view == View::Bossing);
 	ShowButton(g_sharedOff, ours);  // the stock Shared tab, lit under ours, drawn unlit: one tab looks selected
@@ -976,12 +1168,13 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	for (int t = 0; t < aff::Tiers; ++t) {
 		ShowButton(g_tiers[t].button, maps && g_tier != t);
 		ShowButton(g_tiers[t].on, maps && g_tier == t);
+		if (!g_legacyLayout) continue;
 		for (int i = 0; i < aff::PageWidth; ++i) {
 			if (aff::BaseCode(t, i) == 0) {
 				continue;
 			}
 			BaseWidgets& b = g_bases[t][i];
-			const bool shown = maps && g_tier == t;
+			const bool shown = g_legacyLayout && maps && g_tier == t;
 			Show(b.box, shown);
 			ShowButton(b.button, shown);
 			Show(b.frame, shown && g_base[t] == i);
@@ -1021,6 +1214,18 @@ uint64_t OrdinaryView(bool shared, uint32_t page) noexcept {
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	if (!panel || !find(panel, "BankTabs") || reinterpret_cast<ReadTab>(BankIndex.address)(panel) != (shared ? 1 : 0)) return 0;
 	return g_viewRevision;
+}
+
+// The queued sound callback runs during root widget update, before AfterGameUi.
+void PresentMapMove() noexcept {
+    const int tier=map_slots::activeTier.load();
+    if(tier<0 || !map_slots::completedAt.load() || !g_stashOpen || g_pending || !g_hasWidgetState) return;
+    static Named material{"advancedstash_materialsCells"};
+    D2RL::Widgets::State state{};
+    const bool materials=tier==map_slots::materialsView;
+    auto& layer=materials?material:g_background;
+    if(Find(layer) && g_widgets->getWidgetState(g_context,Find(layer),&state)==Result::Success &&
+       state.visible && (materials || tier==g_tier)) DrawMapSlots(!materials,materials,true);
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {

@@ -121,7 +121,9 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Core UI: its parts and counters.");
 }
 
+#include "map_transfer.h"
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+    map_transfer::unload(g_context);
 	crash_guard::Remove();
 	g_context = nullptr;
 }

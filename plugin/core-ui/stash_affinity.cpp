@@ -22,7 +22,10 @@
 // shortcut: no chat line when a page is full (the item just comes back to the inventory, and the log says why); add
 // one with a string if players miss it.
 #include "stash_affinity_parts/shared.h"
+#include "map_transfer.h"
 #include "part_registry.h"
+#include "map_slots.h"
+#include "road_feedback.h"
 
 namespace stash_affinity {
 
@@ -38,6 +41,33 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 
 }  // namespace
 
+namespace detail { void OnMapClick(const D2RL::PluginContext*,void*) noexcept; }
+bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified) noexcept {
+    if(!g_threads || g_remoteGuest || map_slots::busy.exchange(true)) return false;
+    road_feedback::action=action;
+    map_slots::pressPath.store(press);
+    map_slots::modifiedPickup.store(modified);
+    map_slots::clickedAt.store(map_slots::micros());
+    map_slots::clickCursor.store(runtime);
+    map_slots::request.store(action);
+    // The already scheduled watch is a fallback if the immediate queue is full.
+    g_threads->runOnGameThread(g_context,OnMapClick,reinterpret_cast<void*>(g_generation.load()));
+    return true;
+}
+int MapCursorSlot(uint32_t* runtime,uint32_t* code) noexcept {
+    using R=D2RL::Inventory::Result;
+    D2RL::PlayerHandle player{};
+    D2RL::ItemHandle held{};
+    if(!g_inventory || !g_items || g_inventory->getLocalPlayer(g_context,&player)!=R::Success) return -1;
+    const auto status=g_inventory->getCursorItem(g_context,player,&held);
+    if(status==R::NotFound || (status==R::Success && !held)) return 0;
+    items::ItemInfo info{.structSize=items::ItemInfoSize};
+    if(status!=R::Success || g_items->getItemInfo(g_context,held,&info)!=items::Result::Success) return -1;
+    if(runtime) *runtime=info.runtimeId;
+    if(code) *code=info.code;
+    const int id=map_slots::index(info.code);
+    return id ? id : -1;
+}
 void ShowBase(uint32_t code) noexcept {
 	if (g_want.exchange(code) != code) SendTabOpen(g_open.load());
 }
@@ -181,7 +211,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (the item service cannot write the shared stash)");
 		return;
 	}
-	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
+	if(map_transfer::install(context,g_inventory))
+        plog::Info("Maps: cursor transfer page ready");
+    else plog::Warn("Maps: cursor transfer page unavailable");
+    const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
 	                                        .localChannelId = ChannelId,
 	                                        .compatibilityToken = ChannelToken,
 	                                        .hostMessage = OnHostMessage,
