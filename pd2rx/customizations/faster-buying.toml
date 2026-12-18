@@ -1,0 +1,9 @@
+# Faster Buying (Nexus Mods D2R mod 508): a zero-delay timer in the vendor panel.
+
+[[change]]
+id = "faster-buying-vendor-timer"
+kind = "file"
+file = "files/data/global/ui/layouts/vendorpanellayouthd.json"
+contains = ['"message": "DialogMessage:ListItemClicked"']
+why = "Faster Buying: a zero-delay TimerWidget sends DialogMessage:ListItemClicked, which answers the vendor's Buy Yes/No confirmation popup, so a left-click buy goes through at once. The controller layout inherits it through basedOn."
+verify = "Left-click an item at a vendor: it is bought with no Buy Yes/No popup (without the timer, the popup shows)."
