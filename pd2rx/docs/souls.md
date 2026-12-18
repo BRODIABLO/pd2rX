@@ -16,6 +16,8 @@ built and how the other six are ported and checked. Skill choices per class are 
   maps each monster to `invisopet`. The player skills the Soul casts carry ReMoDDeD's `aitype`.
 - **Cube**: Beacon + 1 class token unlocks Tier 1; Beacon + n tokens upgrades to Tier n. Each row's first output mod is
   `oskill` +1 on the new tier, its second `oskill` -1 on the old one.
+- **Beacon as a charm**: the Beacon's base (`boh`) is typed `char`, so its `oskill` applies from the inventory like any
+  charm: only in the inventory's lower four rows (#358), never from the cube or the stash.
 - **Tier gate** (`plugin/core-events/cube_ops.h` and `.cpp`): a found row whose first mod grants a tier skill of a line
   in `pd2rx::soul::Lines` runs only when the Beacon in the cube holds exactly the tier below. A new class adds its Tier 1
   skill ID to `Lines`.
@@ -31,7 +33,8 @@ Run on the PR head (`live_slot.py open --ref <head>`), with a character of anoth
    Cube again with one token: nothing happens, the token stays, and the core-events status `refusals` rises by one.
 3. **Upgrade**: 2 tokens give Tier 2 and the Tier 1 line is gone (no `+0` or negative line). A wrong count (3 tokens on
    Tier 1) does nothing. Repeat to Tier 10; 10 tokens on Tier 10 does nothing.
-4. **Summon**: cast the Beacon skill: the Soul appears in the class's art and gear, follows, and casts every skill of its
+4. **Summon**: move the Beacon to the inventory's lower four rows (`cheat spawn ft1,inv=3` puts tokens straight into
+   the cube), then cast the Beacon skill outside town: the Soul appears in the class's art and gear, follows, and casts every skill of its
    loadout (one screenshot or log line per skill). Passives (`NU` mode) show in its stats.
 5. **Cap and coexistence**: cast again: one Soul remains. A Valkyrie, Decoy or Shadow Master (or the class's own summon)
    coexists and behaves as before.
