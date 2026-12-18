@@ -21,7 +21,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 140, 0, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -225,7 +225,7 @@
           "size": 18
         },
         "lightBeam": {
-          "color": "RGBA(255, 140, 0, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 51,
           "height": 455
         }
@@ -327,7 +327,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(0, 220, 255, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -459,7 +459,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 40, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -512,7 +512,7 @@
           "size": 18
         },
         "lightBeam": {
-          "color": "RGBA(255, 40, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 51,
           "height": 455
         }
@@ -996,7 +996,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1022,7 +1022,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1047,7 +1047,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1072,7 +1072,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1101,7 +1101,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1127,7 +1127,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
@@ -1465,7 +1465,7 @@
           "size": 24
         },
         "lightBeam": {
-          "color": "RGBA(255, 200, 40, 1)",
+          "color": "RGBA(255, 255, 255, 1)",
           "width": 63,
           "height": 610
         }
