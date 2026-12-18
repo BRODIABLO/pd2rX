@@ -18,7 +18,10 @@
     "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md",
     "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll": "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll",
     "plugin/pyre-stashsearch/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll",
-    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE"
+    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE",
+    "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll": "d2rloader/plugins/d2rl-ruffneckk-auto-pickup.dll",
+    "plugin/auto-pickup/LICENSE": "licenses/auto-pickup/LICENSE",
+    "plugin/auto-pickup/THIRD_PARTY_NOTICES.md": "licenses/auto-pickup/THIRD_PARTY_NOTICES.md"
   },
   "companions": [
     {
