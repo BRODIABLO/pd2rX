@@ -17,6 +17,12 @@ toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/tes
 differ. The plugin build runs only when the range changes plugin/ or toolkit.version, or with --full. The run stops at
 the first failing step, prints its name and output, and exits 1.
 
+With --head a pass is recorded under the pushed commit's tree ID, whether the plugin step ran, and a hash of this file,
+in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the same tree (a
+rebase or amend that changes no content, the same commit under another branch name, a retry after a failed upload)
+prints `pre-push: tree <id> already passed, skipping` and exits 0 without taking the lock; GitHub CI still runs
+everything. Any content change is a new tree and runs every step. A failed or interrupted run records nothing.
+
 One gate runs per machine at a time (BRODIABLO/Diablo#965): a second run finds the lock held, names the run that holds it
 and exits 75 at once, because two runs at once stalled for 30+ minutes in lane #856.
 
@@ -29,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import os
 import re
 import shutil
@@ -46,6 +53,8 @@ ZEROS = "0" * 40
 BUSY = 75  # the exit code of a run that found the machine's gate lock held (EX_TEMPFAIL); pd2rx/hooks/pre-push words it
 LOCK_NAME = "pd2rx-ci-local.lock"
 PLUGIN_TRIGGERS = ("plugin/", "toolkit.version")
+PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
+PASSES_KEPT = 200
 
 # The workflow's runner-setup steps: the machine's job, not the gate's.
 SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages")
@@ -322,14 +331,78 @@ def main(argv: list[str] | None = None) -> int:
     scrub_git_env(os.environ)
     for stream in (sys.stdout, sys.stderr):  # a step's output may hold characters the console code page lacks
         stream.reconfigure(errors="replace")
+    key = pass_key(REPO, args)
+    if key and key in passed_keys(REPO):
+        print(f"pre-push: tree {key[0][:12]} already passed, skipping", flush=True)
+        return 0
     try:
         with single_gate(lock_path(), str(REPO)):
-            return gate(args)
+            code = gate(args)
+            if code == 0 and key:
+                record_pass(REPO, key)
+            return code
     except GateBusy as busy:
         print(f"FAIL Gate busy: another pd2rx gate run holds {lock_path()} ({busy}).\n"
               "Concurrent gate runs stalled for over 30 minutes in lane #856 (BRODIABLO/Diablo#965), so a second run is "
               "refused. Wait for that run to end, then push or run this again.", flush=True)
         return BUSY
+
+
+def gate_version() -> str:
+    """A hash of this file: a change to the gate's steps or its logic voids every recorded pass."""
+    return hashlib.sha1(Path(__file__).read_bytes()).hexdigest()[:12]
+
+
+def pass_key(repo: Path, args) -> tuple[str, str, str] | None:
+    """(tree, plugin, gate version) of a pushed commit, the key a pass is recorded under; None without --head or when it
+    cannot be read. The tree is the commit's content, so a rebase or amend that keeps it, or the same commit pushed
+    under another branch name, has the same tree; toolkit.version and the workflow's pins are in it. `plugin` is "1"
+    when the plugin step runs. A pass with the plugin step also covers a run that would skip it."""
+    if not args.head:
+        return None
+    try:
+        tree = git(repo, "rev-parse", "--verify", "--quiet", f"{args.head}^{{tree}}")
+        plugin = plugin_needed(changed_paths(repo, args.base, args.head), args.full)
+    except RuntimeError:
+        return None
+    return (tree, "1" if plugin else "0", gate_version()) if tree else None
+
+
+def passes_file(repo: Path) -> Path | None:
+    """The record of passed trees: one file in the git common dir, so every worktree of the clone shares it."""
+    common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir", check=False)
+    return Path(common) / PASSES_NAME if common else None
+
+
+def passed_keys(repo: Path) -> set[tuple[str, str, str]]:
+    """The recorded keys; a pass with the plugin step also stands for the same tree without it."""
+    path = passes_file(repo)
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines() if path else []
+    except OSError:
+        return set()
+    keys = set()
+    for line in lines:
+        parts = tuple(line.split())
+        if len(parts) == 3:
+            keys.add(parts)
+            if parts[1] == "1":
+                keys.add((parts[0], "0", parts[2]))
+    return keys
+
+
+def record_pass(repo: Path, key: tuple[str, str, str]) -> None:
+    """Add `key`, keeping the newest PASSES_KEPT lines. The caller holds the gate lock, so no two runs write at once. A
+    record that cannot be written costs only a rerun next time."""
+    path = passes_file(repo)
+    if not path:
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        lines = [line for line in lines if tuple(line.split()) != key] + [" ".join(key)]
+        path.write_text("\n".join(lines[-PASSES_KEPT:]) + "\n", encoding="utf-8")
+    except OSError as err:
+        print(f"warn: the pass record {path} cannot be written ({err})", flush=True)
 
 
 def gate(args) -> int:
