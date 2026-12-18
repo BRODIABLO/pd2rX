@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Bosses such as Zhar the Mad no longer crash the game with a Skills.cpp assertion when they cast their auras.
 - A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
 - Casting Teleport no longer stops the game with a sprite assertion.
 - Revive Overhaul and Rack Randomizer now both install together at startup.
