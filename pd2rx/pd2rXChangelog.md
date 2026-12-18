@@ -105,3 +105,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### UI
 
 - Confirmation boxes show the demon art, with no extra plugin needed.
+
+#### Quality of Life
+
+- Left-click buying at vendors no longer asks for a Yes/No confirmation.
