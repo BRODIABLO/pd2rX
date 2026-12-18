@@ -1,1 +1,0 @@
-- The Compendium stash with Holy Grail tracking and Engraved Bronze frames is now the default UI.
