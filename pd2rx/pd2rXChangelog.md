@@ -54,6 +54,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
 - 53 uniques now show their own HD inventory icon instead of their base item's picture.
 - Some uniques and Natalya's Shadow can now drop with a rare alternate skin.
