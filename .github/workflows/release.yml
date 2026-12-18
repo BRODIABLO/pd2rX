@@ -20,11 +20,18 @@ on:
         description: "Build, package and validate only: no tag or GitHub release"
         type: boolean
         default: true
+      bootstrap:
+        description: "First pd2rX release: the catalog has no pd2rx entry yet (refused once it recommends one)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       dry_run:
         type: boolean
         default: true
+      bootstrap:
+        type: boolean
+        default: false
 
 # Least privilege by default; only the publish job may write (to create the release).
 permissions:
@@ -58,6 +65,15 @@ jobs:
           $v = (Get-Content mod.json -Raw | ConvertFrom-Json).version
           if (-not $v) { throw "no version in mod.json" }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Bootstrap gate
+        # first release or incremental, decided from the facts before any build (BRODIABLO/Diablo#1301): refuses on a wrong feed_url,
+        # a missing catalog release, any feed error but 404, and bootstrap over a recommended pd2rx. Incremental pins the previous manifest.
+        id: gate
+        env:
+          BOOTSTRAP: ${{ inputs.bootstrap }}
+        run: |
+          py -3 tools/release_bootstrap_gate.py --bootstrap "$env:BOOTSTRAP" --github-output $env:GITHUB_OUTPUT
+          if ($LASTEXITCODE) { throw "bootstrap gate refused (its message above names the fix)" }
       - name: Pin the toolkit
         # the commit toolkit.version names, in its own worktree (.github/actions/pin-toolkit): the runner's shared checkout is never moved
         uses: ./.github/actions/pin-toolkit
@@ -91,6 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}  # read-only: reused packs are checked on their earlier releases through the release API
           # the launcher's validate-release.exe (docs/process/maintainer-release.md, Release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
+          PREVIOUS_MANIFEST: ${{ steps.gate.outputs.previous_manifest }}  # empty on a bootstrap
         run: |
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
           # the stager hashes this exe as [d2rloader] version: another build would make the launcher refuse every correct install (#3119)
@@ -99,8 +116,10 @@ jobs:
           py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
           # with the config: its launcher-version gate reads the latest launcher-v* release of catalog.feed_repo (BRODIABLO/resurrected-launcher)
           py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or no launcher release that reads packs yet)" }
-          # no --previous-manifest: the first release is a full build. A later release pins the previous manifest by size and SHA-256 (the bootstrap gate), never the repository's Latest.
-          py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
+          # the gate's pinned previous manifest (size and SHA-256 checked) in an incremental release; none on a bootstrap (a full build), never the repository's Latest
+          $stageArgs = @("--config", "dist/release-stage.toml", "--game", "$env:MODKIT_GAME", "--extra-game-exe", "$env:EXTRA_GAME_EXE")
+          if ($env:PREVIOUS_MANIFEST) { $stageArgs += @("--previous-manifest", $env:PREVIOUS_MANIFEST) }
+          py -3 "$env:D2R_TOOLKIT\release\stage.py" @stageArgs
           if ($LASTEXITCODE) { throw "stage.py failed" }
           # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
           py -3 "$env:D2R_TOOLKIT\release\release_validate.py" dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }

@@ -81,6 +81,37 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("gh release view", self.release)
         self.assertNotIn("releases/download/$last", self.release)
 
+    def test_the_bootstrap_input_defaults_to_false_and_auto_release_never_bootstraps(self):
+        for kind in ("workflow_dispatch", "workflow_call"):
+            block = triggers(self.release).split(f"  {kind}:", 1)[1]
+            self.assertRegex(block, r"bootstrap:\n(?:\s+\w+: .*\n)*?\s+type: boolean\n(?:\s+\w+: .*\n)*?\s+default: false")
+        self.assertNotIn("bootstrap", self.auto)   # the automatic path inherits the default: a first release is by hand
+
+    def test_the_gate_runs_before_staging_and_pins_the_previous_manifest(self):
+        build = job(self.release, "build")
+        self.assertIn("id: gate", build)
+        self.assertIn("py -3 tools/release_bootstrap_gate.py --bootstrap \"$env:BOOTSTRAP\" --github-output $env:GITHUB_OUTPUT", build)
+        self.assertIn("BOOTSTRAP: ${{ inputs.bootstrap }}", build)
+        self.assertLess(build.index("release_bootstrap_gate.py"), build.index("modkit build"))   # the cheap refusal comes first
+        self.assertLess(build.index("release_bootstrap_gate.py"), build.index("release\\stage.py"))
+        self.assertIn("PREVIOUS_MANIFEST: ${{ steps.gate.outputs.previous_manifest }}", build)
+        self.assertIn('"--previous-manifest", $env:PREVIOUS_MANIFEST', build)
+        self.assertIn("if ($env:PREVIOUS_MANIFEST)", build)
+        self.assertEqual(build.count("--previous-manifest"), 1)
+        self.assertNotIn("bootstrap", job(self.release, "publish").replace("bootstrap gate", ""))
+
+    def test_no_step_derives_the_previous_manifest_from_a_repositorys_latest(self):
+        # BRODIABLO/Diablo#1301: the manifest comes from the gate's pinned feed pointer, never from a Latest lookup
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            for word in ("releases/latest", "gh release view", "/releases/download/$last", "--latest"):
+                self.assertNotIn(word, text, f"{path.name} looks up a release through Latest ({word})")
+        # --previous-manifest is only ever fed from the gate's output
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            for m in re.finditer(r"--previous-manifest[^\n]*", text):
+                self.assertIn("$env:PREVIOUS_MANIFEST", m.group(0), f"{path.name}: {m.group(0)}")
+
     def test_nothing_in_the_workflow_makes_or_publishes_a_complete_archive(self):
         self.assertNotIn("complete 7z", self.release)
         self.assertNotIn("one 7z", self.release)
