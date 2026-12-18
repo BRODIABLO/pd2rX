@@ -24,3 +24,11 @@ file = "tools/tests/test_release_bootstrap_gate.py"
 contains = ["class ModeTests", "class FeedFetchTests"]
 why = "Fake-HTTP tests over every refusal and both bootstrap values."
 verify = "Run tools/tests/test_release_bootstrap_gate.py."
+
+[[change]]
+id = "release-bootstrap-gate-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["release_bootstrap_gate.py"]
+why = "The tools index lists the release bootstrap gate."
+verify = "Run tools/tests/test_layout.py."
