@@ -32,6 +32,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "stock_counts.h"
 namespace item_quantity {
 
 namespace {
@@ -185,6 +186,13 @@ auto TabCount(Unit* item) noexcept -> uint8_t {
 void SlotDraw(void* widget) noexcept {
 	Unit* item = widget != nullptr ? d2r::At<Unit*>(widget, SlotItem) : nullptr;
 	const uint8_t count = TabCount(item);
+    if(item && d2r::At<int32_t>(item,d2r::rva::UnitType)==4) {
+        using namespace d2r::rva;
+        const auto row=d2r::Engine<int32_t (*)(Unit*,const char*,int32_t) noexcept>(UnitClassOf)(item,__FILE__,__LINE__);
+        const auto flag=d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
+        const auto* record=d2r::Engine<const uint8_t* (*)(uint32_t,int32_t) noexcept>(ItemRecord)(flag,row);
+        if(record) stock_counts::publish(*reinterpret_cast<const uint32_t*>(record+RecordCode),count);
+    }
 	if (count > 0) {
 		using StatFn = int32_t (*)(Unit*, int32_t, int32_t) noexcept;
 		if (d2r::Engine<StatFn>(d2r::sig::UnitStat.rva)(item, StatQuantity, 0) != count) {
@@ -207,6 +215,7 @@ void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t 
 	int32_t raw = -1;
 	pd2::stash_toml::Resolve(context->pluginConfigPath, "set_materials_limit", &raw);
 	g_limit = pd2::stashstack::LimitOf(raw);
+    stock_counts::capacity.store(g_limit);
 	// GetMaxStack first: a slot draw hook without it would still show the count
 	const bool ok = d2r::sig::UnitStat.rva != 0 && d2r::sig::SetUnitStat.rva != 0 &&
 	                sigscan::HookBySignature(context, "GetMaxStack", MaxStackPattern, 0, MaxStackEntry, sizeof(MaxStackEntry), MaxStack, &g_maxStack) &&

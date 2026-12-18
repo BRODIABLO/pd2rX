@@ -150,6 +150,7 @@ target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_BULK})
 file(GLOB PD2R_CORE_UI_WEAPON_SWAP CONFIGURE_DEPENDS core-ui/weapon_swap_queue_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_WEAPON_SWAP})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
+target_compile_definitions(plugin_core_ui PRIVATE PD2RX_COMPENDIUM_MAP_UI=1)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
 set(SETTINGS_HOST_VERSION "0.8.1")

@@ -4,7 +4,7 @@
 id = "drop-controller-qol-manifest"
 kind = "file"
 file = "companions/manifest.json"
-contains = ['"name": "Pyre Stash Search"', '"name": "Buff HUD"']
+contains = ['"name": "Buff HUD"']
 excludes = ["Controller QOL Updates", "Controller-QOL-Updates"]
 why = "Its pinned 1.4.0+rev.0 build fails two safety checks on loader 1.4.1; Vincent decided pd2rX does not ship it."
 verify = "companions/manifest.json lists no Controller QOL Updates; the installed mod has no Controller QOL Updates.dll."

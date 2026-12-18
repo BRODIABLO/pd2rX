@@ -151,6 +151,7 @@ auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* u
 void PublishHeld(D2RL::PlayerHandle player) noexcept;
 void ApplyGuestDrop(Peer& peer, D2RL::PlayerHandle player, const HandDrop& drop) noexcept;
 void ResendCursor(D2RL::PlayerHandle player, uint32_t cursorId) noexcept;
+bool StackAllowed(const items::ItemInfo&, const items::ItemInfo&) noexcept;
 void StackNow(const D2RL::PluginContext*, void* user) noexcept;
 void SyncReserved(const items::ItemInfo& item) noexcept;
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown) noexcept -> bool;

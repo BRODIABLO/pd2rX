@@ -1,13 +1,28 @@
 // Routing a quick-moved item home, the withdraw, swap and tidy passes.
 // Moved verbatim from stash_affinity.cpp (#2198).
 #include "shared.h"
+#include "map_slots.h"
 
 namespace stash_affinity {
 
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+bool FitsMap(const items::ItemInfo&) noexcept;
+#endif
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexcept -> bool {
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+    D2RL::PlayerHandle local{};
+    const bool localOverlay=!base && g_inventory->getLocalPlayer(g_context,&local)==D2RL::Inventory::Result::Success &&
+        player==local;
+    if(localOverlay && aff::BaseOf(item.code).tier>=0 && !FitsMap(item)) {
+        const items::ItemDestination bag{.structSize=items::ItemDestinationSize,.container=C::Inventory,
+            .placement=items::Placement::Automatic};
+        if(item.container==C::SharedStash && Move(player,item.handle,bag)==items::Result::Success) ++g_returned;
+        return false;
+    }
+#endif
 	const aff::Home home = aff::HomeOf(item.code);
 	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {
@@ -50,7 +65,8 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 		}
 	} else {  // a fixed cell: Map Materials, Bossing
 		int32_t& on = At(home.page, home.row, home.column);
-		if (on == -1) {
+		if (on == -1 && !(map_slots::tall(map_slots::index(item.code)) &&
+                At(home.page,home.row+1,home.column)!=-1)) {
 			moved = MoveTo(player, item, home.page, home.column, home.row);
 			if (moved == items::Result::Success) {
 				on = -2;  // used by an item this pass did not read
@@ -241,7 +257,9 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);
-		if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
+		if (!guest && !base && home.category==aff::Category::Maps &&
+            map_slots::belongs(map_slots::index(item.code),item.sharedStashPage,item.x,item.y)) continue;
+        if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
 			continue;
 		}
 		bool found = false;  // Route has it already, from its own copy

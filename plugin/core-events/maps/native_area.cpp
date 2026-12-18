@@ -30,6 +30,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include "discovery.inc"
 
 namespace {
 
@@ -189,6 +190,7 @@ auto DropItemAtHook(Game* game, Unit* unit, int32_t row, int32_t quality, int32_
 		g_corrupted += Chance(game, native_area::CorruptDrop) && CorruptItem(game, item, false) ? 1 : 0;
 		g_socketed += Chance(game, native_area::SocketDrop) && SocketDrop(game, item) ? 1 : 0;
 	}
+	grail::drop(game,unit,item);
 	return item;
 }
 
@@ -232,6 +234,15 @@ sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::DropIt
 // Order 8: after nativestats (7), whose lists it reads
 parts::PartReg r8(8, "nativearea", InstallNativeAreaPart, Uses);
 parts::CountersReg c8(8, NativeAreaCounters);
+
+void InstallGrail(const D2RL::PluginContext* ctx,char* report,size_t size) noexcept {
+    if(g_dropOriginal) grail::install(ctx);
+    std::snprintf(report,size,"Season 14 identification %s",grail::original?"on":"off");
+}
+sigscan::Entry* const GrailEntries[]={&d2r::sig::ClientUnit,&d2r::sig::IdentifyItem,&d2r::sig::ItemTestFlag,
+    &d2r::sig::GameKey,&d2r::sig::GameById,&d2r::sig::InventoryFirstItem,
+    &d2r::sig::InventoryNextItem,&d2r::sig::UnitInventory,&d2r::sig::ClientFindUnit};
+parts::PartReg grailEntry(398,"graildiscovery",InstallGrail,GrailEntries);
 
 }  // namespace
 

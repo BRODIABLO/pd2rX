@@ -32,6 +32,11 @@
 #include "log.h"
 #include "sig_hook.h"
 #include "socket_stack.h"
+#include "discovery/discovery_rules.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #include "stash_stacks.h"
 
 #include <D2RLPlugin/data_tables.h>
@@ -609,6 +614,8 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 	}
 }
 
+#include "discovery/discovery_socket.inc"
+
 // The insert hook's native side, for socket_stack.h SocketOne
 struct Ports {
 	void* game;
@@ -650,7 +657,7 @@ struct Ports {
 		g_setItemStat(filler, client, 1, d2r::rva::StatQuantity, quantity, 0);
 	}
 	auto Insert() noexcept -> int32_t {
-		return g_insert(game, player, fillerId, parentId, flag);
+		return InsertAndNotify(game, player, fillerId, parentId, flag, true);
 	}
 	void Queue(int32_t rest) noexcept {
 		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(filler),
@@ -669,7 +676,7 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 	const bool onCursor = player != nullptr && IsItem(filler) && At<int32_t>(filler, UnitMode) == ItemModeCursor;
 	const int32_t quantity = onCursor ? Quantity(filler) : 0;
 	if (!pd2::socketstack::SocketsOne(quantity, onCursor)) {
-		return g_insert(game, player, fillerId, parentId, flag);
+		return InsertAndNotify(game, player, fillerId, parentId, flag, onCursor);
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
 	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(PlayerClient)(player), fillerId, parentId, flag, owner,

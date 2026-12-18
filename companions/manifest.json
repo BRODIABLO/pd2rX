@@ -15,19 +15,12 @@
     "plugin/loot-filter/loot-filter.dll": "d2rloader/plugins/loot-filter.dll",
     "plugin/death-recap/death-recap.dll": "d2rloader/plugins/zz-death-recap.dll",
     "plugin/death-recap/LICENSE": "licenses/death-recap/LICENSE",
-    "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md"
+    "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md",
+    "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll": "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll",
+    "plugin/pyre-stashsearch/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll",
+    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE"
   },
   "companions": [
-    {
-      "name": "Pyre Stash Search",
-      "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.12.02.1",
-      "asset": "Pyre-Stash-Search-1.4.0+rev.0-PyreFly.zip",
-      "sha256": "65aea3f9354f8d1c6f3bce0caf080943b61bd70b033708dbe9ba9ba42ae253d2",
-      "files": {
-        "d2rloader/plugins/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll"
-      }
-    },
     {
       "name": "Buff HUD",
       "repo": "Pyre-Flies/d2rl-buff-hud",

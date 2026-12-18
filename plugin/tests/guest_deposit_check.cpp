@@ -24,6 +24,7 @@ PlayerHandle resolvedGuest = Guest;
 uint32_t refreshed;
 uint32_t feedback;
 int failures;
+int quantityReads;
 
 void Check(bool ok, const char* name) {
 	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
@@ -128,6 +129,7 @@ int main() {
 	};
 	service.editNativeItem = [](const PluginContext*, ItemHandle id, items::NativeItemEditCallback cb, void* out) noexcept {
 		if (cb != ReadQuantity || failQuantity) return Result::Conflict;
+		++quantityReads;
 		*static_cast<int32_t*>(out) = id == 1 ? incoming : stored;
 		return Result::Success;
 	};
@@ -390,5 +392,21 @@ int main() {
 		Check(home.container == (count > aff::WithdrawMax ? C::SharedStash : C::Inventory) &&
 		      stored == count && incoming == 50 && !wrong, "guest tidy conserves homeless items without exceeding 50");
 	}
-	return failures ? 1 : 0;
+    // The host has a different base open. Tidy must not try to move
+    // or merge two maps already visible in the guest's selected base.
+    g_shown = aff::BaseCode(0, 0);
+    const uint32_t guestBase = aff::BaseCode(1, 1);
+    bag = {.handle = 1, .code = guestBase, .runtimeId = 1, .container = C::SharedStash,
+           .sharedStashPage = aff::MapsPage, .x = 2, .y = 2, .quality = items::Quality::Normal};
+    home = bag;
+    home.handle = home.runtimeId = 2;
+    home.x = 3;
+    incoming = stored = aff::WithdrawMax;
+    g_pass.gone.count = 0;
+    ResetPass();
+    Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
+    quantityReads = 0;
+    Tidy(Guest, guestBase, true);
+    Check(g_pass.reservedCount == 2 && quantityReads == 0, "guest tidy leaves the guest's selected base alone");
+    return failures ? 1 : 0;
 }

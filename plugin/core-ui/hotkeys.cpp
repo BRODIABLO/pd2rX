@@ -31,6 +31,7 @@
 #include "sig.h"
 #include "sig_hook.h"
 #include "stash_affinity.h"
+#include "map_slots.h"
 #include "stash_home.h"
 
 #include <D2RLPlugin/game_rules.h>
@@ -345,7 +346,7 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		// stash affinity (#1724): a map, map currency or bossing item goes to its home tab, as a quick-move does; Automatic on that page
 		// puts it down anywhere there and the affinity watch then sets its cell
 		const auto home = pd2::affinity::HomeOf(find.info.code);
-		if (job.act == Act::Stash && from == items::ItemContainer::Inventory && home.category != pd2::affinity::Category::None) {
+		if (job.act == Act::Stash && from == items::ItemContainer::Inventory && pd2::affinity::Normal(find.info.code)!=pd2::affinity::Code("rtmf") && home.category != pd2::affinity::Category::None) {
 			ops[0].move.destination.container = items::ItemContainer::SharedStash;
 			// #1773: a map of the base the Maps tab shows goes to the Maps page, as a quick-move from that tab does; on its storage
 			// row it was home already, so the watch left it off the Maps view until a tier switch swapped it in
@@ -382,7 +383,7 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	}
 	if (almanac && status == items::Result::Success) plog::Info("hotkeys: Almanac identified %u items", count);
 	// D2R's sound player belongs on the UI thread, not this authoritative game update
-	if (status == items::Result::Success && job.sound > 0) {
+	if (status == items::Result::Success && job.sound > 0 && !(wasHomed && map_slots::index(job.code))) {
 		g_threads->runOnUiThread(g_context, [](const D2RL::PluginContext*, void* sound) noexcept { PlayUi(static_cast<int>(reinterpret_cast<intptr_t>(sound))); },
 		                         reinterpret_cast<void*>(static_cast<intptr_t>(job.sound)));
 	}
@@ -454,6 +455,7 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	if (act == static_cast<int>(Act::Identify) && event->modifiers == ModifierBit(Modifier::Shift)) {
 		if (auto result = guest_identify::Activate(g_context, g_threads, g_inventory, *event, info)) return *result;
 	}
+	if (quick && pd2::affinity::Normal(info.code)==pd2::affinity::Code("rtmf")) return Decision::Continue;
 	if (quick && pd2::affinity::HomeOf(info.code).category == pd2::affinity::Category::None) return Decision::Continue;
 	// Joined clients cannot queue #2115 on a local game thread. Only consume a reserved Ctrl-click
 	// once the host transport accepts it. Other tabs and all explicit binds keep their existing path.
@@ -798,6 +800,15 @@ auto StashBindIsShiftRight() noexcept -> bool {
 	return b.on && b.right && b.mods == ModifierBit(Modifier::Shift);
 }
 
+// Only the confirmed move plays a sound, after affinity has accepted it.
+void MapSound(int id) noexcept {
+    static constexpr int sounds[]{235,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,205,205,205,205,205,205,205,205,205,205,205,205,205,205,240,233,233,233,233,233,233,233,214,205,240,240,232,237,240,232,217,232,240,217,217,233,217,237,205};
+    if(!g_threads || !g_play || id<0 || id>map_slots::last) return;
+    g_threads->runOnUiThread(g_context,[](const D2RL::PluginContext*,void* value) noexcept {
+        stash_tabs::PresentMapMove();
+        PlayUi(static_cast<int>(reinterpret_cast<intptr_t>(value)));
+    },reinterpret_cast<void*>(static_cast<intptr_t>(sounds[id])));
+}
 }  // namespace hotkeys
 
 namespace {

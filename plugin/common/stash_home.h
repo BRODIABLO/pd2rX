@@ -57,7 +57,7 @@ inline constexpr const char* Tier5[] = {"m33", "m34", "m35", "m36", "m37", "m38"
 // invader ears the map + ear recipes take. Each plain orb is followed by its ready orb, so the two share a row (#1776)
 inline constexpr const char* MapMaterials[] = {"imma", "irma", "imrn", "irrn", "imra", "irra", "rera", "rrra",
                                                "upma", "urma", "scou", "upmp", "fort", "scrb", "iwss", "ivea",
-                                               "ivez", "iveb", "ived", "iven", "ivep", "ives"};
+                                               "ivez", "iveb", "ived", "iven", "ivep", "ives", "std"};
 
 // PD2's uber encounter items (misc.txt type ubr) the RotW Materials tab does not take, and the Torch Fragment. PD2's
 // Uber Ancients map and keys (uba, ubaa-ubac) have no cell since #1776: they go anywhere, like any other item
@@ -180,12 +180,14 @@ constexpr auto BaseCode(int32_t tier, int32_t index) noexcept -> uint32_t {
 
 // Whether two of an item merge into one stack: all but the boss maps (map currency and boss parts stack to 50)
 constexpr auto Stacks(uint32_t code) noexcept -> bool {
-	return IndexIn(BossingMaps, Normal(code)) < 0;
+	return Normal(code)!=Code("lsvl") && Normal(code)!=Code("llmr") && IndexIn(BossingMaps, Normal(code)) < 0;
 }
 
 constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	const uint32_t code = Normal(raw);
-	if (const Base b = BaseOf(code); b.tier >= 0) {
+	if (code==Code("lsvl") || code==Code("llmr"))
+        return {Category::Bossing, MapsPage, 0, code==Code("lsvl") ? 4 : 5};
+    if (const Base b = BaseOf(code); b.tier >= 0) {
 		return {Category::Maps, StoragePage(b.tier), b.index};
 	}
 	if (const int32_t i = IndexIn(MapMaterials, code); i >= 0) {
@@ -336,7 +338,7 @@ static_assert(HomeOf(Code("dcma")).category == Category::Bossing && HomeOf(Code(
 static_assert(HomeOf(Code("pk1")).category == Category::None);  // the RotW Materials tab keeps the keys
 static_assert(HomeOf(Code("r01")).category == Category::None);
 static_assert(CurrencyCell(11).x == 1 && CurrencyCell(11).y == 9 && CurrencyCell(12).x == 8 && CurrencyCell(12).y == 4);
-static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == -1);  // (8, 9), (9, 9) dropped
+static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == 8 && CurrencyCell(22).y == 9 && CurrencyCell(23).x == -1);
 static_assert(MapView(0).y == 2 && MapView(19).x == 9 && MapView(19).y == 3 && MapView(20).x == -1);
 static_assert(InMapView(5, 3) && !InMapView(5, 4) && !InMapView(1, 4) && !InMapView(4, 5));
 static_assert([] {  // no map cell is a currency cell

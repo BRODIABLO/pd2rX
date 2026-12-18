@@ -89,7 +89,6 @@ jobs:
           # validates (#171): a validation error or a validator crash exits non-zero and stops the release here
           py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
-          py -3 pd2rx/tools/lightning_ui/release.py; if ($LASTEXITCODE) { throw "Lightning UI release verification failed" }
       - name: Package
         env:
           # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)

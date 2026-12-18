@@ -1,6 +1,8 @@
 // The watch's update, remote peers and the host messages.
 // Moved verbatim from stash_affinity.cpp (#2198).
 #include "shared.h"
+#include "map_slots.h"
+#include "map_transfer.h"
 #include "../inventory_lock.h"
 #include <cstring>
 #include <utility>
@@ -34,6 +36,14 @@ void Glow(uint32_t code) noexcept {
 		g_mapGlow[b.tier].fetch_or(1u << b.index);
 	}
 }
+
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+#include "map_piece.inc"
+#include "map_watch.inc"
+#include "map_dispatch.inc"
+#else
+void OnMapClick(const D2RL::PluginContext*,void*) noexcept {}
+#endif
 
 // Track deposits even on an ordinary tab. Only the withdrawal backstop needs an open reserved tab.
 // A previous snapshot supplies runtime id and code only. ReadStash matches both on this player's current items.
@@ -74,7 +84,22 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 	}
 	const uint32_t want = peer ? peer->want.load() : g_want.load();
 	const bool swap = want != shown, tidy = open && update % TidyEvery == 0;
-	if (g_pass.gone.count == 0 && !swap && !tidy && big.count == 0) {
+	bool refresh=false;
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+    const int tier=map_slots::activeTier.load();
+    const bool viewing=!peer && tier>=0 && g_viewPage.load()==map_slots::viewPage(tier);
+    static bool wasViewing=false;
+    static uint32_t lastCursor=0;
+    if(!peer) {
+        uint32_t cursorId=0;
+        if(viewing) stash_affinity::MapCursorSlot(&cursorId);
+        refresh=viewing && (map_slots::reconcile.exchange(false) || cursorId!=lastCursor ||
+                            !wasViewing || update%5==0 || map_transfer::recover.load());
+        lastCursor=cursorId;
+        wasViewing=viewing;
+    }
+#endif
+    if (!refresh && g_pass.gone.count == 0 && !swap && !tidy && big.count == 0) {
 		saved = kept;
 		previous = noted;
 		return;
@@ -98,9 +123,13 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 	previous = noted;
 	for (uint32_t i = 0; i < g_pass.foundCount && current(); ++i) {
 		const auto& item = g_pass.found[i];
-		if (!Route(player, item, shown)) continue;
+		if (!peer && map_slots::index(item.code)==map_slots::legacyBones) continue;
+        if (!Route(player, item, shown)) continue;
 		if (!peer) {
 			Glow(item.code);
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+            if(const int id=map_slots::index(item.code)) hotkeys::MapSound(id);
+#endif
 		} else if (current()) {
 			g_network->sendToClient(g_context, g_channel, handle, MessageGlow, &item.code, sizeof(item.code));
 		}
@@ -127,7 +156,19 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 			if (!current() || peer->page <= 1 || peer->want != shown) return;
 		}
 		Tidy(player, shown, peer != nullptr);
-	}
+    }
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+    if(!viewing) return;
+    if(swap || tidy || big.count || g_pass.foundCount) {
+        g_pass.gone.count=0;
+        if(!read()) return;
+    }
+    if(map_transfer::recover.load() && !stash_affinity::MapCursorSlot() && update%25==0) {
+        RecoverHand();
+        return;
+    }
+    RefreshSlots(player,0);
+#endif
 }
 
 // Consume once on the next game update, even when the peer or item can no longer be resolved.
@@ -229,12 +270,20 @@ void Update(const D2RL::PluginContext*, void* user) noexcept {
 	}
 	if (generation != g_seen) {  // a new game: runtime ids from the last one mean nothing here
 		g_seen = generation;
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+        map_slots::clear();
+        map_transfer::recover.store(map_transfer::restored.exchange(false));
+        g_handTaken=0;
+#endif
 		g_noted.count = 0;
 		g_kept.count = 0;
 		g_shown = 0;
 		g_failLogged = {};
 	}
-	const uint32_t update = ++g_updates;
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+    if(map_slots::request.load()) RunMapClick(generation);
+#endif
+    const uint32_t update = ++g_updates;
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success) {
 		g_noted.count = 0;

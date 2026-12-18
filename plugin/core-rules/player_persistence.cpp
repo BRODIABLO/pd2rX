@@ -455,3 +455,5 @@ auto QueueHomeWrite(const HomeWrite& write) noexcept -> bool {
 }
 
 }  // namespace pd2::persistence
+
+#include "discovery/discovery_managed.inc"

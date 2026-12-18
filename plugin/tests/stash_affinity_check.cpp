@@ -115,6 +115,7 @@ int main() {
 	stash_affinity::detail::g_threads = &Threads;
 	stash_affinity::detail::g_generation = 1;
 	stash_tabs::g_pages = pd2::affinity::BossingPage + 1;
+	stash_tabs::g_legacyLayout = true;  // Exercise the legacy tab commands below.
 	static constexpr D2RL::ItemService service {};
 	stash_affinity::detail::g_items = &service;
 	g_hasBig = true;
