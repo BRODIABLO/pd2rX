@@ -7,6 +7,7 @@ import unittest
 
 ASSETS = Path(__file__).resolve().parents[2] / "files/data/hd/character/player/amazon"
 STOCK = "a0e3dbfa44ba081039a274a85f390b8fecb0bc15d20ad4ff07cd361640d6c3ea"
+STYLES = ("hth", "bow", "1hs", "1ht", "stf", "2hs", "2ht", "xbw")
 BLENDS = {
     ("Neutral", "Run"): (0.2, 0.23),
     ("TownNeutral", "Run"): (0.2, 0.23),
@@ -46,6 +47,17 @@ class AmazonTransitions(unittest.TestCase):
                 original = dict(item, crossfadeSeconds=old)
                 raw = raw.replace(encoded, json.dumps(original, separators=(",", ":")).encode())
         self.assertFalse(remaining)
+        # Field and town look-arounds play the idle loop instead; character creation keeps its own.
+        for name, idle, clip in (("Fidget01", "neutral", "fidget_01"), ("Fidget02", "neutral", "fidget_02"),
+                                 ("Town_Fidget01", "townneutral", "town_fidget_01"),
+                                 ("Town_Fidget02", "townneutral", "town_fidget_02"),
+                                 ("Town_Fidget03", "townneutral", "town_fidget_03")):
+            bound = json.dumps({s: [f"{s}_{idle}"] for s in STYLES}, separators=(",", ":"))
+            start = raw.index(f'"_name":"{name}"'.encode())
+            at = raw.index(f'"animationBindings":{bound}'.encode(), start)
+            self.assertLess(at, raw.find(b'"_name":', start + 1), name)
+            stock = json.dumps({s: [f"{s}_{clip}"] for s in STYLES}, separators=(",", ":"))
+            raw = raw[:at] + raw[at:].replace(bound.encode(), stock.encode(), 1)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), STOCK)
 
     def test_bow_binding_and_corrected_bank(self):
