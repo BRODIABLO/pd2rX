@@ -388,7 +388,7 @@ new file mode 100644
 index 000000000..87155f368
 --- /dev/null
 +++ b/plugin-dev/compatibility-check/experiments/pd2rx-shared-pages/build_candidate.py
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,118 @@
 +"""Build the optional Lightning UI companions from pinned sources in an empty builds directory."""
 +import argparse
 +import hashlib
@@ -497,6 +497,7 @@ index 000000000..87155f368
 +          "-DSTAGE=" + out.as_posix())
 +    run("ctest", "--test-dir", out / "checks", "-C", "Release", "--output-on-failure", "--no-tests=error")
 +    plugins = out / "plugins"
++    plugins.mkdir(parents=True, exist_ok=True)
 +    for name in ("core", "comp", "pyre"):
 +        for dll in (out / (name + "-build") / "Release").glob("*.dll"):
 +            shutil.copyfile(dll, plugins / dll.name)
