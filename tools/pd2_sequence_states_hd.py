@@ -239,12 +239,26 @@ def bind_decoy_strafe(sm: dict, clip: str) -> dict:
     return sm
 
 
+# Town fidgets also play on the character select screen; they play the town idle instead
+# (pd2rx customization assassin-quiet-select-fidgets).
+QUIET_TOWN_FIDGETS = {("player", "assassin"): ("TownFidget01", "TownFidget02", "TownFidget03")}
+
+
+def quiet_town_fidgets(sm: dict, states: tuple) -> dict:
+    for state in sm["states"]:
+        if state["_name"] in states:
+            state["animationBindings"] = {cls: [f"{cls}_townneutral"] for cls in state["animationBindings"]}
+    return sm
+
+
 def build_unit(sm: dict, kind: str, unit: str) -> dict:
     spec = STATES[kind, unit]
     for one in spec if isinstance(spec, list) else [spec]:
         sm = build(sm, *one)
     if (kind, unit) == ("enemy", "roguehire"):
         sm = bind_decoy_strafe(sm, DECOY_STRAFE_CLIP)
+    if (kind, unit) in QUIET_TOWN_FIDGETS:
+        sm = quiet_town_fidgets(sm, QUIET_TOWN_FIDGETS[kind, unit])
     return sm
 
 

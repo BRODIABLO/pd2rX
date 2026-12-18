@@ -1,0 +1,72 @@
+# Idle look-around fidgets play the idle loop instead, so modded ready stances do not jump to the stock pose.
+# The fidget states stay in each graph because the game still requests them; only their clips change.
+# The Amazon keeps her character creation fidgets.
+
+[[change]]
+id = "amazon-quiet-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/amazon/amazon_state_machine.json"
+contains = [
+    '"animationBindings":{"hth":["hth_neutral"],"bow":["bow_neutral"],"1hs":["1hs_neutral"],"1ht":["1ht_neutral"],"stf":["stf_neutral"],"2hs":["2hs_neutral"],"2ht":["2ht_neutral"],"xbw":["xbw_neutral"]}',
+]
+excludes = ['["hth_fidget_01"]', '["hth_fidget_02"]', '["hth_town_fidget_01"]', '["hth_town_fidget_02"]', '["hth_town_fidget_03"]']
+why = "Stop the Amazon looking around in the field and in town. The stock fidgets do not match the modded javelin, spear and bow ready stances."
+verify = "Stand still for a minute with a javelin and shield, a spear and a bow, in the field and in town. She keeps her stance. Character creation still shows her glance and blink."
+
+# The character select screen plays the town fidget states, so the next four entries also quiet the town look-around
+# in play (Vincent accepted that, BRODIABLO/Diablo#1287).
+
+[[change]]
+id = "necromancer-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/necromancer_state_machine.json"
+excludes = ['["hth_townfidget_01"]', '["hth_townfidget_02"]', '["hth_townfidget_03"]']
+why = "Stop the Necromancer looking around on the character select screen."
+verify = "Select the Necromancer on the character select screen and wait a minute. He idles without looking around."
+
+[[change]]
+id = "paladin-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/paladin/paladin_state_machine.json"
+excludes = ['["hth_townfidget_01"]', '["hth_townfidget_02"]', '["hth_townfidget_03"]']
+why = "Stop the Paladin looking around on the character select screen."
+verify = "Select the Paladin on the character select screen and wait a minute. He idles without looking around."
+
+[[change]]
+id = "druid-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/druid/druid_state_machine.json"
+excludes = ['["hth_townfidget_01"]', '["hth_townfidget_02"]', '["hth_townfidget_03"]']
+why = "Stop the Druid looking around on the character select screen."
+verify = "Select the Druid on the character select screen and wait a minute. He idles without looking around."
+
+[[change]]
+id = "assassin-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/assassin/assassin_state_machine.json"
+excludes = ['["hth_town_fidget_01"]', '["hth_town_fidget_02"]', '["hth_town_fidget_03"]']
+why = "Stop the Assassin looking around on the character select screen. tools/pd2_sequence_states_hd.py writes this graph."
+verify = "Select the Assassin on the character select screen and wait a minute. She idles without looking around."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-generator"
+kind = "file"
+file = "tools/pd2_sequence_states_hd.py"
+contains = ['QUIET_TOWN_FIDGETS = {("player", "assassin")']
+why = "The generator writes the Assassin graph, so it applies her quiet town fidgets."
+verify = "python -m unittest tools/tests/test_sequence_states_hd.py passes."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-checks"
+kind = "file"
+file = "tools/reference/checks.json.gz"
+why = "Record the generator and Assassin graph digests after the quiet town fidget change. Only those two values differ."
+verify = "python tools/upstream_reference.py verify passes."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-manifest"
+kind = "file"
+file = "tools/reference/manifest.json"
+contains = ['"1bc14f51596e9055aaadae4f2a981a1dabc91e9f2233413e0da74b14e1348340"']
+why = "Pin the updated checks fixture."
+verify = "python tools/upstream_reference.py verify passes."

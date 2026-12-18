@@ -70,6 +70,14 @@ class PaladinTransitions(unittest.TestCase):
                 restored = dict(item, crossfadeSeconds=original)
                 raw = raw.replace(encoded, json.dumps(restored, separators=(",", ":")).encode())
         self.assertFalse(expected, f"Missing transitions: {expected}")
+        # Town fidgets, which also play on the character select screen, play the town idle (quiet-fidgets).
+        graph = json.loads(raw)
+        for state in graph["states"]:
+            if state["_name"].startswith("Townfidget"):
+                bindings = state["animationBindings"]
+                self.assertEqual(bindings, {s: [f"{s}_townneutral"] for s in bindings}, state["_name"])
+                state["animationBindings"] = {s: [f"{s}_townfidget_{state['_name'][-2:]}"] for s in bindings}
+        raw = json.dumps(graph, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), STOCK_SHA256)
 
 
