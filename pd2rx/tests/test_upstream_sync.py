@@ -41,6 +41,15 @@ class UpstreamSyncTests(unittest.TestCase):
         self.assertEqual(upstream_sync.rename_mod(data),
                          b'name = "pd2rX"\r\nfolder = "pd2rX"\r\nversion = "0.8.1-alpha"\r\n')
 
+    def test_release_conflict_protects_custom_packs_before_any_write(self):
+        patch = unittest.mock.patch.object
+        with patch(upstream_sync, "git_bytes", return_value=b"upstream"), patch(upstream_sync, "run") as run, \
+             patch(Path, "write_bytes") as write:
+            reason = upstream_sync.resolve_conflicts(["mod.json", "release.toml"], "base", SHA)
+        self.assertIn("release.toml", reason)
+        write.assert_not_called()
+        run.assert_not_called()
+
     def test_release_files_resolve_without_touching_identities(self):
         patch = unittest.mock.patch.object
         with patch(upstream_sync, "git_bytes", return_value=b'{"name": "PD2Resurrected", "version": "9"}') as show, \

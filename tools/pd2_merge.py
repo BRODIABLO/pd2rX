@@ -87,8 +87,17 @@ MergeError = mg.MergeError
 
 def legacy_output(data: Path) -> list[str]:
     """The retired converter's output folders data (generated/data or out/data) still holds, empty when it is clean."""
+    def allowed(parent: str, entry: Path) -> bool:
+        if entry.name.lower() in NATIVE_MAP_DIRS:
+            return True
+        if parent != "hd/env/preset" or entry.name.lower() != "ui" or not entry.is_dir():
+            return False
+        # Moonrise and Moonlit Cathedral are frontend scenes, never converted maps.
+        presets = {"frontendact2.json", "charactercreate.json"}
+        return all(f.is_file() and f.name.lower() in presets for f in entry.iterdir())
+
     return [d for d in LEGACY_OUTPUT if (data / d).is_dir()
-            and any(e.name.lower() not in NATIVE_MAP_DIRS for e in (data / d).iterdir())]
+            and any(not allowed(d, e) for e in (data / d).iterdir())]
 
 
 def merge(root: Path, d2r: Path = D2R_DATA, rule_cache: Path | None = None, slots_home: Path | None = None,
