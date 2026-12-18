@@ -31,6 +31,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Refresh inventory, stash and vendor panels with dark stone and engraved bronze frames.
 - Monster deaths are bloodier, with louder death sounds (Diablood by anwjrzlffj).
 - Grow regular monster groups and add more elite packs in selected campaign areas.
 - Reveal maps and see markers with MapSense, and activate waypoints by walking near them.

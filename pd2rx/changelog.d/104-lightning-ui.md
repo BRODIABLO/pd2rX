@@ -1,1 +1,0 @@
-- Refresh inventory, stash and vendor panels with dark stone and engraved bronze frames.
