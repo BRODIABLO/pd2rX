@@ -47,10 +47,46 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("contents: read", job(self.release, "build"))
         self.assertIn("permissions:\n  contents: read\n", self.release)
 
-    def test_the_packed_size_check_gates_the_build_and_publish_never_sees_its_archive(self):
-        build, publish = job(self.release, "build"), job(self.release, "publish")
-        self.assertLess(build.index("tools/standalone_package.py"), build.index("name: release\n"))
-        self.assertNotIn("standalone", publish)
+    def test_the_production_path_has_no_standalone_mpq_or_7z_step(self):
+        # the standalone tooling stays optional (tools/standalone_package.py, its own size limits): never a release step
+        for text in (self.release, self.auto):
+            self.assertNotIn("standalone", text)
+        self.assertNotIn("PD2R_STORMLIB", self.release)
+        self.assertNotIn("\\pd2rX-$env:VERSION.7z", self.release)   # no complete archive to package
+
+    def test_runs_on_the_pd2rx_runner_label(self):
+        labels = re.findall(r"^    runs-on: (.*)$", self.release, re.M)
+        self.assertEqual(labels, ["[self-hosted, windows, pd2rx]"] * 2)   # build and publish
+
+    def test_there_is_no_packs_off_production_path(self):
+        pr = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")
+        for name, text in (("release.yml", self.release), ("release-auto.yml", self.auto), ("release-pr.yml", pr)):
+            for word in ("--no-packs", "inputs.packs", "PACKS", "packs off", "schema 3", "--skip-launcher-validation"):
+                self.assertNotIn(word, text, f"{name} offers a packs-off path")
+        for name, text in (("release.yml", triggers(self.release)), ("release-pr.yml", triggers(pr))):
+            self.assertNotIn("packs:", text, f"{name} has a packs input")
+        self.assertNotIn("packs:", job(self.auto, "release"))
+        self.assertIn("RESURRECTED_VALIDATE_RELEASE", job(self.release, "build"))   # the launcher's validator always runs
+        self.assertIn("py -3 \"$env:D2R_TOOLKIT\\release\\release_validate.py\" dist", self.release)
+
+    def test_the_precheck_runs_with_the_config_and_staging_follows_it(self):
+        build = job(self.release, "build")
+        self.assertIn("py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE)", build)
+        self.assertNotIn("no --config", build)
+        self.assertLess(build.index("tools/prepare_release.py"), build.index("release_precheck.py"))
+        self.assertLess(build.index("release_precheck.py"), build.index("release\\stage.py"))
+
+    def test_the_previous_release_is_not_found_through_latest(self):
+        # Latest on BRODIABLO/pd2rX is no catalog: the previous manifest is pinned by the bootstrap gate, never looked up here
+        self.assertNotIn("gh release view", self.release)
+        self.assertNotIn("releases/download/$last", self.release)
+
+    def test_nothing_in_the_workflow_makes_or_publishes_a_complete_archive(self):
+        self.assertNotIn("complete 7z", self.release)
+        self.assertNotIn("one 7z", self.release)
+        publish = job(self.release, "publish")
+        self.assertIn("RESURRECTED_VALIDATE_RELEASE", publish)   # the launcher's validator checks the pack set before the upload
+        self.assertRegex(publish, r'github_release\.py" \$v --assets \$d --commit \$env:GITHUB_SHA\n')
 
     def test_publish_refuses_an_existing_tag_and_a_failed_lookup(self):
         publish = job(self.release, "publish")

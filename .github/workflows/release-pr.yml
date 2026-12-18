@@ -17,10 +17,6 @@ on:
         description: "Branch the release PR targets"
         default: next
         required: true
-      packs:
-        description: "Pack release (off: leaves the pack-only fragments for the first pack release)"
-        type: boolean
-        default: true
       dry_run:
         description: "Only print the plan"
         type: boolean
@@ -40,7 +36,6 @@ defaults:
 env:
   BUMP: ${{ inputs.version }}
   BASE: ${{ inputs.base }}
-  PACKS: ${{ inputs.packs }}
 
 jobs:
   plan:
@@ -71,9 +66,7 @@ jobs:
         env:
           D2R_TOOLKIT: ${{ github.workspace }}/.toolkit
         run: |
-          args=(--bump "$BUMP" --dry-run)
-          [ "$PACKS" = true ] || args+=(--no-packs)
-          python tools/prepare_release.py "${args[@]}" | tee plan.txt
+          python tools/prepare_release.py --bump "$BUMP" --dry-run | tee plan.txt
           v=$(sed -n 's/^version: //p' plan.txt)
           [ -n "$v" ] || { echo "::error::no version in the plan"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
@@ -123,9 +116,7 @@ jobs:
           else
             git switch -qc "$branch"
           fi
-          args=(--bump "$VERSION")
-          [ "$PACKS" = true ] || args+=(--no-packs)
-          python tools/prepare_release.py "${args[@]}"
+          python tools/prepare_release.py --bump "$VERSION"
           git add -A -- . ':!.toolkit'
           if git diff --cached --quiet; then
             echo "nothing new to prepare"

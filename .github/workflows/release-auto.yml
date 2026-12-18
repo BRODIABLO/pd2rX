@@ -80,6 +80,5 @@ jobs:
       contents: write
     uses: ./.github/workflows/release.yml
     with:
-      packs: true
       dry_run: ${{ vars.PD2R_AUTO_PUBLISH != '1' }}
     secrets: inherit

@@ -1,22 +1,13 @@
-# --- pd2rX publishes only to its own Releases, never into PD2R's shared launcher feed (synpoox/resurrected-launcher).
-
-[[change]]
-id = "release-no-shared-feed-config"
-kind = "file"
-file = "release.toml"
-contains = ["pd2rX publishes only to its own Releases"]
-excludes = ["feed_url =", "feed_repo =", "feed_tag ="]
-why = "Without catalog.feed_url the toolkit's github_release.py --assets puts feed.json on the pd2rX release and never merges into PD2R's shared launcher feed."
-verify = "A release.yml dry run builds and packages; dist/feed.json is listed in dist/SHA256SUMS."
+# --- pd2rX never publishes into PD2R's shared launcher feed (synpoox/resurrected-launcher): its own token cannot write there.
 
 [[change]]
 id = "release-no-shared-feed-token"
 kind = "file"
 file = ".github/workflows/release.yml"
-contains = ["GH_TOKEN: ${{ github.token }}", "py -3 tools/release_precheck.py; if"]
-excludes = ["LAUNCHER_FEED_TOKEN", "release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw \"release precheck failed (retired converter output, or packs"]
-why = "publish uses this repo's own token, which cannot write synpoox/resurrected-launcher; the packs precheck skips the launcher-version gate, which reads the now-empty catalog.feed_repo."
-verify = "A release.yml dry run with packs on passes the precheck step."
+contains = ["GH_TOKEN: ${{ github.token }}", "py -3 tools/release_precheck.py --config dist/release-stage.toml; if"]
+excludes = ["LAUNCHER_FEED_TOKEN", "no --config"]
+why = "publish uses this repo's own token, which cannot write synpoox/resurrected-launcher; the precheck runs with the config, so its launcher-version gate reads the latest launcher-v* release of BRODIABLO/resurrected-launcher (BRODIABLO/Diablo#1300)."
+verify = "A release.yml dry run passes the precheck step."
 
 [[change]]
 id = "release-no-shared-feed-docs"

@@ -1,10 +1,12 @@
 name: release
-# The full build and the release 7z (issue #109). Runs only on the owner's self-hosted runner: it needs a D2R install,
-# which never goes to GitHub (ADR 0007). Run it by hand (Actions > release > Run
-# workflow). A green build publishes a GitHub release v<mod.json version>, marked Latest so the repo page shows it, with
-# the 7z, release-manifest.json and SHA256SUMS (the toolkit's github_release.py --assets) and feed.json, on BRODIABLO/pd2rX only, and keeps them as a workflow artifact too. It never writes PD2R's shared launcher feed: release.toml sets no catalog.feed_url, and the publish token is this repo's own. Runner setup: docs/process/maintainer-release.md.
-# With packs (release.toml [packs], schema 4, #2427) the release carries only the content-addressed packs that changed
-# (pack-<content_id>.7z) and reuses the others by URL from the earlier releases that published them: never delete one.
+# The full build and the pack-only release (issue #109, BRODIABLO/Diablo#1300). Runs only on the owner's self-hosted runner
+# (label pd2rx): it needs a D2R install, which never goes to GitHub (ADR 0007). Run it by hand (Actions > release > Run
+# workflow). A green build publishes a GitHub release v<mod.json version> on BRODIABLO/pd2rX with the content-addressed
+# packs that changed (pack-<content_id>.7z), release-manifest.json, SHA256SUMS and feed.json, and keeps them as a workflow
+# artifact too. The catalog is the shared feed.json of the `catalog` release of BRODIABLO/resurrected-launcher
+# (release.toml catalog.feed_url): the pd2rX launcher is the only way players install it, so the release is packs only (schema 4)
+# with no complete archive. The optional single-MPQ tooling (tools/) is no step of this workflow. Unchanged packs
+# are reused by URL from the earlier releases that published them: never delete one.
 # Two jobs, as the toolkit's template: "build" has a read-only token; only "publish" (needs build) may write.
 # Runs only from refs/heads/main (pinned by name, not the default branch, so the flip to next cannot release from next):
 # by hand (workflow_dispatch, the recovery path) or called by release-auto.yml on a promotion merge into main (#2448).
@@ -14,19 +16,12 @@ name: release
 on:
   workflow_dispatch:
     inputs:
-      packs:
-        description: "Content-addressed packs (schema 4); off = one 7z, schema 3"
-        type: boolean
-        default: true
       dry_run:
         description: "Build, package and validate only: no tag or GitHub release"
         type: boolean
         default: true
   workflow_call:
     inputs:
-      packs:
-        type: boolean
-        default: true
       dry_run:
         type: boolean
         default: true
@@ -44,7 +39,7 @@ jobs:
   build:
     # main only, by name: by hand, or called by release-auto.yml (workflow_ref is the caller's) on a validated promotion
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository)))
-    runs-on: [self-hosted, windows, pd2r]
+    runs-on: [self-hosted, windows, pd2rx]
     permissions:
       contents: read
     outputs:
@@ -93,47 +88,22 @@ jobs:
         env:
           # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
-          PACKS: ${{ inputs.packs }}
-          GH_TOKEN: ${{ github.token }}  # read-only: packs check earlier releases' assets through the release API
-          # packs on only: the launcher's validate-release.exe (docs/process/maintainer-release.md, Release)
+          GH_TOKEN: ${{ github.token }}  # read-only: reused packs are checked on their earlier releases through the release API
+          # the launcher's validate-release.exe (docs/process/maintainer-release.md, Release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
           # the stager hashes this exe as [d2rloader] version: another build would make the launcher refuse every correct install (#3119)
           $want = py -3 -c "import tomllib; print(tomllib.load(open('release.toml','rb'))['d2rloader']['version'])"; $got = (Get-Item "$env:MODKIT_GAME\D2RLoader.exe").VersionInfo.ProductVersion; if ($got -ne $want) { throw "D2R_GAME holds D2RLoader $got, the release needs $want" }
-          if ($env:PACKS -ne 'true') {
-            # packs off: the release as before #2427 (one 7z, schema 3); --no-packs drops release.toml's [packs] table
-            py -3 tools/prepare_release.py --no-packs; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
-            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output)" }
-            py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
-            if ($LASTEXITCODE) { throw "stage.py failed" }
-          } else {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
-            py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
-            # no --config: its launcher-version gate reads catalog.feed_repo, which pd2rX leaves empty (no shared feed)
-            py -3 tools/release_precheck.py; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output)" }
-            # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
-            $last = gh release view -R $env:GITHUB_REPOSITORY --json tagName -q .tagName; if ($LASTEXITCODE -or -not $last) { throw "no latest release of $env:GITHUB_REPOSITORY" }
-            py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE" --previous-manifest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$last/release-manifest.json"
-            if ($LASTEXITCODE) { throw "stage.py failed" }
-            # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
-            py -3 "$env:D2R_TOOLKIT\release\release_validate.py" dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
-          }
-      # Release precheck (#3237): the complete 7z is the staged tree; packs its content as one MPQ v1, prints the exact
-      # size and fails at the limit. The standalone 7z goes to its own artifact, never to the GitHub release.
-      - name: Packed MPQ size and standalone package
-        env:
-          PD2R_STORMLIB: ${{ vars.PD2R_STORMLIB }}  # optional: the StormLib.dll of docs/agents/local-tools.md
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          py -3 tools/standalone_package.py --tree "dist\pd2rX-$env:VERSION.7z" --manifest dist\release-manifest.json
-          if ($LASTEXITCODE) { throw "packed MPQ size check or standalone package failed" }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: standalone
-          path: dist/standalone/*
-          retention-days: 14
-          compression-level: 0
+          if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names" }
+          py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
+          # with the config: its launcher-version gate reads the latest launcher-v* release of catalog.feed_repo (BRODIABLO/resurrected-launcher)
+          py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or no launcher release that reads packs yet)" }
+          # no --previous-manifest: the first release is a full build. A later release pins the previous manifest by size and SHA-256 (the bootstrap gate), never the repository's Latest.
+          py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
+          if ($LASTEXITCODE) { throw "stage.py failed" }
+          # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
+          py -3 "$env:D2R_TOOLKIT\release\release_validate.py" dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
       - uses: actions/upload-artifact@v4
         with:
           name: release
@@ -150,12 +120,12 @@ jobs:
     needs: build
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository))) }}
     environment: release
-    runs-on: [self-hosted, windows, pd2r]
+    runs-on: [self-hosted, windows, pd2rx]
     permissions:
       contents: write
     env:
-      # This repo's own token (contents: write above): it cannot write any other repository, so no release can reach
-      # PD2R's shared launcher feed (synpoox/resurrected-launcher) even if release.toml sets catalog.feed_url again.
+      # This repo's own token (contents: write above) writes BRODIABLO/pd2rX only. The feed merge into the catalog release of
+      # BRODIABLO/resurrected-launcher needs the release token of BRODIABLO/Diablo#1302; no token here reaches PD2R's repositories.
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.build.outputs.version }}
       PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
@@ -173,7 +143,6 @@ jobs:
           main: ${{ vars.D2R_TOOLKIT }}
       - name: GitHub release
         env:
-          PACKS: ${{ inputs.packs }}
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           $v = $env:VERSION
@@ -189,17 +158,11 @@ jobs:
           $sums = Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1
           if (-not $sums) { throw "no SHA256SUMS in the build artifact" }
           $d = $sums.DirectoryName
-          # draft, upload the new packs (with packs) + the complete 7z + release-manifest.json + feed.json + SHA256SUMS, verify, then public and Latest.
-          # Packs: every reused pack is checked on its earlier release before anything is uploaded, the new ones after; only then
-          # is the release made public, which moves releases/latest/download/feed.json to it (packs first, feed last).
-          # Packs on: the toolkit runs the launcher's validate-release once on the whole set (new packs, the complete 7z,
-          # --reused for the rest) before the upload and again on what it downloads back; the build job checked the same set
-          # before the artifact upload. Packs off: as before #2427, no launcher validator on the runner.
-          # The release is made from this commit, as before.
-          if ($env:PACKS -eq 'true') {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
-            py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
-          } else {
-            py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA --skip-launcher-validation
-          }
+          # draft, upload the new packs + release-manifest.json + feed.json + SHA256SUMS, verify, then public and Latest.
+          # Every reused pack is checked on its earlier release before anything is uploaded, the new ones after; only then
+          # is the release made public (packs first, feed last). The toolkit runs the launcher's validate-release once on the
+          # whole set (new packs, --reused for the rest) before the upload and again on what it downloads back; the build
+          # job checked the same set before the artifact upload. The release is made from this commit.
+          if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
+          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
           if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run before public leaves a draft: rerun failed jobs)" }
