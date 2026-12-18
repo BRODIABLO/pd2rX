@@ -497,6 +497,16 @@ void UniqueMapDeath(Game* game, Unit* monster) noexcept {
 	           g_deaths.load());
 }
 
+auto OuterVoidDoneBy(Game* game, int32_t monsterClass) noexcept -> bool {
+	if (OpenMap(game) != Map::OuterVoid) {
+		return false;
+	}
+	const int32_t* step = Counter(game, StepKey);
+	const BossList& last = Bosses[std::size(Bosses) - 1];
+	return step != nullptr && *step == static_cast<int32_t>(std::size(Bosses)) &&
+	       std::find(last.ids, last.ids + last.count, monsterClass) != last.ids + last.count;
+}
+
 auto UniquePreset(Game* game, void* room, uint8_t* preset, PresetSpawnFn spawn) noexcept -> bool {
 	const Map map = OpenMap(game);
 	if (map == Map::None || room == nullptr || preset == nullptr) {

@@ -19,8 +19,8 @@ rows of the table below that no issue has implemented yet stay design notes.
 ## Native maps T1-T4 (#915)
 
 A native map level is 171-223 (`native_map::IsNativeMapLevel`); its tier is `native_map::NativeMapTier(level)`, so a
-multi-level map takes the tier of the level where the monster dies. Tier 5 maps and the event level 220 have no target in #300
-and roll nothing. Every kill in a tier 1-4 level rolls one category (`ClassifyMap`, then the dispatcher's completion step):
+multi-level map takes the tier of the level where the monster dies. Tier 5, the unique maps, follows the same rules since #1295
+([below](#unique-maps-t5-1295)); the event level 220 has no tier and rolls nothing. Every kill in a tier 1-5 level rolls one category (`ClassifyMap`, then the dispatcher's completion step):
 
 | Category | Gate | Odds (P1) |
 | --- | --- | ---: |
@@ -33,10 +33,10 @@ and roll nothing. Every kill in a tier 1-4 level rolls one category (`ClassifyMa
 
 `soul_drops.py tables` writes the rows; the elite and miniboss gates serve every tier. The miniboss is a Tier 4 entrance
 boss (`willowispboss`, `RadamentBoss`, `SharpToothBoss`, the three `native_dungeon.cpp` bosses): the Zhar, Warlord, Imperial and
-Ureh minibosses of the table above stand in Tier 5 maps, which have no row. A monster takes at most one category: the miniboss
+Ureh minibosses of the table above stand in Tier 5 maps (#1295). A monster takes at most one category: the miniboss
 class first, then the minion flag, superunique, champion, random unique, ordinary.
 
-**One completion roll per encounter.** `Encounters` in `soul_shard_drop.h` lists, per tier 1-4 level, the monstats rows whose
+**One completion roll per encounter.** `Encounters` in `soul_shard_drop.h` lists, per tier 1-5 level, the monstats rows whose
 death completes it: the boss `native_area.h` swaps in, or the class a preset names itself (Skovos 208, Demon Road 209). A Tier 4
 map completes on its second level (`fingermageboss`, `siegebeastMapBoss`, `KanemithBoss`); its entrance boss is the miniboss.
 River of Blood needs both `baalminionboss` and `griswoldmap`. The progress is a per-game counter `'NS'` + level
@@ -52,6 +52,25 @@ by the kills of one clear. The engine fills a region from MonDen, the pack count
 input (`--kills`, `--champions`, `--uniques`, `--supers`; the defaults are 600, 25, 12 and 1). With those defaults one clear is
 worth, at P1, 0.134 / 0.187 / 0.241 / 0.327 shards in T1 / T2 / T3 / T4, of which the completion is 0.10 / 0.15 / 0.20 / 0.25;
 at P8 0.252 / 0.352 / 0.453 / 0.615. The completion is most of a clear: an ordinary kill adds 0.002%-0.005%.
+
+## Unique maps, T5 (#1295)
+
+The unique maps (`m33`-`m40`, item type `t5m`, levels 197-205, 210 and 212-218) roll the map categories one step above T4 on
+the tier ladder (Vincent, 2026-12-18, on the x5 rates): `Soul Gate MapT5`, ordinary kills 1 in 16,000 (T4's rate x1.25, the
+T1-T3 step), and `Soul Gate DoneT5`, completion 30% (+5 points a tier). Champion, random unique, superunique and miniboss use
+the shared map gates. The minibosses are Zhar's three (`ZharMiniBossBigHead`, `ZharMiniBossBaboon`, `ZharMiniBossCantor`), the
+Warlord's `WarlordMiniBossShaman` and `WarlordMiniBossDefiler`, Imperial Palace's Kamyr (`ImperialPalaceMiniBoss`) and
+`CityofUrehMiniBoss` (`UniqueMapMinibosses`).
+
+Each unique map completes once, on the boss whose death opens its gold portal (`native_unique.cpp`): `ZharTheMad` (197),
+`WarlordOfBlood` (203), `Iskatu` (205), `ImperialPalaceBoss` (212), `CityofUrehBoss` (214), and the swapped finals
+`DjinnLightBoss` (217, Djinn's third level; the copy on 215 rolls as any boss) and `NaKrulBoss` (218). Fallen Gardens' Rakanoth
+opens only the red portal and is not a miniboss of #300's list: he rolls by his flags. The Outer Void (201) has no fixed boss: the
+death that takes its third boss step (`native_unique::OuterVoidDoneBy`, read after `UniqueMapDeath` advanced the step in the same
+listener) takes the completion, through the same `'NS'` + level progress.
+
+`soul_drops.py clears` gives a T5 clear 0.359 shards at P1 and 0.677 at P8 with the default population and no miniboss (a
+unique map holds 0-3), above T4's 0.327 and 0.615.
 
 ## Pinnacle encounters (#916)
 
@@ -168,7 +187,7 @@ the roll, whether it hits or misses. Extra boss presets, rerolled loot, visiting
 death must leave that guard consumed. Zhar, Warlord, Fallen Gardens, Imperial, Outer Void, Ureh, Djinn, and Na-Krul use
 `t5m` entries (`m33`–`m40`) rather than T4. Existing unique-map stages distinguish Zhar's minibosses from Zhar's final,
 Warlord from his minibosses and pillar, Imperial Kamyr from the Palace final, and Rakanoth from Iskatu. These transitions
-can identify roles, but #300 gives no ordinary or completion target for T5, Herald-specific target or standalone Uber
+can identify roles; #1295 set the T5 ordinary and completion targets, but #300 gives no Herald-specific target or standalone Uber
 Ancient target. Do not invent these assignments when porting the approved rows.
 [Map item tiers](../../tools/tests/test_native_map_items.py) ·
 [Swapped bosses](../../tools/tests/test_native_map_bosses.py) ·

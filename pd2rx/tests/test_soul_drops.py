@@ -21,7 +21,7 @@ class SoulShardOdds(unittest.TestCase):
         self.assertEqual(lab.scaled_nodrop(0, 16, 8), 0)
 
     def test_all_approved_categories_hit_p1_and_scale_under_same_graph(self):
-        self.assertEqual(len(lab.TARGETS), 32)
+        self.assertEqual(len(lab.TARGETS), 34)
         for source, target in lab.TARGETS.items():
             classes = lab.lab_graph(target)
             for players, multiplier in zip(lab.PLAYERS, (F(1), F(32, 21), F(16, 9), F(32, 17))):
@@ -153,12 +153,16 @@ class MapGates(unittest.TestCase):
         return self.tiers[level - 171]
 
     def test_every_map_target_is_a_committed_gate_at_its_tier(self):
-        for tier in (1, 2, 3, 4):
-            self.assertEqual(lab.MAP_GATES[f"MapT{tier}"], f"Ordinary T{tier}")
-            self.assertEqual(lab.MAP_GATES[f"DoneT{tier}"], f"T{tier} completion")
+        gates = {**lab.MAP_GATES, **lab.UNIQUE_MAP_GATES}
+        for tier in lab.TIERS:
+            self.assertEqual(gates[f"MapT{tier}"], f"Ordinary T{tier}")
+            self.assertEqual(gates[f"DoneT{tier}"], f"T{tier} completion")
         self.assertEqual(len(self.tiers), 53)
         self.assertEqual(lab.TARGETS["Ordinary T1"], F(1, 50000))
         self.assertEqual(lab.TARGETS["T4 completion"], F(1, 4))
+        # #1295: the unique maps one step above T4 (Vincent, 2026-12-18)
+        self.assertEqual(lab.TARGETS["Ordinary T5"], lab.TARGETS["Ordinary T4"] * F(5, 4))
+        self.assertEqual(lab.TARGETS["T5 completion"], lab.TARGETS["T4 completion"] + F(1, 20))
         for gate, target in (("MapChampion", F(1, 5000)), ("MapUnique", F(1, 1000)), ("MapSuper", F(1, 200)),
                              ("MapMini", F(1, 40))):
             items = lab.distribution(self.rows, f"Soul Gate {gate}", 1, cap=1)
@@ -170,23 +174,50 @@ class MapGates(unittest.TestCase):
             self.assertEqual(self.names[bosses[0]], self.comments[str(level)], level)
         self.assertEqual({self.names[b] for b in self.encounters[176]}, {"baalminionboss", "griswoldmap"})
 
-    def test_the_encounters_are_the_tier_one_to_four_final_levels(self):
-        tiered = {171 + i for i, tier in enumerate(self.tiers) if 1 <= tier <= 4}
-        # the three Tier 4 entrance levels hold a miniboss; their second level holds the final
-        self.assertEqual(tiered - set(self.encounters), {189, 194, 206})
+    def test_the_encounters_are_the_tier_one_to_five_final_levels(self):
+        tiered = {171 + i for i, tier in enumerate(self.tiers) if 1 <= tier <= 5}
+        # the three Tier 4 entrance levels hold a miniboss; their second level holds the final. A unique map (T5) completes
+        # on one level: Zhar's wings, the Warlord's and Fallen Gardens' first levels, Ureh's city and Djinn's first two levels
+        # hold none, Imperial completes in its arena, and the Outer Void (201) on its third boss step, not a fixed class.
+        self.assertEqual(tiered - set(self.encounters),
+                         {189, 194, 206, 198, 199, 200, 201, 202, 204, 210, 213, 215, 216})
         self.assertEqual(set(self.encounters) - tiered, set())
+        self.assertIn("OuterVoidLevel = 201;", self.HEADER)
 
     def test_the_encounter_bosses_are_the_swapped_bosses_of_native_area(self):
         swaps = {}
         for m in re.finditer(r"\{(\d+), Placeholder[ABC], (\d+)\},", self.AREA):
             swaps.setdefault(int(m[1]), set()).add(int(m[2]))
+        for m in re.finditer(r"\{ImperialBossRoom, Placeholder\w+, (\d+)\},", self.AREA):
+            swaps.setdefault(212, set()).add(int(m[1]))
         for level, bosses in self.encounters.items():
             expected = {b for b in bosses if b}
             if level in (208, 209):
                 self.assertNotIn(level, swaps, "the preset names the class: no swap")
                 self.assertEqual(self.names[next(iter(expected))], {208: "SkovosBoss", 209: "DemonRoadBoss"}[level])
+            elif self.tier(level) == 5:
+                # a unique map's level swaps in its minibosses and adds too; the final is one of its swaps
+                self.assertLessEqual(expected, swaps[level], level)
             else:
                 self.assertEqual(swaps[level], expected, level)
+
+    def test_the_unique_map_finals_open_the_gold_portal(self):
+        unique = (lab.ROOT / "plugin" / "core-events" / "maps" / "native_unique.h").read_text(encoding="utf-8")
+        ids = {name: int(value) for name, value in re.findall(r"inline constexpr int32_t (\w+) = (\d+);", unique)}
+        finals = {self.encounters[level][0] for level in self.encounters if self.tier(level) == 5}
+        # native_unique.cpp's gold portal bosses, plus Djinn's and Na-Krul's swapped finals
+        self.assertEqual({self.names[c] for c in finals},
+                         {"ZharTheMad", "WarlordOfBlood", "Iskatu", "ImperialPalaceBoss", "CityofUrehBoss", "DjinnLightBoss",
+                          "NaKrulBoss"})
+        for name in ("Zhar", "Warlord", "Iskatu", "ImperialBoss", "UrehBoss"):
+            self.assertIn(ids[name], finals, name)
+
+    def test_the_unique_map_minibosses_are_the_named_monsters(self):
+        block = self.HEADER[self.HEADER.index("UniqueMapMinibosses[] = {"):]
+        classes = [int(n) for n in re.findall(r"\d+", block[block.index("{"):block.index("}")])]
+        self.assertEqual([self.names[c] for c in classes],
+                         ["ZharMiniBossBigHead", "ZharMiniBossBaboon", "ZharMiniBossCantor", "WarlordMiniBossShaman",
+                          "WarlordMiniBossDefiler", "ImperialPalaceMiniBoss", "CityofUrehMiniBoss"])
 
     def test_the_miniboss_classes_are_the_native_dungeon_bosses(self):
         dungeon = {int(m[1]): int(m[2]) for m in re.finditer(r"\{(\d+), (\d+), \d+, \d+\},", self.DUNGEON)}
@@ -214,7 +245,7 @@ class MapGates(unittest.TestCase):
         population = lab.CLEAR_DEFAULTS
         for nearby in (False, True):
             by_tier = [[lab.expected_shards_per_clear(self.rows, tier, p, nearby, 8, population) for p in lab.PLAYERS]
-                       for tier in (1, 2, 3, 4)]
+                       for tier in lab.TIERS]
             for tier_values in by_tier:
                 self.assertEqual(tier_values, sorted(tier_values))
             for players in range(4):

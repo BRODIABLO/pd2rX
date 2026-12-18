@@ -280,12 +280,12 @@ kind = "file"
 file = "plugin/core-events/ubers/soul_shard.cpp"
 contains = ["MapCategory", "soul::Advance", "ProgressKey", "native_map::NativeMapTier"]
 why = "A kill in a T1-T4 native map level rolls its map category's gate once with the dying monster and its killer; the last required boss to die takes the map's completion gate instead of its own category, once per level and game, tracked in a game counter (#915, #300's P1 odds)."
-verify = "Read the 'core-events' status line 'soul shards:' before and after kills in a T1-T4 map: the map category's kills +1, shards +1 on a drop; the map's final boss moves 'map completion' once and 'map encounters completed' by 1; T5 maps change nothing."
+verify = "Read the 'core-events' status line 'soul shards:' before and after kills in a T1-T4 map: the map category's kills +1, shards +1 on a drop; the map's final boss moves 'map completion' once and 'map encounters completed' by 1."
 
 [[change]]
 id = "soul-shard-map-categories-check"
 kind = "file"
 file = "plugin/tests/soul_shard_drop_check.cpp"
-contains = ["River of Blood completes on its second boss", "T5 and an untiered level roll nothing"]
+contains = ["River of Blood completes on its second boss", "a single-boss map completes on that boss, once"]
 why = "Host check of the T1-T4 map categories, gate names and the completion progress (#915)."
 verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
