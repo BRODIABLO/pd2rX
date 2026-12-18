@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import shutil
 import subprocess
@@ -10,7 +12,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import prepare_release
-from prepare_release import prepare
+from prepare_release import INSTALL_NOTES, prepare
 
 
 class PrepareRelease(unittest.TestCase):
@@ -145,17 +147,24 @@ class PrepareRelease(unittest.TestCase):
             self.assertEqual(staged["companions"], original["companions"])
             self.assertTrue((excel | sounds | particles).isdisjoint(packs["package"]["preserve"]))
             self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.2.1"))
-            self.assertIs(packs["packs"]["complete_archive"], True)   # the README's manual install
+            self.assertIs(packs["packs"]["complete_archive"], False)   # launcher only: no complete archive
             self.assertIn("2427-content-packs.md", [f.name for f in (root / packs["repos"]["fragments"]).iterdir()])
-            legacy = release_config.load(prepare(root, packs=False))
-            self.assertEqual((legacy["packs"]["fallback"], legacy["packs"]["groups"]), ("", []))
-            self.assertEqual(legacy["catalog"]["min_launcher_version"], "0.1.9")   # schema 3, exact loader versions
-            self.assertEqual(legacy["catalog"]["loader_versions"], ["1.4.0-beta"])
-            self.assertEqual(legacy["d2rloader"]["version"], "1.4.0-beta")   # the loader_from_game pin's label
-            self.assertEqual([f.name for f in (root / legacy["repos"]["fragments"]).iterdir()], ["1-fix.md"])
-            self.assertEqual({k: v for k, v in legacy.items() if k != "repos"},
-                             {k: v for k, v in packs.items() if k not in ("repos", "packs", "catalog")}
-                             | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.1.9"}})
+            self.assertEqual(packs["catalog"]["loader_versions"], ["1.4.1"])
+            self.assertEqual(packs["d2rloader"]["version"], "1.4.1")   # the loader_from_game pin's label
+
+    def test_the_notes_of_the_version_in_mod_json_name_the_launcher_download(self):
+        repo = Path(__file__).resolve().parents[2]
+        version = json.loads((repo / "mod.json").read_text("utf-8"))["version"]
+        notes = (repo / "release/notes" / f"{version}.md").read_text("utf-8")
+        self.assertTrue(prepare_release.names_launcher_download(notes))
+        self.assertFalse(prepare_release.names_launcher_download("Fixed the boss.\n"))
+
+    def test_there_is_no_schema_3_preparation(self):
+        # pack-only: prepare() takes no packs switch and the command line has no --no-packs
+        self.assertEqual(list(prepare_release.prepare.__code__.co_varnames[:prepare_release.prepare.__code__.co_argcount]), ["root"])
+        self.assertFalse(hasattr(prepare_release, "LEGACY_MIN_LAUNCHER"))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            prepare_release.main(["--no-packs"])
 
 
 class ReleasePr(unittest.TestCase):
@@ -214,7 +223,8 @@ class ReleasePr(unittest.TestCase):
         self.assertIn(f"### {v} (2026-12-02)", log)
         self.assertIn("(#1)", log)   # the changelog keeps issue numbers
         notes = (self.root / "release/notes" / f"{v}.md").read_text("utf-8")
-        self.assertEqual(notes, "## Changed\n\n- Fixed the boss.\n")
+        self.assertTrue(notes.startswith("## Changed\n\n- Fixed the boss.\n\n"))
+        self.assertTrue(notes.endswith(INSTALL_NOTES))
         self.assertFalse((self.root / "docs/release-notes").exists())   # one notes tree (#2871)
         (self.root / "release/notes" / f"{v}.md").write_text("Edited by hand.\n", "utf-8")
         self.fragment("2-late.md", "#### Changed\n\n- Late fix (#2).\n")
@@ -263,6 +273,32 @@ class ReleasePr(unittest.TestCase):
         self.git("commit", "-qm", "late ticket")
         with self.assertRaisesRegex(ValueError, "unreleased fragments"):   # stale: prepare again
             detect("HEAD~2")
+
+    def test_drafted_notes_describe_launcher_only_installation(self):
+        self.fragment("1-fix.md", "- Fixed it (#1).\n")
+        v = self.bump()["version"]
+        notes = (self.root / "release/notes" / f"{v}.md").read_text("utf-8")
+        self.assertIn("## Install or update", notes)
+        self.assertIn("pd2rX launcher", notes)
+        self.assertIn("BRODIABLO/resurrected-launcher", notes)
+        self.assertIn("Latest release", notes)
+        for word in ("7z", "MPQ", "by hand", "manual"):
+            self.assertNotIn(word, notes)
+        self.assertIsNone(prepare_release.NOTES_LEAK.search(notes))   # still no issue number or link
+
+    def test_detect_refuses_notes_that_do_not_name_the_launcher_download(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "base")
+        self.git("switch", "-qc", "next")
+        self.fragment("1-fix.md", "- Fixed it (#1).\n")
+        v = self.bump()["version"]
+        (self.root / "release/notes" / f"{v}.md").write_text("Edited by hand.\n", "utf-8")
+        shutil.rmtree(self.root / "dist")
+        self.git("add", "-A")
+        self.git("commit", "-qm", f"chore(release): prepare PD2R {v}")
+        with self.assertRaisesRegex(ValueError, "launcher"):
+            prepare_release.release_version(self.root, "HEAD~1", is_published=lambda x: x == self.old)
 
     def test_draft_notes_refuse_what_they_cannot_strip(self):
         self.fragment("1-fix.md", "- Fixed bug #12b.\n")

@@ -1,0 +1,85 @@
+# --- pd2rX releases are pack-only (schema 4) and name pd2rX's own destinations (BRODIABLO/Diablo#1300).
+
+[[change]]
+id = "release-pack-only-config"
+kind = "file"
+file = "release.toml"
+contains = ['github = "BRODIABLO/pd2rX"', 'feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"', 'feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_tag = "catalog"', "complete_archive = false", 'loader_versions = ["1.4.1"]', '{name = "cathedral-sky"']
+excludes = ['github = "synpoox/pd2-resurrected"', "complete_archive = true"]
+why = "Content releases upload to BRODIABLO/pd2rX, the catalog is the shared feed of BRODIABLO/resurrected-launcher, no complete archive is built, and the loader pin is D2RLoader 1.4.1 (BRODIABLO/Diablo#844)."
+verify = "Run tools/tests/test_release_packs.py: ReleaseConfig."
+
+[[change]]
+id = "release-pack-only-workflow"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["runs-on: [self-hosted, windows, pd2rx]"]
+excludes = ["--no-packs", "inputs.packs", "standalone_package", "gh release view", "windows, pd2r]"]
+why = "The release runs on the pd2rx runner label with no packs-off path, no standalone MPQ or 7z step and no lookup of the repository's Latest."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-pack-only-pr-workflow"
+kind = "file"
+file = ".github/workflows/release-pr.yml"
+excludes = ["--no-packs", "inputs.packs"]
+why = "The release PR offers no packs-off preparation."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-pack-only-auto-workflow"
+kind = "file"
+file = ".github/workflows/release-auto.yml"
+excludes = ["packs: true"]
+why = "Auto-promotion calls the release workflow, which has no packs input."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-pack-only-prepare"
+kind = "file"
+file = "tools/prepare_release.py"
+contains = ["INSTALL_NOTES", "names_launcher_download"]
+excludes = ["--no-packs", "LEGACY_MIN_LAUNCHER"]
+why = "No schema 3 preparation; the drafted player notes end with the launcher-only install section and a release is refused whose notes lack it."
+verify = "Run tools/tests/test_prepare_release.py."
+
+[[change]]
+id = "release-pack-only-precheck"
+kind = "file"
+file = "tools/release_precheck.py"
+contains = ["LAUNCHER_TAG_PREFIX"]
+excludes = ["--no-packs"]
+why = "The launcher-version gate refuses a config without packs or a feed repository, and reads only a launcher-v* release."
+verify = "Run tools/tests/test_release_packs.py."
+
+[[change]]
+id = "release-pack-only-tests"
+kind = "file"
+file = "tools/tests/test_release_packs.py"
+contains = ["class ReleaseConfig"]
+why = "Guards release.toml's destinations, complete_archive, pack groups, 1 GiB limits and loader pin."
+verify = "Run tools/tests/test_release_packs.py."
+
+[[change]]
+id = "release-pack-only-workflow-tests"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ["test_runs_on_the_pd2rx_runner_label", "test_there_is_no_packs_off_production_path"]
+why = "Static guards for the pack-only workflow contract."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-pack-only-prepare-tests"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ["test_drafted_notes_describe_launcher_only_installation"]
+why = "Pack-only preparation and launcher-only release notes."
+verify = "Run tools/tests/test_prepare_release.py."
+
+[[change]]
+id = "release-pack-only-notes"
+kind = "file"
+file = "release/notes/0.9.0-alpha.md"
+contains = ["## Install or update", "pd2rX launcher"]
+why = "The 0.9.0-alpha player notes name the launcher download."
+verify = "Run tools/tests/test_prepare_release.py."

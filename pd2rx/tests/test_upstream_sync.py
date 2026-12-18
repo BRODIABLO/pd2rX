@@ -85,5 +85,82 @@ class UpstreamSyncTests(unittest.TestCase):
         self.assertIn("NEED blaze", upstream_sync.pr_body(SHA, "v0.5.0-alpha", 2, "NEED blaze\n"))
 
 
+RELEASE = """
+[repos]
+github = "BRODIABLO/pd2rX"
+[catalog]
+product_id = "pd2rx"
+feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"
+feed_repo = "BRODIABLO/resurrected-launcher"
+feed_tag = "catalog"
+[packs]
+complete_archive = false
+groups = [
+  {name = "cathedral-sky", paths = ["a/storm*"]},
+  {name = "cathedral-fx", paths = ["a/", "b/"]},
+  {name = "core-art", paths = ["c/"]},
+]
+"""
+
+
+class ReleaseContractTests(unittest.TestCase):
+    """A PD2R change to the release destinations, complete_archive or the pack groups is flagged, never merged silently."""
+
+    def changes(self, after: str, before: str = RELEASE) -> list[str]:
+        return upstream_sync.release_contract_changes(before, after)
+
+    def test_an_unchanged_release_config_is_quiet(self):
+        self.assertEqual(self.changes(RELEASE), [])
+        self.assertEqual(self.changes(RELEASE + "\n# a comment\n[stage]\nnotes = \"x\"\n"), [])
+
+    def test_a_changed_destination_is_flagged(self):
+        for old, new in (('github = "BRODIABLO/pd2rX"', 'github = "synpoox/pd2-resurrected"'),
+                         ('feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_repo = "synpoox/resurrected-launcher"'),
+                         ('feed_tag = "catalog"', 'feed_tag = "catalog-pd2r"'),
+                         ("releases/download/catalog/feed.json", "releases/download/catalog/other.json")):
+            with self.subTest(old=old):
+                lines = self.changes(RELEASE.replace(old, new))
+                self.assertEqual(len(lines), 1)
+                self.assertTrue(lines[0].startswith("NEED release.toml:"), lines)
+
+    def test_a_removed_destination_is_flagged(self):
+        lines = self.changes(RELEASE.replace('feed_tag = "catalog"\n', ""))
+        self.assertEqual(len(lines), 1)
+        self.assertIn("feed_tag", lines[0])
+
+    def test_complete_archive_turning_on_is_flagged(self):
+        lines = self.changes(RELEASE.replace("complete_archive = false", "complete_archive = true"))
+        self.assertEqual(len(lines), 1)
+        self.assertIn("complete_archive", lines[0])
+
+    def test_pack_group_changes_are_flagged_by_name(self):
+        added = RELEASE.replace('  {name = "core-art"', '  {name = "new-art", paths = ["d/"]},\n  {name = "core-art"')
+        self.assertIn("new-art", " ".join(self.changes(added)))
+        removed = RELEASE.replace('  {name = "cathedral-fx", paths = ["a/", "b/"]},\n', "")
+        self.assertIn("cathedral-fx", " ".join(self.changes(removed)))
+        edited = RELEASE.replace('["a/storm*"]', '["a/storm*", "z/"]')
+        self.assertIn("cathedral-sky", " ".join(self.changes(edited)))
+        reordered = RELEASE.replace('  {name = "cathedral-sky", paths = ["a/storm*"]},\n  {name = "cathedral-fx", paths = ["a/", "b/"]},\n',
+                                    '  {name = "cathedral-fx", paths = ["a/", "b/"]},\n  {name = "cathedral-sky", paths = ["a/storm*"]},\n')
+        self.assertTrue(self.changes(reordered))   # a file that moves group changes both packs
+
+    def test_the_merge_is_checked_against_main_in_main(self):
+        patch = unittest.mock.patch.object
+        merged = RELEASE.replace("complete_archive = false", "complete_archive = true")
+        shown = {"HEAD^1:release.toml": RELEASE.encode(), "HEAD:release.toml": merged.encode()}
+        with patch(upstream_sync, "git_bytes", side_effect=lambda *a: shown[a[1]]) as show:
+            lines = upstream_sync.release_contract_leaks()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual([c.args[0] for c in show.call_args_list], ["show", "show"])
+
+    def test_this_repositorys_release_config_has_no_change_against_itself(self):
+        text = (Path(__file__).resolve().parents[2] / "release.toml").read_text("utf-8")
+        self.assertEqual(upstream_sync.release_contract_changes(text, text), [])
+        contract = upstream_sync.release_contract(text)
+        self.assertEqual(contract["github"], "BRODIABLO/pd2rX")
+        self.assertIs(contract["complete_archive"], False)
+        self.assertEqual([g["name"] for g in contract["groups"][:3]], ["cathedral-sky", "cathedral-fx", "cathedral-scene"])
+
+
 if __name__ == "__main__":
     unittest.main()
