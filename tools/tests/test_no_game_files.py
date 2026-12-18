@@ -27,7 +27,9 @@ REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba85664
             "plugin/pyre-stashsearch/pyre-stashsearch.dll":  # plugin/pyre-stashsearch/README.md
                 "50dbf5fd80a95fb580bc2c62d8fe20430b13124e2b52d39edfa7ecdc8592605e",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
-                "71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163"}
+                "71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163",
+            "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
+                "8c5131a3aa79b2e9e8e398c91280698e4a144ac82729f7d47d69e1ffa70493f5"}
 
 
 def reviewed_plugin(root: Path, path: str) -> bool:

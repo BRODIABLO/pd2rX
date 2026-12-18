@@ -1,0 +1,20 @@
+[[change]]
+id = "cathedral-rebase-solar-eclipse-masks"
+kind = "file"
+file = "tools/solar_eclipse.py"
+why = "BRODIABLO/Diablo#1298: write the Solar Eclipse mask rows back where they sit in hd/texture_desc_cache.json, so rows the Cathedral appended after them keep their place."
+verify = "Run tools/tests/test_cosmetic_portal.py: the generator reproduces the committed descriptor bytes."
+
+[[change]]
+id = "cathedral-rebase-layout-test"
+kind = "file"
+file = "tools/tests/test_layout.py"
+why = "BRODIABLO/Diablo#1298: skip the vendored D2RLPlugin headers of the Cathedral flight clock in the dangling-path rule."
+verify = "Run tools/tests/test_layout.py."
+
+[[change]]
+id = "cathedral-rebase-no-game-files-test"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+why = "BRODIABLO/Diablo#1298: list the reviewed Cathedral flight clock DLL (SHA-256 8c5131a3aa79b2e9e8e398c91280698e4a144ac82729f7d47d69e1ffa70493f5) as the one tracked build under pd2rx/companions/."
+verify = "Run tools/tests/test_no_game_files.py."

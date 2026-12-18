@@ -46,13 +46,13 @@ def main():
     work = args.work.resolve()
     if work.is_relative_to(ROOT):
         parser.error("Choose a separate build location")
-    approved = (ROOT / "companions/cathedral-flight.dll").read_bytes()
+    approved = (ROOT / "companions" / "cathedral-flight.dll").read_bytes()
     if digest(approved) != EXPECTED:
         raise SystemExit("Pinned DLL hash mismatch")
-    source = ROOT / "companions/cathedral"
+    source = ROOT / "companions" / "cathedral"
     shutil.copytree(source, work)
     build = work / "flightclock"
-    shutil.copyfile(ROOT / "tests/cathedral_flight_test.cpp", build / "cathedral_flight_test.cpp")
+    shutil.copyfile(ROOT / "tests" / "cathedral_flight_test.cpp", build / "cathedral_flight_test.cpp")
     result = subprocess.run(["cmd.exe", "/d", "/c", "build.cmd", "test"], cwd=build,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (work / "compile.log").write_bytes(result.stdout)
