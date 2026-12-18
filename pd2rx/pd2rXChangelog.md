@@ -116,3 +116,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Plugins
 
 - Auto Pickup now ships with pd2rX: press Ctrl+P to pick items; nearby chests and racks open by themselves.
+
+#### Character Creation
+
+- Choose your hero by the fire at Moonlit Cathedral as clouds drift across the night sky.
