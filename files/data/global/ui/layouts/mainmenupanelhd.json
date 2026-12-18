@@ -430,7 +430,7 @@
         },
         "rect": {
           "x": -132,
-          "y": 1880
+          "y": 1854
         },
         "filename": "FrontEnd\\HD\\Final\\FrontEnd_D2RLoader_Cog",
         "tooltipString": "D2RLoader",
@@ -465,7 +465,7 @@
         },
         "rect": {
           "scale": 0.76,
-          "y": 1880,
+          "y": 1854,
           "x": -250,
           "width": 117,
           "height": 116

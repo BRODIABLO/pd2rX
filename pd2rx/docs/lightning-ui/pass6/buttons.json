@@ -1,0 +1,4011 @@
+{
+  "source": "pd2rx/docs/lightning-ui/pass3/buttons.json",
+  "source_sha256": "53170ea36fcee1e802d986a2563519bf0e8faf21de97312f83f315f55aba1e5e",
+  "options": {
+    "settingspanel": {
+      "ButtonWidget": 4
+    },
+    "controller/settingspanel": {},
+    "videooptionspanel": {
+      "ScrollControllerWidget": 1,
+      "ToggleButtonWidget": 5,
+      "DropdownListWidget": 3,
+      "SettingsSliderWidget": 5,
+      "ButtonWidget": 2,
+      "CarouselWidget": 14
+    },
+    "soundoptionspanel": {
+      "ScrollControllerWidget": 1,
+      "SettingsSliderWidget": 12,
+      "CarouselWidget": 4,
+      "ToggleButtonWidget": 3
+    },
+    "gameplayoptionspanel": {
+      "ScrollControllerWidget": 1,
+      "CarouselWidget": 8,
+      "ToggleButtonWidget": 28,
+      "ButtonWidget": 6,
+      "SettingsSliderWidget": 3,
+      "DropdownListWidget": 2
+    },
+    "keybindingmenu": {
+      "ButtonWidget": 5,
+      "ScrollControllerWidget": 1
+    },
+    "colorblindcalibrationpanel": {
+      "CarouselWidget": 1,
+      "SettingsSliderWidget": 1,
+      "ToggleButtonWidget": 1,
+      "ButtonWidget": 2
+    },
+    "screenspacecalibrationpanel": {
+      "ButtonWidget": 2
+    },
+    "aa-settings-host/lootfilter": {
+      "ButtonWidget": 7,
+      "DropdownListWidget": 1
+    }
+  },
+  "controls": {
+    "ProjectMenu/NavGold": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "5b8c39ade13d1117e7c6bbfd0d8d7944a8a1686d2d50eb80589ef4b00c3c308c",
+        "after": "af90365e38d03542e34237b8d33ef461c71c37c0b7a73d6f96b6b1c133fce461",
+        "size": [
+          472,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00d801600700003c000000000000000400000000000000000000000000000000000000",
+        "alpha": "7f9023afb57fe569cdc85e4f24f6893aba024d4010d6044003ecbb793166729f"
+      },
+      "lowend": {
+        "before": "ac8376e49a77258b73229f961ceaf0f52057bb47872f05a430909fe8efd5baf4",
+        "after": "0dc665620d48dfd6dd2dadeee0c9a769bc9e31607fbfc1ff5d22fb4e550b21d8",
+        "size": [
+          236,
+          30
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00ec00b00300001e000000000000000400000000000000000000000000000000000000",
+        "alpha": "74cb1ea2586840dbece083b72688dc65d9e5f9ef28c71d5246dfa60d19c820ca"
+      }
+    },
+    "ProjectMenu/Create": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "06ac189c42e273a2f5cd8c2703be7b0f4c4b35d5d382f41d9e9c8fc7e3743e58",
+        "after": "7452b0392dbcfbafe8cbce312301775c41959237d845b683a0fafb0327c47790",
+        "size": [
+          90,
+          88
+        ],
+        "changed": [
+          2
+        ],
+        "header": "537041311f005a001001000058000000000000000300000000000000000000000000000000000000",
+        "alpha": "b71aa105af3492c5ce67aad7bb769f24eb8b09c4e753c2e0041964961c8383a6"
+      },
+      "lowend": {
+        "before": "651dae210692a378f923940ef20266ba8e9622508ed2e0d2ccc882722585fa42",
+        "after": "6728cdfe77f84db06a080f86df207a09a25ab1df97c995a124762f0e7bcdec1f",
+        "size": [
+          45,
+          44
+        ],
+        "changed": [
+          2
+        ],
+        "header": "537041311f002d00880000002c000000000000000300000000000000000000000000000000000000",
+        "alpha": "599a984f85eb5b10b35f2a383846c5521e59250ac8b3b8403e390d46b40e7aed"
+      }
+    },
+    "frontend/hd/final/frontend_delete": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "disabled"
+      ],
+      "hd": {
+        "before": "deb3a4edd395d26b22caafc01b419e0c95e25209e47ffe18e79c70c372deb4d1",
+        "after": "0b5f2f8bf156c666a521e281af610b71740578cce003cbadfc9a45e15e2c6a8f",
+        "size": [
+          92,
+          88
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f005c0070010000580000000000000004000000000000000000003e00fa010004000000",
+        "alpha": "1fd8558ab9764368a588637a3dbddcf167045c48f6499bc456c6dc5e6420c425"
+      },
+      "lowend": {
+        "before": "94a5a28b2270e6480515a0569caae92a803c9c5d8038e5cfefef31c47aa0556d",
+        "after": "ff85de6f4fba1dc0e3f627022d5e3006f611e4410ccece5fd07dafb25a926c13",
+        "size": [
+          46,
+          44
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f002e00b80000002c00000000000000040000000000000000000000807e000004000000",
+        "alpha": "093a87211a6d357463a85846f728be42bfc2335807af4999a23f55b7c01864ff"
+      }
+    },
+    "frontend/hd/final/frontend_convert": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "disabled"
+      ],
+      "hd": {
+        "before": "b06c68011e293b931f987581f5789898b812e77f378e2c2618f88461fc66cc9e",
+        "after": "b9f2218765ce6e3c7c57638f58e998ef4565b917f3016f080e781a8103a802fe",
+        "size": [
+          93,
+          88
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f005d0075010000580000000000000004000000000000000000003de000020004000000",
+        "alpha": "d1aacb82feaf165b1a36c297dac2caafe73017bdc984bf885a3e4fdaead96c74"
+      },
+      "lowend": {
+        "before": "d2a098201c5ceed689a24863b419a1f5030e1b0757404811cb030ed9006d73a5",
+        "after": "d683ae64f8e005867563e62e02dc2d154f7496d5731795d68b37f67885c45d47",
+        "size": [
+          46,
+          44
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f002e00ba0000002c00000000000000040000000000000000000000e07f000004000000",
+        "alpha": "af20264f53f505a83102b651a3252a81e65f854c804c154749dbdf71bd72e7e5"
+      }
+    },
+    "frontend/hd/final/frontend_d2rloader_cog": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "disabled"
+      ],
+      "hd": {
+        "before": "96ea8403b66fad0f501533ee8ea30a191e794b83114992e5c95984160173f773",
+        "after": "ad56258c99307a9755f539f89faaefc15f82be4dcd9727472e505cb4777a922b",
+        "size": [
+          92,
+          88
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "535061311f005c0070010000580000000000000004000000000000000000003e00fa010004000000",
+        "alpha": "82fa474577fe8cce487fb7fd7fe3a50c41491dca7e8915778daa9d7ce968e256"
+      },
+      "lowend": {
+        "before": "61840387b6c048f2030d3da976381eca5dc34d88e369134d288405df435d0538",
+        "after": "40826fd209eec49405e13819bbb33dfea71a4209bdb062e41331bce05e364c11",
+        "size": [
+          46,
+          44
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f002e00b80000002c000000000000000400000000000000000000000000000000000000",
+        "alpha": "e9d16a7c664e8f9a2f9723ce9126c34227eca4bdc04fbffb6d1a96ced505575d"
+      }
+    },
+    "frontend/hd/final/frontend_d2rloader_notifications": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "hd": {
+        "before": "e5fe86817f30a7c368d5aecb7cb608b479bb3f3820380f0b68e35b5095d890e8",
+        "after": "69770ec60c63a8ab6200af0fd8335febf0d24b5c604c9ddca5e5a92a7763833b",
+        "size": [
+          128,
+          128
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "535061311f00800000020000800000000000000004000000000000000000003e0000040004000000",
+        "alpha": "0e32c3a0e5df95ede454fa5b1dd6e1b53a5acb45723b6f4797bbe2cb9fadd5f4"
+      },
+      "lowend": {
+        "before": "2ef44fb4c5768a889f461c9d50400fd3784a3b6227da985a98c5526e78a82b59",
+        "after": "02d89d0c5026269fd5a4449e377965f7579ede3fb285ef18b62cd95ed8594359",
+        "size": [
+          64,
+          64
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0040000001000040000000000000000400000000000000000000000000010004000000",
+        "alpha": "b051efe7ce72bec511a8f7f38404eb464f16163d068777abd12db2c74a80f848"
+      }
+    },
+    "ProjectMenu/Shop_Button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "hover",
+        "pressed"
+      ],
+      "hd": {
+        "before": "6f08536a1f6970690ac99e087aeb6de5ea50d574f651bcf3b3da992a9c727781",
+        "after": "4dc616a2afc3fb20bbaabbe93fc98c284a6261524ee629bb64e8d34585f8071a",
+        "size": [
+          117,
+          116
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0075005f01000074000000000000000300000000000000000000000000000000000000",
+        "alpha": "214326fb68ced953929d1797381868b9089b75e60a9848e1990b67a27b62f97b"
+      },
+      "lowend": {
+        "before": "307f4fa41be65c705c66da56abadcbbf9f09d01e0e64e9d398336f99c83fe936",
+        "after": "41a70206a621d2473d3a870d20fac24c2885a2193391f431b83b918a7a25445d",
+        "size": [
+          58,
+          58
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003a00af0000003a000000000000000300000000000000000000000000000000000000",
+        "alpha": "78b1143a920fd9b94961b0d179daf826c1354ce476c265b707fc4438438bfef0"
+      }
+    },
+    "frontend/hd/final/frontend_tabs": {
+      "kind": "tab",
+      "order": [
+        "selected",
+        "normal",
+        "disabled"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "53b129609c03774fb20cf384a3929df76ed9212d8f8f4b2e0d499c9fd94f61f5",
+        "after": "9f19a68437c6c26432f902ecf304eecc74965477a68fe49bfa4dc98ec8975a7c",
+        "size": [
+          332,
+          83
+        ],
+        "changed": [
+          0,
+          1,
+          2
+        ],
+        "header": "537041311f004c01e4030000530000000000000003000000000000000000003eb00b050004000000",
+        "alpha": "473524c317e83c83685f8237b780f42d3fd8315d1d02803f709dfdf7fe3cbd0f",
+        "face": [
+          1,
+          0,
+          331,
+          69
+        ]
+      },
+      "lowend": {
+        "before": "d0ea25e2271e3f50d1956e61432734f9bd9893507c7b1e24ed3a1f6d99d37fd8",
+        "after": "ca73afc4ebb2c4ccae77f341669991a4db70ffaf4b8706f8e41948fc4de3177d",
+        "size": [
+          166,
+          41
+        ],
+        "changed": [
+          0,
+          1,
+          2
+        ],
+        "header": "537041311f00a600f20100002900000000000000030000000000000000000000083f010004000000",
+        "alpha": "8f2386499ab0a84697cfbdc48095012cf554a8f652996288dcc88e34e0d5fb32",
+        "face": [
+          0,
+          0,
+          166,
+          34
+        ]
+      }
+    },
+    "frontend/hd/final/frontend_hardcoreiconlarge": {
+      "kind": "glyph",
+      "order": [
+        "hover",
+        "selected",
+        "normal",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "514d8de904625a02aa53c00474a05f2d3971bd593677352850476a04e62c4ead",
+        "after": "94553a5470843de525322d6226178055f402402ad2cf3080573298f22fbf414e",
+        "size": [
+          119,
+          167
+        ],
+        "changed": [
+          0,
+          1,
+          3
+        ],
+        "header": "537041311f007700dc010000a70000000000000004000000000000000000000010da040004000000",
+        "alpha": "124202f43bfe3783962cfe3625977ef0cf6f85876c9e1d5ae1b6a28f48a9a86c"
+      },
+      "lowend": {
+        "before": "980693c84d701f4934c12770b9b851ed365d981bd4de69b6a552edd60091d629",
+        "after": "02919a9c79fb15f7e18cfdf4bc551a3ba83963bbccaa8edf9a7f16013021bf7d",
+        "size": [
+          59,
+          83
+        ],
+        "changed": [
+          0,
+          1,
+          3
+        ],
+        "header": "537041311f003b00ee0000005300000000000000040000000000000000000000a834010004000000",
+        "alpha": "273199167a750c3a839fd8b906d967c7679d5bdc0dca238d075d072a108e21d8"
+      }
+    },
+    "frontend/hd/final/frontend_laddericonlarge": {
+      "kind": "glyph",
+      "order": [
+        "hover",
+        "selected",
+        "normal",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "798e00a6a44e91ffc6a8a3d32ed565b40385839acf8d145dd92654ea7df2bc76",
+        "after": "5e11cbf1e1a97c69f4562def82e11b7d2d1b6ac0b06abd08bb8352d4c7a28e90",
+        "size": [
+          119,
+          167
+        ],
+        "changed": [
+          0,
+          1,
+          3
+        ],
+        "header": "537041311f007700dc010000a70000000000000004000000000000000000000010da040004000000",
+        "alpha": "124202f43bfe3783962cfe3625977ef0cf6f85876c9e1d5ae1b6a28f48a9a86c"
+      },
+      "lowend": {
+        "before": "1d021d497c5da003fed84028930276fa3c1af160edf3380575bedc5b6614a980",
+        "after": "2a940abf4b5bdcd63ab098477f96d418d2db520e73c505a08b2459cef686852a",
+        "size": [
+          59,
+          83
+        ],
+        "changed": [
+          0,
+          1,
+          3
+        ],
+        "header": "537041311f003b00ee0000005300000000000000040000000000000000000000a834010004000000",
+        "alpha": "273199167a750c3a839fd8b906d967c7679d5bdc0dca238d075d072a108e21d8"
+      }
+    },
+    "frontend/hd/final/frontend_buttonlarge": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "5f10615d17e770fb4a30520472764cf3c99eb655f47ae0cb053e8ffcbd5f90b0",
+        "after": "b6ead21b8921d374b3fd0b53c20ce6950b0dbe66dab99ef4526cb34ce0a3652a",
+        "size": [
+          609,
+          145
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f006102840900009100000000000000040000000000000000000000108f150004000000",
+        "alpha": "f981ce45201ee75cd2d50fcc4c2e96eb2bf2bf7c93cfb46f402b42b521a263d7"
+      },
+      "lowend": {
+        "before": "21eb87ac88af474c8a7160c550ced355caf844e14b8a6c6045864a6696eeb005",
+        "after": "b704956a4115b1f65248811ccb249a3a7ea1ef034b0a36bedbf37a67d6b59ed1",
+        "size": [
+          304,
+          72
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003001c2040000480000000000000004000000000000000000003d405a050004000000",
+        "alpha": "ce264a8dde579f5caa1faa5e8e7ef482949e65610d75f61f88fa8648dc30150f"
+      }
+    },
+    "frontend/hd/final/frontend_buttonmed": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "b0f2e92e67d3e549711acd19f70fbaee60136c665cf559c1424633dddb8460fe",
+        "after": "59e042ad2e0568e63771ae88189548881f8ed61fe15afe37d290f0ca07f4fa20",
+        "size": [
+          470,
+          118
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00d60160070000760000000000000004000000000000000000000000990d0004000000",
+        "alpha": "ea3eca9233ebcc19c878377c8f900a8a23d9a14338cadff3b17f0b6a87487135"
+      },
+      "lowend": {
+        "before": "b711c0756604311fdf8b702164ca88abfe859cf020e125b1a72dd013a1527165",
+        "after": "ed43d9853249937bb61d28c3c6c4756c2ee86e98c7b0bdd4ba2491a6e88ff4e3",
+        "size": [
+          235,
+          59
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00eb00b40300003b0000000000000004000000000000000000003ef069030004000000",
+        "alpha": "4eb182dd157f776a42d1e588518532366a0f0fac403f5ef58bf1f7d8529e000d"
+      }
+    },
+    "frontend/hd/final/cinematics/cinematicsbtn": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "dbde214e80cec97c46e0a80b783fbceee983430c28945a86d4f0eadf10629040",
+        "after": "b76a84c69145c37f0028476953e3a137b5f39755a18da4e1f7b9574a97172368",
+        "size": [
+          841,
+          140
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f004903270d00008c0000000000000004000000000000000000000050c51c0004000000",
+        "alpha": "f7b70c62a6be09478a70a2bdcb03b27ddf6ed53aee75cf51a4ac133696509781"
+      },
+      "lowend": {
+        "before": "0a1930c9de08e97272512092e099c65419fa3ad6f39932be9dd0a66e225357ba",
+        "after": "126ad73ce255327179b06c253eba2cb15e1937d939374026e1dacffd6fede90d",
+        "size": [
+          420,
+          70
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00a401930600004600000000000000040000000000000000000000c830070004000000",
+        "alpha": "28852ffb9e6aa8999867ec9c1e46a8628af73e41c05492573e702c927e3003dd"
+      }
+    },
+    "ProjectMenu/ButtonMed_R": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "4015fda0006918ae363a978bb3af1ae44c859b046818b9cdea4b0ce098fff945",
+        "after": "0f6758f2b3c9699da43ed766eb8421556073ba90390d8a0957653bd4d6aa9bd8",
+        "size": [
+          472,
+          87
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00d8016007000057000000000000000400000000000000000000000000000000000000",
+        "alpha": "7ccf26664c02abb843b5f2d2a5dc70a144f657bad2a5eb7efe72b4c4f7f6ec92"
+      },
+      "lowend": {
+        "before": "b73a66f43ed8f4491ca705e150d0030bdd7a9093d96eac9f4c0a82ace968b30c",
+        "after": "8d52adcdd2849daf164b34f2263dc3b07414b460e3018b57d68e57d9e21d98ea",
+        "size": [
+          236,
+          43
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00ec00b00300002b000000000000000400000000000000000000000000000000000000",
+        "alpha": "129796cd36bd184d3c44f167f2b7bcd48bb81de911493cadedd2e5491d7a4582"
+      }
+    },
+    "panel/pd2rx/lightning/settings/modalbutton": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "5f20293cbcae7babb351c60dc299e0bca963a63f567002dd3b7394f914e91358",
+        "after": "ddd58523ce5f1570c03c8edc7eafd05f14a4e1e0c4d90aec29362d570b2d24be",
+        "size": [
+          531,
+          102
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0013024f0800006600000000000000040000000000000000000000e83d0d0004000000",
+        "alpha": "04c8d9e762d1922c42e608f960a1e27d6b73da86b7ac99db89815a52c7e8e98b"
+      },
+      "lowend": {
+        "before": "3986e64cc29c2682d537e8645b5ef94155994dd66a96c2ae7c2f4fb19055141f",
+        "after": "51658a3e4137520fa9b2788c961f2ace509241a1c04cfc536c407dcf394fdd9d",
+        "size": [
+          265,
+          51
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00090127040000330000000000000004000000000000000000003e144f030004000000",
+        "alpha": "030a0cf0542293a45ad38709de2ff0d5dd7759defdb45621d7205d0cce12afff"
+      }
+    },
+    "panel/modals/modalbutton": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "5f20293cbcae7babb351c60dc299e0bca963a63f567002dd3b7394f914e91358",
+        "after": "ddd58523ce5f1570c03c8edc7eafd05f14a4e1e0c4d90aec29362d570b2d24be",
+        "size": [
+          531,
+          102
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0013024f0800006600000000000000040000000000000000000000e83d0d0004000000",
+        "alpha": "04c8d9e762d1922c42e608f960a1e27d6b73da86b7ac99db89815a52c7e8e98b"
+      },
+      "lowend": {
+        "before": "3986e64cc29c2682d537e8645b5ef94155994dd66a96c2ae7c2f4fb19055141f",
+        "after": "51658a3e4137520fa9b2788c961f2ace509241a1c04cfc536c407dcf394fdd9d",
+        "size": [
+          265,
+          51
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00090127040000330000000000000004000000000000000000003e144f030004000000",
+        "alpha": "030a0cf0542293a45ad38709de2ff0d5dd7759defdb45621d7205d0cce12afff"
+      }
+    },
+    "panel/pd2rx/lightning/settings/action": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "fad16b7ad2d3919478a11f8f7318c11329d69212021c293c3d1e85502119fae6",
+        "after": "af416fa343187b3dddf75bf5c63ff91f682457798b5b2772deee9ad8ddd8626b",
+        "size": [
+          470,
+          118
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00d60160070000760000000000000004000000000000000000000000990d0004000000",
+        "alpha": "4943a2864e859aef383f99efe0705cf83ad46f54bdb7b542b114b4f25456bb9d"
+      },
+      "lowend": {
+        "before": "dae08d1cb1819658cbd145398f8894ac653236b80430a1391ec5fef90f3e4d1e",
+        "after": "835570269eeaa66cc759d78e34c65c7572a82326b54900c19b74de90d98dbc1e",
+        "size": [
+          235,
+          59
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00eb00b40300003b0000000000000004000000000000000000003ef069030004000000",
+        "alpha": "2a838eca6c439b01fccb9a455bbd76c592908545422daaf7ff4cc865f5b41716"
+      }
+    },
+    "panel/pd2rx/lightning/settings/calibration": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "c578d6fd28cbab27824e1417be50759ff2eccb1c3336352b552e422e6b54438f",
+        "after": "93f36d57ab4de5f6e7fe5ebe1651148b80b14cfa8ccaf24e1828b12fa5a540f9",
+        "size": [
+          658,
+          121
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0092024b0a000079000000000000000400000000000000000000000000000000000000",
+        "alpha": "c6116c821e469417ed537317bffcb2c227fa50580760ac35e68b8eb051e15cb7"
+      },
+      "lowend": {
+        "before": "82192755a0b3ed511e18eb5d18168bf48dc63d24877b16a261ff52b4e9c92ed0",
+        "after": "edb1e0c188ecc584c167cd45229b6e474d8f0e3d6cca1185e4c279666e3c2832",
+        "size": [
+          329,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f004901250500003c000000000000000400000000000000000000000000000000000000",
+        "alpha": "8ad7e606b161f4e93f67cfeba5fa28e1e90e72fc7ccc0b62429bb6acc99854b8"
+      }
+    },
+    "panel/pd2rx/lightning/settings/small": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "06b35c7f80b9b501c454bf2db56421407540c2b91df20f10e4d5db83d78060e9",
+        "after": "1836d06d85569de8f5e11e09f51ab1b5371d07af6858b8421e1e799d77e2e8ef",
+        "size": [
+          366,
+          93
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f006e01ba0500005d000000000000000400000000000000000000004852080004000000",
+        "alpha": "dcdecb0dfa26326e00c16307164f2f6e4fa8f9a290f0dcb007313a9fb2f211e1"
+      },
+      "lowend": {
+        "before": "7602d605dafe7875bae6f3ade36bfb1065357c06fe31fcac043765a3d22e257d",
+        "after": "0d54d208450a0873f5a4246c8636d889932d580b607d1f50e77dc7392ce80702",
+        "size": [
+          183,
+          46
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00b700dd0200002e0000000000000004000000000000000000003dd80e020004000000",
+        "alpha": "173c5610b190c60b2f31e73cba80dea43759e52129b11e560574a599ee122385"
+      }
+    },
+    "panel/pd2rx/lightning/settings/tabs": {
+      "kind": "tab",
+      "order": [
+        "selected",
+        "normal",
+        "unused",
+        "unused"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "a1ea5f3c065c1a409f16636637e76697638b9c2e6f0b58a9ce36ad20154276d6",
+        "after": "2e7cc185f6e4f3c07cb617fd2708af23fb2d90c71c93bdb45876fc490d38d903",
+        "size": [
+          269,
+          120
+        ],
+        "changed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "header": "537041311f000d0137040000780000000000000004000000000000000000000020e7070004000000",
+        "alpha": "1122aed6f7f52c1cf58fe83612839eb6cd27e159254882f594821099825f3f6d",
+        "face": [
+          1,
+          0,
+          267,
+          108
+        ]
+      },
+      "lowend": {
+        "before": "7a1f10956a8725f0fc366cd714e559f6f4c8c10124064c65270e741d2cdc9e42",
+        "after": "12b3c8013445ed212fa7d12f1d26471165466cc627a2ff7cb3958b64ad357d4c",
+        "size": [
+          134,
+          60
+        ],
+        "changed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "header": "537041311f0086001b0200003c0000000000000004000000000000000000003e50f9010004000000",
+        "alpha": "db3b996e93ff7723e69caa50a13dc4c112a02695235e57deb0fa905ff73c0570",
+        "face": [
+          0,
+          0,
+          133,
+          54
+        ]
+      }
+    },
+    "panel/pd2rx/lightning/settings/check": {
+      "kind": "check",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover",
+        "selected",
+        "selected_pressed",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "dda8c2790471bb2175ee30a0c81447c3814aa238dee2b6341fffea64bbcbdae8",
+        "after": "af87b03c7a30cb727b85fd1fadf5749264d1067c9bf21d3eb57b27bf2a585fcc",
+        "size": [
+          70,
+          66
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f004600f0010000420000000000000007000000000000000000003d80ff010004000000",
+        "alpha": "a4a5e21e55af729107e362cd2750c8933c128bc304bedd8c411554fac0fbbeb9"
+      },
+      "lowend": {
+        "before": "ccdfdf136328b7efc48c0fee8ab4a060e02b112b60f2ef895a02be57610c40d2",
+        "after": "91217e07c617e116b529df8a91769234c23b8161273eac151340eb0c34fc3844",
+        "size": [
+          35,
+          33
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f002300f80000002100000000000000070000000000000000000000e07f000004000000",
+        "alpha": "09037ecad2a3be623ac3f8cac9bf8290ea4f4fab257a7f5044ecef1359fae8ec"
+      }
+    },
+    "lobby/creategame/creategame_advancedcheckbox": {
+      "kind": "check",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover",
+        "selected",
+        "selected_pressed",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "dda8c2790471bb2175ee30a0c81447c3814aa238dee2b6341fffea64bbcbdae8",
+        "after": "af87b03c7a30cb727b85fd1fadf5749264d1067c9bf21d3eb57b27bf2a585fcc",
+        "size": [
+          70,
+          66
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f004600f0010000420000000000000007000000000000000000003d80ff010004000000",
+        "alpha": "a4a5e21e55af729107e362cd2750c8933c128bc304bedd8c411554fac0fbbeb9"
+      },
+      "lowend": {
+        "before": "ccdfdf136328b7efc48c0fee8ab4a060e02b112b60f2ef895a02be57610c40d2",
+        "after": "91217e07c617e116b529df8a91769234c23b8161273eac151340eb0c34fc3844",
+        "size": [
+          35,
+          33
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f002300f80000002100000000000000070000000000000000000000e07f000004000000",
+        "alpha": "09037ecad2a3be623ac3f8cac9bf8290ea4f4fab257a7f5044ecef1359fae8ec"
+      }
+    },
+    "pausemenu/pausebutton": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "aa78495c84622732f5246385af2c4a6547885bc7d6bef4ec9333bc66a04af3cb",
+        "after": "f0e3a3ad27c09c13762be817c92b283acbc6edc7cc8471e7957017697826af97",
+        "size": [
+          658,
+          121
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0092024b0a000079000000000000000400000000000000000000000000000000000000",
+        "alpha": "c6116c821e469417ed537317bffcb2c227fa50580760ac35e68b8eb051e15cb7"
+      },
+      "lowend": {
+        "before": "c92141fd6a972763c2f2bef4b222dc7a1c5691eb718fb86fe0ea569878bbdc0a",
+        "after": "6305fc6be05ca4d3f6275825323f52cf6f0e3675c92edfa061255fe5732effc4",
+        "size": [
+          329,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f004901250500003c000000000000000400000000000000000000000000000000000000",
+        "alpha": "8ad7e606b161f4e93f67cfeba5fa28e1e90e72fc7ccc0b62429bb6acc99854b8"
+      }
+    },
+    "controller/panel/escapemenu/escapeoptions_button": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "fd49f979736b5726c1a37c956ea3f1bf52ccd9bb6235d2ed5d6d9656fa1a5d80",
+        "after": "e89ba1f90beb43e83b21b22c5a7ce0484d826937da628cda231e2e3cd3fe5aa5",
+        "size": [
+          661,
+          120
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f009502540a00007800000000000000040000000000000000000000805d130004000000",
+        "alpha": "e9d5ec44b1b41859efd6339560c21a8d4963f0f6434b01636fd9414130d980c3"
+      },
+      "lowend": {
+        "before": "6c0c16bf4f294c4c7cfa0d4e34638e298ca5ad0905c6a038f3b87bb419069816",
+        "after": "07280e260171bf6d3f1b2fd476ebede3f63440d8c83c11e09dbdd29f277e0ecd",
+        "size": [
+          330,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f004a012a0500003c0000000000000004000000000000000000003d60d7040004000000",
+        "alpha": "bc07db0bc65a28b8e844246749142dba57e482386b096374664df9e8b5984a00"
+      }
+    },
+    "panel/chronicle/chronicle_tabs": {
+      "kind": "tab",
+      "order": [
+        "normal",
+        "selected"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "76e845fdb3d1bf5338f2da27527b4f740722f6e97117c94aebee7f51f6c78ffb",
+        "after": "7c691d9dc760430fd6d4c5bc17314538c93941218c06defb6e8f2d969d68de29",
+        "size": [
+          273,
+          117
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f001101230200007500000000000000020000000000000000000000fce7030004000000",
+        "alpha": "99ad5bbe856eeefbe077e315c3b3b87d7160eae6cb07a638ae49bc224db63763",
+        "face": [
+          3,
+          0,
+          269,
+          107
+        ]
+      },
+      "lowend": {
+        "before": "bff4e88f719d2d7ad8981e3f4ef3071b0ea0d811d9c78b10103707b7311f4cde",
+        "after": "54841da163aa4bf0e17e814f7b792ebf4fcc54b32677fc8cc16981ec76ceb03e",
+        "size": [
+          136,
+          58
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f008800110100003a0000000000000002000000000000000000000068f7000004000000",
+        "alpha": "f484e93ce13a6dfc84a019b43ed8c297076c60be058989397232eb9e228665bc",
+        "face": [
+          1,
+          0,
+          134,
+          53
+        ]
+      }
+    },
+    "panel/chronicle/slot_list_small": {
+      "kind": "tab",
+      "order": [
+        "normal",
+        "selected"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "7d013959b2fef42491600e63d519dbe48259ad035ce2a1a7d66ae4e445bc7113",
+        "after": "1bf471bfe310e1712430d115008486ef241f4bde2d09f81116bce3cd1c5bc0d7",
+        "size": [
+          358,
+          94
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f006601cd0200005e00000000000000020000000000000000000000181d040004000000",
+        "alpha": "663c73d1f7b3c09fe82f1921941038d45b30c6a845654afb93e8ec7b349f637f",
+        "face": [
+          0,
+          0,
+          358,
+          94
+        ]
+      },
+      "lowend": {
+        "before": "e2e6c71aae9edf0aa377078aff67959fc08a6d6299a31c156ad278367dd8fc28",
+        "after": "1d6fd60200f7b259bb5e4962f773dc67e4d5c34c188250e14ff634a63a923d97",
+        "size": [
+          179,
+          47
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f00b300660100002f00000000000000020000000000000000000000e806010004000000",
+        "alpha": "fdbee3e7639a3a6cac4697c98e0cbd71a4b06c303e46164a030cf43d7263467c",
+        "face": [
+          0,
+          0,
+          179,
+          47
+        ]
+      }
+    },
+    "panel/chronicle/slot_list_medium": {
+      "kind": "tab",
+      "order": [
+        "normal",
+        "selected"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "f236c09b442d52d519422b1718f65b3dd956f0c1580b5b4c196fa31cecbe095a",
+        "after": "a108b2842bd08db55810758bec90a955704a9c609f536de96ca166ce0be8aff8",
+        "size": [
+          454,
+          94
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f00c6018d0300005e000000000000000200000000000000000000001837050004000000",
+        "alpha": "efd75764733a4fd39ed6ff3171371ebbc4e0ccca9fa4151758f54c555bd854bc",
+        "face": [
+          0,
+          0,
+          454,
+          94
+        ]
+      },
+      "lowend": {
+        "before": "a03c6d5717a84d60ea444c9ed43aa4ba9a07bd402d3335c90a23865bd362f43a",
+        "after": "58fcb50673e7f7d7f0be0efc1ef3f337dd6495a0740d3aa93a26a8e76fa1d347",
+        "size": [
+          227,
+          47
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f00e300c60100002f00000000000000020000000000000000000000684d010004000000",
+        "alpha": "04f62aef9e5876a06b20aea9a024afac4b1dc2f9fff2750c735756f385d09e9f",
+        "face": [
+          0,
+          0,
+          227,
+          47
+        ]
+      }
+    },
+    "panel/chronicle/slot_list_small_golddeco": {
+      "kind": "decorated",
+      "order": [
+        "normal",
+        "selected"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "43a23a813ca4e3b1f5c5185259e23e8e92d8c4987219925548659fef53a4d05d",
+        "after": "d3daa0bf42653d50af2d497b653798be7cb29cd5bec642e993f26ff2dbf5a5ea",
+        "size": [
+          358,
+          94
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f006601cd0200005e00000000000000020000000000000000000000181d040004000000",
+        "alpha": "663c73d1f7b3c09fe82f1921941038d45b30c6a845654afb93e8ec7b349f637f",
+        "face": [
+          0,
+          0,
+          358,
+          94
+        ]
+      },
+      "lowend": {
+        "before": "169156b0c5bba0aaaa1bd0471ce449a65f6934ed39c9fb0a52f963b2dcd2d0ac",
+        "after": "f26f7d1571b00d6876d36c9e60e14fcab56131aa99bd4e24e4f9672a4b7a75da",
+        "size": [
+          179,
+          47
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f00b300660100002f00000000000000020000000000000000000000e806010004000000",
+        "alpha": "fdbee3e7639a3a6cac4697c98e0cbd71a4b06c303e46164a030cf43d7263467c",
+        "face": [
+          0,
+          0,
+          179,
+          47
+        ]
+      }
+    },
+    "panel/chronicle/btn_collapse": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled",
+        "selected",
+        "selected_hover",
+        "selected_pressed",
+        "disabled"
+      ],
+      "hd": {
+        "before": "66c0f31b03041fcb32e2ef98d4775a5f45fec10d321abec0cc82ae8fb3e94b39",
+        "after": "4abaf874607a757a763674d010d6ed9778e231be78ab7864353be2ee28261f41",
+        "size": [
+          94,
+          94
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f005e00f70200005e00000000000000080000000000000000000000c85a040004000000",
+        "alpha": "847cf681725e451334368ae2353d15fdf7be67902f57cb659960c69e8b0c37ce"
+      },
+      "lowend": {
+        "before": "edeed273f6e2859e34b33e6c8abb1152fb8a44407500ca6ba80684c59f7a5dad",
+        "after": "92bd6e4d7f4ec4b814420809e1179f2978a6963517fa8b7723723d271991339e",
+        "size": [
+          47,
+          47
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f002f007b0100002f000000000000000800000000000000000000005416010004000000",
+        "alpha": "dc66e337f803913e6511f9af30ffb2b1235a581baeac5125801c8e6bd9644494"
+      }
+    },
+    "panel/chronicle/btn_view_rewards": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "hd": {
+        "before": "ad62ceb05394249d59e6b460e1ec8a8b71026d15a2565053427f0f8ba94ae5b7",
+        "after": "12cbeda9e563ce68f97a8ee69e20b6761ed7cb614e51ea768fbc97354e5a347b",
+        "size": [
+          452,
+          105
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f00c4011307000069000000000000000400000000000000000000002c9b0b0004000000",
+        "alpha": "4a99144edf4c21f71c6b7be88d323fd6c109289160b960161c231598d6632e15"
+      },
+      "lowend": {
+        "before": "fe815d05787514b5ffb854ec1d4afe95f17cf6bde1adb449f889e4e4145dd8ec",
+        "after": "16844cb6cea758179e4569d05cfa4a5d24d8b86386e056af26e8337e66636171",
+        "size": [
+          226,
+          52
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f00e20089030000340000000000000004000000000000000000003e50df020004000000",
+        "alpha": "737b47755932ef455464fe13d7251bdd3bbb752fff785f21ad05ba4e5f288926"
+      }
+    },
+    "panel/chronicle/slot_reward": {
+      "kind": "card",
+      "order": [
+        "normal",
+        "selected",
+        "unused"
+      ],
+      "hd": {
+        "before": "2475633d226331ec0a871e736eccb848a297f681565ace502dd749a441d86342",
+        "after": "d136cbb600d7ccbf839dcc33ef362a85ea3ddf06c98fd8e40c8e7e614da93c3e",
+        "size": [
+          300,
+          421
+        ],
+        "changed": [
+          1
+        ],
+        "header": "537041311f002c0186030000a501000000000000030000000000000000000000782d170004000000",
+        "alpha": "b775cf01f225f566de2857ad40610d334de59c9b7bdfff64d0e8b6bfdecc260f"
+      },
+      "lowend": {
+        "before": "ddc9255f11660a0ba1331c20f2ad917ea377fdaa2d012316f96f1a5e1e41942d",
+        "after": "8f947e024a73245e04e47afb43aa5a21fb0ad0699f53e8e0196e40d1db3ab7af",
+        "size": [
+          150,
+          210
+        ],
+        "changed": [
+          1
+        ],
+        "header": "537041311f009600c3010000d20000000000000003000000000000000000003ed8c7050004000000",
+        "alpha": "882669e1ba3bc106a3183b69c9683424f635a4734ee8aa2bb70449d6c5542937"
+      }
+    },
+    "panel/pd2rx/lightning/advance": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "66d2d7d2fd1d4d9256e130763e4410da8f7004da3b8a6f73d9a8ba821ad267f0",
+        "after": "5af789aef94f894f1d028a7db9c0519bdd68eeffeef90e1af761f13eef263d57",
+        "size": [
+          50,
+          68
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003200c8000000440000000000000004000000000000000000000080d4000004000000",
+        "alpha": "3408db266d3d2e924dcf38f974315c87634368fe581697f2012ad11325ea87df"
+      },
+      "lowend": {
+        "before": "21555fae91232ee5977d50acbd7640b6bde69ccf5a150707665ceea98a78716d",
+        "after": "87cd40c7cf99873cfdff286141519751b5bf2d6179ce6f66ebc6d5ae1ebb1a38",
+        "size": [
+          25,
+          34
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0019006400000022000000000000000400000000000000000000002035000004000000",
+        "alpha": "a12fbd845ac2a1562d0d764c3465937db3c4e577404bfa30f209cda59a1fc7b4"
+      }
+    },
+    "panel/pd2rx/lightning/character_sheet_levelupbutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "hd": {
+        "before": "0b2462fd4e9741392d091dbef5775f0795b4c7e7ed3b46ccdcdac75e1bb0c513",
+        "after": "5211c4082eaea84a2e7ed53e326cabd08493b45300cdd072a49918bfe2649b3e",
+        "size": [
+          83,
+          84
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0053004c0100005400000000000000040000000000000000000000c0b3010004000000",
+        "alpha": "b35ddbc5fcb2b375cd8a38e5716fe917a961683f635fbb9c0376439276409d9b"
+      },
+      "lowend": {
+        "before": "c4d1b8c93c1d8db98594237fc1dc3e6b9d83b45f13afd2fd05855bef44c3c281",
+        "after": "c62a20b6799062153ec371d7fd0d1acefcaed11d24977e84f57b54179d256ce2",
+        "size": [
+          41,
+          42
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f002900a60000002a00000000000000040000000000000000000000f06c000004000000",
+        "alpha": "aa1b400f8d7d6805411b906f164be07c618776afff4f4f3620ec52b980c199af"
+      }
+    },
+    "panel/pd2rx/lightning/pad_charactersheet_v2_levelupbutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "hd": {
+        "before": "24667fa3d90965315a2ec8f6a41d4921193ffb9223a31586a46be25c25d80dde",
+        "after": "e177d2f939985d555597d3644e28dddd22eb645a7f753deb31e2266cf6d0534b",
+        "size": [
+          107,
+          104
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f006b00af010000680000000000000004000000000000000000000060bc020004000000",
+        "alpha": "56b563eb6f229d634debe493f812869fc2995440f810525b52bd79242b1c1e2d"
+      },
+      "lowend": {
+        "before": "966a2331d29080b3da82ed83f9861845d726db24efc434a00e7326f9ccf80a4a",
+        "after": "84f5312a44f8f85de166856cd9af15cce74f49e5566138a31ca0ef5d7f9f0864",
+        "size": [
+          53,
+          52
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003500d70000003400000000000000040000000000000000000000b0ae000004000000",
+        "alpha": "46d81bcaa04d6d1c910427a6d1ff1f2f5713e3095dd71c236ba3fae4b698045a"
+      }
+    },
+    "panel/pd2rx/lightning/cosmetics_tab": {
+      "kind": "tab",
+      "order": [
+        "normal",
+        "hover",
+        "selected"
+      ],
+      "frame": "C",
+      "hd": {
+        "before": "2ff71cb21e19a087390730798612026f852707fb5d325e1232a731d10b1aa482",
+        "after": "f5554f621eed6d44d394d752b8b6c06a052da38b5a445f1ded9f2248e6bc2eed",
+        "size": [
+          300,
+          60
+        ],
+        "changed": [
+          0,
+          1,
+          2
+        ],
+        "header": "537041311f002c01840300003c00000000000000030000000000000000000000c04b030004000000",
+        "alpha": "a1a9f3f234fd046e93fc67a71fa0d70c4e3fe2ebf80a276e84d8daa0a62ae085",
+        "face": [
+          0,
+          0,
+          300,
+          60
+        ]
+      },
+      "lowend": {
+        "before": "1de4321e5d3d41e9a01ad829f85c7859d9e327a8090b5755bc5b3e2dd3d9dcff",
+        "after": "752cb07f9dd1fa81198fac443e4dec05b5ac080622820fb1a753837b2131cdc5",
+        "size": [
+          150,
+          30
+        ],
+        "changed": [
+          0,
+          1,
+          2
+        ],
+        "header": "537041311f009600c20100001e00000000000000030000000000000000000000f0d2000004000000",
+        "alpha": "7e399249e3749d6be0b7c56c0a7abe439043485ebe3076ef417aac0c719ddaf8",
+        "face": [
+          0,
+          0,
+          150,
+          30
+        ]
+      }
+    },
+    "panel/pd2r/inventory_lock": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "selected",
+        "selected_pressed"
+      ],
+      "hd": {
+        "before": "94511372335bed2287f8da2707665bdb045c70f67bf1a741464c74b90d65d1de",
+        "after": "6a66de81550e3a6346838d5e12ce4bf7f1663b71c9034ab3b7d649c4b0608f21",
+        "size": [
+          96,
+          96
+        ],
+        "changed": [
+          1,
+          2,
+          3
+        ],
+        "header": "537041311f0060008001000060000000000000000400000000000000000000000040020004000000",
+        "alpha": "2733ee2df8ad28149a08dc7cef1c7c36b01eb2daf42908354946d2276652cc13"
+      },
+      "lowend": {
+        "before": "fc426a24ec8d9cbe6625fb8259a6ffabd25cdd4d7094e1ccd01e18b0aa53e784",
+        "after": "7c95cf340bf3862aef5ed73abfc9d59dbf9e062c3bb0ed6184538b54dd73e6dc",
+        "size": [
+          48,
+          48
+        ],
+        "changed": [
+          1,
+          2,
+          3
+        ],
+        "header": "537041311f003000c000000030000000000000000400000000000000000000000090000004000000",
+        "alpha": "f86170d679fc901537cd65c88d0171fc6a5e69cb061f6217d1b281e8f76fff4e"
+      }
+    },
+    "panel/goldbutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "5685cd4b488a6b620a21db8a9f225cec23d290fbda4ccd6c3726a81af727d400",
+        "after": "6f392137edd30a006a3605650fa101a1aad9e3d5490dd9e685a4286bccd8ff8b",
+        "size": [
+          48,
+          49
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003000c300000031000000000000000400000000000000000000004c95000004000000",
+        "alpha": "1a1b154be839c47ca8d9904f9957c5d035e49728c92d5f2f67681732e4741c6d"
+      },
+      "lowend": {
+        "before": "5d660b38dcf0519bb9384d89095bb31df00e5e527bffc3507c10b8108bc39326",
+        "after": "9af319c22da72f728d3af5390542ec04d5fe5453415d067f13332543951b8f4e",
+        "size": [
+          24,
+          24
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0018006100000018000000000000000400000000000000000000006024000004000000",
+        "alpha": "0b4da76eb879cd6600819b5e36d5d49bbebc9f8cbe3c27eee8abdfa8f2376a00"
+      }
+    },
+    "controller/panel/stash/v2/button_small": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "e04262635d25897847e97edb40638e1b081196055d469be5a5a8020f9e4588d6",
+        "after": "9eddff7476e409743e19de15a29f2e2c5c9b8361f54a3fc4c2372ac3feaf56a7",
+        "size": [
+          45,
+          45
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002d00b70000002d00000000000000040000000000000000000000ac80000004000000",
+        "alpha": "76f7d2b901d60046ffc46890787a8e5f7870b07dd05e106fdbecb8d55b6200f4"
+      },
+      "lowend": {
+        "before": "61edb2177c45efec4915f0bc8cc2621aae7e9ec600deeab40accb99fd39d4aa5",
+        "after": "ca91f8f1d8f11d96a8f0dbf6dc2acc918228850daed89d030c989afc0853a54c",
+        "size": [
+          22,
+          22
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0016005b00000016000000000000000400000000000000000000bb481f000004000000",
+        "alpha": "a13e10a44850d94e8bf0cb1d171d680f5d524c6a6d77971047d367fd71c318f3"
+      }
+    },
+    "panel/horadric_cube/transmutebutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "907647da0fcdecab926e21d4f1c87633570cc895fa67943d763a176cf4f23bb1",
+        "after": "82c701ba888955df3f25ad6be335a59fdbd1e906bfd1177dfd8dd4a360cd950b",
+        "size": [
+          117,
+          116
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0075005f0100007400000000000000030000000000000000000000307c020004000000",
+        "alpha": "565a03a25983a24d450c8dccf837ce5f85368ac65e1a0af30c73ac2df5d3a105"
+      },
+      "lowend": {
+        "before": "00209eb063a77e3d597ac8a2bbc29788f6ddb763c841d8470847ef560375a492",
+        "after": "27ee228c8ccf73fc18b178d22e7ccb571ed722f5c6d2951cdc2fd9b292d7938f",
+        "size": [
+          58,
+          58
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003a00af0000003a0000000000000003000000000000000000003f989e000004000000",
+        "alpha": "9e2322da4a8340516b65d15df40f3172e9a68e776faee868e91b2928f26b1478"
+      }
+    },
+    "panel/vendors/gambling_refresh_button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "1b6d456b8842967df68264b455b198cf26ab01f0f2bd52d69ea59fcbb7bb65eb",
+        "after": "21fcaec8fbae7aab4781bc8a6be93172074bc90ad7b0b4694454d7e2d08a7c21",
+        "size": [
+          116,
+          116
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0074005d01000074000000000000000300000000000000000000009078020004000000",
+        "alpha": "dff91a83f5a5533715269a6a6ac659aa88972229f4f45f58e5cd8dfde3363843"
+      },
+      "lowend": {
+        "before": "05a5c5805340b1270909681707cb18aff0c2879db4fb96bf55630ef392cda89d",
+        "after": "859f133b9878f39f7e87539949b0d4d9d08a459a73cdc15bcd49c0499e93da9b",
+        "size": [
+          58,
+          58
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003a00ae0000003a00000000000000030000000000000000000000b09d000004000000",
+        "alpha": "d0ecba74db40f2e1fb92ab591cd29588ca8adc57f802e22444d8c84c79e908b5"
+      }
+    },
+    "panel/vendors/repair_button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "c92bb6844a0f0cbf368e941e426bfc67c34ae26631884780453504645b88d5af",
+        "after": "4eedb83cb50ed21f1d17d9f3023dd149229c2d6b600df9f2636bf387a9b28899",
+        "size": [
+          116,
+          116
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0074005d01000074000000000000000300000000000000000000009078020004000000",
+        "alpha": "dff91a83f5a5533715269a6a6ac659aa88972229f4f45f58e5cd8dfde3363843"
+      },
+      "lowend": {
+        "before": "a12ebfcc752495bf55bcf63890a1274e1d28245a78cd8e3968212fdf9ca09cfd",
+        "after": "3a2b49b762f2189283bf0064be7223b1e06e186f70b8ed08d2c5588648d6387a",
+        "size": [
+          58,
+          58
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003a00ae0000003a00000000000000030000000000000000000000b09d000004000000",
+        "alpha": "d0ecba74db40f2e1fb92ab591cd29588ca8adc57f802e22444d8c84c79e908b5"
+      }
+    },
+    "panel/vendors/repairall_button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "e3cfa0bb60e3c90a3a85e8fbb683472027b4974e7c4b89727a9955c2518e2649",
+        "after": "28afddaa71c911128e50ab2532f6108b7ff7e532ab62479dcf4897364514240b",
+        "size": [
+          116,
+          116
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0074005d01000074000000000000000300000000000000000000009078020004000000",
+        "alpha": "6c3b3d21a4a49bafce98a3e6b31aac456ceab0235f7b8dbd9e838e9c1a0944bf"
+      },
+      "lowend": {
+        "before": "86470164d0d4eb9f15eaf2c350b0b6a17dfb1e7bcf4e1d7136f82b545b693077",
+        "after": "ed63f759a02a472f32bcb415c2a0a18d7d148b9ce1bbfdbf8e470bef4587e8d5",
+        "size": [
+          58,
+          58
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003a00ae0000003a00000000000000030000000000000000000000b09d000004000000",
+        "alpha": "7634210590a1f743945d91c01410eafa25994a78dd880514ccf6dc7f9e38cb5f"
+      }
+    },
+    "panel/trade/acceptbutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "4972593b8427cd7628cc142866063f57985f43bdb15c021f20a8d21b2c0e90e0",
+        "after": "bfc80a23206a7fe049fd90a8c41df4031cb0e1df0c62e4f02fa7fc20983d8bed",
+        "size": [
+          75,
+          75
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f004b002f0100004b000000000000000400000000000000000000001463010004000000",
+        "alpha": "25660926d767a0fb5c681d3468663d0d5dd460d422c8f1d51d4818617e8c79af"
+      },
+      "lowend": {
+        "before": "0cd5126b5cd91a169c675c83e9bcfd3d8d78791d55de67422bb6a8a394070862",
+        "after": "ffe608c2690e955cbcfe0989e8748af3b9f7a1545890682f88398ec038282411",
+        "size": [
+          37,
+          37
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0025009700000025000000000000000400000000000000000000004c57000004000000",
+        "alpha": "822247d06b52fcebf0fc650b9a0e59d96ac090474b9c7b0d8baf1964c170c2da"
+      }
+    },
+    "controller/panel/vendor/v2/vendortabs": {
+      "kind": "tab",
+      "order": [
+        "selected",
+        "normal"
+      ],
+      "frame": "thin C",
+      "hd": {
+        "before": "9665f8297cec58144347e7b4f5acf3eb55849e9dcf87e947b25ec7bc47cdf647",
+        "after": "a63d8ee82ed8c2c0f9a7dfecf36d823784ceb6c59e4ce96fdb155211145cd035",
+        "size": [
+          269,
+          121
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f000d011b02000079000000000000000200000000000000000000000cfb030004000000",
+        "alpha": "b96e2fcb4483145f89f7274d88b525b80793d90d0e6af1c55b311b36492af381",
+        "face": [
+          0,
+          0,
+          269,
+          107
+        ]
+      },
+      "lowend": {
+        "before": "5aadb05795d687294bdf2ec60b9903bd358f2a55d345eb46c19006f1eed98405",
+        "after": "f0d8aec6deb384250694625f9934485d2f515532c44d583dd2b4e2a9e318d604",
+        "size": [
+          134,
+          60
+        ],
+        "changed": [
+          0,
+          1
+        ],
+        "header": "537041311f0086000d0100003c0000000000000002000000000000000000000030fc000004000000",
+        "alpha": "61dfe3eec7f176dde5883d8a298df10feb9f5a08291cd2146c46f4d597a4b8b6",
+        "face": [
+          0,
+          0,
+          134,
+          53
+        ]
+      }
+    },
+    "panel/closebtn_4x": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "3eab472b8f02f681b65daf464d5cf67de431c9cf0ac506f39e2f0b31dea2b164",
+        "after": "37a32895978c1c703ffdc340d19be595a1e3152cb36bf73d3c73edb399fbb958",
+        "size": [
+          83,
+          84
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0053004c01000054000000000000000400000000000000000000000000000000000000",
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "before": "640d78674c63fade97f51e0bbf4d7f2da1092c4b6790a721baa16698b65b5302",
+        "after": "a7e3790db57f2f1a819e3d9c22373f2b8d2ac8ae9e8fa18206ee32a438c6210a",
+        "size": [
+          41,
+          42
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002900a60000002a000000000000000400000000000000000000000000000000000000",
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/closebtn_4x": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "bee92981cb0e7a48195bf14d725c4c476304d5ecd429a5b4eabbd8cee57779f4",
+        "after": "0cf1f5e7fd22d54b8b8df4ded08473cbd306c87feced99d4536563354f5c09c6",
+        "size": [
+          83,
+          84
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0053004c01000054000000000000000400000000000000000000000000000000000000",
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "before": "bf1e889ca3d198ad1de3408d68343ff36daa23c4da05b87dfafa63e2744c159e",
+        "after": "e8515263f7c5fc1b839e9b103b585599733240a9d13fae18242be2f62e308ec1",
+        "size": [
+          41,
+          42
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002900a60000002a000000000000000400000000000000000000000000000000000000",
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/exit_red": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "bee92981cb0e7a48195bf14d725c4c476304d5ecd429a5b4eabbd8cee57779f4",
+        "after": "0cf1f5e7fd22d54b8b8df4ded08473cbd306c87feced99d4536563354f5c09c6",
+        "size": [
+          83,
+          84
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0053004c01000054000000000000000400000000000000000000000000000000000000",
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "before": "bf1e889ca3d198ad1de3408d68343ff36daa23c4da05b87dfafa63e2744c159e",
+        "after": "e8515263f7c5fc1b839e9b103b585599733240a9d13fae18242be2f62e308ec1",
+        "size": [
+          41,
+          42
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002900a60000002a000000000000000400000000000000000000000000000000000000",
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "panel/pd2rx/lightning/settings/close": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "8a0936086ebee95cd41f3990a433c4cda028736ab1270d1d1a9f4d0aa36471d1",
+        "after": "84f6d03dbd6cad744b568f7cb8d4f1aa9cafadd3ab1fa0415c9b1ff3959c2ece",
+        "size": [
+          83,
+          84
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0053004c01000054000000000000000400000000000000000000000000000000000000",
+        "alpha": "365dde097bdac701823f7a6cec19153ae93c82496ba174a54bfa284f913caee9"
+      },
+      "lowend": {
+        "before": "6fac08b7942ccb27ed0dc0d87c885ab5370805037e37d8821188d7de540c46c9",
+        "after": "465ac70648e222a00244ab5e3b53419bd0b7a6563a569abf65dfb20d30a8628e",
+        "size": [
+          41,
+          42
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002900a60000002a000000000000000400000000000000000000000000000000000000",
+        "alpha": "21903c5418ffdfc6b278479e60cd2a448533700db52e73c823dfa1c7f60b167b"
+      }
+    },
+    "pausemenu/leftarrow": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "6f9aae991e71e44b9fad476cd5138245f62d02d91f7acae3e8d5c71a8766b002",
+        "after": "59d079328a83ca4ef4cb0d29fce83a7c93c4fa147a363a8187cff812fb6178eb",
+        "size": [
+          54,
+          44
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003600db0000002c000000000000000400000000000000000000009096000004000000",
+        "alpha": "ef952ef1ecb45d0ae0645633dcc62f75ce81ce7421b203e73aa5d0efe1c0127a"
+      },
+      "lowend": {
+        "before": "be40629f7e1e2cf7b1e3cd276dd331214e081d8eb88793c3f2ea16ae16b2e16b",
+        "after": "6b07ae10a8fa8ec6bee0e2f4ab12c9972e169c743d45473d64841c88785da8f1",
+        "size": [
+          27,
+          22
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001b006d00000016000000000000000400000000000000000000007825000004000000",
+        "alpha": "d84fe238af1e5a758e0a5f721f4014944c09a79f72637173656f08676a9046a9"
+      }
+    },
+    "pausemenu/rightarrow": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "2ca38f097414a1d0e6fa51653d1a3820a2889890b5a3cedd55efe63910fcdd64",
+        "after": "97e5e0b25f357cf0d954a3f06bb31c9388bcf0e28580da3a7d0e93101e5c0d7d",
+        "size": [
+          54,
+          44
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003600db0000002c000000000000000400000000000000000000009096000004000000",
+        "alpha": "75cdd52af1942129a01ff200927d6b5afbcddee33a4c1fc53238461eabe71bab"
+      },
+      "lowend": {
+        "before": "a4e1c4957ee0f6a5ac1c38dcbc5e96d95e66b4fe754c4b22a1b87cd3afb680be",
+        "after": "0035592a117db1ef8d0475c3e3911553d1732ccea432f1b1afd137d723c62223",
+        "size": [
+          27,
+          22
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001b006d00000016000000000000000400000000000000000000007825000004000000",
+        "alpha": "3e7d12b4ba5afa267f0d4d841cc45722a531e5a38fcb57d8c04439e2b4903bf6"
+      }
+    },
+    "frontend/hd/final/frontend_scrolldownbtn": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "c1f660e66af25877b899ed83da706b23a9d321381a38e422d5c30151a162bd63",
+        "after": "b53447bd594189d1616b0ef545f09051a7aeed38c760192475d4da6a051c480e",
+        "size": [
+          26,
+          24
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001a006800000018000000000000000400000000000000000000000027000004000000",
+        "alpha": "847d25a081b21ad46fa0f4cb1b9de14c6e12bf21d693443e750565d67a00da5b"
+      },
+      "lowend": {
+        "before": "4e96bff3eaac680004840bb6899d4d47a96f156244b160190fa190b12722fc04",
+        "after": "38ec7bdaa9aa100e8aab76538f163bbc1c14304b05c96a9af58ce36f7651c000",
+        "size": [
+          13,
+          12
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f000d00340000000c0000000000000004000000000000000000003ec009000004000000",
+        "alpha": "64ab8ab49a7cfb1a35df682870d5bb8167e63f558eb93dc5ba85e3195303ac39"
+      }
+    },
+    "frontend/hd/final/frontend_scrollupbtn": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "713fa9746c2c619b3c83f5a845fb65e1c72c1daddd899e33b69b451c99891b4c",
+        "after": "feccc32678f3b4a21793a719ee3ff91941c00124b7e51ad3a0b39386eeb459f4",
+        "size": [
+          26,
+          24
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001a006800000018000000000000000400000000000000000000000027000004000000",
+        "alpha": "3cc2124901a92c34d3cce6cece9bb259deba61209cd7c88bf2e3dfc554ab25d1"
+      },
+      "lowend": {
+        "before": "c6725a40167fa09829f95674bf1c97888f372699bffb03152f0fd767c3c2cbfb",
+        "after": "d0d9f7386f284b7bfdeb69a1c0f2c22aeb231fb85bf141e2a95859a8ce7888d9",
+        "size": [
+          13,
+          12
+        ],
+        "changed": [
+          1
+        ],
+        "header": "537041311f000d00340000000c0000000000000004000000000000000000003ec009000004000000",
+        "alpha": "a49c039ffe26d437966e6b68804d01bc62e870bc7a219958f24f2902280445ea"
+      }
+    },
+    "frontend/hd/frontend_bracketleft": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "6f9aae991e71e44b9fad476cd5138245f62d02d91f7acae3e8d5c71a8766b002",
+        "after": "59d079328a83ca4ef4cb0d29fce83a7c93c4fa147a363a8187cff812fb6178eb",
+        "size": [
+          54,
+          44
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003600db0000002c000000000000000400000000000000000000009096000004000000",
+        "alpha": "ef952ef1ecb45d0ae0645633dcc62f75ce81ce7421b203e73aa5d0efe1c0127a"
+      },
+      "lowend": {
+        "before": "be40629f7e1e2cf7b1e3cd276dd331214e081d8eb88793c3f2ea16ae16b2e16b",
+        "after": "6b07ae10a8fa8ec6bee0e2f4ab12c9972e169c743d45473d64841c88785da8f1",
+        "size": [
+          27,
+          22
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001b006d00000016000000000000000400000000000000000000007825000004000000",
+        "alpha": "d84fe238af1e5a758e0a5f721f4014944c09a79f72637173656f08676a9046a9"
+      }
+    },
+    "frontend/hd/frontend_bracketright": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "2ca38f097414a1d0e6fa51653d1a3820a2889890b5a3cedd55efe63910fcdd64",
+        "after": "97e5e0b25f357cf0d954a3f06bb31c9388bcf0e28580da3a7d0e93101e5c0d7d",
+        "size": [
+          54,
+          44
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003600db0000002c000000000000000400000000000000000000009096000004000000",
+        "alpha": "75cdd52af1942129a01ff200927d6b5afbcddee33a4c1fc53238461eabe71bab"
+      },
+      "lowend": {
+        "before": "a4e1c4957ee0f6a5ac1c38dcbc5e96d95e66b4fe754c4b22a1b87cd3afb680be",
+        "after": "0035592a117db1ef8d0475c3e3911553d1732ccea432f1b1afd137d723c62223",
+        "size": [
+          27,
+          22
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f001b006d00000016000000000000000400000000000000000000007825000004000000",
+        "alpha": "3e7d12b4ba5afa267f0d4d841cc45722a531e5a38fcb57d8c04439e2b4903bf6"
+      }
+    },
+    "panel/dropdownbutton_left": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "0c5767f87a36895eeb1510b29dcd7545d268cf611ead9ed1ccd214a09b750194",
+        "after": "224fac6e86d2bb2899929af8af9aa63ed42b27e34a7a98665f3f471a53713a3f",
+        "size": [
+          106,
+          56
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f006a00b00100003800000000000000040000000000000000000000007a010004000000",
+        "alpha": "60928d4373e21004381bd12bae000df6470a07f5098bc4bfc0edb78053a40908"
+      },
+      "lowend": {
+        "before": "140abbad47c1f12df62da961c38c37dc2c680aa606b0360ecf91278b539e1311",
+        "after": "b01749ffeb70599c1448bbeff0474bf8dae399b54b7ef0aa8feeea07d5900a59",
+        "size": [
+          53,
+          28
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003500dc0000001c0000000000000004000000000000000000003e4060000004000000",
+        "alpha": "fb48fd0367c38550b73947b0bda8d1bcf0d48ac3b67ebd886e1c4a5f15f45ebf"
+      }
+    },
+    "panel/dropdownbutton_right": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "8205fc536f55b4297f252bb5d9ee90b910e8ba145f8a94d9db1ad55cfc7b6280",
+        "after": "06cd4faf1815ba41c1471052c53fa196ccefb1f11217112d9cc887b5d6410143",
+        "size": [
+          131,
+          56
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00830014020000380000000000000004000000000000000000000080d1010004000000",
+        "alpha": "db591bb071bef42e3c3238e2e13c7bf0c5accff7486f2eda5befc52e69e529ce"
+      },
+      "lowend": {
+        "before": "835a0ee435dfa54a87215834a1d3a3ae47e0e9cfcd76c8f31d2c583f97c9f32e",
+        "after": "fe31a4e09e60863467a064f4deb6d42ccb3eb41ea4021e2a3512ed615f8f6dc0",
+        "size": [
+          65,
+          28
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0041000c0100001c0000000000000004000000000000000000003e4075000004000000",
+        "alpha": "01d6a1de9fa7d3cda2b103120a87974cbc0829357ec430a98642f15f0644cab2"
+      }
+    },
+    "panel/dropdownbutton_center": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "bd5b309627f2abeec3f638bfa5e38c5b01e2bff9a92361e00b13b6affb1be3b7",
+        "after": "bd5b309627f2abeec3f638bfa5e38c5b01e2bff9a92361e00b13b6affb1be3b7",
+        "size": [
+          13,
+          56
+        ],
+        "changed": [],
+        "header": "537041311f000d003c00000038000000000000000400000000000000000000008034000004000000",
+        "alpha": "5e0747259321f86c42590aa8e4b4235a7663687440f48ab8ecca4e63f751c15b"
+      },
+      "lowend": {
+        "before": "0c2dc3db6075dfff66d7f9b08cee31ee9422b216631ab4db906eb63728107044",
+        "after": "0c2dc3db6075dfff66d7f9b08cee31ee9422b216631ab4db906eb63728107044",
+        "size": [
+          6,
+          28
+        ],
+        "changed": [],
+        "header": "537041311f000600200000001c00000000000000040000000000000000000000000e000004000000",
+        "alpha": "ae63aaebb8f35d285f57db2ccc6a741f13cdf637c1019f984dded5fdd0402596"
+      }
+    },
+    "panel/dropdownbutton_large_left": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "e300145897dc7141ed501193e185b4afc315cc284b1c7e44a8a2c803263c3a2f",
+        "after": "46faedebc239df4a9493e000b3329c393755bff0efaa71e1a7554c2fee432ce3",
+        "size": [
+          116,
+          111
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f007400d80100006f00000000000000040000000000000000000000a032030004000000",
+        "alpha": "f9cd6907aa3f32e5ddf1ce4ba41471d241a1a8ba9dbcb7783d7602f1b436602d"
+      },
+      "lowend": {
+        "before": "0cda8681a5ca219c287b4df629609bb0c9948a66ef889a5db4cad1dbf787ce85",
+        "after": "97d073fd70bd1f7a478f8a6fa369b559b6c9723dc9e4d149b4cbe18f85705f68",
+        "size": [
+          58,
+          55
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003a00f0000000370000000000000004000000000000000000003e40ce000004000000",
+        "alpha": "4a5157df56cf49079a359a6cb2fad6564555351ad8f96797b2079e2398d159b2"
+      }
+    },
+    "panel/dropdownbutton_large_right": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "2c09e22e80cbadd565d063a3b1e19d6b79c9a777ec94e044b8e9afe1669b8bb3",
+        "after": "1004f16ffcd1f82652279a41bc21527de05eabccb15cf4a33d0df0c0b845fbfd",
+        "size": [
+          177,
+          111
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00b100cc0200006f00000000000000040000000000000000000000d0d9040004000000",
+        "alpha": "70971501306003d78f9035258430e5ec11bddeebeee2a71f87181c99db48319e"
+      },
+      "lowend": {
+        "before": "357eede7e88ffccda592435b439ef26cc1b9b1e089f1cd4d7061a77225e4ff03",
+        "after": "637996ca0a433eba471a4a41e4047b8a93cb67fb56f28b370013e63f576bbba6",
+        "size": [
+          88,
+          55
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00580068010000370000000000000004000000000000000000003e6035010004000000",
+        "alpha": "974f03e72f4f7e77f6979ad8479d697b2ee66b09694b9d509378cece4fc83f4d"
+      }
+    },
+    "panel/dropdownbutton_large_center": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "c359e822a25b617bf4fc43a11fb6cacfd720f3a656ffe292207ac328833d12fa",
+        "after": "c359e822a25b617bf4fc43a11fb6cacfd720f3a656ffe292207ac328833d12fa",
+        "size": [
+          4,
+          111
+        ],
+        "changed": [],
+        "header": "537041311f000400180000006f0000000000000004000000000000000000003ea029000004000000",
+        "alpha": "99a7dc884f557fe5ae87566129a30fe9324d3ab7027ed8025f12dfce0ea7a1c2"
+      },
+      "lowend": {
+        "before": "541fe61e1c0e053608921e4493f1ccc7c8cd96bfa09dd98f898a1340ada12810",
+        "after": "541fe61e1c0e053608921e4493f1ccc7c8cd96bfa09dd98f898a1340ada12810",
+        "size": [
+          4,
+          55
+        ],
+        "changed": [],
+        "header": "537041311f00040018000000370000000000000004000000000000000000003fa014000004000000",
+        "alpha": "47720974887ba72fe35f6dea116d39b5dca940dc93e30af947527d1e4187a9b6"
+      }
+    },
+    "panel/dropdowntile_left": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "f66706077d59ba00c00c11af66d393253332e412cf1c3666964b4fcf404eda69",
+        "after": "c73165e4a62c9078771482660cb9aed73fc1274d13fc9cb448e230609125f252",
+        "size": [
+          127,
+          43
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f007f00fc0100002b000000000000000400000000000000000000005055010004000000",
+        "alpha": "e777c30d1e6f69bbb6451c5ae4477f69ce01159c27868bb43970fdf238fc404f"
+      },
+      "lowend": {
+        "before": "9f83fa13634170ad3c84df39488bda73da2d4244b61e1506e31c19caafb12da9",
+        "after": "06a36d7e74d3e3f76eaa6e970d53646f70d7eadfb2b3021b7551adb2f8c484d4",
+        "size": [
+          63,
+          21
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003f00fe00000015000000000000000400000000000000000000005853000004000000",
+        "alpha": "eab657e716ff9dafc924d50f967204d971542ccde21975273f0f630ed2ea04ea"
+      }
+    },
+    "panel/dropdowntile_right": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "eee1c87e717d575f0d9c7d5550617e72bf3b209ea6969a1d1b9e58b35d42d86a",
+        "after": "01ea94e9ee07deafe5cad5c1f63ff531ce45b910e4c6f816c089de12072bcbc8",
+        "size": [
+          127,
+          43
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f007f00fc0100002b000000000000000400000000000000000000005055010004000000",
+        "alpha": "2a57063c88141d8354654f1b5f2e0bc8e1c198216cab767e1881e48e14835632"
+      },
+      "lowend": {
+        "before": "6cc2deb3d0703a44dcb8c3b2673142e5d2ab1b6291f9222414e7d9f6ddc98aa8",
+        "after": "fe48cb0a804f2ae137f373c1da762f7f40ef0ee012b58cc3d4ed3d653e421949",
+        "size": [
+          63,
+          21
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003f00fe00000015000000000000000400000000000000000000005853000004000000",
+        "alpha": "17bf0eb889490babc14f77753863dd028fc5c7a4d2201828c53c6f6134203eda"
+      }
+    },
+    "panel/dropdowntile_center": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "40300f470efac4a295f235b8e469bd6e8a71545b04259b5b3a3013700a751c6b",
+        "after": "40300f470efac4a295f235b8e469bd6e8a71545b04259b5b3a3013700a751c6b",
+        "size": [
+          4,
+          43
+        ],
+        "changed": [],
+        "header": "537041311f000400100000002b0000000000000004000000000000000000003ec00a000004000000",
+        "alpha": "631146c1eaa9f8d53fc3dbe16218a4217a429d5dc294e39c4aa18e1734744ac6"
+      },
+      "lowend": {
+        "before": "f3badc70708074d834a0c4cae6d60972e2c558e582e6193beaf495e222a6991e",
+        "after": "f3badc70708074d834a0c4cae6d60972e2c558e582e6193beaf495e222a6991e",
+        "size": [
+          2,
+          21
+        ],
+        "changed": [],
+        "header": "537041311f000200080000001500000000000000040000000000000000000043a002000004000000",
+        "alpha": "d4aeb32717fdf59836f8b090ed470955826756e10de9db193f79fbe5794f110f"
+      }
+    },
+    "panel/party/eyebtn": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "f820a0db5d79e143fc373cff9356855f5a20c460f7e9a1e5e651c2e0a4b7ae2e",
+        "after": "29cc376ca8d4de0fa532511c566e3100e0b64d23e78a060478d8eeda4bd888ce",
+        "size": [
+          41,
+          40
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f002900a700000028000000000000000400000000000000000000006068000004000000",
+        "alpha": "e534a715ab9cc63edb874ead3128e1c32af2fc89094da6a49c72f3a40eb27d63"
+      },
+      "lowend": {
+        "before": "311e7be970429d69afa2b29477336611aa7dbe8608fd89c68bedaf7e87addf82",
+        "after": "7cf4ad65b78938e493e5b51a88649e43002d38d7742306dc108ad2b2e3936ecf",
+        "size": [
+          20,
+          20
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00140053000000140000000000000004000000000000000000003ff019000004000000",
+        "alpha": "b92d52696af3353a80d0be2ef2c1785e284325000819abf21b722520e583b7a5"
+      }
+    },
+    "panel/hud_02/quest_button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "69f160cb8e7d710f5b289f567073c55f86054bad1d174e83b6ca9650733331ce",
+        "after": "73263f942a2a50cc738e54e9ecb8858519287fe4c6bb935c35a09d7c7d515c5a",
+        "size": [
+          120,
+          120
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f007800e30100007800000000000000040000000000000000000000a089030004000000",
+        "alpha": "6d5ce66866b632848361469295fe5ade1fe04747c9b7c76bfaea6f9e385d2719"
+      },
+      "lowend": {
+        "before": "39cb06439c9594b905528b236fa39ce17ba250f529bf838a88df5dc00179d039",
+        "after": "6e70e20a9ad1a7069a3b50414764e9f73287102ac8da73b057b31d6b40c0c82e",
+        "size": [
+          60,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f003c00f10000003c00000000000000040000000000000000000000f0e1000004000000",
+        "alpha": "129078bd4de9d49aaeb6775787fdd606c5147e61b45b636a241ca0e89dc1db57"
+      }
+    },
+    "panel/party/invitebutton": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "ac16d7b130ff33fd17ba942a8ed46dd3f078ad182a3fbb5c91999b2a7fd5c08f",
+        "after": "8962cc2af0e095b0f2f6e296f3fdd526f6e6c2ec282ba40273b199683e412cec",
+        "size": [
+          279,
+          79
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f0017015f0400004f0000000000000004000000000000000000003d4465050004000000",
+        "alpha": "7ff0315ece186e4309b674cc9a5f7a457d54abdbff42fc1569df763e2e668893"
+      },
+      "lowend": {
+        "before": "c9a4e7a69c0b04954969deeda88c3a6e28f8770d39f8a55fadac2f04cbe03d2a",
+        "after": "269dd487085f9d631f10e67762b4cf556b6b08b4b648409c58664e1ce2d09ffd",
+        "size": [
+          139,
+          39
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f008b002f0200002700000000000000040000000000000000000000a454010004000000",
+        "alpha": "a5f5579ab3bcbe7c2d6939425e25c70659e5bc7aa25631963d24f3dfd4b4d919"
+      }
+    },
+    "panel/party/leavepartybutton": {
+      "kind": "action",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover"
+      ],
+      "hd": {
+        "before": "8fdf903ad2aeef73726b9c4f38c0afa20d5ae72ad42d589a77bfd50b72cc620b",
+        "after": "54c0e0141d2f60019cf6dc040e71eeef4c106785e5134bdb82fbfaf389b6a5db",
+        "size": [
+          472,
+          120
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00d801630700007800000000000000040000000000000000000000a0d90d0004000000",
+        "alpha": "6293e88dae08abfb69a03c7470559d796954ccc7c7ac960ea1fb2512965849fe"
+      },
+      "lowend": {
+        "before": "b2182af5a975c80c8734daabfbeb0e89d7b75d4b10a19d2d304992343840f371",
+        "after": "4b9e97c8ce682008e08b847d6e233e558a79978dfa13a1b9446e8ad5a86f12b6",
+        "size": [
+          236,
+          60
+        ],
+        "changed": [
+          1,
+          3
+        ],
+        "header": "537041311f00ec00b10300003c0000000000000004000000000000000000003ef075030004000000",
+        "alpha": "75885baf921043e1345e2d2deffb07e78db592341d74e38ceb7e7ef7c4969287"
+      }
+    },
+    "panel/party/lootbody": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover",
+        "selected",
+        "selected_pressed",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "fbfedd03e9fd4afd27534d03e33afbd0506558e50057acc808053bab21d3ba63",
+        "after": "8278ee20b74694fa3aa04fe376373a09adaeebac699fb0d123511a44b43bcda5",
+        "size": [
+          75,
+          75
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f004b00130200004b00000000000000070000000000000000000000446e020004000000",
+        "alpha": "d373d53fb45f9f85e37eb731ed46b9110fcec5a52796bb5d9244a75cb2624935"
+      },
+      "lowend": {
+        "before": "2cca914446d439175318990d14c69fc1724878d0ec4164b3895782fe89a9b7dc",
+        "after": "702cfcfdd701d50d2b55018966066e777c3a38b15bfa95d5402c075a6462a11e",
+        "size": [
+          37,
+          37
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f0025000901000025000000000000000700000000000000000000003499000004000000",
+        "alpha": "f3988a31af8d90d15ecc336233c810d148770a00059f1d74bfefd8723b5c1279"
+      }
+    },
+    "panel/party/squelch": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "disabled",
+        "hover",
+        "selected",
+        "selected_pressed",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "64abe4645247271b8a882ca6659fe40013e8dc2d4d23cd4f3352b73c5ba463d7",
+        "after": "3b56937c4281a3a3e55a79eee39a4810489f5ffc427928acd749f49ddf55f357",
+        "size": [
+          75,
+          75
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f004b00130200004b00000000000000070000000000000000000000446e020004000000",
+        "alpha": "d373d53fb45f9f85e37eb731ed46b9110fcec5a52796bb5d9244a75cb2624935"
+      },
+      "lowend": {
+        "before": "1acb9e3fd9b1c890e192d810a3d00d1759ec069db0e7231785cb27bfc01f8111",
+        "after": "7b682c35e710763d78353f0d8390bc008ff5edb5106bd8c328906377cbb936a4",
+        "size": [
+          37,
+          37
+        ],
+        "changed": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "header": "537041311f0025000901000025000000000000000700000000000000000000003499000004000000",
+        "alpha": "f3988a31af8d90d15ecc336233c810d148770a00059f1d74bfefd8723b5c1279"
+      }
+    },
+    "panel/party/pvp": {
+      "kind": "glyph",
+      "order": [
+        "selected",
+        "selected_pressed",
+        "disabled",
+        "selected_hover",
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "4a3604c7966ed7b88a14d5a27f3d8e567b06814b40edc92d39d45de1e9e904e1",
+        "after": "851f61feb2b9a8054ee046f4418f0be2cc8e3fe914731170190c8c005ba01e4e",
+        "size": [
+          76,
+          75
+        ],
+        "changed": [
+          0,
+          1,
+          3,
+          5,
+          6
+        ],
+        "header": "537041311f004c00140200004b00000000000000070000000000000000000000706f020004000000",
+        "alpha": "ef7074371da9cc5b567a627a38478ebccaf10cb552a98373b2153881e7c18fb7"
+      },
+      "lowend": {
+        "before": "4564d74f0b8fa589806ba3f446e7e8ecfa56cc5b870dd9cfb8a4f28b150056b6",
+        "after": "86133cb6aceb64a6093ff0182c7bd57064b4197ecc13dc20ce6b17667faa79c8",
+        "size": [
+          38,
+          37
+        ],
+        "changed": [
+          0,
+          1,
+          3,
+          5,
+          6
+        ],
+        "header": "537041311f0026000a0100002500000000000000070000000000000000000000c899000004000000",
+        "alpha": "1694d9d18ba5280dc7a6ce33ff620d30e8726eb9ce7db43cbc1ade23929eec64"
+      }
+    },
+    "lobby/final/friends_button": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "25d203e3b23a094fec2d5dc8de9322a013fbff2dab94b57221750512e75c57a9",
+        "after": "5421e16a0f6007bad0b559dc96810d9661035e1fff916153337808f9b2e8e12c",
+        "size": [
+          94,
+          90
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f005e001a0100005a00000000000000030000000000000000000000908c010004000000",
+        "alpha": "810e857118526a078b50aba9ef643d537b042231da54ca4dce15bcfe6cc68d06"
+      },
+      "lowend": {
+        "before": "11742b76a1e80d826f231ec0aa692e1b959c553e33a4cef28583c6a2c72aa586",
+        "after": "43a327e960e5660c30e1d67ed64488797bad4d50e5ac1958435b30bd8f822200",
+        "size": [
+          47,
+          45
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f002f008d0000002d000000000000000300000000000000000000002463000004000000",
+        "alpha": "bd58dad65ff7389e9abcfb852361b23866fa236d59bea62735d6cadada7eebf2"
+      }
+    },
+    "lobby/final/lobbydropdown": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "78b3590fe1af7b3d36da35a8f6be63a132ab9c289c8a3ce3aa15798e4d72b987",
+        "after": "c504947047c10b5e575607ef2154d0de35aae2549cce17c04c0b0271a7131315",
+        "size": [
+          57,
+          55
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f003900ab0000003700000000000000030000000000000000000000f492000004000000",
+        "alpha": "5cf01d19d5f488d8ae1781361e6ac76150597c7706f8c75b6fe55eaabf6d2397"
+      },
+      "lowend": {
+        "before": "a0d3bba5cb8c98be2f371165d68d98fcdf2f705d692428669f215886dbeab944",
+        "after": "137b26962a5144dd91ae4a4fafc19447d9a7cebd82f51722e6bd72e14d383595",
+        "size": [
+          28,
+          27
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f001c00550000001b000000000000000300000000000000000000bcdc23000004000000",
+        "alpha": "b682a098d9a6b05c7ba97cc104c50d3edc780b81d0edb1b0073af645abedcf57"
+      }
+    },
+    "panel/hud_02/automap": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "e466e44c2467cee113cfeadd8af26767f289f346f9ae686c3f2682cfc5c34646",
+        "after": "11611467215af8ded7a3ad03e6a788243bcf993c0d0f1a0581b6cd71d2082b84",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f004800d8000000480000000000000003000000000000000000000000f3000004000000",
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "before": "5360f2bfd92d7cfee9977d8d034fd1b7dfc0dc78b2a21cb6e156077cdf0ca9c2",
+        "after": "7f7574b2cd294fb6a656a0a584817257cdf4f80ce32dac38ffcd23de1797487d",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0024006c000000240000000000000003000000000000000000003ec03c000004000000",
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/inventory": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "6522013f9d34b1fa5164833fa1a309a6ee17fc1bf814ee28cfee6a16e39c07cd",
+        "after": "2b9c2fa4109fc7721a179b85147d22ce534a5b2d16b9e8ed99ac7977a6de3b5d",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f004800d8000000480000000000000003000000000000000000000000f3000004000000",
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "before": "a79e470d37961eaa489edd64353cc6fc6048fa7ebc08c15ff37b559bb73d429e",
+        "after": "cea10d844d6e4a3315e4650a374df276a58dabcb2df210d8d5293a3414d402b2",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0024006c000000240000000000000003000000000000000000003ec03c000004000000",
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/messages": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "74157529adb02eaf4daabc4e9a465c81374c0d2daf3c810c7775f5ce863e6478",
+        "after": "a20fe381ab3cf4784ed5c8df1a9d9519e6166720711b570d2e46595379b58b90",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f004800d8000000480000000000000003000000000000000000000000f3000004000000",
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "before": "1aa2c26ff06e56c4138721d9bceafd6a5504021e437b99062026bf8cf52a1458",
+        "after": "3a44b661958af0f8fc18ff8fcc1d7edcdf0c52c5e6c81cec95ced2b7e9c1b04f",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0024006c000000240000000000000003000000000000000000003fc03c000004000000",
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/pausemenu": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "5f392f8d687b73981420ffd59e829e10270884685609bd72f6b0ab20e8d566f6",
+        "after": "ca0a859f204eb6a770bdbe5b9c301305a6334ebf1772bb567c7a6cbac6e3c30d",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f004800d8000000480000000000000003000000000000000000000000f3000004000000",
+        "alpha": "e6b94b0484412c1c29094cff81dc32a9a675179e6127d46c9858b2e7d92d3f3a"
+      },
+      "lowend": {
+        "before": "54345db9d9208a61220cd3160b8c8e8a10a3c9fc4f99d5c837fab6a0fa4d3054",
+        "after": "7b98487e44a79a66c719ba882049eee92c60f6f98670d5cc807412e66b989dc9",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "header": "537041311f0024006c000000240000000000000003000000000000000000003dc03c000004000000",
+        "alpha": "0a3f614817e7d599345da4860a8935da11a9e992a01f7868419b67ee062ac996"
+      }
+    },
+    "panel/hud_02/character": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "1177274459c13b8cef3951b375de6b7d6acb4bdd19281a4a8f2f0cd61d52cad9",
+        "after": "8fcd897b99d5d4661a85b3dd181e9541ca7b85a3bb58fb5d18c77d41e55a5055",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f004800b1010000480000000000000006000000000000000000003d20e7010004000000",
+        "alpha": "c642d06e4f8474d33ba0320aa00ef9fd18d71acd91fd69c4540aaaf97e959159"
+      },
+      "lowend": {
+        "before": "9e70043a37e6afed663e39549f089ea8d8882736cefbe12b4536787cdf7045f1",
+        "after": "de40ef01a4b271ab4dd294a90687a4935eb34a909eb73448d45df813268f809b",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f002400d8000000240000000000000006000000000000000000003d8079000004000000",
+        "alpha": "a594c2d507f378d29f091e41d260d46c8ee7892f8e4763f422f62c0f02376d01"
+      }
+    },
+    "panel/hud_02/questlog": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "7fafd69526254e8ee2bc4abdb36b91c191de6ab8336b8f2dba7068542392b122",
+        "after": "38406d23823e3ca7bc24ee3b150df38433d7026c7688a73f83bc1daadb700d16",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f004800b1010000480000000000000006000000000000000000003f20e7010004000000",
+        "alpha": "a5a132b7e1f364176d05a1cab3bb8444b24db4b7fe2175a9cc59b2d65db7c318"
+      },
+      "lowend": {
+        "before": "73b9a6cd41efb536c89542ee576088525465d3701c130af656490444fe1267ee",
+        "after": "13e6968eb8b6c029d5b14d3b86b3ba585e0c716cd339d3a2232215ed6f3408cb",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f002400d800000024000000000000000600000000000000000000008079000004000000",
+        "alpha": "cd9be2cacd1a31ce528ce0eabfbb8859806aa1eee86e96fc1ed381e34c68b4a0"
+      }
+    },
+    "panel/hud_02/skilltree": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "normal",
+        "pressed",
+        "hover"
+      ],
+      "hd": {
+        "before": "b6cc4f4bb5693b6acb4f016e2e35f6e191441e516a6af1b84d298bb800ec7464",
+        "after": "9f0ad5a4ec3c20fb21e69a70cec4cf99a1094db528b0f035fd39fef192d21ea4",
+        "size": [
+          72,
+          72
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f004800b1010000480000000000000006000000000000000000003d20e7010004000000",
+        "alpha": "a5a132b7e1f364176d05a1cab3bb8444b24db4b7fe2175a9cc59b2d65db7c318"
+      },
+      "lowend": {
+        "before": "dd0b4c18bb5815455b6b396e663e5ed32a179ee5d1bf43b9fdd66df2ce8fa17a",
+        "after": "37ab8545be8dcde3db17f3fbe818ea40e16dbb69e6b90466ec159c7a2ca06277",
+        "size": [
+          36,
+          36
+        ],
+        "changed": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "header": "537041311f002400d8000000240000000000000006000000000000000000003d8079000004000000",
+        "alpha": "cd9be2cacd1a31ce528ce0eabfbb8859806aa1eee86e96fc1ed381e34c68b4a0"
+      }
+    },
+    "panel/hud_02/sprint": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed",
+        "hover",
+        "selected",
+        "selected_pressed",
+        "selected_hover"
+      ],
+      "hd": {
+        "before": "a09fe54208009b13003c0801d31a30f57099dfbef321b7062fa355339386e249",
+        "after": "f7637619f03fa2d24516284cc6d3141d3193c9deff6e8ba7091d4e87120539f2",
+        "size": [
+          40,
+          39
+        ],
+        "changed": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "header": "537041311f002800f000000027000000000000000600000000000000000000004092000004000000",
+        "alpha": "479fbeccfa052900837ce9c6214f4bcdb1c34c8ba2957c7844cf1c244e1b9f66"
+      },
+      "lowend": {
+        "before": "cd7aa4c2d852f96f3f9b2c65073614cc388148d4f0d350ec63accec2af45347b",
+        "after": "75da794911b394f0a2d221717a1cad027bc87d2c4fd89f6e9f1141bbc0a19c89",
+        "size": [
+          20,
+          19
+        ],
+        "changed": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "header": "537041311f001400780000001300000000000000060000000000000000000000a023000004000000",
+        "alpha": "6bbe72ff67d39a3801b160e8e03a4cef208ac8d768ece96ae4f1f573975307d1"
+      }
+    },
+    "controller/hud/sprint": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "normal",
+        "selected",
+        "selected"
+      ],
+      "hd": {
+        "before": "1a1ae39fb06852257621c9476b92beb3b6fd7183fda9d138c0f660a15aa8c6e9",
+        "after": "333bd57be48a634007a3ff5d6007a4c39087d415fafa9046bbed6a80c5442c4e",
+        "size": [
+          51,
+          50
+        ],
+        "changed": [
+          2,
+          3
+        ],
+        "header": "537041311f003300cf0000003200000000000000040000000000000000000000b8a1000004000000",
+        "alpha": "3ebd7c6bd7d2450e46f940d260db5a8015f66e97980fb3fc55c30c8f6ad2c632"
+      },
+      "lowend": {
+        "before": "4f11cb4ac6be7f3dd929cf0018637e009411ff831249cef4cf30a6363c4c4166",
+        "after": "5c9836bb5a5553cdfd67b9d64703c39be88082c16361d13317d8cb90be7cf443",
+        "size": [
+          25,
+          25
+        ],
+        "changed": [
+          2,
+          3
+        ],
+        "header": "537041311f0019006700000019000000000000000400000000000000000000003c28000004000000",
+        "alpha": "63cd7f2c8caf701193484bd274abe2d05c1240c23c8367a2373fda24d18c9476"
+      }
+    },
+    "controller/hud/levelupbutton": {
+      "kind": "glyph",
+      "order": [
+        "normal",
+        "pressed"
+      ],
+      "hd": {
+        "before": "b0ea0cc8ba198ecc58ba64ab2c54d13984ff581b4b5bf3cef052b790d01af3a5",
+        "after": "111d2171be83928711fda0917e8ef83a30c06549b3144b8c11780dc77c7a9b8a",
+        "size": [
+          124,
+          121
+        ],
+        "changed": [
+          1
+        ],
+        "header": "537041311f007c00f80000007900000000000000020000000000000000000000e0d4010004000000",
+        "alpha": "06e24ff3fa9fb041c6d901f67bd1394cf49e755fc2c6743b2779150ee0da8bd2"
+      },
+      "lowend": {
+        "before": "b722df4a0c1c212fb3d54a1ba2566b0d5746538cb2cb9f49181be07f7c48ec5e",
+        "after": "33922840f87f77ce09f784e55d3ef4f63a34174b03c6575f638c4ac7e44104e7",
+        "size": [
+          62,
+          60
+        ],
+        "changed": [
+          1
+        ],
+        "header": "537041311f003e007c0000003c000000000000000200000000000000000000004074000004000000",
+        "alpha": "5b3462a72060188e803db1b7b662ad538f19086cb519c5ed3024b98bb9008b72"
+      }
+    },
+    "controller/hoverimages/frontendbuttonmed": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "aff4d8889bb5396784b143c34a272c31ad1ac17696e85c3e0070c893964f2f33",
+        "after": "aff4d8889bb5396784b143c34a272c31ad1ac17696e85c3e0070c893964f2f33",
+        "size": [
+          512,
+          158
+        ],
+        "changed": [],
+        "header": "537041311f000002000200009e0000000000000001000000000000000000003f00f0040004000000",
+        "alpha": "7048638d83a3cd67f4b637850b9856dcf90523e37d460f9e3534aa26d5b9c850"
+      },
+      "lowend": {
+        "before": "bd048c80d3644540f7090240251989d0541fb93293ae7bc55dacf465b38497a6",
+        "after": "bd048c80d3644540f7090240251989d0541fb93293ae7bc55dacf465b38497a6",
+        "size": [
+          256,
+          79
+        ],
+        "changed": [],
+        "header": "537041311f000001000100004f0000000000000001000000000000000000003f003c010004000000",
+        "alpha": "3b4fe690a4c3479308f8c2157254abe24da5960af768a545c4c4a05b7fc9de1b"
+      }
+    },
+    "controller/hoverimages/frontendbuttonlarge_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "after": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "size": [
+          652,
+          186
+        ],
+        "changed": [],
+        "header": "537041311f008c028c020000ba0000000000000001000000000000000000003fe066070004000000",
+        "alpha": "2a649b9cb09b30635cc90d0bd3ddd37ea292ad761a03a4be3c999ca871387554"
+      },
+      "lowend": {
+        "before": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "after": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "size": [
+          326,
+          93
+        ],
+        "changed": [],
+        "header": "537041311f004601460100005d00000000000000010000000000000000000001b8d9010004000000",
+        "alpha": "34c4a2e4530110ae79475137d6d27c01d62b8bef88cb473a48a89abe693a82f2"
+      }
+    },
+    "controller/hoverimages/frontendbuttonlarge": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "after": "535502f3b01082127f2e3e872d5eb7980e941733cd3dc82196e3ca2ed6f142e5",
+        "size": [
+          652,
+          186
+        ],
+        "changed": [],
+        "header": "537041311f008c028c020000ba0000000000000001000000000000000000003fe066070004000000",
+        "alpha": "2a649b9cb09b30635cc90d0bd3ddd37ea292ad761a03a4be3c999ca871387554"
+      },
+      "lowend": {
+        "before": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "after": "c9262f3ea3ea3a0bb79baa82a9806b7917b3e8e90d916cb98193977a9db07eb4",
+        "size": [
+          326,
+          93
+        ],
+        "changed": [],
+        "header": "537041311f004601460100005d00000000000000010000000000000000000001b8d9010004000000",
+        "alpha": "34c4a2e4530110ae79475137d6d27c01d62b8bef88cb473a48a89abe693a82f2"
+      }
+    },
+    "controller/hoverimages/characterlistselection_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "8b55c06fd63589107797d2d0f8aa175e681b9385ba88306134b7aa29ccb61106",
+        "after": "8b55c06fd63589107797d2d0f8aa175e681b9385ba88306134b7aa29ccb61106",
+        "size": [
+          653,
+          220
+        ],
+        "changed": [],
+        "header": "537041311f008d028d020000dc00000000000000010000000000000000000000b0c4080004000000",
+        "alpha": "6e58e3f1d702f5e10283ee9e3961b78615cea6ed12ecd3f670a119dde2643aa7"
+      },
+      "lowend": {
+        "before": "cb8b7f5f04fd9c0bff00e30a54ae66b9d3278666d2fc43ad4c008b79e2de0aa5",
+        "after": "cb8b7f5f04fd9c0bff00e30a54ae66b9d3278666d2fc43ad4c008b79e2de0aa5",
+        "size": [
+          326,
+          110
+        ],
+        "changed": [],
+        "header": "537041311f004601460100006e0000000000000001000000000000000000003f5030020004000000",
+        "alpha": "64595e51d1fe62ab28f089a63e04fad1d1fef73f8633f598d9678411fa2d1145"
+      }
+    },
+    "controller/hoverimages/charactertoggle_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "fb38d16ea0570d39db8440f8bc8a5bf19bba30b2cbed5c4318325b303c67041e",
+        "after": "fb38d16ea0570d39db8440f8bc8a5bf19bba30b2cbed5c4318325b303c67041e",
+        "size": [
+          151,
+          185
+        ],
+        "changed": [],
+        "header": "537041311f00970097000000b9000000000000000100000000000000000000007cb4010004000000",
+        "alpha": "e240b077d03cefcf143aa593571ce0effd277e66026114eff5cab5fad44ed9f1"
+      },
+      "lowend": {
+        "before": "a32b93b14810b68adf8595d3ea0ed005dfc597e334f13e8c3628656d5a8a32af",
+        "after": "a32b93b14810b68adf8595d3ea0ed005dfc597e334f13e8c3628656d5a8a32af",
+        "size": [
+          75,
+          92
+        ],
+        "changed": [],
+        "header": "537041311f004b004b0000005c00000000000000010000000000000000000000d06b000004000000",
+        "alpha": "2bde1f4c40815d41bc1c79271ba5dce15874c4980e4a256c389405b34035b071"
+      }
+    },
+    "controller/hoverimages/cinematics_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "63a56bd22f07e63f5972a9e01d821586de9725e707ca884c560e16fc66a3c1a4",
+        "after": "63a56bd22f07e63f5972a9e01d821586de9725e707ca884c560e16fc66a3c1a4",
+        "size": [
+          897,
+          178
+        ],
+        "changed": [],
+        "header": "537041311f00810381030000b200000000000000010000000000000000000000c8be090004000000",
+        "alpha": "15010250879f19755e313a835a5e5f313bd005680d9704b3220dd9687351963a"
+      },
+      "lowend": {
+        "before": "fc44e87eea751ad5eb5e0d2630fe5b43ba57a0ed545d7b96c53907ac60555f7b",
+        "after": "fc44e87eea751ad5eb5e0d2630fe5b43ba57a0ed545d7b96c53907ac60555f7b",
+        "size": [
+          448,
+          89
+        ],
+        "changed": [],
+        "header": "537041311f00c001c0010000590000000000000001000000000000000000003f006f020004000000",
+        "alpha": "2adc4196f95471b9e4c98a9d63ac53ab1f1b2796d34895d2c1fd8b2e5158399d"
+      }
+    },
+    "controller/hoverimages/onlinegameplay_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "44e4e2bd28140909686fc258d25679185ca63ca90ca24aab38b74fb9aef3315d",
+        "after": "44e4e2bd28140909686fc258d25679185ca63ca90ca24aab38b74fb9aef3315d",
+        "size": [
+          120,
+          116
+        ],
+        "changed": [],
+        "header": "537041311f00780078000000740000000000000001000000000000000000000080d9000004000000",
+        "alpha": "8f422baa43b9acc224a8ada4acb1b13c0f5ac8f14b30ed7aac32b3509e7d0aad"
+      },
+      "lowend": {
+        "before": "e5928cfe8c329da769dc0f54b56f8d1448fd8a916845e34ce76031845dbbe91f",
+        "after": "e5928cfe8c329da769dc0f54b56f8d1448fd8a916845e34ce76031845dbbe91f",
+        "size": [
+          60,
+          58
+        ],
+        "changed": [],
+        "header": "537041311f003c003c0000003a000000000000000100000000000000000000006036000004000000",
+        "alpha": "b45c7485364450db63bc872dd227127b7c4d554411ecca7a5f26ca6e0d21f281"
+      }
+    },
+    "controller/hoverimages/modalbutton_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "2aa0709e55a4d248ec2953c72ee05265940d72896a95441e26e1b6bb37cb82ca",
+        "after": "2aa0709e55a4d248ec2953c72ee05265940d72896a95441e26e1b6bb37cb82ca",
+        "size": [
+          574,
+          144
+        ],
+        "changed": [],
+        "header": "537041311f003e023e0200009000000000000000010000000000000000000000800b050004000000",
+        "alpha": "61dac4b12956fcede09a93b5d9f87e005381d58edebda2860194354d6da666a9"
+      },
+      "lowend": {
+        "before": "317e46607fffd20445a13c1d352acf6ade0d7f26e9e8aad3ec86879a3cd7d60e",
+        "after": "317e46607fffd20445a13c1d352acf6ade0d7f26e9e8aad3ec86879a3cd7d60e",
+        "size": [
+          287,
+          72
+        ],
+        "changed": [],
+        "header": "537041311f001f011f010000480000000000000001000000000000000000003fe042010004000000",
+        "alpha": "1c8dcb1e71a00e1ef75c6d9cc0267ab58f6644d26564556ecd92fb731a6902f6"
+      }
+    },
+    "controller/hoverimages/escapeoptionsbutton_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "4579d571065e8a0a421d807e8868657f57b6ccebec546b7418d83bbda828dc3d",
+        "after": "4579d571065e8a0a421d807e8868657f57b6ccebec546b7418d83bbda828dc3d",
+        "size": [
+          696,
+          156
+        ],
+        "changed": [],
+        "header": "537041311f00b802b80200009c0000000000000001000000000000000000003f80a0060004000000",
+        "alpha": "f02ec919d3dcdca44e8b2376623e913184bdf1c744312ebdba8a22367c64f103"
+      },
+      "lowend": {
+        "before": "472d29c627d6485c49207794f6518c572553b9a1cc6f7e1aa81d8f1d96b42a46",
+        "after": "472d29c627d6485c49207794f6518c572553b9a1cc6f7e1aa81d8f1d96b42a46",
+        "size": [
+          348,
+          78
+        ],
+        "changed": [],
+        "header": "537041311f005c015c0100004e0000000000000001000000000000000000000220a8010004000000",
+        "alpha": "d2d56872d31d5c89dd1edeb7428f8a977f346532beddb032328953a127565131"
+      }
+    },
+    "controller/hoverimages/carousel_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "96aa9fb8fede2073883fae84d7381ba7402893af4a5cadba5d097dec0e4e008f",
+        "after": "96aa9fb8fede2073883fae84d7381ba7402893af4a5cadba5d097dec0e4e008f",
+        "size": [
+          630,
+          86
+        ],
+        "changed": [],
+        "header": "537041311f007602760200005600000000000000010000000000000000000000904e030004000000",
+        "alpha": "143b55cf0507ac2ea8398103a9394d889ca3993d2825bd41f32675ac5a0a29af"
+      },
+      "lowend": {
+        "before": "2e975f7103dc131dd219b8994c3c388fc04d538e966f83f96e2de739c9aeb80d",
+        "after": "2e975f7103dc131dd219b8994c3c388fc04d538e966f83f96e2de739c9aeb80d",
+        "size": [
+          315,
+          43
+        ],
+        "changed": [],
+        "header": "537041311f003b013b0100002b00000000000000010000000000000000000000a4d3000004000000",
+        "alpha": "d38ea15e199b92cb934a5288b4c4d7a3f2f477a76a7aa968948ca9009251f729"
+      }
+    },
+    "controller/hoverimages/checkbox_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "dd9068e034446cf5df240699581332a57d127d083bd48ec6b517d255aa40b5bf",
+        "after": "dd9068e034446cf5df240699581332a57d127d083bd48ec6b517d255aa40b5bf",
+        "size": [
+          96,
+          96
+        ],
+        "changed": [],
+        "header": "537041311f0060006000000060000000000000000100000000000000000000460090000004000000",
+        "alpha": "7ffb2541e38030945fc1cb477a23c60ed597162f80af878946743178c8658378"
+      },
+      "lowend": {
+        "before": "a54e131d3529a611507c9797540f8590231d40a3f13662f3ef35964c9e6316e3",
+        "after": "a54e131d3529a611507c9797540f8590231d40a3f13662f3ef35964c9e6316e3",
+        "size": [
+          48,
+          48
+        ],
+        "changed": [],
+        "header": "537041311f0030003000000030000000000000000100000000000000000000000024000004000000",
+        "alpha": "c58f513b8a63e9707c25a37da07ed8ec9b7b3067ad1893c2dfd1c75bab3ed1ed"
+      }
+    },
+    "controller/hoverimages/dropdown_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "4cc4b981bb3449892d5aa1e19031ebfca4e2513e3f69323ebebdadded7322e17",
+        "after": "4cc4b981bb3449892d5aa1e19031ebfca4e2513e3f69323ebebdadded7322e17",
+        "size": [
+          668,
+          102
+        ],
+        "changed": [],
+        "header": "537041311f009c029c0200006600000000000000010000000000000000000000a028040004000000",
+        "alpha": "8715ef825e4ba0cb4d993ae3f3b81cda969c595fd18dd513b7eb11c49c836cfa"
+      },
+      "lowend": {
+        "before": "d1f8c5acba459b600fddb8fde0fa3320e76cb91ad7a1f3bbed1649a43e926fe1",
+        "after": "d1f8c5acba459b600fddb8fde0fa3320e76cb91ad7a1f3bbed1649a43e926fe1",
+        "size": [
+          334,
+          51
+        ],
+        "changed": [],
+        "header": "537041311f004e014e0100003300000000000000010000000000000000000000280a010004000000",
+        "alpha": "19c4f9c51f3309c639a8802ac62fd76c87eb2c9eb1c429ae59b3041db18295af"
+      }
+    },
+    "controller/hoverimages/numericinput_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "ed3c7dc3d0f12db4c11f2b992482466c59192295a956ac078fa2d77b97a4cd56",
+        "after": "ed3c7dc3d0f12db4c11f2b992482466c59192295a956ac078fa2d77b97a4cd56",
+        "size": [
+          190,
+          90
+        ],
+        "changed": [],
+        "header": "537041311f00be00be0000005a00000000000000010000000000000000000000300b010004000000",
+        "alpha": "e9e1e8c58b7518ed3b23c4384e6b9a597a4ddf726776682a3e1789c75f801333"
+      },
+      "lowend": {
+        "before": "ea85f3953d24a7c6df2dea34b1cf7064af31cb8040a21275446728127efb75c8",
+        "after": "ea85f3953d24a7c6df2dea34b1cf7064af31cb8040a21275446728127efb75c8",
+        "size": [
+          95,
+          45
+        ],
+        "changed": [],
+        "header": "537041311f005f005f0000002d0000000000000001000000000000000000003fcc42000004000000",
+        "alpha": "9636a0f8adbd81f7dbac6e7dafa20adf60dd85965265a79e6a4e1ae209d4bbd4"
+      }
+    },
+    "controller/hoverimages/slider_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "7083f2e2cb2a7d9096b0534ac3953eec4ccf440c04251f94540d15ff301ebb0c",
+        "after": "7083f2e2cb2a7d9096b0534ac3953eec4ccf440c04251f94540d15ff301ebb0c",
+        "size": [
+          654,
+          92
+        ],
+        "changed": [],
+        "header": "537041311f008e028e0200005c0000000000000001000000000000000000000020ac030004000000",
+        "alpha": "3215f6ab191d647308ccc03f5ee99579e698208b73c25fe0fbc2f86f437798e4"
+      },
+      "lowend": {
+        "before": "b6c7365beed29af34585639fcbef6ba5c92a9568acd0a88c36a33691361d85eb",
+        "after": "b6c7365beed29af34585639fcbef6ba5c92a9568acd0a88c36a33691361d85eb",
+        "size": [
+          327,
+          46
+        ],
+        "changed": [],
+        "header": "537041311f004701470100002e0000000000000001000000000000000000000008eb000004000000",
+        "alpha": "82225fe77455c0c42a89f541613670bf553ae059f50e0de022ecaf50875ed6a4"
+      }
+    },
+    "controller/hoverimages/createtextinputl_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "7dc15f7ede888ae27199b18e81976b644b993b1dee84f197387989368c1d96bf",
+        "after": "7dc15f7ede888ae27199b18e81976b644b993b1dee84f197387989368c1d96bf",
+        "size": [
+          780,
+          124
+        ],
+        "changed": [],
+        "header": "537041311f000c030c0300007c0000000000000001000000000000000000000040e7050004000000",
+        "alpha": "03ccf267aae6e04106086dbba80db98289bc48eb78d230065f13fa016c6a9f2b"
+      },
+      "lowend": {
+        "before": "fd0570dff201a9b37c916f41988515707f4140d0054e2892e2cbe3992c6bcc83",
+        "after": "fd0570dff201a9b37c916f41988515707f4140d0054e2892e2cbe3992c6bcc83",
+        "size": [
+          390,
+          62
+        ],
+        "changed": [],
+        "header": "537041311f008601860100003e00000000000000010000000000000000000000d079010004000000",
+        "alpha": "d878637f4d3d8c4ad596ca1e25ca45138413c8bc2d16e535750485d4e93d4c26"
+      }
+    },
+    "controller/hoverimages/levelupbutton_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "18e41f9cfae1ef59a0858b06e1de80f0fd49e5b8cf0d1670ba663f38f411082a",
+        "after": "18e41f9cfae1ef59a0858b06e1de80f0fd49e5b8cf0d1670ba663f38f411082a",
+        "size": [
+          139,
+          136
+        ],
+        "changed": [],
+        "header": "537041311f008b008b00000088000000000000000100000000000000000000006027010004000000",
+        "alpha": "597aa19178d24a44aa85c53cdc45c83dd52f072ce88b8f99b94d758d6d26ba1f"
+      },
+      "lowend": {
+        "before": "24ea1155c5d0b694a40fefb1d29c56e01df9ed624aa80d81c29e404ebf9302f9",
+        "after": "24ea1155c5d0b694a40fefb1d29c56e01df9ed624aa80d81c29e404ebf9302f9",
+        "size": [
+          69,
+          68
+        ],
+        "changed": [],
+        "header": "537041311f0045004500000044000000000000000100000000000000000000395049000004000000",
+        "alpha": "122586922acde99df76cb3f64eb27a9bda8d7741c8821dd2b4e1b91124d90014"
+      }
+    },
+    "controller/hoverimages/goldbutton_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "b3a122d61d89f0f377d396e17d052ade2e8fb1c0ccdc4fa53c50f623f19d14a5",
+        "after": "b3a122d61d89f0f377d396e17d052ade2e8fb1c0ccdc4fa53c50f623f19d14a5",
+        "size": [
+          342,
+          87
+        ],
+        "changed": [],
+        "header": "537041311f005601560100005700000000000000010000000000000000000000e8d0010004000000",
+        "alpha": "7dfcc90b0e858410106b19f7ff5d2342ac61dd7437e53a73184623e76b1a78fb"
+      },
+      "lowend": {
+        "before": "5e5c3a8877b053faaef5962656dcd262c6ace0dfcaa8d85b915a03beabfcf521",
+        "after": "5e5c3a8877b053faaef5962656dcd262c6ace0dfcaa8d85b915a03beabfcf521",
+        "size": [
+          171,
+          43
+        ],
+        "changed": [],
+        "header": "537041311f00ab00ab0000002b00000000000000010000000000000000000000e472000004000000",
+        "alpha": "7d89bdb0a1fd7b9b3412ff00091197d71419fe5afe85d49f98c425cc8778c20f"
+      }
+    },
+    "controller/hoverimages/transmute_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "db3f346798f7232039ca64f3dad5a29f1567bfb79eb13a6aa0668d18cfce413f",
+        "after": "db3f346798f7232039ca64f3dad5a29f1567bfb79eb13a6aa0668d18cfce413f",
+        "size": [
+          152,
+          151
+        ],
+        "changed": [],
+        "header": "537041311f00980098000000970000000000000001000000000000000000003fa066010004000000",
+        "alpha": "c71e9008b875dd4a90731bfe06d943a2e2934af74df6bb956dd35f126d8b99f5"
+      },
+      "lowend": {
+        "before": "7099709067dd5631b0abb67c3bfb06bd112e0b251a939e1324a276f6eae5bac3",
+        "after": "7099709067dd5631b0abb67c3bfb06bd112e0b251a939e1324a276f6eae5bac3",
+        "size": [
+          76,
+          75
+        ],
+        "changed": [],
+        "header": "537041311f004c004c0000004b000000000000000100000000000000000000001059000004000000",
+        "alpha": "fb343230595d8698a55f4539e63997edf2b10138b0b5ac5784783ea77ee7cbec"
+      }
+    },
+    "controller/hoverimages/stashtab_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "6273aa8ed0ae85724c1987623c8f9e5bf8d31ef91bb161396b8732abe7939e29",
+        "after": "6273aa8ed0ae85724c1987623c8f9e5bf8d31ef91bb161396b8732abe7939e29",
+        "size": [
+          293,
+          134
+        ],
+        "changed": [],
+        "header": "537041311f00250125010000860000000000000001000000000000000000003f7865020004000000",
+        "alpha": "c9591d8df8ba21fcb902037b6574bed4a2ebb0c4bd5ac360352f0748e6900011"
+      },
+      "lowend": {
+        "before": "4c8b1e914f4323f474884708dd3ce89536cfd61b29586bf8b4b4842cc3a560cb",
+        "after": "4c8b1e914f4323f474884708dd3ce89536cfd61b29586bf8b4b4842cc3a560cb",
+        "size": [
+          146,
+          67
+        ],
+        "changed": [],
+        "header": "537041311f009200920000004300000000000000010000000000000000000000d898000004000000",
+        "alpha": "adf885f0c288fc78511c13cf790c51388cf23e74d762db59232bca22e5aff8fe"
+      }
+    },
+    "controller/hoverimages/accepttrade_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "db52daa284d1bc1813cd8a2ac51e04a71590180e5074a6815300ed3291aaf4e9",
+        "after": "db52daa284d1bc1813cd8a2ac51e04a71590180e5074a6815300ed3291aaf4e9",
+        "size": [
+          95,
+          94
+        ],
+        "changed": [],
+        "header": "537041311f005f005f0000005e00000000000000010000000000000000000000888b000004000000",
+        "alpha": "54811728600d66ad47362bb0f8b80f97449190494dbd00bd79044010e53e6a3e"
+      },
+      "lowend": {
+        "before": "fe43c9f85e688ea4e11950c9ccf4f21f416cb538b8505b0767a3609d2a71bd15",
+        "after": "fe43c9f85e688ea4e11950c9ccf4f21f416cb538b8505b0767a3609d2a71bd15",
+        "size": [
+          47,
+          47
+        ],
+        "changed": [],
+        "header": "537041311f002f002f0000002f000000000000000100000000000000000000008422000004000000",
+        "alpha": "1e19a81a9a9164e905d4559acdc59757b66b21a873a6bb3f73da8bef26387b66"
+      }
+    },
+    "controller/hoverimages/chatdropdown_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "92154190c589f4ce533feef9ca2d7262540f772915b444cead03eae0c5966c5d",
+        "after": "92154190c589f4ce533feef9ca2d7262540f772915b444cead03eae0c5966c5d",
+        "size": [
+          81,
+          79
+        ],
+        "changed": [],
+        "header": "537041311f005100510000004f00000000000000010000000000000000000000fc63000004000000",
+        "alpha": "85c03e3e61f842fb8ef73f5d98dbd0e27cb4eb3354af8330df23cd3d7f8fedb5"
+      },
+      "lowend": {
+        "before": "c3ec0fa33b27fcfd20b063a5c8e177a51923077cb1b56a91abff11916a840477",
+        "after": "c3ec0fa33b27fcfd20b063a5c8e177a51923077cb1b56a91abff11916a840477",
+        "size": [
+          40,
+          39
+        ],
+        "changed": [],
+        "header": "537041311f0028002800000027000000000000000100000000000000000000006018000004000000",
+        "alpha": "e4ef91cea10597ccd76e4cf60c4d91e13186cc78919785de9ecc2d2b2f57d501"
+      }
+    },
+    "controller/hoverimages/partybutton_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "26a776c770fa06a73b366af5e389f2882685def4bf21143eb3110f8f1af8fbef",
+        "after": "26a776c770fa06a73b366af5e389f2882685def4bf21143eb3110f8f1af8fbef",
+        "size": [
+          94,
+          94
+        ],
+        "changed": [],
+        "header": "537041311f005e005e0000005e00000000000000010000000000000000000000108a000004000000",
+        "alpha": "f5723cb0e5d161fd5e63db1efc77e97d93e87ce019e2be50bb46039150a4c6a1"
+      },
+      "lowend": {
+        "before": "2d322bd242c8fddf502c7ec1f8495a5512a0ec37dac236892ed464e05a90615f",
+        "after": "2d322bd242c8fddf502c7ec1f8495a5512a0ec37dac236892ed464e05a90615f",
+        "size": [
+          47,
+          47
+        ],
+        "changed": [],
+        "header": "537041311f002f002f0000002f000000000000000100000000000000000000008422000004000000",
+        "alpha": "688a36341a48db6e23810524d2896dd64771da0fcd12c0dcbf4fafbf6cc8de08"
+      }
+    },
+    "controller/hoverimages/invite_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "b6d718ac2a152bba31d816accf9032f972399ff942a9c7ab4d57437e65aa3c8b",
+        "after": "b6d718ac2a152bba31d816accf9032f972399ff942a9c7ab4d57437e65aa3c8b",
+        "size": [
+          315,
+          115
+        ],
+        "changed": [],
+        "header": "537041311f003b013b01000073000000000000000100000000000000000000000436020004000000",
+        "alpha": "511de017f06dbf918ec682c58eb6b23222c7fa4c82915846cda35d56540af871"
+      },
+      "lowend": {
+        "before": "5aa6bf1c1862d852157560a392877306cdc6faa93614985249871a1e2f6cd899",
+        "after": "5aa6bf1c1862d852157560a392877306cdc6faa93614985249871a1e2f6cd899",
+        "size": [
+          157,
+          57
+        ],
+        "changed": [],
+        "header": "537041311f009d009d0000003900000000000000010000000000000000000000d48b000004000000",
+        "alpha": "c489a56f8c3372f718bf08a8878fc32299f8d5d67edd9fb83abf6814cfdec009"
+      }
+    },
+    "panel/pd2rx/lightning/settings/smallfocus": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "hd": {
+        "before": "d578867e52f2b5f8f57a14dd0eb0e2e28576a2e1f4d98e0fea6a36c4337af2e9",
+        "after": "d578867e52f2b5f8f57a14dd0eb0e2e28576a2e1f4d98e0fea6a36c4337af2e9",
+        "size": [
+          404,
+          128
+        ],
+        "changed": [],
+        "header": "537041311f00940194010000800000000000000001000000000000000000003f0028030004000000",
+        "alpha": "260876fdf8ce2e941b6aa969a02079cc7ccb62c3b58a10a31086f10493528ade"
+      },
+      "lowend": {
+        "before": "345a4d85f455aab9b7a6c3e87cd4b4908877e600c19dcdc984fba2e3ad64620e",
+        "after": "345a4d85f455aab9b7a6c3e87cd4b4908877e600c19dcdc984fba2e3ad64620e",
+        "size": [
+          202,
+          64
+        ],
+        "changed": [],
+        "header": "537041311f00ca00ca000000400000000000000001000000000000000000000000ca000004000000",
+        "alpha": "44dd9ae3ecd00d658036add4a5ae033c2fd3d8d81168fff4dd638b5d028cc109"
+      }
+    },
+    "ProjectMenu/CompendiumFocus": {
+      "kind": "selection",
+      "order": [
+        "selected"
+      ],
+      "bindings": [
+        "characterselectpanelhd.json CharacterList/Selection"
+      ],
+      "hd": {
+        "before": "6f17b2f4c1e488af5b44db4afb284b6c6c8b12e088f5f7837837a93e7273033c",
+        "after": "3bb8ad938ef75a8383b4a22ee5cac1d0f5f97fd74a71db395a9b09d4ceaac934",
+        "size": [
+          610,
+          154
+        ],
+        "changed": [
+          0
+        ],
+        "header": "537041311f006202620200009a000000000000000100000000000000000000000000000000000000",
+        "alpha": "73424acb199ab2daf5b7a4df3fbd6527199fca0ca7e583e3155436f6aac0b768"
+      },
+      "lowend": {
+        "before": "f67bfa5d0b2f6d7a5f6548470f2ebc5f50d6efe3fc8c5c756326fc2382108492",
+        "after": "726c475eb0793cbcc5b47977c2bda6caf49d49a301d51e499a794b67bd3b7f3e",
+        "size": [
+          305,
+          77
+        ],
+        "changed": [
+          0
+        ],
+        "header": "537041311f003101310100004d000000000000000100000000000000000000000000000000000000",
+        "alpha": "9679f1e9716d5682bb5df78ba2589e6cae70ae608f57cff0df838cfdcb71e9dd"
+      }
+    },
+    "panel/pd2rx/lightning/roster_create_focus": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "bindings": [
+        "controller/characterselectpanelhd.json CreateCharacter"
+      ],
+      "hd": {
+        "before": "e4a245d6413654e23911af6848893f9a12c0c0513431fd0d2ce9ca49ad052232",
+        "after": "e4a245d6413654e23911af6848893f9a12c0c0513431fd0d2ce9ca49ad052232",
+        "size": [
+          110,
+          108
+        ],
+        "changed": [],
+        "header": "537041311f006e006e0000006c0000000000000001000000000000000000003fa0b9000004000000",
+        "alpha": "9b95b23e3f7d3e3dbcd384dc4fc402dc6fbd51124bef7c8390ba4fa2ded20a72"
+      },
+      "lowend": {
+        "before": "00aac332129d8b4211bf878c211df24bfb00d875d6f21270294b42600ef641ae",
+        "after": "00aac332129d8b4211bf878c211df24bfb00d875d6f21270294b42600ef641ae",
+        "size": [
+          55,
+          54
+        ],
+        "changed": [],
+        "header": "537041311f00370037000000360000000000000001000000000000000000003f682e000004000000",
+        "alpha": "deb5ed75c5454559daa4325c45c9503c63fb43e88be85daa913ecd461f3f203c"
+      }
+    },
+    "controller/hoverimages/controller_vram_hover": {
+      "kind": "focus",
+      "order": [
+        "focus"
+      ],
+      "bindings": [
+        "videooptionspanelhd.json VRAMUsage focus only"
+      ],
+      "hd": {
+        "before": "4d224f1b53c53d1c63f3e2bc00631891cafaf6d277c1e5e7cf0b74b0ea07cba4",
+        "after": "4d224f1b53c53d1c63f3e2bc00631891cafaf6d277c1e5e7cf0b74b0ea07cba4",
+        "size": [
+          564,
+          170
+        ],
+        "changed": [],
+        "header": "537041311f00340234020000aa0000000000000001000000000000000000003f20da050004000000",
+        "alpha": "a6b39f0dc0a98b0e3dd87a745a8da66d43f90679d442271e8faf9c130dda0c0f"
+      },
+      "lowend": {
+        "before": "1ca7fc19c2804160ae3dd05ec6184605e0ba9be1d0261623e311d939247bd966",
+        "after": "1ca7fc19c2804160ae3dd05ec6184605e0ba9be1d0261623e311d939247bd966",
+        "size": [
+          282,
+          85
+        ],
+        "changed": [],
+        "header": "537041311f001a011a01000055000000000000000100000000000000000000008876010004000000",
+        "alpha": "c43181de77c9fdb008ca18b761c2a5173a546d48b37ca0b4744d86c78097f48e"
+      }
+    }
+  },
+  "notes": [
+    "Native bindings use the referenced Pass 3 state ledger. All inherited indices and focus offsets are unchanged.",
+    "All tab faces replace the old skirt and any jewel. Options cells 2 and 3 are unbound backups of the highlighted pair.",
+    "Checked marks, alert colours, disabled art and independent keyboard/controller focus masks retain native coverage.",
+    "Single-state slider tracks, scroll thumbs, text fields, VRAM fills and calibration references have no pressed state.",
+    "Repeated dropdown centers keep their original fill. The two end caps carry the transient fissures.",
+    "Unbound confirmation art and fully transparent QuickPlay frames stay untouched. No new control events are introduced.",
+    "Other passes own the shared desktop vendor sheet, stash, swaps, skills, quests and waypoint controls.",
+    "Offline art and binding checks only. Runtime ownership of generated widgets and physical input are untested."
+  ]
+}

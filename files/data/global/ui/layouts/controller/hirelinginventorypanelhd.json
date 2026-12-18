@@ -10,7 +10,7 @@
         {
             "type": "ImageWidget", "name": "Background",
             "fields": {
-                "filename": "PANEL/pd2r/hireling_controller_background",
+                "filename": "pd2rx_mercenary_c/equipment_controller",
             },
         },
         // PD2R #1651: the PC panel grew; pin stock values here. PD2R #1657: the controller panel grows its own way

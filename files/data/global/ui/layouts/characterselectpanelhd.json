@@ -428,8 +428,8 @@
               "name": "CreateCharacter",
               "fields": {
                 "rect": {
-                  "x": 116,
-                  "y": 1840
+                  "x": 115,
+                  "y": 1814
                 },
                 "filename": "ProjectMenu/Create",
                 "onClickMessage": "FrontEndNavigation:ToCharacterCreate",
@@ -445,8 +445,8 @@
               "name": "DeleteCharacter",
               "fields": {
                 "rect": {
-                  "x": 236,
-                  "y": 1840
+                  "x": 234,
+                  "y": 1814
                 },
                 "filename": "FrontEnd\\HD\\Final\\FrontEnd_Delete",
                 "tooltipString": "@d2r:strDelete",
@@ -460,8 +460,8 @@
               "name": "ConvertCharacter",
               "fields": {
                 "rect": {
-                  "x": 356,
-                  "y": 1840
+                  "x": 354,
+                  "y": 1814
                 },
                 "filename": "FrontEnd\\HD\\Final\\FrontEnd_Convert",
                 "tooltipString": "@d2r:CharacterSelectPanelConvertCharacter",
@@ -589,72 +589,6 @@
               },
               "fontFace": "Exocet"
             }
-          }
-        },
-        {
-          "name": "PX3",
-          "type": "TextBoxWidget",
-          "fields": {
-            "text": "Project Diablo 2",
-            "rect": {
-              "y": 2010,
-              "width": 606,
-              "height": 53,
-              "x": 22
-            },
-            "style": {
-              "pointSize": 39,
-              "fontColor": {
-                "r": 220,
-                "b": 130,
-                "g": 179,
-                "a": 255
-              },
-              "spacing": {
-                "kerning": 1.16
-              },
-              "dropShadow": {
-                "offset": {
-                  "x": 2,
-                  "y": 2
-                },
-                "shadowColor": {
-                  "r": 42,
-                  "b": 0,
-                  "g": 8,
-                  "a": 255
-                }
-              },
-              "alignment": {
-                "v": "center",
-                "h": "center"
-              },
-              "fontFace": "Exocet"
-            }
-          }
-        },
-        {
-          "name": "PX4",
-          "type": "ImageWidget",
-          "fields": {
-            "rect": {
-              "x": 88,
-              "y": 2100
-            },
-            "filename": "LogoAnimation/ResurrectedText"
-          }
-        },
-        {
-          "type": "AnimatedImageWidget",
-          "name": "PXFooterFlame",
-          "fields": {
-            "rect": {
-              "x": 172,
-              "y": 2058,
-              "scale": 1.12
-            },
-            "filename": "LogoAnimation/Logo_BottomFlame",
-            "fps": 20
           }
         },
         {

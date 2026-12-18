@@ -1,0 +1,28 @@
+{
+  "baseline": "bc52857751e255e26eae9008008edcd19352da0a9a6416726684afba7df85843",
+  "archive": "1b35fcae705cde05c20b3bf4eb70df1861e2a50b69ae489b8bd1b206466c1f24",
+  "instructions": "a77527f97cb30a96e329fb47a59480cf863451d9f6b458b0a093eabaab2afd48",
+  "zip_files_verified": 328,
+  "checkout_base": "946137f93c397d175aee0582504a8ed684b72ad6",
+  "before_pass3": "1dc1d7d00bf5461bb86fc8c35483077f2af1ff221e85336b3605fc7a3f212af3",
+  "prior_thin": "73157aa0619965c50f06a15e8b81164baf159feac5cf63d7fa9af40bcda99269",
+  "effective_thin": "4cd40670f83c18c26a4d6434ed7a70ffa5b4e8756f9313f0b9860550fbd1c203",
+  "generated_cosmetics": {
+    "generator": "tools/cosmetics_art.py",
+    "table": "a16aa885381a5327f40eee87c196aff9257647c20395f9ab60a3b9a54cff22a4",
+    "core_rules": "58b8013df91b26b81b968dd51cf36c958ef933a37f45a703ab2d17a09b2e380b",
+    "source": "Matching local generated set from isolated slot 5. Read-only copy, validated against both panel layouts, Core Rules and the local options table."
+  },
+  "donors": {
+    "references/current-r5/selected-cinder-fissures.webp": "da1601845a21440a9037e0fe32cae9941ce813dfe553d67356e11ea4675cef1e",
+    "previews/pd2rX-Charm-Zone-Gothic-No-Lower-Ornament-R6.png": "e17e464e75e6cd85dc50040044ba10bebf0f4114a70dfba8b782769f5f865333",
+    "previews/pd2rX-Tab-Frame-Options-R4.png": "d01997f8184c2a730affa1f47b11f1656866e817a62024a941796e78f1170dc2",
+    "donors/materials/normalized-charcoal-stone.png": "b6a9e4ea8eab100d97303c456114db45bec44d89577be55638fbacdececf9dc9",
+    "audit/donors/quest/source/compendium-narrative-frame-donor.png": "7a11aee9e9e045fb871f533d5dfdbe13174d3077031725425abb44cdf5cd0ba0",
+    "audit/donors/quest/source/compendium-fine-divider-donor.png": "448c569d90a14f4547d1dce04f996c13f7bb52d804fce5dd409e6554d114ef70",
+    "audit/donors/warlock-chaos/donors/warlock-chaos-underlay-original.png": "e4df554c72ce4b891e94afb4f10a3473065ac911e0f9889a9ba7ad2700e23f6e",
+    "audit/donors/warlock-chaos/donors/warlock-chaos-underlay-normalized.png": "aa9061f3587dc07bba36308798e52c137d7141fab52c15b378064fafce010cad",
+    "audit/donors/warlock-chaos/donors/warlock-chaos-engraving-mask.png": "14ad86194e1b5afe150cffa2ec600eb78a82329d63e2c37c1d52ae3bb11f6187"
+  },
+  "runtime_tested": false
+}

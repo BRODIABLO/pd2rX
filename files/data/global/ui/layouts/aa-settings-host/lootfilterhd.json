@@ -50,7 +50,7 @@
                             "type": "ButtonWidget", "name": "CloseButton",
                             "fields": {
                                 "rect": { "x": 1868, "y": 8 },
-                                "filename": "PANEL\\closebtn_4x",
+                                "filename": "panel/pd2rx/lightning/settings/close",
                                 "hoveredFrame": 3,
                                 "onClickMessage": "PanelManager:TogglePanel:aa-settings-host/LootFilter",
                                 "tooltipString": "@strClose",
@@ -66,7 +66,7 @@
             "type": "ImageWidget", "name": "LootFilterBackground",
             "fields": {
                 "rect": {"x": -30, "y": -10},
-                "filename": "Controller/Panel/Options/Panel_Options_BG"
+                "filename": "panel/pd2rx/lightning/settings/innerclear"
             },
             "children": [
                 {
@@ -161,7 +161,7 @@
                                     "name": "loot-filter/loot-filter_minimap_icons:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -182,7 +182,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }
@@ -320,7 +320,7 @@
                                     "name": "loot-filter/loot-filter_drop_sounds:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -341,7 +341,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }
@@ -373,7 +373,7 @@
                                     "name": "loot-filter/loot-filter_drop_sound_3d_attenuation:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -394,7 +394,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }
@@ -426,7 +426,7 @@
                                     "name": "loot-filter/loot-filter_auto_show_items_on_join:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -447,7 +447,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }
@@ -479,7 +479,7 @@
                                     "name": "loot-filter/loot-filter_alt_pickup_override:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -500,7 +500,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }
@@ -532,7 +532,7 @@
                                     "name": "loot-filter/loot-filter_auto_reload:off",
                                     "fields": {
                                         "rect": "$OptionsToggleRect",
-                                        "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
                                         "normalFrame": 0,
                                         "pressedFrame": 1,
                                         "hoveredFrame": 3,
@@ -553,7 +553,7 @@
                                                     "x": 0,
                                                     "y": 0
                                                 },
-                                                "filename": "Lobby\\CreateGame\\CreateGame_AdvancedCheckbox",
+                                                "filename": "panel/pd2rx/lightning/settings/check",
                                                 "frame": 4,
                                                 "visible": false
                                             }

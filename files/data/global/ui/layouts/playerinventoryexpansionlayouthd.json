@@ -85,30 +85,30 @@
         {
             "type": "ImageWidget", "name": "background_right_arm_selected",
             "fields": {
-                "rect": { "x": 99, "y": 179 },
-                "filename": "PANEL\\Inventory\\Tab",
+                "rect": { "x": 108, "y": 176 },
+                "filename": "panel/pd2rx/lightning/inventory_swap",
             },
         },
         {
             "type": "ImageWidget", "name": "background_left_arm_selected",
             "fields": {
-                "rect": { "x": 850, "y": 179 },
-                "filename": "PANEL\\Inventory\\Tab",
+                "rect": { "x": 860, "y": 176 },
+                "filename": "panel/pd2rx/lightning/inventory_swap",
             },
         },
         {
             "type": "ImageWidget", "name": "background_right_arm",
             "fields": {
-                "rect": { "x": 99, "y": 179 },
-                "filename": "PANEL\\Inventory\\Tab",
+                "rect": { "x": 108, "y": 176 },
+                "filename": "panel/pd2rx/lightning/inventory_swap",
                 "frame": 1,
             },
         },
         {
             "type": "ImageWidget", "name": "background_left_arm",
             "fields": {
-                "rect": { "x": 850, "y": 179 },
-                "filename": "PANEL\\Inventory\\Tab",
+                "rect": { "x": 860, "y": 176 },
+                "filename": "panel/pd2rx/lightning/inventory_swap",
                 "frame": 1,
             },
         },
@@ -134,7 +134,7 @@
         {
             "type": "TextBoxWidget", "name": "text_i_left",
             "fields": {
-                "rect": { "x": 99, "y": 180, "width": 107, "height": 48 },
+                "rect": { "x": 108, "y": 176, "width": 98, "height": 48 },
                 "text": "I",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -142,7 +142,7 @@
         {
             "type": "TextBoxWidget", "name": "text_ii_left",
             "fields": {
-                "rect": { "x": 205, "y": 180, "width": 107, "height": 48 },
+                "rect": { "x": 206, "y": 176, "width": 98, "height": 48 },
                 "text": "II",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -150,7 +150,7 @@
         {
             "type": "TextBoxWidget", "name": "text_i_right",
             "fields": {
-                "rect": { "x": 850, "y": 180, "width": 107, "height": 48 },
+                "rect": { "x": 860, "y": 176, "width": 98, "height": 48 },
                 "text": "I",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -158,7 +158,7 @@
         {
             "type": "TextBoxWidget", "name": "text_ii_right",
             "fields": {
-                "rect": { "x": 956, "y": 180, "width": 107, "height": 48 },
+                "rect": { "x": 958, "y": 176, "width": 98, "height": 48 },
                 "text": "II",
                 "style": "$StyleWeaponSwapTabs",
             },
@@ -166,13 +166,13 @@
         {
             "type": "FocusableWidget", "name": "weaponswap_right_arm",
             "fields": {
-                "rect": { "x": 99, "y": 179, "width": 215, "height": 48 },
+                "rect": { "x": 108, "y": 176, "width": 196, "height": 56 },
             },
         },
         {
             "type": "FocusableWidget", "name": "weaponswap_left_arm",
             "fields": {
-                "rect": { "x": 850, "y": 179, "width": 215, "height": 48 },
+                "rect": { "x": 860, "y": 176, "width": 196, "height": 56 },
             },
         },
         // PD2R Cosmetics tab prototype: list the base layout's widgets, or this layout leaves them out

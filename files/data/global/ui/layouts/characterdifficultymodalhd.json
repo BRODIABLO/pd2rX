@@ -22,7 +22,7 @@
       },
       "children": [
         {
-          "type": "RectangleWidget",
+          "type": "ImageWidget",
           "name": "DifficultyTitleBackdrop",
           "fields": {
             "rect": {
@@ -31,84 +31,7 @@
               "width": 544,
               "height": 78
             },
-            "color": [
-              0.035,
-              0.024,
-              0.024,
-              0.94
-            ]
-          }
-        },
-        {
-          "type": "RectangleWidget",
-          "name": "DifficultyTitleTop",
-          "fields": {
-            "rect": {
-              "x": 0,
-              "y": -78,
-              "width": 544,
-              "height": 5
-            },
-            "color": [
-              0.235,
-              0.065,
-              0.039,
-              1
-            ]
-          }
-        },
-        {
-          "type": "RectangleWidget",
-          "name": "DifficultyTitleBottom",
-          "fields": {
-            "rect": {
-              "x": 0,
-              "y": -5,
-              "width": 544,
-              "height": 5
-            },
-            "color": [
-              0.235,
-              0.065,
-              0.039,
-              1
-            ]
-          }
-        },
-        {
-          "type": "RectangleWidget",
-          "name": "DifficultyTitleLeft",
-          "fields": {
-            "rect": {
-              "x": 0,
-              "y": -73,
-              "width": 5,
-              "height": 68
-            },
-            "color": [
-              0.235,
-              0.065,
-              0.039,
-              1
-            ]
-          }
-        },
-        {
-          "type": "RectangleWidget",
-          "name": "DifficultyTitleRight",
-          "fields": {
-            "rect": {
-              "x": 539,
-              "y": -73,
-              "width": 5,
-              "height": 68
-            },
-            "color": [
-              0.235,
-              0.065,
-              0.039,
-              1
-            ]
+            "filename": "ProjectMenu/DifficultyHeading"
           }
         },
         {

@@ -1,0 +1,12 @@
+{
+  "files/data/global/ui/layouts/controller/vendorpanellayouthd.json": "0d66c286fda7bf195fb61c1f7c3e09fec9b0078688725ff8c2ef98f85b161f4f",
+  "files/data/global/ui/layouts/vendorpanellayouthd.json": "9baee5e87163f6ba707d798284fe96db2d0f5fced38a5fea3da10cac40468247",
+  "files/data/hd/global/ui/pd2rx_vendor_c/footer.lowend.sprite": "46f87ed8cb90ad458b2c4fa4e9213d59e2106e45df05efc73484bef9af1b9e62",
+  "files/data/hd/global/ui/pd2rx_vendor_c/footer.sprite": "f04d1cd2a389c1e69093cb5e1eeb48a9de97f6650c5fb3fc0eba58c19b9622a3",
+  "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.lowend.sprite": "586796c095794ed78b5bbc2238b035757cc176bf18c0a1f72584153dfa958515",
+  "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.sprite": "18c719b176173610eb12877dc9c72bd0ed54266d8c3c83033222eb4b2ac8cc0c",
+  "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.lowend.sprite": "b74ee313981318da8704d72eb13deae368a6680dd20e96406ba2813d9cfce1ae",
+  "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.sprite": "8de3dfe64d94c025caff0c0d22c71dee5c04225de677588625e018dc62d1a2e4",
+  "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.lowend.sprite": "643a02c425c5a06fa39b5f228b924bca6fd196452ba246ec32a6bbd3842d8071",
+  "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.sprite": "6b0fb6e9e22a64b293579a3f9cca54fb95c665c56cc09e0fef4bd50a49c6b769"
+}

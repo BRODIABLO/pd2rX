@@ -21,7 +21,7 @@ verify = "Select two characters in turn and check the marker follows the highlig
 id = "menu-global-ui-layouts-confirmationmodalhd-json"
 kind = "file"
 file = "files/data/global/ui/layouts/confirmationmodalhd.json"
-contains = ["ProjectMenu/ConfirmBG_Yes"]
+contains = ["ProjectMenu/ConfirmBG_R", "panel/pd2rx/lightning/settings/modalbutton", "ModalMessage:Confirm", "ModalMessage:Dismiss"]
 why = "Keep the Project Diablo 2 front end and its native menu behavior."
 verify = "Request exit and cancel it, then check both choices on shared confirmation dialogs."
 

@@ -1,0 +1,4724 @@
+{
+  "package_sha256": "9eb8316a8551206264fc81669499c9b813b978c6933eda2a1f218a5248b21bd0",
+  "style": "engraved-bronze-exterior",
+  "kit": {
+    "bronze/ProjectMenu/ConfirmBG_R.png": "46f02c5170decabd12da2c47d7286ec14959862e1a4ef867bbe88d8c11bb51a4",
+    "bronze/ProjectMenu/ConfirmBG_R.lowend.png": "a23e3945fb580d5c5b20e018edaf1e5c5ead4567f24a4bc1fda61243dbfd42f5",
+    "bronze/ProjectMenu/FrontEnd_DifficultyModal.png": "af3bc51d6ff82b4778ad86ecf17238874817620a75aa1c38da67b2e89e9f3ebf",
+    "bronze/ProjectMenu/FrontEnd_DifficultyModal.lowend.png": "d6e95a07961dcc337f268de041006d9aaf90f36af5797bb8a3f2def0915b422e",
+    "bronze/ProjectMenu/MainMenuL_R.png": "14404c68c59ea0dcc8e6113ae2b3483ceb260a73149d8410197bfd17533884d0",
+    "bronze/ProjectMenu/MainMenuL_R.lowend.png": "12b19fed12202cf1a54de310803772096da1794bedbe299850250205cf4e6df8",
+    "bronze/ProjectMenu/MainMenuR_R.png": "169566e2ffeb7421225447e8b718a50f31adec5fef17877782ca2436e49cc22e",
+    "bronze/ProjectMenu/MainMenuR_R.lowend.png": "41dd0c9ac6ddc7d6455b928ae0df578c4781d2fd9da8d4f9f241f53ba169fd57",
+    "bronze/compendium/grail_field.png": "149ff5431d8f4e95e99dfe9a876baba3542e92cefe2bb35c6e360a2e5cd71b1f",
+    "bronze/compendium/grail_field.lowend.png": "2411da82160d40325f4502f11a377c93e3815465fc4ba57006975695f041b2f1",
+    "bronze/controller/panel/horadriccube/v2/horadriccubebg.png": "217dc04bb28b7e2180cd5d9c29aedd8f37526bfca5a2b8529f3730106409e415",
+    "bronze/controller/panel/horadriccube/v2/horadriccubebg.lowend.png": "269f20ecd61b7191636b327dccabf3fc75bc4342dbc3da3958758b4579b338bb",
+    "bronze/controller/panel/spells/v2/centerpanelbg_skilltrees.png": "fc56343f62a843f3cce115e8090426358a5082c2419352568b42e294e0ea5c21",
+    "bronze/controller/panel/spells/v2/centerpanelbg_skilltrees.lowend.png": "58e2ea042f52ca57f0869a8639752f8006e248c98389f8e5eb8d41cbfaef5cfc",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_gems_console.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_gems_console.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_runes_console.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/controller/panel/stash/v2/additionalstash/advancedstash_runes_console.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/controller/panel/stash/v2/classic_stashpanelbg.png": "01745572c6a15d0ab36696049218d198aa5ace3ce296bd090fbe600be67f279b",
+    "bronze/controller/panel/stash/v2/classic_stashpanelbg.lowend.png": "a30debe545a9b2886e8d885d7b6ce08fddbe09b7d7106a215fd0e18805c87132",
+    "bronze/controller/panel/stash/v2/stashpanelbg.png": "7e5141cb7273e6c055f06b1295322c75dd479208f24ede6ce327b200464f79ef",
+    "bronze/controller/panel/stash/v2/stashpanelbg.lowend.png": "ad794946d548ce2bf02ca37e1a204a91e1f5c56e144fcafd2d364eb44bdc2361",
+    "bronze/controller/panel/stash/v2/stashpanelbgpersonal.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/controller/panel/stash/v2/stashpanelbgpersonal.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/controller/panel/stash/v2/stashpanelbgshared.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/controller/panel/stash/v2/stashpanelbgshared.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/controller/panel/vendor/v2/vendorforge_bg.png": "1704452d187dbdba26a6e9881116a21fa249e87d0bfe2a0908be189f96fa2070",
+    "bronze/controller/panel/vendor/v2/vendorforge_bg.lowend.png": "8e59ebdaf7a83cda14e29fa1f4f32b751281066a3f2b14489aa9e2f694b42c02",
+    "bronze/controller/panel/vendor/v2/vendorshop_bg.png": "1704452d187dbdba26a6e9881116a21fa249e87d0bfe2a0908be189f96fa2070",
+    "bronze/controller/panel/vendor/v2/vendorshop_bg.lowend.png": "8e59ebdaf7a83cda14e29fa1f4f32b751281066a3f2b14489aa9e2f694b42c02",
+    "bronze/controller/panel/waypoints/v2/waypointsbg.png": "05be35d2bdf0e105018544b18f1ded0ba745be19815fa6fe1e78cc8cb55a04b0",
+    "bronze/controller/panel/waypoints/v2/waypointsbg.lowend.png": "934f4556327f590c42e2c966c4c359fced0ff2e3ee17605938418b600202364b",
+    "bronze/d2rloader/controller/pauseoptionsbg.png": "e7b95e0617c8b647751d1b29eff88b0143e6da641a8f7237e5334c9533ae440b",
+    "bronze/d2rloader/controller/pauseoptionsbg.lowend.png": "7e400db9a6f3778d18973fb2997106fddcc78ed869a7a4d742bf07a29bdc2f65",
+    "bronze/frontend/hd/final/cinematics/cinematicsbg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/frontend/hd/final/cinematics/cinematicsbg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/frontend/hd/final/frontend_rightpanel.png": "e0ad2571b63563f55a10d61d6e78f4488de8d776da5e1994555e0768e1caae60",
+    "bronze/frontend/hd/final/frontend_rightpanel.lowend.png": "632feba327c6c0be50100c89ee3d356a01a931fa7ec58c29a5bdccbf3bd90bae",
+    "bronze/panel/chronicle/chronicle_rewardsmenu_bg.png": "089de0db6570ab8e4d999cc5bac4064637519524264d4683ec523c6e4f2524b0",
+    "bronze/panel/chronicle/chronicle_rewardsmenu_bg.lowend.png": "618034000d4bfb2e4bbea7c273d5a6970d12fd78330d34b0c956a382fa73c16b",
+    "bronze/panel/horadric_cube/horadriccube_bg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/horadric_cube/horadriccube_bg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/modals/modal_no_title_bg.png": "2eeaa96d1843b947d17e23cb5ab10496c751e36535c8347c12c13835b63b2c87",
+    "bronze/panel/modals/modal_no_title_bg.lowend.png": "919b38203c6f2ef9a003c2821c019028f6b11595c3dccc858d9afeb3ba6c617e",
+    "bronze/panel/options/frontendoptionsbg.png": "698ad989ac8981e970c8a8492a58e8ad9065dc6d386881af7aae2f6d08781ec6",
+    "bronze/panel/options/frontendoptionsbg.lowend.png": "95d9e5ac9cb5fe699cd12c144a3cfdfa60ede3b15e1cb9c4ae8292883ae414a9",
+    "bronze/panel/pd2r/inventory_background.png": "69166ed07937de00724c4fbaf0063f5f6a8b97485ccddf02495878b7e6b9b0fe",
+    "bronze/panel/pd2r/inventory_background.lowend.png": "106df36380fa64de8c796cb7f398599677d2e4978a41ff24171da4af607f0d6e",
+    "bronze/panel/pd2r/inventory_classic_background.png": "69166ed07937de00724c4fbaf0063f5f6a8b97485ccddf02495878b7e6b9b0fe",
+    "bronze/panel/pd2r/inventory_classic_background.lowend.png": "106df36380fa64de8c796cb7f398599677d2e4978a41ff24171da4af607f0d6e",
+    "bronze/panel/pd2r/stash_bossing_background.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/pd2r/stash_bossing_background.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/pd2r/stash_bossing_pad_background.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/panel/pd2r/stash_bossing_pad_background.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/panel/pd2r/stash_maps_background.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/pd2r/stash_maps_background.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/pd2r/stash_maps_pad_background.png": "b6f27ba3089db9f302a2baa71fe4b0a3c8671657dd2ffe522f6d699e68ac8676",
+    "bronze/panel/pd2r/stash_maps_pad_background.lowend.png": "d2532a3f40bb7a1a953e3bdcf1f659b3bf0207812aad0bb2ea556b8d34c42a7f",
+    "bronze/panel/pd2rx/collection/backing.png": "218527e89b8b26763a8b4ad75c7cf54eb2af3773977ff7ca9387a110de61ff01",
+    "bronze/panel/pd2rx/collection/backing.lowend.png": "8f9b68ea885f8254a5bbaee9c05609b0b58b53eb725b1443b43cc7cc0a30feb9",
+    "bronze/panel/pd2rx/collection/unified/backing.png": "218527e89b8b26763a8b4ad75c7cf54eb2af3773977ff7ca9387a110de61ff01",
+    "bronze/panel/pd2rx/collection/unified/backing.lowend.png": "8f9b68ea885f8254a5bbaee9c05609b0b58b53eb725b1443b43cc7cc0a30feb9",
+    "bronze/panel/pd2rx/collection/unified/catalogue_field.png": "a8ff3f1adbfc6910d8e6bea7a49763a6935ee4b9e861841d6481a1e4cc18870c",
+    "bronze/panel/pd2rx/collection/unified/catalogue_field.lowend.png": "9ff122888f6d35e3416af567f1b19035e53f55891ffa218c023007736b898e6d",
+    "bronze/panel/pd2rx/collection/unified/footer-backing.png": "880e591b21417c5f5669266b17cda5277fb0650fad199146127f7ba1a5f6159b",
+    "bronze/panel/pd2rx/collection/unified/footer-backing.lowend.png": "7bb7a3fb5876883f2b43710d439349c54f80a46850a4eeecf1ceaa641e339318",
+    "bronze/panel/pd2rx/collection/unified/footer-storage.png": "880e591b21417c5f5669266b17cda5277fb0650fad199146127f7ba1a5f6159b",
+    "bronze/panel/pd2rx/collection/unified/footer-storage.lowend.png": "7bb7a3fb5876883f2b43710d439349c54f80a46850a4eeecf1ceaa641e339318",
+    "bronze/panel/pd2rx/collection/unified/maps.png": "218527e89b8b26763a8b4ad75c7cf54eb2af3773977ff7ca9387a110de61ff01",
+    "bronze/panel/pd2rx/collection/unified/maps.lowend.png": "8f9b68ea885f8254a5bbaee9c05609b0b58b53eb725b1443b43cc7cc0a30feb9",
+    "bronze/panel/pd2rx/collection/unified/personal-shared.png": "218527e89b8b26763a8b4ad75c7cf54eb2af3773977ff7ca9387a110de61ff01",
+    "bronze/panel/pd2rx/collection/unified/personal-shared.lowend.png": "8f9b68ea885f8254a5bbaee9c05609b0b58b53eb725b1443b43cc7cc0a30feb9",
+    "bronze/panel/pd2rx/collection/unified/storage.png": "218527e89b8b26763a8b4ad75c7cf54eb2af3773977ff7ca9387a110de61ff01",
+    "bronze/panel/pd2rx/collection/unified/storage.lowend.png": "8f9b68ea885f8254a5bbaee9c05609b0b58b53eb725b1443b43cc7cc0a30feb9",
+    "bronze/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.png": "bf2177f30145cdac72c3b1321e68db8696a06ac7aa5ddc67aaa5268a16fc0136",
+    "bronze/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.lowend.png": "f829f96984c3abaf19f82c259f9a657f584d121129cfa766687a7c5769f3cc78",
+    "bronze/panel/pd2rx/lightning/character_sheet_character_background.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/pd2rx/lightning/character_sheet_character_background.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/pd2rx/lightning/inventory_shell.png": "831ce018689839b5ef634b9e31fd655751503b54d798bef537714d03d6cf518f",
+    "bronze/panel/pd2rx/lightning/inventory_shell.lowend.png": "954c3497e14e6aa4ce4489289ceee64199124f21e093f2243074dc33c94ae2af",
+    "bronze/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.png": "5411be61822fa9c38995e86f1b174b80e62317d1666e2f6adf4c07b3eb243fc2",
+    "bronze/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.lowend.png": "4783b8426616df7567e95b197eacbc422a3a2393cdd195ba600c07b14d4b6d3f",
+    "bronze/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.png": "7da7a813532531c91409e26c0f8da39a8ab616fc5afec91012a291305a2c84cc",
+    "bronze/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.lowend.png": "58e6184de8dd177c17153ac3c978c977c62a312cc83d5146f3ade5131aea053a",
+    "bronze/panel/pd2rx/lightning/quest_red.png": "337b8bcfe669a3782c8d3676b1a61aea1e75c2957eb82714e2893325becb56ca",
+    "bronze/panel/pd2rx/lightning/quest_red.lowend.png": "9ae0c154c647dab7536e4675c3b8bcfe883c9581a5dbd47f3f407f2ae46fb81d",
+    "bronze/panel/pd2rx/lightning/settings/padbackground.png": "698ad989ac8981e970c8a8492a58e8ad9065dc6d386881af7aae2f6d08781ec6",
+    "bronze/panel/pd2rx/lightning/settings/padbackground.lowend.png": "95d9e5ac9cb5fe699cd12c144a3cfdfa60ede3b15e1cb9c4ae8292883ae414a9",
+    "bronze/panel/pd2rx/lightning/skill_frame.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/pd2rx/lightning/skill_frame.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_consumables.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_consumables.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_gems.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_gems.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_runes.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/additionalstash/panel_additionalstash_runes.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/classic_stash_panel.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/classic_stash_panel.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/stashpanel_bg_personal.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/stashpanel_bg_personal.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/stash/stashpanel_bg_shared.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/stash/stashpanel_bg_shared.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/tcp_ip/tcp_ip_panelbg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/tcp_ip/tcp_ip_panelbg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/trade/multiplayertrade_bg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/trade/multiplayertrade_bg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/vendors/vendorforge_bg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/vendors/vendorforge_bg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/vendors/vendorshop_bg.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/vendors/vendorshop_bg.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/panel/waypoints/waypoints_base.png": "22fb57aa03095029d6c5bbfa5c6997c346bab0557e6526ed697514a6fabbc75c",
+    "bronze/panel/waypoints/waypoints_base.lowend.png": "597992cfb566f7c083cd283a14211ff99198226ddcaec67911215e688a4cb31c",
+    "bronze/pd2rx_hire_c/controller_background.png": "25804183e33fb1609cac0940aa5d469ba26bf190e8ac545e2b670fcc0d7e0ef6",
+    "bronze/pd2rx_hire_c/controller_background.lowend.png": "20740839a4fb6868dbc679081aa0087216d4bbf88b8b3bd64ff09e524ce5d83c",
+    "bronze/pd2rx_hire_c/desktop_background.png": "85923cd8c02ce7834505b0514b6687d6456fbeca8e78837b4d0bf5aee9085f21",
+    "bronze/pd2rx_hire_c/desktop_background.lowend.png": "e46e97d848476713b19309e012e0c90dfdf80e3cf7ce8a19b6309fdbb7b44e27",
+    "bronze/pd2rx_mercenary_c/equipment_controller.png": "4a55d500b60de0b702e41bf096cd20432344e0da7183057deb60ccb8d1e3ace5",
+    "bronze/pd2rx_mercenary_c/equipment_controller.lowend.png": "8f2e7ec9f0e4655dcfb31fb6eefe37f80056ad3332256a307bcac6ae99daa07d",
+    "bronze/pd2rx_mercenary_c/equipment_desktop.png": "099a5e52fe270e066ddb3972b1cb9878a9efc4a4fe4e8a6335cbbcc24e2be1f9",
+    "bronze/pd2rx_mercenary_c/equipment_desktop.lowend.png": "f77f6cad9be8fdf84e5fd4460eaf29fa22c2136cdccbf6d74f5897eb4b97f527",
+    "bronze/ProjectMenu/DifficultyHeading.png": "f8212ca7b68d6e6b40fd9f80dd626a958cee324ca78a25d8b7fa383a539693a5",
+    "bronze/ProjectMenu/DifficultyHeading.lowend.png": "37a16496485bf7fd96809c00c96a263ab576b0dac421d53d4cdc3beb07404412",
+    "bronze/compendium/grail_header.png": "b6c6d81ee0911482bf925070181a57ebfd4ce9ba54f25617971c3d4d64eb6053",
+    "bronze/compendium/grail_header.lowend.png": "9fa1291edaed0992df10c0b4649c9e67b3ec73d2d3632d80f540189c78c704a7"
+  },
+  "stone_sha256": "79dc1682a0eb8fcb7c4f06446b693f2b6ba28c680ca6e67b69ef7d29edc8c76c",
+  "panels": {
+    "ProjectMenu/ConfirmBG_R.sprite": {
+      "before": "10ce21c0a783ea17bd73ee90952f58b711fd9346ceea9ebbfcbb94a5f90dc8ce",
+      "rect": [
+        0,
+        0,
+        1245,
+        490
+      ],
+      "parent": [
+        1245,
+        490
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "8672ce1a96a465ab11c215ac37f31180df0a571e377f3f8839c664c564f71181",
+      "changed": 54489,
+      "overlay": "bronze/ProjectMenu/ConfirmBG_R.png",
+      "band": 16
+    },
+    "ProjectMenu/ConfirmBG_R.lowend.sprite": {
+      "before": "4a5d19cb09361d244b24795f8c0032ef82ed81fd0610978a38985d002467f7bc",
+      "rect": [
+        0,
+        0,
+        622,
+        245
+      ],
+      "parent": [
+        622,
+        245
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "f4fefa8ba71b840ab7e0054ae3ee558b99b4a3abd2b569502d2172026e4da3f8",
+      "changed": 13611,
+      "overlay": "bronze/ProjectMenu/ConfirmBG_R.lowend.png",
+      "band": 8
+    },
+    "ProjectMenu/FrontEnd_DifficultyModal.sprite": {
+      "before": "cc655fe1882ac028e91fe545f5c2c2caf09aea7a6d94acd8a380df9c8344c8ca",
+      "rect": [
+        0,
+        0,
+        544,
+        457
+      ],
+      "parent": [
+        544,
+        535
+      ],
+      "origin": [
+        0,
+        78
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "498aa6a15ab89e2c04e08807961dc56026ed0befc9d845e1f739fb1b36af705e",
+      "changed": 22814,
+      "overlay": "bronze/ProjectMenu/FrontEnd_DifficultyModal.png",
+      "band": 16
+    },
+    "ProjectMenu/FrontEnd_DifficultyModal.lowend.sprite": {
+      "before": "fc4b00203f4ba83883eee3875dfb104be75576051060b5322566901b1a9b31db",
+      "rect": [
+        0,
+        0,
+        272,
+        228
+      ],
+      "parent": [
+        272,
+        267
+      ],
+      "origin": [
+        0,
+        39
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "5ffbc2d159f02e6999895acca2a7727f61cacf22f2390233b39e08e793a3b77c",
+      "changed": 5695,
+      "overlay": "bronze/ProjectMenu/FrontEnd_DifficultyModal.lowend.png",
+      "band": 8
+    },
+    "ProjectMenu/MainMenuL_R.sprite": {
+      "before": "e91cd9b5b130927e61c9a6771afef4fe5a9fa30b69368898cccae8653569e535",
+      "rect": [
+        0,
+        0,
+        650,
+        709
+      ],
+      "parent": [
+        650,
+        709
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "02f647d075db01926ecae201371bee228b9cfd355fe99a0d722c82345df417bb",
+      "changed": 42459,
+      "overlay": "bronze/ProjectMenu/MainMenuL_R.png",
+      "band": 16
+    },
+    "ProjectMenu/MainMenuL_R.lowend.sprite": {
+      "before": "c435927ae17cf3a0fa2833125aa91e13e3b0e19c365d5ea3bf292a952e033830",
+      "rect": [
+        0,
+        0,
+        325,
+        355
+      ],
+      "parent": [
+        325,
+        355
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "720765fc6905a9187d69bd4882563914bdd52872a5c4cc6c90127597e8a206d5",
+      "changed": 10622,
+      "overlay": "bronze/ProjectMenu/MainMenuL_R.lowend.png",
+      "band": 8
+    },
+    "ProjectMenu/MainMenuR_R.sprite": {
+      "before": "bfe1aad7369af5b2d95398ab5e37f082e18ea85d16e281c245a694e86b3a381f",
+      "rect": [
+        0,
+        0,
+        650,
+        2160
+      ],
+      "parent": [
+        650,
+        2160
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "d9e8468f50f3870e9898c494a9d600665c8840b92ed4b17727bdf7019bb5a29b",
+      "changed": 88881,
+      "overlay": "bronze/ProjectMenu/MainMenuR_R.png",
+      "band": 16
+    },
+    "ProjectMenu/MainMenuR_R.lowend.sprite": {
+      "before": "2010899b431c938a04a0576a3932d037d9e6250bc2116836481d46a1734193ce",
+      "rect": [
+        0,
+        0,
+        325,
+        1080
+      ],
+      "parent": [
+        325,
+        1080
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "397fb24ecb36f61d540647133ca57ac44417c25339ca8f38549f5fb132a23d20",
+      "changed": 22220,
+      "overlay": "bronze/ProjectMenu/MainMenuR_R.lowend.png",
+      "band": 8
+    },
+    "compendium/grail_field.sprite": {
+      "before": "07338c472b2e3139f42557f1fcfc1f4629e19b9457a99fdd7f8c579e9ac14d06",
+      "rect": [
+        0,
+        0,
+        1752,
+        1250
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        178
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "c0656dacd632828c426ce0bc923b27a5236f30508e594a0b5f90edd7f802de82",
+      "changed": 67511,
+      "overlay": "bronze/compendium/grail_field.png",
+      "band": 16
+    },
+    "compendium/grail_field.lowend.sprite": {
+      "before": "4c81b3dd45e4a4a3434cad72381b64e8a7922e26a39f26fb84f4333eaa4fba51",
+      "rect": [
+        0,
+        0,
+        876,
+        625
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        89
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "a9b6c841a840fccbf42ec5a57bd66dfc27c64a36e036102a424715522cce7601",
+      "changed": 16876,
+      "overlay": "bronze/compendium/grail_field.lowend.png",
+      "band": 8
+    },
+    "controller/panel/horadriccube/v2/horadriccubebg.sprite": {
+      "before": "a490a80fe9ba1ed330f5e58e725b534d8204c0153788baf26f187039ca85ff85",
+      "rect": [
+        0,
+        0,
+        1302,
+        1414
+      ],
+      "parent": [
+        1302,
+        1414
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "324a40e8102acc10914551f1efaccd08fab3683a69ed2ee92526990bdc58c9ec",
+      "changed": 85879,
+      "overlay": "bronze/controller/panel/horadriccube/v2/horadriccubebg.png",
+      "band": 16
+    },
+    "controller/panel/horadriccube/v2/horadriccubebg.lowend.sprite": {
+      "before": "bb39bb6551490913be178e7df7f37149edb28e05e511ab696df49d3d03d8c5c6",
+      "rect": [
+        0,
+        0,
+        651,
+        707
+      ],
+      "parent": [
+        651,
+        707
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "1a3502fec27c9532a75037f8f77a89998b07b17378b08ad4af15d3bb77a46b66",
+      "changed": 21468,
+      "overlay": "bronze/controller/panel/horadriccube/v2/horadriccubebg.lowend.png",
+      "band": 8
+    },
+    "controller/panel/spells/v2/centerpanelbg_skilltrees.sprite": {
+      "before": "2dd9a130e2ef528989b806df8ea7327a2c3b008d708b28b12fe1f9306f2c2282",
+      "rect": [
+        0,
+        0,
+        1793,
+        1416
+      ],
+      "parent": [
+        1793,
+        1416
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "ac6fecb7c64f4dc23074a5d759c8760aef1d65c14afa52c55483d905e5706c21",
+      "changed": 101647,
+      "overlay": "bronze/controller/panel/spells/v2/centerpanelbg_skilltrees.png",
+      "band": 16
+    },
+    "controller/panel/spells/v2/centerpanelbg_skilltrees.lowend.sprite": {
+      "before": "4b66e502c4854e52fc1730bdaf417ee1ac42cd831f9fed652f5d42605b7ef7b3",
+      "rect": [
+        0,
+        0,
+        896,
+        708
+      ],
+      "parent": [
+        896,
+        708
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "b16a878d04385dd11d4fb1865856de4b50a6467c6b9d34ed4fd4976c4ec7f2ff",
+      "changed": 25401,
+      "overlay": "bronze/controller/panel/spells/v2/centerpanelbg_skilltrees.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.sprite": {
+      "before": "9ecd5a8124446385101836f4a84970a0ff11ff7fcd68ae62cca1e681702160cb",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "b0ad6e652358508a04b8fcaa860a80b49b0e0d167311ed2b515a25538c5180cf",
+      "changed": 75035,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.lowend.sprite": {
+      "before": "7a67ed60157f60a9f3e74bac6bf1742e19401622ccb5221ae697e38d431341f6",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "fea1a86bb081311e8ee8647dab53931242fc84ec428af2e45e9cc56119aebf0f",
+      "changed": 19398,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_consumables_console.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_gems_console.sprite": {
+      "before": "4615094104372712e8a7d9cc3a21a74422c51045265d4f4038cfc9873e5f1906",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "b073cd85e368f3b9242648830141d05174e0f218549d9ffc7c71d9e0b87274db",
+      "changed": 75035,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_gems_console.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_gems_console.lowend.sprite": {
+      "before": "79a38f67d54d1adee85321088b14151d71c9da3bd5e62570383355722a09cf28",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "0ceaa6ec3445f8c6010aeeabe4c90ee6e2d625571029746fec594ab08d76ad36",
+      "changed": 19398,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_gems_console.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_runes_console.sprite": {
+      "before": "bc75afc1d650b9ee09f46dadfe7691e21bbae4a3a1b28558cebf68f819b859eb",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "792cf5291a3a6648eabc22ac988d5d7899d15c6300a2abb70999e104f7317a32",
+      "changed": 75035,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_runes_console.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/additionalstash/advancedstash_runes_console.lowend.sprite": {
+      "before": "803b61a5ab25b658d15319a1a040ccaf1a838cda28116efbef0c942aca1fa230",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "8982c355c97646f62f5ddf4d12563d29f963355e858e442e125ea8ddd0731706",
+      "changed": 19398,
+      "overlay": "bronze/controller/panel/stash/v2/additionalstash/advancedstash_runes_console.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/classic_stashpanelbg.sprite": {
+      "before": "3830350c74fa29f80efb1f51bda9c583351dbebdd18be0d5164ff7366643d4f7",
+      "rect": [
+        0,
+        0,
+        1085,
+        1405
+      ],
+      "parent": [
+        1085,
+        1405
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "964291f2e9ef471743def83d7bbed2e37f389aa0be92c8cbf885a4b2773d46be",
+      "changed": 78648,
+      "overlay": "bronze/controller/panel/stash/v2/classic_stashpanelbg.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/classic_stashpanelbg.lowend.sprite": {
+      "before": "54839ced6f949fe66ebcbca017d7fc01395f3f0e13941fa09008b1d1e1cd1f29",
+      "rect": [
+        0,
+        0,
+        542,
+        702
+      ],
+      "parent": [
+        542,
+        702
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "07d7055230b868becea06b9cde2d28739d9019eeae12b66e3557632a449134a0",
+      "changed": 19647,
+      "overlay": "bronze/controller/panel/stash/v2/classic_stashpanelbg.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/stashpanelbg.sprite": {
+      "before": "bb12a7e0c9b7709634d81b786abbb25d25f3d64a41715882ab98246b29ebf0fd",
+      "rect": [
+        110,
+        0,
+        1189,
+        1314
+      ],
+      "parent": [
+        1079,
+        1314
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "8ec40ca74e5991a10581211388dc25193689e60cbb9f5037e82a9b64d362d699",
+      "changed": 75545,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbg.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/stashpanelbg.lowend.sprite": {
+      "before": "3a60fcf5e66aa115b6deafff0a0539e88e3ca97350ff811491d4abdff02df48c",
+      "rect": [
+        55,
+        0,
+        595,
+        657
+      ],
+      "parent": [
+        540,
+        657
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "4f37c255335d7e9181c46633db392ef36c439c3c4ff5f165d9f65852ac53988f",
+      "changed": 19534,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbg.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/stashpanelbgpersonal.sprite": {
+      "before": "35d3b5cb0550216c730471d2c1f06d616aa4edf8edd26ae227d700e8bcd80ea8",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "feda057d715433e76389e29ddd4ae4e14aa64b92b45463146b4692a77ddf32e2",
+      "changed": 75035,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbgpersonal.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/stashpanelbgpersonal.lowend.sprite": {
+      "before": "9407258ec277f62374382a9bb8d785cdd3532335ab60cf0240031a8d3843d55c",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "cca83413ae083ca89136e271fb6b007e1d8cc31e43e60536be29e36548a86da6",
+      "changed": 19398,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbgpersonal.lowend.png",
+      "band": 8
+    },
+    "controller/panel/stash/v2/stashpanelbgshared.sprite": {
+      "before": "70d63c66074a1644a75dd23759a0239f12a3a67327a8a39a40e412d05c6871d0",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "1bd489eaa131c10bc10c2b422f02a3132acc4aa5876d52f3d4a5a4dd881be618",
+      "changed": 75035,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbgshared.png",
+      "band": 16
+    },
+    "controller/panel/stash/v2/stashpanelbgshared.lowend.sprite": {
+      "before": "ce69201870c6ec61d19d28a92794a7b13cb981e39bea859e01250be1f7a47751",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "94051c6d0838ccc263c74b7c6ce5238876ac859af3551f4a6746c6921d720e43",
+      "changed": 19398,
+      "overlay": "bronze/controller/panel/stash/v2/stashpanelbgshared.lowend.png",
+      "band": 8
+    },
+    "controller/panel/vendor/v2/vendorforge_bg.sprite": {
+      "before": "5c1356898c6833f58864f3ed17f5877be59bd3f4679d86b01df016be2affd837",
+      "rect": [
+        0,
+        0,
+        1304,
+        1314
+      ],
+      "parent": [
+        1304,
+        1314
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "15dc5a256cdb28e49a8e9eddd152d8e91b99b15cc6b0cdb1abfeccbda8ee795b",
+      "changed": 82742,
+      "overlay": "bronze/controller/panel/vendor/v2/vendorforge_bg.png",
+      "band": 16
+    },
+    "controller/panel/vendor/v2/vendorforge_bg.lowend.sprite": {
+      "before": "4b0ea5e3448ccb06ac1160c1fd5b3a352d4af2bef38d32b8249aa33abed866ed",
+      "rect": [
+        0,
+        0,
+        652,
+        657
+      ],
+      "parent": [
+        652,
+        657
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "fdcf4996a7006285d8a586e0acf4048fff0d39f4b55b935b484290b58375232f",
+      "changed": 20686,
+      "overlay": "bronze/controller/panel/vendor/v2/vendorforge_bg.lowend.png",
+      "band": 8
+    },
+    "controller/panel/vendor/v2/vendorshop_bg.sprite": {
+      "before": "9892965c44ab59444c6cedfc3105128700c0199d36eff728ebe9a63ead538af1",
+      "rect": [
+        0,
+        0,
+        1304,
+        1314
+      ],
+      "parent": [
+        1304,
+        1314
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "1dab324dc91b1d54a19aed6915bf26f4c3d47c60d0d28c96a10796080f4fb27c",
+      "changed": 82742,
+      "overlay": "bronze/controller/panel/vendor/v2/vendorshop_bg.png",
+      "band": 16
+    },
+    "controller/panel/vendor/v2/vendorshop_bg.lowend.sprite": {
+      "before": "06747aace220413054438d49ae5c55ef73e7d251dc68fa61c2f5d0684660ae82",
+      "rect": [
+        0,
+        0,
+        652,
+        657
+      ],
+      "parent": [
+        652,
+        657
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "361184eb3f775dae25b62f0d4300716b32c38416735a26f156b631bd4a52533a",
+      "changed": 20686,
+      "overlay": "bronze/controller/panel/vendor/v2/vendorshop_bg.lowend.png",
+      "band": 8
+    },
+    "controller/panel/waypoints/v2/waypointsbg.sprite": {
+      "before": "8208ccdbebb913394d123c4415f1109a7ebe46a9b7f0df2b7b0e46ecc6ed05ba",
+      "rect": [
+        0,
+        0,
+        1779,
+        1409
+      ],
+      "parent": [
+        1779,
+        1409
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "bb78f35dcbc83e7471ff84af71cff047d4675c7c6dd1ec881723bb4f8d223b74",
+      "changed": 100982,
+      "overlay": "bronze/controller/panel/waypoints/v2/waypointsbg.png",
+      "band": 16
+    },
+    "controller/panel/waypoints/v2/waypointsbg.lowend.sprite": {
+      "before": "6b3b337ed4d3fa635fe351a3b2e2da2b5302eac1ea7166cb44de51bfed5fecf4",
+      "rect": [
+        0,
+        0,
+        889,
+        704
+      ],
+      "parent": [
+        889,
+        704
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "6520b69bbb77aebaad1198f4aeb7d1faa943bac29f33ea9d63b51b06538508d5",
+      "changed": 25226,
+      "overlay": "bronze/controller/panel/waypoints/v2/waypointsbg.lowend.png",
+      "band": 8
+    },
+    "d2rloader/controller/pauseoptionsbg.sprite": {
+      "before": "f8bc5a34d932670398abf389aeb5331303c72b124943346a1e70d9dc0bf02c2a",
+      "rect": [
+        0,
+        0,
+        1792,
+        1416
+      ],
+      "parent": [
+        1792,
+        1416
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "4694d6468018b10d1d3197e1af5b904aa578fe6a859db3bc9f108dd9d3c782c4",
+      "changed": 114170,
+      "overlay": "bronze/d2rloader/controller/pauseoptionsbg.png",
+      "band": 18
+    },
+    "d2rloader/controller/pauseoptionsbg.lowend.sprite": {
+      "before": "999173f104b8cf160ee5ed4232cbb22ee1f4dd89c6d2cef60d907ac65ceeeaae",
+      "rect": [
+        0,
+        0,
+        896,
+        708
+      ],
+      "parent": [
+        896,
+        708
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "848958d7082f85dc300c13fe7b954cbd0456710e60ffb8d410fd1be431d12435",
+      "changed": 28544,
+      "overlay": "bronze/d2rloader/controller/pauseoptionsbg.lowend.png",
+      "band": 9
+    },
+    "frontend/hd/final/cinematics/cinematicsbg.sprite": {
+      "before": "79dc1682a0eb8fcb7c4f06446b693f2b6ba28c680ca6e67b69ef7d29edc8c76c",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "fbdd11b09bab59e7b82c1a293ba524ed7fb0b48e96ec6ab6995c51ae93f70539",
+      "changed": 84372,
+      "overlay": "bronze/frontend/hd/final/cinematics/cinematicsbg.png",
+      "band": 16
+    },
+    "frontend/hd/final/cinematics/cinematicsbg.lowend.sprite": {
+      "before": "687640859d83a22c9da0876a90faffbd6feb41a3e8b2521f79bfef02fc718722",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "0bbac19aa5e71598327c5340baec3a719cef51ecadc9928b37aae77e2e56527b",
+      "changed": 21083,
+      "overlay": "bronze/frontend/hd/final/cinematics/cinematicsbg.lowend.png",
+      "band": 8
+    },
+    "frontend/hd/final/frontend_rightpanel.sprite": {
+      "before": "51ff61711c877238f33ad1ae59a73efcc9607094071971d3d9407e0fc096a295",
+      "rect": [
+        0,
+        0,
+        803,
+        2160
+      ],
+      "parent": [
+        803,
+        2160
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "0f3d4d624dcf951202dce06bb1bfea41c7d28f8846dfdfc0991552a3ba318dd6",
+      "changed": 93777,
+      "overlay": "bronze/frontend/hd/final/frontend_rightpanel.png",
+      "band": 16
+    },
+    "frontend/hd/final/frontend_rightpanel.lowend.sprite": {
+      "before": "ed01b3977a33e6ee48953b2ae8de57c3c0bf16f6d59cd7a08327787058ab211c",
+      "rect": [
+        0,
+        0,
+        401,
+        1080
+      ],
+      "parent": [
+        401,
+        1080
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "2199e01962a97fd913e0913bec1ca673a8aeb9300139a0a987860316ca235eed",
+      "changed": 23437,
+      "overlay": "bronze/frontend/hd/final/frontend_rightpanel.lowend.png",
+      "band": 8
+    },
+    "panel/chronicle/chronicle_rewardsmenu_bg.sprite": {
+      "before": "798f39f0d6761d47fa3294d35883645debbadadcfddb5aa34c0d7d999c2c95d8",
+      "rect": [
+        0,
+        0,
+        891,
+        1633
+      ],
+      "parent": [
+        891,
+        1633
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e2f6268bd7188604637fac683d424d28df5fe1987456fe970d69d3e817aeea49",
+      "changed": 79731,
+      "overlay": "bronze/panel/chronicle/chronicle_rewardsmenu_bg.png",
+      "band": 16
+    },
+    "panel/chronicle/chronicle_rewardsmenu_bg.lowend.sprite": {
+      "before": "b68cd657ce1c3250dd5bfd00887393823ed2588b9f231986558d4b0703a27e35",
+      "rect": [
+        0,
+        0,
+        445,
+        816
+      ],
+      "parent": [
+        445,
+        816
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "98f3bc85d7e7469b0763a3b136fca7c111d9fce170db0410e1a4376994caec51",
+      "changed": 19915,
+      "overlay": "bronze/panel/chronicle/chronicle_rewardsmenu_bg.lowend.png",
+      "band": 8
+    },
+    "panel/horadric_cube/horadriccube_bg.sprite": {
+      "before": "ee207a774016823856ba374264370b4fe3fc27db39e4a821b5a97c5569453378",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "5f0d15f32f858dc2d435593c3079299995b97fb145a8d82cf18f6c6760fb6e18",
+      "changed": 84372,
+      "overlay": "bronze/panel/horadric_cube/horadriccube_bg.png",
+      "band": 16
+    },
+    "panel/horadric_cube/horadriccube_bg.lowend.sprite": {
+      "before": "a58f90803a5ac771d69e1206d7c88b8a46e9a2250267a5dd3e964eb73b44a4d0",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "1d50622611934576be8f6113d5581e01ffbf78819f1b909412c8c03c486f4548",
+      "changed": 21083,
+      "overlay": "bronze/panel/horadric_cube/horadriccube_bg.lowend.png",
+      "band": 8
+    },
+    "panel/modals/modal_no_title_bg.sprite": {
+      "before": "d5873807bf9f40281b8d8221dae4afde673e42b3885adad745d5b65046c0d06a",
+      "rect": [
+        0,
+        0,
+        1245,
+        453
+      ],
+      "parent": [
+        1245,
+        453
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "d81ef42315e4a2e58664080b56da48faa45e907921a7cd50d77d4c87e67bb8e1",
+      "changed": 53304,
+      "overlay": "bronze/panel/modals/modal_no_title_bg.png",
+      "band": 16
+    },
+    "panel/modals/modal_no_title_bg.lowend.sprite": {
+      "before": "7d8f45758191d7d4136532517eb9e0cd3555a0acf02bdd8ac3b84a2e80df0c7c",
+      "rect": [
+        0,
+        0,
+        622,
+        226
+      ],
+      "parent": [
+        622,
+        226
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "58040b5d2ecd6a4c917b44eb80375b6ad8e0ff4cec599261b1ff65d5174ba54c",
+      "changed": 13311,
+      "overlay": "bronze/panel/modals/modal_no_title_bg.lowend.png",
+      "band": 8
+    },
+    "panel/options/frontendoptionsbg.sprite": {
+      "before": "11336e9d77e88e17738de4e2c720334eabbcf1ee27d39439fc00a96bfb82a24d",
+      "rect": [
+        0,
+        0,
+        1950,
+        1635
+      ],
+      "parent": [
+        1950,
+        1635
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "bf699285e1b3ea687e6f9a680ffb215a2a996528eded0564c9efea4044739d0a",
+      "changed": 113684,
+      "overlay": "bronze/panel/options/frontendoptionsbg.png",
+      "band": 16
+    },
+    "panel/options/frontendoptionsbg.lowend.sprite": {
+      "before": "8ac20f0f306edf9891713f27bfa4bcfda7f7da2d76b574d82f7861d7c0a41d27",
+      "rect": [
+        0,
+        0,
+        975,
+        817
+      ],
+      "parent": [
+        975,
+        817
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "0f0437c3b802cd70aaaddbff7a74d91d9fa03723e54261cfe3f5758cf0c289cf",
+      "changed": 28414,
+      "overlay": "bronze/panel/options/frontendoptionsbg.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/inventory_background.sprite": {
+      "before": "73541f414cc0b80e68f88986a7876031ab68364484f76e49a2cc66ccad4b2ff1",
+      "rect": [
+        0,
+        0,
+        1162,
+        1853
+      ],
+      "parent": [
+        1162,
+        1853
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "ad8b32264b7c5667c6cc908f49c310620daadc00995c3602595667135271deb1",
+      "changed": 95437,
+      "overlay": "bronze/panel/pd2r/inventory_background.png",
+      "band": 16
+    },
+    "panel/pd2r/inventory_background.lowend.sprite": {
+      "before": "b61add78c0f9d48f8756ee3b192fb2e4921e9a86e3a6afc32535f91a7b30fbd6",
+      "rect": [
+        0,
+        0,
+        581,
+        926
+      ],
+      "parent": [
+        581,
+        926
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "1be3e390c16e4e031ca8cdc1379207cf0ad36652e9719dd1455f2b6c907c804e",
+      "changed": 23854,
+      "overlay": "bronze/panel/pd2r/inventory_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/inventory_classic_background.sprite": {
+      "before": "31aba421d4ce1a41b8335dba03a019af67fdff3850816364158004d7e7259b03",
+      "rect": [
+        0,
+        0,
+        1162,
+        1853
+      ],
+      "parent": [
+        1162,
+        1853
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "30a4410baac9980aefe74307f9227310f04f62f21b2564c5641479cde42c25ea",
+      "changed": 95437,
+      "overlay": "bronze/panel/pd2r/inventory_classic_background.png",
+      "band": 16
+    },
+    "panel/pd2r/inventory_classic_background.lowend.sprite": {
+      "before": "13a7b2f9fcccce9910ee5c4efb86cb57099fa9149445da7a69f684579e940713",
+      "rect": [
+        0,
+        0,
+        581,
+        926
+      ],
+      "parent": [
+        581,
+        926
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "c87ba9db8df762088dfe7b43581d1d1ac6def8bf57e60b0933a893eda4c7d959",
+      "changed": 23854,
+      "overlay": "bronze/panel/pd2r/inventory_classic_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/stash_bossing_background.sprite": {
+      "before": "30dfdb175202c4491e449aaea7a2b1a1429bf9618c0a7450c92d8ef07f6ed7c8",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "126ce94a293c4b93586dcb91204cb7cc9fbafc50fc4e805d1f58b3a8a64699b7",
+      "changed": 84372,
+      "overlay": "bronze/panel/pd2r/stash_bossing_background.png",
+      "band": 16
+    },
+    "panel/pd2r/stash_bossing_background.lowend.sprite": {
+      "before": "a29fcd480ac8c2536f3d617a8f0ec6797e6911c25e4733da72f60ebb09f7ae0a",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "fda171d34e183cab86774a9a5b8fc975370d1d16205ae03f561ac25636d451b3",
+      "changed": 21083,
+      "overlay": "bronze/panel/pd2r/stash_bossing_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/stash_bossing_pad_background.sprite": {
+      "before": "96ed643a80c746a52f1416a1a1199fedc9d366f683ac8a1b3d22d2385ce0bbf1",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "3ea3b8fdac34574aa7a3b5d7df15198e803952cd716d0aeb8c95db44639175ab",
+      "changed": 75035,
+      "overlay": "bronze/panel/pd2r/stash_bossing_pad_background.png",
+      "band": 16
+    },
+    "panel/pd2r/stash_bossing_pad_background.lowend.sprite": {
+      "before": "99d8397fd6cbda14f70bf205ce39f3e1762516e1735d4c92ee239c3b2481014e",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "97fb56e91dd247fbb10d560677e50b98239dbbc92b9a99c4c559993d4b4016a7",
+      "changed": 19398,
+      "overlay": "bronze/panel/pd2r/stash_bossing_pad_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/stash_maps_background.sprite": {
+      "before": "09cbea27a78ca41f0695eb46c7f0e0cccc4add079820c17552d2f05929e9e351",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "23bbd8a64082d001ae7a7c071535c95e2164991f940b408e93d431599ad35dcd",
+      "changed": 84372,
+      "overlay": "bronze/panel/pd2r/stash_maps_background.png",
+      "band": 16
+    },
+    "panel/pd2r/stash_maps_background.lowend.sprite": {
+      "before": "38b607fdcb433f70ad4b4c75fe65401b5c468b9f3a791a57cbea0c9df14be8a9",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "529be5c958462f19fb12d93eac480c1b207d33789f32401cd4bb62ee8c45a028",
+      "changed": 21083,
+      "overlay": "bronze/panel/pd2r/stash_maps_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/stash_maps_pad_background.sprite": {
+      "before": "3629e4fc6ce52265eca59341f24a7a2db6bbe579c642f8484d8384160821a44e",
+      "rect": [
+        110,
+        0,
+        1189,
+        1298
+      ],
+      "parent": [
+        1079,
+        1298
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "9df7ef32dcd1c320b77dd2f09c56c7bdffa8983fe46a35a219f61b53ae3bfbd5",
+      "changed": 75035,
+      "overlay": "bronze/panel/pd2r/stash_maps_pad_background.png",
+      "band": 16
+    },
+    "panel/pd2r/stash_maps_pad_background.lowend.sprite": {
+      "before": "be9b251e15d43d29d270312fdf34cd83458998f425b91c44f21f177a44819d23",
+      "rect": [
+        55,
+        0,
+        595,
+        649
+      ],
+      "parent": [
+        540,
+        649
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "9004aa4a8ddcdc4cef6590b774c620fff1340c3f5168f2b97eb1a161b64ffac3",
+      "changed": 19398,
+      "overlay": "bronze/panel/pd2r/stash_maps_pad_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/backing.sprite": {
+      "before": "d3d3b096ad3086f6a26618d99d51a7dcfa25287183854588b4c96e49a092e927",
+      "rect": [
+        0,
+        0,
+        1752,
+        1428
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e951e95bbe12814596100bf6c168d536daa7577debf46acfb5e2eaba4cfbe748",
+      "changed": 100725,
+      "overlay": "bronze/panel/pd2rx/collection/backing.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/backing.lowend.sprite": {
+      "before": "cfa040246b11fc90eef028aeac1b7acb64d446e75e6b57c42e5c0eb5a8daa1c1",
+      "rect": [
+        0,
+        0,
+        876,
+        714
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "18ed2b6273b9a0b3b3387c24282cb4138d9344cb3d657affc2a865bfc7361449",
+      "changed": 25179,
+      "overlay": "bronze/panel/pd2rx/collection/backing.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/backing.sprite": {
+      "before": "d3d3b096ad3086f6a26618d99d51a7dcfa25287183854588b4c96e49a092e927",
+      "rect": [
+        0,
+        0,
+        1752,
+        1428
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e951e95bbe12814596100bf6c168d536daa7577debf46acfb5e2eaba4cfbe748",
+      "changed": 100725,
+      "overlay": "bronze/panel/pd2rx/collection/unified/backing.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/backing.lowend.sprite": {
+      "before": "cfa040246b11fc90eef028aeac1b7acb64d446e75e6b57c42e5c0eb5a8daa1c1",
+      "rect": [
+        0,
+        0,
+        876,
+        714
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "18ed2b6273b9a0b3b3387c24282cb4138d9344cb3d657affc2a865bfc7361449",
+      "changed": 25179,
+      "overlay": "bronze/panel/pd2rx/collection/unified/backing.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/catalogue_field.sprite": {
+      "before": "1541792d6b294e14ea1088b6f6e11a6b0810b18a652d9579f6098a9ee1e18ef3",
+      "rect": [
+        0,
+        0,
+        1752,
+        1246
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        182
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "cb3503924974213e91aa76b94828e89706b47ad4232d8a5bc5467ba87edf7f75",
+      "changed": 67383,
+      "overlay": "bronze/panel/pd2rx/collection/unified/catalogue_field.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/catalogue_field.lowend.sprite": {
+      "before": "8b79a8e32958754b107aa06948d03e81d44c1f70c6fe92d4b0aae49dff63ade4",
+      "rect": [
+        0,
+        0,
+        876,
+        623
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        91
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "4c5bb00649fd64cfc1dfedff003879dbb5889ec7891e34216847fc3203d99c56",
+      "changed": 16844,
+      "overlay": "bronze/panel/pd2rx/collection/unified/catalogue_field.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/footer-backing.sprite": {
+      "before": "53efbd6e32798c03d7e7bd2edd97cb7bf815876d9fd7ae40fa57c799476f6aa5",
+      "rect": [
+        0,
+        0,
+        1752,
+        234
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        1194
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "731228b9c6820e38969e1ac48d852d29eca9e573abd64bf2a61f05df5128fdaf",
+      "changed": 35006,
+      "overlay": "bronze/panel/pd2rx/collection/unified/footer-backing.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/footer-backing.lowend.sprite": {
+      "before": "dfa0ace65c60f3c9426a588acdcf106ca8147282052639662f272bd8afa1a00b",
+      "rect": [
+        0,
+        0,
+        876,
+        117
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        597
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "f28963a2866c988b8c01d6616ef38c36b05be735090d2a8be9461bde603a7fe6",
+      "changed": 8749,
+      "overlay": "bronze/panel/pd2rx/collection/unified/footer-backing.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/footer-storage.sprite": {
+      "before": "53efbd6e32798c03d7e7bd2edd97cb7bf815876d9fd7ae40fa57c799476f6aa5",
+      "rect": [
+        0,
+        0,
+        1752,
+        234
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        1194
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "731228b9c6820e38969e1ac48d852d29eca9e573abd64bf2a61f05df5128fdaf",
+      "changed": 35006,
+      "overlay": "bronze/panel/pd2rx/collection/unified/footer-storage.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/footer-storage.lowend.sprite": {
+      "before": "dfa0ace65c60f3c9426a588acdcf106ca8147282052639662f272bd8afa1a00b",
+      "rect": [
+        0,
+        0,
+        876,
+        117
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        597
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "f28963a2866c988b8c01d6616ef38c36b05be735090d2a8be9461bde603a7fe6",
+      "changed": 8749,
+      "overlay": "bronze/panel/pd2rx/collection/unified/footer-storage.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/maps.sprite": {
+      "before": "d3d3b096ad3086f6a26618d99d51a7dcfa25287183854588b4c96e49a092e927",
+      "rect": [
+        0,
+        0,
+        1752,
+        1428
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e951e95bbe12814596100bf6c168d536daa7577debf46acfb5e2eaba4cfbe748",
+      "changed": 100725,
+      "overlay": "bronze/panel/pd2rx/collection/unified/maps.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/maps.lowend.sprite": {
+      "before": "cfa040246b11fc90eef028aeac1b7acb64d446e75e6b57c42e5c0eb5a8daa1c1",
+      "rect": [
+        0,
+        0,
+        876,
+        714
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "18ed2b6273b9a0b3b3387c24282cb4138d9344cb3d657affc2a865bfc7361449",
+      "changed": 25179,
+      "overlay": "bronze/panel/pd2rx/collection/unified/maps.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/personal-shared.sprite": {
+      "before": "d3d3b096ad3086f6a26618d99d51a7dcfa25287183854588b4c96e49a092e927",
+      "rect": [
+        0,
+        0,
+        1752,
+        1428
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e951e95bbe12814596100bf6c168d536daa7577debf46acfb5e2eaba4cfbe748",
+      "changed": 100725,
+      "overlay": "bronze/panel/pd2rx/collection/unified/personal-shared.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/personal-shared.lowend.sprite": {
+      "before": "cfa040246b11fc90eef028aeac1b7acb64d446e75e6b57c42e5c0eb5a8daa1c1",
+      "rect": [
+        0,
+        0,
+        876,
+        714
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "18ed2b6273b9a0b3b3387c24282cb4138d9344cb3d657affc2a865bfc7361449",
+      "changed": 25179,
+      "overlay": "bronze/panel/pd2rx/collection/unified/personal-shared.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/collection/unified/storage.sprite": {
+      "before": "d3d3b096ad3086f6a26618d99d51a7dcfa25287183854588b4c96e49a092e927",
+      "rect": [
+        0,
+        0,
+        1752,
+        1428
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e951e95bbe12814596100bf6c168d536daa7577debf46acfb5e2eaba4cfbe748",
+      "changed": 100725,
+      "overlay": "bronze/panel/pd2rx/collection/unified/storage.png",
+      "band": 16
+    },
+    "panel/pd2rx/collection/unified/storage.lowend.sprite": {
+      "before": "cfa040246b11fc90eef028aeac1b7acb64d446e75e6b57c42e5c0eb5a8daa1c1",
+      "rect": [
+        0,
+        0,
+        876,
+        714
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "18ed2b6273b9a0b3b3387c24282cb4138d9344cb3d657affc2a865bfc7361449",
+      "changed": 25179,
+      "overlay": "bronze/panel/pd2rx/collection/unified/storage.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.sprite": {
+      "before": "a3239a123ce5a991f394eb539301e21da98586709c7ee72f30be7bc2980402c4",
+      "rect": [
+        0,
+        0,
+        876,
+        1507
+      ],
+      "parent": [
+        876,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "be1a749ebd5cb166accbf2c57026ebe711c2e7617ede0b67a7a00396885facef",
+      "changed": 75218,
+      "overlay": "bronze/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.lowend.sprite": {
+      "before": "3290176fe1a960c2c74f7f83c8859839c4aaec22f4cb9c0d5433942674fdf4e1",
+      "rect": [
+        0,
+        0,
+        438,
+        753
+      ],
+      "parent": [
+        438,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "71d833f1e8919beccb472700df04b0b12a36cbd5a7319c6492aafcbfdbe28766",
+      "changed": 18795,
+      "overlay": "bronze/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/character_sheet_character_background.sprite": {
+      "before": "90c373701b81045b1a34f06e98b5ed41ccd83f103b066486d583b84f222a0323",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "223e7d487548abf1058e0baa0b2d4fb10337b3acfaa6f198cc07c9a0107a85a8",
+      "changed": 84372,
+      "overlay": "bronze/panel/pd2rx/lightning/character_sheet_character_background.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/character_sheet_character_background.lowend.sprite": {
+      "before": "bf61b070860c420baa6d86629fa7404c6af14802ea0ee4609e509224d2433a89",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "f10d8ee88fd1d8ebfca6e105fffe4e945bbcc36ce8b2c57e39f55c92c1724c65",
+      "changed": 21083,
+      "overlay": "bronze/panel/pd2rx/lightning/character_sheet_character_background.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/inventory_shell.sprite": {
+      "before": "ec69ce89efd8e74d23a8a2db94dac8ba587b5e6ce580056fefbaf2a19e73de9d",
+      "rect": [
+        0,
+        0,
+        1120,
+        1878
+      ],
+      "parent": [
+        1120,
+        1878
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "b633f5ad92f465ff4148a16b9d23fcf1b4be71ef1f2b6d1b0a38d3981291598f",
+      "changed": 129852,
+      "overlay": "bronze/panel/pd2rx/lightning/inventory_shell.png",
+      "band": 21
+    },
+    "panel/pd2rx/lightning/inventory_shell.lowend.sprite": {
+      "before": "07f4fd1ac5db4b0cd45fcfb5f8229fcffd91b860e0dfc56dc117d914c488bb43",
+      "rect": [
+        0,
+        0,
+        560,
+        939
+      ],
+      "parent": [
+        560,
+        939
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "ae347508b0b0e17786877a2c6febaa6d11b979dc9d148cbc5cbdc0f1c6f2ca4a",
+      "changed": 32488,
+      "overlay": "bronze/panel/pd2rx/lightning/inventory_shell.lowend.png",
+      "band": 11
+    },
+    "panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.sprite": {
+      "before": "a5ace1d5e642b7ed40499aeef07a041040a27784f0dbffcb561a1a02396489ab",
+      "rect": [
+        0,
+        0,
+        2738,
+        1413
+      ],
+      "parent": [
+        2738,
+        1413
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        20,
+        32,
+        20,
+        32
+      ],
+      "after": "5869544df5d73d0f6a0755ad53a39c13fe4d0a4d1f70a96131c494bb9df57e30",
+      "changed": 131792,
+      "overlay": "bronze/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.lowend.sprite": {
+      "before": "81b7052d449646f82184e78d650a1b2ab0acc4a282c4c20ba73beabd576966f0",
+      "rect": [
+        0,
+        0,
+        1369,
+        706
+      ],
+      "parent": [
+        1369,
+        706
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        10,
+        16,
+        10,
+        16
+      ],
+      "after": "8b727ae72de80162f97d7e6141acb1ae6275e2c202a485ae834a722cdd70dc12",
+      "changed": 32937,
+      "overlay": "bronze/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/pad_questlog_v2_questlogbg.sprite": {
+      "before": "7b3cd5775f1983781e945d72651f1a872b40a525de4320e8b4b638c31619bf74",
+      "rect": [
+        0,
+        0,
+        1785,
+        1410
+      ],
+      "parent": [
+        1785,
+        1410
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        25
+      ],
+      "after": "40f5f635d9ef0ffe0791700abebf6315bd6a5b02a9efcd6c1a7ef41589dba543",
+      "changed": 101202,
+      "overlay": "bronze/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/pad_questlog_v2_questlogbg.lowend.sprite": {
+      "before": "31651ab22f41bb0897372107d9fdb8ac3b9244ccc9613830c4698a689c287d9d",
+      "rect": [
+        0,
+        0,
+        892,
+        705
+      ],
+      "parent": [
+        892,
+        705
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        12
+      ],
+      "after": "4cda602bcc2f509d4ac07e0343de336ae6502200dca2103e83f177a7e5d32d91",
+      "changed": 25292,
+      "overlay": "bronze/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/quest_red.sprite": {
+      "before": "5e882a11e7ef1523a6826a424e72b79e1cb8f878a60edbe7cb10ceed33f02905",
+      "rect": [
+        0,
+        0,
+        1126,
+        1520
+      ],
+      "parent": [
+        1126,
+        1520
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "37befc6b6825aff3e4334713376a61a1326e9867d1b29d77e2279b886355abc4",
+      "changed": 83641,
+      "overlay": "bronze/panel/pd2rx/lightning/quest_red.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/quest_red.lowend.sprite": {
+      "before": "eee84fe9edcaa0cd560e39f02f3d7dae81a8628a10b1130f5235fd8d1b557566",
+      "rect": [
+        0,
+        0,
+        563,
+        760
+      ],
+      "parent": [
+        563,
+        760
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "fe7f88fe5912729aa48f4256300e322d56d1c83a8d4c23d454465d8265fd7f94",
+      "changed": 20909,
+      "overlay": "bronze/panel/pd2rx/lightning/quest_red.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/settings/padbackground.sprite": {
+      "before": "ce132d4f63c6c68bc2e5c51ee5868d6fb966cbe77d44cab3329ddf2955b5cb49",
+      "rect": [
+        0,
+        0,
+        1950,
+        1635
+      ],
+      "parent": [
+        1950,
+        1635
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "7bc73f0534611d59257ae2c92ace872660c86ee062988a82802422209123c8c7",
+      "changed": 113684,
+      "overlay": "bronze/panel/pd2rx/lightning/settings/padbackground.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/settings/padbackground.lowend.sprite": {
+      "before": "db68e17826083421b2e2fc6deb458a5987cd916257417c31ec8e7c8e278feb09",
+      "rect": [
+        0,
+        0,
+        975,
+        817
+      ],
+      "parent": [
+        975,
+        817
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "66008f430455db37d542360caa2c351f40cd7d7887f30199f3f55f389f8ff5e7",
+      "changed": 28414,
+      "overlay": "bronze/panel/pd2rx/lightning/settings/padbackground.lowend.png",
+      "band": 8
+    },
+    "panel/pd2rx/lightning/skill_frame.sprite": {
+      "before": "5ea9c5427a98bfdd636a46e71dfbaf72ab194b756d0e9b0546f911ba1e99a082",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "d7755a0106bded67290a44ed61e74c6b6375e22f5f163518f2d31bfe8b74e6cc",
+      "changed": 84372,
+      "overlay": "bronze/panel/pd2rx/lightning/skill_frame.png",
+      "band": 16
+    },
+    "panel/pd2rx/lightning/skill_frame.lowend.sprite": {
+      "before": "75085eebbcc09493a1323ba2f29991826c4935b2e7e1db93864780bcd91ac95a",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "04ee7d84c2a10a1682e41625611a5f9906b65b764fc017a7ea106b557ea6ce30",
+      "changed": 21083,
+      "overlay": "bronze/panel/pd2rx/lightning/skill_frame.lowend.png",
+      "band": 8
+    },
+    "panel/stash/additionalstash/panel_additionalstash_consumables.sprite": {
+      "before": "abbc97769f5ea5f8714886aa9a2a2083a4342c621fed5a796cbc6bc19838e38f",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "be7aa3a467a5005d6117cdb54724592040c9f55930ee3975871ffa8811d4b035",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_consumables.png",
+      "band": 16
+    },
+    "panel/stash/additionalstash/panel_additionalstash_consumables.lowend.sprite": {
+      "before": "8eb4273a48bdd25cc3d34d0a7a2ceaca2ec6c4d9822a17a8085c2cfadb589d7e",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "6326345cdb27279ae9d2f9c0262b2c56163753744cbd2de70a0bcba9dc54c3db",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_consumables.lowend.png",
+      "band": 8
+    },
+    "panel/stash/additionalstash/panel_additionalstash_gems.sprite": {
+      "before": "17a2c68d6f69493f519f248cd5cdd949ae40121d017408e13f0ec07acd3b3ae4",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "16d139dae7489553d351c1bc54f37df419c889c810a6449da0629cef2e72b064",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_gems.png",
+      "band": 16
+    },
+    "panel/stash/additionalstash/panel_additionalstash_gems.lowend.sprite": {
+      "before": "444f97d8d3d94e4eb28970157b0dd7cdf6e2a562c38239dab0c69f2a4f47f778",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "5a65febab8dab892fbaa2e2e98ea7753a851cc945a6d3a7284d10636051a3522",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_gems.lowend.png",
+      "band": 8
+    },
+    "panel/stash/additionalstash/panel_additionalstash_runes.sprite": {
+      "before": "8e9e32620726b6a8b543b37140c3d3830d8df5aff941c47e0413754156f71e4c",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "c63d6fe11ee96365830814aa5317b041916298a18145fb787ec09f0a03314ac7",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_runes.png",
+      "band": 16
+    },
+    "panel/stash/additionalstash/panel_additionalstash_runes.lowend.sprite": {
+      "before": "9bf6ded2d752002db94365d4a948ffd5793355a77371c72d4be0a5956b9ef92e",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "9e8b9b54c27f6846901a950078975f85b059d836b5578493a1f260394c5386ca",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/additionalstash/panel_additionalstash_runes.lowend.png",
+      "band": 8
+    },
+    "panel/stash/classic_stash_panel.sprite": {
+      "before": "3792e2ec303c76e3b68d2290b0e06a6a52eae0286d23ab87f4d40b242c944c2d",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "1227dbc9e5f10be38a2fae2f016823fe9143bd4de6a1d23451f88471f3d9ddfa",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/classic_stash_panel.png",
+      "band": 16
+    },
+    "panel/stash/classic_stash_panel.lowend.sprite": {
+      "before": "18f015e7edf7062bc594cdb676bca50caf44813fa6ae3ff454ccab1fe3c11e5c",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "f472ab848aee457ca857d08bba6b919dd45a30613795639fbbfdd466210605d7",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/classic_stash_panel.lowend.png",
+      "band": 8
+    },
+    "panel/stash/stashpanel_bg_personal.sprite": {
+      "before": "e65c0167c1023cca9a74d21d43844bb09b2d0b7e299a76b034d104b19911a368",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "853f149390e39679b1759e38931a7ee4941b84d2c2159c4b284d67c16567a8cb",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/stashpanel_bg_personal.png",
+      "band": 16
+    },
+    "panel/stash/stashpanel_bg_personal.lowend.sprite": {
+      "before": "fb26e371eeeaa0d6103babc90f628f3666d2527ffb104dd7f5fa8813644084f3",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "6893fd7c428d9f918862a2ae644c61cfb4cbf12857ea2b4e7aad2e55e9bfa1fb",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/stashpanel_bg_personal.lowend.png",
+      "band": 8
+    },
+    "panel/stash/stashpanel_bg_shared.sprite": {
+      "before": "b540a7542bc1e88eeb867b53feccffe14845aa26f04f8abfdd9f6e8797f82409",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "76dd6e7ad1fef5fd24babb099fef148e2b3d10687ed11afbc870f08ef31664a1",
+      "changed": 84372,
+      "overlay": "bronze/panel/stash/stashpanel_bg_shared.png",
+      "band": 16
+    },
+    "panel/stash/stashpanel_bg_shared.lowend.sprite": {
+      "before": "4e74b8836a6b53b75ef73c7d1954adcff58c156747361092b47350b3da0dc5ce",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "61706c4a207b268492f27a6bb4f7f593b3911e6bf605730ae26ce6353f81f6b5",
+      "changed": 21083,
+      "overlay": "bronze/panel/stash/stashpanel_bg_shared.lowend.png",
+      "band": 8
+    },
+    "panel/tcp_ip/tcp_ip_panelbg.sprite": {
+      "before": "ebb8b4617346ad834f07dd349edd0c4cd4dc477889c4a98a9a55d6670d3d9a56",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "c2d778dd3de98079d02ef848adca3738325a6e05083d1be3eb50a8e51466b25f",
+      "changed": 84372,
+      "overlay": "bronze/panel/tcp_ip/tcp_ip_panelbg.png",
+      "band": 16
+    },
+    "panel/tcp_ip/tcp_ip_panelbg.lowend.sprite": {
+      "before": "30f99b0713cd7002debc2f30d6afc935d42832412687616213881293d4eee8b8",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "c57e51b218a70247825b23a072898aa32b7136517550d7563f9f0c7ea8af6694",
+      "changed": 21083,
+      "overlay": "bronze/panel/tcp_ip/tcp_ip_panelbg.lowend.png",
+      "band": 8
+    },
+    "panel/trade/multiplayertrade_bg.sprite": {
+      "before": "c271bc427ef7394a9306a64778e98f7f41d805a62da074ba82b98258637841f5",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "449dbab27fe4618c7b63dfb0d4991c8eb3cc774b0ab897492416aed3191ad086",
+      "changed": 84372,
+      "overlay": "bronze/panel/trade/multiplayertrade_bg.png",
+      "band": 16
+    },
+    "panel/trade/multiplayertrade_bg.lowend.sprite": {
+      "before": "800e72af2317fd3d36a7e3ffc5a441027dc54ea295355f8f8cddd6654c2345ac",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "88351551cc0223005dc7b12c0ff530b27044695cb425b6db68f822cd07518b77",
+      "changed": 21083,
+      "overlay": "bronze/panel/trade/multiplayertrade_bg.lowend.png",
+      "band": 8
+    },
+    "panel/vendors/vendorforge_bg.sprite": {
+      "before": "6752dd5c987445fab2cf27bfb46e152c6b45fa8d9d9bafeb5c24b3f471d9653d",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "52637f9f2e176b018a38fc83e9edf0719a34e3caee1b2d08b7474322c91edeb5",
+      "changed": 84372,
+      "overlay": "bronze/panel/vendors/vendorforge_bg.png",
+      "band": 16
+    },
+    "panel/vendors/vendorforge_bg.lowend.sprite": {
+      "before": "a4c01d4ea4aa68db7fc46deeeb2d45a8df6debd9c51cf9e27995d61e68096144",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "c04c46b8fa9740952e7b5703318c503e1c26ac32defadec019abfcce0e7ca971",
+      "changed": 21083,
+      "overlay": "bronze/panel/vendors/vendorforge_bg.lowend.png",
+      "band": 8
+    },
+    "panel/vendors/vendorshop_bg.sprite": {
+      "before": "06bfa4f9ea628a071b6eaae6ee862e522d1d4f64db759763b92a9ee20cabb59a",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "2e3b576c66bab4811557b07ba042fff7d21cb6dc9c2ae8d1746a80863a7c8573",
+      "changed": 84372,
+      "overlay": "bronze/panel/vendors/vendorshop_bg.png",
+      "band": 16
+    },
+    "panel/vendors/vendorshop_bg.lowend.sprite": {
+      "before": "881e816bc62c0642c55f6db0bf670fba159a3007a67e2ab3117571b58999229e",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "9c051eb9cf1023b714262bd08fc3f7a3ed9af9efdf002f966c90515881612b84",
+      "changed": 21083,
+      "overlay": "bronze/panel/vendors/vendorshop_bg.lowend.png",
+      "band": 8
+    },
+    "panel/waypoints/waypoints_base.sprite": {
+      "before": "c062ab1e2645cfdf3764bad69eb187be2ba1f468fdbf42310a49e6f530fc6e67",
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "496faafedb4d25bb752a76ac2b836a89404f407657e49fc44dd7a8523e352d8a",
+      "changed": 84372,
+      "overlay": "bronze/panel/waypoints/waypoints_base.png",
+      "band": 16
+    },
+    "panel/waypoints/waypoints_base.lowend.sprite": {
+      "before": "96e57ff86c9ad3016755881cd1a9c174187a06f64450622fe77281ea8c67a6ca",
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "2f2536fc2f14f2ee69d31e6dbc76973b4cc4f7c3a3eb206117d716008fcd7b1e",
+      "changed": 21083,
+      "overlay": "bronze/panel/waypoints/waypoints_base.lowend.png",
+      "band": 8
+    },
+    "pd2rx_hire_c/controller_background.sprite": {
+      "before": "23fbd34e1c2cd911876b6ddf2e9a2991e2139f814d15fcc16e05f0ad7c1351e9",
+      "patch": "controller_background.sprite.borderpatch",
+      "patch_sha256": "5b54eb4888ffee5d6adce9ffcafe4b4896c0d58517acfe24b6c369643f81a998",
+      "after": "400dcb1bfd5b8af2ce67b9f297c56722b188883ec97cdffee14cbe6bbe381f28",
+      "changed": 151300,
+      "rect": [
+        0,
+        0,
+        1796,
+        1404
+      ],
+      "bands": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "parent": [
+        1796,
+        1404
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        100,
+        220,
+        400,
+        420
+      ],
+      "ext": ".sprite",
+      "corner_masks": {
+        "tl": [
+          28,
+          28
+        ],
+        "tr": [
+          28,
+          28
+        ],
+        "bl": [
+          28,
+          28
+        ],
+        "br": [
+          28,
+          28
+        ]
+      },
+      "overlay": "bronze/pd2rx_hire_c/controller_background.png",
+      "band": 24
+    },
+    "pd2rx_hire_c/controller_background.lowend.sprite": {
+      "before": "11c72bc9299dad9ec8e7aeb5c3434b13490b1798916b82dba69617e50e5936c0",
+      "patch": "controller_background.lowend.sprite.borderpatch",
+      "patch_sha256": "456efbe3388d7172dc0e448abea74d73813f4ae2cfd5e32f65d546a17880ba92",
+      "after": "b912ef1a2d78381150293a86f0df7581c815bb9f2c4433cd70f4cd5b949195cb",
+      "changed": 37804,
+      "rect": [
+        0,
+        0,
+        898,
+        702
+      ],
+      "bands": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "parent": [
+        898,
+        702
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        50,
+        110,
+        200,
+        210
+      ],
+      "ext": ".lowend.sprite",
+      "corner_masks": {
+        "tl": [
+          14,
+          14
+        ],
+        "tr": [
+          14,
+          14
+        ],
+        "bl": [
+          14,
+          14
+        ],
+        "br": [
+          14,
+          14
+        ]
+      },
+      "overlay": "bronze/pd2rx_hire_c/controller_background.lowend.png",
+      "band": 12
+    },
+    "pd2rx_hire_c/desktop_background.sprite": {
+      "before": "526f5ab03479fcbeb6874e41e3a8d83fd9bf0cb690d98cc83bc0fb1b9f5983c7",
+      "patch": "desktop_background.sprite.borderpatch",
+      "patch_sha256": "ea61750d8bdb5eb4880b9950576d641306c3c91877fb4c78626505c5952a7a87",
+      "after": "87c94e3709d721da9b1bde41d9a4dfcf16ce9c92805ec2668c668fdf3598fe59",
+      "changed": 125822,
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "bands": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        100,
+        220,
+        400,
+        420
+      ],
+      "ext": ".sprite",
+      "corner_masks": {
+        "tl": [
+          28,
+          28
+        ],
+        "tr": [
+          28,
+          28
+        ],
+        "bl": [
+          28,
+          28
+        ],
+        "br": [
+          28,
+          28
+        ]
+      },
+      "overlay": "bronze/pd2rx_hire_c/desktop_background.png",
+      "band": 24
+    },
+    "pd2rx_hire_c/desktop_background.lowend.sprite": {
+      "before": "567b30eb625a22a4cb04645989473e979777b424bdbc063f53ab0aae07a82b0e",
+      "patch": "desktop_background.lowend.sprite.borderpatch",
+      "patch_sha256": "4668c0cdf4ca437de82dad2cce890e05ea18ea17392d6229067a18eb6483e118",
+      "after": "1d8dba648e263193418526afbef4d254096b4dd46fbca48a6f69420231e49c6a",
+      "changed": 31452,
+      "rect": [
+        0,
+        0,
+        581,
+        754
+      ],
+      "bands": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "parent": [
+        581,
+        754
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        50,
+        110,
+        200,
+        210
+      ],
+      "ext": ".lowend.sprite",
+      "corner_masks": {
+        "tl": [
+          14,
+          14
+        ],
+        "tr": [
+          14,
+          14
+        ],
+        "bl": [
+          14,
+          14
+        ],
+        "br": [
+          14,
+          14
+        ]
+      },
+      "overlay": "bronze/pd2rx_hire_c/desktop_background.lowend.png",
+      "band": 12
+    },
+    "pd2rx_mercenary_c/equipment_controller.sprite": {
+      "before": "a47da117ae11834d8b999121a6f497e6478a246728bac3b5a4e29a3e65e461a9",
+      "patch": "equipment_controller.sprite.borderpatch",
+      "patch_sha256": "d8f47361b2d6af9916606dc3bf0cb6433352bec8b8f15c211d9624ec298ebdb1",
+      "after": "3780bc4affe71f24d87f201a368a3c2cfbb3d8fe65c63b9de5f16a89fd563e72",
+      "changed": 138825,
+      "rect": [
+        0,
+        0,
+        1304,
+        1628
+      ],
+      "bands": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "parent": [
+        1304,
+        1628
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        100,
+        60,
+        400,
+        110
+      ],
+      "ext": ".sprite",
+      "corner_masks": {
+        "tl": [
+          44,
+          36
+        ],
+        "bl": [
+          38,
+          42
+        ]
+      },
+      "overlay": "bronze/pd2rx_mercenary_c/equipment_controller.png",
+      "band": 24,
+      "repairs": [
+        [
+          0,
+          0,
+          43,
+          34
+        ],
+        [
+          0,
+          1591,
+          37,
+          1628
+        ]
+      ]
+    },
+    "pd2rx_mercenary_c/equipment_controller.lowend.sprite": {
+      "before": "dc197d84d439dd75f92c5add14897bb02accf3f1aefbafc3e3bd8688d33e8e92",
+      "patch": "equipment_controller.lowend.sprite.borderpatch",
+      "patch_sha256": "eebf9281ae427dde1aafc7ba43b1b97054e0f9a17dbbb00d84d778dc33be8bf4",
+      "after": "728fb4465161996815a30e7fba023245e21d73b2f8f409a1e2ab81aab936d958",
+      "changed": 34686,
+      "rect": [
+        0,
+        0,
+        652,
+        814
+      ],
+      "bands": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "parent": [
+        652,
+        814
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        50,
+        30,
+        200,
+        55
+      ],
+      "ext": ".lowend.sprite",
+      "corner_masks": {
+        "tl": [
+          22,
+          18
+        ],
+        "bl": [
+          19,
+          21
+        ]
+      },
+      "overlay": "bronze/pd2rx_mercenary_c/equipment_controller.lowend.png",
+      "band": 12,
+      "repairs": [
+        [
+          0,
+          0,
+          19,
+          15
+        ],
+        [
+          0,
+          796,
+          16,
+          814
+        ]
+      ]
+    },
+    "pd2rx_mercenary_c/equipment_desktop.sprite": {
+      "before": "89b14dab50490ec5a9b60163d9542a581367cfdb81f2d8d70dc06131f92b1ae7",
+      "patch": "equipment_desktop.sprite.borderpatch",
+      "patch_sha256": "0f86ca33837f584047423f43dced3784f076028a0e36a97ad74513eabc592d07",
+      "after": "14685aac73f4e0822213848506a7b3c04e774c2e6572f2e31adeb32d00a37739",
+      "changed": 131774,
+      "rect": [
+        0,
+        0,
+        1162,
+        1632
+      ],
+      "bands": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "parent": [
+        1162,
+        1632
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        60,
+        60,
+        350,
+        110
+      ],
+      "ext": ".sprite",
+      "overlay": "bronze/pd2rx_mercenary_c/equipment_desktop.png",
+      "band": 24
+    },
+    "pd2rx_mercenary_c/equipment_desktop.lowend.sprite": {
+      "before": "f1b8ea10840abfcb6d7de5e8898e5583bf1d71f0b026d8d3c7df2aacf569cc02",
+      "patch": "equipment_desktop.lowend.sprite.borderpatch",
+      "patch_sha256": "6a5ef96a2836b5c61f7aba65aa232015d05f4ab8938c93fced06b6b27004d742",
+      "after": "9a28bc581418b5a5c78833bc1cba8f5a8c42377ad94bed3748928f97c93d9790",
+      "changed": 32926,
+      "rect": [
+        0,
+        0,
+        581,
+        816
+      ],
+      "bands": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "parent": [
+        581,
+        816
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        30,
+        30,
+        175,
+        55
+      ],
+      "ext": ".lowend.sprite",
+      "overlay": "bronze/pd2rx_mercenary_c/equipment_desktop.lowend.png",
+      "band": 12
+    },
+    "ProjectMenu/DifficultyHeading.sprite": {
+      "before": "55c71f4c56bbbb7140a5a555fe591e853e78cb62b2039675531d160d72d383bb",
+      "rect": [
+        0,
+        0,
+        544,
+        78
+      ],
+      "parent": [
+        544,
+        535
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "e7bc2dd16a53bce159c49943f103bae39ab95380f3e348a586d26088ec912d01",
+      "changed": 10685,
+      "overlay": "bronze/ProjectMenu/DifficultyHeading.png",
+      "band": 16
+    },
+    "ProjectMenu/DifficultyHeading.lowend.sprite": {
+      "before": "b2ab111208eee38b3fba25076c095ee286fb63e6c91576a12c1bed17d8f9fe04",
+      "rect": [
+        0,
+        0,
+        272,
+        39
+      ],
+      "parent": [
+        272,
+        267
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "2d0a811e611ec8eb489c9ddf11175be2347e71883bcc7430dbcdf4d62145e26d",
+      "changed": 2672,
+      "overlay": "bronze/ProjectMenu/DifficultyHeading.lowend.png",
+      "band": 8
+    },
+    "compendium/grail_header.sprite": {
+      "before": "8d9219dd911633f25694acbd9a8b4a8b00f9b4429774187ff2be7b7ec4427fd0",
+      "rect": [
+        0,
+        0,
+        1752,
+        182
+      ],
+      "parent": [
+        1752,
+        1428
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".sprite",
+      "bands": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "after": "ac34730f7b81e972b46486700c978f24df2317605abc91336ff3c6328aa1d48f",
+      "changed": 33342,
+      "overlay": "bronze/compendium/grail_header.png",
+      "band": 16
+    },
+    "compendium/grail_header.lowend.sprite": {
+      "before": "2dd6fcacca0342ac5799a912bdc065a61ff6e341e4f982bbe19e854af7421097",
+      "rect": [
+        0,
+        0,
+        876,
+        91
+      ],
+      "parent": [
+        876,
+        714
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "ext": ".lowend.sprite",
+      "bands": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "after": "b4e1cba4f1911c9f345dce83eb58b8fff0351de6425db739814bc38e84745876",
+      "changed": 8335,
+      "overlay": "bronze/compendium/grail_header.lowend.png",
+      "band": 8
+    },
+    "panel/pd2r/altar_bg.sprite": {
+      "before": "2527827fcd12ec869b01a8d116d991ce75bf008f7cfc47549d39b9700ee475bb",
+      "patch": "altar_bg.sprite.borderpatch",
+      "patch_sha256": "2f1a8eaa2911beaed7a758d26964bde87d28a2bb8d53c3ab76db422c78b81ebc",
+      "after": "65e3e0e31f945317a466052791b085a346717ff9cdb37df0e68788da5b9e4ead",
+      "changed": 307329,
+      "rect": [
+        0,
+        0,
+        1162,
+        1507
+      ],
+      "bands": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "limits": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "parent": [
+        1162,
+        1507
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        200,
+        80,
+        500,
+        120
+      ],
+      "ext": ".sprite",
+      "corner_masks": {
+        "tl": [
+          80,
+          80
+        ],
+        "tr": [
+          80,
+          80
+        ],
+        "bl": [
+          80,
+          80
+        ],
+        "br": [
+          80,
+          80
+        ]
+      },
+      "overlay": "bronze/panel/pd2rx/lightning/skill_frame.png",
+      "band": 16
+    },
+    "panel/pd2r/altar_bg.lowend.sprite": {
+      "before": "3a09aedb0328be6dbee4da43828cd656dbd7c1b6a0649a0614227c0c8513c97b",
+      "patch": "altar_bg.lowend.sprite.borderpatch",
+      "patch_sha256": "9ffd6837b9935cfcabe59737cb047a68b7e676d307d56c46ee5cf648909c2d3f",
+      "after": "e8304ac28782d72dc41c7f943fb5d79eb87201c0e3e55e81bfeb8cdd1c7baa0b",
+      "changed": 76817,
+      "rect": [
+        0,
+        0,
+        581,
+        753
+      ],
+      "bands": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "limits": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "parent": [
+        581,
+        753
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "sample": [
+        100,
+        40,
+        250,
+        60
+      ],
+      "ext": ".lowend.sprite",
+      "corner_masks": {
+        "tl": [
+          40,
+          40
+        ],
+        "tr": [
+          40,
+          40
+        ],
+        "bl": [
+          40,
+          40
+        ],
+        "br": [
+          40,
+          40
+        ]
+      },
+      "overlay": "bronze/panel/pd2rx/lightning/skill_frame.lowend.png",
+      "band": 8
+    }
+  },
+  "pairs": 64
+}

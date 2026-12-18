@@ -1,0 +1,20 @@
+{
+  "baseline": "bc52857751e255e26eae9008008edcd19352da0a9a6416726684afba7df85843",
+  "corrections_zip": "6d061809e9440b504a2de15874061a082613a0f5e7203ee36ef312ccc2876f9f",
+  "instructions": "7de9ae8cf3fb164b78024ee7a659f39cf08f644b20d8e6f308725c5d917e1a27",
+  "worktree_base": "946137f93c397d175aee0582504a8ed684b72ad6",
+  "thin_base": "fd52422e274b2ac1cbe5c91daf9ecd8f7417028902877dade89228c2de02653b",
+  "thin_final": "cbd2aad96cadf1874b36886f32eb40e6a77ef762fba1430b3643ee02ce51f5b2",
+  "runtime_tested": false,
+  "donors": {
+    "donors/exit/approved-demon-rgba.png": "e274cf79ebf065b1d43769790a7fd8e2c2cb01e1f4d46a945b7cfa2d927e6bca",
+    "donors/frame/READ-ME.md": "6a408a1e0f4ab649f3b3a2a02032515830e876cc35313ae95ebccd80ae20b7b0",
+    "donors/frame/fine-trim-source.png": "646d476d0191f9f42539a9029571aa6d3fec1932b537eaaabff27ca2583f9d8a",
+    "donors/frame/fine-trim-source.sprite": "a792790b9dcf7c6d71b40e63da33c9a6a1e42e3fb5b03cef49b3d3664838eda1",
+    "donors/materials/normalized-charcoal-stone.png": "b6a9e4ea8eab100d97303c456114db45bec44d89577be55638fbacdececf9dc9",
+    "donors/ornaments/grid-crest-h22.png": "a985ccd793353746ac8e0b138649c8899ce5d9c39c95d2dee6ba3e0263f35b86",
+    "donors/ornaments/grid-crest-h27.png": "63a72add521dc31246d74c38ef3337c058542f3ea2999864cc41eb4658f15cd3",
+    "donors/ornaments/grid-crest-h30.png": "f84de9c5c69a8bfa9d9e1335a6463e9c7fca7af2d6e1baf827c21b18b8f0d068",
+    "donors/ornaments/grid-crest-master.png": "25fe77642b869c1e0b78d879c7b198ce293028e404b6dbd230af5acbba971dc8"
+  }
+}

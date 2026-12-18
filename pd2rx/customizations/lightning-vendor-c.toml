@@ -1,0 +1,79 @@
+[[change]]
+id = "lightning-vendor-c-controller-vendorpanellayouthd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/vendorpanellayouthd.json"
+contains = ["pd2rx_vendor_footer_art"]
+why = "Hide the inherited desktop footer on controller and preserve controller navigation."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-vendorpanellayouthd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/vendorpanellayouthd.json"
+contains = ["pd2rx_vendor_footer_art"]
+why = "Use Vendor C art while retaining the stock refresh slots, native grid, currency and actions."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-footer-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/footer.lowend.sprite"
+contains = ["SpA1"]
+why = "Use the shared charcoal footer behind native gold and controls."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-footer-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/footer.sprite"
+contains = ["SpA1"]
+why = "Use the shared charcoal footer behind native gold and controls."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-refresh-button-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.lowend.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-refresh-button-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-repair-button-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.lowend.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-repair-button-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-repairall-button-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.lowend.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."
+
+[[change]]
+id = "lightning-vendor-c-repairall-button-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.sprite"
+contains = ["SpA1"]
+why = "Supply idle, pressed, hover and disabled artwork for the vendor action."
+verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and check smith, gambling and magic vendor screens."

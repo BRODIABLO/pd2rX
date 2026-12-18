@@ -42,52 +42,55 @@
 			},
 			"children": [
 				{
+					"type": "ImageWidget",
+					"name": "ProjectWordmark",
+					"fields": {
+						"filename": "ProjectMenu/ProjectWordmark",
+						"rect": {
+							"x": -220,
+							"y": 83,
+							"scale": 1
+						}
+					}
+				},
+				{
 					"type": "AnimatedImageWidget",
 					"name": "FullGlow",
 					"fields": {
+						"filename": "LogoAnimation/FullGlow_PC",
 						"rect": {
 							"x": -303,
-							"y": 171
+							"y": 171,
+							"scale": 1
 						},
-						"filename": "LogoAnimation/FullGlow_PC",
-						"fps": 20,
+						"fps": 20
 					}
 				},
 				{
 					"type": "AnimatedImageWidget",
 					"name": "Logo",
 					"fields": {
+						"filename": "LogoAnimation/LogoAnimation",
 						"rect": {
 							"x": -292,
-							"y": 141
+							"y": 141,
+							"scale": 1
 						},
-						"filename": "LogoAnimation/LogoAnimation",
-						"fps": 20,
+						"fps": 20
 					}
 				},
 				{
 					"type": "ImageWidget",
 					"name": "ResurrectedText",
 					"fields": {
+						"filename": "LogoAnimation/ResurrectedText",
 						"rect": {
 							"x": -239,
-							"y": 473
-						},
-						"filename": "LogoAnimation/ResurrectedText",
+							"y": 473,
+							"scale": 1
+						}
 					}
-				},
-				{
-					"type": "AnimatedImageWidget",
-					"name": "BottomFlames",
-					"fields": {
-						"rect": {
-							"x": -129,
-							"y": 511
-						},
-						"filename": "LogoAnimation/Logo_BottomFlame",
-						"fps": 20,
-					}
-				},
+				}
 			]
 		},
 		{

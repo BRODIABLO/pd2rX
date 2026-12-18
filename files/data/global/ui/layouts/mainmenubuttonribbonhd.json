@@ -19,14 +19,27 @@
       },
       "children": [
         {
+          "type": "ImageWidget",
+          "name": "ProjectWordmark",
+          "fields": {
+            "filename": "ProjectMenu/ProjectWordmark",
+            "rect": {
+              "x": 138,
+              "y": 44,
+              "scale": 0.85
+            }
+          }
+        },
+        {
           "type": "AnimatedImageWidget",
           "name": "FullGlow",
           "fields": {
-            "rect": {
-              "x": 21,
-              "y": 26
-            },
             "filename": "LogoAnimation/FullGlow_PC",
+            "rect": {
+              "x": 67,
+              "y": 120,
+              "scale": 0.85
+            },
             "fps": 20
           }
         },
@@ -34,67 +47,25 @@
           "type": "AnimatedImageWidget",
           "name": "Logo",
           "fields": {
-            "rect": {
-              "x": 23,
-              "y": -30
-            },
             "filename": "LogoAnimation/LogoAnimation",
+            "rect": {
+              "x": 77,
+              "y": 94,
+              "scale": 0.85
+            },
             "fps": 20
           }
         },
         {
-          "type": "TextBoxWidget",
+          "type": "ImageWidget",
           "name": "ResurrectedText",
           "fields": {
-            "text": "Project Diablo 2",
+            "filename": "LogoAnimation/ResurrectedText",
             "rect": {
-              "y": 287,
-              "width": 606,
-              "height": 53,
-              "x": 13
-            },
-            "style": {
-              "pointSize": 39,
-              "fontColor": {
-                "r": 220,
-                "b": 130,
-                "g": 179,
-                "a": 255
-              },
-              "spacing": {
-                "kerning": 1.16
-              },
-              "dropShadow": {
-                "offset": {
-                  "x": 2,
-                  "y": 2
-                },
-                "shadowColor": {
-                  "r": 42,
-                  "b": 0,
-                  "g": 8,
-                  "a": 255
-                }
-              },
-              "alignment": {
-                "v": "center",
-                "h": "center"
-              },
-              "fontFace": "Exocet"
+              "x": 122,
+              "y": 376,
+              "scale": 0.85
             }
-          }
-        },
-        {
-          "type": "AnimatedImageWidget",
-          "name": "BottomFlames",
-          "fields": {
-            "rect": {
-              "x": 163,
-              "y": 335,
-              "scale": 1.12
-            },
-            "filename": "LogoAnimation/Logo_BottomFlame",
-            "fps": 20
           }
         },
         {
@@ -163,17 +134,6 @@
             "text/style": "$StyleFEButtonText",
             "hoveredFrame": 3,
             "disabledFrame": 2
-          }
-        },
-        {
-          "name": "PX12",
-          "type": "ImageWidget",
-          "fields": {
-            "rect": {
-              "x": 79,
-              "y": 377
-            },
-            "filename": "LogoAnimation/ResurrectedText"
           }
         },
         {
