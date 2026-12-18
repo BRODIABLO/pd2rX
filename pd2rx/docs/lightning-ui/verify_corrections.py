@@ -228,7 +228,10 @@ def apply_mercenary(final):
     final.update(files)
 
 
-EXIT = "d2rl-ruffneckk-pd2rx-exit-art.dll"
+# The Exit Art plugin is retired: like ReMoDDeD, the confirmation layout shows the demon on every
+# confirmation with no plugin. Historical receipts still list the plugin.
+RETIRED = ("pd2rx/companions/d2rl-ruffneckk-pd2rx-exit-art.dll",
+           "pd2rx/companions/exit-art/exit.cpp")
 
 
 def verify_sources():
@@ -259,8 +262,11 @@ def verify_sources():
     assert vendor.keys().isdisjoint(final)
     final.update(vendor)
     apply_mercenary(final)
-    # This historical receipt includes a build product. Only composition needs binaries.
-    del final["pd2rx/companions/" + EXIT]
+    for name in RETIRED:
+        del final[name]
+    # The always-visible demon and its moved prompt give the desktop layout this hash.
+    final["files/data/global/ui/layouts/confirmationmodalhd.json"] = \
+        "417428e90191ad0b695f2212392d4930a8c4af2acc2430db45ef444a548b79c7"
     for name, expected in final.items():
         assert name.startswith(("files/data/hd/global/ui/", "files/data/global/ui/layouts/",
                                 "companions/manifest.json", "pd2rx/companions/")), name
@@ -306,7 +312,7 @@ def combined(root, diablo, final, plugins, before=None, frames=None):
     # The optional Thin build pins the offline Shared page fixes in Core UI and Pyre.
     runtime = root/"pd2rx/lightning-ui/runtime"
     base = load(runtime/"manifest.json")
-    assert len(base) == 168 and base.keys().isdisjoint(patch)
+    assert len(base) == 167 and base.keys().isdisjoint(patch)
     merged = {}
     for dest, expected in (base | {k: v["sha256"] for k, v in patch.items()}).items():
         assert dest.startswith(("pd2rX.mpq/data/", "d2rloader/plugins/")) and ".." not in dest
@@ -334,14 +340,13 @@ def combined(root, diablo, final, plugins, before=None, frames=None):
         assert dest not in merged, dest
         merged[dest] = (master_source(root, name), expected)
     assert used == banks
-    assert len([key for key in merged if key.endswith(".dll")]) == 6
-    assert merged["d2rloader/plugins/" + EXIT][0].is_file()
-    assert len(merged) == len(set(key.casefold() for key in merged)) == 3932+len(generated)
+    assert len([key for key in merged if key.endswith(".dll")]) == 5
+    assert len(merged) == len(set(key.casefold() for key in merged)) == 3931+len(generated)
     # Resolve native and optional bank overrides first. The same exterior pass
     # then covers both, plus the altar from the pinned base mod.
     if frames is not None:
         compose_cinder(root, merged, frames)
-        assert len(merged) == len({key.casefold() for key in merged}) == 4023
+        assert len(merged) == len({key.casefold() for key in merged}) == 4022
     print(f"Checked {len(merged)} unique offline destinations including the optional Thin overlay.")
     return [f"{key}={file.resolve()}@{value}" for key,(file,value) in sorted(merged.items())]
 
@@ -364,7 +369,7 @@ def main():
             parser.error("Choose a fresh candidate filename and frame directory")
     final = verify_sources()
     verify_panels()
-    options(ROOT, helper=args.plugins / EXIT if args.plugins else None)
+    options(ROOT)
     print(frontend(ROOT))
     print(inventory(ROOT))
     buttons(ROOT)

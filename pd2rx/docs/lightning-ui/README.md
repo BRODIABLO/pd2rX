@@ -37,7 +37,7 @@ The original checkout was missing. Its existing branch codex/lightning-ui was ch
 
 ## Exit confirmation
 
-The [exit helper](../../companions/exit-art/exit.cpp) compares the native modal prompt with the localized QuitGameConfirmation string. It shows the illustration only on the matching modal. Build it in a Visual Studio 2022 x64 developer shell using `pd2rx\companions\exit-art\build.cmd <SDK-include> pd2rx\companions`. The SDK must provide D2RLPlugin/resource.h. The optional candidate places the result in the mod-local plugins folder. An ordinary files-only installation keeps the native modal without the illustration.
+Like ReMoDDeD, the confirmation layout shows the demon (`ProjectMenu/QuitDemon`) on every confirmation, with the prompt above it. It needs no plugin; the Exit Art plugin is retired and older receipts still list it.
 
 ## Appearance and state contracts
 
@@ -59,7 +59,7 @@ The current Pyre build maps Ctrl plus wheel up to the next public Shared page. C
 
 ## Optional Thin build
 
-Run `python -B pd2rx/docs/lightning-ui/verify_corrections.py` from this checkout for source and art verification without compiled plugins. Use Python 3.13 with Pillow and NumPy. The standard release runs independently of Thin and its six plugin inputs. The optional Thin composition replaces the two standalone banks and pins 3,126 Thin sprites, 162 other runtime files, six plugins and the [89 generated Cosmetics assets](cosmetics-sha256.json). The [runtime manifest](../../lightning-ui/runtime/manifest.json) checks all six DLLs. The current Shared changes have offline qualification only.
+Run `python -B pd2rx/docs/lightning-ui/verify_corrections.py` from this checkout for source and art verification without compiled plugins. Use Python 3.13 with Pillow and NumPy. The standard release runs independently of Thin and its five plugin inputs. The optional Thin composition replaces the two standalone banks and pins 3,126 Thin sprites, 162 other runtime files, five plugins and the [89 generated Cosmetics assets](cosmetics-sha256.json). The [runtime manifest](../../lightning-ui/runtime/manifest.json) checks all five DLLs. The current Shared changes have offline qualification only.
 
 ### Reproduce the reviewed candidate with the local input archive
 
@@ -81,9 +81,9 @@ foreach ($file in Get-ChildItem "$inputs/files" -Recurse -File) {
 python -B pd2rx/docs/lightning-ui/verify_corrections.py --plugins "$inputs/plugins" --candidate-output "$inputs/candidate.json"
 ```
 
-The verifier checks 4,023 distinct destinations including both altar resolutions and refuses an existing list. Keep the input directory in place while using the list. The optional `--diablo` flag additionally checks historical art donors and requires the original donor workspace.
+The verifier checks 4,022 distinct destinations including both altar resolutions and refuses an existing list. Keep the input directory in place while using the list. The optional `--diablo` flag additionally checks historical art donors and requires the original donor workspace.
 
-### Rebuild all six DLLs
+### Rebuild all five DLLs
 
 Use Visual Studio 2022 x64 Developer PowerShell (MSVC 19.44.35230, Windows SDK 10.0.26100.0), CMake 3.29 or newer with CTest, Git and Python 3.13. Use full clones with the following commits and initialize their submodules. Supply each path as shown below.
 

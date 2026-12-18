@@ -23,13 +23,11 @@
           "type": "ImageWidget",
           "name": "QuitIllustration",
           "fields": {
-            "visible": false,
             "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 0,
-              "height": 0
-            }
+              "x": 370,
+              "y": 142
+            },
+            "filename": "ProjectMenu/QuitDemon"
           }
         },
         {
@@ -44,10 +42,10 @@
           "name": "Prompt",
           "fields": {
             "rect": {
-              "x": 78,
-              "y": 85,
+              "x": 84,
+              "y": 19,
               "width": 1076,
-              "height": 170
+              "height": 119
             },
             "style": "$StyleModalDialogDescription"
           }

@@ -191,9 +191,10 @@ def layouts(source, dest):
     modal = json.loads((source/path).read_bytes())
     frame = modal["children"][0]
     nodes = {n["name"]: n for n in frame["children"]}
+    # Like ReMoDDeD, the demon shows on every confirmation from the layout alone; no plugin.
     frame["children"] = [nodes[k] for k in ("QuitIllustration", "ClickCatcher", "Prompt", "Confirm", "Dismiss")]
-    nodes["QuitIllustration"]["fields"] = {"visible": False, "rect":{"x":0, "y":0, "width":0, "height":0}}
-    nodes["Prompt"]["fields"]["rect"] = {"x":78, "y":85, "width":1076, "height":170}
+    nodes["QuitIllustration"]["fields"] = {"rect":{"x":370, "y":142}, "filename":"ProjectMenu/QuitDemon"}
+    nodes["Prompt"]["fields"]["rect"] = {"x":84, "y":19, "width":1076, "height":119}
     for name, x, style in (("Confirm", 79, "$StyleFEButtonText"), ("Dismiss", 625, "$StyleFEMultiLineButtonText")):
         fields = nodes[name]["fields"]
         fields.pop("pointSize", None)

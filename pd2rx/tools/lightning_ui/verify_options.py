@@ -49,7 +49,7 @@ def signature(path):
     return fw, h, n, raw
 
 
-def verify(root, fallback=None, *, helper=None):
+def verify(root, fallback=None):
     def path(p):
         current = master_source(root, p)
         return fallback/p if fallback and not current.exists() else current
@@ -63,9 +63,10 @@ def verify(root, fallback=None, *, helper=None):
     assert all(w["name"] != "QuitReference" for w in nodes)
     f = {n["name"]:n["fields"] for n in nodes}
     assert f["Frame"]["filename"] == MODAL+"R"
-    assert f["Prompt"] == {"rect":{"x":78, "y":85, "width":1076, "height":170},
+    assert f["Prompt"] == {"rect":{"x":84, "y":19, "width":1076, "height":119},
                             "style":"$StyleModalDialogDescription"}
-    assert f["QuitIllustration"]["visible"] is False and "filename" not in f["QuitIllustration"]
+    # Like ReMoDDeD, every confirmation shows the demon from the layout alone; no plugin.
+    assert f["QuitIllustration"] == {"rect":{"x":370, "y":142}, "filename":"ProjectMenu/QuitDemon"}
     for name in ("Confirm", "Dismiss"):
         action = f[name]
         assert action["onClickMessage"] == "ModalMessage:"+name
@@ -75,10 +76,6 @@ def verify(root, fallback=None, *, helper=None):
     rect = f["Confirm"]["rect"]
     assert rect["x"] + 531 < f["Dismiss"]["rect"]["x"] <= 1245 - 531
     assert rect["y"] == f["Dismiss"]["rect"]["y"] and rect["y"] > 142+176
-    source = path(Path("pd2rx/companions/exit-art/exit.cpp")).read_bytes()
-    for payload in (source,) if helper is None else (source, helper.read_bytes()):
-        assert b"d2r:QuitGameConfirmation" in payload and b"QuitReference" not in payload
-        assert b"ProjectMenu/QuitDemon" in payload
 
     profile = jsonc(path(LAY/"_profilehd.json"))
     used = set()
