@@ -25,7 +25,7 @@ COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/c
 REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93",
             COMPENDIUM: "de2788e27d6673d7a4337d6c75a48da37d019107345b1b1d199a4737401686d7",
             "plugin/pyre-stashsearch/pyre-stashsearch.dll":  # plugin/pyre-stashsearch/README.md
-                "47fe9e2df0b285c5d8206fd733e00c7bf20790172a301bbdcdc1acdfa01bef80"}
+                "50dbf5fd80a95fb580bc2c62d8fe20430b13124e2b52d39edfa7ecdc8592605e"}
 
 
 def reviewed_plugin(root: Path, path: str) -> bool:

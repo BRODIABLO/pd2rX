@@ -1,5 +1,5 @@
 {
-  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. The project-maintained DPS Counter entry carries the mod's loader_settings (the installer merges every entry's; no mod-level spot exists). add_shared_tabs 19: core-ui's reserved stash affinity pages (#1553, #2383).",
+  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. The project-maintained DPS Counter entry carries the mod's loader_settings (the installer merges every entry's; no mod-level spot exists). add_shared_tabs 995: the D2RLoader maximum, 1,000 Shared pages; core-ui reserves 15-21 for Maps and Bossing (#1553, #2383) and the Shared paging skips them (plugin/common/shared_pages.h).",
   "config": [
     "companions/config/"
   ],
@@ -85,7 +85,7 @@
       },
       "loader_settings": {
         "d2rcore.stash": {
-          "add_shared_tabs": 19,
+          "add_shared_tabs": 995,
           "set_materials_limit": 255,
           "use_shared_gold_for_payments": false
         },

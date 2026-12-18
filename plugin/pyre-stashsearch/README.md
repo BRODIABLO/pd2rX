@@ -10,6 +10,9 @@ through `companions/manifest.json` `project_files` in place of the stock release
   `plugin-dev/compatibility-check/experiments/pd2rx-shared-pages/build_candidate.py`: the Materials search
   (`tooltip-proof/build_materials_search.py`), the Search box in the stash footer (`tooltip-proof/footer_search.py`)
   and Shared paging that stops before the Compendium pages (`tooltip-proof/ten-tabs/optional/pyre-shared-pages.patch`).
-- Build: the owner-approved slot 3 candidate. SHA-256 `47fe9e2df0b285c5d8206fd733e00c7bf20790172a301bbdcdc1acdfa01bef80`.
+  Then [shared-pages-1000.patch](shared-pages-1000.patch) (`git apply` in the staged source): paging, search and
+  jumps continue past the reserved Maps and Bossing pages up to 1,000 Shared pages, with this checkout's
+  `plugin/common/shared_pages.h` as `src/shared_pages.h`.
+- Build: Visual Studio 2022 x64, Release. SHA-256 `50dbf5fd80a95fb580bc2c62d8fe20430b13124e2b52d39edfa7ecdc8592605e`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above in the same PR.
