@@ -243,6 +243,7 @@ class SingleGate(unittest.TestCase):
     def main_with(self, gate_result=0):
         with mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock)}), \
                 mock.patch.object(ci_local, "gate", return_value=gate_result) as gate, \
+                mock.patch.object(ci_local, "pass_key", return_value=None), \
                 contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
             code = ci_local.main(["--head", "HEAD"])
             out.flush()
@@ -318,10 +319,8 @@ class ChangedPaths(unittest.TestCase):
         self.assertEqual(ci_local.changed_paths(self.repo, "1" * 40, head), ["pd2rx/b.py"])
 
 
-class PushedCommit(unittest.TestCase):
-    """gate() tests the pushed commit, so the pushing checkout's uncommitted edits can neither fail nor pass it
-    (BRODIABLO/Diablo#1156): in place when the checkout is clean at that commit and stays so for the run, else on a
-    temporary checkout. A fixture repository stands in for pd2rX, one step for its steps."""
+class PushedCommitFixture(unittest.TestCase):
+    """A fixture repository stands in for pd2rX, one step for its steps."""
 
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
@@ -377,6 +376,12 @@ class PushedCommit(unittest.TestCase):
 
     def worktrees(self):
         return len(self.git("worktree", "list", "--porcelain").split("\n\n"))
+
+
+class PushedCommit(PushedCommitFixture):
+    """gate() tests the pushed commit, so the pushing checkout's uncommitted edits can neither fail nor pass it
+    (BRODIABLO/Diablo#1156): in place when the checkout is clean at that commit and stays so for the run, else on a
+    temporary checkout."""
 
     # the two acceptance cases
     def test_a_dirty_invalid_edit_does_not_fail_a_clean_commit(self):
@@ -459,6 +464,97 @@ class PushedCommit(unittest.TestCase):
         self.assertEqual(self.gate("1" * 40), 1)
         self.assertIn("FAIL Checkout of", self.output)
         self.assertEqual((list(self.parent.iterdir()), self.worktrees()), ([], 1))
+
+
+class PassRecord(PushedCommitFixture):
+    """A push whose tree already passed every step skips them; any content change runs them again."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(Path(self.tmp.name) / "gate.lock")}))
+        self.git("checkout", "-q", "-b", "work")
+
+    def push(self, head, base=None, full=False):
+        """main() as the hook calls it; how many times the steps ran."""
+        before = len(self.trees)
+        argv = ["--head", head] + (["--base", base] if base else []) + (["--full"] if full else [])
+        with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
+            code = ci_local.main(argv)
+            out.flush()
+            self.output = out.buffer.getvalue().decode("utf-8")
+        return code, len(self.trees) - before
+
+    def test_a_pass_then_a_push_of_the_same_tree_skips(self):
+        head = self.head
+        self.assertEqual(self.push(head), (0, 1), self.output)
+        self.assertEqual(self.push(head), (0, 0))
+        self.assertIn(f"pre-push: tree {self.git('rev-parse', head + '^{tree}')[:12]} already passed, skipping", self.output)
+
+    def test_an_amend_that_keeps_the_tree_skips(self):
+        (self.repo / "other.txt").write_text("x", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "more")
+        head = self.git("rev-parse", "HEAD")
+        self.push(head)
+        self.git("commit", "-q", "--amend", "-m", "reworded")
+        amended = self.git("rev-parse", "HEAD")
+        self.assertNotEqual(amended, head)
+        self.assertEqual(self.push(amended), (0, 0))
+
+    def test_the_record_is_shared_by_every_worktree(self):
+        head = self.head
+        self.push(head)
+        other = Path(self.tmp.name) / "other"
+        self.git("worktree", "add", "-q", "--detach", str(other), head)
+        self.enterContext(mock.patch.object(ci_local, "REPO", other))
+        self.assertEqual(self.push(head), (0, 0))
+
+    def test_a_content_change_runs_every_step(self):
+        self.push(self.head)
+        (self.repo / "other.txt").write_text("x", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "more")
+        self.assertEqual(self.push(self.git("rev-parse", "HEAD")), (0, 1))
+
+    def test_a_failed_run_records_nothing(self):
+        bad = self.commit("bad")
+        self.assertEqual(self.push(bad), (1, 1))
+        self.assertEqual(self.push(bad), (1, 1))
+        self.assertFalse((Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir")) / ci_local.PASSES_NAME).exists())
+
+    def test_an_interrupted_run_records_nothing(self):
+        head = self.head
+        with mock.patch.object(ci_local, "run_in", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.push(head)
+        self.assertEqual(self.push(head), (0, 1))
+
+    def test_a_rerun_after_an_edit_during_the_run_records_only_its_real_result(self):
+        head = self.commit("bad")
+        self.during_first_run = lambda: self.mark("good")  # the in-place run passes on the edit; the rerun fails
+        self.assertEqual(self.push(head), (1, 2))
+        self.git("checkout", "-q", "--", ".")
+        self.during_first_run = None
+        self.trees.clear()
+        self.assertEqual(self.push(head), (1, 1))
+
+    def test_a_pass_without_the_plugin_step_does_not_cover_a_push_that_needs_it(self):
+        head = self.head
+        self.push(head)
+        self.assertEqual(self.push(head, full=True), (0, 1))
+        self.assertEqual(self.push(head, full=True), (0, 0))
+        self.assertEqual(self.push(head), (0, 0))  # a pass with the plugin step covers one without it
+
+    def test_a_change_to_the_gate_voids_the_record(self):
+        head = self.head
+        self.push(head)
+        self.enterContext(mock.patch.object(ci_local, "gate_version", return_value="changed"))
+        self.assertEqual(self.push(head), (0, 1))
+
+    def test_the_record_keeps_only_the_newest_passes(self):
+        self.enterContext(mock.patch.object(ci_local, "PASSES_KEPT", 2))
+        for n in range(3):
+            ci_local.record_pass(self.repo, (f"tree{n}", "0", "v"))
+        self.assertEqual(ci_local.passed_keys(self.repo), {("tree1", "0", "v"), ("tree2", "0", "v")})
 
 
 HOOK = ROOT / "pd2rx" / "hooks" / "pre-push"
