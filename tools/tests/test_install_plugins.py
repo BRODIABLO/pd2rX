@@ -97,7 +97,7 @@ class KnownPlugins(unittest.TestCase):
             overlay(root, root / MOD)
             loader = root / MOD / "d2rloader"
             settings = tomllib.loads((loader / "config/d2rloader.toml").read_text("utf-8"))
-            self.assertEqual(settings["d2rcore"]["stash"], dict(add_shared_tabs=19, set_materials_limit=255,
+            self.assertEqual(settings["d2rcore"]["stash"], dict(add_shared_tabs=995, set_materials_limit=255,
                                                                use_shared_gold_for_payments=False))
             self.assertEqual(settings["d2rcore"]["game_rules"]["shared_stash_gold_per_tab"], 25000000)
             self.assertEqual(settings["d2rcore"]["items"], dict(item_stat_ranges=True, floor_item_display_limit=64))

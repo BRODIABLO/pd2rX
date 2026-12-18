@@ -1,0 +1,1 @@
+- The Shared stash now goes up to 993 pages, the most D2RLoader allows.

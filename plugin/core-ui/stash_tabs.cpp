@@ -67,7 +67,7 @@ enum class View : uint8_t { None, Maps, Bossing };
 
 constexpr char Panel[] = "BankExpansionLayout";
 constexpr char Prefix[] = "core-ui/Stash";
-constexpr int32_t LeftPresses = 60;  // from any page to page 1 (the left arrow stops there); covers 55 extra tabs
+constexpr int32_t LeftPresses = 60;  // to page 1 when the shown page cannot be read: covers 55 extra tabs past the counted page
 constexpr uint32_t PerFrame = 10;    // queued page arrows sent each frame
 
 const D2RL::PluginContext* g_context = nullptr;
@@ -83,7 +83,7 @@ int32_t g_base[aff::Tiers] = {};  // the selected base of each tier
 bool g_dispatching = false;
 uint32_t g_frames = 0, g_opened = 0;  // the frame our tab was clicked or Shared selected for it
 constexpr uint32_t OursFrames = 2;      // a SelectTab this soon after is that click's or that select's
-const char* g_queue[LeftPresses + aff::LastReservedPage + 1];
+const char* g_queue[2 * pd2rx_shared::maxNativePages + LeftPresses];  // arrows from the shown page to any other one
 uint32_t g_head = 0, g_tail = 0;
 uint32_t g_sendFails = 0;     // consecutive frames the queue's next arrow was not sent
 bool g_pending = false;       // our tab is up but its page arrows have not all been sent: the shown page is unknown
@@ -183,8 +183,9 @@ void Glow(int i, bool on, float alpha = -1.0f) noexcept {
 // UI thread: the shared page on show (0-based), counted from the arrows; a new game starts on page 0.
 // A tab's page is published to stash_affinity (ViewPage) only once every arrow was sent (g_pending); until then, and after
 // MaxSendFails failed frames, it is unknown (0: no drop filter). Our tab is refused when the stash has too few pages (g_pages).
-// shortcut: a page change that sends no arrow (another plugin's jump) is not counted, and the general pages after the
-// reserved ones (add_shared_tabs above 19) are out of the Shared tab's reach; read the page if the SDK gains a read.
+// shortcut: a page change that sends no arrow (another plugin's jump) is not counted; the counter label corrects it
+// (RefreshSharedNavigation). The general pages after the reserved ones (add_shared_tabs above 19) continue the Shared
+// tab's paging past the reserved gap (common/shared_pages.h).
 uint32_t g_page = 0;
 bool g_wantShared = false;  // UI thread: our tab was clicked; the next frame selects the stock Shared tab
 // Pad layout (#1661): the stock BankTabs has our Maps and Bossing tabs after its five, but the stash reads its tab from
@@ -313,14 +314,24 @@ auto SelectShared() noexcept -> bool {
 	return SelectStock(1);
 }
 
-// The stash, already on its Shared tab, to shared page `page` (0-based)
-void OpenPage(uint32_t page, int32_t leftPresses = LeftPresses) noexcept {
+auto ShownSharedPage(uint32_t* page) noexcept -> bool;
+
+// The stash, already on its Shared tab, to shared page `page` (0-based storage index): the arrows from the page the
+// counter shows, else page 1 first (LeftPresses past the counted page, as the left arrow stops there), then rights
+void OpenPage(uint32_t page) noexcept {
+	uint32_t from = 0;
+	const bool known = ShownSharedPage(&from);
+	const uint32_t lefts = known ? (from > page ? from - page : 0) : g_page + LeftPresses;
+	const uint32_t rights = known ? (page > from ? page - from : 0) : page;
+	plog::Info("stash tabs: arrows to page %u from %s %u: %u left, %u right", page + 1, known ? "shown page" : "counted page",
+	           (known ? from : g_page) + 1, lefts, rights);
 	g_page = page;
 	g_head = g_tail = 0;
-	for (int32_t i = 0; i < leftPresses; ++i) {
+	constexpr uint32_t room = static_cast<uint32_t>(std::size(g_queue));
+	for (uint32_t i = 0; i < lefts && g_tail < room; ++i) {
 		g_queue[g_tail++] = "SharedStashLeft";
 	}
-	for (uint32_t i = 0; i < page; ++i) {
+	for (uint32_t i = 0; i < rights && g_tail < room; ++i) {
 		g_queue[g_tail++] = "SharedStashRight";
 	}
 }
@@ -487,29 +498,49 @@ Named g_background {"pd2rMapsBackground"}, g_bossingBackground {"pd2rBossingBack
 	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"};
 Named g_grid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
 
-// One-based display pages. The first reserved index is the ordinary page count.
-static_assert(pd2rx_shared::publicPages == aff::FirstReservedPage);
+// One-based native pages (the counter's): the public ones skip the reserved gap, shown by their public ordinal.
+static_assert(pd2rx_shared::publicPages == aff::FirstReservedPage && pd2rx_shared::resumePage == aff::LastReservedPage + 1);
 constexpr uint32_t SharedLimit(uint32_t total) noexcept {
     return pd2rx_shared::count(total);
 }
+constexpr bool SharedPublic(uint32_t page,uint32_t total) noexcept {
+    return page && pd2rx_shared::accepts(page-1,total);
+}
+// The arrow may leave native `page`: a public page with a public page on that side
 constexpr bool SharedAllowed(uint32_t page,uint32_t total,bool right) noexcept {
-    return page && page<=SharedLimit(total) && (right ? page<SharedLimit(total) : page>1);
+    if(!SharedPublic(page,total)) return false;
+    const auto ordinal=pd2rx_shared::ordinalOf(page-1);
+    return right ? ordinal+1<SharedLimit(total) : ordinal>0;
+}
+// The native page one arrow lands on, before the skip over the gap
+constexpr uint32_t SharedStep(uint32_t page,bool right) noexcept {
+    return static_cast<uint32_t>(pd2rx_shared::storageOf(pd2rx_shared::ordinalOf(page-1)+(right ? 1 : -1)))+1;
 }
 constexpr bool CheckSharedArrows() noexcept {
     for(uint32_t total=1;total<=60;++total) {
-        const auto last=total<15 ? total : 15U;
+        const auto last=pd2rx_shared::count(total);
         for(uint32_t p=1;p<=total;++p) {
-            if(SharedAllowed(p,total,true)!=(p<last)) return false;
-            if(SharedAllowed(p,total,false)!=(p>1 && p<=last)) return false;
+            const bool pub=p<=15 || p>22;
+            const auto ord=p<=15 ? p : p-7;
+            if(SharedAllowed(p,total,true)!=(pub && ord<last)) return false;
+            if(SharedAllowed(p,total,false)!=(pub && ord>1)) return false;
         }
     }
-    return true;
+    return SharedStep(15,true)==23 && SharedStep(23,false)==15 && SharedStep(1,true)==2 && SharedStep(30,false)==29 &&
+           SharedAllowed(998,998,false) && !SharedAllowed(998,998,true) && !SharedAllowed(16,998,true);
 }
 static_assert(CheckSharedArrows());
+
+// The native counter text we last replaced with public numbers, and the native page and total it stood for: reading
+// our own text back must give the native values, not the public ones.
+char g_counterShown[176]{};
+uint32_t g_counterPage = 0, g_counterTotal = 0;
 
 struct SharedCounter {
     uint32_t page{},total{};
     char text[160]{};
+    char* first{};
+    char* end{};
     char* second{};
     char* suffix{};
     bool read() noexcept {
@@ -518,16 +549,26 @@ struct SharedCounter {
         uint32_t needed{};
         if(label==D2RL::Widgets::InvalidHandle ||
            g_widgets->getText(g_context,label,text,sizeof text,&needed)!=Result::Success) return false;
-        auto* first=std::strpbrk(text,"0123456789");
+        first=std::strpbrk(text,"0123456789");
         if(!first) return false;
-        char* end{};
         page=std::strtoul(first,&end,10);
         second=std::strpbrk(end,"0123456789");
         if(!second) return false;
         total=std::strtoul(second,&suffix,10);
-        return page && page<=total && total<=60;
+        if(g_counterShown[0] && std::strcmp(text,g_counterShown)==0) {
+            page=g_counterPage;
+            total=g_counterTotal;
+        }
+        return page && page<=total && total<=pd2rx_shared::maxNativePages;
     }
 };
+
+auto ShownSharedPage(uint32_t* page) noexcept -> bool {
+    SharedCounter counter;
+    if(!counter.read()) return false;
+    *page=counter.page-1;
+    return true;
+}
 
 void RefreshSharedNavigation() noexcept {
     // An external page jump can bypass PlayerPage. Only the visible stock Shared
@@ -535,12 +576,12 @@ void RefreshSharedNavigation() noexcept {
     static uint64_t recoveryRevision{};
     SharedCounter counter;
     if(g_head!=g_tail || g_pending || g_dispatching || g_wantShared || g_layoutReplay || !counter.read()) return;
-    if(counter.page>SharedLimit(counter.total)) {
+    if(!SharedPublic(counter.page,counter.total)) {
         if(recoveryRevision==g_viewRevision) return;
         plog::Info("stash tabs: returning Shared from reserved page %u to page 1",counter.page);
         // The counter validates the bound. Use the existing native arrow path,
         // then wait for a fresh counter before changing the label or enabling input.
-        OpenPage(0,static_cast<int32_t>(counter.page-1));
+        OpenPage(0);
         while(g_head<g_tail && Send()) {}
         // Synchronous BankPanelMessage callbacks can advance the revision even
         // under g_dispatching. Latch after the last attempt, including failures,
@@ -556,15 +597,27 @@ void RefreshSharedNavigation() noexcept {
     g_page=counter.page-1;
     static Named display{"RXSharedPage"};
     const auto output=Find(display);
-    if(output!=D2RL::Widgets::InvalidHandle || counter.total>SharedLimit(counter.total)) {
-        // Replace just the denominator, keeping the game's language and spacing.
+    const auto shown=static_cast<uint32_t>(pd2rx_shared::ordinalOf(counter.page-1))+1;
+    if(output!=D2RL::Widgets::InvalidHandle) {
+        char formatted[32]{};
+        std::snprintf(formatted,sizeof formatted,"%u/%u",shown,SharedLimit(counter.total));
+        g_widgets->setText(g_context,output,formatted);
+    } else if(counter.total>SharedLimit(counter.total)) {
+        // Replace both numbers with the public ones, keeping the game's language and spacing.
+        const char lead=*counter.first;
+        *counter.first=0;
+        char head[160]{};
+        std::snprintf(head,sizeof head,"%s",counter.text);
+        *counter.first=lead;
         *counter.second=0;
         char formatted[176]{};
-        std::snprintf(formatted,sizeof formatted,"%s%u%s",counter.text,SharedLimit(counter.total),counter.suffix);
-        if(output!=D2RL::Widgets::InvalidHandle)
-            std::snprintf(formatted,sizeof formatted,"%u/%u",counter.page,SharedLimit(counter.total));
-        g_widgets->setText(g_context,output!=D2RL::Widgets::InvalidHandle ?
-            output : Find(g_sharedPageText),formatted);
+        std::snprintf(formatted,sizeof formatted,"%s%u%s%u%s",head,shown,counter.end,SharedLimit(counter.total),counter.suffix);
+        if(std::strcmp(formatted,g_counterShown)!=0) {
+            std::memcpy(g_counterShown,formatted,sizeof g_counterShown);
+            g_counterPage=counter.page;
+            g_counterTotal=counter.total;
+            g_widgets->setText(g_context,Find(g_sharedPageText),formatted);
+        }
     }
     static Named arrows[]={{"StashLeftArrow"},{"StashRightArrow"}};
     for(int i=0;i<2;++i) {
@@ -584,7 +637,12 @@ auto PlayerPage(bool right,const char* how) noexcept -> bool {
         plog::Info("stash tabs: Shared boundary %s at %u of %u",how,page,SharedLimit(total));
         return false;
     }
-    g_page=right ? page : page-2;
+    // The native arrow moves one page; over the reserved gap, queue the rest in the same direction (OnFrame sends them)
+    const auto target=SharedStep(page,right);
+    const auto extra=right ? target-page-1 : page-target-1;
+    g_head=g_tail=0;
+    for(uint32_t i=0;i<extra;++i) g_queue[g_tail++]=right ? "SharedStashRight" : "SharedStashLeft";
+    g_page=target-1;
     return true;
 }
 
@@ -593,16 +651,9 @@ auto SharedPageConfirmed() noexcept -> bool {
 	    !D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetTextFieldEnd)) {
 		return true;
 	}
-	char text[128]{};
-	uint32_t required = 0;
-	const WidgetHandle label = Find(g_sharedPageText);
-	if (label == D2RL::Widgets::InvalidHandle ||
-	    g_widgets->getText(g_context, label, text, sizeof text, &required) != Result::Success) {
-		return false;
-	}
 	// SharedStashPage starts with localized text. Every translation formats the current page first.
-	const char* number = std::strpbrk(text, "0123456789");
-	return number != nullptr && std::strtoul(number, nullptr, 10) == g_page + 1;
+	uint32_t page = 0;
+	return ShownSharedPage(&page) && page == g_page;
 }
 struct TierWidgets {
 	char names[3][24];
@@ -1209,7 +1260,7 @@ uint64_t StockView() noexcept {
 
 uint64_t OrdinaryView(bool shared, uint32_t page) noexcept {
 	if (!g_select || BankIndex.state != sigscan::State::Ok || !g_stashOpen || g_view != View::None || g_pending || g_wantShared ||
-	    g_act || g_request || (shared && (page != g_page || page >= aff::FirstReservedPage))) return 0;
+	    g_act || g_request || (shared && (page != g_page || !pd2rx_shared::accepts(page, pd2rx_shared::maxNativePages)))) return 0;
 	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	if (!panel || !find(panel, "BankTabs") || reinterpret_cast<ReadTab>(BankIndex.address)(panel) != (shared ? 1 : 0)) return 0;
@@ -1299,11 +1350,11 @@ auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
 	}
 	char* end = nullptr;
 	const long page = what == 0 ? std::strtol(args, &end, 10) : 0;
-	if (what == 0 && page >= 1 && page <= static_cast<long>(aff::LastReservedPage + 1) && end != args && *end == '\0') {
+	if (what == 0 && page >= 1 && page <= static_cast<long>(pd2rx_shared::maxNativePages) && end != args && *end == '\0') {
 		what = 100 + static_cast<int32_t>(page);
 	}
 	if (what == 0 || g_widgets == nullptr || !g_select) {
-		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|<shared page 1-%u>%s", aff::LastReservedPage + 1,
+		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|<native shared page 1-%u>%s", pd2rx_shared::maxNativePages,
 		              g_select ? "" : " (off: stash tab signatures not found)");
 		return false;
 	}
