@@ -10,9 +10,7 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
    A conflict only in tables that pd2rx/identities.toml pins is regenerated first (identities.regenerate: PD2R's new rows,
    pd2rX's in-place edits, fresh fillers, the pinned rows at their IDs). It never renumbers: when PD2R changed a pinned
    table's columns, row order or a row pd2rX edited, or reached the reserve, the merge aborts and the issue says why.
-   A conflict in a release identity file (mod.json, release.toml: PD2R bumps its version there each release) takes
-   PD2R's side with PD2R's mod name renamed to pd2rX; the register check below confirms every customization survived.
-   A conflict in any other file still aborts and opens the issue.
+   Only mod.json can be resolved by renaming. A release.toml conflict needs manual pack reconciliation.
 3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
    A player-facing file in which the merge adds PD2R's mod name turns a clean check into a NEED, so it never merges on
    green with a PD2Resurrected path pd2rX would miss.
@@ -43,7 +41,7 @@ BOT_NAME = "pd2rX upstream sync"
 BOT_EMAIL = "upstream-sync@users.noreply.github.com"
 UPSTREAM_LINE = re.compile(r'^upstream = "[^"]*"', re.MULTILINE)
 # Files whose every pd2rX customization is the mod name (mod-folder-pd2rx.toml), so a conflict resolves by renaming.
-RENAMED_FILES = ("mod.json", "release.toml")
+RENAMED_FILES = ("mod.json",)
 PD2R_NAMES = (b"PD2Resurrected", b"PD2 Resurrected")
 MOD_NAME = b"pd2rX"
 
@@ -122,6 +120,8 @@ def rename_mod(data: bytes) -> bytes:
 def resolve_conflicts(files: list[str], base: str, sha: str, manifest: identities.Manifest | None = None) -> str:
     """Resolve the merge in progress: renamed release files from PD2R's side, pinned tables by regeneration. Returns
     "" when it resolved every file, else why it did not (nothing is written then)."""
+    if "release.toml" in files:
+        return "Reconcile release.toml manually to preserve the Cathedral pack groups"
     try:
         renamed = {f: rename_mod(git_bytes("show", f"{sha}:{f}")) for f in files if f in RENAMED_FILES}
     except subprocess.CalledProcessError:

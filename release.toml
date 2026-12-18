@@ -80,6 +80,14 @@ budget = 1073741824                # 1 GiB unpacked per pack
 max_archive_size = 1073741824      # a built pack 7z must stay below this
 complete_archive = true
 groups = [
+  # Keep the 12D.14 storm separate so a sky update can reuse the other Cathedral packs.
+  {name = "cathedral-sky", paths = ["pd2rX.mpq/data/hd/global/ui/mc12d6/storm*"]},
+  {name = "cathedral-fx", paths = ["pd2rX.mpq/data/hd/global/ui/mc12d5/", "pd2rX.mpq/data/hd/global/ui/mc12d6/"]},
+  {name = "cathedral-scene", paths = ["pd2rX.mpq/data/hd/env/model/ui/mc12c/", "pd2rX.mpq/data/hd/env/model/ui/mc1210/",
+                                     "pd2rX.mpq/data/hd/env/texture/global/ui/mc12c/", "pd2rX.mpq/data/hd/env/texture/global/ui/mc1210/",
+                                     "pd2rX.mpq/data/hd/env/preset/ui/charactercreate.json", "pd2rX.mpq/data/hd/env/vis/ui_frontend_charactercreate.json",
+                                     "pd2rX.mpq/data/hd/vfx/particles/mc12d/", "pd2rX.mpq/data/hd/vfx/particles/mc1210/",
+                                     "pd2rX.mpq/data/hd/vfx/particles/mc1211/"]},
   # The filter reads these directly. Shipping them separately keeps the existing core pack reusable.
   {name = "filter-lookups", paths = ["data/global/excel/", "data/hd/global/sfx/item/"]},
   {name = "layouts", paths = ["pd2rX.mpq/data/global/tiles/pd2r25d/", "pd2rX.mpq/data/hd/env/preset/pd2r25d/",

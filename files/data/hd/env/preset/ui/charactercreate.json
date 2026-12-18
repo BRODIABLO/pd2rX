@@ -1,0 +1,6098 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/env/common/generic/FX_FloorHaze_20x20.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/UI/FX_UICharacterCreate_fog_10x10.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_30x30.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/mc12d/votive.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/UI/FX_UIFrontEndAct1_leaves_30x30.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/UI/FX_UIFrontEndAct1_motes_30x30.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/act2/town/fx_smoke.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/env/common/generic/fx_ashembers_10x10.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/mc1210/hearth.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/mc1211/east_smoke.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/mc1211/lancet.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/mc1211/softash.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/env/model/ui/mc12c/arcade_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/arcade_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/arcade_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/arcade_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/arcade_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_10.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_5.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_6.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_7.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_8.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ashlar_9.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/buttress_5.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/court_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/door_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/earth_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/earth_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/earth_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/ember_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flags_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flags_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_5.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/flora_6.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/grave_5.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/path_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/path_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/path_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/path_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_5.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_6.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/roof_7.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/sky0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/thorn_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/thorn_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/thorn_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/thorn_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/thorn_4.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/trim_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/trim_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/trim_2.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc12c/trim_3.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/coal_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/coal_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/stone_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/stone_1.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/wood_0.model"
+      },
+      {
+        "path": "data/hd/env/model/ui/mc1210/wood_1.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/Library/PopcornFXCore/Materials/DefaultTextures/Distort.texture"
+      },
+      {
+        "path": "data/hd/vfx/Library/PopcornFXCore/Materials/DefaultTextures/White.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/vfx_flame_gradient.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/arcade_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/arcade_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/arcade_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ashlar_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ashlar_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ashlar_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/buttress_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/buttress_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/buttress_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/court_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/court_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/court_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/door_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/door_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/door_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/earth_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/earth_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/earth_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ember_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ember_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/ember_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flags_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flags_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flags_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flora_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flora_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/flora_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/grave_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/grave_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/grave_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/path_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/path_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/path_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/roof_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/roof_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/roof_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/sky_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/sky_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/sky_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/thorn_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/thorn_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/thorn_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/trim_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/trim_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc12c/trim_orm.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/default/Default_AlphaMap.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/default/Black.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/default/White.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/foliage/T_FX_Leafmask.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/mask/T_FX_CircleSoft_Mask_01.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/distortion/T_FX_gaussian_distortion_02.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapCurve_blinkfix.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/noise/T_FX_cloud_noise_03.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/noise/T_FX_perlin_noise.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/volumetric/T_FX_Vol_ChunkyCloud_Atlas_2x2.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_RedOrange_Gradient5.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/coal_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/coal_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/coal_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/stone_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/stone_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/stone_orm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/wood_alb.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/wood_nrm.texture"
+      },
+      {
+        "path": "data/hd/env/texture/global/ui/mc1210/wood_orm.texture"
+      }
+    ],
+    "json": [
+      {
+        "path": "data/hd/env/biome/UI_CharacterSelectScreen.json"
+      }
+    ],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "Preset",
+  "name": "preset",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot01_03",
+      "id": 3972517542,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot01_03_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1061.659,
+            "y": 0.2917456,
+            "z": 122.1107
+          },
+          "orientation": {
+            "x": 0.008479384,
+            "y": -0.6984716,
+            "z": -0.1289335,
+            "w": 0.7038762
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot01_SpotLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.2352941,
+            "z": 0.0
+          },
+          "power": 65.0,
+          "angle": 45.0,
+          "distance": 30.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_04",
+      "id": 1937353124,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_04_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1068.032,
+            "y": 14.89082,
+            "z": 117.9134
+          },
+          "orientation": {
+            "x": 0.8568074,
+            "y": 0.1474006,
+            "z": -0.3568617,
+            "w": 0.3417657
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_06",
+      "id": 3325054953,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_06_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1037.81,
+            "y": 13.50153,
+            "z": 132.6255
+          },
+          "orientation": {
+            "x": -0.0189165771,
+            "y": -0.857661545,
+            "z": 0.512892067,
+            "w": -0.03163241
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_07",
+      "id": 4197156001,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_07_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1060.241,
+            "y": 14.21763,
+            "z": 116.3764
+          },
+          "orientation": {
+            "x": 0.830824435,
+            "y": 0.124528304,
+            "z": -0.2062244,
+            "w": 0.5016921
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "SFX_campfire_layer",
+      "id": 1306667750,
+      "components": [
+        {
+          "type": "AudioEmitterComponent",
+          "name": "SFX_campfire_layer_components_AudioEmitterComponent",
+          "audioId": "char_select_fe_fire_loop_hd",
+          "randomDelay": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "forceNoRandom": false
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "SFX_campfire_layer_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1059.872,
+            "y": 0.0,
+            "z": 123.166
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_02",
+      "id": 2178768799,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_02_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1051.681,
+            "y": 7.83337,
+            "z": 138.8984
+          },
+          "orientation": {
+            "x": -0.15517129,
+            "y": 0.969808459,
+            "z": -0.08915146,
+            "w": -0.1656666
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "DSP_Override_Campfire_Scene",
+      "id": 764862817,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "DSP_Override_Campfire_Scene_components_TransformDefinitionComponent",
+          "position": {
+            "x": 977.607,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "AudioEnvironmentOverrideComponent",
+          "name": "DSP_Override_Campfire_Scene_components_AudioEnvironmentOverrideComponent",
+          "overrideEnvironment": "ESOUNDENVIRON_CAMPFIRE_FRONT_END",
+          "min": {
+            "x": -10.0,
+            "y": -5.0,
+            "z": -10.0
+          },
+          "max": {
+            "x": 195.702,
+            "y": 32.393,
+            "z": 189.826
+          }
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot01_04",
+      "id": 2778438247,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot01_04_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1061.521,
+            "y": 0.8801376,
+            "z": 124.3571
+          },
+          "orientation": {
+            "x": 0.0301000513,
+            "y": 0.950704336,
+            "z": 0.0977512449,
+            "w": -0.2927456
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot01_SpotLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.2352941,
+            "z": 0.0
+          },
+          "power": 65.0,
+          "angle": 45.0,
+          "distance": 30.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot01_02",
+      "id": 1615374621,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot01_02_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1059.133,
+            "y": 0.8104733,
+            "z": 124.2157
+          },
+          "orientation": {
+            "x": 0.0475253873,
+            "y": 0.997336864,
+            "z": 0.05474331,
+            "w": -0.007980266
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot01_SpotLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.2352941,
+            "z": 0.0
+          },
+          "power": 65.0,
+          "angle": 45.0,
+          "distance": 30.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_05",
+      "id": 1753802219,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_05_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1049.945,
+            "y": 17.65458,
+            "z": 120.5509
+          },
+          "orientation": {
+            "x": -0.0636775941,
+            "y": 0.851613462,
+            "z": -0.509275258,
+            "w": -0.106482044
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_point01_04",
+      "id": 2625837732,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_point01_04_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1056.581,
+            "y": 4.306679,
+            "z": 128.4291
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "charactercreate_fill_point01_PointLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.2666667,
+            "z": 0.0
+          },
+          "power": 250.0,
+          "radius": 15.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_01",
+      "id": 832154268,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_01_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1051.474,
+            "y": 15.53672,
+            "z": 128.8161
+          },
+          "orientation": {
+            "x": -0.119443595,
+            "y": 0.826411366,
+            "z": -0.516697466,
+            "w": -0.189212188
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_spot02_03",
+      "id": 4245528043,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_spot02_03_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1053.072,
+            "y": 17.02529,
+            "z": 115.1204
+          },
+          "orientation": {
+            "x": 0.856036067,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.5169161
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "SpotLightDefinitionComponent",
+          "name": "charactercreate_fill_spot02_SpotLightDefinition",
+          "color": {
+            "x": 0.5960785,
+            "y": 0.7294118,
+            "z": 1.0
+          },
+          "power": 50.0,
+          "angle": 50.0,
+          "distance": 16.0,
+          "attenuation": 4.0,
+          "shadowCaster": false,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "audio_environment",
+      "id": 3000934257,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "audio_environment_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.0,
+            "y": 0.0,
+            "z": 100.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "AudioEnvironmentOverrideComponent",
+          "name": "audio_environment_components_AudioEnvironmentOverrideComponent",
+          "overrideEnvironment": "ESOUNDENVIRON_COURTYARD",
+          "min": {
+            "x": -100.0,
+            "y": -50.0,
+            "z": -100.0
+          },
+          "max": {
+            "x": 100.0,
+            "y": 50.0,
+            "z": 100.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "charactercreate_fill_point01_05",
+      "id": 813169323,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "charactercreate_fill_point01_05_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1062.012,
+            "y": 3.847615,
+            "z": 120.5598
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "charactercreate_fill_point01_PointLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.2666667,
+            "z": 0.0
+          },
+          "power": 250.0,
+          "radius": 15.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "characterCreat_point_barbFill_01",
+      "id": 3928230241,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "characterCreat_point_barbFill_01_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1056.364,
+            "y": 5.334,
+            "z": 118.231
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "characterCreat_point_barbFill_PointLightDefinition",
+          "color": {
+            "x": 1.0,
+            "y": 0.9019608,
+            "z": 0.8235294
+          },
+          "power": 100.0,
+          "radius": 10.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 1.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_arcade_0",
+      "id": 2637353921,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_arcade_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1016.3208862886476,
+            "y": 5.820967882871628,
+            "z": 101.735017770982
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_arcade_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/arcade_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_arcade_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_arcade_1",
+      "id": 3929400151,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_arcade_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1016.1604195796925,
+            "y": 5.837708681821823,
+            "z": 101.90118591245923
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_arcade_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/arcade_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_arcade_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_arcade_2",
+      "id": 1933357805,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_arcade_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1019.6895262861459,
+            "y": 4.7070533712394536,
+            "z": 105.26124316750816
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_arcade_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/arcade_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_arcade_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_arcade_3",
+      "id": 71008891,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_arcade_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1021.4546566050561,
+            "y": 4.672999858856201,
+            "z": 116.4470033793366
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_arcade_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/arcade_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_arcade_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_arcade_4",
+      "id": 2589923288,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_arcade_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1026.4987025604794,
+            "y": 4.850266456604004,
+            "z": 125.10016856883084
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_arcade_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/arcade_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_arcade_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_0",
+      "id": 2275781056,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1048.8696780096918,
+            "y": 4.160830430686474,
+            "z": 61.90573314887842
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_1",
+      "id": 4037187926,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1053.4049159221695,
+            "y": 4.128167361021042,
+            "z": 76.74973991550225
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_10",
+      "id": 1982040441,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_10_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1042.886635386026,
+            "y": 14.65975046157837,
+            "z": 96.8081973371027
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_10_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_10.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_10_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_2",
+      "id": 1772865772,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1045.4663429993675,
+            "y": 19.12969732284546,
+            "z": 65.30115703192097
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_3",
+      "id": 514652282,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1055.1413773158092,
+            "y": 14.007633447647095,
+            "z": 70.60084717746716
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_4",
+      "id": 2160618969,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.810549971427,
+            "y": 15.835548877716064,
+            "z": 77.42912388467303
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_5",
+      "id": 4157562191,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_5_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1022.6051823714482,
+            "y": 17.389452695846558,
+            "z": 78.10022545486835
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_5_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_5.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_5_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_6",
+      "id": 1858473205,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_6_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1038.3391200452704,
+            "y": 11.78859106451273,
+            "z": 90.48839538450426
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_6_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_6.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_6_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_7",
+      "id": 432094307,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_7_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1042.8457623961722,
+            "y": 26.630606651306152,
+            "z": 81.09530429031811
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_7_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_7.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_7_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_8",
+      "id": 2306744818,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_8_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.0420017538595,
+            "y": 9.777488812804222,
+            "z": 88.36104250827843
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_8_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_8.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_8_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ashlar_9",
+      "id": 4269347172,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ashlar_9_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1046.781899884994,
+            "y": 5.091596901416779,
+            "z": 95.86368652935681
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ashlar_9_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ashlar_9.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ashlar_9_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_0",
+      "id": 375456915,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1053.7653056107283,
+            "y": 7.856587436050177,
+            "z": 76.72633303965698
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_1",
+      "id": 1634087941,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1051.7255932065855,
+            "y": 3.534641582518816,
+            "z": 87.92814769848393
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_2",
+      "id": 4168050111,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.994317319386,
+            "y": 11.337602853775024,
+            "z": 87.1950643710842
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_3",
+      "id": 2405979433,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1049.1550259512521,
+            "y": 8.556038297712803,
+            "z": 94.89305046315206
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_4",
+      "id": 286048394,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1026.0941631531916,
+            "y": 8.438027985394001,
+            "z": 99.1932276880865
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_buttress_5",
+      "id": 1712058396,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_buttress_5_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1039.7448482478708,
+            "y": 8.586663998663425,
+            "z": 99.65923100983736
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_buttress_5_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/buttress_5.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_buttress_5_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_court_0",
+      "id": 2392294764,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_court_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1062.5372458588267,
+            "y": -0.052579738199710846,
+            "z": 125.3731345589555
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_court_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/court_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_court_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_door_0",
+      "id": 2950488936,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_door_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1037.4918129871867,
+            "y": 5.427625901997089,
+            "z": 101.92318517432895
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_door_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/door_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_door_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_earth_0",
+      "id": 1429866750,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_earth_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1140.5078246015883,
+            "y": 0.2801365852355957,
+            "z": 59.98701026562691
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_earth_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/earth_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_earth_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_earth_1",
+      "id": 574437480,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_earth_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 922.5551295513666,
+            "y": 0.19026347994804382,
+            "z": 120.24689856717674
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_earth_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/earth_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_earth_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_earth_2",
+      "id": 3140774354,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_earth_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1062.7702909817906,
+            "y": 0.042327120900154114,
+            "z": 255.651106018299
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_earth_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/earth_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_earth_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_ember_0",
+      "id": 3138144603,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_ember_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1036.3155322639982,
+            "y": 12.90999984741211,
+            "z": 99.12436827585896
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_ember_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/ember_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_ember_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flags_0",
+      "id": 2916309007,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flags_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1062.8256535095725,
+            "y": -0.05155768617987633,
+            "z": 112.31776151873258
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flags_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flags_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flags_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flags_1",
+      "id": 3671353497,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flags_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1048.9259628728373,
+            "y": -0.051140038296580315,
+            "z": 126.79342651211168
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flags_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flags_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flags_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_0",
+      "id": 1787180765,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1044.9370718862187,
+            "y": 15.213450610637665,
+            "z": 59.329046140279075
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_1",
+      "id": 494995019,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1064.7803474420837,
+            "y": 0.4592162072658539,
+            "z": 98.20224772023725
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_2",
+      "id": 2223527921,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1055.6294732503131,
+            "y": 0.4236217625439167,
+            "z": 114.68882619689349
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_3",
+      "id": 4086261607,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 998.7583791963058,
+            "y": 17.440123092383146,
+            "z": 92.80382831622374
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_4",
+      "id": 1844179652,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1021.1617306017325,
+            "y": 0.4877345785498619,
+            "z": 114.52143635373196
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_5",
+      "id": 451723858,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_5_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1025.9825837958745,
+            "y": 0.4766606315970421,
+            "z": 123.31857337356831
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_5_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_5.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_5_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_flora_6",
+      "id": 2212860904,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_flora_6_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1043.194362502217,
+            "y": 0.4222048968076706,
+            "z": 130.8416075800848
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_flora_6_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/flora_6.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_flora_6_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_0",
+      "id": 3262570344,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1042.8281840248985,
+            "y": 0.8665812611579895,
+            "z": 97.3801010129708
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_1",
+      "id": 3044143102,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1065.1402705957507,
+            "y": 0.3771130442619324,
+            "z": 110.84860622064721
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_2",
+      "id": 746110532,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1052.7792736045055,
+            "y": 0.28542716801166534,
+            "z": 123.75206285467074
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_3",
+      "id": 1535086290,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1016.2033192982192,
+            "y": 1.4574727341532707,
+            "z": 110.83805132750477
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_4",
+      "id": 3306888049,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1023.754256084276,
+            "y": 1.8661614805459976,
+            "z": 120.21374497272814
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_grave_5",
+      "id": 2988190695,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_grave_5_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1033.190859245868,
+            "y": 1.092312790453434,
+            "z": 129.87805111204383
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_grave_5_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/grave_5.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_grave_5_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_path_0",
+      "id": 503507900,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_path_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1056.2341846507156,
+            "y": -0.050121136009693146,
+            "z": 99.49631814966796
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_path_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/path_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_path_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_path_1",
+      "id": 1761991466,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_path_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1045.9242285055268,
+            "y": -0.046853866428136826,
+            "z": 109.22034836547434
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_path_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/path_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_path_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_path_2",
+      "id": 4027353744,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_path_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1027.4411444046987,
+            "y": -0.04393431916832924,
+            "z": 112.77760607263917
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_path_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/path_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_path_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_path_3",
+      "id": 2265692678,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_path_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1036.496248997236,
+            "y": -0.04224329814314842,
+            "z": 123.20909517175494
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_path_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/path_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_path_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_0",
+      "id": 1635518786,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1055.6848497272672,
+            "y": 12.407674312591553,
+            "z": 67.80251406587878
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_1",
+      "id": 377174484,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1049.3308100585914,
+            "y": 21.389607906341553,
+            "z": 67.00254741024358
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_2",
+      "id": 2406639726,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1038.367804970668,
+            "y": 22.308316230773926,
+            "z": 73.75773986918195
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_3",
+      "id": 4168440056,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1049.9099794510307,
+            "y": 15.973588466644287,
+            "z": 85.02645037978874
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_4",
+      "id": 1712442715,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1026.3000844495111,
+            "y": 23.515106201171875,
+            "z": 84.53874647984993
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_5",
+      "id": 286719437,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_5_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1033.2107590891044,
+            "y": 18.32809591293335,
+            "z": 92.19665882404371
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_5_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_5.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_5_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_6",
+      "id": 2283777143,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_6_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1041.3191188643416,
+            "y": 13.423601388931274,
+            "z": 98.65962007674712
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_6_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_6.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_6_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_roof_7",
+      "id": 4279803105,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_roof_7_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1041.288829550493,
+            "y": 20.42038917541504,
+            "z": 97.41303758092047
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_roof_7_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/roof_7.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_roof_7_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_sky0",
+      "id": 99172609,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_sky0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1005.2594179695213,
+            "y": 3.5,
+            "z": 70.48074665869025
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.783,
+            "y": 1.783,
+            "z": 1.783
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_sky0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/sky0.model",
+          "visibleLayers": 1,
+          "lightMask": 32,
+          "shadowMask": 0,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_sky0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_thorn_0",
+      "id": 168476177,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_thorn_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 973.0469814358569,
+            "y": 12.401390835642815,
+            "z": 92.53926030744718
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_thorn_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/thorn_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_thorn_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_thorn_1",
+      "id": 2098040455,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_thorn_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 993.0404962861688,
+            "y": 12.818545684218407,
+            "z": 110.26160172493763
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_thorn_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/thorn_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_thorn_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_thorn_2",
+      "id": 3825524541,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_thorn_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.8069390768667,
+            "y": 8.186761662364006,
+            "z": 114.12630913566845
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_thorn_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/thorn_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_thorn_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_thorn_3",
+      "id": 2466508715,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_thorn_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1001.8096180993435,
+            "y": 12.706306472420692,
+            "z": 117.86584029688407
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_thorn_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/thorn_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_thorn_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_thorn_4",
+      "id": 224885256,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_thorn_4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1021.6559344990751,
+            "y": 12.77507109940052,
+            "z": 129.2055850401598
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_thorn_4_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/thorn_4.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_thorn_4_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_trim_0",
+      "id": 107678033,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_trim_0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1054.6599425162226,
+            "y": 5.5477233082056046,
+            "z": 71.9430259362444
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_trim_0_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/trim_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_trim_0_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_trim_1",
+      "id": 1902918087,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_trim_1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.4958339914247,
+            "y": 19.21007013320923,
+            "z": 66.25402525425102
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_trim_1_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/trim_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_trim_1_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_trim_2",
+      "id": 3898959997,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_trim_2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1040.597432800652,
+            "y": 11.644398927688599,
+            "z": 89.03816111738763
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_trim_2_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/trim_2.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_trim_2_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_trim_3",
+      "id": 2674022635,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_trim_3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1031.162277488324,
+            "y": 16.13887929916382,
+            "z": 94.9854724947541
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc12c_trim_3_components_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc12c/trim_3.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc12c_trim_3_components_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_threshold_glow",
+      "id": 4135380089,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_threshold_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1036.009152022001,
+            "y": 2.8,
+            "z": 98.03456773130695
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_threshold_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 1225.0,
+          "radius": 4.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_reveal_glow",
+      "id": 3551607804,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_reveal_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1036.8035986049194,
+            "y": 3.6,
+            "z": 99.38562458684227
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_reveal_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 575.0,
+          "radius": 5.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_inner_glow",
+      "id": 4171824947,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_inner_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1037.7444565266399,
+            "y": 2.26,
+            "z": 97.37485697940062
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_inner_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 425.0,
+          "radius": 4.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_rose_glow",
+      "id": 433525823,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_rose_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1043.6136829950674,
+            "y": 10.12,
+            "z": 92.88060724642999
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_rose_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 1800.0,
+          "radius": 4.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_aisle_glow",
+      "id": 3823862020,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_aisle_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1044.8819065890143,
+            "y": 8.15,
+            "z": 94.63357869963633
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_aisle_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 475.0,
+          "radius": 4.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_chapel_glow",
+      "id": 1099079587,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_chapel_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1051.0616547978818,
+            "y": 6.3,
+            "z": 85.23998449533951
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_chapel_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 1100.0,
+          "radius": 3.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_apse_glow",
+      "id": 687950092,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_apse_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1053.1983554954631,
+            "y": 5.75,
+            "z": 75.97353910733042
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_apse_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 1050.0,
+          "radius": 3.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_rear_glow",
+      "id": 1720039219,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_rear_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1052.665378836062,
+            "y": 5.3,
+            "z": 71.77491601391831
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_rear_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 400.0,
+          "radius": 4.0,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_lancet0_glow",
+      "id": 1442628210,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_lancet0_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1033.4969568639274,
+            "y": 11.83,
+            "z": 100.77997762561263
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_lancet0_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 320.0,
+          "radius": 2.8,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_lancet1_glow",
+      "id": 2661290455,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_lancet1_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1036.0195861201578,
+            "y": 11.83,
+            "z": 100.65815137388358
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_lancet1_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 320.0,
+          "radius": 2.8,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_lancet2_glow",
+      "id": 406086521,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_lancet2_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1038.5263476945886,
+            "y": 11.83,
+            "z": 100.4375920644975
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_lancet2_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 320.0,
+          "radius": 2.8,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_lancet3_glow",
+      "id": 3546853596,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_lancet3_glow_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1041.031381568928,
+            "y": 11.83,
+            "z": 100.11805288315556
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_lancet3_glow_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 0.084,
+            "z": 0.014
+          },
+          "power": 320.0,
+          "radius": 2.8,
+          "attenuation": 4.0,
+          "lightMask": 1,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.65
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_cloudlight0",
+      "id": 114957256,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_cloudlight0_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1046.5157575552785,
+            "y": 35.5,
+            "z": 43.593678317483956
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_cloudlight0_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "power": 19700.0,
+          "radius": 28.0,
+          "attenuation": 4.0,
+          "lightMask": 32,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_cloudlight1",
+      "id": 1910319966,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_cloudlight1_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1029.8439566642626,
+            "y": 35.5,
+            "z": 60.85783352561158
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_cloudlight1_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "power": 19700.0,
+          "radius": 28.0,
+          "attenuation": 4.0,
+          "lightMask": 32,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_cloudlight2",
+      "id": 3906239204,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_cloudlight2_components_TransformDefinitionComponent",
+          "position": {
+            "x": 1013.1721557732466,
+            "y": 35.5,
+            "z": 78.12198873373922
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_cloudlight2_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "power": 19700.0,
+          "radius": 28.0,
+          "attenuation": 4.0,
+          "lightMask": 32,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_cloudlight3",
+      "id": 2681424498,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_cloudlight3_components_TransformDefinitionComponent",
+          "position": {
+            "x": 996.5003548822307,
+            "y": 35.5,
+            "z": 95.38614394186685
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_cloudlight3_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "power": 19700.0,
+          "radius": 28.0,
+          "attenuation": 4.0,
+          "lightMask": 32,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12c_cloudlight4",
+      "id": 28827601,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12c_cloudlight4_components_TransformDefinitionComponent",
+          "position": {
+            "x": 979.8285539912147,
+            "y": 35.5,
+            "z": 112.65029914999448
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "PointLightDefinitionComponent",
+          "name": "mc12c_cloudlight4_components_PointLightDefinitionComponent",
+          "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "power": 19700.0,
+          "radius": 28.0,
+          "attenuation": 4.0,
+          "lightMask": 32,
+          "isLocalLight": false,
+          "diffuseContribution": 1.0,
+          "specularContribution": 0.0
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_bays",
+      "id": 4174060624,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_bays_TransformDefinitionComponent",
+          "position": {
+            "x": 1025.2714787527887,
+            "y": 0.03,
+            "z": 123.03107894314697
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.88,
+            "y": 0.6512,
+            "z": 0.88
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_bays_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_FloorHaze_20x20.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_markers",
+      "id": 4145069454,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_markers_TransformDefinitionComponent",
+          "position": {
+            "x": 1028.6679003390739,
+            "y": -0.19,
+            "z": 119.08211447024829
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.53,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_markers_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_west",
+      "id": 4237192712,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_west_TransformDefinitionComponent",
+          "position": {
+            "x": 1034.6680383977402,
+            "y": -0.2,
+            "z": 126.54457675001514
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.7917000000000001,
+            "y": 0.48230000000000006,
+            "z": 0.7917000000000001
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_west_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_return",
+      "id": 1490140208,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_return_TransformDefinitionComponent",
+          "position": {
+            "x": 1026.2686607942494,
+            "y": -0.3,
+            "z": 112.49739354931694
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.53,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_return_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/UI/FX_UICharacterCreate_fog_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_yews",
+      "id": 3864611228,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_yews_TransformDefinitionComponent",
+          "position": {
+            "x": 1058.240422860032,
+            "y": 0.03,
+            "z": 89.32260486831727
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.88,
+            "y": 0.6512,
+            "z": 0.88
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_yews_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_FloorHaze_20x20.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_east",
+      "id": 26696128,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_east_TransformDefinitionComponent",
+          "position": {
+            "x": 1061.2273391648523,
+            "y": -0.24,
+            "z": 93.1106427493314
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.87,
+            "y": 0.53,
+            "z": 0.87
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_east_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_wall",
+      "id": 632377372,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_wall_TransformDefinitionComponent",
+          "position": {
+            "x": 1055.9713186792117,
+            "y": -0.16,
+            "z": 95.05528890082623
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.783,
+            "y": 0.47700000000000004,
+            "z": 0.783
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_wall_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_corner",
+      "id": 4268867131,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_corner_TransformDefinitionComponent",
+          "position": {
+            "x": 1062.7791312810552,
+            "y": -0.27,
+            "z": 100.16984534084915
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.7394999999999999,
+            "y": 0.4505,
+            "z": 0.7394999999999999
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_corner_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_horizon",
+      "id": 3191594842,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_horizon_TransformDefinitionComponent",
+          "position": {
+            "x": 1010.315899667943,
+            "y": 0.2,
+            "z": 117.06864200537368
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.53,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_horizon_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_30x30.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_high",
+      "id": 3342949311,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_high_TransformDefinitionComponent",
+          "position": {
+            "x": 1011.6064906893423,
+            "y": 0.38,
+            "z": 109.9739697215058
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.53,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_high_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_30x30.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_fog_right",
+      "id": 4095949517,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_fog_right_TransformDefinitionComponent",
+          "position": {
+            "x": 1067.5477348333418,
+            "y": -0.52,
+            "z": 120.13613994353192
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.2958,
+            "y": 0.18020000000000003,
+            "z": 0.2958
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_fog_right_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/env/common/generic/FX_AmbientHaze_Low_10x10.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_pulse_threshold",
+      "id": 335080950,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_pulse_threshold_TransformDefinitionComponent",
+          "position": {
+            "x": 1035.559152022001,
+            "y": 1.0549999999999997,
+            "z": 97.60456773130694
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.55,
+            "y": 0.55,
+            "z": 0.55
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_pulse_threshold_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc12d/votive.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_pulse_rose",
+      "id": 1370081657,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_pulse_rose_TransformDefinitionComponent",
+          "position": {
+            "x": 1043.1636829950673,
+            "y": 8.501,
+            "z": 92.45060724642998
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.41,
+            "y": 0.41,
+            "z": 0.41
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_pulse_rose_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc12d/votive.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_pulse_lancet0",
+      "id": 2184573518,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_pulse_lancet0_TransformDefinitionComponent",
+          "position": {
+            "x": 1033.6439231680038,
+            "y": 11.673083665289983,
+            "z": 100.90130530516475
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.4,
+            "y": 0.4,
+            "z": 0.4
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_pulse_lancet0_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/lancet.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_pulse_lancet2",
+      "id": 1815843682,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_pulse_lancet2_TransformDefinitionComponent",
+          "position": {
+            "x": 1038.2960261914563,
+            "y": 11.611006146683291,
+            "z": 100.21543887022877
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.4,
+            "y": 0.4,
+            "z": 0.4
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_pulse_lancet2_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/lancet.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_pulse_chapel",
+      "id": 2605038285,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_pulse_chapel_TransformDefinitionComponent",
+          "position": {
+            "x": 1050.9608537471156,
+            "y": 6.378820265887182,
+            "z": 84.09195284959543
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.52,
+            "y": 0.52,
+            "z": 0.52
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_pulse_chapel_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/lancet.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_leaves",
+      "id": 3297688158,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_leaves_TransformDefinitionComponent",
+          "position": {
+            "x": 1056.9080156338366,
+            "y": 0.17,
+            "z": 120.35721765764625
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.89,
+            "y": 0.89,
+            "z": 0.89
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_leaves_VfxDefinition",
+          "filename": "data/hd/vfx/particles/env/UI/FX_UIFrontEndAct1_leaves_30x30.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_ash",
+      "id": 2822750618,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_ash_TransformDefinitionComponent",
+          "position": {
+            "x": 1057.0518835939042,
+            "y": 0.35,
+            "z": 120.49614933173805
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.75,
+            "y": 0.75,
+            "z": 0.75
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_ash_VfxDefinition",
+          "filename": "data/hd/vfx/particles/env/UI/FX_UIFrontEndAct1_motes_30x30.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_smoke",
+      "id": 846003974,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_smoke_TransformDefinitionComponent",
+          "position": {
+            "x": 1052.2060959710554,
+            "y": 16.2,
+            "z": 70.17755592617627
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.72,
+            "y": 0.72,
+            "z": 0.72
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_smoke_VfxDefinition",
+          "filename": "data/hd/vfx/particles/env/act2/town/fx_smoke.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_threshold",
+      "id": 2055507692,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_threshold_TransformDefinitionComponent",
+          "position": {
+            "x": 1037.8809163886742,
+            "y": 1.28,
+            "z": 99.9255193847482
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.32,
+            "y": 0.32,
+            "z": 0.32
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_threshold_VfxDefinition",
+          "filename": "data/hd/vfx/particles/mc1211/softash.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_breach",
+      "id": 1718672500,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_breach_TransformDefinitionComponent",
+          "position": {
+            "x": 1044.1209230697864,
+            "y": 8.27,
+            "z": 93.57896783137092
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.36,
+            "y": 0.36,
+            "z": 0.36
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_breach_VfxDefinition",
+          "filename": "data/hd/vfx/particles/mc1211/softash.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d_wind_roof",
+      "id": 2121292505,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d_wind_roof_TransformDefinitionComponent",
+          "position": {
+            "x": 1052.8684895659794,
+            "y": 16.1,
+            "z": 69.63558293293431
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 0.4,
+            "y": 0.4,
+            "z": 0.4
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d_wind_roof_VfxDefinition",
+          "filename": "data/hd/vfx/particles/mc1211/softash.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_coal_0",
+      "id": 3106985036,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_coal_0_TransformDefinitionComponent",
+          "position": {
+            "x": 1057.1005056562906,
+            "y": 0.17434482276439667,
+            "z": 120.54310311159249
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_coal_0_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/coal_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_coal_0_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_coal_1",
+      "id": 3459769562,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_coal_1_TransformDefinitionComponent",
+          "position": {
+            "x": 1058.3468730498332,
+            "y": 0.17310118675231934,
+            "z": 121.74670611282208
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_coal_1_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/coal_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_coal_1_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_stone_0",
+      "id": 1533537564,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_stone_0_TransformDefinitionComponent",
+          "position": {
+            "x": 1057.714983125372,
+            "y": 0.1354999989271164,
+            "z": 121.1364971058563
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_stone_0_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/stone_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_stone_0_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_stone_1",
+      "id": 744545674,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_stone_1_TransformDefinitionComponent",
+          "position": {
+            "x": 1058.785063643025,
+            "y": 0.1354999989271164,
+            "z": 122.16986184989366
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_stone_1_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/stone_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_stone_1_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_wood_0",
+      "id": 3485184586,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_wood_0_TransformDefinitionComponent",
+          "position": {
+            "x": 1058.2849181582517,
+            "y": 0.5055871829390526,
+            "z": 120.85763053685523
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_wood_0_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/wood_0.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_wood_0_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1210_wood_1",
+      "id": 3099362012,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1210_wood_1_TransformDefinitionComponent",
+          "position": {
+            "x": 1057.5848693471467,
+            "y": 0.4559866338968277,
+            "z": 121.52209119081371
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": -0.374606593415912,
+            "z": 0.0,
+            "w": 0.9271838545667874
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "mc1210_wood_1_ModelDefinitionComponent",
+          "filename": "data/hd/env/model/ui/mc1210/wood_1.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "ModelPlatformTierComponent",
+          "name": "mc1210_wood_1_ModelPlatformTierComponent",
+          "visibilityTier": 0,
+          "shadowTier": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc12d9_brazier_core",
+      "id": 972285659,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc12d9_brazier_core_TransformDefinitionComponent",
+          "position": {
+            "x": 1057.7172729092176,
+            "y": 0.275,
+            "z": 121.13870832441262
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 0.55,
+            "y": 0.55,
+            "z": 0.55
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc12d9_brazier_core_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1210/hearth.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1211_soot_chapel",
+      "id": 1597668554,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1211_soot_chapel_TransformDefinitionComponent",
+          "position": {
+            "x": 1051.8075705513136,
+            "y": 7.809574411736643,
+            "z": 86.26701179565916
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc1211_soot_chapel_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/east_smoke.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1211_soot_lancet0",
+      "id": 479533099,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1211_soot_lancet0_TransformDefinitionComponent",
+          "position": {
+            "x": 1034.7845059705762,
+            "y": 12.984892470344574,
+            "z": 101.90832317794391
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc1211_soot_lancet0_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/east_smoke.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "mc1211_soot_lancet2",
+      "id": 4070275335,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "mc1211_soot_lancet2_TransformDefinitionComponent",
+          "position": {
+            "x": 1039.4367571490257,
+            "y": 12.80516196994637,
+            "z": 101.39505010877254
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "mc1211_soot_lancet2_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/mc1211/east_smoke.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    }
+  ],
+  "terrain": {},
+  "biomeFilename": "data/hd/env/biome/UI_CharacterSelectScreen.json",
+  "perTileBiomeOverrides": [],
+  "specialTiles": {}
+}

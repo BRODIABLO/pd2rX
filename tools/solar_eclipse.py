@@ -186,8 +186,12 @@ def write_masks(data_dir):
                          levels=10, format=63, layoutType=0, layoutData=0, thumbnailMip=5,
                          thumbnailBase64=base64.b64encode(thumb + b"".join(tail)).decode()))
     # Preserve every other descriptor byte for byte.
-    keep = re.sub(rb',\{"filename":"' + re.escape(MASK.encode()) + rb'[^{}]+\}', b'', original)
-    updated = keep[:-1] + b"," + json.dumps(rows, separators=(",", ":")).encode()[1:]
+    # The rows stay where they sit, so rows another feature appended after them keep their place.
+    pattern = rb',\{"filename":"' + re.escape(MASK.encode()) + rb'[^{}]+\}'
+    first = re.search(pattern, original)
+    keep = re.sub(pattern, b'', original)
+    at = first.start() if first else len(keep) - 1
+    updated = keep[:at] + b"," + json.dumps(rows, separators=(",", ":")).encode()[1:-1] + keep[at:]
     assert [r for r in json.loads(updated) if not r["filename"].startswith(MASK)] == [
         r for r in json.loads(original) if not r["filename"].startswith(MASK)]
     cache.write_bytes(updated)

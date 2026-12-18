@@ -1,0 +1,5 @@
+*.runs binary
+*.h -text
+*.cpp -text
+*.rc -text
+*.cmd -text
