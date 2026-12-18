@@ -35,6 +35,12 @@ class DruidTransitions(unittest.TestCase):
                     self.assertEqual(item["crossfadeSeconds"], tuned, route)
                     item["crossfadeSeconds"] = stock
         self.assertFalse(expected, f"Missing Druid transitions: {expected}")
+        # Character-select look-arounds play the idle loop instead (quiet-select-fidgets).
+        states = {s["_name"]: s for s in graph["states"]}
+        for name, clip in (("CS_Fidget01", "hth_fe_neutral_unselected_fidget01"),
+                           ("CS_Fidget02", "hth_fe_neutral_unselected_fidget02")):
+            self.assertEqual(states[name]["animationBindings"], {"hth": ["hth_fe_neutral_unselected"]}, name)
+            states[name]["animationBindings"] = {"hth": [clip]}
         restored = json.dumps(graph, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(restored).hexdigest(), STOCK_GRAPH)
 

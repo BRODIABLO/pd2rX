@@ -1,0 +1,69 @@
+# Idle look-around fidgets play the idle loop instead, so modded ready stances do not jump to the stock pose.
+# The fidget states stay in each graph because the game still requests them; only their clips change.
+# The Amazon keeps her character creation fidgets. The Assassin graph is written by tools/pd2_sequence_states_hd.py.
+
+[[change]]
+id = "amazon-quiet-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/amazon/amazon_state_machine.json"
+contains = [
+    '"animationBindings":{"hth":["hth_neutral"],"bow":["bow_neutral"],"1hs":["1hs_neutral"],"1ht":["1ht_neutral"],"stf":["stf_neutral"],"2hs":["2hs_neutral"],"2ht":["2ht_neutral"],"xbw":["xbw_neutral"]}',
+]
+excludes = ['["hth_fidget_01"]', '["hth_fidget_02"]', '["hth_town_fidget_01"]', '["hth_town_fidget_02"]', '["hth_town_fidget_03"]']
+why = "Stop the Amazon looking around in the field and in town. The stock fidgets do not match the modded javelin, spear and bow ready stances."
+verify = "Stand still for a minute with a javelin and shield, a spear and a bow, in the field and in town. She keeps her stance. Character creation still shows her glance and blink."
+
+[[change]]
+id = "necromancer-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/necromancer/necromancer_state_machine.json"
+excludes = ['["hth_fe_neutral_unselected_fidget01"]', '["hth_fe_neutral_unselected_fidget02"]']
+why = "Stop the Necromancer looking around on the character creation screen."
+verify = "Wait on the character creation screen. The Necromancer idles without looking around."
+
+[[change]]
+id = "paladin-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/paladin/paladin_state_machine.json"
+excludes = ['["hth_fe_neutral_unselected_fidget01"]', '["hth_fe_neutral_unselected_fidget02"]']
+why = "Stop the Paladin looking around on the character creation screen."
+verify = "Wait on the character creation screen. The Paladin idles without looking around."
+
+[[change]]
+id = "assassin-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/assassin/assassin_state_machine.json"
+excludes = ['["hth_fe_unselected_fidget01"]', '["hth_fe_unselected_fidget02"]']
+why = "Stop the Assassin looking around on the character creation screen."
+verify = "Wait on the character creation screen. The Assassin idles without looking around."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-generator"
+kind = "file"
+file = "tools/pd2_sequence_states_hd.py"
+contains = ['QUIET_FIDGETS = {("player", "assassin")']
+why = "The generator writes the Assassin graph, so it applies her quiet character creation fidgets."
+verify = "python -m unittest tools/tests/test_sequence_states_hd.py passes."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-checks"
+kind = "file"
+file = "tools/reference/checks.json.gz"
+why = "Record the generator and Assassin graph digests after the quiet fidget change. Only those two values differ."
+verify = "python tools/upstream_reference.py verify passes."
+
+[[change]]
+id = "assassin-quiet-select-fidgets-manifest"
+kind = "file"
+file = "tools/reference/manifest.json"
+contains = ['"b2f82b86fab6cdc63901223d118295f26494b2f8659dcbd6e9938ed5711ecacb"']
+why = "Pin the updated checks fixture."
+verify = "python tools/upstream_reference.py verify passes."
+
+[[change]]
+id = "druid-quiet-select-fidgets"
+kind = "file"
+file = "files/data/hd/character/player/druid/druid_state_machine.json"
+excludes = ['["hth_fe_neutral_unselected_fidget01"]', '["hth_fe_neutral_unselected_fidget02"]']
+why = "Stop the Druid looking around on the character creation screen."
+verify = "Wait on the character creation screen. The Druid idles without looking around."

@@ -70,6 +70,14 @@ class PaladinTransitions(unittest.TestCase):
                 restored = dict(item, crossfadeSeconds=original)
                 raw = raw.replace(encoded, json.dumps(restored, separators=(",", ":")).encode())
         self.assertFalse(expected, f"Missing transitions: {expected}")
+        # Character-select look-arounds play the idle loop instead (quiet-select-fidgets).
+        for name, clip in (("CE_Fidget01", "hth_fe_neutral_unselected_fidget01"),
+                           ("CE_Fidget02", "hth_fe_neutral_unselected_fidget02")):
+            start = raw.index(f'"_name":"{name}"'.encode())
+            idle = b'"animationBindings":{"hth":["hth_fe_neutral_unselected"]}'
+            at = raw.index(idle, start)
+            self.assertLess(at, raw.find(b'"_name":', start + 1), name)
+            raw = raw[:at] + f'"animationBindings":{{"hth":["{clip}"]}}'.encode() + raw[at + len(idle):]
         self.assertEqual(hashlib.sha256(raw).hexdigest(), STOCK_SHA256)
 
 

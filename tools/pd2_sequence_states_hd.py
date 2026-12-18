@@ -239,12 +239,25 @@ def bind_decoy_strafe(sm: dict, clip: str) -> dict:
     return sm
 
 
+# Character-select look-arounds replaced by the idle loop (pd2rx customization quiet-select-fidgets).
+QUIET_FIDGETS = {("player", "assassin"): {"FE_Fidget01": "hth_fe_unselected", "FE_Fidget02": "hth_fe_unselected"}}
+
+
+def quiet_fidgets(sm: dict, idle: dict) -> dict:
+    for state in sm["states"]:
+        if state["_name"] in idle:
+            state["animationBindings"] = {cls: [idle[state["_name"]]] for cls in state["animationBindings"]}
+    return sm
+
+
 def build_unit(sm: dict, kind: str, unit: str) -> dict:
     spec = STATES[kind, unit]
     for one in spec if isinstance(spec, list) else [spec]:
         sm = build(sm, *one)
     if (kind, unit) == ("enemy", "roguehire"):
         sm = bind_decoy_strafe(sm, DECOY_STRAFE_CLIP)
+    if (kind, unit) in QUIET_FIDGETS:
+        sm = quiet_fidgets(sm, QUIET_FIDGETS[kind, unit])
     return sm
 
 
