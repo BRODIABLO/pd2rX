@@ -109,3 +109,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Quality of Life
 
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
+
+#### Plugins
+
+- Auto Pickup now ships with pd2rX: press Ctrl+P to pick items; nearby chests and racks open by themselves.
