@@ -609,10 +609,13 @@ void RefreshSharedNavigation() noexcept {
         char head[160]{};
         std::snprintf(head,sizeof head,"%s",counter.text);
         *counter.first=lead;
+        const char totalLead=*counter.second;
         *counter.second=0;
         char formatted[176]{};
         std::snprintf(formatted,sizeof formatted,"%s%u%s%u%s",head,shown,counter.end,SharedLimit(counter.total),counter.suffix);
-        if(std::strcmp(formatted,g_counterShown)!=0) {
+        *counter.second=totalLead;
+        // Compare with the widget, not the cache: a new game or layout recreates it with the native numbers.
+        if(std::strcmp(formatted,counter.text)!=0) {
             std::memcpy(g_counterShown,formatted,sizeof g_counterShown);
             g_counterPage=counter.page;
             g_counterTotal=counter.total;
@@ -1095,6 +1098,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		g_activeTabBar = nullptr;
 		g_legacyLayout = false;
 		g_tab = g_padTab = 0;  // a new game opens the stash on Personal
+		g_counterShown[0] = 0;  // its counter starts with the native numbers
 		for (int i = 0; i < 2; ++i) {
 			if (std::exchange(g_glowLeft[i], 0.0f) > 0.0f) {
 				Glow(i, false);
