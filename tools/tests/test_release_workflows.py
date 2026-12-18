@@ -41,8 +41,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("environment: release", publish)
         # only publish reads a secret; build has a read-only token
         self.assertEqual(self.release.count("secrets."), publish.count("secrets."))
-        # pd2rX: publish uses this repo's own token, never a feed token for PD2R's shared launcher feed
-        self.assertIn("GH_TOKEN: ${{ github.token }}", publish)
+        # pd2rX: publish uses the release token (BRODIABLO/Diablo#1302), never PD2R's feed token
+        self.assertIn("GH_TOKEN: ${{ secrets.PD2RX_RELEASE_TOKEN }}", publish)
         self.assertNotIn("LAUNCHER_FEED_TOKEN", self.release)
         self.assertIn("contents: read", job(self.release, "build"))
         self.assertIn("permissions:\n  contents: read\n", self.release)
@@ -130,6 +130,78 @@ class ReleaseWorkflowTests(unittest.TestCase):
         doc = (WORKFLOWS.parents[1] / "docs" / "process" / "maintainer-release.md").read_text(encoding="utf-8")
         self.assertIn("**Retry and partial publication.**", doc)
         self.assertIn("Never rerun with a bumped version to get past a refused tag.", doc)
+
+    def test_only_the_publish_job_has_the_release_environment_and_the_release_token(self):
+        # BRODIABLO/Diablo#1302, decision #1293: the token is stored in the release environment and no other job reads it
+        jobs = re.findall(r"^  ([\w-]+):\n", self.release.split("\njobs:\n", 1)[1], re.M)
+        self.assertEqual(jobs, ["build", "publish"])
+        publish = job(self.release, "publish")
+        self.assertRegex(publish, r"\n    environment: release\n")
+        self.assertEqual(self.release.count("environment:"), 1)
+        self.assertEqual(publish.count("secrets.PD2RX_RELEASE_TOKEN"), 1)
+        self.assertEqual(self.release.count("secrets.PD2RX_RELEASE_TOKEN"), 1)
+        self.assertNotIn("PD2RX_RELEASE_TOKEN", job(self.release, "build"))
+        # the token is the job's gh credential: it writes BRODIABLO/pd2rX and the catalog release of resurrected-launcher
+        self.assertRegex(publish, r"\n      GH_TOKEN: \$\{\{ secrets\.PD2RX_RELEASE_TOKEN \}\}\n")
+        # github.token needs only to check out and read the artifact: no write scope left on it
+        self.assertRegex(publish, r"\n    permissions:\n      contents: read( +#.*)?\n")
+        self.assertNotIn("contents: write", self.release)
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            if path.name != "release.yml":
+                self.assertNotIn("PD2RX_RELEASE_TOKEN", path.read_text(encoding="utf-8"), path.name)
+
+    def test_the_build_job_mutates_nothing_on_github(self):
+        # a dry run is the build job alone: it reads, it never creates, uploads or edits a release, tag or ref
+        build = job(self.release, "build")
+        for word in ("github_release.py", "gh release", "gh api -X", "--method", "git push", "git tag", "secrets."):
+            self.assertNotIn(word, build)
+        self.assertIn("GH_TOKEN: ${{ github.token }}  # read-only", build)
+        self.assertEqual(build.count("GH_TOKEN"), 1)
+
+    def test_missing_setup_fails_before_any_long_step_with_a_named_fix(self):
+        build = job(self.release, "build")
+        self.assertIn("- name: Release setup\n", build)
+        step = build.split("- name: Release setup\n", 1)[1].split("\n      - ", 1)[0]
+        for name in ("D2R_GAME_EXTRA_EXE", "RESURRECTED_VALIDATE_RELEASE", "D2R_GAME", "D2R_TOOLKIT"):
+            self.assertIn(f"vars.{name}", step)
+            self.assertRegex(step, rf'throw "[^"]*\b{name}\b[^"]*(Settings|variable)[^"]*"')
+        self.assertIn("MODKIT_GAME", step)
+        self.assertIn("Test-Path", step)
+        # before the gate (which names the fix for a missing catalog release), the toolkit pin, the plugin build and the stager
+        for later in ("id: gate", "uses: ./.github/actions/pin-toolkit", "plugin\\build.ps1", "modkit build", "release\\stage.py"):
+            self.assertLess(build.index("- name: Release setup"), build.index(later), later)
+        # the catalog release: a missing one stops the gate with the command that creates it
+        gate = (WORKFLOWS.parents[1] / "tools" / "release_bootstrap_gate.py").read_text(encoding="utf-8")
+        self.assertIn("gh release create", gate)
+        self.assertLess(build.index("id: gate"), build.index("modkit build"))
+
+    def test_publish_checks_the_token_before_it_touches_anything(self):
+        publish = job(self.release, "publish")
+        self.assertIn("- name: Release token\n", publish)
+        step = publish.split("- name: Release token\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertRegex(step, r'if \(-not \$env:GH_TOKEN\) \{ throw "[^"]*PD2RX_RELEASE_TOKEN[^"]*release environment[^"]*" \}')
+        self.assertIn("catalog.feed_repo", step)   # the feed repository comes from release.toml, not a second copy
+        self.assertIn("BRODIABLO/resurrected-launcher", step)
+        for later in ("actions/download-artifact", "pin-toolkit", "github_release.py", "gh release download"):
+            self.assertLess(publish.index("- name: Release token"), publish.index(later), later)
+
+    def test_the_published_and_the_previous_feed_are_kept_as_an_artifact(self):
+        publish = job(self.release, "publish")
+        previous = publish.index("- name: Previous catalog feed")
+        release = publish.index("- name: GitHub release")
+        published = publish.index("- name: Published catalog feed")
+        keep = publish.index("- name: Keep the catalog feed")
+        self.assertLess(previous, release)        # the rollback copy is taken before anything is published
+        self.assertLess(release, published)
+        self.assertLess(published, keep)
+        self.assertIn("previous-feed.json", publish)
+        self.assertIn("published-feed.json", publish)
+        step = publish[keep:]
+        self.assertIn("if: always()", step)       # a failed publish keeps the previous feed too
+        self.assertIn("uses: actions/upload-artifact@v4", step)
+        self.assertIn("name: catalog-feed", step)
+        self.assertRegex(step, r"retention-days: (\d+)")
+        self.assertGreaterEqual(int(re.search(r"retention-days: (\d+)", step).group(1)), 90)
 
     def test_release_pr_base_defaults_to_next(self):
         text = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")

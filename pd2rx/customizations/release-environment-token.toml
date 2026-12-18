@@ -1,0 +1,18 @@
+# --- The publish job runs in the release environment with the release token (BRODIABLO/Diablo#1302, decision #1293).
+
+[[change]]
+id = "release-environment-token-workflow"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["environment: release", "GH_TOKEN: ${{ secrets.PD2RX_RELEASE_TOKEN }}", "- name: Release setup", "- name: Release token", "name: catalog-feed"]
+excludes = ["LAUNCHER_FEED_TOKEN", "contents: write"]
+why = "Only the publish job, in the release environment, reads PD2RX_RELEASE_TOKEN (Contents read and write on BRODIABLO/pd2rX and BRODIABLO/resurrected-launcher): it creates the release and merges the feed into the catalog release, which github.token cannot do. The build job checks the owner's variables before any long step, publish checks the token first thing, and the previous and published catalog feed.json are kept as the catalog-feed artifact for rollback. A manual run stays a dry run by default and mutates nothing on GitHub."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-environment-token-tests"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ["test_only_the_publish_job_has_the_release_environment_and_the_release_token", "test_the_published_and_the_previous_feed_are_kept_as_an_artifact"]
+why = "Static guards over the release environment, the token scope name and its single reader, the dry-run default, the early setup checks and the feed artifact."
+verify = "Run tools/tests/test_release_workflows.py."
