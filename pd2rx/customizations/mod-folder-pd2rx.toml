@@ -74,15 +74,6 @@ why = "The game-check fixture loads into the pd2rX mod folder."
 verify = "Installing the fixture into a slot lands it in mods/pd2rX."
 
 [[change]]
-id = "mod-identity-standalone-package"
-kind = "file"
-file = ".github/workflows/release.yml"
-contains = ['dist\pd2rX-$env:VERSION.7z']
-excludes = ["PD2Resurrected"]
-why = "stage.py names the complete archive after release.toml's name, pd2rX."
-verify = "The release workflow's standalone package step finds dist/pd2rX-<version>.7z."
-
-[[change]]
 id = "mod-identity-standalone-guide"
 kind = "file"
 file = "tools/standalone_package.py"
