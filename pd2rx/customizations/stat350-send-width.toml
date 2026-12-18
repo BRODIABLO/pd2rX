@@ -1,0 +1,12 @@
+# --- Monster aurastate skills above id 511 no longer assert the client (BRODIABLO/Diablo#1296). PD2R's bug: stat 350
+# `modifierlist_skill` sends 9 bits (0-511), but PD2R's skills.txt runs to id 684, so the client got a truncated skill
+# id in the state's stat list and failed its `stat 350 == packet skill id` check at Skills.cpp:2009.
+
+[[change]]
+id = "stat350-send-width"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { Stat = "modifierlist_skill" }
+cells = { "Send Bits" = "10" }
+why = "10 bits (0-1023) carry every skill id to the client, so a boss casting an aurastate skill above 511 (ZharArmageddon 610, IskatuHurricane 564, the Mon <aura> rows 541-548) no longer trips the Skills.cpp:2009 assertion. Stat 350 is not saved; stat 351 (8 bits) still fits the highest monster skill level, 80."
+verify = "Hell, goto 197, cheat mspawn ZharTheMad, let him cast Armageddon: no assertion dialog and no Skills.cpp:2009 line in d2rloader.log."
