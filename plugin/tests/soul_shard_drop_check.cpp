@@ -86,11 +86,24 @@ int main() {
 	      std::strcmp(GateName(Category::MapOrdinary, false, 1), "Soul Gate MapT1") == 0 && std::strcmp(GateName(Category::MapOrdinary, false, 4), "Soul Gate MapT4") == 0 &&
 	          std::strcmp(GateName(Category::MapCompletion, false, 2), "Soul Gate DoneT2") == 0 && std::strcmp(GateName(Category::MapCompletion, false, 3), "Soul Gate DoneT3") == 0 &&
 	          std::strcmp(GateName(Category::MapChampion, false, 1), GateName(Category::MapChampion, false, 4)) == 0 &&
-	          GateName(Category::MapOrdinary, false, 5) == nullptr && GateName(Category::MapCompletion, false, 0) == nullptr);
+	          GateName(Category::MapOrdinary, false, 6) == nullptr && GateName(Category::MapCompletion, false, 0) == nullptr);
+	check("the unique maps (T5) have their own ordinary and completion gates (#1295)",
+	      std::strcmp(GateName(Category::MapOrdinary, false, 5), "Soul Gate MapT5") == 0 && std::strcmp(GateName(Category::MapCompletion, false, 5), "Soul Gate DoneT5") == 0 &&
+	          std::strcmp(GateName(Category::MapMiniboss, false, 5), "Soul Gate MapMini") == 0);
 
 	// --- Native maps T1-T4 (#915)
-	check("T5 and an untiered level roll nothing", ClassifyMap(0, Zombie, 0) == Category::None && ClassifyMap(5, Zombie, TypeUnique) == Category::None &&
-	                                              ClassifyMap(5, 760, 0) == Category::None);
+	check("an untiered level and a tier past T5 roll nothing", ClassifyMap(0, Zombie, 0) == Category::None && ClassifyMap(6, Zombie, TypeUnique) == Category::None &&
+	                                                        ClassifyMap(6, 760, 0) == Category::None);
+	check("a unique map (T5) kill rolls the map categories (#1295)", ClassifyMap(5, Zombie, 0) == Category::MapOrdinary && ClassifyMap(5, Zombie, TypeUnique) == Category::MapRandomUnique &&
+	                                                                 ClassifyMap(5, Zombie, TypeChampion) == Category::MapChampion);
+	{
+		bool minis = true;
+		for (const int32_t mini : UniqueMapMinibosses) {
+			minis = minis && ClassifyMap(5, mini, TypeUnique) == Category::MapMiniboss;
+		}
+		check("each unique map miniboss (Zhar's three, the Warlord's two, Kamyr, Ureh's) is the miniboss, any flags", minis && std::size(UniqueMapMinibosses) == 7 &&
+		      !IsMiniboss(1075) && !IsMiniboss(1077) && !IsMiniboss(1111) && !IsMiniboss(1183) && !IsMiniboss(1191));
+	}
 	check("map ordinary, champion, random unique and superunique",
 	      ClassifyMap(3, Zombie, 0) == Category::MapOrdinary && ClassifyMap(1, Zombie, TypeChampion) == Category::MapChampion &&
 	          ClassifyMap(2, Zombie, TypeUnique) == Category::MapRandomUnique && ClassifyMap(4, Zombie, TypeSuperUnique | TypeUnique) == Category::MapSuperunique);
@@ -107,7 +120,11 @@ int main() {
 	}
 	check("a boss's bit is its slot in the level's row", RequiredBit(172, 900) == 0 && RequiredBit(172, 901) == -1 && RequiredBit(176, 772) == 0 &&
 	                                                    RequiredBit(176, 770) == 1 && RequiredBit(190, 764) == 0 && RequiredBit(189, 760) == -1 && RequiredBit(220, 1258) == -1);
-	check("the required mask is one bit, two for River of Blood, none where no encounter", RequiredMask(172) == 1 && RequiredMask(176) == 3 && RequiredMask(189) == 0 && RequiredMask(197) == 0);
+	check("the required mask is one bit, two for River of Blood, none where no encounter", RequiredMask(172) == 1 && RequiredMask(176) == 3 && RequiredMask(189) == 0 && RequiredMask(198) == 0);
+	check("a unique map completes on its final boss, not on a wing or entrance level (#1295)",
+	      RequiredBit(197, 1075) == 0 && RequiredBit(203, 1077) == 0 && RequiredBit(205, 1111) == 0 && RequiredBit(212, 1183) == 0 &&
+	          RequiredBit(214, 1191) == 0 && RequiredBit(217, 1212) == 0 && RequiredBit(218, 1211) == 0 && RequiredBit(215, 1212) == -1 &&
+	          RequiredBit(204, 1113) == -1 && RequiredBit(210, 1165) == -1 && RequiredMask(OuterVoidLevel) == 0);
 	{
 		int32_t progress = 0;
 		const bool first = Advance(progress, RequiredBit(172, 900), RequiredMask(172));

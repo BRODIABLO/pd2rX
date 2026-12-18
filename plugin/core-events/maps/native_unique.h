@@ -75,6 +75,9 @@ auto OpenMap(d2r::Game* game) noexcept -> Map;
 
 // PD2 0x10378d80's unique map entries and 0x10379170, from key_drops.cpp's death listener
 void UniqueMapDeath(d2r::Game* game, d2r::Unit* monster) noexcept;
+// True when the Outer Void's steps are done and `monsterClass` is of the last step's list: the death that took the third
+// step, read after UniqueMapDeath in the same listener (soul_shard.cpp's completion roll, BRODIABLO/Diablo#1295)
+auto OuterVoidDoneBy(d2r::Game* game, int32_t monsterClass) noexcept -> bool;
 
 using PresetSpawnFn = void (*)(d2r::Game* game, void* room, const uint8_t* preset) noexcept;
 // PD2 0x1038bfc0 for the Outer Void and Zhar's Sanctum, from map_open.cpp's OnPresetSpawn. True when it took the preset.

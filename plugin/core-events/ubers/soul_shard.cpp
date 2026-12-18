@@ -1,4 +1,5 @@
-// Soul Shards from Hell monsters, T1-T4 native maps and the pinnacle encounters (BRODIABLO/Diablo#914, #915 and #916, parent #300's P1 odds; design and proof
+// Soul Shards from Hell monsters, T1-T4 native maps, the unique maps (T5) and the pinnacle encounters (BRODIABLO/Diablo#914, #915,
+// #1295 and #916, parent #300's P1 odds; design and proof
 // in pd2rx/docs/soul-drops.md).
 //
 // The trigger is key_drops' monster-death listener (the SDK's), on the server thread after D2R's own drop and every other
@@ -9,14 +10,16 @@
 // and a budget of one, so a hit is one S01 ("sfg") and never more.
 //
 // One category per kill (common/soul_shard_drop.h Classify and ClassifyMap). Hell campaign levels and the native map levels of
-// tier 1-4 only; Desecrated is D2R's Terror Zone. A native map's final boss takes the completion roll instead of its own
-// category, once per map level and game: its progress is a game counter, 'NS' + the level. The pinnacle bosses (mini-Uber, Uber
+// tier 1-5 only; Desecrated is D2R's Terror Zone. A native map's final boss takes the completion roll instead of its own
+// category, once per map level and game: its progress is a game counter, 'NS' + the level. The Outer Void has no fixed boss:
+// the death that takes its third step (native_unique::OuterVoidDoneBy) completes it. The pinnacle bosses (mini-Uber, Uber
 // Tristram, Diablo Clone, Rathma, Lucion) take their own category by class and encounter level; Tristram and Rathma roll once, on the
 // last required boss, through the same Advance step ('SPTR', 'SPRA').
 #include "soul_shard.h"
 
 #include "log.h"
 #include "maps/native_map.h"
+#include "maps/native_unique.h"
 #include "placements.h"
 #include "quantity_drops.h"
 #include "soul_shard_drop.h"
@@ -76,12 +79,13 @@ auto PinnacleCompletion(Game* game, soul::Category category, int32_t monClass) n
 	           : soul::Category::None;
 }
 
-// A death in a T1-T4 native map level: the completion roll when it is the last required boss to die, else its own category
+// A death in a T1-T5 native map level: the completion roll when it is the last required boss to die, else its own category
 auto MapCategory(Game* game, int32_t level, int32_t tier, int32_t monClass, uint8_t flags) noexcept -> soul::Category {
-	const int bit = soul::RequiredBit(level, monClass);
+	const bool voidDone = level == soul::OuterVoidLevel && native_unique::OuterVoidDoneBy(game, monClass);
+	const int bit = voidDone ? 0 : soul::RequiredBit(level, monClass);
 	if (bit >= 0) {
 		int32_t* progress = Progress(game, level);
-		if (progress != nullptr && soul::Advance(*progress, bit, soul::RequiredMask(level))) {
+		if (progress != nullptr && soul::Advance(*progress, bit, voidDone ? 1 : soul::RequiredMask(level))) {
 			return soul::Category::MapCompletion;
 		}
 	}
@@ -115,7 +119,7 @@ auto SoulShardDrop(const DeathContext& death) noexcept -> void {
 	const int32_t tier = nativeMap ? native_map::NativeMapTier(level) : 0;
 	const bool campaign = soul::CampaignLevel(nativeMap, placements::IsUberLevel(level), binding != nullptr);
 	if (pinnacle == soul::Category::None && !campaign && (tier < soul::FirstTier || tier > soul::LastTier)) {
-		return;  // T5, the event level and every other uber or encounter level or monster have no shard here
+		return;  // the event level and every other uber or encounter level or monster have no shard here
 	}
 	const auto* data = At<const uint8_t*>(death.monster, UnitData);
 	if (data == nullptr) {
