@@ -53,6 +53,7 @@ It does **not** cover, and grants no rights to:
 | Companion | Source | Author | License |
 |---|---|---|---|
 | Pyre Stash Search | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods), pd2rX build in [plugin/pyre-stashsearch](plugin/pyre-stashsearch/README.md) with PyreFly's permission | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
+| Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
 | Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
 | Cast Triggers | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/release-2026.12.05.1/plugins/cast-triggers) | RuffnecKk and contributors | MIT, with separate third-party notices |
