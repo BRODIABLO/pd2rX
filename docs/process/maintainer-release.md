@@ -91,7 +91,7 @@ archive, no packs-off mode and no standalone MPQ step. Players install and updat
 | What | Where | Made by |
 |---|---|---|
 | Content: packs `pack-<content_id>.7z`, `release-manifest.json`, `SHA256SUMS`, tag `v<version>` | `BRODIABLO/pd2rX` Releases (pending) | this repository's `release` workflow |
-| Launcher installer (`..._x64-setup.exe`), its signature, `latest.json`, Latest | `BRODIABLO/resurrected-launcher` Releases (pending) | the launcher's own release workflow |
+| Launcher installer (`..._x64-setup.exe`), its signature, `latest.json`, Latest | `BRODIABLO/resurrected-launcher` Releases (pending) | the launcher's own release workflow builds a draft, then the owner publishes the draft |
 | Catalog `feed.json` | the `catalog` pre-release of `BRODIABLO/resurrected-launcher` (pending) | created once by hand; the `release` workflow's publish job merges each release into it |
 
 `release.toml` holds the destinations: `repos.github = "BRODIABLO/pd2rX"`, `catalog.feed_repo =
@@ -111,9 +111,11 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    environment makes an unprotected one): deployment branches "Selected branches and tags", branch `main`, no tag
    pattern; required reviewer the owner, with "prevent self-review" off (one account runs and approves). Add
    `PD2RX_RELEASE_TOKEN` there. Only the `publish` job runs in this environment and reads the token.
-3. **Launcher repository secrets.** On `BRODIABLO/resurrected-launcher` set `TAURI_SIGNING_PRIVATE_KEY` and
-   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, the updater signing key. Installer and updater signatures must keep using
-   the same key.
+3. **Launcher signing secrets.** On `BRODIABLO/resurrected-launcher`, create the `launcher-release` environment
+   first (Settings > Environments), then add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+   there, not as repository secrets (that repository's `docs/release/launcher-signing.md` has the details). Installer
+   and updater signatures must keep using the same key. Without the secrets the launcher workflow skips the build and
+   still reports success.
 4. **Repository variables** of this repository (Settings > Secrets and variables > Actions > Variables):
    - `D2R_GAME`: the 3.4 D2R folder that holds `D2RLoader.exe`, which must be the `[d2rloader] version` of `release.toml`
      (the workflow's `MODKIT_GAME` comes from it);
@@ -162,8 +164,9 @@ player can only install what the feed recommends. The owner performs each step.
 
 1. **Owner setup** above.
 2. **Launcher release** on `BRODIABLO/resurrected-launcher`: push the tag `launcher-v<version>` where `<version>` is
-   the version in the launcher's `src-tauri/tauri.conf.json`; the launcher's own `release.yml` builds and publishes the
-   signed installer, its `.sig`, `latest.json` and marks the release Latest (pending). It must be at least
+   the version in the launcher's `src-tauri/tauri.conf.json`, after adding `docs/release/notes/<version>.md` (the workflow
+   requires it). The workflow builds the signed installer, its `.sig` and `latest.json` and creates a **draft** release;
+   it never publishes it. The owner opens the draft and clicks Publish, which makes it Latest (pending). It must be at least
    `catalog.min_launcher_version` of `release.toml`; the release workflow's precheck refuses otherwise.
 3. **`catalog` pre-release** (owner setup step 6).
 4. **Bootstrap content release**: dispatch `release` from `main` with `dry_run` on and `bootstrap` on, read the
@@ -222,8 +225,9 @@ manual dispatch ([Automatic publication](#automatic-publication) is PD2R's mecha
 ### Launcher self-update release
 
 A new launcher is a release of `BRODIABLO/resurrected-launcher`, not of this repository: raise `version` in the
-launcher's `src-tauri/tauri.conf.json`, merge, and push the tag `launcher-v<version>`. Its workflow publishes the
-signed installer, `.sig`, `latest.json` and Latest, and installed launchers update themselves from
+launcher's `src-tauri/tauri.conf.json`, add `docs/release/notes/<version>.md`, merge, and push the tag
+`launcher-v<version>`. Its workflow builds the signed installer, `.sig` and `latest.json` into a draft release; the
+owner publishes the draft, which makes it Latest, and installed launchers update themselves from
 `releases/latest/download/latest.json` (pending). Content releases never touch the launcher's Latest because the
 `catalog` release is a pre-release. Release the launcher **before** a content release that needs it: raise
 `catalog.min_launcher_version` in `release.toml` only once that launcher is Latest, or the precheck refuses the content
@@ -284,7 +288,7 @@ gh release upload catalog feed.json -R BRODIABLO/resurrected-launcher --clobber
 Check it with the `gh release download` command above. A rollback changes only which release the launcher
 recommends; the content release and its packs stay published. When the artifact holds `previous-feed.none`, the
 catalog was empty: delete the asset instead (`gh release delete-asset catalog feed.json -R BRODIABLO/resurrected-launcher -y`),
-and the next run is a bootstrap run again.
+and the next run is a bootstrap run again. The failed release's tag `v<version>` stays published, so that bootstrap needs a new version.
 
 ### Validation commands
 
