@@ -196,7 +196,7 @@ class InstallHarness(unittest.TestCase):
         shutil.copy(TOOLS.parent / layout, repo / layout)
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
-        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud"):
+        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):
             (release / f"{name}.dll").write_bytes(b"x")
         self.game = self.tmp / "game"
         self.game.mkdir()
@@ -474,7 +474,8 @@ class DroppedCompanionCleanup(InstallHarness):
              "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
             "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
-            "config/bindandsummon.toml")  # still read by the retained Bind And Summon
+            "config/bindandsummon.toml",  # still read by the retained Bind And Summon
+            "plugins/d2r-ragdoll.dll")  # 4Spartah's Nexus mod, which Ragdoll Launch hooks
 
     def lay(self, base):
         for rel in self.MOVED + self.KEPT:

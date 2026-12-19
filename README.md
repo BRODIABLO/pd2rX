@@ -69,7 +69,7 @@ pd2rX installs only through the **pd2rX launcher**: there is no archive to downl
 - **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
 </details>
 
-**Optional, Ragdoll Physics:** [D2R Ragdoll Physics Mod](https://www.nexusmods.com/diablo2resurrected/mods/1402) by 4Spartah adds ragdoll deaths and hit reactions. It is a separate download and is not bundled with pd2rX: take the D2RLoader edition from Nexus and follow its readme. Offline only; built for D2RLoader 1.3.1 and not yet tested with pd2rX.
+**Optional, Ragdoll Physics:** [D2R Ragdoll Physics Mod](https://www.nexusmods.com/diablo2resurrected/mods/1402) by 4Spartah adds ragdoll deaths and hit reactions. It is a separate download and is not bundled with pd2rX: take the D2RLoader edition from Nexus and follow its readme. Offline only. With version 1.1.0 of his mod installed, pd2rX's Ragdoll Launch plugin (permission from 4Spartah) throws the kills of Apocalypse, Fissure and Leap Attack almost straight up, and those of Meteor, Volcano and Corpse Explosion up and out; without his mod it stays off.
 
 **Linux:** [Installation guide for Wine and Proton](docs/linux.md).
 
