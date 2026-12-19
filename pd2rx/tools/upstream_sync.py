@@ -10,12 +10,11 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
    A conflict only in tables that pd2rx/identities.toml pins is regenerated first (identities.regenerate: PD2R's new rows,
    pd2rX's in-place edits, fresh fillers, the pinned rows at their IDs). It never renumbers: when PD2R changed a pinned
    table's columns, row order or a row pd2rX edited, or reached the reserve, the merge aborts and the issue says why.
-   A conflict in a release identity file (mod.json, release.toml: PD2R bumps its version there each release) takes
-   PD2R's side with PD2R's mod name renamed to pd2rX; the register check below confirms every customization survived.
-   A conflict in any other file still aborts and opens the issue.
+   Only mod.json can be resolved by renaming. A release.toml conflict needs manual pack reconciliation.
 3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
    A player-facing file in which the merge adds PD2R's mod name turns a clean check into a NEED, so it never merges on
-   green with a PD2Resurrected path pd2rX would miss.
+   green with a PD2Resurrected path pd2rX would miss. So does a merge that changes release.toml's release contract: the
+   upload and feed destinations, complete_archive or the pack groups (BRODIABLO/Diablo#1300).
 4. Push and open the PR, labelled `upstream-sync`. A clean check (exit 0) also gets the `merge-on-green` label and
    the marker comment, posted with the owner's token, so merge-on-green.yml merges it as a merge commit once
    pd2rx-ci is green. A NEED or FAIL leaves the PR for a person, with the check's output in its body.
@@ -43,7 +42,7 @@ BOT_NAME = "pd2rX upstream sync"
 BOT_EMAIL = "upstream-sync@users.noreply.github.com"
 UPSTREAM_LINE = re.compile(r'^upstream = "[^"]*"', re.MULTILINE)
 # Files whose every pd2rX customization is the mod name (mod-folder-pd2rx.toml), so a conflict resolves by renaming.
-RENAMED_FILES = ("mod.json", "release.toml")
+RENAMED_FILES = ("mod.json",)
 PD2R_NAMES = (b"PD2Resurrected", b"PD2 Resurrected")
 MOD_NAME = b"pd2rX"
 
@@ -122,6 +121,8 @@ def rename_mod(data: bytes) -> bytes:
 def resolve_conflicts(files: list[str], base: str, sha: str, manifest: identities.Manifest | None = None) -> str:
     """Resolve the merge in progress: renamed release files from PD2R's side, pinned tables by regeneration. Returns
     "" when it resolved every file, else why it did not (nothing is written then)."""
+    if "release.toml" in files:
+        return "Reconcile release.toml manually to preserve the Cathedral pack groups"
     try:
         renamed = {f: rename_mod(git_bytes("show", f"{sha}:{f}")) for f in files if f in RENAMED_FILES}
     except subprocess.CalledProcessError:
@@ -148,6 +149,42 @@ def name_leaks(before: dict[str, int], after: dict[str, int]) -> list[str]:
     return [f"NEED {f}: the merge adds {n - before.get(f, 0)} PD2Resurrected reference(s); rename them to pd2rX "
             "and register them, or confirm they name PD2R itself"
             for f, n in sorted(after.items()) if n > before.get(f, 0) and reaches_players(f)]
+
+
+def release_contract(text: str) -> dict:
+    """The release.toml values that make pd2rX's releases pack-only and name pd2rX's own destinations."""
+    cfg = tomllib.loads(text)
+    catalog, packs = cfg.get("catalog", {}), cfg.get("packs", {})
+    contract = {"github": cfg.get("repos", {}).get("github"), "complete_archive": packs.get("complete_archive"),
+                "groups": packs.get("groups", [])}
+    contract.update({key: catalog.get(key) for key in ("feed_url", "feed_repo", "feed_tag")})
+    return contract
+
+
+def release_contract_changes(before: str, after: str) -> list[str]:
+    """NEED lines for each release-contract value that differs between two release.toml texts. Comments and every
+    other table are ignored, so an ordinary PD2R change to release.toml stays quiet."""
+    old, new = release_contract(before), release_contract(after)
+    lines = [f"NEED release.toml: the merge changes {key} (pd2rX {old[key]!r}, merged {new[key]!r}); keep pd2rX's value "
+             "or confirm the change and update the release contract tests"
+             for key in ("github", "feed_url", "feed_repo", "feed_tag", "complete_archive") if old[key] != new[key]]
+    if old["groups"] != new["groups"]:
+        names = lambda groups: [g.get("name") for g in groups]  # noqa: E731
+        was = {g.get("name"): g for g in old["groups"]}
+        now = {g.get("name"): g for g in new["groups"]}
+        detail = [f"added {n}" for n in now if n not in was] + [f"removed {n}" for n in was if n not in now]
+        detail += [f"changed {n}" for n in now if n in was and now[n] != was[n]]
+        if not detail and names(old["groups"]) != names(new["groups"]):
+            detail = ["reordered"]   # a file that moves group changes both packs
+        lines.append(f"NEED release.toml: the merge changes the pack groups ({', '.join(detail)}); "
+                     "a group that moves or changes repacks its files, so review them against the Cathedral groups")
+    return lines
+
+
+def release_contract_leaks() -> list[str]:
+    """release_contract_changes between main (the merge's first parent) and the merge commit."""
+    return release_contract_changes(git_bytes("show", "HEAD^1:release.toml").decode("utf-8"),
+                                    git_bytes("show", "HEAD:release.toml").decode("utf-8"))
 
 
 def name_counts(rev: str) -> dict[str, int]:
@@ -208,7 +245,7 @@ def main() -> int:
         run("git", "commit", "--quiet", "--no-edit")
 
     checked = run(sys.executable, "-B", "pd2rx/tools/check_customizations.py", "--sync", sha, check=False)
-    leaks = name_leaks(name_counts("HEAD^1"), name_counts("HEAD"))
+    leaks = name_leaks(name_counts("HEAD^1"), name_counts("HEAD")) + release_contract_leaks()
     if leaks:
         code = checked.returncode or 2
         checked = subprocess.CompletedProcess(checked.args, code, "\n".join([checked.stdout.rstrip(), *leaks]))

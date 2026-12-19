@@ -1,12 +1,13 @@
 """Release preparation (#2108, #2447). Never tags, publishes or touches the launcher feed.
 
-    python tools/prepare_release.py [--no-packs]       # dist/release-stage.toml for the release workflow (#2108)
-    python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--dry-run] [--no-packs] [--date YYYY-MM-DD]
+    python tools/prepare_release.py                    # dist/release-stage.toml for the release workflow (#2108)
+    python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--dry-run] [--date YYYY-MM-DD]
     python tools/prepare_release.py --detect BASE [--head REF]
 
 --bump edits the working tree for a release PR: the version at every site in SITES, the changelog.d fragments folded
 into CHANGELOG.md under `### <version> (<date>)` (the fragments deleted), and a draft of the player notes (stage.notes,
-release/notes/<version>.md, written only when missing) without issue numbers or links. A keyword bumps the last published
+release/notes/<version>.md, written only when missing) without issue numbers or links, ending with the launcher-only
+install section (INSTALL_NOTES). Every release is packs only (schema 4): there is no schema 3 or complete-archive mode. A keyword bumps the last published
 version; while mod.json's version is not yet published (no tag v<version> on origin) it is kept, so a rerun folds the
 new fragments into the same section. --dry-run prints the plan and changes nothing but dist/.
 
@@ -25,10 +26,12 @@ import tempfile
 import tomllib
 
 
-LEGACY_MIN_LAUNCHER = "0.1.9"   # schema 3, one 7z: the launcher before packs (#2427)
-SERIES_MIN_LAUNCHER = "0.2.1"   # catalog.loader_series (#2688): no schema-3 launcher before it reads the field
-# fragments only true of a pack release: a --no-packs release leaves them for the first pack release
-PACK_FRAGMENTS = {"2427-content-packs.md"}
+# The player notes end with this (BRODIABLO/Diablo#1300): the launcher is the only way to install pd2rX. It carries no
+# link (NOTES_LEAK), so it names the repository and its Latest release instead.
+INSTALL_NOTES = """## Install or update
+- Install and update pd2rX only with the pd2rX launcher. Download the launcher installer from the Latest release of BRODIABLO/resurrected-launcher, then choose Install or Update.
+- There is no separate archive to download or unpack.
+"""
 VERSION = r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?"
 CORE = r"\d+\.\d+\.\d+"
 # every place the version lives (the 0.3.1-alpha prepare, #2573): file, pattern (group 1 = the version), count,
@@ -42,6 +45,11 @@ SITES = [
       for p in ("core-rules", "core-events", "core-ui", "settings-host")),
 ]
 NOTES_LEAK = re.compile(r"#\d|https?://|\]\(")   # player notes carry no issue numbers or links
+
+
+def names_launcher_download(notes: str) -> bool:
+    """Whether the player notes send the player to the launcher download (the install section, or its wording by hand)."""
+    return all(part in notes for part in ("pd2rX launcher", "BRODIABLO/resurrected-launcher", "Latest release"))
 
 
 def with_heading(changelog: str, version: str, day: str) -> str:
@@ -113,16 +121,9 @@ def filter_lookups(manifest: dict) -> dict[str, str]:
     return paths
 
 
-def prepare(root: Path, packs: bool = True) -> Path:
+def prepare(root: Path) -> Path:
     version = json.loads((root / "mod.json").read_text("utf-8"))["version"]
     config = (root / "release.toml").read_text("utf-8")
-    if not packs:   # until the first pack release ships: schema 3, which every launcher since 0.1.9 installs
-        # the whole [packs] table: the toolkit refuses groups without a fallback
-        config, n = re.subn(r"^\[packs\]\n.*?(?=^\[|\Z)", "", config, flags=re.M | re.S)
-        legacy = SERIES_MIN_LAUNCHER if tomllib.loads(config)["catalog"].get("loader_series") else LEGACY_MIN_LAUNCHER
-        config, m = re.subn(r'^min_launcher_version = "[^"]*"', f'min_launcher_version = "{legacy}"', config, flags=re.M)
-        if (n, m) != (1, 1):
-            raise ValueError("release.toml must have one [packs] table and one catalog.min_launcher_version")
     settings = tomllib.loads(config)
     repos = settings["repos"]
     changelog = with_heading((root / repos["changelog"]).read_text("utf-8"), version, date.today().isoformat())
@@ -142,8 +143,6 @@ def prepare(root: Path, packs: bool = True) -> Path:
     config = config.replace(old, 'changelog = "dist/release-changelog.md"')
     fragments = Path(tempfile.mkdtemp(prefix="release-fragments-", dir=output))
     for source in (root / repos["fragments"]).glob("*.md"):
-        if not packs and source.name in PACK_FRAGMENTS:
-            continue
         shutil.copy2(source, fragments / source.name)
     old = f'fragments = "{repos["fragments"]}"'
     if config.count(old) != 1:
@@ -222,8 +221,7 @@ def toolkit_changelog(root: Path):
     return module
 
 
-def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: bool = False,
-               is_published=None) -> dict:
+def prepare_pr(root: Path, bump: str, day: str, dry_run: bool = False, is_published=None) -> dict:
     """Bump, fold and draft the notes in the working tree (see the module doc); the plan, also for a dry run."""
     is_published = is_published or (lambda v: published(v, root))
     current = json.loads((root / "mod.json").read_text("utf-8"))["version"]
@@ -238,8 +236,7 @@ def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: boo
     cl = toolkit_changelog(root)
     config = tomllib.loads((root / "release.toml").read_text("utf-8"))
     repos, notes = config["repos"], config["stage"]["notes"].replace("{version}", version)
-    files = [f for f in cl.fragment_files(root, repos["fragments"], repos["changelog"])
-             if packs or f.name not in PACK_FRAGMENTS]
+    files = cl.fragment_files(root, repos["fragments"], repos["changelog"])
     text = with_heading((root / repos["changelog"]).read_text("utf-8"), version, day)
     if files:
         text = cl.fold(text, version, [f.read_text("utf-8") for f in files])
@@ -247,7 +244,7 @@ def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: boo
     if not section:
         raise ValueError(f"no changelog entries for {version}: nothing to release")
     writes = set_version(root, version) | {repos["changelog"]: text}
-    draft = player_notes(section)
+    draft = player_notes(section) + "\n" + INSTALL_NOTES
     if not (root / notes).is_file():
         if NOTES_LEAK.search(draft):   # a reference the draft could not strip, such as a bare "#12b"
             raise ValueError(f"the drafted {notes} still has an issue number or link: fix the fragment")
@@ -260,7 +257,7 @@ def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: boo
             (root / path).write_bytes(content.encode("utf-8"))
         for f in files:
             f.unlink()
-    prepare(root, packs)   # the package inputs still stage (dist/ only)
+    prepare(root)   # the package inputs still stage (dist/ only)
     return {"version": version, "files": sorted(writes), "folded": [f.name for f in files], "section": section}
 
 
@@ -298,15 +295,17 @@ def release_version(root: Path, base: str, head: str = "HEAD", is_published=None
     if left:   # merged after the preparation: prepare again
         raise ValueError(f"unreleased fragments in {repos['fragments']}/: {', '.join(left)}")
     notes = config["stage"]["notes"].replace("{version}", version)
-    if NOTES_LEAK.search(read(notes)):
+    text = read(notes)
+    if NOTES_LEAK.search(text):
         raise ValueError(f"{notes} has an issue number or link")
+    if not names_launcher_download(text):
+        raise ValueError(f"{notes} does not send players to the pd2rX launcher download (the install section of prepare_release.py)")
     return version
 
 
 def main(argv: list[str]) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-packs", action="store_true")
     ap.add_argument("--bump", metavar="BUMP")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--date", default=date.today().isoformat())
@@ -318,13 +317,13 @@ def main(argv: list[str]) -> int:
         if a.detect:
             print(release_version(root, a.detect, a.head))
         elif a.bump:
-            plan = prepare_pr(root, a.bump, a.date, packs=not a.no_packs, dry_run=a.dry_run)
+            plan = prepare_pr(root, a.bump, a.date, dry_run=a.dry_run)
             print(f"version: {plan['version']}")
             print(f"{'would change' if a.dry_run else 'changed'}: {', '.join(plan['files'])}")
             print(f"folded: {', '.join(plan['folded']) or 'none'}")
             print(f"\n### {plan['version']}\n\n{plan['section']}")
         else:
-            print(prepare(root, packs=not a.no_packs))
+            print(prepare(root))
     except ValueError as e:
         print(f"prepare_release: {e}", file=sys.stderr)
         return 1

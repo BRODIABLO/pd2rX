@@ -1,0 +1,35 @@
+[[change]]
+id = "auto-pickup-d2rl-ruffneckk-auto-pickup-dll"
+kind = "file"
+file = "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll"
+why = "BRODIABLO/Diablo#1202: ship Auto Pickup 3.0.2+v141.5 (DLL SHA-256 71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163) so Auto Interact opens chests, rocks and racks on pd2rX with D2RLoader 1.4.1."
+verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
+
+[[change]]
+id = "auto-pickup-license"
+kind = "file"
+file = "plugin/auto-pickup/LICENSE"
+why = "BRODIABLO/Diablo#1202: ship Auto Pickup 3.0.2+v141.5 (DLL SHA-256 71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163) so Auto Interact opens chests, rocks and racks on pd2rX with D2RLoader 1.4.1."
+verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
+
+[[change]]
+id = "auto-pickup-third-party-notices-md"
+kind = "file"
+file = "plugin/auto-pickup/THIRD_PARTY_NOTICES.md"
+why = "BRODIABLO/Diablo#1202: ship Auto Pickup 3.0.2+v141.5 (DLL SHA-256 71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163) so Auto Interact opens chests, rocks and racks on pd2rX with D2RLoader 1.4.1."
+verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
+
+[[change]]
+id = "auto-pickup-readme-md"
+kind = "file"
+file = "plugin/auto-pickup/README.md"
+why = "BRODIABLO/Diablo#1202: ship Auto Pickup 3.0.2+v141.5 (DLL SHA-256 71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163) so Auto Interact opens chests, rocks and racks on pd2rX with D2RLoader 1.4.1."
+verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
+
+[[change]]
+id = "auto-pickup-settings"
+kind = "file"
+file = "companions/config/ruffneckk-auto-pickup.toml"
+contains = ["interact_range = 0", "locked_chests = false", "corpses = false"]
+why = "Auto Interact on for chests, rocks and weapon and armor racks at native reach; corpses and locked chests off; item pickup keeps the shipped defaults (nothing selected)."
+verify = "Confirm that the installed d2rloader/config/ruffneckk-auto-pickup.toml matches the source and Ctrl+P shows Auto Interact enabled."

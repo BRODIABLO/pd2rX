@@ -32,7 +32,8 @@ ROOT_FOLDERS = ("tools", "plugin", "docs", "merge", "tests", "companions", "rele
 REPOS = r"d2rAI-toolkit|\btoolkit|\bMXL2012-D2R|\bMXL\w*|d2r-tools|d2r-test-harness"
 PLACEHOLDER = re.compile(r"[A-Z][A-Z_]*")  # tools/NAME, tests/curse/AI: words, not paths
 ALLOWED_MISSING = ("plugin/build", "tests/game/fixtures")  # build output and fixtures made at test time
-SKIP_SOURCES = ("pd2rx/customizations/", "files/","docs/research/", "docs/release-notes/", "release/notes/", "tools/tests/", "plugin/tests/")
+SKIP_SOURCES = ("pd2rx/customizations/", "files/","docs/research/", "docs/release-notes/", "release/notes/", "tools/tests/", "plugin/tests/",
+                "pd2rx/companions/cathedral/clock/include/")  # the vendored SDK headers
 TEXT = (".md", ".py", ".ps1", ".yml", ".toml", ".cpp", ".h")
 DLL = r"(?:aa-)?(?:core-rules|core-events|core-ui|settings-host)(?:\.dll)?"
 OWNER = re.compile(rf"\s*(?://|/\*|--)\s*{DLL}(?:\s*(?:,|and)\s*{DLL})*\s*:")  # "// core-ui: ..." or "// core-rules, core-ui: ..."

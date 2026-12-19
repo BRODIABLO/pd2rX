@@ -41,16 +41,83 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("environment: release", publish)
         # only publish reads a secret; build has a read-only token
         self.assertEqual(self.release.count("secrets."), publish.count("secrets."))
-        # pd2rX: publish uses this repo's own token, never a feed token for PD2R's shared launcher feed
-        self.assertIn("GH_TOKEN: ${{ github.token }}", publish)
+        # pd2rX: publish uses the release token (BRODIABLO/Diablo#1302), never PD2R's feed token
+        self.assertIn("GH_TOKEN: ${{ secrets.PD2RX_RELEASE_TOKEN }}", publish)
         self.assertNotIn("LAUNCHER_FEED_TOKEN", self.release)
         self.assertIn("contents: read", job(self.release, "build"))
         self.assertIn("permissions:\n  contents: read\n", self.release)
 
-    def test_the_packed_size_check_gates_the_build_and_publish_never_sees_its_archive(self):
-        build, publish = job(self.release, "build"), job(self.release, "publish")
-        self.assertLess(build.index("tools/standalone_package.py"), build.index("name: release\n"))
-        self.assertNotIn("standalone", publish)
+    def test_the_production_path_has_no_standalone_mpq_or_7z_step(self):
+        # the standalone tooling stays optional (tools/standalone_package.py, its own size limits): never a release step
+        for text in (self.release, self.auto):
+            self.assertNotIn("standalone", text)
+        self.assertNotIn("PD2R_STORMLIB", self.release)
+        self.assertNotIn("\\pd2rX-$env:VERSION.7z", self.release)   # no complete archive to package
+
+    def test_runs_on_the_pd2rx_runner_label(self):
+        labels = re.findall(r"^    runs-on: (.*)$", self.release, re.M)
+        self.assertEqual(labels, ["[self-hosted, windows, pd2rx]"] * 2)   # build and publish
+
+    def test_there_is_no_packs_off_production_path(self):
+        pr = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")
+        for name, text in (("release.yml", self.release), ("release-auto.yml", self.auto), ("release-pr.yml", pr)):
+            for word in ("--no-packs", "inputs.packs", "PACKS", "packs off", "schema 3", "--skip-launcher-validation"):
+                self.assertNotIn(word, text, f"{name} offers a packs-off path")
+        for name, text in (("release.yml", triggers(self.release)), ("release-pr.yml", triggers(pr))):
+            self.assertNotIn("packs:", text, f"{name} has a packs input")
+        self.assertNotIn("packs:", job(self.auto, "release"))
+        self.assertIn("RESURRECTED_VALIDATE_RELEASE", job(self.release, "build"))   # the launcher's validator always runs
+        self.assertIn("py -3 \"$env:D2R_TOOLKIT\\release\\release_validate.py\" dist", self.release)
+
+    def test_the_precheck_runs_with_the_config_and_staging_follows_it(self):
+        build = job(self.release, "build")
+        self.assertIn("py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE)", build)
+        self.assertNotIn("no --config", build)
+        self.assertLess(build.index("tools/prepare_release.py"), build.index("release_precheck.py"))
+        self.assertLess(build.index("release_precheck.py"), build.index("release\\stage.py"))
+
+    def test_the_previous_release_is_not_found_through_latest(self):
+        # Latest on BRODIABLO/pd2rX is no catalog: the previous manifest is pinned by the bootstrap gate, never looked up here
+        self.assertNotIn("gh release view", self.release)
+        self.assertNotIn("releases/download/$last", self.release)
+
+    def test_the_bootstrap_input_defaults_to_false_and_auto_release_never_bootstraps(self):
+        for kind in ("workflow_dispatch", "workflow_call"):
+            block = triggers(self.release).split(f"  {kind}:", 1)[1]
+            self.assertRegex(block, r"bootstrap:\n(?:\s+\w+: .*\n)*?\s+type: boolean\n(?:\s+\w+: .*\n)*?\s+default: false")
+        self.assertNotIn("bootstrap", self.auto)   # the automatic path inherits the default: a first release is by hand
+
+    def test_the_gate_runs_before_staging_and_pins_the_previous_manifest(self):
+        build = job(self.release, "build")
+        self.assertIn("id: gate", build)
+        self.assertIn("py -3 tools/release_bootstrap_gate.py --bootstrap \"$env:BOOTSTRAP\" --github-output $env:GITHUB_OUTPUT", build)
+        self.assertIn("BOOTSTRAP: ${{ inputs.bootstrap }}", build)
+        self.assertLess(build.index("release_bootstrap_gate.py"), build.index("modkit build"))   # the cheap refusal comes first
+        self.assertLess(build.index("release_bootstrap_gate.py"), build.index("release\\stage.py"))
+        self.assertIn("PREVIOUS_MANIFEST: ${{ steps.gate.outputs.previous_manifest }}", build)
+        self.assertIn('"--previous-manifest", $env:PREVIOUS_MANIFEST', build)
+        self.assertIn("if ($env:PREVIOUS_MANIFEST)", build)
+        self.assertEqual(build.count("--previous-manifest"), 1)
+        self.assertNotIn("bootstrap", job(self.release, "publish").replace("bootstrap gate", ""))
+
+    def test_no_step_derives_the_previous_manifest_from_a_repositorys_latest(self):
+        # BRODIABLO/Diablo#1301: the manifest comes from the gate's pinned feed pointer, never from a Latest lookup
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            for word in ("releases/latest", "gh release view", "/releases/download/$last", "--latest"):
+                self.assertNotIn(word, text, f"{path.name} looks up a release through Latest ({word})")
+        # --previous-manifest is only ever fed from the gate's output
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            for m in re.finditer(r"--previous-manifest[^\n]*", text):
+                self.assertIn("$env:PREVIOUS_MANIFEST", m.group(0), f"{path.name}: {m.group(0)}")
+
+    def test_nothing_in_the_workflow_makes_or_publishes_a_complete_archive(self):
+        self.assertNotIn("complete 7z", self.release)
+        self.assertNotIn("one 7z", self.release)
+        publish = job(self.release, "publish")
+        self.assertIn("RESURRECTED_VALIDATE_RELEASE", publish)   # the launcher's validator checks the pack set before the upload
+        self.assertRegex(publish, r'github_release\.py" \$v --assets \$d --commit \$env:GITHUB_SHA\n')
 
     def test_publish_refuses_an_existing_tag_and_a_failed_lookup(self):
         publish = job(self.release, "publish")
@@ -63,6 +130,78 @@ class ReleaseWorkflowTests(unittest.TestCase):
         doc = (WORKFLOWS.parents[1] / "docs" / "process" / "maintainer-release.md").read_text(encoding="utf-8")
         self.assertIn("**Retry and partial publication.**", doc)
         self.assertIn("Never rerun with a bumped version to get past a refused tag.", doc)
+
+    def test_only_the_publish_job_has_the_release_environment_and_the_release_token(self):
+        # BRODIABLO/Diablo#1302, decision #1293: the token is stored in the release environment and no other job reads it
+        jobs = re.findall(r"^  ([\w-]+):\n", self.release.split("\njobs:\n", 1)[1], re.M)
+        self.assertEqual(jobs, ["build", "publish"])
+        publish = job(self.release, "publish")
+        self.assertRegex(publish, r"\n    environment: release\n")
+        self.assertEqual(self.release.count("environment:"), 1)
+        self.assertEqual(publish.count("secrets.PD2RX_RELEASE_TOKEN"), 1)
+        self.assertEqual(self.release.count("secrets.PD2RX_RELEASE_TOKEN"), 1)
+        self.assertNotIn("PD2RX_RELEASE_TOKEN", job(self.release, "build"))
+        # the token is the job's gh credential: it writes BRODIABLO/pd2rX and the catalog release of resurrected-launcher
+        self.assertRegex(publish, r"\n      GH_TOKEN: \$\{\{ secrets\.PD2RX_RELEASE_TOKEN \}\}\n")
+        # github.token needs only to check out and read the artifact: no write scope left on it
+        self.assertRegex(publish, r"\n    permissions:\n      contents: read( +#.*)?\n")
+        self.assertNotIn("contents: write", self.release)
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            if path.name != "release.yml":
+                self.assertNotIn("PD2RX_RELEASE_TOKEN", path.read_text(encoding="utf-8"), path.name)
+
+    def test_the_build_job_mutates_nothing_on_github(self):
+        # a dry run is the build job alone: it reads, it never creates, uploads or edits a release, tag or ref
+        build = job(self.release, "build")
+        for word in ("github_release.py", "gh release", "gh api -X", "--method", "git push", "git tag", "secrets."):
+            self.assertNotIn(word, build)
+        self.assertIn("GH_TOKEN: ${{ github.token }}  # read-only", build)
+        self.assertEqual(build.count("GH_TOKEN"), 1)
+
+    def test_missing_setup_fails_before_any_long_step_with_a_named_fix(self):
+        build = job(self.release, "build")
+        self.assertIn("- name: Release setup\n", build)
+        step = build.split("- name: Release setup\n", 1)[1].split("\n      - ", 1)[0]
+        for name in ("D2R_GAME_EXTRA_EXE", "RESURRECTED_VALIDATE_RELEASE", "D2R_GAME", "D2R_TOOLKIT"):
+            self.assertIn(f"vars.{name}", step)
+            self.assertRegex(step, rf'throw "[^"]*\b{name}\b[^"]*(Settings|variable)[^"]*"')
+        self.assertIn("MODKIT_GAME", step)
+        self.assertIn("Test-Path", step)
+        # before the gate (which names the fix for a missing catalog release), the toolkit pin, the plugin build and the stager
+        for later in ("id: gate", "uses: ./.github/actions/pin-toolkit", "plugin\\build.ps1", "modkit build", "release\\stage.py"):
+            self.assertLess(build.index("- name: Release setup"), build.index(later), later)
+        # the catalog release: a missing one stops the gate with the command that creates it
+        gate = (WORKFLOWS.parents[1] / "tools" / "release_bootstrap_gate.py").read_text(encoding="utf-8")
+        self.assertIn("gh release create", gate)
+        self.assertLess(build.index("id: gate"), build.index("modkit build"))
+
+    def test_publish_checks_the_token_before_it_touches_anything(self):
+        publish = job(self.release, "publish")
+        self.assertIn("- name: Release token\n", publish)
+        step = publish.split("- name: Release token\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertRegex(step, r'if \(-not \$env:GH_TOKEN\) \{ throw "[^"]*PD2RX_RELEASE_TOKEN[^"]*release environment[^"]*" \}')
+        self.assertIn("catalog.feed_repo", step)   # the feed repository comes from release.toml, not a second copy
+        self.assertIn("BRODIABLO/resurrected-launcher", step)
+        for later in ("actions/download-artifact", "pin-toolkit", "github_release.py", "gh release download"):
+            self.assertLess(publish.index("- name: Release token"), publish.index(later), later)
+
+    def test_the_published_and_the_previous_feed_are_kept_as_an_artifact(self):
+        publish = job(self.release, "publish")
+        previous = publish.index("- name: Previous catalog feed")
+        release = publish.index("- name: GitHub release")
+        published = publish.index("- name: Published catalog feed")
+        keep = publish.index("- name: Keep the catalog feed")
+        self.assertLess(previous, release)        # the rollback copy is taken before anything is published
+        self.assertLess(release, published)
+        self.assertLess(published, keep)
+        self.assertIn("previous-feed.json", publish)
+        self.assertIn("published-feed.json", publish)
+        step = publish[keep:]
+        self.assertIn("if: always()", step)       # a failed publish keeps the previous feed too
+        self.assertIn("uses: actions/upload-artifact@v4", step)
+        self.assertIn("name: catalog-feed", step)
+        self.assertRegex(step, r"retention-days: (\d+)")
+        self.assertGreaterEqual(int(re.search(r"retention-days: (\d+)", step).group(1)), 90)
 
     def test_release_pr_base_defaults_to_next(self):
         text = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")

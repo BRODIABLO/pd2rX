@@ -74,15 +74,6 @@ why = "The game-check fixture loads into the pd2rX mod folder."
 verify = "Installing the fixture into a slot lands it in mods/pd2rX."
 
 [[change]]
-id = "mod-identity-standalone-package"
-kind = "file"
-file = ".github/workflows/release.yml"
-contains = ['dist\pd2rX-$env:VERSION.7z']
-excludes = ["PD2Resurrected"]
-why = "stage.py names the complete archive after release.toml's name, pd2rX."
-verify = "The release workflow's standalone package step finds dist/pd2rX-<version>.7z."
-
-[[change]]
 id = "mod-identity-standalone-guide"
 kind = "file"
 file = "tools/standalone_package.py"
@@ -102,6 +93,7 @@ verify = "py -3 -m unittest tools.tests.test_standalone_package passes."
 id = "mod-identity-readme-install"
 kind = "file"
 file = "README.md"
-contains = ['<a href="https://github.com/BRODIABLO/pd2rX/releases/latest">Download pd2rX</a>', "pd2rX installs by hand from this repository's [Releases](https://github.com/BRODIABLO/pd2rX/releases).", 'Set `default_mod = "pd2rX"`']
-why = "PD2R's install section sends players to the Resurrected launcher and PD2R Releases, which install PD2Resurrected; pd2rX installs by hand from BRODIABLO/pd2rX Releases into mods/pd2rX with its own saves."
-verify = "README's header link and Install section point at BRODIABLO/pd2rX Releases, the pd2rX default mod and the pd2rX save folder."
+contains = ['<a href="pd2rx/docs/install.md">Install pd2rX</a>', "pd2rX installs only through the **pd2rX launcher**", "launcher's Latest release](https://github.com/BRODIABLO/resurrected-launcher/releases/latest) (pending", "pd2rx/docs/install.md#already-have-a-manual-pd2rx-install", "`mods\\pd2rX` folder and its own saves"]
+excludes = ["pd2rX-<version>.7z", "installs by hand", "releases/latest\">Download pd2rX"]
+why = "PD2R's install section sends players to the Resurrected launcher and PD2R Releases, which install PD2Resurrected; pd2rX installs only through the pd2rX launcher (BRODIABLO/resurrected-launcher), into mods/pd2rX with its own saves, and the README links the player guide pd2rx/docs/install.md (BRODIABLO/Diablo#1304)."
+verify = "README's header link and Install section point at the launcher guide and the launcher's Latest release (pending), name no pd2rX archive, and keep the pd2rX save folder."

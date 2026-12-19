@@ -7,6 +7,7 @@
   "death_recap_sha256": "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
+    "pd2rx/companions/cathedral-flight.dll": "d2rloader/plugins/cathedral-flight.dll",
     "plugin/common/packed-mpq-v1.txt": "d2rloader/packed-mpq-v1.txt",
     "plugin/buffhud/licenses/Buff-HUD.txt": "licenses/pd2r-buffhud/Buff-HUD.txt",
     "plugin/buffhud/licenses/PD2R.txt": "licenses/pd2r-buffhud/PD2R.txt",
@@ -18,7 +19,10 @@
     "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md",
     "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll": "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll",
     "plugin/pyre-stashsearch/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll",
-    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE"
+    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE",
+    "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll": "d2rloader/plugins/d2rl-ruffneckk-auto-pickup.dll",
+    "plugin/auto-pickup/LICENSE": "licenses/auto-pickup/LICENSE",
+    "plugin/auto-pickup/THIRD_PARTY_NOTICES.md": "licenses/auto-pickup/THIRD_PARTY_NOTICES.md"
   },
   "companions": [
     {

@@ -31,6 +31,19 @@ class NoConverterTests(unittest.TestCase):
         patterns = [p for v in extract.values() for p in v]
         self.assertEqual([p for p in patterns if p.endswith((".dt1", ".ds1")) or "maximap" in p], [])
 
+    def test_only_shipped_frontend_presets_are_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            ui = data / "hd/env/preset/ui"
+            ui.mkdir(parents=True)
+            for name in ("frontendact2.json", "charactercreate.json"):
+                (ui / name).touch()
+            self.assertEqual(pd2_merge.legacy_output(data), [])
+            (ui / "stale.json").touch()
+            self.assertEqual(pd2_merge.legacy_output(data), ["hd/env/preset"])
+            (data / "global/tiles/ui").mkdir(parents=True)
+            self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles", "hd/env/preset"])
+
     def test_legacy_output_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)

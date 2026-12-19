@@ -37,6 +37,10 @@ MAP_GATES = {
     "MapMini": "Map miniboss",
     "DoneT1": "T1 completion", "DoneT2": "T2 completion", "DoneT3": "T3 completion", "DoneT4": "T4 completion",
 }
+# BRODIABLO/Diablo#1295: the unique maps, T5, one step above T4 on the tier ladder (Vincent, 2026-12-18). Appended after
+# #915's gates so their rows keep their place; the elite and miniboss gates above serve T5 too.
+UNIQUE_MAP_GATES = {"MapT5": "Ordinary T5", "DoneT5": "T5 completion"}
+TIERS = (1, 2, 3, 4, 5)
 
 # BRODIABLO/Diablo#916: the pinnacle gates. Rates revised x5 with the rest (10% mini-Uber, 25% Uber Tristram completion, 50% each
 # for Diablo Clone, Rathma and Lucion at P1).
@@ -44,7 +48,7 @@ PINNACLE_GATES = {
     "MiniUber": "Mini-Uber", "Tristram": "Uber Tristram completion", "Clone": "Diablo Clone",
     "Rathma": "Rathma", "Lucion": "Lucion",
 }
-COMMITTED_GATES = {**HELL_GATES, **MAP_GATES, **PINNACLE_GATES}
+COMMITTED_GATES = {**HELL_GATES, **MAP_GATES, **PINNACLE_GATES, **UNIQUE_MAP_GATES}
 
 # Every approved P1 target in BRODIABLO/Diablo#300, in issue order. Revised on 2026-12-16 (PR BRODIABLO/pd2rX#86 review): every
 # rate x5 except the Act bosses; Andariel, Duriel and Mephisto drop to a fifth of Diablo; Diablo and Baal stay.
@@ -65,6 +69,8 @@ TARGETS = {
     "T3 completion": F(1, 5), "T4 completion": F(1, 4),
     "Mini-Uber": F(1, 10), "Uber Tristram completion": F(1, 4),
     "Diablo Clone": F(1, 2), "Rathma": F(1, 2), "Lucion": F(1, 2),
+    # BRODIABLO/Diablo#1295: the unique maps (T5), T4's ordinary rate x1.25 (the T1-T3 step) and the completion +5 points
+    "Ordinary T5": F(1, 16000), "T5 completion": F(3, 10),
 }
 
 
@@ -297,9 +303,10 @@ def report_sources(root, classes):
         print(f"{name}: {classes[name]}")
 
 
-# BRODIABLO/Diablo#915: the kills of one T1-T4 map clear. The engine fills a region from MonDen, the pack counts and the level's
+# BRODIABLO/Diablo#915 and #1295: the kills of one T1-T5 map clear. The engine fills a region from MonDen, the pack counts and the level's
 # shape, so the lab takes the population as input instead of inferring it from levels.txt: a clear of `kills` ordinary
-# monsters, `champions` champions, `uniques` random uniques, `supers` superuniques and, in T4, the entrance miniboss.
+# monsters, `champions` champions, `uniques` random uniques, `supers` superuniques and, in T4, the entrance miniboss. A unique
+# map (T5) has 0-3 minibosses by map; the clear counts none, so its figure is the floor.
 CLEAR_DEFAULTS = {"kills": 600, "champions": 25, "uniques": 12, "supers": 1}
 
 
@@ -325,7 +332,7 @@ def report_clears(root, stat100, nearby_party, population):
           f"uniques, {population['supers']} superuniques, one completion (T4 adds its entrance miniboss)")
     print("| Tier | P1 | P3 | P5 | P8 | of which completion at P1 |")
     print("| --- | ---: | ---: | ---: | ---: | ---: |")
-    for tier in (1, 2, 3, 4):
+    for tier in TIERS:
         values = [expected_shards_per_clear(rows, tier, p, nearby_party, stat100, population) for p in PLAYERS]
         done = clear_rate(rows, f"Soul Gate DoneT{tier}", 1, nearby_party, stat100)
         print(f"| T{tier} | " + " | ".join(f"{float(v):.5f}" for v in values) + f" | {float(done):.5f} |")

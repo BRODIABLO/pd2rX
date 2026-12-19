@@ -3,8 +3,8 @@
 // then the minion flag (a unique's minion rolls the regular rate), then superunique, champion, random unique, and the
 // ordinary monster last. Hell campaign levels only: Normal and Nightmare have no shard here, and the uber fights have their own
 // pinnacle categories (ClassifyPinnacle, #916). A
-// Desecrated Zone is D2R's Terror Zone (InTerrorZone). The native map levels of tier 1-4 (#915) have their own categories
-// (ClassifyMap, Encounters) and a completion roll. The gate names are the treasureclassex rows pd2rx/tools/soul_drops.py
+// Desecrated Zone is D2R's Terror Zone (InTerrorZone). The native map levels of tier 1-4 (#915) and the unique maps, tier 5
+// (#1295), have their own categories (ClassifyMap, Encounters) and a completion roll. The gate names are the treasureclassex rows pd2rx/tools/soul_drops.py
 // writes ("tables"); #916 appended the pinnacle categories to Category, never reorder what is here.
 #pragma once
 
@@ -32,7 +32,7 @@ enum class Category : uint8_t {
 	Mephisto,
 	Diablo,
 	Baal,
-	// A native map level of tier 1-4 (#915); the tier picks the ordinary and completion gate
+	// A native map level of tier 1-4 (#915) or a unique map, tier 5 (#1295); the tier picks the ordinary and completion gate
 	MapOrdinary,
 	MapChampion,
 	MapRandomUnique,
@@ -111,19 +111,36 @@ constexpr auto Classify(uint32_t difficulty, bool campaign, int32_t monClass, ui
 	return Category::Ordinary;
 }
 
-// --- Native maps T1-T4 (#915) ---------------------------------------------------------------------------------------------
+// --- Native maps T1-T4 (#915) and the unique maps, T5 (#1295) -------------------------------------------------------------
 
-inline constexpr int32_t FirstTier = 1, LastTier = 4;  // #300 sets no odds for T5 (and level 220 has no tier)
+inline constexpr int32_t FirstTier = 1, LastTier = 5;  // T5 is the unique maps m33-m40 (#1295); level 220 has no tier
 
-// The three Tier 4 entrance bosses (monstats willowispboss, RadamentBoss, SharpToothBoss; native_dungeon.cpp's Dungeons):
-// the map minibosses. The other minibosses #300's doc names (Zhar's, the Warlord's, Imperial, Ureh) stand in Tier 5 maps.
+// The unique maps' minibosses #300's doc names (#1295): Zhar's three (BigHead, Baboon, Cantor), the Warlord's Shaman and
+// Defiler, Imperial Palace's Kamyr and City of Ureh's miniboss (monstats ZharMiniBossBigHead ... CityofUrehMiniBoss)
+inline constexpr int32_t UniqueMapMinibosses[] = {1078, 1079, 1080, 1109, 1110, 1165, 1192};
+
+// The map minibosses: the three Tier 4 entrance bosses (monstats willowispboss, RadamentBoss, SharpToothBoss;
+// native_dungeon.cpp's Dungeons) and the unique maps' minibosses above.
 constexpr auto IsMiniboss(int32_t monClass) noexcept -> bool {
-	return monClass == 760 || monClass == 1121 || monClass == 1122;
+	if (monClass == 760 || monClass == 1121 || monClass == 1122) {
+		return true;
+	}
+	for (const int32_t mini : UniqueMapMinibosses) {
+		if (mini == monClass) {
+			return true;
+		}
+	}
+	return false;
 }
 
-// The monstats rows whose death completes a T1-T4 map level: its swapped boss (native_area.h Swaps), or the class its preset
+// The Outer Void (T5, level 201) has no fixed boss: its third boss step completes it (native_unique::OuterVoidStep), which
+// the dispatcher reads from the map's step counter and records as bit 0 of the level's progress.
+inline constexpr int32_t OuterVoidLevel = 201;
+
+// The monstats rows whose death completes a T1-T5 map level: its swapped boss (native_area.h Swaps), or the class its preset
 // names itself on levels 208 and 209. River of Blood needs both. A Tier 4 map completes on its second level; the entrance
-// boss is a miniboss and does not complete it. pd2rx/tests/test_soul_drops.py reads each row's name back from monstats.
+// boss is a miniboss and does not complete it. A unique map completes on the boss whose death opens its gold portal
+// (native_unique.cpp). pd2rx/tests/test_soul_drops.py reads each row's name back from monstats.
 struct Encounter {
 	int16_t level;
 	int16_t boss[2];  // 0: none
@@ -153,10 +170,17 @@ inline constexpr Encounter Encounters[] = {
 	{193, {1015, 0}},   // leoricMapBoss
 	{195, {1017, 0}},   // siegebeastMapBoss (Sanctuary of Sin's second level)
 	{196, {1042, 0}},   // AshenBoss
+	{197, {1075, 0}},   // ZharTheMad (T5 Zhar's Sanctum: his library, after the three wings)
+	{203, {1077, 0}},   // WarlordOfBlood (T5 Warlord of Blood's second level)
+	{205, {1111, 0}},   // Iskatu (T5 Fallen Gardens' second level, the Diamond Gate)
 	{207, {1120, 0}},   // KanemithBoss (Steppes of Daken-Shar's second level)
 	{208, {1139, 0}},   // SkovosBoss (its preset names the class: no swap)
 	{209, {1138, 0}},   // DemonRoadBoss (likewise)
 	{211, {1166, 0}},   // TortureHallsBoss
+	{212, {1183, 0}},   // ImperialPalaceBoss (T5 Imperial Palace's arena, native_area.h ImperialSwaps)
+	{214, {1191, 0}},   // CityofUrehBoss (T5 City of Ureh's second level, Nemyr Monastery)
+	{217, {1212, 0}},   // DjinnLightBoss (T5 Djinn's Domain's third level; its first level's copy rolls as any boss)
+	{218, {1211, 0}},   // NaKrulBoss (T5 Na-Krul's Abyss)
 	{219, {1209, 0}},   // KyovoshadBoss
 	{221, {1259, 0}},   // PoisonedWellBoss
 	{222, {1257, 0}},   // DarkTempleBoss
@@ -200,7 +224,7 @@ constexpr auto Advance(int32_t& progress, int bit, int32_t required) noexcept ->
 	return true;
 }
 
-// The category of a death in a T1-T4 native map level, before the completion step: a miniboss class first, then the minion
+// The category of a death in a T1-T5 native map level, before the completion step: a miniboss class first, then the minion
 // flag (a unique's minion rolls the regular rate), superunique, champion, random unique and the ordinary monster.
 constexpr auto ClassifyMap(int32_t tier, int32_t monClass, uint8_t typeFlags) noexcept -> Category {
 	if (tier < FirstTier || tier > LastTier) {
@@ -231,9 +255,9 @@ constexpr auto GateName(Category category, bool desecrated, int32_t tier = First
 	const bool tiered = tier >= FirstTier && tier <= LastTier;
 	switch (category) {
 	case Category::MapOrdinary:
-		return !tiered ? nullptr : tier == 1 ? "Soul Gate MapT1" : tier == 2 ? "Soul Gate MapT2" : tier == 3 ? "Soul Gate MapT3" : "Soul Gate MapT4";
+		return !tiered ? nullptr : tier == 1 ? "Soul Gate MapT1" : tier == 2 ? "Soul Gate MapT2" : tier == 3 ? "Soul Gate MapT3" : tier == 4 ? "Soul Gate MapT4" : "Soul Gate MapT5";
 	case Category::MapCompletion:
-		return !tiered ? nullptr : tier == 1 ? "Soul Gate DoneT1" : tier == 2 ? "Soul Gate DoneT2" : tier == 3 ? "Soul Gate DoneT3" : "Soul Gate DoneT4";
+		return !tiered ? nullptr : tier == 1 ? "Soul Gate DoneT1" : tier == 2 ? "Soul Gate DoneT2" : tier == 3 ? "Soul Gate DoneT3" : tier == 4 ? "Soul Gate DoneT4" : "Soul Gate DoneT5";
 	case Category::MapChampion: return "Soul Gate MapChampion";
 	case Category::MapRandomUnique: return "Soul Gate MapUnique";
 	case Category::MapSuperunique: return "Soul Gate MapSuper";

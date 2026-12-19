@@ -1,5 +1,6 @@
 # Release config for d2rAI-toolkit's release/stage.py and package_release.py (keys: release/release.example.toml).
-# Local 7z only: no download site or downloader yet, so [site] and [downloader] keep the toolkit's defaults.
+# Launcher only: every release is schema 4 content-addressed packs, installed by the pd2rX launcher. There is no complete
+# archive and no download site, so [site] and [downloader] keep the toolkit's defaults.
 
 [mod]
 name = "pd2rX"
@@ -13,7 +14,7 @@ build = "95032"
 
 [d2rloader]
 # The loader build this release is tested on; stage.loader_from_game pins the official D2RLoader.exe at this version.
-version = "1.4.0-beta"
+version = "1.4.1"
 url = "https://d2rloader.net/"
 
 [launch]
@@ -22,7 +23,7 @@ default_mod = "pd2rX"
 [repos]
 changelog = "CHANGELOG.md"
 fragments = "changelog.d"
-github = "synpoox/pd2-resurrected"
+github = "BRODIABLO/pd2rX"   # content releases (packs, release-manifest.json, SHA256SUMS) upload here; PD2R's repository is only the website above
 
 [stage]
 plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud"]
@@ -46,15 +47,17 @@ preserve = [
   "d2rloader/config/filter/pd2r-very-strict.json",
 ]
 
-# release-manifest.json for the Resurrected launcher (schema 4 with [packs] below, schema 3 without); pass the tested
-# D2R.exe with --game-exe.
+# release-manifest.json for the pd2rX launcher (schema 4, with [packs] below); pass the tested D2R.exe with --game-exe.
 [catalog]
 product_id = "pd2rx"  # pd2rX's own ID, never PD2R's "pd2r": release IDs are pd2rx-<version>
-# No feed_url: pd2rX publishes only to its own Releases, with feed.json as a release asset. It never merges into
-# PD2R's shared launcher feed (synpoox/resurrected-launcher, release catalog); the toolkit merges only when feed_url is set.
+# The shared catalog feed: the fixed `catalog` pre-release of the launcher repository holds feed.json for every product the
+# pd2rX launcher lists, and the toolkit merges this release into it. pd2rX never touches PD2R's feed (synpoox/resurrected-launcher).
+feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"
+feed_repo = "BRODIABLO/resurrected-launcher"   # also the repository whose latest launcher-v* release the precheck reads
+feed_tag = "catalog"
 min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
 # Exactly the tested loader (#3119): the launcher refuses Play on any other, later 1.4 patches included.
-loader_versions = ["1.4.0-beta"]
+loader_versions = ["1.4.1"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = true
 # Loader 1.4 rewrites saves on first save (#2854); the 2.5M stash-gold loss is accepted for the alpha (#2693).
@@ -72,14 +75,22 @@ upcoming = ["project-09", "project-forever"]
 # that changed. Keep the names and the order stable: a file that moves group changes both packs. Groups follow the
 # staged tree (#2427): layouts (DS1, presets, biome and vis JSON) and the PD2 DT1 tiles stay apart from the generated
 # 2.5D art, which is grouped per D2R tileset (t/<act>-<tileset>-...), per-map floors (m/), PD2 tilesets, and shared-art.
-# A new tileset with no row lands in art-other, never in core. complete_archive: every pack release also ships
-# pd2rX-<version>.7z for the README's manual install (owner choice); the launcher never uses it. Without packs.fallback (prepare_release.py --no-packs) the release is schema 3 again.
+# A new tileset with no row lands in art-other, never in core. complete_archive stays false: a release is packs only, and
+# the launcher is the one way to install it (the payload does not fit one archive).
 [packs]
 fallback = "core"                  # tables, strings, companion plugins, loader config, HD character/item/sound files
 budget = 1073741824                # 1 GiB unpacked per pack
 max_archive_size = 1073741824      # a built pack 7z must stay below this
-complete_archive = true
+complete_archive = false
 groups = [
+  # Keep the 12D.14 storm separate so a sky update can reuse the other Cathedral packs.
+  {name = "cathedral-sky", paths = ["pd2rX.mpq/data/hd/global/ui/mc12d6/storm*"]},
+  {name = "cathedral-fx", paths = ["pd2rX.mpq/data/hd/global/ui/mc12d5/", "pd2rX.mpq/data/hd/global/ui/mc12d6/"]},
+  {name = "cathedral-scene", paths = ["pd2rX.mpq/data/hd/env/model/ui/mc12c/", "pd2rX.mpq/data/hd/env/model/ui/mc1210/",
+                                     "pd2rX.mpq/data/hd/env/texture/global/ui/mc12c/", "pd2rX.mpq/data/hd/env/texture/global/ui/mc1210/",
+                                     "pd2rX.mpq/data/hd/env/preset/ui/charactercreate.json", "pd2rX.mpq/data/hd/env/vis/ui_frontend_charactercreate.json",
+                                     "pd2rX.mpq/data/hd/vfx/particles/mc12d/", "pd2rX.mpq/data/hd/vfx/particles/mc1210/",
+                                     "pd2rX.mpq/data/hd/vfx/particles/mc1211/"]},
   # The filter reads these directly. Shipping them separately keeps the existing core pack reusable.
   {name = "filter-lookups", paths = ["data/global/excel/", "data/hd/global/sfx/item/"]},
   {name = "layouts", paths = ["pd2rX.mpq/data/global/tiles/pd2r25d/", "pd2rX.mpq/data/hd/env/preset/pd2r25d/",

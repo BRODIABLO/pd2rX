@@ -1,0 +1,34 @@
+# --- The release decides first release vs incremental before staging (BRODIABLO/Diablo#1301).
+
+[[change]]
+id = "release-bootstrap-gate-workflow"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["bootstrap:", "id: gate", "tools/release_bootstrap_gate.py", "--previous-manifest", "PREVIOUS_MANIFEST"]
+excludes = ["releases/latest", "gh release view"]
+why = "A bootstrap input (default false) and a gate step before staging decide first release or incremental from the catalog facts; incremental passes the feed-pinned previous manifest to stage.py, never a repository's Latest."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-bootstrap-gate-tool"
+kind = "file"
+file = "tools/release_bootstrap_gate.py"
+contains = ["def decide", "class GateError"]
+why = "The tested decision function: refuses on a wrong feed_url, a missing catalog release and any feed error but 404, allows a first release only with bootstrap, and verifies the recommended manifest by size and SHA-256."
+verify = "Run tools/tests/test_release_bootstrap_gate.py."
+
+[[change]]
+id = "release-bootstrap-gate-tests"
+kind = "file"
+file = "tools/tests/test_release_bootstrap_gate.py"
+contains = ["class ModeTests", "class FeedFetchTests"]
+why = "Fake-HTTP tests over every refusal and both bootstrap values."
+verify = "Run tools/tests/test_release_bootstrap_gate.py."
+
+[[change]]
+id = "release-bootstrap-gate-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["release_bootstrap_gate.py"]
+why = "The tools index lists the release bootstrap gate."
+verify = "Run tools/tests/test_layout.py."

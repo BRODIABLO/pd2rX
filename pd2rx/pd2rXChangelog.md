@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Bosses such as Zhar the Mad no longer crash the game with a Skills.cpp assertion when they cast their auras.
 - A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
 - Casting Teleport no longer stops the game with a sprite assertion.
 - Revive Overhaul and Rack Randomizer now both install together at startup.
@@ -56,6 +57,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
 - 53 uniques now show their own HD inventory icon instead of their base item's picture.
@@ -98,6 +100,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- Idle look-arounds removed: Amazon in the field and town, four classes on character select.
 - Four classes get new faces, three get updated animations, and all four get better helmet fit.
 - The Necromancer has a new face, fitted helmets and smoother starts and stops when running.
 - Arrows are longer and thicker in HD, so they are easier to see in flight.
@@ -109,3 +112,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Quality of Life
 
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
+
+#### Plugins
+
+- Auto Pickup now ships with pd2rX: press Ctrl+P to pick items; nearby chests and racks open by themselves.
+
+#### Character Creation
+
+- Choose your hero by the fire at Moonlit Cathedral as clouds drift across the night sky.

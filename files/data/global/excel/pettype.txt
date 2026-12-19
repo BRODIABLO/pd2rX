@@ -32,4 +32,20 @@ dopplezonnew			0		1		1	1	DopplezonNew	1	2	rogueicon
 vine2			0	1		1	1	1	Solar	1	1	vines	427											
 hireablelight			1	1		1		1		1		ruff_a4_light	1322	ruff_a4_light										
 demonimp			0	1					StrUIDemonImp		2	demonimp												
+pd2rx_filler_33																								
+pd2rx_filler_34																								
+pd2rx_filler_35																								
+pd2rx_filler_36																								
+pd2rx_filler_37																								
+pd2rx_filler_38																								
+pd2rx_filler_39																								
+pd2rx_filler_40																								
+pd2rx_filler_41																								
+pd2rx_filler_42																								
+pd2rx_filler_43																								
+pd2rx_filler_44																								
+pd2rx_filler_45																								
+pd2rx_filler_46																								
+pd2rx_filler_47																								
+pd2rx_filler_48																								
 amasum				1		1	1	1	Amazon	1	2	valkarieicon												

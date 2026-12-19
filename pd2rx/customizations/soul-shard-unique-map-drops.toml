@@ -1,0 +1,90 @@
+# --- BRODIABLO/Diablo#1295: Soul Shards from the unique maps (T5, m33-m40), one step above T4 on the tier ladder (Vincent,
+# 2026-12-18): ordinary kills 1 in 16,000, completion 30%. The elite gates (MapChampion, MapUnique, MapSuper) and the miniboss
+# gate (MapMini, 1 in 40) of #915 serve T5 too; the T5 minibosses are Zhar's three, the Warlord's Shaman and Defiler, Kamyr and
+# the Ureh miniboss. pd2rx/tools/soul_drops.py "tables" writes these rows after #916's; pd2rx/tests/test_soul_drops.py proves
+# them. Treasure classes are not numbered, so each row is a plain [[change]] with every filled column.
+
+[[change]]
+id = "soul-tc-soul-pay-mapt5-2"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay MapT5 2" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "999", "*eol" = "0" }
+why = "Soul Shards from unique maps (#1295): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a unique map kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-mapt5-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay MapT5 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "Soul Pay MapT5 2", "Prob1" = "1", "Item2" = "Soul Miss", "Prob2" = "7", "*eol" = "0" }
+why = "Soul Shards from unique maps (#1295): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a unique map kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-mapt5"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate MapT5" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay MapT5 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shards from unique maps (#1295): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a unique map kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-pay-donet5-1"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Pay DoneT5 1" }
+cells = { "Picks" = "1", "NoDrop" = "0", "Item1" = "sfg", "Prob1" = "3", "Item2" = "Soul Miss", "Prob2" = "2", "*eol" = "0" }
+why = "Soul Shards from unique maps (#1295): a payload row: NoDrop 0, one success entry and one miss entry; the payload selections multiply to twice the P1 target."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a unique map kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-tc-soul-gate-donet5"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Soul Gate DoneT5" }
+cells = { "Picks" = "1", "NoDrop" = "16", "Item1" = "Soul Pay DoneT5 1", "Prob1" = "16", "*eol" = "0" }
+why = "Soul Shards from unique maps (#1295): the gate: NoDrop 16 scales with the player count as native NoDrop does, then one payload."
+verify = "pd2rx/tools/soul_drops.py rates proves the P1 odds; a unique map kill rolls this class once (core-events status, soul shards)."
+
+[[change]]
+id = "soul-shard-unique-map-categories"
+kind = "file"
+file = "plugin/common/soul_shard_drop.h"
+contains = ["LastTier = 5", "UniqueMapMinibosses[]", "OuterVoidLevel = 201", "Soul Gate MapT5", "Soul Gate DoneT5", "{214, {1191, 0}}"]
+why = "Tier 5, the unique maps (#1295): ClassifyMap takes T5, the seven unique map minibosses roll the map miniboss gate, the ordinary and completion gates name the T5 rows, and Encounters lists each unique map's final boss (the boss whose death opens its gold portal, or Djinn's and Na-Krul's swapped finals). The Outer Void completes on its third boss step instead."
+verify = "plugin/tests/soul_shard_drop_check.cpp passes; pd2rx/tests/test_soul_drops.py reads each final and miniboss name back from monstats."
+
+[[change]]
+id = "soul-shard-unique-map-dispatch"
+kind = "file"
+file = "plugin/core-events/ubers/soul_shard.cpp"
+contains = ["native_unique::OuterVoidDoneBy", "soul::OuterVoidLevel", "tier 1-5 only"]
+why = "A kill in a unique map level rolls its map category once; the final boss takes the T5 completion gate once per level and game, and the Outer Void's third boss step takes it there (#1295)."
+verify = "Read the 'core-events' status line 'soul shards:' before and after kills in a unique map: 'last' reads tier 5, the map category's kills +1; the final boss moves 'map completion' once and 'map encounters completed' by 1."
+
+[[change]]
+id = "soul-shard-outer-void-done"
+kind = "file"
+file = "plugin/core-events/maps/native_unique.cpp"
+contains = ["auto OuterVoidDoneBy(Game* game, int32_t monsterClass) noexcept -> bool"]
+why = "Says whether a death took the Outer Void's third boss step, from the step counter UniqueMapDeath advanced just before in the same death listener, for the Soul Shard completion roll (#1295)."
+verify = "In the Outer Void, the third step boss's death moves the 'soul shards:' map completion count by 1."
+
+[[change]]
+id = "soul-shard-outer-void-done-header"
+kind = "file"
+file = "plugin/core-events/maps/native_unique.h"
+contains = ["auto OuterVoidDoneBy(d2r::Game* game, int32_t monsterClass) noexcept -> bool;"]
+why = "Declares the Outer Void completion test the Soul Shard dispatcher reads (#1295)."
+verify = "core-events builds."
+
+[[change]]
+id = "soul-shard-unique-map-categories-check"
+kind = "file"
+file = "plugin/tests/soul_shard_drop_check.cpp"
+contains = ["the unique maps (T5) have their own ordinary and completion gates", "a unique map completes on its final boss, not on a wing or entrance level"]
+why = "Host check of the T5 gates, the unique map minibosses and the final bosses (#1295)."
+verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."

@@ -78,7 +78,7 @@ class CheckCustomizations(unittest.TestCase):
 
     def test_added_numbered_row_fails(self):
         self.write(RUNES, table("r01\t1", "r33\t69", "r99\t1"))
-        self.assertIn("adds or removes no numbered rows", self.run_check().fails[0])
+        self.assertIn("pin new rows in identities.toml", self.run_check().fails[0])
 
     def test_added_string_id_fails(self):
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}, {"id": 90000, "Key": "new"}]')

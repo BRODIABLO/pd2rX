@@ -105,6 +105,9 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 ## Release
 
 - `prepare_release.py`: release preparation; never tags or publishes (#2108, #2447).
+- `release_bootstrap_gate.py`: the release workflow's first step: decides first release or incremental from the catalog feed, and pins the previous manifest (BRODIABLO/Diablo#1301).
+- `release_mock_github.py`: an in-memory GitHub for rehearsing the release publication with no network (BRODIABLO/Diablo#1303).
+- `release_publish_rehearsal.py`: the publish dry run over a real packaged release, through the toolkit's real publication code and the mock (BRODIABLO/Diablo#1303). No test: needs the pinned toolkit and a packaged dist; the mock has `test_release_mock_github.py`.
 - `release_precheck.py`: refuses an `out/data` that still holds the retired converter's output (#965).
 - `standalone_package.py`: packs a staged release into one MPQ v1 and the standalone manual 7z; fails near the 4 GiB limit (#3237).
 - `alpha_stage.py`: stages the Alpha League profile (PD2RLeague) and its local manifest from a verified release; publishes nothing (#3473).

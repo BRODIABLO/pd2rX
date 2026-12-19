@@ -3,18 +3,19 @@
 pd2rX is Vincent's build of [PD2 Resurrected](https://github.com/synpoox/pd2-resurrected) by synpoox (MIT, see
 `LICENSE` and `NOTICE.md`). Everything outside this folder is PD2R's; this folder is pd2rX's own.
 
-Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this register).
+Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any numbered table may pin new rows since 2026-12-18), #830 (this register).
 
 ## Rules
 
 - **Sync:** pd2rX tracks PD2R's `next`. `.github/workflows/upstream-sync.yml` merges it every three hours on a
   `sync/pd2r-<sha>` branch, sets `upstream` in `customizations.toml` to the merged commit, and opens a PR that lands
   as a merge commit (a squash would drop PD2R's history). A clean register check merges it on green; a conflict or
-  a NEED waits for a person. A conflict in `mod.json` or `release.toml` resolves itself: PD2R's side with PD2R's mod
-  name renamed to pd2rX. A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
+  a NEED waits for a person. A conflict in `mod.json` takes the upstream version with the mod name renamed to pd2rX.
+  Reconcile `release.toml` conflicts manually to preserve the Cathedral pack groups.
+  A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
-- **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place; add no rows to a
-  numbered table and no string ids (#839), except the entries of `identities.toml` (Identities). Every change to a PD2R file gets a `[[change]]` entry in the register:
+- **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place. A new row in a
+  numbered table or a new string id is pinned in `identities.toml` (Identities). Every change to a PD2R file gets a `[[change]]` entry in the register:
   a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
   column for a row added to a table that is not numbered); a
   `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new
@@ -34,12 +35,13 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 (ids), #830 (this r
 A row's position is the ID a save stores (skill, item stat, unique, monster), and PD2R only appends. A pd2rX record
 appended after PD2R's last row would be pushed down by PD2R's next append, and saves holding its old ID would then
 point at another record. So records that carry a save-bearing ID are pinned in `pd2rx/identities.toml`
-(BRODIABLO/Diablo#912; the exception to #839's "no new numbered rows or string IDs", for manifest entries only):
+(BRODIABLO/Diablo#912). Every new numbered row and string ID goes through this manifest (Vincent, 2026-12-18):
 
-- **Tables** (`skills`, `itemstatcost`, `uniqueitems`, `monstats`): `[base]` is PD2R's row count (`Expansion` separators
+- **Tables** (every numbered table, `ID_COLUMNS` in `pd2rx/tools/identities.py`): `[base]` is PD2R's row count (`Expansion` separators
   excluded) when the namespace was first pinned. 16 generated filler rows (`pd2rx_filler_<id>`, every other cell
   empty except the table's explicit ID column) follow it, and custom IDs run on from `base + 16`. A PD2R append
-  replaces the first filler; no later ID moves.
+  replaces the first filler; no later ID moves. The first pin in a table needs a game check that the engine loads
+  its fillers inertly (the native filler proof; only the original four tables have one so far).
 - **Strings** start at 60000. D2R does not load a separately named strings file, so a pinned string names a PD2R
   strings file in its entry (`file = "item-names.json"`) and sits after PD2R's last record in that file, the file's
   pinned strings in ID order. This is the one exception to "no strings in PD2R's files", for pinned IDs only

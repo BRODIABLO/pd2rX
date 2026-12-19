@@ -35,12 +35,8 @@ STRINGS = "files/data/local/lng/strings"
 OWN = "pd2rx/"
 HOW = "add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (see pd2rx/README.md)"
 
-# Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). pd2rX adds no rows here (#839).
-NUMBERED_TABLES = (
-    "itemstatcost", "skills", "states", "missiles", "uniqueitems", "setitems", "runes",
-    "magicprefix", "magicsuffix", "rareprefix", "raresuffix", "automagic", "itemtypes",
-    "levels", "lvlprest", "lvlwarp", "objects", "objgroup", "monstats",
-)
+# Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). New rows go through identities.toml.
+NUMBERED_TABLES = tuple(identities.ID_COLUMNS)
 
 
 @dataclass
@@ -154,12 +150,12 @@ def check_no_new_ids(repo: Path, upstream: str, report: Report, manifest: identi
             continue
         n_theirs, n_ours = len(parse_table(theirs)[1]), len(parse_table(ours)[1])
         if n_ours != n_theirs:
-            report.fails.append(f"{path}: {n_ours} rows, PD2R {upstream} has {n_theirs}; pd2rX adds or removes no numbered rows (#839)")
+            report.fails.append(f"{path}: {n_ours} rows, PD2R {upstream} has {n_theirs}; pin new rows in identities.toml; pd2rX removes none")
     check_custom_strings(repo, upstream, report, manifest)
     pinned = {e["id"] for e in manifest.of("strings")}
     added = string_ids(repo, None) - string_ids(repo, upstream) - pinned
     if added:
-        report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pd2rX adds no string ids (#839)")
+        report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pin new string ids in identities.toml")
 
 
 ENGINE_HEADER = "plugin/common/pd2_engine.h"
@@ -414,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     for line in report.warnings:
         print(f"WARN {line}")
     if report.code == 0:
-        print("OK: every customization is registered and in place, and no numbered rows or string ids were added")
+        print("OK: every customization is registered and in place, and every new numbered row or string id is pinned")
     return report.code
 
 

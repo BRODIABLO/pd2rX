@@ -1,6 +1,7 @@
 # pd2rX custom identities: records that carry a save-bearing ID (BRODIABLO/Diablo#912, decided 2026-12-11).
 # Read by pd2rx/tools/identities.py; validated by check_customizations.py and by the upstream sync.
-# The scheme, the refusals and the #839 exception (which covers these entries only) are in pd2rx/README.md, "Identities".
+# Every new row in a numbered table and every new string ID is pinned here. The scheme and refusals are in
+# pd2rx/README.md, "Identities".
 #
 # The first allocation is BRODIABLO/Diablo#913's. It holds once the native filler proof (a game check that the
 # engine reads inert `pd2rx_filler_<n>` rows) passes and Vincent approves the entries.
@@ -12,7 +13,7 @@
 # skills = 683
 #
 # [[identity]]
-# namespace = "skills"            # skills, itemstatcost, uniqueitems, monstats or strings
+# namespace = "skills"            # any table in ID_COLUMNS (pd2rx/tools/identities.py), or strings
 # key = "AmaSummon"               # the row's first column, or the string's Key
 # id = 699                        # 683 + 16
 #
@@ -30,6 +31,7 @@ uniqueitems = 521
 itemstatcost = 655
 skills = 685
 monstats = 1324
+pettype = 33
 
 # BRODIABLO/Diablo#913: the Beacon of Hope, its Soul Points, and the Soul Shard's strings.
 [[identity]]
@@ -287,3 +289,10 @@ namespace = "strings"
 key = "pd2rxSoulAmazon10"
 id = 60022
 file = "skills.json"
+
+# BRODIABLO/Diablo#917: the Soul's pet type, which caps one active Amazon Soul (Vincent, 2026-12-19,
+# issuecomment-7866279728).
+[[identity]]
+namespace = "pettype"
+key = "amasum"
+id = 49
