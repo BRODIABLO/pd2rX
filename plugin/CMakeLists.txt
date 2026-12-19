@@ -160,6 +160,17 @@ modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 )
 target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
+# pd2rX: Ragdoll Launch (plugin id ruffneckk-ragdoll-launch), client-only. It hooks 4Spartah's d2r-ragdoll.dll 1.1.0,
+# which players install from Nexus, and stays off without it. Its PluginInfo sets the id and version; keep them here too.
+# Its own version, inline: not a set(<NAME>_VERSION) line, which tools/prepare_release.py bumps with the core plugins.
+modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.0" SOURCES
+	ragdoll-launch/plugin.cpp
+	ragdoll-launch/plugin.rc
+)
+target_compile_features(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE cxx_std_20)
+target_compile_definitions(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)  # sigscan::Find for the d2r-ragdoll.dll sites
+
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
@@ -181,6 +192,7 @@ target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
 target_link_libraries(player_store_check PRIVATE player_store)
 target_compile_definitions(mod_resources_check PRIVATE UNICODE _UNICODE)
 target_link_libraries(mod_resources_check PRIVATE StormLib::storm)
+target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()
@@ -199,5 +211,6 @@ if(MODKIT_BUILD_TESTS)
 	# The shipped DLLs rebuild byte for byte (#2537): linked /Brepro, no checkout or toolkit path inside.
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
-		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>)
+		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>
+		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)
 endif()
