@@ -103,6 +103,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- The Moonlit Cathedral character screen uses 2.2 GB less memory; its fire and sky keep full detail.
 - Amazon uses the original javelin, spear and bow stances and bow shot again; her custom run stays.
 - Idle look-arounds removed: Amazon in the field and town, four classes on character select.
 - Four classes get new faces, three get updated animations, and all four get better helmet fit.
