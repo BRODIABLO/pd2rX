@@ -1,0 +1,109 @@
+# --- Ragdoll Launch 0.4.0 (plugin id ruffneckk-ragdoll-launch), built from source in plugin/ragdoll-launch/ and shipped
+# as d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll. It hooks 4Spartah's D2R Ragdoll Physics Mod 1.1.0
+# (d2r-ragdoll.dll, SHA-256 9a1a7f08bdc4ccfb864b30c4f742150d79780145677aef37559f2bb3769be3c7), which players take from
+# Nexus (readme-ragdoll-link); 4Spartah allowed shipping it in pd2rX on 2026-12-18. Design and native evidence:
+# BRODIABLO/Diablo plugin-dev/ragdoll-launch/ (mission.md, notes/native-proof.md).
+
+[[change]]
+id = "ragdoll-launch-plugin"
+kind = "file"
+file = "plugin/ragdoll-launch/plugin.cpp"
+contains = ['.id = "ruffneckk-ragdoll-launch"', '.version = "0.4.0"', 'constexpr DWORD RagdollStamp = 0x6B046441;', 'D2RL::PluginFlags::Client | D2RL::PluginFlags::NativeHooks', 'g_sites[i] = Locate(text, Sites[i]);', '(void)ctx->RegisterConsoleCommand("ragdolllaunch"']
+why = "With d2r-ragdoll.dll 1.1.0 loaded, fresh kills of Apocalypse, Fissure and Leap Attack are thrown almost straight up (sideways x0.1, up x3) and those of Meteor, Volcano and Corpse Explosion up and out (x0.5, x2). Four hooks in d2r-ragdoll.dll, each found by a unique byte pattern in its .text (sites.hpp), then checked against its expected bytes, behind the DLL's PE stamp; a pattern with no match or several turns that hook off with a log line. Without that DLL it logs one Info line and stays off; with another build it logs an error and changes nothing. No per-kill log line: the ragdolllaunch counters carry the evidence, and ragdolllaunch is registered on every load."
+verify = "Slot with d2r-ragdoll.dll 1.1.0: cast Apocalypse and Fissure on frozen zombies (cheat monfreeze 1, cheat mspawn zombie1,8); the log's scan line names all four sites, and ragdolllaunch counts every fresh kill as launched. Without d2r-ragdoll.dll the log shows one Info 'RagdollLaunch off at table load' line and no plugin error."
+
+[[change]]
+id = "ragdoll-launch-policy"
+kind = "file"
+file = "plugin/ragdoll-launch/policy.hpp"
+contains = ['{"apocalypse", {722}, 1},', '{"fissure", {457, 458, 461, 462, 463}, 5},', '"\"apocalypse\" = { side = 0.1, up = 3.0 }\n"', '"\"meteor\" = { side = 0.5, up = 2.0 }\n"']
+why = "Ragdoll Launch's pure rules: the six skills and their missiles.txt rows, the default TOML table and its parser, and which skill a recorded kill belongs to."
+verify = "plugin/build.ps1 -Tests runs ragdoll_launch_check."
+
+[[change]]
+id = "ragdoll-launch-resource"
+kind = "file"
+file = "plugin/ragdoll-launch/plugin.rc"
+contains = ['VALUE "OriginalFilename", "d2rl-ruffneckk-ragdoll-launch.dll"', 'VALUE "FileVersion", "0.4.0"', "D2RL_PLUGIN_MANIFEST_RESOURCE_ID"]
+why = "Ragdoll Launch's ABI manifest resource (D2RLoader rejects a plugin DLL without it) and version info."
+verify = "The built DLL's file version reads 0.4.0 and D2RLoader loads it."
+
+[[change]]
+id = "ragdoll-launch-sites"
+kind = "file"
+file = "plugin/ragdoll-launch/sites.hpp"
+contains = ['inline constexpr SitePattern CreatureThrow {', 'inline constexpr const char* KillReader =', "inline auto Locate(const Section& text, const SitePattern& site) noexcept -> Located {"]
+why = "Ragdoll Launch's d2r-ragdoll.dll sites by unique byte pattern instead of fixed RVAs (pd2rX AGENTS.md): the two throws, the not-thrown flag, the blast, and the kill ring and its lock through D2R Ragdoll's own kill reader, with the bytes each hooked site must hold."
+verify = "plugin/build.ps1 -Tests runs ragdoll_launch_check (with RAGDOLL_LAUNCH_DLL set to d2r-ragdoll.dll 1.1.0, it also scans that DLL's whole .text)."
+
+[[change]]
+id = "ragdoll-launch-check"
+kind = "file"
+file = "plugin/tests/ragdoll_launch_check.cpp"
+contains = ['#include "policy.hpp"', '#include "sites.hpp"', 'for (int32_t m : {100, 101, 102, 103, 240, 790}) {', 'getenv("RAGDOLL_LAUNCH_DLL")', 'ragdoll-launch policy: all checks passed']
+why = "Host check of Ragdoll Launch's policy, ported from the Diablo development home's policy_tests.cpp, and of its site scan: each pattern resolves to its d2r-ragdoll.dll 1.1.0 RVA and expected bytes on 1.1.0's bytes laid out at their RVAs, and on the whole DLL when RAGDOLL_LAUNCH_DLL names it. It fails in the Release build CTest runs, unlike assert."
+verify = "plugin/build.ps1 -Tests: ragdoll_launch_check passes."
+
+[[change]]
+id = "ragdoll-launch-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "${RAGDOLL_LAUNCH_VERSION}" SOURCES', 'set(RAGDOLL_LAUNCH_VERSION "0.4.0")', "target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)", "target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)"]
+why = "Builds Ragdoll Launch with the other plugins (linked to plugin_common for the byte scan), includes its policy and sites in ragdoll_launch_check, and adds the DLL to plugin_repro_check."
+verify = "plugin/build.ps1 -Tests builds plugin/build/Release/d2rl-ruffneckk-ragdoll-launch.dll and plugin_repro_check passes."
+
+[[change]]
+id = "ragdoll-launch-build-script"
+kind = "file"
+file = "plugin/build.ps1"
+contains = ['"d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch" -Toolkit']
+why = "The plugin build lists Ragdoll Launch's DLL with the other plugins."
+verify = "plugin/build.ps1 builds d2rl-ruffneckk-ragdoll-launch.dll."
+
+[[change]]
+id = "ragdoll-launch-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['@("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")', '"d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll")', '@("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll")']
+why = "install.ps1 copies Ragdoll Launch into the mod's plugins folder, moves an old game-wide copy aside, and prunes neither it nor 4Spartah's d2r-ragdoll.dll (the player's Nexus install) as a stray companion."
+verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-ragdoll-launch.dll'."
+
+[[change]]
+id = "ragdoll-launch-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):', '"plugins/d2r-ragdoll.dll")']
+why = "The install test's fake build folder holds Ragdoll Launch's DLL, which install.ps1 now requires, and a default install keeps d2r-ragdoll.dll in place."
+verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
+
+[[change]]
+id = "ragdoll-launch-release-stage"
+kind = "file"
+file = "release.toml"
+contains = ['plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"]', '"d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll"]}']
+why = "Releases stage Ragdoll Launch's DLL and pack it with the other reproducible plugins."
+verify = "A staged release holds d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll in the plugins pack."
+
+[[change]]
+id = "ragdoll-launch-readme"
+kind = "file"
+file = "README.md"
+contains = ["pd2rX's Ragdoll Launch plugin (permission from 4Spartah) throws the kills of Apocalypse, Fissure and Leap Attack almost straight up"]
+why = "README's 'Optional, Ragdoll Physics' line says what Ragdoll Launch adds once 4Spartah's mod is installed, and no longer calls that mod untested with pd2rX."
+verify = "README's Install section names the six skills on the Ragdoll Physics line."
+
+[[change]]
+id = "ragdoll-launch-console-doc"
+kind = "file"
+file = "docs/console-commands.md"
+contains = ["## ruffneckk-ragdoll-launch (pd2rX)", "`ragdolllaunch` : prints whether Ragdoll Launch is on"]
+why = "docs/console-commands.md lists every console command our plugins register; Ragdoll Launch adds ragdolllaunch."
+verify = "Type ragdolllaunch in game: it prints the per-skill launch counts."
+
+[[change]]
+id = "ragdoll-launch-console-doc-test"
+kind = "file"
+file = "tools/tests/test_console_commands_doc.py"
+contains = ['["core-events", "core-rules", "core-ui", "ragdoll-launch", "settings-host"]', '"ragdoll-launch": "ragdolllaunch"']
+why = "The console-commands doc test knows Ragdoll Launch registers ragdolllaunch, named apart from its plugin folder."
+verify = "py -3 -m unittest tools.tests.test_console_commands_doc passes."
