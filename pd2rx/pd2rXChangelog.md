@@ -22,6 +22,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- With the Ragdoll Physics mod, Apocalypse, Fissure and other big skills throw their kills into the air.
 - Revives no longer expire: they stay until killed.
 - Your revives come back with you when you leave a game and join the next one.
 - Elite revives come back as elites: same mods, and an Aura Enchanted one keeps its aura.
