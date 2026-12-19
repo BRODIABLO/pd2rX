@@ -57,15 +57,9 @@ inline constexpr const char* LootFilterStems[] = {"",
                                                   "pd2r-starter",     "pd2r-regular",     "pd2r-semi-strict",
                                                   "pd2r-strict",      "pd2r-very-strict", "pd2r-ultra-strict",
                                                   "pd2r-endgame"};
-inline constexpr const char* GroundReticleLabels[] = {"Ice Blue", "Gold", "Emerald", "White", "Crimson", "Violet"};
-inline constexpr const char* LockReticleLabels[] = {"Gold", "Crimson", "Emerald", "Ice Blue", "White", "Orange"};
 inline constexpr Dropdown Dropdowns[] = {
 	{"loot-filter/loot-filter_selected_filter", "loot-filter:loot-filter_selected_filter", LootFilterLabels,
 	 LootFilterStems, static_cast<uint32_t>(std::size(LootFilterLabels))},
-	{"controller-qol-updates/aim_ground_reticle_color", "controller-qol-updates:aim_ground_reticle_color", GroundReticleLabels,
-	 nullptr, static_cast<uint32_t>(std::size(GroundReticleLabels))},
-	{"controller-qol-updates/aim_lock_reticle_color", "controller-qol-updates:aim_lock_reticle_color", LockReticleLabels, nullptr,
-	 static_cast<uint32_t>(std::size(LockReticleLabels))},
 };
 
 inline auto FindDropdown(const std::string& row) -> const Dropdown* {
