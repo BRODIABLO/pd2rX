@@ -1,0 +1,49 @@
+# --- Launcher-only qualification of the release below hosted publication (BRODIABLO/Diablo#1303).
+
+[[change]]
+id = "release-mock-github"
+kind = "file"
+file = "tools/release_mock_github.py"
+contains = ["class MockGitHub", "def gh(self", "def urlopen(self"]
+why = "An in-memory GitHub (releases, assets, the release API, public downloads) behind the two seams the toolkit's publication uses, so a rehearsal runs the real publish_assets and publish_feed with no network; faults are explicit (denied token, failing verb, a read racing another publisher, a corrupt or missing asset)."
+verify = "Run tools/tests/test_release_mock_github.py."
+
+[[change]]
+id = "release-mock-github-tests"
+kind = "file"
+file = "tools/tests/test_release_mock_github.py"
+contains = ["class MockGitHubTests"]
+why = "Self-contained tests of the mock's gh verbs, release API, faults and state round trip (no toolkit needed)."
+verify = "Run tools/tests/test_release_mock_github.py."
+
+[[change]]
+id = "release-publish-rehearsal"
+kind = "file"
+file = "tools/release_publish_rehearsal.py"
+contains = ["def c1_bootstrap", "def c8_catalog_changed_by_another_publisher", "def c10_isolation"]
+why = "The publish dry run over a real packaged release: first release, dry run, one changed pack, an invalid previous manifest, a missing or corrupt reused pack, partial publication and retry, a catalog changed by another publisher, an unauthorized token and release isolation, each through the toolkit's real publication code and the bootstrap gate."
+verify = "Run it with the pinned toolkit and three packaged dists (pd2rx/tools/launcher_qualification/README.md)."
+
+[[change]]
+id = "release-launcher-qualification-harness"
+kind = "file"
+file = "pd2rx/tools/launcher_qualification/qual_pd2rx.rs"
+contains = ["pd2rx_cathedral_release_in_a_disposable_install", "MandatorySettingConflict"]
+why = "The launcher-engine test of a real pd2rX release in disposable folders: full install by SHA-256, unchanged and selective updates, repair, an interrupted operation and its recovery, a clean install over a manual one, and the player-protection cases."
+verify = "Copy it into a disposable launcher worktree's src-tauri/tests and run it (pd2rx/tools/launcher_qualification/README.md)."
+
+[[change]]
+id = "release-launcher-qualification-readme"
+kind = "file"
+file = "pd2rx/tools/launcher_qualification/README.md"
+contains = ["QUAL_R1"]
+why = "How to run the qualification: the build steps, the three dists, the mock publication and the launcher harness."
+verify = "Read it."
+
+[[change]]
+id = "release-launcher-qualification-tools-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["release_mock_github.py", "release_publish_rehearsal.py"]
+why = "The tools index lists the mock GitHub and the publish rehearsal."
+verify = "Run tools/tests/test_layout.py."
