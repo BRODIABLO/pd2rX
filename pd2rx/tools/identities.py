@@ -2,11 +2,11 @@
 
 A saved item stores a row's position (a skill, stat, unique or monster ID) or a string ID. PD2R only appends, so a
 pd2rX record appended after PD2R's last row would be pushed down by PD2R's next append and every save holding the
-old ID would then point at another record. The scheme (decided under #839 and #912, 2026-12-11):
+old ID would then point at another record. The scheme (decided under #839 and #912, 2026-12-11; opened to every numbered table 2026-12-18):
 
 - `pd2rx/identities.toml` pins each custom record: namespace, key (first column, or the string Key) and ID.
-- In `skills`, `itemstatcost`, `uniqueitems` and `monstats`, `base` is PD2R's row count when the namespace was
-  first pinned and `reserve` (16) generated filler rows follow it. The first custom ID is `base + reserve`.
+- In every numbered table (`ID_COLUMNS`), `base` is PD2R's row count when the namespace was first pinned and
+  `reserve` (16) generated filler rows follow it. The first custom ID is `base + reserve`.
   An upstream append replaces the first filler; every later ID stays put.
 - Custom strings take IDs from `string_start` (60000). A string entry with no `file` lives in its own file,
   `pd2rx-custom.json`, which PD2R never touches. D2R does not load that file, so a string entry may name a PD2R
@@ -15,7 +15,7 @@ old ID would then point at another record. The scheme (decided under #839 and #9
 - A changed upstream prefix, a misplaced key, an inexact filler, a name, ID or Key collision or an exhausted reserve
   is refused. Nothing here ever renumbers a pinned record: the check fails and the sync holds the PR for a person.
 
-The first entries are the Beacon of Hope's (BRODIABLO/Diablo#913). The #839 exception for new rows and string IDs covers manifest entries only.
+The first entries are the Beacon of Hope's (BRODIABLO/Diablo#913). New rows and string IDs are allowed through this manifest only (Vincent, 2026-12-18; #839 forbade them).
 """
 
 from __future__ import annotations
@@ -28,8 +28,15 @@ EXCEL = "files/data/global/excel"
 STRINGS = "files/data/local/lng/strings"
 CUSTOM_STRINGS = f"{STRINGS}/pd2rx-custom.json"
 MANIFEST = Path(__file__).resolve().parents[1] / "identities.toml"
-# Namespace -> the table's explicit ID column, filled in each filler row.
-ID_COLUMNS = {"skills": "*Id", "itemstatcost": "*ID", "uniqueitems": "*ID", "monstats": "*hcIdx"}
+# Every table whose row position is the ID a save or the engine reads (PD2R ADR 0003) -> its explicit ID column,
+# filled in each filler row (None: the table has none). Any of them can pin custom rows (Vincent, 2026-12-18).
+ID_COLUMNS = {
+    "skills": "*Id", "itemstatcost": "*ID", "uniqueitems": "*ID", "monstats": "*hcIdx",
+    "states": "*ID", "missiles": "*ID", "setitems": "*ID", "objects": "*ID", "objgroup": "*ID",
+    "levels": "Id", "lvlwarp": "Id", "lvlprest": "Def",
+    "runes": None, "magicprefix": None, "magicsuffix": None, "rareprefix": None, "raresuffix": None,
+    "automagic": None, "itemtypes": None, "pettype": None,
+}
 FILLER = "pd2rx_filler_"
 RESERVE = 16
 STRING_START = 60000
@@ -112,7 +119,7 @@ def ordinal(rows: list[list[str]]) -> list[list[str]]:
 def filler_row(header: list[str], namespace: str, index: int) -> list[str]:
     cells = [""] * len(header)
     cells[0] = f"{FILLER}{index}"
-    if ID_COLUMNS[namespace] in header:
+    if ID_COLUMNS[namespace] in header:  # None (no ID column) is never in the header
         cells[header.index(ID_COLUMNS[namespace])] = str(index)
     return cells
 

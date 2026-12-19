@@ -37,7 +37,7 @@ production edits and live qualification belong to the parent port.
 The ordered tables specify each loadout. **Equivalent** uses an existing row with the same core
 role. **Dedicated** identifies a pd2rX template for a Soul-only AI binding or variant.
 **Substitution** changes the reference behavior and needs approval where flagged. A blank active
-`aitype` still needs Soul-specific AI handling. A dedicated numbered row needs an approved #839 path.
+`aitype` still needs Soul-specific AI handling. A dedicated numbered row is pinned in `pd2rx/identities.toml`.
 
 - A Soul uses `ShadowMasterNoInit` (row 143) with its own level and skills. D2MOO's row 106 init
   injects the owner's class skills through a pet-type filter. Row 143 sets the summoning skill
@@ -182,7 +182,7 @@ before enabling automatic casts. Include a party member or their pet in the obse
 
 | Decision | Proposed benchmark | Behavior at stake |
 | --- | --- | --- |
-| Skill identity and AI | Prototype Soul-local assignments, then resolve dedicated rows or strings through #839. | Global AI assignment can change the spells selected by ordinary Shadow Master, Valkyrie and Decoy. |
+| Skill identity and AI | Prototype Soul-local assignments, then pin dedicated rows or strings in `pd2rx/identities.toml`. | Global AI assignment can change the spells selected by ordinary Shadow Master, Valkyrie and Decoy. |
 | Tier progression | Start Tier 1 Meteor at 2 and evaluate the destination Bone Spear extra-shot breakpoint. | The original Meteor starts at level 20, then drops to 4. A second spear at Tier 8 changes hit count. |
 | Amazon and Necromancer support | Start with destination Inner Sight and Weaken, with Life Tap and Bone Prison party checks. | Physical and magic amplification changes. Wall placement and curse overwrites affect allies. |
 | Paladin | Compare shield toss versus melee Smite, and lightning versus magic FoH impact. | Range of physical offense and elemental coverage. |

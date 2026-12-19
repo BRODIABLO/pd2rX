@@ -120,6 +120,23 @@ class TableLayout(unittest.TestCase):
         mf.base.clear()
         self.assertIn("no skills row count", self.check(mf=mf)[0])
 
+    def test_every_numbered_table_can_pin_rows(self):
+        self.assertEqual(set(cc.NUMBERED_TABLES), set(ids.ID_COLUMNS))
+        for namespace in ("states", "pettype"):  # with and without an explicit ID column
+            with self.subTest(namespace=namespace):
+                mf = manifest(namespace=namespace)
+                up = rows("A", "B", "C")
+                ours = table(up, 3, mf, namespace=namespace)
+                self.assertEqual(ids.check_table(namespace, "t", HEADER, up, ours, mf), [])
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "identities.toml"
+                    path.write_text(f'[base]\n{namespace} = 3\n[[identity]]\nnamespace = "{namespace}"\nkey = "X"\nid = 19\n',
+                                    encoding="utf-8")
+                    self.assertEqual(ids.load(path).of(namespace)[0]["id"], 19)
+
+    def test_pettype_filler_has_no_id_cell(self):
+        self.assertEqual(ids.filler_row(["pet type", "group"], "pettype", 9), ["pd2rx_filler_9", ""])
+
 
 class Regenerate(unittest.TestCase):
     def setUp(self):
