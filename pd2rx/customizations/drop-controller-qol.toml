@@ -71,3 +71,20 @@ contains = ['"name": "Row Automap"']
 excludes = ["controller-qol-updates"]
 why = "The Controller QOL Updates companion is no longer shipped, so its seven Options > Gameplay rows (three Prioritize toggles, two aim toggles, two reticle color dropdowns) did nothing; settings-host's two reticle dropdown rows go too."
 verify = "Options > Gameplay lists no Prioritize Portals, Prioritize Stash Boxes, Prioritize Chests, Aim Snapping, Aim Overlay or reticle color row, and no gap sits between the controller rows and Automap."
+
+[[change]]
+id = "drop-controller-qol-settings-rows"
+kind = "file"
+file = "plugin/settings-host/rows.h"
+contains = ['"loot-filter/loot-filter_selected_filter"']
+excludes = ["controller-qol-updates", "ReticleLabels"]
+why = "The settings host's dropdown table lists only the rows pd2rX ships; the two Controller QOL Updates reticle color dropdowns go."
+verify = "plugin/tests/settings_rows_check.cpp passes: no dropdown for the aim reticle colors."
+
+[[change]]
+id = "drop-controller-qol-settings-rows-test"
+kind = "file"
+file = "plugin/tests/settings_rows_check.cpp"
+contains = ["the dropped Controller QOL Updates rows are gone"]
+why = "The host self-check no longer relies on a Controller QOL Updates row and asserts those rows are gone."
+verify = "The settings rows check prints PASS for the dropped rows."
