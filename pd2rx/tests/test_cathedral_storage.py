@@ -32,3 +32,13 @@ class CathedralStorage(unittest.TestCase):
             encode(hd + b"extra", low)
         with self.assertRaises(ValueError):
             decode(hd)
+
+    def test_half_resolution_strip_with_copied_twin(self):
+        visible = bytes([255, 17, 3, 0, 0, 12, 251, 1, 9, 9, 9, 9])
+        row = b"".join(visible + bytes([n, 8, 31, 255 - n]) for n in range(3))
+        hd = sprite(3, 4, 2, row * 2)
+        stored = encode(hd, hd)
+        self.assertTrue(stored.startswith(b"MC17"))
+        self.assertEqual(decode(stored), (hd, hd))
+        with self.assertRaises(ValueError):
+            encode(hd, hd[:-1] + b"x")

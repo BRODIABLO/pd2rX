@@ -18,7 +18,7 @@ Run the following with the repository's pinned toolkit.
     python -B -m unittest pd2rx.tests.test_moonlit_cathedral pd2rx.tests.test_moonrise pd2rx.tests.test_mr_helmet_fit
     python -B pd2rx/tools/check_customizations.py
 
-The new data occupies about 5.9 GB before compression. Test complete package size and transport before publication. The change introduces no new table rows, string IDs or save format. To roll back a future install, restore the previous complete pd2rX package and plugin inventory. Removing only the clock leaves the reveal and animation widgets behind.
+The new data occupies about 3.2 GB before compression (5.9 GB before the light strips went to half resolution and all strips to 60 fps). Test complete package size and transport before publication. The change introduces no new table rows, string IDs or save format. To roll back a future install, restore the previous complete pd2rX package and plugin inventory. Removing only the clock leaves the reveal and animation widgets behind.
 
 ## Runtime acceptance
 
@@ -36,4 +36,12 @@ Use Python with NumPy from the project test environment. From the repository roo
 
 Archive BACKUP with lossless compression. Keep the matching integration index with the project revision. The tool validates each pair against that index. After any failure, discard the incomplete output and retry in a new directory.
 
-Each MC16 file holds the four-byte magic, original 40-byte HD header and unsigned temporal differences modulo 256 in channel, row, stride-column, frame order. Frame zero is literal. The full stride includes the rolled neighbor columns. The low-end image uses the visible width only and rounds each 2 by 2 RGBA sum with (sum + 2) // 4. Encoding fails if either reconstructed file differs by even one byte. Keep the approved originals independently.
+Each `.mc16` file holds a four-byte magic, the original 40-byte HD header and unsigned temporal differences modulo 256 in channel, row, stride-column, frame order. Frame zero is literal. The full stride includes the guard columns. Magic `MC16` marks a full-resolution flame strip: its low-end image uses the visible width only and rounds each 2 by 2 RGBA sum with (sum + 2) // 4. Magic `MC16` also covers the full-resolution storm strips. Magic `MC17` marks a half-resolution light strip, whose low-end twin is a byte copy of the HD strip. Encoding fails if either reconstructed file differs by even one byte. Keep the approved originals independently.
+
+## Half-resolution strips
+
+The 80 light strips are stored at half resolution (BRODIABLO/Diablo#1298). The 94 flame and 136 storm strips stay at full resolution: Vincent rejected the softer half-resolution fire, and the half-resolution storm showed blocky moon edges and stepped clouds at 4K. At full resolution the 310 strips held 4.27 GB of uncompressed RGBA, and character select preloads every frame. On 2026-12-19, slot 4 crashed at character select with system commit near its limit. Each half-resolution strip is the 2 by 2 box average of the approved strip, guard columns included: frame width 6 becomes 3 with one guard column, and 8 becomes 4 with none. Its visible pixels equal the approved low-end twin byte for byte. The creation panel doubles the `scale` of each light `MC5_0_*` widget, so the on-screen footprint is unchanged. Half of a 3-pixel frame is not a whole pixel, so a half-resolution strip's low-end twin is a byte copy of it.
+
+## 60 fps strips
+
+Every strip keeps the 960 odd-numbered frames of its 1920-frame original, so new frame k is original frame 2k + 1, and the creation panel plays each `MC5_0_*` widget at 60 fps from frame 947 instead of 120 fps from frame 1895 (BRODIABLO/Diablo#1298). The loop still lasts 16 seconds and starts within 1/120 second of the original point. The cathedral-flight clock keeps its own 120 Hz timeline from the moment `MC5_0_0` appears and never reads the strip frame, so the flock and moon stay in step. The HD total is 2.05 GB, against 4.27 GB for the original scene.
