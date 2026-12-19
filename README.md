@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/BRODIABLO/pd2rX/releases/latest">Download pd2rX</a></strong>
+  <strong><a href="pd2rx/docs/install.md">Install pd2rX</a></strong>
   &nbsp;·&nbsp; <a href="https://discord.com/invite/KWGqVxmpDR">Join Discord</a>
 </p>
 
@@ -53,19 +53,19 @@
 
 ## Install
 
-pd2rX installs by hand from this repository's [Releases](https://github.com/BRODIABLO/pd2rX/releases). The Resurrected launcher and PD2R's releases install PD2Resurrected, not pd2rX.
+pd2rX installs only through the **pd2rX launcher**: there is no archive to download or unpack. The Resurrected launcher and PD2R's releases install PD2Resurrected, not pd2rX. The full player guide is [Install, update and repair pd2rX](pd2rx/docs/install.md).
 
-1. Install [D2RLoader 1.4.0-beta](https://d2rloader.net/download.html). pd2rX currently requires that exact version.
-2. From the latest [pd2rX release](https://github.com/BRODIABLO/pd2rX/releases/latest), download `pd2rX-<version>.7z`, not the `pack-*.7z` files.
-3. Close the game and D2RLoader, then extract the archive into the game’s `mods` folder. You should have `mods\pd2rX\pd2rX.mpq`.
-4. Set `default_mod = "pd2rX"` in `<D2R>\d2rloader\config\d2rloader.toml`, then start `D2RLoader.exe`. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
+1. Download the pd2rX launcher installer (`..._x64-setup.exe`) from the [launcher's Latest release](https://github.com/BRODIABLO/resurrected-launcher/releases/latest) (pending: nothing is published yet) and run it.
+2. Install [D2RLoader 1.4.1](https://d2rloader.net/download.html). pd2rX supports that exact version; the launcher tells you if it is missing or the wrong one.
+3. Start the launcher, point it at your Diablo II: Resurrected folder, choose pd2rX and press **Install**. Acknowledge the save notice, then press **Play**. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
 
 <details>
 <summary>Game versions, disk space, saves, and updates</summary>
 
-- Supported D2R versions: **3.4.0 or 3.3.0** with Reign of the Warlock. The installed mod takes about **24.5 GB**, plus room for the archive while you extract it.
-- **Saves:** pd2rX keeps its own `mods\pd2rX` folder and its own saves in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\`. An installed PD2Resurrected and its saves stay untouched.
-- **Updating?** Alpha updates can break save compatibility. Close the game, back up the whole `Saved Games\...\mods\pd2rX\` folder, and move the old `mods\pd2rX` folder out of `mods`. Do not extract over it. Extract the new archive, copy back only your own settings from `d2rloader\config\`, then delete the old folder once your characters load.
+- Supported D2R versions: **3.4.0 or 3.3.0** with Reign of the Warlock. The installed mod takes about **24.5 GB**.
+- **Saves:** pd2rX keeps its own `mods\pd2rX` folder and its own saves in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\`. The launcher never touches them, and an installed PD2Resurrected and its saves stay untouched.
+- **Updating?** Alpha updates can break save compatibility. Back up the whole `Saved Games\...\mods\pd2rX\` folder, then press **Update** in the launcher. It downloads only what changed and keeps your edited settings and loot filters. **Repair** in the **⋯** menu next to **Play** restores damaged files.
+- **Already have a manual install?** Back up your saves, then press **Install** in the launcher and choose **Clean install** when it reports conflicts. The old files go to a backup folder. See the [transition steps](pd2rx/docs/install.md#already-have-a-manual-pd2rx-install).
 - **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
 </details>
 

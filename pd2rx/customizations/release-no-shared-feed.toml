@@ -13,10 +13,10 @@ verify = "A release.yml dry run passes the precheck step."
 id = "release-no-shared-feed-docs"
 kind = "file"
 file = "docs/process/maintainer-release.md"
-contains = ["pd2rX publishes only to its own Releases (BRODIABLO/pd2rX)"]
-excludes = ["LAUNCHER_FEED_TOKEN", "--feed <dist>"]
-why = "The maintainer steps no longer set up a launcher feed token or a feed-merge recovery."
-verify = "Read docs/process/maintainer-release.md: no LAUNCHER_FEED_TOKEN step."
+contains = ["pd2rX ships through the **pd2rX launcher only**", "### Owner setup (once, by the owner)", "### Publication order (first release)", "### Catalog rollback", "### Retry and recovery", "### Validation commands"]
+excludes = ["LAUNCHER_FEED_TOKEN", "--no-packs", "No feed token or secret is needed", "docs/manual-install.md"]
+why = "The maintainer doc describes the launcher-only workflow as it is: owner setup with PD2RX_RELEASE_TOKEN in the release environment, the publication order, bootstrap and incremental releases, launcher self-update releases, versioning, retries, catalog rollback and the validation commands; it names no packs-off mode, complete archive or PD2R destination (BRODIABLO/Diablo#1304)."
+verify = "Read docs/process/maintainer-release.md: every unpublished release URL is marked pending, and no step mentions a packs-off run or a complete archive."
 
 [[change]]
 id = "release-no-shared-feed-test"
