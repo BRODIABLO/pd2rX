@@ -89,6 +89,24 @@ int main() {
 	bad.seq = 0;
 	check("only registry kill keys, a mode and a terminated key are valid", refused && !Valid(bad) && Valid(other));
 
+	// #3509: a guest soloist's Uber clear rides the same delivery, once.
+	host.Reset(0xc1ea);
+	Guest clears;
+	host.Bind(AlicePeer, alice);
+	bool allValid = true, allOnce = true;
+	for (const auto* key : pd2::alpha::ClearKeys) {
+		const bool earned = host.Earn(AlicePeer, key, 2);
+		const auto out = sent(100 * Host::ResendMs);
+		allValid = allValid && earned && out.size() == 1 && Valid(out[0].second) && std::strcmp(out[0].second.key, key) == 0;
+		allOnce = allOnce && clears.Take(out[0].second) && !clears.Take(out[0].second);
+		host.Acked(AlicePeer, {0xc1ea, out[0].second.seq, 0});
+	}
+	check("all five clear keys are valid credits", allValid);
+	check("each clear records once, its resend nothing", allOnce && host.Unacknowledged() == 0);
+	Credit near = other;
+	std::memcpy(near.key, "clear:baal", sizeof("clear:baal"));
+	check("an unknown clear key is refused", !Valid(near));
+
 	std::printf("%s\n", fail ? "FAILED" : "ALL PASS");
 	return fail ? 1 : 0;
 }

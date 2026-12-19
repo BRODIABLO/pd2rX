@@ -8,6 +8,7 @@
 // over time (#3506 research), and the facts file a credit lands in is the profile's mode total, which one process keeps.
 
 #include "challenge_facts.h"
+#include "uber_clears.h"
 
 #include <array>
 #include <cstdint>
@@ -47,21 +48,27 @@ constexpr auto KeysFit() noexcept -> bool {
 	for (const auto& fact : KillFacts) {
 		if (std::char_traits<char>::length(fact.key) >= KeySize) return false;
 	}
+	for (const auto* key : ClearKeys) {
+		if (std::char_traits<char>::length(key) >= KeySize) return false;
+	}
 	return true;
 }
 static_assert(KeysFit());
 
-// A guest credit carries only a registry kill key (map bosses and Hell Baal), never `level` or a solo clear.
-inline auto KillFactKey(const char* key) noexcept -> bool {
+// A guest credit carries only a registry kill key (map bosses and Hell Baal) or a solo Uber clear (#3509), never `level`.
+inline auto CreditKey(const char* key) noexcept -> bool {
 	for (const auto& fact : KillFacts) {
 		if (std::strcmp(fact.key, key) == 0) return true;
+	}
+	for (const auto* clear : ClearKeys) {
+		if (std::strcmp(clear, key) == 0) return true;
 	}
 	return false;
 }
 
 inline auto Valid(const Credit& credit) noexcept -> bool {
 	return credit.seq != 0 && (credit.mode == 1 || credit.mode == 2) &&
-	       std::memchr(credit.key, 0, KeySize) != nullptr && KillFactKey(credit.key);
+	       std::memchr(credit.key, 0, KeySize) != nullptr && CreditKey(credit.key);
 }
 
 // Host side. Peers are the loader's PeerHandle values; 0 is none.
