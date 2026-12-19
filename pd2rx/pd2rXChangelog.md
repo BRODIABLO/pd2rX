@@ -33,6 +33,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Cube the Beacon of Hope with Amazon Tokens to unlock the Amazon Soul and upgrade her through Tier 10. The Beacon now works like a charm: keep it in your inventory's lower four rows to summon her.
 - The Shared stash now goes up to 993 pages, the most D2RLoader allows.
 - The Compendium stash with Holy Grail tracking and Engraved Bronze frames is now the default UI.
 - Refresh inventory, stash and vendor panels with dark stone and engraved bronze frames.
