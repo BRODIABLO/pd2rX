@@ -48,8 +48,8 @@ verify = "plugin/build.ps1 -Tests: ragdoll_launch_check passes."
 id = "ragdoll-launch-cmake"
 kind = "file"
 file = "plugin/CMakeLists.txt"
-contains = ['modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "${RAGDOLL_LAUNCH_VERSION}" SOURCES', 'set(RAGDOLL_LAUNCH_VERSION "0.4.0")', "target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)", "target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)"]
-why = "Builds Ragdoll Launch with the other plugins (linked to plugin_common for the byte scan), includes its policy and sites in ragdoll_launch_check, and adds the DLL to plugin_repro_check."
+contains = ['modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.0" SOURCES', "target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)", "target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)"]
+why = "Builds Ragdoll Launch with the other plugins (linked to plugin_common for the byte scan), includes its policy and sites in ragdoll_launch_check, and adds the DLL to plugin_repro_check. Its version is inline, outside the core plugins' set(<NAME>_VERSION) lines that tools/prepare_release.py bumps together."
 verify = "plugin/build.ps1 -Tests builds plugin/build/Release/d2rl-ruffneckk-ragdoll-launch.dll and plugin_repro_check passes."
 
 [[change]]
