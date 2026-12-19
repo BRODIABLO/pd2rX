@@ -4,8 +4,8 @@ Proof, below hosted publication, that the launcher-only pipeline delivers a rele
 published; no real game folder or save is touched. Run it on the release runner's machine or a copy of it.
 
 1. **Build** the way `release.yml`'s build job does: plugins, companions, `modkit build`, `mirror_base_bank.py`,
-   `prepare_release.py`, then `release/stage.py --config dist/release-stage.toml --game <D2R 3.4> --out <dist-1>` and
-   `release/release_validate.py <dist-1>` (`RESURRECTED_VALIDATE_RELEASE` = the launcher's `validate-release`, built from
+   `prepare_release.py`, then the toolkit's `stage.py --config dist/release-stage.toml --game <D2R 3.4> --out <dist-1>` and
+   its `release_validate.py <dist-1>` (`RESURRECTED_VALIDATE_RELEASE` = the launcher's `validate-release`, built from
    the launcher checkout with `cargo build --locked --example validate-release`). That is **R1**, the first release.
 2. **R2 and R3**: change one Cathedral file under `out/data`, bump `mod.json`'s version (a changelog section and
    `release/notes/<version>.md` for it), publish R1 into the mock first (step 3, case `c1_bootstrap`), then stage again with

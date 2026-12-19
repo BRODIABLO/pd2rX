@@ -1,6 +1,6 @@
 """An in-memory GitHub for rehearsing the pd2rX release publication without a network (BRODIABLO/Diablo#1303).
 
-The toolkit's publication (`release/github_release.py`) talks to GitHub through two seams: a `gh` runner (`gh(args)` ->
+The toolkit's publication (its `github_release.py`) talks to GitHub through two seams: a `gh` runner (`gh(args)` ->
 CompletedProcess) and urllib (`opener`, or `urllib.request.urlopen` in the packager). `MockGitHub` implements both over a
 folder, so a rehearsal runs the toolkit's real `publish_assets` and `publish_feed` on a real `dist/` and nothing leaves the
 machine:

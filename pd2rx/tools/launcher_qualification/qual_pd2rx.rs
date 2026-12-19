@@ -3,7 +3,7 @@
 //! Not part of the launcher: it lives in a disposable launcher worktree and runs the launcher's own install engine
 //! (`ops::run`) on the real packs of a real `dist/` served by the fixture HTTPS server into disposable folders.
 //! `QUAL_R1`: dist of the bootstrap release, `QUAL_R2`: dist of the incremental one (one Cathedral pack and the
-//! release-meta pack), `QUAL_R3`: dist of the version-only one. Every phase prints a `QUAL|<phase>|<facts>` line.
+//! release-meta pack), `QUAL_R3`: dist of the one that changes shipped defaults. Every phase prints a `QUAL|<phase>|<facts>` line.
 
 mod support;
 
@@ -68,7 +68,7 @@ impl Rig {
     fn request<'a>(
         &'a self,
         kind: OperationKind,
-        release: &FixtureRelease,
+        release: &'a FixtureRelease,
         installed: Option<&'a ReleaseManifest>,
     ) -> Request<'a> {
         Request {
