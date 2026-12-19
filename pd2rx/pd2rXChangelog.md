@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Throwing fire, gas and cold potions no longer stops the game with an assertion.
 - Bosses such as Zhar the Mad no longer crash the game with a Skills.cpp assertion when they cast their auras.
 - A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
 - Casting Teleport no longer stops the game with a sprite assertion.
@@ -100,6 +101,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- Amazon uses the original javelin, spear and bow stances and bow shot again; her custom run stays.
 - Idle look-arounds removed: Amazon in the field and town, four classes on character select.
 - Four classes get new faces, three get updated animations, and all four get better helmet fit.
 - The Necromancer has a new face, fitted helmets and smoother starts and stops when running.
@@ -120,3 +122,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Character Creation
 
 - Choose your hero by the fire at Moonlit Cathedral as clouds drift across the night sky.
+
+#### Install
+
+- Install and update pd2rX with the pd2rX launcher; there is no archive to download.
