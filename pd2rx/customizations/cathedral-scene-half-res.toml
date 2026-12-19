@@ -1,0 +1,8 @@
+[[change]]
+id = "cathedral-scene-half-res-charactercreatepanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/charactercreatepanelhd.json"
+contains = ['"name":"MC5_0_0","fields":{"rect":{"x":-1920,"y":0,"scale":32}', '"filename":"mc12d6/light0","fps":60,"frame":947,']
+excludes = ['"name":"MC5_0_0","fields":{"rect":{"x":-1920,"y":0,"scale":16}', '"fps":120,"frame":1895,']
+why = "Draw the half-resolution mc12d6 light strips at their original footprint; flame and storm stay at full resolution (half-resolution storm showed visible blocks in the 4K sky). Play all 310 strips at 60 fps from their 960 odd-numbered frames, so the 16-second loop and its start point are unchanged. The original scene held 4.27 GB and crashed character select (BRODIABLO/Diablo#1298)."
+verify = "Run pd2rx/tests/test_moonlit_cathedral.py, then open character creation at 4K: the scene fills the screen with no gaps, seams or blocky sky, and the sky still loops every 16 seconds in step with the flock and moon."

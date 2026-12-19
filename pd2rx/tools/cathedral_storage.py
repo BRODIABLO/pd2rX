@@ -8,7 +8,8 @@ import struct
 
 HEADER = struct.Struct("<4sHH8I")
 ROOT = Path(__file__).resolve().parents[2]
-MAGIC = b"MC16"
+MAGIC = b"MC16"  # full-resolution strip; its low-end twin is the 2x2 half of the visible width
+COPY = b"MC17"  # half-resolution strip (BRODIABLO/Diablo#1298); its low-end twin is a byte copy
 
 
 def pixels(data):
@@ -19,8 +20,8 @@ def pixels(data):
     magic, version, width, total, height, z, frames, a, b, size, channels = HEADER.unpack_from(data)
     if (magic, version, z, a, b, channels) != (b"SpA1", 31, 0, 0, 0, 4):
         raise ValueError("Expected uncompressed SpA1 v31")
-    if (not frames or not width or width % 2 or not height or height % 2
-            or total not in (frames * width, frames * (width + 2)) or total > 16384
+    if (not frames or not width or not height
+            or total not in (frames * width, frames * (width + 1), frames * (width + 2)) or total > 16384
             or size != total * height * 4 or len(data) != HEADER.size + size):
         raise ValueError("Invalid HD strip dimensions or payload")
     return np.frombuffer(data, "u1", offset=HEADER.size).reshape(height, frames, -1, 4), width
@@ -28,6 +29,8 @@ def pixels(data):
 
 def lowend(image, width):
     # Match export.py's half() after excluding the two rolled guard columns.
+    if width % 2 or image.shape[0] % 2:
+        raise ValueError("Odd full-resolution strip")
     visible = image[:, :, :width]
     half = (visible[::2, :, ::2].astype("uint16") + visible[1::2, :, ::2]
             + visible[::2, :, 1::2] + visible[1::2, :, 1::2] + 2) // 4
@@ -37,24 +40,30 @@ def lowend(image, width):
 
 def encode(hd, low):
     image, width = pixels(hd)
-    if lowend(image, width) != low:
+    if low == hd:
+        magic = COPY
+    elif lowend(image, width) == low:
+        magic = MAGIC
+    else:
         raise ValueError("Low-end sprite cannot be reconstructed exactly")
     delta = image.copy()
     delta[:, 1:] -= image[:, :-1]
-    return MAGIC + hd[:HEADER.size] + delta.transpose(3, 0, 2, 1).tobytes()
+    return magic + hd[:HEADER.size] + delta.transpose(3, 0, 2, 1).tobytes()
 
 
 def decode(data):
     import numpy as np
 
-    if not data.startswith(MAGIC):
-        raise ValueError("Expected MC16")
+    magic = bytes(data[:len(MAGIC)])
+    if magic not in (MAGIC, COPY):
+        raise ValueError("Expected MC16 or MC17")
     body = memoryview(data)[len(MAGIC):]
     raw, width = pixels(body)
     height, frames, stride, _ = raw.shape
     delta = raw.reshape(4, height, stride, frames).transpose(1, 3, 2, 0)
     image = np.cumsum(delta, axis=1, dtype="uint8")
-    return bytes(body[:HEADER.size]) + image.tobytes(), lowend(image, width)
+    hd = bytes(body[:HEADER.size]) + image.tobytes()
+    return hd, hd if magic == COPY else lowend(image, width)
 
 
 def main():
