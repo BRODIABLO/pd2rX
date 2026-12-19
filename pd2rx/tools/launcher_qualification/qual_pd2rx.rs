@@ -363,33 +363,65 @@ fn pd2rx_cathedral_release_in_a_disposable_install() {
     assert_matches_inventory(&root, &r3, &skip);
     assert_eq!(fs::read(&save).unwrap(), b"qualification save");
     said("interrupted", format!("repair crashed at StagedMovedToLive after fetching {first:?} -> {recovered:?}, tree identical to before; retry fetched {hits:?} and restored the inventory"));
+}
 
-    // ---- clean install over a manual install (a second disposable game)
+/// A clean install over a manual install: the files a player copied by hand are replaced by the approved ones, a
+/// consent is required first, and what the release does not own survives.
+#[test]
+fn pd2rx_clean_install_over_a_manual_install() {
+    let d1 = env_dir("QUAL_R1");
+    // The "manual install" is the release's own d2rloader/ tree (a copy made with a file manager) with a truncated
+    // plugin and a hand-edited default, in a second disposable game that the launcher has never touched.
+    let src = Rig::new();
+    src.serve(&d1);
+    let r1 = src.release(&d1);
+    let src_root = src.game.product_root(&r1);
+    let (res, _) = src.run(&src.request(Install, &r1, None));
+    res.unwrap();
+
     let rig2 = Rig::new();
-    for d in [&d1, &d2, &d3] {
-        rig2.serve(d);
-    }
+    rig2.serve(&d1);
     let m1 = rig2.release(&d1);
     let root2 = rig2.game.product_root(&m1);
     let manual: Vec<_> = files_of(&r1).into_iter().filter(|f| f.0.starts_with("d2rloader/")).collect();
     for (path, _, _) in &manual {
         let dst = root2.join(path);
         fs::create_dir_all(dst.parent().unwrap()).unwrap();
-        fs::copy(root.join(path), &dst).unwrap();
+        fs::copy(src_root.join(path), &dst).unwrap();
     }
+    let plugin = "d2rloader/plugins/core-rules.dll";
+    let dll = fs::read(root2.join(plugin)).unwrap();
+    fs::write(root2.join(plugin), &dll[..dll.len() / 2]).unwrap();
+    let default = "d2rloader/config/filter/pd2r-starter.json";
+    let mut hand_edited = fs::read(root2.join(default)).unwrap();
+    hand_edited.extend_from_slice(b"\n");
+    fs::write(root2.join(default), &hand_edited).unwrap();
     fs::write(root2.join("player-notes.txt"), b"manual install extra").unwrap();
-    let mut clean = rig2.request(CleanInstall, &m1, None);
-    clean.consent_clean_install = true;
+
     let refused = {
         let mut c = rig2.request(CleanInstall, &m1, None);
         c.consent_clean_install = false;
         rig2.run(&c).0.expect_err("clean install without consent")
     };
     assert_eq!(refused.code, ErrorCode::CleanInstallConsentRequired);
+    assert_eq!(fs::read(root2.join("player-notes.txt")).unwrap(), b"manual install extra");
+    let mut clean = rig2.request(CleanInstall, &m1, None);
+    clean.consent_clean_install = true;
     let (res, hits) = rig2.run(&clean);
     res.unwrap();
-    assert_matches_inventory(&root2, &m1, &BTreeSet::new());
-    said("clean-install-over-manual", format!("{} manual files pre-placed; consent required; packs fetched={}; foreign file kept={}", manual.len(), hits.len(), root2.join("player-notes.txt").is_file()));
+    let kept = fs::read(root2.join(default)).unwrap() == hand_edited;
+    let skip: BTreeSet<String> = if kept { [default.to_owned()].into() } else { BTreeSet::new() };
+    let n = assert_matches_inventory(&root2, &m1, &skip);
+    said(
+        "clean-install-over-manual",
+        format!(
+            "{} manual files pre-placed (plugin truncated, default hand-edited); consent required first; packs fetched={}; files_hashed={n}; truncated plugin replaced; hand-edited default {}; foreign file kept={}",
+            manual.len(),
+            hits.len(),
+            if kept { "kept" } else { "replaced" },
+            root2.join("player-notes.txt").is_file()
+        ),
+    );
 }
 
 /// A copy of `r` with a distinct release id (an unchanged release): same files, same packs.
