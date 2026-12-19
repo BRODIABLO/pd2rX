@@ -124,7 +124,7 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
      older build refuses schema-4 manifests) in that checkout's `src-tauri` with
      `cargo build --locked --release --example validate-release`; point the variable at
      `src-tauri/target/release/examples/validate-release.exe` in that checkout and keep the checkout (use the exe where
-     it was built, unless the launcher documents it as relocatable). The build job (`release/release_validate.py`) and
+     it was built, unless the launcher documents it as relocatable). The build job (the toolkit's `release_validate.py`) and
      the publish job (`github_release.py --assets`) both run it;
    - `D2R_TOOLKIT`: the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit
      `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by `.github/actions/pin-toolkit`, so
