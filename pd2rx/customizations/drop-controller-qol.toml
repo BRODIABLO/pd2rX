@@ -60,3 +60,14 @@ file = "tools/tests/test_layout.py"
 contains = ['SKIP_SOURCES = ("pd2rx/customizations/", ']
 why = "A register entry that marks a deleted PD2R file names a path that no longer exists; the dangling-path rule must not read the register."
 verify = "python -m unittest tools.tests.test_layout passes with controller-qol-updates.toml named in pd2rx/customizations/."
+
+# --- BRODIABLO/Diablo#1225: the companion's Options rows go with it.
+
+[[change]]
+id = "drop-controller-qol-options-rows"
+kind = "file"
+file = "files/data/global/ui/layouts/gameplayoptionspanelhd.json"
+contains = ['"name": "Row Automap"']
+excludes = ["controller-qol-updates"]
+why = "The Controller QOL Updates companion is no longer shipped, so its seven Options > Gameplay rows (three Prioritize toggles, two aim toggles, two reticle color dropdowns) did nothing; settings-host's two reticle dropdown rows go too."
+verify = "Options > Gameplay lists no Prioritize Portals, Prioritize Stash Boxes, Prioritize Chests, Aim Snapping, Aim Overlay or reticle color row, and no gap sits between the controller rows and Automap."
