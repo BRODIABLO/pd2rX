@@ -29,6 +29,9 @@ string_start = 60000
 [base]
 uniqueitems = 521
 itemstatcost = 655
+skills = 685
+monstats = 1324
+pettype = 33
 
 # BRODIABLO/Diablo#913: the Beacon of Hope, its Soul Points, and the Soul Shard's strings.
 [[identity]]
@@ -119,3 +122,177 @@ namespace = "strings"
 key = "pd2rxClassTokenDesc"
 id = 60012
 file = "item-names.json"
+
+# BRODIABLO/Diablo#917: the Amazon Soul. Ten tier skills and SumCharge (Vincent, 2026-12-14: 10 tier rows + SumCharge),
+# ten Soul monsters, and the ten "Soul of the Amazon [Tier n/10]" names at the end of PD2R's skills.json.
+[[identity]]
+namespace = "skills"
+key = "AmaSummon"
+id = 701
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon2"
+id = 702
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon3"
+id = 703
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon4"
+id = 704
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon5"
+id = 705
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon6"
+id = 706
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon7"
+id = 707
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon8"
+id = 708
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon9"
+id = 709
+
+[[identity]]
+namespace = "skills"
+key = "AmaSummon10"
+id = 710
+
+[[identity]]
+namespace = "skills"
+key = "SumCharge"
+id = 711
+
+[[identity]]
+namespace = "monstats"
+key = "amamon1"
+id = 1340
+
+[[identity]]
+namespace = "monstats"
+key = "amamon2"
+id = 1341
+
+[[identity]]
+namespace = "monstats"
+key = "amamon3"
+id = 1342
+
+[[identity]]
+namespace = "monstats"
+key = "amamon4"
+id = 1343
+
+[[identity]]
+namespace = "monstats"
+key = "amamon5"
+id = 1344
+
+[[identity]]
+namespace = "monstats"
+key = "amamon6"
+id = 1345
+
+[[identity]]
+namespace = "monstats"
+key = "amamon7"
+id = 1346
+
+[[identity]]
+namespace = "monstats"
+key = "amamon8"
+id = 1347
+
+[[identity]]
+namespace = "monstats"
+key = "amamon9"
+id = 1348
+
+[[identity]]
+namespace = "monstats"
+key = "amamon10"
+id = 1349
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon1"
+id = 60013
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon2"
+id = 60014
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon3"
+id = 60015
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon4"
+id = 60016
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon5"
+id = 60017
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon6"
+id = 60018
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon7"
+id = 60019
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon8"
+id = 60020
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon9"
+id = 60021
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulAmazon10"
+id = 60022
+file = "skills.json"
+
+# BRODIABLO/Diablo#917: the Soul's pet type, which caps one active Amazon Soul (Vincent, 2026-12-19,
+# issuecomment-7866279728).
+[[identity]]
+namespace = "pettype"
+key = "amasum"
+id = 49

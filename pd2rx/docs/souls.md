@@ -1,0 +1,42 @@
+# Souls
+
+A Soul is a class companion the Beacon of Hope grants and upgrades at the Cube ([#300](https://github.com/BRODIABLO/Diablo/issues/300)).
+The Amazon Soul ([#917](https://github.com/BRODIABLO/Diablo/issues/917)) is the first. This page records how it is
+built and how the other six are ported and checked. Skill choices per class are in [soul-skills.md](soul-skills.md).
+
+## How a Soul is built
+
+- **Identities** (`pd2rx/identities.toml`): ten tier skills with consecutive IDs (`AmaSummon`-`AmaSummon10`, 701-710),
+  ten monsters (`amamon1`-`amamon10`, 1340-1349) and ten tier names (`pd2rxSoulAmazon1`-`10`, strings 60013-60022, at
+  the end of PD2R's `skills.json`). Soul-only skills get their own pin (`SumCharge`, 711). Later classes take the next IDs.
+- **Tables**: the tier skill summons its tier's monster (`srvdofunc` 49, `petmax` 1, the class's own `pettype`). The
+  monster runs `ShadowMasterNoInit` with its loadout in `Skill1`-`Skill8` and `aip8` = its tier skill. `states` takes no new
+  row (#839): the tier skill's `aurastate` reuses an existing player-graphics state of the class (the Amazon uses
+  Decoy's `dopplezon`). `monstats2`, `monequip`, `skilldesc` and `pettype` rows are appended; `hd/character/monsters.json`
+  maps each monster to `invisopet`. The player skills the Soul casts carry ReMoDDeD's `aitype`.
+- **Cube**: Beacon + 1 class token unlocks Tier 1; Beacon + n tokens upgrades to Tier n. Each row's first output mod is
+  `oskill` +1 on the new tier, its second `oskill` -1 on the old one.
+- **Beacon as a charm**: the Beacon's base (`boh`) is typed `char`, so its `oskill` applies from the inventory like any
+  charm: only in the inventory's lower four rows (#358), never from the cube or the stash.
+- **Tier gate** (`plugin/core-events/cube_ops.h` and `.cpp`): a found row whose first mod grants a tier skill of a line
+  in `pd2rx::soul::Lines` runs only when the Beacon in the cube holds exactly the tier below. A new class adds its Tier 1
+  skill ID to `Lines`.
+- **Cap**: one active Soul per class (Vincent, 2026-12-14). One `pettype` per class with `petmax` 1 gives it: a second
+  summon of the class replaces the first, and Souls of other classes coexist.
+
+## Validation pattern for each class
+
+Run on the PR head (`live_slot.py open --ref <head>`), with a character of another class than the Soul's.
+
+1. **Load**: startup with no `TXT data issue` line and no assertion; a game entered.
+2. **Unlock**: `cheat spawn boh,typ=u,inv=0` and one class token; Cube both: the Beacon shows Tier 1 of the line.
+   Cube again with one token: nothing happens, the token stays, and the core-events status `refusals` rises by one.
+3. **Upgrade**: 2 tokens give Tier 2 and the Tier 1 line is gone (no `+0` or negative line). A wrong count (3 tokens on
+   Tier 1) does nothing. Repeat to Tier 10; 10 tokens on Tier 10 does nothing.
+4. **Summon**: move the Beacon to the inventory's lower four rows (`cheat spawn ft1,inv=3` puts tokens straight into
+   the cube), then cast the Beacon skill outside town: the Soul appears in the class's art and gear, follows, and casts every skill of its
+   loadout (one screenshot or log line per skill). Passives (`NU` mode) show in its stats.
+5. **Cap and coexistence**: cast again: one Soul remains. A Valkyrie, Decoy or Shadow Master (or the class's own summon)
+   coexists and behaves as before.
+6. **Persistence**: Save and Exit, re-enter: the Beacon keeps its tier, the Soul can be summoned again.
+7. **Multiplayer**, where a pair slot is available: a second player sees the Soul and its casts.

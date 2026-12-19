@@ -157,3 +157,4 @@ is thousands of cells), so the cell count shows breadth, not work left.
 | PD2 object operate functions: the Uber Ancients' statues and altar, and the PvP tomes | `objects.UberAncientStatue1.OperateFn` `objects.UberAncientStatue2.OperateFn` `objects.UberAncientStatue3.OperateFn` `objects.UberAncientAltar.OperateFn` `objects.PVPTome1.OperateFn` `objects.PVPTome2.OperateFn` |
 | Sacrifice Altar: PD2's operate runs as D2R's slot 35 and a plugin panel | `objects.Sacrifice Altar.OperateFn` |
 | Revives never expire | `skills.Revive.calc2` |
+| pd2rX Souls: Amazon skills the Soul casts carry an `aitype` | `skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype` |

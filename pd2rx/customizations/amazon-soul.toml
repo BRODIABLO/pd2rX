@@ -1,0 +1,1472 @@
+# BRODIABLO/Diablo#917: the Amazon Soul (Tier 1-10), its Cube unlock and upgrades, and the Soul skill AI (Vincent, 2026-12-14).
+# Skills 701-711, monstats 1340-1349 and strings 60013-60022 are pinned in pd2rx/identities.toml; the strings need no entry here.
+
+[[change]]
+id = "amazon-soul-skill-amasummon"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon" }
+cells = { "*Id" = "701", "skilldesc" = "amadesc", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon1", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "maxlvl" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon2"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon2" }
+cells = { "*Id" = "702", "skilldesc" = "amadesc2", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon2", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon3"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon3" }
+cells = { "*Id" = "703", "skilldesc" = "amadesc3", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon3", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon4"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon4" }
+cells = { "*Id" = "704", "skilldesc" = "amadesc4", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon4", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon5"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon5" }
+cells = { "*Id" = "705", "skilldesc" = "amadesc5", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon5", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon6"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon6" }
+cells = { "*Id" = "706", "skilldesc" = "amadesc6", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon6", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon7"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon7" }
+cells = { "*Id" = "707", "skilldesc" = "amadesc7", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon7", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon8"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon8" }
+cells = { "*Id" = "708", "skilldesc" = "amadesc8", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon8", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon9"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon9" }
+cells = { "*Id" = "709", "skilldesc" = "amadesc9", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon9", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-amasummon10"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "AmaSummon10" }
+cells = { "*Id" = "710", "skilldesc" = "amadesc10", "srvdofunc" = "49", "aurastate" = "dopplezon", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "amamon10", "pettype" = "amasum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Amazon Soul tier summon (My Reimagined AmaSummon line; aurastate is Decoy's dopplezon, as states takes no new row under #839)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skill-sumcharge"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SumCharge" }
+cells = { "*Id" = "711", "srvstfunc" = "31", "srvdofunc" = "67", "stsuccessonly" = "1", "stsound" = "paladin_charge", "cltstfunc" = "25", "cltdofunc" = "37", "enhanceable" = "1", "attackrank" = "2", "range" = "none", "itypea1" = "mele", "anim" = "SQ", "seqtrans" = "A1", "monanim" = "xx", "seqnum" = "4", "seqinput" = "8", "durability" = "1", "TargetableOnly" = "1", "SearchEnemyXY" = "1", "AttackNoMana" = "1", "ItemEffect" = "1", "reqlevel" = "12", "maxlvl" = "30", "reqskill1" = "Sacrifice", "leftskill" = "1", "rightskill" = "1", "startmana" = "1", "minmana" = "1", "manashift" = "8", "mana" = "9", "InTown" = "1", "calc1" = "ln34+(skill('Vigor'.blvl)+skill('Might'.blvl))*par8", "calc2" = "par1", "Param1" = "150", "Param3" = "100", "Param4" = "25", "Param8" = "20", "InGame" = "1", "ToHit" = "50", "LevToHit" = "15", "HitShift" = "8", "SrcDam" = "128", "MinDam" = "1", "MinLevDam1" = "1", "MinLevDam2" = "2", "MinLevDam3" = "4", "MinLevDam4" = "6", "MinLevDam5" = "12", "MaxDam" = "2", "MaxLevDam1" = "1", "MaxLevDam2" = "2", "MaxLevDam3" = "5", "MaxLevDam4" = "6", "MaxLevDam5" = "12", "DmgSymPerCalc" = "(skill('Vigor'.blvl)+skill('Might'.blvl))*par8", "aitype" = "5", "cost mult" = "64", "cost add" = "768", "*eol" = "0" }
+why = "The Soul gap closer, My Reimagined SumCharge (aitype 5), copied from SerpentCharge; the only Soul-only Amazon skill (Vincent, 2026-12-14)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-aitype-inner-sight"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Inner Sight" }
+cells = { "aitype" = "2" }
+why = "The Soul's AI type for this Amazon skill (ReMoDDeD value, Vincent 2026-12-14); player casts ignore aitype."
+verify = "The Amazon Soul casts it; a player Amazon, Valkyrie, Decoy and Shadow Master behave as before."
+
+[[change]]
+id = "amazon-soul-aitype-charged-strike"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Charged Strike" }
+cells = { "aitype" = "4" }
+why = "The Soul's AI type for this Amazon skill (ReMoDDeD value, Vincent 2026-12-14); player casts ignore aitype."
+verify = "The Amazon Soul casts it; a player Amazon, Valkyrie, Decoy and Shadow Master behave as before."
+
+[[change]]
+id = "amazon-soul-aitype-plague-javelin"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Plague Javelin" }
+cells = { "aitype" = "11" }
+why = "The Soul's AI type for this Amazon skill (ReMoDDeD value, Vincent 2026-12-14); player casts ignore aitype."
+verify = "The Amazon Soul casts it; a player Amazon, Valkyrie, Decoy and Shadow Master behave as before."
+
+[[change]]
+id = "amazon-soul-aitype-lightning-strike"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Lightning Strike" }
+cells = { "aitype" = "4" }
+why = "The Soul's AI type for this Amazon skill (ReMoDDeD value, Vincent 2026-12-14); player casts ignore aitype."
+verify = "The Amazon Soul casts it; a player Amazon, Valkyrie, Decoy and Shadow Master behave as before."
+
+[[change]]
+id = "amazon-soul-aitype-lightning-fury"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Lightning Fury" }
+cells = { "aitype" = "11" }
+why = "The Soul's AI type for this Amazon skill (ReMoDDeD value, Vincent 2026-12-14); player casts ignore aitype."
+verify = "The Amazon Soul casts it; a player Amazon, Valkyrie, Decoy and Shadow Master behave as before."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon1", "str short" = "pd2rxSoulAmazon1", "str long" = "pd2rxSoulAmazon1", "str alt" = "pd2rxSoulAmazon1", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc2"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc2" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon2", "str short" = "pd2rxSoulAmazon2", "str long" = "pd2rxSoulAmazon2", "str alt" = "pd2rxSoulAmazon2", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc3"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc3" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon3", "str short" = "pd2rxSoulAmazon3", "str long" = "pd2rxSoulAmazon3", "str alt" = "pd2rxSoulAmazon3", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc4"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc4" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon4", "str short" = "pd2rxSoulAmazon4", "str long" = "pd2rxSoulAmazon4", "str alt" = "pd2rxSoulAmazon4", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc5"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc5" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon5", "str short" = "pd2rxSoulAmazon5", "str long" = "pd2rxSoulAmazon5", "str alt" = "pd2rxSoulAmazon5", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc6"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc6" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon6", "str short" = "pd2rxSoulAmazon6", "str long" = "pd2rxSoulAmazon6", "str alt" = "pd2rxSoulAmazon6", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc7"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc7" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon7", "str short" = "pd2rxSoulAmazon7", "str long" = "pd2rxSoulAmazon7", "str alt" = "pd2rxSoulAmazon7", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc8"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc8" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon8", "str short" = "pd2rxSoulAmazon8", "str long" = "pd2rxSoulAmazon8", "str alt" = "pd2rxSoulAmazon8", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc9"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc9" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon9", "str short" = "pd2rxSoulAmazon9", "str long" = "pd2rxSoulAmazon9", "str alt" = "pd2rxSoulAmazon9", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-skilldesc-amadesc10"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "amadesc10" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulAmazon10", "str short" = "pd2rxSoulAmazon10", "str long" = "pd2rxSoulAmazon10", "str alt" = "pd2rxSoulAmazon10", "*eol" = "0" }
+why = "Amazon Soul skilldesc row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon1" }
+cells = { "*hcIdx" = "1340", "BaseId" = "amamon1", "NameStr" = "pd2rxSoulAmazon1", "MonStatsEx" = "amamon1", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "15", "aidel(N)" = "15", "aidel(H)" = "15", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "20", "aip2(N)" = "36", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "701", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "2", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "2", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "2", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "2", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "2", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "2", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "2", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "10", "ResFi" = "10", "ResLi" = "10", "ResCo" = "10", "ResPo" = "10", "ResDm(N)" = "40", "ResMa(N)" = "10", "ResFi(N)" = "10", "ResLi(N)" = "10", "ResCo(N)" = "10", "ResPo(N)" = "10", "ResDm(H)" = "40", "ResMa(H)" = "10", "ResFi(H)" = "10", "ResLi(H)" = "10", "ResCo(H)" = "10", "ResPo(H)" = "10", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "20", "ToBlock(N)" = "20", "ToBlock(H)" = "20", "minHP" = "2000", "maxHP" = "2000", "AC" = "1000", "A1MinD" = "500", "A1MaxD" = "550", "A1TH" = "1000", "A2MinD" = "500", "A2MaxD" = "550", "A2TH" = "1000", "MinHP(N)" = "2000", "MaxHP(N)" = "2000", "AC(N)" = "1000", "A1MinD(N)" = "500", "A1MaxD(N)" = "550", "A1TH(N)" = "1000", "A2MinD(N)" = "500", "A2MaxD(N)" = "550", "A2TH(N)" = "1000", "MinHP(H)" = "2000", "MaxHP(H)" = "2000", "AC(H)" = "1000", "A1MinD(H)" = "500", "A1MaxD(H)" = "550", "A1TH(H)" = "1000", "A2MinD(H)" = "500", "A2MaxD(H)" = "550", "A2TH(H)" = "1000", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon2" }
+cells = { "*hcIdx" = "1341", "BaseId" = "amamon2", "NameStr" = "pd2rxSoulAmazon2", "MonStatsEx" = "amamon2", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "14", "aidel(N)" = "14", "aidel(H)" = "14", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "20", "aip2(N)" = "36", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "702", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "4", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "4", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "4", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "4", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "4", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "4", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "4", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "15", "ResFi" = "15", "ResLi" = "15", "ResCo" = "15", "ResPo" = "15", "ResDm(N)" = "40", "ResMa(N)" = "15", "ResFi(N)" = "15", "ResLi(N)" = "15", "ResCo(N)" = "15", "ResPo(N)" = "15", "ResDm(H)" = "40", "ResMa(H)" = "15", "ResFi(H)" = "15", "ResLi(H)" = "15", "ResCo(H)" = "15", "ResPo(H)" = "15", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "25", "ToBlock(N)" = "25", "ToBlock(H)" = "25", "minHP" = "3000", "maxHP" = "3000", "AC" = "1000", "A1MinD" = "600", "A1MaxD" = "650", "A1TH" = "1100", "A2MinD" = "600", "A2MaxD" = "650", "A2TH" = "1100", "MinHP(N)" = "3000", "MaxHP(N)" = "3000", "AC(N)" = "1000", "A1MinD(N)" = "600", "A1MaxD(N)" = "650", "A1TH(N)" = "1100", "A2MinD(N)" = "600", "A2MaxD(N)" = "650", "A2TH(N)" = "1100", "MinHP(H)" = "3000", "MaxHP(H)" = "3000", "AC(H)" = "1000", "A1MinD(H)" = "600", "A1MaxD(H)" = "650", "A1TH(H)" = "1100", "A2MinD(H)" = "600", "A2MaxD(H)" = "650", "A2TH(H)" = "1100", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon3" }
+cells = { "*hcIdx" = "1342", "BaseId" = "amamon3", "NameStr" = "pd2rxSoulAmazon3", "MonStatsEx" = "amamon3", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "13", "aidel(N)" = "13", "aidel(H)" = "13", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "703", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "6", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "6", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "6", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "6", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "6", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "6", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "6", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "20", "ResFi" = "20", "ResLi" = "20", "ResCo" = "20", "ResPo" = "20", "ResDm(N)" = "40", "ResMa(N)" = "20", "ResFi(N)" = "20", "ResLi(N)" = "20", "ResCo(N)" = "20", "ResPo(N)" = "20", "ResDm(H)" = "40", "ResMa(H)" = "20", "ResFi(H)" = "20", "ResLi(H)" = "20", "ResCo(H)" = "20", "ResPo(H)" = "20", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "30", "ToBlock(N)" = "30", "ToBlock(H)" = "30", "minHP" = "4000", "maxHP" = "4000", "AC" = "1000", "A1MinD" = "700", "A1MaxD" = "750", "A1TH" = "1200", "A2MinD" = "700", "A2MaxD" = "750", "A2TH" = "1200", "MinHP(N)" = "4000", "MaxHP(N)" = "4000", "AC(N)" = "1000", "A1MinD(N)" = "700", "A1MaxD(N)" = "750", "A1TH(N)" = "1200", "A2MinD(N)" = "700", "A2MaxD(N)" = "750", "A2TH(N)" = "1200", "MinHP(H)" = "4000", "MaxHP(H)" = "4000", "AC(H)" = "1000", "A1MinD(H)" = "700", "A1MaxD(H)" = "750", "A1TH(H)" = "1200", "A2MinD(H)" = "700", "A2MaxD(H)" = "750", "A2TH(H)" = "1200", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon4" }
+cells = { "*hcIdx" = "1343", "BaseId" = "amamon4", "NameStr" = "pd2rxSoulAmazon4", "MonStatsEx" = "amamon4", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "12", "aidel(N)" = "12", "aidel(H)" = "12", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "704", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "8", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "8", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "8", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "8", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "8", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "8", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "8", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "25", "ResFi" = "25", "ResLi" = "25", "ResCo" = "25", "ResPo" = "25", "ResDm(N)" = "40", "ResMa(N)" = "25", "ResFi(N)" = "25", "ResLi(N)" = "25", "ResCo(N)" = "25", "ResPo(N)" = "25", "ResDm(H)" = "40", "ResMa(H)" = "25", "ResFi(H)" = "25", "ResLi(H)" = "25", "ResCo(H)" = "25", "ResPo(H)" = "25", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "35", "ToBlock(N)" = "35", "ToBlock(H)" = "35", "minHP" = "5000", "maxHP" = "5000", "AC" = "1000", "A1MinD" = "800", "A1MaxD" = "850", "A1TH" = "1300", "A2MinD" = "800", "A2MaxD" = "850", "A2TH" = "1300", "MinHP(N)" = "5000", "MaxHP(N)" = "5000", "AC(N)" = "1000", "A1MinD(N)" = "800", "A1MaxD(N)" = "850", "A1TH(N)" = "1300", "A2MinD(N)" = "800", "A2MaxD(N)" = "850", "A2TH(N)" = "1300", "MinHP(H)" = "5000", "MaxHP(H)" = "5000", "AC(H)" = "1000", "A1MinD(H)" = "800", "A1MaxD(H)" = "850", "A1TH(H)" = "1300", "A2MinD(H)" = "800", "A2MaxD(H)" = "850", "A2TH(H)" = "1300", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon5" }
+cells = { "*hcIdx" = "1344", "BaseId" = "amamon5", "NameStr" = "pd2rxSoulAmazon5", "MonStatsEx" = "amamon5", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "11", "aidel(N)" = "11", "aidel(H)" = "11", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "705", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "10", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "10", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "10", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "10", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "10", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "10", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "10", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "30", "ResFi" = "30", "ResLi" = "30", "ResCo" = "30", "ResPo" = "30", "ResDm(N)" = "40", "ResMa(N)" = "30", "ResFi(N)" = "30", "ResLi(N)" = "30", "ResCo(N)" = "30", "ResPo(N)" = "30", "ResDm(H)" = "40", "ResMa(H)" = "30", "ResFi(H)" = "30", "ResLi(H)" = "30", "ResCo(H)" = "30", "ResPo(H)" = "30", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "40", "ToBlock(N)" = "40", "ToBlock(H)" = "40", "minHP" = "6000", "maxHP" = "6000", "AC" = "1000", "A1MinD" = "900", "A1MaxD" = "950", "A1TH" = "1400", "A2MinD" = "900", "A2MaxD" = "950", "A2TH" = "1400", "MinHP(N)" = "6000", "MaxHP(N)" = "6000", "AC(N)" = "1000", "Exp(N)" = "71", "A1MinD(N)" = "900", "A1MaxD(N)" = "950", "A1TH(N)" = "1400", "A2MinD(N)" = "900", "A2MaxD(N)" = "950", "A2TH(N)" = "1400", "MinHP(H)" = "6000", "MaxHP(H)" = "6000", "AC(H)" = "1000", "Exp(H)" = "71", "A1MinD(H)" = "900", "A1MaxD(H)" = "950", "A1TH(H)" = "1400", "A2MinD(H)" = "900", "A2MaxD(H)" = "950", "A2TH(H)" = "1400", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon6" }
+cells = { "*hcIdx" = "1345", "BaseId" = "amamon6", "NameStr" = "pd2rxSoulAmazon6", "MonStatsEx" = "amamon6", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "10", "aidel(N)" = "10", "aidel(H)" = "10", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "706", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "12", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "12", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "12", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "12", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "12", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "12", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "12", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "35", "ResFi" = "35", "ResLi" = "35", "ResCo" = "35", "ResPo" = "35", "ResDm(N)" = "40", "ResMa(N)" = "35", "ResFi(N)" = "35", "ResLi(N)" = "35", "ResCo(N)" = "35", "ResPo(N)" = "35", "ResDm(H)" = "40", "ResMa(H)" = "35", "ResFi(H)" = "35", "ResLi(H)" = "35", "ResCo(H)" = "35", "ResPo(H)" = "35", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "45", "ToBlock(N)" = "45", "ToBlock(H)" = "45", "minHP" = "7000", "maxHP" = "7000", "AC" = "1000", "A1MinD" = "1000", "A1MaxD" = "1050", "A1TH" = "1500", "A2MinD" = "1000", "A2MaxD" = "1050", "A2TH" = "1500", "MinHP(N)" = "7000", "MaxHP(N)" = "7000", "AC(N)" = "1000", "A1MinD(N)" = "1000", "A1MaxD(N)" = "1050", "A1TH(N)" = "1500", "A2MinD(N)" = "1000", "A2MaxD(N)" = "1050", "A2TH(N)" = "1500", "MinHP(H)" = "7000", "MaxHP(H)" = "7000", "AC(H)" = "1000", "A1MinD(H)" = "1000", "A1MaxD(H)" = "1050", "A1TH(H)" = "1500", "A2MinD(H)" = "1000", "A2MaxD(H)" = "1050", "A2TH(H)" = "1500", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon7" }
+cells = { "*hcIdx" = "1346", "BaseId" = "amamon7", "NameStr" = "pd2rxSoulAmazon7", "MonStatsEx" = "amamon7", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "9", "aidel(N)" = "9", "aidel(H)" = "9", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "707", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "14", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "14", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "14", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "14", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "14", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "14", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "14", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "40", "ResFi" = "40", "ResLi" = "40", "ResCo" = "40", "ResPo" = "40", "ResDm(N)" = "40", "ResMa(N)" = "40", "ResFi(N)" = "40", "ResLi(N)" = "40", "ResCo(N)" = "40", "ResPo(N)" = "40", "ResDm(H)" = "40", "ResMa(H)" = "40", "ResFi(H)" = "40", "ResLi(H)" = "40", "ResCo(H)" = "40", "ResPo(H)" = "40", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "50", "ToBlock(N)" = "50", "ToBlock(H)" = "50", "minHP" = "8000", "maxHP" = "8000", "AC" = "1000", "A1MinD" = "1100", "A1MaxD" = "1150", "A1TH" = "1600", "A2MinD" = "1100", "A2MaxD" = "1150", "A2TH" = "1600", "MinHP(N)" = "8000", "MaxHP(N)" = "8000", "AC(N)" = "1000", "A1MinD(N)" = "1100", "A1MaxD(N)" = "1150", "A1TH(N)" = "1600", "A2MinD(N)" = "1100", "A2MaxD(N)" = "1150", "A2TH(N)" = "1600", "MinHP(H)" = "8000", "MaxHP(H)" = "8000", "AC(H)" = "1000", "A1MinD(H)" = "1100", "A1MaxD(H)" = "1150", "A1TH(H)" = "1600", "A2MinD(H)" = "1100", "A2MaxD(H)" = "1150", "A2TH(H)" = "1600", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon8" }
+cells = { "*hcIdx" = "1347", "BaseId" = "amamon8", "NameStr" = "pd2rxSoulAmazon8", "MonStatsEx" = "amamon8", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "8", "aidel(N)" = "8", "aidel(H)" = "8", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "708", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "16", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "16", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "16", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "16", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "16", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "16", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "16", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "45", "ResFi" = "45", "ResLi" = "45", "ResCo" = "45", "ResPo" = "45", "ResDm(N)" = "40", "ResMa(N)" = "45", "ResFi(N)" = "45", "ResLi(N)" = "45", "ResCo(N)" = "45", "ResPo(N)" = "45", "ResDm(H)" = "40", "ResMa(H)" = "45", "ResFi(H)" = "45", "ResLi(H)" = "45", "ResCo(H)" = "45", "ResPo(H)" = "45", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "55", "ToBlock(N)" = "55", "ToBlock(H)" = "55", "minHP" = "9000", "maxHP" = "9000", "AC" = "1000", "A1MinD" = "1200", "A1MaxD" = "1250", "A1TH" = "1700", "A2MinD" = "1200", "A2MaxD" = "1250", "A2TH" = "1700", "MinHP(N)" = "9000", "MaxHP(N)" = "9000", "AC(N)" = "1000", "A1MinD(N)" = "1200", "A1MaxD(N)" = "1250", "A1TH(N)" = "1700", "A2MinD(N)" = "1200", "A2MaxD(N)" = "1250", "A2TH(N)" = "1700", "MinHP(H)" = "9000", "MaxHP(H)" = "9000", "AC(H)" = "1000", "A1MinD(H)" = "1200", "A1MaxD(H)" = "1250", "A1TH(H)" = "1700", "A2MinD(H)" = "1200", "A2MaxD(H)" = "1250", "A2TH(H)" = "1700", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon9"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon9" }
+cells = { "*hcIdx" = "1348", "BaseId" = "amamon9", "NameStr" = "pd2rxSoulAmazon9", "MonStatsEx" = "amamon9", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "6", "aidel(N)" = "6", "aidel(H)" = "6", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "709", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "18", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "18", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "18", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "18", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "18", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "18", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "18", "Drain" = "15", "Drain(N)" = "15", "Drain(H)" = "15", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "50", "ResFi" = "50", "ResLi" = "50", "ResCo" = "50", "ResPo" = "50", "ResDm(N)" = "40", "ResMa(N)" = "50", "ResFi(N)" = "50", "ResLi(N)" = "50", "ResCo(N)" = "50", "ResPo(N)" = "50", "ResDm(H)" = "40", "ResMa(H)" = "50", "ResFi(H)" = "50", "ResLi(H)" = "50", "ResCo(H)" = "50", "ResPo(H)" = "50", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "60", "ToBlock(N)" = "60", "ToBlock(H)" = "60", "minHP" = "10000", "maxHP" = "10000", "AC" = "1000", "A1MinD" = "1300", "A1MaxD" = "1350", "A1TH" = "1800", "A2MinD" = "1300", "A2MaxD" = "1350", "A2TH" = "1800", "MinHP(N)" = "10000", "MaxHP(N)" = "10000", "AC(N)" = "1000", "A1MinD(N)" = "1300", "A1MaxD(N)" = "1350", "A1TH(N)" = "1800", "A2MinD(N)" = "1300", "A2MaxD(N)" = "1350", "A2TH(N)" = "1800", "MinHP(H)" = "10000", "MaxHP(H)" = "10000", "AC(H)" = "1000", "A1MinD(H)" = "1300", "A1MaxD(H)" = "1350", "A1TH(H)" = "1800", "A2MinD(H)" = "1300", "A2MaxD(H)" = "1350", "A2TH(H)" = "1800", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats-amamon10"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "amamon10" }
+cells = { "*hcIdx" = "1349", "BaseId" = "amamon10", "NameStr" = "pd2rxSoulAmazon10", "MonStatsEx" = "amamon10", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "3", "aidel(N)" = "3", "aidel(H)" = "3", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "710", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Charged Strike", "Sk1mode" = "A1", "Sk1lvl" = "20", "Skill2" = "Lightning Strike", "Sk2mode" = "A1", "Sk2lvl" = "20", "Skill3" = "Lightning Fury", "Sk3mode" = "A1", "Sk3lvl" = "20", "Skill4" = "SumCharge", "Sk4mode" = "seq_serpentcharge", "Sk4lvl" = "20", "Skill5" = "Inner Sight", "Sk5mode" = "SC", "Sk5lvl" = "20", "Skill6" = "Plague Javelin", "Sk6mode" = "A1", "Sk6lvl" = "20", "Skill7" = "Penetrate", "Sk7mode" = "NU", "Sk7lvl" = "20", "Drain" = "15", "Drain(N)" = "15", "Drain(H)" = "15", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "60", "ResFi" = "60", "ResLi" = "60", "ResCo" = "60", "ResPo" = "60", "ResDm(N)" = "40", "ResMa(N)" = "60", "ResFi(N)" = "60", "ResLi(N)" = "60", "ResCo(N)" = "60", "ResPo(N)" = "60", "ResDm(H)" = "40", "ResMa(H)" = "60", "ResFi(H)" = "60", "ResLi(H)" = "60", "ResCo(H)" = "60", "ResPo(H)" = "60", "DamageRegen" = "5", "noRatio" = "1", "ToBlock" = "70", "ToBlock(N)" = "70", "ToBlock(H)" = "70", "minHP" = "15000", "maxHP" = "15000", "AC" = "1000", "A1MinD" = "2000", "A1MaxD" = "2050", "A1TH" = "2000", "A2MinD" = "2000", "A2MaxD" = "2050", "A2TH" = "2000", "MinHP(N)" = "15000", "MaxHP(N)" = "15000", "AC(N)" = "1000", "A1MinD(N)" = "2000", "A1MaxD(N)" = "2050", "A1TH(N)" = "2000", "A2MinD(N)" = "2000", "A2MaxD(N)" = "2050", "A2TH(N)" = "2000", "MinHP(H)" = "15000", "MaxHP(H)" = "15000", "AC(H)" = "1000", "A1MinD(H)" = "2000", "A1MaxD(H)" = "2050", "A1TH(H)" = "2000", "A2MinD(H)" = "2000", "A2MaxD(H)" = "2050", "A2TH(H)" = "2000", "*eol" = "0" }
+why = "Amazon Soul monstats row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon1"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon1" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon2"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon2" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon3"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon3" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon4"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon4" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon5"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon5" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon6"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon6" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon7"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon7" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon8"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon8" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon9"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon9" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monstats2-amamon10"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "amamon10" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "bow", "HitClass" = "10", "TR" = "1", "S1" = "1", "TotalPieces" = "8", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Amazon Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Amazon Soul at the Cube and summon her: she appears as an Amazon, follows and casts."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "2", "item2" = "amu", "loc2" = "neck", "mod2" = "2", "item3" = "amu", "loc3" = "neck", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "lrin", "mod2" = "2", "item3" = "rin", "loc3" = "lrin", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "rrin", "mod2" = "2", "item3" = "rin", "loc3" = "rrin", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "larm" }
+cells = { "item1" = "uit", "mod1" = "2", "item2" = "uit", "loc2" = "larm", "mod2" = "2", "item3" = "uit", "loc3" = "larm", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "rarm" }
+cells = { "item1" = "7ja", "mod1" = "2", "item2" = "7ja", "loc2" = "rarm", "mod2" = "2", "item3" = "7ja", "loc3" = "rarm", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "head" }
+cells = { "item1" = "ci3", "mod1" = "2", "item2" = "ci3", "loc2" = "head", "mod2" = "2", "item3" = "ci3", "loc3" = "head", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "glov" }
+cells = { "item1" = "lgl", "mod1" = "2", "item2" = "lgl", "loc2" = "glov", "mod2" = "2", "item3" = "lgl", "loc3" = "glov", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "feet" }
+cells = { "item1" = "lbt", "mod1" = "2", "item2" = "lbt", "loc2" = "feet", "mod2" = "2", "item3" = "lbt", "loc3" = "feet", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "tors" }
+cells = { "item1" = "qui", "mod1" = "2", "item2" = "qui", "loc2" = "tors", "mod2" = "2", "item3" = "qui", "loc3" = "tors", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon1-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon1", "loc1" = "belt" }
+cells = { "item1" = "lbl", "mod1" = "2", "item2" = "lbl", "loc2" = "belt", "mod2" = "2", "item3" = "lbl", "loc3" = "belt", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "2", "item2" = "amu", "loc2" = "neck", "mod2" = "2", "item3" = "amu", "loc3" = "neck", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "lrin", "mod2" = "2", "item3" = "rin", "loc3" = "lrin", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "rrin", "mod2" = "2", "item3" = "rin", "loc3" = "rrin", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "2", "item2" = "uit", "loc2" = "rarm", "mod2" = "2", "item3" = "uit", "loc3" = "rarm", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "2", "item2" = "7ja", "loc2" = "larm", "mod2" = "2", "item3" = "7ja", "loc3" = "larm", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "2", "item2" = "uhm", "loc2" = "head", "mod2" = "2", "item3" = "uhm", "loc3" = "head", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "glov" }
+cells = { "item1" = "lgl", "mod1" = "2", "item2" = "lgl", "loc2" = "glov", "mod2" = "2", "item3" = "lgl", "loc3" = "glov", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "feet" }
+cells = { "item1" = "lbt", "mod1" = "2", "item2" = "lbt", "loc2" = "feet", "mod2" = "2", "item3" = "lbt", "loc3" = "feet", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "tors" }
+cells = { "item1" = "uui", "mod1" = "2", "item2" = "uui", "loc2" = "tors", "mod2" = "2", "item3" = "uui", "loc3" = "tors", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon2-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon2", "loc1" = "belt" }
+cells = { "item1" = "lbl", "mod1" = "2", "item2" = "lbl", "loc2" = "belt", "mod2" = "2", "item3" = "lbl", "loc3" = "belt", "mod3" = "2", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "4", "item2" = "amu", "loc2" = "neck", "mod2" = "4", "item3" = "amu", "loc3" = "neck", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "lrin", "mod2" = "4", "item3" = "rin", "loc3" = "lrin", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "rrin", "mod2" = "4", "item3" = "rin", "loc3" = "rrin", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "4", "item2" = "uit", "loc2" = "rarm", "mod2" = "4", "item3" = "uit", "loc3" = "rarm", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "4", "item2" = "7ja", "loc2" = "larm", "mod2" = "4", "item3" = "7ja", "loc3" = "larm", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "4", "item2" = "uhm", "loc2" = "head", "mod2" = "4", "item3" = "uhm", "loc3" = "head", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "glov" }
+cells = { "item1" = "lgl", "mod1" = "4", "item2" = "lgl", "loc2" = "glov", "mod2" = "4", "item3" = "lgl", "loc3" = "glov", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "feet" }
+cells = { "item1" = "lbt", "mod1" = "4", "item2" = "lbt", "loc2" = "feet", "mod2" = "4", "item3" = "lbt", "loc3" = "feet", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "tors" }
+cells = { "item1" = "ung", "mod1" = "4", "item2" = "ung", "loc2" = "tors", "mod2" = "4", "item3" = "ung", "loc3" = "tors", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon3-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon3", "loc1" = "belt" }
+cells = { "item1" = "lbl", "mod1" = "4", "item2" = "lbl", "loc2" = "belt", "mod2" = "4", "item3" = "lbl", "loc3" = "belt", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "4", "item2" = "amu", "loc2" = "neck", "mod2" = "4", "item3" = "amu", "loc3" = "neck", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "lrin", "mod2" = "4", "item3" = "rin", "loc3" = "lrin", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "rrin", "mod2" = "4", "item3" = "rin", "loc3" = "rrin", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "4", "item2" = "uit", "loc2" = "rarm", "mod2" = "4", "item3" = "uit", "loc3" = "rarm", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "4", "item2" = "7ja", "loc2" = "larm", "mod2" = "4", "item3" = "7ja", "loc3" = "larm", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "4", "item2" = "uhm", "loc2" = "head", "mod2" = "4", "item3" = "uhm", "loc3" = "head", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "glov" }
+cells = { "item1" = "xmg", "mod1" = "4", "item2" = "xmg", "loc2" = "glov", "mod2" = "4", "item3" = "xmg", "loc3" = "glov", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "feet" }
+cells = { "item1" = "xmb", "mod1" = "4", "item2" = "xmb", "loc2" = "feet", "mod2" = "4", "item3" = "xmb", "loc3" = "feet", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "tors" }
+cells = { "item1" = "ung", "mod1" = "4", "item2" = "ung", "loc2" = "tors", "mod2" = "4", "item3" = "ung", "loc3" = "tors", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon4-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon4", "loc1" = "belt" }
+cells = { "item1" = "zmb", "mod1" = "4", "item2" = "zmb", "loc2" = "belt", "mod2" = "4", "item3" = "zmb", "loc3" = "belt", "mod3" = "4", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "6", "item2" = "7ja", "loc2" = "larm", "mod2" = "6", "item3" = "7ja", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "glov" }
+cells = { "item1" = "xmg", "mod1" = "6", "item2" = "xmg", "loc2" = "glov", "mod2" = "6", "item3" = "xmg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "feet" }
+cells = { "item1" = "xmb", "mod1" = "6", "item2" = "xmb", "loc2" = "feet", "mod2" = "6", "item3" = "xmb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "tors" }
+cells = { "item1" = "upl", "mod1" = "6", "item2" = "upl", "loc2" = "tors", "mod2" = "6", "item3" = "upl", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon5-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon5", "loc1" = "belt" }
+cells = { "item1" = "zmb", "mod1" = "6", "item2" = "zmb", "loc2" = "belt", "mod2" = "6", "item3" = "zmb", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "6", "item2" = "7ja", "loc2" = "larm", "mod2" = "6", "item3" = "7ja", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "glov" }
+cells = { "item1" = "xmg", "mod1" = "6", "item2" = "xmg", "loc2" = "glov", "mod2" = "6", "item3" = "xmg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "feet" }
+cells = { "item1" = "xmb", "mod1" = "6", "item2" = "xmb", "loc2" = "feet", "mod2" = "6", "item3" = "xmb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "tors" }
+cells = { "item1" = "upl", "mod1" = "6", "item2" = "upl", "loc2" = "tors", "mod2" = "6", "item3" = "upl", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon6-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon6", "loc1" = "belt" }
+cells = { "item1" = "zmb", "mod1" = "6", "item2" = "zmb", "loc2" = "belt", "mod2" = "6", "item3" = "zmb", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "6", "item2" = "7ja", "loc2" = "larm", "mod2" = "6", "item3" = "7ja", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "glov" }
+cells = { "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "feet" }
+cells = { "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "tors" }
+cells = { "item1" = "uar", "mod1" = "6", "item2" = "uar", "loc2" = "tors", "mod2" = "6", "item3" = "uar", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon7-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon7", "loc1" = "belt" }
+cells = { "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "6", "item2" = "7ja", "loc2" = "larm", "mod2" = "6", "item3" = "7ja", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "glov" }
+cells = { "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "feet" }
+cells = { "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "tors" }
+cells = { "item1" = "uar", "mod1" = "6", "item2" = "uar", "loc2" = "tors", "mod2" = "6", "item3" = "uar", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon8-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon8", "loc1" = "belt" }
+cells = { "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "7", "item2" = "7ja", "loc2" = "larm", "mod2" = "7", "item3" = "7ja", "loc3" = "larm", "mod3" = "7", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "glov" }
+cells = { "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "feet" }
+cells = { "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "tors" }
+cells = { "item1" = "uar", "mod1" = "7", "item2" = "uar", "loc2" = "tors", "mod2" = "7", "item3" = "uar", "loc3" = "tors", "mod3" = "7", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon9-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon9", "loc1" = "belt" }
+cells = { "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "neck" }
+cells = { "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "lrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "rrin" }
+cells = { "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "rarm" }
+cells = { "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "larm" }
+cells = { "item1" = "7ja", "mod1" = "7", "item2" = "7ja", "loc2" = "larm", "mod2" = "7", "item3" = "7ja", "loc3" = "larm", "mod3" = "7", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "head" }
+cells = { "item1" = "uhm", "mod1" = "6", "item2" = "uhm", "loc2" = "head", "mod2" = "6", "item3" = "uhm", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "glov" }
+cells = { "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "feet" }
+cells = { "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "tors" }
+cells = { "item1" = "uar", "mod1" = "7", "item2" = "uar", "loc2" = "tors", "mod2" = "7", "item3" = "uar", "loc3" = "tors", "mod3" = "7", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-monequip-amamon10-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "amamon10", "loc1" = "belt" }
+cells = { "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Amazon Soul's gear in this slot (My Reimagined monequip)."
+verify = "The summoned Soul shows her javelin, armor and helm."
+
+[[change]]
+id = "amazon-soul-pettype"
+kind = "row"
+file = "files/data/global/excel/pettype.txt"
+key = { "pet type" = "amasum" }
+cells = { "warp" = "1", "partysend" = "1", "unsummon" = "1", "automap" = "1", "name" = "Amazon", "drawhp" = "1", "icontype" = "2", "baseicon" = "valkarieicon" }
+why = "One pet type for all ten Amazon Soul tiers, so one Amazon Soul is active at a time (Vincent, 2026-12-14: one Soul per class); the Valkyrie icon and the class name."
+verify = "Summon the Soul twice: the second replaces the first; a Valkyrie still coexists."
+
+[[change]]
+id = "amazon-soul-cube-tier-1"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Unlock the Amazon Soul (Tier 1)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "boh", "input 2" = "ft1", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "701", "mod 1 min" = "1", "mod 1 max" = "1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-2"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 2" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "3", "input 1" = "boh", "input 2" = "ft1,qty=2", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "702", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "701", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-3"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 3" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "4", "input 1" = "boh", "input 2" = "ft1,qty=3", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "703", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "702", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-4"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 4" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "5", "input 1" = "boh", "input 2" = "ft1,qty=4", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "704", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "703", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-5"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 5" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "6", "input 1" = "boh", "input 2" = "ft1,qty=5", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "705", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "704", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-6"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 6" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "7", "input 1" = "boh", "input 2" = "ft1,qty=6", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "706", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "705", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-7"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 7" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "8", "input 1" = "boh", "input 2" = "ft1,qty=7", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "707", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "706", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-8"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 8" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "9", "input 1" = "boh", "input 2" = "ft1,qty=8", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "708", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "707", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-9"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 9" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "10", "input 1" = "boh", "input 2" = "ft1,qty=9", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "709", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "708", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-cube-tier-10"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Amazon Soul to Tier 10" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "11", "input 1" = "boh", "input 2" = "ft1,qty=10", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "710", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "709", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Amazon Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n, adding the new tier and taking the old (core-events lets a row whose first mod grants a Soul tier run only on a Beacon at Tier n-1)."
+verify = "Cube the Beacon with the tokens: the Beacon shows the new tier only; a wrong count does nothing."
+
+[[change]]
+id = "amazon-soul-monsters-json"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ["\"amamon1\": \"invisopet\"", "\"amamon10\": \"invisopet\""]
+why = "HD model for the ten Amazon Soul monsters: invisopet, as My Reimagined; the dopplezon state draws her as an Amazon."
+verify = "The summoned Soul is visible in HD as an Amazon."
+
+[[change]]
+id = "amazon-soul-cube-ops-cpp"
+kind = "file"
+file = "plugin/core-events/cube_ops.cpp"
+contains = ["SoulGrant", "SoulAllows", "Soul gate runs %u"]
+why = "The Soul tier gate in the cube search hook (Vincent, 2026-12-14: native, reads the Beacon's item_nonclassskill layers)."
+verify = "core-events status counters: 'Soul gate runs' rises on a valid unlock or upgrade, 'refusals' on a second unlock, a wrong tier or past Tier 10."
+
+[[change]]
+id = "amazon-soul-cube-ops-h"
+kind = "file"
+file = "plugin/core-events/cube_ops.h"
+contains = ["namespace pd2rx::soul", "Lines[] = {701}", "BeaconTier"]
+why = "The Soul tier rule with no engine types, shared by cube_ops.cpp and its host check (#917); in cube_ops.h because PD2R's lane-separation test allows cube_ops.cpp no other new header."
+verify = "plugin/tests/soul_gate_check.cpp passes."
+
+[[change]]
+id = "amazon-soul-soul-gate-check-cpp"
+kind = "file"
+file = "plugin/tests/soul_gate_check.cpp"
+contains = ["a second unlock is refused", "past tier 10 is refused"]
+why = "Host check of the Soul tier rule (#917)."
+verify = "cmake --build plugin/build --config Release --target soul_gate_check exits 0."
+
+# Vincent's second exception to the no-PD2R-file-edits rule, for all seven Souls (BRODIABLO/Diablo#917, 2026-12-17).
+[[change]]
+id = "souls-aitype-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["| pd2rX Souls: Amazon skills the Soul casts carry an `aitype` | approximated |"]
+why = "PD2R's table-diff gate needs zero open deviations; the Soul's five approved aitype cells on PD2R's Amazon skill rows are a listed deviation (Vincent, #917)."
+verify = "python -m unittest tools.tests.test_upstream_reference passes; python tools/pd2_diff.py --scope alpha shows skills 0 open."
+
+[[change]]
+id = "souls-aitype-gate-patterns"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype`"]
+why = "Gate patterns that cover the Soul's five aitype cells under the deviation row above (#917)."
+verify = "python tools/pd2_diff.py --scope alpha shows skills 0 open."
+
+[[change]]
+id = "souls-param-bits-skip-pinned"
+kind = "file"
+file = "tools/tests/test_item_skill_param_bits.py"
+contains = ["if sid in PINNED:", "pd2rx/identities.toml"]
+why = "Soul tier skills (701+) are pinned past 9 param bits; an extended save stores their 32-bit layer (#909), so the test skips skills pinned in identities.toml (Vincent, #917)."
+verify = "python -m unittest tools.tests.test_item_skill_param_bits passes; a Soul survives save/reload in the live check."
