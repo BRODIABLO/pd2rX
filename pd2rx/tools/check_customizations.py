@@ -33,7 +33,11 @@ REGISTER = REPO / "pd2rx" / "customizations.toml"
 EXCEL = "files/data/global/excel"
 STRINGS = "files/data/local/lng/strings"
 OWN = "pd2rx/"
-HOW = "add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (see pd2rx/README.md)"
+# Pristine copies of vanilla D2R strings files that PD2R does not ship. When pd2rX ships one (to restyle a vanilla
+# string), its copy here is the baseline instead of PD2R's: its ids are vanilla's, already loaded by every game, so they
+# are not new ids (BRODIABLO/Diablo#839 exception, approved by Vincent 2026-12-18). Changes to it still need entries.
+VANILLA_STRINGS = "pd2rx/vanilla/strings"
+HOW ="add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (see pd2rx/README.md)"
 
 # Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). pd2rX adds no rows here (#839).
 NUMBERED_TABLES = (
@@ -86,6 +90,23 @@ def string_ids(repo: Path, ref: str | None) -> set[int]:
         for entry in json.loads(raw.decode("utf-8-sig")):
             if isinstance(entry, dict) and isinstance(entry.get("id"), int):
                 ids.add(entry["id"])
+    return ids
+
+
+def vanilla_strings(repo: Path, ref: str, name: str) -> bytes | None:
+    """The vanilla copy of strings file `name` when PD2R at `ref` ships no file of that name, else None."""
+    copy = repo / VANILLA_STRINGS / name
+    if not copy.is_file() or git_show(repo, ref, f"{STRINGS}/{name}") is not None:
+        return None
+    return copy.read_bytes()
+
+
+def vanilla_string_ids(repo: Path, ref: str) -> set[int]:
+    """Ids of the vanilla copies whose file pd2rX ships and PD2R at `ref` does not."""
+    ids: set[int] = set()
+    for copy in sorted((repo / VANILLA_STRINGS).glob("*.json")):
+        if (repo / STRINGS / copy.name).is_file() and (raw := vanilla_strings(repo, ref, copy.name)) is not None:
+            ids.update(e["id"] for e in parse_strings(raw) if isinstance(e.get("id"), int))
     return ids
 
 
@@ -157,7 +178,7 @@ def check_no_new_ids(repo: Path, upstream: str, report: Report, manifest: identi
             report.fails.append(f"{path}: {n_ours} rows, PD2R {upstream} has {n_theirs}; pd2rX adds or removes no numbered rows (#839)")
     check_custom_strings(repo, upstream, report, manifest)
     pinned = {e["id"] for e in manifest.of("strings")}
-    added = string_ids(repo, None) - string_ids(repo, upstream) - pinned
+    added = string_ids(repo, None) - string_ids(repo, upstream) - pinned - vanilla_string_ids(repo, upstream)
     if added:
         report.fails.append(f"strings: {len(added)} string ids not in PD2R {upstream}, e.g. {sorted(added)[:5]}; pd2rX adds no string ids (#839)")
 
@@ -355,6 +376,8 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
             check_table(path, theirs, ours, [e for e in file_entries if e["kind"] == "row"], report)
         elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
             pinned = frozenset(e["id"] for e in manifest.tail(Path(path).name))
+            if theirs is None:  # a vanilla file PD2R does not ship: its pristine copy is the baseline
+                theirs = vanilla_strings(repo, base, Path(path).name)
             check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report, pinned)
         elif ours is None and any(e["kind"] == "file" and e.get("deleted") for e in file_entries):
             continue  # an explicit register entry marks this deletion as deliberate
