@@ -15,7 +15,8 @@ BLENDS = {
     ("Run", "TownNeutral"): (0.2, 0.23),
     ("Run", "Stop_Run"): (0.05, 0.15),
     ("Run", "Stop_Run_Town"): (0.05, 0.15),
-    ("Stop_Run", "Neutral"): (0.05, 0.15),
+    ("Stop_Run", "Neutral"): (0.05, 0.25),
+    ("Neutral", "Start_Run"): (0.05, 0.15),
     ("Stop_Run_Town", "TownNeutral"): (0.01, 0.1),
     ("Stop_Run_Town", "Run"): (0.01, 0.2),
     ("Run", "Walk"): (0.2, 0.23),
@@ -60,14 +61,14 @@ class AmazonTransitions(unittest.TestCase):
             raw = raw[:at] + raw[at:].replace(bound.encode(), stock.encode(), 1)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), STOCK)
 
-    def test_bow_binding_and_corrected_bank(self):
+    def test_bow_binding_and_stock_stance_bank(self):
         graph = json.loads((ASSETS / "amazon_state_machine.json").read_bytes())
         states = {s["_name"]: s for s in graph["states"]}
         for name in ("Attack1", "Attack2", "Strafe_FirstAttack", "Strafe_FollowUpAttack"):
             self.assertEqual(states[name]["animationBindings"]["bow"], ["bow_attack1"])
-        # The native readback and Blender measurements apply to this exact bank.
+        # MR runs, starts and stops; 1ht/2ht/bow_neutral and bow_attack1 point at stock D2R curves.
         digest = hashlib.sha256((ASSETS / "animation/combined.animations").read_bytes()).hexdigest()
-        self.assertEqual(digest, "2afa83b1c1e0c8ab45c1e590085d5e0771604bbcee4ff80412f0fec295aee1b1")
+        self.assertEqual(digest, "512ac62f0a6bd7ba5f740b0dc2469f626a30d21e795bd318ec58f62eb5cce1ca")
 
 
 if __name__ == "__main__":

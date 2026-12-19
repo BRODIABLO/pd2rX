@@ -10,9 +10,9 @@
 id = "mr-amazon-motion"
 kind = "file"
 file = "files/data/hd/character/player/amazon/animation/combined.animations"
-contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run', 'bow_attack1', '1ht_neutral']
-why = "Keep the MR stride and carry. Match the run starts, bow draw and recovery to the ready poses and align javelin foot targets."
-verify = "Run with a bow and javelin, stop and check the ready stance. Switch to walking in town."
+contains = ['hth_run', '1hs_run', '1ht_run', '2hs_run', '2ht_run', 'bow_run', 'stf_run', 'xbw_run']
+why = "Keep the MR stride, carry, run starts and stops. The javelin, spear and bow ready stances and the bow shot point back at the stock D2R curves."
+verify = "Run with a bow, javelin and spear, stop and check the stock ready stance. Shoot standing and moving. Switch to walking in town."
 
 [[change]]
 id = "mr-amazon-head-lod0"
@@ -317,14 +317,16 @@ why = "Ease the Paladin into the MR stride and back to idle in town and in the f
 verify = "Check short taps, long runs and stops on either foot in town and outside. Compare boot contact and shield movement."
 
 
-# The graph shares Attack1 across equipment. Only the bow shot clip changes.
+# The graph shares Attack1 across equipment. The MR starts and stops leave the stock
+# javelin, spear and bow stances by up to 54 degrees, so Neutral -> Start_Run and
+# Stop_Run -> Neutral fade longer.
 [[change]]
 id = "mr-amazon-transitions"
 kind = "file"
 file = "files/data/hd/character/player/amazon/amazon_state_machine.json"
-contains = ['"crossfadeSeconds":0.15,"to":37', '"crossfadeSeconds":0.15,"to":38', '"crossfadeSeconds":0.067,"to":7', '"crossfadeSeconds":0.26,"to":36']
+contains = ['"crossfadeSeconds":0.15,"to":37', '"crossfadeSeconds":0.15,"to":38', '"crossfadeSeconds":0.067,"to":7', '"crossfadeSeconds":0.26,"to":36', '"crossfadeSeconds":0.15,"to":36', '"crossfadeSeconds":0.25,"to":1']
 why = "Ease the Amazon into and out of the custom stride and smooth moving attacks without changing skill modes or timelines."
-verify = "Run test_amazon_transitions.py. Check town and field stops, javelin stance, running shots, Strafe and melee at high attack speed."
+verify = "Run test_amazon_transitions.py. Check town and field starts and stops with a javelin, spear and bow, running shots, Strafe and melee at high attack speed."
 
 [[change]]
 id = "mr-player-sequence-coverage"
