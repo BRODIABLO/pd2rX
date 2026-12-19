@@ -128,7 +128,7 @@
       "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
       "sha256": "a6134d8477f75be797ab2a661ffd366a4e37c8d4b281994f06bceba5d95cd1ea",
       "files": {
-        "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/d2rl-ruffneckk-mapsense.dll"
+        "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
     },
     {
