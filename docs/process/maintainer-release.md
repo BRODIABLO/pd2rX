@@ -113,7 +113,7 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    `PD2RX_RELEASE_TOKEN` there. Only the `publish` job runs in this environment and reads the token.
 3. **Launcher signing secrets.** On `BRODIABLO/resurrected-launcher`, create the `launcher-release` environment
    first (Settings > Environments), then add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
-   there, not as repository secrets (that repository's `docs/release/launcher-signing.md` has the details). Installer
+   there, not as repository secrets (see launcher-signing.md in that repository's release docs). Installer
    and updater signatures must keep using the same key. Without the secrets the launcher workflow skips the build and
    still reports success.
 4. **Repository variables** of this repository (Settings > Secrets and variables > Actions > Variables):
@@ -164,7 +164,7 @@ player can only install what the feed recommends. The owner performs each step.
 
 1. **Owner setup** above.
 2. **Launcher release** on `BRODIABLO/resurrected-launcher`: push the tag `launcher-v<version>` where `<version>` is
-   the version in the launcher's `src-tauri/tauri.conf.json`, after adding `docs/release/notes/<version>.md` (the workflow
+   the version in the launcher's `src-tauri/tauri.conf.json`, after adding the release notes file `<version>.md` under that repository's release notes folder (the workflow
    requires it). The workflow builds the signed installer, its `.sig` and `latest.json` and creates a **draft** release;
    it never publishes it. The owner opens the draft and clicks Publish, which makes it Latest (pending). It must be at least
    `catalog.min_launcher_version` of `release.toml`; the release workflow's precheck refuses otherwise.
@@ -225,7 +225,7 @@ manual dispatch ([Automatic publication](#automatic-publication) is PD2R's mecha
 ### Launcher self-update release
 
 A new launcher is a release of `BRODIABLO/resurrected-launcher`, not of this repository: raise `version` in the
-launcher's `src-tauri/tauri.conf.json`, add `docs/release/notes/<version>.md`, merge, and push the tag
+launcher's `src-tauri/tauri.conf.json`, add the release notes file `<version>.md` under its release notes folder, merge, and push the tag
 `launcher-v<version>`. Its workflow builds the signed installer, `.sig` and `latest.json` into a draft release; the
 owner publishes the draft, which makes it Latest, and installed launchers update themselves from
 `releases/latest/download/latest.json` (pending). Content releases never touch the launcher's Latest because the
