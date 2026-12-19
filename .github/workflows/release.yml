@@ -59,6 +59,20 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Release setup
+        # the owner's setup, checked before any long step (BRODIABLO/Diablo#1302): each message names the variable to set
+        # (Settings > Secrets and variables > Actions > Variables). A missing catalog release stops the gate below with the
+        # command that creates it; the release token is checked first thing in publish, the only job that can read it.
+        env:
+          GAME: ${{ vars.D2R_GAME }}
+          GAME_EXTRA_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
+          VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
+          TOOLKIT: ${{ vars.D2R_TOOLKIT }}
+        run: |
+          if (-not $env:GAME -or -not (Test-Path (Join-Path $env:GAME "D2RLoader.exe"))) { throw "set the repository variable D2R_GAME (it feeds MODKIT_GAME) to the folder of the 3.4 D2R install that holds D2RLoader.exe (Settings > Secrets and variables > Actions > Variables)" }
+          if (-not $env:GAME_EXTRA_EXE -or -not (Test-Path $env:GAME_EXTRA_EXE)) { throw "set the repository variable D2R_GAME_EXTRA_EXE to another build's D2R.exe (#1796; Settings > Secrets and variables > Actions > Variables)" }
+          if (-not $env:VALIDATE_RELEASE -or -not (Test-Path $env:VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE to validate-release.exe built from launcher tag launcher-v0.2.1 or later (docs/process/maintainer-release.md, Release; Settings > Secrets and variables > Actions > Variables)" }
+          if (-not $env:TOOLKIT -or -not (Test-Path $env:TOOLKIT)) { throw "set the repository variable D2R_TOOLKIT to the runner's d2rAI-toolkit checkout (Settings > Secrets and variables > Actions > Variables)" }
       - name: Version
         id: version
         run: |
@@ -141,17 +155,36 @@ jobs:
     environment: release
     runs-on: [self-hosted, windows, pd2rx]
     permissions:
-      contents: write
+      contents: read   # github.token only checks out and reads the artifact; every write goes through the release token
     env:
-      # This repo's own token (contents: write above) writes BRODIABLO/pd2rX only. The feed merge into the catalog release of
-      # BRODIABLO/resurrected-launcher needs the release token of BRODIABLO/Diablo#1302; no token here reaches PD2R's repositories.
-      GH_TOKEN: ${{ github.token }}
+      # The release token (BRODIABLO/Diablo#1293, #1302): a fine-grained token with Contents read and write on BRODIABLO/pd2rX
+      # and BRODIABLO/resurrected-launcher, stored in the release environment. This job alone reads it; it creates the release here
+      # and merges the feed into the catalog release there, which github.token cannot do. It reaches no PD2R repository.
+      GH_TOKEN: ${{ secrets.PD2RX_RELEASE_TOKEN }}
       VERSION: ${{ needs.build.outputs.version }}
       PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Release token
+        # first thing, before anything is downloaded or published: a missing or wrong token names its fix
+        id: token
+        run: |
+          if (-not $env:GH_TOKEN) { throw "the PD2RX_RELEASE_TOKEN secret is not set in the release environment of this repository (Settings > Environments > release): a fine-grained token with Contents read and write on BRODIABLO/pd2rX and BRODIABLO/resurrected-launcher (BRODIABLO/Diablo#1293)" }
+          $feedRepo = py -3 -c "import tomllib; print(tomllib.load(open('release.toml','rb'))['catalog']['feed_repo'])"
+          if ($LASTEXITCODE -or -not $feedRepo) { throw "release.toml has no catalog.feed_repo: set it (BRODIABLO/resurrected-launcher)" }
+          if ($feedRepo -ne 'BRODIABLO/resurrected-launcher') { throw "catalog.feed_repo is $feedRepo: the release token covers BRODIABLO/resurrected-launcher only (BRODIABLO/Diablo#1293)" }
+          "feed_repo=$feedRepo" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          foreach ($repo in @($env:GITHUB_REPOSITORY, $feedRepo)) {
+            # Windows PowerShell 5.1 ends the step on a native command's stderr under 'Stop'
+            $ErrorActionPreference = 'Continue'
+            $out = gh api "repos/$repo" --jq '.permissions.push' 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            $ErrorActionPreference = 'Stop'
+            if ($code) { throw "PD2RX_RELEASE_TOKEN cannot read ${repo}: add $repo to the token's repositories with Contents read and write, or replace the secret ($($out.Trim()))" }
+            if ($out.Trim() -eq 'false') { throw "PD2RX_RELEASE_TOKEN has no write access to ${repo}: give it Contents read and write on $repo" }
+          }
       - uses: actions/download-artifact@v4
         with:
           name: release
@@ -160,6 +193,18 @@ jobs:
         uses: ./.github/actions/pin-toolkit
         with:
           main: ${{ vars.D2R_TOOLKIT }}
+      - name: Previous catalog feed
+        # the rollback copy: the feed as it stands before this release touches it (none while the catalog is empty)
+        env:
+          FEED_REPO: ${{ steps.token.outputs.feed_repo }}
+        run: |
+          New-Item -ItemType Directory -Force feed-keep | Out-Null
+          $ErrorActionPreference = 'Continue'
+          $out = gh release download catalog -R $env:FEED_REPO -p feed.json -D feed-keep\previous --clobber 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $ErrorActionPreference = 'Stop'
+          if ($code -and $out -notmatch 'no assets match') { throw "could not read the catalog feed of $env:FEED_REPO ($out): create the catalog release or fix the token, then rerun" }
+          if (Test-Path feed-keep\previous\feed.json) { Move-Item feed-keep\previous\feed.json feed-keep\previous-feed.json } else { "no feed.json on the catalog release yet" | Set-Content feed-keep\previous-feed.none }
       - name: GitHub release
         env:
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
@@ -185,3 +230,25 @@ jobs:
           if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
           py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
           if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run before public leaves a draft: rerun failed jobs)" }
+      - name: Published catalog feed
+        # the feed as published, kept beside the previous one; runs even when the release step failed, to record how far it got
+        if: ${{ always() && steps.token.outputs.feed_repo != '' }}
+        env:
+          FEED_REPO: ${{ steps.token.outputs.feed_repo }}
+        run: |
+          New-Item -ItemType Directory -Force feed-keep | Out-Null
+          $ErrorActionPreference = 'Continue'
+          gh release download catalog -R $env:FEED_REPO -p feed.json -D feed-keep\published --clobber 2>&1 | Out-Host
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path feed-keep\published\feed.json) { Move-Item feed-keep\published\feed.json feed-keep\published-feed.json }
+      - name: Keep the catalog feed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-feed
+          path: |
+            feed-keep/previous-feed.json
+            feed-keep/previous-feed.none
+            feed-keep/published-feed.json
+          if-no-files-found: ignore
+          retention-days: 90
