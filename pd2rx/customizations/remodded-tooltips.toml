@@ -1,41 +1,22 @@
 # Item tooltip styling ported from ReMoDDeD RMD-MP 0.9.9.9GG (installed donor, C:\Games\D2RLAN\D2R\Mods\RMD-MP).
-# English text only; existing string ids, no new ones (BRODIABLO/Diablo#839).
+# English text, plus every language of the generated MapTierm* strings (English in every language already). Existing ids only (BRODIABLO/Diablo#839).
 
 [[change]]
-id = "remodded-tooltip-gemxp1"
-kind = "string"
-file = "files/data/local/lng/strings/item-gems.json"
-key = { id = 11073 }
-cells = { enUS = "ÿc2Helms:ÿc0" }
-why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
-verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+id = "remodded-tooltip-merge-strings"
+kind = "file"
+file = "merge/strings.json"
+contains = ['"MapTierm01": "ÿc4Tier: ÿc31ÿc0']
+why = "tools/map_immunities.py output: the MapTierm* texts follow MapTier1..3, which carry the Remodded tier colors."
+verify = "py -3 tools/map_immunities.py --check exits 0."
 
 [[change]]
-id = "remodded-tooltip-gemxp2"
-kind = "string"
-file = "files/data/local/lng/strings/item-gems.json"
-key = { id = 11074 }
-cells = { enUS = "ÿc2Shields:ÿc0" }
-why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
-verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+id = "remodded-tooltip-legacy-map-tiers"
+kind = "file"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+contains = ['"enUS": "ÿc4Tier: ÿc3']
+why = "tools/map_immunities.py output: the legacy MapTierm* texts follow MapTier1..3 (strings/), which carry the Remodded tier colors."
+verify = "py -3 tools/map_immunities.py --check exits 0."
 
-[[change]]
-id = "remodded-tooltip-gemxp3"
-kind = "string"
-file = "files/data/local/lng/strings/item-gems.json"
-key = { id = 11075 }
-cells = { enUS = "ÿc2Weapons:ÿc0" }
-why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
-verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
-
-[[change]]
-id = "remodded-tooltip-gemxp4"
-kind = "string"
-file = "files/data/local/lng/strings/item-gems.json"
-key = { id = 11076 }
-cells = { enUS = "ÿc2Armor:ÿc0" }
-why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
-verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
 [[change]]
 id = "remodded-tooltip-modstr2g"
 kind = "string"
@@ -564,7 +545,7 @@ kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51427 }
 cells = { enUS = "ÿc4Tier: ÿc3%d" }
-why = "Remodded counter style: gold label, blue number."
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -573,7 +554,7 @@ kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51542 }
 cells = { enUS = "ÿc4Tier: ÿc31ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -582,7 +563,7 @@ kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51543 }
 cells = { enUS = "ÿc4Tier: ÿc32ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -591,7 +572,7 @@ kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51544 }
 cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -600,7 +581,7 @@ kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51612 }
 cells = { enUS = "ÿc4Area Level: ÿc3%d" }
-why = "Remodded counter style: gold label, blue number."
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -608,8 +589,8 @@ id = "remodded-tooltip-maptierm02"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51564 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -617,8 +598,8 @@ id = "remodded-tooltip-maptierm03"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51565 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -626,8 +607,8 @@ id = "remodded-tooltip-maptierm04"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51566 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -635,8 +616,8 @@ id = "remodded-tooltip-maptierm06"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51567 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -644,8 +625,8 @@ id = "remodded-tooltip-maptierm07"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51568 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -653,8 +634,8 @@ id = "remodded-tooltip-maptierm08"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51596 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc9L120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -662,8 +643,8 @@ id = "remodded-tooltip-maptierm09"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51569 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L120ÿc0, ÿc2P120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -671,8 +652,8 @@ id = "remodded-tooltip-maptierm10"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51570 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -680,8 +661,8 @@ id = "remodded-tooltip-maptierm11"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51571 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -689,8 +670,8 @@ id = "remodded-tooltip-maptierm13"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51572 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -698,8 +679,8 @@ id = "remodded-tooltip-maptierm14"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51581 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc2P120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -707,8 +688,8 @@ id = "remodded-tooltip-maptierm15"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51573 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -716,8 +697,8 @@ id = "remodded-tooltip-maptierm16"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51574 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc1F120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -725,8 +706,8 @@ id = "remodded-tooltip-maptierm18"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51575 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -734,8 +715,8 @@ id = "remodded-tooltip-maptierm19"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51576 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -743,8 +724,8 @@ id = "remodded-tooltip-maptierm20"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51577 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -752,8 +733,8 @@ id = "remodded-tooltip-maptierm21"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51578 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc2P120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -761,8 +742,8 @@ id = "remodded-tooltip-maptierm22"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51579 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc3C120ÿc0, ÿc1F120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -770,8 +751,8 @@ id = "remodded-tooltip-maptierm25"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51580 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc3C120ÿc0, ÿc9L120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -779,8 +760,8 @@ id = "remodded-tooltip-maptierm01"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51689 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc9L120ÿc0, ÿc;M105ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -788,8 +769,8 @@ id = "remodded-tooltip-maptierm05"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51690 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -797,8 +778,8 @@ id = "remodded-tooltip-maptierm12"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51691 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -806,8 +787,8 @@ id = "remodded-tooltip-maptierm17"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51692 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", esES = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0\nImmunities: ÿc1F120ÿc0, ÿc2P120ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -815,8 +796,8 @@ id = "remodded-tooltip-maptierm23"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51693 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc2P120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -824,8 +805,8 @@ id = "remodded-tooltip-maptierm24"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51694 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", esES = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0\nImmunities: ÿc3C120ÿc0, ÿc;M105ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -833,8 +814,8 @@ id = "remodded-tooltip-maptierm26"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51695 }
-cells = { enUS = "ÿc4Tier: ÿc31ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc31ÿc0", zhTW = "ÿc4Tier: ÿc31ÿc0", deDE = "ÿc4Tier: ÿc31ÿc0", esES = "ÿc4Tier: ÿc31ÿc0", frFR = "ÿc4Tier: ÿc31ÿc0", itIT = "ÿc4Tier: ÿc31ÿc0", koKR = "ÿc4Tier: ÿc31ÿc0", plPL = "ÿc4Tier: ÿc31ÿc0", esMX = "ÿc4Tier: ÿc31ÿc0", jaJP = "ÿc4Tier: ÿc31ÿc0", ptBR = "ÿc4Tier: ÿc31ÿc0", ruRU = "ÿc4Tier: ÿc31ÿc0", zhCN = "ÿc4Tier: ÿc31ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -842,8 +823,8 @@ id = "remodded-tooltip-maptierm27"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51696 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc1F120ÿc0, ÿc9L120ÿc0, ÿc7Ph115ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -851,8 +832,8 @@ id = "remodded-tooltip-maptierm28"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51697 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0", esES = "ÿc4Tier: ÿc32ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -860,8 +841,8 @@ id = "remodded-tooltip-maptierm29"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51698 }
-cells = { enUS = "ÿc4Tier: ÿc32ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc32ÿc0", zhTW = "ÿc4Tier: ÿc32ÿc0", deDE = "ÿc4Tier: ÿc32ÿc0", esES = "ÿc4Tier: ÿc32ÿc0", frFR = "ÿc4Tier: ÿc32ÿc0", itIT = "ÿc4Tier: ÿc32ÿc0", koKR = "ÿc4Tier: ÿc32ÿc0", plPL = "ÿc4Tier: ÿc32ÿc0", esMX = "ÿc4Tier: ÿc32ÿc0", jaJP = "ÿc4Tier: ÿc32ÿc0", ptBR = "ÿc4Tier: ÿc32ÿc0", ruRU = "ÿc4Tier: ÿc32ÿc0", zhCN = "ÿc4Tier: ÿc32ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -869,8 +850,8 @@ id = "remodded-tooltip-maptierm33"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51702 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -878,8 +859,8 @@ id = "remodded-tooltip-maptierm34"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51703 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -887,8 +868,8 @@ id = "remodded-tooltip-maptierm35"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51704 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -896,8 +877,8 @@ id = "remodded-tooltip-maptierm36"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51705 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -905,8 +886,8 @@ id = "remodded-tooltip-maptierm37"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51706 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -914,8 +895,8 @@ id = "remodded-tooltip-maptierm38"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51707 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", esES = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0\nImmunities: ÿc9L100ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -923,8 +904,8 @@ id = "remodded-tooltip-maptierm39"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51708 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
 
 [[change]]
@@ -932,6 +913,42 @@ id = "remodded-tooltip-maptierm40"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51709 }
-cells = { enUS = "ÿc4Tier: ÿc33ÿc0" }
-why = "Remodded counter style: gold label, blue number."
+cells = { enUS = "ÿc4Tier: ÿc33ÿc0", zhTW = "ÿc4Tier: ÿc33ÿc0", deDE = "ÿc4Tier: ÿc33ÿc0", esES = "ÿc4Tier: ÿc33ÿc0", frFR = "ÿc4Tier: ÿc33ÿc0", itIT = "ÿc4Tier: ÿc33ÿc0", koKR = "ÿc4Tier: ÿc33ÿc0", plPL = "ÿc4Tier: ÿc33ÿc0", esMX = "ÿc4Tier: ÿc33ÿc0", jaJP = "ÿc4Tier: ÿc33ÿc0", ptBR = "ÿc4Tier: ÿc33ÿc0", ruRU = "ÿc4Tier: ÿc33ÿc0", zhCN = "ÿc4Tier: ÿc33ÿc0" }
+why = "Remodded counter style: gold label, blue number. MapTierm* are tools/map_immunities.py output, built from MapTier1..3."
 verify = "A map tooltip shows 'Tier:' in gold with a blue number; the Immunities line keeps its colors."
+
+[[change]]
+id = "remodded-tooltip-gemxp1"
+kind = "string"
+file = "files/data/local/lng/strings/item-gems.json"
+key = { id = 11073 }
+cells = { enUS = "ÿc2Helms:ÿc0" }
+why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
+verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+
+[[change]]
+id = "remodded-tooltip-gemxp2"
+kind = "string"
+file = "files/data/local/lng/strings/item-gems.json"
+key = { id = 11074 }
+cells = { enUS = "ÿc2Shields:ÿc0" }
+why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
+verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+
+[[change]]
+id = "remodded-tooltip-gemxp3"
+kind = "string"
+file = "files/data/local/lng/strings/item-gems.json"
+key = { id = 11075 }
+cells = { enUS = "ÿc2Weapons:ÿc0" }
+why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
+verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+
+[[change]]
+id = "remodded-tooltip-gemxp4"
+kind = "string"
+file = "files/data/local/lng/strings/item-gems.json"
+key = { id = 11076 }
+cells = { enUS = "ÿc2Armor:ÿc0" }
+why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
+verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
