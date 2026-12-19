@@ -8,6 +8,11 @@
 // D2R's search applies those filters to every row and has no op 30 (unknown ops pass), so this hook runs D2R's
 // search, then walks the op-30 rows up to the row it found (or all of them) through D2R's own input matcher. The first
 // op-30 row whose inputs all match turns the result into "no recipe".
+//
+// pd2rX's Soul gate (BRODIABLO/Diablo#917): a found row whose first output mod grants a Soul tier skill (cube_ops.h) runs
+// only when the Beacon of Hope in the cube holds exactly the tier below; otherwise the result turns into "no recipe" too.
+// The row is told by its mod, not a custom op, so PD2R's table validator sees only D2R ops. The search is the hook point because D2R's own filters have no item-stat test, and it already
+// carries op 30; the gate only reads the Beacon, so a search that no transmute follows changes nothing.
 #include "cube_ops.h"
 
 #include "pd2_engine.h"
@@ -42,6 +47,8 @@ using MatchFn = uint64_t (*)(Game* game, void* inventory, const uint8_t* row, in
 SearchFn g_searchOriginal = nullptr;
 std::atomic<uint32_t> g_searches {0};
 std::atomic<uint32_t> g_blocks {0};
+std::atomic<uint32_t> g_soulRuns {0};
+std::atomic<uint32_t> g_soulRefusals {0};
 
 auto InputsMatch(Game* game, void* inventory, const uint8_t* row) noexcept -> bool {
 	// Own buffers, as the search zeroes its own per row: the row the search found keeps its out untouched
@@ -80,12 +87,59 @@ auto BlockingRow(Game* game, Unit* player, int32_t last) noexcept -> int32_t {
 	return -1;
 }
 
+// The Beacon of Hope in the player's cube, or null
+auto CubeBeacon(Unit* player) noexcept -> Unit* {
+	using namespace d2r::rva;
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	if (inventory == nullptr) {
+		return nullptr;
+	}
+	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
+	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); item != nullptr; item = next(item)) {
+		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item) == CubePageCube &&
+		    d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item) == pd2rx::soul::BeaconCode) {
+			return item;
+		}
+	}
+	return nullptr;
+}
+
+// The tier skill a row's first output mod grants (+1 to it), or 0 when the row is no Soul recipe
+auto SoulGrant(const uint8_t* row) noexcept -> int32_t {
+	using namespace d2r::rva;
+	const int32_t skill = At<int16_t>(row, CubeOutMods + 4);
+	return pd2rx::soul::LineOf(skill) != 0 && At<int16_t>(row, CubeOutMods + 6) == 1 ? skill : 0;
+}
+
+// A Soul recipe runs only on a Beacon at the tier below the one it grants
+auto SoulAllows(Unit* player, int32_t grants) noexcept -> bool {
+	Unit* beacon = CubeBeacon(player);
+	if (beacon == nullptr) {
+		return false;
+	}
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	return pd2rx::soul::Allows(grants, [&](int32_t skill) { return stat(beacon, pd2rx::soul::StatOskill, skill); });
+}
+
 auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out) noexcept -> void {
 	g_searchOriginal(result, game, player, out);
 	if (result == nullptr || game == nullptr || player == nullptr) {
 		return;
 	}
 	++g_searches;
+	if (result->found != 0) {
+		const uint8_t* row =
+			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result->row);
+		const int32_t grants = row != nullptr ? SoulGrant(row) : 0;
+		if (grants != 0) {
+			if (!SoulAllows(player, grants)) {
+				++g_soulRefusals;
+				result->found = 0;
+				return;
+			}
+			++g_soulRuns;
+		}
+	}
 	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::rva::CubeRecipeCount)(d2r::DataFlag(game));
 	const int32_t last = result->found != 0 ? result->row : count - 1;
 	const int32_t block = BlockingRow(game, player, last);
@@ -102,7 +156,7 @@ auto InstallCubeOps(const D2RL::PluginContext* context, char* report, size_t rep
 	using namespace d2r::rva;
 	const bool hook = context->InstallInlineHook(CubeRecipeSearch, CubeRecipeSearchEntry, sizeof(CubeRecipeSearchEntry),
 	                                             RecipeSearch, &g_searchOriginal);
-	std::snprintf(report, reportSize, "op 30 block%s", hook ? "" : " FAILED (bytes differ)");
+	std::snprintf(report, reportSize, "op 30 block, Soul gate%s", hook ? "" : " FAILED (bytes differ)");
 	return hook ? 1 : 0;
 }
 
@@ -111,5 +165,6 @@ auto CubeOpCount() noexcept -> int {
 }
 
 auto CubeOpCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "cube searches %u, op 30 blocks %u", g_searches.load(), g_blocks.load());
+	std::snprintf(out, size, "cube searches %u, op 30 blocks %u, Soul gate runs %u, refusals %u", g_searches.load(),
+	              g_blocks.load(), g_soulRuns.load(), g_soulRefusals.load());
 }
