@@ -1,5 +1,5 @@
-// PD2's potion use in state 54 (`uninterruptable`, #3380): the two decisions potion_state54.cpp makes, kept pure for
-// tests/potion_state54_check.cpp.
+// PD2's potion use in state 54 (`uninterruptable`, #3380): the two decisions potion_state54.cpp makes and its D2RCore
+// gate signature, kept here for tests/potion_state54_check.cpp.
 #pragma once
 
 #include <cstdint>
@@ -16,6 +16,13 @@ constexpr uint64_t CmdUseItem = 0x20, CmdUseBeltItem = 0x26;  // client commands
 constexpr auto GateSkips(uint64_t command) noexcept -> bool {
 	return command == CmdUseItem || command == CmdUseBeltItem;
 }
+
+// D2RCore's host gate: mov edx,36h / call [UnitHasState slot] / nop / test eax,eax / je run / mov <flag>,1 /
+// cmp r13b,26h (the command byte is r13). The return address is the nop, +11. The unit load before it and the flag
+// register are left out: 1.4.0 loads rcx from [rbp+70h] and sets sil, 1.4.1 (Core +0xa55c40) loads it from rbx and
+// sets r14b, and the 1.4.0 signature found nothing on 1.4.1 (BRODIABLO/Diablo#1232). r13 holds the command in both.
+constexpr const char* GatePattern = "ba 36 00 00 00 ff 15 ?? ?? ?? ?? 90 85 c0 74 ?? ?? b6 01 41 80 fd 26";
+constexpr int GateCallAt = 5, GateReturnAt = 11;
 
 // ProjectDiablo.dll 0x102f3e70, PD2's stand-in for the client's "item blocked" test in belt use (1.13c D2Client
 // +0x29a31): blocked while the item is pending (stat list flag 2), or while the player is uninterruptable with no life
