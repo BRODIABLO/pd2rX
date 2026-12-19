@@ -123,14 +123,42 @@
     },
     {
       "name": "MapSense",
-      "url": "https://d2rloader.net/api/v1/hub/releases/a9567760-d3f3-486e-993e-718ba4068b5f/download",
-      "asset": "RuffnecKk-mapsense-v2.3.0.zip",
-      "sha256": "a9945c923312f466f812928cc3958e64f7ce2a7c60b88c8a54b27a3fd3908e2c",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
+      "sha256": "a6134d8477f75be797ab2a661ffd366a4e37c8d4b281994f06bceba5d95cd1ea",
       "files": {
-        "plugins/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/d2rl-ruffneckk-mapsense.dll",
-        "plugins/RuffnecKkMapSenseMapgen.exe": "d2rloader/plugins/RuffnecKkMapSenseMapgen.exe",
-        "config/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml",
-        "licenses/MapSense-Map-Seed-Selector-MIT.txt": "d2rloader/licenses/mapsense/Map-Seed-Selector-MIT.txt"
+        "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/d2rl-ruffneckk-mapsense.dll"
+      }
+    },
+    {
+      "name": "MapSense Mapgen",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/mapsense/RuffnecKkMapSenseMapgen.exe",
+      "sha256": "045d3edf6b8c3bf0da65c93815f711bb7ca2db973836bbaa949ee50e630bc0b4",
+      "files": {
+        "pd2rx/mapsense/RuffnecKkMapSenseMapgen.exe": "d2rloader/plugins/RuffnecKkMapSenseMapgen.exe"
+      }
+    },
+    {
+      "name": "MapSense Settings",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/mapsense/ruffneckk-mapsense.toml",
+      "sha256": "bdb3794aa38853b23815730dc389b77b8085f91e36232d4520c2aa200db7293d",
+      "files": {
+        "pd2rx/mapsense/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml"
+      }
+    },
+    {
+      "name": "MapSense Map Seed Selector Notice",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/mapsense/MapSense-Map-Seed-Selector-MIT.txt",
+      "sha256": "0293309f6b5d3626ec313c7edbffa7853461eda399efd27f751f08ef01be6cda",
+      "files": {
+        "pd2rx/mapsense/MapSense-Map-Seed-Selector-MIT.txt": "d2rloader/licenses/mapsense/Map-Seed-Selector-MIT.txt"
       }
     },
     {
