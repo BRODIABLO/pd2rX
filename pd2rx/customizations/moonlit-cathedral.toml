@@ -912,15 +912,15 @@ verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition f
 id = "moonlit-cathedral-open-lowend-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/mc12d5/open.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
+why = "Integrate the 12D.14 Moonlit Cathedral reveal for HD character creation, trimmed to 32 frames like the HD atlas."
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
 
 [[change]]
 id = "moonlit-cathedral-open-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/mc12d5/open.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
+why = "Integrate the 12D.14 Moonlit Cathedral reveal for HD character creation. Keep it to 32 frames at 120 fps: the 23 black frames, then 9 transparent ones, so it ends at 0.27 s. The 48-frame reveal ended at 0.4 s and left a freed render surface registered, and opening Video options then crashed at D2R.exe+0xFC46F3 (BRODIABLO/Diablo#1298)."
+verify = "Run pd2rx/tests/test_moonlit_cathedral.py; in game, open Character Create, go Back, then open Options and see no crash."
 
 [[change]]
 id = "moonlit-cathedral-flame0-lowend-sprite"
