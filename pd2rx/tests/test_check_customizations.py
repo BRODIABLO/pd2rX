@@ -236,6 +236,33 @@ class CheckCustomizations(unittest.TestCase):
         self.assertEqual(report.code, 1)
         self.assertIn("levels.json string id 1 ('r01'): added", report.fails[0])
 
+    # --- a vanilla D2R strings file PD2R does not ship (pd2rx/vanilla/strings/, BRODIABLO/Diablo#839 exception)
+
+    GEMS = "files/data/local/lng/strings/item-gems.json"
+    GEMS_VANILLA = b'[{"id": 11075, "Key": "GemXp3", "enUS": "Weapons:"}]'
+    GEMS_ENTRY = ('[[change]]\nid = "g"\nkind = "string"\nfile = "files/data/local/lng/strings/item-gems.json"\n'
+                  'key = { id = 11075 }\ncells = { enUS = "green Weapons:" }\n')
+
+    def test_vanilla_strings_file_with_registered_change_passes(self):
+        self.write("pd2rx/vanilla/strings/item-gems.json", self.GEMS_VANILLA)
+        self.write(self.GEMS, b'[{"id": 11075, "Key": "GemXp3", "enUS": "green Weapons:"}]')
+        self.assertEqual(self.run_check(self.GEMS_ENTRY).fails, [])
+
+    def test_vanilla_strings_file_unregistered_change_fails(self):
+        self.write("pd2rx/vanilla/strings/item-gems.json", self.GEMS_VANILLA)
+        self.write(self.GEMS, b'[{"id": 11075, "Key": "GemXp3", "enUS": "green Weapons:"}]')
+        self.assertIn("changed with no kind = \"string\" entry", self.run_check().fails[0])
+
+    def test_vanilla_strings_file_with_an_id_vanilla_lacks_fails(self):
+        self.write("pd2rx/vanilla/strings/item-gems.json", self.GEMS_VANILLA)
+        self.write(self.GEMS, b'[{"id": 11075, "Key": "GemXp3", "enUS": "Weapons:"}, {"id": 90000, "Key": "new"}]')
+        report = self.run_check()
+        self.assertTrue(any("90000" in line for line in report.fails), report.fails)
+
+    def test_strings_file_without_vanilla_copy_still_fails(self):
+        self.write(self.GEMS, self.GEMS_VANILLA)
+        self.assertEqual(self.run_check().code, 1)
+
     def test_removed_string_fails(self):
         self.write(STRINGS, b"[]")
         self.assertIn("string id 1 removed", self.run_check().fails[0])
