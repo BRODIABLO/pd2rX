@@ -8,6 +8,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Options > Gameplay no longer lists the dead Controller QOL Updates rows.
+- Belt potions now work during Whirlwind and other uninterruptable skills.
+- Save and exit no longer pauses to reload the Moonlit Cathedral scene; it now loads only when you open character creation.
 - Throwing fire, gas and cold potions no longer stops the game with an assertion.
 - Bosses such as Zhar the Mad no longer crash the game with a Skills.cpp assertion when they cast their auras.
 - A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
@@ -60,6 +63,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Tooltips styled after Remodded: weapon separator line, green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
