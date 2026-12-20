@@ -3714,8 +3714,8 @@ cain_act3_q3_after	3711	cain_act3_q3_after_hd	vo/eax/dialog_sd	act3\cain\cain_ac
 cain_act3_q3_early	3712	cain_act3_q3_early_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q4_early.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q3_success	3713	cain_act3_q3_success_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q4_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q4_after	3714	cain_act3_q4_after_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q1_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act3_q4_early	3715	cain_act3_q4_early_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q1_early_act3.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act3_q4_success	3716	cain_act3_q4_success_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q1_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act3_q4_early	3715	cain_act3_q4_early_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q1_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act3_q4_success	3716	cain_act3_q4_success_hd	vo/eax/dialog_sd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_after	3717	cain_act3_q5_after_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q5_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_after_va	3718	cain_act3_q5_after_va_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q5_after_va.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_early	3719	cain_act3_q5_early_hd	vo/eax/dialog_sd	act3\cain\cain_act3_q5_early.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
@@ -5535,8 +5535,8 @@ cain_act3_q3_after_hd	5532		vo/eax/dialog_hd	act3\cain\cain_act3_q4_after.flac	1
 cain_act3_q3_early_hd	5533		vo/eax/dialog_hd	act3\cain\cain_act3_q4_early.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q3_success_hd	5534		vo/eax/dialog_hd	act3\cain\cain_act3_q4_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q4_after_hd	5535		vo/eax/dialog_hd	act3\cain\cain_act3_q1_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act3_q4_early_hd	5536		vo/eax/dialog_hd	act3\cain\cain_act3_q1_early_act3.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act3_q4_success_hd	5537		vo/eax/dialog_hd	act3\cain\cain_act3_q1_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act3_q4_early_hd	5536		vo/eax/dialog_hd	act3\cain\cain_act3_q1_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act3_q4_success_hd	5537		vo/eax/dialog_hd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_after_hd	5538		vo/eax/dialog_hd	act3\cain\cain_act3_q5_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_after_va_hd	5539		vo/eax/dialog_hd	act3\cain\cain_act3_q5_after_va.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act3_q5_early_hd	5540		vo/eax/dialog_hd	act3\cain\cain_act3_q5_early.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	

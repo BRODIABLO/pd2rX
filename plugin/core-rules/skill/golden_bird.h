@@ -13,6 +13,8 @@ inline constexpr uint32_t QuestIndex = 0x14;      // the Golden Bird quest recor
 inline constexpr uint32_t FlagGranted = 0;        // the reward was paid
 inline constexpr uint32_t FlagPending = 1;        // the reward is waiting to be claimed
 inline constexpr uint8_t DifficultyCount = 3;
+inline constexpr uint16_t MeshifClass = 0x108;    // monster class of Meshif
+inline constexpr uint16_t TradeMessage = 0x211;   // Meshif: the Jade Figurine for the Golden Bird
 
 inline constexpr auto IsHandIn(uint16_t npcClass, uint16_t message) noexcept -> bool {
 	return npcClass == AlkorClass && message == TurnInMessage;
@@ -27,6 +29,12 @@ inline constexpr auto CanTurnIn(bool pending, bool granted) noexcept -> bool {
 // pending before stays claimable through the normal dialogue.
 inline constexpr auto ShouldClaim(bool freshTurnIn, bool pendingNow, bool grantedNow) noexcept -> bool {
 	return freshTurnIn && pendingNow && !grantedNow;
+}
+
+// Golden Bird straight to Alkor: run Meshif's trade before Alkor's chooser while the quest is still fresh, so Alkor sees
+// the Bird and offers the hand-in. Meshif's native branch needs the figurine, so without one the trade does nothing.
+inline constexpr auto ShouldSwapAtAlkor(uint16_t npcClass, bool pending, bool granted) noexcept -> bool {
+	return npcClass == AlkorClass && !pending && !granted;
 }
 
 }  // namespace pd2::goldenbird

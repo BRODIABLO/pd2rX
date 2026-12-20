@@ -1,0 +1,63 @@
+# Golden Bird straight to Alkor (BRODIABLO/Diablo#855): quest log, Cain's two lines in every language, and their voice rows.
+
+[[change]]
+id = "golden-bird-quest-log-alkor"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 983 }
+cells = { enUS = "Show Alkor the Figurine.", zhTW = "把塑像拿給艾柯看看。", deDE = "Zeigt Alkor die Figur.", esES = "Enséñale la estatuilla a Alkor.", frFR = "Montrez la figurine à Alkor.", itIT = "Mostra la Statuetta ad Alkor.", koKR = "알코어에게 조각상을 보여주십시오.", plPL = "Pokaż figurkę Alkorowi.", esMX = "Muéstrale la Estatuilla a Alkor.", jaJP = "〈翡翠の小像〉をアルコルに見せる。", ptBR = "Mostre a Estatueta para Alkor.", ruRU = "Покажите статуэтку Алькору.", zhCN = "向奥科展示雕像。" }
+why = "Golden Bird straight to Alkor: the quest log sends the player to Alkor, who now takes the Jade Figurine directly (BRODIABLO/Diablo#855). Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/."
+verify = "Pick up the Jade Figurine; the quest log reads \"Show Alkor the Figurine.\""
+
+[[change]]
+id = "golden-bird-cain-figurine-line"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 527 }
+cells = { enUS = "47I've read legends about a sage named Ku Y'leh, who studied the mysteries of life beyond death.\n\nIf I remember correctly, his ashes were ensconced within a golden statuette. It was a very strange tale.", zhTW = "我曾經讀過一個傳說，有個名叫庫伊雷的賢者，他研究的是死後生命的奧秘。\n\n如果我沒記錯的話，他的骨灰安置在一個黃金雕像當中。那是一個很詭異的故事。", deDE = "47Ich habe Legenden über einen Weisen namens Ku Y'leh gelesen, der die Mysterien des Lebens nach dem Tod studiert hat.\n\nWenn ich mich recht entsinne, wird seine Asche in einer goldenen Statue aufbewahrt. Es war eine sehr seltsame Geschichte.", esES = "47He leído leyendas sobre un sabio llamado Ku Y'leh que estudió los misterios de la vida tras la muerte.\n\nSi mal no recuerdo, sus cenizas fueron escondidas en una estatuilla dorada. Era una historia muy extraña.", frFR = "47J’ai lu des légendes sur un sage appelé Ku Y’leh qui aurait étudié les mystères de la vie après la mort.\n\nSes cendres auraient été déposées dans une statuette dorée… Une histoire étrange.", itIT = "47Ho sentito delle leggende su un saggio di nome Ku Y'leh, che ha studiato i misteri della vita oltre la morte.\n\nSe ricordo bene, le sue ceneri sono contenute in una statuetta d'oro. Uno strano racconto, vero?", koKR = "쿠 일레라는 현자에 대한 전설을 읽어본 적 있네. 사후의 삶과 그 신비를 연구했다더군.\n\n내 기억으로는 그의 유해가 황금 새 조각상 안에 안치되었다고 하네. 정말 기이한 이야기지.", plPL = "33Słyszałem legendy o mędrcu imieniem Ku Y'leh, który prowadził badania nad tajemnicą życia po śmierci. \n\nJeśli sobie dobrze przypominam, to jego prochy zostały złożone w złotym posążku. Dziwna była to opowieść.", esMX = "He leído leyendas sobre un sabio llamado Ku Y'leh, que estudió los misterios de la vida después de la muerte.\n\nSi mal no recuerdo, sus cenizas fueron escondidas dentro de una estatuilla dorada. Era una historia muy extraña.", jaJP = "かつて、ク・イェレーという賢者の伝説について書をあたったことがある。永遠の命を研究していた男だ。\n\n彼の遺灰は小さな黄金の像の中に納められているのだとか。とても奇妙な言い伝えだった。", ptBR = "Li histórias sobre um sábio chamado Ka Y'leh, que estudou os mistérios da vida após a morte.\n\nSe bem me lembro, dizia que suas cinzas haviam sido guardadas dentro de uma estatueta dourada. Uma história das mais estranhas.", ruRU = "Я читал легенды о мудреце по имени Ку И'ле, который изучал тайны загробной жизни.\n\nЕсли я ничего не путаю, его прах поместили в золотую статуэтку. Очень странная история.", zhCN = "我读过许多关于智者库伊莱的传奇故事，这个人曾研究生命超越死亡的奥秘。\n\n如果我没记错的话，他的骨灰被存放在了一个金制的雕刻品中。这可真是个非常离奇的故事。" }
+why = "Golden Bird straight to Alkor: Cain's figurine line no longer sends the player to Meshif. It takes vo 531's text (the Ku Y'leh legend) in every language, matching the cain_act3_q4_early voice row, which now plays that legend's recording (BRODIABLO/Diablo#855). Vanilla 3.4 vo.json shipped whole; pristine copy in pd2rx/vanilla/strings/."
+verify = "Talk to Cain holding the Jade Figurine: the subtitle and the voice tell the Ku Y'leh legend."
+
+[[change]]
+id = "golden-bird-cain-success-line"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 540 }
+cells = { enUS = "63So the jade hid the Golden Bird all along. Few would have thought to look inside.", zhTW = "原來黃金鳥一直藏在翠玉裡。很少有人會想到往裡面看。", deDE = "63Also hat die Jade die ganze Zeit den goldenen Vogel verborgen. Nur wenige wären auf die Idee gekommen, hineinzusehen.", esES = "63Así que el jade ocultaba el pájaro dorado todo el tiempo. Pocos habrían pensado en mirar dentro.", frFR = "63Ainsi, le jade cachait l’Oiseau de Feu depuis le début. Peu auraient songé à regarder à l’intérieur.", itIT = "63E così la giada ha sempre nascosto l'Uccello d'Oro. In pochi avrebbero pensato di guardarci dentro.", koKR = "그래, 비취 속에 황금 새가 줄곧 숨겨져 있었군. 그 안을 들여다볼 생각을 한 이는 드물었을 걸세.", plPL = "42A więc jadeit cały czas skrywał Złotego Ptaka. Niewielu wpadłoby na to, by zajrzeć do środka.", esMX = "Así que el jade ocultó el Pájaro Dorado todo este tiempo. Pocos habrían pensado en mirar dentro.", jaJP = "そうか、翡翠の中に〈黄金の鳥〉が隠されておったか。中を覗こうと思う者などそうはおらんな。", ptBR = "Então o jade escondia o Pássaro Dourado todo esse tempo. Poucos pensariam em olhar dentro dele.", ruRU = "Итак, все это время нефрит скрывал Золотую птицу. Немногие догадались бы заглянуть внутрь.", zhCN = "原来黄金鸟一直藏在玉石里。很少有人会想到去看看里面。" }
+why = "Golden Bird straight to Alkor: Meshif no longer trades the Bird, so Cain's after-quest line says the jade hid it. Silent (cain_act3_q4_success plays none.flac), so the subtitle needs no matching recording (BRODIABLO/Diablo#855)."
+verify = "Talk to Cain after the reward: no voice, subtitle \"So the jade hid the Golden Bird all along...\"."
+[[change]]
+id = "golden-bird-cain-figurine-voice"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act3_q4_early" }
+cells = { FileName = "act3\\cain\\cain_act3_q1_after.flac" }
+why = "Golden Bird straight to Alkor: Cain's figurine line plays his original Ku Y'leh legend recording (confirmed by listening, 2026-12-20) instead of the Meshif hint, matching its new subtitle (vo 527 = vo 531's text). No generated voice (BRODIABLO/Diablo#855)."
+verify = "Talk to Cain holding the Jade Figurine: he tells the Ku Y'leh legend."
+
+[[change]]
+id = "golden-bird-cain-figurine-voice-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act3_q4_early_hd" }
+cells = { FileName = "act3\\cain\\cain_act3_q1_after.flac" }
+why = "The HD redirect row of golden-bird-cain-figurine-voice."
+verify = "As golden-bird-cain-figurine-voice, with HD audio."
+
+[[change]]
+id = "golden-bird-cain-success-voice"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act3_q4_success" }
+cells = { FileName = "none.flac" }
+why = "Golden Bird straight to Alkor: Cain's after-quest line about Meshif no longer fits, so it plays vanilla's silent none.flac (as alkor_act3_gossip_10 does) under its new subtitle (BRODIABLO/Diablo#855)."
+verify = "Talk to Cain after the reward: no voice, the new subtitle shows."
+
+[[change]]
+id = "golden-bird-cain-success-voice-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act3_q4_success_hd" }
+cells = { FileName = "none.flac" }
+why = "The HD redirect row of golden-bird-cain-success-voice."
+verify = "As golden-bird-cain-success-voice, with HD audio."
