@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import solar_eclipse as eclipse  # noqa: E402
 
-HEADER = (ROOT / "plugin/core-rules/cosmetics/portal.h").read_text(encoding="utf-8")
+HEADER = "".join((ROOT / f).read_text(encoding="utf-8") for f in (
+    "plugin/core-rules/cosmetics/portal.h", "plugin/common/portal_state.h"))
 FOLDER = "data/hd/vfx/particles/objects/vfx_only/town_portal/"
 BLUE = FOLDER + "vfx_town_portal_NewStuff.particles"
 GOLD = FOLDER + "vfx_town_portal_chronicle.particles"
@@ -22,6 +23,10 @@ RED = FOLDER + "vfx_town_portal_NewStuff_NewRed.particles"
 PERMANENT = FOLDER + "vfx_town_portal_NewStuff_RedVersion.particles"
 ECLIPSE = FOLDER + "vfx_town_portal.particles"
 DEFINITION = ROOT / "files/data/hd/objects/vfx_only/town_portal.json"
+PERMANENT_DEFINITION = DEFINITION.with_name("portal_permanent.json")
+INVADER = FOLDER + "vfx_invader_portal_black.particles"
+# CASC data:data/hd/objects/vfx_only/portal_permanent.json on 3.4.95032, which is already compact JSON
+STOCK_PERMANENT_95032 = "303b5485e07c262a9d20a5e79e905358d10e8236f6b76acab416d462727c1178"
 
 
 def constant(name):
@@ -59,13 +64,14 @@ class CosmeticPortal(unittest.TestCase):
             if relative.lower() == ECLIPSE:
                 found.append(relative)
             self.assertNotEqual(relative.lower(), FOLDER + "solar_eclipse.particles")
-            if path != DEFINITION:
+            # #3523: a map entrance draws the opener's Angelic look from the same retained effect
+            if path not in (DEFINITION, PERMANENT_DEFINITION):
                 eclipse.check_consumer(relative, path.read_bytes())
         self.assertEqual(found, [ECLIPSE])
 
     def test_other_portals_keep_their_stock_effects(self):
         objects = json.loads((DEFINITION.parent.parent / "objects.json").read_bytes())
-        native = ("cain_portal", "guild_portal", "portal_permanent", "permanent_portal_2",
+        native = ("cain_portal", "guild_portal", "permanent_portal_2",
                   "really_the_last_portal", "not_kidding_last_portal")
         overrides = {"xactportal_gold": GOLD, "xactportal_red": RED, "zharportal_red": RED}
         for name in ("town_portal", *native, *overrides):
@@ -78,6 +84,34 @@ class CosmeticPortal(unittest.TestCase):
             obj = json.loads(DEFINITION.with_name(name + ".json").read_bytes())
             self.assertEqual(obj["dependencies"]["particles"], [{"path": expected}])
             self.assertIn(expected, [c.get("filename") for e in obj["entities"] for c in e["components"]])
+
+    def test_map_entrance_variants_extend_the_stock_red_portal(self):
+        # #3523: object 60 keeps its stock definition. Only the appended variant list, read for a recorded map
+        # entrance, differs, in town_portal.json's index space.
+        definition = json.loads(PERMANENT_DEFINITION.read_bytes())
+        root = next(e for e in definition["entities"] if e["name"] == "entity_root")
+        variants = [c for c in root["components"] if c["type"] == "VfxVariantComponent"]
+        self.assertEqual(len(variants), 1)
+        streams = [v["filename"] for v in variants[0]["vfx"]]
+        self.assertEqual(len(streams), constant("VariantCount"))
+        self.assertEqual(streams, [RED, GOLD, ECLIPSE, INVADER])
+        self.assertEqual(streams.index(INVADER), constant("InvaderVariant"))
+        entrance = (ROOT / "plugin/core-events/maps/entrance_look.h").read_text(encoding="utf-8")
+        self.assertIn(f"constexpr int Variants = {len(streams)};", entrance)
+        self.assertIn(f"constexpr int Gold = {streams.index(GOLD)}, Angelic = {streams.index(ECLIPSE)}, "
+                      f"Invader = {streams.index(INVADER)};", entrance)
+        self.assertEqual([c["filename"] for c in root["components"] if c["type"] == "VfxDefinitionComponent"], [RED])
+        self.assertEqual([d["path"] for d in definition["dependencies"]["particles"]], [RED, GOLD, ECLIPSE, INVADER])
+        # the Angelic effect's textures, as town_portal.json lists them
+        town = [d["path"] for d in json.loads(DEFINITION.read_bytes())["dependencies"]["textures"]]
+        textures = [d["path"] for d in definition["dependencies"]["textures"]]
+        self.assertEqual(textures[1:], [t for t in town if t.startswith("data/hd/vfx/textures/solar_eclipse/")
+                                        or t == "data/hd/vfx/textures/default/White.texture"])
+        root["components"].remove(variants[0])
+        del definition["dependencies"]["particles"][1:]
+        del definition["dependencies"]["textures"][1:]
+        original = json.dumps(definition, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(original).hexdigest(), STOCK_PERMANENT_95032)
 
     def test_generator_reproduces_committed_data_without_casc(self):
         # Remove only the appended entries. The digest covers every stock field,
