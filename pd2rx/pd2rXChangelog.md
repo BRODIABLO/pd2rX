@@ -8,6 +8,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Moonlit Cathedral sky and fire play in step again, at half the memory; save and exit pauses briefly.
+- Moonlit Cathedral ravens now fly at every screen resolution, not only 4K.
 - Tyrael hires Ascendants as soon as you reach the Pandemonium Fortress, not only after Diablo.
 - Options > Gameplay no longer lists the dead Controller QOL Updates rows.
 - Belt potions now work during Whirlwind and other uninterruptable skills.
