@@ -258,6 +258,9 @@ extern std::atomic<uint32_t> g_doubleThrowCasts;
 
 extern std::atomic<uint32_t> g_doubleThrowClientCasts;
 
+// PD2's srvmissile/cltmissile column (0-2) for a thrown weapon, shared by Double Throw and Split Throw.
+auto ThrownWeaponColumn(Unit* weapon) noexcept -> int;
+
 // The unit's list on `state` dropped, state off and list freed, as RemoveSkillState (0x4370b0) does per state. That
 // one removes by states.txt group and does nothing for a state with none (temp_skill_buff, the progressive states).
 void DropStateList(uint32_t dataFlag, Unit* unit, int32_t state) noexcept;

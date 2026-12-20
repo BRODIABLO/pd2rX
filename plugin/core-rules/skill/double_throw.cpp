@@ -39,14 +39,7 @@ std::atomic<uint32_t> g_doubleThrowClientCasts {0};
 
 // PD2's column for the thrown weapon: throwing axe a, throwing knife b, javelin, glaive and pilum c, else a. Missile
 // rows by weapons.txt missiletype, the same in D2R and PD2 (javelin 1, throwaxe 35, throwknife 36, glaive 37, pilum 371).
-
-}  // namespace pd2r::skills
-
-namespace {
-
-// PD2's column for the thrown weapon: throwing axe a, throwing knife b, javelin, glaive and pilum c, else a. Missile
-// rows by weapons.txt missiletype, the same in D2R and PD2 (javelin 1, throwaxe 35, throwknife 36, glaive 37, pilum 371).
-auto WeaponColumn(Unit* weapon) noexcept -> int {
+auto ThrownWeaponColumn(Unit* weapon) noexcept -> int {
 	switch (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::ItemMissileType)(weapon)) {
 	case 35: return 0;
 	case 36: return 1;
@@ -54,6 +47,14 @@ auto WeaponColumn(Unit* weapon) noexcept -> int {
 	default: return 0;
 	}
 }
+
+}  // namespace pd2r::skills
+
+namespace {
+
+// The unit's sequence frame, 8.8 fixed point (D2R's 1.13c dwSeqFrame): SetUnitFrames (0x34d990) writes it, and the
+// weapsel hand test (0x345060) reads its parity.
+constexpr uint32_t UnitSequenceFrame = 0x4c;
 
 // PD2 srvdo 154 (ProjectDiablo.dll 0x103b1590): one missile of srvmissile a/b/c by the weapon, thrown the way D2R's
 // Double Throw throws (srvdo 74's 0x4333f0), with damagepercent = calc1 and calc2 bounces (missiles.txt pSrvHitFunc 30
@@ -78,7 +79,7 @@ auto SrvDoDoubleThrow(Game* game, Unit* unit, int32_t skillId, int32_t level) no
 		if (weapon == nullptr) {
 			return 0;
 		}
-		column = WeaponColumn(weapon);
+		column = ThrownWeaponColumn(weapon);
 	}
 	const int32_t missile = At<int16_t>(skill, SkSrvMissileA + column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
@@ -114,15 +115,19 @@ auto CltDoDoubleThrow(Unit* unit, int32_t skillId, int32_t level) noexcept -> in
 	if (skill == nullptr) {
 		return 0;
 	}
+	// PD2 cltdo 98 (baseline 0x103ab4e0) marks the skill done only on the sequence's last throw (frame >= 9). Marking
+	// it on the first throw ended the sequence there, so the left-hand throw never ran on the client and was not drawn.
+	if ((At<uint32_t>(unit, UnitSequenceFrame) & ~0xffu) > 0x8ffu) {
+		d2r::api.setUnitSkillFlag(unit, 1);
+	}
 	int column = 0;  // a monster throws column a, as on the server
 	if (At<int32_t>(unit, UnitType) == 0) {
 		Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(ClientUnitWeapon)(unit);
 		if (weapon == nullptr) {
 			return 0;
 		}
-		column = WeaponColumn(weapon);
+		column = ThrownWeaponColumn(weapon);
 	}
-	d2r::api.setUnitSkillFlag(unit, 1);
 	const int32_t missile = At<int16_t>(skill, SkCltMissileA + column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		return 0;

@@ -36,13 +36,13 @@ std::atomic<uint32_t> g_splitThrowCasts {0};
 
 std::atomic<uint32_t> g_splitThrowClientCasts {0};
 
-// Which of the skill's missile columns a/b/c (0-2) the caster's weapon picks; the server and client use the same one.
+// Multiple Shot's missile column a/b/c (0-2): the column whose srvmissile row PickSkillMissile returns, else a.
 
 }  // namespace pd2r::skills
 
 namespace {
 
-// Which of the skill's missile columns a/b/c (0-2) the caster's weapon picks; the server and client use the same one.
+// Multiple Shot's missile column a/b/c (0-2): the column whose srvmissile row PickSkillMissile returns, else a.
 auto MissileColumn(Unit* unit, int32_t skillId, const uint8_t* skill) noexcept -> int {
 	const int32_t row = d2r::api.pickSkillMissile(unit, skillId);
 	for (int column = 1; column < 3; ++column) {
@@ -53,6 +53,16 @@ auto MissileColumn(Unit* unit, int32_t skillId, const uint8_t* skill) noexcept -
 	return 0;
 }
 
+// Split Throw's column a/b/c by the thrown weapon (axe, knife, javelin/glaive/pilum), as Double Throw picks it.
+// PickSkillMissile is vanilla's charge missile: srvmissilea for this charge-less skill, so it always threw axes.
+// A monster, or a player with no weapon, throws column a.
+auto SplitThrowColumn(Unit* unit, bool client) noexcept -> int {
+	if (At<int32_t>(unit, d2r::rva::UnitType) != 0) {
+		return 0;
+	}
+	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(client ? d2r::rva::ClientUnitWeapon : d2r::rva::UnitWeapon)(unit);
+	return weapon != nullptr ? ThrownWeaponColumn(weapon) : 0;
+}
 
 }  // namespace
 
@@ -95,7 +105,7 @@ auto SrvDoSplitThrow(Game* game, Unit* unit, int32_t skillId, int32_t level) noe
 	if (!d2r::UnitXY(unit, &ux, &uy)) {
 		return 0;
 	}
-	const int column = MissileColumn(unit, skillId, skill);
+	const int column = SplitThrowColumn(unit, false);
 	const int32_t missile = At<int16_t>(skill, d2r::rva::SkSrvMissileA + column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		if (static std::atomic<bool> logged {false}; !logged.exchange(true)) {  // bad table data repeats every cast
@@ -208,7 +218,7 @@ auto CltDoSplitThrow(Unit* unit, int32_t skillId, int32_t level) noexcept -> int
 	if (d2r::api.clientSkillTargetXY(unit, &tx, &ty) == 0 || !d2r::UnitXY(unit, &ux, &uy)) {
 		return 1;
 	}
-	const int column = MissileColumn(unit, skillId, skill);
+	const int column = SplitThrowColumn(unit, true);
 	const int32_t missile = At<int16_t>(skill, d2r::rva::SkCltMissileA + column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		if (static std::atomic<bool> logged {false}; !logged.exchange(true)) {  // bad table data repeats every cast
