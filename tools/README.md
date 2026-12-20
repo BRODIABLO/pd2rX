@@ -47,6 +47,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `pd2_tables.py`: the tables with no id list, named in `merge/tables.json`. No test: runs inside `pd2_merge.py`.
 - `pd2_items.py`: item tables with no id list, by `merge/item-tables.txt`.
 - `pd2_levels.py`: the PD2-only areas' monster presets (#151).
+- `native_map_rooms.py`: rooms a player can make per native map level, for the Monsters Remaining coverage check (#3504); writes plugin/common/native_map_rooms.h.
 - `pd2_blank_tiles.py`: blank DT1 tiles and Dt1Mask bits for PD2 map DS1 tile keys no DT1 of the level type holds (#3083, #3087).
 - `pd2_skilldesc.py`: maps PD2's skilldesc line functions onto D2R's (#73). No test: runs inside `pd2_tables.py` during the merge.
 - `pd2_standins.py`: points unbuilt engine rules at the closest D2R function (`merge/standins.tsv`). No test: runs inside `pd2_merge.py`.
@@ -111,3 +112,5 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `release_precheck.py`: refuses an `out/data` that still holds the retired converter's output (#965).
 - `standalone_package.py`: packs a staged release into one MPQ v1 and the standalone manual 7z; fails near the 4 GiB limit (#3237).
 - `alpha_stage.py`: stages the Alpha League profile (PD2RLeague) and its local manifest from a verified release; publishes nothing (#3473).
+- `season_catalog.py`: Season Challenges fact-key registry and the season catalog validate, preview and pin workflow (#3506). Test: `test_season_catalog.py`.
+- `season_challenges_layout.py`: writes or checks the Season Challenges panel layout and its pooled scroll rows (#3495). Test: `test_season_challenges_panel.py`.

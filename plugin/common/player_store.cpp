@@ -44,6 +44,12 @@ constexpr const char* Migrations[] = {
     "CREATE TABLE cosmetic_footsteps (account_id TEXT NOT NULL, character_id TEXT NOT NULL,"
     "choice INTEGER NOT NULL CHECK(choice IN (1,2)),"
     "PRIMARY KEY(account_id,character_id)) STRICT, WITHOUT ROWID;",
+    // Saved choice 3 stays Blue. Black Invader uses 4 regardless of its rendering index.
+    "CREATE TABLE cosmetic_portal_v10 (account_id TEXT NOT NULL, character_id TEXT NOT NULL,"
+    "choice INTEGER NOT NULL CHECK(choice IN (0,1,2,3,4)),"
+    "PRIMARY KEY(account_id,character_id)) STRICT, WITHOUT ROWID;"
+    "INSERT INTO cosmetic_portal_v10 SELECT * FROM cosmetic_portal; DROP TABLE cosmetic_portal;"
+    "ALTER TABLE cosmetic_portal_v10 RENAME TO cosmetic_portal;",
 };
 constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
 
@@ -313,7 +319,7 @@ public:
 		    "AND (t.profile_id='local' OR t.profile_id=(SELECT id FROM identity_profile WHERE slot=1))");
 		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character) ||
 		    sqlite3_step(stmt.get()) != SQLITE_ROW) return std::nullopt;
-		AuraChoice aura {AuraChoice::None, sqlite3_column_int(stmt.get(), 1),
+		AuraChoice aura {AuraChoice::None, sqlite3_column_int(stmt.get(), 1) | static_cast<int>(ChallengeGrants & AuraGrants),
 		                 sqlite3_column_type(stmt.get(), 0) != SQLITE_NULL};
 		if (aura.stored && aura.Allows(sqlite3_column_int(stmt.get(), 0))) aura.selected = sqlite3_column_int(stmt.get(), 0);
 		return aura;
@@ -343,7 +349,8 @@ public:
 		    sqlite3_bind_int(stmt.get(), 3, static_cast<int>(LanCounter::MonsterKills)) != SQLITE_OK ||
 		    sqlite3_step(stmt.get()) != SQLITE_ROW) return std::nullopt;
 		PortalChoice portal {};
-		portal.unlocked = sqlite3_column_int64(stmt.get(), 1) >= PortalChoice::Threshold;
+		portal.unlocked = sqlite3_column_int64(stmt.get(), 1) >= PortalChoice::Threshold || (ChallengeGrants & PortalGrant);
+		portal.invader = (ChallengeGrants & InvaderGrant) != 0;
 		portal.notified = sqlite3_column_int(stmt.get(), 2) != 0;
 		if (portal.Allows(sqlite3_column_int(stmt.get(), 0))) portal.selected = sqlite3_column_int(stmt.get(), 0);
 		return portal;
