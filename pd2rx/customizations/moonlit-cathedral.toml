@@ -13,6 +13,13 @@ why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD ch
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
 
 [[change]]
+id = "moonlit-cathedral-characterselectpanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/characterselectpanelhd.json"
+why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
+verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
+
+[[change]]
 id = "moonlit-cathedral-coal-0-lod0-model"
 kind = "file"
 file = "files/data/hd/env/model/ui/mc1210/coal_0_lod0.model"

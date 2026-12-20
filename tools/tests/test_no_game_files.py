@@ -29,7 +29,7 @@ REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba85664
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
                 "71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163",
             "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
-                "8c5131a3aa79b2e9e8e398c91280698e4a144ac82729f7d47d69e1ffa70493f5"}
+                "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9"}
 
 
 def reviewed_plugin(root: Path, path: str) -> bool:
