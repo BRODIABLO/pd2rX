@@ -830,7 +830,6 @@
     "data/hd/env/model/ui/mc12c/trim_2.model": "506d292fdf71ae6103ee3d0bd28bbb3529b3cca6843284200a2c293fe3924438",
     "data/hd/env/model/ui/mc12c/trim_3.model": "038137dc734880d060cce6c8496c36fff538f1311e7ed8c4a402d9a878a6a987"
   },
-  "select": "757690ddee3faede69dd266ff236e93dad089f0812bf77abd5d66e9da18222b8",
   "textures": {
     "data/hd/env/texture/global/ui/mc1210/coal_alb.texture": "be9477b3885b736628aac67d690f2d59e91a446619baa2adbeba76b8427d7fd7",
     "data/hd/env/texture/global/ui/mc1210/coal_nrm.texture": "e242b00106d5294d267e7fae96bfabe3f72494c91b480e6f9ba117a1376f321a",
