@@ -1,0 +1,18 @@
+# --- BRODIABLO/Diablo#1351: Tyrael's hire list was empty until Terror's End; D2R's NPC table gates his hiring on his travel quest (2026-12-19,
+# --- diagnosed on a live check of Instant Mercenary Auras; GO from Vincent).
+
+[[change]]
+id = "tyrael-hire-gate"
+kind = "file"
+file = "plugin/core-rules/merc_rules.cpp"
+contains = ["static constexpr uint8_t NoHireLevel[] = {0};", "context->PatchWriteU8(tyrael + NpcTableHireLevel, NoHireLevel, sizeof(NoHireLevel), 1)", " FAILED (hire level write)"]
+why = "D2R's NPC table row for Tyrael gates his services on Terror's End (quest word 26, reward granted), the gate of Travel To Harrogath. PD2R's merc rules only set his hire flag, so his hire list stayed empty until Diablo died in that difficulty, which in normal play is when the player leaves Act 4. The row's hire level byte (+0x11, 0 = never) goes to 1: from player level 1 the hire skips the gate, travel keeps it."
+verify = "Core-rules reports 'tyrael hire' with no FAILED. A character without Terror's End in Hell, `goto 103`: Tyrael > Hire lists Ascendants; Travel To Harrogath is still refused until Diablo is killed."
+
+[[change]]
+id = "tyrael-hire-gate-constant"
+kind = "file"
+file = "plugin/common/pd2_engine.h"
+contains = ["inline constexpr int NpcTableHireLevel = 0x11;"]
+why = "The NPC table's hire level offset for tyrael-hire-gate; the toolkit holds only the table, its row size and the hire flag."
+verify = "The plugin builds."
