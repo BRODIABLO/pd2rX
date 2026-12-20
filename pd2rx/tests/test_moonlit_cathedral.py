@@ -1,4 +1,4 @@
-"""Regression checks for the HD creation panel, its preloads and native dependencies."""
+"""Regression checks for the HD creation panel and its native dependencies."""
 import hashlib
 import json
 from pathlib import Path
@@ -33,13 +33,13 @@ def model_records():
 
 
 class MoonlitCathedral(unittest.TestCase):
-    def test_creation_and_preload(self):
+    def test_creation_without_select_preload(self):
         create = panel("create")
-        select = panel("select")
-        for widgets, key in ((create, "create"), (select, "select")):
-            self.assertEqual(digest(widgets[:310]), INDEX[key])
+        self.assertEqual(digest(create[:310]), INDEX["create"])
         names = [v["fields"]["filename"] for v in create[:310]]
-        self.assertEqual(names, [v["fields"]["filename"] for v in select[:310]])
+        # Character select is where save and exit lands; preloading the strips
+        # there reloaded 2 GB on every exit (BRODIABLO/Diablo#1298).
+        self.assertFalse([w for w in panel("select") if "mc12d6" in json.dumps(w)])
         self.assertEqual(create[310]["name"], "Camera")
         camera = create[310]["fields"]
         self.assertEqual(camera["frustumBoundsMin"], [935, -6, 0])
