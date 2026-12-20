@@ -26,11 +26,3 @@ file = "plugin/core-rules/skill/common.h"
 contains = ["auto ThrownWeaponColumn(Unit* weapon) noexcept -> int;"]
 why = "Declares the shared thrown-weapon column rule for Double Throw and Split Throw."
 verify = "The core-rules plugin builds."
-
-[[change]]
-id = "double-throw-ricochet-send"
-kind = "file"
-file = "plugin/core-rules/missile/bounce.cpp"
-contains = ["constexpr const char* BounceSendCall = \"41 b0 01 48 8b 44 24 ?? 48 8b cb 48 89 44 24 20 e8\";", "PD2R_RULE(InstallBounceSend, 10070)"]
-why = "Double Throw's ricochets reach the thrower's client: shit 66 sends each rebound with Chain Lightning's own sender (0x4640f0, packet 0x73, starting at the hit monster), since D2R's unit assign skips the owner's client (PD2R bug: the server bounced, the thrower saw nothing)."
-verify = "Double Throw at a group standing away from the Barbarian: each weapon bounces on from the monster it hit; core-rules dump shows bounce sends equal to bounces."
