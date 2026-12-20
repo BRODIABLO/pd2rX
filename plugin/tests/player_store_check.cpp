@@ -279,7 +279,7 @@ int main() {
 	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadTimes(local)->createdUnixSeconds == 1000);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=9"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=10"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);
@@ -334,8 +334,36 @@ int main() {
 	              "INSERT INTO lan_progress VALUES('local','deleted',zeroblob(16),1,999972,NULL);"));
 	upgraded.reset();
 	upgraded = OpenPlayerStore(path);
+	check("prepare two previous portal choices before the v10 migration",
+	      upgraded && upgraded->WritePortal(local, PortalChoice::Blue) &&
+	      upgraded->WritePortal(host, PortalChoice::Chronicle));
+	upgraded.reset();
+	check("rebuild the v9 portal constraint and preserve previous choices",
+	      execute("CREATE TABLE portal_old (account_id TEXT NOT NULL, character_id TEXT NOT NULL,"
+	              "choice INTEGER NOT NULL CHECK(choice IN (0,1,2,3)),"
+	              "PRIMARY KEY(account_id,character_id)) STRICT, WITHOUT ROWID;"
+	              "INSERT INTO portal_old SELECT * FROM cosmetic_portal; DROP TABLE cosmetic_portal;"
+	              "ALTER TABLE portal_old RENAME TO cosmetic_portal; PRAGMA user_version=9;") &&
+	      !execute("UPDATE cosmetic_portal SET choice=4") && !ReadPlayerStore(path));
+	upgraded = OpenPlayerStore(path);
+	check("v9 portal preferences survive expansion unchanged",
+	      upgraded && upgraded->ReadPortal(local)->selected == PortalChoice::Blue &&
+	      upgraded->ReadPortal(host)->selected == PortalChoice::Chronicle &&
+	      upgraded->WritePortal(local, 0) && upgraded->WritePortal(host, 0));
 	check("guests and other counters cannot unlock the portal one kill early",
 	      upgraded && !upgraded->ReadPortal(local)->unlocked && !upgraded->WritePortal(local, 2));
+	ChallengeGrants = InvaderGrant;
+	check("confirmed capstone grants only Black Invader", !upgraded->WritePortal(local, 2) &&
+	      upgraded->WritePortal(local, PortalChoice::Invader) && upgraded->ReadPortal(local)->selected == PortalChoice::Invader);
+	upgraded.reset();
+	upgraded = OpenPlayerStore(path);
+	check("the v10 choice survives reopening", upgraded && upgraded->ReadPortal(local)->selected == PortalChoice::Invader);
+	ChallengeGrants = 0;
+	check("without confirmation the saved choice is dormant", upgraded->ReadPortal(local)->selected == 0 &&
+	      !upgraded->WritePortal(local, PortalChoice::Invader));
+	ChallengeGrants = InvaderGrant;
+	check("reconfirmation restores the saved choice", upgraded->ReadPortal(local)->selected == PortalChoice::Invader &&
+	      upgraded->WritePortal(local, 0));
 	ChallengeGrants = PortalGrant;
 	check("a challenge grant unlocks the Angelic portal",
 	      upgraded->ReadPortal(local)->unlocked && upgraded->WritePortal(local, 2) &&
