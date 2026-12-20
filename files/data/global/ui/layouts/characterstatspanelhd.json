@@ -956,6 +956,7 @@
                     "fields": {
                         "rect": { "x": 436, "y": 381 },
                         "filename": "panel/pd2rx/lightning/character_sheet_levelupbutton",
+                        "disabledFrame": 3,
                         "hoveredFrame": 1,
                         "pressedFrame": 2,
                         "statsIndex": 0,
@@ -968,6 +969,7 @@
                     "fields": {
                         "rect": { "x": 436, "y": 638 },
                         "filename": "panel/pd2rx/lightning/character_sheet_levelupbutton",
+                        "disabledFrame": 3,
                         "hoveredFrame": 1,
                         "pressedFrame": 2,
                         "statsIndex": 1,
@@ -980,6 +982,7 @@
                     "fields": {
                         "rect": { "x": 436, "y": 895 },
                         "filename": "panel/pd2rx/lightning/character_sheet_levelupbutton",
+                        "disabledFrame": 3,
                         "hoveredFrame": 1,
                         "pressedFrame": 2,
                         "statsIndex": 2,
@@ -992,6 +995,7 @@
                     "fields": {
                         "rect": { "x": 436, "y": 1056 },
                         "filename": "panel/pd2rx/lightning/character_sheet_levelupbutton",
+                        "disabledFrame": 3,
                         "hoveredFrame": 1,
                         "pressedFrame": 2,
                         "statsIndex": 3,

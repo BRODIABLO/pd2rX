@@ -1,0 +1,2298 @@
+{
+  "files/data/hd/global/ui/ProjectMenu/ButtonMed_R.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "9b0054024b7babf122384580f581cba17f2b15ccffd32f5224af881b8cf7cd5e"
+  },
+  "files/data/hd/global/ui/ProjectMenu/ButtonMed_R.sprite": {
+    "revision": "R14",
+    "sha256": "542ad92a45af05d4addd7a7f33ae8bfb07b396fb87c59817fa6cdb9115e3f06c"
+  },
+  "files/data/hd/global/ui/ProjectMenu/CompendiumFocus.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "b4ad4bb8b268957a0a8b82f5cf4e2501609afd6d1e7bff9b00bc6654ab5644f7"
+  },
+  "files/data/hd/global/ui/ProjectMenu/CompendiumFocus.sprite": {
+    "revision": "R14",
+    "sha256": "1adb0e524f7f18ff7850f8418b6e538944e39bc56d26ddd740415ce18a384482"
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "67069cd83e930ab137881cfeee532e305a12b6199f57164f5804fb50a19dc195"
+  },
+  "files/data/hd/global/ui/ProjectMenu/ConfirmBG_R.sprite": {
+    "revision": "R6",
+    "sha256": "4c07659069e9e3e8300dc13eae8719742f2fda09d0e49c127e516f52e35993c2"
+  },
+  "files/data/hd/global/ui/ProjectMenu/Create.lowend.sprite": {
+    "revision": "R15",
+    "sha256": "8042c494f37be7ba34f23e2298d4a4d775170db2250a3d0923ff4e3cca859319"
+  },
+  "files/data/hd/global/ui/ProjectMenu/Create.sprite": {
+    "revision": "R15",
+    "sha256": "caa5f9a72c94cd1f5c39e57078a7a313745d3b2ac3e40c6141ba8e0de75c383c"
+  },
+  "files/data/hd/global/ui/ProjectMenu/DifficultyHeading.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "36bdf4475b9d427e682279b01def71fa087da81d46fa278809295f8b579631a2"
+  },
+  "files/data/hd/global/ui/ProjectMenu/DifficultyHeading.sprite": {
+    "revision": "R14",
+    "sha256": "51b3c75321041e8af69930751f7bc2f3c744fc0a630046864775ec18278a2a55"
+  },
+  "files/data/hd/global/ui/ProjectMenu/FrontEnd_DifficultyModal.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "3a8e43de1443251b1aada4aad47b24f75d07bb0c2a19d5d80eaa31c89744aa80"
+  },
+  "files/data/hd/global/ui/ProjectMenu/FrontEnd_DifficultyModal.sprite": {
+    "revision": "R14",
+    "sha256": "4de00fd42ccf29c0965d27ce51affc255251968ba84bac5203364fdcc86d0f50"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuBG_R.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "6a35fd78c5eb61ae57f3bdb0ae5b58808f1be58d6cc73c2cecab1bb4bfaca7a9"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuBG_R.sprite": {
+    "revision": "R14",
+    "sha256": "9b1468d4f60562bbeaa3376ba0b366ea78996c95f0dd95dcd42a05d23dfa8106"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuL_R.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "92f91ba20075739aa8fcb4b644775cf35391fe25a48a1356605ad4831037669e"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuL_R.sprite": {
+    "revision": "R6",
+    "sha256": "485b64a8f21545e50c3842f3f31772817e775592f8a615ea4196cd4285c48fec"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuR_R.lowend.sprite": {
+    "revision": "R19",
+    "sha256": "eb1ff9e896cc6be4082514c11520a7fb3088a47e1e15f29cdb34f84f49715f44"
+  },
+  "files/data/hd/global/ui/ProjectMenu/MainMenuR_R.sprite": {
+    "revision": "R19",
+    "sha256": "68fbb03fcdc8bcda7e819ba3c85f7f5a1d6b2c90f58a20fe6e683cc6c069193d"
+  },
+  "files/data/hd/global/ui/ProjectMenu/NavCrimsonFocus.lowend.sprite": {
+    "revision": "R18",
+    "sha256": "2d06afb1a3630b0d6f2f4705e016535931b152f4cc243f1fc48411c3b3f19844"
+  },
+  "files/data/hd/global/ui/ProjectMenu/NavCrimsonFocus.sprite": {
+    "revision": "R18",
+    "sha256": "820b9a00a1df976c8e66799a2d948f6689ed778d9a6c78b2374534dc2b25f2e4"
+  },
+  "files/data/hd/global/ui/ProjectMenu/NavGold.lowend.sprite": {
+    "revision": "R18",
+    "sha256": "52b02e931c0f171a3c6285025421a81a0ef2732a651f1072b9bf774413098313"
+  },
+  "files/data/hd/global/ui/ProjectMenu/NavGold.sprite": {
+    "revision": "R18",
+    "sha256": "ba4b555fb556bc90eaddc82754b0d5f9d7a36c4f255ec43fadf71cb13f7e7c75"
+  },
+  "files/data/hd/global/ui/ProjectMenu/QuitDemon.lowend.sprite": {
+    "revision": "R19",
+    "sha256": "ffabe86c343e50306dfcb95b2c929c4148a197eb66e98ba160d4939e45a2226a"
+  },
+  "files/data/hd/global/ui/ProjectMenu/QuitDemon.sprite": {
+    "revision": "R19",
+    "sha256": "5e221b45e86e1b41b7437ab2ad2fb09f37905c12c439cf5f602caf35a689bffc"
+  },
+  "files/data/hd/global/ui/ProjectMenu/Shop_Button.lowend.sprite": {
+    "revision": "R15",
+    "sha256": "06f49e6fff44a814bd4807c31cc5a8a3993f3ae5c37325369a2f0682b62a703d"
+  },
+  "files/data/hd/global/ui/ProjectMenu/Shop_Button.sprite": {
+    "revision": "R15",
+    "sha256": "e9880ce7c1cb457bf0bd33648e48908c6d0e8d266dfe8ee41bab3f89ac0641a2"
+  },
+  "files/data/hd/global/ui/ProjectMenu/SkullScroll.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "937fbec8bc063f05de5d955feb1ac51735e361f107561c6987cb1b4eb6933715"
+  },
+  "files/data/hd/global/ui/ProjectMenu/SkullScroll.sprite": {
+    "revision": "R6",
+    "sha256": "b48dd7155b25c52d8b6978d7523b310a4043dc20d4ed48e818e228942404ea67"
+  },
+  "files/data/hd/global/ui/compendium/grail_base0.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "e1821d6048526ef52dad6cb16a942ce30762e27f968cf82151d2d6259daf95ef"
+  },
+  "files/data/hd/global/ui/compendium/grail_base0.sprite": {
+    "revision": "R6",
+    "sha256": "7783d7f4877e4c9991099fa5fe8f1fe8b925234c888dcd5f40cfc138593eeea6"
+  },
+  "files/data/hd/global/ui/compendium/grail_base1.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "5b4a110097642ae55def1455464bacf1f12b6a3927a81c2569e481c8b6144770"
+  },
+  "files/data/hd/global/ui/compendium/grail_base1.sprite": {
+    "revision": "R6",
+    "sha256": "d79666b598d6a139c56c05c7623ec4e435840a641505cb3f32c47bd11b99dfff"
+  },
+  "files/data/hd/global/ui/compendium/grail_base10.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "1c9252616db75e6975ab644136b42c089e6899e63d05246e14589de731f41467"
+  },
+  "files/data/hd/global/ui/compendium/grail_base10.sprite": {
+    "revision": "R6",
+    "sha256": "9854fa81ce64fd9e481a13bc9ff318642d08fd808f658ef3f90f2a30f5668825"
+  },
+  "files/data/hd/global/ui/compendium/grail_base11.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "78aab55e5f79d70e5e851624b0a05d7b036310d61674b6cc5d708c71a6f55b1a"
+  },
+  "files/data/hd/global/ui/compendium/grail_base11.sprite": {
+    "revision": "R6",
+    "sha256": "87f30a6ed6f5d9abc9ed7f6170f3f899ec66fe8f96c059598577df4b7842f8ca"
+  },
+  "files/data/hd/global/ui/compendium/grail_base12.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c012304f871ddf1e6bf8964a6276d41b1c1c9b76fa41640df6b8906c8fc51a8b"
+  },
+  "files/data/hd/global/ui/compendium/grail_base12.sprite": {
+    "revision": "R6",
+    "sha256": "2dfb37c6fab571b0e8cc7f720fc04b95ac2c2831418b0638ee19fe919b2de2fd"
+  },
+  "files/data/hd/global/ui/compendium/grail_base13.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ccc109e6dcf56d4f0da058955c505c718d44983c015a2744ae3b3fb4105c3e4b"
+  },
+  "files/data/hd/global/ui/compendium/grail_base13.sprite": {
+    "revision": "R6",
+    "sha256": "54b21cf6df256867febb215100a20b5407ddd50515bd557c6ec1ff8f8ad9c0ab"
+  },
+  "files/data/hd/global/ui/compendium/grail_base14.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "bf7bd1560f1271385fc0be36cf86fe887154a5d71fb85f53298ea3bd8877941f"
+  },
+  "files/data/hd/global/ui/compendium/grail_base14.sprite": {
+    "revision": "R6",
+    "sha256": "d55c6c05a32a98eab7551b5dfa75f03a1858f92eec2941cee43c58d8bc08ae91"
+  },
+  "files/data/hd/global/ui/compendium/grail_base15.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "73bbaadc92a4b08ee12fec7345ea2eaf4cb14b50dd8f1129542a57377cd507c7"
+  },
+  "files/data/hd/global/ui/compendium/grail_base15.sprite": {
+    "revision": "R6",
+    "sha256": "663131f5febfd5dcdca75050a79d9be79f764b1628db98b09a4a37e1490c9b25"
+  },
+  "files/data/hd/global/ui/compendium/grail_base16.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c91b0a820123cdd911c40b46782867e1c300f6b06daaaa13031753a9419f92d0"
+  },
+  "files/data/hd/global/ui/compendium/grail_base16.sprite": {
+    "revision": "R6",
+    "sha256": "3f4133a710b7ed4c0eb4c05d7bd046873212d6c7e468c60e1a95cf84ccfabf76"
+  },
+  "files/data/hd/global/ui/compendium/grail_base17.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "002b6e044f1e350f3375893d6c12a74cb521b17fe014d92f593558ec8c996db7"
+  },
+  "files/data/hd/global/ui/compendium/grail_base17.sprite": {
+    "revision": "R6",
+    "sha256": "876fc0ba8d52f9aec974e70e2ca423dbe334e3aad86d9d5b459f56f275809731"
+  },
+  "files/data/hd/global/ui/compendium/grail_base18.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "934b995e60f25bc7a5627f4424603ad2bc8c4ff6b258892e1664ed4afcd0fe00"
+  },
+  "files/data/hd/global/ui/compendium/grail_base18.sprite": {
+    "revision": "R6",
+    "sha256": "56be15ac020473341042cd03b099ae663a5a8f8735c7e0c8d7ecf9fa10f56d48"
+  },
+  "files/data/hd/global/ui/compendium/grail_base19.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "a7ec7338ee287a858bdd954ca78fc885891f826398e8ed5a63d2fa4b2a40ab30"
+  },
+  "files/data/hd/global/ui/compendium/grail_base19.sprite": {
+    "revision": "R6",
+    "sha256": "9261101a545b3ffc4a9419ec3c9b6f8714511c210570954607f5fac016f1d96c"
+  },
+  "files/data/hd/global/ui/compendium/grail_base2.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "562b22975c166bc614e03f655b831baf8eed1b9b333efcbcfbbb4d800d064fa2"
+  },
+  "files/data/hd/global/ui/compendium/grail_base2.sprite": {
+    "revision": "R6",
+    "sha256": "2a89e91d17a8081e2a623aa29900a83162866a7930a50f08e33e0f5153c6a55f"
+  },
+  "files/data/hd/global/ui/compendium/grail_base20.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "780f43fc727bde9235059dcc185808637298d5b9b9d74f38aa3f001e98ca3962"
+  },
+  "files/data/hd/global/ui/compendium/grail_base20.sprite": {
+    "revision": "R6",
+    "sha256": "dd790dcd57bef7455c99fca425fbdbbf82a97d4968d3b87282f7d06fc4ab2d3b"
+  },
+  "files/data/hd/global/ui/compendium/grail_base21.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "adc652592eef4a0cba8b9b20fac79a72e73e1b6baacc6eab46bb0d3a905c5b2e"
+  },
+  "files/data/hd/global/ui/compendium/grail_base21.sprite": {
+    "revision": "R6",
+    "sha256": "1c221b2a79ca99738eb40fe414d9fa675c3c2049bd6bfb883a073fc130f4d5fc"
+  },
+  "files/data/hd/global/ui/compendium/grail_base22.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "e14e81e7ce5c35f442439e7cb38b2f7675b9a3ec06d906f5e72bfc4d82a04955"
+  },
+  "files/data/hd/global/ui/compendium/grail_base22.sprite": {
+    "revision": "R6",
+    "sha256": "690c95fd38ff3b2ae5c31c70d6cf8c184e79436d239b25a747dd5caa93fe5f2f"
+  },
+  "files/data/hd/global/ui/compendium/grail_base23.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c90e35122f392e1b6af2cd519f800c824fc0b354622d18394863f803e6f88ade"
+  },
+  "files/data/hd/global/ui/compendium/grail_base23.sprite": {
+    "revision": "R6",
+    "sha256": "7e68566094dfda8ec0ef996d37f9e7010b41bbb26b8b48f26c47879501bdb646"
+  },
+  "files/data/hd/global/ui/compendium/grail_base3.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "96dfa3e35fb83f877a85d338008ea7e05961481329b1844c37ddd84f4ca860d5"
+  },
+  "files/data/hd/global/ui/compendium/grail_base3.sprite": {
+    "revision": "R6",
+    "sha256": "42c13e919dce304fdd5e2f5afe2461d8ec8ceaeca0b4d42db530dc9f57e8a1ce"
+  },
+  "files/data/hd/global/ui/compendium/grail_base4.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "af710fef08ff1fee96a0dbf0c5d2e760b522be3af21c306a7a6dc038ba68f91f"
+  },
+  "files/data/hd/global/ui/compendium/grail_base4.sprite": {
+    "revision": "R6",
+    "sha256": "3aa675088522921951dc1a4451fa15988bccb486143f134b1a7b3227a13fd040"
+  },
+  "files/data/hd/global/ui/compendium/grail_base5.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "85927d909abc0afbb0fa9d50727cdda3d993464c153aeee3b522b15df412e5c3"
+  },
+  "files/data/hd/global/ui/compendium/grail_base5.sprite": {
+    "revision": "R6",
+    "sha256": "bf81c4fe0e8d119c993752ad3d207bace87fc063394aaa85a6827ede158ecc1e"
+  },
+  "files/data/hd/global/ui/compendium/grail_base6.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "19c307187bcfa8658aa9565a964b4021574b2eb21183a9a73b1a70b030d3d026"
+  },
+  "files/data/hd/global/ui/compendium/grail_base6.sprite": {
+    "revision": "R6",
+    "sha256": "67f105d174a254912970fbd9d4970c94b37408a9985340cf687719e16428c06b"
+  },
+  "files/data/hd/global/ui/compendium/grail_base7.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "29cb0792be671c59e6ffa2377b3d01a47c2c2645be0ab11dcbbfa8c905125d85"
+  },
+  "files/data/hd/global/ui/compendium/grail_base7.sprite": {
+    "revision": "R6",
+    "sha256": "c99c98bf64bc958008998d5e179ea1c1ecf6f0e53518b87f53c4b05f89d80126"
+  },
+  "files/data/hd/global/ui/compendium/grail_base8.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "d78742198280b94e4b95fa58285017437d0325e9491f218b99dc7007879b86ac"
+  },
+  "files/data/hd/global/ui/compendium/grail_base8.sprite": {
+    "revision": "R6",
+    "sha256": "9610f6bedd498e86c872517d81b4387fd0c87871664750e7ff4e67636ef44994"
+  },
+  "files/data/hd/global/ui/compendium/grail_base9.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "41bde40db2e2a98ad298a1b13fccb3764ad15ce1525d3c01029c8b41cb38d066"
+  },
+  "files/data/hd/global/ui/compendium/grail_base9.sprite": {
+    "revision": "R6",
+    "sha256": "1c460453196b9d18607b10441d826c83398d7f8743063a4262705f1fd04e32d2"
+  },
+  "files/data/hd/global/ui/compendium/grail_field.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "a5fd56f9a0825874954e44318d8b853077fac08b5000c671af21de088110f6c9"
+  },
+  "files/data/hd/global/ui/compendium/grail_field.sprite": {
+    "revision": "R6",
+    "sha256": "ca3a2920ae93adb0d50919e7f4bd1d46c82492588984808793eb75fb63c61d8a"
+  },
+  "files/data/hd/global/ui/compendium/missing0_107.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "c780afd89e1416b574adc91632f61ea26fd949b1c872a9aa02811b58f912b41d"
+  },
+  "files/data/hd/global/ui/compendium/missing0_107.sprite": {
+    "revision": "R20",
+    "sha256": "d1ebc0778c2b265a95828a0999b8032a86643a8592cb178ea55c718ed40478a9"
+  },
+  "files/data/hd/global/ui/compendium/missing0_14.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "34eb2c3d0ddced6f498ace72c58562a36b1d31ce7f03f993efb051cf22aa312f"
+  },
+  "files/data/hd/global/ui/compendium/missing0_14.sprite": {
+    "revision": "R20",
+    "sha256": "e121456bdde3464fd5cc1ced6603b193ea4d15676d7d6da25368971172c628d0"
+  },
+  "files/data/hd/global/ui/compendium/missing0_25.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "b32818ec196b7f533bf612126b558b33ace59282d47829664eaa47feb017a926"
+  },
+  "files/data/hd/global/ui/compendium/missing0_25.sprite": {
+    "revision": "R20",
+    "sha256": "0e1285c2e07b5dc2b293ee9b6a4da03a742d7282050a6b3d83bcc6409ca21859"
+  },
+  "files/data/hd/global/ui/compendium/missing0_39.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "e2c57a8338b5156fe51afd0d112edb44caf73069db8f2255d33dd492cad713d4"
+  },
+  "files/data/hd/global/ui/compendium/missing0_39.sprite": {
+    "revision": "R20",
+    "sha256": "123b1d87eebfe1e52bb1611388e104a19d6e36d41c5cecf31571b76269d77b6f"
+  },
+  "files/data/hd/global/ui/compendium/missing0_71.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "1513574b16653247a8d6f625ef45519d0e5c7a1cf57d91c72c50629b898c61ce"
+  },
+  "files/data/hd/global/ui/compendium/missing0_71.sprite": {
+    "revision": "R20",
+    "sha256": "9be9d84be0be6d2164d9aea923c39153f5a26911c65aeae2de8caec842a621a7"
+  },
+  "files/data/hd/global/ui/compendium/missing0_94.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "a82a4419ed6495bff85cd5d0a370be1cac58c5f57d9c7b0179d889be1cde48b4"
+  },
+  "files/data/hd/global/ui/compendium/missing0_94.sprite": {
+    "revision": "R20",
+    "sha256": "d3a887b55318272f091a2fb89836178a1d710f0205756596e77aac7874f9d748"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/carousel_hover.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "0fe2da1172ed89495ded4a9c1704a0c789770602db95e6f69d837cb89528f34b"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/carousel_hover.sprite": {
+    "revision": "R13",
+    "sha256": "bd9dbef163f867e77257ee42449a5980712b7f6f70803c77093a652281e5ea56"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/characterlistselection_hover.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "46c1396a3ed643859fca1a955a9f2c0b474a7265cf6aa4b70a0f1396a280a044"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/characterlistselection_hover.sprite": {
+    "revision": "R14",
+    "sha256": "16c1aa290c02bf3293edc9d26051020e297fbffc7852991698db373cc7d7f756"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/charactertoggle_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "8a991508945549ed1e5fd3d79cc69336ac6cb1f49cea4be74f83a2a596274b5c"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/charactertoggle_hover.sprite": {
+    "revision": "R6",
+    "sha256": "dfba32658755d09b676897db6ee8a898d78e60bbcfb4809ad7eeb48ac84427e7"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/checkbox_hover.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "32891619c93e5f514e0afa9419a92f5d18544b8c2125b5c50f84a791df21d354"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/checkbox_hover.sprite": {
+    "revision": "R13",
+    "sha256": "396d16af3ae9468d1919f6dadf4e126922c10b5ffca56d3f7f7f8522c9036436"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/classicquesttab_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "b7558c28f9d49574abca80cbad3be710612cca0b9170bc582fd04a843585f8be"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/classicquesttab_hover.sprite": {
+    "revision": "R6",
+    "sha256": "76be0307b62b4517f7fee55606315b1ad8a109bfaa77ea6866b4a96f25840616"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/createtextinputl_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "bd5889d0145e2faa285b8fd9edceb836e97d351357ec30f66c2459742b9e4d30"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/createtextinputl_hover.sprite": {
+    "revision": "R6",
+    "sha256": "968d59eac524aa2d2e759b400a770ddd753ccf935ec0dab7caa580a3537a65c4"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/dropdown_hover.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "6de0f059df333b953b2dfa53a0e694a405b4020e8e8567fd51a0629b7b72992b"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/dropdown_hover.sprite": {
+    "revision": "R13",
+    "sha256": "aaa8b15b75535c7a7da353046a93b7fd271ca7806f357a44a0150f8599acf15c"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/escapeoptionsbutton_hover.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "d54ed2cbc02ea5252c1d6f0588f599454983578b0fb666e98caa9738a167875d"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/escapeoptionsbutton_hover.sprite": {
+    "revision": "R13",
+    "sha256": "d41c8cf7a7b92368f83afb20e6a6b09dc1c242dec8bd2d00c42cf379e3995486"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonlarge.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "f01e6a31e2a947b2039a525f7c7aeb9c0a4e4759d5458c14fea0dbb9eab11291"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonlarge.sprite": {
+    "revision": "R6",
+    "sha256": "4ddc917e2740d84c238623e967e2185209672672d979403e61bccac4e5124c99"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonlarge_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "f01e6a31e2a947b2039a525f7c7aeb9c0a4e4759d5458c14fea0dbb9eab11291"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonlarge_hover.sprite": {
+    "revision": "R6",
+    "sha256": "4ddc917e2740d84c238623e967e2185209672672d979403e61bccac4e5124c99"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonmed.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "b2222a8fe794522912e9f9a75dbf39fe505b5a193330c140f91d7e27a14b726f"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonmed.sprite": {
+    "revision": "R14",
+    "sha256": "6e608c48347bb10bd19ba7c82c7cc3e366cdcc57e971db4eb32fd5b17c1688e1"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonsmall_hover.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "f50e59c51b3fb4437ac5789adcc14488ab8bb0aae1ec4a8ba018c57ec7091bfb"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/frontendbuttonsmall_hover.sprite": {
+    "revision": "R14",
+    "sha256": "c871d5127cc17e7efa1af292c227837971b24db3e1e7b25aed5d79cebb51402c"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/levelupbutton_hover.lowend.sprite": {
+    "revision": "R21",
+    "sha256": "7637c87421a9cab85b0b0f60e740ff971b15ab754fcefe999ae1d8573461d321"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/levelupbutton_hover.sprite": {
+    "revision": "R21",
+    "sha256": "a1751cb9c99097d9e5dc86cadad518b565a24b1730bd6524ada709c214c79b1e"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/modalbutton_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "02189749afa8b07cdaac093d3a59860f5ac6ad50f0f87c07a5c735ec8fbafa92"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/modalbutton_hover.sprite": {
+    "revision": "R6",
+    "sha256": "73eafdacc160dd3a069898b36d29b3eff68d5a8af9b9244f8a58e4eb627fcbf8"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/numericinput_hover.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "983825f76b4f6fb30f0c8be125863b59b013437d304201436307cc05bb8c06ff"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/numericinput_hover.sprite": {
+    "revision": "R14",
+    "sha256": "6d53d88bafbb65a8ecf05311c798ed3642075fdea456c9c9b92d5f23d153b836"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/questtab_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "463431e9b324610dfea27c5fd0d59b5d251eaa796d7733a6a075a5e5101195aa"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/questtab_hover.sprite": {
+    "revision": "R6",
+    "sha256": "70a47064ac75840396105ea40b37e11e644d627eadbe13dcba565ca2c3af45e9"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/slider_hover.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "726aae648e747613aec673f060a49345b24762d2d018f3988abac5933e8f2b52"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/slider_hover.sprite": {
+    "revision": "R13",
+    "sha256": "9a186e1898154f861c9214b3dc2b55357d42ff49314edebd359c21da31733a0e"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/stashtab_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "0f23adb03106dd3d5cd09ac73b6b8dbeb41c1fdda46eb5bd906ee81df92de499"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/stashtab_hover.sprite": {
+    "revision": "R6",
+    "sha256": "860f136069c2a5c368ffa6a0e2ff81cf096383a6f0e6875634a8445c69ca0aab"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/transmute_hover.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "42151cc348a6eddabf569b7d4f85c2cd915da7fdcd777105183f53fea9ac130c"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/transmute_hover.sprite": {
+    "revision": "R23",
+    "sha256": "24eb082a1399833f985913c6042427ce96745d570c0b72aabab04a3c3604346e"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/waypointitem_hover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c45a62b92b88ab45906a5273b661cc498dec867eb24ee83ef809df3afce8d84d"
+  },
+  "files/data/hd/global/ui/controller/hoverimages/waypointitem_hover.sprite": {
+    "revision": "R6",
+    "sha256": "b39ebe9f251fb2dafd6b3153d915a72d6451c31757faa679292ca6667960be54"
+  },
+  "files/data/hd/global/ui/controller/hud/hudbase.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "65b69a7781609fb9885e44e43cf0ddc8456c8d0dbe17921a7cabd1291d9900b3"
+  },
+  "files/data/hd/global/ui/controller/hud/hudbase.sprite": {
+    "revision": "R11",
+    "sha256": "70e5641ca1241fd0d4451501d9859004d228d7d09ce14eb46aad6b4969a3e7fe"
+  },
+  "files/data/hd/global/ui/controller/hud/sprint.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "4f6b312f033533164b5b1d28831423a3c20c0e1a28d0e3c289bdd2fd628fc27a"
+  },
+  "files/data/hd/global/ui/controller/hud/sprint.sprite": {
+    "revision": "R11",
+    "sha256": "84ba695a0e075fe36cb5221f8571f71ecedecec9d2e2fe6a2ad1f86386cf7e81"
+  },
+  "files/data/hd/global/ui/controller/panel/escapemenu/escapeoptions_button.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "301e297605055d0341f241f3624d353a3cc0d396a61c1e8d1b1b62ad27c6854a"
+  },
+  "files/data/hd/global/ui/controller/panel/escapemenu/escapeoptions_button.sprite": {
+    "revision": "R14",
+    "sha256": "a5d50dca2ec58a829dd2d02680fccedd0824070001d845227ee799345c520b11"
+  },
+  "files/data/hd/global/ui/controller/panel/horadriccube/v2/horadriccubebg.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "37dd0bb795bb8640786461b75b9e82f46289de3b0d92d7a5c2378dc06488f98c"
+  },
+  "files/data/hd/global/ui/controller/panel/horadriccube/v2/horadriccubebg.sprite": {
+    "revision": "R9",
+    "sha256": "539c40bc577b75d98fc8b353bcae7975150c3c6ff82e06014e3f9f828f30e801"
+  },
+  "files/data/hd/global/ui/controller/panel/options/panel_options_bg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c941c089cf06f74ec47bf4d0caba29ce8f307b9cd9131b5f80bfe0d970b8a65f"
+  },
+  "files/data/hd/global/ui/controller/panel/options/panel_options_bg.sprite": {
+    "revision": "R6",
+    "sha256": "c876604dc738206b06a209b0007d07b6a374baef23c1f68b431dbdca5ec996ed"
+  },
+  "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "5e2d78729081b63b1b7fb024dfdc7338d55804aabc3a3877621e33730b0e3dd3"
+  },
+  "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.sprite": {
+    "revision": "R6",
+    "sha256": "f4819289a15f2560f560eaf0f5a174238748f8eb92587564389c26c4f66ff9e7"
+  },
+  "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ae9be7b3a2d34d08c0de4239ccd83bda70b77e942025886fcd812729d2adaaef"
+  },
+  "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.sprite": {
+    "revision": "R6",
+    "sha256": "5bdcf9b2b6adbe55f7318296b4aa55b1fd7956bad541889519c4b6c566b88d9e"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/amskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "528e86b9f32637252860523fd46ff6c0142a595827a21ee593ac8a62a9922176"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/amskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "bd71dcde8eb54f9677d7e194dc4f4ee1530ff75af2365e45ba6f428ba31e47c9"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/asskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "32adadaa9611c16a39f5300065a6825e937df52b8196ad5c6331bc25c0a8812b"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/asskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "196f411979da69cf46e4459e49d71d1ff4a57dd37d38fa789e77a4274efe029c"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "ff43749ba45da50ab74b8fe07c8da0305253c74064a7c9d08699db2e5f20f726"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/baskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "c523eb36c15677022c430bfc821ba750f0e2551e423e5fe9a1d66215eb81e714"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/centerpanelbg_skilltrees.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "886e13611fa1f0e3c513b75dbf175db8164c9347ef905dd92589f42c728d9f96"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/centerpanelbg_skilltrees.sprite": {
+    "revision": "R6",
+    "sha256": "4ac7189eeee9867db1933283f2a85304e4c2135acf689c4aa00cfb3eb6abc046"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/drskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "041b8890deb6f1105afdce842eed97d5bf4ba669ecb0edf945ae5b27f0e1e576"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/drskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "5dfb2484df8fc9869a6458da45c371f70759d222eaaeb4826227324f9b3da182"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/neskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "ee2562881d29684571c3ec8146f7446e61dc3c098b6611e06ea12e0c3fb9a28e"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/neskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "7eb4e67862f1f14dcc3bda7cf43c1338d20bd2963a78c52ef7bfb5ae5cade6c0"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/paskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "3dac492e5af9366982e1c58cba198372b5a528cbd19ae9b44a00e342afcd6b9f"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/paskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "f1e6b4c0bc4c864a00fdc744de0361351c216ae3616f56c505185f12c8226d19"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/skillfooter.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ecc8656fbac69a6d5871817dad637dcf0b10b5e1b2c3c6782e482ed5ecc77028"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/skillfooter.sprite": {
+    "revision": "R6",
+    "sha256": "0ff441ff3cf05f8927340732c8ed441886e2c94d2ea22f0146ad5fd72fe800ab"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/skilltreeextra.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "d87051c4fdf0b61422fc42fe8994f90e16dbab3d26acbd3dacf5a7bd26835d3b"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/skilltreeextra.sprite": {
+    "revision": "R6",
+    "sha256": "a529260a493bee2fcd8e26144ed2049fbdd055ec1598d68fd06954c8f21cffc9"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "78fba846a12b8f05520a257527c6a5dff0b9371e256d2a452c7b964b63a82009"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/soskilltree.sprite": {
+    "revision": "R13",
+    "sha256": "31fe1a4ba638d7d70507304795a094e255f177e656bc57d15801943201b8c9b4"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/waskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "1e9f06a77a8cbc8d710eb3b684114b16cdd2ed96b6fa90594abf0ef1108e109b"
+  },
+  "files/data/hd/global/ui/controller/panel/spells/v2/waskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "944ea6b769168e805f992bea654670b8336f50acacb9af44ec1dca2f16482adb"
+  },
+  "files/data/hd/global/ui/controller/panel/stash/v2/button_small.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ca91f8f1d8f11d96a8f0dbf6dc2acc918228850daed89d030c989afc0853a54c"
+  },
+  "files/data/hd/global/ui/controller/panel/stash/v2/button_small.sprite": {
+    "revision": "R6",
+    "sha256": "9eddff7476e409743e19de15a29f2e2c5c9b8361f54a3fc4c2372ac3feaf56a7"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendorforge_bg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "4cb5d74b4d9d00f93e9f84154c100bb4efcc3f7110768e28a8b56048cab27393"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendorforge_bg.sprite": {
+    "revision": "R6",
+    "sha256": "252d1aec2436949d3ea01a5e6f69c4abafa49452a04b69391f7be6dc3d9f0165"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendorshop_bg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "8db944d4cefa28b46d7e4faa7e3fdccb3a393f41133762feb1cddff932716816"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendorshop_bg.sprite": {
+    "revision": "R6",
+    "sha256": "fddc39f2a17d6ecbb306260a35ea309cdfebf909abee854215f501e696e06ca6"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendortabs.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "387ffbeddacc7a685aa51841b357d95d5cd16624fe7d28cb6b012e2df0c55bd0"
+  },
+  "files/data/hd/global/ui/controller/panel/vendor/v2/vendortabs.sprite": {
+    "revision": "R11",
+    "sha256": "f28a4d7d08adf16663ce1657bec15c13d2b1139221f78122b43b265b8849bda3"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointcurrent.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ffb52019ac3fb0642490a975168150fda6ef9c57c9b594f910d4fa06a6284944"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointcurrent.sprite": {
+    "revision": "R6",
+    "sha256": "323a0b374cefb79b9fdd953fa6a20d1fdb94e8dec941ec7cadd3436f4af5ace9"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointsbg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "0da90b613e244b27221946f277f5bdabc31fa61aa23747e628996d1ca8ef6573"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointsbg.sprite": {
+    "revision": "R6",
+    "sha256": "ac66fe650a631ec79bba736a8c18decb3cf40e89bd38fd27b80e3393fdced914"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointselectable.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "9501600b07d4f9c2f20116cb9a9b066a7ca847ecaf5fc2ba30f0c6545680f5a1"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointselectable.sprite": {
+    "revision": "R6",
+    "sha256": "371ea5f57987473c96ea0f9a1ba9213c63160488880d7ddaa5c53032f7b41a55"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "71c9205a041acb423a76ff54a0cb595f5debe90e3f38ae761afbd257e4684533"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab.sprite": {
+    "revision": "R11",
+    "sha256": "35b6d871dceddf9035643d2caf8dbe1f76b8e2ad5b9db83887d5de96108eba03"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab_classic.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "690d7eb29e6ee372b558d568da4cb73b334de190ee34f1e81ae4edd2ca237435"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointstab_classic.sprite": {
+    "revision": "R11",
+    "sha256": "c79582b214d2a69d9b0c0c9d8ded5a0f403776681069e624a2cf2f8adbb97989"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointunselectable.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "38a764755132e22167a92eb6656a05758c6a6deb986da276f7cf26df2541a953"
+  },
+  "files/data/hd/global/ui/controller/panel/waypoints/v2/waypointunselectable.sprite": {
+    "revision": "R6",
+    "sha256": "6e1d6ce323a6af39fa3b70cdde86e9f7ab2f8deff193fa0171041c6e213f920f"
+  },
+  "files/data/hd/global/ui/d2rloader/controller/pauseoptionsbg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "2c9d53b3f383a81803e270db95060bdae14420593767c98b3f0f34b07d2a835c"
+  },
+  "files/data/hd/global/ui/d2rloader/controller/pauseoptionsbg.sprite": {
+    "revision": "R6",
+    "sha256": "0163a914a8c842f1fd1557e918f2dd403b2ae58ce2392266738546ea599d7e79"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonlarge.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "652a7893e9ca40ccc27b28ad4059ac1bd4afd4801e492b1370884b1b5bf17fdd"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonlarge.sprite": {
+    "revision": "R11",
+    "sha256": "cba65af99e204210154c90d69acb5e1a7f1e8c3c5f74061c5ca05bd857287513"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonmed.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "1e8ebb7f16fa9411baccec19febffa94a183f251d61773bd9df2bd6012e1c619"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonmed.sprite": {
+    "revision": "R11",
+    "sha256": "c66a926e270cd7aee5a1012a8c206b27aca181be26dfd9d9fe4702390f65f508"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonsmall.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "8bb8779bcd2469507e9e46dd12a0212765eb7890d1bac08a89cafacbc82d7e4a"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_buttonsmall.sprite": {
+    "revision": "R14",
+    "sha256": "1208ea24797e2ef3a7d49bed9d6215703d3d854c810ddcf080a2763a0fb57241"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_charnameentry.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "71468c5d172fbe9e7bc66d76df174ac4745c8f51ee7882f784ace9f17e80c6eb"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_charnameentry.sprite": {
+    "revision": "R14",
+    "sha256": "708123e00c741354ef3c9634af1ce29e6dc47df0455b43201f8d52e944835ad2"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_cog.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "a110df2d220750989b0ac177921ccc9fff764f7d369441f95e23920681bbb608"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_cog.sprite": {
+    "revision": "R14",
+    "sha256": "a67d94b2b80562cb3bbb1896ba2c4524e124ad551e171d4458904c2bd5db282a"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_convert.lowend.sprite": {
+    "revision": "R15",
+    "sha256": "6d56a3afaca0bf04fe27638172d199387245fb8c2518298054920c1e0a173638"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_convert.sprite": {
+    "revision": "R15",
+    "sha256": "ba5a7da078e45fdbbcf1b1db2b975fdd7322af05e1b3cd99f4dbb365406eddbe"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_cog.lowend.sprite": {
+    "revision": "R15",
+    "sha256": "b1e3523dfa1657c2e67812f06f984d7143ae6dbcefa1314401ed414484c6cf86"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_cog.sprite": {
+    "revision": "R15",
+    "sha256": "0094cc885ebeb867b08a3280c2057a76d0898599ab02c16ce78483ccb2648b0c"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_notifications.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "684e1ab0a3b2298f62fec3175899901d4517fba996d38f3d4cbd35fd8d5fe06a"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_notifications.sprite": {
+    "revision": "R14",
+    "sha256": "501d6318f36731197bf7d9817404b67c38a4f683e092fa69cb78f9dd9380c860"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_delete.lowend.sprite": {
+    "revision": "R15",
+    "sha256": "88e247b646a68e87baf94cf05f3d3cd10702b1a2ded20d9be1837ea3d4567b90"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_delete.sprite": {
+    "revision": "R15",
+    "sha256": "ce515b7950fcfb5953bb624ebb8479b8253c37e0b56554789c67f1424e2b006b"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_hardcoreiconlarge.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "e030c70223f7d165cc4614530a96d4616f99f20f9de46763f4004365a7609b56"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_hardcoreiconlarge.sprite": {
+    "revision": "R6",
+    "sha256": "f3d8d64ca34038775ac0f690d1f35975db32d82e2f38848a15c63355a07e9ac5"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_laddericonlarge.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "fe53a1f13a8467e3cf8e2744965f55a2065081972dcc5fde5cbf6de9ea3b4fac"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_laddericonlarge.sprite": {
+    "revision": "R6",
+    "sha256": "9be1ac7bcc48a2715c2d71acfd0e157345aa2bfa80f7a967e89146c099d2154a"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_plugin.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "398733636d016fce98f40d4f3c27e7aad349783789d64fd8492e0bc71cfb9412"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_plugin.sprite": {
+    "revision": "R14",
+    "sha256": "ab01dceee68b4c39915e68c20f2c90ec516a15a8b1f0d790c475bbd91e63553c"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_plugin_side.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "fdadb1e7808e17449ae7a1b5fd30394ea002a1bcfc62e1ad91c22ffbe49b3a38"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_plugin_side.sprite": {
+    "revision": "R14",
+    "sha256": "3a2dafc550afa79c5e79e1ea1ac94ca280b8af89e174cfbf12a0c28eb0a29673"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollbarextrashort.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "97708e9970d4f910c81f3f25f2cb1ccc3246d6804e22f1582ca5f38072540024"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollbarextrashort.sprite": {
+    "revision": "R6",
+    "sha256": "05afd058a12fac159836a2f7c6e9a7dad9703b9de3e8729439e6b03362265e76"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrolldownbtn.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "d7de75ff3ce15872c03b95793827fe221b9505a1eb9414186e99ee4a0e2de12c"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrolldownbtn.sprite": {
+    "revision": "R6",
+    "sha256": "1da7460b4efdfbec84a86eccba9a5894f013db5fab5dd4e40989f16c71ad6045"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollindicator.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "32d0d435a2227989797d6e4ce4ca2143a07567eeed9d5c434f91f800b4aac982"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollindicator.sprite": {
+    "revision": "R6",
+    "sha256": "59c6e0ffc8bf2355f439b8287c74165703adcb73a415b9984ad00da9efb0a06c"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollupbtn.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "37554093befa28b69b45d1399c51545281fcbbe1e9b1b5891cfcd673e9850107"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_scrollupbtn.sprite": {
+    "revision": "R6",
+    "sha256": "16275718e58fde4725e5faf0f0991e48cecf2b5b8c899b52406e89d8fa3e6e4c"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_selector.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "24286ac89bf42708908c501455a9487239c97e87ef174bbf43edd864b9affcb4"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_selector.sprite": {
+    "revision": "R14",
+    "sha256": "262eee9ca557a1ee2df83650a8299d3554ad3aea6ca6d8a65e89d1439116a126"
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketleft.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "07b8742522cd8baf6b48f391bdbbc275c03d3b5a23a9975fc58e3ccf455f474f"
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketleft.sprite": {
+    "revision": "R14",
+    "sha256": "e973be3e8c3dc0857281cc0cac3e02e0b80ed4ea6a9bdb7e737144da8edb216a"
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketright.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "7b22ef99c719659e2811e9415c7ad7fcfd69ebecbfb1a8e4c55347528f569ec8"
+  },
+  "files/data/hd/global/ui/frontend/hd/frontend_bracketright.sprite": {
+    "revision": "R14",
+    "sha256": "47cdcfc177f56502810b7763bc75aa0f3185df7d0ee33624f13a3349ce323781"
+  },
+  "files/data/hd/global/ui/lobby/creategame/creategame_advancedcheckbox.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "1d79f62ba883028b51d1be28bf8dfee00ce916a61c26d01fd6d3032c4c30cddf"
+  },
+  "files/data/hd/global/ui/lobby/creategame/creategame_advancedcheckbox.sprite": {
+    "revision": "R14",
+    "sha256": "a66ced539b746de64fc4ef432f6caec8feb85aafb22902ad1a87ceb0160589ff"
+  },
+  "files/data/hd/global/ui/lobby/creategame/numbercounterslot.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "4a921c7a87ef72a869ade6a756de993795f7a1b14692029ae038d6e24fb5116a"
+  },
+  "files/data/hd/global/ui/lobby/creategame/numbercounterslot.sprite": {
+    "revision": "R14",
+    "sha256": "941468078dc44bb39f45b53929d390bc2af43d59c3d1d16cbdfcaceaaeebf39a"
+  },
+  "files/data/hd/global/ui/panel/advancedcharactersheet/advancedcharactersheet_scrollindicator.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "349d3736ecde9ff955e0a13277cdda8626987b516fcf674e6c74008660c41f08"
+  },
+  "files/data/hd/global/ui/panel/advancedcharactersheet/advancedcharactersheet_scrollindicator.sprite": {
+    "revision": "R6",
+    "sha256": "78fee9767069a9568466f09863911604eac770cf7234db6a7e03aa36451d4978"
+  },
+  "files/data/hd/global/ui/panel/closebtn_4x.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "1901323dd9c224e718a232d80682b5df2974421702faab3c33e0530f7e524c0a"
+  },
+  "files/data/hd/global/ui/panel/closebtn_4x.sprite": {
+    "revision": "R13",
+    "sha256": "b040f1685554dcb2d7809841093395309dea19fa392412989e08363cee5acfd3"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_center.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "3eb8e346f8cc15362cab9f7de7278ae22d425952eac29512b5a493b39a5b4c6c"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_center.sprite": {
+    "revision": "R13",
+    "sha256": "25e6ed9412de9e1e9a54bd5d50658ea6bcab1e173df2090e82c5d11834ec120b"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_center.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "6d1a20c665b187722a840d85a8830cce5d94862426cd1ff77348626b650dc705"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_center.sprite": {
+    "revision": "R13",
+    "sha256": "1f289f39724771d6197d738d654a06df4b82b9a8cd468445f84f1ab7c039fb88"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_left.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "a88d56e654f452445ca5e76cb46f95dcf4cd118449ad4ede0f90acc9c3fb5c0a"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_left.sprite": {
+    "revision": "R13",
+    "sha256": "3aaa64bd2564400a9e1c59c9564bf98e3552894052e31d84ec723cf29cc049f4"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_right.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "581edbc0bf59ada8ae6c7f195c655d5753a20c101f645b95592b8a357381aeab"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_large_right.sprite": {
+    "revision": "R13",
+    "sha256": "feb9620d607288c58cbb3c5c859bbdd3e44f13f1710586247cb463af90882dad"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_left.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "3d4e278806dbd6ec51441080fbc37e3ee6dc161805688078b0677e136e77c585"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_left.sprite": {
+    "revision": "R13",
+    "sha256": "3eba082bd12515180dce3f873eb57bc47e0ab3371a0691f14c25942c65ff32ab"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_right.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "d73db5cff2eb188dede8b7019be36e64f9a145f846eb6936f1e43a48e69aa05a"
+  },
+  "files/data/hd/global/ui/panel/dropdownbutton_right.sprite": {
+    "revision": "R13",
+    "sha256": "3220cc89ee9874244ac577463d17c6c53220b4ddcbb0ffdb3e469965faa7bc99"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_center.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "9759f137646c725c3d479f755e72db59c62abcebee815898efc1e177a26e3027"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_center.sprite": {
+    "revision": "R13",
+    "sha256": "449d82cdaf4b500fe6bf709f20fea969efbc3f0d1e55c680e0d7e70e88812f00"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_left.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "7e8be5d2e966cce40a934bd52e090080312c2467fdb785f8d408e60a59c91066"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_left.sprite": {
+    "revision": "R13",
+    "sha256": "b5852e0c1946659bdea20c7c450143e20fb12919d0164cf6f98defd39c39dfe9"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_right.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "8b8e13f3e9d4b6a288c6abcebe4b58c7a5f072765c2a9b2ffa723d57ad576271"
+  },
+  "files/data/hd/global/ui/panel/dropdowntile_right.sprite": {
+    "revision": "R13",
+    "sha256": "bd2deee5cf827f1f8919c776a40976a8719187ca0209e284bef6bfc33f9a7b6a"
+  },
+  "files/data/hd/global/ui/panel/goldbutton.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "abe675b335ce9470479e872113d19d514e31ce282c237b6b69efe46d8566bb5d"
+  },
+  "files/data/hd/global/ui/panel/goldbutton.sprite": {
+    "revision": "R6",
+    "sha256": "ea6baf1ebce9ae56931bab1ec1fa2926161e084b13475fca2614afc579108769"
+  },
+  "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "a9f20224d8dfc94dd2b5ac385b497b5b941c9c18732a88d39cd37ad6740a3eaf"
+  },
+  "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite": {
+    "revision": "R9",
+    "sha256": "4c61fdf853cb7143b9d1a000009e83253391671a78712b460043f0fe857b9370"
+  },
+  "files/data/hd/global/ui/panel/horadric_cube/transmutebutton.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "442db0696491c84aaaf2952ae24b3235229a6991b395f1212ed49335a5c52ba9"
+  },
+  "files/data/hd/global/ui/panel/horadric_cube/transmutebutton.sprite": {
+    "revision": "R23",
+    "sha256": "027c6c6396825edf09f5e36dd71dd723a2a308024294b28f579463e3e218a2c8"
+  },
+  "files/data/hd/global/ui/panel/hud_02/automap.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "bff91b38377c675bd9b19529e02d639507cdf89c6dc6317495149dc2a10f6339"
+  },
+  "files/data/hd/global/ui/panel/hud_02/automap.sprite": {
+    "revision": "R9",
+    "sha256": "ce9c28c3debc725a450d687ccd5bbcf3d2a70591c94887f2a7c09c0271c6c2fb"
+  },
+  "files/data/hd/global/ui/panel/hud_02/character.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "0082b753df9197bfb45511b67808dea730888d3ab09835834bd526f934b1fc33"
+  },
+  "files/data/hd/global/ui/panel/hud_02/character.sprite": {
+    "revision": "R9",
+    "sha256": "4816d598711eb569df8e154c29418d861bb3ece2caec5bfe074a5145ff7a0fc9"
+  },
+  "files/data/hd/global/ui/panel/hud_02/front_panel.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "101f6f195a65577fb1cb771f2121bb678b465ce3dbc1aaea7a6791e836e83c37"
+  },
+  "files/data/hd/global/ui/panel/hud_02/front_panel.sprite": {
+    "revision": "R11",
+    "sha256": "966fc3ee60af2f7ba67230d343bee534c21e0fdfde813ca9c1a6b938183a2434"
+  },
+  "files/data/hd/global/ui/panel/hud_02/inventory.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "6f1c53945da14cfb4eb0d3c121a591528336927396f157ac5fc144dcb1d70576"
+  },
+  "files/data/hd/global/ui/panel/hud_02/inventory.sprite": {
+    "revision": "R9",
+    "sha256": "d4bb56810b9df7a40c2a03e633ab49c6b85a81d18475d471300ab17bad0bbcc8"
+  },
+  "files/data/hd/global/ui/panel/hud_02/messages.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "6cfd3542a7b4fa71fd6887df57fcb9153aa72dc14baef0ae7ca44b409dd23ab6"
+  },
+  "files/data/hd/global/ui/panel/hud_02/messages.sprite": {
+    "revision": "R9",
+    "sha256": "c2702fb0ceea4794ba6e5e76829654e031fc11fdfa65ff947efc22826144ec32"
+  },
+  "files/data/hd/global/ui/panel/hud_02/pausemenu.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "c3f69a3a0dbfbe8c9aa41bb0578865bbd6ecf6fea34d99cb13cce576216cfd2c"
+  },
+  "files/data/hd/global/ui/panel/hud_02/pausemenu.sprite": {
+    "revision": "R9",
+    "sha256": "4b085987bc75e66b215873c95b14dde2f5fe65390a4f9bdec082b6715026aa68"
+  },
+  "files/data/hd/global/ui/panel/hud_02/quest_button.lowend.sprite": {
+    "revision": "R17",
+    "sha256": "63a4fc7c9f034bde5dfe5242ba8e6085ec74bb43a0f58d1576dbf1c710ee33a6"
+  },
+  "files/data/hd/global/ui/panel/hud_02/quest_button.sprite": {
+    "revision": "R17",
+    "sha256": "6a053b57b4ee30867092f9e4039ecb9ecd2f52ee28d51918b73696a7735ac4f2"
+  },
+  "files/data/hd/global/ui/panel/hud_02/questlog.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "738e13b59f99ab636cafe491bfdfc43ddd25ba4fe05336d097803e1838a50df7"
+  },
+  "files/data/hd/global/ui/panel/hud_02/questlog.sprite": {
+    "revision": "R9",
+    "sha256": "9125843240d7239830b868c96830e2cab838e9c3e2c6a6f002f2ddfd1a977428"
+  },
+  "files/data/hd/global/ui/panel/hud_02/skilltree.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "273396f5de7f58c5fe08811d3fcb4ed30b161dc2a881241a41497d13a2ffe76c"
+  },
+  "files/data/hd/global/ui/panel/hud_02/skilltree.sprite": {
+    "revision": "R9",
+    "sha256": "ad7521e441a51a3739d7464fb0c00364520a4de8ee30a405b573cd9334aca89f"
+  },
+  "files/data/hd/global/ui/panel/hud_02/sprint.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "39db73d12e162d409a6d62ab812975799c9e86cef9671b6fb0834e372487b580"
+  },
+  "files/data/hd/global/ui/panel/hud_02/sprint.sprite": {
+    "revision": "R11",
+    "sha256": "a30fda33640a3b291898e6b7ba82e6e5817c51cb134d39b8e15c75ee765e0ef5"
+  },
+  "files/data/hd/global/ui/panel/loot_filter/chronicle_btn_info.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "5640cc3d070d8a6364c87d9210a96c55c89db4cb832bce26b75e3ea323317ecb"
+  },
+  "files/data/hd/global/ui/panel/loot_filter/chronicle_btn_info.sprite": {
+    "revision": "R14",
+    "sha256": "64034e92537f0fd9be220aa2bd4c243b5593c653d68762f1a2c2fb86ef41bf25"
+  },
+  "files/data/hd/global/ui/panel/options/frontendoptionsbg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "6572cda532c4320280d23bead4a6720ac25d8fc41535fdf48905c0f6c0aeb460"
+  },
+  "files/data/hd/global/ui/panel/options/frontendoptionsbg.sprite": {
+    "revision": "R6",
+    "sha256": "7c9691618c7445b7b589c6215a99e94542f697fd8d207ae7ede20374262dac2e"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_background.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ff9369b8199406db5e7f9242c665a85b393c8875117b3b33eb465c10d77eb425"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_background.sprite": {
+    "revision": "R6",
+    "sha256": "25bfac8ee379abbf981a7337bb51138b634243b50cc94d2f3bee04e49ac46b08"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_charm_tint.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "96398eac331da29c8ba3d67dbfa14e17d80b8493194ae90718547c4ce3c6dbe7"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_charm_tint.sprite": {
+    "revision": "R6",
+    "sha256": "a39ad21e014668688f134416c584a9dbf419c596891931dae9c209dbe8750bb0"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_lock.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "20d619c8d432a77e256788da67b8fde76b5aeba205b1ef7076e7a9af38395b6a"
+  },
+  "files/data/hd/global/ui/panel/pd2r/inventory_lock.sprite": {
+    "revision": "R6",
+    "sha256": "89c134143517940508fef58acbfae4330708ccfc33d39a082cf9ae6596971729"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/npc_dialog_border.lowend.sprite": {
+    "revision": "R21",
+    "sha256": "ffa8323b057375be0cbdb50d0e63291bb20cbd35185f39e6b2087bc62e9a88ae"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/npc_dialog_border.sprite": {
+    "revision": "R21",
+    "sha256": "7b73d3d6069ae8224f90134bb56848c51af40fa913d999bf4fe3d699567574ca"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_down.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "86d61492b83b5e393f9bb66876212d514ef23c31dec62ae878b159ff4f17502b"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_down.sprite": {
+    "revision": "R14",
+    "sha256": "13319622db11d2e3714d25b62a4dee28babb0deec33705cf9593daba8541f936"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_up.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "b66996747001b6b1fc6bcac225188d6b447549986b4cbf63435e5fd2c40dff01"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_up.sprite": {
+    "revision": "R14",
+    "sha256": "515e3a096c8fa0f1d4fbdcaa2a77ba7e675dd74dd0a45348d09992e2d4fc0b3a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/found.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "2e48d22f92c0051623e219fb83cc163bf17abf42c68af3eaf2f51813869b096a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/found.sprite": {
+    "revision": "R20",
+    "sha256": "38b67bef419358c9a4806aeabcdcb68f5b66c8ae0ee2d842364587784ebef148"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/missing.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "eba67ef4522f37766f1972b8de73066f643b9b3d0b1020ba24ebe850f8cb7330"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/missing.sprite": {
+    "revision": "R20",
+    "sha256": "eb2adbbd31dd5582c5b6dd7af4741940e4232feeb64480e40433ef21aed10acc"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/sets/plaque.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "ce763c007a9e993f37c8d11b89a92cd685e7da8552cf5c2edfa36e5e83b75a50"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/sets/plaque.sprite": {
+    "revision": "R20",
+    "sha256": "f8198d1ec64119a6e57f7d37243cd6fb5f70f0545806c742fa6f54fb3eef1a93"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/backing.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "f6f5c480171582190c502a740e3af5c4f14cc5dd9874dfd0df3b62306a7a4ac4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/backing.sprite": {
+    "revision": "R16+frame",
+    "sha256": "c8c797dd3207933130c931af9d9bd4306a572d72eafb3497b286d2d708f6a3bd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/close.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "a6f075bd9660422aa7c486ab5a2c9b63f99f34f75700ef8c64cfa1233348ffa2"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/close.sprite": {
+    "revision": "R13",
+    "sha256": "d6361a8d46a6d67f8077ae6308740493b0126c56438ff3c9c8bbc99c55da18f3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-grid.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "07375c35c861d3d9a6b8a0d83f1b43835a9c6dbd88f55b1c2f36826ed66413a8"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-grid.sprite": {
+    "revision": "R6",
+    "sha256": "794a245c2e731ec67296d936f22d62feb1564d6f4fe89a0830921a1ee168ef00"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-locked.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "6ffd7a4c27d9d9d6eeb982b382da9254c135ec01094289bbb8828640228ede70"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-locked.sprite": {
+    "revision": "R6",
+    "sha256": "eba0c5d328c576e775f60061813b4d23e890d95ba98d64e439e1bbb4bce71220"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-trim.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "057a8b90cbf04183a811f0f006b51449439ef78ccc53233b26b941bde629ba6d"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/cube-trim.sprite": {
+    "revision": "R6",
+    "sha256": "3c8be37c2e47edbb6e142835f0d83d50dd10c3dc1dca051cd0f6a593abc71a0e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/filter-modes.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "e2fb560947e0aea27c03f61a66f8e15b49d5480c1e2e5f716781f8b4b26188ad"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/filter-modes.sprite": {
+    "revision": "R20",
+    "sha256": "665260242848cc003597ae63ccb416c2dfb653c2106b0c2eff842e6cd0a11a07"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/footer-backing.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "4ab9a85622c92b4ce2a0af8e1695c3a90d3ce3db8af980c781fd2b717799c6d9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/footer-backing.sprite": {
+    "revision": "R16+frame",
+    "sha256": "1b1b02eaa821e62c34809e55bc84025067251c36667a6ec4b03cd041b2ad8ac9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/footer-storage.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "4ab9a85622c92b4ce2a0af8e1695c3a90d3ce3db8af980c781fd2b717799c6d9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/footer-storage.sprite": {
+    "revision": "R16+frame",
+    "sha256": "1b1b02eaa821e62c34809e55bc84025067251c36667a6ec4b03cd041b2ad8ac9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/gold.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "f5d6e754bbbb1f5220276fe830a3f5b5b075c157b5fa66ee350e73b4cfa3fe6f"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/gold.sprite": {
+    "revision": "R6",
+    "sha256": "ebdc44ab0e935a126a64b4eb2e46e2c4764b72e00a9fb487b755aa48373fdeca"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/joined-tall.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "c83d76448d54da7ac6e704d606aa9bc81cda006e811ddffc910795bb8c90d128"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/joined-tall.sprite": {
+    "revision": "R16",
+    "sha256": "6417ac2d1ada937cfba595bf9bbb3ded8c9ea9914d8be0376caafd3af577f672"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tab_notify.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "e04ee36d42739b330d93894e91b1781dae6fff11c231ea29c85cc5b75478dda6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tab_notify.sprite": {
+    "revision": "R16",
+    "sha256": "8f216216247c307b6c336aac5b7f62b41fffc9ed098687f4a59776d6409e37d9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "543197d5464b888d83b859adcedbcb84f01c43b2d9fa32d8e266e13a153351e4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs.sprite": {
+    "revision": "R16",
+    "sha256": "00d99d427bf6fb5c0f71560798981686ad436a412482a9902e721aa1de07ec6e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs_edge.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "2db940de9a5fb939c83fc6b9a7ccd9db4b490dba154c0210b791d4f66e53346c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/lower_tabs_edge.sprite": {
+    "revision": "R16",
+    "sha256": "36b505a045c5eb369a852d872623b84c2c5e23af7f0a1a14ad3f63a120029d2e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/maps.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "f6f5c480171582190c502a740e3af5c4f14cc5dd9874dfd0df3b62306a7a4ac4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/maps.sprite": {
+    "revision": "R16+frame",
+    "sha256": "c8c797dd3207933130c931af9d9bd4306a572d72eafb3497b286d2d708f6a3bd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapshade-tall.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "9a5770d910bc177f2073ca7edcb8129e861bc9df43069e337cdfb5f1d96630cf"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapshade-tall.sprite": {
+    "revision": "R16",
+    "sha256": "8828a7e43fe54f2c1b7f2896a848bf164b36da73f2ec397ee71c3fd7abe83286"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapshade.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "312654c607ec1ebd0a020124aad0b25d05b569bd3ddfb51d73197b97f4cbc36d"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapshade.sprite": {
+    "revision": "R16",
+    "sha256": "43a98f3f0f46b430f13ac7af7b33240ea215e27d2e25ef3d37513663f9238fe4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapstate-tall.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "e87cae212b177676af3b2440edf2b66a576d31f03bbbda6849c5b7d1c21e38a0"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapstate-tall.sprite": {
+    "revision": "R16",
+    "sha256": "042d8f746c8c8976d8e4f90c4715fb1e547684786f232c284d2181e044b37dd2"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapstate.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "20469f3e2e43dafc3ae429b2266f8824cec9e82783a25b61a59441847f702fc7"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapstate.sprite": {
+    "revision": "R16",
+    "sha256": "225bc02e671d004f6b648c95c8feccf08e57917e4aa4f18f3685f9527ab32edb"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/maptier.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "49cdbbd94d8ae4e86b23a101b3d5bffbeebfdc9385941ea263978b51ebf155db"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/maptier.sprite": {
+    "revision": "R16",
+    "sha256": "a5cef38b0dd8fad1db05e651326b923201fa0aa56aa4e4f5f6c4f15126914f0a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/craft.lowend.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "9cc28805865c61ba7ac7369708d015f5a64ab30b71a8b1c9e2ba9258314b68b9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/craft.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "f1cf3c6480d25f4a1246ac1adc99aba1ba91a50d0bc577bda9f8f57c568158ef"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/navigation.lowend.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "ec893d69c190ee4a5a8ad03bd415677fd047de07fdb79847c92240d70227ac9a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/navigation.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "4218ea5c68aada8dac7826920a031b7e40d18a7c7d6a4db862108de9ebff9630"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/separators.lowend.sprite": {
+    "revision": "R16+crimson",
+    "sha256": "34c4db758259705217e400a25e79255b64272c1fa4957e563ffb07bd9cb707bf"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/separators.sprite": {
+    "revision": "R16+crimson",
+    "sha256": "e000adc83bee03afb48303735f9c11a0c3a31eb47a7bf12a156a5bd743287830"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/titles.lowend.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "49bfd911dc22bb10e49626c6d09e1db34f65e16528bc3ac530da1434c5119826"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/materials/titles.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "6189903912c22d9295ad1fc133b23b3db2ef4af53b9ba5676b70d8f39b7f52e9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/meter.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "d93705dbb8d349427c1a41e347146074c7f666a068daa3d24b466dc4484dfbc3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/meter.sprite": {
+    "revision": "R20",
+    "sha256": "8448dfd5acae03b0c3220712b865bb60ab982d84def1aca35b8826bd241409e5"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/meter_edge.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "39a8fbfe9380b90236d3340501416c4f34c4795596b55697b77742a537ca2033"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/meter_edge.sprite": {
+    "revision": "R20",
+    "sha256": "55d5af714a3e60cb40993a7481aad168c2c94a095e3a18838c9dd76b0240a67d"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/next.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "020b079843f49842848d08b1df516755d93616692f3a97ed1fd900ccef495afd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/next.sprite": {
+    "revision": "R20",
+    "sha256": "ef4d6d4f316c03da46196f04c807abf4ba3f9b8c913b9b1e326623ed72cdb2a1"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/ornaments.lowend.sprite": {
+    "revision": "R16+crimson",
+    "sha256": "074cb0fa60b6422ba5b5a80bd3bf4dd4a37262d7d00940032595f680fce12a27"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/ornaments.sprite": {
+    "revision": "R16+crimson",
+    "sha256": "3b7ae8c4e05317c804ea2b875c7e042914d91f60302b04a35fbe08e56a87bf66"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/personal-shared.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "f6f5c480171582190c502a740e3af5c4f14cc5dd9874dfd0df3b62306a7a4ac4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/personal-shared.sprite": {
+    "revision": "R16+frame",
+    "sha256": "c8c797dd3207933130c931af9d9bd4306a572d72eafb3497b286d2d708f6a3bd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/prev.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "3e7ee4a69961f2ab6f2e7eaf62cb484acb8730db1e1e87373a296ee290293ebd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/prev.sprite": {
+    "revision": "R20",
+    "sha256": "45b6014b34c425909381f42265f3f8ab5dc12db934427d7177019df4bfb5b7a3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/ruby-modes.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "d9dc9f571ced3b369cb953bd04e6c820b3f73d085481c60a59bfc59fcd34a0e6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/ruby-modes.sprite": {
+    "revision": "R20",
+    "sha256": "1b23482fd36254e08e3068a1b2d0b686b679ef19b80f9fa4871096a22e154115"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/search.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "25428bd907abcff5c195a65a5e068ff5ebe4af312c4a9721da7ad95c7cf1fab1"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/search.sprite": {
+    "revision": "R6",
+    "sha256": "eca708317474969cb8f53c685e114ac5753b47024ed67dee45843b345ab07ed7"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "171a598df5137a12d00e381a4678f1f336c71ab0d3dbeb50ae2f53e20a7b6bee"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.sprite": {
+    "revision": "R6",
+    "sha256": "efecd79d5f5051365d83af4af7abffa92e18284068c710053025cd4ef8d0fd85"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_all.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "07f6e34d8fc0a8224b3cd302cae556cf4c018d95dd18c851174d1a225321d387"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_all.sprite": {
+    "revision": "R20",
+    "sha256": "afeb391c20d6d3ac49360e5ed07fe3953667a4f9109206e2c14f1e9566680a9c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_class.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "640344548d7469dc33209f4e8eee0ad2fbfaecc52d3f86364f2c18d130613f87"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_class.sprite": {
+    "revision": "R20",
+    "sha256": "13e8b8e38df6188a8d688566a6590aee9d3df3163fcda5f9dcbabd31bbde054e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_common.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "1aab1cb21fc00a7f21be8ce65e915b4bcc34f0193543d0659a7ac55c63977680"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_common.sprite": {
+    "revision": "R20",
+    "sha256": "64de7d1c8074d8016acfbe63070708440b4f214883dcbfaf1de15bb35613fe2c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_uncommon.lowend.sprite": {
+    "revision": "R20",
+    "sha256": "1a52535a7212c8c67154c8016830516be4c5d46d5b5554ce29f0e4b73d5ea51d"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/set_uncommon.sprite": {
+    "revision": "R20",
+    "sha256": "a5c3da73ada1f257332e9399d767303cb593ac0ecab269b7d4b5c591b6da67eb"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/slot-98.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "4e730173e0c004bc9cfc239dfae97a056c8dd0e6add8d4ac9ce6cc54c4ea5b81"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/slot-98.sprite": {
+    "revision": "R16",
+    "sha256": "8094644e02c1d000652dc0d7cbe529e5d1b4396395f48031cc66695a129cda0a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/storage.lowend.sprite": {
+    "revision": "R16+frame",
+    "sha256": "f6f5c480171582190c502a740e3af5c4f14cc5dd9874dfd0df3b62306a7a4ac4"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/storage.sprite": {
+    "revision": "R16+frame",
+    "sha256": "c8c797dd3207933130c931af9d9bd4306a572d72eafb3497b286d2d708f6a3bd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tab_notify.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "6aff17234e410f078dd6aee71d93d8c119164fba8640a4c45cd3c77702717d28"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tab_notify.sprite": {
+    "revision": "R16",
+    "sha256": "656399cbf75ce8e336ea3bf69ac4b02d542e0a902eb07fc5a870e6a1812e547c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tabs.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "3802f6b7762846804c7e2f84c4f87b86e23ce9181d30a4b1d24153e848cd30e7"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tabs.sprite": {
+    "revision": "R16",
+    "sha256": "0454df9d27fcd2cdaf576c930b9f51c600530e0f6dd882d8363cad26d5f7fcbd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tabs_edge.lowend.sprite": {
+    "revision": "R16",
+    "sha256": "b96816ec76cc2c5bf1b68e22df8ed07709a95dfb80c0af57b07ee9fa1c33022d"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/tabs_edge.sprite": {
+    "revision": "R16",
+    "sha256": "e0026b4dd1168d6a00d9418bbb09565d2b00a64757fac47037d27c893badbaa0"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/transmutebutton-stash.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "a18681156da1351d1163ae5b9507052b4b176567abd5738eeb910bfb6c5a91d5"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/collection/unified/transmutebutton-stash.sprite": {
+    "revision": "R23",
+    "sha256": "73fc552ddeef5e1df1648880d7768e5e3f37678c88ff155c447b348fd7f96350"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advance.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "6bf721f7d89d5f8a44c60815aed87a52b31d40cb8c8107dfcf1ca133bcbdfe14"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advance.sprite": {
+    "revision": "R6",
+    "sha256": "b3438dc97b11c3a6aa85e3902ce8ca58abde0fffdb9bd39a78a67d5a2a518369"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "a9ce0ce793e3eda6db5a222c11929b35b969315908be56d11ccccfdcd268b8e9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_bg.sprite": {
+    "revision": "R6",
+    "sha256": "fa329e00398614d9d10aa5168ca268d00bf36512b6ed9808731d9a3366011a00"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_scrollbar.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "92726919ff6afd029327d06d052240dc56569a8378d814865c0b0b43232781ae"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/advancedcharactersheet_advancedcharactersheet_scrollbar.sprite": {
+    "revision": "R6",
+    "sha256": "81745945c3c830e7139712e7039e9f1e86ed9312ba4bc29e300e3e10b49313a9"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_character_background.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "88784efea5a0e8efbb9d9e033cb71113ad2734f56f55345e4ea97c23305cee21"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_character_background.sprite": {
+    "revision": "R6",
+    "sha256": "3373da89cbbba354e97fa527df4a7a17afb55a4ed7b058056f0fec9715ee55b2"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_expbarfill.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "e9debb432c40f499ea23bfd89edd4b05330c880810306f1f6c3d5350f9ff2c8b"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_expbarfill.sprite": {
+    "revision": "R6",
+    "sha256": "62c69dc040c228aebd381532058b3b0850b50bf42221a10f9e2a9713294e5526"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_levelupbutton.lowend.sprite": {
+    "revision": "R21",
+    "sha256": "fbdeb291fbfc82c07df9f07db55a14269f9616cbeebd009c7bc253d936ebb3f7"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/character_sheet_levelupbutton.sprite": {
+    "revision": "R21",
+    "sha256": "89e2222e7c9952a68ddce07a3a8b682454fcbc1c39d67ed29bfb652fab85d58b"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/closebtn_4x.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "1901323dd9c224e718a232d80682b5df2974421702faab3c33e0530f7e524c0a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/closebtn_4x.sprite": {
+    "revision": "R13",
+    "sha256": "b040f1685554dcb2d7809841093395309dea19fa392412989e08363cee5acfd3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/cosmetics_tab.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "5f3781a7aedd1d8d8df2015e9b944b3ab2e811bedf07ea1f5b1025e58c2a2aef"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/cosmetics_tab.sprite": {
+    "revision": "R11",
+    "sha256": "e68da56b911a2bd9c615d4f9ee8c140cb765b1fbeb2c1b66fe3f3925615911f1"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/dialogue_red.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "593291a06f5fd6343826acc2c99ef2a6c5a183a988cc911112b1247b8848d3ab"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/dialogue_red.sprite": {
+    "revision": "R6",
+    "sha256": "0052ae692576cd8b3ac2943f89ead975b13fd54a25c9200a74dbcbddf7f2f2b7"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/exit_red.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "1901323dd9c224e718a232d80682b5df2974421702faab3c33e0530f7e524c0a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/exit_red.sprite": {
+    "revision": "R13",
+    "sha256": "b040f1685554dcb2d7809841093395309dea19fa392412989e08363cee5acfd3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_shell.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "62f0389b747e7f897903242242a6248ee2fb98d401f10a65fc5b71ff5f31dc66"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_shell.sprite": {
+    "revision": "R6",
+    "sha256": "afa8492b702700b783926a0fa6612f3dce81f38fb7a02740c00e3e35b476382f"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_swap.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "fdd5e7db8e605b1862d79cb50c5bfec05856f4aeed8934ce3adf5e347dc2172c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_swap.sprite": {
+    "revision": "R6",
+    "sha256": "0bbd6eb85e0010a69fe9d7204aff72275943e0b01372dbe46f33bee322855d53"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_swap_pad.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "74696e789b851a95d80a9bf3961f6d09691c253d9f15ac5d60840e8ab773464e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/inventory_swap_pad.sprite": {
+    "revision": "R6",
+    "sha256": "7578e192fbc9be2173838f506530dd08cfefff26ba4f7ac2730d01929c73ce14"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_advancedcharactersheet_advancedcharactersheet_scrollbar.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "f70f34d9eab467ffe64d33a89602ea0073d1dc22c20edd2f5fda26cb5684a099"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_advancedcharactersheet_advancedcharactersheet_scrollbar.sprite": {
+    "revision": "R6",
+    "sha256": "f1afcd5477808c97da262e867a7f7d0c23ceaa55b5dd414870c31f8a9d32d432"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_basestatinset.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "2df5149dae291d4ec1522612264aede9066ae5eb107e71d55de240699cc294c0"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_basestatinset.sprite": {
+    "revision": "R6",
+    "sha256": "b2520b38e9ee19b513a0a3f70dcefb66dabc60ddd0cfa874dee3c8d408edf798"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "78a3ebe3b23059c6ac38746a32e79c5945ad04c12e4784455329e7b5986f81fd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_bg.sprite": {
+    "revision": "R6",
+    "sha256": "0e335dd80ea217d850034e614719994057a77667ddd5c2e64f4548dfebdbae48"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_inset.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "1f6a0b15ba735d4df23b71225b55cfdeaee0020278ea904afee3f770f5956837"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_inset.sprite": {
+    "revision": "R6",
+    "sha256": "a5b9691f8cc90639db2019b186f6ff9a6ba8b6e1e4ce5a0483cb72e4169afb2b"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_resistanceinset.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "20ee1cee8a688ef3c55ec830123e01b54006d4397f8669e561884d10369ca9bf"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_charactersheet_resistanceinset.sprite": {
+    "revision": "R6",
+    "sha256": "eddd0c9d52996061029293b46a8b5c2e5bd606376b4bc91d0b4046ce87cf1101"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_expbar.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "0ca7544e52893ad14d8d4f5299be7d9183bfb08b22c98f01b56098d8a257814a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_expbar.sprite": {
+    "revision": "R6",
+    "sha256": "5d3e2f08b2e6e8a7eeb023dcac34eed3ca0086dbb027d28a3c6f5809b133823c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_levelupbutton.lowend.sprite": {
+    "revision": "R21",
+    "sha256": "d8ad5ee3f323ba50bb9c2f9d48e07a8f0dba13f6cb109bfe0d05957c8edf074a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_charactersheet_v2_levelupbutton.sprite": {
+    "revision": "R21",
+    "sha256": "c447075168fea92ac38bc00a59e99487402a0df31aeee9bc6d2e7fdbb0f818a3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlog_panelcover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "3149a4d7703e79ca6d2b2cb7f773155169090276f7af3023db84dbddcc0a37ad"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlog_panelcover.sprite": {
+    "revision": "R6",
+    "sha256": "73b1a79b373af5455377a330cf72c9850b6db21dd59ec9527ead89e84d44e62f"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "92712f57009b6d2a02f947071dbf63ac0f47530b8718771baa4462f2b175ffbf"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogbg.sprite": {
+    "revision": "R6",
+    "sha256": "58eb93b7296b433dbac6b63934c8bc08899cd2f6a2c3f3e99182bdb0ebb05c5b"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "9169e23b9b24ae2a7759ebc90ee752e69734408624042c5a79868a80362d571f"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab.sprite": {
+    "revision": "R11",
+    "sha256": "6cfccfccc85217e39148e43bb5a7d6638dbecc2569f34b4b7ee4fe7ce0224bf3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab_classic.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "4783c72ab3976cc33e1f451cae3c856f33d0e9546db8d3db1cdaa1abd7f21e5c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/pad_questlog_v2_questlogtab_classic.sprite": {
+    "revision": "R11",
+    "sha256": "0335bc13b57bb84f1fa5f7f33bae360d1ec4168d3b6a355d9cf708c954c74749"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_qlpanelcover.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "1ecd77b563468d7887bb452cd13c6d2f7dff116287c830102855adf126fc77f8"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_qlpanelcover.sprite": {
+    "revision": "R6",
+    "sha256": "0363ecd0bbdf1abf4a8eb351f96438fd5c62cdff3f51fd57b1fc8f079fb825e6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "4bb82140a587bc104dae8f97ac438620f27385fe0de2b6b92a90e4c4ce6e3509"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab.sprite": {
+    "revision": "R11",
+    "sha256": "53b3dadbf5bbda49959039d874b69d856f50116f0b0755a14e8e032995e9f88a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab_classic.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "d096f5a21613c13e00fd1f3ee6ccda127e08158cabbbf90835c30f96856e6fce"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_log_questlogtab_classic.sprite": {
+    "revision": "R11",
+    "sha256": "441fad059ff1bd552c9cb30d8ee38b04fbd37a5367a9c3890028582131bab7e3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_red.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "e216d98d508e9b03d9b288180601837c05800a351676de22702fa8d1a70726d5"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/quest_red.sprite": {
+    "revision": "R6",
+    "sha256": "c4bb0567b2a913fe764ba9e1b8e8475adc56990afe7c44a76ca0857dc362d8ef"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/roster_create_focus.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "5409c91d93ef140cf7776b376e7fec7799a6230cb645d3a8a1af9f1e6cec3fb6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/roster_create_focus.sprite": {
+    "revision": "R14",
+    "sha256": "9fe23068c3e0f6f1a5e26a6b3c780c3bd9100b620bc9444e6a6c614185c3cba6"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/action.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "960e52679de2488922516252023c21176f4ec05933e55372d3100818ef5d29d0"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/action.sprite": {
+    "revision": "R13",
+    "sha256": "c3532685105d7543cd8d62bbc125c597dab4400f31d9bbfa0a2201869ae305eb"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/check.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "1d79f62ba883028b51d1be28bf8dfee00ce916a61c26d01fd6d3032c4c30cddf"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/check.sprite": {
+    "revision": "R14",
+    "sha256": "a66ced539b746de64fc4ef432f6caec8feb85aafb22902ad1a87ceb0160589ff"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/close.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "1901323dd9c224e718a232d80682b5df2974421702faab3c33e0530f7e524c0a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/close.sprite": {
+    "revision": "R13",
+    "sha256": "b040f1685554dcb2d7809841093395309dea19fa392412989e08363cee5acfd3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/modalbutton.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "347640cc42d562eb278e65872eae3d2126b3d0ad40ce9e39675fc4d84f2ff51a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/modalbutton.sprite": {
+    "revision": "R14",
+    "sha256": "4a50338370be7f5013b48b0b5a5c17022ade7d01c1fd6f466ecbd1346024c41e"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/padbackground.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "2ee48aef8e50b96e0fbd45f99280f4db467f9fabe9ac33ab337ce3e9df8587a3"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/padbackground.sprite": {
+    "revision": "R6",
+    "sha256": "83e58d5ff30a3dda59db7be357f3ed62fba434dab56ddf21f9716a8188276d8c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/small.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "8bb8779bcd2469507e9e46dd12a0212765eb7890d1bac08a89cafacbc82d7e4a"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/small.sprite": {
+    "revision": "R13",
+    "sha256": "1208ea24797e2ef3a7d49bed9d6215703d3d854c810ddcf080a2763a0fb57241"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/smallfocus.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "f50e59c51b3fb4437ac5789adcc14488ab8bb0aae1ec4a8ba018c57ec7091bfb"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/smallfocus.sprite": {
+    "revision": "R13",
+    "sha256": "c871d5127cc17e7efa1af292c227837971b24db3e1e7b25aed5d79cebb51402c"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/tabs.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "974e13b02916023c7dc5c14f56302ad3fea4b4ed3de7fdc9e8d62be1df9f45cd"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/settings/tabs.sprite": {
+    "revision": "R11",
+    "sha256": "a76234cf87720b7e0b64d92e9188ada9d7170dbddfd7d1c9ecab2dd76a81e1de"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "8fb2aafd62a745fb6c77ce3715dca577f10e01c529a2e624ed2e5aaa777426be"
+  },
+  "files/data/hd/global/ui/panel/pd2rx/lightning/skill_frame.sprite": {
+    "revision": "R6",
+    "sha256": "456caa6555609e7c98ee3686d24aca5d9444097683d40784369cdf2985de81f8"
+  },
+  "files/data/hd/global/ui/panel/stash/stash_tabs.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "e3f632c5ae6e277884b76c5a7096dd3e6a991cadca635ad8819c57494cc0f203"
+  },
+  "files/data/hd/global/ui/panel/stash/stash_tabs.sprite": {
+    "revision": "R11",
+    "sha256": "4ef9741d11050df2ee798fcbf0f4f77aa60a0101068f4232e39df11d9261ecfa"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_addressbox.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "82bcccaa93b861406ad18900295b060ecdea49969bc7dd89f042044d568e7757"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_addressbox.sprite": {
+    "revision": "R6",
+    "sha256": "047ff62a517f4b8197aecff5051452a8f5b72af6a0fdc2ee72aca2b9318f232e"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_panelbg.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "4f4a97bf0b975d0e052270970d7a6d8e48bda003ed55f3ad6151df738c79e86b"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_panelbg.sprite": {
+    "revision": "R6",
+    "sha256": "9ff39b421449850617e7780dd04be5799928f2f268ad4901101e55c6201e478a"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_textentry.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "7e58008afc8d6bbb25b004e12417f796bfd2190be7ae110105dbce5122209670"
+  },
+  "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_textentry.sprite": {
+    "revision": "R6",
+    "sha256": "08b9ca6342ee62de9474b4682cba19435ea7cb607b37477c143ab3fe07ef9094"
+  },
+  "files/data/hd/global/ui/panel/vendors/vendorforge_bg.lowend.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "edf602f85d14bb0e0a2b18ca16526f6ad9943b137f19b56ccc73f056f21813b1"
+  },
+  "files/data/hd/global/ui/panel/vendors/vendorforge_bg.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "4dfa6016edb05f58680b7dcad7e940fbb92bce4666d543fc17126879f69c9bf0"
+  },
+  "files/data/hd/global/ui/panel/vendors/vendorshop_bg.lowend.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "e143860598ca4f9e60b2cbd32bfb50c28c74eada05264b4e57874bfc25b84db3"
+  },
+  "files/data/hd/global/ui/panel/vendors/vendorshop_bg.sprite": {
+    "revision": "R21+crimson",
+    "sha256": "27af35910c9c527a7320f50056e7f3b4b06cdb953b2cfe0c23bbf69593ca1b46"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_base.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "5a498aa5a4e54048022b0b33523573ecde7ab8ccc3112670d661105cab1ab704"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_base.sprite": {
+    "revision": "R6",
+    "sha256": "41a8efbe1e72f9b9c2192c214a2f366e57323f95395809163cf4a4ddd3345c5d"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "a3d0b033b484e21270567d74d7977c0acd77e94a66bca7f7f028727db33736d3"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button.sprite": {
+    "revision": "R6",
+    "sha256": "ab38902196691c2ac167a2c787e4a6d40b62054703dfe3e0d0b8737fc86b9094"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button_active.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "1ab78685e8e2540b327a694555c12e1047d62d2a7c45b09c64fcb2873c10e5e9"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button_active.sprite": {
+    "revision": "R6",
+    "sha256": "60e5ccdc507445a3833a11c7c5900bc80c84b646adc51e29a6c22369a9e2892a"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button_disabled.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "5fa0b1e544fa45ded83c3c9596916ee6fc626710fdcedfdcb822a12c325990c7"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_button_disabled.sprite": {
+    "revision": "R6",
+    "sha256": "04956af2deb3ba4702622b3e64ee84e48616ddb70c82cb03167badca8a8b9d1e"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_overlay.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "45d664270061e4df1f9add996fdc5ecf61969e1ba291275cfe452bf008643d06"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_overlay.sprite": {
+    "revision": "R6",
+    "sha256": "670936be966e9646eda2ef18aa73084739f9aaff7c7cf7a7dc3844cbb1c148b7"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_tab.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "7076548c449e59054d91ba6596ea26277ab8814b5a54b5fc648fd69a056ef011"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_tab.sprite": {
+    "revision": "R11",
+    "sha256": "a52e654474196320b3f4c5ed60f4399452fb524abf57ec360e912cdf69463608"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_tab_original.lowend.sprite": {
+    "revision": "R11",
+    "sha256": "cc21644a6df2f3eba926e9d9dc033795e6b8cc42e8bd28918722bbea9f10c05b"
+  },
+  "files/data/hd/global/ui/panel/waypoints/waypoints_tab_original.sprite": {
+    "revision": "R11",
+    "sha256": "77380be28c0e9321308b196cfc26d2742e012d9a9cd0771c712faff140fa8f33"
+  },
+  "files/data/hd/global/ui/pausemenu/divider.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "d1414e3bd0e955d11f67c9909d94cda44088c4f206327bed0d7f18d98aa8c3f3"
+  },
+  "files/data/hd/global/ui/pausemenu/divider.sprite": {
+    "revision": "R13",
+    "sha256": "3041aeaccdcda6bd3cbac4b3723670fe4d09235e3252b389dbeba0dd58c116a2"
+  },
+  "files/data/hd/global/ui/pausemenu/divider_medium.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "548cd3e4b2ba85dd6da585f068a96752f904fce4cefb153bf2893e1a02d7d720"
+  },
+  "files/data/hd/global/ui/pausemenu/divider_medium.sprite": {
+    "revision": "R14",
+    "sha256": "0b5552b262f94bfbdce2f94a4c32ffa9c38a0e526b2c5d91e3b592c9d67fa224"
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalindicator.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "096738264ea7058385087f13dcc318ab994f9cee4f86866327dc695cb3aa6dd8"
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalindicator.sprite": {
+    "revision": "R6",
+    "sha256": "c925107d3c1a5f89f1caadd622de8d2aa3a2975c220a3001b8bc778415a076cd"
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalscroll.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "2cb41b3c6bfd98c5e6bd1254093663702f4fb9471f3b88a42746817821e35d79"
+  },
+  "files/data/hd/global/ui/pausemenu/horizontalscroll.sprite": {
+    "revision": "R13",
+    "sha256": "3a8b61bfa219087037c2118297841dbb942cb73aaeae2d59cf958e81c4c0f4a5"
+  },
+  "files/data/hd/global/ui/pausemenu/leftarrow.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "07b8742522cd8baf6b48f391bdbbc275c03d3b5a23a9975fc58e3ccf455f474f"
+  },
+  "files/data/hd/global/ui/pausemenu/leftarrow.sprite": {
+    "revision": "R14",
+    "sha256": "e973be3e8c3dc0857281cc0cac3e02e0b80ed4ea6a9bdb7e737144da8edb216a"
+  },
+  "files/data/hd/global/ui/pausemenu/pausebutton.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "1add30fc2c09e90f10fd7701edc2551225994d4fc1b994e3b69ec86db4d48485"
+  },
+  "files/data/hd/global/ui/pausemenu/pausebutton.sprite": {
+    "revision": "R14",
+    "sha256": "03ddd52b6de2789ed1c2474c16dc37a21d412deff87a43f3ab8e75b694bdfb57"
+  },
+  "files/data/hd/global/ui/pausemenu/rightarrow.lowend.sprite": {
+    "revision": "R14",
+    "sha256": "7b22ef99c719659e2811e9415c7ad7fcfd69ebecbfb1a8e4c55347528f569ec8"
+  },
+  "files/data/hd/global/ui/pausemenu/rightarrow.sprite": {
+    "revision": "R14",
+    "sha256": "47cdcfc177f56502810b7763bc75aa0f3185df7d0ee33624f13a3349ce323781"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalindicator.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "349d3736ecde9ff955e0a13277cdda8626987b516fcf674e6c74008660c41f08"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalindicator.sprite": {
+    "revision": "R6",
+    "sha256": "3b4438955a7106b31e209689ad32958241a48366bc0730147013bb8a9ca46b1d"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "c7b3554595f544d638ff54291a6b778bc6a6b7a14a146a1ab5aaa2a9559d65a2"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll.sprite": {
+    "revision": "R6",
+    "sha256": "4d36d3fbf42f06cae0f1478cf11980ab047fcb6435addf219ab27f030ac840f9"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll_keymapping.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "420677edc884547c2d100082031265efe33492273ba45fac9384fc293f0ce5bf"
+  },
+  "files/data/hd/global/ui/pausemenu/verticalscroll_keymapping.sprite": {
+    "revision": "R6",
+    "sha256": "54f35d71ea890ba666cb934c8968eeb44fa2c2f0179a9cb4158a8c1e6c7e999b"
+  },
+  "files/data/hd/global/ui/pd2rx/collection/missing.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "3fe577502165088fcf89a2d1bb6ca6777f356f1cf34830b8fbe6fde10f1de2c2"
+  },
+  "files/data/hd/global/ui/pd2rx/collection/missing.sprite": {
+    "revision": "R6",
+    "sha256": "15f2c1a0eb3b65a3f070fb88de73e56968085b63494b7e90bda0aca4abad7c1c"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_background.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "929dc44caafea5251ec704fd09e098eefdc5c620312720ae4219be8b4cd55335"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_background.sprite": {
+    "revision": "R6",
+    "sha256": "6f599da32ea50a6090bef80de019b8a9b27f42d4923e8f5c2b61485cc6113205"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "72b583573bf2f7598d45fa75460f26b53b9cd49f0414d0edea73198f18ff6066"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_focus.sprite": {
+    "revision": "R6",
+    "sha256": "4ed126fb5419f9ef7e489e73906cdb153a15b21a3149c5559559876f0c201cb5"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "ca91a8b6645d62c9eb356f01f6f47c70ad48288f597c4d49313bd43cbced3b74"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_list_trim.sprite": {
+    "revision": "R6",
+    "sha256": "c06ddbbb7b412a53d84b8d6108361c83cb3addb995f9e4b455312b70ee468101"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_row.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "10a97ee0fa004fff65099b6c7666075b91ad1361c74143e28e5845e7ee716ae6"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_row.sprite": {
+    "revision": "R6",
+    "sha256": "f9aa7521b1d63f0c418ae4a1d0470d10fc0607575173f1aa819715cfa0bf5538"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "bc1747f885f8700e1875d79e111e07d975d513a6552245d5e6d27fec7585834c"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/controller_selection.sprite": {
+    "revision": "R6",
+    "sha256": "128e0951a6dd1b6653f7503aa6813a67e6adadfffb8a5053bb1add44c98c7a8e"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "d6943aedfdb5c40d10b434c9996c5b6c97a266187afe29cf1673a24bb0002cc5"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_background.sprite": {
+    "revision": "R6",
+    "sha256": "0657d93d2910cbe4ede3bce0152d4cc043a8b9e965176896737ec08c3921fde8"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "25580383de8423df24ff5128683ef8f3ba2b0cfa8163797cbe59229d44818d0e"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_list_trim.sprite": {
+    "revision": "R6",
+    "sha256": "f9bb8690d061b26a79422e8a1865ae2a95355011e18b48ed53a3d578f7aa7542"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "213367dd7c220abfe6cd545941b382effc9aee8dfb13ba550696e195b9707674"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_row.sprite": {
+    "revision": "R6",
+    "sha256": "d4c04d50623fdf14da9847f6c09b22de3fc59f568458ba6a6659044cbe8a9966"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "5f91006ef5912f341c79d1170686f47941f66ff031bd323c26ee60a977632576"
+  },
+  "files/data/hd/global/ui/pd2rx_hire_c/desktop_selection.sprite": {
+    "revision": "R6",
+    "sha256": "bfff829d452dbc0f3cfb4ebfdd0308886cace19de6dc8b9aebd834ed0a64e96f"
+  },
+  "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "8548b746fc2b8d7fec9496dbc85037b2ec0cf1d28d281a989a5788fbf6524c99"
+  },
+  "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_controller.sprite": {
+    "revision": "R6",
+    "sha256": "f9dff6e047f42b1c4f38efae7b2d118bc16ec464e4b4535717a478c3a90ebb98"
+  },
+  "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "25c6cf1d37f1e4344f93c8944cfdf35dd1e8cf0a857c1cc9fb7a1aa13b4eedae"
+  },
+  "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.sprite": {
+    "revision": "R6",
+    "sha256": "68ba87b5960520c128966ae7f9ab1c7c4b21f4da60e6b918f014e6bfabd9ed52"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/footer.lowend.sprite": {
+    "revision": "R6",
+    "sha256": "43a6b02d0e238f83c9daee79a0df6a2f8f6fa768b4afad15c54a863aa5df538c"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/footer.sprite": {
+    "revision": "R6",
+    "sha256": "74546528b250abf2458149e418300486afb600cceedfc59bf8abf179d6d3eb92"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "58394c2bf006fb62c4cc325e3ad6ad45ba037cc4940bbef3d1ae5614581ca209"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/refresh_button.sprite": {
+    "revision": "R23",
+    "sha256": "4cc1b42a7df96111020b0efbf2013ef210c59b50c5b552d8e9c8d2b6294e9906"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "7d2158de7738ce8d42140b033f82ff348a513fb9cb12549194c1f61788f53606"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/repair_button.sprite": {
+    "revision": "R23",
+    "sha256": "7fc11507d67f1f7d807f147228d5d7f4754d4ac7f99e1e26aece62eac0d691b9"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.lowend.sprite": {
+    "revision": "R23",
+    "sha256": "2011574bb6e4aa163a34ab6e58b39df39334026292e6770722dab9339db00d31"
+  },
+  "files/data/hd/global/ui/pd2rx_vendor_c/repairall_button.sprite": {
+    "revision": "R23",
+    "sha256": "c828c9991740ce301d6c10b167e8858bbfbb3e53c8fb32ec770f4c6fb3a10b4f"
+  },
+  "files/data/hd/global/ui/spells/amazon/amskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "84355470c4f05d9a9de00235379f58d900f1b5b286ca9cd553f41b821cc89133"
+  },
+  "files/data/hd/global/ui/spells/amazon/amskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "2661d5364fe9875df420168586dc74cd3dd01508892849b33ffbd25936e9b51f"
+  },
+  "files/data/hd/global/ui/spells/assassin/asskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "a7a42fc5504c0560da8496ceabfded0cb0c9fce53e93bb7f1ad76b07d14cb05b"
+  },
+  "files/data/hd/global/ui/spells/assassin/asskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "6cc8be73e8559399fddf106f427f06ce3ba1618b2c5a3809289a4ab98f503261"
+  },
+  "files/data/hd/global/ui/spells/barbarian/baskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "2da348e08cf93fd7b6d7df0dbd1dfc95ba7cca48a4125904a2abe9b1334e57f5"
+  },
+  "files/data/hd/global/ui/spells/barbarian/baskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "cccebefbed32736ce5dcdf3afa150dc243aa5e0a5b2a048511698f91b5a0ea96"
+  },
+  "files/data/hd/global/ui/spells/druid/drskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "cc9bdb27d78be4d60b9461e458d9469573c1ca465d0ad3c03499c4e5c3ce9ab5"
+  },
+  "files/data/hd/global/ui/spells/druid/drskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "2283c57c67a904f10ec5448d4c6ab8f387a600ef0045205d692fd9a9e8d723a7"
+  },
+  "files/data/hd/global/ui/spells/necromancer/neskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "442cffe8c5a0548f3ad746c25832f89efad703df8ad477570c89daaf1bfea213"
+  },
+  "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "4f0cc3c6735bb0f905af20ae1b5304ea3f566d8586af95cc25b01fe2ab1a754c"
+  },
+  "files/data/hd/global/ui/spells/paladin/paskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "bb6a5e5df4d786c214fd1239b1ead39769c3a67ff06f0bfea7d451d4de05347a"
+  },
+  "files/data/hd/global/ui/spells/paladin/paskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "ae9ffa862638f775396c40cdf30e700ff7054204abbb3c8ee2632921a1597080"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/amskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "609daba018bf43193041e91a85335bd08bf2928d8b2250a5529151f867145f8b"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/amskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "ffa30894a1fd21c058888e8521dd17adc97c465bc38bfde414355eb8a395d4bc"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/asskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "25872571064f9620425a8ea44b3e6b57d514d5f64d10d3bcb713dcac9d35b5bc"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/asskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "51f2e09a264c794985e255ab19ac24d2a3b3ccaaa16db8bc009b4c507f01f2f2"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/baskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "0e8b1401acb421bcfab5b3ca2532f22da84449b2742467d1cb3b23a8e8b38563"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/baskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "2d8722d4156aec482ebac8529bd4ed275c59cd4731c3fb94620ab70447864ce7"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/drskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "4cbc2a44d607e7281f4adb0f16743a19ceb0aea3d3a42d9cf9b339d64026cd6c"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/drskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "fd4d2c4742e9d73a5f783e2a74cc3946d27eb0db62277aa7a6bd79f9dbc93d08"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/neskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "0d1e645d194434be64fe058f1b33e3f88c957abee6cd299690c964cfb1156746"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/neskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "13d498e12f94461f0b9348bfd548e5c7a7fa8b02add0ddc7f94febe6ab5e79a5"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/paskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "6bd98be7b1e349882da49b61596ecb8e7cdba21f624fbc957d48dbdabe3ee59e"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/paskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "dd611e575a94fe336f5b37abe09b63ae652f21ea8ba23b39abbfe69923b31a1f"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/soskilltree.lowend.sprite": {
+    "revision": "R13",
+    "sha256": "21907419858160435c93ffc77d4f617f251ef25dc8de142f84abc9f835342abb"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/soskilltree.sprite": {
+    "revision": "R13",
+    "sha256": "ccbbb509d36ed62f7a6dab7856992f429050ade11d41762287dccb51758f8e1b"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/waskilltree.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "7ebfa86c21c06061ec99367a1791c593eb071cdcf0b2b4b3ee70312d919d5c04"
+  },
+  "files/data/hd/global/ui/spells/skill_trees/waskilltree.sprite": {
+    "revision": "R12",
+    "sha256": "57bf2d5ef8f47f2ea83d8020ebab43dc648d0b6bd30333180bf79e59a67951bf"
+  },
+  "files/data/hd/global/ui/spells/sorceress/soskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "fc08378f36d0115f33655057d94917f6b8dc769f99803b0ede93dcf883a36790"
+  },
+  "files/data/hd/global/ui/spells/sorceress/soskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "e0ac0152d0b9a0c87279154d7e7a0b7caef9d8432b8c2e6098ac46161a3b392d"
+  },
+  "files/data/hd/global/ui/spells/submenu/skillicon.lowend.sprite": {
+    "revision": "R9",
+    "sha256": "4e1cb1ad083d7af15922bedc7f2923623dc8eaddafd2adec26a2141c37d11a81"
+  },
+  "files/data/hd/global/ui/spells/submenu/skillicon.sprite": {
+    "revision": "R9",
+    "sha256": "656b65eda85f8c4a6f0c94a2185f4f59a2841b7699d40aabf0ba78135e398c46"
+  },
+  "files/data/hd/global/ui/spells/warlock/waskillicon.lowend.sprite": {
+    "revision": "R12",
+    "sha256": "963690c394b137c9052f22a8ef0937a5dac83c010779d703f213746f0e07171a"
+  },
+  "files/data/hd/global/ui/spells/warlock/waskillicon.sprite": {
+    "revision": "R12",
+    "sha256": "f070e083eeaea7e5f24ca1819ce18ab57a894b9c7bf69fd615f5b87e81d0ed02"
+  }
+}
