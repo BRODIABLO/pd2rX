@@ -2,22 +2,22 @@
 id = "quick-golden-bird-reward"
 kind = "file"
 file = "plugin/core-rules/skill/golden_bird.cpp"
-contains = ["PD2R_RULE(InstallGoldenBird, 10050)", "GoldenBirdScroll", "gb::ClaimMessage"]
-why = "Quick Golden Bird Reward: core-rules hooks the Act 3 Golden Bird scroll callback and, once Alkor's native hand-in made the reward pending, runs the native payout in the same interaction. Ported from plugin-dev/golden-bird-turn-in (BRODIABLO/Diablo#855, decided in #834). Rule order 600: PD2R's InstallShamanResurrection took 550 (PD2R #3229)."
-verify = "Hand the Golden Bird to Alkor: one click removes the Bird and puts the Potion of Life in the backpack; core-rules logs `golden-bird: quick reward on` at load."
+contains = ["PD2R_RULE_N(InstallGoldenBird, 10050, 2)", "GoldenBirdScroll", "gb::ClaimMessage", "GoldenBirdChooser", "ShouldSwapAtAlkor"]
+why = "Quick Golden Bird Reward: core-rules hooks the Act 3 Golden Bird scroll callback and, once Alkor's native hand-in made the reward pending, runs the native payout in the same interaction. Golden Bird straight to Alkor: a second hook on the quest's NPC-interact chooser runs Meshif's native figurine-for-Bird trade before Alkor's chooser while the quest is fresh, so Alkor takes the Jade Figurine directly and Meshif is never needed. Ported from plugin-dev/golden-bird-turn-in (BRODIABLO/Diablo#855, decided in #834). Rule order 10050: pd2rX rules take orders from 10010 so they install after every PD2R rule (pd2rx/README.md, Rule orders)."
+verify = "Talk to Alkor holding only the Jade Figurine: it becomes the Golden Bird and Alkor offers the hand-in; one pick removes the Bird and puts the Potion of Life in the backpack. Meshif still trades the Bird for the figurine. core-rules logs `golden-bird: quick reward on, straight to Alkor on` at load."
 
 [[change]]
 id = "quick-golden-bird-reward-rules"
 kind = "file"
 file = "plugin/core-rules/skill/golden_bird.h"
-contains = ["ShouldClaim", "ClaimMessage = 0x21a"]
-why = "The hand-in and claim decision rules of Quick Golden Bird Reward, kept free of engine code so a host check runs them (BRODIABLO/Diablo#855)."
+contains = ["ShouldClaim", "ClaimMessage = 0x21a", "ShouldSwapAtAlkor", "TradeMessage = 0x211"]
+why = "The hand-in, claim and Alkor swap decision rules of Quick Golden Bird Reward, kept free of engine code so a host check runs them (BRODIABLO/Diablo#855)."
 verify = "Run the golden_bird_check target; every line passes."
 
 [[change]]
 id = "quick-golden-bird-reward-check"
 kind = "file"
 file = "plugin/tests/golden_bird_check.cpp"
-contains = ["ShouldClaim"]
+contains = ["ShouldClaim", "ShouldSwapAtAlkor"]
 why = "Host self-check of the Quick Golden Bird Reward decision rules (BRODIABLO/Diablo#855)."
 verify = "Run the golden_bird_check target; every line passes."

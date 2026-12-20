@@ -10,6 +10,16 @@
 // callback again with a copy of the event whose message is 0x21a, so the engine pays, places the item (full-inventory
 // fallback included) and runs the follow-on quest steps. A reward that was already pending before the hand-in stays
 // claimable through the dialogue as before. The callback runs on the host (server).
+//
+// Golden Bird straight to Alkor: the quest's NPC-interact chooser (0x5ef790, installed at the quest's +0x270 by 0x5eaa1a)
+// takes (quest, event): event game +0x00, NPC +0x10, player +0x18; +0x28 is a pointer here, not the NPC class. It picks the
+// line an NPC offers from what the player carries, and Alkor offers the hand-in (0x216) only for the Golden Bird, never for
+// the Jade Figurine. So a second hook on the chooser runs Meshif's native trade (class 0x108, message 0x211: needs the
+// figurine, removes it, gives the Bird; no quest-record flag changes, but it sets Meshif's notify state on the quest object:
+// +0x280, +0x30, a 0x517ab0 status call and +0x2b, so Meshif may say his Bird line once later) through the original scroll
+// callback before Alkor's chooser, on a scroll event built field by field, while flags 0 and 1 are clear. The chooser then
+// offers the hand-in and the hook above pays in that click. Without the figurine Meshif's branch does nothing.
+// No SDK service covers quest dialogue.
 // Source: plugin-dev/golden-bird-turn-in and plugin-dev/reimagined-core-rules/src/golden_bird_reward.cpp in BRODIABLO/Diablo.
 #include "golden_bird.h"
 #include "registry.h"
@@ -57,6 +67,30 @@ constexpr const char* ScrollPattern =
     "48 8b 1a e8 ?? ?? ?? ?? 44 0f b6 83 04 01 00 00 4a 8b 5c c0 40 45 33 c0 48 8b cb 41 8d 50 14 e8 ?? ?? ?? ??";
 constexpr uint8_t ScrollEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x6c, 0x24, 0x18, 0x56, 0x57, 0x41, 0x56};
 
+// The chooser event, down to the fields the hook reads.
+struct ChooserEvent {
+	const void* game;
+	std::byte reserved08[8];
+	void* npc;
+	const void* player;
+};
+static_assert(offsetof(ChooserEvent, game) == 0x00);
+static_assert(offsetof(ChooserEvent, npc) == 0x10);
+static_assert(offsetof(ChooserEvent, player) == 0x18);
+
+using ChooserFn = uint64_t (*)(void* quest, const void* event) noexcept;
+ChooserFn g_chooser = nullptr;
+
+// Chooser entry: mov [rsp+8],rbx / mov [rsp+10h],rbp / mov [rsp+18h],rsi / mov [rsp+20h],rdi / push r14 / sub rsp,20h /
+// mov rbx,[rdx] / mov rbp,rcx / mov rcx,[rdx+18h] / mov rsi,rdx / call (player data) / movzx r8d,[rbx+104h] /
+// mov r14,[rax+r8*8+40h] / xor r8d,r8d / mov rcx,r14 / lea edx,[r8+14h] / call (quest flag); the two call displacements
+// are masked. One match in the captured game image, at 0x5ef790 (re:native bytes, 2026-12-20).
+constexpr const char* ChooserPattern =
+    "48 89 5c 24 08 48 89 6c 24 10 48 89 74 24 18 48 89 7c 24 20 41 56 48 83 ec 20 48 8b 1a 48 8b e9 48 8b 4a 18 48 8b f2 "
+    "e8 ?? ?? ?? ?? 44 0f b6 83 04 01 00 00 4e 8b 74 c0 40 45 33 c0 49 8b ce 41 8d 50 14 e8 ?? ?? ?? ??";
+constexpr uint8_t ChooserEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10,
+                                    0x48, 0x89, 0x74, 0x24, 0x18, 0x48, 0x89, 0x7c, 0x24, 0x20};
+
 template <class T>
 auto Read(const void* object, size_t offset) noexcept -> T {
 	T value;
@@ -102,16 +136,43 @@ void OnScroll(void* quest, const void* event) noexcept {
 	}
 }
 
-}  // namespace
-
-auto InstallGoldenBird(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const bool ready = d2r::sig::QuestFlag.state == sigscan::State::Ok && d2r::sig::UnitPlayerData.state == sigscan::State::Ok;
-	const bool installed = ready && sigscan::HookBySignature(context, "GoldenBirdScroll", ScrollPattern, 0, ScrollEntry,
-	                                                         sizeof(ScrollEntry), OnScroll, &g_scroll);
-	plog::Info("golden-bird: quick reward %s", installed ? "on" : "FAILED (QuestFlag, UnitPlayerData or scroll signature)");
-	std::snprintf(report, reportSize, "golden bird quick reward%s",
-	              installed ? "" : " FAILED (QuestFlag, UnitPlayerData or scroll signature)");
-	return installed;
+auto GoldenBirdChooser(void* quest, const void* event) noexcept -> uint64_t {
+	if (quest != nullptr && event != nullptr && g_scroll != nullptr) {
+		const ScrollEvent trade{
+		    .game = Read<const void*>(event, offsetof(ChooserEvent, game)),
+		    .npc = Read<void*>(event, offsetof(ChooserEvent, npc)),
+		    .player = Read<const void*>(event, offsetof(ChooserEvent, player)),
+		    .npcClass = gb::MeshifClass,
+		    .message = gb::TradeMessage,
+		};
+		const auto npcClass =
+		    trade.npc == nullptr ? uint16_t{0} : static_cast<uint16_t>(Read<int32_t>(trade.npc, d2r::rva::UnitClassId));
+		// Only Alkor can swap: skip the record and flag reads for every other NPC.
+		const void* record = npcClass == gb::AlkorClass ? QuestRecordFor(trade.game, trade.player) : nullptr;
+		if (record != nullptr &&
+		    gb::ShouldSwapAtAlkor(npcClass, HasFlag(record, gb::FlagPending), HasFlag(record, gb::FlagGranted))) {
+			g_scroll(quest, &trade);  // Meshif's native trade: the figurine for the Bird, a no-op without the figurine
+		}
+	}
+	return g_chooser(quest, event);
 }
 
-PD2R_RULE(InstallGoldenBird, 10050)
+}  // namespace
+
+auto InstallGoldenBird(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
+	const bool ready = d2r::sig::QuestFlag.state == sigscan::State::Ok && d2r::sig::UnitPlayerData.state == sigscan::State::Ok;
+	const bool scroll = ready && sigscan::HookBySignature(context, "GoldenBirdScroll", ScrollPattern, 0, ScrollEntry,
+	                                                      sizeof(ScrollEntry), OnScroll, &g_scroll);
+	// The chooser hook needs the scroll hook's original: it runs Meshif's trade through it.
+	const bool chooser = scroll && sigscan::HookBySignature(context, "GoldenBirdChooser", ChooserPattern, 0, ChooserEntry,
+	                                                           sizeof(ChooserEntry), GoldenBirdChooser, &g_chooser);
+	plog::Info("golden-bird: quick reward %s, straight to Alkor %s",
+	           scroll ? "on" : "FAILED (QuestFlag, UnitPlayerData or scroll signature)",
+	           chooser ? "on" : "FAILED (chooser signature or scroll hook)");
+	std::snprintf(report, reportSize, "golden bird quick reward%s, straight to Alkor%s",
+	              scroll ? "" : " FAILED (QuestFlag, UnitPlayerData or scroll signature)",
+	              chooser ? "" : " FAILED (chooser signature or scroll hook)");
+	return (scroll ? 1 : 0) + (chooser ? 1 : 0);
+}
+
+PD2R_RULE_N(InstallGoldenBird, 10050, 2)
