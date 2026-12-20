@@ -1,4 +1,4 @@
-// pd2rX tooltip separator (BRODIABLO/Diablo#1346): a gold dashed line between an item's last white base line (Required
+// core-ui: pd2rX tooltip separator (BRODIABLO/Diablo#1346), a gold dashed line between an item's last white base line (Required
 // Level, Max Sockets or the weapon class line) and its first blue property line. A string cannot place it, as it does
 // not know whether its line is the last white one; the property-line builder (corruption_marks.cpp) knows where the
 // blue lines start. No engine or Windows types (tests/tooltip_separator_check.cpp).
