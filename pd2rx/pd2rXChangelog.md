@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Tyrael hires Ascendants as soon as you reach the Pandemonium Fortress, not only after Diablo.
 - Options > Gameplay no longer lists the dead Controller QOL Updates rows.
 - Belt potions now work during Whirlwind and other uninterruptable skills.
 - Save and exit no longer pauses to reload the Moonlit Cathedral scene; it now loads only when you open character creation.
@@ -63,6 +64,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Every item with magic properties shows a gold separator line under its last white line.
 - Tooltips styled after Remodded: green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
