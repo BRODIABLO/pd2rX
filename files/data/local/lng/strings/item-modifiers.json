@@ -2654,7 +2654,7 @@
   {
     "id": 4077,
     "Key": "WeaponDescMace",
-    "enUS": "ÿc4-----------------------------\nÿc0Mace Class - %s",
+    "enUS": "Mace Class - %s",
     "zhTW": "釘鎚類武器 - %s",
     "deDE": "Streitkolbenklasse - %s",
     "esES": "Tipo de maza: %s",
@@ -2671,7 +2671,7 @@
   {
     "id": 4078,
     "Key": "WeaponDescAxe",
-    "enUS": "ÿc4-----------------------------\nÿc0Axe Class - %s",
+    "enUS": "Axe Class - %s",
     "zhTW": "斧頭類武器 - %s",
     "deDE": "Axtklasse - %s",
     "esES": "Tipo de hacha: %s",
@@ -2688,7 +2688,7 @@
   {
     "id": 4079,
     "Key": "WeaponDescSword - %s",
-    "enUS": "ÿc4-----------------------------\nÿc0Sword Class - %s",
+    "enUS": "Sword Class - %s",
     "zhTW": "刀劍類武器 - %s",
     "deDE": "Schwertklasse - %s",
     "esES": "Tipo de espada: %s",
@@ -2705,7 +2705,7 @@
   {
     "id": 4080,
     "Key": "WeaponDescDagger",
-    "enUS": "ÿc4-----------------------------\nÿc0Dagger Class - %s",
+    "enUS": "Dagger Class - %s",
     "zhTW": "匕首類武器 - %s",
     "deDE": "Dolchklasse - %s",
     "esES": "Tipo de daga: %s",
@@ -2722,7 +2722,7 @@
   {
     "id": 4082,
     "Key": "WeaponDescJavelin",
-    "enUS": "ÿc4-----------------------------\nÿc0Javelin Class - %s",
+    "enUS": "Javelin Class - %s",
     "zhTW": "標槍類武器 - %s",
     "deDE": "Wurfspießklasse - %s",
     "esES": "Tipo de jabalina: %s",
@@ -2739,7 +2739,7 @@
   {
     "id": 4083,
     "Key": "WeaponDescSpear",
-    "enUS": "ÿc4-----------------------------\nÿc0Spear Class - %s",
+    "enUS": "Spear Class - %s",
     "zhTW": "長矛類武器 - %s",
     "deDE": "Speerklasse - %s",
     "esES": "Tipo de lanza: %s",
@@ -2756,7 +2756,7 @@
   {
     "id": 4084,
     "Key": "WeaponDescBow",
-    "enUS": "ÿc4-----------------------------\nÿc0Bow Class - %s",
+    "enUS": "Bow Class - %s",
     "zhTW": "弓類武器 - %s",
     "deDE": "Bogenklasse - %s",
     "esES": "Tipo de arco: %s",
@@ -2773,7 +2773,7 @@
   {
     "id": 4085,
     "Key": "WeaponDescStaff",
-    "enUS": "ÿc4-----------------------------\nÿc0Staff Class - %s",
+    "enUS": "Staff Class - %s",
     "zhTW": "法杖類武器 - %s",
     "deDE": "Stabklasse - %s",
     "esES": "Tipo de bastón: %s",
@@ -2790,7 +2790,7 @@
   {
     "id": 4086,
     "Key": "WeaponDescPoleArm",
-    "enUS": "ÿc4-----------------------------\nÿc0Polearm Class - %s",
+    "enUS": "Polearm Class - %s",
     "zhTW": "長柄類武器 - %s",
     "deDE": "Stangenwaffenklasse - %s",
     "esES": "Tipo de arma de asta: %s",
@@ -2807,7 +2807,7 @@
   {
     "id": 4087,
     "Key": "WeaponDescCrossBow",
-    "enUS": "ÿc4-----------------------------\nÿc0Crossbow Class - %s",
+    "enUS": "Crossbow Class - %s",
     "zhTW": "弩類武器 - %s",
     "deDE": "Armbrustklasse - %s",
     "esES": "Tipo de ballesta: %s",
@@ -5340,7 +5340,7 @@
   {
     "id": 21258,
     "Key": "WeaponDescH2H",
-    "enUS": "ÿc4-----------------------------\nÿc0Claw Class - %s",
+    "enUS": "Claw Class - %s",
     "zhTW": "爪類武器 - %s",
     "deDE": "Klauenklasse - %s",
     "esES": "Tipo de garra: %s",
@@ -5357,7 +5357,7 @@
   {
     "id": 21259,
     "Key": "WeaponDescOrb",
-    "enUS": "ÿc4-----------------------------\nÿc0Orb Class - %s",
+    "enUS": "Orb Class - %s",
     "zhTW": "法珠類武器 - %s",
     "deDE": "Kugelklasse - %s",
     "esES": "Tipo de orbe: %s",

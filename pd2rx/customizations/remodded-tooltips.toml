@@ -45,96 +45,6 @@ why = "Remodded wording: clearer stat text (Absorbs +N, Increase ... by N%, Chan
 verify = "An item with the stat shows the reworded line."
 
 [[change]]
-id = "remodded-tooltip-weapondescmace"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4077 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Mace Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescaxe"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4078 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Axe Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescsword"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4079 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Sword Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescdagger"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4080 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Dagger Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescjavelin"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4082 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Javelin Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescspear"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4083 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Spear Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescbow"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4084 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Bow Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescstaff"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4085 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Staff Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescpolearm"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4086 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Polearm Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondesccrossbow"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 4087 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Crossbow Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
 id = "remodded-tooltip-modstre9n"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
@@ -178,24 +88,6 @@ key = { id = 10047 }
 cells = { enUS = "Absorbs %+d Poison Damage" }
 why = "Remodded wording: clearer stat text (Absorbs +N, Increase ... by N%, Chance of Piercing Attack)."
 verify = "An item with the stat shows the reworded line."
-
-[[change]]
-id = "remodded-tooltip-weapondesch2h"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 21258 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Claw Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
-
-[[change]]
-id = "remodded-tooltip-weapondescorb"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 21259 }
-cells = { enUS = "ÿc4-----------------------------\nÿc0Orb Class - %s" }
-why = "Remodded separator: a gold line under the weapon class line, which keeps its attack speed."
-verify = "A weapon tooltip shows 'Axe Class - Fast Attack Speed' with a gold dashed line below it, above the magic properties."
 
 [[change]]
 id = "remodded-tooltip-dclonedesc"
