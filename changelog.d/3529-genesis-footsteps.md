@@ -1,0 +1,1 @@
+- Genesis testers unlock Silver Smoke footsteps after their first accepted character save.

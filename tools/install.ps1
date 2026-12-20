@@ -241,11 +241,19 @@ if ($Data) {
             py -3 -m modkit --game $Game install $Data
             if ($LASTEXITCODE -ne 0) { throw "modkit install failed ($LASTEXITCODE)" }
         }
-        # The Cosmetics tab's art is derived from Blizzard art and not in git: the release package carries it, and a dev
-        # install without it renders it once (tools\cosmetics_art.py, cached). Without it the plugin keeps the tab off.
-        if (-not (Test-Path (Join-Path $modData "hd\global\ui\panel\pd2r\cosmetics_backdrop.sprite"))) {
+        # A cached backdrop alone does not guarantee the new effect or its picker art is installed.
+        $requiredArt = @(
+            "hd\global\ui\panel\pd2r\cosmetics_backdrop.sprite"
+            "hd\vfx\particles\character\common\FX_Genesis_Footprint.particles"
+            "hd\global\ui\panel\pd2r\cosmetics_preview_footsteps_silver.sprite"
+            "hd\global\ui\panel\pd2r\cosmetics_preview_footsteps_silver_locked.sprite"
+            "global\ui\panel\pd2r\cosmetics_preview_footsteps_silver.dc6"
+            "global\ui\panel\pd2r\cosmetics_preview_footsteps_silver_locked.dc6"
+        )
+        $missingArt = $requiredArt | Where-Object { -not (Get-Item -LiteralPath (Join-Path $modData $_) -ErrorAction SilentlyContinue).Length }
+        if ($missingArt) {
             py -3 (Join-Path $Data "tools\cosmetics_art.py") --game $Game --out $modData --toolkit $Toolkit
-            if ($LASTEXITCODE -ne 0) { Write-Warning "cosmetics_art failed ($LASTEXITCODE): the Cosmetics tab stays off" }
+            if ($LASTEXITCODE -ne 0) { throw "cosmetics_art failed ($LASTEXITCODE): required Cosmetics assets could not be generated" }
         }
         if (Test-Path $maps25d) {
             # Link maps that are already built; building them is pd2_25d_install.py's job (#3054)

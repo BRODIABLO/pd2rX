@@ -1,9 +1,13 @@
 """The inventory Cosmetics tab: the shipped options table (files/data/global/excel/d2rloader/core-rules/cosmetics.txt),
 the local-only art, and the art tool's pure steps (tools/cosmetics_art.py)."""
 import csv
+import hashlib
+import json
 import re
 import subprocess
 import sys
+import tempfile
+from unittest.mock import Mock, patch
 import unittest
 from pathlib import Path
 
@@ -12,6 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import cosmetics_art  # noqa: E402
+import genesis_footsteps  # noqa: E402
 
 COLUMNS = ["Category", "Choice", "Name", "Note", "Requirement", "Preview", "Effect", "Unit", "Attr", "Milestone"]
 
@@ -52,11 +57,84 @@ class OptionsTable(unittest.TestCase):
             self.assertTrue(all(32 <= ord(ch) < 127 for v in r.values() for ch in v), r)
 
 
+    def test_genesis_is_a_separate_display_only_trail(self):
+        steps = [r for r in table(cosmetics_art.TABLE) if r["Category"] == "footsteps"]
+        self.assertEqual([(r["Choice"], r["Name"]) for r in steps],
+                         [("1", "None"), ("2", "Chronicle Footsteps"), ("3", "Genesis Footsteps")])
+        genesis = steps[-1]
+        self.assertEqual(genesis["Requirement"], "Save a character in Genesis")
+        self.assertFalse(genesis["Milestone"])
+        self.assertEqual(genesis["Preview"], "footsteps_silver")
+        data = ROOT / "files/data"
+        for filename, field, name, header, symbol in (
+                ("states", "state", "genesisfootsteps", "common/cosmetic_aura.h", "GenesisState"),
+                ("missiles", "Missile", "genesisfootprint", "core-rules/cosmetics/chronicle.h", "GenesisPrint")):
+            rows = table(data / f"global/excel/{filename}.txt")
+            source = (ROOT / "plugin" / header).read_text()
+            index = int(re.search(rf"{symbol} = (\d+);", source)[1])
+            self.assertEqual([i for i, r in enumerate(rows) if r[field] == name or r["*ID"] == str(index)], [index])
+            self.assertEqual((rows[index][field], rows[index]["*ID"]), (name, str(index)))
+        self.assertFalse(any(rows[index][key] for key in ("pSrvDoFunc", "pSrvHitFunc", "CollideType", "Skill")))
+        folder = data / "hd/missiles"
+        models = json.loads((folder / "missiles.json").read_bytes())
+        self.assertEqual(models["footprint"], "footsteps_01")
+        unit = json.loads((folder / (models["genesisfootprint"] + ".json")).read_bytes())
+        self.assertEqual(unit["dependencies"]["particles"], [{"path": genesis["Effect"]}])
+        self.assertEqual([c["filename"] for e in unit["entities"] for c in e["components"]
+                          if c["type"] == "VfxDefinitionComponent"], [genesis["Effect"]])
+
+
 class GeneratedArt(unittest.TestCase):
+    def test_genesis_rejects_unrecognized_source_or_modified_output(self):
+        storage = Mock()
+        storage.read.return_value = b"unrecognized"
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            with self.assertRaisesRegex(ValueError, "Unreviewed Chronicle"):
+                genesis_footsteps.build(storage, data)
+            outputs = {hashlib.sha256(src).hexdigest(): hashlib.sha256(dst).hexdigest()
+                       for src, dst in ((b"old", b"first"), (b"new", b"second"))}
+            with patch.object(genesis_footsteps, "OUTPUTS", outputs), patch.object(genesis_footsteps, "_silver_smoke") as render:
+                storage.read.return_value = b"new"
+                render.return_value = b"first"
+                with self.assertRaisesRegex(ValueError, "Unexpected Genesis"):
+                    genesis_footsteps.build(storage, data)
+                self.assertEqual(list(data.iterdir()), [])
+                render.return_value = b"second"
+                genesis_footsteps.build(storage, data)
+                self.assertEqual((data / genesis_footsteps.TARGET.removeprefix("data/")).read_bytes(), b"second")
+
+    def test_genesis_art_requires_effect_and_both_previews(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            paths = [data / genesis_footsteps.TARGET.removeprefix("data/")]
+            for suffix in ("", "_locked"):
+                name = f"cosmetics_preview_footsteps_silver{suffix}"
+                paths += [data / cosmetics_art.PANEL / f"{name}.sprite",
+                          data / cosmetics_art.LEGACY / "pd2r" / f"{name}.dc6"]
+            for path in paths:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"asset")
+            cosmetics_art.verify_genesis_art(data)
+            for path in paths:
+                with self.subTest(asset=path.name):
+                    path.write_bytes(b"")
+                    with self.assertRaisesRegex(FileNotFoundError, "Missing or empty Genesis"):
+                        cosmetics_art.verify_genesis_art(data)
+                    path.write_bytes(b"asset")
+
+    def test_dev_install_refreshes_pre_silver_previews(self):
+        installer = (ROOT / "tools/install.ps1").read_text()
+        required = installer.split("$requiredArt = @(", 1)[1].split(")", 1)[0]
+        self.assertNotIn("footsteps_genesis", required)
+        for ext in ("sprite", "dc6"):
+            for suffix in ("", "_locked"):
+                self.assertIn(f"cosmetics_preview_footsteps_silver{suffix}.{ext}", required)
+
     def test_derived_art_is_gitignored(self):
         # derived from Blizzard art: rendered for the release package, never committed
         names = [f"files/data/{cosmetics_art.PANEL}/cosmetics_{n}.sprite" for n in ("backdrop", "tab", "preview_aura_rathma")]
-        names += ["files/data/global/ui/panel/pd2r/cosmetics_card.dc6",
+        names += ["files/" + genesis_footsteps.TARGET, "files/data/global/ui/panel/pd2r/cosmetics_card.dc6",
                   "files/data/global/ui/panel/chronicle/rewardanims/chroniclereward_footsteps_a.dc6"]
         out = subprocess.run(["git", "check-ignore", *names], cwd=ROOT, capture_output=True, text=True).stdout.split()
         self.assertEqual(sorted(out), sorted(names))
@@ -73,6 +151,15 @@ class Art(unittest.TestCase):
         self.assertEqual(frame.shape, (400, 500, 4))
         inside = cosmetics_art.opening(frame)
         self.assertTrue(inside[200, 250] and inside[11, 11] and not inside[5, 5] and not inside[395, 495])
+
+    def test_silver_preview_preserves_dark_smoke_and_bright_sparks(self):
+        contrast = np.zeros((90, 90, 3))
+        contrast[10:40, 20:70] = 80
+        contrast[50:80, 20:70] = -90
+        tile, = cosmetics_art.frame_effects([contrast], dark=True)
+        delta = tile[..., :3] - cosmetics_art.slate()
+        self.assertLess(delta.min(), -30)
+        self.assertGreater(delta.max(), 80)
 
     def test_black_portal_darkens_a_lit_tile(self):
         opacity = np.zeros((100, 100, 3))
