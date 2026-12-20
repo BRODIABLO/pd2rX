@@ -13,3 +13,11 @@ file = "plugin/core-ui/stat_buttons/stat_point_buttons.h"
 contains = ["namespace stat_point_buttons {"]
 why = "Header of the stat button hide part (BRODIABLO/Diablo#1356)."
 verify = "core-ui builds."
+
+[[change]]
+id = "stat-button-hide-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["PD2R_CORE_UI_STAT_BUTTONS", "core-ui/stat_buttons/*.cpp"]
+why = "core-ui builds the stat_buttons folder (stat button hide, BRODIABLO/Diablo#1356)."
+verify = "plugin/build.ps1 builds core-ui with stat_point_buttons.cpp."

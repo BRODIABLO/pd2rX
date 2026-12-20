@@ -1,7 +1,7 @@
 # Dark Cathedral UI
 
-Vincent's Dark Cathedral art handoffs restyle the Lightning UI (`../lightning-ui/`) in place. They were applied in
-order, each over the one before (BRODIABLO/Diablo#1313):
+Vincent's Dark Cathedral art handoffs restyle the Lightning UI (`../lightning-ui/`) in place. Each revision
+was applied over the ones before it, in the order they arrived (BRODIABLO/Diablo#1313):
 
 | Revision | Package | Native sprites | Scope |
 | --- | --- | --- | --- |
@@ -22,9 +22,10 @@ order, each over the one before (BRODIABLO/Diablo#1313):
 | R20 | `pd2rX-R20-Compendium-Frames-and-Controls-Claude.zip` | 26 + 2,976 cards | Unique/Set/Runeword card frames in cleaned gray metal (red paint removed), set plaque and filter frames, crimson hover on Show All/Missing/Owned, the progress button, bar hover and page arrows; crimson progress fill on a gray track |
 | R18 | same archive | 4 | Frameless main-menu hover (`ProjectMenu/NavGold` frames 1 and 3) and a dedicated controller focus `ProjectMenu/NavCrimsonFocus` |
 
-The result covers 574 sprite paths under `files/data/hd/global/ui/`. R14 adds 18 of them at native resource paths
-pd2rX did not override before (registered in `pd2rx/customizations/dark-cathedral-ui.toml`); every other path replaces
-an existing file. It adds no table. `final-sha256.json` lists each path's final hash and the revision that last wrote it.
+The result covers 574 sprite paths under `files/data/hd/global/ui/`. 22 of them are new to pd2rX (registered in
+`pd2rx/customizations/dark-cathedral-ui.toml`): R14 adds 14 native resource paths pd2rX did not override before and
+4 pd2rX `numeric_*` arrows, R18 adds 2 controller focus sprites and R21 adds 2 NPC border sprites. Every other path
+replaces an existing file. It adds no table. `final-sha256.json` lists each path's final hash and the revision that last wrote it.
 
 R14 changes three layout fields:
 
@@ -67,8 +68,9 @@ itself, so `pauselayouthd.json` is back to `main`.
   `final-sha256.json` marks them `R16+frame`.
 - Vincent then asked for `ornaments` and `materials/separators` (HD and lowend) in crimson instead of R16's gray.
   `crimson_lines.py` maps each gray pixel, by brightness rank, onto the color ramp of `PauseMenu/Divider_Medium`;
-  shapes, alpha and headers are unchanged. They are marked `R16+crimson`. `materials/titles`, `craft` and
-  `navigation` stay gray. R16's installer and its `thin.py` generator hook were not applied.
+  shapes, alpha and headers are unchanged. They are marked `R16+crimson`. A second pass,
+  `crimson_lines2.py`, did the same for `materials/titles`, `craft`, `navigation` and the vendor separator under the NPC name
+  (marked `R21+crimson` where R21 wrote last). R16's installer and its `thin.py` generator hook were not applied.
 - R20's 26 small files were built from this branch's exact R6/R16 versions. Its card recipe
   (`recipe/apply_card_frames.cjs`, run through `integration/cathedral_r20.py` against this checkout only) patched
   all 2,976 baked cards under `compendium/` in place: only pixels matching its per-position frame palette change,
@@ -76,7 +78,10 @@ itself, so `pauselayouthd.json` is back to `main`.
   `ProgressTrack` to `[0.18, 0.18, 0.18, 1]` and `ProgressFill` to `[0.68, 0.06, 0.09, 1]` in the desktop and
   controller `bankexpansionlayouthd.json`. R20 does not touch the 12 frame files rebuilt above or the crimson lines.
   Not applied here: R20's installer edits to the Diablo repo's Compendium source (`thin.py` hook and the
-  `Discovery Progress` → `Holy Grail Progress` rename in `catalogue_presentation.h`, which needs a DLL rebuild).
+  `Discovery Progress` → `Holy Grail Progress` rename in `catalogue_presentation.h`); the rename landed later through
+  a DLL rebuild (see "Holy Grail label and HUD Help").
+- `r16_frame_fix.py`, `crimson_lines.py` and `crimson_lines2.py` are provenance records of how those files were made.
+  They read the pre-fix art, so do not rerun them over this tree.
 - R15's 10 baselines matched the R14 files exactly. The dedicated disabled cells of Delete, Convert and the cog stay
   byte-identical to R14.
 
@@ -102,4 +107,4 @@ itself, so `pauselayouthd.json` is back to `main`.
 
 ## In-game approval
 
-Vincent approved the full branch in game on 2026-12-20 (slot 5): R6 to R23 without the R23 vendor close, the stat-button hide, the Holy Grail Progress label and the Cosmetics tabs.
+Vincent approved the full branch in game on 2026-12-20 (slot 5): R6 to R23 without the R23 vendor close, the stat-button hide, the Holy Grail Progress label, and the inventory's Cosmetics tabs drawn in the new frame.
