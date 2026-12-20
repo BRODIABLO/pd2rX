@@ -6,6 +6,9 @@ art uses): scaled to fit if it is not already that size, keeping its proportions
 It is written as files/data/hd/global/ui/items/<weapon|armor|misc>/<folder>/pd2rx_<key>.sprite plus its .lowend twin,
 <folder> being the one the unique's current art sits in, and the unique's normal, uber and ultra entries in
 files/data/hd/items/uniques.json are pointed at it. uniques.json is edited in place, as text, so its layout stays PD2R's.
+The unique's Compendium cards (files/data/hd/global/ui/compendium/owned0_<*ID> and missing0_<*ID>, plus .lowend twins)
+are redrawn with the same picture on the collection card frames, placed the way the Compendium's stash_pages.py placed
+the base item art, so the stash shows the new icon too (BRODIABLO/Diablo#1274).
 Rerunning is safe: the result is the same.
 
 Needs Pillow and the toolkit (modkit). Run from the repository root: py -3 pd2rx/tools/make_unique_icons.py
@@ -18,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "pd2rx/art/unique-icons"
@@ -28,6 +31,10 @@ UNIQUES_JSON = DATA / "hd/items/uniques.json"
 ITEMS_HD = DATA / "hd/global/ui/items"
 FOOTPRINT = 98  # px per inventory cell
 BASE_TABLES = {"weapons.txt": "weapon", "armor.txt": "armor", "misc.txt": "misc"}
+COMPENDIUM = DATA / "hd/global/ui/compendium"
+CARD_FRAMES = DATA / "hd/global/ui/panel/pd2rx/collection"
+CARD_WIDTH, CARD_TOP, CARD_BOX = 408, 120, 226  # Compendium card width, item box top and height
+SMALL_BASES = {"amu", "rin"}  # drawn in a 148 px box, as stash_pages.py does
 
 
 def key_of(png: Path) -> str:
@@ -54,6 +61,15 @@ def unique_codes() -> dict[str, str]:
     return {re.sub(r"[^a-z0-9]", "", r["index"].lower()): r["code"] for r in rows("uniqueitems.txt") if r.get("index")}
 
 
+def card_ids() -> dict[str, list[int]]:
+    """Art key (letters and digits only) -> the uniqueitems *IDs that have a Compendium card."""
+    out: dict[str, list[int]] = {}
+    for r in rows("uniqueitems.txt"):
+        if r.get("index") and r.get("*ID", "").isdigit() and (COMPENDIUM / f"owned0_{r['*ID']}.sprite").exists():
+            out.setdefault(re.sub(r"[^a-z0-9]", "", r["index"].lower()), []).append(int(r["*ID"]))
+    return out
+
+
 def fit(img: Image.Image, width: int, height: int) -> Image.Image:
     img = img.convert("RGBA")
     if img.size == (width, height):
@@ -72,7 +88,7 @@ def entry_pattern(key: str) -> re.Pattern:
 def plan() -> list[dict]:
     """One dict per PNG: key, png, category, folder, size, sprite path, asset value. Fails on any mismatch."""
     text = UNIQUES_JSON.read_text(encoding="utf-8-sig")
-    codes, base = unique_codes(), bases()
+    codes, base, cards = unique_codes(), bases(), card_ids()
     out, errors = [], []
     for png in sorted(ART.glob("*.png")):
         key = key_of(png)
@@ -85,7 +101,8 @@ def plan() -> list[dict]:
         folder = m.group(2).rsplit("/", 1)[0]
         asset = f"{folder}/pd2rx_{key}"
         out.append({"key": key, "png": png, "category": category, "size": (cw * FOOTPRINT, ch * FOOTPRINT),
-                    "asset": asset, "sprite": ITEMS_HD / category / f"{asset}.sprite"})
+                    "asset": asset, "sprite": ITEMS_HD / category / f"{asset}.sprite",
+                    "small": code in SMALL_BASES, "cards": cards.get(key.replace("_", ""), [])})
     if errors:
         raise SystemExit("\n".join(errors))
     return out
@@ -99,6 +116,36 @@ def repoint(text: str, key: str, asset: str) -> str:
     return text[:start.end()] + block + text[end:]
 
 
+def card_frame(images, name: str) -> Image.Image:
+    img, frame_width, _ = images.read_sprite(CARD_FRAMES / f"{name}.sprite")
+    width, height, data = img
+    return Image.frombytes("RGBA", (width, height), data).crop((0, 0, frame_width, height))
+
+
+def cards(icon: Image.Image, found: Image.Image, missing: Image.Image, small: bool) -> dict[str, Image.Image]:
+    """The owned and missing Compendium cards for one icon, laid out as stash_pages.py lays out item art."""
+    box = 148 if small else CARD_BOX
+    ink = icon.convert("RGBA")
+    ink = ink.crop(ink.getbbox())
+    ink.thumbnail((box, box), Image.LANCZOS)
+    grey = ImageEnhance.Brightness(ImageOps.grayscale(ink)).enhance(.55).convert("RGBA")
+    grey.putalpha(ink.getchannel("A"))
+    at = ((CARD_WIDTH - ink.width) // 2, CARD_TOP + (box - ink.height) // 2 + (CARD_BOX - box) // 2)
+    out = {}
+    for prefix, frame, layer in (("owned", found, ink), ("missing", missing, grey)):
+        card = frame.copy()
+        card.alpha_composite(layer, at)
+        out[prefix] = card
+    return out
+
+
+def write_card(images, path: Path, card: Image.Image) -> None:
+    low = card.resize((card.width // 2, card.height // 2), Image.LANCZOS)
+    images.write_sprite(path, (card.width, card.height, card.tobytes()), lowend=False)
+    images.write_sprite(path.with_name(path.name.replace(".sprite", ".lowend.sprite")),
+                        (low.width, low.height, low.tobytes()), lowend=False)
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT / "tools"))
     import pd2_art
@@ -106,11 +153,17 @@ def main() -> None:
     raw = UNIQUES_JSON.read_bytes()
     bom = raw.startswith(b"\xef\xbb\xbf")
     text = raw.decode("utf-8-sig")
+    found, missing = card_frame(images, "found"), card_frame(images, "missing")
     for item in plan():
         img = fit(Image.open(item["png"]), *item["size"])
         images.write_sprite(item["sprite"], (img.width, img.height, img.tobytes()))
         text = repoint(text, item["key"], item["asset"])
-        print(f"{item['key']}: {item['size'][0]}x{item['size'][1]} -> {item['category']}/{item['asset']}")
+        drawn = cards(img, found, missing, item["small"])
+        for card_id in item["cards"]:
+            for prefix, card in drawn.items():
+                write_card(images, COMPENDIUM / f"{prefix}0_{card_id}.sprite", card)
+        print(f"{item['key']}: {item['size'][0]}x{item['size'][1]} -> {item['category']}/{item['asset']}, "
+              f"cards {item['cards']}")
     UNIQUES_JSON.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
 

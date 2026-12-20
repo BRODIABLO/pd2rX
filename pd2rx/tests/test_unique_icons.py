@@ -49,6 +49,17 @@ class UniqueIcons(unittest.TestCase):
                 lowend = item["sprite"].with_name(item["sprite"].name.replace(".sprite", ".lowend.sprite"))
                 self.assertEqual(sprite_size(lowend), (width // 2, height // 2))
 
+    def test_compendium_cards_show_the_icon(self):
+        self.assertEqual([i["key"] for i in self.plan if not i["cards"]], ["embersworn"])  # inactive: no card
+        for item in self.plan:
+            for card_id in item["cards"]:
+                for prefix in ("owned", "missing"):
+                    with self.subTest(item["key"], card=f"{prefix}0_{card_id}"):
+                        path = mui.COMPENDIUM / f"{prefix}0_{card_id}.sprite"
+                        self.assertEqual(sprite_size(path), (408, 386))
+                        low = path.with_name(path.name.replace(".sprite", ".lowend.sprite"))
+                        self.assertEqual(sprite_size(low), (204, 193))
+
     def test_maps_keep_their_tier_icons(self):
         self.assertFalse(any(k.endswith("_map") for k in (i["key"] for i in self.plan)))
         self.assertEqual(self.uniques["imperial_palace_map"]["normal"], "pd2/cartoicon_red_56")
