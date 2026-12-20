@@ -124,9 +124,9 @@
     {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "fcd110cd402743a01541c0cfb10951586d5ec9af",
       "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
-      "sha256": "a6134d8477f75be797ab2a661ffd366a4e37c8d4b281994f06bceba5d95cd1ea",
+      "sha256": "f25a62206060737d66ebe18bce7b74c2a37f8795cb47144962b8e741377e5240",
       "files": {
         "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
