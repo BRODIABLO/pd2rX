@@ -10,8 +10,8 @@ using namespace D2RL;
 namespace {
 constexpr PluginInfo info{
  .infoSize=PluginInfoSize, .abiVersion=D2RL_PLUGIN_ABI_VERSION,
- .id="cathedral-flight", .name="Cathedral Flight", .version="0.1.0",
- .author="RuffnecKk", .description="Shows ravens over the marked cathedral creation scene at 4K.",
+ .id="cathedral-flight", .name="Cathedral Flight", .version="0.2.0",
+ .author="RuffnecKk", .description="Shows ravens over the marked cathedral creation scene.",
  .flags=PluginFlags::Client
 };
 const WidgetService* widgets{};
@@ -58,14 +58,16 @@ struct Track {
   }
   return true;
  }
+ // Tracks are 3840 by 2160 pixels. The creation layout is centred and scales with the client height.
  bool draw(const PluginContext* ctx,const Overlay::Frame* f,uint64_t sample,unsigned& submitted) const noexcept {
   unsigned i=1+unsigned(sample%count);
+  const float s=f->screenHeight/2160.f, ox=f->screenWidth/2-1920.f*s;
   Overlay::FilledRectangleRequest req{};
   req.structSize=sizeof(req);
   req.canvas=f->canvas;
   for(unsigned j=word(i),end=word(i+1);j<end;++j) {
    auto r=at(j);
-   req.rect={float(r.x),float(r.y),float(r.x+r.w),float(r.y+r.h)};
+   req.rect={ox+r.x*s,r.y*s,ox+(r.x+r.w)*s,(r.y+r.h)*s};
    req.color={4.f/255,6.f/255,10.f/255,r.a/255.f};
    if(overlay->drawFilledRectangle(ctx,&req)!=Overlay::Result::Success)return false;
    ++submitted;
@@ -132,7 +134,7 @@ void render(const PluginContext* ctx,const Overlay::Frame* f,void*) noexcept {
    return;
   }
  }
- if(!f || f->structSize<sizeof(*f) || !f->canvas || f->screenWidth!=3840 || f->screenHeight!=2160 ||
+ if(!f || f->structSize<sizeof(*f) || !f->canvas || !(f->screenWidth>0) || !(f->screenHeight>0) ||
     !stamp || !start || stamp<start || t<stamp || t-stamp>hz/40 || origin.load()!=start)return;
  const uint64_t raw=uint64_t(t-start)*120/hz;
  const uint64_t sample=raw>delay.load()?raw-delay.load():0;

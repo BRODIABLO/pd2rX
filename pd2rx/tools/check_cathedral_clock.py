@@ -8,7 +8,7 @@ import struct
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = "8c5131a3aa79b2e9e8e398c91280698e4a144ac82729f7d47d69e1ffa70493f5"
+EXPECTED = "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9"
 
 
 def digest(data):
