@@ -63,7 +63,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
-- Tooltips styled after Remodded: weapon separator line, green gem slot labels, colored map tier, grey cube hints.
+- Tooltips styled after Remodded: green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.

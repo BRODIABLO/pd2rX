@@ -1,0 +1,26 @@
+# The gold tooltip separator under an item's last white base line, drawn by core-ui (BRODIABLO/Diablo#1346).
+# It replaces the weapon-only separator that BRODIABLO/Diablo#1311 put in the WeaponDesc* strings.
+
+[[change]]
+id = "tooltip-separator-hook"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["tooltip_separator::Add(out", "Separate(item, out, size, from, a4);", "%u separators"]
+why = "The property-line hook knows where an item's blue lines start: the gold bar goes above the first one (BRODIABLO/Diablo#1346)."
+verify = "In game, a weapon, socketed armor, a belt, a ring and a set item show the gold bar under their last white line; a plain normal item shows none."
+
+[[change]]
+id = "tooltip-separator-header"
+kind = "file"
+file = "plugin/common/tooltip_separator.h"
+contains = ["namespace pd2rx::tooltip_separator", "inline auto Add(char* text, size_t size, size_t from)"]
+why = "The bar's text and placement in the property-line buffer, with no engine types, shared by core-ui and its host check (BRODIABLO/Diablo#1346)."
+verify = "plugin/tests/tooltip_separator_check.cpp passes."
+
+[[change]]
+id = "tooltip-separator-check"
+kind = "file"
+file = "plugin/tests/tooltip_separator_check.cpp"
+contains = ["no property line, no bar", "a trailing newline stays last"]
+why = "Host check of the tooltip separator's placement (BRODIABLO/Diablo#1346)."
+verify = "cmake --build plugin/build --config Release --target tooltip_separator_check exits 0."

@@ -21,6 +21,7 @@
 #include "pd2_engine.h"
 #include "property_ids.h"
 #include "sig_hook.h"
+#include "tooltip_separator.h"
 
 #include <algorithm>
 #include <atomic>
@@ -67,7 +68,7 @@ std::vector<Property> g_props;     // by properties.txt row number (propids)
 std::vector<int32_t> g_valShift;   // by itemstatcost id
 int32_t g_corrupt = -1, g_corruptNum = -1;
 
-std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0};
+std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0}, g_separated {0};
 
 // The stats a property function sets with no stat column of its own (D2R's property functions 5, 6 and 7)
 auto FixedStats(int32_t func, std::vector<int32_t>* out) -> void {
@@ -215,9 +216,20 @@ void Set(Unit* item, uint32_t dataFlag, const Lowered& l, int32_t value) noexcep
 	}
 }
 
+// pd2rX (BRODIABLO/Diablo#1346): the gold bar above an item's first blue line, after the build and any red marks.
+// A set item's tooltip builds its lines three times: its own (a4 1, a5 0), then its green set lines and its partial
+// set bonus (a4 0, a5 165; seen in game). Only the first build is the item's blue block.
+void Separate(Unit* item, char* out, int32_t size, size_t from, int32_t a4) noexcept {
+	if (a4 != 0 && item != nullptr && out != nullptr && size > 0 && At<int32_t>(item, d2r::rva::UnitType) == 4 &&
+	    pd2rx::tooltip_separator::Add(out, static_cast<size_t>(size), from)) {
+		g_separated.fetch_add(1, std::memory_order_relaxed);
+	}
+}
+
 void Lines(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t a6, uint32_t a7, uint32_t a8, void* a9,
            uint64_t* a10) noexcept {
 	g_calls.fetch_add(1, std::memory_order_relaxed);
+	const size_t from = out != nullptr && size > 0 ? strnlen(out, size) : 0;
 	std::vector<Lowered> lowered;
 	bool sockets = false;
 	if (item != nullptr && out != nullptr && size > 0 && At<int32_t>(item, d2r::rva::UnitType) == 4) {
@@ -225,6 +237,7 @@ void Lines(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t
 	}
 	if (lowered.empty()) {
 		g_lines(item, out, size, a4, a5, a6, a7, a8, a9, a10);
+		Separate(item, out, size, from, a4);
 		return;
 	}
 	g_items.fetch_add(1, std::memory_order_relaxed);
@@ -256,6 +269,7 @@ void Lines(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t
 	if (lines::Mark(out, static_cast<size_t>(size), lower, higher)) {
 		g_marked.fetch_add(1, std::memory_order_relaxed);
 	}
+	Separate(item, out, size, from, a4);
 }
 
 void SocketLine(Unit* item, char* out, void* a3, uint64_t* a4) noexcept {
@@ -282,21 +296,21 @@ void SocketLine(Unit* item, char* out, void* a3, uint64_t* a4) noexcept {
 }  // namespace
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (!Load(context)) {
-		std::snprintf(report, size, "FAILED (properties.txt or itemstatcost.txt not read, or no corrupt property)");
+	if (!Load(context)) {  // pd2rX: the tooltip separator (#1346) rides this hook, so it is off too
+		std::snprintf(report, size, "FAILED (properties.txt or itemstatcost.txt not read, or no corrupt property; no tooltip separator)");
 		return;
 	}
 	const bool hook = sigscan::HookBySignature(context, "ItemPropertyLines", PropertyLinesPattern, 0, PropertyLinesEntry,
 	                                           sizeof(PropertyLinesEntry), Lines, &g_lines) &&
 	                  sigscan::HookBySignature(context, "ItemSocketLine", SocketLinePattern, 0, SocketLineEntry,
 	                                           sizeof(SocketLineEntry), SocketLine, &g_socketLine);
-	std::snprintf(report, size, hook ? "corrupted items show the lines their corruption changed in red (%zu properties read)"
+	std::snprintf(report, size, hook ? "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on"
 	                                 : "FAILED (a tooltip signature not found once, or its entry bytes differ)", g_props.size());
 }
 
 void Counters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "corruption: %u property builds, %u of a corrupted item, %u outcome rows matched, %u with stats lowered, %u with red lines, %u red Socketed lines",
-	              g_calls.load(), g_corrupted.load(), g_rows.load(), g_items.load(), g_marked.load(), g_sockets.load());
+	std::snprintf(out, size, "corruption: %u property builds, %u of a corrupted item, %u outcome rows matched, %u with stats lowered, %u with red lines, %u red Socketed lines, %u separators",
+	              g_calls.load(), g_corrupted.load(), g_rows.load(), g_items.load(), g_marked.load(), g_sockets.load(), g_separated.load());
 }
 
 }  // namespace corruption_marks
