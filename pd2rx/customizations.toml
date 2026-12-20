@@ -10,14 +10,15 @@ upstream = "c20a26d1f4c97900692c8077957b2eb48a1cd414"
 # Entry kinds:
 #
 # A table row, found by key columns; `cells` are the values pd2rX sets.
+# (Illustration only: "Example Boss Rune" is not a real treasure class.)
 # [[change]]
-# id = "spp-countess-rune-drop"
+# id = "example-boss-rune-drop"
 # kind = "row"
 # file = "files/data/global/excel/treasureclassex.txt"
-# key = { "Treasure Class" = "Countess Rune" }
+# key = { "Treasure Class" = "Example Boss Rune" }
 # cells = { NoDrop = "0" }
-# why = "Single Player+: Countess always drops her rune roll."
-# verify = "Kill Countess 10 times on Hell; each kill drops a rune."
+# why = "The example boss always drops its rune roll."
+# verify = "Kill the example boss 10 times on Hell; each kill drops a rune."
 #
 # A string, found by key fields in a files/data/local/lng/strings/*.json file; `cells` are the fields pd2rX sets.
 # [[change]]
