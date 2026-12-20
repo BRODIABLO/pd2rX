@@ -64,7 +64,7 @@ verify = "plugin/build.ps1 builds d2rl-ruffneckk-ragdoll-launch.dll."
 id = "ragdoll-launch-install"
 kind = "file"
 file = "tools/install.ps1"
-contains = ['@("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")', '"d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll")', '@("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll")']
+contains = ['@("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")', '"d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll"', '@("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll")']
 why = "install.ps1 copies Ragdoll Launch into the mod's plugins folder, moves an old game-wide copy aside, and prunes neither it nor 4Spartah's d2r-ragdoll.dll (the player's Nexus install) as a stray companion."
 verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-ragdoll-launch.dll'."
 
