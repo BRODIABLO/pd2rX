@@ -135,7 +135,7 @@ char g_padFocusNext[32] = "";
 uint32_t g_padFocusTries = 0;
 
 // The table holds the shipped options; without one (or with a bad one) the header alone loads and the tab stays off.
-constexpr char EmptyTable[] = "Category\tChoice\tName\tNote\tRequirement\tPreview\n";
+constexpr char EmptyTable[] = "Category\tChoice\tName\tNote\tRequirement\tPreview\tMilestone\n";
 constexpr const char* TablePath = "data/global/excel/d2rloader/core-rules/cosmetics.txt";
 #define COSMETIC_TEXT(n, f) \
 	D2RL::CustomTables::ColumnDefinition {.structSize = D2RL::CustomTables::ColumnDefinitionSize, .name = n, \
@@ -148,7 +148,7 @@ const D2RL::CustomTables::ColumnDefinition Columns[] = {
 	                                      .type = D2RL::CustomTables::ColumnType::Dword,
 	                                      .offset = static_cast<uint32_t>(offsetof(Row, choice))},
 	COSMETIC_TEXT("Name", name), COSMETIC_TEXT("Note", note), COSMETIC_TEXT("Requirement", requirement),
-	COSMETIC_TEXT("Preview", preview),
+	COSMETIC_TEXT("Preview", preview), COSMETIC_TEXT("Milestone", milestone),
 };
 #undef COSMETIC_TEXT
 
@@ -452,7 +452,7 @@ auto EquippedIndex(size_t category) noexcept -> size_t {
 	std::lock_guard lock(g_lock);
 	const std::span<const Row> rows(g_rows, g_rowCount.load());
 	for (size_t i = 0; i < PoolSize; ++i)
-		if (const Row* r = Option(rows, category, i); r && g_snapshot.valid && static_cast<int>(r->choice) == Selected(g_snapshot, category))
+		if (const Row* r = Option(rows, category, i); r && Equipped(g_snapshot, category, *r))
 			return i;
 	return 0;
 }
@@ -470,7 +470,7 @@ void Equip(size_t category, size_t index) noexcept {
 		snapshot = g_snapshot;
 	}
 	snapshot.progress = g_progress;
-	if (Allows(snapshot, category, row.choice)) EquipCosmetic(static_cast<Cosmetic>(category), static_cast<int>(row.choice));
+	if (Allows(snapshot, category, row)) EquipCosmetic(static_cast<Cosmetic>(category), static_cast<int>(row.choice));
 }
 
 // The controller panel shows a category: its options, and the equipped one focused.
@@ -520,7 +520,7 @@ void DrawPad(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) n
 	// the large preview: the focused option, else the equipped one
 	const size_t equipped = [&] {
 		for (size_t i = 0; i < shown; ++i)
-			if (const Row* o = Option(rows, category, i); s.valid && static_cast<int>(o->choice) == Selected(s, category)) return i;
+			if (const Row* o = Option(rows, category, i); o && Equipped(s, category, *o)) return i;
 		return size_t {0};
 	}();
 	const size_t focus = g_padFocus >= 0 && static_cast<size_t>(g_padFocus) < shown ? static_cast<size_t>(g_padFocus) : equipped;
@@ -532,11 +532,11 @@ void DrawPad(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) n
 		g_widgets->setWidgetVisible(g_context, art, o != nullptr);
 	}
 	SetText(panel, "PadName", o ? o->name : "");
-	SetText(panel, "PadNote", o ? o->note : "");
+	SetText(panel, "PadNote", cell.note);
 	char rule[96] = "";
 	if (!s.valid && playtime::IsReplicaSession())
 		std::snprintf(rule, sizeof(rule), "%s", Unverified);
-	else if (o && s.valid && !cell.unlocked)
+	else if (o && (s.valid || PreviewOnly(s, *o)) && !cell.unlocked)
 		std::snprintf(rule, sizeof(rule), "Locked: %s", o->requirement);
 	SetText(panel, "PadRule", rule);
 	const Row* worn = s.valid ? Option(rows, category, equipped) : nullptr;
@@ -758,8 +758,24 @@ parts::PartReg g_part(165, "cosmetictab", Install);  // after "chat": it runs /p
 
 }  // namespace
 
+void RefreshGrants() noexcept {
+	const auto track = persistence::ReadConfirmedTrack();
+	if (!track) {
+		// off Alpha nothing is granted; a track that cannot be read now keeps the last grants
+		if (!persistence::ChallengeFactsOn()) persistence::ChallengeGrants = 0;
+		return;
+	}
+	try {
+		const auto unlocked = alpha::UnlockedMilestones(*track);
+		std::lock_guard lock(g_lock);
+		persistence::ChallengeGrants = Grants(std::span<const Row>(g_rows, g_rowCount.load()), unlocked);
+	} catch (...) {
+	}
+}
+
 void PollTab() noexcept {
 	if (!g_want.exchange(false)) return;
+	RefreshGrants();
 	Snapshot next;
 	const auto identity = playtime::CosmeticIdentity();
 	if (identity.key[0]) {
@@ -771,6 +787,7 @@ void PollTab() noexcept {
 		// a TCP/IP guest knows its character only once the host binds it: ask, as the cosmetic chat commands do
 		playtime::RequestReplicaBinding(g_context);
 	}
+	next.alpha = persistence::ChallengeFactsOn();
 	std::lock_guard lock(g_lock);
 	g_snapshot = next;
 	++g_seq;
