@@ -1,0 +1,241 @@
+# Dark Cathedral UI (BRODIABLO/Diablo#1313): new art paths from R14, R18 and R21, the scroll-speech layout, and the layout values the Cathedral pass changed.
+
+[[change]]
+id = "dark-cathedral-ui-controller-hoverimages-frontendbuttonsmall-hover-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hoverimages/frontendbuttonsmall_hover.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-controller-hoverimages-frontendbuttonsmall-hover-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/controller/hoverimages/frontendbuttonsmall_hover.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-buttonsmall-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_buttonsmall.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-buttonsmall-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_buttonsmall.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-cog-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_cog.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-cog-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_cog.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-pd2rx-cathedral-r14-numeric-down-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_down.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 Options numeric arrow, a new pd2rX art path."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-pd2rx-cathedral-r14-numeric-down-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_down.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 Options numeric arrow, a new pd2rX art path."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-pd2rx-cathedral-r14-numeric-up-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_up.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 Options numeric arrow, a new pd2rX art path."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-pd2rx-cathedral-r14-numeric-up-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/r14/numeric_up.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 Options numeric arrow, a new pd2rX art path."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-charnameentry-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_charnameentry.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-charnameentry-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_charnameentry.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-loot-filter-chronicle-btn-info-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/loot_filter/chronicle_btn_info.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-loot-filter-chronicle-btn-info-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/loot_filter/chronicle_btn_info.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-pausemenu-divider-medium-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pausemenu/divider_medium.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-pausemenu-divider-medium-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/pausemenu/divider_medium.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-selector-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_selector.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-selector-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_selector.sprite"
+contains = ["SpA1"]
+why = "Ship the Dark Cathedral R14 art for a native resource pd2rX did not override before."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-projectmenu-navcrimsonfocus-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/NavCrimsonFocus.lowend.sprite"
+contains = ["SpA1"]
+why = "Give the frameless main-menu choices their own crimson controller focus (Dark Cathedral R18) instead of the shared framed-button focus."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check main-menu controller focus in game."
+
+[[change]]
+id = "dark-cathedral-ui-projectmenu-navcrimsonfocus-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/ProjectMenu/NavCrimsonFocus.sprite"
+contains = ["SpA1"]
+why = "Give the frameless main-menu choices their own crimson controller focus (Dark Cathedral R18) instead of the shared framed-button focus."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check main-menu controller focus in game."
+
+[[change]]
+id = "dark-cathedral-ui-npc-dialog-border-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/npc_dialog_border.lowend.sprite"
+contains = ["SpA1"]
+why = "Frame NPC menus and scrolling NPC speech with the approved Inventory border (Dark Cathedral R21) without changing the shared tooltip border the death screen also uses."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and talk to an NPC in game."
+
+[[change]]
+id = "dark-cathedral-ui-npc-dialog-border-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/npc_dialog_border.sprite"
+contains = ["SpA1"]
+why = "Frame NPC menus and scrolling NPC speech with the approved Inventory border (Dark Cathedral R21) without changing the shared tooltip border the death screen also uses."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and talk to an NPC in game."
+
+[[change]]
+id = "dark-cathedral-ui-scrollspeechpanelhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/scrollspeechpanelhd.json"
+contains = ["PANEL/pd2rx/cathedral/npc_dialog_border"]
+why = "Override the native scrolling NPC speech layout only to point its DialogBorder at the Dark Cathedral NPC border (R21); every other field mirrors the native layout."
+verify = "Start a scrolling NPC speech in game and check the border, text scroll and scroll controls."
+
+[[change]]
+id = "dark-cathedral-ui-layout-profilehd"
+kind = "file"
+file = "files/data/global/ui/layouts/_profilehd.json"
+contains = ['panel/pd2rx/cathedral/r14/numeric_up', 'panel/pd2rx/cathedral/r14/numeric_down']
+why = "Options numeric arrows use the R14 Cathedral art. (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-bankexpansion"
+kind = "file"
+file = "files/data/global/ui/layouts/bankexpansionlayouthd.json"
+contains = ['"color": [0.68, 0.06, 0.09, 1]', '"color": [0.18, 0.18, 0.18, 1]']
+why = "Compendium progress bar: crimson fill on a gray track (R20). (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-bankexpansion-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
+contains = ['"color": [0.68, 0.06, 0.09, 1]', '"color": [0.18, 0.18, 0.18, 1]']
+why = "Controller Compendium progress bar: crimson fill on a gray track (R20). (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-characterdifficultymodal"
+kind = "file"
+file = "files/data/global/ui/layouts/characterdifficultymodalhd.json"
+contains = ['"r": 202,', '"g": 205,', '"b": 204,']
+why = "Difficulty prompt title in the Cathedral pale silver (R19). (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-characterstatspanel"
+kind = "file"
+file = "files/data/global/ui/layouts/characterstatspanelhd.json"
+contains = ['"disabledFrame": 3']
+why = "Stat + buttons point at the dim level-up frame (R21). (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-mainmenubuttonribbon-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/mainmenubuttonribbonhd.json"
+contains = ['ProjectMenu/NavCrimsonFocus']
+why = "Controller main-menu focus uses the R18 crimson focus art. (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-layout-npcdialogpanel"
+kind = "file"
+file = "files/data/global/ui/layouts/npcdialogpanelhd.json"
+contains = ['PANEL/pd2rx/cathedral/npc_dialog_border']
+why = "NPC menus use the iron Inventory-style border (R21). (BRODIABLO/Diablo#1313)"
+verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."

@@ -145,6 +145,8 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 )
 file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
+file(GLOB PD2R_CORE_UI_STAT_BUTTONS CONFIGURE_DEPENDS core-ui/stat_buttons/*.cpp)
+target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_STAT_BUTTONS})
 file(GLOB PD2R_CORE_UI_BULK CONFIGURE_DEPENDS core-ui/bulk_skill_points_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_BULK})
 file(GLOB PD2R_CORE_UI_WEAPON_SWAP CONFIGURE_DEPENDS core-ui/weapon_swap_queue_parts/*.cpp)

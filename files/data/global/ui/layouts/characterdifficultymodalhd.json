@@ -50,7 +50,12 @@
             "text": "@d2r:strselectdiff",
             "fontType": "8pt",
             "style": {
-              "fontColor": "$PanelTitleColor",
+              "fontColor": {
+                "r": 202,
+                "g": 205,
+                "b": 204,
+                "a": 255
+              },
               "alignment": {
                 "h": "center"
               },

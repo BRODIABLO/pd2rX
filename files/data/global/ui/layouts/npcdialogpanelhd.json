@@ -20,7 +20,7 @@
         {
             "type": "NineTileImageWidget", "name": "DialogBorder",
             "fields": {
-                "filename": "PANEL/TooltipBorder/TooltipBorder",
+                "filename": "PANEL/pd2rx/cathedral/npc_dialog_border",
                 "backgroundColor": [ 0.0, 0.0, 0.0, 0.70 ],
                 "tileScale": 1.0
             }

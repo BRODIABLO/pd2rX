@@ -1,0 +1,23 @@
+[[change]]
+id = "stat-button-hide-part"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/stat_point_buttons.cpp"
+contains = ['constexpr const char* Group = "LevelUpInfo";', 'parts::PartReg g_part(155, "statbuttons", stat_point_buttons::Install, stat_point_buttons::Uses);']
+why = "The Character screen's four stat + buttons hide at 0 stat points, as D2R's own HD panel does (BRODIABLO/Diablo#1356). D2R skips that hide when bit 0x17 of the game-join flags is set, which every pd2rX game has, so core-ui repeats it through the SDK each frame."
+verify = "Core-ui reports 'statbuttons on'. At 0 stat points the four buttons are gone; one point shows them; spending it hides them again."
+
+[[change]]
+id = "stat-button-hide-header"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/stat_point_buttons.h"
+contains = ["namespace stat_point_buttons {"]
+why = "Header of the stat button hide part (BRODIABLO/Diablo#1356)."
+verify = "core-ui builds."
+
+[[change]]
+id = "stat-button-hide-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["PD2R_CORE_UI_STAT_BUTTONS", "core-ui/stat_buttons/*.cpp"]
+why = "core-ui builds the stat_buttons folder (stat button hide, BRODIABLO/Diablo#1356)."
+verify = "plugin/build.ps1 builds core-ui with stat_point_buttons.cpp."

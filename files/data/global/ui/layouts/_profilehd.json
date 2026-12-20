@@ -456,7 +456,7 @@
     "SettingsNumericUpButtonFields": {
         "rect": { "x": 69, "y": -5 },
         "repeatDelayMS": 100,
-        "filename": "FrontEnd/HD/Final/FrontEnd_ScrollUpBtn",
+        "filename": "panel/pd2rx/cathedral/r14/numeric_up",
         "onClickMessage": "NumericInputTextBoxWidgetMessage:ScrollUp",
         "hoveredFrame": 3,
         "disabledFrame": 2,
@@ -465,7 +465,7 @@
     "SettingsNumericDownButtonFields": {
         "rect": { "x": 69, "y": 22 },
         "repeatDelayMS": 100,
-        "filename": "FrontEnd/HD/Final/FrontEnd_ScrollDownBtn",
+        "filename": "panel/pd2rx/cathedral/r14/numeric_down",
         "onClickMessage": "NumericInputTextBoxWidgetMessage:ScrollDown",
         "hoveredFrame": 3,
         "disabledFrame": 2,
