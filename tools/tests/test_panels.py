@@ -15,21 +15,22 @@ from reference_data import digest, json_digest, load, python_digest  # noqa: E40
 ROOT = Path(__file__).resolve().parents[2]
 ALTAR_INPUTS = ("files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite",
                 "files/data/global/ui/panel/supertransmogrifier.dc6", "files/data/global/ui/panel/pd2_invchar6.dc6")
-# These files ship as the owner-approved Engraved Bronze art (slot 3, 2026-12-17): the generator's output with the
-# Bronze exterior frame drawn on, committed as final bytes. Every other generated file must still match "checks".
+# These files ship as owner-approved hand art, committed as final bytes: altar_bg is the Engraved Bronze art (slot 3,
+# 2026-12-17); the Cube background and controller inventory are the Dark Cathedral UI (BRODIABLO/Diablo#1313).
+# Every other generated file must still match "checks".
 FRAMED = {
     "files/data/hd/global/ui/panel/horadric_cube/horadriccube_bg.sprite":
-        "5f0d15f32f858dc2d435593c3079299995b97fb145a8d82cf18f6c6760fb6e18",
+        "4c61fdf853cb7143b9d1a000009e83253391671a78712b460043f0fe857b9370",
     "files/data/hd/global/ui/panel/pd2r/altar_bg.sprite":
         "65e3e0e31f945317a466052791b085a346717ff9cdb37df0e68788da5b9e4ead",
     "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.sprite":
-        "a8096bfbc884f57205d0e1f4f2da0ab1a2dd273d2816839c38db51b167c24ccc",
+        "f4819289a15f2560f560eaf0f5a174238748f8eb92587564389c26c4f66ff9e7",
     "files/data/hd/global/ui/controller/panel/pd2r/inventorybg.lowend.sprite":
-        "4d7d19b077658e21022eead0b0a3849d78bde5b9707ef3f90242a173a4610cb5",
+        "5e2d78729081b63b1b7fb024dfdc7338d55804aabc3a3877621e33730b0e3dd3",
     "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.sprite":
-        "501a8a06d0079b357f42027642e30d550f967c90b82a8a1572ecb3be478459e6",
+        "5bdcf9b2b6adbe55f7318296b4aa55b1fd7956bad541889519c4b6c566b88d9e",
     "files/data/hd/global/ui/controller/panel/pd2r/inventorybg_classic.lowend.sprite":
-        "9c21ce7b1ef62d003b5720e243d59271ffbdc6f6b335caa2bed0c15b37c9203d",
+        "ae9be7b3a2d34d08c0de4239ccd83bda70b77e942025886fcd812729d2adaaef",
 }
 
 
