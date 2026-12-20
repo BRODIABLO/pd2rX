@@ -15,7 +15,10 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
   A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place. A new row in a
-  numbered table or a new string id is pinned in `identities.toml` (Identities). Every change to a PD2R file gets a `[[change]]` entry in the register:
+  numbered table or a new string id is pinned in `identities.toml` (Identities).
+  To restyle a vanilla strings file PD2R does not ship (`item-gems.json`), ship the vanilla file with a pristine copy
+  in `pd2rx/vanilla/strings/`: the check takes that copy as the file's baseline, so each changed string needs its
+  `kind = "string"` entry and any id vanilla lacks still fails unless pinned. Every change to a PD2R file gets a `[[change]]` entry in the register:
   a `kind = "row"` entry per table row, listing every changed column in `cells` (every filled
   column for a row added to a table that is not numbered); a
   `kind = "string"` entry per string, listing every changed field; a `kind = "file"` entry for any other file, new

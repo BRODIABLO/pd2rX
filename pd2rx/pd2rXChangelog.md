@@ -8,6 +8,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Tyrael hires Ascendants as soon as you reach the Pandemonium Fortress, not only after Diablo.
+- Options > Gameplay no longer lists the dead Controller QOL Updates rows.
+- Belt potions now work during Whirlwind and other uninterruptable skills.
+- Save and exit no longer pauses to reload the Moonlit Cathedral scene; it now loads only when you open character creation.
 - Throwing fire, gas and cold potions no longer stops the game with an assertion.
 - Bosses such as Zhar the Mad no longer crash the game with a Skills.cpp assertion when they cast their auras.
 - A poisoned mercenary in town now stays at 1 life and no longer breaks leaving town for the next area.
@@ -22,6 +26,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- With the Ragdoll Physics mod, Apocalypse, Fissure and other big skills throw their kills into the air.
 - Revives no longer expire: they stay until killed.
 - Your revives come back with you when you leave a game and join the next one.
 - Elite revives come back as elites: same mods, and an Aura Enchanted one keeps its aura.
@@ -33,6 +38,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Cube the Beacon of Hope with Amazon Tokens to unlock the Amazon Soul and upgrade her through Tier 10. The Beacon now works like a charm: keep it in your inventory's lower four rows to summon her.
 - The Shared stash now goes up to 993 pages, the most D2RLoader allows.
 - The Compendium stash with Holy Grail tracking and Engraved Bronze frames is now the default UI.
 - Refresh inventory, stash and vendor panels with dark stone and engraved bronze frames.
@@ -58,6 +64,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Every item with magic properties shows a gold separator line under its last white line.
+- Tooltips styled after Remodded: green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
@@ -101,6 +109,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- The Moonlit Cathedral character screen uses 2.2 GB less memory; its fire and sky keep full detail.
 - Amazon uses the original javelin, spear and bow stances and bow shot again; her custom run stays.
 - Idle look-arounds removed: Amazon in the field and town, four classes on character select.
 - Four classes get new faces, three get updated animations, and all four get better helmet fit.

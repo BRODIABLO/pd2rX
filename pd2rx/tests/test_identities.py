@@ -434,5 +434,49 @@ class SimulatedUpstreamGrowth(unittest.TestCase):
         self.assertTrue(all("file" in e for e in manifest.of("strings")), "D2R does not load pd2rx-custom.json (#913)")
 
 
+class MonstatsFiller(unittest.TestCase):
+    """A monstats filler is its own family (BaseId) and links MonStatsEx to one harmless monstats2 row: the D2RLoader
+    1.4.1 table loader refuses a blank BaseId and the modkit a blank MonStatsEx (#917)."""
+
+    HEADER = ["Id", "*hcIdx", "BaseId", "MonStatsEx", "AI"]
+
+    def test_filler_carries_its_own_base_and_the_monstats2_link_and_nothing_else(self):
+        self.assertEqual(ids.filler_row(self.HEADER, "monstats", 7),
+                         [f"{ids.FILLER}7", "7", f"{ids.FILLER}7", "skeleton1", ""])
+
+    def test_layout_check_accepts_the_linked_filler_and_refuses_a_blank_one(self):
+        mf = manifest(namespace="monstats", entries=("amamon1",))
+        up = [["A", "0", "A", "a", "x"], ["B", "1", "B", "b", "x"], ["C", "2", "C", "c", "x"]]
+        ours = [*up, *(ids.filler_row(self.HEADER, "monstats", i) for i in range(3, 7)),
+                ["amamon1", "7", "amamon1", "m", "x"]]
+        self.assertEqual(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours, mf), [])
+        for blank in (2, 3):
+            broken = [list(r) for r in ours]
+            broken[3][blank] = ""
+            self.assertTrue(ids.check_table("monstats", "monstats.txt", self.HEADER, up, broken, mf), self.HEADER[blank])
+
+    def test_a_pinned_base_with_no_entry_is_laid_out_with_fillers(self):
+        mf = ids.Manifest(4, 60000, {"monstats": 3}, [])
+        self.assertIn("monstats", mf.tables())
+        up = [["A", "0", "A", "a", "x"], ["B", "1", "B", "b", "x"], ["C", "2", "C", "c", "x"]]
+        ours = [*up, *(ids.filler_row(self.HEADER, "monstats", i) for i in range(3, 7))]
+        self.assertEqual(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours, mf), [])
+        self.assertTrue(ids.check_table("monstats", "monstats.txt", self.HEADER, up, ours[:-1], mf))
+
+    def test_real_fillers_meet_the_loader_monstats_rules(self):
+        """The 1.4.1 loader's monstats rules: a unique nonempty Id, a BaseId and a NextInClass that name an existing
+        Id (NextInClass may be empty), and a MonStatsEx that names a monstats2 Id."""
+        header, rows = ids.parse_table((REPO / EXCEL / "monstats.txt").read_bytes())
+        _, rows2 = ids.parse_table((REPO / EXCEL / "monstats2.txt").read_bytes())
+        names = {r[0] for r in ids.ordinal(rows)}
+        col = {c: header.index(c) for c in ("BaseId", "NextInClass", "MonStatsEx")}
+        fillers = [r for r in rows if ids.is_filler(r)]
+        self.assertEqual(len(fillers), ids.RESERVE)
+        for r in fillers:
+            self.assertEqual(r[col["BaseId"]], r[0])
+            self.assertIn(r[col["NextInClass"]], names | {""})
+            self.assertIn(r[col["MonStatsEx"]], {r2[0] for r2 in rows2})
+
+
 if __name__ == "__main__":
     unittest.main()

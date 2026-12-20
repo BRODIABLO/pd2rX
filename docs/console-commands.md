@@ -53,6 +53,11 @@ needs no clicks. `personal` and `materials` are the stock tabs, `maps` and `boss
 `aa-settings-host` : writes the plugin version, image check, every part's state (the dropdown signatures included),
 and the Options rows and clicks counted so far. No arguments. Example: `aa-settings-host`.
 
+## ruffneckk-ragdoll-launch (pd2rX)
+
+`ragdolllaunch` : prints whether Ragdoll Launch is on, the fresh kills it saw, and how many kills each of its skills
+launched. No arguments. Example: `ragdolllaunch`.
+
 ## core-events
 
 `core-events` (no arguments) : version, image, mod, file, off-file words, every part and its counters, and the entity

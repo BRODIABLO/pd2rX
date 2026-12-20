@@ -5,6 +5,7 @@
 #include "cosmetics/choices.h"
 #include "cosmetics/tab.h"
 #include "cosmetics/portal.h"
+#include "lan_progress.h"
 #include "log.h"
 #include "socket_rules.h"
 #include "chat_commands.h"
@@ -121,6 +122,8 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 	    d2r::sig::GameById.state != sigscan::State::Ok) return;
 	auto* game = d2r::FindHostGame().game;
 	if (!game) return;
+	// shortcut: a visit shorter than this 250 ms sample can go unseen; a server level-change hook would close it.
+	lan::SeeUberArenas(game);
 	const auto getUnit = d2r::Engine<d2r::Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit);
 	const auto now = Clock::now();
 	std::array<store::LanWrite, 16> live {};
@@ -215,6 +218,7 @@ void LoadCosmetics(const D2RL::PluginContext* context) noexcept {
 	}
 	const auto identity = CosmeticIdentity();
 	if (!identity.key[0]) return;
+	pd2::cosmetics::RefreshGrants();  // a challenge reward choice reads back only while its milestone grants it
 	const auto portal = store::ReadPortal(identity.View());
 	{
 		std::lock_guard lock(g_lock);
@@ -497,6 +501,13 @@ auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, store::LanWrite& wri
 	write.guest = false;
 	write.mode = g_local.mode;
 	return true;
+}
+
+auto LocalMode(d2r::Game* game, uint32_t* unitId) noexcept -> store::ProgressMode {
+	std::lock_guard lock(g_lock);
+	if (!g_enabled || !g_ready || !g_local.game || (game && g_local.game != game)) return store::ProgressMode::Unknown;
+	if (unitId) *unitId = g_local.unit;
+	return g_local.mode;
 }
 
 auto ReadAccountStats(store::ProgressMode mode, store::CharacterKey key) noexcept -> std::optional<store::AccountTotals> {

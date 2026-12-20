@@ -10,7 +10,7 @@ int main() {
 	const std::string row = RowName("loot-filter", "loot-filter_selected_filter");
 	check("row name is plugin/key", row == "loot-filter/loot-filter_selected_filter");
 	check("the filter's rows live in Esc > Loot Filter", std::string(PanelOf(row)) == LootFilterPanel &&
-	                                                   std::string(PanelOf("controller-qol-updates/aim_ground_reticle_color")) == OptionsPanel);
+	                                                   std::string(PanelOf("some-plugin/some_key")) == OptionsPanel);
 	check("toggle buttons", ToggleWidget("a/b", true) == "a/b:on" && ToggleWidget("a/b", false) == "a/b:off");
 	const Dropdown* loot = FindDropdown("loot-filter/loot-filter_selected_filter");
 	check("the loot filter has a dropdown", loot != nullptr && loot->count == 8 && FindDropdown("a/b") == nullptr);
@@ -27,6 +27,8 @@ int main() {
 	                                                 StateFor(*loot, own, 2) == 1 && StateFor(*loot, own, 4) == -1);
 	check("an extra state picks its option", OptionOf(*loot, 9, own) == 3 && OptionOf(*loot, 8, own) == 1 && OptionOf(*loot, 10, own) == -1);
 	check("the retired roll ranges row is gone", FindDropdown("item-roll-ranges/display_always_show_ranges") == nullptr);
+	check("the dropped Controller QOL Updates rows are gone", FindDropdown("controller-qol-updates/aim_ground_reticle_color") == nullptr &&
+	                                                          FindDropdown("controller-qol-updates/aim_lock_reticle_color") == nullptr);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

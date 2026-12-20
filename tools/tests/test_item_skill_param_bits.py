@@ -3,9 +3,12 @@
 item_nonclassskill, item_singleskill and item_aura save the skill id in 9 bits: a merged skill id >= 512 loads back as
 another skill. hit-skill and charged stats pack the level in the param's low 6 bits, so the skill gets the rest.
 Every func/stat slot of a property counts (Epiphany's es-efficiency-and-es-when-equip sets item_skillonequip in slot 2).
-Not covered: sorc-skill-rand-ctc (Ormus' Robes) draws from a fixed list in plugin code, not a table param."""
+Not covered: sorc-skill-rand-ctc (Ormus' Robes) draws from a fixed list in plugin code, not a table param.
+pd2rX: skills pinned in pd2rx/identities.toml (the Souls) are skipped; an extended save stores their 32-bit layer
+(BRODIABLO/Diablo#909, BRODIABLO/Diablo#917)."""
 import re
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -14,6 +17,8 @@ import data_tables  # noqa: E402
 
 SKILL_FUNCS = {"11", "12", "19", "22"}  # properties.txt func<n>: ctc, random skill (min..max), charges, skill/oskill/aura
 LEVEL_BITS = {"2": 6, "3": 6}  # itemstatcost Encode: skill << 6 | level
+PINNED = {i["id"] for i in tomllib.loads((Path(__file__).parents[2] / "pd2rx/identities.toml").read_text("utf-8"))
+          .get("identity", []) if i["namespace"] == "skills"}  # pd2rX: skill ids the Souls pin
 ITEM_TABLES = ["uniqueitems", "setitems", "sets", "runes", "magicprefix", "magicsuffix", "automagic", "gems",
                "cubemain", "qualityitems"]
 
@@ -63,6 +68,8 @@ class ItemSkillParamBits(unittest.TestCase):
                             continue
                         sid = int(v) if v.strip().isdigit() else skills.get(v.strip().lower())
                         seen += 1
+                        if sid in PINNED:
+                            continue
                         if sid is None or sid >= cap:
                             name = next(iter(r.values()))
                             bad.append(f"{tab} {name!r} {code}={r[code]} {v!r}: skill id {sid}, param holds < {cap}")

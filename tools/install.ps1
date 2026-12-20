@@ -63,7 +63,7 @@ $installHud = ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"
     ((Test-Path $hudMpq -PathType Leaf) -and
      (Get-FileHash -LiteralPath $hudMpq -Algorithm SHA256).Hash -eq "b2fcaebfc0840e421bc9901d10442ed2eea2e1ca817eae912b7707a0f9037950")
 if (-not $installHud) { Write-Warning "Buff HUD skipped. Use -Data . to install the pinned companion MPQ." }
-$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud")) {
+$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")) {
     if ($name -eq "d2rl-buffhud" -and -not $installHud) { continue }
     $dll = Join-Path $PSScriptRoot "..\plugin\build\Release\$name.dll"
     if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
@@ -131,7 +131,7 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
     throw "Death Recap conflict: move $upstreamRecap outside the mod plugins folder or run the full -Data install without -KeepExtras. Keep death-recap.toml."
 }
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object {
@@ -291,8 +291,9 @@ if ($companionsInstalled -and -not $KeepExtras) {
     $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
         Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
+    # Kept: d2r-ragdoll.dll, 4Spartah's Nexus mod that the player installed for Ragdoll Launch (not ours to ship or prune).
     $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll") -and $listed -notcontains $_.Name })
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll") -and $listed -notcontains $_.Name })
     $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
     $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
     # Never moved (-ne ignores case): the retained Bind And Summon still reads the original BindAndSummon.dll's settings.

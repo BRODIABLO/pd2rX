@@ -45,10 +45,6 @@ using d2r::Game;
 using d2r::Unit;
 using namespace pd2r::potion54;
 
-// D2RCore's host gate: mov rcx,[rbp+70h] / mov edx,36h / call [UnitHasState slot] / nop / test eax,eax / je run /
-// mov sil,1 / cmp r13b,26h (the command byte is r13). The return address is the nop, +15.
-constexpr const char* GatePattern = "48 8b 4d 70 ba 36 00 00 00 ff 15 ?? ?? ?? ?? 90 85 c0 74 ?? 40 b6 01 41 80 fd 26";
-constexpr int GateCallAt = 9, GateReturnAt = 15;
 // Native 0x26 handler: player from rsp+68h, state 54, then a separate death check.
 constexpr const char* NativeUseGate =
     "48 8b 4c 24 68 8d 53 36 e8 ?? ?? ?? ?? 85 c0 0f 85 ?? ?? ?? ?? 48 8b 4c 24 68 e8 ?? ?? ?? ?? 85 c0";
