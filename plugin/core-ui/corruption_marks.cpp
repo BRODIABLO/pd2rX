@@ -296,16 +296,24 @@ void SocketLine(Unit* item, char* out, void* a3, uint64_t* a4) noexcept {
 }  // namespace
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (!Load(context)) {  // pd2rX: the tooltip separator (#1346) rides this hook, so it is off too
+	// pd2rX: the tooltip separator (#1346) rides the property-line hook, so each report says whether it is on
+	if (!Load(context)) {
 		std::snprintf(report, size, "FAILED (properties.txt or itemstatcost.txt not read, or no corrupt property; no tooltip separator)");
 		return;
 	}
-	const bool hook = sigscan::HookBySignature(context, "ItemPropertyLines", PropertyLinesPattern, 0, PropertyLinesEntry,
-	                                           sizeof(PropertyLinesEntry), Lines, &g_lines) &&
-	                  sigscan::HookBySignature(context, "ItemSocketLine", SocketLinePattern, 0, SocketLineEntry,
-	                                           sizeof(SocketLineEntry), SocketLine, &g_socketLine);
-	std::snprintf(report, size, hook ? "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on"
-	                                 : "FAILED (a tooltip signature not found once, or its entry bytes differ)", g_props.size());
+	if (!sigscan::HookBySignature(context, "ItemPropertyLines", PropertyLinesPattern, 0, PropertyLinesEntry,
+	                              sizeof(PropertyLinesEntry), Lines, &g_lines)) {
+		std::snprintf(report, size, "FAILED (ItemPropertyLines signature not found once, or its entry bytes differ; no red lines, no tooltip separator)");
+		return;
+	}
+	if (!sigscan::HookBySignature(context, "ItemSocketLine", SocketLinePattern, 0, SocketLineEntry, sizeof(SocketLineEntry),
+	                              SocketLine, &g_socketLine)) {
+		std::snprintf(report, size, "FAILED (ItemSocketLine signature not found once, or its entry bytes differ; red property lines and the "
+		                            "tooltip separator on, Socketed lines stay blue)");
+		return;
+	}
+	std::snprintf(report, size, "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on",
+	              g_props.size());
 }
 
 void Counters(char* out, size_t size) noexcept {
