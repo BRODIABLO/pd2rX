@@ -144,3 +144,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Compendium
 
 - Compendium cards for the 52 uniques with new HD icons now show those icons.
+
+#### Features
+
+- MapSense now marks drops with light beams and pop-up text on the map.
