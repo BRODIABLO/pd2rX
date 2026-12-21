@@ -1,0 +1,7 @@
+[[change]]
+id = "cast-triggers-companion"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"asset": "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll"', '"sha256": "6d3845e50d8b6585139daa7a0289a7590020941ff282cd92803024a06c8bf1f8"', '"pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll"', '"pd2rx/cast-triggers/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml"', '"pd2rx/cast-triggers/LICENSE": "d2rloader/licenses/cast-triggers/LICENSE"', '"pd2rx/cast-triggers/THIRD_PARTY_NOTICES.md": "d2rloader/licenses/cast-triggers/THIRD_PARTY_NOTICES.md"']
+why = "BRODIABLO/Diablo#1254: PD2R pins synpoox/d2r-tools Cast Triggers 1.2.0, which on D2RLoader 1.4.1 logs 'wide event provider contract mismatch; no hooks installed' and stays inert. pd2rX pins Cast Triggers 1.2.1, the D2RCore 1.4.1 provider port (BRODIABLO/Diablo#1144), from the Suite `pd2rx/cast-triggers/` folder at Suite c9566ab6 (BUILD.md there), MIT. The DLL, default settings, LICENSE and third-party notices are four raw-commit entries, each hash-checked; companions/config/ruffneckk-cast-triggers.toml still overrides the default settings."
+verify = "Fetch companions with the pinned toolkit and confirm the DLL hash. On D2RLoader 1.4.1, ruffneckk-cast-triggers.log reports hooks installed with no contract-mismatch or deferred-install ERROR, and a cast trigger fires in game."

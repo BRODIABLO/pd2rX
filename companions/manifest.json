@@ -47,15 +47,42 @@
     },
     {
       "name": "Cast Triggers",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.05.1",
-      "asset": "cast-triggers-1.2.0.zip",
-      "sha256": "e931b40991797163a4ae3b0d68de35fad723a7baf39192956a9fe33bab8f7086",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll",
+      "sha256": "6d3845e50d8b6585139daa7a0289a7590020941ff282cd92803024a06c8bf1f8",
       "files": {
-        "d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll",
-        "config/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml",
-        "LICENSE": "d2rloader/licenses/cast-triggers/LICENSE",
-        "THIRD_PARTY_NOTICES.md": "d2rloader/licenses/cast-triggers/THIRD_PARTY_NOTICES.md"
+        "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll"
+      }
+    },
+    {
+      "name": "Cast Triggers Settings",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/cast-triggers/ruffneckk-cast-triggers.toml",
+      "sha256": "0e355db8bee1a00825453e95cdadc31bef6f04eef1febac8c967418aeed682c5",
+      "files": {
+        "pd2rx/cast-triggers/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml"
+      }
+    },
+    {
+      "name": "Cast Triggers License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/cast-triggers/LICENSE",
+      "sha256": "e9472fe982609a6d6d79f01dd17d895649303445506a8843f1c79969a939321f",
+      "files": {
+        "pd2rx/cast-triggers/LICENSE": "d2rloader/licenses/cast-triggers/LICENSE"
+      }
+    },
+    {
+      "name": "Cast Triggers Third-Party Notices",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/cast-triggers/THIRD_PARTY_NOTICES.md",
+      "sha256": "7d2869e325651043b4e73470833a18469841d14d8240b46b549f0745a32b38b3",
+      "files": {
+        "pd2rx/cast-triggers/THIRD_PARTY_NOTICES.md": "d2rloader/licenses/cast-triggers/THIRD_PARTY_NOTICES.md"
       }
     },
     {
