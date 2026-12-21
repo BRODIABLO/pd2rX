@@ -15,16 +15,16 @@ verify = "A pd2rX install or slot sync holds mods/pd2rX/d2rloader/plugins/zz-d2r
 id = "bundle-d2r-ragdoll-install"
 kind = "file"
 file = "tools/install.ps1"
-contains = ['"d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls', '$rels = @($rels | Where-Object { $_ -ne "d2rloader/config/d2r-ragdoll.toml" })']
-why = "A game-wide d2r-ragdoll.dll (the Nexus install the README used to describe) is moved aside, and a mod-folder copy under that name goes as a stray, so the DLL never loads twice or before the plugins it would break; the player's d2r-ragdoll.toml stays, read by the bundled DLL."
+contains = ['$installRagdoll = $targets -contains "d2rloader/plugins/zz-d2r-ragdoll.dll"', 'if ($installRagdoll) {', '$moved += @($gamePlugins, $plugins | ForEach-Object { Join-Path $_ "d2r-ragdoll.dll" }', '$rels = @($rels | Where-Object { $_ -ne "d2rloader/config/d2r-ragdoll.toml" })']
+why = "When an install lays the bundled zz-d2r-ragdoll.dll, a d2r-ragdoll.dll under its own name (a Nexus copy, game-wide or in the mod folder) is moved aside, even with -KeepExtras, so the DLL never loads twice or before the plugins it would break. A plugin-only install lays no replacement and leaves it alone. The player's d2r-ragdoll.toml stays."
 verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
 
 [[change]]
 id = "bundle-d2r-ragdoll-install-test"
 kind = "file"
 file = "tools/tests/test_install_plugins.py"
-contains = ['"cathedral-flight.dll", "zz-d2r-ragdoll.dll",', '"plugins/d2r-ragdoll.dll")  # replaced by the bundled zz-d2r-ragdoll.dll, which loads last', '"config/d2r-ragdoll.toml")  # its settings, read under either file name']
-why = "The overlay installs zz-d2r-ragdoll.dll; the cleanup moves a mod-folder d2r-ragdoll.dll and keeps its settings."
+contains = ['"cathedral-flight.dll", "zz-d2r-ragdoll.dll",', 'def check_ragdoll_replaced(self, *extra):', 'def test_ragdoll_replaced_keep_extras(self):', "self.assertNotIn('\"d2r-ragdoll.dll\"', ours)", '"config/d2r-ragdoll.toml")  # its settings, read under either file name']
+why = "The overlay installs zz-d2r-ragdoll.dll; an install that lays it moves an old d2r-ragdoll.dll from both plugins folders, with or without -KeepExtras, and keeps the settings; a plugin-only install leaves the player's copy."
 verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
 
 [[change]]

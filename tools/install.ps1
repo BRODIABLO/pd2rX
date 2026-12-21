@@ -93,6 +93,7 @@ foreach ($name in @("death-recap.dll", "zz-death-recap.dll")) {
 }
 $upstreamRecap = Join-Path $plugins "death-recap.dll"
 $installRecap = $false
+$installRagdoll = $false
 $filterTarget = $null
 # Refuse before overlay, including -KeepExtras. Never move a player's standalone filter or settings.
 if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
@@ -120,6 +121,7 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
         throw "Expected one verified Death Recap DLL and matching HD layout. Check the project files."
     }
     $installRecap = $true
+    $installRagdoll = $targets -contains "d2rloader/plugins/zz-d2r-ragdoll.dll"
     if ($targets -contains "d2rloader/plugins/death-recap.dll") {
         throw "Death Recap conflict: keep only zz-death-recap.dll in the companion manifest."
     }
@@ -131,12 +133,20 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
     throw "Death Recap conflict: move $upstreamRecap outside the mod plugins folder or run the full -Data install without -KeepExtras. Keep death-recap.toml."
 }
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2r-ragdoll.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $_.Name -like "d2rl-charm-inv.*" -or $_.Name -eq "cartographer.dll" -or
     ($installHud -and $_.Name -in @("pd2r-buffhud.dll", "pd2r-buffhud.mpq")) })
+# 4Spartah's D2R Ragdoll under its own name (a Nexus copy, game-wide or in the mod folder) sorts before the plugins that
+# check GetServerUnit and would load beside the bundled zz-d2r-ragdoll.dll. Move it only when this install lays that
+# replacement, even with -KeepExtras; its d2r-ragdoll.toml stays.
+if ($installRagdoll) {
+    $moved += @($gamePlugins, $plugins | ForEach-Object { Join-Path $_ "d2r-ragdoll.dll" } |
+        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | ForEach-Object { Get-Item -LiteralPath $_ })
+    $moved = @($moved | Sort-Object FullName -Unique)  # a slot install already lists a game-wide copy as a stray
+}
 if ($DryRun) {
     foreach ($dll in $dlls) { Write-Output "would install $(Split-Path $dll -Leaf) -> $plugins$(if (-not (Test-Path $dll)) { ' (missing: run plugin\build.ps1 first)' })" }
     foreach ($f in $moved) { Write-Output "would move $($f.FullName) -> $backup" }

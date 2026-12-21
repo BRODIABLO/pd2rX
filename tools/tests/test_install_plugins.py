@@ -157,6 +157,9 @@ class KnownPlugins(unittest.TestCase):
         ours = re.search(r"^\$isOurs = \{(.*)\}", SCRIPT, re.M).group(1)
         for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"'):
             self.assertIn(name, ours)
+        # #1382: a plugin-only install lays no zz-d2r-ragdoll.dll, so it must leave a player's D2R Ragdoll in place
+        self.assertNotIn('"d2r-ragdoll.dll"', ours)
+        self.assertIn("if ($installRagdoll) {", SCRIPT)
         self.assertIn("(& $isOurs $_.Name) -or -not $keepOthers", SCRIPT)
         self.assertIn("$keepOthers = $KeepExtras -or -not $slot", SCRIPT)  # #2523: a manual install keeps unrelated plugins
 
@@ -471,8 +474,7 @@ class DroppedCompanionCleanup(InstallHarness):
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
-             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
-             "plugins/d2r-ragdoll.dll")  # replaced by the bundled zz-d2r-ragdoll.dll, which loads last
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
             "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
             "config/bindandsummon.toml",  # still read by the retained Bind And Summon
@@ -541,6 +543,28 @@ class DroppedCompanionCleanup(InstallHarness):
         r = self.run_install("", "-KeepExtras")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assert_kept(loader, self.MOVED + self.KEPT)
+
+    def check_ragdoll_replaced(self, *extra):  # #1382: one D2R Ragdoll, loading after the GetServerUnit checks
+        loader = self.lay(self.game / "mods" / MOD)
+        old = [loader / "plugins/d2r-ragdoll.dll", self.game / "d2rloader/plugins/d2r-ragdoll.dll"]
+        for f in old:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(b"nexus copy")
+        (self.game / "d2rloader/config").mkdir(parents=True, exist_ok=True)
+        (self.game / "d2rloader/config/d2r-ragdoll.toml").write_text("player", encoding="utf-8")
+        r = self.run_install("", *extra)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for f in old:
+            self.assertFalse(f.exists(), f)
+        self.assertEqual(r.stdout.count("moved replaced d2r-ragdoll.dll"), 2, r.stdout)
+        self.assert_kept(loader, ("plugins/zz-d2r-ragdoll.dll", "config/d2r-ragdoll.toml"))
+        self.assertTrue((self.game / "d2rloader/config/d2r-ragdoll.toml").is_file())
+
+    def test_ragdoll_replaced(self):
+        self.check_ragdoll_replaced()
+
+    def test_ragdoll_replaced_keep_extras(self):  # the old name would otherwise load beside zz-
+        self.check_ragdoll_replaced("-KeepExtras")
 
     def test_failed_map_link_moves_nothing(self):  # review point 4
         loader = self.lay(self.game / "mods" / MOD)
