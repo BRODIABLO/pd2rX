@@ -1,0 +1,28 @@
+# Split Throw throws the missile of the equipped throwing weapon (PD2R bug: it always threw axes).
+# PD2R's MissileColumn matched PickSkillMissile against srvmissile b/c, but PickSkillMissile is vanilla's charge
+# missile and returns srvmissilea for a charge-less skill, so every cast took column a (splitthrowaxe).
+# Split Throw now picks the column from the weapon's weapons.txt missiletype, as Double Throw already did.
+
+[[change]]
+id = "split-throw-weapon-column"
+kind = "file"
+file = "plugin/core-rules/skill/split_throw.cpp"
+contains = ["SplitThrowColumn(unit, ThrowSide::Server)", "SplitThrowColumn(unit, ThrowSide::Client)"]
+why = "Split Throw threw throwing axes whatever the weapon; it now throws knives, javelins and axes by weapon."
+verify = "Barbarian with javelin + shield casts Split Throw: javelins fly. Throwing knife: knives. Throwing axe: axes."
+
+[[change]]
+id = "thrown-weapon-column-shared"
+kind = "file"
+file = "plugin/core-rules/skill/double_throw.cpp"
+contains = ["auto ThrowerColumn(Unit* unit, ThrowSide side) noexcept -> std::optional<int>", "(At<uint32_t>(unit, UnitSequenceFrame) & ~0xffu) > 0x8ffu"]
+why = "Double Throw's weapon-to-column rule is shared with Split Throw, and its client marks the skill done only on the last throw, as PD2's cltdo 98 does, so the left-hand weapon is thrown and drawn too (PD2R bug: only the right-hand throw showed)."
+verify = "Barbarian with a javelin in one hand and a throwing axe in the other casts Double Throw: both are thrown, right hand first."
+
+[[change]]
+id = "thrown-weapon-column-declaration"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+contains = ["auto ThrowerColumn(Unit* unit, ThrowSide side) noexcept -> std::optional<int>;"]
+why = "Declares the shared thrown-weapon column rule for Double Throw and Split Throw."
+verify = "The core-rules plugin builds."
