@@ -37,6 +37,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import angelic_footsteps  # noqa: E402
+import angelic_wings  # noqa: E402
 import genesis_footsteps  # noqa: E402
 import pd2_strings  # noqa: E402
 import pd2_table  # noqa: E402
@@ -59,6 +60,7 @@ FRAMES, BLEND, FPS = 48, 12, 30  # a 1.6 s loop at the stock reward animations' 
 CORNER = 72  # the Chronicle panel's border and corner ornament, in its own pixels
 STONES = [(322, 165, 462, 745), (700, 470, 842, 745)]  # bare stone beside the inventory's torso slot
 FOOTPRINTS = {"footsteps_silver": genesis_footsteps, "footsteps_angelic": angelic_footsteps}  # Preview -> generator
+GENERATED = FOOTPRINTS | {"back_wings": angelic_wings}  # effects built at install, in the output data folder
 RENDER = (700, 800)
 WAKE_RENDER = (896, 800)  # allow for both moving wing tips and the drifting gold motes
 SLOT = "data:data/hd/global/ui/panel/chronicle/slot_reward.sprite"
@@ -319,8 +321,9 @@ def main() -> None:
     os.environ.setdefault("MODKIT_CASCLIB", str(toolkit / "build/CascLib/Release/CascLib.dll"))
     storage = casc.Storage(a.game)
     try:
-        for generator in FOOTPRINTS.values():
+        for generator in GENERATED.values():
             generator.build(storage, a.out)
+        angelic_wings.preview(storage, CACHE / "wings-preview")
         panel = sprite(storage.read(CHRONICLE))
         bar = sprite(storage.read(SCROLLBAR))
         slot = storage.read(SLOT)
@@ -357,7 +360,8 @@ def main() -> None:
                 art[name + "_locked"] = (strip([locked(nothing())]), PREVIEW[0], 1)
             continue
         footprint = row["Preview"] in FOOTPRINTS
-        frames = render(row, a.game, toolkit, data=a.out if footprint else DATA)
+        data = CACHE / "wings-preview" if row["Preview"] == "back_wings" else a.out if row["Preview"] in GENERATED else DATA
+        frames = render(row, a.game, toolkit, data=data)
         # A print is a short burst. Replay it twice, starting on a visible frame for the legacy still.
         animation = frames[:FRAMES // 2] * 2 if footprint else loop(frames)
         colour = strip(frame_effects(animation, dark=row["Preview"] in ("footsteps_silver", "portal_invader")))
@@ -375,7 +379,7 @@ def main() -> None:
 
 def verify_generated_art(data: Path) -> None:
     required = []
-    for preview, generator in FOOTPRINTS.items():
+    for preview, generator in GENERATED.items():
         required.append(data / generator.TARGET.removeprefix("data/"))
         for suffix in ("", "_locked"):
             name = f"cosmetics_preview_{preview}{suffix}"

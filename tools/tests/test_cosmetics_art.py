@@ -3,6 +3,7 @@ the local-only art, and the art tool's pure steps (tools/cosmetics_art.py)."""
 import csv
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import angelic_footsteps  # noqa: E402
+import angelic_wings  # noqa: E402
 import cosmetics_art  # noqa: E402
 import genesis_footsteps  # noqa: E402
 
@@ -25,6 +27,9 @@ COLUMNS = ["Category", "Choice", "Name", "Note", "Requirement", "Preview", "Effe
 def table(path):
     with path.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t"))
+
+
+MISSING_GAME = "trusted-tier: set PD2R_GAME to a D2R 3.3 or 3.4 folder (read only)"
 
 
 class OptionsTable(unittest.TestCase):
@@ -172,10 +177,11 @@ class GeneratedArt(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             data = Path(folder)
             paths = []
-            for preview, generator in (("silver", genesis_footsteps), ("angelic", angelic_footsteps)):
+            for preview, generator in (("footsteps_silver", genesis_footsteps), ("footsteps_angelic", angelic_footsteps),
+                                       ("back_wings", angelic_wings)):
                 paths.append(data / generator.TARGET.removeprefix("data/"))
                 for suffix in ("", "_locked"):
-                    name = f"cosmetics_preview_footsteps_{preview}{suffix}"
+                    name = f"cosmetics_preview_{preview}{suffix}"
                     paths += [data / cosmetics_art.PANEL / f"{name}.sprite",
                               data / cosmetics_art.LEGACY / "pd2r" / f"{name}.dc6"]
             for path in paths:
@@ -189,26 +195,290 @@ class GeneratedArt(unittest.TestCase):
                         cosmetics_art.verify_generated_art(data)
                     path.write_bytes(b"asset")
 
+    def test_wings_reject_unrecognized_source_or_modified_output(self):
+        storage = Mock()
+        storage.read.return_value = b"unrecognized"
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            with self.assertRaisesRegex(ValueError, "Unreviewed Chronicle backlight"):
+                angelic_wings.build(storage, data)
+            with self.assertRaisesRegex(ValueError, "Unreviewed Chronicle backlight"):
+                angelic_wings.preview(storage, data)  # the tile preview needs a reviewed source too
+            outputs = {hashlib.sha256(b"stock").hexdigest(): hashlib.sha256(b"reviewed").hexdigest()}
+            with patch.object(angelic_wings, "OUTPUTS", outputs), patch.object(angelic_wings, "_wings") as render:
+                storage.read.return_value = b"stock"
+                render.return_value = b"changed"
+                with self.assertRaisesRegex(ValueError, "Unexpected Angelic Wings"):
+                    angelic_wings.build(storage, data)
+                self.assertEqual(list(data.iterdir()), [])
+                render.return_value = b"reviewed"
+                angelic_wings.build(storage, data)
+                self.assertEqual((data / angelic_wings.TARGET.removeprefix("data/")).read_bytes(), b"reviewed")
+                angelic_wings.preview(storage, data / "preview")  # its own facing, never the installed file
+                with patch.object(angelic_wings, "EVOLVE_SOURCE", "float3 face = self._6;\n"):
+                    with self.assertRaisesRegex(ValueError, "preview facing no longer matches"):
+                        angelic_wings._evolve(angelic_wings.PREVIEW_FACE)
+                self.assertEqual(render.call_args.args, (b"stock", angelic_wings.PREVIEW_FACE))
+                self.assertEqual((data / angelic_wings.TARGET.removeprefix("data/")).read_bytes(), b"reviewed")
+
     def test_dev_install_refreshes_pre_silver_previews(self):
         installer = (ROOT / "tools/install.ps1").read_text()
         required = installer.split("$requiredArt = @(", 1)[1].split(")", 1)[0]
         self.assertNotIn("footsteps_genesis", required)
+        self.assertIn(angelic_wings.TARGET.removeprefix("data/").replace("/", "\\"), required)
         for ext in ("sprite", "dc6"):
             for suffix in ("", "_locked"):
-                for preview in ("silver", "angelic"):
-                    self.assertIn(f"cosmetics_preview_footsteps_{preview}{suffix}.{ext}", required)
+                for preview in ("footsteps_silver", "footsteps_angelic", "portal_wake", "back_wings"):
+                    self.assertIn(f"cosmetics_preview_{preview}{suffix}.{ext}", required)
         self.assertIn("FX_Angelic_Footprint.particles", required)
 
     def test_derived_art_is_gitignored(self):
         # derived from Blizzard art: rendered for the release package, never committed
         names = [f"files/data/{cosmetics_art.PANEL}/cosmetics_{n}.sprite" for n in ("backdrop", "tab", "preview_aura_rathma")]
-        names += ["files/" + genesis_footsteps.TARGET, "files/" + angelic_footsteps.TARGET, "files/data/global/ui/panel/pd2r/cosmetics_card.dc6",
+        names += ["files/" + genesis_footsteps.TARGET, "files/" + angelic_footsteps.TARGET, "files/" + angelic_wings.TARGET,
+                  "files/data/global/ui/panel/pd2r/cosmetics_card.dc6",
                   "files/data/global/ui/panel/chronicle/rewardanims/chroniclereward_footsteps_a.dc6"]
         out = subprocess.run(["git", "check-ignore", *names], cwd=ROOT, capture_output=True, text=True).stdout.split()
         self.assertEqual(sorted(out), sorted(names))
 
     def test_the_release_renders_it(self):
         self.assertIn("tools/cosmetics_art.py", (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))
+
+
+class AngelicWings(unittest.TestCase):
+    def test_back_is_its_own_category_and_state(self):
+        back = [r for r in table(cosmetics_art.TABLE) if r["Category"] == "back"]
+        store = (ROOT / "plugin/common/player_store.h").read_text()
+        choice = dict(re.findall(r"(None|Wings) = (\d+)", store.split("struct BackChoice")[1].split("};")[0]))
+        self.assertEqual([(r["Choice"], r["Requirement"] == "") for r in back], [(choice["None"], True), (choice["Wings"], False)])
+        self.assertEqual((back[1]["Preview"], back[1]["Effect"]), ("back_wings", angelic_wings.TARGET))
+        rows = table(ROOT / "files/data/global/excel/states.txt")
+        index = int(re.search(r"WingsState = (\d+);", (ROOT / "plugin/common/cosmetic_aura.h").read_text())[1])
+        # a new PD2R id: no other row claims its name or number, and it follows #3548's 292
+        self.assertEqual([i for i, r in enumerate(rows) if r["state"] == "angelicwings" or r["*ID"] == str(index)], [index])
+        self.assertEqual((rows[index]["*ID"], rows[index]["overlay1"]), ("293", "angelic_wings"))
+        self.assertEqual(len({r["*ID"] for r in rows}), len(rows))
+
+    def test_overlay_row_and_world_space_definition(self):
+        rows = table(ROOT / "files/data/global/excel/overlay.txt")
+        wings = [r for r in rows if r["overlay"].lower() == "angelic_wings"]
+        self.assertEqual(len(wings), 1)
+        self.assertEqual((wings[0]["Filename"], wings[0]["Character"]), ("null", "common"))
+        unit = json.loads((ROOT / "files/data/hd/overlays/common/angelic_wings.json").read_text("utf-8"))
+        self.assertEqual((unit["type"], unit["name"]), ("OverlayDefinition", "angelic_wings"))
+        self.assertEqual(unit["dependencies"]["particles"], [{"path": angelic_wings.TARGET}])
+        components = {c["type"]: c for e in unit["entities"] for c in e["components"]}
+        self.assertEqual(components["VfxDefinitionComponent"]["filename"], angelic_wings.TARGET)
+        # its particles never age out: clearing state 293 or tearing the overlay down must remove them at once
+        self.assertIs(components["VfxDefinitionComponent"]["hardKillOnDestroy"], True)
+        # No overlay in the game attaches to a bone; the root-bone try drew a broken frame in game (#3539)
+        self.assertNotIn("EntityAttachmentDefinitionComponent", components)
+        self.assertFalse(components["TransformDefinitionComponent"]["inheritOnlyPosition"])
+
+    def check_wings_payload(self, data):
+        # AssetKit evaluates values in separate numpy arrays. Check the actual VM storage too.
+        from assetkit.formats.hd_particles import ParticleFile
+        from assetkit.fx import cbvm, gamekinds, graph
+        from assetkit.fx.lang.isa import C, reg_cls, reg_idx
+
+        effect = graph.load(data)
+        # Check both event directions. Renderer flags alone leave the light calls and Body Glow axis live.
+        for platform in effect.platforms:
+            graph_variant = graph.load(data, platform=platform)
+            for layer in graph_variant.layers:
+                if layer.name == "Body Glow" or any(r.kind == "light" for r in layer.renderers):
+                    self.assertFalse(layer.inputs, platform)
+                    self.assertFalse(any(layer.slot in e.targets for e in graph_variant.events), platform)
+        renderers = [r for layer in effect.layers for r in layer.renderers if r.enabled]
+        self.assertEqual([(r.index, r.kind, r.inputs["input0"]) for r in renderers],
+                         [(angelic_wings.RENDERER, "billboard", "E")])
+        renderer, = renderers
+        self.assertTrue(gamekinds.drawn_by_game(renderer.kind, renderer.material))
+        self.assertEqual([renderer.inputs[f"input{i}"] for i in (1, 2, 4)], ["F", "12", "10"])
+        ids = {*angelic_wings.EMITTER, angelic_wings.SPAWN, *angelic_wings.EVOLVE}
+        scripts = {s.obj + 1: s for s in cbvm.scripts(ParticleFile(data)) if s.obj + 1 in ids}
+        self.assertEqual(scripts.keys(), ids)
+        for number, sc in scripts.items():
+            with self.subTest(script=number):
+                self.assertEqual(sc.ext_names[-2:], [None, "EffectID"])
+                self.assertEqual(sc.ext_names.count(None), 1)
+                if number in angelic_wings.EVOLVE:
+                    # Transform the complete point as stock does, in addition to measuring the origin.
+                    calls = [sc.fn_names[i.imm[2]] for i in sc.code if i.name == "call"]
+                    self.assertEqual(calls.count("xform_l2w_f_masked_float3_int_pCtxS"), 2)
+                for ins in sc.code:
+                    for r in ins.regs + [r for _, r in ins.args]:
+                        if r != cbvm.NONE and reg_cls(r) != C:
+                            self.assertLess(reg_idx(r), sc.head[5 + reg_cls(r)])
+                    if ins.name in ("st", "stz"):
+                        self.assertTrue(sc.ext_desc[ins.imm[0]][4] & 2, "store into a read-only stream")
+                    if ins.name in ("mul", "madd"):
+                        self.assertNotEqual(reg_cls(ins.regs[1]), C, "constant first multiplier")
+                    if ins.name not in ("call", "vct", "dup", "sel") or ins.regs[0] == cbvm.NONE:
+                        continue
+                    dst = ins.regs[0]
+                    inputs = ins.regs[1:] + [r for _, r in ins.args]
+                    self.assertNotIn((reg_cls(dst), reg_idx(dst)), [(reg_cls(r), reg_idx(r)) for r in inputs],
+                                     cbvm.ins_text(ins, sc))
+
+    def check_wings_tight_turn(self, data):
+        from assetkit.fx import sim
+
+        run = sim.Sim(data, seed=1)
+        origin = run.ctx.transform[:3, 3]
+        origin[:] = [1400, 24, -900]
+        run.step(2.0)
+        layer = next(x for x in run.layers if x.slot.name == angelic_wings.LAYER)
+        # Sample every core and streamer at uniform intervals, with no random mantle width.
+        n = 129
+        side, rib, stream, u = np.meshgrid([-1, 1], range(4), [0, 1], np.linspace(0, 1, n), indexing="ij")
+        self.assertGreaterEqual(layer.n, u.size)
+        layer.streams["B"][:u.size] = np.stack([side, rib, u], axis=-1).reshape(-1, 3)
+        layer.streams["C"][:u.size, 0] = 0
+        layer.streams["C"][:u.size, 1] = stream.ravel()
+
+        def step(velocity):
+            origin[:] += np.asarray(velocity, np.float32) / 30
+            run.step(1 / 30)
+
+        # Change course, stop while the tips are still turning, then nearly reverse. Previously
+        # adjacent samples chose opposite directions and left detached sections for over a second.
+        for velocity, frames in [((0, 0, 12), 15), ((12, 0, 0), 24), ((0, 0, 0), 22)]:
+            for _ in range(frames):
+                step(velocity)
+        for frame in range(38):
+            step((-12, 0, -0.54) if frame < 24 else (0, 0, 0))
+            points = layer.streams["E"][:u.size].reshape(-1, n, 3)
+            chord = np.diff(points, axis=1)
+            lengths = np.linalg.norm(chord, axis=2)
+            self.assertLess(lengths.max(), 0.25, f"detached strand at frame {frame}")
+            # In the first quarter of each strand, neighbouring tangents should turn gently.
+            tangent = chord[:, :32] / lengths[:, :32, None]
+            alignment = (tangent[:, 1:] * tangent[:, :-1]).sum(axis=2)
+            self.assertGreater(alignment.min(), np.cos(np.deg2rad(8)), f"root kink at frame {frame}")
+
+    @unittest.skipUnless(os.environ.get("PD2R_GAME"), MISSING_GAME)
+    def test_wings_follow_the_walking_direction_and_keep_it_at_rest(self):
+        import pd2_strings
+        import pd2_table
+        pd2_strings.modkit()
+        toolkit = pd2_table.toolkit(ROOT)
+        sys.path.insert(0, str(toolkit))
+        os.environ.setdefault("MODKIT_CASCLIB", str(toolkit / "build/CascLib/Release/CascLib.dll"))
+        from assetkit.fx import sim
+        from modkit import casc
+        storage = casc.Storage(Path(os.environ["PD2R_GAME"]))
+        try:
+            stock = storage.read("data:" + angelic_wings.SOURCE)
+            with tempfile.TemporaryDirectory() as folder:
+                angelic_wings.preview(storage, Path(folder))
+                preview = (Path(folder) / angelic_wings.TARGET.removeprefix("data/")).read_bytes()
+        finally:
+            storage.close()
+        data = angelic_wings.generate(stock)
+        self.check_wings_payload(data)
+        self.check_wings_payload(preview)
+        self.check_wings_tight_turn(data)
+        # A persisted Back choice can create the overlay before the first step at a nonzero map position.
+        run, pos = sim.Sim(data, seed=1), np.array([1400, 24, -900], np.float32)
+
+        def walk(velocity, seconds, dt=1 / 30):
+            nonlocal pos
+            for _ in range(round(seconds / dt)):
+                pos = pos + np.float32(dt) * np.asarray(velocity, np.float32)
+                frame = np.eye(4, dtype=np.float32)
+                frame[:3, 3] = pos  # an overlay: the unit's position, never its facing
+                run.ctx.transform = frame
+                run.step(dt)
+            layer = next(x for x in run.layers if x.slot.name == angelic_wings.LAYER)
+            alpha = np.asarray(layer.streams["11"][:layer.n]).reshape(layer.n, -1)[:, 0]
+            shown = (alpha > 0) & (np.asarray(layer.streams["F"][:layer.n]).reshape(-1) > 0)
+            return layer.n, np.asarray(layer.streams["E"][:layer.n])[shown] - pos
+
+        count, shown = walk((0, 0, 0), 2.0)
+        self.assertGreater(count, 2000)
+        self.assertEqual(len(shown), 0, "no facing seen yet: nothing guessed")
+        # Include disabled billboards. At a nonzero map position an unbound HeadPosition used to
+        # stretch the Body Glow axis thousands of units even before the first step.
+        for layer in run.layers:
+            for renderer in layer.slot.renderers:
+                if layer.n and renderer.kind == "billboard" and "input4" in renderer.inputs:
+                    axis = layer.streams[renderer.inputs["input4"]][:layer.n]
+                    self.assertLess(np.linalg.norm(axis, axis=1).max(), 10.0, layer.slot.name)
+        for velocity, rest, behind in (((6, 0, 0), 3.0, 0), ((0, 0, -6), 40.0, 2)):
+            sign = -np.sign(sum(velocity))
+            count, running = walk(velocity, 0.5)
+            if behind == 2:  # mid-turn from +x to -z: the roots have turned, the tips still follow through
+                self.assertTrue(0.05 < (sign * running[:, behind] <= 0.3).mean() < 0.9, "the tips lag the turn")
+            count, shown = walk((0, 0, 0), rest)  # standing: the turn settles and the facing stays
+            self.assertGreater(len(shown), count * 0.95)
+            back = sign * shown[:, behind]
+            self.assertTrue((back > 0.3).all(), "every point sits behind the walking unit")
+            self.assertGreater(shown[:, 1].min(), 0.7, "off the ground")
+            self.assertTrue(10.0 < shown[:, 1].max() < 12.5, "crest above the head")
+            across = shown[:, 2 - behind]
+            self.assertGreater(min((across < -1).sum(), (across > 1).sum()), count // 4, "both wings")
+            self.assertTrue(12.0 < np.ptp(across) < 14.0, "settled span at 65% shoulder-relative scale")
+            if behind == 0:  # running sweeps the ribbons back; at rest they spread again
+                self.assertGreater(np.median(-running[:, 0]), np.median(back) + 0.1)
+        # A reversal has zero cross product. A normalized linear blend can stick facing the old way forever.
+        walk((0, 0, 6), 0.5)
+        count, shown = walk((0, 0, 0), 6.0)
+        self.assertGreater(len(shown), count * 0.95)
+        self.assertTrue((shown[:, 2] < -0.3).all(), "both wings settle after a 180 degree turn")
+        # Walk toward the camera, then measure the actual start of every ribbon against the torso.
+        walk((4, 0, 4), 0.5)
+        layer = next(x for x in run.layers if x.slot.name == angelic_wings.LAYER)
+        layer.streams["B"][:layer.n, 2] = 0.0
+        count, roots = walk((0, 0, 0), 0.5)
+        self.assertGreater(len(roots), count * 0.95)
+        x, y, z = roots.T
+        depth = -(x + z) / np.sqrt(2)
+        self.assertTrue((abs(x - z) / np.sqrt(2) < 0.45).all(), "roots inside shoulder width")
+        self.assertTrue((depth > 0.3).all(), "behind the torso")
+        self.assertTrue((y * np.cos(np.pi / 6) + depth * 0.5 < 4.6).all(), "below head at 30 degrees")
+        self.assertFalse(run.state().lights)
+        run.stop()  # the state is cleared: none of the never-ageing particles may stay
+        run.step(1 / 30)
+        self.assertEqual(next(x for x in run.layers if x.slot.name == angelic_wings.LAYER).n, 0)
+        self.assertFalse([k for k, v in run.stats["calls"].items() if "Light" in k and v])
+        # the tile preview's copy: visible at rest, both wings spread towards the game camera (azimuth 45)
+        tile = sim.Sim(preview, seed=1)
+        tile.ctx.transform = np.eye(4, dtype=np.float32)
+        tile.step(2.0)
+        self.assertFalse(tile.state().lights)
+        self.assertFalse([k for k, v in tile.stats["calls"].items() if "Light" in k and v])
+        layer = next(x for x in tile.layers if x.slot.name == angelic_wings.LAYER)
+        points = np.asarray(layer.streams["E"][:layer.n])
+        self.assertGreater(layer.n, 2000)
+        self.assertGreater((np.asarray(layer.streams["11"][:layer.n]).reshape(layer.n, -1)[:, 0] > 0).mean(), 0.95)
+        self.assertTrue(((points[:, 0] + points[:, 2]) / np.sqrt(2) > 0.3).all(), "behind a unit facing away")
+        self.assertTrue((points[:, 1] > 0.7).all() and 10.0 < points[:, 1].max() < 12.5)
+        # Let delayed spawns finish, then sample the same crest at three points in the next pulse.
+        tile.step(1.65)
+        # Light peaks at the root, middle and tip in order,
+        # while the tip moves relative to the root even though the preview transform never changes.
+        side, ribbon, u = np.asarray(layer.streams["B"][:layer.n]).T
+        crest = (side > 0) & (ribbon == 0)
+        bands = [crest & (abs(u - center) < 0.07) for center in (0.15, 0.42, 0.69)]
+        brightness, reach = [], []
+        for frame in range(3):
+            if frame:
+                tile.step(0.5)
+            alpha = np.asarray(layer.streams["11"][:layer.n]).reshape(layer.n, -1)[:, 0]
+            brightness.append([alpha[band].mean() for band in bands])
+            y = np.asarray(layer.streams["E"][:layer.n])[:, 1]
+            reach.append(y[crest & (u > 0.85)].mean() - y[crest & (u < 0.1)].mean())
+        np.testing.assert_array_equal(np.argmax(brightness, axis=0), [0, 1, 2])
+        self.assertGreater(np.ptp(reach), 0.25)
+
+        # Random samples rarely hit the endpoint. Evaluate the compiled curve at u=0 on both shoulders.
+        layer.streams["B"][:layer.n, 2] = 0.0
+        tile.step(1 / 30)
+        x, y, z = np.asarray(layer.streams["E"][:layer.n]).T
+        np.testing.assert_allclose((z - x) / np.sqrt(2), side * 0.36, atol=1e-5)
+        np.testing.assert_allclose((x + z) / np.sqrt(2), 0.56, atol=1e-5)
+        np.testing.assert_allclose(y, 4.80 - 0.06 * ribbon, atol=1e-5)
 
 
 class Art(unittest.TestCase):

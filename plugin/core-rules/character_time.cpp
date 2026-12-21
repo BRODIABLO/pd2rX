@@ -162,7 +162,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 			continue;
 		}
 		int selected = -1;
-		bool genesis = false, angelic = false;
+		bool genesis = false, angelic = false, wings = false;  // Back is local only
 		int portalChoice = -1;
 		if (write.guest) {
 			selected = lan::GuestAura(unit, genesis, angelic);
@@ -177,11 +177,12 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 				          pd2::appearance::Owns(pd2::appearance::GenesisFootsteps, sampleTime);
 				angelic = g_choices.footsteps == store::FootstepsChoice::Angelic &&
 				          pd2::appearance::Owns(pd2::appearance::AngelicFootprints, sampleTime);
+				wings = g_choices.Wings(sampleTime);
 				portalChoice = g_choices.LocalPortal(sampleTime);
 			}
 		}
 		if (d2r::At<int>(client, d2r::rva::ClientState) == d2r::rva::ClientInGame) {
-			if (selected >= 0) aura::Apply(game, unit, selected, genesis, angelic);
+			if (selected >= 0) aura::Apply(game, unit, selected, genesis, angelic, wings);
 			portalOwners[count] = unit;
 			portalChoices[count] = portalChoice;
 		}
@@ -245,10 +246,11 @@ void LoadCosmetics(const D2RL::PluginContext* context) noexcept {
 	const auto portal = store::ReadPortal(identity.View());
 	const auto choice = store::ReadAura(identity.View());
 	const auto footsteps = store::ReadFootsteps(identity.View());
+	const auto back = store::ReadBack(identity.View());
 	std::lock_guard lock(g_lock);
 	if (!g_ready || revision != g_cosmeticRevision) return;
 	auto next = g_choices;
-	next.Update(choice, portal, footsteps);
+	next.Update(choice, portal, footsteps, back);
 	if (!g_local.game) {
 		auto shown = next;
 		shown.portal = next.LocalPortal(std::time(nullptr));

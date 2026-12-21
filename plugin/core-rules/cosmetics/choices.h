@@ -1,7 +1,7 @@
 #pragma once
 
-#include "player_store.h"
 #include "account_appearance.h"
+#include "player_store.h"
 #include <cstring>
 
 namespace pd2::playtime {
@@ -18,22 +18,33 @@ struct CosmeticChoices {
 	int aura = -1;
 	bool auraStored = false;  // false: never chosen; the Chronicle sync records the first choice
 	int portal = -1;
+	bool portalStored = false;
 	int footsteps = -1;  // only an account look (Genesis, Angelic) travels to the host
 	bool footstepsStored = false;
+	int back = -1;  // local display only, not part of the guest display message
 	bool refresh = true;
 
 	void Update(std::optional<persistence::AuraChoice> marker, std::optional<persistence::PortalChoice> reward,
-	            std::optional<persistence::FootstepsChoice> steps) noexcept {
+	            std::optional<persistence::FootstepsChoice> steps, std::optional<persistence::BackChoice> worn = persistence::BackChoice{}) noexcept {
 		if (marker) {
 			aura = marker->selected;
 			auraStored = marker->stored;
 		}
-		if (reward) portal = reward->Preference();
+		if (reward) {
+			portal = reward->Preference();
+			portalStored = reward->stored;
+		}
 		if (steps) {
 			footsteps = steps->selected;
 			footstepsStored = steps->stored;
 		}
-		refresh = !marker || !reward || !steps;
+		if (worn) back = worn->selected;
+		refresh = !marker || !reward || !steps || !worn;
+	}
+	// A timed look or the v1 window can lapse mid-session: every sample checks the owned look in memory, so the
+	// wings go at once while the stored choice stays for a renewal.
+	auto Wings(int64_t now) const noexcept -> bool {
+		return back == persistence::BackChoice::Wings && appearance::Owns(appearance::AngelicWings, now);
 	}
 
 	// A cached preference survives a failed read, but never substitutes for a current grant.

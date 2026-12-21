@@ -66,6 +66,7 @@ struct PortalChoice {
 	bool invader = false;
 	bool wake = false;
 	bool dormantWake = false;  // stored Wake while the picker shows Blue
+	bool stored = false;  // A non-Follow row survives Chronicle sync even if this build cannot display it.
 	auto Preference() const noexcept -> int { return dormantWake ? Wake : selected; }
 	auto Allows(int choice) const noexcept -> bool {
 		return choice == Follow || choice == Chronicle || choice == Blue || (choice == Invader && invader) ||
@@ -84,6 +85,14 @@ struct FootstepsChoice {
 	auto Allows(int choice) const noexcept -> bool {
 		return choice == None || choice == Chronicle || (choice == Genesis && genesis) || (choice == Angelic && angelic);
 	}
+};
+
+// Back is its own category (#3539), independent of the backlight. Wings is the account look angelic_wings.
+struct BackChoice {
+	static constexpr int None = 1, Wings = 2;
+	int selected = None;
+	bool wings = false;
+	auto Allows(int choice) const noexcept -> bool { return choice == None || (choice == Wings && wings); }
 };
 
 struct AccountTotals {
@@ -136,6 +145,8 @@ public:
 	virtual auto WritePortal(CharacterKey key, int choice) noexcept -> bool = 0;
 	virtual auto ReadFootsteps(CharacterKey key) noexcept -> std::optional<FootstepsChoice> = 0;
 	virtual auto WriteFootsteps(CharacterKey key, int choice) noexcept -> bool = 0;
+	virtual auto ReadBack(CharacterKey key) noexcept -> std::optional<BackChoice> = 0;
+	virtual auto WriteBack(CharacterKey key, int choice) noexcept -> bool = 0;
 	virtual auto ReadHome(CharacterKey key) noexcept -> std::optional<int> = 0;
 	virtual auto WriteHome(CharacterKey key, int act, HomeAuthorization authorize = nullptr,
 	                       const void* request = nullptr) noexcept -> bool = 0;
