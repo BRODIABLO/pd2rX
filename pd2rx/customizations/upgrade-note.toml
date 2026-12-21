@@ -1,0 +1,26 @@
+# The upgrade note in item tooltips: a unique, set, rare or crafted item that a cubemain upgrade row takes shows that
+# row's recipe above the gold tooltip separator, drawn by core-ui (BRODIABLO/Diablo#1385).
+
+[[change]]
+id = "upgrade-note-hook"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons)", "Upgrade(item, out, size);", "%u upgrade notes"]
+why = "The property-line hook already places the gold bar; the note goes right above it, in the item's white block."
+verify = "In game, an exceptional rare armor shows 'Upgrade: (Req: Lvl:N)' over 'This Item, Ko, Pul' and a purple gem glyph above the gold bar; an elite unique shows no note."
+
+[[change]]
+id = "upgrade-note-header"
+kind = "file"
+file = "plugin/common/upgrade_note.h"
+contains = ["namespace pd2rx::upgrade_note", "inline auto Parse(std::string_view cubemain", "\"Upgrade: (Req: Lvl:\""]
+why = "Reads cubemain's upgrade rows and the item tables as text and builds the two note lines, with no engine types, shared by core-ui and its host check."
+verify = "plugin/tests/upgrade_note_check.cpp passes."
+
+[[change]]
+id = "upgrade-note-check"
+kind = "file"
+file = "plugin/tests/upgrade_note_check.cpp"
+contains = ["exceptional rare armor to elite reads Ko, Pul and the amethyst glyph", "a trailing newline stays last"]
+why = "Host check of the upgrade note's rows, labels and placement, also against the committed pd2rX tables."
+verify = "cmake --build plugin/build --config Release --target upgrade_note_check exits 0."
