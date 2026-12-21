@@ -1,5 +1,6 @@
-# Item glyph gaps: six new Caleb-style pictograms (U+E932 map, E933 rune, E934 uber material, E935 orb,
+# Item glyph gaps: six new pictograms in the Caleb ring (U+E932 map, E933 rune, E934 uber material, E935 orb,
 # E936 grimoire, E937 shard) and the item names that lacked a glyph. Approved by Vincent 2026-12-21.
+# E932-E935 were later redrawn with hand-drawn outlines; see arrow-bolt-glyphs.toml (BRODIABLO/Diablo#1383).
 
 [[change]]
 id = "glyph-gaps-font-blizzardglobal-v5-81"
