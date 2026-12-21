@@ -1,0 +1,44 @@
+# --- pd2rX bundles 4Spartah's D2R Ragdoll Physics Mod 1.1.0 (d2r-ragdoll.dll, unmodified) with his permission
+# (Vincent, 2026-12-21), so Ragdoll Launch works on every install. Files and provenance: pd2rx/companions/d2r-ragdoll/.
+# It installs as zz-d2r-ragdoll.dll: the loader runs a mod folder's plugins in file-name order, and his DLL hooks
+# GetServerUnit (0x48FE80), whose entry bytes Buff HUD, Auto Pickup, Auto Waypoint and the test harness check at load.
+
+[[change]]
+id = "bundle-d2r-ragdoll-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll": "d2rloader/plugins/zz-d2r-ragdoll.dll"', '"pd2rx/companions/d2r-ragdoll/README.txt": "licenses/d2r-ragdoll/README.txt"']
+why = "Installs the bundled DLL into the mod's plugins folder as zz-d2r-ragdoll.dll, so it loads after every plugin that checks GetServerUnit's entry bytes, and 4Spartah's README with it as the license notice."
+verify = "A pd2rX install or slot sync holds mods/pd2rX/d2rloader/plugins/zz-d2r-ragdoll.dll; the loader log lists D2R Ragdoll after Test Harness, Ragdoll Launch logs 'RagdollLaunch on', and Buff HUD, Auto Pickup and Auto Waypoint log no 'safety-check patch failed at RVA 0x48FE80'."
+
+[[change]]
+id = "bundle-d2r-ragdoll-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['$installRagdoll = $targets -contains "d2rloader/plugins/zz-d2r-ragdoll.dll"', 'if ($installRagdoll) {', '$moved += @($gamePlugins, $plugins | ForEach-Object { Join-Path $_ "d2r-ragdoll.dll" }', '$rels = @($rels | Where-Object { $_ -ne "d2rloader/config/d2r-ragdoll.toml" })']
+why = "When an install lays the bundled zz-d2r-ragdoll.dll, a d2r-ragdoll.dll under its own name (a Nexus copy, game-wide or in the mod folder) is moved aside, even with -KeepExtras, so the DLL never loads twice or before the plugins it would break. A plugin-only install lays no replacement and leaves it alone. The player's d2r-ragdoll.toml stays."
+verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
+
+[[change]]
+id = "bundle-d2r-ragdoll-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['"cathedral-flight.dll", "zz-d2r-ragdoll.dll",', 'def check_ragdoll_replaced(self, *extra):', 'def test_ragdoll_replaced_keep_extras(self):', "self.assertNotIn('\"d2r-ragdoll.dll\"', ours)", '"config/d2r-ragdoll.toml")  # its settings, read under either file name']
+why = "The overlay installs zz-d2r-ragdoll.dll; an install that lays it moves an old d2r-ragdoll.dll from both plugins folders, with or without -KeepExtras, and keeps the settings; a plugin-only install leaves the player's copy."
+verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
+
+[[change]]
+id = "bundle-d2r-ragdoll-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["| D2R Ragdoll Physics Mod 1.1.0 |", "redistributed by permission"]
+why = "NOTICE lists every bundled companion with its author and license; 4Spartah's is proprietary and shipped by his permission."
+verify = "NOTICE.md's companion table has the D2R Ragdoll Physics Mod row."
+
+[[change]]
+id = "bundle-d2r-ragdoll-reviewed-dll"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['"pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll":', '"9a1a7f08bdc4ccfb864b30c4f742150d79780145677aef37559f2bb3769be3c7"}']
+why = "Only reviewed DLLs at exact paths and hashes may be tracked; the bundled d2r-ragdoll.dll 1.1.0 is one."
+verify = "py -3 -m unittest tools.tests.test_no_game_files passes."

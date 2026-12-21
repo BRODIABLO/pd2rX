@@ -21,7 +21,9 @@ namespace {
 
 using namespace ragdoll_launch;
 
-constexpr const wchar_t* RagdollModule = L"d2r-ragdoll.dll";
+// pd2rX bundles it as zz-d2r-ragdoll.dll so it loads after the plugins that check GetServerUnit's bytes, which it hooks;
+// the original name stays accepted for a player's own copy.
+constexpr const wchar_t* RagdollModules[] = {L"zz-d2r-ragdoll.dll", L"d2r-ragdoll.dll"};
 constexpr DWORD RagdollStamp = 0x6B046441;  // 1.1.0, build 0.2.210
 
 // d2r-ragdoll.dll layout (notes/native-proof.md). Each site is found by its pattern in sites.hpp, then must hold the
@@ -244,7 +246,12 @@ auto CheckSite(SiteId id, const uint8_t* bytes, size_t count, char* why, size_t 
 // first write. A throw whose pattern or bytes fail stays off (g_throwOff); with neither throw, or without the kill ring,
 // nothing is written.
 auto Install(char* failure, size_t size) noexcept -> Outcome {
-    auto* base = reinterpret_cast<uint8_t*>(GetModuleHandleW(RagdollModule));
+    uint8_t* base = nullptr;
+    for (const wchar_t* name : RagdollModules) {
+        if (base == nullptr) {
+            base = reinterpret_cast<uint8_t*>(GetModuleHandleW(name));
+        }
+    }
     if (base == nullptr) {
         std::snprintf(failure, size, "D2R Ragdoll (d2r-ragdoll.dll) is not loaded");
         return Outcome::NotLoaded;
@@ -480,7 +487,7 @@ void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::D
     if (outcome != Outcome::Installed) {
         g_refused = outcome == Outcome::Refused;
         if (!g_refused && g_notLoadedLogged) {
-            return;  // a missing d2r-ragdoll.dll is normal (an optional Nexus download): say it once
+            return;  // a missing d2r-ragdoll.dll (bundled, but a player may remove it): say it once
         }
         std::snprintf(line, sizeof(line), "RagdollLaunch off at table load %llu: %s%s.",
                       static_cast<unsigned long long>(event != nullptr ? event->revision : 0), failure,
@@ -494,6 +501,14 @@ void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::D
         return;
     }
     g_installed = true;
+    // Both names loaded means an old Nexus copy still sits in a plugins folder beside the bundled one: it hooks
+    // GetServerUnit a second time (other plugins then refuse to start) and runs without these launch scales.
+    if (GetModuleHandleW(RagdollModules[0]) != nullptr && GetModuleHandleW(RagdollModules[1]) != nullptr &&
+        g_context != nullptr) {
+        g_context->LogWarn("RagdollLaunch: two copies of D2R Ragdoll are loaded. pd2rX bundles it as "
+                           "zz-d2r-ragdoll.dll; delete the old d2r-ragdoll.dll from the game's d2rloader\\plugins "
+                           "folder.");
+    }
     std::snprintf(line, sizeof(line),
                   "RagdollLaunch scan of d2r-ragdoll.dll: creature throw 0x%x, person throw 0x%x, not-thrown flag 0x%x, "
                   "blast 0x%x, kill ring 0x%x, its lock 0x%x (0 = not found).",
@@ -588,7 +603,7 @@ constexpr D2RL::PluginInfo Info {
     .abiVersion = D2RL_PLUGIN_ABI_VERSION,
     .id = "ruffneckk-ragdoll-launch",
     .name = "Ragdoll Launch",
-    .version = "0.4.0",
+    .version = "0.4.1",
     .author = "RuffnecKk",
     .description = "Apocalypse, Fissure and other chosen skills throw the bodies they kill into the air.",
     .flags = D2RL::PluginFlags::Client | D2RL::PluginFlags::NativeHooks,
