@@ -65,6 +65,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Fixes
 
+- Opening Options after visiting character creation no longer crashes the game.
 - Fixed a crash when casting Mind Blast.
 
 #### Items
