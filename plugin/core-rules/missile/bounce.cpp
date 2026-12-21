@@ -28,12 +28,14 @@ auto MissileSkillRecord(Game* game, Unit* missile, int32_t* skillId, int32_t* le
 	return d2r::api.getSkillRecord(d2r::DataFlag(game), *skillId);
 }
 
-// D2R 93847 0x4640f0 (owner, missiles, count, target, hit, index): srvhit 12's send of its rebound, packet 0x73 with
-// each missile's own position, to the clients. Resolved from its call in srvhit 12 (at 0x45d966). 0x537bc0 (Blade
-// Fury's sender) drew the rebound from the thrower. Null when not found or core-rules-off.txt names "bouncesend".
+// D2R 93847 0x4640f0 (source, missiles, count, target, hit, index): srvhit 12's send of its rebound, packet 0x73 with
+// each missile's own position, to the clients. Resolved from its call in srvhit 12 (at 0x45d966). source is the
+// packet's owner field: the client draws the missile from it, and the send skips its client. 0x537bc0 (Blade Fury's
+// sender), and 0x4640f0 with the thrower as source, drew the rebound from the thrower. Null when not found or
+// core-rules-off.txt names "bouncesend".
 constexpr const char* BounceSendCall = "41 b0 01 48 8b 44 24 ?? 48 8b cb 48 89 44 24 20 e8";
 constexpr uint32_t BounceSendAt = 16;
-using BounceSendFn = void (*)(Unit* owner, Unit** missiles, uint8_t count, Unit* target, Unit* hit,
+using BounceSendFn = void (*)(Unit* source, Unit** missiles, uint8_t count, Unit* target, Unit* hit,
                               uint16_t index) noexcept;
 BounceSendFn g_bounceSend = nullptr;
 
@@ -95,9 +97,10 @@ auto SrvHitBounce(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 	d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetMissileBounces)(next, bounces - 1);
 	// D2R's srvhit 12 sends its rebound to the clients, and the unit assign skips the owner's client, so without this
 	// the thrower never draws a ricochet. The index is srvhit 12's (calc - bounces + 1), with calc2, Double Throw's
-	// bounce total, for Chain Lightning's calc1. The packet names the hit monster as owner: a client draws a 0x73 missile
-	// from its owner, so with the thrower there the ricochet flashed out of him on its monster-to-monster path (seen in
-	// game 2026-12-20). The owner field only drives the draw and the client pick; the server missile keeps its owner.
+	// bounce total, for Chain Lightning's calc1. The packet names the hit monster as owner (srvhit 12 names the caster):
+	// a client draws a 0x73 missile from its owner, so with the thrower there the ricochet flashed out of him on its
+	// monster-to-monster path (seen in game 2026-12-20). The owner field only drives the draw and the client pick; the
+	// server missile keeps its owner.
 	if (const BounceSendFn send = g_bounceSend) {
 		const int32_t total = d2r::EvalCalc(game, owner, skill, SkCalc2, skillId, level);
 		send(hit, &next, 1, target, hit, static_cast<uint16_t>(total - bounces + 1));
