@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Cast Triggers procs fire again on D2RLoader 1.4.1 (Cast Triggers 1.2.1).
 - Gem and rune tooltips put each category on its own line, with a gold bar under its stat.
 - The tower explosion on the character creation screen no longer shows grid lines at 720p.
 - Moonlit Cathedral sky and fire play in step again, at half the memory; save and exit pauses briefly.
