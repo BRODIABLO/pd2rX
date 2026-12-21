@@ -13,6 +13,7 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
+#include "splash_ladder.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -49,7 +50,15 @@ std::atomic<uint32_t> g_splashes {0};
 // units. Its skill filter (0x105dc5c8, proc_SplashDamage) on events 21 and 30 only refuses a splash inside a splash,
 // which Splash does.
 
+// pd2rX splash ladder (BRODIABLO/Diablo#1358): `core-rules splash trace on` logs each splash's tier, damage % and radius,
+// and each splashed unit's damage and life, for game checks. Off by default: no per-hit disk line (AGENTS.md).
+std::atomic<bool> g_splashTrace {false};
+
 }  // namespace
+
+void SetSplashTrace(bool on) noexcept {
+	g_splashTrace.store(on, std::memory_order_relaxed);
+}
 
 namespace pd2r::skills {
 
@@ -214,6 +223,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	AddSkillPhys(game, attacker, block, hit->skillId, hit->level);
 	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*, int32_t, uint8_t) noexcept>(WeaponDamage)(game, attacker, victim,
 	                                                                                          &damage, 0, hit->srcDam);
+	const int32_t physBefore = *reinterpret_cast<int32_t*>(block + DmgPhys);
 	if (hit->damagePercent != 100) {  // PD2's 12-type table: the 9 types D2R's DamageEffects flags (TypeMirrored)
 		for (const int offset : {DmgPhys, DmgFire, DmgLight, DmgMagic, DmgCold, DmgPoison, DamageLifeLeech,
 		                         DamageManaLeech, DamageManaLeech + 4}) {  // + 4: stamina leech
@@ -225,7 +235,16 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	if (leech != 0) {
 		leech = std::max(leech / hit->leechDivisor, 1u);
 	}
+	const bool trace = g_splashTrace.load(std::memory_order_relaxed);
+	const auto life = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const int32_t lifeBefore = trace ? life(victim, StatHitpoints, 0) : 0;
 	DealSplash(game, attacker, victim, damage);
+	if (trace) {
+		plog::Info("splash-tier hit: victim class %d, phys %d -> %d (%d%%), life %d -> %d, landed %d",
+		           At<int32_t>(victim, UnitClassId), physBefore >> 8, *reinterpret_cast<int32_t*>(block + DmgPhys) >> 8,
+		           hit->damagePercent, lifeBefore >> 8, life(victim, StatHitpoints, 0) >> 8,
+		           (damage.resultFlags & ResultHit) != 0 ? 1 : 0);
+	}
 	hit->victims += (damage.resultFlags & ResultHit) != 0 ? 1 : 0;
 	ReleaseDamage(damage);
 	return 1;
@@ -268,6 +287,33 @@ auto NormalBase(Game* game, Unit* weapon) noexcept -> bool {
 	const auto* item = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(
 		d2r::DataFlag(game), At<int32_t>(weapon, d2r::rva::UnitClassId));
 	return item != nullptr && At<uint32_t>(item, d2r::rva::ItCode) == At<uint32_t>(item, d2r::rva::ItNormCode);
+}
+
+// The player whose splash tier drives this unit's splash (BRODIABLO/Diablo#1358): a player itself, or a hireling's
+// owner. Null for every other unit (monsters, summons, revives), which keep PD2R's radius and full damage. The owner is
+// D2R's AI owner (0x4a53c0, as Blade Sentinel's install found it), else the AI block's owner link read as kill_owner.h
+// reads it.
+auto TierOwner(Game* game, Unit* unit) noexcept -> Unit* {
+	using namespace d2r::rva;
+	const int32_t type = At<int32_t>(unit, UnitType);
+	if (type == 0) {
+		return unit;
+	}
+	if (type != UnitMonster || std::find(std::begin(HirelingClasses), std::end(HirelingClasses),
+	                                     At<int32_t>(unit, UnitClassId)) == std::end(HirelingClasses)) {
+		return nullptr;
+	}
+	Unit* owner = g_petOwner != nullptr ? g_petOwner(unit) : nullptr;
+	if (owner == nullptr) {
+		constexpr int AiGame = 0x60;
+		const auto* data = At<const uint8_t*>(unit, UnitData);
+		const auto* ai = data != nullptr ? At<const uint8_t*>(data, MonDataAi) : nullptr;
+		const auto find = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
+		if (ai != nullptr && At<Game*>(ai, AiGame) == game && At<int32_t>(ai, AiOwnerType) == 0 && find != nullptr) {
+			owner = find(game, 0, At<uint32_t>(ai, AiOwnerId));
+		}
+	}
+	return owner != nullptr && At<int32_t>(owner, UnitType) == 0 ? owner : nullptr;
 }
 
 // PD2 srvdo 163's block: a player's current skill (hard points, as 1.13c's skill +0x28) unless it is the splash
@@ -314,18 +360,38 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 	if (skill == nullptr || struck == nullptr || t_splashing) {
 		return 0;
 	}
+	namespace ladder = pd2rx::splash;
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
 	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(UnitWeapon)(unit);
-	const int32_t calc3 = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
 	const int32_t typeSplash = WeaponTypeSplash(unit, weapon);
-	const bool normal = NormalBase(game, weapon);
-	const int32_t radius = calc3 + typeSplash / 20 - (normal ? 1 : 0);
 	SplashHit hit = SplashSkill(game, unit, struck, skillId);
+	// pd2rX (BRODIABLO/Diablo#1358): a player's or hireling's splash takes the owner's tier: its base radius replaces
+	// calc3's proc-level base and the normal-base -1; inc_splash_radius still adds 1 per 20 from the unit's own stat
+	// (calc3's term) and its weapon's type layers; splashed units take the tier's damage %. Others keep PD2R's rule.
+	Unit* owner = TierOwner(game, unit);
+	int32_t tier = -1, radius = 0;
+	if (owner != nullptr) {
+		tier = ladder::Clamp(stat(owner, ladder::TierStat, 0));
+		radius = ladder::Radius(tier, ladder::RadiusBonus(stat(unit, IncSplashRadius, 0)) + ladder::RadiusBonus(typeSplash));
+		hit.damagePercent = ladder::Of(tier).damagePercent;
+	} else {
+		const int32_t calc3 = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
+		radius = calc3 + typeSplash / 20 - (NormalBase(game, weapon) ? 1 : 0);
+	}
 	int32_t x = 0, y = 0;
 	if (radius > 0 && d2r::UnitXY(struck, &x, &y)) {
 		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(struck), x, y};
 		t_splashing = true;
 		d2r::Engine<AreaFn>(AreaUnits)(game, unit, &center, radius, AreaUnitMask, SplashOne, &hit, 0);
 		t_splashing = false;
+	}
+	if (g_splashTrace.load(std::memory_order_relaxed)) {
+		plog::Info("splash-tier: unit type %d class %d, tier %d, damage %d%%, radius %d (base %d, own %d, weapon types "
+		           "%d), skill %d, struck class %d life %d, in range %lld, landed %lld",
+		           At<int32_t>(unit, UnitType), At<int32_t>(unit, UnitClassId), tier, hit.damagePercent, radius,
+		           tier >= 0 ? ladder::Of(tier).baseRadius : -1, stat(unit, IncSplashRadius, 0), typeSplash, hit.skillId,
+		           At<int32_t>(struck, UnitClassId), stat(struck, StatHitpoints, 0) >> 8,
+		           static_cast<long long>(hit.inRange), static_cast<long long>(hit.victims));
 	}
 	++g_splashes;
 	return 1;

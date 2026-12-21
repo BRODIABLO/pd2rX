@@ -32,7 +32,7 @@ inline constexpr int32_t ItemTypeMap = 245;   // itemtypes row cmap
 inline constexpr int32_t ItemTypeMercGear = 246;  // itemtypes row merc: what a hireling wears outside its weapon slots (#1627)
 inline constexpr int32_t StatMapForceEvent = 553, StatMapLevel = 564;
 inline constexpr int32_t StatItemQuantity = 652;  // itemstatcost item_quantity (#1596)
-inline constexpr int32_t ItemStatCostRows = 672;  // itemstatcost.txt rows in files/data (ids 0..671; pd2rX pins 655..671)
+inline constexpr int32_t ItemStatCostRows = 673;  // itemstatcost.txt rows in files/data (ids 0..672; pd2rX pins 655..672)
 
 // Tyrael's menu record (monster 367, tyrael2), as NpcMenuOpen picks it; the toolkit has no per-NPC records.
 inline constexpr int NpcMenuTyrael = 0x15;

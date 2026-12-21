@@ -18,6 +18,17 @@ class ItemStatCostRows(unittest.TestCase):
         self.assertEqual([row["Stat"] for row in rows if row["*ID"] == str(stat)], ["pd2r_noexp"])
         self.assertEqual((rows[stat]["Saved"], rows[stat]["CSvBits"]), ("1", "1"))
 
+    def test_splash_tier_is_a_pinned_character_save_stat(self):
+        """pd2rX's splash ladder (BRODIABLO/Diablo#1358): splash_tier holds 0..9 in 4 saved bits at its pinned ID."""
+        data_tables.need(self)
+        rows = data_tables.rows("itemstatcost")
+        source = (ROOT / "plugin/common/splash_ladder.h").read_text(encoding="utf-8")
+        stat = int(re.search(r"TierStat\s*=\s*(\d+)", source).group(1))
+        self.assertEqual([i for i, row in enumerate(rows) if row["Stat"] == "splash_tier"], [stat])
+        self.assertEqual(rows[stat]["*ID"], str(stat))
+        self.assertEqual((rows[stat]["Saved"], rows[stat]["CSvBits"], rows[stat]["Send Bits"]), ("1", "4", "4"))
+        self.assertGreaterEqual(2 ** int(rows[stat]["CSvBits"]), 10)
+
     def test_constant_matches_table(self):
         data_tables.need(self)
         header = (ROOT / "plugin/common/pd2_engine.h").read_text(encoding="utf-8")

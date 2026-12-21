@@ -1,0 +1,68 @@
+# --- BRODIABLO/Diablo#1358: the splash ladder's foundation. Melee splash reads a saved character tier, splash_tier
+# (T0-T9, pinned at itemstatcost ID 672 in pd2rx/identities.toml), for its damage % and base radius. Corpsefire's
+# unlock, the cube upgrades and the panel lines (#1359 to #1362) build on plugin/common/splash_ladder.h.
+
+[[change]]
+id = "splash-tier-stat"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "splash_tier" }
+cells = { "*ID" = "672", "Send Bits" = "4", "Saved" = "1", "CSvBits" = "4", "*eol" = "0" }
+why = "The character's splash tier, 0 to 9 (#1358): saved with the character in 4 bits as PD2R's pd2r_noexp is, sent to the owning client for the panel lines. No tooltip line. Pinned at stat ID 672."
+verify = "`cheat stat splash_tier,3`, Save and Exit, reload: `core-rules splash trace on` logs tier 3 on the next splash. A character made before this change logs tier 0."
+
+[[change]]
+id = "splash-ladder-module"
+kind = "file"
+file = "plugin/common/splash_ladder.h"
+contains = ["namespace pd2rx::splash", "TierStat = 672", "{20, 1, 0}", "{100, 5, 90}", "Splash Tier %d : %d%%, radius %d"]
+why = "The splash ladder with no engine types (#1358): tier -> damage % and base radius, the upgrade gate (one step, level 1/10/20/30/40/50/60/75/90 for T1-T9), the panel text."
+verify = "plugin/tests/splash_ladder_check.cpp passes."
+
+[[change]]
+id = "splash-ladder-check"
+kind = "file"
+file = "plugin/tests/splash_ladder_check.cpp"
+contains = ["T%d -> T%d refused at level %d: level too low", "past T9 refused", "Splash Tier 9 : 100%, radius 8"]
+why = "Host check of the splash ladder (#1358): every tier's damage and radius, every allowed and refused upgrade, the panel text."
+verify = "cmake --build plugin/build --config Release --target splash_ladder_check exits 0."
+
+[[change]]
+id = "splash-ladder-melee-splash"
+kind = "file"
+file = "plugin/core-rules/skill/melee_splash.cpp"
+contains = ['#include "splash_ladder.h"', "auto TierOwner(Game* game, Unit* unit)", "hit.damagePercent = ladder::Of(tier).damagePercent;", "splash-tier: unit type %d"]
+why = "Melee splash reads the owner's splash tier (#1358): for a player, or a hireling through its owner, the tier's base radius replaces calc3's proc-level base and the normal-base -1, inc_splash_radius still adds 1 per 20 from the unit's own stat and its weapon's type layers, and splashed units take the tier's damage %. Monsters, summons and revives keep PD2R's rule. A trace, off by default, logs each splash's tier, damage % and radius."
+verify = "`core-rules splash trace on`: at T0 a splash logs damage 20% radius 1; at T9 100% radius 5; +1 radius with The Humongous."
+
+[[change]]
+id = "splash-ladder-trace-command"
+kind = "file"
+file = "plugin/core-rules/plugin.cpp"
+contains = ["core-rules splash: usage `core-rules splash trace on|off`", "SetSplashTrace(on);"]
+why = "The console switch for the splash ladder's game-check trace (#1358); off by default, so no per-hit disk line in play."
+verify = "`core-rules splash trace on` answers 'core-rules: splash trace on'."
+
+[[change]]
+id = "splash-ladder-trace-declaration"
+kind = "file"
+file = "plugin/core-rules/skill_functions.h"
+contains = ["void SetSplashTrace(bool on) noexcept;"]
+why = "Declares the splash trace switch the status command calls (#1358)."
+verify = "The plugin builds."
+
+[[change]]
+id = "splash-ladder-hook-list"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["pd2rX splash ladder ([BRODIABLO/Diablo#1358]", "`cheat stat splash_tier,<n>`"]
+why = "The melee splash row of the core-rules hook list describes the splash ladder's radius and damage (#1358)."
+verify = "The row names splash_tier, its radius and damage rule and the trace command."
+
+[[change]]
+id = "splash-ladder-stat-test"
+kind = "file"
+file = "tools/tests/test_itemstatcost_rows.py"
+contains = ["test_splash_tier_is_a_pinned_character_save_stat"]
+why = "Ties splash_tier's row to its pinned ID and its 4 saved bits (#1358)."
+verify = "python -m unittest discover -s tools/tests -p test_itemstatcost_rows.py passes."
