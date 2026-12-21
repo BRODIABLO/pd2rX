@@ -176,7 +176,8 @@ if ($moved) {
         $dest = Join-Path $backup $f.Name
         if (Test-Path $dest) { $dest = Join-Path $backup "$($f.BaseName)-$(Get-Date -Format HHmmss)$($f.Extension)" }
         Move-Item -LiteralPath $f.FullName $dest
-        Write-Output "moved $(if (& $isOurs $f.Name) { 'old' } else { 'stray' }) $($f.Name) -> $dest"
+        $kind = if ($f.Name -eq "d2r-ragdoll.dll") { "replaced" } elseif (& $isOurs $f.Name) { "old" } else { "stray" }
+        Write-Output "moved $kind $($f.Name) -> $dest"
     }
 }
 

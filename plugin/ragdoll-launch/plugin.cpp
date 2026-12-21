@@ -501,6 +501,14 @@ void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::D
         return;
     }
     g_installed = true;
+    // Both names loaded means an old Nexus copy still sits in a plugins folder beside the bundled one: it hooks
+    // GetServerUnit a second time (other plugins then refuse to start) and runs without these launch scales.
+    if (GetModuleHandleW(RagdollModules[0]) != nullptr && GetModuleHandleW(RagdollModules[1]) != nullptr &&
+        g_context != nullptr) {
+        g_context->LogWarn("RagdollLaunch: two copies of D2R Ragdoll are loaded. pd2rX bundles it as "
+                           "zz-d2r-ragdoll.dll; delete the old d2r-ragdoll.dll from the game's d2rloader\\plugins "
+                           "folder.");
+    }
     std::snprintf(line, sizeof(line),
                   "RagdollLaunch scan of d2r-ragdoll.dll: creature throw 0x%x, person throw 0x%x, not-thrown flag 0x%x, "
                   "blast 0x%x, kill ring 0x%x, its lock 0x%x (0 = not found).",

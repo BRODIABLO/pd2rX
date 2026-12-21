@@ -72,7 +72,7 @@ verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-ragdoll-
 id = "ragdoll-launch-install-test"
 kind = "file"
 file = "tools/tests/test_install_plugins.py"
-contains = ['for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):', '"plugins/d2r-ragdoll.dll")']
+contains = ['for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):']
 why = "The install test's fake build folder holds Ragdoll Launch's DLL, which install.ps1 now requires (the d2r-ragdoll.dll lines are bundle-d2r-ragdoll-install-test's)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
 
@@ -89,7 +89,7 @@ id = "ragdoll-launch-readme"
 kind = "file"
 file = "README.md"
 contains = ["pd2rX's Ragdoll Launch plugin (permission from 4Spartah) throws the kills of Apocalypse, Fissure and Leap Attack almost straight up"]
-why = "README's 'Optional, Ragdoll Physics' line says what Ragdoll Launch adds once 4Spartah's mod is installed, and no longer calls that mod untested with pd2rX."
+why = "README's 'Ragdoll Physics' line says what Ragdoll Launch adds to 4Spartah's mod, which pd2rX bundles (bundle-d2r-ragdoll.toml)."
 verify = "README's Install section names the six skills on the Ragdoll Physics line."
 
 [[change]]
