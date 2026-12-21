@@ -173,6 +173,36 @@ target_compile_features(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE cxx_std_20)
 target_compile_definitions(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)  # sigscan::Find for the d2r-ragdoll.dll sites
 
+# pd2rX: A Darker Atmosphere (plugin id horror-night), latedozer's MIT plugin built from source with pd2rX's night storms
+# (BRODIABLO/Diablo#1386). It reads the game's own sounds through CascLib, the toolkit's copy, built static here.
+# Its own version, inline, like Ragdoll Launch's.
+set(_casc "${D2R_TOOLKIT_DIR}/third_party/CascLib/src")
+add_library(horror_night_casc STATIC
+	${_casc}/CascDecompress.cpp ${_casc}/CascDecrypt.cpp ${_casc}/CascDumpData.cpp ${_casc}/CascFiles.cpp ${_casc}/CascFindFile.cpp
+	${_casc}/CascIndexFiles.cpp ${_casc}/CascOpenFile.cpp ${_casc}/CascOpenStorage.cpp ${_casc}/CascReadFile.cpp
+	${_casc}/CascRootFile_Diablo3.cpp ${_casc}/CascRootFile_Install.cpp ${_casc}/CascRootFile_MNDX.cpp ${_casc}/CascRootFile_OW.cpp
+	${_casc}/CascRootFile_TVFS.cpp ${_casc}/CascRootFile_Text.cpp ${_casc}/CascRootFile_WoW.cpp
+	${_casc}/common/Common.cpp ${_casc}/common/Csv.cpp ${_casc}/common/Directory.cpp ${_casc}/common/FileStream.cpp
+	${_casc}/common/FileTree.cpp ${_casc}/common/ListFile.cpp ${_casc}/common/Mime.cpp ${_casc}/common/RootHandler.cpp
+	${_casc}/common/Sockets.cpp ${_casc}/hashes/md5.cpp ${_casc}/hashes/sha1.cpp
+	${_casc}/overwatch/aes.cpp ${_casc}/overwatch/apm.cpp ${_casc}/overwatch/cmf.cpp
+	${_casc}/jenkins/lookup3.c ${_casc}/zlib/adler32.c ${_casc}/zlib/crc32.c ${_casc}/zlib/inffast.c ${_casc}/zlib/inflate.c
+	${_casc}/zlib/inftrees.c ${_casc}/zlib/zutil.c)
+target_compile_definitions(horror_night_casc PUBLIC CASCLIB_NO_AUTO_LINK_LIBRARY CASCLIB_NODEBUG UNICODE _UNICODE CASCLIB_UNICODE
+	PRIVATE __CASCLIB_SELF__ _CRT_SECURE_NO_WARNINGS)
+target_include_directories(horror_night_casc PUBLIC "${D2R_TOOLKIT_DIR}/third_party/CascLib/src")
+set_property(TARGET horror_night_casc PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(horror_night_casc PRIVATE /w)
+modkit_add_plugin(d2rl-horror-night VERSION "1.6.1" SOURCES
+	horror-night/horror_night.cpp
+	horror-night/game_sounds.cpp
+	horror-night/horror-night.rc
+)
+target_compile_features(plugin_d2rl_horror_night PRIVATE cxx_std_20)
+target_compile_definitions(plugin_d2rl_horror_night PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS)
+target_include_directories(plugin_d2rl_horror_night PRIVATE horror-night)
+target_link_libraries(plugin_d2rl_horror_night PRIVATE horror_night_casc winmm ws2_32 shell32 ole32 uuid advapi32 user32)
+
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
@@ -214,5 +244,5 @@ if(MODKIT_BUILD_TESTS)
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
 		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>
-		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)
+		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch> $<TARGET_FILE:plugin_d2rl_horror_night>)
 endif()

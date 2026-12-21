@@ -58,6 +58,12 @@ and the Options rows and clicks counted so far. No arguments. Example: `aa-setti
 `ragdolllaunch` : prints whether Ragdoll Launch is on, the fresh kills it saw, and how many kills each of its skills
 launched. No arguments. Example: `ragdolllaunch`.
 
+## horror-night (pd2rX)
+
+`horror` : A Darker Atmosphere. `horror status` says what is going on (storms, the day and night clock, effects),
+`horror toggle` switches the plugin off and on (Ctrl+H in game). The other words (`sky`, `fx`, `sand`, `ash`, `devil`,
+`probe`, `test`) are its author's tuning tools; `horror` alone lists them.
+
 ## core-events
 
 `core-events` (no arguments) : version, image, mod, file, off-file words, every part and its counters, and the entity

@@ -199,7 +199,7 @@ class InstallHarness(unittest.TestCase):
         shutil.copy(TOOLS.parent / layout, repo / layout)
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
-        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):
+        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night"):
             (release / f"{name}.dll").write_bytes(b"x")
         self.game = self.tmp / "game"
         self.game.mkdir()
