@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The tower explosion on the character creation screen no longer shows grid lines at 720p.
 - Moonlit Cathedral sky and fire play in step again, at half the memory; save and exit pauses briefly.
 - Moonlit Cathedral ravens now fly at every screen resolution, not only 4K.
 - Tyrael hires Ascendants as soon as you reach the Pandemonium Fortress, not only after Diablo.
