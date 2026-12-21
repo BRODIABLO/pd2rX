@@ -65,7 +65,8 @@ def card_ids() -> dict[str, list[int]]:
     """Art key (letters and digits only) -> the uniqueitems *IDs that have a Compendium card."""
     out: dict[str, list[int]] = {}
     for r in rows("uniqueitems.txt"):
-        if r.get("index") and r.get("*ID", "").isdigit() and (COMPENDIUM / f"owned0_{r['*ID']}.sprite").exists():
+        if r.get("index") and r.get("*ID", "").isdigit() and all(
+                (COMPENDIUM / f"{prefix}0_{r['*ID']}.sprite").exists() for prefix in ("owned", "missing")):
             out.setdefault(re.sub(r"[^a-z0-9]", "", r["index"].lower()), []).append(int(r["*ID"]))
     return out
 
@@ -86,7 +87,7 @@ def entry_pattern(key: str) -> re.Pattern:
 
 
 def plan() -> list[dict]:
-    """One dict per PNG: key, png, category, folder, size, sprite path, asset value. Fails on any mismatch."""
+    """One dict per PNG: key, png, category, size, asset, sprite path, small, card *IDs. Fails on any mismatch."""
     text = UNIQUES_JSON.read_text(encoding="utf-8-sig")
     codes, base, cards = unique_codes(), bases(), card_ids()
     out, errors = [], []
@@ -122,8 +123,18 @@ def card_frame(images, name: str) -> Image.Image:
     return Image.frombytes("RGBA", (width, height), data).crop((0, 0, frame_width, height))
 
 
-def cards(icon: Image.Image, found: Image.Image, missing: Image.Image, small: bool) -> dict[str, Image.Image]:
-    """The owned and missing Compendium cards for one icon, laid out as stash_pages.py lays out item art."""
+def card_frames(images) -> dict[str, Image.Image]:
+    """Card file suffix -> its frame: the HD frames and their own .lowend twins, which the other cards' twins use."""
+    return {prefix + low: card_frame(images, frame + low)
+            for prefix, frame in (("owned", "found"), ("missing", "missing")) for low in ("", ".lowend")}
+
+
+def cards(icon: Image.Image, frames: dict[str, Image.Image], small: bool) -> dict[str, Image.Image]:
+    """Card file suffix (owned, owned.lowend, missing, missing.lowend) -> the card for one icon.
+
+    The item is laid out as stash_pages.py lays out item art; the .lowend card puts the half-size item on the
+    frame's own .lowend twin, at half the HD position.
+    """
     box = 148 if small else CARD_BOX
     ink = icon.convert("RGBA")
     ink = ink.crop(ink.getbbox())
@@ -132,18 +143,23 @@ def cards(icon: Image.Image, found: Image.Image, missing: Image.Image, small: bo
     grey.putalpha(ink.getchannel("A"))
     at = ((CARD_WIDTH - ink.width) // 2, CARD_TOP + (box - ink.height) // 2 + (CARD_BOX - box) // 2)
     out = {}
-    for prefix, frame, layer in (("owned", found, ink), ("missing", missing, grey)):
-        card = frame.copy()
-        card.alpha_composite(layer, at)
-        out[prefix] = card
+    for prefix, layer in (("owned", ink), ("missing", grey)):
+        small_layer = layer.resize((max(1, layer.width // 2), max(1, layer.height // 2)), Image.LANCZOS)
+        for low, art, where in (("", layer, at), (".lowend", small_layer, (at[0] // 2, at[1] // 2))):
+            card = frames[prefix + low].copy()
+            card.alpha_composite(art, where)
+            out[prefix + low] = card
     return out
 
 
+def card_path(suffix: str, card_id: int) -> Path:
+    """owned.lowend, 485 -> compendium/owned0_485.lowend.sprite (category 0 is Uniques)."""
+    prefix, _, low = suffix.partition(".")
+    return COMPENDIUM / f"{prefix}0_{card_id}{'.' + low if low else ''}.sprite"
+
+
 def write_card(images, path: Path, card: Image.Image) -> None:
-    low = card.resize((card.width // 2, card.height // 2), Image.LANCZOS)
     images.write_sprite(path, (card.width, card.height, card.tobytes()), lowend=False)
-    images.write_sprite(path.with_name(path.name.replace(".sprite", ".lowend.sprite")),
-                        (low.width, low.height, low.tobytes()), lowend=False)
 
 
 def main() -> None:
@@ -153,15 +169,15 @@ def main() -> None:
     raw = UNIQUES_JSON.read_bytes()
     bom = raw.startswith(b"\xef\xbb\xbf")
     text = raw.decode("utf-8-sig")
-    found, missing = card_frame(images, "found"), card_frame(images, "missing")
+    frames = card_frames(images)
     for item in plan():
         img = fit(Image.open(item["png"]), *item["size"])
         images.write_sprite(item["sprite"], (img.width, img.height, img.tobytes()))
         text = repoint(text, item["key"], item["asset"])
-        drawn = cards(img, found, missing, item["small"])
+        drawn = cards(img, frames, item["small"])
         for card_id in item["cards"]:
-            for prefix, card in drawn.items():
-                write_card(images, COMPENDIUM / f"{prefix}0_{card_id}.sprite", card)
+            for suffix, card in drawn.items():
+                write_card(images, card_path(suffix, card_id), card)
         print(f"{item['key']}: {item['size'][0]}x{item['size'][1]} -> {item['category']}/{item['asset']}, "
               f"cards {item['cards']}")
     UNIQUES_JSON.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))

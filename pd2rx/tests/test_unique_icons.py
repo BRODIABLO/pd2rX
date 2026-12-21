@@ -15,12 +15,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import make_unique_icons as mui  # noqa: E402
 
 HEAD = struct.Struct("<4sHHII")  # magic, version, frame width, width, height
+SPRITE_HEAD = struct.Struct("<4sHHIIIIIIII")  # the full uncompressed (version 31) header, as modkit writes it
 
 
 def sprite_size(path: Path) -> tuple[int, int]:
     magic, _, _, width, height = HEAD.unpack(path.read_bytes()[:HEAD.size])
     assert magic == b"SpA1", path
     return width, height
+
+
+class Sprites:
+    """The read_sprite half of modkit.images, for version 31 sprites, so the test needs no toolkit."""
+
+    @staticmethod
+    def read_sprite(path: Path):
+        data = Path(path).read_bytes()
+        magic, version, frame_w, width, height, _z, frames, _a, _b, _size, _four = SPRITE_HEAD.unpack_from(data)
+        assert (magic, version) == (b"SpA1", 31), path
+        return (width, height, data[SPRITE_HEAD.size:SPRITE_HEAD.size + width * height * 4]), frame_w, max(frames, 1)
 
 
 class UniqueIcons(unittest.TestCase):
@@ -51,14 +63,26 @@ class UniqueIcons(unittest.TestCase):
 
     def test_compendium_cards_show_the_icon(self):
         self.assertEqual([i["key"] for i in self.plan if not i["cards"]], ["embersworn"])  # inactive: no card
+        frames = mui.card_frames(Sprites)
         for item in self.plan:
+            drawn = mui.cards(mui.fit(Image.open(item["png"]), *item["size"]), frames, item["small"])
             for card_id in item["cards"]:
-                for prefix in ("owned", "missing"):
-                    with self.subTest(item["key"], card=f"{prefix}0_{card_id}"):
-                        path = mui.COMPENDIUM / f"{prefix}0_{card_id}.sprite"
-                        self.assertEqual(sprite_size(path), (408, 386))
-                        low = path.with_name(path.name.replace(".sprite", ".lowend.sprite"))
-                        self.assertEqual(sprite_size(low), (204, 193))
+                for suffix, card in drawn.items():
+                    path = mui.card_path(suffix, card_id)
+                    with self.subTest(item["key"], card=path.name):
+                        (width, height, rgba), _, _ = Sprites.read_sprite(path)
+                        self.assertEqual((width, height), (204, 193) if "lowend" in suffix else (408, 386))
+                        self.assertTrue(rgba == card.tobytes(), f"{path.name} is not the redrawn card; rerun the tool")
+
+    def test_lowend_cards_keep_the_lowend_frame(self):
+        frames = mui.card_frames(Sprites)
+        card_id = next(i["cards"][0] for i in self.plan if i["key"] == "achilles_strike")
+        for prefix in ("owned", "missing"):
+            with self.subTest(prefix):
+                (w, h, rgba), _, _ = Sprites.read_sprite(mui.card_path(prefix + ".lowend", card_id))
+                card, frame = Image.frombytes("RGBA", (w, h), rgba), frames[prefix + ".lowend"]
+                for box in ((0, 0, w, mui.CARD_TOP // 2), (0, (mui.CARD_TOP + mui.CARD_BOX) // 2, w, h)):
+                    self.assertEqual(card.crop(box).tobytes(), frame.crop(box).tobytes(), box)
 
     def test_maps_keep_their_tier_icons(self):
         self.assertFalse(any(k.endswith("_map") for k in (i["key"] for i in self.plan)))
