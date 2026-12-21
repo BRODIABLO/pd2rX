@@ -144,6 +144,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Compendium
 
+- Low-end Compendium cards for the 52 uniques with new HD icons keep their low-end frame.
 - Compendium cards for the 52 uniques with new HD icons now show those icons.
 
 #### Features
