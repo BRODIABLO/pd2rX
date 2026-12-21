@@ -56,7 +56,7 @@ It does **not** cover, and grants no rights to:
 | Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
 | Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
-| Cast Triggers | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/release-2026.12.05.1/plugins/cast-triggers) | RuffnecKk and contributors | MIT, with separate third-party notices |
+| Cast Triggers | 1.2.1 build in [RuffDood/RuffnecKk-D2RLoader-Suite c9566ab6](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c9566ab6979410f492a5162c0d0e161bea39a757/pd2rx/cast-triggers): [synpoox/d2r-tools 034bbab4](https://github.com/synpoox/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus the D2RCore 1.4.1 provider port | RuffnecKk and contributors | MIT, with separate third-party notices |
 | Death Recap | [synpoox/d2r-tools e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
 | DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 | Bind And Summon | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
