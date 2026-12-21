@@ -163,9 +163,9 @@ modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
 # pd2rX: Ragdoll Launch (plugin id ruffneckk-ragdoll-launch), client-only. It hooks 4Spartah's d2r-ragdoll.dll 1.1.0,
-# which players install from Nexus, and stays off without it. Its PluginInfo sets the id and version; keep them here too.
+# which pd2rX bundles (pd2rx/companions/d2r-ragdoll/), and stays off without it. Its PluginInfo sets the id and version; keep them here too.
 # Its own version, inline: not a set(<NAME>_VERSION) line, which tools/prepare_release.py bumps with the core plugins.
-modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.0" SOURCES
+modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.1" SOURCES
 	ragdoll-launch/plugin.cpp
 	ragdoll-launch/plugin.rc
 )

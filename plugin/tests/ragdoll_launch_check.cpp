@@ -1,7 +1,7 @@
 // Host check of Ragdoll Launch (plugin/ragdoll-launch/): the policy (skill table, TOML parser, kill-to-skill rules), ported
 // from BRODIABLO/Diablo plugin-dev/ragdoll-launch/tests/policy_tests.cpp, and the site scan (sites.hpp) against
-// d2r-ragdoll.dll 1.1.0's bytes. That DLL ships only from Nexus, so the scan runs on its bytes laid out at their 1.1.0
-// RVAs; with RAGDOLL_LAUNCH_DLL naming the real DLL it also scans the whole .text, where each pattern must match once.
+// d2r-ragdoll.dll 1.1.0's bytes, laid out at their 1.1.0 RVAs; with RAGDOLL_LAUNCH_DLL naming the real DLL (bundled at
+// pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll) it also scans the whole .text, where each pattern must match once.
 #include "policy.hpp"
 #include "sites.hpp"
 

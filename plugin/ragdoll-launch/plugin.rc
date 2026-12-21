@@ -3,8 +3,8 @@
 
 D2RL_PLUGIN_MANIFEST_RESOURCE_ID RCDATA { D2RL_PLUGIN_RESOURCE_DWORD(D2RL_PLUGIN_ABI_VERSION) }
 1 VERSIONINFO
-FILEVERSION 0,4,0,0
-PRODUCTVERSION 0,4,0,0
+FILEVERSION 0,4,1,0
+PRODUCTVERSION 0,4,1,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -12,12 +12,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "RuffnecKk"
       VALUE "FileDescription", "Apocalypse, Fissure and other chosen skills throw the bodies they kill into the air."
-      VALUE "FileVersion", "0.4.0"
+      VALUE "FileVersion", "0.4.1"
       VALUE "InternalName", "ragdoll-launch"
       VALUE "LegalCopyright", "Copyright RuffnecKk"
       VALUE "OriginalFilename", "d2rl-ruffneckk-ragdoll-launch.dll"
       VALUE "ProductName", "Ragdoll Launch"
-      VALUE "ProductVersion", "0.4.0"
+      VALUE "ProductVersion", "0.4.1"
     END
   END
   BLOCK "VarFileInfo"

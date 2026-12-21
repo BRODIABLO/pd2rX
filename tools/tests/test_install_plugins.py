@@ -111,7 +111,7 @@ class KnownPlugins(unittest.TestCase):
             self.assertTrue(settings["d2rcore"]["gold"]["enabled"])
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
-                                  ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
+                                  ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
                                    "pyre-stashsearch.dll", "d2rl-ruffneckk-auto-pickup.dll"])
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
@@ -471,11 +471,13 @@ class DroppedCompanionCleanup(InstallHarness):
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
-             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
+             "plugins/d2r-ragdoll.dll")  # replaced by the bundled zz-d2r-ragdoll.dll, which loads last
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
             "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
             "config/bindandsummon.toml",  # still read by the retained Bind And Summon
-            "plugins/d2r-ragdoll.dll")  # 4Spartah's Nexus mod, which Ragdoll Launch hooks
+            "plugins/zz-d2r-ragdoll.dll",  # 4Spartah's mod, a listed project file that Ragdoll Launch hooks
+            "config/d2r-ragdoll.toml")  # its settings, read under either file name
 
     def lay(self, base):
         for rel in self.MOVED + self.KEPT:
