@@ -75,7 +75,7 @@ def main():
     index = json.loads((ROOT / "pd2rx/art/moonlit-cathedral/index.json").read_bytes())["files"]
     entries = {Path(k).name: v for k, v in index.items() if "/mc12d6/" in k and k.endswith(".sprite")}
     names = sorted(n for n in entries if not n.endswith(".lowend.sprite"))
-    if len(names) != 310 or len(entries) != 620:
+    if len(names) != 294 or len(entries) != 588:
         parser.error("Unexpected Cathedral playback inventory")
     args.output.mkdir(parents=True)
     for name in names:

@@ -1301,104 +1301,6 @@ why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD ch
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
 
 [[change]]
-id = "moonlit-cathedral-flame33-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame33.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame33-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame33.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame34-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame34.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame34-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame34.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame35-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame35.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame35-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame35.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame36-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame36.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame36-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame36.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame37-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame37.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame37-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame37.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame38-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame38.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame38-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame38.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame39-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame39.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame39-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame39.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
 id = "moonlit-cathedral-flame4-lowend-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/mc12d6/flame4.lowend.sprite"
@@ -1409,132 +1311,6 @@ verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition f
 id = "moonlit-cathedral-flame4-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/mc12d6/flame4.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame40-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame40.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame40-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame40.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame41-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame41.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame41-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame41.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame42-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame42.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame42-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame42.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame43-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame43.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame43-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame43.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame44-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame44.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame44-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame44.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame45-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame45.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame45-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame45.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame46-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame46.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame46-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame46.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame47-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame47.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame47-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame47.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame48-lowend-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame48.lowend.sprite"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
-verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
-
-[[change]]
-id = "moonlit-cathedral-flame48-sprite"
-kind = "file"
-file = "files/data/hd/global/ui/mc12d6/flame48.sprite"
 why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation."
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition from Moonrise at 4K."
 
@@ -5339,3 +5115,12 @@ kind = "file"
 file = "tools/tests/test_no_converter.py"
 why = "Distinguish the two shipped frontend presets from retired converter output."
 verify = "Run the no-converter tests and release precheck."
+
+[[change]]
+id = "moonlit-cathedral-explosion-whole-pixel-strips"
+kind = "file"
+file = "files/data/global/ui/layouts/charactercreatepanelhd.json"
+contains = ['"name":"MC5_0_248","fields":{"rect":{"x":696,"y":256,"scale":1}', '"filename":"mc12d6/flame32"']
+excludes = ['"name":"MC5_0_249"', '"filename":"mc12d6/flame48"']
+why = "Re-cut the tower explosion (flame0-48, 8 px wide) into 33 strips 12 px wide with rolled guard columns, so every strip edge lands on a whole pixel at 720p, 1080p, 1440p and 4K. At 720p each 8 px strip was 2.67 px wide, and rounded edges overlapped one pixel at every third seam, which drew a grid over the explosion (BRODIABLO/Diablo#1298). The visible pixels are unchanged."
+verify = "Run pd2rx/tests/test_moonlit_cathedral.py, then watch the tower explosion in character creation at 1280x720 and at 4K: no vertical lines, and the explosion stays in step with the rest of the scene."
