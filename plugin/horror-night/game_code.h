@@ -1,5 +1,5 @@
 // Finds the game functions, code sites and globals the plugin uses by their bytes (patterns in
-// game_patterns.h, made by tools/make_patterns.py), so the plugin works on any game or D2RLoader
+// game_patterns.h, made by horror-night/tools/make_patterns.py), so the plugin works on any game or D2RLoader
 // build where that code is unchanged - not only the one it was written against.
 //
 // Each pattern is first compared at its known address (no cost when nothing moved). The ones that
