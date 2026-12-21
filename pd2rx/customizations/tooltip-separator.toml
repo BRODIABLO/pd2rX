@@ -24,3 +24,21 @@ file = "plugin/tests/tooltip_separator_check.cpp"
 contains = ["no property line, no bar", "a trailing newline stays last"]
 why = "Host check of the tooltip separator's placement (BRODIABLO/Diablo#1346)."
 verify = "cmake --build plugin/build --config Release --target tooltip_separator_check exits 0."
+
+[[change]]
+id = "tooltip-separator-exinsertsocketsx-blue"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 11080 }
+cells = { enUS = "ÿc3Can be Inserted into Socketed Items", zhTW = "ÿc3可以放入有鑲孔的物品", deDE = "ÿc3Anbringung möglich an gesockelten Gegenständen.", esES = "ÿc3Se puede insertar en objetos con huecos", frFR = "ÿc3Peut être enchâssé(e) dans les objets avec châsse", itIT = "ÿc3Si può inserire negli oggetti con castone", koKR = "ÿc3홈이 있는 아이템에 삽입 가능", plPL = "ÿc3Można umieścić w przedmiotach z gniazdami", esMX = "ÿc3Puede insertarse en objetos engarzados", jaJP = "ÿc3ソケット付きのアイテムに装着可能", ptBR = "ÿc3Pode ser inserido em itens com engastes", ruRU = "ÿc3Можно вставить в гнездо", zhCN = "ÿc3可以被插入有镶孔的物品中" }
+why = "A gem's or rune's category lines end black to hide the commas the game adds (BRODIABLO/Diablo#1346); this line, drawn above them, sets its own blue so it does not turn black."
+verify = "A Perfect Ruby's and an Io rune's tooltips show Can be Inserted into Socketed Items in blue."
+
+[[change]]
+id = "tooltip-separator-exinsertsockets-blue"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 21874 }
+cells = { enUS = "ÿc3Can be Inserted into Socketed Items", zhTW = "ÿc3可以放入有鑲孔的物品", deDE = "ÿc3Anbringung möglich an gesockelten Gegenständen", esES = "ÿc3Se puede insertar en objetos con huecos", frFR = "ÿc3Peut être enchâssé(e) dans les objets avec châsse", itIT = "ÿc3Si può inserire negli oggetti con castone", koKR = "ÿc3홈이 있는 아이템에 삽입 가능", plPL = "ÿc3Można umieścić w przedmiotach z gniazdami", esMX = "ÿc3Puede insertarse en objetos engarzados", jaJP = "ÿc3ソケット付きのアイテムに装着可能", ptBR = "ÿc3Pode ser inserido em itens com engastes", ruRU = "ÿc3Можно вставить в предметы с гнездами", zhCN = "ÿc3可以被插入有镶孔的物品中" }
+why = "A gem's or rune's category lines end black to hide the commas the game adds (BRODIABLO/Diablo#1346); this line, drawn above them, sets its own blue so it does not turn black."
+verify = "A Perfect Ruby's and an Io rune's tooltips show Can be Inserted into Socketed Items in blue."

@@ -218,10 +218,17 @@ void Set(Unit* item, uint32_t dataFlag, const Lowered& l, int32_t value) noexcep
 
 // pd2rX (BRODIABLO/Diablo#1346): the gold bar above an item's first blue line, after the build and any red marks.
 // A set item's tooltip builds its lines three times: its own (a4 1, a5 0), then its green set lines and its partial
-// set bonus (a4 0, a5 165; seen in game). Only the first build is the item's blue block.
+// set bonus (a4 0, a5 165; seen in game). Only the first build is the item's blue block. A gem or rune builds one
+// category at a time (AddSocketable).
 void Separate(Unit* item, char* out, int32_t size, size_t from, int32_t a4) noexcept {
-	if (a4 != 0 && item != nullptr && out != nullptr && size > 0 && At<int32_t>(item, d2r::rva::UnitType) == 4 &&
-	    pd2rx::tooltip_separator::Add(out, static_cast<size_t>(size), from)) {
+	if (a4 == 0 || item == nullptr || out == nullptr || size <= 0 || At<int32_t>(item, d2r::rva::UnitType) != 4) {
+		return;
+	}
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
+	const bool socketable = d2r::sig::ItemIsType.state == sigscan::State::Ok &&
+	                        (isType(item, d2r::rva::ItemTypeGem) != 0 || isType(item, d2r::rva::ItemTypeRune) != 0);
+	if (socketable ? pd2rx::tooltip_separator::AddSocketable(out, static_cast<size_t>(size), from)
+	               : pd2rx::tooltip_separator::Add(out, static_cast<size_t>(size), from)) {
 		g_separated.fetch_add(1, std::memory_order_relaxed);
 	}
 }

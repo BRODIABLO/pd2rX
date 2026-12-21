@@ -33,6 +33,28 @@ int main() {
 	const std::string red = std::string(lines::Lead) + lines::RedCode;
 	CHECK("the bar ends on the colour active before it", Added("", red + "a") == red + "a" + bar + lines::RedCode);
 	CHECK("a result that does not fit leaves the text untouched", Added("", "abc", &ok, 10) == "abc" && !ok);
+
+	// gems and runes: one category per build, from an empty buffer (seen in game, 2026-12-21)
+	const auto socketable = [](const std::string& built, bool* r = nullptr, size_t size = 1024) {
+		char buf[1024] = {};
+		std::snprintf(buf, sizeof(buf), "%s", built.c_str());
+		const bool added = AddSocketable(buf, size, 0);
+		if (r != nullptr) {
+			*r = added;
+		}
+		return std::string(buf);
+	};
+	const std::string lead(lines::Lead), gold = lead + GoldCode + std::string(Dashes) + lead + lines::BlueCode;
+	const std::string blue = lead + lines::BlueCode, black = lead + BlackCode, dot = "\n" + black + ".";
+	CHECK("a category's bar is its bottom line, its line is blue and ends black, a black dot tops it",
+	      socketable("+38 to Life") == gold + "\n" + blue + "+38 to Life" + black + dot);
+	CHECK("a trailing newline stays last", socketable("Adds 15-20 fire damage\n") == gold + "\n" + blue + "Adds 15-20 fire damage" + black + dot + "\n");
+	CHECK("each line of a category ends black, in build order",
+	      socketable("+1 to Light Radius\n+15 Defense") ==
+	          gold + "\n" + blue + "+1 to Light Radius" + black + "\n" + blue + "+15 Defense" + black + dot);
+	CHECK("a line with its own colour keeps it", socketable(lead + "1red") == gold + "\n" + lead + "1red" + black + dot);
+	CHECK("an empty category build gets nothing", socketable("", &ok).empty() && !ok);
+	CHECK("a socketable result that does not fit leaves the text untouched", socketable("abc", &ok, 20) == "abc" && !ok);
 	std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;
 }
