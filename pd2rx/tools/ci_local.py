@@ -443,9 +443,20 @@ def tree_state(repo: Path) -> tuple[str, str]:
             git(repo, "status", "--porcelain", "--untracked-files=all", check=False))
 
 
+def plugin_tool_problems(env: dict) -> list[str]:
+    """What the plugin step needs on PATH, checked before the other steps run: without it the build fails only after
+    them, minutes into the run."""
+    if shutil.which("cmake", path=env.get("PATH")):
+        return []
+    return ["cmake is not on PATH, and plugin\\build.ps1 runs it: add the Visual Studio 2022 CMake folder "
+            "(...\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin) to PATH"]
+
+
 def run_in(tree: Path, run_plugin: bool) -> int:
     """Run the steps in `tree`: the pushing checkout, or a temporary checkout of the pushed commit."""
     env, tools, problems = prepare_environment(tree, REPO)
+    if run_plugin:
+        problems += plugin_tool_problems(env)
     if problems:
         print("FAIL Environment:\n  " + "\n  ".join(problems), flush=True)
         return 1
