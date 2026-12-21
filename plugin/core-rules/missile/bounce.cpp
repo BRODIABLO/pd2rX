@@ -95,10 +95,12 @@ auto SrvHitBounce(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 	d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetMissileBounces)(next, bounces - 1);
 	// D2R's srvhit 12 sends its rebound to the clients, and the unit assign skips the owner's client, so without this
 	// the thrower never draws a ricochet. The index is srvhit 12's (calc - bounces + 1), with calc2, Double Throw's
-	// bounce total, for Chain Lightning's calc1.
+	// bounce total, for Chain Lightning's calc1. The packet names the hit monster as owner: a client draws a 0x73 missile
+	// from its owner, so with the thrower there the ricochet flashed out of him on its monster-to-monster path (seen in
+	// game 2026-12-20). The owner field only drives the draw and the client pick; the server missile keeps its owner.
 	if (const BounceSendFn send = g_bounceSend) {
 		const int32_t total = d2r::EvalCalc(game, owner, skill, SkCalc2, skillId, level);
-		send(owner, &next, 1, target, hit, static_cast<uint16_t>(total - bounces + 1));
+		send(hit, &next, 1, target, hit, static_cast<uint16_t>(total - bounces + 1));
 		++g_bounceSends;
 	}
 	++g_bounces;
