@@ -36,6 +36,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import genesis_footsteps  # noqa: E402
 import pd2_strings  # noqa: E402
 import pd2_table  # noqa: E402
 
@@ -160,20 +161,21 @@ def backdrop(panel: np.ndarray, stone: np.ndarray) -> np.ndarray:
     return out
 
 
-def render(row: dict[str, str], game: Path, toolkit: Path, cache: Path = CACHE) -> list[np.ndarray]:
+def render(row: dict[str, str], game: Path, toolkit: Path, cache: Path = CACHE, *, data: Path = DATA) -> list[np.ndarray]:
     """FRAMES + BLEND frames of the row's effect at the game camera, 1/FPS apart, from AssetKit's effect
     renderer (cached by its inputs). No ground, so nothing cuts the effect's lower half, and a field wide enough
     that the effect stays inside it."""
-    # Black Invader only darkens its backdrop. Use a neutral midtone so tone mapping keeps its smoky rim and translucent centre.
-    dark = row["Preview"] == "portal_invader"
-    args = [row["Effect"], "--ground", "none", "--bg", "#85898b" if dark else "#000000", "--t", "2.0", "--frames", str(FRAMES + BLEND),
+    # Black Invader and Genesis darken their backdrop. Use a neutral midtone so tone mapping keeps its smoky rim and translucent centre.
+    footprint = row["Preview"] == "footsteps_silver"
+    dark = footprint or row["Preview"] == "portal_invader"
+    args = [row["Effect"], "--ground", "none", "--bg", "#85898b" if dark else "#000000", "--t", "0.08" if footprint else "2.0", "--frames", str(FRAMES + BLEND),
             "--dt", f"{1 / FPS:.6f}", "--size", "x".join(map(str, RENDER)), "--scale", "1.5",
-            "--root", f"mod={DATA}", "--root", f"casc={game}"]
+            "--root", f"mod={data}", "--root", f"casc={game}"]
     if row.get("Unit"):
         args += ["--unit", row["Unit"]]
     if row.get("Attr"):
         args += ["--attr", row["Attr"]]
-    local = DATA / row["Effect"].removeprefix("data/")
+    local = data / row["Effect"].removeprefix("data/")
     key = hashlib.sha1("\0".join([*args, str(game)]).encode() + (local.read_bytes() if local.is_file() else b"")).hexdigest()[:16]
     out = cache / f"{row['Preview']}-{key}"
     if not (out / "done").is_file():
@@ -184,11 +186,15 @@ def render(row: dict[str, str], game: Path, toolkit: Path, cache: Path = CACHE) 
     for png in sorted(out.glob("*_t*.png")):
         rgba = np.asarray(Image.open(png).convert("RGBA"), float)
         rgb = rgba[..., :3] * rgba[..., 3:] / 255
-        frames.append(np.maximum(rgb[0, 0] - rgb, 0) if dark else rgb)
+        # Silver Smoke needs both signs of the contrast against the neutral plate.
+        if footprint:
+            frames.append(rgb[0, 0] - rgb)
+        else:
+            frames.append(np.maximum(rgb[0, 0] - rgb, 0) if dark else rgb)
     if len(frames) != FRAMES + BLEND:
         raise ValueError(f"{row['Preview']}: {len(frames)} frames rendered, expected {FRAMES + BLEND}")
     for f in frames:
-        if f[[0, -1]].max() > 1 or f[:, [0, -1]].max() > 1:
+        if np.abs(f[[0, -1]]).max() > 1 or np.abs(f[:, [0, -1]]).max() > 1:
             raise ValueError(f"{row['Preview']}: the effect reaches the edge of its {RENDER} render; widen RENDER")
     return frames
 
@@ -241,7 +247,7 @@ def slate() -> np.ndarray:
 def frame_effects(frames: list[np.ndarray], fill: float = 0.88, *, dark: bool = False) -> list[np.ndarray]:
     """The whole effect, faint glow included, centred in a Chronicle-shaped preview on a dark vignette: scaled to fit
     within fill of the slot each way over all frames alike, never cropped."""
-    ys, xs = np.nonzero(np.max([f.max(2) for f in frames], axis=0) > 1)
+    ys, xs = np.nonzero(np.max([np.abs(f).max(2) for f in frames], axis=0) > 1)
     if not len(ys):
         raise ValueError("the render is empty")
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -254,9 +260,12 @@ def frame_effects(frames: list[np.ndarray], fill: float = 0.88, *, dark: bool = 
     for f in frames:
         o = back.copy()
         tile = o[cy:cy + size[1], cx:cx + size[0]]
-        effect = resize(f[y0:y1, x0:x1], size)
+        crop = f[y0:y1, x0:x1]
+        effect = resize(crop, size)
         if dark:
             tile *= 1 - effect / np.array([133, 137, 139])
+            if crop.min() < 0:
+                tile += resize(-crop, size)  # resize clamps to unsigned pixels, so add the glow separately
         else:
             tile += effect
         out.append(np.dstack([np.clip(o, 0, 255), np.full((ph, pw), 255.0)]))
@@ -306,6 +315,7 @@ def main() -> None:
     os.environ.setdefault("MODKIT_CASCLIB", str(toolkit / "build/CascLib/Release/CascLib.dll"))
     storage = casc.Storage(a.game)
     try:
+        genesis_footsteps.build(storage, a.out)
         panel = sprite(storage.read(CHRONICLE))
         bar = sprite(storage.read(SCROLLBAR))
         slot = storage.read(SLOT)
@@ -341,7 +351,11 @@ def main() -> None:
             if row["Requirement"]:  # a Season Challenges placeholder reward: shown locked
                 art[name + "_locked"] = (strip([locked(nothing())]), PREVIEW[0], 1)
             continue
-        colour = strip(frame_effects(loop(render(row, a.game, toolkit)), dark=row["Preview"] == "portal_invader"))
+        footprint = row["Preview"] == "footsteps_silver"
+        frames = render(row, a.game, toolkit, data=a.out if footprint else DATA)
+        # A print is a short burst. Replay it twice, starting on a visible frame for the legacy still.
+        animation = frames[:FRAMES // 2] * 2 if footprint else loop(frames)
+        colour = strip(frame_effects(animation, dark=footprint or row["Preview"] == "portal_invader"))
         art[name] = (colour, PREVIEW[0], FRAMES)
         if not row["Requirement"]:
             continue  # always available, never shown locked
@@ -351,6 +365,17 @@ def main() -> None:
         images.write_sprite(out / f"{name}.sprite", img, fw, n)
     print(f"cosmetics art: {len(art)} sprites in {out}")
     print(f"cosmetics art: {legacy(a.out, art, slot, pals)} legacy DC6 in {a.out / LEGACY}")
+    verify_genesis_art(a.out)
+
+
+def verify_genesis_art(data: Path) -> None:
+    required = [data / genesis_footsteps.TARGET.removeprefix("data/")]
+    for suffix in ("", "_locked"):
+        name = f"cosmetics_preview_footsteps_silver{suffix}"
+        required.extend((data / PANEL / f"{name}.sprite", data / LEGACY / "pd2r" / f"{name}.dc6"))
+    for path in required:
+        if not path.is_file() or not path.stat().st_size:
+            raise FileNotFoundError(f"Missing or empty Genesis cosmetic asset: {path}")
 
 
 def legacy(data: Path, art: dict, slot: bytes, pals: list[bytes]) -> int:
