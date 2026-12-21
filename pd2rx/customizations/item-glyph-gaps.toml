@@ -1634,3 +1634,11 @@ key = { id = 27583 }
 cells = { enUS = " Northern Worldstone Shard", zhTW = " 北方的世界之石碎片", deDE = " Nördlicher Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo septentrional", frFR = " Fragment septentrional de la pierre-monde", itIT = " Frammento della Pietra del Mondo Settentrionale", koKR = " 북부 세계석 조각", plPL = " Północny Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica del Norte", jaJP = " 北のワールドストーン・シャード", ptBR = " Estilhaço do Norte da Pedra do Mundo", ruRU = " Северный осколок камня мироздания", zhCN = " 北方世界之石碎片" }
 why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
 verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-anya-orb-test"
+kind = "file"
+file = "tools/tests/test_anya_orb_names.py"
+contains = ['BRODIABLO/Diablo#1381']
+why = "The Anya orb names keep the native gold marker and now carry the orb pictogram after it; the test allows that prefix."
+verify = "python -m unittest tools.tests.test_anya_orb_names passes."
