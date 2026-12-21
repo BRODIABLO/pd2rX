@@ -1,1 +1,0 @@
-- Alkor takes the Jade Figurine directly; Meshif is no longer needed for the Golden Bird.

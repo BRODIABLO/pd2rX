@@ -40,6 +40,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- The Character screen stat buttons now hide when you have no stat points to spend.
+- Alkor takes the Jade Figurine directly; Meshif is no longer needed for the Golden Bird.
 - Cube the Beacon of Hope with Amazon Tokens to unlock the Amazon Soul and upgrade her through Tier 10. The Beacon now works like a charm: keep it in your inventory's lower four rows to summon her.
 - The Shared stash now goes up to 993 pages, the most D2RLoader allows.
 - The Compendium stash with Holy Grail tracking and Engraved Bronze frames is now the default UI.
@@ -111,6 +113,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Graphics
 
+- The UI takes the Dark Cathedral art: iron frames, crimson-lit buttons and a Cathedral Devil.
 - The Moonlit Cathedral character screen uses 2.2 GB less memory; its fire and sky keep full detail.
 - Amazon uses the original javelin, spear and bow stances and bow shot again; her custom run stays.
 - Idle look-arounds removed: Amazon in the field and town, four classes on character select.
@@ -137,3 +140,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Install
 
 - Install and update pd2rX with the pd2rX launcher; there is no archive to download.
+
+#### Compendium
+
+- Compendium cards for the 52 uniques with new HD icons now show those icons.

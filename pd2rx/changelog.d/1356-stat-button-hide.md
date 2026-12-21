@@ -1,1 +1,0 @@
-- The Character screen stat buttons now hide when you have no stat points to spend.
