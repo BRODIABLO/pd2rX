@@ -280,14 +280,36 @@ void WakePortals() {
 	check("no proof leaves both portals stock", shown(0, false));
 	check("an unrelated look grants no Wake", offer(1, R"("angelic_footprints")") && shown(1, false));
 	check("verified Wake reaches both portals", offer(2, wake) && shown(2, true));
+	using pd2::persistence::BackChoice;
+	check("Wake grants no Wings", !host.Wings(a, 101, BackChoice::Wings, start + 2));
 	check("same unit or same admission alone is insufficient",
 	      host.Portal(b, 101, request, start + 2) == PortalChoice::Blue &&
 	      host.Portal(a, 102, request, start + 2) == PortalChoice::Blue);
 	check("a replacement can withdraw Wake", offer(3, "") && shown(3, false));
 	check("renewal restores the same request until expiry", offer(4, wake) && shown(603, true) && shown(604, false));
-	check("a fresh proof restores an expired look", offer(605, wake) && shown(605, true));
+	// #3540: Wings follows the same verified slot; Wake and the other slot stay as they are.
+	check("a fresh proof restores an expired look", offer(605, R"("archangels_wake","angelic_wings")") && shown(605, true));
+	check("Wings require the current guest slot and unit together",
+	      host.Wings(a, 101, BackChoice::Wings, start + 605) && !host.Wings(b, 101, BackChoice::Wings, start + 605) &&
+	      !host.Wings(a, 102, BackChoice::Wings, start + 605));
+	check("removing Wings hides them", !host.Wings(a, 101, BackChoice::None, start + 605) && !host.Wings(a, 101, -1, start + 605));
+	check("Wings expire with the proof", host.Wings(a, 101, BackChoice::Wings, start + 1204) &&
+	      !host.Wings(a, 101, BackChoice::Wings, start + 1205));
+	// The game can reuse a unit id before the previous admission is retired.
+	service.looks = wake;
+	const auto other = service.Sign(game, service.Mint("join"), "Beta", start + 606);
+	check("a reused unit now belongs to a different guest",
+	      host.Offer(12, other, 607000) && host.Resolve(12, b, 101, "Beta", start + 606, service.trust) == Result::Accepted &&
+	      host.Portal(b, 101, request, start + 606) == request);
+	check("a reused unit cannot retain the previous guest's Wings",
+	      !host.Wings(a, 101, BackChoice::Wings, start + 606) && !host.Wings(b, 101, BackChoice::Wings, start + 606));
+	host.Leave(b);
+	check("a fresh binding restores both looks before retirement",
+	      offer(607, R"("archangels_wake","angelic_wings")") && shown(607, true) &&
+	      host.Wings(a, 101, BackChoice::Wings, start + 607));
 	host.Leave(a);
-	check("retirement withdraws Wake", shown(606, false));
+	check("retirement withdraws Wake", shown(608, false));
+	check("retirement withdraws Wings", !host.Wings(a, 101, BackChoice::Wings, start + 608));
 	for (int c : {PortalChoice::Follow, PortalChoice::Blue, PortalChoice::Invader, PortalChoice::Chronicle})
 		check("other validated choices pass through", host.Portal(a, 101, c, start + 606) == c);
 }
