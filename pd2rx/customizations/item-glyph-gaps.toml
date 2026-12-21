@@ -1,0 +1,1644 @@
+# Item glyph gaps: six new Caleb-style pictograms (U+E932 map, E933 rune, E934 uber material, E935 orb,
+# E936 grimoire, E937 shard) and the item names that lacked a glyph. Approved by Vincent 2026-12-21.
+
+[[change]]
+id = "glyph-gaps-font-blizzardglobal-v5-81"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobal-v5_81.ttf"
+contains = ['uniE932', 'uniE937']
+why = "Adds the six approved pictograms U+E932 to U+E937 (map, rune, uber material, orb, grimoire, shard), drawn in the Caleb ring style."
+verify = "Maps, runes, uber materials, orbs, grimoires and shards show their new icon in names; no box shows."
+
+[[change]]
+id = "glyph-gaps-font-blizzardglobaltcunicode"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobaltcunicode.ttf"
+contains = ['uniE932', 'uniE937']
+why = "Adds the six approved pictograms U+E932 to U+E937 (map, rune, uber material, orb, grimoire, shard), drawn in the Caleb ring style."
+verify = "Maps, runes, uber materials, orbs, grimoires and shards show their new icon in names; no box shows."
+
+[[change]]
+id = "glyph-gaps-font-exocetblizzardot-medium"
+kind = "file"
+file = "files/data/hd/ui/fonts/exocetblizzardot-medium.otf"
+contains = ['uniE932', 'uniE937']
+why = "Adds the six approved pictograms U+E932 to U+E937 (map, rune, uber material, orb, grimoire, shard), drawn in the Caleb ring style."
+verify = "Maps, runes, uber materials, orbs, grimoires and shards show their new icon in names; no box shows."
+
+[[change]]
+id = "glyph-gaps-font-kodia"
+kind = "file"
+file = "files/data/hd/ui/fonts/kodia.ttf"
+contains = ['uniE932', 'uniE937']
+why = "Adds the six approved pictograms U+E932 to U+E937 (map, rune, uber material, orb, grimoire, shard), drawn in the Caleb ring style."
+verify = "Maps, runes, uber materials, orbs, grimoires and shards show their new icon in names; no box shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa1"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27587 }
+cells = { enUS = " Old Book", zhTW = " 舊書", deDE = " [ns]Altes Buch", esES = " [ms]Libro viejo", frFR = " Livre ancien", itIT = " Vecchio Libro", koKR = " 오래된 책", plPL = " Stara księga", esMX = " Libro viejo", jaJP = " 古い本", ptBR = " Livro Antigo", ruRU = "[fs] старая книга", zhCN = " 古书" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa2"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27588 }
+cells = { enUS = " Tome", zhTW = " 秘典", deDE = " [ms]Foliant", esES = " [ms]Volumen", frFR = " Tome", itIT = " Tomo", koKR = " 고서", plPL = " Tom", esMX = " Tomo", jaJP = " 書物", ptBR = " Tomo", ruRU = " [ms]фолиант", zhCN = " 典籍" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa3"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27589 }
+cells = { enUS = " Codex", zhTW = " 寶典", deDE = " [ms]Kodex", esES = " [ms]Códice", frFR = " Codex", itIT = " Codex", koKR = " 고문서", plPL = " Kodeks", esMX = " Códice", jaJP = " 古写本", ptBR = " Códice", ruRU = " [ms]кодекс", zhCN = " 法典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa4"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27590 }
+cells = { enUS = " Compendium", zhTW = " 綱要", deDE = " [ns]Kompendium", esES = " [ms]Compendio", frFR = " Compendium", itIT = " Compendio", koKR = " 전서", plPL = " Kompendium", esMX = " Compendio", jaJP = " 抄録", ptBR = " Compêndio", ruRU = " [ms]компендиум", zhCN = " 纲要" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa5"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27591 }
+cells = { enUS = " Grimoire", zhTW = " 魔典", deDE = " [ns]Grimoire", esES = " [ms]Grimorio", frFR = " Grimoire", itIT = " Grimorio", koKR = " 마법서", plPL = " Grymuar", esMX = " Grimorio", jaJP = " グリモア", ptBR = " Grimório", ruRU = " [ms]гримуар", zhCN = " 魔典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa6"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27592 }
+cells = { enUS = " Burnt Text", zhTW = " 焦灼書冊", deDE = " [ms]Verbrannter Text", esES = " [ms]Texto quemado", frFR = " Texte brûlé", itIT = " Testo Bruciato", koKR = " 불탄 문헌", plPL = " Spalony tekst", esMX = " Texto quemado", jaJP = " 焼けた書", ptBR = " Texto Queimado", ruRU = " [ms]обгорелый текст", zhCN = " 焦黑文本" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa7"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27593 }
+cells = { enUS = " Dark Tome", zhTW = " 黑暗秘典", deDE = " [ms]Dunkler Foliant", esES = " [ms]Volumen oscuro", frFR = " Tome noir", itIT = " Tomo Oscuro", koKR = " 어두운 고서", plPL = " Mroczny tom", esMX = " Tomo oscuro", jaJP = " 闇の書物", ptBR = " Tomo Antigo", ruRU = " [ms]темный фолиант", zhCN = " 黑暗典籍" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa8"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27594 }
+cells = { enUS = " Dark Codex", zhTW = " 黑暗寶典", deDE = " [ms]Dunkler Kodex", esES = " [ms]Códice oscuro", frFR = " Codex noir", itIT = " Codex Oscuro", koKR = " 어두운 고문서", plPL = " Mroczny kodeks", esMX = " Códice oscuro", jaJP = " 闇の古写本", ptBR = " Códice Sombrio", ruRU = " [ms]темный кодекс", zhCN = " 黑暗法典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wa9"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27595 }
+cells = { enUS = " Possessed Compendium", zhTW = " 著魔綱要", deDE = " [ns]Besessenes Kompendium", esES = " [ms]Compendio poseído", frFR = " Compendium possédé", itIT = " Compendio Posseduto", koKR = " 빙의된 전서", plPL = " Opętane kompendium", esMX = " Compendio poseído", jaJP = " 依代の抄録", ptBR = " Compêndio Possuído", ruRU = " [ms]одержимый компендиум", zhCN = " 魔附纲要" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-waa"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27596 }
+cells = { enUS = " Possessed Grimoire", zhTW = " 著魔魔典", deDE = " [ns]Besessenes Grimoire", esES = " [ms]Grimorio poseído", frFR = " Grimoire possédé", itIT = " Grimorio Posseduto", koKR = " 빙의된 마법서", plPL = " Opętany grymuar", esMX = " Grimorio poseído", jaJP = " 依代のグリモア", ptBR = " Grimório Possuído", ruRU = " [ms]одержимый гримуар", zhCN = " 魔附魔典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wab"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27597 }
+cells = { enUS = " Forgotten Volume", zhTW = " 被遺忘的書冊", deDE = " [ms]Vergessener Band", esES = " [ms]Volumen olvidado", frFR = " Ouvrage oublié", itIT = " Volume Dimenticato", koKR = " 잊힌 책자", plPL = " Zapomniany tom", esMX = " Volumen olvidado", jaJP = " 忘れ去られし巻", ptBR = " Volume Esquecido", ruRU = " [ms]забытый том", zhCN = " 遗世卷册" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wac"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27598 }
+cells = { enUS = " Occult Tome", zhTW = " 神秘秘典", deDE = " [ms]Okkulter Foliant", esES = " [ms]Tomo esotérico", frFR = " Tome occulte", itIT = " Tomo Occulto", koKR = " 비술 고서", plPL = " Księga okultystyczna", esMX = " Tomo oculto", jaJP = " 神秘の書物", ptBR = " Tomo Oculto", ruRU = " [ms]оккультный фолиант", zhCN = " 神秘典籍" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wad"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27599 }
+cells = { enUS = " Occult Codex", zhTW = " 神秘寶典", deDE = " [ms]Okkulter Kodex", esES = " [ms]Códice esotérico", frFR = " Codex occulte", itIT = " Codex Occulto", koKR = " 비술 고문서", plPL = " Kodeks okultystyczny", esMX = " Códice oculto", jaJP = " 神秘の古写本", ptBR = " Códice Oculto", ruRU = " [ms]оккультный кодекс", zhCN = " 神秘法典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wae"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27600 }
+cells = { enUS = " Blasphemous Compendium", zhTW = " 褻瀆綱要", deDE = " [ns]Blasphemisches Kompendium", esES = " [ms]Compendio blasfemo", frFR = " Compendium blasphématoire", itIT = " Compendio Blasfemo", koKR = " 신성모독 전서", plPL = " Bluźniercze kompendium", esMX = " Compendio blasfemo", jaJP = " 邪教の抄録", ptBR = " Compêndio Blasfemo", ruRU = " [ms]кощунственный компендиум", zhCN = " 亵渎纲要" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-waf"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 27601 }
+cells = { enUS = " Blasphemous Grimoire", zhTW = " 褻瀆魔典", deDE = " [ns]Blasphemisches Grimoire", esES = " [ms]Grimorio blasfemo", frFR = " Grimoire blasphématoire", itIT = " Grimorio Blasfemo", koKR = " 신성모독 마법서", plPL = " Bluźnierczy grymuar", esMX = " Grimorio blasfemo", jaJP = " 邪教のグリモア", ptBR = " Grimório Blasfemo", ruRU = " [ms]кощунственный гримуар", zhCN = " 亵渎魔典" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-cm2f"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50956 }
+cells = { enUS = "ÿc8 Hellfire Ashes", zhTW = "ÿc8 Hellfire Ashes", deDE = "ÿc8 Hellfire Ashes", esES = "ÿc8 Hellfire Ashes", frFR = "ÿc8 Hellfire Ashes", itIT = "ÿc8 Hellfire Ashes", koKR = "ÿc8 Hellfire Ashes", plPL = "ÿc8 Hellfire Ashes", esMX = "ÿc8 Hellfire Ashes", jaJP = "ÿc8 Hellfire Ashes", ptBR = "ÿc8 Hellfire Ashes", ruRU = "ÿc8 Hellfire Ashes", zhCN = "ÿc8 Hellfire Ashes" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-cpl"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50961 }
+cells = { enUS = "ÿc3 ÿc03", zhTW = "ÿc3 ÿc03", deDE = "ÿc3 ÿc03", esES = "ÿc3 ÿc03", frFR = "ÿc3 ÿc03", itIT = "ÿc3 ÿc03", koKR = "ÿc3 ÿc03", plPL = "ÿc3 ÿc03", esMX = "ÿc3 ÿc03", jaJP = "ÿc3 ÿc03", ptBR = "ÿc3 ÿc03", ruRU = "ÿc3 ÿc03", zhCN = "ÿc3 ÿc03" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-cpm"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50962 }
+cells = { enUS = "ÿc3 ÿc02", zhTW = "ÿc3 ÿc02", deDE = "ÿc3 ÿc02", esES = "ÿc3 ÿc02", frFR = "ÿc3 ÿc02", itIT = "ÿc3 ÿc02", koKR = "ÿc3 ÿc02", plPL = "ÿc3 ÿc02", esMX = "ÿc3 ÿc02", jaJP = "ÿc3 ÿc02", ptBR = "ÿc3 ÿc02", ruRU = "ÿc3 ÿc02", zhCN = "ÿc3 ÿc02" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-cps"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50963 }
+cells = { enUS = "ÿc3 ÿc01", zhTW = "ÿc3 ÿc01", deDE = "ÿc3 ÿc01", esES = "ÿc3 ÿc01", frFR = "ÿc3 ÿc01", itIT = "ÿc3 ÿc01", koKR = "ÿc3 ÿc01", plPL = "ÿc3 ÿc01", esMX = "ÿc3 ÿc01", jaJP = "ÿc3 ÿc01", ptBR = "ÿc3 ÿc01", ruRU = "ÿc3 ÿc01", zhCN = "ÿc3 ÿc01" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfb"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50966 }
+cells = { enUS = "ÿc4 Blood Craft Infusion", zhTW = "ÿc4 Blood Craft Infusion", deDE = "ÿc4 Blood Craft Infusion", esES = "ÿc4 Blood Craft Infusion", frFR = "ÿc4 Blood Craft Infusion", itIT = "ÿc4 Blood Craft Infusion", koKR = "ÿc4 Blood Craft Infusion", plPL = "ÿc4 Blood Craft Infusion", esMX = "ÿc4 Blood Craft Infusion", jaJP = "ÿc4 Blood Craft Infusion", ptBR = "ÿc4 Blood Craft Infusion", ruRU = "ÿc4 Blood Craft Infusion", zhCN = "ÿc4 Blood Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfc"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50968 }
+cells = { enUS = "ÿc4 Caster Craft Infusion", zhTW = "ÿc4 Caster Craft Infusion", deDE = "ÿc4 Caster Craft Infusion", esES = "ÿc4 Caster Craft Infusion", frFR = "ÿc4 Caster Craft Infusion", itIT = "ÿc4 Caster Craft Infusion", koKR = "ÿc4 Caster Craft Infusion", plPL = "ÿc4 Caster Craft Infusion", esMX = "ÿc4 Caster Craft Infusion", jaJP = "ÿc4 Caster Craft Infusion", ptBR = "ÿc4 Caster Craft Infusion", ruRU = "ÿc4 Caster Craft Infusion", zhCN = "ÿc4 Caster Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfh"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50970 }
+cells = { enUS = "ÿc4 Hitpower Craft Infusion", zhTW = "ÿc4 Hitpower Craft Infusion", deDE = "ÿc4 Hitpower Craft Infusion", esES = "ÿc4 Hitpower Craft Infusion", frFR = "ÿc4 Hitpower Craft Infusion", itIT = "ÿc4 Hitpower Craft Infusion", koKR = "ÿc4 Hitpower Craft Infusion", plPL = "ÿc4 Hitpower Craft Infusion", esMX = "ÿc4 Hitpower Craft Infusion", jaJP = "ÿc4 Hitpower Craft Infusion", ptBR = "ÿc4 Hitpower Craft Infusion", ruRU = "ÿc4 Hitpower Craft Infusion", zhCN = "ÿc4 Hitpower Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfp"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50972 }
+cells = { enUS = "ÿc4 Brilliant Craft Infusion", zhTW = "ÿc4 Brilliant Craft Infusion", deDE = "ÿc4 Brilliant Craft Infusion", esES = "ÿc4 Brilliant Craft Infusion", frFR = "ÿc4 Brilliant Craft Infusion", itIT = "ÿc4 Brilliant Craft Infusion", koKR = "ÿc4 Brilliant Craft Infusion", plPL = "ÿc4 Brilliant Craft Infusion", esMX = "ÿc4 Brilliant Craft Infusion", jaJP = "ÿc4 Brilliant Craft Infusion", ptBR = "ÿc4 Brilliant Craft Infusion", ruRU = "ÿc4 Brilliant Craft Infusion", zhCN = "ÿc4 Brilliant Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfs"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50974 }
+cells = { enUS = "ÿc4 Safety Craft Infusion", zhTW = "ÿc4 Safety Craft Infusion", deDE = "ÿc4 Safety Craft Infusion", esES = "ÿc4 Safety Craft Infusion", frFR = "ÿc4 Safety Craft Infusion", itIT = "ÿc4 Safety Craft Infusion", koKR = "ÿc4 Safety Craft Infusion", plPL = "ÿc4 Safety Craft Infusion", esMX = "ÿc4 Safety Craft Infusion", jaJP = "ÿc4 Safety Craft Infusion", ptBR = "ÿc4 Safety Craft Infusion", ruRU = "ÿc4 Safety Craft Infusion", zhCN = "ÿc4 Safety Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfu"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50976 }
+cells = { enUS = "ÿc4 Bountiful Craft Infusion", zhTW = "ÿc4 Bountiful Craft Infusion", deDE = "ÿc4 Bountiful Craft Infusion", esES = "ÿc4 Bountiful Craft Infusion", frFR = "ÿc4 Bountiful Craft Infusion", itIT = "ÿc4 Bountiful Craft Infusion", koKR = "ÿc4 Bountiful Craft Infusion", plPL = "ÿc4 Bountiful Craft Infusion", esMX = "ÿc4 Bountiful Craft Infusion", jaJP = "ÿc4 Bountiful Craft Infusion", ptBR = "ÿc4 Bountiful Craft Infusion", ruRU = "ÿc4 Bountiful Craft Infusion", zhCN = "ÿc4 Bountiful Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-crfv"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50978 }
+cells = { enUS = "ÿc4 Vampiric Craft Infusion", zhTW = "ÿc4 Vampiric Craft Infusion", deDE = "ÿc4 Vampiric Craft Infusion", esES = "ÿc4 Vampiric Craft Infusion", frFR = "ÿc4 Vampiric Craft Infusion", itIT = "ÿc4 Vampiric Craft Infusion", koKR = "ÿc4 Vampiric Craft Infusion", plPL = "ÿc4 Vampiric Craft Infusion", esMX = "ÿc4 Vampiric Craft Infusion", jaJP = "ÿc4 Vampiric Craft Infusion", ptBR = "ÿc4 Vampiric Craft Infusion", ruRU = "ÿc4 Vampiric Craft Infusion", zhCN = "ÿc4 Vampiric Craft Infusion" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-cwss"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50980 }
+cells = { enUS = "ÿc; Tainted Worldstone Shard", zhTW = "ÿc; Tainted Worldstone Shard", deDE = "ÿc; Tainted Worldstone Shard", esES = "ÿc; Tainted Worldstone Shard", frFR = "ÿc; Tainted Worldstone Shard", itIT = "ÿc; Tainted Worldstone Shard", koKR = "ÿc; Tainted Worldstone Shard", plPL = "ÿc; Tainted Worldstone Shard", esMX = "ÿc; Tainted Worldstone Shard", jaJP = "ÿc; Tainted Worldstone Shard", ptBR = "ÿc; Tainted Worldstone Shard", ruRU = "ÿc; Tainted Worldstone Shard", zhCN = "ÿc; Tainted Worldstone Shard" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-dcbl"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50982 }
+cells = { enUS = "ÿc8 Pure Demonic Essence", zhTW = "ÿc8 Pure Demonic Essence", deDE = "ÿc8 Pure Demonic Essence", esES = "ÿc8 Pure Demonic Essence", frFR = "ÿc8 Pure Demonic Essence", itIT = "ÿc8 Pure Demonic Essence", koKR = "ÿc8 Pure Demonic Essence", plPL = "ÿc8 Pure Demonic Essence", esMX = "ÿc8 Pure Demonic Essence", jaJP = "ÿc8 Pure Demonic Essence", ptBR = "ÿc8 Pure Demonic Essence", ruRU = "ÿc8 Pure Demonic Essence", zhCN = "ÿc8 Pure Demonic Essence" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-dcho"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50983 }
+cells = { enUS = "ÿc8 Black Soulstone", zhTW = "ÿc8 Black Soulstone", deDE = "ÿc8 Black Soulstone", esES = "ÿc8 Black Soulstone", frFR = "ÿc8 Black Soulstone", itIT = "ÿc8 Black Soulstone", koKR = "ÿc8 Black Soulstone", plPL = "ÿc8 Black Soulstone", esMX = "ÿc8 Black Soulstone", jaJP = "ÿc8 Black Soulstone", ptBR = "ÿc8 Black Soulstone", ruRU = "ÿc8 Black Soulstone", zhCN = "ÿc8 Black Soulstone" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-dcma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50984 }
+cells = { enUS = "ÿc8 Vision of Terror", zhTW = "ÿc8 Vision of Terror", deDE = "ÿc8 Vision of Terror", esES = "ÿc8 Vision of Terror", frFR = "ÿc8 Vision of Terror", itIT = "ÿc8 Vision of Terror", koKR = "ÿc8 Vision of Terror", plPL = "ÿc8 Vision of Terror", esMX = "ÿc8 Vision of Terror", jaJP = "ÿc8 Vision of Terror", ptBR = "ÿc8 Vision of Terror", ruRU = "ÿc8 Vision of Terror", zhCN = "ÿc8 Vision of Terror" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-dcso"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50985 }
+cells = { enUS = "ÿc8 Prime Evil Soul", zhTW = "ÿc8 Prime Evil Soul", deDE = "ÿc8 Prime Evil Soul", esES = "ÿc8 Prime Evil Soul", frFR = "ÿc8 Prime Evil Soul", itIT = "ÿc8 Prime Evil Soul", koKR = "ÿc8 Prime Evil Soul", plPL = "ÿc8 Prime Evil Soul", esMX = "ÿc8 Prime Evil Soul", jaJP = "ÿc8 Prime Evil Soul", ptBR = "ÿc8 Prime Evil Soul", ruRU = "ÿc8 Prime Evil Soul", zhCN = "ÿc8 Prime Evil Soul" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-fort"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50989 }
+cells = { enUS = "4 Orb of Fortification", zhTW = "4 Orb of Fortification", deDE = "4 Orb of Fortification", esES = "4 Orb of Fortification", frFR = "4 Orb of Fortification", itIT = "4 Orb of Fortification", koKR = "4 Orb of Fortification", plPL = "4 Orb of Fortification", esMX = "4 Orb of Fortification", jaJP = "4 Orb of Fortification", ptBR = "4 Orb of Fortification", ruRU = "4 Orb of Fortification", zhCN = "4 Orb of Fortification" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-imma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51003 }
+cells = { enUS = "4 Arcane Orb", zhTW = "4 Arcane Orb", deDE = "4 Arcane Orb", esES = "4 Arcane Orb", frFR = "4 Arcane Orb", itIT = "4 Arcane Orb", koKR = "4 Arcane Orb", plPL = "4 Arcane Orb", esMX = "4 Arcane Orb", jaJP = "4 Arcane Orb", ptBR = "4 Arcane Orb", ruRU = "4 Arcane Orb", zhCN = "4 Arcane Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-imra"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51006 }
+cells = { enUS = "4 Zakarum Orb", zhTW = "4 Zakarum Orb", deDE = "4 Zakarum Orb", esES = "4 Zakarum Orb", frFR = "4 Zakarum Orb", itIT = "4 Zakarum Orb", koKR = "4 Zakarum Orb", plPL = "4 Zakarum Orb", esMX = "4 Zakarum Orb", jaJP = "4 Zakarum Orb", ptBR = "4 Zakarum Orb", ruRU = "4 Zakarum Orb", zhCN = "4 Zakarum Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-imrn"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51008 }
+cells = { enUS = "ÿc4 Demonic Cube", zhTW = "ÿc4 Demonic Cube", deDE = "ÿc4 Demonic Cube", esES = "ÿc4 Demonic Cube", frFR = "ÿc4 Demonic Cube", itIT = "ÿc4 Demonic Cube", koKR = "ÿc4 Demonic Cube", plPL = "ÿc4 Demonic Cube", esMX = "ÿc4 Demonic Cube", jaJP = "ÿc4 Demonic Cube", ptBR = "ÿc4 Demonic Cube", ruRU = "ÿc4 Demonic Cube", zhCN = "ÿc4 Demonic Cube" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-irma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51015 }
+cells = { enUS = "ÿc4 Infused Arcane Orb", zhTW = "ÿc4 Infused Arcane Orb", deDE = "ÿc4 Infused Arcane Orb", esES = "ÿc4 Infused Arcane Orb", frFR = "ÿc4 Infused Arcane Orb", itIT = "ÿc4 Infused Arcane Orb", koKR = "ÿc4 Infused Arcane Orb", plPL = "ÿc4 Infused Arcane Orb", esMX = "ÿc4 Infused Arcane Orb", jaJP = "ÿc4 Infused Arcane Orb", ptBR = "ÿc4 Infused Arcane Orb", ruRU = "ÿc4 Infused Arcane Orb", zhCN = "ÿc4 Infused Arcane Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-irra"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51017 }
+cells = { enUS = "ÿc4 Infused Zakarum Orb", zhTW = "ÿc4 Infused Zakarum Orb", deDE = "ÿc4 Infused Zakarum Orb", esES = "ÿc4 Infused Zakarum Orb", frFR = "ÿc4 Infused Zakarum Orb", itIT = "ÿc4 Infused Zakarum Orb", koKR = "ÿc4 Infused Zakarum Orb", plPL = "ÿc4 Infused Zakarum Orb", esMX = "ÿc4 Infused Zakarum Orb", jaJP = "ÿc4 Infused Zakarum Orb", ptBR = "ÿc4 Infused Zakarum Orb", ruRU = "ÿc4 Infused Zakarum Orb", zhCN = "ÿc4 Infused Zakarum Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-irrn"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51019 }
+cells = { enUS = "ÿc4 Infused Demonic Cube", zhTW = "ÿc4 Infused Demonic Cube", deDE = "ÿc4 Infused Demonic Cube", esES = "ÿc4 Infused Demonic Cube", frFR = "ÿc4 Infused Demonic Cube", itIT = "ÿc4 Infused Demonic Cube", koKR = "ÿc4 Infused Demonic Cube", plPL = "ÿc4 Infused Demonic Cube", esMX = "ÿc4 Infused Demonic Cube", jaJP = "ÿc4 Infused Demonic Cube", ptBR = "ÿc4 Infused Demonic Cube", ruRU = "ÿc4 Infused Demonic Cube", zhCN = "ÿc4 Infused Demonic Cube" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ivea"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51021 }
+cells = { enUS = "ÿc4 Corrupted Assassin's Ear", zhTW = "ÿc4 Corrupted Assassin's Ear", deDE = "ÿc4 Corrupted Assassin's Ear", esES = "ÿc4 Corrupted Assassin's Ear", frFR = "ÿc4 Corrupted Assassin's Ear", itIT = "ÿc4 Corrupted Assassin's Ear", koKR = "ÿc4 Corrupted Assassin's Ear", plPL = "ÿc4 Corrupted Assassin's Ear", esMX = "ÿc4 Corrupted Assassin's Ear", jaJP = "ÿc4 Corrupted Assassin's Ear", ptBR = "ÿc4 Corrupted Assassin's Ear", ruRU = "ÿc4 Corrupted Assassin's Ear", zhCN = "ÿc4 Corrupted Assassin's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-iveb"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51023 }
+cells = { enUS = "ÿc4 Corrupted Barbarian's Ear", zhTW = "ÿc4 Corrupted Barbarian's Ear", deDE = "ÿc4 Corrupted Barbarian's Ear", esES = "ÿc4 Corrupted Barbarian's Ear", frFR = "ÿc4 Corrupted Barbarian's Ear", itIT = "ÿc4 Corrupted Barbarian's Ear", koKR = "ÿc4 Corrupted Barbarian's Ear", plPL = "ÿc4 Corrupted Barbarian's Ear", esMX = "ÿc4 Corrupted Barbarian's Ear", jaJP = "ÿc4 Corrupted Barbarian's Ear", ptBR = "ÿc4 Corrupted Barbarian's Ear", ruRU = "ÿc4 Corrupted Barbarian's Ear", zhCN = "ÿc4 Corrupted Barbarian's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ived"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51025 }
+cells = { enUS = "ÿc4 Corrupted Druid's Ear", zhTW = "ÿc4 Corrupted Druid's Ear", deDE = "ÿc4 Corrupted Druid's Ear", esES = "ÿc4 Corrupted Druid's Ear", frFR = "ÿc4 Corrupted Druid's Ear", itIT = "ÿc4 Corrupted Druid's Ear", koKR = "ÿc4 Corrupted Druid's Ear", plPL = "ÿc4 Corrupted Druid's Ear", esMX = "ÿc4 Corrupted Druid's Ear", jaJP = "ÿc4 Corrupted Druid's Ear", ptBR = "ÿc4 Corrupted Druid's Ear", ruRU = "ÿc4 Corrupted Druid's Ear", zhCN = "ÿc4 Corrupted Druid's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-iven"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51027 }
+cells = { enUS = "ÿc4 Corrupted Necromancer's Ear", zhTW = "ÿc4 Corrupted Necromancer's Ear", deDE = "ÿc4 Corrupted Necromancer's Ear", esES = "ÿc4 Corrupted Necromancer's Ear", frFR = "ÿc4 Corrupted Necromancer's Ear", itIT = "ÿc4 Corrupted Necromancer's Ear", koKR = "ÿc4 Corrupted Necromancer's Ear", plPL = "ÿc4 Corrupted Necromancer's Ear", esMX = "ÿc4 Corrupted Necromancer's Ear", jaJP = "ÿc4 Corrupted Necromancer's Ear", ptBR = "ÿc4 Corrupted Necromancer's Ear", ruRU = "ÿc4 Corrupted Necromancer's Ear", zhCN = "ÿc4 Corrupted Necromancer's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ivep"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51029 }
+cells = { enUS = "ÿc4 Corrupted Paladin's Ear", zhTW = "ÿc4 Corrupted Paladin's Ear", deDE = "ÿc4 Corrupted Paladin's Ear", esES = "ÿc4 Corrupted Paladin's Ear", frFR = "ÿc4 Corrupted Paladin's Ear", itIT = "ÿc4 Corrupted Paladin's Ear", koKR = "ÿc4 Corrupted Paladin's Ear", plPL = "ÿc4 Corrupted Paladin's Ear", esMX = "ÿc4 Corrupted Paladin's Ear", jaJP = "ÿc4 Corrupted Paladin's Ear", ptBR = "ÿc4 Corrupted Paladin's Ear", ruRU = "ÿc4 Corrupted Paladin's Ear", zhCN = "ÿc4 Corrupted Paladin's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ives"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51031 }
+cells = { enUS = "ÿc4 Corrupted Sorceress's Ear", zhTW = "ÿc4 Corrupted Sorceress's Ear", deDE = "ÿc4 Corrupted Sorceress's Ear", esES = "ÿc4 Corrupted Sorceress's Ear", frFR = "ÿc4 Corrupted Sorceress's Ear", itIT = "ÿc4 Corrupted Sorceress's Ear", koKR = "ÿc4 Corrupted Sorceress's Ear", plPL = "ÿc4 Corrupted Sorceress's Ear", esMX = "ÿc4 Corrupted Sorceress's Ear", jaJP = "ÿc4 Corrupted Sorceress's Ear", ptBR = "ÿc4 Corrupted Sorceress's Ear", ruRU = "ÿc4 Corrupted Sorceress's Ear", zhCN = "ÿc4 Corrupted Sorceress's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ivez"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51033 }
+cells = { enUS = "ÿc4 Corrupted Amazon's Ear", zhTW = "ÿc4 Corrupted Amazon's Ear", deDE = "ÿc4 Corrupted Amazon's Ear", esES = "ÿc4 Corrupted Amazon's Ear", frFR = "ÿc4 Corrupted Amazon's Ear", itIT = "ÿc4 Corrupted Amazon's Ear", koKR = "ÿc4 Corrupted Amazon's Ear", plPL = "ÿc4 Corrupted Amazon's Ear", esMX = "ÿc4 Corrupted Amazon's Ear", jaJP = "ÿc4 Corrupted Amazon's Ear", ptBR = "ÿc4 Corrupted Amazon's Ear", ruRU = "ÿc4 Corrupted Amazon's Ear", zhCN = "ÿc4 Corrupted Amazon's Ear" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-iwss"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51035 }
+cells = { enUS = "ÿc; Catalyst Shard", zhTW = "ÿc; Catalyst Shard", deDE = "ÿc; Catalyst Shard", esES = "ÿc; Catalyst Shard", frFR = "ÿc; Catalyst Shard", itIT = "ÿc; Catalyst Shard", koKR = "ÿc; Catalyst Shard", plPL = "ÿc; Catalyst Shard", esMX = "ÿc; Catalyst Shard", jaJP = "ÿc; Catalyst Shard", ptBR = "ÿc; Catalyst Shard", ruRU = "ÿc; Catalyst Shard", zhCN = "ÿc; Catalyst Shard" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-jewf"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51037 }
+cells = { enUS = " Jewel Fragments", zhTW = " Jewel Fragments", deDE = " Jewel Fragments", esES = " Jewel Fragments", frFR = " Jewel Fragments", itIT = " Jewel Fragments", koKR = " Jewel Fragments", plPL = " Jewel Fragments", esMX = " Jewel Fragments", jaJP = " Jewel Fragments", ptBR = " Jewel Fragments", ruRU = " Jewel Fragments", zhCN = " Jewel Fragments" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lbox"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51040 }
+cells = { enUS = "ÿc4 Larzuk's Puzzlebox", zhTW = "ÿc4 Larzuk's Puzzlebox", deDE = "ÿc4 Larzuk's Puzzlebox", esES = "ÿc4 Larzuk's Puzzlebox", frFR = "ÿc4 Larzuk's Puzzlebox", itIT = "ÿc4 Larzuk's Puzzlebox", koKR = "ÿc4 Larzuk's Puzzlebox", plPL = "ÿc4 Larzuk's Puzzlebox", esMX = "ÿc4 Larzuk's Puzzlebox", jaJP = "ÿc4 Larzuk's Puzzlebox", ptBR = "ÿc4 Larzuk's Puzzlebox", ruRU = "ÿc4 Larzuk's Puzzlebox", zhCN = "ÿc4 Larzuk's Puzzlebox" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-llmr"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51043 }
+cells = { enUS = "ÿc; Lilith's Mirror", zhTW = "ÿc; Lilith's Mirror", deDE = "ÿc; Lilith's Mirror", esES = "ÿc; Lilith's Mirror", frFR = "ÿc; Lilith's Mirror", itIT = "ÿc; Lilith's Mirror", koKR = "ÿc; Lilith's Mirror", plPL = "ÿc; Lilith's Mirror", esMX = "ÿc; Lilith's Mirror", jaJP = "ÿc; Lilith's Mirror", ptBR = "ÿc; Lilith's Mirror", ruRU = "ÿc; Lilith's Mirror", zhCN = "ÿc; Lilith's Mirror" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lmal"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51045 }
+cells = { enUS = " Larzuk's Malus", zhTW = " Larzuk's Malus", deDE = " Larzuk's Malus", esES = " Larzuk's Malus", frFR = " Larzuk's Malus", itIT = " Larzuk's Malus", koKR = " Larzuk's Malus", plPL = " Larzuk's Malus", esMX = " Larzuk's Malus", jaJP = " Larzuk's Malus", ptBR = " Larzuk's Malus", ruRU = " Larzuk's Malus", zhCN = " Larzuk's Malus" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lpl"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51047 }
+cells = { enUS = "ÿc9 ÿc03", zhTW = "ÿc9 ÿc03", deDE = "ÿc9 ÿc03", esES = "ÿc9 ÿc03", frFR = "ÿc9 ÿc03", itIT = "ÿc9 ÿc03", koKR = "ÿc9 ÿc03", plPL = "ÿc9 ÿc03", esMX = "ÿc9 ÿc03", jaJP = "ÿc9 ÿc03", ptBR = "ÿc9 ÿc03", ruRU = "ÿc9 ÿc03", zhCN = "ÿc9 ÿc03" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lpm"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51048 }
+cells = { enUS = "ÿc9 ÿc02", zhTW = "ÿc9 ÿc02", deDE = "ÿc9 ÿc02", esES = "ÿc9 ÿc02", frFR = "ÿc9 ÿc02", itIT = "ÿc9 ÿc02", koKR = "ÿc9 ÿc02", plPL = "ÿc9 ÿc02", esMX = "ÿc9 ÿc02", jaJP = "ÿc9 ÿc02", ptBR = "ÿc9 ÿc02", ruRU = "ÿc9 ÿc02", zhCN = "ÿc9 ÿc02" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lpp"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51049 }
+cells = { enUS = "ÿc4 Larzuk's Puzzlepiece", zhTW = "ÿc4 Larzuk's Puzzlepiece", deDE = "ÿc4 Larzuk's Puzzlepiece", esES = "ÿc4 Larzuk's Puzzlepiece", frFR = "ÿc4 Larzuk's Puzzlepiece", itIT = "ÿc4 Larzuk's Puzzlepiece", koKR = "ÿc4 Larzuk's Puzzlepiece", plPL = "ÿc4 Larzuk's Puzzlepiece", esMX = "ÿc4 Larzuk's Puzzlepiece", jaJP = "ÿc4 Larzuk's Puzzlepiece", ptBR = "ÿc4 Larzuk's Puzzlepiece", ruRU = "ÿc4 Larzuk's Puzzlepiece", zhCN = "ÿc4 Larzuk's Puzzlepiece" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lps"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51051 }
+cells = { enUS = "ÿc9 ÿc01", zhTW = "ÿc9 ÿc01", deDE = "ÿc9 ÿc01", esES = "ÿc9 ÿc01", frFR = "ÿc9 ÿc01", itIT = "ÿc9 ÿc01", koKR = "ÿc9 ÿc01", plPL = "ÿc9 ÿc01", esMX = "ÿc9 ÿc01", jaJP = "ÿc9 ÿc01", ptBR = "ÿc9 ÿc01", ruRU = "ÿc9 ÿc01", zhCN = "ÿc9 ÿc01" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lsvl"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51052 }
+cells = { enUS = "ÿc; Vial of Lightsong", zhTW = "ÿc; Vial of Lightsong", deDE = "ÿc; Vial of Lightsong", esES = "ÿc; Vial of Lightsong", frFR = "ÿc; Vial of Lightsong", itIT = "ÿc; Vial of Lightsong", koKR = "ÿc; Vial of Lightsong", plPL = "ÿc; Vial of Lightsong", esMX = "ÿc; Vial of Lightsong", jaJP = "ÿc; Vial of Lightsong", ptBR = "ÿc; Vial of Lightsong", ruRU = "ÿc; Vial of Lightsong", zhCN = "ÿc; Vial of Lightsong" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-luca"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51054 }
+cells = { enUS = "ÿc8 Shadow of Hatred", zhTW = "ÿc8 Shadow of Hatred", deDE = "ÿc8 Shadow of Hatred", esES = "ÿc8 Shadow of Hatred", frFR = "ÿc8 Shadow of Hatred", itIT = "ÿc8 Shadow of Hatred", koKR = "ÿc8 Shadow of Hatred", plPL = "ÿc8 Shadow of Hatred", esMX = "ÿc8 Shadow of Hatred", jaJP = "ÿc8 Shadow of Hatred", ptBR = "ÿc8 Shadow of Hatred", ruRU = "ÿc8 Shadow of Hatred", zhCN = "ÿc8 Shadow of Hatred" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lucb"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51056 }
+cells = { enUS = "ÿc8 Demonic Insignia", zhTW = "ÿc8 Demonic Insignia", deDE = "ÿc8 Demonic Insignia", esES = "ÿc8 Demonic Insignia", frFR = "ÿc8 Demonic Insignia", itIT = "ÿc8 Demonic Insignia", koKR = "ÿc8 Demonic Insignia", plPL = "ÿc8 Demonic Insignia", esMX = "ÿc8 Demonic Insignia", jaJP = "ÿc8 Demonic Insignia", ptBR = "ÿc8 Demonic Insignia", ruRU = "ÿc8 Demonic Insignia", zhCN = "ÿc8 Demonic Insignia" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lucc"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51057 }
+cells = { enUS = "ÿc8 Talisman of Transgression", zhTW = "ÿc8 Talisman of Transgression", deDE = "ÿc8 Talisman of Transgression", esES = "ÿc8 Talisman of Transgression", frFR = "ÿc8 Talisman of Transgression", itIT = "ÿc8 Talisman of Transgression", koKR = "ÿc8 Talisman of Transgression", plPL = "ÿc8 Talisman of Transgression", esMX = "ÿc8 Talisman of Transgression", jaJP = "ÿc8 Talisman of Transgression", ptBR = "ÿc8 Talisman of Transgression", ruRU = "ÿc8 Talisman of Transgression", zhCN = "ÿc8 Talisman of Transgression" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-lucd"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51058 }
+cells = { enUS = "ÿc8 Flesh of Malic", zhTW = "ÿc8 Flesh of Malic", deDE = "ÿc8 Flesh of Malic", esES = "ÿc8 Flesh of Malic", frFR = "ÿc8 Flesh of Malic", itIT = "ÿc8 Flesh of Malic", koKR = "ÿc8 Flesh of Malic", plPL = "ÿc8 Flesh of Malic", esMX = "ÿc8 Flesh of Malic", jaJP = "ÿc8 Flesh of Malic", ptBR = "ÿc8 Flesh of Malic", ruRU = "ÿc8 Flesh of Malic", zhCN = "ÿc8 Flesh of Malic" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r01s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51149 }
+cells = { enUS = "ÿc8 El Rune (old)", zhTW = "ÿc8 El Rune (old)", deDE = "ÿc8 El Rune (old)", esES = "ÿc8 El Rune (old)", frFR = "ÿc8 El Rune (old)", itIT = "ÿc8 El Rune (old)", koKR = "ÿc8 El Rune (old)", plPL = "ÿc8 El Rune (old)", esMX = "ÿc8 El Rune (old)", jaJP = "ÿc8 El Rune (old)", ptBR = "ÿc8 El Rune (old)", ruRU = "ÿc8 El Rune (old)", zhCN = "ÿc8 El Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r02s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51150 }
+cells = { enUS = "ÿc8 Eld Rune (old)", zhTW = "ÿc8 Eld Rune (old)", deDE = "ÿc8 Eld Rune (old)", esES = "ÿc8 Eld Rune (old)", frFR = "ÿc8 Eld Rune (old)", itIT = "ÿc8 Eld Rune (old)", koKR = "ÿc8 Eld Rune (old)", plPL = "ÿc8 Eld Rune (old)", esMX = "ÿc8 Eld Rune (old)", jaJP = "ÿc8 Eld Rune (old)", ptBR = "ÿc8 Eld Rune (old)", ruRU = "ÿc8 Eld Rune (old)", zhCN = "ÿc8 Eld Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r03s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51151 }
+cells = { enUS = "ÿc8 Tir Rune (old)", zhTW = "ÿc8 Tir Rune (old)", deDE = "ÿc8 Tir Rune (old)", esES = "ÿc8 Tir Rune (old)", frFR = "ÿc8 Tir Rune (old)", itIT = "ÿc8 Tir Rune (old)", koKR = "ÿc8 Tir Rune (old)", plPL = "ÿc8 Tir Rune (old)", esMX = "ÿc8 Tir Rune (old)", jaJP = "ÿc8 Tir Rune (old)", ptBR = "ÿc8 Tir Rune (old)", ruRU = "ÿc8 Tir Rune (old)", zhCN = "ÿc8 Tir Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r04s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51152 }
+cells = { enUS = "ÿc8 Nef Rune (old)", zhTW = "ÿc8 Nef Rune (old)", deDE = "ÿc8 Nef Rune (old)", esES = "ÿc8 Nef Rune (old)", frFR = "ÿc8 Nef Rune (old)", itIT = "ÿc8 Nef Rune (old)", koKR = "ÿc8 Nef Rune (old)", plPL = "ÿc8 Nef Rune (old)", esMX = "ÿc8 Nef Rune (old)", jaJP = "ÿc8 Nef Rune (old)", ptBR = "ÿc8 Nef Rune (old)", ruRU = "ÿc8 Nef Rune (old)", zhCN = "ÿc8 Nef Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r05s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51153 }
+cells = { enUS = "ÿc8 Eth Rune (old)", zhTW = "ÿc8 Eth Rune (old)", deDE = "ÿc8 Eth Rune (old)", esES = "ÿc8 Eth Rune (old)", frFR = "ÿc8 Eth Rune (old)", itIT = "ÿc8 Eth Rune (old)", koKR = "ÿc8 Eth Rune (old)", plPL = "ÿc8 Eth Rune (old)", esMX = "ÿc8 Eth Rune (old)", jaJP = "ÿc8 Eth Rune (old)", ptBR = "ÿc8 Eth Rune (old)", ruRU = "ÿc8 Eth Rune (old)", zhCN = "ÿc8 Eth Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r06s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51154 }
+cells = { enUS = "ÿc8 Ith Rune (old)", zhTW = "ÿc8 Ith Rune (old)", deDE = "ÿc8 Ith Rune (old)", esES = "ÿc8 Ith Rune (old)", frFR = "ÿc8 Ith Rune (old)", itIT = "ÿc8 Ith Rune (old)", koKR = "ÿc8 Ith Rune (old)", plPL = "ÿc8 Ith Rune (old)", esMX = "ÿc8 Ith Rune (old)", jaJP = "ÿc8 Ith Rune (old)", ptBR = "ÿc8 Ith Rune (old)", ruRU = "ÿc8 Ith Rune (old)", zhCN = "ÿc8 Ith Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r07s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51155 }
+cells = { enUS = "ÿc8 Tal Rune (old)", zhTW = "ÿc8 Tal Rune (old)", deDE = "ÿc8 Tal Rune (old)", esES = "ÿc8 Tal Rune (old)", frFR = "ÿc8 Tal Rune (old)", itIT = "ÿc8 Tal Rune (old)", koKR = "ÿc8 Tal Rune (old)", plPL = "ÿc8 Tal Rune (old)", esMX = "ÿc8 Tal Rune (old)", jaJP = "ÿc8 Tal Rune (old)", ptBR = "ÿc8 Tal Rune (old)", ruRU = "ÿc8 Tal Rune (old)", zhCN = "ÿc8 Tal Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r08s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51156 }
+cells = { enUS = "ÿc8 Ral Rune (old)", zhTW = "ÿc8 Ral Rune (old)", deDE = "ÿc8 Ral Rune (old)", esES = "ÿc8 Ral Rune (old)", frFR = "ÿc8 Ral Rune (old)", itIT = "ÿc8 Ral Rune (old)", koKR = "ÿc8 Ral Rune (old)", plPL = "ÿc8 Ral Rune (old)", esMX = "ÿc8 Ral Rune (old)", jaJP = "ÿc8 Ral Rune (old)", ptBR = "ÿc8 Ral Rune (old)", ruRU = "ÿc8 Ral Rune (old)", zhCN = "ÿc8 Ral Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r09s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51157 }
+cells = { enUS = "ÿc8 Ort Rune (old)", zhTW = "ÿc8 Ort Rune (old)", deDE = "ÿc8 Ort Rune (old)", esES = "ÿc8 Ort Rune (old)", frFR = "ÿc8 Ort Rune (old)", itIT = "ÿc8 Ort Rune (old)", koKR = "ÿc8 Ort Rune (old)", plPL = "ÿc8 Ort Rune (old)", esMX = "ÿc8 Ort Rune (old)", jaJP = "ÿc8 Ort Rune (old)", ptBR = "ÿc8 Ort Rune (old)", ruRU = "ÿc8 Ort Rune (old)", zhCN = "ÿc8 Ort Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r10s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51158 }
+cells = { enUS = "ÿc8 Thul Rune (old)", zhTW = "ÿc8 Thul Rune (old)", deDE = "ÿc8 Thul Rune (old)", esES = "ÿc8 Thul Rune (old)", frFR = "ÿc8 Thul Rune (old)", itIT = "ÿc8 Thul Rune (old)", koKR = "ÿc8 Thul Rune (old)", plPL = "ÿc8 Thul Rune (old)", esMX = "ÿc8 Thul Rune (old)", jaJP = "ÿc8 Thul Rune (old)", ptBR = "ÿc8 Thul Rune (old)", ruRU = "ÿc8 Thul Rune (old)", zhCN = "ÿc8 Thul Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r11s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51159 }
+cells = { enUS = "ÿc8 Amn Rune (old)", zhTW = "ÿc8 Amn Rune (old)", deDE = "ÿc8 Amn Rune (old)", esES = "ÿc8 Amn Rune (old)", frFR = "ÿc8 Amn Rune (old)", itIT = "ÿc8 Amn Rune (old)", koKR = "ÿc8 Amn Rune (old)", plPL = "ÿc8 Amn Rune (old)", esMX = "ÿc8 Amn Rune (old)", jaJP = "ÿc8 Amn Rune (old)", ptBR = "ÿc8 Amn Rune (old)", ruRU = "ÿc8 Amn Rune (old)", zhCN = "ÿc8 Amn Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r12s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51160 }
+cells = { enUS = "ÿc8 Sol Rune (old)", zhTW = "ÿc8 Sol Rune (old)", deDE = "ÿc8 Sol Rune (old)", esES = "ÿc8 Sol Rune (old)", frFR = "ÿc8 Sol Rune (old)", itIT = "ÿc8 Sol Rune (old)", koKR = "ÿc8 Sol Rune (old)", plPL = "ÿc8 Sol Rune (old)", esMX = "ÿc8 Sol Rune (old)", jaJP = "ÿc8 Sol Rune (old)", ptBR = "ÿc8 Sol Rune (old)", ruRU = "ÿc8 Sol Rune (old)", zhCN = "ÿc8 Sol Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r13s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51161 }
+cells = { enUS = "ÿc8 Shael Rune (old)", zhTW = "ÿc8 Shael Rune (old)", deDE = "ÿc8 Shael Rune (old)", esES = "ÿc8 Shael Rune (old)", frFR = "ÿc8 Shael Rune (old)", itIT = "ÿc8 Shael Rune (old)", koKR = "ÿc8 Shael Rune (old)", plPL = "ÿc8 Shael Rune (old)", esMX = "ÿc8 Shael Rune (old)", jaJP = "ÿc8 Shael Rune (old)", ptBR = "ÿc8 Shael Rune (old)", ruRU = "ÿc8 Shael Rune (old)", zhCN = "ÿc8 Shael Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r14s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51162 }
+cells = { enUS = "ÿc8 Dol Rune (old)", zhTW = "ÿc8 Dol Rune (old)", deDE = "ÿc8 Dol Rune (old)", esES = "ÿc8 Dol Rune (old)", frFR = "ÿc8 Dol Rune (old)", itIT = "ÿc8 Dol Rune (old)", koKR = "ÿc8 Dol Rune (old)", plPL = "ÿc8 Dol Rune (old)", esMX = "ÿc8 Dol Rune (old)", jaJP = "ÿc8 Dol Rune (old)", ptBR = "ÿc8 Dol Rune (old)", ruRU = "ÿc8 Dol Rune (old)", zhCN = "ÿc8 Dol Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r15s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51163 }
+cells = { enUS = "ÿc8 Hel Rune (old)", zhTW = "ÿc8 Hel Rune (old)", deDE = "ÿc8 Hel Rune (old)", esES = "ÿc8 Hel Rune (old)", frFR = "ÿc8 Hel Rune (old)", itIT = "ÿc8 Hel Rune (old)", koKR = "ÿc8 Hel Rune (old)", plPL = "ÿc8 Hel Rune (old)", esMX = "ÿc8 Hel Rune (old)", jaJP = "ÿc8 Hel Rune (old)", ptBR = "ÿc8 Hel Rune (old)", ruRU = "ÿc8 Hel Rune (old)", zhCN = "ÿc8 Hel Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r16s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51164 }
+cells = { enUS = "ÿc8 Io Rune (old)", zhTW = "ÿc8 Io Rune (old)", deDE = "ÿc8 Io Rune (old)", esES = "ÿc8 Io Rune (old)", frFR = "ÿc8 Io Rune (old)", itIT = "ÿc8 Io Rune (old)", koKR = "ÿc8 Io Rune (old)", plPL = "ÿc8 Io Rune (old)", esMX = "ÿc8 Io Rune (old)", jaJP = "ÿc8 Io Rune (old)", ptBR = "ÿc8 Io Rune (old)", ruRU = "ÿc8 Io Rune (old)", zhCN = "ÿc8 Io Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r17s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51165 }
+cells = { enUS = "ÿc8 Lum Rune (old)", zhTW = "ÿc8 Lum Rune (old)", deDE = "ÿc8 Lum Rune (old)", esES = "ÿc8 Lum Rune (old)", frFR = "ÿc8 Lum Rune (old)", itIT = "ÿc8 Lum Rune (old)", koKR = "ÿc8 Lum Rune (old)", plPL = "ÿc8 Lum Rune (old)", esMX = "ÿc8 Lum Rune (old)", jaJP = "ÿc8 Lum Rune (old)", ptBR = "ÿc8 Lum Rune (old)", ruRU = "ÿc8 Lum Rune (old)", zhCN = "ÿc8 Lum Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r18s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51166 }
+cells = { enUS = "ÿc8 Ko Rune (old)", zhTW = "ÿc8 Ko Rune (old)", deDE = "ÿc8 Ko Rune (old)", esES = "ÿc8 Ko Rune (old)", frFR = "ÿc8 Ko Rune (old)", itIT = "ÿc8 Ko Rune (old)", koKR = "ÿc8 Ko Rune (old)", plPL = "ÿc8 Ko Rune (old)", esMX = "ÿc8 Ko Rune (old)", jaJP = "ÿc8 Ko Rune (old)", ptBR = "ÿc8 Ko Rune (old)", ruRU = "ÿc8 Ko Rune (old)", zhCN = "ÿc8 Ko Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r19s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51167 }
+cells = { enUS = "ÿc8 Fal Rune (old)", zhTW = "ÿc8 Fal Rune (old)", deDE = "ÿc8 Fal Rune (old)", esES = "ÿc8 Fal Rune (old)", frFR = "ÿc8 Fal Rune (old)", itIT = "ÿc8 Fal Rune (old)", koKR = "ÿc8 Fal Rune (old)", plPL = "ÿc8 Fal Rune (old)", esMX = "ÿc8 Fal Rune (old)", jaJP = "ÿc8 Fal Rune (old)", ptBR = "ÿc8 Fal Rune (old)", ruRU = "ÿc8 Fal Rune (old)", zhCN = "ÿc8 Fal Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r20s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51168 }
+cells = { enUS = "ÿc8 Lem Rune (old)", zhTW = "ÿc8 Lem Rune (old)", deDE = "ÿc8 Lem Rune (old)", esES = "ÿc8 Lem Rune (old)", frFR = "ÿc8 Lem Rune (old)", itIT = "ÿc8 Lem Rune (old)", koKR = "ÿc8 Lem Rune (old)", plPL = "ÿc8 Lem Rune (old)", esMX = "ÿc8 Lem Rune (old)", jaJP = "ÿc8 Lem Rune (old)", ptBR = "ÿc8 Lem Rune (old)", ruRU = "ÿc8 Lem Rune (old)", zhCN = "ÿc8 Lem Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r21s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51169 }
+cells = { enUS = "ÿc8 Pul Rune (old)", zhTW = "ÿc8 Pul Rune (old)", deDE = "ÿc8 Pul Rune (old)", esES = "ÿc8 Pul Rune (old)", frFR = "ÿc8 Pul Rune (old)", itIT = "ÿc8 Pul Rune (old)", koKR = "ÿc8 Pul Rune (old)", plPL = "ÿc8 Pul Rune (old)", esMX = "ÿc8 Pul Rune (old)", jaJP = "ÿc8 Pul Rune (old)", ptBR = "ÿc8 Pul Rune (old)", ruRU = "ÿc8 Pul Rune (old)", zhCN = "ÿc8 Pul Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r22s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51170 }
+cells = { enUS = "ÿc8 Um Rune (old)", zhTW = "ÿc8 Um Rune (old)", deDE = "ÿc8 Um Rune (old)", esES = "ÿc8 Um Rune (old)", frFR = "ÿc8 Um Rune (old)", itIT = "ÿc8 Um Rune (old)", koKR = "ÿc8 Um Rune (old)", plPL = "ÿc8 Um Rune (old)", esMX = "ÿc8 Um Rune (old)", jaJP = "ÿc8 Um Rune (old)", ptBR = "ÿc8 Um Rune (old)", ruRU = "ÿc8 Um Rune (old)", zhCN = "ÿc8 Um Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r23s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51171 }
+cells = { enUS = "ÿc8 Mal Rune (old)", zhTW = "ÿc8 Mal Rune (old)", deDE = "ÿc8 Mal Rune (old)", esES = "ÿc8 Mal Rune (old)", frFR = "ÿc8 Mal Rune (old)", itIT = "ÿc8 Mal Rune (old)", koKR = "ÿc8 Mal Rune (old)", plPL = "ÿc8 Mal Rune (old)", esMX = "ÿc8 Mal Rune (old)", jaJP = "ÿc8 Mal Rune (old)", ptBR = "ÿc8 Mal Rune (old)", ruRU = "ÿc8 Mal Rune (old)", zhCN = "ÿc8 Mal Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r24s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51172 }
+cells = { enUS = "ÿc8 Ist Rune (old)", zhTW = "ÿc8 Ist Rune (old)", deDE = "ÿc8 Ist Rune (old)", esES = "ÿc8 Ist Rune (old)", frFR = "ÿc8 Ist Rune (old)", itIT = "ÿc8 Ist Rune (old)", koKR = "ÿc8 Ist Rune (old)", plPL = "ÿc8 Ist Rune (old)", esMX = "ÿc8 Ist Rune (old)", jaJP = "ÿc8 Ist Rune (old)", ptBR = "ÿc8 Ist Rune (old)", ruRU = "ÿc8 Ist Rune (old)", zhCN = "ÿc8 Ist Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r25s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51173 }
+cells = { enUS = "ÿc8 Gul Rune (old)", zhTW = "ÿc8 Gul Rune (old)", deDE = "ÿc8 Gul Rune (old)", esES = "ÿc8 Gul Rune (old)", frFR = "ÿc8 Gul Rune (old)", itIT = "ÿc8 Gul Rune (old)", koKR = "ÿc8 Gul Rune (old)", plPL = "ÿc8 Gul Rune (old)", esMX = "ÿc8 Gul Rune (old)", jaJP = "ÿc8 Gul Rune (old)", ptBR = "ÿc8 Gul Rune (old)", ruRU = "ÿc8 Gul Rune (old)", zhCN = "ÿc8 Gul Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r26s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51174 }
+cells = { enUS = "ÿc8 Vex Rune (old)", zhTW = "ÿc8 Vex Rune (old)", deDE = "ÿc8 Vex Rune (old)", esES = "ÿc8 Vex Rune (old)", frFR = "ÿc8 Vex Rune (old)", itIT = "ÿc8 Vex Rune (old)", koKR = "ÿc8 Vex Rune (old)", plPL = "ÿc8 Vex Rune (old)", esMX = "ÿc8 Vex Rune (old)", jaJP = "ÿc8 Vex Rune (old)", ptBR = "ÿc8 Vex Rune (old)", ruRU = "ÿc8 Vex Rune (old)", zhCN = "ÿc8 Vex Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r27s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51175 }
+cells = { enUS = "ÿc8 Ohm Rune (old)", zhTW = "ÿc8 Ohm Rune (old)", deDE = "ÿc8 Ohm Rune (old)", esES = "ÿc8 Ohm Rune (old)", frFR = "ÿc8 Ohm Rune (old)", itIT = "ÿc8 Ohm Rune (old)", koKR = "ÿc8 Ohm Rune (old)", plPL = "ÿc8 Ohm Rune (old)", esMX = "ÿc8 Ohm Rune (old)", jaJP = "ÿc8 Ohm Rune (old)", ptBR = "ÿc8 Ohm Rune (old)", ruRU = "ÿc8 Ohm Rune (old)", zhCN = "ÿc8 Ohm Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r28s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51176 }
+cells = { enUS = "ÿc8 Lo Rune (old)", zhTW = "ÿc8 Lo Rune (old)", deDE = "ÿc8 Lo Rune (old)", esES = "ÿc8 Lo Rune (old)", frFR = "ÿc8 Lo Rune (old)", itIT = "ÿc8 Lo Rune (old)", koKR = "ÿc8 Lo Rune (old)", plPL = "ÿc8 Lo Rune (old)", esMX = "ÿc8 Lo Rune (old)", jaJP = "ÿc8 Lo Rune (old)", ptBR = "ÿc8 Lo Rune (old)", ruRU = "ÿc8 Lo Rune (old)", zhCN = "ÿc8 Lo Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r29s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51177 }
+cells = { enUS = "ÿc8 Sur Rune (old)", zhTW = "ÿc8 Sur Rune (old)", deDE = "ÿc8 Sur Rune (old)", esES = "ÿc8 Sur Rune (old)", frFR = "ÿc8 Sur Rune (old)", itIT = "ÿc8 Sur Rune (old)", koKR = "ÿc8 Sur Rune (old)", plPL = "ÿc8 Sur Rune (old)", esMX = "ÿc8 Sur Rune (old)", jaJP = "ÿc8 Sur Rune (old)", ptBR = "ÿc8 Sur Rune (old)", ruRU = "ÿc8 Sur Rune (old)", zhCN = "ÿc8 Sur Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r30s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51178 }
+cells = { enUS = "ÿc8 Ber Rune (old)", zhTW = "ÿc8 Ber Rune (old)", deDE = "ÿc8 Ber Rune (old)", esES = "ÿc8 Ber Rune (old)", frFR = "ÿc8 Ber Rune (old)", itIT = "ÿc8 Ber Rune (old)", koKR = "ÿc8 Ber Rune (old)", plPL = "ÿc8 Ber Rune (old)", esMX = "ÿc8 Ber Rune (old)", jaJP = "ÿc8 Ber Rune (old)", ptBR = "ÿc8 Ber Rune (old)", ruRU = "ÿc8 Ber Rune (old)", zhCN = "ÿc8 Ber Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r31s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51179 }
+cells = { enUS = "ÿc8 Jah Rune (old)", zhTW = "ÿc8 Jah Rune (old)", deDE = "ÿc8 Jah Rune (old)", esES = "ÿc8 Jah Rune (old)", frFR = "ÿc8 Jah Rune (old)", itIT = "ÿc8 Jah Rune (old)", koKR = "ÿc8 Jah Rune (old)", plPL = "ÿc8 Jah Rune (old)", esMX = "ÿc8 Jah Rune (old)", jaJP = "ÿc8 Jah Rune (old)", ptBR = "ÿc8 Jah Rune (old)", ruRU = "ÿc8 Jah Rune (old)", zhCN = "ÿc8 Jah Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r32s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51180 }
+cells = { enUS = "ÿc8 Cham Rune (old)", zhTW = "ÿc8 Cham Rune (old)", deDE = "ÿc8 Cham Rune (old)", esES = "ÿc8 Cham Rune (old)", frFR = "ÿc8 Cham Rune (old)", itIT = "ÿc8 Cham Rune (old)", koKR = "ÿc8 Cham Rune (old)", plPL = "ÿc8 Cham Rune (old)", esMX = "ÿc8 Cham Rune (old)", jaJP = "ÿc8 Cham Rune (old)", ptBR = "ÿc8 Cham Rune (old)", ruRU = "ÿc8 Cham Rune (old)", zhCN = "ÿc8 Cham Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-r33s"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51181 }
+cells = { enUS = "ÿc8 Zod Rune (old)", zhTW = "ÿc8 Zod Rune (old)", deDE = "ÿc8 Zod Rune (old)", esES = "ÿc8 Zod Rune (old)", frFR = "ÿc8 Zod Rune (old)", itIT = "ÿc8 Zod Rune (old)", koKR = "ÿc8 Zod Rune (old)", plPL = "ÿc8 Zod Rune (old)", esMX = "ÿc8 Zod Rune (old)", jaJP = "ÿc8 Zod Rune (old)", ptBR = "ÿc8 Zod Rune (old)", ruRU = "ÿc8 Zod Rune (old)", zhCN = "ÿc8 Zod Rune (old)" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rbbk"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51182 }
+cells = { enUS = "ÿc4 Horadric Navigator", zhTW = "ÿc4 Horadric Navigator", deDE = "ÿc4 Horadric Navigator", esES = "ÿc4 Horadric Navigator", frFR = "ÿc4 Horadric Navigator", itIT = "ÿc4 Horadric Navigator", koKR = "ÿc4 Horadric Navigator", plPL = "ÿc4 Horadric Navigator", esMX = "ÿc4 Horadric Navigator", jaJP = "ÿc4 Horadric Navigator", ptBR = "ÿc4 Horadric Navigator", ruRU = "ÿc4 Horadric Navigator", zhCN = "ÿc4 Horadric Navigator" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rera"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51183 }
+cells = { enUS = "4 Horadrim Orb", zhTW = "4 Horadrim Orb", deDE = "4 Horadrim Orb", esES = "4 Horadrim Orb", frFR = "4 Horadrim Orb", itIT = "4 Horadrim Orb", koKR = "4 Horadrim Orb", plPL = "4 Horadrim Orb", esMX = "4 Horadrim Orb", jaJP = "4 Horadrim Orb", ptBR = "4 Horadrim Orb", ruRU = "4 Horadrim Orb", zhCN = "4 Horadrim Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rkey"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51185 }
+cells = { enUS = "ÿc4 Skeleton Key", zhTW = "ÿc4 Skeleton Key", deDE = "ÿc4 Skeleton Key", esES = "ÿc4 Skeleton Key", frFR = "ÿc4 Skeleton Key", itIT = "ÿc4 Skeleton Key", koKR = "ÿc4 Skeleton Key", plPL = "ÿc4 Skeleton Key", esMX = "ÿc4 Skeleton Key", jaJP = "ÿc4 Skeleton Key", ptBR = "ÿc4 Skeleton Key", ruRU = "ÿc4 Skeleton Key", zhCN = "ÿc4 Skeleton Key" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rrbk"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51187 }
+cells = { enUS = "ÿc4 Horadric Almanac", zhTW = "ÿc4 Horadric Almanac", deDE = "ÿc4 Horadric Almanac", esES = "ÿc4 Horadric Almanac", frFR = "ÿc4 Horadric Almanac", itIT = "ÿc4 Horadric Almanac", koKR = "ÿc4 Horadric Almanac", plPL = "ÿc4 Horadric Almanac", esMX = "ÿc4 Horadric Almanac", jaJP = "ÿc4 Horadric Almanac", ptBR = "ÿc4 Horadric Almanac", ruRU = "ÿc4 Horadric Almanac", zhCN = "ÿc4 Horadric Almanac" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rrra"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51188 }
+cells = { enUS = "ÿc4 Infused Horadrim Orb", zhTW = "ÿc4 Infused Horadrim Orb", deDE = "ÿc4 Infused Horadrim Orb", esES = "ÿc4 Infused Horadrim Orb", frFR = "ÿc4 Infused Horadrim Orb", itIT = "ÿc4 Infused Horadrim Orb", koKR = "ÿc4 Infused Horadrim Orb", plPL = "ÿc4 Infused Horadrim Orb", esMX = "ÿc4 Infused Horadrim Orb", jaJP = "ÿc4 Infused Horadrim Orb", ptBR = "ÿc4 Infused Horadrim Orb", ruRU = "ÿc4 Infused Horadrim Orb", zhCN = "ÿc4 Infused Horadrim Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rtma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51190 }
+cells = { enUS = "ÿc8 Voidstone", zhTW = "ÿc8 Voidstone", deDE = "ÿc8 Voidstone", esES = "ÿc8 Voidstone", frFR = "ÿc8 Voidstone", itIT = "ÿc8 Voidstone", koKR = "ÿc8 Voidstone", plPL = "ÿc8 Voidstone", esMX = "ÿc8 Voidstone", jaJP = "ÿc8 Voidstone", ptBR = "ÿc8 Voidstone", ruRU = "ÿc8 Voidstone", zhCN = "ÿc8 Voidstone" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rtmf"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51192 }
+cells = { enUS = "ÿc8 Ancient Bone Fragments", zhTW = "ÿc8 Ancient Bone Fragments", deDE = "ÿc8 Ancient Bone Fragments", esES = "ÿc8 Ancient Bone Fragments", frFR = "ÿc8 Ancient Bone Fragments", itIT = "ÿc8 Ancient Bone Fragments", koKR = "ÿc8 Ancient Bone Fragments", plPL = "ÿc8 Ancient Bone Fragments", esMX = "ÿc8 Ancient Bone Fragments", jaJP = "ÿc8 Ancient Bone Fragments", ptBR = "ÿc8 Ancient Bone Fragments", ruRU = "ÿc8 Ancient Bone Fragments", zhCN = "ÿc8 Ancient Bone Fragments" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rtmo"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51193 }
+cells = { enUS = "ÿc8 Trang-Oul's Jawbone", zhTW = "ÿc8 Trang-Oul's Jawbone", deDE = "ÿc8 Trang-Oul's Jawbone", esES = "ÿc8 Trang-Oul's Jawbone", frFR = "ÿc8 Trang-Oul's Jawbone", itIT = "ÿc8 Trang-Oul's Jawbone", koKR = "ÿc8 Trang-Oul's Jawbone", plPL = "ÿc8 Trang-Oul's Jawbone", esMX = "ÿc8 Trang-Oul's Jawbone", jaJP = "ÿc8 Trang-Oul's Jawbone", ptBR = "ÿc8 Trang-Oul's Jawbone", ruRU = "ÿc8 Trang-Oul's Jawbone", zhCN = "ÿc8 Trang-Oul's Jawbone" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-rtmv"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51194 }
+cells = { enUS = "ÿc8 Splinter of the Void", zhTW = "ÿc8 Splinter of the Void", deDE = "ÿc8 Splinter of the Void", esES = "ÿc8 Splinter of the Void", frFR = "ÿc8 Splinter of the Void", itIT = "ÿc8 Splinter of the Void", koKR = "ÿc8 Splinter of the Void", plPL = "ÿc8 Splinter of the Void", esMX = "ÿc8 Splinter of the Void", jaJP = "ÿc8 Splinter of the Void", ptBR = "ÿc8 Splinter of the Void", ruRU = "ÿc8 Splinter of the Void", zhCN = "ÿc8 Splinter of the Void" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-scou"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51196 }
+cells = { enUS = "4 Orb of Destruction", zhTW = "4 Orb of Destruction", deDE = "4 Orb of Destruction", esES = "4 Orb of Destruction", frFR = "4 Orb of Destruction", itIT = "4 Orb of Destruction", koKR = "4 Orb of Destruction", plPL = "4 Orb of Destruction", esMX = "4 Orb of Destruction", jaJP = "4 Orb of Destruction", ptBR = "4 Orb of Destruction", ruRU = "4 Orb of Destruction", zhCN = "4 Orb of Destruction" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-scrb"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51198 }
+cells = { enUS = "ÿc4 Horadrim Scarab", zhTW = "ÿc4 Horadrim Scarab", deDE = "ÿc4 Horadrim Scarab", esES = "ÿc4 Horadrim Scarab", frFR = "ÿc4 Horadrim Scarab", itIT = "ÿc4 Horadrim Scarab", koKR = "ÿc4 Horadrim Scarab", plPL = "ÿc4 Horadrim Scarab", esMX = "ÿc4 Horadrim Scarab", jaJP = "ÿc4 Horadrim Scarab", ptBR = "ÿc4 Horadrim Scarab", ruRU = "ÿc4 Horadrim Scarab", zhCN = "ÿc4 Horadrim Scarab" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-toaname"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51340 }
+cells = { enUS = "ÿc4 Token of Absolution", zhTW = "ÿc4 Token of Absolution", deDE = "ÿc4 Token of Absolution", esES = "ÿc4 Token of Absolution", frFR = "ÿc4 Token of Absolution", itIT = "ÿc4 Token of Absolution", koKR = "ÿc4 Token of Absolution", plPL = "ÿc4 Token of Absolution", esMX = "ÿc4 Token of Absolution", jaJP = "ÿc4 Token of Absolution", ptBR = "ÿc4 Token of Absolution", ruRU = "ÿc4 Token of Absolution", zhCN = "ÿc4 Token of Absolution" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-uba"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51342 }
+cells = { enUS = "ÿc8 Relic of the Ancients", zhTW = "ÿc8 Relic of the Ancients", deDE = "ÿc8 Relic of the Ancients", esES = "ÿc8 Relic of the Ancients", frFR = "ÿc8 Relic of the Ancients", itIT = "ÿc8 Relic of the Ancients", koKR = "ÿc8 Relic of the Ancients", plPL = "ÿc8 Relic of the Ancients", esMX = "ÿc8 Relic of the Ancients", jaJP = "ÿc8 Relic of the Ancients", ptBR = "ÿc8 Relic of the Ancients", ruRU = "ÿc8 Relic of the Ancients", zhCN = "ÿc8 Relic of the Ancients" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ubaa"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51344 }
+cells = { enUS = "ÿc8 Sigil of Madawc", zhTW = "ÿc8 Sigil of Madawc", deDE = "ÿc8 Sigil of Madawc", esES = "ÿc8 Sigil of Madawc", frFR = "ÿc8 Sigil of Madawc", itIT = "ÿc8 Sigil of Madawc", koKR = "ÿc8 Sigil of Madawc", plPL = "ÿc8 Sigil of Madawc", esMX = "ÿc8 Sigil of Madawc", jaJP = "ÿc8 Sigil of Madawc", ptBR = "ÿc8 Sigil of Madawc", ruRU = "ÿc8 Sigil of Madawc", zhCN = "ÿc8 Sigil of Madawc" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ubab"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51345 }
+cells = { enUS = "ÿc8 Sigil of Talic", zhTW = "ÿc8 Sigil of Talic", deDE = "ÿc8 Sigil of Talic", esES = "ÿc8 Sigil of Talic", frFR = "ÿc8 Sigil of Talic", itIT = "ÿc8 Sigil of Talic", koKR = "ÿc8 Sigil of Talic", plPL = "ÿc8 Sigil of Talic", esMX = "ÿc8 Sigil of Talic", jaJP = "ÿc8 Sigil of Talic", ptBR = "ÿc8 Sigil of Talic", ruRU = "ÿc8 Sigil of Talic", zhCN = "ÿc8 Sigil of Talic" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ubac"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51346 }
+cells = { enUS = "ÿc8 Sigil of Korlic", zhTW = "ÿc8 Sigil of Korlic", deDE = "ÿc8 Sigil of Korlic", esES = "ÿc8 Sigil of Korlic", frFR = "ÿc8 Sigil of Korlic", itIT = "ÿc8 Sigil of Korlic", koKR = "ÿc8 Sigil of Korlic", plPL = "ÿc8 Sigil of Korlic", esMX = "ÿc8 Sigil of Korlic", jaJP = "ÿc8 Sigil of Korlic", ptBR = "ÿc8 Sigil of Korlic", ruRU = "ÿc8 Sigil of Korlic", zhCN = "ÿc8 Sigil of Korlic" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-ubtm"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51349 }
+cells = { enUS = "ÿc8 Pandemonium Talisman", zhTW = "ÿc8 Pandemonium Talisman", deDE = "ÿc8 Pandemonium Talisman", esES = "ÿc8 Pandemonium Talisman", frFR = "ÿc8 Pandemonium Talisman", itIT = "ÿc8 Pandemonium Talisman", koKR = "ÿc8 Pandemonium Talisman", plPL = "ÿc8 Pandemonium Talisman", esMX = "ÿc8 Pandemonium Talisman", jaJP = "ÿc8 Pandemonium Talisman", ptBR = "ÿc8 Pandemonium Talisman", ruRU = "ÿc8 Pandemonium Talisman", zhCN = "ÿc8 Pandemonium Talisman" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-upma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51350 }
+cells = { enUS = "4 Angelic Orb", zhTW = "4 Angelic Orb", deDE = "4 Angelic Orb", esES = "4 Angelic Orb", frFR = "4 Angelic Orb", itIT = "4 Angelic Orb", koKR = "4 Angelic Orb", plPL = "4 Angelic Orb", esMX = "4 Angelic Orb", jaJP = "4 Angelic Orb", ptBR = "4 Angelic Orb", ruRU = "4 Angelic Orb", zhCN = "4 Angelic Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-upmp"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51352 }
+cells = { enUS = "4 Cartographer's Orb", zhTW = "4 Cartographer's Orb", deDE = "4 Cartographer's Orb", esES = "4 Cartographer's Orb", frFR = "4 Cartographer's Orb", itIT = "4 Cartographer's Orb", koKR = "4 Cartographer's Orb", plPL = "4 Cartographer's Orb", esMX = "4 Cartographer's Orb", jaJP = "4 Cartographer's Orb", ptBR = "4 Cartographer's Orb", ruRU = "4 Cartographer's Orb", zhCN = "4 Cartographer's Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-urma"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51354 }
+cells = { enUS = "ÿc4 Infused Angelic Orb", zhTW = "ÿc4 Infused Angelic Orb", deDE = "ÿc4 Infused Angelic Orb", esES = "ÿc4 Infused Angelic Orb", frFR = "ÿc4 Infused Angelic Orb", itIT = "ÿc4 Infused Angelic Orb", koKR = "ÿc4 Infused Angelic Orb", plPL = "ÿc4 Infused Angelic Orb", esMX = "ÿc4 Infused Angelic Orb", jaJP = "ÿc4 Infused Angelic Orb", ptBR = "ÿc4 Infused Angelic Orb", ruRU = "ÿc4 Infused Angelic Orb", zhCN = "ÿc4 Infused Angelic Orb" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-wss"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51356 }
+cells = { enUS = "ÿc1 Worldstone Shard", zhTW = "ÿc1 Worldstone Shard", deDE = "ÿc1 Worldstone Shard", esES = "ÿc1 Worldstone Shard", frFR = "ÿc1 Worldstone Shard", itIT = "ÿc1 Worldstone Shard", koKR = "ÿc1 Worldstone Shard", plPL = "ÿc1 Worldstone Shard", esMX = "ÿc1 Worldstone Shard", jaJP = "ÿc1 Worldstone Shard", ptBR = "ÿc1 Worldstone Shard", ruRU = "ÿc1 Worldstone Shard", zhCN = "ÿc1 Worldstone Shard" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m01"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51499 }
+cells = { enUS = " Fall of Caldeum Map", zhTW = " Fall of Caldeum Map", deDE = " Fall of Caldeum Map", esES = " Fall of Caldeum Map", frFR = " Fall of Caldeum Map", itIT = " Fall of Caldeum Map", koKR = " Fall of Caldeum Map", plPL = " Fall of Caldeum Map", esMX = " Fall of Caldeum Map", jaJP = " Fall of Caldeum Map", ptBR = " Fall of Caldeum Map", ruRU = " Fall of Caldeum Map", zhCN = " Fall of Caldeum Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m02"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51507 }
+cells = { enUS = " Throne of Insanity Map", zhTW = " Throne of Insanity Map", deDE = " Throne of Insanity Map", esES = " Throne of Insanity Map", frFR = " Throne of Insanity Map", itIT = " Throne of Insanity Map", koKR = " Throne of Insanity Map", plPL = " Throne of Insanity Map", esMX = " Throne of Insanity Map", jaJP = " Throne of Insanity Map", ptBR = " Throne of Insanity Map", ruRU = " Throne of Insanity Map", zhCN = " Throne of Insanity Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m03"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51508 }
+cells = { enUS = " Ancestral Trial Map", zhTW = " Ancestral Trial Map", deDE = " Ancestral Trial Map", esES = " Ancestral Trial Map", frFR = " Ancestral Trial Map", itIT = " Ancestral Trial Map", koKR = " Ancestral Trial Map", plPL = " Ancestral Trial Map", esMX = " Ancestral Trial Map", jaJP = " Ancestral Trial Map", ptBR = " Ancestral Trial Map", ruRU = " Ancestral Trial Map", zhCN = " Ancestral Trial Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m04"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51509 }
+cells = { enUS = " Torajan Jungle Map", zhTW = " Torajan Jungle Map", deDE = " Torajan Jungle Map", esES = " Torajan Jungle Map", frFR = " Torajan Jungle Map", itIT = " Torajan Jungle Map", koKR = " Torajan Jungle Map", plPL = " Torajan Jungle Map", esMX = " Torajan Jungle Map", jaJP = " Torajan Jungle Map", ptBR = " Torajan Jungle Map", ruRU = " Torajan Jungle Map", zhCN = " Torajan Jungle Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m05"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51510 }
+cells = { enUS = " Canyon of Sescheron Map", zhTW = " Canyon of Sescheron Map", deDE = " Canyon of Sescheron Map", esES = " Canyon of Sescheron Map", frFR = " Canyon of Sescheron Map", itIT = " Canyon of Sescheron Map", koKR = " Canyon of Sescheron Map", plPL = " Canyon of Sescheron Map", esMX = " Canyon of Sescheron Map", jaJP = " Canyon of Sescheron Map", ptBR = " Canyon of Sescheron Map", ruRU = " Canyon of Sescheron Map", zhCN = " Canyon of Sescheron Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m06"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51520 }
+cells = { enUS = " Phlegethon Map", zhTW = " Phlegethon Map", deDE = " Phlegethon Map", esES = " Phlegethon Map", frFR = " Phlegethon Map", itIT = " Phlegethon Map", koKR = " Phlegethon Map", plPL = " Phlegethon Map", esMX = " Phlegethon Map", jaJP = " Phlegethon Map", ptBR = " Phlegethon Map", ruRU = " Phlegethon Map", zhCN = " Phlegethon Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m07"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51521 }
+cells = { enUS = " River of Blood Map", zhTW = " River of Blood Map", deDE = " River of Blood Map", esES = " River of Blood Map", frFR = " River of Blood Map", itIT = " River of Blood Map", koKR = " River of Blood Map", plPL = " River of Blood Map", esMX = " River of Blood Map", jaJP = " River of Blood Map", ptBR = " River of Blood Map", ruRU = " River of Blood Map", zhCN = " River of Blood Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m08"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51522 }
+cells = { enUS = " Horazon's Memory Map", zhTW = " Horazon's Memory Map", deDE = " Horazon's Memory Map", esES = " Horazon's Memory Map", frFR = " Horazon's Memory Map", itIT = " Horazon's Memory Map", koKR = " Horazon's Memory Map", plPL = " Horazon's Memory Map", esMX = " Horazon's Memory Map", jaJP = " Horazon's Memory Map", ptBR = " Horazon's Memory Map", ruRU = " Horazon's Memory Map", zhCN = " Horazon's Memory Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m09"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51523 }
+cells = { enUS = " Arreat Battlefield Map", zhTW = " Arreat Battlefield Map", deDE = " Arreat Battlefield Map", esES = " Arreat Battlefield Map", frFR = " Arreat Battlefield Map", itIT = " Arreat Battlefield Map", koKR = " Arreat Battlefield Map", plPL = " Arreat Battlefield Map", esMX = " Arreat Battlefield Map", jaJP = " Arreat Battlefield Map", ptBR = " Arreat Battlefield Map", ruRU = " Arreat Battlefield Map", zhCN = " Arreat Battlefield Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m10"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51524 }
+cells = { enUS = " Ashen Plains Map", zhTW = " Ashen Plains Map", deDE = " Ashen Plains Map", esES = " Ashen Plains Map", frFR = " Ashen Plains Map", itIT = " Ashen Plains Map", koKR = " Ashen Plains Map", plPL = " Ashen Plains Map", esMX = " Ashen Plains Map", jaJP = " Ashen Plains Map", ptBR = " Ashen Plains Map", ruRU = " Ashen Plains Map", zhCN = " Ashen Plains Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m11"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51525 }
+cells = { enUS = " Kehjistan Wasteland Map", zhTW = " Kehjistan Wasteland Map", deDE = " Kehjistan Wasteland Map", esES = " Kehjistan Wasteland Map", frFR = " Kehjistan Wasteland Map", itIT = " Kehjistan Wasteland Map", koKR = " Kehjistan Wasteland Map", plPL = " Kehjistan Wasteland Map", esMX = " Kehjistan Wasteland Map", jaJP = " Kehjistan Wasteland Map", ptBR = " Kehjistan Wasteland Map", ruRU = " Kehjistan Wasteland Map", zhCN = " Kehjistan Wasteland Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m12"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51526 }
+cells = { enUS = " Blood Moon Map", zhTW = " Blood Moon Map", deDE = " Blood Moon Map", esES = " Blood Moon Map", frFR = " Blood Moon Map", itIT = " Blood Moon Map", koKR = " Blood Moon Map", plPL = " Blood Moon Map", esMX = " Blood Moon Map", jaJP = " Blood Moon Map", ptBR = " Blood Moon Map", ruRU = " Blood Moon Map", zhCN = " Blood Moon Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m13"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51527 }
+cells = { enUS = " Ruins of Viz'jun Map", zhTW = " Ruins of Viz'jun Map", deDE = " Ruins of Viz'jun Map", esES = " Ruins of Viz'jun Map", frFR = " Ruins of Viz'jun Map", itIT = " Ruins of Viz'jun Map", koKR = " Ruins of Viz'jun Map", plPL = " Ruins of Viz'jun Map", esMX = " Ruins of Viz'jun Map", jaJP = " Ruins of Viz'jun Map", ptBR = " Ruins of Viz'jun Map", ruRU = " Ruins of Viz'jun Map", zhCN = " Ruins of Viz'jun Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m14"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51528 }
+cells = { enUS = " Skovos Stronghold Map", zhTW = " Skovos Stronghold Map", deDE = " Skovos Stronghold Map", esES = " Skovos Stronghold Map", frFR = " Skovos Stronghold Map", itIT = " Skovos Stronghold Map", koKR = " Skovos Stronghold Map", plPL = " Skovos Stronghold Map", esMX = " Skovos Stronghold Map", jaJP = " Skovos Stronghold Map", ptBR = " Skovos Stronghold Map", ruRU = " Skovos Stronghold Map", zhCN = " Skovos Stronghold Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m15"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51529 }
+cells = { enUS = " Pandemonium Citadel Map", zhTW = " Pandemonium Citadel Map", deDE = " Pandemonium Citadel Map", esES = " Pandemonium Citadel Map", frFR = " Pandemonium Citadel Map", itIT = " Pandemonium Citadel Map", koKR = " Pandemonium Citadel Map", plPL = " Pandemonium Citadel Map", esMX = " Pandemonium Citadel Map", jaJP = " Pandemonium Citadel Map", ptBR = " Pandemonium Citadel Map", ruRU = " Pandemonium Citadel Map", zhCN = " Pandemonium Citadel Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m16"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51530 }
+cells = { enUS = " Shadows of Westmarch Map", zhTW = " Shadows of Westmarch Map", deDE = " Shadows of Westmarch Map", esES = " Shadows of Westmarch Map", frFR = " Shadows of Westmarch Map", itIT = " Shadows of Westmarch Map", koKR = " Shadows of Westmarch Map", plPL = " Shadows of Westmarch Map", esMX = " Shadows of Westmarch Map", jaJP = " Shadows of Westmarch Map", ptBR = " Shadows of Westmarch Map", ruRU = " Shadows of Westmarch Map", zhCN = " Shadows of Westmarch Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m17"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51531 }
+cells = { enUS = " Sewers of Harrogath Map", zhTW = " Sewers of Harrogath Map", deDE = " Sewers of Harrogath Map", esES = " Sewers of Harrogath Map", frFR = " Sewers of Harrogath Map", itIT = " Sewers of Harrogath Map", koKR = " Sewers of Harrogath Map", plPL = " Sewers of Harrogath Map", esMX = " Sewers of Harrogath Map", jaJP = " Sewers of Harrogath Map", ptBR = " Sewers of Harrogath Map", ruRU = " Sewers of Harrogath Map", zhCN = " Sewers of Harrogath Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m18"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51532 }
+cells = { enUS = " Bastion Keep Map", zhTW = " Bastion Keep Map", deDE = " Bastion Keep Map", esES = " Bastion Keep Map", frFR = " Bastion Keep Map", itIT = " Bastion Keep Map", koKR = " Bastion Keep Map", plPL = " Bastion Keep Map", esMX = " Bastion Keep Map", jaJP = " Bastion Keep Map", ptBR = " Bastion Keep Map", ruRU = " Bastion Keep Map", zhCN = " Bastion Keep Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m19"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51533 }
+cells = { enUS = " Kyovashad Map", zhTW = " Kyovashad Map", deDE = " Kyovashad Map", esES = " Kyovashad Map", frFR = " Kyovashad Map", itIT = " Kyovashad Map", koKR = " Kyovashad Map", plPL = " Kyovashad Map", esMX = " Kyovashad Map", jaJP = " Kyovashad Map", ptBR = " Kyovashad Map", ruRU = " Kyovashad Map", zhCN = " Kyovashad Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m20"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51534 }
+cells = { enUS = " Sanatorium Map", zhTW = " Sanatorium Map", deDE = " Sanatorium Map", esES = " Sanatorium Map", frFR = " Sanatorium Map", itIT = " Sanatorium Map", koKR = " Sanatorium Map", plPL = " Sanatorium Map", esMX = " Sanatorium Map", jaJP = " Sanatorium Map", ptBR = " Sanatorium Map", ruRU = " Sanatorium Map", zhCN = " Sanatorium Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m21"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51535 }
+cells = { enUS = " Ruined Cistern Map", zhTW = " Ruined Cistern Map", deDE = " Ruined Cistern Map", esES = " Ruined Cistern Map", frFR = " Ruined Cistern Map", itIT = " Ruined Cistern Map", koKR = " Ruined Cistern Map", plPL = " Ruined Cistern Map", esMX = " Ruined Cistern Map", jaJP = " Ruined Cistern Map", ptBR = " Ruined Cistern Map", ruRU = " Ruined Cistern Map", zhCN = " Ruined Cistern Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m22"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51536 }
+cells = { enUS = " Royal Crypts Map", zhTW = " Royal Crypts Map", deDE = " Royal Crypts Map", esES = " Royal Crypts Map", frFR = " Royal Crypts Map", itIT = " Royal Crypts Map", koKR = " Royal Crypts Map", plPL = " Royal Crypts Map", esMX = " Royal Crypts Map", jaJP = " Royal Crypts Map", ptBR = " Royal Crypts Map", ruRU = " Royal Crypts Map", zhCN = " Royal Crypts Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m23"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51537 }
+cells = { enUS = " Tomb of Zoltun Kulle Map", zhTW = " Tomb of Zoltun Kulle Map", deDE = " Tomb of Zoltun Kulle Map", esES = " Tomb of Zoltun Kulle Map", frFR = " Tomb of Zoltun Kulle Map", itIT = " Tomb of Zoltun Kulle Map", koKR = " Tomb of Zoltun Kulle Map", plPL = " Tomb of Zoltun Kulle Map", esMX = " Tomb of Zoltun Kulle Map", jaJP = " Tomb of Zoltun Kulle Map", ptBR = " Tomb of Zoltun Kulle Map", ruRU = " Tomb of Zoltun Kulle Map", zhCN = " Tomb of Zoltun Kulle Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m24"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51538 }
+cells = { enUS = " Lost Temple Map", zhTW = " Lost Temple Map", deDE = " Lost Temple Map", esES = " Lost Temple Map", frFR = " Lost Temple Map", itIT = " Lost Temple Map", koKR = " Lost Temple Map", plPL = " Lost Temple Map", esMX = " Lost Temple Map", jaJP = " Lost Temple Map", ptBR = " Lost Temple Map", ruRU = " Lost Temple Map", zhCN = " Lost Temple Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m25"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51539 }
+cells = { enUS = " Halls of Torture Map", zhTW = " Halls of Torture Map", deDE = " Halls of Torture Map", esES = " Halls of Torture Map", frFR = " Halls of Torture Map", itIT = " Halls of Torture Map", koKR = " Halls of Torture Map", plPL = " Halls of Torture Map", esMX = " Halls of Torture Map", jaJP = " Halls of Torture Map", ptBR = " Halls of Torture Map", ruRU = " Halls of Torture Map", zhCN = " Halls of Torture Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m26"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51597 }
+cells = { enUS = " Poisoned Well Map", zhTW = " Poisoned Well Map", deDE = " Poisoned Well Map", esES = " Poisoned Well Map", frFR = " Poisoned Well Map", itIT = " Poisoned Well Map", koKR = " Poisoned Well Map", plPL = " Poisoned Well Map", esMX = " Poisoned Well Map", jaJP = " Poisoned Well Map", ptBR = " Poisoned Well Map", ruRU = " Poisoned Well Map", zhCN = " Poisoned Well Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m27"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51598 }
+cells = { enUS = " Demon Road Map", zhTW = " Demon Road Map", deDE = " Demon Road Map", esES = " Demon Road Map", frFR = " Demon Road Map", itIT = " Demon Road Map", koKR = " Demon Road Map", plPL = " Demon Road Map", esMX = " Demon Road Map", jaJP = " Demon Road Map", ptBR = " Demon Road Map", ruRU = " Demon Road Map", zhCN = " Demon Road Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m28"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51599 }
+cells = { enUS = " Fortress of Aranoch Map", zhTW = " Fortress of Aranoch Map", deDE = " Fortress of Aranoch Map", esES = " Fortress of Aranoch Map", frFR = " Fortress of Aranoch Map", itIT = " Fortress of Aranoch Map", koKR = " Fortress of Aranoch Map", plPL = " Fortress of Aranoch Map", esMX = " Fortress of Aranoch Map", jaJP = " Fortress of Aranoch Map", ptBR = " Fortress of Aranoch Map", ruRU = " Fortress of Aranoch Map", zhCN = " Fortress of Aranoch Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m29"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51600 }
+cells = { enUS = " Descent from Mount Arreat Map", zhTW = " Descent from Mount Arreat Map", deDE = " Descent from Mount Arreat Map", esES = " Descent from Mount Arreat Map", frFR = " Descent from Mount Arreat Map", itIT = " Descent from Mount Arreat Map", koKR = " Descent from Mount Arreat Map", plPL = " Descent from Mount Arreat Map", esMX = " Descent from Mount Arreat Map", jaJP = " Descent from Mount Arreat Map", ptBR = " Descent from Mount Arreat Map", ruRU = " Descent from Mount Arreat Map", zhCN = " Descent from Mount Arreat Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m30"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51601 }
+cells = { enUS = " Plains of Torment Map", zhTW = " Plains of Torment Map", deDE = " Plains of Torment Map", esES = " Plains of Torment Map", frFR = " Plains of Torment Map", itIT = " Plains of Torment Map", koKR = " Plains of Torment Map", plPL = " Plains of Torment Map", esMX = " Plains of Torment Map", jaJP = " Plains of Torment Map", ptBR = " Plains of Torment Map", ruRU = " Plains of Torment Map", zhCN = " Plains of Torment Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m31"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51602 }
+cells = { enUS = " Sanctuary of Sin Map", zhTW = " Sanctuary of Sin Map", deDE = " Sanctuary of Sin Map", esES = " Sanctuary of Sin Map", frFR = " Sanctuary of Sin Map", itIT = " Sanctuary of Sin Map", koKR = " Sanctuary of Sin Map", plPL = " Sanctuary of Sin Map", esMX = " Sanctuary of Sin Map", jaJP = " Sanctuary of Sin Map", ptBR = " Sanctuary of Sin Map", ruRU = " Sanctuary of Sin Map", zhCN = " Sanctuary of Sin Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m32"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51603 }
+cells = { enUS = " Steppes of Daken-Shar Map", zhTW = " Steppes of Daken-Shar Map", deDE = " Steppes of Daken-Shar Map", esES = " Steppes of Daken-Shar Map", frFR = " Steppes of Daken-Shar Map", itIT = " Steppes of Daken-Shar Map", koKR = " Steppes of Daken-Shar Map", plPL = " Steppes of Daken-Shar Map", esMX = " Steppes of Daken-Shar Map", jaJP = " Steppes of Daken-Shar Map", ptBR = " Steppes of Daken-Shar Map", ruRU = " Steppes of Daken-Shar Map", zhCN = " Steppes of Daken-Shar Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m33"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51604 }
+cells = { enUS = " Zhar's Sanctum Map", zhTW = " Zhar's Sanctum Map", deDE = " Zhar's Sanctum Map", esES = " Zhar's Sanctum Map", frFR = " Zhar's Sanctum Map", itIT = " Zhar's Sanctum Map", koKR = " Zhar's Sanctum Map", plPL = " Zhar's Sanctum Map", esMX = " Zhar's Sanctum Map", jaJP = " Zhar's Sanctum Map", ptBR = " Zhar's Sanctum Map", ruRU = " Zhar's Sanctum Map", zhCN = " Zhar's Sanctum Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m34"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51605 }
+cells = { enUS = " Warlord of Blood Map", zhTW = " Warlord of Blood Map", deDE = " Warlord of Blood Map", esES = " Warlord of Blood Map", frFR = " Warlord of Blood Map", itIT = " Warlord of Blood Map", koKR = " Warlord of Blood Map", plPL = " Warlord of Blood Map", esMX = " Warlord of Blood Map", jaJP = " Warlord of Blood Map", ptBR = " Warlord of Blood Map", ruRU = " Warlord of Blood Map", zhCN = " Warlord of Blood Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m35"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51606 }
+cells = { enUS = " Fallen Gardens Map", zhTW = " Fallen Gardens Map", deDE = " Fallen Gardens Map", esES = " Fallen Gardens Map", frFR = " Fallen Gardens Map", itIT = " Fallen Gardens Map", koKR = " Fallen Gardens Map", plPL = " Fallen Gardens Map", esMX = " Fallen Gardens Map", jaJP = " Fallen Gardens Map", ptBR = " Fallen Gardens Map", ruRU = " Fallen Gardens Map", zhCN = " Fallen Gardens Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m36"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51607 }
+cells = { enUS = " Imperial Palace Map", zhTW = " Imperial Palace Map", deDE = " Imperial Palace Map", esES = " Imperial Palace Map", frFR = " Imperial Palace Map", itIT = " Imperial Palace Map", koKR = " Imperial Palace Map", plPL = " Imperial Palace Map", esMX = " Imperial Palace Map", jaJP = " Imperial Palace Map", ptBR = " Imperial Palace Map", ruRU = " Imperial Palace Map", zhCN = " Imperial Palace Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m37"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51608 }
+cells = { enUS = " Outer Void Map", zhTW = " Outer Void Map", deDE = " Outer Void Map", esES = " Outer Void Map", frFR = " Outer Void Map", itIT = " Outer Void Map", koKR = " Outer Void Map", plPL = " Outer Void Map", esMX = " Outer Void Map", jaJP = " Outer Void Map", ptBR = " Outer Void Map", ruRU = " Outer Void Map", zhCN = " Outer Void Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m38"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51609 }
+cells = { enUS = " City of Ureh Map", zhTW = " City of Ureh Map", deDE = " City of Ureh Map", esES = " City of Ureh Map", frFR = " City of Ureh Map", itIT = " City of Ureh Map", koKR = " City of Ureh Map", plPL = " City of Ureh Map", esMX = " City of Ureh Map", jaJP = " City of Ureh Map", ptBR = " City of Ureh Map", ruRU = " City of Ureh Map", zhCN = " City of Ureh Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m39"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51610 }
+cells = { enUS = " Djinn's Domain Map", zhTW = " Djinn's Domain Map", deDE = " Djinn's Domain Map", esES = " Djinn's Domain Map", frFR = " Djinn's Domain Map", itIT = " Djinn's Domain Map", koKR = " Djinn's Domain Map", plPL = " Djinn's Domain Map", esMX = " Djinn's Domain Map", jaJP = " Djinn's Domain Map", ptBR = " Djinn's Domain Map", ruRU = " Djinn's Domain Map", zhCN = " Djinn's Domain Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-names-m40"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 51611 }
+cells = { enUS = " Na-Krul's Abyss Map", zhTW = " Na-Krul's Abyss Map", deDE = " Na-Krul's Abyss Map", esES = " Na-Krul's Abyss Map", frFR = " Na-Krul's Abyss Map", itIT = " Na-Krul's Abyss Map", koKR = " Na-Krul's Abyss Map", plPL = " Na-Krul's Abyss Map", esMX = " Na-Krul's Abyss Map", jaJP = " Na-Krul's Abyss Map", ptBR = " Na-Krul's Abyss Map", ruRU = " Na-Krul's Abyss Map", zhCN = " Na-Krul's Abyss Map" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r16"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 10902 }
+cells = { enUS = "ÿc8 Io Rune", zhTW = " 符文：埃歐", deDE = "[fs] Io-Rune", esES = " Runa Io", frFR = "[fs] Rune Io", itIT = "[fs] Runa Io", koKR = " 이오 룬", plPL = " Runa Io", esMX = " Runa Io", jaJP = " イオ・ルーン", ptBR = " Runa Io", ruRU = " Руна Ио", zhCN = " 艾欧符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r13"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 10904 }
+cells = { enUS = "ÿc8 Shael Rune", zhTW = " 符文：夏", deDE = "[fs] Shael-Rune", esES = " Runa Shael", frFR = "[fs] Rune Shael", itIT = "[fs] Runa Shael", koKR = " 샤엘 룬", plPL = " Runa Shael", esMX = " Runa Shael", jaJP = " シャエル・ルーン", ptBR = " Runa Shael", ruRU = " Руна Шаэль", zhCN = " 沙伊符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r20"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20453 }
+cells = { enUS = "ÿc8 Lem Rune", zhTW = " 符文：藍姆", deDE = "[fs] Lem-Rune", esES = " Runa Lem", frFR = "[fs] Rune Lem", itIT = "[fs] Runa Lem", koKR = " 렘 룬", plPL = " Runa Lem", esMX = " Runa Lem", jaJP = " レム・ルーン", ptBR = " Runa Lem", ruRU = " Руна Лем", zhCN = " 兰姆符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r19"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20454 }
+cells = { enUS = "ÿc8 Fal Rune", zhTW = " 符文：法爾", deDE = "[fs] Fal-Rune", esES = " Runa Fal", frFR = "[fs] Rune Fal", itIT = "[fs] Runa Fal", koKR = " 팔 룬", plPL = " Runa Fal", esMX = " Runa Fal", jaJP = " ファル・ルーン", ptBR = " Runa Fal", ruRU = " Руна Фал", zhCN = " 法尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r18"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20455 }
+cells = { enUS = "ÿc8 Ko Rune", zhTW = " 符文：科", deDE = "[fs] Ko-Rune", esES = " Runa Ko", frFR = "[fs] Rune Ko", itIT = "[fs] Runa Ko", koKR = " 코 룬", plPL = " Runa Ko", esMX = " Runa Ko", jaJP = " コー・ルーン", ptBR = " Runa Ko", ruRU = " Руна Ко", zhCN = " 科符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r17"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20456 }
+cells = { enUS = "ÿc8 Lum Rune", zhTW = " 符文：盧姆", deDE = "[fs] Lum-Rune", esES = " Runa Lum", frFR = "[fs] Rune Lum", itIT = "[fs] Runa Lum", koKR = " 룸 룬", plPL = " Runa Lum", esMX = " Runa Lum", jaJP = " ラム・ルーン", ptBR = " Runa Lum", ruRU = " Руна Лум", zhCN = " 卢姆符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r15"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20458 }
+cells = { enUS = "ÿc8 Hel Rune", zhTW = " 符文：海爾", deDE = "[fs] Hel-Rune", esES = " Runa Hel", frFR = "[fs] Rune Hel", itIT = "[fs] Runa Hel", koKR = " 헬 룬", plPL = " Runa Hel", esMX = " Runa Hel", jaJP = " ヘル・ルーン", ptBR = " Runa Hel", ruRU = " Руна Хел", zhCN = " 海尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r14"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20459 }
+cells = { enUS = "ÿc8 Dol Rune", zhTW = " 符文：多爾", deDE = "[fs] Dol-Rune", esES = " Runa Dol", frFR = "[fs] Rune Dol", itIT = "[fs] Runa Dol", koKR = " 돌 룬", plPL = " Runa Dol", esMX = " Runa Dol", jaJP = " ドル・ルーン", ptBR = " Runa Dol", ruRU = " Руна Дол", zhCN = " 多尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r12"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20461 }
+cells = { enUS = "ÿc8 Sol Rune", zhTW = " 符文：索爾", deDE = "[fs] Sol-Rune", esES = " Runa Sol", frFR = "[fs] Rune Sol", itIT = "[fs] Runa Sol", koKR = " 솔 룬", plPL = " Runa Sol", esMX = " Runa Sol", jaJP = " ソル・ルーン", ptBR = " Runa Sol", ruRU = " Руна Сол", zhCN = " 索尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r11"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20462 }
+cells = { enUS = "ÿc8 Amn Rune", zhTW = " 符文：安姆", deDE = "[fs] Amn-Rune", esES = " Runa Amn", frFR = "[fs] Rune Amn", itIT = "[fs] Runa Amn", koKR = " 앰 룬", plPL = " Runa Amn", esMX = " Runa Amn", jaJP = " アムン・ルーン", ptBR = " Runa Amn", ruRU = " Руна Амн", zhCN = " 安姆符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r10"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20463 }
+cells = { enUS = "ÿc8 Thul Rune", zhTW = " 符文：書爾", deDE = "[fs] Thul-Rune", esES = " Runa Thul", frFR = "[fs] Rune Thul", itIT = "[fs] Runa Thul", koKR = " 주울 룬", plPL = " Runa Thul", esMX = " Runa Thul", jaJP = " スル・ルーン", ptBR = " Runa Thul", ruRU = " Руна Тул", zhCN = " 图尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r09"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20464 }
+cells = { enUS = "ÿc8 Ort Rune", zhTW = " 符文：歐特", deDE = "[fs] Ort-Rune", esES = " Runa Ort", frFR = "[fs] Rune Ort", itIT = "[fs] Runa Ort", koKR = " 오르트 룬", plPL = " Runa Ort", esMX = " Runa Ort", jaJP = " オルト・ルーン", ptBR = " Runa Ort", ruRU = " Руна Орт", zhCN = " 欧特符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r08"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20465 }
+cells = { enUS = "ÿc8 Ral Rune", zhTW = " 符文：拉爾", deDE = "[fs] Ral-Rune", esES = " Runa Ral", frFR = "[fs] Rune Ral", itIT = "[fs] Runa Ral", koKR = " 랄 룬", plPL = " Runa Ral", esMX = " Runa Ral", jaJP = " ラル・ルーン", ptBR = " Runa Ral", ruRU = " Руна Рал", zhCN = " 拉尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r07"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20466 }
+cells = { enUS = "ÿc8 Tal Rune", zhTW = " 符文：塔爾", deDE = "[fs] Tal-Rune", esES = " Runa Tal", frFR = "[fs] Rune Tal", itIT = "[fs] Runa Tal", koKR = " 탈 룬", plPL = " Runa Tal", esMX = " Runa Tal", jaJP = " タル・ルーン", ptBR = " Runa Tal", ruRU = " Руна Тал", zhCN = " 塔尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r06"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20467 }
+cells = { enUS = "ÿc8 Ith Rune", zhTW = " 符文：伊司", deDE = "[fs] Ith-Rune", esES = " Runa Ith", frFR = "[fs] Rune Ith", itIT = "[fs] Runa Ith", koKR = " 아이드 룬", plPL = " Runa Ith", esMX = " Runa Ith", jaJP = " イス・ルーン", ptBR = " Runa Ith", ruRU = " Руна Ит", zhCN = " 伊司符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r05"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20468 }
+cells = { enUS = "ÿc8 Eth Rune", zhTW = " 符文：愛斯", deDE = "[fs] Eth-Rune", esES = " Runa Eth", frFR = "[fs] Rune Eth", itIT = "[fs] Runa Eth", koKR = " 에드 룬", plPL = " Runa Eth", esMX = " Runa Eth", jaJP = " エス・ルーン", ptBR = " Runa Eth", ruRU = " Руна Эт", zhCN = " 艾斯符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r04"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20469 }
+cells = { enUS = "ÿc8 Nef Rune", zhTW = " 符文：那夫", deDE = "[fs] Nef-Rune", esES = " Runa Nef", frFR = "[fs] Rune Nef", itIT = "[fs] Runa Nef", koKR = " 네프 룬", plPL = " Runa Nef", esMX = " Runa Nef", jaJP = " ネフ・ルーン", ptBR = " Runa Nef", ruRU = " Руна Неф", zhCN = " 奈夫符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r03"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20470 }
+cells = { enUS = "ÿc8 Tir Rune", zhTW = " 符文：特爾", deDE = "[fs] Tir-Rune", esES = " Runa Tir", frFR = "[fs] Rune Tir", itIT = "[fs] Runa Tir", koKR = " 티르 룬", plPL = " Runa Tir", esMX = " Runa Tir", jaJP = " ティア・ルーン", ptBR = " Runa Tir", ruRU = " Руна Тир", zhCN = " 提尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r02"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20471 }
+cells = { enUS = "ÿc8 Eld Rune", zhTW = " 符文：艾德", deDE = "[fs] Eld-Rune", esES = " Runa Eld", frFR = "[fs] Rune Eld", itIT = "[fs] Runa Eld", koKR = " 엘드 룬", plPL = " Runa Eld", esMX = " Runa Eld", jaJP = " エルド・ルーン", ptBR = " Runa Eld", ruRU = " Руна Элд", zhCN = " 艾德符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-runes-r01"
+kind = "string"
+file = "files/data/local/lng/strings/item-runes.json"
+key = { id = 20472 }
+cells = { enUS = "ÿc8 El Rune", zhTW = " 符文：艾爾", deDE = "[fs] El-Rune", esES = " Runa El", frFR = "[fs] Rune El", itIT = "[fs] Runa El", koKR = " 엘 룬", plPL = " Runa El", esMX = " Runa El", jaJP = " エル・ルーン", ptBR = " Runa El", ruRU = " Руна Эль", zhCN = " 艾尔符文" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-modifiers-xa1"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 27579 }
+cells = { enUS = " Western Worldstone Shard", zhTW = " 西方的世界之石碎片", deDE = " Westlicher Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo occidental", frFR = " Fragment occidental de la pierre-monde", itIT = " Frammento della Pietra del Mondo Occidentale", koKR = " 서부 세계석 조각", plPL = " Zachodni Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica del Oeste", jaJP = " 西のワールドストーン・シャード", ptBR = " Estilhaço do Oeste da Pedra do Mundo", ruRU = " Западный осколок камня мироздания", zhCN = " 西方世界之石碎片" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-modifiers-xa2"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 27580 }
+cells = { enUS = " Eastern Worldstone Shard", zhTW = " 東方的世界之石碎片", deDE = " Östlicher Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo oriental", frFR = " Fragment oriental de la pierre-monde", itIT = " Frammento della Pietra del Mondo Orientale", koKR = " 동부 세계석 조각", plPL = " Wschodni Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica del Este", jaJP = " 東のワールドストーン・シャード", ptBR = " Estilhaço do Leste da Pedra do Mundo", ruRU = " Восточный осколок камня мироздания", zhCN = " 东方世界之石碎片" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-modifiers-xa3"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 27581 }
+cells = { enUS = " Southern Worldstone Shard", zhTW = " 南方的世界之石碎片", deDE = " Südlicher Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo meridional", frFR = " Fragment méridional de la pierre-monde", itIT = " Frammento della Pietra del Mondo Meridionale", koKR = " 남부 세계석 조각", plPL = " Południowy Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica del Sur", jaJP = " 南のワールドストーン・シャード", ptBR = " Estilhaço do Sul da Pedra do Mundo", ruRU = " Южный осколок камня мироздания", zhCN = " 南方世界之石碎片" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-modifiers-xa4"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 27582 }
+cells = { enUS = " Deep Worldstone Shard", zhTW = " 深處的世界之石碎片", deDE = " Tiefer Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo de las profundidades", frFR = " Fragment abyssal de la pierre-monde", itIT = " Frammento della Pietra del Mondo Profondo", koKR = " 깊은 세계석 조각", plPL = " Głęboki Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica de lo Profundo", jaJP = " 深部のワールドストーン・シャード", ptBR = " Estilhaço Profundo da Pedra do Mundo", ruRU = " Глубинный осколок камня мироздания", zhCN = " 深层世界之石碎片" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-item-modifiers-xa5"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 27583 }
+cells = { enUS = " Northern Worldstone Shard", zhTW = " 北方的世界之石碎片", deDE = " Nördlicher Weltsteinsplitter", esES = " Esquirla de la Piedra del Mundo septentrional", frFR = " Fragment septentrional de la pierre-monde", itIT = " Frammento della Pietra del Mondo Settentrionale", koKR = " 북부 세계석 조각", plPL = " Północny Odłamek Kamienia Świata", esMX = " Fragmento de la Piedra Ecuménica del Norte", jaJP = " 北のワールドストーン・シャード", ptBR = " Estilhaço do Norte da Pedra do Mundo", ruRU = " Северный осколок камня мироздания", zhCN = " 北方世界之石碎片" }
+why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
+verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+
+[[change]]
+id = "glyph-gaps-anya-orb-test"
+kind = "file"
+file = "tools/tests/test_anya_orb_names.py"
+contains = ['BRODIABLO/Diablo#1381']
+why = "The Anya orb names keep the native gold marker and now carry the orb pictogram after it; the test allows that prefix."
+verify = "python -m unittest tools.tests.test_anya_orb_names passes."

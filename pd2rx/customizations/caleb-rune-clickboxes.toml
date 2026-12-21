@@ -6,7 +6,7 @@ id = "caleb-rune-clickbox-r21"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20452 }
-cells = { enUS = "\n       ÿc8Pul Rune       \n", zhTW = "\n       符文：普爾       \n", deDE = "[fs]\n       Pul-Rune       \n", esES = "\n       Runa Pul       \n", frFR = "[fs]\n       Rune Pul       \n", itIT = "[fs]\n       Runa Pul       \n", koKR = "\n       풀 룬       \n", plPL = "\n       Runa Pul       \n", esMX = "\n       Runa Pul       \n", jaJP = "\n       プル・ルーン       \n", ptBR = "\n       Runa Pul       \n", ruRU = "\n       Руна Пул       \n", zhCN = "\n       普尔符文       \n" }
+cells = { enUS = "\n       ÿc8 Pul Rune       \n", zhTW = "\n        符文：普爾       \n", deDE = "[fs]\n        Pul-Rune       \n", esES = "\n        Runa Pul       \n", frFR = "[fs]\n        Rune Pul       \n", itIT = "[fs]\n        Runa Pul       \n", koKR = "\n        풀 룬       \n", plPL = "\n        Runa Pul       \n", esMX = "\n        Runa Pul       \n", jaJP = "\n        プル・ルーン       \n", ptBR = "\n        Runa Pul       \n", ruRU = "\n        Руна Пул       \n", zhCN = "\n        普尔符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -15,7 +15,7 @@ id = "caleb-rune-clickbox-r22"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20451 }
-cells = { enUS = "\n       ÿc8Um Rune       \n", zhTW = "\n       符文：烏姆       \n", deDE = "[fs]\n       Um-Rune       \n", esES = "\n       Runa Um       \n", frFR = "[fs]\n       Rune Um       \n", itIT = "[fs]\n       Runa Um       \n", koKR = "\n       우움 룬       \n", plPL = "\n       Runa Um       \n", esMX = "\n       Runa Um       \n", jaJP = "\n       アム・ルーン       \n", ptBR = "\n       Runa Um       \n", ruRU = "\n       Руна Ум       \n", zhCN = "\n       乌姆符文       \n" }
+cells = { enUS = "\n       ÿc8 Um Rune       \n", zhTW = "\n        符文：烏姆       \n", deDE = "[fs]\n        Um-Rune       \n", esES = "\n        Runa Um       \n", frFR = "[fs]\n        Rune Um       \n", itIT = "[fs]\n        Runa Um       \n", koKR = "\n        우움 룬       \n", plPL = "\n        Runa Um       \n", esMX = "\n        Runa Um       \n", jaJP = "\n        アム・ルーン       \n", ptBR = "\n        Runa Um       \n", ruRU = "\n        Руна Ум       \n", zhCN = "\n        乌姆符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -24,7 +24,7 @@ id = "caleb-rune-clickbox-r23"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20450 }
-cells = { enUS = "\n       ÿc8Mal Rune       \n", zhTW = "\n       符文：馬爾       \n", deDE = "[fs]\n       Mal-Rune       \n", esES = "\n       Runa Mal       \n", frFR = "[fs]\n       Rune Mal       \n", itIT = "[fs]\n       Runa Mal       \n", koKR = "\n       말 룬       \n", plPL = "\n       Runa Mal       \n", esMX = "\n       Runa Mal       \n", jaJP = "\n       マル・ルーン       \n", ptBR = "\n       Runa Mal       \n", ruRU = "\n       Руна Мал       \n", zhCN = "\n       玛尔符文       \n" }
+cells = { enUS = "\n       ÿc8 Mal Rune       \n", zhTW = "\n        符文：馬爾       \n", deDE = "[fs]\n        Mal-Rune       \n", esES = "\n        Runa Mal       \n", frFR = "[fs]\n        Rune Mal       \n", itIT = "[fs]\n        Runa Mal       \n", koKR = "\n        말 룬       \n", plPL = "\n        Runa Mal       \n", esMX = "\n        Runa Mal       \n", jaJP = "\n        マル・ルーン       \n", ptBR = "\n        Runa Mal       \n", ruRU = "\n        Руна Мал       \n", zhCN = "\n        玛尔符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -33,7 +33,7 @@ id = "caleb-rune-clickbox-r24"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20449 }
-cells = { enUS = "\n       ÿc8Ist Rune       \n", zhTW = "\n       符文：伊司特       \n", deDE = "[fs]\n       Ist-Rune       \n", esES = "\n       Runa Ist       \n", frFR = "[fs]\n       Rune Ist       \n", itIT = "[fs]\n       Runa Ist       \n", koKR = "\n       이스트 룬       \n", plPL = "\n       Runa Ist       \n", esMX = "\n       Runa Ist       \n", jaJP = "\n       イスト・ルーン       \n", ptBR = "\n       Runa Ist       \n", ruRU = "\n       Руна Ист       \n", zhCN = "\n       伊司特符文       \n" }
+cells = { enUS = "\n       ÿc8 Ist Rune       \n", zhTW = "\n        符文：伊司特       \n", deDE = "[fs]\n        Ist-Rune       \n", esES = "\n        Runa Ist       \n", frFR = "[fs]\n        Rune Ist       \n", itIT = "[fs]\n        Runa Ist       \n", koKR = "\n        이스트 룬       \n", plPL = "\n        Runa Ist       \n", esMX = "\n        Runa Ist       \n", jaJP = "\n        イスト・ルーン       \n", ptBR = "\n        Runa Ist       \n", ruRU = "\n        Руна Ист       \n", zhCN = "\n        伊司特符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -42,7 +42,7 @@ id = "caleb-rune-clickbox-r25"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20448 }
-cells = { enUS = "\n       ÿc8Gul Rune       \n", zhTW = "\n       符文：古爾       \n", deDE = "[fs]\n       Gul-Rune       \n", esES = "\n       Runa Gul       \n", frFR = "[fs]\n       Rune Gul       \n", itIT = "[fs]\n       Runa Gul       \n", koKR = "\n       굴 룬       \n", plPL = "\n       Runa Gul       \n", esMX = "\n       Runa Gul       \n", jaJP = "\n       ガル・ルーン       \n", ptBR = "\n       Runa Gul       \n", ruRU = "\n       Руна Гул       \n", zhCN = "\n       古尔符文       \n" }
+cells = { enUS = "\n       ÿc8 Gul Rune       \n", zhTW = "\n        符文：古爾       \n", deDE = "[fs]\n        Gul-Rune       \n", esES = "\n        Runa Gul       \n", frFR = "[fs]\n        Rune Gul       \n", itIT = "[fs]\n        Runa Gul       \n", koKR = "\n        굴 룬       \n", plPL = "\n        Runa Gul       \n", esMX = "\n        Runa Gul       \n", jaJP = "\n        ガル・ルーン       \n", ptBR = "\n        Runa Gul       \n", ruRU = "\n        Руна Гул       \n", zhCN = "\n        古尔符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -51,7 +51,7 @@ id = "caleb-rune-clickbox-r26"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20447 }
-cells = { enUS = "\n       ÿc8Vex Rune       \n", zhTW = "\n       符文：伐克斯       \n", deDE = "[fs]\n       Vex-Rune       \n", esES = "\n       Runa Vex       \n", frFR = "[fs]\n       Rune Vex       \n", itIT = "[fs]\n       Runa Vex       \n", koKR = "\n       벡스 룬       \n", plPL = "\n       Runa Vex       \n", esMX = "\n       Runa Vex       \n", jaJP = "\n       ヴェックス・ルーン       \n", ptBR = "\n       Runa Vex       \n", ruRU = "\n       Руна Векс       \n", zhCN = "\n       伐克斯符文       \n" }
+cells = { enUS = "\n       ÿc8 Vex Rune       \n", zhTW = "\n        符文：伐克斯       \n", deDE = "[fs]\n        Vex-Rune       \n", esES = "\n        Runa Vex       \n", frFR = "[fs]\n        Rune Vex       \n", itIT = "[fs]\n        Runa Vex       \n", koKR = "\n        벡스 룬       \n", plPL = "\n        Runa Vex       \n", esMX = "\n        Runa Vex       \n", jaJP = "\n        ヴェックス・ルーン       \n", ptBR = "\n        Runa Vex       \n", ruRU = "\n        Руна Векс       \n", zhCN = "\n        伐克斯符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -60,7 +60,7 @@ id = "caleb-rune-clickbox-r27"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20446 }
-cells = { enUS = "\n       ÿc8Ohm Rune       \n", zhTW = "\n       符文：歐姆       \n", deDE = "[fs]\n       Ohm-Rune       \n", esES = "\n       Runa Ohm       \n", frFR = "[fs]\n       Rune Ohm       \n", itIT = "[fs]\n       Runa Ohm       \n", koKR = "\n       오움 룬       \n", plPL = "\n       Runa Ohm       \n", esMX = "\n       Runa Ohm       \n", jaJP = "\n       オーム・ルーン       \n", ptBR = "\n       Runa Ohm       \n", ruRU = "\n       Руна Ом       \n", zhCN = "\n       欧姆符文       \n" }
+cells = { enUS = "\n       ÿc8 Ohm Rune       \n", zhTW = "\n        符文：歐姆       \n", deDE = "[fs]\n        Ohm-Rune       \n", esES = "\n        Runa Ohm       \n", frFR = "[fs]\n        Rune Ohm       \n", itIT = "[fs]\n        Runa Ohm       \n", koKR = "\n        오움 룬       \n", plPL = "\n        Runa Ohm       \n", esMX = "\n        Runa Ohm       \n", jaJP = "\n        オーム・ルーン       \n", ptBR = "\n        Runa Ohm       \n", ruRU = "\n        Руна Ом       \n", zhCN = "\n        欧姆符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -69,7 +69,7 @@ id = "caleb-rune-clickbox-r28"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20445 }
-cells = { enUS = "\n       ÿc8Lo Rune       \n", zhTW = "\n       符文：羅       \n", deDE = "[fs]\n       Lo-Rune       \n", esES = "\n       Runa Lo       \n", frFR = "[fs]\n       Rune Lo       \n", itIT = "[fs]\n       Runa Lo       \n", koKR = "\n       로 룬       \n", plPL = "\n       Runa Lo       \n", esMX = "\n       Runa Lo       \n", jaJP = "\n       ロー・ルーン       \n", ptBR = "\n       Runa Lo       \n", ruRU = "\n       Руна Ло       \n", zhCN = "\n       罗符文       \n" }
+cells = { enUS = "\n       ÿc8 Lo Rune       \n", zhTW = "\n        符文：羅       \n", deDE = "[fs]\n        Lo-Rune       \n", esES = "\n        Runa Lo       \n", frFR = "[fs]\n        Rune Lo       \n", itIT = "[fs]\n        Runa Lo       \n", koKR = "\n        로 룬       \n", plPL = "\n        Runa Lo       \n", esMX = "\n        Runa Lo       \n", jaJP = "\n        ロー・ルーン       \n", ptBR = "\n        Runa Lo       \n", ruRU = "\n        Руна Ло       \n", zhCN = "\n        罗符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -78,7 +78,7 @@ id = "caleb-rune-clickbox-r29"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20444 }
-cells = { enUS = "\n       ÿc8Sur Rune       \n", zhTW = "\n       符文：瑟       \n", deDE = "[fs]\n       Sur-Rune       \n", esES = "\n       Runa Sur       \n", frFR = "[fs]\n       Rune Sur       \n", itIT = "[fs]\n       Runa Sur       \n", koKR = "\n       수르 룬       \n", plPL = "\n       Runa Sur       \n", esMX = "\n       Runa Sur       \n", jaJP = "\n       サー・ルーン       \n", ptBR = "\n       Runa Sur       \n", ruRU = "\n       Руна Сур       \n", zhCN = "\n       瑟符文       \n" }
+cells = { enUS = "\n       ÿc8 Sur Rune       \n", zhTW = "\n        符文：瑟       \n", deDE = "[fs]\n        Sur-Rune       \n", esES = "\n        Runa Sur       \n", frFR = "[fs]\n        Rune Sur       \n", itIT = "[fs]\n        Runa Sur       \n", koKR = "\n        수르 룬       \n", plPL = "\n        Runa Sur       \n", esMX = "\n        Runa Sur       \n", jaJP = "\n        サー・ルーン       \n", ptBR = "\n        Runa Sur       \n", ruRU = "\n        Руна Сур       \n", zhCN = "\n        瑟符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -87,7 +87,7 @@ id = "caleb-rune-clickbox-r30"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20443 }
-cells = { enUS = "\n       ÿc8Ber Rune       \n", zhTW = "\n       符文：貝       \n", deDE = "[fs]\n       Ber-Rune       \n", esES = "\n       Runa Ber       \n", frFR = "[fs]\n       Rune Ber       \n", itIT = "[fs]\n       Runa Ber       \n", koKR = "\n       베르 룬       \n", plPL = "\n       Runa Ber       \n", esMX = "\n       Runa Ber       \n", jaJP = "\n       バー・ルーン       \n", ptBR = "\n       Runa Ber       \n", ruRU = "\n       Руна Бер       \n", zhCN = "\n       贝符文       \n" }
+cells = { enUS = "\n       ÿc8 Ber Rune       \n", zhTW = "\n        符文：貝       \n", deDE = "[fs]\n        Ber-Rune       \n", esES = "\n        Runa Ber       \n", frFR = "[fs]\n        Rune Ber       \n", itIT = "[fs]\n        Runa Ber       \n", koKR = "\n        베르 룬       \n", plPL = "\n        Runa Ber       \n", esMX = "\n        Runa Ber       \n", jaJP = "\n        バー・ルーン       \n", ptBR = "\n        Runa Ber       \n", ruRU = "\n        Руна Бер       \n", zhCN = "\n        贝符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -96,7 +96,7 @@ id = "caleb-rune-clickbox-r31"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 10906 }
-cells = { enUS = "\n       ÿc8Jah Rune       \n", zhTW = "\n       符文：喬       \n", deDE = "[fs]\n       Jah-Rune       \n", esES = "\n       Runa Jah       \n", frFR = "[fs]\n       Rune Jah       \n", itIT = "[fs]\n       Runa Jah       \n", koKR = "\n       자 룬       \n", plPL = "\n       Runa Jah       \n", esMX = "\n       Runa Jah       \n", jaJP = "\n       ジャー・ルーン       \n", ptBR = "\n       Runa Jah       \n", ruRU = "\n       Руна Джа       \n", zhCN = "\n       扎哈符文       \n" }
+cells = { enUS = "\n       ÿc8 Jah Rune       \n", zhTW = "\n        符文：喬       \n", deDE = "[fs]\n        Jah-Rune       \n", esES = "\n        Runa Jah       \n", frFR = "[fs]\n        Rune Jah       \n", itIT = "[fs]\n        Runa Jah       \n", koKR = "\n        자 룬       \n", plPL = "\n        Runa Jah       \n", esMX = "\n        Runa Jah       \n", jaJP = "\n        ジャー・ルーン       \n", ptBR = "\n        Runa Jah       \n", ruRU = "\n        Руна Джа       \n", zhCN = "\n        扎哈符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -105,7 +105,7 @@ id = "caleb-rune-clickbox-r32"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20441 }
-cells = { enUS = "\n       ÿc8Cham Rune       \n", zhTW = "\n       符文：查姆       \n", deDE = "[fs]\n       Cham-Rune       \n", esES = "\n       Runa Cham       \n", frFR = "[fs]\n       Rune Cham       \n", itIT = "[fs]\n       Runa Cham       \n", koKR = "\n       참 룬       \n", plPL = "\n       Runa Cham       \n", esMX = "\n       Runa Cham       \n", jaJP = "\n       チャム・ルーン       \n", ptBR = "\n       Runa Cham       \n", ruRU = "\n       Руна Чам       \n", zhCN = "\n       查姆符文       \n" }
+cells = { enUS = "\n       ÿc8 Cham Rune       \n", zhTW = "\n        符文：查姆       \n", deDE = "[fs]\n        Cham-Rune       \n", esES = "\n        Runa Cham       \n", frFR = "[fs]\n        Rune Cham       \n", itIT = "[fs]\n        Runa Cham       \n", koKR = "\n        참 룬       \n", plPL = "\n        Runa Cham       \n", esMX = "\n        Runa Cham       \n", jaJP = "\n        チャム・ルーン       \n", ptBR = "\n        Runa Cham       \n", ruRU = "\n        Руна Чам       \n", zhCN = "\n        查姆符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
 
@@ -114,6 +114,6 @@ id = "caleb-rune-clickbox-r33"
 kind = "string"
 file = "files/data/local/lng/strings/item-runes.json"
 key = { id = 20440 }
-cells = { enUS = "\n       ÿc8Zod Rune       \n", zhTW = "\n       符文：薩德       \n", deDE = "[fs]\n       Zod-Rune       \n", esES = "\n       Runa Zod       \n", frFR = "[fs]\n       Rune Zod       \n", itIT = "[fs]\n       Runa Zod       \n", koKR = "\n       조드 룬       \n", plPL = "\n       Runa Zod       \n", esMX = "\n       Runa Zod       \n", jaJP = "\n       ゾッド・ルーン       \n", ptBR = "\n       Runa Zod       \n", ruRU = "\n       Руна Зод       \n", zhCN = "\n       佐德符文       \n" }
+cells = { enUS = "\n       ÿc8 Zod Rune       \n", zhTW = "\n        符文：薩德       \n", deDE = "[fs]\n        Zod-Rune       \n", esES = "\n        Runa Zod       \n", frFR = "[fs]\n        Rune Zod       \n", itIT = "[fs]\n        Runa Zod       \n", koKR = "\n        조드 룬       \n", plPL = "\n        Runa Zod       \n", esMX = "\n        Runa Zod       \n", jaJP = "\n        ゾッド・ルーン       \n", ptBR = "\n        Runa Zod       \n", ruRU = "\n        Руна Зод       \n", zhCN = "\n        佐德符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."

@@ -1,6 +1,7 @@
 """Anya's map orb names retain gold through D2R's native text color marker (#2163)."""
 import csv
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -26,7 +27,8 @@ class AnyaOrbNames(unittest.TestCase):
                 for lang in LANGS:
                     with self.subTest(folder=folder, code=code, lang=lang):
                         # D2WinTTFont's parser (93847 RVA 0x90c1b0) consumes E07E + selector 4.
-                        self.assertEqual(entry[lang], "\ue07e4" + name)
+                        # pd2rX puts an item pictogram (U+E900..E9FF) after the marker (BRODIABLO/Diablo#1381).
+                        self.assertRegex(entry[lang], "^\ue07e4(?:[\ue900-\ue9ff]+ )?" + re.escape(name) + "$")
 
 
 if __name__ == "__main__":
