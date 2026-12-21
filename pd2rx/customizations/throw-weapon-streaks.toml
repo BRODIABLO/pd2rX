@@ -1,6 +1,8 @@
 # Double Throw and Split Throw draw their weapons with a wind streak, and the thrown axe and knife are bigger.
 # Each rmd_<weapon>_streak unit is the stock weapon missile visual plus the blade_creeper_streaks trail. The axe model
-# is scaled 2.65 and the knife 1.5 (Vincent's sizes, seen in game 2026-12-20): at stock size both were hard to see.
+# is scaled 2.65 and the knife 1.5 (Vincent's sizes; 1.5 and 2.3 for the axe seen in game 2026-12-20, 2.65 is his
+# last 15% step): at stock size both were hard to see. The glaive and pilum keys are mapped for completeness: Split
+# Throw throws splitthrowjav for both weapons, so they draw rmd_javelin_streak.
 # Only the 13 Double Throw and Split Throw keys point at them; plain throws keep the stock missiles.
 
 [[change]]
@@ -55,7 +57,7 @@ kind = "file"
 file = "files/data/hd/missiles/rmd_glaive_streak.json"
 contains = ['"name": "rmd_glaive_streak"', "blade_creeper_streaks.particles"]
 why = "The thrown glaive with a wind streak."
-verify = "A Split Throw glaive trails a streak, out and back."
+verify = "The unit parses and names rmd_glaive_streak (no skill throws splitthrowglaive today: a Split Throw glaive draws the javelin streak)."
 
 [[change]]
 id = "throw-weapon-streaks-pilum"
@@ -63,7 +65,7 @@ kind = "file"
 file = "files/data/hd/missiles/rmd_pilum_streak.json"
 contains = ['"name": "rmd_pilum_streak"', "blade_creeper_streaks.particles"]
 why = "The thrown pilum with a wind streak."
-verify = "A Split Throw pilum trails a streak, out and back."
+verify = "The unit parses and names rmd_pilum_streak (no skill throws splitthrowpilum today: a Split Throw pilum draws the javelin streak)."
 
 [[change]]
 id = "throw-weapon-streaks-test"

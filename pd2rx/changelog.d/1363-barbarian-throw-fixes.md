@@ -1,3 +1,3 @@
 #### Bug Fixes
 
-- Split Throw throws your equipped weapon, and Double Throw shows both throws and their ricochets.
+- Split and Double Throw throw the right weapons with ricochets and streaks; thrown axes and knives are bigger.

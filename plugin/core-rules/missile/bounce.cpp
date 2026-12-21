@@ -30,9 +30,9 @@ auto MissileSkillRecord(Game* game, Unit* missile, int32_t* skillId, int32_t* le
 
 // D2R 93847 0x4640f0 (source, missiles, count, target, hit, index): srvhit 12's send of its rebound, packet 0x73 with
 // each missile's own position, to the clients. Resolved from its call in srvhit 12 (at 0x45d966). source is the
-// packet's owner field: the client draws the missile from it, and the send skips its client. 0x537bc0 (Blade Fury's
-// sender), and 0x4640f0 with the thrower as source, drew the rebound from the thrower. Null when not found or
-// core-rules-off.txt names "bouncesend".
+// packet's owner field: the client draws the missile from it. 0x537bc0 (Blade Fury's sender), and 0x4640f0 with the
+// thrower as source, reached the thrower's client and drew the rebound from the thrower (seen in game 2026-12-20), so
+// the send does not leave out the source's client. Null when not found or core-rules-off.txt names "bouncesend".
 constexpr const char* BounceSendCall = "41 b0 01 48 8b 44 24 ?? 48 8b cb 48 89 44 24 20 e8";
 constexpr uint32_t BounceSendAt = 16;
 using BounceSendFn = void (*)(Unit* source, Unit** missiles, uint8_t count, Unit* target, Unit* hit,
