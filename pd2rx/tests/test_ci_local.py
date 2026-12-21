@@ -125,6 +125,22 @@ class PluginSelection(unittest.TestCase):
         self.assertTrue(ci_local.plugin_needed([], full=True))
 
 
+class PluginTools(unittest.TestCase):
+    def test_cmake_missing_from_path_is_a_problem_named_up_front(self):
+        with tempfile.TemporaryDirectory() as empty:
+            problems = ci_local.plugin_tool_problems({"PATH": empty})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("cmake is not on PATH", problems[0])
+
+    def test_cmake_on_path_is_no_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            name = "cmake.exe" if os.name == "nt" else "cmake"
+            exe = Path(folder) / name
+            exe.write_text("", encoding="utf-8")
+            exe.chmod(0o755)
+            self.assertEqual(ci_local.plugin_tool_problems({"PATH": folder}), [])
+
+
 class GitHookEnvironment(unittest.TestCase):
     def test_variables_that_name_the_pushed_repository_are_removed(self):
         env = {"GIT_DIR": ".", "GIT_INDEX_FILE": "x", "GIT_PREFIX": "", "PATH": "p", "GIT_EXEC_PATH": "e"}
@@ -345,6 +361,7 @@ class PushedCommitFixture(unittest.TestCase):
                 self.during_first_run()
             return dict(os.environ), {"python": sys.executable}, []
         for name, value in (("REPO", self.repo), ("STEPS", (step,)), ("prepare_environment", prepare),
+                            ("plugin_tool_problems", lambda env: []),
                             ("ascii_temp", lambda env, repo: self.parent)):
             self.enterContext(mock.patch.object(ci_local, name, value))
 
