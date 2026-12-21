@@ -1,0 +1,74 @@
+# Double Throw and Split Throw draw their weapons with a wind streak, and the thrown axe and knife are bigger.
+# Each rmd_<weapon>_streak unit is the stock weapon missile visual plus the blade_creeper_streaks trail. The axe model
+# is scaled 2.65 and the knife 1.5 (Vincent's sizes, seen in game 2026-12-20): at stock size both were hard to see.
+# Only the 13 Double Throw and Split Throw keys point at them; plain throws keep the stock missiles.
+
+[[change]]
+id = "throw-weapon-streaks-missiles"
+kind = "file"
+file = "files/data/hd/missiles/missiles.json"
+contains = [
+  '"doublethrowaxe":"rmd_missile_hand_axe_streak"',
+  '"doublethrowknife":"rmd_missile_dagger_streak"',
+  '"doublethrowjav":"rmd_javelin_streak"',
+  '"splitthrowaxe":"rmd_missile_hand_axe_streak"',
+  '"splitthrowaxereturn":"rmd_missile_hand_axe_streak"',
+  '"splitthrowknife":"rmd_missile_dagger_streak"',
+  '"splitthrowknifereturn":"rmd_missile_dagger_streak"',
+  '"splitthrowjav":"rmd_javelin_streak"',
+  '"splitthrowjavreturn":"rmd_javelin_streak"',
+  '"splitthrowglaive":"rmd_glaive_streak"',
+  '"splitthrowglaivereturn":"rmd_glaive_streak"',
+  '"splitthrowpilum":"rmd_pilum_streak"',
+  '"splitthrowpilumreturn":"rmd_pilum_streak"',
+]
+why = "Double Throw and Split Throw missiles use the streaked weapon units, so the thrown weapons are easy to follow."
+verify = "Barbarian casts Double Throw and Split Throw with each throwing weapon: every weapon flies with a wind streak."
+
+[[change]]
+id = "throw-weapon-streaks-axe"
+kind = "file"
+file = "files/data/hd/missiles/rmd_missile_hand_axe_streak.json"
+contains = ['"name": "rmd_missile_hand_axe_streak"', '"x": 2.65', "blade_creeper_streaks.particles"]
+why = "The thrown axe with a wind streak, its model scaled 2.65."
+verify = "A Double Throw axe is clearly bigger than a stock thrown axe and trails a streak."
+
+[[change]]
+id = "throw-weapon-streaks-knife"
+kind = "file"
+file = "files/data/hd/missiles/rmd_missile_dagger_streak.json"
+contains = ['"name": "rmd_missile_dagger_streak"', '"x": 1.5', "blade_creeper_streaks.particles"]
+why = "The thrown knife with a wind streak, its model scaled 1.5."
+verify = "A Double Throw knife is bigger than a stock thrown knife and trails a streak."
+
+[[change]]
+id = "throw-weapon-streaks-javelin"
+kind = "file"
+file = "files/data/hd/missiles/rmd_javelin_streak.json"
+contains = ['"name": "rmd_javelin_streak"', "blade_creeper_streaks.particles"]
+why = "The thrown javelin with a wind streak."
+verify = "A Double Throw or Split Throw javelin trails a streak."
+
+[[change]]
+id = "throw-weapon-streaks-glaive"
+kind = "file"
+file = "files/data/hd/missiles/rmd_glaive_streak.json"
+contains = ['"name": "rmd_glaive_streak"', "blade_creeper_streaks.particles"]
+why = "The thrown glaive with a wind streak."
+verify = "A Split Throw glaive trails a streak, out and back."
+
+[[change]]
+id = "throw-weapon-streaks-pilum"
+kind = "file"
+file = "files/data/hd/missiles/rmd_pilum_streak.json"
+contains = ['"name": "rmd_pilum_streak"', "blade_creeper_streaks.particles"]
+why = "The thrown pilum with a wind streak."
+verify = "A Split Throw pilum trails a streak, out and back."
+
+[[change]]
+id = "throw-weapon-streaks-test"
+kind = "file"
+file = "tools/tests/test_missiles_hd.py"
+contains = ['f"rmd_{self.models[donor]}_streak"']
+why = "PD2R's throw fixture test accepts the streaked copy of the donor's model, which pd2rX uses for these throws."
+verify = "py -3 -m unittest discover -s tools/tests -p \"test_missiles_hd*.py\" passes."
