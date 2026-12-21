@@ -72,6 +72,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Maps, runes, uber materials, orbs, grimoires and shards now show an icon before their name.
 - Every item with magic properties shows a gold separator line under its last white line.
 - Tooltips styled after Remodded: green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
