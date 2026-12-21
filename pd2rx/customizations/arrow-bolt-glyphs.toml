@@ -1,0 +1,89 @@
+# Arrow and bolt glyphs, and the hand-drawn redraw of four item glyphs. Approved by Vincent 2026-12-21.
+# Arrows: tier numeral + quiver U+E929 (redrawn). Bolts: tier numeral + bolt case U+E938 (new).
+# Map, rune, uber material and orb glyphs (U+E932-E935) redrawn with curved, hand-drawn outlines.
+
+[[change]]
+id = "arrow-bolt-glyph-font-blizzardglobal-v5-81"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobal-v5_81.ttf"
+contains = ['uniE938']
+why = "Redraws the quiver U+E929 for arrows, adds the bolt case U+E938 for bolts, and redraws U+E932-E935 (map, rune, uber material, orb) in the hand-drawn style."
+verify = "Arrow and bolt names show the quiver and bolt case; map, rune, uber and orb names show the redrawn icons; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-font-blizzardglobaltcunicode"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobaltcunicode.ttf"
+contains = ['uniE938']
+why = "Redraws the quiver U+E929 for arrows, adds the bolt case U+E938 for bolts, and redraws U+E932-E935 (map, rune, uber material, orb) in the hand-drawn style."
+verify = "Arrow and bolt names show the quiver and bolt case; map, rune, uber and orb names show the redrawn icons; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-font-exocetblizzardot-medium"
+kind = "file"
+file = "files/data/hd/ui/fonts/exocetblizzardot-medium.otf"
+contains = ['uniE938']
+why = "Redraws the quiver U+E929 for arrows, adds the bolt case U+E938 for bolts, and redraws U+E932-E935 (map, rune, uber material, orb) in the hand-drawn style."
+verify = "Arrow and bolt names show the quiver and bolt case; map, rune, uber and orb names show the redrawn icons; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-font-kodia"
+kind = "file"
+file = "files/data/hd/ui/fonts/kodia.ttf"
+contains = ['uniE938']
+why = "Redraws the quiver U+E929 for arrows, adds the bolt case U+E938 for bolts, and redraws U+E932-E935 (map, rune, uber material, orb) in the hand-drawn style."
+verify = "Arrow and bolt names show the quiver and bolt case; map, rune, uber and orb names show the redrawn icons; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-aqv"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 2218 }
+cells = { enUS = " Blunt Arrows", zhTW = " 弓矢", deDE = " Pfeile", esES = " [fp]Flechas", frFR = " [fp]Flèches", itIT = " Frecce", koKR = " 화살", plPL = " Strzały", esMX = " Flechas", jaJP = " 矢", ptBR = " Flechas", ruRU = " Стрелы", zhCN = " 箭矢" }
+why = "The name gains its tier numeral and the quiver U+E929, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-cqv"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 2220 }
+cells = { enUS = " Light Bolts", zhTW = " 弩箭", deDE = " Bolzen", esES = " [fp]Saetas", frFR = " [mp]Traits", itIT = " Dardi", koKR = " 쇠뇌용 화살", plPL = " Bełty", esMX = " Saetas", jaJP = " ボルト", ptBR = " Setas", ruRU = " [pl]арбалетные болты", zhCN = " 弩矢" }
+why = "The name gains its tier numeral and the bolt case U+E938, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-aqv2"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50952 }
+cells = { enUS = " Sharp Arrows", zhTW = " Sharp Arrows", deDE = " Sharp Arrows", esES = " Sharp Arrows", frFR = " Sharp Arrows", itIT = " Sharp Arrows", koKR = " Sharp Arrows", plPL = " Sharp Arrows", esMX = " Sharp Arrows", jaJP = " Sharp Arrows", ptBR = " Sharp Arrows", ruRU = " Sharp Arrows", zhCN = " Sharp Arrows" }
+why = "The name gains its tier numeral and the quiver U+E929, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-aqv3"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50953 }
+cells = { enUS = " Razor Arrows", zhTW = " Razor Arrows", deDE = " Razor Arrows", esES = " Razor Arrows", frFR = " Razor Arrows", itIT = " Razor Arrows", koKR = " Razor Arrows", plPL = " Razor Arrows", esMX = " Razor Arrows", jaJP = " Razor Arrows", ptBR = " Razor Arrows", ruRU = " Razor Arrows", zhCN = " Razor Arrows" }
+why = "The name gains its tier numeral and the quiver U+E929, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-cqv2"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50964 }
+cells = { enUS = " Heavy Bolts", zhTW = " Heavy Bolts", deDE = " Heavy Bolts", esES = " Heavy Bolts", frFR = " Heavy Bolts", itIT = " Heavy Bolts", koKR = " Heavy Bolts", plPL = " Heavy Bolts", esMX = " Heavy Bolts", jaJP = " Heavy Bolts", ptBR = " Heavy Bolts", ruRU = " Heavy Bolts", zhCN = " Heavy Bolts" }
+why = "The name gains its tier numeral and the bolt case U+E938, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[change]]
+id = "arrow-bolt-glyph-cqv3"
+kind = "string"
+file = "files/data/local/lng/strings/item-names.json"
+key = { id = 50965 }
+cells = { enUS = " War Bolts", zhTW = " War Bolts", deDE = " War Bolts", esES = " War Bolts", frFR = " War Bolts", itIT = " War Bolts", koKR = " War Bolts", plPL = " War Bolts", esMX = " War Bolts", jaJP = " War Bolts", ptBR = " War Bolts", ruRU = " War Bolts", zhCN = " War Bolts" }
+why = "The name gains its tier numeral and the bolt case U+E938, matching the other item names."
+verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
