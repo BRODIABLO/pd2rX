@@ -37,9 +37,17 @@ std::atomic<uint32_t> g_doubleThrowCasts {0};
 
 std::atomic<uint32_t> g_doubleThrowClientCasts {0};
 
-// PD2's column for the thrown weapon: throwing axe a, throwing knife b, javelin, glaive and pilum c, else a. Missile
-// rows by weapons.txt missiletype, the same in D2R and PD2 (javelin 1, throwaxe 35, throwknife 36, glaive 37, pilum 371).
-auto ThrownWeaponColumn(Unit* weapon) noexcept -> int {
+// The column by weapons.txt missiletype, the same in D2R and PD2 (javelin 1, throwaxe 35, throwknife 36, glaive 37,
+// pilum 371).
+auto ThrowerColumn(Unit* unit, ThrowSide side) noexcept -> std::optional<int> {
+	if (At<int32_t>(unit, d2r::rva::UnitType) != 0) {
+		return 0;
+	}
+	const auto weaponOf = side == ThrowSide::Client ? d2r::rva::ClientUnitWeapon : d2r::rva::UnitWeapon;
+	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(weaponOf)(unit);
+	if (weapon == nullptr) {
+		return std::nullopt;
+	}
 	switch (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::ItemMissileType)(weapon)) {
 	case 35: return 0;
 	case 36: return 1;
@@ -73,15 +81,11 @@ auto SrvDoDoubleThrow(Game* game, Unit* unit, int32_t skillId, int32_t level) no
 	if (skill == nullptr) {
 		return 0;
 	}
-	int column = 0;
-	if (At<int32_t>(unit, UnitType) == 0) {
-		Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(UnitWeapon)(unit);
-		if (weapon == nullptr) {
-			return 0;
-		}
-		column = ThrownWeaponColumn(weapon);
+	const std::optional<int> column = ThrowerColumn(unit, ThrowSide::Server);
+	if (!column) {
+		return 0;
 	}
-	const int32_t missile = At<int16_t>(skill, SkSrvMissileA + column * 2);
+	const int32_t missile = At<int16_t>(skill, SkSrvMissileA + *column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		return 0;
 	}
@@ -120,15 +124,11 @@ auto CltDoDoubleThrow(Unit* unit, int32_t skillId, int32_t level) noexcept -> in
 	if ((At<uint32_t>(unit, UnitSequenceFrame) & ~0xffu) > 0x8ffu) {
 		d2r::api.setUnitSkillFlag(unit, 1);
 	}
-	int column = 0;  // a monster throws column a, as on the server
-	if (At<int32_t>(unit, UnitType) == 0) {
-		Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(ClientUnitWeapon)(unit);
-		if (weapon == nullptr) {
-			return 0;
-		}
-		column = ThrownWeaponColumn(weapon);
+	const std::optional<int> column = ThrowerColumn(unit, ThrowSide::Client);
+	if (!column) {
+		return 0;
 	}
-	const int32_t missile = At<int16_t>(skill, SkCltMissileA + column * 2);
+	const int32_t missile = At<int16_t>(skill, SkCltMissileA + *column * 2);
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		return 0;
 	}

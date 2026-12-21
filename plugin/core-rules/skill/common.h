@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 
 namespace d2r {
 struct Game;
@@ -258,8 +259,13 @@ extern std::atomic<uint32_t> g_doubleThrowCasts;
 
 extern std::atomic<uint32_t> g_doubleThrowClientCasts;
 
-// PD2's srvmissile/cltmissile column (0-2) for a thrown weapon, shared by Double Throw and Split Throw.
-auto ThrownWeaponColumn(Unit* weapon) noexcept -> int;
+// Which copy of the thrower's weapon a throw reads: the server's (UnitWeapon) or the client's (ClientUnitWeapon).
+enum class ThrowSide { Server, Client };
+
+// PD2's srvmissile/cltmissile column (0-2) for a thrower, shared by Double Throw and Split Throw: a monster throws
+// column a, a player throws by the weapon's missiletype (axe a, knife b, javelin, glaive and pilum c, else a). Empty
+// for a player with no weapon: each skill decides (Double Throw throws nothing, Split Throw throws column a).
+auto ThrowerColumn(Unit* unit, ThrowSide side) noexcept -> std::optional<int>;
 
 // The unit's list on `state` dropped, state off and list freed, as RemoveSkillState (0x4370b0) does per state. That
 // one removes by states.txt group and does nothing for a state with none (temp_skill_buff, the progressive states).
