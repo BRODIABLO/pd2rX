@@ -55,9 +55,9 @@ verify = "The plugin builds."
 id = "splash-ladder-hook-list"
 kind = "file"
 file = "docs/features/core-rules/skill-functions-shared.md"
-contains = ["pd2rX splash ladder ([BRODIABLO/Diablo#1358]", "`cheat stat splash_tier,<n>`"]
-why = "The melee splash row of the core-rules hook list describes the splash ladder's radius and damage (#1358)."
-verify = "The row names splash_tier, its radius and damage rule and the trace command."
+contains = ["pd2rX: a player or hireling splashes at its owner's `splash_tier` ([BRODIABLO/Diablo#1358]"]
+why = "The melee splash row of the core-rules hook list points to the splash ladder (#1358); the row stays under the layout ratchet's 2000-byte line limit."
+verify = "The row names splash_tier and links BRODIABLO/Diablo#1358."
 
 [[change]]
 id = "splash-ladder-stat-test"

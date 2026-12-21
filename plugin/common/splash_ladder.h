@@ -1,5 +1,5 @@
-// pd2rX splash ladder (BRODIABLO/Diablo#1357, #1358): a character's saved splash tier, T0 to T9, decides melee splash's
-// damage and base radius. No engine types, so a host check covers it (plugin/tests/splash_ladder_check.cpp) and the
+// core-rules: the pd2rX splash ladder (BRODIABLO/Diablo#1357, #1358): a character's saved splash tier, T0 to T9,
+// decides melee splash's damage and base radius. No engine types, so a host check covers it (plugin/tests/splash_ladder_check.cpp) and the
 // Corpsefire unlock, the cube upgrades and the panel lines (#1359 to #1362) call the same table.
 #pragma once
 
@@ -9,7 +9,8 @@
 
 namespace pd2rx::splash {
 
-// itemstatcost row `splash_tier` (pinned in pd2rx/identities.toml): saved with the character, CSvBits 4.
+// itemstatcost row `splash_tier` (pinned in pd2rx/identities.toml): saved with the character, CSvBits 4. Debug path:
+// `cheat stat splash_tier,<n>` sets it; `core-rules splash trace on` logs each splash's tier, damage % and radius.
 inline constexpr int32_t TierStat = 672;
 inline constexpr int32_t MinTier = 0, MaxTier = 9;
 
