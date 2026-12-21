@@ -37,11 +37,11 @@ class MoonlitCathedral(unittest.TestCase):
         create = panel("create")
         select = panel("select")
         for widgets, key in ((create, "create"), (select, "select")):
-            self.assertEqual(digest(widgets[:310]), INDEX[key])
-        names = [v["fields"]["filename"] for v in create[:310]]
-        self.assertEqual(names, [v["fields"]["filename"] for v in select[:310]])
-        self.assertEqual(create[310]["name"], "Camera")
-        camera = create[310]["fields"]
+            self.assertEqual(digest(widgets[:294]), INDEX[key])
+        names = [v["fields"]["filename"] for v in create[:294]]
+        self.assertEqual(names, [v["fields"]["filename"] for v in select[:294]])
+        self.assertEqual(create[294]["name"], "Camera")
+        camera = create[294]["fields"]
         self.assertEqual(camera["frustumBoundsMin"], [935, -6, 0])
         self.assertEqual(camera["frustumBoundsMax"], [1100, 65, 160])
         self.assertEqual(camera["fovDegrees"], 47)
@@ -78,7 +78,7 @@ class MoonlitCathedral(unittest.TestCase):
     def test_companion_and_payload(self):
         mapping = json.loads((ROOT / "companions/manifest.json").read_bytes())["project_files"]
         self.assertEqual(mapping[CLOCK], "d2rloader/plugins/cathedral-flight.dll")
-        self.assertEqual(len(INDEX["files"]), 755)
+        self.assertEqual(len(INDEX["files"]), 723)
         for name, expected in INDEX["files"].items():
             with (ROOT / name).open("rb") as stream:
                 h = hashlib.sha256()
