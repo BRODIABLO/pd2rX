@@ -20,6 +20,7 @@
 #include "pd2_engine.h"
 #include "property_ids.h"
 #include "skill_functions.h"
+#include "splash_unlock/listener.h"
 
 #include <windows.h>
 
@@ -53,6 +54,10 @@ constexpr D2RL::PluginInfo Info {
 	.description = "Project Diablo II engine rules (skill functions and server rules) for PD2 Resurrected.",
 	.flags       = D2RL::PluginFlags::Shared | D2RL::PluginFlags::NativeHooks,
 };
+
+// pd2rX (BRODIABLO/Diablo#1359): Corpsefire unlocks splash tier 1.
+parts::PartReg g_splashUnlockPart(170, "splashunlock", pd2rx::splash::InstallCorpsefireUnlock, pd2rx::splash::UnlockUses,
+                                  pd2rx::splash::CorpsefireUnlockState);
 
 void InstallParts(const D2RL::PluginContext* context) noexcept {
 	size_t count = 0;
