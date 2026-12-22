@@ -23,7 +23,7 @@ verify = "plugin/tests/sacrifice_blast_check.cpp."
 id = "damage-listeners-sacrifice-check"
 kind = "file"
 file = "plugin/tests/sacrifice_blast_check.cpp"
-contains = ["a Blessed Hammer kill during a Sacrifice does not explode", "a Holy Light or Mind Blast proc's kill during a Sacrifice explodes"]
+contains = ["a Blessed Hammer kill during a Sacrifice does not explode", "a Holy Light or Mind Blast proc's kill during a Sacrifice explodes", "a Blade Shield kill during a Sacrifice explodes"]
 why = "Host check of the explosion's numbers and of the kills that explode (BRODIABLO/Diablo#1422)."
 verify = "plugin/build.ps1 -Tests runs sacrifice_blast_check."
 
@@ -90,6 +90,14 @@ verify = "The row names registerMitigationListener."
 id = "damage-listeners-layout-baseline"
 kind = "file"
 file = "tools/tests/layout_baseline.json"
-contains = ["docs/features/core-rules/start-functions.md: 606c3b3b817a"]
+contains = ["docs/features/core-rules/start-functions.md: 4412a249b92b"]
 why = "The baseline names a long table row by its hash; the Sacrifice row's text changed (BRODIABLO/Diablo#1422)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[change]]
+id = "damage-listeners-bolt-splash-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+contains = ["Sacrifice's corpse explosion tells such a kill by the hit's skill instead"]
+why = "The bolt splash still leaves the missile out of its damage block, but Sacrifice's explosion no longer needs it (BRODIABLO/Diablo#1422)."
+verify = "The Fire Bolt splash row has the clause."

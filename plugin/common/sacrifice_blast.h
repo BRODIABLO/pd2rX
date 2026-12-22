@@ -76,6 +76,11 @@ constexpr auto BlastDamage(int32_t minLife, int32_t maxLife, int32_t param5, int
 	return {Percent((minLife + maxLife) << 7, param5), Percent(overkill, param6)};
 }
 
+// Blade Shield (277, and 626 on worn items) launches a missile that only draws: its server do function deals the damage.
+// The missile's row does not show that, as Firestorm's and Blessed Hammer's have no server hit function either.
+constexpr int32_t SrvDoBladeShield = 54;
+constexpr auto MissileOnlyDraws(int32_t srvDoFunc) noexcept -> bool { return srvDoFunc == SrvDoBladeShield; }
+
 // Why a kill explodes or not. PD2 asks the missile in the damage block for its skill, else the attacker for its current
 // skill.
 struct Kill {

@@ -184,7 +184,7 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 auto HasServerMissile(uint32_t dataFlag, int32_t skillId) noexcept -> bool {
 	using namespace d2r::rva;
 	const uint8_t* skill = d2r::api.getSkillRecord(dataFlag, skillId);
-	if (skill == nullptr) {
+	if (skill == nullptr || pd2::sacrifice::MissileOnlyDraws(At<uint16_t>(skill, SkSrvDoFunc))) {
 		return false;
 	}
 	for (const int field : {SkSrvMissile, SkSrvMissileA, SkSrvMissileA + 2, SkSrvMissileA + 4}) {

@@ -16,7 +16,7 @@ void Check(bool ok, const char* what) {
 	g_failures += ok ? 0 : 1;
 }
 
-constexpr int32_t BlessedHammer = 112, HolyFire = 102, HolyLight = 443, Meteor = 56, MindBlast = 273, Zeal = 106;
+constexpr int32_t BladeShield = 626, BlessedHammer = 112, HolyFire = 102, HolyLight = 443, Meteor = 56, MindBlast = 273, Zeal = 106;
 
 }  // namespace
 
@@ -58,6 +58,11 @@ int main() {
 	Check(Judge({.hitSkill = HolyLight, .currentSkill = SkillId}) == Verdict::Explodes &&
 	          Judge({.hitSkill = MindBlast, .currentSkill = SkillId}) == Verdict::Explodes,
 	      "a Holy Light or Mind Blast proc's kill during a Sacrifice explodes");
+	// do functions of Blade Shield; Firestorm (router), Thunder Storm, Fire Wall, Blessed Hammer
+	Check(MissileOnlyDraws(54) && !MissileOnlyDraws(190) && !MissileOnlyDraws(29) && !MissileOnlyDraws(24) && !MissileOnlyDraws(73),
+	      "only Blade Shield's missile is left out");
+	Check(Judge({.hitSkill = BladeShield, .hitSkillHasMissile = !MissileOnlyDraws(54), .currentSkill = SkillId}) == Verdict::Explodes,
+	      "a Blade Shield kill during a Sacrifice explodes");
 	Check(Judge({.hitSkill = HolyLight}) == Verdict::NotSacrifice, "a Holy Light kill outside a Sacrifice does not");
 	Check(Judge({.missile = true, .hitSkill = BlessedHammer, .currentSkill = SkillId, .ownerHasSacrifice = true}) ==
 	          Verdict::MissileOfAnotherSkill,
