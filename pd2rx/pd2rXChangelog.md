@@ -33,6 +33,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Many skills have new Remodded effects, such as Volcano, Blizzard and Whirlwind.
+- Lesser Hydra is smaller than Hydra, so you can tell them apart.
+- Summon Grizzly's bear is visible as soon as you cast it.
+- Most summons, traps and walls start acting up to 0.8 seconds later.
+- Cloak of Shadows no longer darkens the screen.
 - Melee splash now grows with your splash tier: every character starts at 20% damage, radius 1.
 - Killing Corpsefire now raises every splash tier 0 player in the Den of Evil to tier 1.
 - With the Ragdoll Physics mod, Apocalypse, Fissure and other big skills throw their kills into the air.
@@ -171,3 +176,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Atmosphere
 
 - Darker nights: storms, lightning and thunder roll in after dark, and glowing monsters light the way.
+
+#### Monsters
+
+- Many map bosses, Uber Izual and the Light Ascendant hireling have new Remodded looks.
