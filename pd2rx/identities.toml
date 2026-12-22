@@ -32,6 +32,7 @@ itemstatcost = 655
 skills = 685
 monstats = 1324
 pettype = 33
+missiles = 1128
 
 # BRODIABLO/Diablo#913: the Beacon of Hope, its Soul Points, and the Soul Shard's strings.
 [[identity]]
@@ -296,6 +297,81 @@ file = "skills.json"
 namespace = "pettype"
 key = "amasum"
 id = 49
+
+[[identity]]
+namespace = "missiles"
+key = "hnlightning"
+id = 1144
+
+[[identity]]
+namespace = "missiles"
+key = "hnmeteor"
+id = 1145
+
+[[identity]]
+namespace = "missiles"
+key = "hnmeteorhit"
+id = 1146
+
+[[identity]]
+namespace = "missiles"
+key = "hnicefall"
+id = 1147
+
+[[identity]]
+namespace = "missiles"
+key = "hnice"
+id = 1148
+
+[[identity]]
+namespace = "missiles"
+key = "hnicehit"
+id = 1149
+
+[[identity]]
+namespace = "missiles"
+key = "hndevila"
+id = 1150
+
+[[identity]]
+namespace = "missiles"
+key = "hndevilb"
+id = 1151
+
+[[identity]]
+namespace = "missiles"
+key = "hndevilc"
+id = 1152
+
+[[identity]]
+namespace = "missiles"
+key = "hndevild"
+id = 1153
+
+[[identity]]
+namespace = "missiles"
+key = "hndevile"
+id = 1154
+
+[[identity]]
+namespace = "missiles"
+key = "hndevilf"
+id = 1155
+
+[[identity]]
+namespace = "missiles"
+key = "hndevilg"
+id = 1156
+
+[[identity]]
+namespace = "missiles"
+key = "hndevilh"
+id = 1157
+
+[[identity]]
+namespace = "missiles"
+key = "hndevili"
+id = 1158
 
 # BRODIABLO/Diablo#1358: the splash ladder's saved character tier (T0-T9), read by melee splash.
 [[identity]]

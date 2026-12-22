@@ -48,7 +48,7 @@ verify = "plugin/build.ps1 -Tests: ragdoll_launch_check passes."
 id = "ragdoll-launch-cmake"
 kind = "file"
 file = "plugin/CMakeLists.txt"
-contains = ['modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.1" SOURCES', "target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)", "target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)"]
+contains = ['modkit_add_plugin(d2rl-ruffneckk-ragdoll-launch VERSION "0.4.1" SOURCES', "target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)", "target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>"]
 why = "Builds Ragdoll Launch with the other plugins (linked to plugin_common for the byte scan), includes its policy and sites in ragdoll_launch_check, and adds the DLL to plugin_repro_check. Its version is inline, outside the core plugins' set(<NAME>_VERSION) lines that tools/prepare_release.py bumps together."
 verify = "plugin/build.ps1 -Tests builds plugin/build/Release/d2rl-ruffneckk-ragdoll-launch.dll and plugin_repro_check passes."
 
@@ -56,7 +56,7 @@ verify = "plugin/build.ps1 -Tests builds plugin/build/Release/d2rl-ruffneckk-rag
 id = "ragdoll-launch-build-script"
 kind = "file"
 file = "plugin/build.ps1"
-contains = ['"d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch" -Toolkit']
+contains = ['"d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"']
 why = "The plugin build lists Ragdoll Launch's DLL with the other plugins."
 verify = "plugin/build.ps1 builds d2rl-ruffneckk-ragdoll-launch.dll."
 
@@ -64,7 +64,7 @@ verify = "plugin/build.ps1 builds d2rl-ruffneckk-ragdoll-launch.dll."
 id = "ragdoll-launch-install"
 kind = "file"
 file = "tools/install.ps1"
-contains = ['@("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")', '"d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll"', '@("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll")']
+contains = ['@("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"', '"d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll"', '@("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll"']
 why = "install.ps1 copies Ragdoll Launch into the mod's plugins folder, moves an old game-wide copy aside, and does not prune it as a stray companion. 4Spartah's DLL is a listed project file now (bundle-d2r-ragdoll.toml)."
 verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-ragdoll-launch.dll'."
 
@@ -72,7 +72,7 @@ verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-ragdoll-
 id = "ragdoll-launch-install-test"
 kind = "file"
 file = "tools/tests/test_install_plugins.py"
-contains = ['for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):']
+contains = ['for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"']
 why = "The install test's fake build folder holds Ragdoll Launch's DLL, which install.ps1 now requires (the d2r-ragdoll.dll lines are bundle-d2r-ragdoll-install-test's)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
 
@@ -80,7 +80,7 @@ verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py 
 id = "ragdoll-launch-release-stage"
 kind = "file"
 file = "release.toml"
-contains = ['plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"]', '"d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll"]}']
+contains = ['plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"', '"d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll"]}']
 why = "Releases stage Ragdoll Launch's DLL and pack it with the other reproducible plugins."
 verify = "A staged release holds d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll in the plugins pack."
 

@@ -26,7 +26,7 @@ fragments = "changelog.d"
 github = "BRODIABLO/pd2rX"   # content releases (packs, release-manifest.json, SHA256SUMS) upload here; PD2R's repository is only the website above
 
 [stage]
-plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"]
+plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night"]
 companions = true
 companions_manifest = "dist/release-companions.json"  # prepare_release.py adds the filter's filesystem inputs
 item_type_check = false   # not checked before the toolkit either: a mod table's item type ids are its own
@@ -142,6 +142,6 @@ groups = [
   {name = "release-meta", paths = ["d2rloader/metadata.json"]},
   # the [stage] plugins this repo builds: byte-reproducible (#2537), so this pack moves only when the DLL bytes do (a version bump stamps the core DLLs) (companions stay in core)
   {name = "plugins", paths = ["d2rloader/plugins/aa-settings-host.dll", "d2rloader/plugins/core-events.dll",
-                              "d2rloader/plugins/core-rules.dll", "d2rloader/plugins/core-ui.dll", "d2rloader/plugins/d2rl-buffhud.dll",
+                              "d2rloader/plugins/core-rules.dll", "d2rloader/plugins/core-ui.dll", "d2rloader/plugins/d2rl-buffhud.dll", "d2rloader/plugins/d2rl-horror-night.dll",
                               "d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll"]},
 ]
