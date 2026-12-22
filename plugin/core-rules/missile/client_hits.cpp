@@ -1,6 +1,7 @@
 // Client hits around the hit point (W17) and the assassin charge-up finishers' client missiles (W30).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"
+#include "../sdk_functions/sdk_functions.h"
 
 namespace missiles {
 
@@ -155,7 +156,7 @@ void CltDoChargeExplode(Unit* missile, float partFrame) noexcept {
 	// The default step frees a missile that ends; D2R's own step loop finds it again by id, so do the same before
 	// reading it (a freed unit asserted in MissileCltFrames, Missile.cpp:413).
 	const int32_t id = static_cast<int32_t>(At<uint32_t>(missile, UnitIdField));
-	d2r::Engine<MissileCltDoFn>(MissileCltDoDefault)(missile, partFrame);
+	sdk_functions::ClientMissileStep(missile, partFrame);
 	if (d2r::Engine<Unit* (*)(int32_t, int32_t) noexcept>(ClientFindUnit)(id, 3) != missile ||
 	    d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile) != 1) {
 		return;

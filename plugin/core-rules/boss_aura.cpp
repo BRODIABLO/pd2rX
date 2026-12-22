@@ -66,7 +66,7 @@ auto DecideAura(const D2RL::PluginContext*, const D2RL::Encounters::AuraRequest*
 		return D2RL::Encounters::Result::Unsupported;
 	}
 	int32_t level = 0;
-	const int32_t skill = Pd2Pick(static_cast<Unit*>(request->unit), &level);
+	const int32_t skill = Pd2Pick(reinterpret_cast<Unit*>(request->unit), &level);
 	if (skill < 0) {
 		return D2RL::Encounters::Result::Unsupported;
 	}

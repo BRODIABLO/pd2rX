@@ -114,7 +114,7 @@ struct LethalTick {
 };
 
 auto ReadStat(void* unit, uint32_t stat, D2RL::Stats::ValueKind kind, int32_t* value) noexcept -> bool {
-	return g_stats->readUnitStat(g_context, unit, stat, 0, kind, value) == D2RL::Stats::Result::Success;
+	return g_stats->readUnitStat(g_context, static_cast<D2RL::Native::Unit*>(unit), stat, 0, kind, value) == D2RL::Stats::Result::Success;
 }
 
 // The tick is a hireling's, lethal, and in a town room; any read that fails leaves it to D2R.

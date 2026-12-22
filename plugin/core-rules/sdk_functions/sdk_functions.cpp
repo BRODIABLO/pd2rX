@@ -1,0 +1,441 @@
+// pd2rX (BRODIABLO/Diablo#1416): runs PD2's skill and missile functions on D2RLoader 1.4.2 and later.
+//
+// From 1.4.2 the game reads the loader's own copy of eight function tables (srvst, srvdo, cltst, cltdo and missiles'
+// srvdo, srvhit, cltdo, clthit), so a pointer written into D2R's tables never runs. The rule files still write D2R's
+// tables, as they do on 1.4.1. Two parts around them carry the result over:
+//   "sdktables" (before every rule)    copies the eight tables and points their signatures back at D2R's tables;
+//   "sdkfunctions" (after every rule)  registers each slot a rule changed with the SDK's GameFunction service and binds
+//                                      it to every row of the mod's txt that names that number.
+// Skills.txt ItemEffect / ItemCltEffect and srvprgfunc1-3 / cltprgfunc1-3 index the do tables too, and no binding reaches
+// them. A function those cells name is also bound to a passive skill's empty do cell (a carrier). The loader writes its
+// numbers into the bound cells after the table edit listeners, so OnTablesLoaded works on the finished tables: it learns
+// each bound function's number, writes it into the cells that name the function, and empties the carriers.
+// ItemEffect 188 and ItemCltEffect 117 name empty slots on purpose: the dispatcher then makes the skill's own missile. The
+// loader zeroes such a cell, and D2R asserts on ItemEffect 0 when an item casts the skill, so the number is put back.
+// On 1.4.1 the signatures resolve and both parts do nothing.
+// Missiles' srvdmg has no service kind; 1.4.2 still reads D2R's own table for it, so its slots work as written.
+#include "sdk_functions.h"
+
+#include <D2RLPlugin/api.h>
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/game_functions.h>
+#include <D2RLPlugin/lifecycle.h>
+
+#include "log.h"
+#include "../missile_functions.h"
+#include "part_registry.h"
+#include "../skill/common.h"
+#include "../skill/registry.h"
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <deque>
+#include <iterator>
+#include <vector>
+
+namespace sdk_functions {
+namespace {
+
+namespace gf = D2RL::GameFunctions;
+namespace dt = D2RL::DataTables;
+
+enum Column : uint8_t { srvstfunc, srvdofunc, cltstfunc, cltdofunc, pSrvDoFunc, pSrvHitFunc, pCltDoFunc, pCltHitFunc, ColumnCount };
+
+struct TableInfo {
+	const pd2r::skills::Table* table;
+	sigscan::Entry* entry;
+	gf::FunctionKind kind;
+};
+const TableInfo Tables[ColumnCount] = {
+	{&pd2r::skills::SrvSt, &d2r::sig::SrvStTable, gf::FunctionKind::HostSkillStart},
+	{&pd2r::skills::SrvDo, &d2r::sig::SrvDoTable, gf::FunctionKind::HostSkillDo},
+	{&pd2r::skills::CltSt, &d2r::sig::CltStTable, gf::FunctionKind::ClientSkillStart},
+	{&pd2r::skills::CltDo, &d2r::sig::CltDoTable, gf::FunctionKind::ClientSkillDo},
+	{&pd2r::skills::MissileSrvDo, &d2r::sig::MissileSrvDoTable, gf::FunctionKind::HostMissileDo},
+	{&pd2r::skills::MissileSrvHit, &d2r::sig::MissileSrvHitTable, gf::FunctionKind::HostMissileHit},
+	{&pd2r::skills::MissileCltDo, &d2r::sig::MissileCltDoTable, gf::FunctionKind::ClientMissileDo},
+	{&pd2r::skills::MissileCltHit, &d2r::sig::MissileCltHitTable, gf::FunctionKind::ClientMissileHit},
+};
+
+struct Row {
+	Column column;
+	int number;
+	const char* key;
+};
+constexpr Row Rows[] = {
+#define FUNCTION_ROW(column, number, key) {column, number, key},
+#include "function_rows.inc"
+#undef FUNCTION_ROW
+};
+
+struct OverrideCell {
+	Column table;
+	const char* cell;
+	int number;
+	const char* key;
+};
+constexpr OverrideCell Overrides[] = {
+#define FUNCTION_ROW(column, number, key)
+#define OVERRIDE_CELL(table, cell, number, key) {table, cell, number, key},
+#include "function_rows.inc"
+#undef OVERRIDE_CELL
+#undef FUNCTION_ROW
+};
+
+// Passive skills with empty function cells: nothing casts them, so their do cells can carry a number.
+constexpr const char* Carriers[] = {"Blade Mastery", "Axe Mastery", "Mace Mastery", "Pole Arm Mastery", "Throwing Mastery",
+                                    "Spear Mastery", "Fire Mastery", "Cold Mastery"};
+
+struct Bound {
+	Column table;
+	int number;
+	const char* row;
+	bool carrier;
+};
+constexpr dt::Bank Banks[2] = {dt::Bank::Lod, dt::Bank::Rotw};  // Classic shares LoD's rows
+std::vector<Bound> g_bound;  // filled while the plugin loads
+// The skills.txt srvdofunc number by the loader's number, 0 where it has none; written at table load, outside games.
+std::vector<int16_t> g_srvDoNumbers;
+const D2RL::DataTableService* g_dataTables = nullptr;
+
+const D2RL::GameFunctionService* g_service = nullptr;  // null: the game reads D2R's tables, nothing to carry over
+std::vector<uint64_t> g_before[ColumnCount];
+std::deque<uint64_t> g_functions;  // the callbacks' userData; a deque keeps each address stable
+const D2RL::PluginContext* g_context = nullptr;
+thread_local const gf::MissileCall* t_clientStep = nullptr;  // the client missile step running on this thread
+
+auto SlotRva(const pd2r::skills::Table& table, int slot) noexcept -> uint64_t {
+	return table.rva + static_cast<uint64_t>(slot) * 8;
+}
+
+auto ReadTable(const pd2r::skills::Table& table) noexcept -> std::vector<uint64_t> {
+	std::vector<uint64_t> slots(static_cast<size_t>(table.slots));
+	std::memcpy(slots.data(), reinterpret_cast<const void*>(d2r::imageBase + table.rva), slots.size() * 8);
+	return slots;
+}
+
+template <typename Fn>
+auto Function(void* userData) noexcept -> Fn {
+	return reinterpret_cast<Fn>(*static_cast<const uint64_t*>(userData));
+}
+
+auto __cdecl RunSkill(const D2RL::PluginContext*, const gf::SkillCall* call, void* userData) noexcept -> gf::CallResult {
+	if (call == nullptr || call->structSize < gf::SkillCallNativeFieldEnd || call->nativeCaster == nullptr) {
+		return 0;
+	}
+	auto* caster = reinterpret_cast<d2r::Unit*>(call->nativeCaster);
+	const auto skill = static_cast<int32_t>(call->skillId);
+	if (call->kind == gf::FunctionKind::HostSkillStart || call->kind == gf::FunctionKind::HostSkillDo) {
+		return static_cast<gf::CallResult>(
+			Function<SrvDoFn>(userData)(reinterpret_cast<d2r::Game*>(call->nativeGame), caster, skill, call->level));
+	}
+	return static_cast<gf::CallResult>(Function<pd2r::skills::CltDoFn>(userData)(caster, skill, call->level));
+}
+
+auto __cdecl RunMissile(const D2RL::PluginContext*, const gf::MissileCall* call, void* userData) noexcept -> gf::CallResult {
+	if (call == nullptr || call->structSize < gf::MissileCallNativeFieldEnd || call->nativeMissile == nullptr) {
+		return 0;
+	}
+	auto* game = reinterpret_cast<d2r::Game*>(call->nativeGame);
+	auto* missile = reinterpret_cast<d2r::Unit*>(call->nativeMissile);
+	auto* hit = reinterpret_cast<d2r::Unit*>(call->nativeTarget);
+	switch (call->kind) {
+	case gf::FunctionKind::HostMissileDo:
+		return static_cast<gf::CallResult>(Function<MissileSrvDoFn>(userData)(game, missile));
+	case gf::FunctionKind::HostMissileHit:
+		return static_cast<gf::CallResult>(Function<MissileSrvHitFn>(userData)(game, missile, hit));
+	case gf::FunctionKind::ClientMissileHit:
+		return static_cast<gf::CallResult>(Function<MissileCltHitFn>(userData)(missile, hit));
+	case gf::FunctionKind::ClientMissileDo: {
+		const gf::MissileCall* outer = t_clientStep;
+		t_clientStep = call;
+		Function<MissileCltDoFn>(userData)(missile, 0.0F);
+		t_clientStep = outer;
+		return 0;
+	}
+	default:
+		return 0;
+	}
+}
+
+auto Register(const D2RL::PluginContext* context, const TableInfo& info, int slot, uint64_t function,
+              gf::FunctionHandle* handle) noexcept -> gf::Result {
+	char name[64];
+	std::snprintf(name, sizeof(name), "%s-%d", info.table->name, slot);
+	void* userData = &g_functions.emplace_back(function);
+	if (info.kind >= gf::FunctionKind::HostMissileDo) {
+		const gf::MissileFunctionRegistration registration {.structSize = gf::MissileFunctionRegistrationSize,
+		                                                    .kind = info.kind,
+		                                                    .name = name,
+		                                                    .callback = RunMissile,
+		                                                    .userData = userData};
+		return g_service->registerMissileFunction(context, &registration, handle);
+	}
+	const gf::SkillFunctionRegistration registration {.structSize = gf::SkillFunctionRegistrationSize,
+	                                                  .kind = info.kind,
+	                                                  .name = name,
+	                                                  .callback = RunSkill,
+	                                                  .userData = userData};
+	return g_service->registerSkillFunction(context, &registration, handle);
+}
+
+// The compiled cell of a skills or missiles row, or null
+auto CellAt(dt::Bank bank, Column table, const char* rowName, const char* column) noexcept -> int16_t* {
+	const dt::TableId id = table >= pSrvDoFunc ? dt::TableId::Missiles : dt::TableId::Skills;
+	dt::RowView row {.structSize = dt::RowViewSize};
+	dt::ColumnInfo info {.structSize = dt::ColumnInfoSize};
+	if (g_dataTables->findRowByName(g_context, bank, id, rowName, &row) != dt::Result::Success || row.row == nullptr ||
+	    g_dataTables->getColumnInfo(g_context, id, column, &info) != dt::Result::Success || info.size != sizeof(int16_t) ||
+	    info.offset + sizeof(int16_t) > row.rowSize) {
+		return nullptr;
+	}
+	return reinterpret_cast<int16_t*>(static_cast<uint8_t*>(const_cast<void*>(row.row)) + info.offset);
+}
+
+// writeColumn only works in a table edit listener, which runs before the loader fills in its numbers.
+auto WriteCell(int16_t* cell, int16_t value) noexcept -> bool {
+	DWORD old = 0;
+	if (cell == nullptr || VirtualProtect(cell, sizeof(value), PAGE_READWRITE, &old) == 0) {
+		return false;
+	}
+	std::memcpy(cell, &value, sizeof(value));
+	DWORD ignored = 0;
+	return VirtualProtect(cell, sizeof(value), old, &ignored) != 0;
+}
+
+// Remembers which skills.txt srvdofunc the loader's `number` stands for; false when it already stands for another
+auto Learn(int16_t number, int txt) noexcept -> bool {
+	const auto at = static_cast<size_t>(number);
+	if (at >= g_srvDoNumbers.size()) {
+		g_srvDoNumbers.resize(at + 1, 0);
+	}
+	if (g_srvDoNumbers[at] != 0 && g_srvDoNumbers[at] != txt) {
+		return false;
+	}
+	g_srvDoNumbers[at] = static_cast<int16_t>(txt);
+	return true;
+}
+
+// After each table load, before the rules' own listeners (this one registers first).
+void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
+	int numbered = 0, cells = 0, written = 0, empty = 0, restored = 0;
+	g_srvDoNumbers.clear();
+	for (const dt::Bank bank : Banks) {
+		const auto b = static_cast<uint32_t>(bank);
+		int16_t firstOwn[ColumnCount];  // the loader numbers its functions above the slots D2R has
+		std::fill(std::begin(firstOwn), std::end(firstOwn), INT16_MAX);
+		for (const Bound& bound : g_bound) {
+			const char* column = Tables[bound.table].table->name;
+			int16_t* cell = CellAt(bank, bound.table, bound.row, column);
+			const int16_t number = cell != nullptr ? *cell : int16_t {0};
+			if (number <= 0 || number == bound.number) {
+				plog::Error("sdkfunctions %s %d has no loader number in '%s', bank %u (cell %d)", column, bound.number, bound.row, b,
+				            cell != nullptr ? number : -1);
+				continue;
+			}
+			++numbered;
+			firstOwn[bound.table] = std::min(firstOwn[bound.table], number);
+			if (bound.table == srvdofunc && !Learn(number, bound.number)) {
+				plog::Error("sdkfunctions srvdofunc: the loader's %d stands for %d and %d", number,
+				            g_srvDoNumbers[static_cast<size_t>(number)], bound.number);
+			}
+			if (!bound.carrier) {
+				continue;
+			}
+			for (const OverrideCell& o : Overrides) {
+				if (o.table != bound.table || o.number != bound.number) {
+					continue;
+				}
+				++cells;
+				if (WriteCell(CellAt(bank, bound.table, o.key, o.cell), number)) {
+					++written;
+				} else {
+					plog::Error("sdkfunctions %s '%s' not set to %d, bank %u", o.cell, o.key, number, b);
+				}
+			}
+			if (!WriteCell(cell, 0)) {
+				plog::Error("sdkfunctions %s of '%s' not emptied, bank %u", column, bound.row, b);
+			}
+			plog::Info("sdkfunctions %s %d is the loader's %d in bank %u", column, bound.number, number, b);
+		}
+		for (const OverrideCell& o : Overrides) {
+			int16_t* cell = CellAt(bank, o.table, o.key, o.cell);
+			if (cell == nullptr || *cell != 0) {
+				continue;  // a number D2R or the loader has
+			}
+			++empty;
+			if (o.number < firstOwn[o.table] && WriteCell(cell, static_cast<int16_t>(o.number))) {
+				++restored;
+			} else {
+				plog::Error("sdkfunctions %s '%s' not set back to %d, bank %u", o.cell, o.key, o.number, b);
+			}
+		}
+	}
+	plog::Info("sdkfunctions table load: %d/%d bound cells numbered, %d/%d override cells written, %d/%d empty slots put back",
+	           numbered, static_cast<int>(g_bound.size() * std::size(Banks)), written, cells, restored, empty);
+}
+
+auto ListenForTables(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
+	                                                          .callback = OnTablesLoaded};
+	D2RL::Lifecycle::ListenerHandle handle = D2RL::Lifecycle::InvalidHandle;
+	return context->QueryService(&g_dataTables) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasDataTableServiceField(g_dataTables, D2RL::DataTableServiceWriteColumnFieldEnd) &&
+	       context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
+	       lifecycle->registerDataTablesLoadedListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
+}
+
+void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	int relocated = 0;
+	for (const TableInfo& info : Tables) {
+		relocated += info.entry->state == sigscan::State::OutOfImage ? 1 : 0;
+	}
+	if (relocated == 0) {
+		std::snprintf(report, size, "the game reads its own tables; not needed");
+		return;
+	}
+	const D2RL::GameFunctionService* service = nullptr;
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success || service == nullptr) {
+		std::snprintf(report, size, "FAILED: %d table(s) moved and the loader has no GameFunction service", relocated);
+		plog::Error("sdktables %s", report);
+		return;
+	}
+	for (int c = 0; c < ColumnCount; ++c) {
+		const TableInfo& info = Tables[c];
+		if (info.entry->state != sigscan::State::OutOfImage) {
+			continue;
+		}
+		g_before[c] = ReadTable(*info.table);
+		info.entry->state = sigscan::State::Ok;
+		info.entry->rva = info.table->rva;
+		info.entry->address = d2r::imageBase + info.table->rva;
+	}
+	g_service = service;
+	g_context = context;
+	const bool listening = ListenForTables(context);
+	if (!listening) {
+		plog::Error("sdktables: no table listener; item novas, charge-up releases and elite revives do not work");
+	}
+	std::snprintf(report, size, "%d of %d tables moved by the loader%s", relocated, static_cast<int>(ColumnCount),
+	              listening ? "" : " (FAILED: no listener)");
+}
+
+auto NamedByOverride(int column, int number) noexcept -> bool {
+	for (const OverrideCell& cell : Overrides) {
+		if (cell.table == column && cell.number == number) {
+			return true;
+		}
+	}
+	return false;
+}
+
+int g_carried = 0;
+
+// Binds a function named by an override cell to the next free carrier of its do column.
+void Carry(const D2RL::PluginContext* context, Column column, int number, gf::FunctionHandle handle) noexcept {
+	size_t used = 0;
+	for (const Bound& b : g_bound) {
+		used += b.carrier && b.table == column ? 1 : 0;
+	}
+	gf::Result result = gf::Result::LimitReached;
+	if (used < std::size(Carriers)) {
+		const gf::BindFunctionRequest request {.structSize = gf::BindFunctionRequestSize,
+		                                       .function = handle,
+		                                       .rowName = Carriers[used],
+		                                       .rowId = gf::NoRow,
+		                                       .cell = gf::RowCell::Default};
+		gf::RowBindingHandle binding = gf::InvalidRowBindingHandle;
+		result = g_service->bindFunctionToRow(context, &request, &binding);
+	}
+	if (result == gf::Result::Success) {
+		g_bound.push_back({column, number, Carriers[used], true});
+		++g_carried;
+	} else {
+		plog::Error("sdkfunctions %s %d has no carrier (%u)", Tables[column].table->name, number, static_cast<uint32_t>(result));
+	}
+}
+
+void BindFunctions(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	if (g_service == nullptr) {
+		std::snprintf(report, size, "off: the game reads its own tables");
+		return;
+	}
+	int changed = 0, registered = 0, rows = 0, bound = 0;
+	for (int c = 0; c < ColumnCount; ++c) {
+		const TableInfo& info = Tables[c];
+		if (g_before[c].empty()) {
+			continue;
+		}
+		const std::vector<uint64_t> after = ReadTable(*info.table);
+		for (int slot = 1; slot < info.table->slots; ++slot) {
+			const uint64_t function = after[static_cast<size_t>(slot)];
+			if (function == g_before[c][static_cast<size_t>(slot)] || function == 0) {
+				continue;
+			}
+			++changed;
+			gf::FunctionHandle handle = gf::InvalidFunctionHandle;
+			const gf::Result result = Register(context, info, slot, function, &handle);
+			if (result != gf::Result::Success) {
+				plog::Error("sdkfunctions %s %d not registered (%u)", info.table->name, slot, static_cast<uint32_t>(result));
+				continue;
+			}
+			++registered;
+			if (NamedByOverride(c, slot)) {
+				Carry(context, static_cast<Column>(c), slot, handle);
+			}
+			for (const Row& row : Rows) {
+				if (row.column != c || row.number != slot) {
+					continue;
+				}
+				++rows;
+				const gf::BindFunctionRequest request {.structSize = gf::BindFunctionRequestSize,
+				                                       .function = handle,
+				                                       .rowName = row.key,
+				                                       .rowId = gf::NoRow,
+				                                       .cell = gf::RowCell::Default};
+				gf::RowBindingHandle binding = gf::InvalidRowBindingHandle;
+				const gf::Result bind = g_service->bindFunctionToRow(context, &request, &binding);
+				if (bind == gf::Result::Success) {
+					++bound;
+					g_bound.push_back({static_cast<Column>(c), slot, row.key, false});
+				} else {
+					plog::Error("sdkfunctions %s %d not bound to '%s' (%u)", info.table->name, slot, row.key,
+					            static_cast<uint32_t>(bind));
+				}
+			}
+		}
+	}
+	std::snprintf(report, size, "%d/%d functions registered, %d/%d rows bound, %d carried", registered, changed, bound, rows,
+	              g_carried);
+}
+
+parts::PartReg g_tables(15, "sdktables", parts::Reported<PrepareTables>);
+parts::PartReg g_bind(1000, "sdkfunctions", parts::Reported<BindFunctions>);
+
+}  // namespace
+
+auto SkillsTxtNumber(int32_t number) noexcept -> int32_t {
+	const bool ours = number > 0 && static_cast<size_t>(number) < g_srvDoNumbers.size() && g_srvDoNumbers[static_cast<size_t>(number)] != 0;
+	return ours ? g_srvDoNumbers[static_cast<size_t>(number)] : number;
+}
+
+void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept {
+	const gf::MissileCall* call = t_clientStep;
+	if (call == nullptr) {
+		d2r::Engine<MissileCltDoFn>(d2r::rva::MissileCltDoDefault)(missile, partFrame);
+		return;
+	}
+	constexpr uint32_t StockStep = 1;  // pCltDoFunc 1 is MissileCltDoDefault
+	gf::CallResult result = 0;
+	(void)g_service->callStockFunction(g_context, call->call, StockStep, &result);
+}
+
+}  // namespace sdk_functions

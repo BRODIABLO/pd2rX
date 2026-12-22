@@ -202,7 +202,7 @@ bool InArea(sync::Request request) noexcept {
 		void* game = inventory_lock::HostGame();
 		if (!game) return false;
 		auto* unit = d2r::Engine<void* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, request.player);
-		return unit && g_levelOf(unit) == request.level;
+		return unit && g_levelOf(static_cast<const D2RL::Native::Unit*>(unit)) == request.level;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		return false;
 	}

@@ -1,6 +1,7 @@
 // Blade Fury's fragment (W32) and Blessed Hammer (W20).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"
+#include "../sdk_functions/sdk_functions.h"
 
 #include "../skill/registry.h"
 #include "kick_base.h"  // CallTarget
@@ -332,7 +333,7 @@ void CltDoBlessedHammer(Unit* missile, float partFrame) noexcept {
 	if (path == nullptr) {
 		return;
 	}
-	d2r::Engine<MissileCltDoFn>(d2r::rva::MissileCltDoDefault)(missile, partFrame);
+	sdk_functions::ClientMissileStep(missile, partFrame);
 	++g_hammerClientFrames;
 }
 

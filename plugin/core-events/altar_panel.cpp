@@ -282,9 +282,9 @@ struct Roll {
 	DesecrateResult result = DesecrateResult::Refused;
 };
 
-void RollNative(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void RollNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto& roll = *static_cast<Roll*>(user);
-	roll.result = Desecrate(roll.game, roll.player, static_cast<d2r::Unit*>(native));
+	roll.result = Desecrate(roll.game, roll.player, reinterpret_cast<d2r::Unit*>(native));
 }
 
 // GameKey reads one aligned slot from the static game-key table. Only the game thread

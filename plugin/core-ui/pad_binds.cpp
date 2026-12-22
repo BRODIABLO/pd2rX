@@ -284,9 +284,9 @@ auto NoteClass(const D2RL::PluginContext*, const items::ItemInfo* item, void* us
 	return D2RL::Inventory::IterationAction::Continue;
 }
 
-void ReadQuantity(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	*static_cast<int32_t*>(user) =
-	    d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(static_cast<d2r::Unit*>(native), 70, 0);
+	    d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(reinterpret_cast<d2r::Unit*>(native), 70, 0);
 }
 auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t {
 	int32_t count = 0;

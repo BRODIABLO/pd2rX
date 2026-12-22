@@ -124,9 +124,9 @@ auto ListCode(const D2RL::PluginContext*, const items::ItemInfo* item, void* use
 	return D2RL::Inventory::IterationAction::Continue;
 }
 
-void ReadQuantity(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
-	    static_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
+	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
 }
 
 // A stack's count; the SDK reads 0 for a shared stash stack (#1820), so that one is read off the native item (game
@@ -225,9 +225,9 @@ auto BackTo(const items::ItemInfo& at) noexcept -> items::ItemDestination {
 
 // splitStack copies no stats; the piece is made with its own Area Level, so only the forced event (stat 553) is set again:
 // read off the source before the split, set on the piece after (two callbacks, never both units at once)
-void CollectForcedEvent(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto& saved = *static_cast<pd2::mapstack::Saved*>(user);
-	pd2::mapstack::Collect(static_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
+	pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
 	                       d2r::Engine<int32_t (*)(d2r::Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::rva::UnitStatEntries), saved);
 	int32_t kept = 0;
 	for (int32_t i = 0; i < saved.count; ++i) {
@@ -238,17 +238,17 @@ void CollectForcedEvent(const D2RL::PluginContext*, void* native, void* user) no
 	saved.count = kept;
 }
 
-void ApplyNative(const D2RL::PluginContext*, void* native, void* user) noexcept {
-	pd2::mapstack::Apply(static_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),
+void ApplyNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+	pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),
 	                     [](d2r::Unit* unit, int32_t stat, int32_t value, int32_t layer) noexcept {
 		                     d2r::Engine<void (*)(d2r::Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::rva::SetUnitStat)(unit, stat, value, layer);
 	                     });
 }
 
 // Native: the SDK's ItemInfo has no item type; ItemIsType walks the type's parents as PD2's test does
-void CheckRefused(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void CheckRefused(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	const auto isType = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
-	*static_cast<bool*>(user) = RefusedByType([&](int32_t type) { return isType(static_cast<d2r::Unit*>(native), type) != 0; });
+	*static_cast<bool*>(user) = RefusedByType([&](int32_t type) { return isType(reinterpret_cast<d2r::Unit*>(native), type) != 0; });
 }
 
 void SplitNow(const D2RL::PluginContext*, void*) noexcept {

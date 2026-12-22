@@ -128,9 +128,9 @@ auto BlowAmount(Game* game, Unit* unit, Unit* target, bool missile, double life)
 // the overlay; the amount is PD2's. It runs for the loader's own roll (Smite's); the hit roll is HitEvent's below.
 // Gap: the loader's chance, not PD2's item_crushingblow plus per-hand sum, rolls the blow.
 void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
-	auto* game = static_cast<Game*>(event->game);
-	auto* unit = static_cast<Unit*>(event->attackerUnit);
-	auto* target = static_cast<Unit*>(event->targetUnit);
+	auto* game = reinterpret_cast<Game*>(event->game);
+	auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);
+	auto* target = reinterpret_cast<Unit*>(event->targetUnit);
 	if (game == nullptr || unit == nullptr || target == nullptr) {
 		return;
 	}
@@ -145,8 +145,8 @@ void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* e
 void ObserveBlowCredit(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
 	if (!event || event->structSize < D2RL::Combat::CrushingBlowEventSize || !event->game ||
 	    !event->attackerUnit || !event->targetUnit || event->damage <= 0 || event->life <= event->damage) return;
-	CreditBlow(static_cast<Game*>(event->game), static_cast<Unit*>(event->attackerUnit),
-	           static_cast<Unit*>(event->targetUnit), event->damage, event->life - event->damage);
+	CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),
+	           reinterpret_cast<Unit*>(event->targetUnit), event->damage, event->life - event->damage);
 }
 
 auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool {

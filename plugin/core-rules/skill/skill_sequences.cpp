@@ -20,6 +20,7 @@
 // Shared code: the server and a joined client's process run the same hook.
 #include "common.h"
 #include "../item_rules.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "registry.h"
 
 #include "log.h"
@@ -145,7 +146,7 @@ auto CurrentSrvDo(Unit* unit, int32_t* id) noexcept -> int32_t {
 	                             skill, __FILE__, __LINE__)
 	                       : -1;
 	const uint8_t* record = *id >= 0 ? d2r::api.getSkillRecord(d2r::api.unitDataFlag(unit), *id) : nullptr;
-	return record != nullptr ? d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc) : -1;
+	return record != nullptr ? sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc)) : -1;
 }
 
 // No SDK service picks a unit's animation sequence, so D2R's lookup is hooked; it returns the unit's row, or null.

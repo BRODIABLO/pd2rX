@@ -78,6 +78,11 @@ auto InstallDecoyStrafeHD(const D2RL::PluginContext* context, char* report, size
 	}
 	sigscan::Entry* entries[]{&ClientDoTable, &VanillaStrafe, &AnimationDispatcher, &ClientContext};
 	sigscan::Resolve(entries, std::size(entries), context->exeBase, nullptr, 0);
+	if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)
+		ClientDoTable.state = sigscan::State::Ok;
+		ClientDoTable.rva = d2r::sig::CltDoTable.rva;
+		ClientDoTable.address = d2r::sig::CltDoTable.address;
+	}
 	for (const auto* entry : entries) {
 		if (entry->state != sigscan::State::Ok) {
 			std::snprintf(report, reportSize, "unresolved %s", entry->name);

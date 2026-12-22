@@ -4,6 +4,7 @@
 
 #include "ai_registry.h"
 #include "../item_rules.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "line_spread.h"
 #include "log.h"
 #include "../missile_functions.h"
@@ -74,7 +75,7 @@ auto BusyModeGate(Game* game, Unit* unit, int32_t mode, void* request, int32_t f
 	                    : nullptr;
 	const int32_t nowId = current != nullptr ? UnitSkillIdOf(current) : -1;
 	const uint8_t* now = current != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), nowId) : nullptr;
-	const int32_t func = now != nullptr ? At<uint16_t>(now, SkSrvDoFunc) : -1;
+	const int32_t func = now != nullptr ? sdk_functions::SkillsTxtNumber(At<uint16_t>(now, SkSrvDoFunc)) : -1;
 	if ((func == 182 || func == SrvDoBladeFury) &&
 	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(unit, Uninterruptable) == 0) {
 		const int32_t nextId = UnitSkillIdOf(request);
@@ -86,7 +87,7 @@ auto BusyModeGate(Game* game, Unit* unit, int32_t mode, void* request, int32_t f
 		}
 		const uint8_t* next = d2r::api.getSkillRecord(d2r::DataFlag(game), nextId);
 		if (next != nullptr) {
-			const int32_t nextFunc = At<uint16_t>(next, SkSrvDoFunc);
+			const int32_t nextFunc = sdk_functions::SkillsTxtNumber(At<uint16_t>(next, SkSrvDoFunc));
 			const bool refused = func == SrvDoBladeFury && nextFunc == SrvDoBladeFury;
 			++(refused ? g_bladeFuryRefusals : g_takeOvers);
 			return refused ? 1 : 0;

@@ -44,10 +44,10 @@ auto FindCellZero(const D2RL::PluginContext*, const items::ItemInfo* item, void*
 }
 
 // Game thread: on the native item
-void Act(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void Act(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
 	const auto* job = static_cast<const Pending*>(user);
-	auto* item = static_cast<Unit*>(native);
+	auto* item = reinterpret_cast<Unit*>(native);
 	// SendItem checks the player's server client and its back-pointer (InvMode.cpp:313).
 	// The SDK supplies the native item only. Resolve the UI player's id in that item's game.
 	Game* game = At<Game*>(item, UnitGame);
