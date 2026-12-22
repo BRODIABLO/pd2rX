@@ -144,6 +144,16 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		command->plugin->WriteConsoleMessage(on ? "core-rules: wounds trace on" : "core-rules: wounds trace off");
 		return D2RL::ConsoleCommandResult::Handled;
 	}
+	if (std::strncmp(args, "splash trace ", 13) == 0) {
+		const bool on = std::strcmp(args + 13, "on") == 0;
+		if (!on && std::strcmp(args + 13, "off") != 0) {
+			command->plugin->WriteConsoleMessage("core-rules splash: usage `core-rules splash trace on|off`");
+			return D2RL::ConsoleCommandResult::Failed;
+		}
+		SetSplashTrace(on);
+		command->plugin->WriteConsoleMessage(on ? "core-rules: splash trace on" : "core-rules: splash trace off");
+		return D2RL::ConsoleCommandResult::Handled;
+	}
 	if (std::strncmp(args, "installs", 8) == 0 && (args[8] == '\0' || args[8] == ' ')) {
 		const char* rest = args + 8;
 		while (*rest == ' ') {

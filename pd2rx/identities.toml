@@ -296,3 +296,9 @@ file = "skills.json"
 namespace = "pettype"
 key = "amasum"
 id = 49
+
+# BRODIABLO/Diablo#1358: the splash ladder's saved character tier (T0-T9), read by melee splash.
+[[identity]]
+namespace = "itemstatcost"
+key = "splash_tier"
+id = 672
