@@ -494,7 +494,7 @@
             "type": "TextBoxWidget", "name": "SplashTier",
             "fields": {
                 "text": "",
-                "rect": { "x": 93, "y": 1490, "width": 975, "height": 56 },
+                "rect": { "x": 552, "y": 1490, "width": 560, "height": 56 },
                 "style": {
                     "fontColor": "$FontColorGold",
                     "pointSize": "$SmallFontSize",
