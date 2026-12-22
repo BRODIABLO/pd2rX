@@ -17,8 +17,9 @@
 // thunks and their call sites (#2694). So nothing of the loader's is written: each call's own D2R code right after it
 // (the count's `cmp; jb`, the add's `mov r15,rax; test; jne`) becomes a call to a relay stub near the image plus the
 // same branch, by a MutationService byte patch. The stub hands the registers C++ cannot read (rbx item, rbp frame,
-// rdi proxy, r15 class) to the C++ relay and redoes the replaced instructions. D2RCore's add is only called, as the
-// native call does.
+// rdi proxy, r15 class) to the C++ relay and redoes the replaced instructions. D2RCore's two functions are only called, as
+// the native calls do. No SDK service gives the limit, so it comes from their answers and never from their code
+// (BRODIABLO/Diablo#1405): the count check says the limit, and the add is tried on the slot before the source moves.
 #include "stash_stacks.h"
 #include "part_registry.h"
 
@@ -102,14 +103,41 @@ AddFn g_add = nullptr;
 using SlotOfFn = Unit* (*)(void* proxy, uint32_t itemClass) noexcept;
 SlotOfFn g_slotOf = nullptr;
 std::atomic<uint32_t> g_deposits {0}, g_refused {0}, g_splits {0}, g_emptyCells {0};
-const volatile uint32_t* g_coreLimit = nullptr;  // D2RCore's set_materials_limit, found at install (CoreCountLimit)
+std::atomic<bool> g_limitWarned {false}, g_addWarned {false};
 std::atomic<int32_t> g_cap {TabMax};               // lowered to the count where D2RCore's add refused anyway
 std::atomic<bool> g_capWarned {false};
 
-// D2RCore's limit now, so the fit check and D2RCore's add always agree (#2656)
+// D2RCore's set_materials_limit now, from its count check's answers for a blank item of our own (no game unit is touched);
+// 0 when it cannot be read. The check reads the item's data (UnitItemData: the pointer at +0x10) and its count dword, on
+// 1.4.1 and 1.4.2 alike; one that reads more of the item may fault, which also counts as unreadable.
+auto AskLimit() noexcept -> int32_t {
+	alignas(16) uint8_t data[0x200] {};
+	alignas(16) uint8_t blank[0x200] {};
+	uint8_t* const dataAt = data;
+	constexpr uint32_t itemType = 4;
+	std::memcpy(blank, &itemType, sizeof(itemType));
+	std::memcpy(blank + 0x10, static_cast<const void*>(&dataAt), sizeof(dataAt));
+	auto* const item = reinterpret_cast<Unit*>(blank);
+	__try {
+		if (g_count == nullptr || d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::rva::UnitItemData)(item) != data) {
+			return 0;
+		}
+		return ProbeLimit([&](int32_t count) {
+			std::memcpy(data + CountByte, &count, sizeof(count));
+			return g_count(item) < DefaultLimit;  // D2R's own test of the answer: `cmp al,0x63; jb accept`
+		});
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return 0;
+	}
+}
+
+// The limit for this deposit; 0 means unreadable, and then only single items go in, D2R's own way
 auto Limit() noexcept -> int32_t {
-	const int32_t core = g_coreLimit != nullptr ? CoreLimit(*g_coreLimit) : 0;
+	const int32_t core = AskLimit();
 	const int32_t cap = g_cap.load();
+	if (core == 0 && !g_limitWarned.exchange(true)) {
+		plog::Warn("stash tabs: D2RCore's materials limit cannot be read any more: stacks are refused, single items still go in");
+	}
 	return core < cap ? core : cap;
 }
 
@@ -138,9 +166,11 @@ void Deposit(void* game, Unit* player, uint32_t itemId, uint32_t stashId, uint32
 		return;
 	}
 	// past the limit even an empty cell cannot take it, and an empty cell skips Count: refuse here, before the source moves
-	if (const TopUp t = TopUpOf(0, units, Limit()); g_stacksReady && t.left > 0) {
-		Refuse(player, itemId, t.added);
-		return;
+	if (g_stacksReady && units > 1) {
+		if (const TopUp t = TopUpOf(0, units, Limit()); t.left > 0) {
+			Refuse(player, itemId, t.added);
+			return;
+		}
 	}
 	g_deposit(game, player, itemId, stashId, ownerId, position, access);
 }
@@ -153,18 +183,33 @@ auto Depositor(const uint8_t* rbp) noexcept -> Unit* {
 
 // The count relay, after D2RCore's count getter returned `native` for the class's slot: D2R then compares the byte with a
 // fixed 99 (`cmp al,0x63; jb`), whatever set_materials_limit says, so answer 0 while the slot takes the whole stack under
-// D2RCore's limit and 255 when it does not (#1767, #2616).
+// D2RCore's limit and 255 when it does not (#1767, #2616). The source has not moved yet, so this is also where the add is
+// tried: a stack it would cut short is refused whole.
 auto CountRelay(uint64_t native, void* proxy, Unit* item, uint8_t* rbp, uint64_t itemClass) noexcept -> uint8_t {
 	if (!g_stacksReady) {
 		return static_cast<uint8_t>(native);
 	}
 	// the slot's own count byte (D2RCore's getter read 0 for a slot of 1 in game); SlotOf is the lookup D2R just made
-	const auto* field = CountField(g_slotOf(proxy, static_cast<uint32_t>(itemClass)));
+	auto* const slot = g_slotOf(proxy, static_cast<uint32_t>(itemClass));
+	auto* const field = CountField(slot);
 	const uint8_t count = field != nullptr ? *field : 0;
 	const int32_t limit = Limit();
 	const int32_t quantity = Quantity(item);
+	const uint32_t itemId = item != nullptr ? d2r::At<uint32_t>(item, d2r::rva::UnitIdField) : 0;
+	if (limit == 0 && Units(quantity) == 1) {
+		return static_cast<uint8_t>(native);
+	}
 	if (!Takes(count, quantity, limit)) {
-		Refuse(Depositor(rbp), item != nullptr ? d2r::At<uint32_t>(item, d2r::rva::UnitIdField) : 0, TopUpOf(count, quantity, limit).added);
+		Refuse(Depositor(rbp), itemId, TopUpOf(count, quantity, limit).added);
+		return CountAnswer(count, quantity, limit);
+	}
+	if (field != nullptr && !AddTakes(*reinterpret_cast<uint32_t*>(field), Units(quantity), [&]() { return g_add(proxy, itemClass) == slot; })) {
+		Refuse(Depositor(rbp), itemId, 0);
+		if (!g_addWarned.exchange(true)) {
+			plog::Warn("stash tabs: D2RCore's add does not take %d onto %d, though its count check's limit is %d: refused, nothing moved",
+			           Units(quantity), count, limit);
+		}
+		return 255;
 	}
 	return CountAnswer(count, quantity, limit);
 }
@@ -190,7 +235,8 @@ auto AddRelay(Unit* slot, void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* r
 		return slot;
 	}
 	const uint8_t first = count == nullptr ? 0 : *count;
-	const int32_t units = TopUpOf(first > 0 ? first - 1 : 0, wanted, Limit()).added;
+	// CountRelay took the stack whole and tried the add, so only the saved byte bounds it here
+	const int32_t units = TopUpOf(first > 0 ? first - 1 : 0, wanted, TabMax).added;
 	void* const game = *reinterpret_cast<void**>(rbp - 0x78);
 	const auto at = [rbp](int32_t off) { return *reinterpret_cast<uint32_t*>(rbp + off); };
 	const auto publish = [&]() {
@@ -211,11 +257,11 @@ auto AddRelay(Unit* slot, void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* r
 	    });
 	g_deposits.fetch_add(1);
 	if (!allAdded && count != nullptr) {
-		// Takes used D2RCore's own limit, so D2RCore refused for another reason: later fit checks stop at this count (#2656)
+		// CountRelay tried this very add, so D2RCore refused for another reason: later fit checks stop at this count (#2656)
 		g_cap = *count;
 		if (!g_capWarned.exchange(true)) {
-			plog::Warn("stash tabs: D2RCore's add stopped at %d (limit %d): a deposit lost %d of %d units; deposits now stop at %d", *count,
-			           CoreLimit(*g_coreLimit), lost, wanted, *count);
+			plog::Warn("stash tabs: D2RCore's add stopped at %d: a deposit lost %d of %d units; deposits now stop at %d", *count, lost,
+			           wanted, *count);
 		}
 	}
 	return allAdded ? slot : nullptr;
@@ -285,16 +331,14 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 	g_count = reinterpret_cast<CountFn>(CoreFunction(CountCheckSite, CountCheckCall));
 	g_add = reinterpret_cast<AddFn>(CoreFunction(ServerAddSite, 6));
 	g_slotOf = d2r::Engine<SlotOfFn>(SlotOfCall.rva);
-	// D2RCore's limit, from the two functions the thunks reach: both must load the same dword, or no stack is taken
-	const auto limitIn = [](uint64_t fn, const auto& pattern) {
-		return fn != 0 ? RipTarget(reinterpret_cast<const uint8_t*>(fn), 0x100, fn, pattern) : 0;
-	};
-	const uint64_t countLimit = limitIn(reinterpret_cast<uint64_t>(g_count), CoreCountLimit);
-	if (countLimit == 0 || countLimit != limitIn(reinterpret_cast<uint64_t>(g_add), CoreAddLimit)) {
-		return fail("D2RCore's materials limit not found");
+	if (g_count == nullptr || g_add == nullptr) {
+		return fail("D2RCore's count check or add not found");
 	}
-	g_coreLimit = reinterpret_cast<const volatile uint32_t*>(countLimit);
-	plog::Info("stash stacks: D2RCore's set_materials_limit = %d", CoreLimit(*g_coreLimit));
+	const int32_t limit = AskLimit();
+	if (limit == 0) {
+		return fail("D2RCore's count check gives no materials limit; single items still go in");
+	}
+	plog::Info("stash stacks: D2RCore's set_materials_limit = %d (from its count check)", limit);
 	uint8_t* const page = AllocateRelay(context->exeBase);
 	DWORD old = 0;
 	if (page == nullptr) {
