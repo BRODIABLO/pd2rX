@@ -19,11 +19,18 @@
 //
 // The merge ships the op-31 rows switched off, so D2R never runs them itself; this file switches them on after each
 // table load, and only when its hook and the SDK services are in.
+//
+// pd2rX (BRODIABLO/Diablo#1360): op 32 is a splash ladder upgrade, `param` the tier it gives. The hook never runs D2R's
+// own row. At the tier below and the tier's level (plugin/common/splash_ladder.h) a game-thread job writes the tier and
+// takes the row's inputs in one item transaction with no output; otherwise nothing runs. The rows ship switched off
+// and are switched on as the op-31 rows are, so without this plugin they never run.
 #include "cube_rules.h"
 #include "part_registry.h"
 #include "cube_stacks.h"
 #include "cube_leftover.h"
 #include "cube_reroll.h"
+#include "splash_cube/splash_cube.h"
+#include "splash_ladder.h"
 
 #include "pd2_engine.h"
 #include "socket_rules.h"
@@ -36,10 +43,12 @@
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 
 namespace {
 
@@ -77,6 +86,10 @@ const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::GameRuleService* g_rules = nullptr;
 bool g_rerollReady = false;  // the hook and every service the reroll needs are in
+const D2RL::StatService* g_stats = nullptr;
+bool g_upgradeReady = false;  // the splash upgrades' stat service, beside what the reroll needs
+std::atomic<uint32_t> g_upgrades {0};
+std::atomic<uint32_t> g_upgradeRefusals {0};
 
 // Calls `visit(item)` for each item in the player's cube until it returns false. Native, because it runs inside the
 // executor on the pressing player's unit, and the SDK names only the local player, on the UI thread.
@@ -480,6 +493,192 @@ auto Reroll(Game* game, Unit* player, const uint8_t* record) noexcept -> uint64_
 	return 0;
 }
 
+// --- Splash ladder upgrades (BRODIABLO/Diablo#1360) ------------------------------------------------------------------
+
+namespace ladder = pd2rx::splash;
+namespace sc = pd2rx::splashcube;
+
+constexpr int32_t StatCharacterLevel = 12;
+
+using InputMatchFn = uint64_t (*)(Game* game, void* inventory, const uint8_t* row, int32_t input, MatchOut* out,
+                                  int32_t* used) noexcept;
+
+struct Standing {
+	int32_t tier, level;
+};
+
+auto StandingOf(Unit* player) noexcept -> Standing {
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	return {stat(player, ladder::TierStat, 0), stat(player, StatCharacterLevel, 0)};
+}
+
+// The ladder's gate for this press; a refusal is counted and logged
+auto UpgradeAllowed(Standing at, int32_t target) noexcept -> bool {
+	const ladder::Upgrade gate = ladder::CanUpgrade(at.tier, at.level, target);
+	if (gate == ladder::Upgrade::Allowed) {
+		return true;
+	}
+	++g_upgradeRefusals;
+	plog::Info("splash-cube: T%d refused, %s (tier %d, level %d); nothing consumed", target,
+	           gate == ladder::Upgrade::WrongTier     ? "wrong tier"
+	           : gate == ladder::Upgrade::LevelTooLow ? "level too low"
+	                                                  : "no such tier",
+	           at.tier, at.level);
+	return false;
+}
+
+// What the row takes, input by input: the matcher flags the cube items an input matches (cube_stacks' hook flags all
+// of them), numbered in the cube's order, and a stack keeps what the input does not need.
+auto PlanDebits(Game* game, Unit* player, const uint8_t* record, sc::Debits& debits) noexcept -> bool {
+	using namespace d2r::rva;
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	if (inventory == nullptr) {
+		return false;
+	}
+	sc::Stack cube[CubeMatchUsedSlots] {};
+	int count = 0;
+	ForCubeItems(player, [&](Unit* item) noexcept {
+		cube[count] = {At<uint32_t>(item, UnitIdField),
+		               d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatQuantity, 0)};
+		return ++count < CubeMatchUsedSlots;
+	});
+	MatchOut out {};
+	int32_t used[CubeMatchUsedSlots] {};
+	for (int input = 0; input < 7; ++input) {
+		const uint8_t* slot = record + CubeInputs + input * CubeInputSize;
+		if ((At<uint16_t>(slot, 0) & 3) == 0) {
+			continue;
+		}
+		int32_t before[CubeMatchUsedSlots];
+		std::memcpy(before, used, sizeof(before));
+		if (d2r::Engine<InputMatchFn>(CubeInputMatch)(game, inventory, record, input, &out, used) == 0) {
+			return false;
+		}
+		sc::Stack matched[CubeMatchUsedSlots] {};
+		int matches = 0;
+		for (int k = 0; k < count; ++k) {
+			if (used[k] != 0 && before[k] == 0) {
+				matched[matches++] = cube[k];
+			}
+		}
+		const int32_t need = slot[CubeInputQty] != 0 ? slot[CubeInputQty] : 1;
+		if (!sc::Take(matched, matches, need, debits)) {
+			return false;
+		}
+	}
+	return debits.count > 0;
+}
+
+struct DebitScan {
+	const sc::Debits* debits;
+	items::TransactionInput inputs[sc::MaxDebits] {};
+	int found = 0;
+};
+
+auto ScanDebits(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
+	auto* scan = static_cast<DebitScan*>(user);
+	for (int i = 0; i < scan->debits->count; ++i) {
+		const sc::Debit& debit = scan->debits->item[i];
+		if (debit.unitId == item->runtimeId && scan->inputs[i].item == D2RL::InvalidItemHandle) {
+			scan->inputs[i] = {.item = item->handle,
+			                   .quantity = debit.quantity,
+			                   .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty};
+			++scan->found;
+		}
+	}
+	return D2RL::Inventory::IterationAction::Continue;
+}
+
+struct UpgradePress {
+	uint32_t gameId, playerId;
+	const uint8_t* record;
+	cl::Owner owner;
+};
+
+UpgradePress g_upgrade {};  // under g_gate, as g_press
+
+// The tier is written first and written back when the transaction is refused, so a press pays only for a tier it got.
+void ApplyUpgrade(const UpgradePress& press) noexcept {
+	Game* game = nullptr;
+	Unit* unit = CubePresser(press.gameId, press.playerId, game);
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (press.owner == cl::Owner::Local) {
+		player = g_local.load();
+	} else if (!RemotePlayerHandle(g_context, press.playerId, &player)) {
+		player = D2RL::InvalidPlayerHandle;
+	}
+	MatchOut out {};
+	sc::Debits debits;
+	if (!cl::JobRuns(game != nullptr, unit != nullptr, player != D2RL::InvalidPlayerHandle) ||
+	    !StillMatches(game, unit, press.record, out) || !PlanDebits(game, unit, press.record, debits)) {
+		plog::Info("splash-cube: player %u's upgrade did not run, the cube changed or the player left; nothing consumed",
+		           press.playerId);
+		return;
+	}
+	const int32_t target = At<int32_t>(press.record, d2r::rva::CubeParam);
+	const Standing at = StandingOf(unit);
+	if (!UpgradeAllowed(at, target)) {
+		return;
+	}
+	DebitScan scan {.debits = &debits};
+	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
+	                                          .containerMask = items::ContainerBit(items::ItemContainer::Cube)};
+	if (g_inventory->forEachInventoryItem(g_context, player, &filter, ScanDebits, &scan) != D2RL::Inventory::Result::Success ||
+	    scan.found != debits.count) {
+		plog::Info("splash-cube: could not read the cube (%d of %d items); nothing consumed", scan.found, debits.count);
+		return;
+	}
+	const auto set = g_stats->setUnitStat(g_context, unit, ladder::TierStat, 0, target);
+	if (set != D2RL::Stats::Result::Success) {
+		plog::Warn("splash-cube: could not write the tier (%u); nothing consumed", static_cast<uint32_t>(set));
+		return;
+	}
+	const items::Transaction transaction {.structSize = items::TransactionSize,
+	                                      .player = player,
+	                                      .inputCount = static_cast<uint32_t>(debits.count),
+	                                      .inputs = scan.inputs};
+	items::TransactionResult result {.structSize = items::TransactionResultSize};
+	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
+	if (status != items::Result::Success) {
+		g_stats->setUnitStat(g_context, unit, ladder::TierStat, 0, at.tier);
+		plog::Warn("splash-cube: T%d refused by the item transaction (%u); nothing consumed", target,
+		           static_cast<uint32_t>(status));
+		return;
+	}
+	++g_upgrades;
+	plog::Info("splash-cube: upgraded tier %d -> %d (level %d), took %u units from %d items", at.tier,
+	           StandingOf(unit).tier, at.level, debits.units, debits.count);
+}
+
+void UpgradeNow(const D2RL::PluginContext*, void* user) noexcept {
+	const auto ticket = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(user));
+	if (g_gate.Live(ticket)) {
+		ApplyUpgrade(g_upgrade);
+		g_gate.Finish(ticket);
+	}
+}
+
+// The native executor never runs an op-32 row. The SDK refuses item changes inside it, so the job pays.
+auto Upgrade(Game* game, Unit* player, const uint8_t* record) noexcept -> uint64_t {
+	if (!g_upgradeReady || !g_rerollReady || !CubeJobLookups() ||
+	    !UpgradeAllowed(StandingOf(player), At<int32_t>(record, d2r::rva::CubeParam))) {
+		return 0;
+	}
+	const uint32_t id = At<uint32_t>(player, d2r::rva::UnitIdField);
+	const auto owner = cl::OwnerOf(id, CubeLocalPlayerId(), RemotePlayerNamed(id));
+	uint32_t ticket = 0;
+	if (owner == cl::Owner::Unknown || (owner == cl::Owner::Local && g_local == D2RL::InvalidPlayerHandle) ||
+	    !g_gate.Begin(ticket)) {
+		return 0;
+	}
+	g_upgrade = {At<uint16_t>(game, d2r::rva::GameIdField), id, record, owner};
+	if (g_threads->runOnGameThread(g_context, UpgradeNow, reinterpret_cast<void*>(static_cast<uintptr_t>(ticket))) !=
+	    D2RL::Threads::Result::Success) {
+		g_gate.Finish(ticket);
+	}
+	return 0;
+}
+
 // PD2's quiver tiers (#1438): D2R's misc table has no normcode/ubercode/ultracode columns, so the cube's bas/exc/eli tests and
 // "useitem,mod,exc|eli" see no tier for a quiver. The items record holds them for every item (normcode +0x84, ubercode +0x88,
 // ultracode +0x8c, as weapons and armor); misc rows leave them 0, so this writes PD2's links after each table load.
@@ -530,7 +729,7 @@ void LinkQuiverTiers() noexcept {
 // Switches the op-31 rows on after each table load (top of file). Native: the SDK's table views are read-only.
 void __cdecl EnableRerollRows(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
 	using namespace d2r::rva;
-	int enabled = 0;
+	int enabled = 0, upgrades = 0;
 	for (uint32_t flag = 0; flag < DataFlags; ++flag) {
 		if (d2r::Engine<void* (*)(uint32_t) noexcept>(DataTables)(flag) == nullptr) {
 			continue;
@@ -542,9 +741,14 @@ void __cdecl EnableRerollRows(const D2RL::PluginContext*, const D2RL::Lifecycle:
 				row[CubeEnabled] = 1;
 				++enabled;
 			}
+			if (row != nullptr && row[CubeOp] == pd2rx::splashcube::Op && g_upgradeReady) {
+				row[CubeEnabled] = 1;
+				++upgrades;
+			}
 		}
 	}
 	plog::Info("reroll: %d demonic cube rows switched on", enabled);
+	plog::Info("splash-cube: %d upgrade rows switched on", upgrades);
 	LinkQuiverTiers();
 }
 
@@ -594,6 +798,9 @@ auto CubeExecute(Game* game, Unit* player, const uint8_t* record, MatchOut* out)
 	if (game != nullptr && player != nullptr && record != nullptr && record[d2r::rva::CubeOp] == OpReroll) {
 		return Reroll(game, player, record);
 	}
+	if (game != nullptr && player != nullptr && record != nullptr && record[d2r::rva::CubeOp] == pd2rx::splashcube::Op) {
+		return Upgrade(game, player, record);
+	}
 	return Transmute(game, player, record, out);
 }
 
@@ -634,10 +841,14 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 		D2RL::Lifecycle::ListenerHandle handle = D2RL::Lifecycle::InvalidHandle;
 		session = session && lifecycle->registerGameplayEventListener(context, &event, &handle) == D2RL::Lifecycle::Result::Success;
 	}
+	// Set before the table listener, which switches the rows on
+	g_upgradeReady = Query(context, g_stats, D2RL::HasStatServiceField, D2RL::StatServiceRequiredSize) && session;
 	g_rerollReady = session &&
 	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success;
-	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll%s%s", hook ? "" : " FAILED (bytes differ)",
-	              g_rerollReady ? "" : " (reroll off: its rows stay off; a service or the table listener is missing)");
+	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s",
+	              hook ? "" : " FAILED (bytes differ)",
+	              g_rerollReady ? "" : " (reroll off: its rows stay off; a service or the table listener is missing)",
+	              g_upgradeReady && g_rerollReady ? "" : " (splash upgrades off)");
 	return hook ? 1 : 0;
 }
 
@@ -646,8 +857,8 @@ auto CubeRuleCount() noexcept -> int {
 }
 
 auto CubeRuleCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "corruption roll rows %u, one-press outcomes %u, rerolls %u", g_rollRows.load(),
-	              g_onePress.load(), g_rerolls.load());
+	std::snprintf(out, size, "corruption roll rows %u, one-press outcomes %u, rerolls %u, splash upgrades %u, refused %u",
+	              g_rollRows.load(), g_onePress.load(), g_rerolls.load(), g_upgrades.load(), g_upgradeRefusals.load());
 }
 
 namespace {
