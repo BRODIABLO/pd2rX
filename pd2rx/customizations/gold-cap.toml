@@ -22,3 +22,19 @@ kind = "file"
 file = "plugin/tests/gold_cap_check.cpp"
 why = "BRODIABLO/Diablo#1407: runs the rule's stash command wrapper against a double of D2RLoader 1.4.2's stash gold handler, at four loader limits."
 verify = "The native test gold_cap_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "gold-cap-loader-setting"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"carried_gold_limit": 338933']
+why = "BRODIABLO/Diablo#1407: the loader's own calls bypass the wrap and keep its per-level limit. The highest allowed value lifts that limit above 5,000,000 from level 15, so automatic gold pickup goes on and a trade no longer zeroes carried gold there (Vincent, 2026-12-22)."
+verify = "The installed mod's d2rloader/config/d2rloader.toml sets carried_gold_limit = 338933 under [d2rcore.game_rules]."
+
+[[change]]
+id = "gold-cap-loader-setting-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['["carried_gold_limit"], 338933)']
+why = "BRODIABLO/Diablo#1407: a new settings file and one without the key both get carried_gold_limit; a value already set is kept."
+verify = "KnownPlugins.test_loader_defaults_with_empty_companion_cache passes."
