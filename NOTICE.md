@@ -52,7 +52,7 @@ It does **not** cover, and grants no rights to:
 
 | Companion | Source | Author | License |
 |---|---|---|---|
-| Pyre Stash Search | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods), pd2rX build in [plugin/pyre-stashsearch](plugin/pyre-stashsearch/README.md) with PyreFly's permission | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
+| Stash Page Grid | [jaycachou-svg/stash-page-grid](https://github.com/jaycachou-svg/stash-page-grid) 0.5.39, pd2rX build in [plugin/stash-page-grid](plugin/stash-page-grid/README.md) with Unique OC's permission; its search carries Pyre Stash Search code with PyreFly's permission | Unique OC, PyreFly | No license: redistributed with the authors' permission. [PyreFly's license](plugin/stash-page-grid/licenses/PyreFly-LICENSE.txt), [third-party notices](plugin/stash-page-grid/licenses/THIRD-PARTY-NOTICES.md) |
 | D2R Ragdoll Physics Mod 1.1.0 | [Nexus Mods 1402](https://www.nexusmods.com/diablo2resurrected/mods/1402), unmodified, in [pd2rx/companions/d2r-ragdoll](pd2rx/companions/d2r-ragdoll/README.md) with 4Spartah's permission | 4Spartah | [4Spartah's license](pd2rx/companions/d2r-ragdoll/README.txt) (proprietary; redistributed by permission) |
 | Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
@@ -117,7 +117,7 @@ THE SOFTWARE.
 The same pinned companion builds and their existing terms apply in loose and packed installs.
 A change of packaging grants no permission to redistribute these files on another site.
 
-### PyreFly plugins (Pyre Loot Filter and Pyre Stash Search)
+### PyreFly plugins (Pyre Loot Filter, and the Pyre Stash Search code in Stash Page Grid)
 
 Copyright (c) 2026 PyreFly
 

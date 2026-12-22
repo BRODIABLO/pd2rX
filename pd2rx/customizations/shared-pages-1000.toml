@@ -1,6 +1,0 @@
-[[change]]
-id = "shared-pages-1000-pyre-patch"
-kind = "file"
-file = "plugin/pyre-stashsearch/shared-pages-1000.patch"
-why = "Pyre Stash Search pages, searches and jumps through every public Shared page, past the reserved Maps and Bossing pages (common/shared_pages.h)."
-verify = "With add_shared_tabs = 995, Ctrl+wheel past Shared 15 shows Shared 16, a /900 search jumps there, and search finds an item on it."
