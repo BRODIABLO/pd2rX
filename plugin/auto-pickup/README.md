@@ -8,8 +8,8 @@ RuffnecKk plugin, installed like Compendium through `companions/manifest.json` `
 
 - Source: RuffnecKk-D2RLoader-Suite `b416411`, exported with LF line endings (`git -c core.autocrlf=false
   -c core.eol=lf archive b416411 CMakeLists.txt common third_party plugins/auto-pickup`), then these patches in
-  order, each with `git apply` in the export's `plugins/auto-pickup`, outside any Git repository (inside one,
-  `git apply` skips the files and still exits 0):
+  order, each with `git -c core.autocrlf=false apply` in the export's `plugins/auto-pickup`, outside any Git
+  repository (inside one, `git apply` skips the files and still exits 0):
   1. [patches/1-pd2rx-340.patch](patches/1-pd2rx-340.patch), `-p4` (BRODIABLO/Diablo#1127).
   2. [patches/2-auto-interact-relays.patch](patches/2-auto-interact-relays.patch), `-p3` (BRODIABLO/Diablo#1202).
   3. [patches/3-interact-while-moving.patch](patches/3-interact-while-moving.patch), `-p3` (BRODIABLO/Diablo#1387).
