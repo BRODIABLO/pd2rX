@@ -25,9 +25,10 @@ struct Hit {
 	int32_t infoResistance, maximum, pierce;
 };
 
-// The answer belongs to this hit only when both give the same resistance
+// The answer belongs to this hit only when both give the same resistance. The loader does not cap a monster's
+// (0x476c66), so a resistance above the maximum is capped here as the hit's is.
 constexpr auto SameResistance(const Hit& hit) noexcept -> bool {
-	return hit.infoResistance == hit.resistance && Clamp(hit.beforeFloor, hit.maximum) == hit.resistance;
+	return Clamp(hit.infoResistance, hit.maximum) == hit.resistance && Clamp(hit.beforeFloor, hit.maximum) == hit.resistance;
 }
 
 constexpr auto WithoutPierce(const Hit& hit) noexcept -> int32_t {

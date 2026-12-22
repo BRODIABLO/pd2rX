@@ -16,7 +16,7 @@ void Check(bool ok, const char* what) {
 	g_failures += ok ? 0 : 1;
 }
 
-constexpr int32_t BlessedHammer = 112, HolyFire = 102, Meteor = 56, Zeal = 106;
+constexpr int32_t BlessedHammer = 112, HolyFire = 102, HolyLight = 443, Meteor = 56, MindBlast = 273, Zeal = 106;
 
 }  // namespace
 
@@ -32,12 +32,19 @@ int main() {
 	Check(Overkill(INT32_MAX, -256) == INT32_MAX, "overkill does not wrap");
 	OpenHits open;
 	open.Keep({7, 4000, 1500});
-	for (uint64_t nested = 8; nested < 20; ++nested) {
+	bool nestedKept = true;
+	for (uint64_t nested = 8; nested < 200; ++nested) {
 		open.Keep({nested, 1, 1});
+		nestedKept = nestedKept && open.Take(nested).id == nested;
 	}
-	const Hit* kept = open.Find(7);
-	Check(kept != nullptr && kept->total == 4000 && kept->lifeBefore == 1500, "hits inside a hit do not lose its numbers");
-	Check(open.Find(0) == nullptr && open.Find(99) == nullptr, "an unknown hit has none");
+	const Hit kept = open.Take(7);
+	Check(nestedKept && kept.id == 7 && kept.total == 4000 && kept.lifeBefore == 1500, "hits inside a hit do not lose its numbers");
+	Check(open.Take(7).id == 0 && open.Take(0).id == 0 && open.Take(99).id == 0, "a taken or unknown hit has none");
+	for (uint64_t lost = 300; lost < 340; ++lost) {
+		open.Keep({lost, 1, 1});  // no result comes
+	}
+	open.Keep({400, 5, 2});
+	Check(open.Take(400).total == 5 && open.Take(300).id == 0, "hits without a result give way to the newest");
 	// The worked example of docs/features/core-rules/start-functions.md: 2000-3000 life, 4000 damage from 1500 life
 	const Damage example = BlastDamage(2000, 3000, 5, Overkill(4000 << 8, 1500 << 8), 125);
 	Check(example.base == 125 << 8 && example.extra == 3125 << 8, "5% of the average life and 125% of the overkill");
@@ -47,12 +54,15 @@ int main() {
 	Check(Judge({.currentSkill = SkillId}) == Verdict::Explodes, "an explosion's kill chains while Sacrifice is in use");
 	Check(Judge({.currentSkill = 0}) == Verdict::NotSacrifice, "an explosion's kill after the swing does not chain");
 	Check(Judge({.melee = true, .hitSkill = Zeal, .currentSkill = Zeal}) == Verdict::NotSacrifice, "a Zeal kill does not explode");
-	Check(Judge({.hitSkill = HolyFire, .hitSkillIsAura = true, .currentSkill = SkillId}) == Verdict::Explodes,
-	      "an aura pulse follows the skill in use");
+	Check(Judge({.hitSkill = HolyFire, .currentSkill = SkillId}) == Verdict::Explodes, "an aura pulse follows the skill in use");
+	Check(Judge({.hitSkill = HolyLight, .currentSkill = SkillId}) == Verdict::Explodes &&
+	          Judge({.hitSkill = MindBlast, .currentSkill = SkillId}) == Verdict::Explodes,
+	      "a Holy Light or Mind Blast proc's kill during a Sacrifice explodes");
+	Check(Judge({.hitSkill = HolyLight}) == Verdict::NotSacrifice, "a Holy Light kill outside a Sacrifice does not");
 	Check(Judge({.missile = true, .hitSkill = BlessedHammer, .currentSkill = SkillId, .ownerHasSacrifice = true}) ==
 	          Verdict::MissileOfAnotherSkill,
 	      "a Blessed Hammer kill during a Sacrifice does not explode");
-	Check(Judge({.hitSkill = Meteor, .currentSkill = SkillId}) == Verdict::AreaOfAnotherSkill,
+	Check(Judge({.hitSkill = Meteor, .hitSkillHasMissile = true, .currentSkill = SkillId}) == Verdict::AreaOfAnotherSkill,
 	      "a Meteor landing during a Sacrifice does not explode");
 	Check(Judge({.missile = true, .hitSkill = SkillId, .ownerHasSacrifice = true}) == Verdict::Explodes,
 	      "a Sacrifice missile of an owner with Sacrifice explodes");

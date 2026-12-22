@@ -23,7 +23,7 @@ verify = "plugin/tests/sacrifice_blast_check.cpp."
 id = "damage-listeners-sacrifice-check"
 kind = "file"
 file = "plugin/tests/sacrifice_blast_check.cpp"
-contains = ["a Blessed Hammer kill during a Sacrifice does not explode"]
+contains = ["a Blessed Hammer kill during a Sacrifice does not explode", "a Holy Light or Mind Blast proc's kill during a Sacrifice explodes"]
 why = "Host check of the explosion's numbers and of the kills that explode (BRODIABLO/Diablo#1422)."
 verify = "plugin/build.ps1 -Tests runs sacrifice_blast_check."
 
@@ -66,7 +66,7 @@ verify = "plugin/tests/sentry_pierce_check.cpp."
 id = "damage-listeners-sentry-check"
 kind = "file"
 file = "plugin/tests/sentry_pierce_check.cpp"
-contains = ["each resistance, pierce and maximum gives the resistance of an attacker without the stat"]
+contains = ["each resistance, pierce and maximum gives the resistance of an attacker without the stat", "a resistance above 100 is traced and is no mismatch"]
 why = "Host check that the listener gives exactly the resistance without the pierce stat, to traps only (BRODIABLO/Diablo#1422)."
 verify = "plugin/build.ps1 -Tests runs sentry_pierce_check."
 
@@ -90,6 +90,6 @@ verify = "The row names registerMitigationListener."
 id = "damage-listeners-layout-baseline"
 kind = "file"
 file = "tools/tests/layout_baseline.json"
-contains = ["docs/features/core-rules/start-functions.md: f513aa6dddea"]
+contains = ["docs/features/core-rules/start-functions.md: 606c3b3b817a"]
 why = "The baseline names a long table row by its hash; the Sacrifice row's text changed (BRODIABLO/Diablo#1422)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"

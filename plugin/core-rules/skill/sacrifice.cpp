@@ -80,7 +80,7 @@ constexpr int UnitAnimFrames = 0x64, UnitAnimSpeed = 0x68, UnitAnimData = 0x70;
 
 constexpr int32_t SkillSacrifice = pd2::sacrifice::SkillId, StatLevel = 12, UnitMissile = 3;
 
-constexpr uint32_t SkillAura = 1u << 5;  // skills record SkFlags24, the `aura` column (field table 0x3052ef)
+constexpr int MsSrvHitFunc = 0x2e;  // missiles record, uint16 pSrvHitFunc (field table 0x3c2690 in 1.4.2's image)
 
 constexpr uint32_t OverkillMask = 0x0fffffff;  // PD2 packs the owner's unit type in the event value's top 4 bits
 
@@ -179,6 +179,30 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 	return 0;
 }
 
+// Whether a missile of the skill can damage an area on the server: the skill's row launches one, or a missile row with a
+// server hit function names the skill (Hydra's fireball). Holy Light's holylightdelay has no hit function: it only draws.
+auto HasServerMissile(uint32_t dataFlag, int32_t skillId) noexcept -> bool {
+	using namespace d2r::rva;
+	const uint8_t* skill = d2r::api.getSkillRecord(dataFlag, skillId);
+	if (skill == nullptr) {
+		return false;
+	}
+	for (const int field : {SkSrvMissile, SkSrvMissileA, SkSrvMissileA + 2, SkSrvMissileA + 4}) {
+		const int32_t missile = At<int16_t>(skill, field);
+		if (missile > 0 && d2r::ValidMissile(dataFlag, missile)) {
+			return true;
+		}
+	}
+	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MissileRecord);
+	for (int32_t id = 0; d2r::ValidMissile(dataFlag, id); ++id) {
+		const uint8_t* row = record(dataFlag, id);
+		if (row != nullptr && At<int16_t>(row, MsSkill) == skillId && At<uint16_t>(row, MsSrvHitFunc) != 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
 // The killer as D2R's deal has it (a missile's shooter), read inside withNativeUnit: the native pointers end with it.
 //
 // The chain (#2043): an explosion's kill arrives here with the killer as attacker (AreaApply -> DealDamage), so a killer
@@ -215,8 +239,8 @@ void ReadKiller(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL
 	} else {
 		void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(attacker);
 		kill.currentSkill = current != nullptr ? UnitSkillIdOf(current) : 0;
-		const uint8_t* record = kill.hitSkill > 0 ? d2r::api.getSkillRecord(d2r::DataFlag(game), kill.hitSkill) : nullptr;
-		kill.hitSkillIsAura = record != nullptr && (At<uint32_t>(record, SkFlags24) & SkillAura) != 0;
+		kill.hitSkillHasMissile = kill.currentSkill == SkillSacrifice && !kill.melee && kill.hitSkill > 0 &&
+		                          kill.hitSkill != SkillSacrifice && HasServerMissile(d2r::DataFlag(game), kill.hitSkill);
 	}
 	killer.type = At<int32_t>(attacker, UnitType);
 	killer.id = At<int32_t>(attacker, UnitIdField);
@@ -249,7 +273,7 @@ void QueueBlast(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL
 		plog::Info("sacrifice: kill of %d (class %d) by unit type %d id %d: %s; hit skill %d%s%s, current skill %d; damage %d, life "
 		           "before %d, overkill %d in 1/256%s, delay %d",
 		           At<int32_t>(victim, UnitIdField), At<int32_t>(victim, UnitClassId), type, id, pd2::sacrifice::Name(verdict),
-		           kill.hitSkill, kill.missile ? " (missile)" : "", kill.hitSkillIsAura ? " (aura)" : "", kill.currentSkill,
+		           kill.hitSkill, kill.missile ? " (missile)" : "", kill.hitSkillHasMissile ? " (has missiles)" : "", kill.currentSkill,
 		           death.total, death.before, overkill, death.known ? "" : " (hit not seen)", delay);
 	}
 	if (verdict != pd2::sacrifice::Verdict::Explodes) {
@@ -271,8 +295,11 @@ void KeepHit(const D2RL::PluginContext*, D2RL::Combat::HitEvent* event, void*) n
 }
 
 void HitResult(const D2RL::PluginContext* context, const D2RL::Combat::HitResultEvent* event, void*) noexcept {
-	if (event == nullptr || event->structSize < D2RL::Combat::HitResultEventSize ||
-	    (event->result & D2RL::Combat::HitResultDied) == 0) {
+	if (event == nullptr || event->structSize < D2RL::Combat::HitResultEventSize) {
+		return;
+	}
+	const pd2::sacrifice::Hit hit = t_hits.Take(event->hit.hitId);
+	if ((event->result & D2RL::Combat::HitResultDied) == 0) {
 		return;
 	}
 	Killer killer {};
@@ -282,9 +309,8 @@ void HitResult(const D2RL::PluginContext* context, const D2RL::Combat::HitResult
 	if (g_units->withNativeUnit(context, event->hit.attacker, ReadKiller, &killer) != D2RL::Units::Result::Success || !killer.found) {
 		return;
 	}
-	const pd2::sacrifice::Hit* hit = t_hits.Find(event->hit.hitId);  // without it the result's own numbers give no overkill
-	Death death {&killer, hit != nullptr ? hit->total : event->total, hit != nullptr ? hit->lifeBefore : event->lifeBefore,
-	             hit != nullptr};
+	const bool known = hit.id != 0;  // without the hit, the result's own numbers give no overkill
+	Death death {&killer, known ? hit.total : event->total, known ? hit.lifeBefore : event->lifeBefore, known};
 	(void)g_units->withNativeUnit(context, event->hit.target, QueueBlast, &death);
 }
 

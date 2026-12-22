@@ -70,11 +70,14 @@ constexpr auto Resist(int32_t base, int32_t pierceStat, int32_t maximum) -> Nati
 	return {effective > 0 ? (effective < maximum ? effective : maximum) : (effective > -100 ? effective : -100), effective, pierce};
 }
 
+// getEffectiveResistance for a monster (0x476c66): the floor, but no maximum
+constexpr auto Answer(const Native& native) -> int32_t { return native.beforeFloor > -100 ? native.beforeFloor : -100; }
+
 uint64_t g_hitId = 0;
 
 auto Mitigate(D2RL::UnitHandle attacker, combat::DamageType type, int32_t base, int32_t pierce, int32_t maximum = 100) -> int32_t {
 	const Native native = Resist(base, pierce, maximum);
-	g_answer = {.structSize = combat::ResistanceInfoSize, .resistance = native.resistance, .baseResistance = base, .maximum = maximum,
+	g_answer = {.structSize = combat::ResistanceInfoSize, .resistance = Answer(native), .baseResistance = base, .maximum = maximum,
 	            .pierce = native.pierce};
 	combat::MitigationEvent event {.structSize = combat::MitigationEventSize, .type = type};
 	event.hit.hitId = ++g_hitId;
@@ -102,8 +105,10 @@ int main() {
 		for (int32_t base = -150; base <= 150; ++base) {
 			for (int32_t pierce = 0; pierce <= 250; ++pierce) {
 				const Native with = Resist(base, pierce, maximum), without = Resist(base, 0, maximum);
-				const pd2::sentry::Hit hit {with.resistance, with.beforeFloor, with.resistance, maximum, with.pierce};
-				same = same && pd2::sentry::SameResistance(hit) && pd2::sentry::WithoutPierce(hit) == without.resistance;
+				for (const int32_t answer : {with.resistance, Answer(with)}) {  // a player's, a monster's
+					const pd2::sentry::Hit hit {with.resistance, with.beforeFloor, answer, maximum, with.pierce};
+					same = same && pd2::sentry::SameResistance(hit) && pd2::sentry::WithoutPierce(hit) == without.resistance;
+				}
 			}
 		}
 	}
@@ -163,6 +168,10 @@ int main() {
 	Check(Mitigate(PlayerBolt, Type::Lightning, 75, 50) == 25 &&
 	          Logged("lightning hit from no sentry (unit type 0, class 1): attacker pierce 50 -> 50, target resistance 25 -> 25"),
 	      "the trace shows the caster's pierce kept");
+
+	Check(Mitigate(TrapBolt, Type::Lightning, 130, 50) == 100 && Logged("attacker pierce 0 -> 0, target resistance 100 -> 100 (own 130") &&
+	          !Logged("keeps its pierce"),
+	      "a resistance above 100 is traced and is no mismatch");
 
 	g_trace = false;
 	g_log.clear();

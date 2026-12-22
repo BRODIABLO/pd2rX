@@ -32,27 +32,40 @@ constexpr auto Overkill(int32_t total, int32_t lifeBefore) noexcept -> int32_t {
 }
 
 // The hits on their way from the hit event to their result. Another hit can start and end in between (a reflection, an
-// effect of the kill), so more than the last one is kept.
+// effect of the kill), so each hit has a place until its result takes it. With no place free, the oldest hit goes.
 struct Hit {
 	uint64_t id;
 	int32_t total, lifeBefore;
 };
 class OpenHits {
 public:
-	auto Keep(const Hit& hit) noexcept -> void { hits_[next_++ % Size] = hit; }
-	auto Find(uint64_t id) const noexcept -> const Hit* {
-		for (const Hit& hit : hits_) {
-			if (id != 0 && hit.id == id) {
-				return &hit;
+	auto Keep(const Hit& hit) noexcept -> void {
+		Place* place = &places_[0];
+		for (Place& other : places_) {
+			if (other.order < place->order) {  // a free place has order 0
+				place = &other;
 			}
 		}
-		return nullptr;
+		*place = {hit, ++last_};
+	}
+	// The hit, or id 0 when it was not kept
+	auto Take(uint64_t id) noexcept -> Hit {
+		for (Place& place : places_) {
+			if (id != 0 && place.order != 0 && place.hit.id == id) {
+				place.order = 0;
+				return place.hit;
+			}
+		}
+		return {};
 	}
 
 private:
-	static constexpr uint32_t Size = 32;
-	Hit hits_[Size] {};
-	uint32_t next_ = 0;
+	struct Place {
+		Hit hit;
+		uint64_t order;
+	};
+	Place places_[32] {};
+	uint64_t last_ = 0;
 };
 
 // Physical, 1/256: param5 % of the monster's average life ((min + max) / 2 x 256) and param6 % of the overkill
@@ -69,15 +82,16 @@ struct Kill {
 	bool missile;          // HitIdentity names the missile
 	bool melee;
 	int32_t hitSkill;      // the skill the damage was rolled from, 0 when the game kept none
-	bool hitSkillIsAura;
+	bool hitSkillHasMissile;  // a server missile of that skill can damage an area
 	int32_t currentSkill;  // the attacker's, 0 for none
 	bool ownerHasSacrifice;
 };
 enum class Verdict : uint8_t { Explodes, MissileOfAnotherSkill, MissileOwnerWithoutSacrifice, AreaOfAnotherSkill, NotSacrifice };
 
 // The loader names the missile of a missile's own collision. For a missile's area damage (a Meteor's landing) it names
-// the shooter, and the skill the damage was rolled from tells the two apart: such a hit belongs to another skill that is
-// no aura. An aura's pulse has no missile, so it follows the current skill, as in PD2.
+// the shooter, where PD2 still has the missile in the block, so the skill the damage was rolled from tells the two apart.
+// A skill without a server missile (an aura's pulse, Holy Light, Mind Blast, Static Field) hits the area itself, so its
+// kill follows the current skill, as in PD2.
 constexpr auto Judge(const Kill& kill) noexcept -> Verdict {
 	if (kill.missile) {
 		return kill.hitSkill != SkillId  ? Verdict::MissileOfAnotherSkill
@@ -87,7 +101,7 @@ constexpr auto Judge(const Kill& kill) noexcept -> Verdict {
 	if (kill.currentSkill != SkillId) {
 		return Verdict::NotSacrifice;
 	}
-	const bool area = !kill.melee && kill.hitSkill > 0 && kill.hitSkill != SkillId && !kill.hitSkillIsAura;
+	const bool area = !kill.melee && kill.hitSkill > 0 && kill.hitSkill != SkillId && kill.hitSkillHasMissile;
 	return area ? Verdict::AreaOfAnotherSkill : Verdict::Explodes;
 }
 
@@ -96,7 +110,7 @@ constexpr auto Name(Verdict verdict) noexcept -> const char* {
 		case Verdict::Explodes: return "explodes";
 		case Verdict::MissileOfAnotherSkill: return "no: a missile of another skill";
 		case Verdict::MissileOwnerWithoutSacrifice: return "no: the missile's owner has no Sacrifice";
-		case Verdict::AreaOfAnotherSkill: return "no: area damage of another skill";
+		case Verdict::AreaOfAnotherSkill: return "no: a missile's area damage, of another skill";
 		default: return "no: the attacker is not using Sacrifice";
 	}
 }
