@@ -1,0 +1,43 @@
+# --- BRODIABLO/Diablo#1406: unlimited ammo, throwing stacks and weapon wear on D2RLoader 1.4.2, through the SDK's
+# durability loss listener.
+
+[[change]]
+id = "ammo-wear"
+kind = "file"
+file = "plugin/core-rules/item/ammo_wear.cpp"
+contains = ["PD2R_ITEM_RULE(InstallAmmoWear, 10020)", "registerDurabilityLossListener(context, &listener, &handle)", "event->kind == interactions::DurabilityLossKind::Quantity", "rollUnitRandom(context, event->owner, 2, &roll)", "MakeItemTypeFourCC(\"weap\")"]
+why = "D2RLoader 1.4.2 runs its own copies of D2R's ammo use (0x439130) and durability loss (0x441b10), so PD2R's three byte patches find nothing there. The SDK's durability loss listener runs inside both copies, after the game's roll and before the write. A quantity loss is always stopped; a weapon's durability loss is stopped one time in two, on the owner's seed (4% and 10% become 2% and 5%); armor is left alone; a throwing stack whose durability runs out keeps its quantity and is refilled, as PD2 does. Each rule that cannot install says why in the log and turns off alone."
+verify = "Core-rules logs 'ammo wear: listener on, unlimited ammo on, weapon durability 1/2 on, throwing quantity on' at load. After shots, throws and melee hits, `core-rules` prints 'ammo wear: ammo and throws kept N, weapon losses N (stopped about half), ...' and the quiver and the throwing stack keep their quantity. plugin/tests/ammo_wear_check.cpp covers each case."
+
+[[change]]
+id = "ammo-wear-patches-removed"
+kind = "file"
+file = "plugin/core-rules/loot_rules.cpp"
+contains = ["weapon durability, throwing quantity and unlimited ammo moved to item/ammo_wear.cpp (BRODIABLO/Diablo#1406)", "auto PatchEtherealDurability(const D2RL::PluginContext* context) noexcept -> bool {"]
+excludes = ["PatchWeaponDurability", "ThrowingQuantityPattern", "AmmoQuantityPattern"]
+why = "The three byte patches in the functions D2RLoader 1.4.2 replaced are gone; item/ammo_wear.cpp does their work. The ethereal durability patch in this file is unchanged."
+verify = "The start log lists 'loot 6/6 installed: ethereal bonus; affix rare; ethereal durability; ...'."
+
+[[change]]
+id = "ammo-wear-check"
+kind = "file"
+file = "plugin/tests/ammo_wear_check.cpp"
+contains = ["one weapon loss in two is stopped", "armor keeps every loss and spends no roll", "a loader without the listener installs nothing"]
+why = "Host check of the loss listener (BRODIABLO/Diablo#1406)."
+verify = "plugin/build.ps1 -Tests runs ammo_wear_check."
+
+[[change]]
+id = "ammo-wear-research"
+kind = "file"
+file = "docs/research/items/item-durability.md"
+contains = ["## On D2RLoader 1.4.2"]
+why = "Records how D2RLoader 1.4.2 raises durability and quantity losses, and that the 10% chance both PD2 and the old patch halved is armor's (BRODIABLO/Diablo#1406)."
+verify = "The file has the section 'On D2RLoader 1.4.2'."
+
+[[change]]
+id = "ammo-wear-feature-row"
+kind = "file"
+file = "docs/features/core-rules/item-rules.md"
+contains = ["`item/ammo_wear.cpp`"]
+why = "The weapon durability row names the listener that replaced the byte patch (BRODIABLO/Diablo#1406)."
+verify = "The row 'Weapons lose durability at half the rate' names item/ammo_wear.cpp."
