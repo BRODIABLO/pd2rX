@@ -265,8 +265,9 @@ int SelectBase(Picker original, const RackSite& site, const void* caller, const 
 		// The caller retains its original seed pointer for subsequent item creation.
 		const int selected = original(game, &freshSeed, level, type, ignoreRarity);
 		if (selected >= 0) {
-			// One line per opened rack. The room seed is what D2R would have rolled with: the same seed with another row in
-			// a recreated game is the rule at work.
+			// One line per pick. D2R's drop function picks again, up to six times, when a base fails its type check, so
+			// the last line is the dropped base. The room seed is what D2R would have rolled with: the same seed with
+			// another row in a recreated game is the rule at work.
 			plog::Info("rack randomizer: %s selected a base using a private RNG (row %d, item level %d, type %d, "
 			           "ignore rarity %d, room seed 0x%016llX)",
 			           site.kind, selected, level, type, ignoreRarity, static_cast<unsigned long long>(*roomSeed));
