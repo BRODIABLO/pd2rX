@@ -21,8 +21,10 @@ RuffnecKk plugin, installed like Compendium through `companions/manifest.json` `
   a CRLF export gives another hash.
 - Target: D2RLoader 1.4.2, with no D2RCore address or bytes pinned. The carried-gold limit, the reach check and
   object opening go through the loader's services.
-- pd2rX coexistence: it reads the pd2rX gold cap, observes client commands where core-rules owns the player-action
-  entry, and opens Temple chests through core-events' wrapped operation slot.
+- pd2rX coexistence: it observes client commands where core-rules owns the player-action entry. On D2RLoader 1.4.2 it
+  takes the carried-gold limit from the loader's `getGoldLimits` and opens objects through its World service, so it
+  uses neither the pd2rX gold cap bytes nor core-events' wrapped chest slot. The flat 5,000,000 cap waits on
+  BRODIABLO/Diablo#1407, and the Temple chests on BRODIABLO/Diablo#1433.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.
