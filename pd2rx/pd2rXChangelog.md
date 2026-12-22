@@ -33,6 +33,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Melee splash now grows with your splash tier: every character starts at 20% damage, radius 1.
+- Killing Corpsefire now raises every splash tier 0 player in the Den of Evil to tier 1.
 - With the Ragdoll Physics mod, Apocalypse, Fissure and other big skills throw their kills into the air.
 - Revives no longer expire: they stay until killed.
 - Your revives come back with you when you leave a game and join the next one.
@@ -45,6 +47,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Raise your melee splash tier in the Horadric Cube with runes, jewels and perfect gems (T2 to T9).
+- The Advanced Stats panel shows your Splash Tier, its damage and your total splash radius.
+- The mercenary panel now shows your mercenary's splash tier, damage and radius.
 - The Character screen stat buttons now hide when you have no stat points to spend.
 - Alkor takes the Jade Figurine directly; Meshif is no longer needed for the Golden Bird.
 - Cube the Beacon of Hope with Amazon Tokens to unlock the Amazon Soul and upgrade her through Tier 10. The Beacon now works like a charm: keep it in your inventory's lower four rows to summon her.
@@ -74,6 +79,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Item tooltips show the item's cube upgrade recipe and its level above the gold separator.
 - Arrows and bolts now show an icon before their name, and the map, rune, uber material and orb icons have a hand-drawn look.
 - Maps, runes, uber materials, orbs, grimoires and shards now show an icon before their name.
 - Every item with magic properties shows a gold separator line under its last white line.

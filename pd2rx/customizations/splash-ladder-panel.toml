@@ -1,0 +1,59 @@
+# --- BRODIABLO/Diablo#1361: the splash ladder's line on the Advanced Stats panel, `Splash Tier N : X%, radius R`
+# (#1357). core-ui fills a text widget of its own, SplashTier, that both layouts add between the title and the stat list.
+
+[[change]]
+id = "splash-panel-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/advancedstatspanelhd.json"
+contains = ['"type": "TextBoxWidget", "name": "SplashTier"']
+why = "A fixed text line for the splash tier between the Advanced Stats title and the stat list (#1361), not a row of the scrolling list."
+verify = "Open Advanced Stats: `Splash Tier N : X%, radius R` sits under the title."
+
+[[change]]
+id = "splash-panel-layout-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/advancedstatspanelhd.json"
+contains = ['"type": "TextBoxWidget", "name": "SplashTier"', '"rect": { "x": 71, "y": 207, "width": 2587, "height": 763}']
+why = "The same line in the controller layout (#1361); the stat list starts 56 lower to make room."
+verify = "With a gamepad, open Advanced Stats: the line sits between the title and the stat list."
+
+[[change]]
+id = "splash-panel-line"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line.cpp"
+contains = ["splash line: %s setText", "d2r::sig::ClientUnitWeapon"]
+why = "core-ui fills the SplashTier widget through the SDK's WidgetService while the panel shows (#1361)."
+verify = "`core-ui` lists the splashline part; opening Advanced Stats logs one `splash line:` line."
+
+[[change]]
+id = "splash-panel-line-header"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line.h"
+contains = ["void Write(const D2RL::PluginContext* context"]
+why = "The line's writer takes the panel, the widget and the two units, so the mercenary panel (#1362) can call it."
+verify = "The plugin build passes."
+
+[[change]]
+id = "splash-panel-line-text"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line_text.h"
+contains = ["ladder::RadiusBonus(own) + ladder::RadiusBonus(weaponTypes)"]
+why = "The line's radius and text with no engine types: melee splash's radius rule (#1358) for the panel (#1361)."
+verify = "plugin/tests/splash_panel_check.cpp passes."
+
+[[change]]
+id = "splash-panel-check"
+kind = "file"
+file = "plugin/tests/splash_panel_check.cpp"
+contains = ["each source rounds down alone"]
+why = "Host check of the panel line's radius and text (#1361)."
+verify = "cmake --build plugin/build --config Release --target splash_panel_check exits 0."
+
+[[change]]
+id = "splash-panel-radius-send-width"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "inc_splash_radius" }
+cells = { "Send Bits" = "11", "Send Param Bits" = "9" }
+why = "The panel line reads inc_splash_radius on the client (#1361). PD2R sends it in 5 signed bits with no param, so a mastery's state stat (up to 40, on a weapon item-type layer) arrived clamped to 15 and on layer 0, and overwrote the client's own value. 11 signed bits hold every list's value (Charge's distance list passes 127) and 9 param bits every item type. Network width only: saves and the server's radius are unchanged."
+verify = "With Axe Mastery 20 and an axe, the Advanced Stats line's radius equals the one `core-rules splash trace on` logs for a hit, and stays so."

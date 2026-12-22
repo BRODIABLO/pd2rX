@@ -151,7 +151,7 @@ class UpstreamReferenceTests(unittest.TestCase):
             self.assertFalse(report.ok)
             self.assertGreaterEqual(len(report.tables), 79)
             self.assertIn("base/inventory", report.tables)
-            self.assertEqual(len(report.plugin), 325)  # 325: the Warlock's 31st class skill (#3360)
+            self.assertEqual(len(report.plugin), 333)  # 333: pd2rX adds the eight op-32 splash ladder rows (BRODIABLO/Diablo#1360)
             self.assertEqual(len(report.warnings), 208)  # The explicit base monstats override adds four warnings.
             self.assertTrue(any(f.table == "base/monstats" and f.column == "NameStr"
                                 and "CHECKOUT_MISSING_STRING_3244" in f.message for f in report.errors))

@@ -20,6 +20,7 @@
 #include "pd2_engine.h"
 #include "property_ids.h"
 #include "skill_functions.h"
+#include "splash_unlock/listener.h"
 
 #include <windows.h>
 
@@ -53,6 +54,10 @@ constexpr D2RL::PluginInfo Info {
 	.description = "Project Diablo II engine rules (skill functions and server rules) for PD2 Resurrected.",
 	.flags       = D2RL::PluginFlags::Shared | D2RL::PluginFlags::NativeHooks,
 };
+
+// pd2rX (BRODIABLO/Diablo#1359): Corpsefire unlocks splash tier 1.
+parts::PartReg g_splashUnlockPart(170, "splashunlock", pd2rx::splash::InstallCorpsefireUnlock, pd2rx::splash::UnlockUses,
+                                  pd2rx::splash::CorpsefireUnlockState);
 
 void InstallParts(const D2RL::PluginContext* context) noexcept {
 	size_t count = 0;
@@ -142,6 +147,16 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		}
 		SetWoundsTrace(on);
 		command->plugin->WriteConsoleMessage(on ? "core-rules: wounds trace on" : "core-rules: wounds trace off");
+		return D2RL::ConsoleCommandResult::Handled;
+	}
+	if (std::strncmp(args, "splash trace ", 13) == 0) {
+		const bool on = std::strcmp(args + 13, "on") == 0;
+		if (!on && std::strcmp(args + 13, "off") != 0) {
+			command->plugin->WriteConsoleMessage("core-rules splash: usage `core-rules splash trace on|off`");
+			return D2RL::ConsoleCommandResult::Failed;
+		}
+		SetSplashTrace(on);
+		command->plugin->WriteConsoleMessage(on ? "core-rules: splash trace on" : "core-rules: splash trace off");
 		return D2RL::ConsoleCommandResult::Handled;
 	}
 	if (std::strncmp(args, "installs", 8) == 0 && (args[8] == '\0' || args[8] == ' ')) {

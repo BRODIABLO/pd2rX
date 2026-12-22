@@ -58,7 +58,7 @@ verify = "The spawned Beacon of Hope shows the Mephisto Soulstone icon in HD."
 id = "itemstatcost-rows-constant"
 kind = "file"
 file = "plugin/common/pd2_engine.h"
-contains = ["ItemStatCostRows = 672;"]
-excludes = ["ItemStatCostRows = 655;"]
-why = "itemstatcost.txt now has 672 rows (PD2R's 655, 16 pinned fillers, pd2rx_soul_points at 671); PD2R's test_itemstatcost_rows ties this constant to the row count, and the map stack compare reads stats 0..rows-1."
+contains = ["ItemStatCostRows = 673;"]
+excludes = ["ItemStatCostRows = 655;", "ItemStatCostRows = 672;"]
+why = "itemstatcost.txt now has 673 rows (PD2R's 655, 16 pinned fillers, pd2rx_soul_points at 671, splash_tier at 672 from BRODIABLO/Diablo#1358); PD2R's test_itemstatcost_rows ties this constant to the row count, and the map stack compare reads stats 0..rows-1."
 verify = "python -m unittest tools/tests/test_itemstatcost_rows.py passes; maps still stack."

@@ -372,3 +372,59 @@ id = 1157
 namespace = "missiles"
 key = "hndevili"
 id = 1158
+
+# BRODIABLO/Diablo#1358: the splash ladder's saved character tier (T0-T9), read by melee splash.
+[[identity]]
+namespace = "itemstatcost"
+key = "splash_tier"
+id = 672
+
+# BRODIABLO/Diablo#1360: the splash ladder upgrade recipes' descriptions.
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT2"
+id = 60023
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT3"
+id = 60024
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT4"
+id = 60025
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT5"
+id = 60026
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT6"
+id = 60027
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT7"
+id = 60028
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT8"
+id = 60029
+file = "ui.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSplashUpgradeT9"
+id = 60030
+file = "ui.json"

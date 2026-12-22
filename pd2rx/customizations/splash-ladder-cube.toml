@@ -1,0 +1,122 @@
+# --- BRODIABLO/Diablo#1360: the splash ladder's cube upgrades, T2 to T9. Eight op-32 rows, shipped switched off, that
+# core-rules switches on and runs behind the ladder's tier and level gate (#1358).
+
+[[change]]
+id = "splash-cube-t2"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T2 (level 10): 1 Perfect Gem" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "2", "numinputs" = "1", "output" = "useitem", "*eol" = "0", "input 1" = "\"ggm4,qty=1\"" }
+why = "Splash ladder upgrade to T2 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T1 and the tier's level, transmute the inputs: core-rules logs the upgrade to 2. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t3"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T3 (level 20): Nef Rune + 1 Perfect Gem" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "3", "numinputs" = "2", "output" = "useitem", "*eol" = "0", "input 1" = "\"r04g,qty=1\"", "input 2" = "\"ggm4,qty=1\"" }
+why = "Splash ladder upgrade to T3 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T2 and the tier's level, transmute the inputs: core-rules logs the upgrade to 3. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t4"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T4 (level 30): Sol Rune + 1 Perfect Gem" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "4", "numinputs" = "2", "output" = "useitem", "*eol" = "0", "input 1" = "\"r12g,qty=1\"", "input 2" = "\"ggm4,qty=1\"" }
+why = "Splash ladder upgrade to T4 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T3 and the tier's level, transmute the inputs: core-rules logs the upgrade to 4. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t5"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T5 (level 40): Hel Rune + 1 Magic Jewel + 2 Perfect Gems" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "5", "numinputs" = "4", "output" = "useitem", "*eol" = "0", "input 1" = "\"r15g,qty=1\"", "input 2" = "\"jew,mag,qty=1\"", "input 3" = "\"ggm4,qty=2\"" }
+why = "Splash ladder upgrade to T5 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T4 and the tier's level, transmute the inputs: core-rules logs the upgrade to 5. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t6"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T6 (level 50): Fal Rune + 2 Magic Jewels + 3 Perfect Gems" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "6", "numinputs" = "6", "output" = "useitem", "*eol" = "0", "input 1" = "\"r19g,qty=1\"", "input 2" = "\"jew,mag,qty=2\"", "input 3" = "\"ggm4,qty=3\"" }
+why = "Splash ladder upgrade to T6 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T5 and the tier's level, transmute the inputs: core-rules logs the upgrade to 6. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t7"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T7 (level 60): Pul Rune + Eth Rune + 3 Magic Jewels + 4 Perfect Gems" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "7", "numinputs" = "9", "output" = "useitem", "*eol" = "0", "input 1" = "\"r21g,qty=1\"", "input 2" = "\"r05g,qty=1\"", "input 3" = "\"jew,mag,qty=3\"", "input 4" = "\"ggm4,qty=4\"" }
+why = "Splash ladder upgrade to T7 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T6 and the tier's level, transmute the inputs: core-rules logs the upgrade to 7. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t8"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T8 (level 75): Mal Rune + Tal Rune + 4 Magic Jewels + 5 Perfect Gems" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "8", "numinputs" = "11", "output" = "useitem", "*eol" = "0", "input 1" = "\"r23g,qty=1\"", "input 2" = "\"r07g,qty=1\"", "input 3" = "\"jew,mag,qty=4\"", "input 4" = "\"ggm4,qty=5\"" }
+why = "Splash ladder upgrade to T8 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T7 and the tier's level, transmute the inputs: core-rules logs the upgrade to 8. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-t9"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Splash Ladder - T9 (level 90): Ohm Rune + Ral Rune + 1 Rare Jewel + 1 Magic Small Charm + 10 Perfect Gems" }
+cells = { "enabled" = "0", "version" = "100", "op" = "32", "param" = "9", "numinputs" = "14", "output" = "useitem", "*eol" = "0", "input 1" = "\"r27g,qty=1\"", "input 2" = "\"r08g,qty=1\"", "input 3" = "\"jew,rar,qty=1\"", "input 4" = "\"cm1,mag,qty=1\"", "input 5" = "\"ggm4,qty=10\"" }
+why = "Splash ladder upgrade to T9 (#1360), from My Reimagined's Collin charm upgrades: no charm input, loose perfect gems of any type for the Gem Bag. Ships switched off; core-rules switches it on."
+verify = "At T8 and the tier's level, transmute the inputs: core-rules logs the upgrade to 9. Without core-rules the cube keeps every item."
+
+[[change]]
+id = "splash-cube-take"
+kind = "file"
+file = "plugin/core-rules/splash_cube/splash_cube.h"
+contains = ["namespace pd2rx::splashcube", "Op = 32", "constexpr auto Take("]
+why = "The op number and what a recipe input takes off stacks, with no engine types (#1360)."
+verify = "plugin/tests/splash_cube_check.cpp passes."
+
+[[change]]
+id = "splash-cube-check"
+kind = "file"
+file = "plugin/tests/splash_cube_check.cpp"
+contains = ["mixed gem stacks fill 10"]
+why = "Host check of the upgrades' stack debits (#1360)."
+verify = "cmake --build plugin/build --config Release --target splash_cube_check exits 0."
+
+[[change]]
+id = "splash-cube-executor"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["#include \"splash_cube/splash_cube.h\"", "auto Upgrade(Game* game, Unit* player, const uint8_t* record)", "splash-cube: %d upgrade rows switched on"]
+why = "The cube executor hook runs op 32: the ladder's gate, then one game-thread job that writes splash_tier and takes the inputs in one item transaction; a refusal consumes nothing. The rows are switched on after each table load."
+verify = "The loader log shows `splash-cube: 8 upgrade rows switched on`."
+
+[[change]]
+id = "splash-cube-table-check"
+kind = "file"
+file = "tools/tests/test_splash_ladder_cube.py"
+contains = ["class SplashLadderCube"]
+why = "Reads the committed tables: the eight rows, their gate levels and that only perfect gems match (#1360)."
+verify = "python -m unittest discover -s tools/tests -p test_splash_ladder_cube.py passes."
+
+[[change]]
+id = "splash-cube-hook-list"
+kind = "file"
+file = "docs/features/core-rules/cube-ops.md"
+contains = ["## Splash ladder upgrades"]
+why = "The core-rules hook list describes op 32 (#1360)."
+verify = "The section names op 32 and BRODIABLO/Diablo#1360."
+
+[[change]]
+id = "splash-cube-plugin-needs-count"
+kind = "file"
+file = "tools/tests/test_upstream_reference.py"
+contains = ["self.assertEqual(len(report.plugin), 333)"]
+why = "The validator counts each op-32 row as needing a plugin (#1360), eight more than PD2R's own count."
+verify = "python -m unittest discover -s tools/tests -p test_upstream_reference.py passes; after a PD2R count change, add 8 to PD2R's number."

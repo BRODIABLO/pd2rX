@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1362: the splash ladder's line on the mercenary panel (#1357). core-ui fills a SplashTier widget
+# under the resistances with the owner's tier and the mercenary's own radius bonuses.
+
+[[change]]
+id = "splash-merc-panel-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/hirelinginventorypanelhd.json"
+contains = ['"type": "TextBoxWidget", "name": "SplashTier"']
+why = "A fixed text line for the mercenary's splash tier under the resistances, near the Advanced Stats button (#1362)."
+verify = "With a mercenary, open their panel: `Splash Tier N : X%, radius R` sits under the resistances."
+
+[[change]]
+id = "splash-merc-panel-layout-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/hirelinginventorypanelhd.json"
+contains = ['"type": "TextBoxWidget", "name": "SplashTier"', '"rect": { "x": 677, "y": 1499, "width": 594, "height": 65 }']
+why = "The same line in the controller layout (#1362), which places it under its own resistance column."
+verify = "With a gamepad, open the mercenary panel: the line sits under the resistances."
+
+[[change]]
+id = "splash-merc-panel-line"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line.cpp"
+contains = ["sigscan::Entry ClientPetUnitId", "Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));"]
+why = "core-ui fills the mercenary panel's line through #1361's writer, with the player's tier and the client mercenary's radius bonuses (#1362). The mercenary is found as D2R's own panel finds it (the player's hireable pet)."
+verify = "With a hired mercenary, opening their panel logs one `splash line: HirelingInventoryPanel` line."

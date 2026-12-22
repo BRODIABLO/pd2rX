@@ -99,10 +99,22 @@
                 },
             }
         },
+        // pd2rX: the splash tier line, between the title and the stat list (BRODIABLO/Diablo#1361)
+        {
+            "type": "TextBoxWidget", "name": "SplashTier",
+            "fields": {
+                "rect": { "x": 71, "y": 135, "width": 2587, "height": 64 },
+                "style": {
+                    "fontColor": "$FontColorGold",
+                    "pointSize": "$MediumLargeFontSize",
+                    "alignment": { "h": "left", "v": "center" },
+                },
+            }
+        },
         {
             "type": "ListWidget", "name": "ListContainer",
             "fields": {
-                "rect": { "x": 71, "y": 151, "width": 2587, "height": 819},
+                "rect": { "x": 71, "y": 207, "width": 2587, "height": 763},
                 "direction": "vertical",
                 "scrollControllerName": "ScrollBar",
             },
