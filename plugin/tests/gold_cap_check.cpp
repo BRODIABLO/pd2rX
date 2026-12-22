@@ -1,6 +1,7 @@
 // The flat 5,000,000 carried gold cap on D2RLoader 1.4.2 (BRODIABLO/Diablo#1407). OnBankGold runs against a double of the
 // loader's stash gold handler with that handler's own rules: it refuses a withdrawal past level x 10000 and, on a deposit
-// that leaves more than that, sets the carried gold to 0.
+// that leaves more than that, sets the carried gold to 0. OnIdentify runs against a double of its NPC identify handler, which
+// takes the fee off, saves, puts it back, and sets the carried gold to 0 at both steps above its limit.
 #include "../core-rules/skill/gold_cap.cpp"
 
 #include <array>
@@ -76,6 +77,50 @@ auto NextWithRefused(const net::ClientCommandRequest*, const uint8_t*, uint32_t)
 	return net::ClientCommandCallNextError;
 }
 
+// Its handler for client command 0x34 (D2RCore 0x4d1140): the fee off, a save, the fee back. Payment follows later.
+int32_t g_fee = 0, g_saved = -1;
+bool g_npcRefuses = false;
+auto FakeSave(Game*) noexcept -> int64_t {
+	g_saved = g_player.gold;
+	return 77;
+}
+auto IdentifyNext(const net::ClientCommandRequest*) noexcept -> int64_t {
+	++g_calls;
+	if (g_npcRefuses) {
+		return 1;
+	}
+	const int32_t paid = g_player.gold - g_fee;
+	g_player.gold = paid < 0 || paid > g_limit ? 0 : paid;
+	SaveGame(reinterpret_cast<Game*>(g_game.data()));  // the game's save function, with the rule's hook in
+	const int32_t back = g_player.gold + g_fee;
+	g_player.gold = back > g_limit ? 0 : back;
+	return 0;
+}
+auto IdentifyNotRun(const net::ClientCommandRequest*) noexcept -> int64_t { return net::ClientCommandCallNextError; }
+
+// Carried gold and saved gold after one identify, and the wrapper's answer
+struct Identified {
+	int32_t gold, saved;
+	net::ClientCommandOutcome outcome;
+	bool operator==(const Identified&) const = default;
+};
+auto Identify(int32_t gold, int32_t fee, decltype(&IdentifyNext) next = IdentifyNext) -> Identified {
+	g_player.gold = gold;
+	g_fee = fee;
+	g_saved = -1;
+	g_calls = 0;
+	net::ClientCommandRequest request {};
+	request.structSize = net::ClientCommandRequestSize;
+	request.opcode = cmd::IdentifyTransactionOpcode;
+	request.clientId = 3;
+	request.callNext = next;
+	const auto outcome = OnIdentify(nullptr, &request, nullptr);
+	if (outcome == net::ClientCommandOutcome::PassThrough && g_calls == 0) {
+		next(&request);  // as the SDK does
+	}
+	return {g_player.gold, g_saved, outcome};
+}
+
 struct State {
 	int32_t gold, bank;
 	bool operator==(const State&) const = default;
@@ -131,6 +176,9 @@ int main() {
 	      "the amount field round-trips");
 
 	Check(Move(g_page, {3000000, 0}, -1000) == State {0, 1000}, "wrap off: the loader's handler drops the carried gold");
+	g_saveGameOriginal = FakeSave;
+	constexpr auto Handled = net::ClientCommandOutcome::PassThrough;
+	Check(Identify(5000000, 100) == Identified {100, 0, Handled}, "wrap off: the loader's identify drops the carried gold");
 	g_loaderLimit = FakeLimit;
 
 	for (const int32_t limit : {10000, 990000, 338933, 33554367}) {  // level 1, level 99, and carried_gold_limit = 338933 at 1 and 99
@@ -158,10 +206,21 @@ int main() {
 		check("no stash in reach changes nothing", Move(g_page, {3000000, 6000000}, 2000000) == State {3000000, 6000000} &&
 		                                               Move(g_page, {3000000, 6000000}, -5) == State {3000000, 6000000});
 		g_reach = true;
+		check("identify at the cap keeps the gold and saves it less the fee", Identify(5000000, 100) == Identified {5000000, 4999900, Handled});
+		check("a free identify keeps the gold", Identify(5000000, 0) == Identified {5000000, 5000000, Handled});
+		check("identify at the loader limit", Identify(std::min(limit, 5000000), 100).gold == std::min(limit, 5000000));
+		check("identify one above the loader limit", Identify(limit + 1, 100) == Identified {limit + 1, limit - 99, Handled});
+		check("identify with little gold", Identify(500, 100) == Identified {500, 400, Handled});
+		g_npcRefuses = true;
+		check("a refused identify changes nothing", Identify(5000000, 100) == Identified {5000000, -1, Handled});
+		g_npcRefuses = false;
+		check("a save outside an identify is untouched", (g_player.gold = 1234, SaveGame(nullptr)) == 77 && g_saved == 1234);
 	}
 	g_limit = 10000;
 	Check(Move(g_page, {3000000, 6000000}, 2000000, -1, NextWithRefused) == State {3000000, 6000000} && g_calls == 0 &&
 	          Move(g_page, {3000000, 6000000}, -5, -1, NextWithRefused) == State {3000000, 6000000} && g_calls == 0,
 	      "a refused callNextWith restores both and never runs the raw transfer");
+	Check(Identify(5000000, 100, IdentifyNotRun) == Identified {5000000, -1, net::ClientCommandOutcome::Rejected},
+	      "an identify the loader did not run is not sent again with all the gold");
 	return g_failures == 0 ? 0 : 1;
 }

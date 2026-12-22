@@ -9,7 +9,12 @@
 // command 0x27) is one: it refuses a withdrawal past the loader's own limit, and a deposit that leaves more than that
 // limit SETS THE CARRIED GOLD TO 0. So the same rule wraps command 0x27 and hands such a transfer to the loader's handler
 // with amounts its limit accepts, then writes the rest. The handler still does every check (stash in reach, access,
-// stash limit, claimed amounts). The wrap goes in only when the command wrapper did: either both or none.
+// stash limit, claimed amounts).
+//
+// Paying an NPC to identify (client command 0x34) is the other: the loader takes the fee off, saves the characters, puts
+// the fee back and pays later, and it too SETS CARRIED GOLD ABOVE ITS LIMIT TO 0. The rule holds the gold above that limit
+// back while the handler runs. The save in the middle goes to disk, so a hook on the game's save function puts the held
+// gold back for the time of that save. All of it goes in, or the cap does not.
 #include "common.h"
 #include "registry.h"
 
@@ -18,8 +23,10 @@
 #include "sig.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <string_view>
 
 namespace goldcap {
 
@@ -85,7 +92,22 @@ constexpr uint32_t ReviewedRevision = 1;       // the SDK function list for 1.4.
 constexpr uint32_t StatGold = 14, StatGoldBank = 15;
 
 using MaxCarriedGoldFn = int32_t (*)(Unit*) noexcept;
-MaxCarriedGoldFn g_loaderLimit = nullptr;  // null while the wrap is off: the command wrapper then changes nothing
+MaxCarriedGoldFn g_loaderLimit = nullptr;  // null while the wrap is off: the command wrappers then change nothing
+std::atomic<bool> g_trace {false};         // `gold-trace on`, a test aid, off at start
+
+// Game 0x406e10 saves every player of the game, then stores the time of the save at +0x5800
+constexpr const char* SaveGamePattern = "40 53 48 83 ec 20 33 d2 48 8b d9 e8 ?? ?? ?? ?? e8 ?? ?? ?? ?? 48 89 83 00 58 00 00";
+constexpr uint8_t SaveGameEntry[] = {0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x33, 0xd2, 0x48, 0x8b, 0xd9};
+using SaveGameFn = int64_t (*)(Game*) noexcept;
+SaveGameFn g_saveGameOriginal = nullptr;
+
+// Gold taken off a player while the loader's identify handler runs
+struct HeldGold {
+	Game* game;
+	Unit* player;
+	int32_t amount;
+};
+thread_local const HeldGold* t_held = nullptr;
 
 auto FlatCap(Unit*) noexcept -> int32_t {
 	return goldcap::Cap;
@@ -109,6 +131,46 @@ auto Sender(Game* game, uint32_t clientId) noexcept -> Unit* {
 		}
 	}
 	return nullptr;
+}
+
+auto SaveGame(Game* game) noexcept -> int64_t {
+	const HeldGold* held = t_held;
+	if (held == nullptr || held->game != game) {
+		return g_saveGameOriginal(game);
+	}
+	const int32_t seen = Stat(held->player, StatGold);
+	SetStat(held->player, StatGold, seen + held->amount);
+	const int64_t result = g_saveGameOriginal(game);
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("gold-cap: identify saved the character with %d gold", Stat(held->player, StatGold));
+	}
+	SetStat(held->player, StatGold, seen);
+	return result;
+}
+
+auto OnIdentify(const D2RL::PluginContext*, const net::ClientCommandRequest* request, void*) noexcept -> net::ClientCommandOutcome {
+	Game* game = g_loaderLimit != nullptr ? d2r::FindHostGame().game : nullptr;
+	Unit* player = game != nullptr ? Sender(game, request->clientId) : nullptr;
+	if (player == nullptr) {
+		return net::ClientCommandOutcome::PassThrough;
+	}
+	const int32_t carried = Stat(player, StatGold), limit = g_loaderLimit(player);
+	if (limit <= 0 || carried <= limit) {
+		return net::ClientCommandOutcome::PassThrough;
+	}
+	const HeldGold held {game, player, carried - limit};
+	SetStat(player, StatGold, limit);
+	t_held = &held;
+	const int64_t result = request->callNext(request);
+	t_held = nullptr;
+	const int32_t after = Stat(player, StatGold) + held.amount;
+	SetStat(player, StatGold, after);
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("gold-cap: identify checked, loader limit %d, carried %d -> %d, result %lld", limit, carried, after,
+		           static_cast<long long>(result));
+	}
+	// PassThrough returns the handler's own result. If it never ran, PassThrough would run it now with all the gold.
+	return result == net::ClientCommandCallNextError ? net::ClientCommandOutcome::Rejected : net::ClientCommandOutcome::PassThrough;
 }
 
 auto OnBankGold(const D2RL::PluginContext*, const net::ClientCommandRequest* request, void*) noexcept -> net::ClientCommandOutcome {
@@ -142,7 +204,9 @@ auto OnBankGold(const D2RL::PluginContext*, const net::ClientCommandRequest* req
 	}
 	const char* kind = deposit ? "deposit" : "withdrawal";
 	if (plan.action == Action::Refuse || !net::HasClientCommandRequestField(request, net::ClientCommandRequestCallNextWithFieldEnd)) {
-		plog::Info("gold-cap: stash %s of %d refused, carried %d, cap %d", kind, amount, carried, goldcap::Cap);
+		if (g_trace.load(std::memory_order_relaxed)) {
+			plog::Info("gold-cap: stash %s of %d refused, carried %d, cap %d", kind, amount, carried, goldcap::Cap);
+		}
 		return net::ClientCommandOutcome::Rejected;
 	}
 	command.carriedGold = static_cast<uint32_t>(plan.carried);
@@ -161,13 +225,39 @@ auto OnBankGold(const D2RL::PluginContext*, const net::ClientCommandRequest* req
 	}
 	const int32_t after = done ? (deposit ? carried - amount : carried + amount) : carried;
 	SetStat(player, StatGold, after);
-	plog::Info("gold-cap: stash %s of %d %s, loader limit %d, carried %d -> %d, stash %d -> %d", kind, amount,
-	           done ? "done" : "refused by the loader", limit, carried, after, bank, Stat(stash, StatGoldBank));
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("gold-cap: stash %s of %d %s, loader limit %d, carried %d -> %d, stash %d -> %d", kind, amount,
+		           done ? "done" : "refused by the loader", limit, carried, after, bank, Stat(stash, StatGoldBank));
+	}
 	return done ? net::ClientCommandOutcome::Done : net::ClientCommandOutcome::Rejected;
 }
 
-// Both return null on success, else the reason
-auto WrapBankGold(const D2RL::PluginContext* context) noexcept -> const char* {
+auto GoldTraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("gold-trace: usage `gold-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "gold-trace: on" : "gold-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Each returns null on success, else the reason
+auto HookSaveGame(const D2RL::PluginContext* context) noexcept -> const char* {
+	uint64_t save = 0;
+	if (sigscan::ScanUnique(context->exeBase, SaveGamePattern, 0, &save) != 1) {
+		return "the game's save function was not found";
+	}
+	return context->InstallInlineHook(save, SaveGameEntry, sizeof(SaveGameEntry), SaveGame, &g_saveGameOriginal)
+	           ? nullptr
+	           : "the game's save function not hooked";
+}
+
+auto WrapCommands(const D2RL::PluginContext* context) noexcept -> const char* {
 	for (const auto* sig : {&d2r::sig::UnitStat, &d2r::sig::SetUnitStat, &d2r::sig::UnitId, &d2r::sig::FindUnit,
 	                        &d2r::sig::ClientUnit, &d2r::sig::GameKey, &d2r::sig::GameById}) {
 		if (sig->state != sigscan::State::Ok) {
@@ -179,10 +269,15 @@ auto WrapBankGold(const D2RL::PluginContext* context) noexcept -> const char* {
 	    !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapClientCommandFieldEnd)) {
 		return "no client command wrappers";
 	}
-	const net::ClientCommandWrapperRegistration wrap {
+	const net::ClientCommandWrapperRegistration bank {
 		.structSize = net::ClientCommandWrapperRegistrationSize, .opcode = cmd::BankGoldOpcode, .callback = OnBankGold};
+	const net::ClientCommandWrapperRegistration identify {
+		.structSize = net::ClientCommandWrapperRegistrationSize, .opcode = cmd::IdentifyTransactionOpcode, .callback = OnIdentify};
 	net::ClientCommandWrapperHandle handle = net::InvalidClientCommandWrapperHandle;
-	return network->wrapClientCommand(context, &wrap, &handle) == net::Result::Success ? nullptr : "command 0x27 not wrapped";
+	if (network->wrapClientCommand(context, &bank, &handle) != net::Result::Success) {
+		return "command 0x27 not wrapped";
+	}
+	return network->wrapClientCommand(context, &identify, &handle) == net::Result::Success ? nullptr : "command 0x34 not wrapped";
 }
 
 auto WrapMaxCarriedGold(const D2RL::PluginContext* context) noexcept -> const char* {
@@ -218,7 +313,10 @@ auto WrapMaxCarriedGold(const D2RL::PluginContext* context) noexcept -> const ch
 }  // namespace
 
 auto InstallGoldCap(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const char* why = WrapBankGold(context);
+	const char* why = HookSaveGame(context);
+	if (why == nullptr) {
+		why = WrapCommands(context);
+	}
 	if (why == nullptr) {
 		why = WrapMaxCarriedGold(context);
 	}
@@ -228,6 +326,10 @@ auto InstallGoldCap(const D2RL::PluginContext* context, char* report, size_t rep
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
 		std::snprintf(report + used, reportSize - used, "; %s", line);
+	}
+	if (!context->RegisterConsoleCommand("gold-trace", GoldTraceCommand,
+	                                     "`gold-trace on|off` (dev) logs each stash gold transfer and NPC identify above the loader's carried gold limit.")) {
+		plog::Warn("gold-trace: the console command is not registered");
 	}
 	return why == nullptr;
 }
