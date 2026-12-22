@@ -16,6 +16,7 @@ import json
 import re
 import sys
 import tomllib
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -50,7 +51,12 @@ def launcher_problem(cfg: dict, latest=latest_launcher) -> str:
         return "catalog.feed_repo is empty: the launcher-version gate needs the launcher repository"
     firsts = [FIRST_PACK_LAUNCHER, *([FIRST_SERIES_LAUNCHER] if cat.get("loader_series") else [])]
     need = max(cat["min_launcher_version"], *firsts, key=version)   # never below the first reader
-    tag = latest(repo)
+    try:
+        tag = latest(repo)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:   # only a 404 means nothing is published
+            raise
+        return f"{repo} has no published release yet (HTTP 404): publish the launcher first"
     if not tag.startswith(LAUNCHER_TAG_PREFIX):
         return f"the latest release of {repo} is {tag}, not a {LAUNCHER_TAG_PREFIX}* launcher release: publish the launcher first"
     if version(tag) < version(need):
