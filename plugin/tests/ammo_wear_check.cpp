@@ -1,5 +1,5 @@
-// The loss listener of item/ammo_wear.cpp (BRODIABLO/Diablo#1406): ammo and throws always kept, one weapon loss in two
-// stopped, armor left alone, a throwing stack kept and refilled when its durability runs out, and the reason logged when
+// The loss listener of item/ammo_wear.cpp (BRODIABLO/Diablo#1406): ammo and throws always kept, one weapon or armor loss
+// in two stopped, a throwing stack kept and refilled when its durability runs out, and the reason logged when
 // the loader has no such listener.
 #include "../core-rules/item/ammo_wear.cpp"
 
@@ -147,7 +147,7 @@ int main() {
 	for (int i = 0; i < 100; ++i) {
 		lost += static_cast<int>(Raise(Kind::Durability, 1));
 	}
-	Check(lost == 100 && g_rolls == rollsBefore, "armor keeps every loss and spends no roll");
+	Check(lost == 50 && g_rolls == rollsBefore + 100, "one armor loss in two is stopped");
 	Check(g_setValue == -1, "nothing was refilled so far");
 
 	g_weapon = true;
@@ -166,7 +166,7 @@ int main() {
 	char line[400];
 	ammowear::Counters(line, sizeof(line));
 	Check(std::strstr(line, "ammo and throws kept 2,") != nullptr && std::strstr(line, "(stopped 500)") != nullptr &&
-	          std::strstr(line, "throwing stacks refilled 2,") != nullptr && std::strstr(line, "armor losses left alone 100,") != nullptr,
+	          std::strstr(line, "throwing stacks refilled 2,") != nullptr && std::strstr(line, "armor losses 100 (stopped 50)") != nullptr,
 	      "the status line counts each case");
 	std::printf("%s\n", line);
 	return g_failures == 0 ? 0 : 1;
