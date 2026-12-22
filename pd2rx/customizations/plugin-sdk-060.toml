@@ -294,3 +294,67 @@ file = "plugin/core-rules/skill/revive_overhaul.cpp"
 contains = ["#include \"../sdk_functions/sdk_functions.h\"", "route.srvDo = static_cast<int16_t>(sdk_functions::SkillsTxtNumber(route.srvDo));"]
 why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the Revive route check needs the skills.txt number (BRODIABLO/Diablo#1416)."
 verify = "Slot on D2RLoader 1.4.2: the core-rules log says 'elite Revive route on'."
+
+[[change]]
+id = "monster-ai-h"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/monster_ai.h"
+contains = ["void NoteTick(d2r::Game* game, d2r::Unit* unit, uint8_t* tick) noexcept;"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table; this is the bridge both plugins build in (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-cpp"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/monster_ai.cpp"
+contains = ["parts::PartReg g_wrap(1010, \"monsterai\", parts::Reported<WrapThinks>);"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table; this wraps each think PD2 changed with the SDK and puts the old pointers back (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-tick"
+kind = "file"
+file = "plugin/core-events/maps/monster_ai_tick.cpp"
+contains = ["parts::PartReg g_part(3, \"aitick\", Install);"]
+why = "The SDK gives a monster AI wrapper no tick block; this hook hands it to core-events (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["\tcore-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)"]
+why = "Builds the monster AI bridge into core-events too (BRODIABLO/Diablo#1417)."
+verify = "plugin/build.ps1 builds core-events.dll."
+
+[[change]]
+id = "monster-ai-pet-leash"
+kind = "file"
+file = "plugin/core-rules/skill/pet_leash.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "monster_ai::NoteTick(game, unit, tick);"]
+why = "The pet leash hook already sees every monster's tick block; it hands it to core-rules' monster AI (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: core-rules-counters shows monster ai thinks above 0 and none without tick, with a Blade Sentinel or a wild Imp in the area."
+
+[[change]]
+id = "monster-ai-summon-ai"
+kind = "file"
+file = "plugin/core-rules/summon_ai.cpp"
+contains = ["#include \"sdk_functions/monster_ai.h\"", "const monster_ai::ShadowMasterInitScope after {game, pet, tick};"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Decoy's step after the ShadowMaster init runs from this hook on the same init (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: a cast Decoy lives its full time; one restored at a rejoin is removed."
+
+[[change]]
+id = "monster-ai-decoy"
+kind = "file"
+file = "plugin/core-rules/skill/decoy.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "monster_ai::SetAfterShadowMasterInit(&AfterShadowMasterInit);"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Decoy's init step runs from summon_ai's hook there (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: a cast Decoy lives its full time; one restored at a rejoin is removed."
+
+[[change]]
+id = "monster-ai-blade-sentinel"
+kind = "file"
+file = "plugin/core-rules/skill/blade_sentinel.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Blade Sentinel's init is hooked at its entry there (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log says the Blade Sentinel rule is on, and a cast sentinel hits monsters on its path."

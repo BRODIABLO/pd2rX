@@ -13,6 +13,7 @@
 // aims pets.
 #include "common.h"
 #include "registry.h"
+#include "../sdk_functions/monster_ai.h"
 
 #include "log.h"
 #include "pd2_engine.h"
@@ -102,8 +103,7 @@ auto SrvDoSummon(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 	return ran;
 }
 
-auto ShadowMasterInit(Game* game, Unit* pet, void* tick) noexcept -> void {
-	g_init(game, pet, tick);
+auto AfterShadowMasterInit(Game* game, Unit* pet, uint8_t* tick) noexcept -> void {
 	const uint8_t* mon = tick != nullptr ? d2r::At<uint8_t*>(tick, TickMonStats) : nullptr;
 	if (g_casting != 0 || game == nullptr || pet == nullptr || mon == nullptr || d2r::At<int16_t>(mon, MonAip8) != Dopplezon) {
 		return;
@@ -115,6 +115,11 @@ auto ShadowMasterInit(Game* game, Unit* pet, void* tick) noexcept -> void {
 	}
 }
 
+auto ShadowMasterInit(Game* game, Unit* pet, void* tick) noexcept -> void {
+	g_init(game, pet, tick);
+	AfterShadowMasterInit(game, pet, static_cast<uint8_t*>(tick));
+}
+
 // Keeps the slot's current function and writes ours over it; false (nothing written) when the slot is empty
 template <typename Fn>
 auto Wrap(const D2RL::PluginContext* context, uint64_t slotRva, Fn& own, Fn function) noexcept -> bool {
@@ -124,14 +129,23 @@ auto Wrap(const D2RL::PluginContext* context, uint64_t slotRva, Fn& own, Fn func
 	return current != 0 && context->PatchWriteU64(slotRva, &current, sizeof(current), reinterpret_cast<uint64_t>(function));
 }
 
+// pd2rX: D2RLoader 1.4.2 runs its own AI table, so there the step runs from summon_ai's hook on the same init
+// (BRODIABLO/Diablo#1417).
+auto WrapInit(const D2RL::PluginContext* context) noexcept -> bool {
+	if (monster_ai::Active()) {
+		monster_ai::SetAfterShadowMasterInit(&AfterShadowMasterInit);
+		return true;
+	}
+	return Wrap(context, d2r::sig::AiTable.rva + uint64_t {ShadowMasterRow} * d2r::rva::AiRowSize - 8, g_init, &ShadowMasterInit);
+}
+
 }  // namespace
 
 auto InstallDecoy(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	// The AI table's rows start 8 bytes before d2r::sig::AiTable's think column: {kind, init, think, next}
 	const bool on = d2r::sig::SrvDoTable.state == sigscan::State::Ok && d2r::sig::AiTable.state == sigscan::State::Ok &&
 	                Wrap(context, d2r::sig::SrvDoTable.rva + uint64_t {SrvDoSummonSlot} * 8, g_srvDo, &SrvDoSummon) &&
-	                Wrap(context, d2r::sig::AiTable.rva + uint64_t {ShadowMasterRow} * d2r::rva::AiRowSize - 8, g_init,
-	                     &ShadowMasterInit);
+	                WrapInit(context);
 	plog::Info("decoy: restored Decoys removed, beside-caster casts aimed %s", on ? "on" : "FAILED");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {

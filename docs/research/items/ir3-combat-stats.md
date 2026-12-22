@@ -60,17 +60,34 @@ D2R rolls in two places, each uncapped and each doubling physical:
   `0x432f90` / `0x4333f0`): the same three rolls. The hit then doubles a missile's physical part when it carries the
   roll (`0x465420`, `0x465d60`).
 
-core-rules (`item_rules.cpp`):
+core-rules (`item/strikes.cpp`, `item/missile_strikes.cpp`):
 
-- Replaces the first 28 bytes of `WeaponDamage`'s block (byte-checked, nothing outside jumps into them) with a call
-  to `WeaponStrike (attacker, damage, a5)` and a jump to `0x44c3d9`: PD2's roll and multiplier. The volatile
-  registers the block left are set again after `0x44c3d9`; R15D (0) is callee-saved.
-- Hooks `0x3ba820` with PD2's roll. A missile's hit doubles (D2R's), as PD2's live code does.
+- Replaces 22 bytes of `WeaponDamage`'s block at `0x44c320` and 7 at `0x44c33e` (byte-checked, nothing outside jumps
+  into them) with a call to `WeaponStrike (attacker, damage, a5)` and a jump to `0x44c3d9`: PD2's roll and multiplier.
+  The volatile registers the block left are set again after `0x44c3d9`; R15D (0) is callee-saved.
+- Wraps `0x3ba820` with PD2's roll. A missile's hit doubles (D2R's), as PD2's live code does.
 - `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `ItemIsType` on each layer, bodylocs 4 and 5); the
   multipliers add it. Not ported: the dual-wield 2han case of the 1han layer, which none of these stats has.
 
-Logs: `strike: <weapon|missile> unit type T kind K, crit C roll R, deadly D (cap X) roll R2, physical A -> B (xM%)`,
-every player roll and a sample of the others.
+### D2RLoader 1.4.2
+
+Read from the mapped 1.4.2 image (BRODIABLO/Diablo#1408):
+
+- `0x3ba820` is int3. Its four calls (`0x3c0019`, `0x3c0326`, `0x43317d`, `0x433690`) go to the loader's
+  `Game::Missiles::RollMissileCritical`, revision 1. It rolls critical strike, then deadly strike, then the mastery's
+  crit, each uncapped, and returns only whether one succeeded. A hook at the old address is refused, so core-rules wraps
+  the function with the SDK's `stageFunctionWrap` and never continues to the loader's roll.
+- The SDK's `HitRollEvent` cannot carry PD2's rule. It comes before each roll and does not say which one succeeded, does
+  not name the weapon, and `WeaponDamage` sends it only for a chance above 0, so `item_crit_chance` alone sends none.
+- In `WeaponDamage` the loader replaced each roll's 8-byte seed call (`0x44c2de`, `0x44c336`, `0x44c38a`) with its event.
+  The old 28-byte stub ran into the second one and was refused, so melee had lost PD2's rule too. The stub now stops
+  before `0x44c336` and goes on at `0x44c33e`.
+- Because PD2's roll decides, the loader sends no critical `HitRollEvent` to other plugins, as on 1.4.1.
+- A missile stores its roll as `item_deadlystrike` (141) and `0x465d60` doubles physical once when it is set.
+
+`strike-trace on|off` (console, off at start) logs each roll and each hit's physical part before resistance. A weapon
+line gives the damage before and after the multiplier; a missile hit gives the missile's own range, its strike's factor
+and the damage D2R built, `in range` or `OUT OF RANGE`.
 
 ## Op bases: enhanced damage per ethereal item and per missing life
 

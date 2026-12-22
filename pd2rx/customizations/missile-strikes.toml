@@ -1,0 +1,51 @@
+# --- BRODIABLO/Diablo#1408: PD2's critical and deadly strike on D2RLoader 1.4.2, for missiles and melee.
+
+[[change]]
+id = "missile-strikes-wrap"
+kind = "file"
+file = "plugin/core-rules/item/missile_strikes.cpp"
+contains = ["mutations->stageFunctionWrap(context, transaction, &request, &operation)", ".expectedRevision = MissileRollRevision", "PD2R_ITEM_RULE(InstallItemMissileStrike, 30)", "std::atomic<bool> g_strikeTrace {false};"]
+why = "D2RLoader 1.4.2 replaced D2R's missile critical roll (0x3ba820), so PD2R's inline hook there is refused and arrows, bolts and thrown weapons lost PD2's rule. The rule now wraps the loader's function through the SDK's stageFunctionWrap, at the reviewed revision. The SDK's HitRollEvent was checked first and cannot carry PD2's rule. When the wrap is refused, this rule alone turns off and logs the reason. `strike-trace on` (off at start) logs rolls and hits for a game check."
+verify = "core-rules.log's items line has 'missile strike' without FAILED. With `strike-trace on`, an arrow logs one 'missile roll' line, and its hit is 'in range' at x1 or x2."
+
+[[change]]
+id = "missile-strikes-melee"
+kind = "file"
+file = "plugin/core-rules/item/strikes.cpp"
+contains = ["constexpr uint32_t CritTailAt = 0x1e;", "return PatchBytesTogether(context, patches, std::size(patches));", "TraceWeaponStrike(attacker, weapon, s, before,"]
+excludes = ["CritStubStock[28]", "MissileCritRollEntry"]
+why = "D2RLoader 1.4.2 writes its hit-roll event over 8 bytes that PD2R's melee strike patch covered, so that patch was refused and melee lost PD2's critical and deadly strike too. The patch now leaves those bytes alone, and its three writes land together or not at all. The missile rule moved to missile_strikes.cpp."
+verify = "core-rules.log's items line has 'weapon strike' without FAILED. With `strike-trace on`, a melee hit logs a 'weapon roll' line with the damage before and after."
+
+[[change]]
+id = "missile-strikes-shared"
+kind = "file"
+file = "plugin/core-rules/item/shared.h"
+contains = ["auto PickStrike(int32_t crit, int32_t deadly, int32_t maxDeadly, Draw roll) noexcept -> Strike {"]
+excludes = ["g_missileRollOriginal"]
+why = "PD2's roll rule is shared by melee, missiles and the host test."
+verify = "The plugin builds and plugin/tests/missile_strikes_check.cpp passes."
+
+[[change]]
+id = "missile-strikes-check"
+kind = "file"
+file = "plugin/tests/missile_strikes_check.cpp"
+contains = ["a hit doubled twice is out of range", "another revision is refused, with the reason"]
+why = "Host test of the roll rule, the wrap, the melee patch bytes and the trace verdict."
+verify = "plugin/build.ps1 -Tests runs missile_strikes_check."
+
+[[change]]
+id = "missile-strikes-research"
+kind = "file"
+file = "docs/research/items/ir3-combat-stats.md"
+contains = ["Game::Missiles::RollMissileCritical", "`strike-trace on|off` (console, off at start)"]
+why = "Records what 1.4.2 changed in both rolls and why the wrap was chosen."
+verify = "The page has a D2RLoader 1.4.2 section."
+
+[[change]]
+id = "missile-strikes-item-rules-doc"
+kind = "file"
+file = "docs/features/core-rules/item-rules.md"
+contains = ["missile roll wrapped through the SDK"]
+why = "The critical strike row names the new mechanism."
+verify = "The critical strike row says the missile roll is wrapped."
