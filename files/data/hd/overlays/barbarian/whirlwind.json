@@ -1,0 +1,75 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/overlays/barbarian/whirlwind/vfx_barbarian_whirlwind_mesh.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/missiles/expansion_tornado/vfx_druid_tornado.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/meshes/character/player/Barbarian/vfx_mesh_barbarian_whirlwind.model"
+      },
+      {
+        "path": "data/hd/vfx/meshes/missiles/tornado/fx_mesh_tornado_back_optimized.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/Library/PopcornFXCore/Materials/DefaultTextures/Distort.texture"
+      },
+      {
+        "path": "data/hd/vfx/Library/PopcornFXCore/Materials/DefaultTextures/White.texture"
+      }
+    ],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "OverlayDefinition",
+  "name": "whirlwind",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 2683417601,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "component_vfx",
+          "filename": "data/hd/vfx/particles/overlays/barbarian/whirlwind/vfx_barbarian_whirlwind_mesh.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "rmd_additional_whirlwind_0",
+      "id": 1479364543,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "component_transform1",
+          "position": {
+            "x": 0.0,
+            "y": -0.25,
+            "z": 0.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "component_vfx1",
+          "filename": "data/hd/vfx/personal/narmstrong/vfx_druid_tornado_mesh_test.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    }
+  ]
+}
