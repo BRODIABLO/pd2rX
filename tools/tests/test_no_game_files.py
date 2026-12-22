@@ -27,7 +27,7 @@ REVIEWED = {FILTER: FILTER_SHA256, RECAP: "6f6a5494933f679136dc542dc6627bba85664
             "plugin/pyre-stashsearch/pyre-stashsearch.dll":  # plugin/pyre-stashsearch/README.md
                 "50dbf5fd80a95fb580bc2c62d8fe20430b13124e2b52d39edfa7ecdc8592605e",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
-                "71f91219c713ead0a91a090a19979a2b583bb6e918f1d6ecd33a2b705ceac163",
+                "f2fcff58f95d5aaca631b63287721c5b900ac4ddaa1d4642b5fdecb059805e0a",
             "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
                 "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9",
             "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll":  # pd2rx/companions/d2r-ragdoll/README.md
