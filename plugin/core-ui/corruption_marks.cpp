@@ -22,6 +22,7 @@
 #include "property_ids.h"
 #include "sig_hook.h"
 #include "tooltip_separator.h"
+#include "upgrade_note.h"
 
 #include <algorithm>
 #include <atomic>
@@ -58,6 +59,7 @@ using SocketLineFn = void (*)(Unit* item, char* out, void* a3, uint64_t* a4) noe
 SocketLineFn g_socketLine = nullptr;
 
 constexpr int32_t StatCorrupted = 413, StatCorruptor = 414;  // as corruption_roll.cpp
+constexpr int32_t StatItemLevelReq = 0x5c;                    // item_levelreq (92), as crafted_level_req.cpp
 constexpr int32_t PropertyFuncs = 7;
 
 struct Property {
@@ -68,7 +70,14 @@ std::vector<Property> g_props;     // by properties.txt row number (propids)
 std::vector<int32_t> g_valShift;   // by itemstatcost id
 int32_t g_corrupt = -1, g_corruptNum = -1;
 
-std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0}, g_separated {0};
+std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0}, g_separated {0}, g_upgrades {0};
+pd2rx::upgrade_note::Data g_upgrade;  // the cubemain upgrade rows (upgrade_note.h); empty leaves the note off
+// D2R's tooltip level requirement wrapper (0x371aa0 on 93847, (item, player) -> i32, a `jmp` that core-rules' crafted
+// level requirement points at its own value), found by its caller as core-rules finds it. Null: the note shows the base's.
+constexpr const char* LevelReqCall = "85 c0 74 2f 49 8b d4 48 8b cb e8 ?? ?? ?? ?? 83 f8 01 7e 1f";
+constexpr int LevelReqCallAt = 10;
+using LevelReqFn = int32_t (*)(Unit* item, Unit* player) noexcept;
+LevelReqFn g_levelReq = nullptr;
 
 // The stats a property function sets with no stat column of its own (D2R's property functions 5, 6 and 7)
 auto FixedStats(int32_t func, std::vector<int32_t>* out) -> void {
@@ -216,10 +225,85 @@ void Set(Unit* item, uint32_t dataFlag, const Lowered& l, int32_t value) noexcep
 	}
 }
 
+auto LoadUpgrades(const D2RL::PluginContext* context) -> bool {
+	// Upgrade calls ItemRecord and CubeInputMatches' entries on every tooltip: an unresolved one leaves the note off
+	for (const sigscan::Entry* entry : pd2::CubeInputEntries) {
+		if (entry->state != sigscan::State::Ok) {
+			plog::Warn("upgrade note: entry %s unresolved; the note is off", entry->name);
+			return false;
+		}
+	}
+	std::string cube, types, misc, armor, weapons;
+	if (!propids::ReadExcel(context, "cubemain.txt", &cube) || !propids::ReadExcel(context, "itemtypes.txt", &types) ||
+	    !propids::ReadExcel(context, "misc.txt", &misc) || !propids::ReadExcel(context, "armor.txt", &armor) ||
+	    !propids::ReadExcel(context, "weapons.txt", &weapons)) {
+		return false;
+	}
+	g_upgrade = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
+	uint64_t call = 0;
+	if (sigscan::ScanUnique(context->exeBase, LevelReqCall, LevelReqCallAt, &call) == 1) {
+		const uint64_t site = context->exeBase + call;
+		const uint64_t wrapper = site + 5 + *reinterpret_cast<const int32_t*>(site + 1);
+		if (*reinterpret_cast<const uint8_t*>(site) == 0xe8 && *reinterpret_cast<const uint8_t*>(wrapper) == 0xe9) {
+			g_levelReq = reinterpret_cast<LevelReqFn>(wrapper);
+		}
+	}
+	if (g_levelReq == nullptr) {
+		plog::Warn("upgrade note: level requirement wrapper not found; the note shows the upgraded base's level");
+	}
+	return !g_upgrade.recipes.empty();
+}
+
+// pd2rX: the upgrade note above the gold bar. The first enabled upgrade row whose first input takes the item (the
+// cube's own match on its record, then the row's tier against the item's base) is the one the cube would run.
+void Upgrade(Unit* item, char* out, int32_t size) noexcept {
+	using namespace d2r::rva;
+	namespace note = pd2rx::upgrade_note;
+	if (g_upgrade.recipes.empty()) {
+		return;
+	}
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
+	const uint8_t* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(dataFlag, At<int32_t>(item, UnitClassId));
+	if (rec == nullptr) {
+		return;
+	}
+	const std::string code = note::CodeText(At<uint32_t>(rec, ItCode));
+	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
+	const auto rows = static_cast<size_t>(d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(dataFlag));
+	for (const note::Recipe& recipe : g_upgrade.recipes) {
+		note::Tier tier = note::Tier::None;
+		const note::Base* target = note::Target(g_upgrade, code, &tier, recipe.to);
+		if (target == nullptr || tier != recipe.from || recipe.row >= rows) {
+			continue;
+		}
+		const uint8_t* r = record(dataFlag, static_cast<int32_t>(recipe.row));
+		// the text row and the engine record must be the same row: enabled, with the same input count
+		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != recipe.numInputs || !pd2::CubeInputMatches(r + CubeInputs, item)) {
+			continue;
+		}
+		// the upgraded item keeps its affixes, set or unique row, fillers and item_levelreq stat and takes the new base:
+		// it requires the higher of its own requirement now and the new base's raised by that stat (as D2R adds it).
+		// shortcut: the player's requirement percent (MasteryBonus) is not applied to the base's part; upgrade if a
+		// mastery item shows a higher level than the upgrade gives
+		int32_t req = target->levelreq + d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatItemLevelReq, 0);
+		if (g_levelReq != nullptr && d2r::sig::ClientPlayer.state == sigscan::State::Ok && d2r::sig::LocalPlayerSlot.state == sigscan::State::Ok) {
+			Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
+			if (player != nullptr) {
+				req = std::max(req, g_levelReq(item, player));
+			}
+		}
+		if (note::Add(out, static_cast<size_t>(size), recipe, req)) {
+			g_upgrades.fetch_add(1, std::memory_order_relaxed);
+		}
+		return;
+	}
+}
+
 // pd2rX (BRODIABLO/Diablo#1346): the gold bar above an item's first blue line, after the build and any red marks.
 // A set item's tooltip builds its lines three times: its own (a4 1, a5 0), then its green set lines and its partial
 // set bonus (a4 0, a5 165; seen in game). Only the first build is the item's blue block. A gem or rune builds one
 // category at a time (AddSocketable).
+// pd2rX (BRODIABLO/Diablo#1385): the upgrade note goes above the bar of an item that is not a gem or rune.
 void Separate(Unit* item, char* out, int32_t size, size_t from, int32_t a4) noexcept {
 	if (a4 == 0 || item == nullptr || out == nullptr || size <= 0 || At<int32_t>(item, d2r::rva::UnitType) != 4) {
 		return;
@@ -227,9 +311,13 @@ void Separate(Unit* item, char* out, int32_t size, size_t from, int32_t a4) noex
 	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	const bool socketable = d2r::sig::ItemIsType.state == sigscan::State::Ok &&
 	                        (isType(item, d2r::rva::ItemTypeGem) != 0 || isType(item, d2r::rva::ItemTypeRune) != 0);
-	if (socketable ? pd2rx::tooltip_separator::AddSocketable(out, static_cast<size_t>(size), from)
-	               : pd2rx::tooltip_separator::Add(out, static_cast<size_t>(size), from)) {
-		g_separated.fetch_add(1, std::memory_order_relaxed);
+	if (!(socketable ? pd2rx::tooltip_separator::AddSocketable(out, static_cast<size_t>(size), from)
+	                 : pd2rx::tooltip_separator::Add(out, static_cast<size_t>(size), from))) {
+		return;  // no bar, no note: the note sits on the bar
+	}
+	g_separated.fetch_add(1, std::memory_order_relaxed);
+	if (!socketable) {
+		Upgrade(item, out, size);
 	}
 }
 
@@ -308,6 +396,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (properties.txt or itemstatcost.txt not read, or no corrupt property; no tooltip separator)");
 		return;
 	}
+	const bool upgrades = LoadUpgrades(context);  // before the hooks: a tooltip reads g_upgrade
 	if (!sigscan::HookBySignature(context, "ItemPropertyLines", PropertyLinesPattern, 0, PropertyLinesEntry,
 	                              sizeof(PropertyLinesEntry), Lines, &g_lines)) {
 		std::snprintf(report, size, "FAILED (ItemPropertyLines signature not found once, or its entry bytes differ; no red lines, no tooltip separator)");
@@ -319,13 +408,17 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		                            "tooltip separator on, Socketed lines stay blue)");
 		return;
 	}
-	std::snprintf(report, size, "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on",
-	              g_props.size());
+	std::snprintf(report, size, "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on; %s",
+	              g_props.size(), upgrades ? "upgrade note on" : "upgrade note off (an item entry unresolved, cubemain or item tables not read, or no upgrade row)");
+	if (upgrades) {
+		plog::Info("upgrade note: %zu cubemain upgrade rows, %zu bases", g_upgrade.recipes.size(), g_upgrade.bases.size());
+	}
 }
 
 void Counters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "corruption: %u property builds, %u of a corrupted item, %u outcome rows matched, %u with stats lowered, %u with red lines, %u red Socketed lines, %u separators",
-	              g_calls.load(), g_corrupted.load(), g_rows.load(), g_items.load(), g_marked.load(), g_sockets.load(), g_separated.load());
+	std::snprintf(out, size, "corruption: %u property builds, %u of a corrupted item, %u outcome rows matched, %u with stats lowered, %u with red lines, %u red Socketed lines, %u separators, %u upgrade notes",
+	              g_calls.load(), g_corrupted.load(), g_rows.load(), g_items.load(), g_marked.load(), g_sockets.load(), g_separated.load(),
+	              g_upgrades.load());
 }
 
 }  // namespace corruption_marks
