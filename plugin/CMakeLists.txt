@@ -174,9 +174,10 @@ target_compile_definitions(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE WIN32_LE
 target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)  # sigscan::Find for the d2r-ragdoll.dll sites
 
 # pd2rX: A Darker Atmosphere (plugin id horror-night), latedozer's MIT plugin built from source with pd2rX's night storms
-# (BRODIABLO/Diablo#1386). It reads the game's own sounds through CascLib, the toolkit's copy, built static here.
+# (BRODIABLO/Diablo#1386). It reads the game's own sounds through CascLib, vendored in horror-night/third_party (the CI
+# toolkit clone fetches only PluginSDK), built static here.
 # Its own version, inline, like Ragdoll Launch's.
-set(_casc "${D2R_TOOLKIT_DIR}/third_party/CascLib/src")
+set(_casc "${CMAKE_CURRENT_SOURCE_DIR}/horror-night/third_party/CascLib/src")
 add_library(horror_night_casc STATIC
 	${_casc}/CascDecompress.cpp ${_casc}/CascDecrypt.cpp ${_casc}/CascDumpData.cpp ${_casc}/CascFiles.cpp ${_casc}/CascFindFile.cpp
 	${_casc}/CascIndexFiles.cpp ${_casc}/CascOpenFile.cpp ${_casc}/CascOpenStorage.cpp ${_casc}/CascReadFile.cpp
@@ -190,7 +191,7 @@ add_library(horror_night_casc STATIC
 	${_casc}/zlib/inftrees.c ${_casc}/zlib/zutil.c)
 target_compile_definitions(horror_night_casc PUBLIC CASCLIB_NO_AUTO_LINK_LIBRARY CASCLIB_NODEBUG UNICODE _UNICODE CASCLIB_UNICODE
 	PRIVATE __CASCLIB_SELF__ _CRT_SECURE_NO_WARNINGS)
-target_include_directories(horror_night_casc PUBLIC "${D2R_TOOLKIT_DIR}/third_party/CascLib/src")
+target_include_directories(horror_night_casc PUBLIC "${_casc}")
 set_property(TARGET horror_night_casc PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 target_compile_options(horror_night_casc PRIVATE /w)
 modkit_add_plugin(d2rl-horror-night VERSION "1.6.1" SOURCES
