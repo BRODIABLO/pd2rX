@@ -14,6 +14,7 @@
 #include "../core-rules/sdk_functions/object_functions.h"
 #include "pd2_engine.h"
 #include "log.h"
+#include "log_once.h"
 
 #include <atomic>
 #include <cstdio>
@@ -91,7 +92,10 @@ auto OperateTempleChest(ObjectOperate* args) noexcept -> int32_t {
 	}
 	g_items.fetch_add(static_cast<uint32_t>(low + high), std::memory_order_relaxed);
 	g_opened.fetch_add(1, std::memory_order_relaxed);
-	plog::Info("temple: chest %d opened, tier %d, item level %d, %d low and %d high items", LucionChest, tier, ilvl, low, high);
+	static pd2::LogOnce once;  // one line per tier and item counts; the counters carry the rest
+	if (once.First(pd2::Key(static_cast<uint32_t>(tier) + 1, static_cast<uint32_t>(low << 8 | high)))) {
+		plog::Info("temple: chest %d opened, tier %d, item level %d, %d low and %d high items", LucionChest, tier, ilvl, low, high);
+	}
 	return 1;
 }
 

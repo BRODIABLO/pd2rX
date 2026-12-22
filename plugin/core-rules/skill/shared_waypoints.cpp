@@ -29,6 +29,7 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "log_once.h"
 #include "pd2_engine.h"
 #include "set_home.h"
 #include "sig.h"
@@ -175,12 +176,18 @@ int32_t BeforeWaypoint(ObjectOperate* operation) noexcept {
 				g_lastBefore.store(own, std::memory_order_relaxed);
 				g_lastAfter.store(applied, std::memory_order_relaxed);
 				g_inherited.fetch_add(count, std::memory_order_relaxed);
-				plog::Info("shared waypoints: %u inherited, 0x%llX -> 0x%llX", count, static_cast<unsigned long long>(own),
-				           static_cast<unsigned long long>(applied));
+				static pd2::LogOnce once;  // the first of a session; the counters carry the rest
+				if (once.First(1)) {
+					plog::Info("shared waypoints: %u inherited, 0x%llX -> 0x%llX", count, static_cast<unsigned long long>(own),
+					           static_cast<unsigned long long>(applied));
+				}
 			}
 		}
 	} catch (...) {
-		plog::Warn("shared waypoints: could not read the ledger");
+		static pd2::LogOnce once;
+		if (once.First(1)) {
+			plog::Warn("shared waypoints: could not read the ledger");
+		}
 	}
 	t_pending = {true, applied};
 	return 1;
@@ -201,11 +208,17 @@ void AfterWaypoint(ObjectOperate* operation, int32_t result) noexcept {
 		WaypointMask pool = 0;
 		if (MergeLedger(g_folder, interaction.mode, interaction.difficulty, now, 0, &pool)) {
 			g_discovered.fetch_add(1, std::memory_order_relaxed);
-			plog::Info("shared waypoints: discovery shared, 0x%llX -> 0x%llX", static_cast<unsigned long long>(pending.applied),
-			           static_cast<unsigned long long>(now));
+			static pd2::LogOnce once;  // the first of a session; the counters carry the rest
+			if (once.First(1)) {
+				plog::Info("shared waypoints: discovery shared, 0x%llX -> 0x%llX", static_cast<unsigned long long>(pending.applied),
+				           static_cast<unsigned long long>(now));
+			}
 		}
 	} catch (...) {
-		plog::Warn("shared waypoints: could not record the discovery");
+		static pd2::LogOnce once;
+		if (once.First(1)) {
+			plog::Warn("shared waypoints: could not record the discovery");
+		}
 	}
 }
 

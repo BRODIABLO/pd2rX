@@ -29,7 +29,8 @@ auto TxtOperateFn(int32_t row) noexcept -> int32_t;
 // registered or a row was not bound.
 auto Replace(const D2RL::PluginContext* context, const char* name, int32_t number, OperateFn operate) noexcept -> bool;
 
-// The same rows keep their stock function: `before` runs, then stock, then `after` with stock's result.
+// The same rows keep their stock function: `before` runs, then stock, then `after` with stock's result. False only when no
+// row was bound; the log names each row that was not.
 auto Wrap(const D2RL::PluginContext* context, const char* name, int32_t number, OperateFn before, AfterFn after) noexcept -> bool;
 
 // `operate` runs instead of the stock function for the one row `classId`, whose compiled OperateFn stays as it is.

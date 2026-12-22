@@ -13,6 +13,8 @@ namespace world = D2RL::World;
 
 constexpr D2RL::UnitHandle Object = 11, Player = 22;
 uint8_t g_object[0x400] {}, g_player[0x400] {}, g_game[0x400] {};
+bool g_fault = false;
+int g_ranLines = 0;
 bool g_unitsGone = false, g_refuseRegister = false;
 const char* g_refusedRow = nullptr;
 std::string g_order;
@@ -22,7 +24,7 @@ void* g_userData = nullptr;
 world::ObjectOperateListenerRegistration g_listener {};
 int g_errors = 0;
 
-void Log(const D2RL::PluginContext*, const char*) noexcept {}
+void Log(const D2RL::PluginContext*, const char* line) noexcept { g_ranLines += std::strstr(line, " ran for class ") != nullptr ? 1 : 0; }
 void Error(const D2RL::PluginContext*, const char*) noexcept { ++g_errors; }
 
 auto __cdecl RegisterObject(const D2RL::PluginContext*, const gf::ObjectFunctionRegistration* r, gf::FunctionHandle* handle) noexcept -> gf::Result {
@@ -54,7 +56,7 @@ auto __cdecl NativeUnit(const D2RL::PluginContext* context, D2RL::UnitHandle uni
 	}
 	callback(context, reinterpret_cast<D2RL::Native::Game*>(g_game),
 	         reinterpret_cast<D2RL::Native::Unit*>(unit == Object ? g_object : g_player), user);
-	return D2RL::Units::Result::Success;
+	return g_fault && unit == Player ? D2RL::Units::Result::CallbackFault : D2RL::Units::Result::Success;
 }
 auto __cdecl Info(const D2RL::PluginContext*, D2RL::UnitHandle, world::ObjectInfo* info) noexcept -> world::Result {
 	info->classId = static_cast<uint32_t>(d2r::At<int32_t>(g_object, d2r::rva::UnitClassId));
@@ -128,6 +130,17 @@ int main() {
 	check("without native units it operates nothing", Call() == 0 && g_order.empty());
 	g_unitsGone = false;
 
+	g_ranLines = 0;
+	(void)Call();
+	(void)Call();
+	check("a repeated use writes no second line", g_ranLines == 0);
+	g_fault = true;
+	g_errors = 0;
+	(void)Call();
+	(void)Call();
+	check("a fault is reported once, not as a run", g_errors == 1 && g_ranLines == 0);
+	g_fault = false;
+
 	g_boundRows.clear();
 	check("the waypoints bind", of::Wrap(&context, "sharedWaypoints", 23, Operate, After) && g_boundRows.size() > 15);
 	check("a wrap runs before, stock, after", Call() == 1 && g_order == "ours stock after ");
@@ -140,6 +153,15 @@ int main() {
 	check("another chest stays stock", Choose(5, OperationDecision::Native) == OperationDecision::Native && g_order.empty());
 	check("another plugin's refusal stands", Choose(623, OperationDecision::Deny) == OperationDecision::Deny && g_order.empty());
 
+	g_unitsGone = true;
+	check("a chest without native units goes to stock", Choose(623, OperationDecision::Native) == OperationDecision::Native && g_order.empty());
+	g_unitsGone = false;
+	g_fault = true;
+	check("a chest that faulted part way is refused, not opened twice", Choose(623, OperationDecision::Native) == OperationDecision::Deny);
+	g_fault = false;
+
+	g_refusedRow = "WaypointOutsideAct1";
+	check("a wrap with one refused row still serves the others", of::Wrap(&context, "sharedWaypoints", 23, Operate, After));
 	g_refusedRow = "ZharTomeObject";
 	g_errors = 0;
 	check("a refused row is reported and the others bind", !of::Replace(&context, "zharSeal", 64, Operate) && g_errors == 1);

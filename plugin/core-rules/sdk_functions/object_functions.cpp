@@ -19,6 +19,7 @@
 #include <D2RLPlugin/world.h>
 
 #include "log.h"
+#include "log_once.h"
 
 #include <cstring>
 #include <iterator>
@@ -54,6 +55,7 @@ struct Function {
 	OperateFn operate = nullptr;
 	AfterFn after = nullptr;  // set: a wrap, and `operate` runs before stock
 	std::vector<Binding> bindings {};
+	pd2::LogCapped logged {};  // one line per class and outcome in a session: a line per use would cost frames
 };
 
 constexpr int MaxFunctions = 8;
@@ -69,14 +71,22 @@ struct Visit {
 	OperateFn operate;
 	AfterFn after;
 	int32_t result;
-	bool ran = false;
+	bool started = false;  // the step was called
+	D2RL::Units::Result found = D2RL::Units::Result::Unavailable;  // the player's lookup, which reports a fault in the step
 };
+
+enum Outcome : uint32_t { Ran, StepFailed, StockFailed, AfterFailed };
+
+auto FirstTime(Function& function, int32_t classId, Outcome outcome, int64_t result) noexcept -> bool {
+	const uint32_t what = static_cast<uint32_t>(outcome) << 24 | (static_cast<uint32_t>(result) & 0xffffff);
+	return function.logged.First(pd2::Key(static_cast<uint32_t>(classId), what)) == pd2::LogCapped::Say::Line;
+}
 
 void __cdecl WithPlayer(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* player, void* user) noexcept {
 	auto& visit = *static_cast<Visit*>(user);
 	visit.args.game = reinterpret_cast<d2r::Game*>(game);
 	visit.args.player = reinterpret_cast<d2r::Unit*>(player);
-	visit.ran = true;
+	visit.started = true;
 	if (visit.after != nullptr) {
 		visit.after(&visit.args, visit.result);
 	} else {
@@ -88,13 +98,14 @@ void __cdecl WithObject(const D2RL::PluginContext* context, D2RL::Native::Game*,
 	auto& visit = *static_cast<Visit*>(user);
 	visit.args.object = reinterpret_cast<d2r::Unit*>(object);
 	visit.args.classId = d2r::At<int32_t>(visit.args.object, d2r::rva::UnitClassId);
-	(void)g_units->withNativeUnit(context, visit.player, WithPlayer, user);
+	visit.found = g_units->withNativeUnit(context, visit.player, WithPlayer, user);
 }
 
-// Runs one of the function's steps with the native units; false when the service has them no more
-auto Run(const D2RL::PluginContext* context, D2RL::UnitHandle object, Visit& visit) noexcept -> bool {
+// Runs one of the function's steps with the native units. Success when the step returned; else the lookup's failure, or
+// CallbackFault when the step faulted (visit.started tells the two apart)
+auto Run(const D2RL::PluginContext* context, D2RL::UnitHandle object, Visit& visit) noexcept -> D2RL::Units::Result {
 	const auto found = g_units->withNativeUnit(context, object, WithObject, &visit);
-	return found == D2RL::Units::Result::Success && visit.ran;
+	return found == D2RL::Units::Result::Success ? visit.found : found;
 }
 
 // The class for the log, also when the step did not run
@@ -104,15 +115,17 @@ auto ClassOf(const D2RL::PluginContext* context, D2RL::UnitHandle object) noexce
 }
 
 auto __cdecl RunBound(const D2RL::PluginContext* context, const gf::ObjectOperateCall* call, void* userData) noexcept -> gf::CallResult {
-	const auto& function = *static_cast<const Function*>(userData);
+	auto& function = *static_cast<Function*>(userData);
 	const int32_t classId = ClassOf(context, call->object);
 	Visit visit {.player = call->actor, .operate = function.operate, .after = nullptr, .result = 0};
-	const bool ran = Run(context, call->object, visit);
-	if (!ran) {
-		plog::Error("objects: %s did not run for class %d: no native units", function.name, classId);
+	const auto step = Run(context, call->object, visit);
+	const bool ran = step == D2RL::Units::Result::Success;
+	if (!ran && FirstTime(function, classId, StepFailed, static_cast<int64_t>(step))) {
+		plog::Error("objects: %s failed for class %d: %s (unit result %u)", function.name, classId,
+		            visit.started ? "it faulted" : "no native units", static_cast<uint32_t>(step));
 	}
 	if (function.after == nullptr) {
-		if (ran) {
+		if (ran && FirstTime(function, classId, Ran, visit.result)) {
 			plog::Info("objects: %s ran for class %d, result %d", function.name, classId, visit.result);
 		}
 		return static_cast<gf::CallResult>(visit.result);
@@ -120,32 +133,49 @@ auto __cdecl RunBound(const D2RL::PluginContext* context, const gf::ObjectOperat
 	gf::CallResult stock = 0;
 	const gf::Result previous = g_service->callPreviousFunction(context, call->call, &stock);
 	if (previous != gf::Result::Success) {
-		plog::Error("objects: %s could not run stock for class %d (%u)", function.name, classId, static_cast<uint32_t>(previous));
+		if (FirstTime(function, classId, StockFailed, static_cast<int64_t>(previous))) {
+			plog::Error("objects: %s could not run stock for class %d (%u)", function.name, classId, static_cast<uint32_t>(previous));
+		}
 		return 0;
 	}
 	if (ran) {
 		Visit after {.player = call->actor, .operate = nullptr, .after = function.after, .result = static_cast<int32_t>(stock)};
-		if (!Run(context, call->object, after)) {
-			plog::Error("objects: %s did not finish for class %d: no native units", function.name, classId);
+		const auto finish = Run(context, call->object, after);
+		if (finish != D2RL::Units::Result::Success) {
+			if (FirstTime(function, classId, AfterFailed, static_cast<int64_t>(finish))) {
+				plog::Error("objects: %s failed after stock for class %d: %s (unit result %u)", function.name, classId,
+				            after.started ? "it faulted" : "no native units", static_cast<uint32_t>(finish));
+			}
+		} else if (FirstTime(function, classId, Ran, stock)) {
+			plog::Info("objects: %s ran for class %d, stock result %d", function.name, classId, static_cast<int32_t>(stock));
 		}
-		plog::Info("objects: %s ran for class %d, stock result %d", function.name, classId, static_cast<int32_t>(stock));
 	}
 	return stock;
 }
 
 auto __cdecl Decide(const D2RL::PluginContext* context, const world::ObjectOperateEvent* event, world::OperationEdit* decision,
                     void* userData) noexcept -> world::Result {
-	const auto& function = *static_cast<const Function*>(userData);
+	auto& function = *static_cast<Function*>(userData);
 	if (decision->action != world::OperationDecision::Native || ClassOf(context, event->object) != function.classId) {
 		return world::Result::Success;
 	}
 	Visit visit {.player = event->player, .operate = function.operate, .after = nullptr, .result = 0};
-	if (!Run(context, event->object, visit)) {
-		plog::Error("objects: %s did not run for class %d: no native units; stock runs", function.name, function.classId);
+	if (const auto step = Run(context, event->object, visit); step != D2RL::Units::Result::Success) {
+		// Never started: stock runs, so the object still works. Faulted part way: refused, since stock on top could drop
+		// loot twice; the player keeps what already dropped, and an object still closed can be used again.
+		if (visit.started) {
+			decision->action = world::OperationDecision::Deny;
+		}
+		if (FirstTime(function, function.classId, StepFailed, static_cast<int64_t>(step))) {
+			plog::Error("objects: %s failed for class %d: %s (unit result %u)", function.name, function.classId,
+			            visit.started ? "it faulted, the use is refused" : "no native units, stock runs", static_cast<uint32_t>(step));
+		}
 		return world::Result::Success;
 	}
 	decision->action = visit.result != 0 ? world::OperationDecision::Handled : world::OperationDecision::Deny;
-	plog::Info("objects: %s ran for class %d, result %d", function.name, function.classId, visit.result);
+	if (FirstTime(function, function.classId, Ran, visit.result)) {
+		plog::Info("objects: %s ran for class %d, result %d", function.name, function.classId, visit.result);
+	}
 	return world::Result::Success;
 }
 
@@ -273,7 +303,8 @@ auto Replace(const D2RL::PluginContext* context, const char* name, int32_t numbe
 }
 
 auto Wrap(const D2RL::PluginContext* context, const char* name, int32_t number, OperateFn before, AfterFn after) noexcept -> bool {
-	return Bind(context, name, number, before, after);
+	(void)Bind(context, name, number, before, after);
+	return g_count > 0 && g_functions[g_count - 1].name == name && !g_functions[g_count - 1].bindings.empty();
 }
 
 auto Intercept(const D2RL::PluginContext* context, const char* name, int32_t classId, OperateFn operate) noexcept -> bool {

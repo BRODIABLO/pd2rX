@@ -19,6 +19,7 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "log_once.h"
 #include "pd2_engine.h"
 #include "shrine_math.h"
 
@@ -131,7 +132,10 @@ void Shrine(uint32_t flag, void** ctx, const uint8_t* data) noexcept {
 		g_inGemShrine = true;
 		fn(flag, ctx, data);
 		g_inGemShrine = false;
-		plog::Info("shrines: code %d ran for class %d", code, classId);
+		static pd2::LogOnce once;
+		if (once.First(pd2::Key(static_cast<uint32_t>(classId), static_cast<uint32_t>(code)))) {
+			plog::Info("shrines: code %d ran for class %d", code, classId);
+		}
 		return;
 	}
 	auto* game = static_cast<Game*>(ctx[0]);
@@ -146,7 +150,10 @@ void Shrine(uint32_t flag, void** ctx, const uint8_t* data) noexcept {
 	d2r::Engine<IterateFn>(PlayerIterate)(game, ReachPlayer, &r);
 	++g_shared;
 	g_reached += static_cast<uint32_t>(r.reached);
-	plog::Info("shrines: code %d ran for class %d, %d other players reached", code, classId, r.reached);
+	static pd2::LogCapped logged;  // one line per shrine code and object class in a session; the counters carry the rest
+	if (logged.First(pd2::Key(static_cast<uint32_t>(classId), static_cast<uint32_t>(code))) == pd2::LogCapped::Say::Line) {
+		plog::Info("shrines: code %d ran for class %d, %d other players reached", code, classId, r.reached);
+	}
 }
 
 // With an old gem that is a stack of more than one, D2R's upgrade would remove the whole stack: make the upgraded gem
