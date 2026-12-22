@@ -56,9 +56,9 @@ verify = "Each altar logs 'objects: eventAltar ran for class 596, 614 or 621' wh
 id = "object-functions-zhar"
 kind = "file"
 file = "plugin/core-events/maps/native_zhar.cpp"
-contains = ["object_functions::Replace(context, \"zharSeal\", ObjectOperateZhar, OperateZhar)"]
-excludes = ["ObjectOperateTable"]
-why = "Zhar's portals and tome (OperateFn 64) run through the SDK."
+contains = ["object_functions::Replace(context, \"zharSeal\", ObjectOperateZhar, OperateZhar)", "Spawn(game, room, red ? ZharRed : ZharBlue, x, y, ModeClosed, Hub)"]
+excludes = ["ObjectOperateTable", "red ? RedPortal"]
+why = "Zhar's portals and tome (OperateFn 64) run through the SDK. The red wing's seal is Zhar's red portal (602): the file's own RedPortal was hidden by native_unique's (587), which has no closed mode, so the game asserted when the red wing's room loaded."
 verify = "Zhar's portals and tome log 'objects: zharSeal ran for class 601, 602 or 603' when used."
 
 [[change]]

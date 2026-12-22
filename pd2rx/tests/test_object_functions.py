@@ -39,6 +39,28 @@ class ObjectFunctions(unittest.TestCase):
                           "zharportal_red": (602, 64), "ZharTomeObject": (603, 64), "LucionChest": (623, 4)}.items():
             self.assertEqual(self.rows.get(key), want, key)
 
+    def test_zhar_objects_have_the_modes_they_are_placed_in(self) -> None:
+        # the game asserts (Gfx.cpp:1554) when it draws an object in a mode its row does not set
+        lines = (EXCEL / "objects.txt").read_text(encoding="utf-8", errors="replace").splitlines()
+        head = lines[0].split("\t")
+        cells = {line.split("\t")[0]: dict(zip(head, line.split("\t"))) for line in lines[1:]}
+        for name, modes in {"zharportal_blue": "012", "zharportal_red": "012", "ZharTomeObject": "02"}.items():
+            for mode in modes:
+                self.assertEqual(cells[name][f"Mode{mode}"], "1", f"{name} mode {mode}")
+
+    def test_no_file_constant_is_hidden_by_native_unique(self) -> None:
+        # inside `namespace native_unique` the header's constant wins over a file's own one of the same name
+        maps = PLUGIN / "core-events" / "maps"
+        header = (maps / "native_unique.h").read_text(encoding="utf-8")
+        shared = set(re.findall(r"^inline constexpr \w+ (\w+)", header, re.M))
+        self.assertIn("RedPortal", shared)
+        for source in maps.glob("*.cpp"):
+            text = source.read_text(encoding="utf-8")
+            if "\nnamespace native_unique {" not in text:
+                continue
+            own = {name for line in re.findall(r"^constexpr [^;]*;", text, re.M) for name in re.findall(r"(\w+)(?:\[\w*\])* = ", line)}
+            self.assertEqual(own & shared, set(), source.name)
+
     def test_bound_rows_fit_the_loaders_numbers(self) -> None:
         # numbers 75 to 255; each bound row takes one per table bank (LoD and RotW)
         bound = [key for key, (_, number) in self.rows.items() if number in BOUND]
