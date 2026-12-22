@@ -1,0 +1,24 @@
+# --- BRODIABLO/Diablo#1407: the flat 5,000,000 carried gold cap on D2RLoader 1.4.2, which replaced the game's limit function
+
+[[change]]
+id = "gold-cap-loader-142"
+kind = "file"
+file = "plugin/core-rules/skill/gold_cap.cpp"
+contains = ["MaxCarriedGold = 0x34b320", "mutations->stageFunctionWrap(context, transaction, &request, &operation)", "opcode = cmd::BankGoldOpcode, .callback = OnBankGold", "request->callNextWith(request, bytes, sizeof(bytes))", "PD2R_RULE(InstallGoldCap, 50)"]
+why = "BRODIABLO/Diablo#1407: PD2R patches the first 6 bytes of 0x34b320; D2RLoader 1.4.2 replaced that function, so the patch refuses and the cap falls to level x 10000. An SDK function wrap answers 5,000,000 to D2R.exe's calls. The loader's own calls bypass a wrap, and its stash gold handler (client command 0x27) refuses a withdrawal past level x 10000 and sets the carried gold to 0 on a deposit that leaves more, so the rule wraps that command, hands the handler amounts within its limit and writes the rest. The wrap installs only with the command wrapper. The loader's carried_gold_limit is per level, so it cannot give a flat cap. The unused non-static GoldCapRva is gone."
+verify = "Core-rules logs 'gold-cap: pd2 5000000 on' at load. In game, withdrawing 5,000,000 from a shared page logs 'gold-cap: stash withdrawal of 5000000 done' and a further withdrawal of 1 is refused. plugin/tests/gold_cap_check.cpp covers the transfers against a double of the loader's handler."
+
+[[change]]
+id = "gold-cap-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["the wrap answers 5,000,000 to all 45 calls from D2R.exe"]
+why = "BRODIABLO/Diablo#1407: the carried gold row describes the wrap and the stash command."
+verify = "The row names stageFunctionWrap and client command 0x27."
+
+[[change]]
+id = "gold-cap-check"
+kind = "file"
+file = "plugin/tests/gold_cap_check.cpp"
+why = "BRODIABLO/Diablo#1407: runs the rule's stash command wrapper against a double of D2RLoader 1.4.2's stash gold handler, at four loader limits."
+verify = "The native test gold_cap_check passes in plugin/build.ps1 -Tests."
