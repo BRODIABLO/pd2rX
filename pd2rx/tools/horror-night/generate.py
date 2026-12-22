@@ -42,11 +42,13 @@ def place_missiles(raw: bytes, manifest: identities.Manifest) -> bytes:
     column = header.index("*ID")
     added = [r for r in rows if r[name].startswith(PREFIX)]
     upstream = [r for r in rows if not r[name].startswith(PREFIX)]
-    base = manifest.base["missiles"]
-    if len(identities.ordinal(upstream)) != base:
-        raise SystemExit(f"missiles.txt has {len(identities.ordinal(upstream))} PD2R rows, the manifest's base is {base}")
+    # A PD2R append replaces the first filler (pd2rx/README.md, Identities): fillers run from PD2R's
+    # row count up to the first pinned ID, which never moves.
+    count, start = len(identities.ordinal(upstream)), manifest.start("missiles")
+    if count > start:
+        raise SystemExit(f"missiles.txt has {count} PD2R rows, past the first pinned ID {start}: the reserve is used up")
     pins = pinned_missiles(manifest)
-    fillers = [identities.filler_row(header, "missiles", base + i) for i in range(manifest.reserve)]
+    fillers = [identities.filler_row(header, "missiles", i) for i in range(count, start)]
     for row in added:
         if row[name] not in pins:
             raise SystemExit(f"missiles.txt row {row[name]} has no pin in identities.toml")

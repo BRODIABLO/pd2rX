@@ -161,7 +161,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "76" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Spider Forest: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Spider Forest: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -170,7 +170,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "77" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Great Marsh: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Great Marsh: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -179,7 +179,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "78" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Flayer Jungle: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Flayer Jungle: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -188,7 +188,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "79" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Lower Kurast: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Lower Kurast: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -197,7 +197,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "80" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Kurast Bazaar: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Kurast Bazaar: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -206,7 +206,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "81" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Upper Kurast: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Upper Kurast: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -215,7 +215,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "82" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Kurast Causeway: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Kurast Causeway: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -224,7 +224,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "83" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct1" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "Travincal: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "Travincal: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -233,7 +233,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "215" }
 cells = { "cmon3" = "snake", "cmon4" = "snake", "cpct2" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "DjinnsDomainMap: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "DjinnsDomainMap: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -242,7 +242,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "216" }
 cells = { "cpct1" = "100" }
-why = "DjinnsDomainRedMap: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "DjinnsDomainRedMap: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -251,7 +251,7 @@ kind = "row"
 file = "files/data/global/excel/levels.txt"
 key = { "Id" = "219" }
 cells = { "cmon4" = "snake", "cpct1" = "100", "cpct2" = "100", "cpct3" = "100", "cpct4" = "100" }
-why = "KyovashadMap: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "KyovashadMap: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]
@@ -260,7 +260,7 @@ kind = "row"
 file = "files/data/global/excel/missiles.txt"
 key = { "Missile" = "cairn stones bolt" }
 cells = { "ClientSend" = "1" }
-why = "cairn stones bolt: the mod's weather and lighting for this area (rain, snow, or none indoors)."
+why = "cairn stones bolt: the author's Act 3 snakes (mod option act3Snakes, \"many\"): every critter slot holding a snake spawns one, 100%. The mod matches any level with a snake critter, so PD2R maps with one change too."
 verify = "Slot with pd2rX: the horror-night log names 38 of 38 sites found; night falls on the plugin's clock and a storm rolls in at night (horror status)."
 
 [[change]]

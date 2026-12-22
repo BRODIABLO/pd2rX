@@ -400,7 +400,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 30,
+          "power": 90,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -443,7 +443,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 4,
+          "power": 12,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

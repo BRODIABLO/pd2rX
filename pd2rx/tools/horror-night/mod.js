@@ -145,7 +145,8 @@ function makeFlash(def, night) {
   for (const name of ['monster_fill_light', 'monster_back_light']) {
     const l = light(def, name);
     const original = light(night, name);
-    if (l && original) l.power = original.power;
+    // never less than the darkened looks give them (pd2rX: Monster visibility above 100%)
+    if (l && original) l.power = original.power * Math.max(1, monsterKeep);
   }
 }
 

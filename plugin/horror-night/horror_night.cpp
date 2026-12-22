@@ -33,7 +33,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "1.6.1"; // the same as the D2RMM mod's mod.json
+constexpr const char* kVersion = "1.6.1-pd2rx.1"; // the D2RMM mod's 1.6.1, with pd2rX's changes (BRODIABLO/Diablo#1386)
 
 // ---------------------------------------------------------------- basics
 
@@ -721,18 +721,20 @@ const Setting kSettings[] = {
 	{ "sounds", "volume", &g_config.ambientVolume, false, 0, 300, 5, "Volume (%)", "100 is as recorded." },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Weather", nullptr },
-	{ "weather", "enabled", &g_config.weatherEnabled, true, 0, 1, 0, "Always rain or snow outdoors", "Rain in Acts 1 and 3, snow in Act 5." },
+	{ "weather", "enabled", &g_config.weatherEnabled, true, 0, 1, 0, "Always rain or snow outdoors", "Rain in Acts 1 and 3, snow in Act 5. With the mod's Night storms they fall at night instead, whatever this says." },
 	{ "weather", "intensity", &g_config.weatherIntensity, false, 5, 100, 5, "How heavy (%)", nullptr },
 
+	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Day and night", nullptr },
+	{ "cycle", "minutes", &g_config.cycleMinutes, false, 4, 240, 2, "Day and night length (minutes)", "With the mod's Night storms: one whole day and night. Storms and the lightning sky come only at night." },
+	{ "cycle", "night_percent", &g_config.nightPercent, false, 10, 70, 5, "Night share (%)", "How much of the day and night is night. Dawn and dusk take a tenth each." },
+
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Lightning and thunder", nullptr },
-	{ "storm", "enabled", &g_config.stormEnabled, true, 0, 1, 0, "Lightning and thunder", "In the rainy outdoor areas of Acts 1 and 3 (and Act 5 when it has no blizzards). Needs the weather on." },
+	{ "storm", "enabled", &g_config.stormEnabled, true, 0, 1, 0, "Lightning and thunder", "In the rainy outdoor areas of Acts 1 and 3 (and Act 5 when it has no blizzards). Needs the weather on, or night with the mod's Night storms." },
 	{ "storm", "min_interval", &g_config.stormMinInterval, false, 3, 3600, 5, "Shortest wait (seconds)", "Time between strikes is random between the two." },
 	{ "storm", "max_interval", &g_config.stormMaxInterval, false, 3, 7200, 5, "Longest wait (seconds)", nullptr },
 	{ "storm", "volume", &g_config.volume, false, 0, 300, 5, "Thunder volume (%)", nullptr },
 	{ "storm", "sky_flash", &g_config.skyFlash, true, 0, 1, 0, "Lightning lights the whole scene", "Needs the mod's Lightning lights the whole sky option." },
 	{ "storm", "sky_flash_strength", &g_config.skyStrength, false, 0, 100, 5, "Flash brightness (%)", nullptr },
-	{ "cycle", "minutes", &g_config.cycleMinutes, false, 4, 240, 2, "Day and night length (minutes)", "With the mod's Night storms: one whole day and night. Storms and the lightning sky come only at night." },
-	{ "cycle", "night_percent", &g_config.nightPercent, false, 10, 70, 5, "Night share (%)", "How much of the day and night is night. Dawn and dusk take a tenth each." },
 	{ "storm", "lightning_bolts", &g_config.flashStrength, true, 0, 1, 0, "Lightning bolts", "A harmless bolt lands near you on each strike." },
 	{ "storm", "hits_min", &g_config.hitsMin, false, 1, 12, 1, "Fewest flickers per strike", nullptr },
 	{ "storm", "hits_max", &g_config.hitsMax, false, 1, 12, 1, "Most flickers per strike", nullptr },
@@ -3319,8 +3321,22 @@ void OnTablesLoadedLocked(const D2RL::PluginContext* context) {
 
 // Finds every game function, code site and global the plugin uses (game_code.h). Each feature
 // then checks the ones it needs and stays off, naming them, when one is missing.
+constexpr uint32_t kKnownImageStamp = 0x69a774a9; // the one game image pd2rX accepts: image_gate::GameStamp (common/image_gate.h)
+
 void FindGameCode() {
 	g_code = game_code::Resolve(g_base);
+	// pd2rX's image check (its AGENTS.md, ADR 0004): on any other game build the plugin loads, says
+	// so, and leaves every part that needs the game's code off. Its patterns, renderer offsets and
+	// structure layouts were all checked on this image (38 of 38 sites at their known places).
+	if (g_code.imageStamp != kKnownImageStamp) {
+		Log("game code: image %08x is not the one pd2rX accepts (%08x) - every part that needs the game's code stays off", g_code.imageStamp, kKnownImageStamp);
+		for (int id = 0; id < gp::Count; ++id) {
+			g_code.item[id] = game_code::Result {};
+		}
+		g_code.known = g_code.searched = 0;
+		g_code.missing = gp::Count;
+		return;
+	}
 	Log("game code: image %08x - %d of %d found at their known places, %d by searching the game's code%s, %d missing", g_code.imageStamp, g_code.known, gp::Count,
 		g_code.searched, g_code.searched > 0 ? " (moved)" : "", g_code.missing);
 	if (g_code.searched > 0) {
@@ -4485,6 +4501,13 @@ float    g_cycleNightLeft = 0.0f; // the last CycleNow's, for the storms
 
 bool CycleMode() {
 	return g_modCycle.load(std::memory_order_relaxed) != 0;
+}
+
+// The game's own rain and snow (and the lightning that comes with them): always with [weather] on;
+// with the mod's Night storms (pd2rX), at night only, whatever [weather] says, so they come and go
+// with the night. g_cycleWasNight is the last frame's clock.
+bool WeatherWanted() {
+	return CycleMode() ? g_cycleWasNight : g_config.weatherEnabled != 0;
 }
 
 double CycleSeconds() {
@@ -6062,7 +6085,7 @@ void UpdateWeather(uint64_t now, int level, const StormKind* storm, int layers) 
 	}
 	// turned off (also from the in-game settings menu): stop our rain and give the weather back.
 	// A storm's blowing field does not need the rain and snow switched on.
-	const bool wanted = inGame && (g_config.weatherEnabled != 0 || layers >= 0 || g_probeEffect != 0);
+	const bool wanted = inGame && (WeatherWanted() || layers >= 0 || g_probeEffect != 0);
 	// dust devils are put up and taken down with the weather object's help: it is looked for where
 	// they can form, even with the rain and snow and the blowing sand switched off
 	const bool forDevils = inGame && g_config.devil.on != 0 && LevelFall(level) == kFallSand;
@@ -6186,7 +6209,7 @@ void UpdateWeather(uint64_t now, int level, const StormKind* storm, int layers) 
 	}
 	// rain and snow: also where a storm could blow but its marker is not up (the blizzard's snow
 	// falls between blizzards, and while one is only beginning)
-	if (!probe && marker == 0 && g_config.weatherEnabled != 0 && (IsRain(fall) || fall == kFallSnow || fall == kFallBlizzard)) {
+	if (!probe && marker == 0 && WeatherWanted() && (IsRain(fall) || fall == kFallSnow || fall == kFallBlizzard)) {
 		type   = IsRain(fall) ? 0 : 1;
 		amount = g_config.weatherIntensity;
 	}
@@ -6456,8 +6479,9 @@ void __cdecl OnOverlayFrame(const D2RL::PluginContext* context, const D2RL::Over
 	const bool     forced = on && g_forceStrike.exchange(false);
 	const Area     area   = !on ? Area::None : forced ? Area::Outdoor : StormArea(g_level.load(std::memory_order_relaxed));
 
-	// no weather, no storm: lightning only comes with the rain and snow
-	if (area == Area::None || ((g_config.stormEnabled == 0 || g_config.weatherEnabled == 0) && !forced)) {
+	// no weather, no storm: lightning only comes with the rain and snow (with Night storms, at night)
+	const bool quiet = g_config.stormEnabled == 0 || !WeatherWanted();
+	if (area == Area::None || (quiet && !forced)) {
 		g_nextStrike = 0;
 	} else {
 		if (g_nextStrike == 0) {
@@ -6988,6 +7012,13 @@ void ConsoleStatus() {
 		g_showers[kShowerMeteor].totalHits.load(), StormStatus(kStormBlizzard), g_storms[kStormBlizzard].state.shown.load(), g_showers[kShowerIce].total.load(),
 		g_showers[kShowerIce].totalHits.load());
 	g_ctx->WriteConsoleMessage(text);
+	if (CycleMode()) {
+		const double phase = g_cyclePhase < 0.0 ? 0.0 : g_cyclePhase;
+		snprintf(text, sizeof(text), "Day and night (Night storms): %s, %.0f%% through a %d-minute day and night from nightfall%s.",
+			g_cyclePhase < 0.0 ? "not begun" : g_cycleWasNight ? "night" : "day", phase * 100.0, g_config.cycleMinutes,
+			g_cycleWasNight ? "; storms and lightning can come" : "; no storms or lightning until night");
+		g_ctx->WriteConsoleMessage(text);
+	}
 	snprintf(text, sizeof(text), "Commands: horror %s", kConsoleCommands);
 	g_ctx->WriteConsoleMessage(text);
 }

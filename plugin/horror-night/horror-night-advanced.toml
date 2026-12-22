@@ -55,14 +55,21 @@ max_interval = 200
 volume = 60
 
 [weather]
-# Drive the game's own rain (Acts 1 and 3) and snow (Act 5) so it always falls outdoors.
-enabled = true
+# Drive the game's own rain (Acts 1 and 3) and snow (Act 5) so it always falls outdoors. Off (pd2rX):
+# it comes and goes as the game decides, and with the mod's Night storms it falls at night.
+enabled = false
 # How heavy, 5-100.
 intensity = 100
 
+[cycle]
+# Day and night, with the mod's Night storms (Always night off): the plugin keeps the clock.
+# Minutes for a whole day and night (4-240), and the percent of it that is night (10-70).
+minutes = 40
+night_percent = 40
+
 [storm]
 # Lightning flashes and thunder in the rainy outdoor areas (Acts 1 and 3).
-# Off whenever [weather] is off.
+# Off whenever [weather] is off, except at night with the mod's Night storms.
 # With the mod's blizzards, Act 5 has falling ice instead (see [blizzard]).
 enabled = true
 # Seconds between lightning strikes (random between the two).
@@ -117,7 +124,7 @@ max_length = 120
 fade = 8
 # It never stops while you are out in the rain. Set to false for it to come and go: the calm and
 # length times above are only used then.
-always = true
+always = false
 # Blowing leaves and mist: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 to layer3 as shipped), switched on or off without changing
@@ -166,7 +173,7 @@ indoor_wind = false
 
 [sandstorm]
 # Sandstorms in the Act 2 desert: the air fills with sand-coloured fog, dust blows past and
-# the wind rises. Needs the mod's "Sandstorms in Act 2" option (with Always night on).
+# the wind rises. Needs the mod's "Sandstorms in Act 2" option (with Always night or Night storms on).
 enabled = true
 # Seconds of calm between storms (random between the two).
 min_calm = 60
@@ -180,7 +187,7 @@ fade = 8
 strength = 100
 # The storm never stops while you are in the desert. Set to false for storms that come and
 # go: the calm and storm times above are only used then.
-always = true
+always = false
 # Blowing sand: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -265,7 +272,7 @@ devil_missile = true
 # Monsoons in Act 3 (the jungles, Kurast and Travincal): the rain closes the jungle in behind a
 # dark green-grey wall, mist lies along the ground, leaves and debris blow past, and the downpour
 # and the jungle at night are heard under the wind. Rain, lightning and thunder carry on.
-# Needs the mod's "Monsoons in Act 3" option (with Always night on).
+# Needs the mod's "Monsoons in Act 3" option (with Always night or Night storms on).
 enabled = true
 # Seconds of calm between monsoons (random between the two). While it is calm the rain still
 # falls, as it always does in Act 3.
@@ -280,7 +287,7 @@ fade = 8
 strength = 100
 # The monsoon never stops while you are out in Act 3. Set to false for monsoons that come and
 # go: the calm and monsoon times above are only used then.
-always = true
+always = false
 # Blowing mist: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -345,7 +352,7 @@ jungle_max_interval = 30
 [ashstorm]
 # Ash storms in Act 4 (the Outer Steppes to the Chaos Sanctuary): the air fills with ash and
 # ember-lit smoke, ash and embers blow past and the wind rises. Needs the mod's "Ash storms in
-# Act 4" option (with Always night on); which areas, and the storm's colours, are chosen there.
+# Act 4" option (with Always night or Night storms on); which areas, and the storm's colours, are chosen there.
 enabled = true
 # Seconds of calm between storms (random between the two).
 min_calm = 60
@@ -359,7 +366,7 @@ fade = 8
 strength = 100
 # The storm never stops while you are out in Act 4. Set to false for storms that come and go:
 # the calm and storm times above are only used then.
-always = true
+always = false
 # Blowing ash: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -442,7 +449,7 @@ meteor_hit_damage_max = 10
 # Blizzards in Act 5 (the Bloody Foothills to the Arreat Summit): snow closes in until the
 # distance is a pale grey wall, drifts blow along the ground, the light turns cold and the wind
 # howls off the mountain. In Act 5 they take the place of the lightning: ice falls instead.
-# Needs the mod's "Blizzards in Act 5" option (with Always night on).
+# Needs the mod's "Blizzards in Act 5" option (with Always night or Night storms on).
 enabled = true
 # Seconds of calm between blizzards (random between the two). While it is calm the snow still
 # falls, as it always does in Act 5.
@@ -457,7 +464,7 @@ fade = 8
 strength = 100
 # The blizzard never stops while you are out in Act 5. Set to false for blizzards that come
 # and go: the calm and blizzard times above are only used then.
-always = true
+always = false
 # Blowing snow: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
