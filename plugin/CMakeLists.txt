@@ -147,6 +147,7 @@ target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt 
 set(CORE_EVENTS_VERSION "0.9.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
+	core-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
 )
 # Feature folders (maps/, ubers/, generic/) register their parts from there (#943): new files there need no edit here.
 file(GLOB CORE_EVENTS_FOLDER_SOURCES CONFIGURE_DEPENDS core-events/maps/*.cpp core-events/ubers/*.cpp core-events/generic/*.cpp)

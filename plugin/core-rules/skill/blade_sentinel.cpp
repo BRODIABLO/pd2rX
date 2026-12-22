@@ -4,6 +4,7 @@
 
 #include "ai_registry.h"
 #include "../item_rules.h"
+#include "../sdk_functions/monster_ai.h"
 #include "line_spread.h"
 #include "log.h"
 #include "../missile_functions.h"
@@ -275,7 +276,12 @@ auto PatchSentinelOwner(const D2RL::PluginContext* context) noexcept -> bool {
 	g_sentinelSrvDo = reinterpret_cast<SrvDoFn>(SrvDoBladeSentinelD2R.address);
 	// The AI table's rows start 8 bytes before d2r::sig::AiTable's think column: {kind, init, think, next}
 	const uint64_t initSlot = d2r::sig::AiTable.rva + static_cast<uint64_t>(BladeCreeperRow) * d2r::rva::AiRowSize - 8;
-	return SwapSlot(context, initSlot, AiInitBladeCreeper.address, reinterpret_cast<const void*>(&SentinelInit)) &&
+	// pd2rX: D2RLoader 1.4.2 runs its own AI table, so there the init is hooked at its entry (BRODIABLO/Diablo#1417)
+	constexpr uint8_t InitEntry[] = {0x49, 0x8b, 0x00, 0xc7, 0x40, 0x44, 0xff, 0xff, 0xff, 0xff};
+	const bool init = monster_ai::Active()
+	                      ? context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)
+	                      : SwapSlot(context, initSlot, AiInitBladeCreeper.address, reinterpret_cast<const void*>(&SentinelInit));
+	return init &&
 	       SwapSlot(context, d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SentinelSrvDo) * 8,
 	                SrvDoBladeSentinelD2R.address, reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoBladeSentinel)));
 }
