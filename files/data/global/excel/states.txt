@@ -14,7 +14,7 @@ cold	11						1																																											velocitypercent							1
 inferno	12			1																																																																						0
 blaze	13					1																																												velocitypercent																								0
 bonearmor	14	5																																				1	1				bonearmor_front	bonearmor_back	bonearmor_null1	bonearmor_null2		bonearmor_cast			6	3																						0
-concentrate	15													1																																				skill_armor_percent																								0
+concentrate	15													1																													focus_overlay							skill_armor_percent																								0
 enchant	16											1									1																											enchant		skill_enchant					weap	cred																		0
 innersight	17																					1																					innersight							armorclass																								0
 skill_move	18																																																																									0
@@ -93,14 +93,14 @@ blue	90																																																								100	108	150	215	2
 red	91																																																								70	100	255	255	255													0
 death_delay	92																																																																									0
 valkyrie	93				1						1																																valkyrie					valkyriestart																2	0									0
-frenzy	94																																											frenzy						skill_frenzy																								0
+frenzy	94																																										rage_overlay	frenzy						skill_frenzy																								0
 berserk	95													1																													berserkfront	berserkback																														0
 revive	96																												1	1				1																	15						85	73	255	255	255													0
 skel_mastery	97			1																																																																						0
 sourceunit	98																												1	1																					4	2																						0
 redeemed	99																												1	1	1			1																	10			Redemption								paladin_redeemed_soul												0
 healthpot	100																																																																									0
-holyshield	101	4			1																																													skill_armor_percent				Holy Shield																				0
+holyshield	101	4			1																																						forsaken_shield							skill_armor_percent				Holy Shield																				0
 just_portaled	102																																																																									0
 monfrenzy	103																																											monfrenzy						skill_frenzy																								0
 corpse_nodraw	104																												1	1	1			1																																								0
@@ -150,9 +150,9 @@ barbs	147					1																																						spirit_of_barbs												
 wolverine	148					1						1	1																															heart_of_wolverine						item_tohit_percent																								0
 oaksage	149					1																																						oak_sage																														0
 vine_beast	150								1																																										11																	89						0
-cyclonearmor	151																																					1	1				cyclonearmor1front	cyclonearmor2front	cyclonearmor3front						8	5																						0
+cyclonearmor	151																																					1	1				cyclonearmor1front	cyclonearmor2front	cyclonearmor3front	swirl_sphere					8	5																						0
 clawmastery	152																																																																									0
-cloak_of_shadows	153		1											1																																					2											assassin_cloakofdarkness												0
+cloak_of_shadows	153		1											1																																																assassin_cloakofdarkness												0
 recycled	154																												1	1	1			1																																								0
 weaponblock	155																																																																									0
 cloaked	156																					1																					cloaked							skill_armor_percent																								0
