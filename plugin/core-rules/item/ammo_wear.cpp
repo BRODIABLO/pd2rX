@@ -37,7 +37,7 @@ constexpr uint32_t UnitPlayer = 0;
 
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::UnitService* g_units = nullptr;
-bool g_halve = false;       // wear at half rate: the type test and the roll are there
+bool g_halve = false;       // wear at half rate: the item and unit services are there
 bool g_keepStacks = false;  // throwing stacks: the item read and the refill's calls are there
 
 // The game's calls for the refill, bound at install (the host check binds its own).
@@ -112,23 +112,22 @@ void __cdecl OnLoss(const D2RL::PluginContext* context, interactions::Durability
 	if (event->kind != interactions::DurabilityLossKind::Durability || event->amount == 0) {
 		return;
 	}
-	bool weapon = false;
-	if (g_items == nullptr || g_units == nullptr ||
-	    g_items->isItemOfType(context, event->item, D2RL::Inventory::MakeItemTypeFourCC("weap"), &weapon) !=
-	        D2RL::Items::Result::Success) {
-		++g_failedReads;
+	if (!g_halve) {
 		return;
+	}
+	bool weapon = false;  // for the counters only: both types wear at half rate
+	if (g_items->isItemOfType(context, event->item, D2RL::Inventory::MakeItemTypeFourCC("weap"), &weapon) !=
+	    D2RL::Items::Result::Success) {
+		++g_failedReads;
 	}
 	++(weapon ? g_weaponLosses : g_armorLosses);
 	uint32_t roll = 0;
-	if (g_halve) {
-		if (g_units->rollUnitRandom(context, event->owner, 2, &roll) != D2RL::Units::Result::Success) {
-			++g_failedReads;
-		} else if (roll == 0) {
-			event->amount = 0;
-			++(weapon ? g_weaponStopped : g_armorStopped);
-			return;
-		}
+	if (g_units->rollUnitRandom(context, event->owner, 2, &roll) != D2RL::Units::Result::Success) {
+		++g_failedReads;
+	} else if (roll == 0) {
+		event->amount = 0;
+		++(weapon ? g_weaponStopped : g_armorStopped);
+		return;
 	}
 	D2RL::Items::ItemInfo info {.structSize = D2RL::Items::ItemInfoSize};
 	if (!g_keepStacks || !StackRunsOut(context, *event, info)) {
