@@ -1,0 +1,216 @@
+# Remodded art reused on other pd2rX skills, and the overlay and cast-overlay bindings that show it.
+# Picked in live checks 2026-12-19 to 2026-12-20 (verdicts in remodded-selected-hd.toml). Original art credited to ReMoDDeD's authors.
+
+[[change]]
+id = "rmd-pair-2082e5058f0cb57c"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "concentrate" }
+cells = { "overlay1" = "focus_overlay" }
+why = "Shows the approved ReMoDDeD overlay on this state (live check, remodded-selected-hd.toml)."
+
+[[change]]
+id = "rmd-pair-a3f251a191353902"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "frenzy" }
+cells = { "overlay1" = "rage_overlay" }
+why = "Shows the approved ReMoDDeD overlay on this state (live check, remodded-selected-hd.toml)."
+
+[[change]]
+id = "rmd-pair-3c2f11b87f50c9d8"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "holyshield" }
+cells = { "overlay1" = "forsaken_shield" }
+why = "Shows the approved ReMoDDeD overlay on this state (live check, remodded-selected-hd.toml)."
+
+[[change]]
+id = "rmd-pair-1a58db256b808f0e"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "cyclonearmor" }
+cells = { "overlay4" = "swirl_sphere" }
+why = "Shows the approved ReMoDDeD overlay on this state (live check, remodded-selected-hd.toml)."
+
+[[change]]
+id = "rmd-pair-c5853609586fd335"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Teleport" }
+cells = { "castoverlay" = "blinkstrike" }
+why = "Teleport casts the ReMoDDeD blinkstrike lightning arcs (live check 2026-12-20)."
+
+[[change]]
+id = "rmd-pair-cc8a39c1f8e9e206"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "rage_overlay" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "barbarian", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "200", "Green" = "200", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "Overlay row for an approved ReMoDDeD HD overlay; FrozenArmor is a classic sprite the game ships, so the classic frame count loads."
+
+[[change]]
+id = "rmd-pair-8c7d84b69460624e"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "focus_overlay" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "barbarian", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "200", "Green" = "200", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "Overlay row for an approved ReMoDDeD HD overlay; FrozenArmor is a classic sprite the game ships, so the classic frame count loads."
+
+[[change]]
+id = "rmd-pair-e22ee64d27bc0a5f"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "swirl_sphere" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "druid", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "200", "Green" = "200", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "Overlay row for an approved ReMoDDeD HD overlay; FrozenArmor is a classic sprite the game ships, so the classic frame count loads."
+
+[[change]]
+id = "rmd-pair-3bba19573e5653be"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "forsaken_shield" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "paladin", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "200", "Green" = "200", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "Overlay row for an approved ReMoDDeD HD overlay; FrozenArmor is a classic sprite the game ships, so the classic frame count loads."
+
+[[change]]
+id = "rmd-pair-4639d4ae39d2e320"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "blinkstrike" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "sorceress", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "200", "Green" = "200", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "Overlay row for an approved ReMoDDeD HD overlay; FrozenArmor is a classic sprite the game ships, so the classic frame count loads."
+
+[[change]]
+id = "rmd-pair-04eb08c6a8bb2939"
+kind = "file"
+file = "files/data/hd/missiles/rmd_arrow_strafe.json"
+
+[[change]]
+id = "rmd-pair-d39c711206e9a065"
+kind = "file"
+file = "files/data/hd/missiles/rmd_arrowm.json"
+
+[[change]]
+id = "rmd-pair-b4944cd18f7d86a0"
+kind = "file"
+file = "files/data/hd/missiles/rmd_barbdust.json"
+
+[[change]]
+id = "rmd-pair-f01b1cff23ce0c1c"
+kind = "file"
+file = "files/data/hd/missiles/rmd_beaststomp.json"
+
+[[change]]
+id = "rmd-pair-96ba48857cf33b19"
+kind = "file"
+file = "files/data/hd/missiles/rmd_boltm.json"
+
+[[change]]
+id = "rmd-pair-589fe92a54782ff0"
+kind = "file"
+file = "files/data/hd/missiles/rmd_bonespikes.json"
+
+[[change]]
+id = "rmd-pair-2d64b6c85faee653"
+kind = "file"
+file = "files/data/hd/missiles/rmd_draconfire.json"
+
+[[change]]
+id = "rmd-pair-77501dae68b36cad"
+kind = "file"
+file = "files/data/hd/missiles/rmd_firenova.json"
+
+[[change]]
+id = "rmd-pair-1ed8cfbd98d920cb"
+kind = "file"
+file = "files/data/hd/missiles/rmd_mon_lightning_javelin.json"
+
+[[change]]
+id = "rmd-pair-ec4e5ba60c24289f"
+kind = "file"
+file = "files/data/hd/missiles/rmd_starfall_3x.json"
+
+[[change]]
+id = "rmd-pair-acef72e751f5b571"
+kind = "file"
+file = "files/data/hd/missiles/rmd_trifire.json"
+
+[[change]]
+id = "rmd-pair-c5ac586675c14139"
+kind = "file"
+file = "files/data/hd/overlays/assassin/fade.json"
+
+[[change]]
+id = "rmd-pair-d26bc95b840074c5"
+kind = "file"
+file = "files/data/hd/overlays/barbarian/focus_overlay.json"
+
+[[change]]
+id = "rmd-pair-84a2d8b55bb19e60"
+kind = "file"
+file = "files/data/hd/overlays/barbarian/rage_overlay.json"
+
+[[change]]
+id = "rmd-pair-4305cc70cf40d5c6"
+kind = "file"
+file = "files/data/hd/overlays/druid/swirl_sphere.json"
+
+[[change]]
+id = "rmd-pair-8cad762a8a41dfe2"
+kind = "file"
+file = "files/data/hd/overlays/paladin/forsaken_shield.json"
+
+[[change]]
+id = "rmd-pair-f20192b147e87f06"
+kind = "file"
+file = "files/data/hd/overlays/sorceress/blinkstrike.json"
+
+[[change]]
+id = "rmd-pair-4cd99952a9cd4934"
+kind = "file"
+file = "files/data/hd/vfx/particles/focus_overlay.particles"
+
+[[change]]
+id = "rmd-pair-f84cd45b4b8391ca"
+kind = "file"
+file = "files/data/hd/vfx/particles/rage_overlay.particles"
+
+[[change]]
+id = "rmd-pair-dc2f835c914de824"
+kind = "file"
+file = "files/data/hd/vfx/particles/swirl_sphere.particles"
+
+[[change]]
+id = "rmd-pair-3171b32aff549928"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/T_FX_RedOrange_Gradienb.texture"
+
+[[change]]
+id = "rmd-pair-69829f9674deb727"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/T_FX_RedOrange_Gradienr.texture"
+
+[[change]]
+id = "rmd-pair-e7bfba4a531846a5"
+kind = "file"
+file = "files/data/hd/missiles/missiles.json"
+contains = ['"combustion":"rmd_trifire"', '"flamewavefire":"rmd_draconfire"', '"holylightdelay":"rmd_starfall_3x"', '"gust":"rmd_beaststomp"', '"fistsoffirenova":"rmd_firenova"', '"bonewallmaker":"rmd_bonespikes"', '"leapknockback":"rmd_barbdust"', '"lightningjavelin":"rmd_mon_lightning_javelin"', '"lightningfury":"rmd_mon_lightning_javelin"', '"multipleshotarrow":"rmd_arrowm"', '"multipleshotbolt":"rmd_boltm"', '"strafearrow":"rmd_arrow_strafe"']
+why = "Points these pd2rX missiles at the approved ReMoDDeD visuals (pairing review 2026-12-19)."
+verify = "Cast each skill on a live slot; the game log has no missing-file error for its visual."
+
+[[change]]
+id = "rmd-pair-deviation-rows"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["| pd2rX Teleport cast flash | approximated |", "| pd2rX Cloak of Shadows leaves the screen lit | approximated |"]
+why = "PD2R's parity gate needs a reason for the approved Teleport and Cloak of Shadows cells."
+verify = "Run tools/tests/test_deviation_tables.py and tools/tests/test_upstream_reference.py."
+
+[[change]]
+id = "rmd-pair-deviation-gates"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`skills.Teleport.castoverlay`", "`skills.Cloak of Shadows.cltstfunc`"]
+why = "PD2R's parity gate needs both approved skills cells on its deviation list."
+verify = "Run tools/tests/test_deviation_tables.py and tools/tests/test_upstream_reference.py."

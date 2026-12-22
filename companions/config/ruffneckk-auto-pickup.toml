@@ -62,7 +62,7 @@ armor_racks = true
 locked_chests = false
 # Separate from Pickit. 0 = native reach; 1..20 = opening distance without walking.
 # Collision still applies. Normal barrels retain native kick reach.
-interact_range = 0
+interact_range = 4
 interval_ms = 100
 retry_ms = 1000
 diagnostics_enabled = false

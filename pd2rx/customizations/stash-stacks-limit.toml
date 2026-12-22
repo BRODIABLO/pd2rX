@@ -1,0 +1,27 @@
+# --- BRODIABLO/Diablo#1405: the Gems, Materials and Runes tabs take whole stacks on D2RLoader 1.4.1 and 1.4.2.
+
+[[change]]
+id = "stash-stacks-limit-asked"
+kind = "file"
+file = "plugin/core-rules/stash_stacks.cpp"
+contains = ["auto AskLimit() noexcept -> int32_t {", "return ProbeLimit([&](int32_t count) {", "!AddTakes(*reinterpret_cast<uint32_t*>(field), Units(quantity),", "D2RCore's count check gives no materials limit; single items still go in"]
+excludes = ["CoreCountLimit", "CoreAddLimit"]
+why = "PD2R reads set_materials_limit through byte patterns on two D2RCore functions; loader 1.4.2 compiled the add differently, so the tabs refused every stack. The limit now comes from D2RCore's count check's own answers for a blank item, and the add is tried on the slot and undone before the source moves, so both use the same limit for every deposit."
+verify = "core-rules.log says 'set_materials_limit = 255 (from its count check)' and 'stash tabs take stacks whole'. Ctrl+click a stack of 12 gems into the Gems tab: the cell rises by 12. With the cell near 255, a stack that does not fit stays in the inventory."
+
+[[change]]
+id = "stash-stacks-limit-probe"
+kind = "file"
+file = "plugin/common/stash_stack.h"
+contains = ["constexpr auto ProbeLimit(Accepts accepts) -> int32_t {", "constexpr auto AddTakes(uint32_t& count, int32_t units, AddOne addOne) noexcept -> bool {"]
+excludes = ["CoreCountLimit", "CoreAddLimit"]
+why = "The limit search and the add trial, with no engine types so the host check builds them; the D2RCore byte patterns are gone."
+verify = "plugin/tests/stash_stack_check.cpp passes."
+
+[[change]]
+id = "stash-stacks-limit-check"
+kind = "file"
+file = "plugin/tests/stash_stack_check.cpp"
+contains = ["the count check's answers give the limit", "an add with a lower limit is found before anything moves"]
+why = "The host check covers the asked limit, an unreadable one, and an add whose limit differs."
+verify = "stash_stack_check prints 'all passed'."

@@ -1,0 +1,17 @@
+# --- Fresh summons visible at once: core-rules keeps D2R's stock first think for the shared summon creator (Vincent's live check, 2026-12-18).
+
+[[change]]
+id = "summon-stock-first-think"
+kind = "file"
+file = "plugin/core-rules/skill/summon_think.cpp"
+contains = ["// stock + 25: at + 6 a fresh summon (Grizzly, wolves) moves before", "PD2R_RULE_N(InstallSummonThink, -70, 3)", "\"; first think valkyrie%s revive%s, revive size cap%s\""]
+why = "PD2's patch table moves a new pet's first AI event from frame + 25 to + 6 in the shared summon creator (synpoox/pd2-resurrected#1988). In D2R the pet then moves before the client has loaded its HD model, so a freshly cast Grizzly (and the wolves) stays invisible until it leaves the screen and comes back. pd2rX drops that one byte patch and keeps the stock + 25 for every summon of the shared creator (skeletons, golems, sentries, Blade Sentinel, Hydra, Bone Wall and Prison, Raven, vines, spirits, wolves, Grizzly), so each acts up to 19 frames later than in PD2R; Valkyrie's and Revive's own first-think patches (+ 8) and the revive size cap stay."
+verify = "core-rules logs no 'summon: first think' line and its install report reads '; first think valkyrie revive, revive size cap'. Cast Summon Grizzly on a fresh launch: the bear is visible as soon as it appears."
+
+[[change]]
+id = "summon-stock-first-think-doc"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["dropped in pd2rX: at frame + 6 a fresh summon (Grizzly, wolves) moves before the client has loaded its HD model"]
+why = "The core-rules feature table records that the shared summon creator's first-think patch is dropped in pd2rX, and why."
+verify = "The 'Summon first think (the shared summon creator)' row reads 'dropped in pd2rX'."

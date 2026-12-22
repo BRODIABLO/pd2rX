@@ -367,3 +367,8 @@ maxlevel_t8_aura		Extra\AuraWhite	0		paladin	1	1	0	0	0	0	0	0	16	0	3	0	0	120	255	
 lucion_aura		darkaura_grey	0		paladin	1	1	0	0	0	0	0	0	16	0	4	0	0	0	0	0	1	0			
 lucion_t8_aura		Extra\AuraWhite_invert	0		paladin	1	1	0	0	0	0	0	0	16	0	4	0	0	40	40	40	1	0			
 holygrail_aura		aura_orange	0		paladin	1	1	0	0	0	0	0	0	16	0	3	0	0	255	160	60	1	0			
+rage_overlay		FrozenArmor	0	24	barbarian	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
+focus_overlay		FrozenArmor	0	24	barbarian	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
+swirl_sphere		FrozenArmor	0	24	druid	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
+forsaken_shield		FrozenArmor	0	24	paladin	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
+blinkstrike		FrozenArmor	0	24	sorceress	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			

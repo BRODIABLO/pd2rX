@@ -33,6 +33,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Many skills have new Remodded effects, such as Volcano, Blizzard and Whirlwind.
+- Lesser Hydra is smaller than Hydra, so you can tell them apart.
+- Summon Grizzly's bear is visible as soon as you cast it.
+- Most summons, traps and walls start acting up to 0.8 seconds later.
+- Cloak of Shadows no longer darkens the screen.
 - Melee splash now grows with your splash tier: every character starts at 20% damage, radius 1.
 - Killing Corpsefire now raises every splash tier 0 player in the Den of Evil to tier 1.
 - With the Ragdoll Physics mod, Apocalypse, Fissure and other big skills throw their kills into the air.
@@ -79,6 +84,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Pul to Zod runes no longer add a second light pillar over the loot filter's beam.
 - Item tooltips show the item's cube upgrade recipe and its level above the gold separator.
 - Arrows and bolts now show an icon before their name, and the map, rune, uber material and orb icons have a hand-drawn look.
 - Maps, runes, uber materials, orbs, grimoires and shards now show an icon before their name.
@@ -141,6 +147,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Quality of Life
 
+- Auto Interact opens chests, rocks and racks within 4 yards while you walk or run.
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
 
 #### Plugins
@@ -162,9 +169,14 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Stash Page Grid replaces Pyre Stash Search: page grid, notes and search with item previews.
 - 4Spartah's D2R Ragdoll Physics now comes with pd2rX, so Ragdoll Launch works without a separate download. If you installed it from Nexus before, delete d2r-ragdoll.dll from the game's d2rloader\plugins folder, and move your d2r-ragdoll.toml from the game's d2rloader\config folder to mods\pd2rX\d2rloader\config to keep your settings.
 - MapSense now marks drops with light beams and pop-up text on the map.
 
 #### Atmosphere
 
 - Darker nights: storms, lightning and thunder roll in after dark, and glowing monsters light the way.
+
+#### Monsters
+
+- Many map bosses, Uber Izual and the Light Ascendant hireling have new Remodded looks.

@@ -24,12 +24,12 @@
     "sha256": "4c07659069e9e3e8300dc13eae8719742f2fda09d0e49c127e516f52e35993c2"
   },
   "files/data/hd/global/ui/ProjectMenu/Create.lowend.sprite": {
-    "revision": "R15",
-    "sha256": "8042c494f37be7ba34f23e2298d4a4d775170db2250a3d0923ff4e3cca859319"
+    "revision": "R15+crimson",
+    "sha256": "0e2809121438deb908ac6d8897fdc1ec084fae6383df5dd1d3e22852fd4dbd54"
   },
   "files/data/hd/global/ui/ProjectMenu/Create.sprite": {
-    "revision": "R15",
-    "sha256": "caa5f9a72c94cd1f5c39e57078a7a313745d3b2ac3e40c6141ba8e0de75c383c"
+    "revision": "R15+crimson",
+    "sha256": "f62bf8e143703741b70d3ee9d3071a33120a47ceed35ab4f60427cc2f7417f70"
   },
   "files/data/hd/global/ui/ProjectMenu/DifficultyHeading.lowend.sprite": {
     "revision": "R14",
@@ -96,12 +96,12 @@
     "sha256": "5e221b45e86e1b41b7437ab2ad2fb09f37905c12c439cf5f602caf35a689bffc"
   },
   "files/data/hd/global/ui/ProjectMenu/Shop_Button.lowend.sprite": {
-    "revision": "R15",
-    "sha256": "06f49e6fff44a814bd4807c31cc5a8a3993f3ae5c37325369a2f0682b62a703d"
+    "revision": "R15+crimson",
+    "sha256": "b31a16d5daa49e1ffa73cf6c65294b1b8dd33a4bcb7493ecd1e5939f1f0696cf"
   },
   "files/data/hd/global/ui/ProjectMenu/Shop_Button.sprite": {
-    "revision": "R15",
-    "sha256": "e9880ce7c1cb457bf0bd33648e48908c6d0e8d266dfe8ee41bab3f89ac0641a2"
+    "revision": "R15+crimson",
+    "sha256": "9636f42fc132f91d2eeb467285fe6682ff288a2a1b52d457b9bcafc3e372c9bb"
   },
   "files/data/hd/global/ui/ProjectMenu/SkullScroll.lowend.sprite": {
     "revision": "R6",
@@ -671,6 +671,14 @@
     "revision": "R6",
     "sha256": "9eddff7476e409743e19de15a29f2e2c5c9b8361f54a3fc4c2372ac3feaf56a7"
   },
+  "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "974e13b02916023c7dc5c14f56302ad3fea4b4ed3de7fdc9e8d62be1df9f45cd"
+  },
+  "files/data/hd/global/ui/controller/panel/stash/v2/stashtabs.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "a76234cf87720b7e0b64d92e9188ada9d7170dbddfd7d1c9ecab2dd76a81e1de"
+  },
   "files/data/hd/global/ui/controller/panel/vendor/v2/vendorforge_bg.lowend.sprite": {
     "revision": "R6",
     "sha256": "4cb5d74b4d9d00f93e9f84154c100bb4efcc3f7110768e28a8b56048cab27393"
@@ -792,20 +800,20 @@
     "sha256": "a67d94b2b80562cb3bbb1896ba2c4524e124ad551e171d4458904c2bd5db282a"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_convert.lowend.sprite": {
-    "revision": "R15",
-    "sha256": "6d56a3afaca0bf04fe27638172d199387245fb8c2518298054920c1e0a173638"
+    "revision": "R15+crimson",
+    "sha256": "8dc16b5a45a18b459cc01f7cdca6f0769f89aa67839b2eedb4765bc26f3b9880"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_convert.sprite": {
-    "revision": "R15",
-    "sha256": "ba5a7da078e45fdbbcf1b1db2b975fdd7322af05e1b3cd99f4dbb365406eddbe"
+    "revision": "R15+crimson",
+    "sha256": "e720bd95f632fbf2834be01f569d882ab6fd12b95c55655adfeeddb92ea1f9c8"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_cog.lowend.sprite": {
-    "revision": "R15",
-    "sha256": "b1e3523dfa1657c2e67812f06f984d7143ae6dbcefa1314401ed414484c6cf86"
+    "revision": "R15+crimson",
+    "sha256": "2150f3705ad28186895743af9b241aa4092b57b9d8886e5075a3423c582459c6"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_cog.sprite": {
-    "revision": "R15",
-    "sha256": "0094cc885ebeb867b08a3280c2057a76d0898599ab02c16ce78483ccb2648b0c"
+    "revision": "R15+crimson",
+    "sha256": "4ec4dd57219818d7afcc52b7458a3eab292e152cf2130d0e372d23370274e53b"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_d2rloader_notifications.lowend.sprite": {
     "revision": "R14",
@@ -816,12 +824,20 @@
     "sha256": "501d6318f36731197bf7d9817404b67c38a4f683e092fa69cb78f9dd9380c860"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_delete.lowend.sprite": {
-    "revision": "R15",
-    "sha256": "88e247b646a68e87baf94cf05f3d3cd10702b1a2ded20d9be1837ea3d4567b90"
+    "revision": "R15+crimson",
+    "sha256": "78d12e98779d6eadd724f91ab5452ed465c6a3b2f1ff574facc9b11032b3e9d1"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_delete.sprite": {
-    "revision": "R15",
-    "sha256": "ce515b7950fcfb5953bb624ebb8479b8253c37e0b56554789c67f1424e2b006b"
+    "revision": "R15+crimson",
+    "sha256": "f840b64b99ce05077cb0ecc5e13411529160072887044f03dfbb2bf4619cc70f"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_divider.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "fff204d917d05fc416b67d8c20ec1fca0324d6228370158703ef0e0bbee81aec"
+  },
+  "files/data/hd/global/ui/frontend/hd/final/frontend_divider.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "ebdfed79c4bb085bf917a04f7e27bea615c8a492002e2318c3f037f545d91b0f"
   },
   "files/data/hd/global/ui/frontend/hd/final/frontend_hardcoreiconlarge.lowend.sprite": {
     "revision": "R6",
@@ -919,6 +935,30 @@
     "revision": "R14",
     "sha256": "a66ced539b746de64fc4ef432f6caec8feb85aafb22902ad1a87ceb0160589ff"
   },
+  "files/data/hd/global/ui/lobby/creategame/creategame_difficultybtn_selected.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "21f76121cfa7edbb3e9992202f4a29d48bb70b82687f9c462a5015082cd612f4"
+  },
+  "files/data/hd/global/ui/lobby/creategame/creategame_difficultybtn_selected.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "d0ef620e665880920ff9b37631ffe380525134a7a24755f6d159a592d92fb857"
+  },
+  "files/data/hd/global/ui/lobby/creategame/creategame_textboxes.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "6eeca955a2a5199af153e5724a1643b7ff62260c28a8bd164fb6dcc5bfd3b180"
+  },
+  "files/data/hd/global/ui/lobby/creategame/creategame_textboxes.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "53a3a213b49c9f3446e1839522ffc78bf3e63c8505f29cea7e600b5c12ca23e3"
+  },
+  "files/data/hd/global/ui/lobby/creategame/difficultyselector.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "f9afdb33949ac4e373078523e9eb7f85050c2b04435fa5c298863a9ff80e9eed"
+  },
+  "files/data/hd/global/ui/lobby/creategame/difficultyselector.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "bdbcdc73c33e23a4d2d5b89e119fee603d0a0c0c76671624a473c0e0bb71fa0d"
+  },
   "files/data/hd/global/ui/lobby/creategame/numbercounterslot.lowend.sprite": {
     "revision": "R14",
     "sha256": "4a921c7a87ef72a869ade6a756de993795f7a1b14692029ae038d6e24fb5116a"
@@ -926,6 +966,22 @@
   "files/data/hd/global/ui/lobby/creategame/numbercounterslot.sprite": {
     "revision": "R14",
     "sha256": "941468078dc44bb39f45b53929d390bc2af43d59c3d1d16cbdfcaceaaeebf39a"
+  },
+  "files/data/hd/global/ui/lobby/joingame/joingame_desecratedbtn.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "a4a873acc16a38ae53761d109d5a95217ecd60f389f951a36d855a43e042a663"
+  },
+  "files/data/hd/global/ui/lobby/joingame/joingame_desecratedbtn.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "ac8a21f49ac3c9200310e4d35c6cb25f052a16f1bd609817dcbd93289d1bf853"
+  },
+  "files/data/hd/global/ui/lobby/joingame/joingame_refreshbtn.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "9419bd4ea81211292b41e634b08d4c6b52ca014a94bedfdfc7b2335b010f62cc"
+  },
+  "files/data/hd/global/ui/lobby/joingame/joingame_refreshbtn.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "444847ea6aa00a81ee1dc4def0308b98ef2835853e8fce16273183cf40cad9e2"
   },
   "files/data/hd/global/ui/panel/advancedcharactersheet/advancedcharactersheet_scrollindicator.lowend.sprite": {
     "revision": "R6",
@@ -1127,6 +1183,14 @@
     "revision": "R14",
     "sha256": "64034e92537f0fd9be220aa2bd4c243b5593c653d68762f1a2c2fb86ef41bf25"
   },
+  "files/data/hd/global/ui/panel/modals/inputslot.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "ef4d01e44f2a68c8de8346078883ee5103feb8e90d997feaa51d0af2484af7ba"
+  },
+  "files/data/hd/global/ui/panel/modals/inputslot.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "c9050c600fb8c26f21367b6492b2689d647ae7bc0b8997c9d38b955c224640ab"
+  },
   "files/data/hd/global/ui/panel/options/frontendoptionsbg.lowend.sprite": {
     "revision": "R6",
     "sha256": "6572cda532c4320280d23bead4a6720ac25d8fc41535fdf48905c0f6c0aeb460"
@@ -1134,6 +1198,14 @@
   "files/data/hd/global/ui/panel/options/frontendoptionsbg.sprite": {
     "revision": "R6",
     "sha256": "7c9691618c7445b7b589c6215a99e94542f697fd8d207ae7ede20374262dac2e"
+  },
+  "files/data/hd/global/ui/panel/party/eyebtn.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "a82824bd5e29cd8725170daa8189809e56a5733f4d6cb030f324dfafbaf68e3b"
+  },
+  "files/data/hd/global/ui/panel/party/eyebtn.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "ac0aa3afcfbdcc989df8cb1958fd4a3c34a9b7686e7f767583f8b6da7fc686d3"
   },
   "files/data/hd/global/ui/panel/pd2r/inventory_background.lowend.sprite": {
     "revision": "R6",
@@ -1878,6 +1950,14 @@
   "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_textentry.sprite": {
     "revision": "R6",
     "sha256": "08b9ca6342ee62de9474b4682cba19435ea7cb607b37477c143ab3fe07ef9094"
+  },
+  "files/data/hd/global/ui/panel/tooltipborder/tooltipborder.lowend.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "4c811591d010ab8815f836e34261f354765644387b10ab557b866e1249ccf64b"
+  },
+  "files/data/hd/global/ui/panel/tooltipborder/tooltipborder.sprite": {
+    "revision": "R15+cathedral",
+    "sha256": "925a2124afc07a5c39bdedb7a9951d2171ee2b21c586ec9f83691764bb42460a"
   },
   "files/data/hd/global/ui/panel/vendors/vendorforge_bg.lowend.sprite": {
     "revision": "R21+crimson",

@@ -8,6 +8,8 @@ Usage:
 Every run also diffs the tree against the PD2R tag (`upstream`, or the --sync tag) and fails any changed table row,
 string or file outside pd2rx/ that no [[change]] entry covers (BRODIABLO/Diablo#847).
 
+A full run takes minutes, so it prints its progress to stderr; stdout holds only the results (#1349).
+
 Pinned itemstatcost rows also WARN (exit code unchanged) when ItemStatCostRows or a descpriority would fail PD2R's tests (#995).
 
 Exit codes: 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a numbered row / string ID was added),
@@ -21,7 +23,9 @@ import json
 import re
 import subprocess
 import sys
+import time
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,6 +45,12 @@ HOW ="add a [[change]] entry in a new file pd2rx/customizations/<topic>.toml (se
 
 # Tables whose row position is the id a save or the engine reads (PD2R ADR 0003). New rows go through identities.toml.
 NUMBERED_TABLES = tuple(identities.ID_COLUMNS)
+Progress = Callable[[str], None]
+RULE = "every changed PD2R file needs a [[change]] entry (pd2rx/README.md); a full run takes minutes"
+
+
+def quiet(message: str) -> None:
+    pass
 
 
 @dataclass
@@ -131,7 +141,8 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
                 if rows[0].get(col) != want:
                     report.fails.append(f"{name}: {path} {entry['key']} {col} = {rows[0].get(col)!r}, register says {want!r}")
     elif entry["kind"] == "file":
-        text = current.decode("utf-8", errors="replace")
+        needles = entry.get("contains") or entry.get("excludes")  # most entries have neither: skip decoding sprites
+        text = current.decode("utf-8", errors="replace") if needles else ""
         for needle in entry.get("contains", []):
             if needle not in text:
                 report.fails.append(f"{name}: {path} no longer contains {needle!r}")
@@ -354,30 +365,35 @@ def check_strings(path: str, theirs: bytes | None, ours: bytes | None, entries: 
 
 
 def check_unregistered(repo: Path, entries: list[dict], base: str, report: Report,
-                       manifest: identities.Manifest | None = None) -> None:
+                       manifest: identities.Manifest | None = None, progress: Progress = quiet) -> None:
     """Fail every change to a PD2R file, against the PD2R tag `base`, that no [[change]] entry covers (#847)."""
     manifest = manifest or identities.Manifest()
-    for status, path in changed_paths(repo, base):
-        theirs = git_show(repo, base, path)
-        ours = (repo / path).read_bytes() if (repo / path).is_file() else None
+    changed = changed_paths(repo, base)
+    for done, (status, path) in enumerate(changed, 1):
+        if done % 1000 == 0 or done == len(changed):
+            progress(f"changed files {done}/{len(changed)}")
+        # PD2R's copy costs one Git process: only the table and strings checks below read it
+        current = repo / path
         file_entries = [e for e in entries if e["file"] == path]
         if path == identities.CUSTOM_STRINGS:  # owned by identities.toml, validated by check_custom_strings
             continue
         if path.endswith("/"):  # an untracked repository or directory git does not descend into
             report.fails.append(f"{path}: untracked repository inside the tree; remove it or ignore it")
         elif path.startswith(f"{EXCEL}/") and path.endswith(".txt") and not (
-                theirs is None and path.startswith(f"{EXCEL}/d2rloader/")):
+                path.startswith(f"{EXCEL}/d2rloader/") and git_show(repo, base, path) is None):
             # a table PD2R ships; a custom table of a plugin (excel/d2rloader/<plugin>/, not a game table) added by pd2rX
             # falls through to the kind = "file" entry below (BRODIABLO/Diablo#859)
-            check_table(path, theirs, ours, [e for e in file_entries if e["kind"] == "row"], report)
+            ours = current.read_bytes() if current.is_file() else None
+            check_table(path, git_show(repo, base, path), ours, [e for e in file_entries if e["kind"] == "row"], report)
         elif path.startswith(f"{STRINGS}/") and path.endswith(".json"):
             pinned = frozenset(e["id"] for e in manifest.tail(Path(path).name))
+            theirs, ours = git_show(repo, base, path), current.read_bytes() if current.is_file() else None
             if theirs is None:  # a vanilla file PD2R does not ship: its pristine copy is the baseline
                 theirs = vanilla_strings(repo, base, Path(path).name)
             check_strings(path, theirs, ours, [e for e in file_entries if e["kind"] == "string"], report, pinned)
-        elif ours is None and any(e["kind"] == "file" and e.get("deleted") for e in file_entries):
+        elif not current.is_file() and any(e["kind"] == "file" and e.get("deleted") for e in file_entries):
             continue  # an explicit register entry marks this deletion as deliberate
-        elif ours is None:
+        elif not current.is_file():
             report.fails.append(f"{path}: deleted; pd2rX does not delete PD2R files (see pd2rx/README.md)")
         elif not any(e["kind"] == "file" for e in file_entries):
             what = "added" if status == "A" else "changed"
@@ -403,7 +419,8 @@ def load_register(register: Path, report: Report) -> tuple[str, list[dict]]:
     return data["upstream"], entries
 
 
-def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | None = None) -> Report:
+def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | None = None,
+        progress: Progress = quiet) -> Report:
     report = Report()
     try:
         manifest = identities.load(manifest_path or register.with_name("identities.toml"))
@@ -411,11 +428,15 @@ def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | N
         report.fails.append(str(error))
         manifest = identities.Manifest()
     upstream, entries = load_register(register, report)
-    for entry in entries:
+    for done, entry in enumerate(entries, 1):
         check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
+        if done % 1000 == 0 or done == len(entries):
+            progress(f"register entries {done}/{len(entries)}")
+    progress("new rows and string ids")
     check_no_new_ids(repo, sync_to or upstream, report, manifest)
     check_itemstatcost_pin(repo, manifest, report)
-    check_unregistered(repo, entries, sync_to or upstream, report, manifest)
+    progress("listing changed files")
+    check_unregistered(repo, entries, sync_to or upstream, report, manifest, progress)
     return report
 
 
@@ -425,7 +446,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--register", type=Path, default=REGISTER)
     parser.add_argument("--repo", type=Path, default=REPO)
     args = parser.parse_args(argv)
-    report = run(args.repo, args.register, args.sync)
+    started = time.monotonic()
+
+    def progress(message: str) -> None:  # stderr: upstream_sync puts stdout in an issue body
+        print(f"[{time.monotonic() - started:4.0f}s] {message}", file=sys.stderr, flush=True)
+
+    progress(RULE)
+    report = run(args.repo, args.register, args.sync, progress=progress)
     for line in report.fails:
         print(f"FAIL {line}")
     for line in report.needs:

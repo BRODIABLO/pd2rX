@@ -17,6 +17,8 @@ auto SkillFunctionCount() noexcept -> int;
 auto SkillFunctionCounters(char* out, size_t size) noexcept -> void;
 // `core-rules splash trace on|off`: log each melee splash's tier, damage % and radius (BRODIABLO/Diablo#1358).
 void SetSplashTrace(bool on) noexcept;
+// `core-rules rack trace on|off`: log each rack and armor stand base pick (BRODIABLO/Diablo#1410).
+void SetRackTrace(bool on) noexcept;
 
 // Mercenary monster classes (monstats ids; rows roguehire, act2hire, act3hire, act5hire1, act5hire2, act4hire,
 // act4hireLight): stands in for PD2's hireling test (1.13c's D2Common #11104). act4hire (the Dark Ascendant) and

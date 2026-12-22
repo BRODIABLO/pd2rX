@@ -1,0 +1,859 @@
+# Donor: installed ReMoDDeD RMD-MP 0.9.9.9GG (032026). Original art remains credited to its authors.
+# Selected ReMoDDeD HD art, private dependencies and pd2rX appearance bindings.
+#
+# Live check verdicts (Vincent, slot 2, build 147ea38f, 2026-12-18). REJECTED = revert to stock before the PR.
+# - Amazon Magic Arrow: REJECTED (rmd_safe_arrowm.json, missiles.json "magicarrow").
+# - Druid Volcano: APPROVED.
+# - Druid Firestorm: APPROVED.
+# - Druid Fissure: APPROVED (crack variant 1 only).
+# - Druid Arctic Blast: APPROVED.
+# - Druid Hurricane: APPROVED.
+# - Sorceress Meteor: PARTIAL. Keep the lingering red embers (meteorfire -> rmd_starfall_4). REJECT the impact (meteorexplode -> rmd_starfall_3; revert to stock "exp_arrow_explode").
+# - Druid Poison Creeper: APPROVED (mushroom creeper, trail and spores).
+# - Druid Shock Wave (Werebear): APPROVED.
+# - Druid Spirit Wolf: REJECTED (monsters.json "spiritwolf" back to stock: done; rmd_spiritwolf.json dropped 2026-12-21).
+# - Druid Dire Wolf: REJECTED (monsters.json "fenris" back to stock: done; rmd_wolf.json and rmd_dep_wolf_state_machine.json dropped 2026-12-21).
+# - Druid Grizzly: APPROVED (white bear textures; the late-showing bug is fixed by core-rules keeping the stock summon first think, see summon-stock-first-think.toml).
+# - Pairing candidates (2026-12-19, Remodded art on other pd2rX skills):
+#   - Combustion -> rmd_trifire: APPROVED.
+#   - Flame Wave (flamewavefire) -> rmd_draconfire: APPROVED.
+#   - Holy Light (holylightdelay) -> rmd_starfall_3x: APPROVED.
+#   - Ice Barrage -> rmd_avalanchetrail: REJECTED (plays on the caster, not along the bolts; back to icebolt).
+#   - Cyclone Armor (overlay4 swirl_sphere, added on top of stock): APPROVED.
+#   - Energy Shield -> manastorm overlay: REJECTED (replaces the stock bubble; states overlay1 back to energyshield; manastorm overlay row dropped 2026-12-21).
+#   - Concentrate (overlay1 focus_overlay, short blue pop during the swing): APPROVED.
+#   - Frozen Armor overlay (frozenarmor.json, only MonFrozenArmor uses it; Cold Enchant has no overlay): REJECTED (drop hd/overlays/sorceress/frozenarmor.json).
+#   - Venom (overlay1 anthrax_overlay): REJECTED (states overlay1 back to stock; anthrax_overlay row dropped 2026-12-21).
+#   - Leap (leapknockback -> rmd_barbdust landing burst, stock draws nothing): APPROVED.
+#   - Fade (Remodded fade.json hides the stock shimmer; no visual): APPROVED.
+#   - Blood Oath (overlay1 bloodshield): REJECTED (Warlock passive, would be always on; states overlay1 back to stock; bloodshield overlay row and file dropped 2026-12-21).
+#   - Frenzy (overlay1 rage_overlay fire ring, on top of stock frenzy wind): APPROVED.
+#   - Lightning Bolt (lightningjavelin -> rmd_mon_lightning_javelin): APPROVED.
+#   - Lightning Fury (lightningfury -> rmd_mon_lightning_javelin): APPROVED.
+#   - Power Strike (powerstrikenova_1 -> rmd_unholy_barrage): REJECTED on recheck (it is a green Spirit of Barbs death pop, not lightning; back to stock null, stock electric_nova ring on _2 stays).
+#   - Lightning Sentry (sentrylightningbolt -> rmd_teslacoil): REJECTED (missile invisible; back to stock sentrylightningbolt; dropped the unused sentrylightningbolt_pd2 key). Confirmed stock after relaunch 2026-12-20.
+#   - Charged Bolt Sentry (sentrychargedbolt -> rmd_rolling_thunder): REJECTED (back to stock charged_bolt).
+#   - Charged Bolt (chargedbolt -> rmd_rolling_thunder): REJECTED (back to stock charged_bolt).
+#   - Claws of Thunder (clawsofthunderbolt -> rmd_rolling_thunder): REJECTED (back to stock charged_bolt; rmd_rolling_thunder now unused, dropped 2026-12-21).
+#   - Shattering Arrow (shatteringarrowexp -> rmd_avalanche): REJECTED (dead PD2 row, no way to get it; back to stock ice_orb).
+#   - Freezing Arrow (freezingarrowexp_1 -> rmd_avalanche): REJECTED on recheck (back to stock freeze_explode_center; rmd_avalanche now unused, dropped 2026-12-21).
+#   - Psychic Hammer (psychichammer -> rmd_fogsparks): REJECTED (8-frame fast missile, the slow mist trail never shows; back to stock null).
+#   - Gust (gust -> rmd_beaststomp, tornado swirl + dirt patch on the Druid teleport; stock wind puff stays): APPROVED.
+#   - Fists of Fire (fistsoffirenova -> rmd_firenova, hellfire flames on the 3rd-hit nova): APPROVED.
+#   - Bone Wall (bonewallmaker -> rmd_bonespikes, bone tentacles along the wall line): APPROVED.
+#   - Multiple Shot (multipleshotarrow -> rmd_arrowm) and Strafe (strafearrow -> rmd_arrow_strafe): APPROVED with the pd2rX arrow length (model scale x 5.0, as stock arrow.json) + blade_creeper_streaks wind trail; strafe dead personal particle swapped for the same streaks. Long arrow confirmed after relaunch 2026-12-20.
+#   - Chilling Armor (chillingarmorbolt -> rmd_coldcrippler): REJECTED (invisible: no model drawn, slow particles on a 9-frame bolt; back to stock ice_bolt).
+#   - Blade Dance / Blade Warp (bladewarpexplode -> rmd_rmd_bladenova): REJECTED (Blade Dance fires no missile; Blade Warp showed no explosion; back to stock bladedanceexplode; rmd_rmd_bladenova now unused, dropped 2026-12-21).
+# Round 3 candidates (2026-12-20):
+#   - Double Throw + Split Throw (13 keys -> rmd_<weapon>_streak: stock weapon visual + blade_creeper_streaks): APPROVED (streaks seen on a thrown axe; one weapon per Double Throw is PD2R behaviour, not checked on stock). MOVED to BRODIABLO/pd2rX#151 (commit 0515683a, register throw-weapon-streaks.toml, axe scale 2.65, dagger 1.5): drop the 5 rmd_*_streak.json files and the 13 keys from this branch before its PR.
+#   - Holy Shield (states holyshield overlay1 forsaken_shield, golden shield emblem): APPROVED.
+#   - Teleport (skills castoverlay teleport -> blinkstrike, Diablo lightning arcs incl. red bolt where you land): APPROVED.
+#   - Thunder Storm (states thunderstorm overlay1 ps_overlay, lightning runes): REJECTED (back to stock empty overlay1; ps_overlay row and file dropped 2026-12-21).
+#   - Dropped before wiring: fire_axe on throws (fire look on physical), starfall_1 on Armageddon (ice on fire).
+# Monster reskins (monsters.json, live check 2026-12-21):
+#   - leoricGuards -> rmd_trial_horde: APPROVED.
+#   - butcherMap (rmd_trial_smith), archerBoss (rmd_trial_c_archer), uberizual (rmd_forsaken_izual): APPROVED unseen (no isSpawn, the monster cheat cannot spawn them; Vincent accepted them without a live look, 2026-12-21; all three drew in a slot check with the flag set in a test copy, 2026-12-22).
+#   - DemonRoadBoss -> rmd_trial_mauler: APPROVED. Spikes texture and a private torso copy that names it sit in enemy/rmd_tmauler1/ (2026-12-22), so ordinary Death Maulers keep the stock spikes.
+#   - TortureHallsBoss -> rmd_trial_hulk: APPROVED.
+#   - RadamentBoss + TombEventBoss -> rmd_trial_mummy: APPROVED (seen on Radament).
+#   - TombBoss (Toadflax, Mesa) -> rmd_trial_viper: APPROVED.
+#   - DescentBoss -> rmd_trial_defiler: APPROVED.
+#   - ArcaneBoss -> rmd_trial_witch: APPROVED.
+#   - DarkTempleBoss -> rmd_trial_wraith: APPROVED.
+#   - ThroneBoss (Indio the Insane) -> rmd_trial_vampire: APPROVED.
+#   - ImperialPalaceBoss + ImperialPalaceBossMinion + SewerBoss -> rmd_trial_council: APPROVED (seen on the Imperial Palace boss).
+#   - doomknight3LibraryBoss -> rmd_trial_knight: APPROVED.
+#   - DjinnLightBoss + willowispboss -> rmd_trial_wisp: APPROVED (seen on the Djinn).
+#   - megademonboss -> rmd_trial_demon: APPROVED.
+#   - voidFrogUniqueMap -> rmd_trial_frog: APPROVED.
+#   - voidlingUniqueMap -> rmd_trial_bat: APPROVED.
+#   - zealot2SkovosBoss -> rmd_trial_zealot: APPROVED.
+#   - act4hireLight (Light Ascendant hireling) -> rmd_gleam_apprentice: APPROVED (hired from Tyrael).
+# - Druid Werebear textures: APPROVED (enemy/bear/textures/fur_alb + werebear_alb). Stays at the stock path: the player Werebear and the bear/cantorbossbear monsters share enemy/bear.json, so those two monsters get it too (accepted 2026-12-21).
+# - Sorceress Blizzard: APPROVED (shard variants 2 and 3).
+# - Sorceress Frozen Orb: APPROVED (orb only).
+# - Sorceress Enchant: APPROVED.
+# - Sorceress Fire Wall: APPROVED.
+# - Sorceress Thunder Storm: APPROVED.
+# - Sorceress Blaze: APPROVED (incl. generic firemedium/firesmall ground fires).
+# - Sorceress Hydra: APPROVED (rmd_hydra1-3 models). The Remodded texture and private torso copies that name it sit in enemy/rmd_hy/ (2026-12-22; the model file, not the JSON texture list, picks the texture), so MonHydra and Lesser Hydra keep the stock look. ThroneBoss casts hydra1, so its hydras share the Remodded look; stock-path hydra1-3 copies and the hydrs/tri-hydra sets dropped.
+# - Sorceress Frost Nova: APPROVED.
+# - Paladin Holy Nova: REJECTED (missiles.json "holynova" back to stock; drop rmd_shield_glare).
+# - Paladin Blessed Hammer: APPROVED.
+# - Paladin Holy Shield: REJECTED (invisible on cast; drop vfx/meshes/lit_mesh/holyshield/*; t_fx_holyshield_glov stays, the approved forsaken_shield emblem uses it).
+# - Paladin Holy Fire: APPROVED.
+# - Paladin Prayer: APPROVED.
+# - Paladin Holy Freeze: APPROVED.
+# - Necromancer Corpse Explosion: REJECTED (missiles.json "corpseexplosion" back to stock; drop rmd_corpse_explode_guts).
+# - Necromancer Bone Spear: APPROVED (bonespearexplode impact).
+# - Necromancer Fire Golem: REVERTED 2026-12-21 (Vincent: keep the stock look and stock Holy Fire Fire Golem aura, no balance change; rmd_firegolem and fire-golem-stock-holy-fire.toml dropped).
+# - Necromancer Skeletal Mage: APPROVED.
+# - Barbarian Battle Cry: APPROVED.
+# - Barbarian Whirlwind: APPROVED.
+# - Barbarian Shout: APPROVED.
+# - Barbarian Natural Resistance: REJECTED (states.txt naturalresistance overlay1 back to empty).
+# - Assassin (all ported effects): APPROVED without a live look (Vincent, 2026-12-18): Blade Fury, Burst of Speed, Wake of Fire, Cloak of Shadows (no screen darkening), charge stages. Wake of Inferno was approved too, but nothing was ported for it.
+
+[[change]]
+id = "rmd-hd-e03ff5a2434f396e"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "cloak_of_shadows" }
+cells = { "setfunc" = "" }
+
+[[change]]
+id = "rmd-hd-f672b158382d5b5b"
+kind = "file"
+file = "files/data/hd/missiles/rmd_blessedhammer.json"
+
+[[change]]
+id = "rmd-hd-7837e8ec3fbd8ad0"
+kind = "file"
+file = "files/data/remodded/textures/bonespikes/bonespike_alb.texture"
+
+[[change]]
+id = "rmd-hd-6ccedfc42f7273f4"
+kind = "file"
+file = "files/data/hd/env/preset/test/vfxperformanceroom/terrain_lod0.model"
+
+[[change]]
+id = "rmd-hd-88f47da2ed1cbe0e"
+kind = "file"
+file = "files/data/hd/vfx/particles/bonespikes.particles"
+
+[[change]]
+id = "rmd-hd-dc1733b319d53a79"
+kind = "file"
+file = "files/data/hd/missiles/rmd_spreadspore.json"
+
+[[change]]
+id = "rmd-hd-947566261f9ca3f5"
+kind = "file"
+file = "files/data/hd/missiles/rmd_blizz_b.json"
+
+[[change]]
+id = "rmd-hd-ee2db06958084a99"
+kind = "file"
+file = "files/data/hd/missiles/rmd_blizz_c.json"
+
+[[change]]
+id = "rmd-hd-afed5904a5fe6a43"
+kind = "file"
+file = "files/data/hd/missiles/rmd_arctic_orb.json"
+
+[[change]]
+id = "rmd-hd-02fe8e08c2d906e6"
+kind = "file"
+file = "files/data/hd/missiles/rmd_ice_clone_nova.json"
+
+[[change]]
+id = "rmd-hd-983bb1555ad79863"
+kind = "file"
+file = "files/data/hd/missiles/rmd_ground_fire_big.json"
+
+[[change]]
+id = "rmd-hd-f3306f9360b8267c"
+kind = "file"
+file = "files/data/hd/missiles/rmd_overfire.json"
+
+[[change]]
+id = "rmd-hd-f6aea9cbd86e6eef"
+kind = "file"
+file = "files/data/hd/missiles/rmd_starfall_4.json"
+
+[[change]]
+id = "rmd-hd-49b62b1e56883bb2"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/t_fx_bluegreen_white_gradientbox_69.texture"
+
+[[change]]
+id = "rmd-hd-a777cf32dafffac6"
+kind = "file"
+file = "files/data/hd/missiles/rmd_expansion_hurricane_swoosh.json"
+
+[[change]]
+id = "rmd-hd-2792d5832f8bd9f3"
+kind = "file"
+file = "files/data/hd/missiles/rmd_expansion_eruption_crack.json"
+
+[[change]]
+id = "rmd-hd-e9583592a9d6961f"
+kind = "file"
+file = "files/data/hd/missiles/rmd_landslide.json"
+
+[[change]]
+id = "rmd-hd-88e8047f545be84e"
+kind = "file"
+file = "files/data/hd/vfx/particles/vfx_expansion_landslide_base.particles"
+
+[[change]]
+id = "rmd-hd-34e0affa3bc7416f"
+kind = "file"
+file = "files/data/hd/missiles/rmd_landpath.json"
+
+[[change]]
+id = "rmd-hd-5c8516305f30fac3"
+kind = "file"
+file = "files/data/hd/missiles/rmd_rmd_bladefury.json"
+
+[[change]]
+id = "rmd-hd-4533f20ad92a9262"
+kind = "file"
+file = "files/data/hd/missiles/rmd_arctic_rock.json"
+
+[[change]]
+id = "rmd-hd-ac5e91fc3df4ba26"
+kind = "file"
+file = "files/data/hd/missiles/rmd_arctic_ground.json"
+
+[[change]]
+id = "rmd-hd-ce14eb3528c72dee"
+kind = "file"
+file = "files/data/hd/missiles/rmd_tstorm.json"
+
+[[change]]
+id = "rmd-hd-6ecce280e0babb47"
+kind = "file"
+file = "files/data/hd/missiles/rmd_bonespearexplode.json"
+
+[[change]]
+id = "rmd-hd-ae8c051c8bac3386"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_horde.json"
+
+[[change]]
+id = "rmd-hd-007be59050e518e9"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_smith.json"
+
+[[change]]
+id = "rmd-hd-c1201ce7173156ae"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_tmauler1/textures/deathmauler_spikes_alb.texture"
+
+[[change]]
+id = "rmd-hd-5f6c018c81640282"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_mauler.json"
+
+[[change]]
+id = "rmd-hd-f0cc7fe8e13c85ee"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_hulk.json"
+
+[[change]]
+id = "rmd-hd-3b2e81369519d23b"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_mummy.json"
+
+[[change]]
+id = "rmd-hd-170e9006fe1680e1"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_viper.json"
+
+[[change]]
+id = "rmd-hd-d47532a3de5c82a8"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_defiler.json"
+
+[[change]]
+id = "rmd-hd-62cb466cc95fe6da"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_c_archer.json"
+
+[[change]]
+id = "rmd-hd-06d2f62329c5b8d2"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_witch.json"
+
+[[change]]
+id = "rmd-hd-4e44a5db561cd8b9"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_wraith.json"
+
+[[change]]
+id = "rmd-hd-0fb460e6af251009"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_vampire.json"
+
+[[change]]
+id = "rmd-hd-b91e2b36fcdee212"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_council.json"
+
+[[change]]
+id = "rmd-hd-0fd23eb4771a5cdc"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_knight.json"
+
+[[change]]
+id = "rmd-hd-11f8fa5470edb93f"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_wisp.json"
+
+[[change]]
+id = "rmd-hd-44aca4ef0dde63bf"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_demon.json"
+
+[[change]]
+id = "rmd-hd-27e7fc3835f39824"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_frog.json"
+
+[[change]]
+id = "rmd-hd-9ab52c71aa9f25f2"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_bat.json"
+
+[[change]]
+id = "rmd-hd-e477fcf0a128e571"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_trial_zealot.json"
+
+[[change]]
+id = "rmd-hd-d85582d4c71a9f8e"
+kind = "file"
+file = "files/data/remodded/textures/forsaken_izual/body_alb.texture"
+
+[[change]]
+id = "rmd-hd-8a19f2cbec3bfeaa"
+kind = "file"
+file = "files/data/remodded/textures/forsaken_izual/wings_sword_alb.texture"
+
+[[change]]
+id = "rmd-hd-3dcae13a6a0061f7"
+kind = "file"
+file = "files/data/remodded/textures/forsaken_izual/armor_alb.texture"
+
+[[change]]
+id = "rmd-hd-122205fec558b281"
+kind = "file"
+file = "files/data/remodded/textures/forsaken_izual/tail_alb.texture"
+
+[[change]]
+id = "rmd-hd-881c99123bda6213"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_forsaken_izual.json"
+
+[[change]]
+id = "rmd-hd-d6ddf384541a901b"
+kind = "file"
+file = "files/data/remodded/textures/gleam_apprentice/outfit_alb.texture"
+
+[[change]]
+id = "rmd-hd-8fb3ed9741e23f50"
+kind = "file"
+file = "files/data/remodded/textures/gleam_apprentice/head_alb.texture"
+
+[[change]]
+id = "rmd-hd-3d92f9104df29517"
+kind = "file"
+file = "files/data/remodded/textures/gleam_apprentice/body_alb.texture"
+
+[[change]]
+id = "rmd-hd-6d7540b798e2ab70"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/t_fx_fadedyello1_gradient.texture"
+
+[[change]]
+id = "rmd-hd-cb47992dc2686b05"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/t_fx_valkerie_grad_02.texture"
+
+[[change]]
+id = "rmd-hd-e9c2e488040c0eff"
+kind = "file"
+file = "files/data/hd/vfx/particles/gleam_aura.particles"
+
+[[change]]
+id = "rmd-hd-6662612b54144f90"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_gleam_apprentice.json"
+
+[[change]]
+id = "rmd-hd-1daa689e26af43c4"
+kind = "file"
+file = "files/data/hd/character/enemy/bear/textures/fur_alb.texture"
+
+[[change]]
+id = "rmd-hd-4d1a42a3b1371797"
+kind = "file"
+file = "files/data/hd/character/enemy/bear/textures/werebear_alb.texture"
+
+[[change]]
+id = "rmd-hd-8fd376648954dd5e"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_necromage.json"
+
+[[change]]
+id = "rmd-hd-0062f86f30c63954"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hy/textures/hydra_alb.texture"
+
+[[change]]
+id = "rmd-hd-457663a6c5871ad3"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hydra1.json"
+
+[[change]]
+id = "rmd-hd-026dae4b815840fb"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hydra2.json"
+
+[[change]]
+id = "rmd-hd-d033c3e3a4cb5b58"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hydra3.json"
+
+[[change]]
+id = "rmd-hd-0be0803b0779ba71"
+kind = "file"
+file = "files/data/hd/overlays/assassin/quickness.json"
+
+[[change]]
+id = "rmd-hd-4a03a3ddbd745b76"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_cold_1.json"
+
+[[change]]
+id = "rmd-hd-cb2e3e9434c98932"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_cold_2.json"
+
+[[change]]
+id = "rmd-hd-2354c30f68bf7a61"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_cold_3.json"
+
+[[change]]
+id = "rmd-hd-55c119a6225117b5"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_fire_1.json"
+
+[[change]]
+id = "rmd-hd-e28035b5b657a694"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_fire_2.json"
+
+[[change]]
+id = "rmd-hd-d886b984c94d0993"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_fire_3.json"
+
+[[change]]
+id = "rmd-hd-d48721360e9a5451"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_lightning_1.json"
+
+[[change]]
+id = "rmd-hd-67184718113c7cb0"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_lightning_2.json"
+
+[[change]]
+id = "rmd-hd-9ef3fc73c9eca951"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_lightning_3.json"
+
+[[change]]
+id = "rmd-hd-bc7c579ff2a7e9fe"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_other_1.json"
+
+[[change]]
+id = "rmd-hd-8629d05afa1384aa"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_other_2.json"
+
+[[change]]
+id = "rmd-hd-4924210874504b45"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_other_3.json"
+
+[[change]]
+id = "rmd-hd-21a89591a2d0b2d1"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_steal_1.json"
+
+[[change]]
+id = "rmd-hd-28c191d4c0d58b70"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_steal_2.json"
+
+[[change]]
+id = "rmd-hd-928cac1ec29e4976"
+kind = "file"
+file = "files/data/hd/overlays/common/progressive_steal_3.json"
+
+[[change]]
+id = "rmd-hd-4861ea84c01bd832"
+kind = "file"
+file = "files/data/hd/overlays/barbarian/whirlwind.json"
+
+[[change]]
+id = "rmd-hd-53dedf1530e049da"
+kind = "file"
+file = "files/data/hd/overlays/paladin/aura_holyfire_front.json"
+
+[[change]]
+id = "rmd-hd-0f50ab8d9e81ff86"
+kind = "file"
+file = "files/data/hd/overlays/paladin/holyfreeze.json"
+
+[[change]]
+id = "rmd-hd-bab751811bae07c5"
+kind = "file"
+file = "files/data/hd/vfx/textures/gradient/t_fx_shockwave_gradient_09.texture"
+
+[[change]]
+id = "rmd-hd-ca5f6f4ebbb8b239"
+kind = "file"
+file = "files/data/hd/vfx/particles/shout_green.particles"
+
+[[change]]
+id = "rmd-hd-385e544a2798b738"
+kind = "file"
+file = "files/data/hd/overlays/common/shoutstart.json"
+
+[[change]]
+id = "rmd-hd-7e0f4ed19d834201"
+kind = "file"
+file = "files/data/hd/overlays/sorceress/enchant.json"
+
+[[change]]
+id = "rmd-hd-14df028eb802e7e8"
+kind = "file"
+file = "files/data/hd/env/model/tests/test_cloth/flag01_lod0.model"
+
+[[change]]
+id = "rmd-hd-e3ce065b6114269c"
+kind = "file"
+file = "files/data/hd/env/model/tests/test_cloth/flag01_lod1.model"
+
+[[change]]
+id = "rmd-hd-3d5780e660435f7e"
+kind = "file"
+file = "files/data/hd/env/model/tests/test_cloth/flag01_lod2.model"
+
+[[change]]
+id = "rmd-hd-568989bc2e394dfa"
+kind = "file"
+file = "files/data/hd/env/model/tests/test_cloth/flag01_lod3.model"
+
+[[change]]
+id = "rmd-hd-700e9ebdb76b9de1"
+kind = "file"
+file = "files/data/hd/env/model/tests/test_cloth/flag01_lod4.model"
+
+[[change]]
+id = "rmd-hd-12dff9c99e9fd340"
+kind = "file"
+file = "files/data/hd/vfx/particles/forsaken_shield.particles"
+
+[[change]]
+id = "rmd-hd-81dbd21e498e6c6d"
+kind = "file"
+file = "files/data/hd/overlays/paladin/aura_prayer_front.json"
+
+[[change]]
+id = "rmd-hd-41ef69c85f0e1005"
+kind = "file"
+file = "files/data/hd/missiles/rmd_firemedium_selected.json"
+
+[[change]]
+id = "rmd-hd-300731d058986481"
+kind = "file"
+file = "files/data/hd/missiles/rmd_firesmall_selected.json"
+
+[[change]]
+id = "rmd-hd-76c331f36d06bf45"
+kind = "file"
+file = "files/data/hd/missiles/rmd_mushroom.json"
+
+[[change]]
+id = "rmd-hd-ca03cf30ed299c19"
+kind = "file"
+file = "files/data/hd/missiles/rmd_shrooms.json"
+
+[[change]]
+id = "rmd-hd-8cfbbc23bec57a8d"
+kind = "file"
+file = "files/data/hd/overlays/common/shout.json"
+
+[[change]]
+id = "rmd-hd-ff01d5bf954706a7"
+kind = "file"
+file = "files/data/hd/overlays/common/druid_fire_cast_2.json"
+
+[[change]]
+id = "rmd-hd-798e88fdd64fd250"
+kind = "file"
+file = "files/data/hd/missiles/rmd_b_a_yell_shock_wave_01.json"
+
+[[change]]
+id = "rmd-hd-be17a2845cd37df8"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra3/rmd_dep_hydra3_variant.json"
+
+[[change]]
+id = "rmd-hd-8d7770af05915bad"
+kind = "file"
+file = "files/data/hd/character/enemy/summoner/rmd_dep_summoner_state_machine.json"
+
+[[change]]
+id = "rmd-hd-ccd3991d08b57f84"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra1/rmd_dep_hydra1_variant.json"
+
+[[change]]
+id = "rmd-hd-f109c05f0575e802"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_demon_variant.json"
+
+[[change]]
+id = "rmd-hd-7f22b08ffa780467"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_frog_variant.json"
+
+[[change]]
+id = "rmd-hd-ccc36c7066a2df65"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_wraith_variant.json"
+
+[[change]]
+id = "rmd-hd-86b31b306c4bc6a0"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_vampire_variant.json"
+
+[[change]]
+id = "rmd-hd-90cf1f07e65bfa3b"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_wisp_variant.json"
+
+[[change]]
+id = "rmd-hd-4e237cbb039a4bbb"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_knight_variant.json"
+
+[[change]]
+id = "rmd-hd-4750e2c83182bbd8"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_mauler_variant.json"
+
+[[change]]
+id = "rmd-hd-ce708d87a4df0b63"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_defiler_variant.json"
+
+[[change]]
+id = "rmd-hd-10e74ae16bc1319d"
+kind = "file"
+file = "files/data/hd/missiles/rmd_dep_ground_fire_big.json"
+
+[[change]]
+id = "rmd-hd-41a5d8a7d2aefa87"
+kind = "file"
+file = "files/data/hd/character/enemy/wakeofdestruction/rmd_dep_wakeofdestruction_state_machine.json"
+
+[[change]]
+id = "rmd-hd-dff8d6a4bd1d853a"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra2/rmd_dep_hydra2_variant.json"
+
+[[change]]
+id = "rmd-hd-2d922ed1d4b281f7"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_council_variant.json"
+
+[[change]]
+id = "rmd-hd-f335df412e7fc652"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_witch_variant.json"
+
+[[change]]
+id = "rmd-hd-2194118b66bfe2fc"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_bat_variant.json"
+
+[[change]]
+id = "rmd-hd-09294166712719f9"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_viper_variant.json"
+
+[[change]]
+id = "rmd-hd-d9e16a139484c637"
+kind = "file"
+file = "files/data/hd/character/enemy/frogdemon1/rmd_dep_frogdemon1_state_machine.json"
+
+[[change]]
+id = "rmd-hd-66f4edd3ee07e74e"
+kind = "file"
+file = "files/data/hd/missiles/rmd_dep_ground_fire_medium.json"
+
+[[change]]
+id = "rmd-hd-dff69e3c2f689c9a"
+kind = "file"
+file = "files/data/hd/character/enemy/radament/rmd_dep_radament_state_machine.json"
+
+[[change]]
+id = "rmd-hd-59a416412e480a44"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_c_archer_variant.json"
+
+[[change]]
+id = "rmd-hd-1c19f7e6c45aedc2"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_mummy_variant.json"
+
+[[change]]
+id = "rmd-hd-4c696dd71ef84ffc"
+kind = "file"
+file = "files/data/hd/character/enemy/cr_archer1/rmd_dep_cr_archer1_state_machine.json"
+
+[[change]]
+id = "rmd-hd-be16cf0068eb0ed7"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra3/rmd_dep_hydra3_state_machine.json"
+
+[[change]]
+id = "rmd-hd-8b0d74ea6fc4045c"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_zealot_variant.json"
+
+[[change]]
+id = "rmd-hd-c393c1e3a85732fc"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_hulk_variant.json"
+
+[[change]]
+id = "rmd-hd-cc7539f74a35d672"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_dep_forsaken_izual_sword.json"
+
+[[change]]
+id = "rmd-hd-8e6beb50525886c3"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra2/rmd_dep_hydra2_state_machine.json"
+
+[[change]]
+id = "rmd-hd-a6c745eca55fab43"
+kind = "file"
+file = "files/data/hd/missiles/rmd_dep_laserlight.json"
+
+[[change]]
+id = "rmd-hd-007ed65bba0a15bb"
+kind = "file"
+file = "files/data/hd/character/enemy/thornhulk1/rmd_dep_thornhulk1_state_machine.json"
+
+[[change]]
+id = "rmd-hd-8ac3e18b76d33ae4"
+kind = "file"
+file = "files/data/hd/character/enemy/reanimatedhorde1/rmd_dep_reanimatedhorde1_state_machine.json"
+
+[[change]]
+id = "rmd-hd-9aab27079dbc2151"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_horde_variant.json"
+
+[[change]]
+id = "rmd-hd-2dc77aef45a18cd8"
+kind = "file"
+file = "files/data/hd/character/enemy/hydra1/rmd_dep_hydra1_state_machine.json"
+
+[[change]]
+id = "rmd-hd-5723730574f83865"
+kind = "file"
+file = "files/data/hd/character/enemy/variants/rmd_dep_trial_smith_variant.json"
+
+[[change]]
+id = "rmd-hd-a1d379dd4568de95"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_wakeofdestruction.json"
+
+[[change]]
+id = "rmd-hd-5ee110e45b23163d"
+kind = "file"
+file = "files/data/hd/missiles/missiles.json"
+contains = ["\"bladefragment_3\":\"rmd_rmd_bladefury\"", "\"bladefragment_2\":\"rmd_rmd_bladefury\"", "\"bladefragment_1\":\"rmd_rmd_bladefury\"", "\"blessedhammer\":\"rmd_blessedhammer\"", "\"bonespirit\":\"bone_spirit\"", "\"blizzard_1\":\"icestormfallvar_01\"", "\"blizzard_2\":\"rmd_blizz_b\"", "\"blizzard_3\":\"rmd_blizz_c\"", "\"frozenorb\":\"rmd_arctic_orb\"", "\"frostnova\":\"rmd_ice_clone_nova\"", "\"firewall\":\"rmd_ground_fire_big\"", "\"blaze_2dotfiremedium\":\"rmd_overfire\"", "\"meteor\":\"meteor\"", "\"meteortail\":\"meteor_tail\"", "\"meteorfire\":\"rmd_starfall_4\"", "\"nova\":\"electric_nova\"", "\"hurricaneswoosh\":\"rmd_expansion_hurricane_swoosh\"", "\"erruption_crack_1\":\"rmd_expansion_eruption_crack\"", "\"volcano\":\"rmd_landslide\"", "\"volcano_overlay_fire\":\"rmd_landpath\"", "\"firestorm\":\"rmd_overfire\"", "\"arcticblastdebuff\":\"rmd_arctic_orb\"", "\"arcticblastdebuff_2\":\"rmd_arctic_rock\"", "\"arcticblasttrail\":\"rmd_arctic_ground\"", "\"shockwave\":\"rmd_tempestwind_shockwave\"", "\"thunderstorm_1\":\"rmd_tstorm\"", "\"thunderstorm_2\":\"rmd_tstorm\"", "\"thunderstorm_3\":\"rmd_tstorm\"", "\"thunderstorm_4\":\"rmd_tstorm\"", "\"bonespearexplode\":\"rmd_bonespearexplode\"", "\"firemedium\":\"rmd_firemedium_selected\"", "\"firesmall\":\"rmd_firesmall_selected\"", "\"plague_vines\":\"rmd_mushroom\"", "\"plague_vines_trail\":\"rmd_shrooms\"", "\"plague_vines_wither\":\"rmd_spreadspore\"", "\"battlecry\":\"rmd_b_a_yell_shock_wave_01\""]
+
+[[change]]
+id = "rmd-hd-e86a9b47a370c63a"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ["\"leoricGuards\": \"rmd_trial_horde\"", "\"butcherMap\": \"rmd_trial_smith\"", "\"DemonRoadBoss\": \"rmd_trial_mauler\"", "\"TortureHallsBoss\": \"rmd_trial_hulk\"", "\"RadamentBoss\": \"rmd_trial_mummy\"", "\"TombEventBoss\": \"rmd_trial_mummy\"", "\"TombBoss\": \"rmd_trial_viper\"", "\"DescentBoss\": \"rmd_trial_defiler\"", "\"archerBoss\": \"rmd_trial_c_archer\"", "\"ArcaneBoss\": \"rmd_trial_witch\"", "\"DarkTempleBoss\": \"rmd_trial_wraith\"", "\"ThroneBoss\": \"rmd_trial_vampire\"", "\"ImperialPalaceBoss\": \"rmd_trial_council\"", "\"ImperialPalaceBossMinion\": \"rmd_trial_council\"", "\"SewerBoss\": \"rmd_trial_council\"", "\"doomknight3LibraryBoss\": \"rmd_trial_knight\"", "\"willowispboss\": \"rmd_trial_wisp\"", "\"DjinnLightBoss\": \"rmd_trial_wisp\"", "\"megademonboss\": \"rmd_trial_demon\"", "\"voidFrogUniqueMap\": \"rmd_trial_frog\"", "\"voidlingUniqueMap\": \"rmd_trial_bat\"", "\"zealot2SkovosBoss\": \"rmd_trial_zealot\"", "\"uberizual\": \"rmd_forsaken_izual\"", "\"act4hireLight\": \"rmd_gleam_apprentice\"", "\"druidbear\": \"druidbear\"", "\"necromage\": \"rmd_necromage\"", "\"hydra1\": \"rmd_hydra1\"", "\"hydra2\": \"rmd_hydra2\"", "\"hydra3\": \"rmd_hydra3\"", "\"oaksage\": \"spiritofbarbs\"", "\"heartofwolverine\": \"spiritofbarbs\"", "\"spiritofbarbs\": \"spiritofbarbs\"", "\"wakeofdestruction\": \"rmd_wakeofdestruction\""]
+
+[[change]]
+id = "rmd-hd-9384cb39246d25ca"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+
+[[change]]
+id = "rmd-hd-4d5194e451edd4da"
+kind = "file"
+file = "files/data/hd/character/enemy/izual/rmd_forsaken_izual_pillar_02_lod3.model"
+
+[[change]]
+id = "rmd-hd-78202e9278378e7e"
+kind = "file"
+file = "files/data/hd/character/enemy/summoner/rmd_gleam_apprentice_cloth04_lod3.model"
+
+[[change]]
+id = "rmd-cloak-client"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Cloak of Shadows" }
+cells = { "cltstfunc" = "" }
+
+[[change]]
+id = "rmd-bone-spear-hit"
+kind = "row"
+file = "files/data/global/excel/missiles.txt"
+key = { Missile = "bonespear" }
+cells = { CltHitSubMissile1 = "bonespearexplode" }
+why = "Use Bone Spear's dedicated client impact for the additional ReMoDDeD spikes."
+
+[[change]]
+id = "rmd-tempest-wind-composition"
+kind = "file"
+file = "files/data/hd/missiles/rmd_tempestwind_shockwave.json"
+contains = ["tempest_shockwave_0"]
+
+[[change]]
+id = "rmd-grizzly-bear-body-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/druidbear/textures/bear_body_alb.texture"
+why = "Use the ReMoDDeD Grizzly summon texture on the original quadruped."
+
+[[change]]
+id = "rmd-grizzly-bear-fur-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/druidbear/textures/bear_fur_alb.texture"
+why = "Use the ReMoDDeD Grizzly summon texture on the original quadruped."
+
+[[change]]
+id = "rmd-hd-hydra1-torso"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hy/rmd_hydra1_torso_lod0.model"
+
+[[change]]
+id = "rmd-hd-hydra23-torso"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_hy/rmd_hydra23_torso_lod0.model"
+
+[[change]]
+id = "rmd-hd-model-index"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Index the private Hydra and Demon Road boss models with their stock records; a Hydra cast asserted without them."
+verify = "Cast Hydra: no AnimateMaterialProperty assertion (animation_event_handler.cpp:608) and the Remodded colors show."
+
+[[change]]
+id = "rmd-hd-tmauler1-torso"
+kind = "file"
+file = "files/data/hd/character/enemy/rmd_tmauler1/rmd_tmauler1_torso_lod0.model"
+
+[[change]]
+id = "rmd-hd-holyshield-rim-mask"
+kind = "file"
+file = "files/data/hd/vfx/textures/mask/t_fx_holyshield_glov.texture"

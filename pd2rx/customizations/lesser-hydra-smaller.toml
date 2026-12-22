@@ -1,0 +1,22 @@
+[[change]]
+id = "lesser-hydra-smaller-model-1"
+kind = "file"
+file = "files/data/hd/character/enemy/ruff_lesserhydra1.json"
+
+[[change]]
+id = "lesser-hydra-smaller-model-2"
+kind = "file"
+file = "files/data/hd/character/enemy/ruff_lesserhydra2.json"
+
+[[change]]
+id = "lesser-hydra-smaller-model-3"
+kind = "file"
+file = "files/data/hd/character/enemy/ruff_lesserhydra3.json"
+
+[[change]]
+id = "lesser-hydra-smaller-mapping"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ['"lesserhydra1": "ruff_lesserhydra1"', '"lesserhydra2": "ruff_lesserhydra2"', '"lesserhydra3": "ruff_lesserhydra3"']
+why = "PD2R draws Lesser Hydra with the stock Hydra model, so the two Sorceress skills look identical. Copies of the stock hydra1-3 models at root scale 0.55 instead of 0.8 make Lesser Hydra visibly smaller (Vincent, 2026-12-21)."
+verify = "Cast Hydra and Lesser Hydra side by side on a live slot; the Lesser Hydra heads are clearly smaller and the game log has no missing-file error."

@@ -1,9 +1,12 @@
 """Tests for pd2rx/tools/check_customizations.py on a throwaway git repo. Run: python -m unittest discover pd2rx/tests"""
 
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import git_fixture
 
@@ -281,6 +284,38 @@ class CheckCustomizations(unittest.TestCase):
         self.commit_tag()
         self.write("pd2rx/notes.md", b"untracked\n")
         self.assertEqual(self.run_check().code, 0)
+
+    # --- progress of a run by hand (BRODIABLO/Diablo#1349)
+
+    def test_progress_goes_to_stderr_and_leaves_stdout_alone(self):
+        self.write("mod.json", b'{"name": "pd2rX"}')
+        register = self.repo / "pd2rx" / "register.toml"
+        register.parent.mkdir(exist_ok=True)
+        register.write_text('upstream = "v1"\n', encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cc.main(["--repo", str(self.repo), "--register", str(register)])
+        self.assertEqual(code, 1)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 1, lines)  # upstream_sync puts stdout in an issue body
+        self.assertTrue(lines[0].startswith('FAIL mod.json: added with no kind = "file" entry'), lines[0])
+        self.assertIn('needs a [[change]] entry', err.getvalue())  # the register rule, before the slow part
+        self.assertIn("changed files 1/1", err.getvalue())
+
+    def test_run_is_quiet_unless_asked(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.run_check()
+        self.assertEqual(err.getvalue(), "")
+
+    def test_only_tables_and_strings_read_pd2rs_copy(self):
+        for i in range(5):
+            self.write(f"art/{i}.bin", b"x")
+        asked = []
+        real = cc.git_show
+        with mock.patch.object(cc, "git_show", lambda repo, ref, path: asked.append(path) or real(repo, ref, path)):
+            self.run_check()
+        self.assertEqual([p for p in asked if p.startswith("art/")], [])  # one Git process each made a run take minutes
 
     # --- one register file per change (pd2rx/customizations/)
 

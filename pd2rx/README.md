@@ -88,6 +88,9 @@ python -m unittest discover -s pd2rx/tests
 Each run diffs the tree against the `upstream` tag (or the `--sync` tag) and names every changed row, string or file
 outside `pd2rx/` that no entry covers.
 
+A full run reads every entry and changed file and can take minutes, so run it where a slow command may finish. It prints
+its progress with the elapsed seconds to stderr, starting with the register rule; stdout holds only the results.
+
 Exit 0 = clean, 1 = FAIL (a customization was lost or unregistered, or a row or string id was added), 2 = NEED (PD2R changed a
 row or file pd2rX customizes: review before merging).
 
