@@ -1,0 +1,95 @@
+# --- BRODIABLO/Diablo#1422: Sacrifice's corpse explosion and the sentries' pierce through PluginSDK 0.6.0's combat listeners.
+# PD2R patches D2R's damage code for both; D2RLoader 1.4.2 replaces the deal, so the corpse explosion's patch was refused.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "damage-listeners-sacrifice"
+kind = "file"
+file = "plugin/core-rules/skill/sacrifice.cpp"
+contains = ["g_combat->registerHitResultListener(context, &result, &handle)", "g_combat->registerHitListener(context, &hit, &handle)", "std::atomic<bool> g_trace {false};", "PD2R_RULE(InstallSacrifice, -50)"]
+excludes = ["RedirectCall(", "PatchBytes("]
+why = "The loader's hit result says which hit killed, after the deal, and the hit event has its damage and the life it met. The explosion's formula, delay, chain and missile rule are PD2R's. `sacrifice-trace on` (off at start) logs them for a game check."
+verify = "Core-rules logs 'sacrifice: corpse explosion on (hit result listener)' at load. With `sacrifice-trace on`, a Sacrifice kill logs 'explodes' and then a 'blast of corpse' line, and a kill by another skill logs 'no:' and no blast."
+
+[[change]]
+id = "damage-listeners-sacrifice-rule"
+kind = "file"
+file = "plugin/common/sacrifice_blast.h"
+contains = ["constexpr auto Judge(const Kill& kill) noexcept -> Verdict {", "constexpr auto BlastDamage("]
+why = "PD2's explosion damage, overkill, delay and the kills that count, without engine types (BRODIABLO/Diablo#1422)."
+verify = "plugin/tests/sacrifice_blast_check.cpp."
+
+[[change]]
+id = "damage-listeners-sacrifice-check"
+kind = "file"
+file = "plugin/tests/sacrifice_blast_check.cpp"
+contains = ["a Blessed Hammer kill during a Sacrifice does not explode"]
+why = "Host check of the explosion's numbers and of the kills that explode (BRODIABLO/Diablo#1422)."
+verify = "plugin/build.ps1 -Tests runs sacrifice_blast_check."
+
+[[change]]
+id = "damage-listeners-multiple-shot-missile"
+kind = "file"
+file = "plugin/core-rules/skill/sacrifice_missile.cpp"
+contains = ["auto SacrificeKillMissile() noexcept -> Unit* {", "PD2R_RULE(InstallSacrificeMissile, 210)"]
+excludes = ["AreaApplyPattern", "CurrentDamageMissile"]
+why = "Sacrifice and the sentries no longer need the tracked missile, so the AreaApply hook is gone. The missile damage hook stays for Multiple Shot's hit effects (item/crushing_blow.cpp), its only user now."
+verify = "Core-rules logs 'multiple shot: missile of the hit on' at load."
+
+[[change]]
+id = "damage-listeners-shared-names"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+contains = ["// --- Multiple Shot's missile (sacrifice_missile.cpp) ---"]
+excludes = ["CurrentDamageMissile"]
+why = "The tracked missile has one user left, Multiple Shot (BRODIABLO/Diablo#1422)."
+verify = "The core-rules plugin builds."
+
+[[change]]
+id = "damage-listeners-sentry"
+kind = "file"
+file = "plugin/core-rules/skill/sentry_pierce.cpp"
+contains = ["g_combat->registerMitigationListener(context, &listener, &handle)", "g_combat->getEffectiveResistance(context, source.shooter,", "PD2R_RULE(InstallSentryPierce, 680)"]
+excludes = ["PatchBytes(", "AllocateRelay"]
+why = "The loader's resistance step lets a plugin set the resistance of one damage type of one hit, so the trap's hit gets the resistance without the pierce and D2R's damage code is not patched. `sentry-trace on` (off at start) logs it for a game check."
+verify = "Core-rules logs 'sentry-pierce: PD2 sentry resistance rules on (mitigation listener)' at load. With `sentry-trace on`, a trap's hit logs 'attacker pierce N -> 0', and the Assassin's own spell logs 'N -> N'."
+
+[[change]]
+id = "damage-listeners-sentry-rule"
+kind = "file"
+file = "plugin/common/sentry_pierce.h"
+contains = ["constexpr auto WithoutPierce(const Hit& hit) noexcept -> int32_t {"]
+why = "The resistance of a hit without the attacker's pierce, without engine types (BRODIABLO/Diablo#1422)."
+verify = "plugin/tests/sentry_pierce_check.cpp."
+
+[[change]]
+id = "damage-listeners-sentry-check"
+kind = "file"
+file = "plugin/tests/sentry_pierce_check.cpp"
+contains = ["each resistance, pierce and maximum gives the resistance of an attacker without the stat"]
+why = "Host check that the listener gives exactly the resistance without the pierce stat, to traps only (BRODIABLO/Diablo#1422)."
+verify = "plugin/build.ps1 -Tests runs sentry_pierce_check."
+
+[[change]]
+id = "damage-listeners-sacrifice-hook-row"
+kind = "file"
+file = "docs/features/core-rules/start-functions.md"
+contains = ["CombatService `registerHitResultListener` (SDK 0.6.0) hears each kill after D2R's deal"]
+why = "The hook list names the listeners the corpse explosion uses instead of its patches (BRODIABLO/Diablo#1422)."
+verify = "The 'Sacrifice corpse explosion' row names registerHitResultListener."
+
+[[change]]
+id = "damage-listeners-sentry-hook-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["| Assassin sentries do not gain the caster's elemental pierce |"]
+why = "The hook list had no row for the sentry rule (BRODIABLO/Diablo#1422)."
+verify = "The row names registerMitigationListener."
+
+[[change]]
+id = "damage-listeners-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ["docs/features/core-rules/start-functions.md: f513aa6dddea"]
+why = "The baseline names a long table row by its hash; the Sacrifice row's text changed (BRODIABLO/Diablo#1422)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"

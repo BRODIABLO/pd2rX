@@ -13,8 +13,11 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
+#include "sacrifice_blast.h"
 
-#include <D2RLPlugin/mutations.h>
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/console.h>
+#include <D2RLPlugin/units.h>
 
 #include <algorithm>
 #include <atomic>
@@ -27,6 +30,7 @@
 #include <map>
 #include <mutex>
 #include <span>
+#include <string_view>
 
 using namespace pd2r::skills;
 
@@ -39,25 +43,10 @@ namespace {
 // total (block +0x4c) minus stat previous_hitpoints, the life PD2's hit apply copy (0x103059a0) stores just before the
 // life loss, at least 0. The event's callback (0x10303aa0, PD2.gpr 0x10303a90) hits every unit within calc3 of the
 // corpse for physical damage = Param5 % of the monster's average monlvl life + Param6 % of the overkill.
-// D2R: the deal 0x44a9b0 calls the kill 0x44db20 (game, victim, attacker, 1) only for result flag 2, as its last step.
-// That call is redirected and its 1 becomes the damage block (rbx there), so the explosion is queued after the kill, as
-// PD2's is after the deal. The life before the loss is read after the hit apply's (0x44ce80) life add call (absorbed
-// life), the step just before the loss. No PluginSDK service gives a kill with its damage block, and the deal's entry
-// stays free for other plugins (d2r-tools' dps-counter hooks it).
-constexpr const char* SacrificeKillCall =
-    "0f b7 43 04 a8 02 74 ?? 41 b9 01 00 00 00 4d 8b c6 48 8b d7 48 8b cd e8 ?? ?? ?? ?? e9";
-
-constexpr uint32_t SacrificeKillArgAt = 8, SacrificeKillCallAt = 23;
-// mov r9d,1 -> mov r9,rbx (the deal keeps its block in rbx from its entry) / nop3
-
-// mov r9d,1 -> mov r9,rbx (the deal keeps its block in rbx from its entry) / nop3
-constexpr uint8_t KillArgOne[] = {0x41, 0xb9, 0x01, 0x00, 0x00, 0x00};
-
-constexpr uint8_t KillArgBlock[] = {0x4c, 0x8b, 0xcb, 0x0f, 0x1f, 0x00};
-
-constexpr const char* SacrificeLifeCall = "8b 97 30 01 00 00 48 8b ce e8 ?? ?? ?? ?? 8b 9f 34 01 00 00 85 db 7e";
-
-constexpr uint32_t SacrificeLifeCallAt = 9;
+// D2RLoader 1.4.2 replaces the deal, so its kill call has no bytes to patch; the rule listens instead (CombatService,
+// BRODIABLO/Diablo#1422). The hit result comes after the life loss, the kill and the hit reaction, as PD2's step comes
+// after the deal. It gives only the life the hit removed, so the hit listener, which runs just before the loss, keeps the
+// whole damage and the life it meets (absorbed life added), and hitId joins the two. Neither listener changes the hit.
 // (game, unit, type, frame, callback, a6, a7, a8): AddUnitEvent (0x48b720) is this with callback 0. The event loop
 // (0x48c545) calls callback(game, unit, type, a6, a7) at the frame in place of the type's handler. D2R's own user is
 // the object event of 0x590b00 (type 14, callback 0x595000); no RemoveUnitEvent call names 14. PD2 uses 1.13c's type 7,
@@ -89,61 +78,23 @@ constexpr uint64_t GameMonsterInfo = 0x48ff40;
 // animation data: 1.13c's +0x48, +0x4c, +0x50
 constexpr int UnitAnimFrames = 0x64, UnitAnimSpeed = 0x68, UnitAnimData = 0x70;
 
-constexpr int32_t SkillSacrifice = 96, StatLevel = 12, UnitMissile = 3;
+constexpr int32_t SkillSacrifice = pd2::sacrifice::SkillId, StatLevel = 12, UnitMissile = 3;
+
+constexpr uint32_t SkillAura = 1u << 5;  // skills record SkFlags24, the `aura` column (field table 0x3052ef)
 
 constexpr uint32_t OverkillMask = 0x0fffffff;  // PD2 packs the owner's unit type in the event value's top 4 bits
 
 
-using UnitKillFn = void (*)(Game*, Unit*, Unit*, uint64_t) noexcept;
-
-using AddLifeFn = void (*)(Unit*, int32_t) noexcept;
-
-UnitKillFn g_unitKill = nullptr;
-
-AddLifeFn g_addLife = nullptr;
-
-bool g_killGetsBlock = false;   // set once the kill's argument patch is in: before that its 4th argument is the 1
-
 int32_t g_sacrificeState = -1;  // states.txt sacrifice_explosion (ours 269, PD2 223)
 
-thread_local Unit* t_lifeUnit = nullptr;
+const D2RL::CombatService* g_combat = nullptr;
 
-thread_local int32_t t_lifeBefore = 0;
+const D2RL::UnitService* g_units = nullptr;
 
-// PD2's 0x1037c530: value x percent / 100 in doubles, truncated, at most INT32_MAX
+std::atomic<bool> g_trace {false};  // `sacrifice-trace on`, a test aid, off at start
 
-// PD2's 0x1037c530: value x percent / 100 in doubles, truncated, at most INT32_MAX
-constexpr auto Pd2Percent(int32_t value, int32_t percent) noexcept -> int32_t {
-	const double v = static_cast<double>(value) * static_cast<double>(percent) / 100.0;
-	return v > 2147483647.0 ? INT32_MAX : static_cast<int32_t>(v);
-}
-
-static_assert(Pd2Percent(256 * 1000, 5) == 256 * 50 && Pd2Percent(1000, 125) == 1250 && Pd2Percent(-1000, 5) == -50);
-
-// PD2's delay: the death animation's ticks - 6, from 3 to 30; 3 without animation data
-
-// PD2's delay: the death animation's ticks - 6, from 3 to 30; 3 without animation data
-constexpr auto SacrificeDelay(bool anim, uint32_t frames, uint32_t speed) noexcept -> int32_t {
-	if (!anim || speed == 0) {
-		return 3;
-	}
-	const uint32_t ticks = frames / speed - 6;  // unsigned as PD2's: under 6 ticks wraps, so it takes 30
-	return ticks < 3 ? 3 : static_cast<int32_t>(std::min(ticks, 30u));
-}
-
-static_assert(SacrificeDelay(true, 20 << 8, 256) == 14 && SacrificeDelay(true, 7 << 8, 256) == 3 &&
-              SacrificeDelay(true, 5 << 8, 256) == 30 &&
-              SacrificeDelay(true, 99 << 8, 256) == 30 && SacrificeDelay(false, 0, 0) == 3);
-
-
-auto SacrificeLife(Unit* victim, int32_t absorbed) noexcept -> void {
-	g_addLife(victim, absorbed);
-	t_lifeUnit = victim;  // the life the loss starts from: PD2's previous_hitpoints
-	t_lifeBefore = victim != nullptr ? d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
-	                                       victim, StatHitpoints, 0)
-	                                 : 0;
-}
-
+// The hits about to take life: the whole damage and the life it meets (PD2's previous_hitpoints), in 1/256
+thread_local pd2::sacrifice::OpenHits t_hits;
 
 struct SacrificeHit {
 	d2r::LeapKnockback* block;
@@ -197,8 +148,8 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 	d2r::Engine<int64_t (*)(uint32_t, int32_t, int32_t, int32_t, int32_t, uint32_t, int32_t*, int32_t) noexcept>(
 		MonLevelStats)(dataFlag, At<int32_t>(corpse, UnitClassId), expansion, info[0], monLevel, 1, life, 0);
 	const int32_t overkill = static_cast<int32_t>(packed & OverkillMask);
-	const int32_t base = Pd2Percent((life[0] + life[1]) << 7, At<int32_t>(skill, SkParam5));  // average life, 1/256
-	const int32_t extra = Pd2Percent(overkill, At<int32_t>(skill, SkParam6));
+	const int32_t param5 = At<int32_t>(skill, SkParam5), param6 = At<int32_t>(skill, SkParam6);
+	const auto [base, extra] = pd2::sacrifice::BlastDamage(life[0], life[1], param5, overkill, param6);
 	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(corpse, g_sacrificeState, 0);
 	// srvmissilea (sacrificecorpseexplosion): the guts, from the corpse at skill level 1, as PD2's
 	d2r::MissileParams params;
@@ -219,83 +170,179 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 	d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(corpse), x, y};
 	d2r::Engine<AreaFn>(AreaUnits)(game, owner, &center, radius, AreaUnitMask, SacrificeBlastOne, &hit, 0);
 	d2r::ReleaseDamage(block);
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("sacrifice: blast of corpse %d (class %d, level %d): damage %d = %d (%d%% of life %d-%d) + %d (%d%% of overkill %d) "
+		           "in 1/256, radius %d, skill level %d, %lld unit(s) hit",
+		           At<int32_t>(corpse, UnitIdField), At<int32_t>(corpse, UnitClassId), monLevel, base + extra, base, param5, life[0],
+		           life[1], extra, param6, overkill, radius, level, static_cast<long long>(hit.victims));
+	}
 	return 0;
 }
 
-// The deal's kill call (result flag 2): D2R's kill, then PD2's step after the deal
+// The killer as D2R's deal has it (a missile's shooter), read inside withNativeUnit: the native pointers end with it.
+//
+// The chain (#2043): an explosion's kill arrives here with the killer as attacker (AreaApply -> DealDamage), so a killer
+// still on Sacrifice queues the next one. A missile kill explodes as in PD2's 0x103025c0 only when the missile's skill is
+// Sacrifice and the walked owner (a pet up to its player, 0x10374a60) has the skill: the guts missile of a pet's corpse,
+// never a Blessed Hammer.
+struct Killer {
+	pd2::sacrifice::Kill kill;
+	bool found;
+	int32_t type, id;            // the attacker
+	int32_t ownerType, ownerId;  // the walked owner, whom PD2 queues as the killer
+};
 
-// The deal's kill call (result flag 2): D2R's kill, then PD2's step after the deal
-auto SacrificeKill(Game* game, Unit* victim, Unit* attacker, uint64_t block) noexcept -> void {
+void ReadKiller(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* nativeUnit, void* out) noexcept {
 	using namespace d2r::rva;
-	g_unitKill(game, victim, attacker, 1);
-	const bool life = t_lifeUnit == victim;  // PD2's stat is 0 on a unit no hit apply has reached
-	const int32_t before = life ? t_lifeBefore : 0;
-	t_lifeUnit = nullptr;
-	// The chain (#2043): an explosion's kill arrives here with the killer as attacker (AreaApply -> DealDamage), so a
-	// killer still on Sacrifice queues the next one. A missile kill (D2R passes its owner; skill/sacrifice_missile.cpp
-	// keeps the missile) explodes as in PD2's 0x103025c0 only when the missile's skill is Sacrifice and the walked owner
-	// (a pet up to its player, 0x10374a60) has the skill: the guts missile of a pet's corpse, never a Blessed Hammer.
-	if (!g_killGetsBlock || game == nullptr || victim == nullptr || attacker == nullptr || g_sacrificeState < 0 ||
-	    At<int32_t>(attacker, UnitType) == UnitMissile) {
+	auto* game = reinterpret_cast<Game*>(nativeGame);
+	auto* attacker = reinterpret_cast<Unit*>(nativeUnit);
+	auto& killer = *static_cast<Killer*>(out);
+	if (game == nullptr) {
 		return;
+	}
+	if (At<int32_t>(attacker, UnitType) == UnitMissile) {
+		attacker = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(MissileOwner)(game, attacker);
+		if (attacker == nullptr || At<int32_t>(attacker, UnitType) == UnitMissile) {
+			return;
+		}
 	}
 	Unit* owner = At<int32_t>(attacker, UnitType) == UnitMonster && g_petOwner != nullptr ? g_petOwner(attacker) : nullptr;
 	owner = owner != nullptr ? owner : attacker;
-	if (Unit* missile = SacrificeKillMissile(); missile != nullptr) {
-		const int32_t skillId = d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileSkill)(missile);
-		if (skillId != SkillSacrifice ||
-		    d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(GetUnitSkill)(owner, SkillSacrifice, 0) == nullptr) {
-			return;
-		}
+	auto& kill = killer.kill;
+	if (kill.missile) {
+		kill.ownerHasSacrifice =
+			d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(GetUnitSkill)(owner, SkillSacrifice, 0) != nullptr;
 	} else {
 		void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(attacker);
-		if (current == nullptr || UnitSkillIdOf(current) != SkillSacrifice) {
-			return;
-		}
+		kill.currentSkill = current != nullptr ? UnitSkillIdOf(current) : 0;
+		const uint8_t* record = kill.hitSkill > 0 ? d2r::api.getSkillRecord(d2r::DataFlag(game), kill.hitSkill) : nullptr;
+		kill.hitSkillIsAura = record != nullptr && (At<uint32_t>(record, SkFlags24) & SkillAura) != 0;
 	}
-	const auto* damage = reinterpret_cast<const uint8_t*>(block);
-	const int32_t overkill = std::max(At<int32_t>(damage, DmgTotal) - before, 0);
-	const int32_t delay = SacrificeDelay(At<void*>(victim, UnitAnimData) != nullptr, At<uint32_t>(victim, UnitAnimFrames),
-	                                     At<uint16_t>(victim, UnitAnimSpeed));
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(victim, g_sacrificeState, 1);
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateGfxFlag)(victim, g_sacrificeState, 1);
-	// PD2 queues the walked owner as the killer
-	const uint32_t value = (static_cast<uint32_t>(overkill) & OverkillMask) |
-	                       static_cast<uint32_t>(At<int32_t>(owner, UnitType)) << 28;
-	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, void*, int32_t, int32_t, int32_t) noexcept>(AddUnitEventCallback)(
-		game, victim, UnitEventCallback, At<int32_t>(game, GameFrame) + delay, reinterpret_cast<void*>(&SacrificeBlast),
-		At<int32_t>(owner, UnitIdField), static_cast<int32_t>(value), 0);
+	killer.type = At<int32_t>(attacker, UnitType);
+	killer.id = At<int32_t>(attacker, UnitIdField);
+	killer.ownerType = At<int32_t>(owner, UnitType);
+	killer.ownerId = At<int32_t>(owner, UnitIdField);
+	killer.found = true;
 }
 
+struct Death {
+	const Killer* killer;
+	int32_t total, before;
+	bool known;  // the hit listener saw this hit
+};
+
+// The victim, inside withNativeUnit: queue its explosion
+void QueueBlast(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* nativeUnit, void* in) noexcept {
+	using namespace d2r::rva;
+	auto* game = reinterpret_cast<Game*>(nativeGame);
+	auto* victim = reinterpret_cast<Unit*>(nativeUnit);
+	const auto& death = *static_cast<const Death*>(in);
+	const auto& [kill, found, type, id, ownerType, ownerId] = *death.killer;
+	if (game == nullptr) {
+		return;
+	}
+	const auto verdict = pd2::sacrifice::Judge(kill);
+	const int32_t overkill = pd2::sacrifice::Overkill(death.total, death.before);
+	const int32_t delay = pd2::sacrifice::Delay(At<void*>(victim, UnitAnimData) != nullptr, At<uint32_t>(victim, UnitAnimFrames),
+	                                            At<uint16_t>(victim, UnitAnimSpeed));
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("sacrifice: kill of %d (class %d) by unit type %d id %d: %s; hit skill %d%s%s, current skill %d; damage %d, life "
+		           "before %d, overkill %d in 1/256%s, delay %d",
+		           At<int32_t>(victim, UnitIdField), At<int32_t>(victim, UnitClassId), type, id, pd2::sacrifice::Name(verdict),
+		           kill.hitSkill, kill.missile ? " (missile)" : "", kill.hitSkillIsAura ? " (aura)" : "", kill.currentSkill,
+		           death.total, death.before, overkill, death.known ? "" : " (hit not seen)", delay);
+	}
+	if (verdict != pd2::sacrifice::Verdict::Explodes) {
+		return;
+	}
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(victim, g_sacrificeState, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateGfxFlag)(victim, g_sacrificeState, 1);
+	const uint32_t value = (static_cast<uint32_t>(overkill) & OverkillMask) | static_cast<uint32_t>(ownerType) << 28;
+	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, void*, int32_t, int32_t, int32_t) noexcept>(AddUnitEventCallback)(
+		game, victim, UnitEventCallback, At<int32_t>(game, GameFrame) + delay, reinterpret_cast<void*>(&SacrificeBlast), ownerId,
+		static_cast<int32_t>(value), 0);
+}
+
+// Last in the chain, so it reads the total the game will use
+void KeepHit(const D2RL::PluginContext*, D2RL::Combat::HitEvent* event, void*) noexcept {
+	if (event != nullptr && event->structSize >= D2RL::Combat::HitEventSize) {
+		t_hits.Keep({event->hit.hitId, event->total, event->lifeBefore});
+	}
+}
+
+void HitResult(const D2RL::PluginContext* context, const D2RL::Combat::HitResultEvent* event, void*) noexcept {
+	if (event == nullptr || event->structSize < D2RL::Combat::HitResultEventSize ||
+	    (event->result & D2RL::Combat::HitResultDied) == 0) {
+		return;
+	}
+	Killer killer {};
+	killer.kill.missile = (event->hit.flags & D2RL::Combat::HitMissile) != 0;
+	killer.kill.melee = (event->hit.flags & D2RL::Combat::HitMelee) != 0;
+	killer.kill.hitSkill = static_cast<int32_t>(event->hit.skillId);
+	if (g_units->withNativeUnit(context, event->hit.attacker, ReadKiller, &killer) != D2RL::Units::Result::Success || !killer.found) {
+		return;
+	}
+	const pd2::sacrifice::Hit* hit = t_hits.Find(event->hit.hitId);  // without it the result's own numbers give no overkill
+	Death death {&killer, hit != nullptr ? hit->total : event->total, hit != nullptr ? hit->lifeBefore : event->lifeBefore,
+	             hit != nullptr};
+	(void)g_units->withNativeUnit(context, event->hit.target, QueueBlast, &death);
+}
+
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("sacrifice-trace: usage `sacrifice-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "sacrifice-trace: on" : "sacrifice-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when both listeners are in, else why not
+auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+	namespace combat = D2RL::Combat;
+	if (context->QueryService(&g_combat) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceRegisterHitResultListenerFieldEnd)) {
+		return "no hit result service";
+	}
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+		return "no native unit service";
+	}
+	const combat::HitListener hit {.structSize = combat::HitListenerSize, .priority = INT32_MIN, .callback = KeepHit};
+	const combat::HitResultListener result {.structSize = combat::HitResultListenerSize, .callback = HitResult};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	if (g_combat->registerHitListener(context, &hit, &handle) != combat::Result::Success) {
+		return "hit listener refused";
+	}
+	return g_combat->registerHitResultListener(context, &result, &handle) == combat::Result::Success ? nullptr
+	                                                                                                : "hit result listener refused";
+}
 
 }  // namespace
 
 auto InstallSacrifice(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	size_t used = std::strlen(report);
-	// Sacrifice's corpse explosion (#1994): the redirect first, then the kill's argument; until the argument patch is
-	// in, the redirected kill only calls D2R's.
 	g_sacrificeState = StateRow(context, "sacrifice_explosion");
-	uint64_t killAt = 0;
-	const bool sacrifice =
-		g_sacrificeState >= 0 &&
-		RedirectCall(context, SacrificeLifeCall, SacrificeLifeCallAt, reinterpret_cast<uint64_t>(&SacrificeLife),
-		             reinterpret_cast<uint64_t*>(&g_addLife)) &&
-		RedirectCall(context, SacrificeKillCall, SacrificeKillCallAt, reinterpret_cast<uint64_t>(&SacrificeKill),
-		             reinterpret_cast<uint64_t*>(&g_unitKill)) &&
-		sigscan::ScanUnique(context->exeBase, SacrificeKillCall, 0, &killAt) == 1 &&
-		context->PatchBytes(killAt + SacrificeKillArgAt, KillArgOne, sizeof(KillArgOne), KillArgBlock,
-		                    sizeof(KillArgBlock));
-	g_killGetsBlock = sacrifice;
-	plog::Info("sacrifice: corpse explosion %s", sacrifice ? "on"
-	                                             : g_sacrificeState < 0
-	                                                 ? "FAILED (states.txt has no sacrifice_explosion)"
-	                                                 : "FAILED (hit apply life call, deal kill call signature or bytes)");
-	used = std::strlen(report);
-	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; sacrifice corpse explosion%s", sacrifice ? "" : " FAILED");
+	const char* why = g_sacrificeState < 0 ? "states.txt has no sacrifice_explosion" : Listen(context);
+	if (why == nullptr) {
+		plog::Info("sacrifice: corpse explosion on (hit result listener)");
+		if (!context->RegisterConsoleCommand("sacrifice-trace", TraceCommand,
+		                                     "`sacrifice-trace on|off` (dev) logs each kill's Sacrifice verdict and each corpse explosion.")) {
+			plog::Warn("sacrifice-trace: the console command is not registered");
+		}
+	} else {
+		plog::Error("sacrifice: corpse explosion FAILED (%s)", why);
 	}
-	return sacrifice;
+	const size_t used = std::strlen(report);
+	if (used < reportSize) {
+		std::snprintf(report + used, reportSize - used, "; sacrifice corpse explosion%s%s%s", why == nullptr ? "" : " FAILED (",
+		              why == nullptr ? "" : why, why == nullptr ? "" : ")");
+	}
+	return why == nullptr;
 }
 
 PD2R_RULE(InstallSacrifice, -50)
-

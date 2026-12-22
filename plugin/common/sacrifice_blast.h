@@ -1,0 +1,104 @@
+// core-rules: Sacrifice's corpse explosion (#1994, #2043) without engine types, so a host check covers it
+// (plugin/tests/sacrifice_blast_check.cpp). The listeners are plugin/core-rules/skill/sacrifice.cpp.
+#pragma once
+
+#include <algorithm>
+#include <cstdint>
+
+namespace pd2::sacrifice {
+
+inline constexpr int32_t SkillId = 96;
+
+// PD2's 0x1037c530: value x percent / 100 in doubles, truncated, at most INT32_MAX
+constexpr auto Percent(int32_t value, int32_t percent) noexcept -> int32_t {
+	const double v = static_cast<double>(value) * static_cast<double>(percent) / 100.0;
+	return v > 2147483647.0 ? INT32_MAX : static_cast<int32_t>(v);
+}
+
+// PD2's delay: the death animation's ticks - 6, from 3 to 30; 3 without animation data
+constexpr auto Delay(bool anim, uint32_t frames, uint32_t speed) noexcept -> int32_t {
+	if (!anim || speed == 0) {
+		return 3;
+	}
+	const uint32_t ticks = frames / speed - 6;  // unsigned as PD2's: under 6 ticks wraps, so it takes 30
+	return ticks < 3 ? 3 : static_cast<int32_t>(std::min(ticks, 30u));
+}
+
+// The hit's whole damage less the life it met (1/256 life). HitEvent's total is that damage; HitResultEvent's is only
+// the life the hit removed, which holds no overkill.
+constexpr auto Overkill(int32_t total, int32_t lifeBefore) noexcept -> int32_t {
+	const int64_t over = int64_t{total} - lifeBefore;
+	return static_cast<int32_t>(std::clamp<int64_t>(over, 0, INT32_MAX));
+}
+
+// The hits on their way from the hit event to their result. Another hit can start and end in between (a reflection, an
+// effect of the kill), so more than the last one is kept.
+struct Hit {
+	uint64_t id;
+	int32_t total, lifeBefore;
+};
+class OpenHits {
+public:
+	auto Keep(const Hit& hit) noexcept -> void { hits_[next_++ % Size] = hit; }
+	auto Find(uint64_t id) const noexcept -> const Hit* {
+		for (const Hit& hit : hits_) {
+			if (id != 0 && hit.id == id) {
+				return &hit;
+			}
+		}
+		return nullptr;
+	}
+
+private:
+	static constexpr uint32_t Size = 32;
+	Hit hits_[Size] {};
+	uint32_t next_ = 0;
+};
+
+// Physical, 1/256: param5 % of the monster's average life ((min + max) / 2 x 256) and param6 % of the overkill
+struct Damage {
+	int32_t base, extra;
+};
+constexpr auto BlastDamage(int32_t minLife, int32_t maxLife, int32_t param5, int32_t overkill, int32_t param6) noexcept -> Damage {
+	return {Percent((minLife + maxLife) << 7, param5), Percent(overkill, param6)};
+}
+
+// Why a kill explodes or not. PD2 asks the missile in the damage block for its skill, else the attacker for its current
+// skill.
+struct Kill {
+	bool missile;          // HitIdentity names the missile
+	bool melee;
+	int32_t hitSkill;      // the skill the damage was rolled from, 0 when the game kept none
+	bool hitSkillIsAura;
+	int32_t currentSkill;  // the attacker's, 0 for none
+	bool ownerHasSacrifice;
+};
+enum class Verdict : uint8_t { Explodes, MissileOfAnotherSkill, MissileOwnerWithoutSacrifice, AreaOfAnotherSkill, NotSacrifice };
+
+// The loader names the missile of a missile's own collision. For a missile's area damage (a Meteor's landing) it names
+// the shooter, and the skill the damage was rolled from tells the two apart: such a hit belongs to another skill that is
+// no aura. An aura's pulse has no missile, so it follows the current skill, as in PD2.
+constexpr auto Judge(const Kill& kill) noexcept -> Verdict {
+	if (kill.missile) {
+		return kill.hitSkill != SkillId  ? Verdict::MissileOfAnotherSkill
+		       : !kill.ownerHasSacrifice ? Verdict::MissileOwnerWithoutSacrifice
+		                                 : Verdict::Explodes;
+	}
+	if (kill.currentSkill != SkillId) {
+		return Verdict::NotSacrifice;
+	}
+	const bool area = !kill.melee && kill.hitSkill > 0 && kill.hitSkill != SkillId && !kill.hitSkillIsAura;
+	return area ? Verdict::AreaOfAnotherSkill : Verdict::Explodes;
+}
+
+constexpr auto Name(Verdict verdict) noexcept -> const char* {
+	switch (verdict) {
+		case Verdict::Explodes: return "explodes";
+		case Verdict::MissileOfAnotherSkill: return "no: a missile of another skill";
+		case Verdict::MissileOwnerWithoutSacrifice: return "no: the missile's owner has no Sacrifice";
+		case Verdict::AreaOfAnotherSkill: return "no: area damage of another skill";
+		default: return "no: the attacker is not using Sacrifice";
+	}
+}
+
+}  // namespace pd2::sacrifice
