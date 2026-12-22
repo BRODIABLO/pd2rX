@@ -9,7 +9,7 @@
 //
 // How: D2R's shrine function table (16-byte rows: function, stat, state; called as fn(dataFlag, ctx, data) with
 // data[0] = the code and ctx = {game, shrine object, user, ...}) takes our wrapper in the slots of those codes, written
-// with the SDK's PatchWriteU64 (the almanac's way): no hook for the booster rules. The gem fix needs one inline hook,
+// with the SDK's PatchWriteU64 (the almanac's way; D2RLoader 1.4.2 still reads this table, unlike the operate table): no hook for the booster rules. The gem fix needs one inline hook,
 // on the upgrade function (game, player, new gem index, old gem unit -> 1 on success), because the loop that picks the
 // gem and the code it upgrades to is inside D2R's gem shrine, and the SDK has no shrine event or service. The hook acts
 // only while the wrapper of code 18 runs, so no other caller of that function changes.
@@ -125,10 +125,13 @@ void Shrine(uint32_t flag, void** ctx, const uint8_t* data) noexcept {
 	if (fn == nullptr) {
 		return;
 	}
+	auto* shrine = static_cast<Unit*>(ctx[1]);
+	const int32_t classId = shrine != nullptr ? d2r::At<int32_t>(shrine, d2r::rva::UnitClassId) : -1;
 	if (code == sh::GemShrine) {
 		g_inGemShrine = true;
 		fn(flag, ctx, data);
 		g_inGemShrine = false;
+		plog::Info("shrines: code %d ran for class %d", code, classId);
 		return;
 	}
 	auto* game = static_cast<Game*>(ctx[0]);
@@ -143,6 +146,7 @@ void Shrine(uint32_t flag, void** ctx, const uint8_t* data) noexcept {
 	d2r::Engine<IterateFn>(PlayerIterate)(game, ReachPlayer, &r);
 	++g_shared;
 	g_reached += static_cast<uint32_t>(r.reached);
+	plog::Info("shrines: code %d ran for class %d, %d other players reached", code, classId, r.reached);
 }
 
 // With an old gem that is a stack of more than one, D2R's upgrade would remove the whole stack: make the upgraded gem

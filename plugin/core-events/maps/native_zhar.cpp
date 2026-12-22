@@ -6,17 +6,16 @@
 // - in each wing, placeholder A gets a closed portal back to the hub and placeholder B a tome (`ZharTomeObject`). The
 //   game seed (game +0x7c, mod 3) picks the wing whose portal is red (`zharportal_red`); it leads to the hub's spot 0.
 //   The two blue ones lead to `empty` markers by the hub's spot 11: (-0x19, +0xf), (-0x19, -0x19), (+0xf, -0x19).
-// PD2's object operate 0x103aa670 (operate 80, merged into D2R's free slot 64) runs them all, in Zhar's map only:
+// PD2's object operate 0x103aa670 (operate 80, merged into OperateFn 64, which D2R leaves empty) runs them all, in Zhar's map only:
 // an open portal warps through PD2's portal operate (0x103a9780); a tome opens the portal in its rooms (blue first)
 // and steps the sanctum's progress (game +0x262a, native_unique::ZharProgressKey): a blue seal 0 -> 1 -> 2, the red
 // one to 3. Each step and each tome plays one of Zhar's taunts to the players in the level (sounds 4704-4707). Anything
 // else is refused with the player's "can't" sound (0x13). A trip to a wing whose DS1 is not installed is refused
 // (native_open::LevelBuilt): it would crash on entry.
 //
-// No PluginSDK service places preset objects, operates objects or moves a player between levels, so these are the
+// The operate is registered through object_functions.h. The placement and the moves stay engine calls: the
 // preset spawn hook (map_open.cpp, which then skips the placeholder) and the room populate hook (map_events.cpp, for
-// the DS1s' placeholders D2R drops), one operate table slot (a MutationService byte
-// patch) and engine calls, as the uber portals' (map_open.cpp).
+// the DS1s' placeholders D2R drops) and engine calls, as the uber portals' (map_open.cpp).
 #include "native_unique.h"
 
 #include "native_open.h"
@@ -41,7 +40,7 @@ constexpr int32_t Act = 4;
 constexpr int32_t BluePortal = native_unique::ZharBlue, RedPortal = native_unique::ZharRed, Tome = native_unique::ZharTome;
 constexpr int32_t PlaceholderA = native_unique::PlaceholderObjA, PlaceholderB = PlaceholderA + 1;
 constexpr int32_t UnitObject = 2;
-constexpr int32_t ObjectOperateZhar = 64;  // D2R's free operate slot that PD2's operate 80 takes (tools/pd2_ids.py)
+constexpr int32_t ObjectOperateZhar = 64;  // the OperateFn that PD2's operate 80 takes, free in D2R (tools/pd2_ids.py)
 constexpr int32_t ModeClosed = 0, ModeOpening = 1, ModeOpen = 2;
 constexpr int32_t Cant = 0x13;  // the player's "can't" sound, as PD2 0x1036d1b0 attaches it
 // The spots PD2 0x1038a1f0 finds through 0x1038a000: D2Common's act spawn location, a special tile of the level's
@@ -325,7 +324,7 @@ auto OperateZhar(ObjectOperate* args) noexcept -> int32_t {
 	}
 	const int32_t row = At<int32_t>(object, UnitClassId);
 	if (row != Tome && row != BluePortal && row != RedPortal) {
-		return 0;  // D2R's own operate 64 user (objects `Ancient Statue 2`) keeps the empty slot's nothing
+		return 0;  // D2R's own operate 64 user (objects `Ancient Statue 2`) still does nothing
 	}
 	if (native_unique::OpenMap(game) != native_unique::Map::Zhar) {
 		return Refuse(player);
@@ -418,13 +417,8 @@ auto ZharRoom(Game* game, void* room, int32_t level) noexcept -> void {
 }
 
 auto InstallZhar(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	using namespace d2r::rva;
-	using OperateFn = int32_t (*)(ObjectOperate*) noexcept;
-	// The table slot is empty in D2R; the patch writes the operate's address there (MutationService, AGENTS.md)
-	static constexpr uint8_t Empty[8] = {};
-	const bool on = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(ObjectOperateZhar) * 8, Empty,
-	                                       sizeof(Empty), reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperateZhar)));
-	std::snprintf(report, reportSize, "seal operate %d%s", ObjectOperateZhar, on ? "" : " (slot not empty)");
+	const bool on = object_functions::Replace(context, "zharSeal", ObjectOperateZhar, OperateZhar);
+	std::snprintf(report, reportSize, "seal operate %d%s", ObjectOperateZhar, on ? "" : " FAILED (see the objects lines)");
 	return on;
 }
 
