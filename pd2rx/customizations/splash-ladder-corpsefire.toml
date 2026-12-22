@@ -4,7 +4,7 @@
 id = "splash-unlock-rule"
 kind = "file"
 file = "plugin/core-rules/splash_unlock/unlock_rule.h"
-contains = ["CorpsefireRow = 40", "DenOfEvilLevel = 8", "auto CorpsefireUnlock("]
+contains = ["CorpsefireRow = 40", "DenOfEvilLevel = 8", "auto CorpsefireUnlock(", "auto JobStillApplies("]
 why = "Who Corpsefire's death moves to T1 (#1359), with no engine types."
 verify = "plugin/tests/splash_unlock_check.cpp passes."
 
@@ -12,8 +12,8 @@ verify = "plugin/tests/splash_unlock_check.cpp passes."
 id = "splash-unlock-listener"
 kind = "file"
 file = "plugin/core-rules/splash_unlock/listener.h"
-contains = ["registerMonsterDeathListener", "setUnitStat(context, player, TierStat, 0, 1)", "splash-unlock: player %u in level %d tier %d -> %d"]
-why = "The monster-death listener that grants splash tier 1 when Corpsefire dies (#1359)."
+contains = ["registerMonsterDeathListener", "runOnGameThread(context, GrantCorpsefireTier", "setUnitStat(context, player, TierStat, 0, 1)", "splash-unlock: player %u in level %d tier %d -> %d"]
+why = "The monster-death listener that queues the game-thread job granting splash tier 1 when Corpsefire dies (#1359)."
 verify = "A T0 character in the Den of Evil logs tier 0 -> 1 when Corpsefire dies, and keeps it after save and reload."
 
 [[change]]
@@ -28,7 +28,7 @@ verify = "`core-rules` lists splashunlock."
 id = "splash-unlock-check"
 kind = "file"
 file = "plugin/tests/splash_unlock_check.cpp"
-contains = ["T0 in the Den goes to T1", "T1 and above keep their tier"]
+contains = ["T0 in the Den goes to T1", "T1 and above keep their tier", "the tier job skips another game"]
 why = "Host check of the Corpsefire unlock rule (#1359)."
 verify = "cmake --build plugin/build --config Release --target splash_unlock_check exits 0."
 

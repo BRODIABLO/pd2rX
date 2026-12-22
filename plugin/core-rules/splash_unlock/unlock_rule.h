@@ -30,4 +30,10 @@ constexpr auto CorpsefireUnlock(int32_t playerLevelId, int32_t tier, int32_t cha
 	return CanUpgrade(Clamp(tier), characterLevel, 1) == Upgrade::Allowed ? Unlock::Grant : Unlock::Keep;
 }
 
+// Whether the deferred tier job still writes: the host game it finds at its update is the one Corpsefire died in. A
+// session change in between leaves every tier alone.
+constexpr auto JobStillApplies(bool hostFound, uint16_t hostId, uint32_t deathGameId) noexcept -> bool {
+	return hostFound && hostId == deathGameId;
+}
+
 }  // namespace pd2rx::splash

@@ -32,6 +32,9 @@ int main() {
 	check("T0 in the Blood Moor keeps T0", CorpsefireUnlock(2, 0, 30) == Unlock::Outside);
 	check("T0 in town keeps T0", CorpsefireUnlock(1, 0, 30) == Unlock::Outside);
 	check("a player with no level keeps T0", CorpsefireUnlock(-1, 0, 30) == Unlock::Outside);
+	check("the tier job writes in the game Corpsefire died in", JobStillApplies(true, 3, 3));
+	check("the tier job skips another game", !JobStillApplies(true, 4, 3));
+	check("the tier job skips when no host game is left", !JobStillApplies(false, 0, 0));
 	if (failures == 0) {
 		std::printf("splash_unlock_check: ok\n");
 	}
