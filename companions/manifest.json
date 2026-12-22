@@ -108,6 +108,66 @@
       }
     },
     {
+      "name": "Floating Damage",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll",
+      "sha256": "1d9041fc4aaa5db1d1ddefb10655000b3fe6f0d718f7774ed81a6e8c2e3be8a6",
+      "files": {
+        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/d2rl-ruffneckk-floating-damage.dll"
+      }
+    },
+    {
+      "name": "Floating Damage License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "LICENSE",
+      "sha256": "e9472fe982609a6d6d79f01dd17d895649303445506a8843f1c79969a939321f",
+      "files": {
+        "LICENSE": "d2rloader/licenses/floating-damage/LICENSE"
+      }
+    },
+    {
+      "name": "Floating Damage Third-Party Notices",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "THIRD_PARTY_NOTICES.md",
+      "sha256": "8ecba7d2f844183f11c3861ed7b980882a787379cf12c776ef3fedb1a2b9fcb8",
+      "files": {
+        "THIRD_PARTY_NOTICES.md": "d2rloader/licenses/floating-damage/THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "name": "Floating Damage D2R Damage Numbers License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "third_party/notices/D2R-DAMAGE-NUMBERS-LICENSE.txt",
+      "sha256": "7911f351100f6ff80e53b7780267c508aa59174a132d6e821cf9298856d7fc75",
+      "files": {
+        "third_party/notices/D2R-DAMAGE-NUMBERS-LICENSE.txt": "d2rloader/licenses/floating-damage/D2R-DAMAGE-NUMBERS-LICENSE.txt"
+      }
+    },
+    {
+      "name": "Floating Damage Dear ImGui License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "third_party/notices/IMGUI-LICENSE.txt",
+      "sha256": "0ebf8feb061536bdebd7c6a365b64808ae3479048b1c44113e19037680c5f2be",
+      "files": {
+        "third_party/notices/IMGUI-LICENSE.txt": "d2rloader/licenses/floating-damage/IMGUI-LICENSE.txt"
+      }
+    },
+    {
+      "name": "Floating Damage MinHook License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "asset": "third_party/notices/MINHOOK-LICENSE.txt",
+      "sha256": "2bfff5fa29fc5d1cb2745acfaad9d930e983f5c8dd97e0ec5735d9199cf8f416",
+      "files": {
+        "third_party/notices/MINHOOK-LICENSE.txt": "d2rloader/licenses/floating-damage/MINHOOK-LICENSE.txt"
+      }
+    },
+    {
       "name": "DPS Counter",
       "repo": "synpoox/d2r-tools",
       "tag": "release-2026.12.14.1",
