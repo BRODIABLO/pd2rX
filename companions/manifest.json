@@ -56,9 +56,9 @@
     {
       "name": "Cast Triggers",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "ed864009e590df400dff7938d715b943986aba07",
+      "commit": "c4b3573f45e202d125832a3155bdda9d5d155e6e",
       "asset": "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll",
-      "sha256": "f48e17164aa4c6b1c731f986a7f6cdfd90fcfb7f2eee56a18cbd51d004e02790",
+      "sha256": "434a4260a400434e78c8c57037664ee463b225a5d01b8b7fb68f2b144acb5751",
       "files": {
         "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll"
       }
