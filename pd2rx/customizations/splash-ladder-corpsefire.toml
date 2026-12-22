@@ -1,0 +1,49 @@
+# --- BRODIABLO/Diablo#1359: Corpsefire's death unlocks splash tier 1 for every T0 player in the Den of Evil.
+
+[[change]]
+id = "splash-unlock-rule"
+kind = "file"
+file = "plugin/core-rules/splash_unlock/unlock_rule.h"
+contains = ["CorpsefireRow = 40", "DenOfEvilLevel = 8", "auto CorpsefireUnlock("]
+why = "Who Corpsefire's death moves to T1 (#1359), with no engine types."
+verify = "plugin/tests/splash_unlock_check.cpp passes."
+
+[[change]]
+id = "splash-unlock-listener"
+kind = "file"
+file = "plugin/core-rules/splash_unlock/listener.h"
+contains = ["registerMonsterDeathListener", "setUnitStat(context, player, TierStat, 0, 1)", "splash-unlock: player %u in level %d tier %d -> %d"]
+why = "The monster-death listener that grants splash tier 1 when Corpsefire dies (#1359)."
+verify = "A T0 character in the Den of Evil logs tier 0 -> 1 when Corpsefire dies, and keeps it after save and reload."
+
+[[change]]
+id = "splash-unlock-part"
+kind = "file"
+file = "plugin/core-rules/plugin.cpp"
+contains = ['#include "splash_unlock/listener.h"', '"splashunlock"']
+why = "Registers the Corpsefire unlock as a core-rules part (#1359)."
+verify = "`core-rules` lists splashunlock."
+
+[[change]]
+id = "splash-unlock-check"
+kind = "file"
+file = "plugin/tests/splash_unlock_check.cpp"
+contains = ["T0 in the Den goes to T1", "T1 and above keep their tier"]
+why = "Host check of the Corpsefire unlock rule (#1359)."
+verify = "cmake --build plugin/build --config Release --target splash_unlock_check exits 0."
+
+[[change]]
+id = "splash-unlock-doc"
+kind = "file"
+file = "docs/features/core-rules/splash-unlock.md"
+contains = ["Splash tier 1 unlock (pd2rX)"]
+why = "Documents the pd2rX Corpsefire unlock (#1359)."
+verify = "The file is linked from the core-rules README."
+
+[[change]]
+id = "splash-unlock-doc-index"
+kind = "file"
+file = "docs/features/core-rules/README.md"
+contains = ["(splash-unlock.md)"]
+why = "Links the unlock's page from the core-rules hook list (#1359)."
+verify = "The Sections list links splash-unlock.md."

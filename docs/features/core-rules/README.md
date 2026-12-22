@@ -40,3 +40,4 @@ Columns:
 - [Cube ops](cube-ops.md)
 - [Server rules from the DLL triage, part 1 of 2](server-rules-1.md)
 - [Server rules from the DLL triage, part 2 of 2](server-rules-2.md)
+- [Splash tier 1 unlock (pd2rX)](splash-unlock.md)
