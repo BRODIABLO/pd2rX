@@ -621,9 +621,9 @@ auto FindPhaseBlade(const D2RL::PluginContext*, const items::ItemInfo* item, voi
 	return D2RL::Inventory::IterationAction::Stop;
 }
 
-void ReadRows(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void ReadRows(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto* rows = static_cast<ArmageddonRows*>(user);
-	if (!FindArmageddon(d2r::api.unitDataFlag(static_cast<Unit*>(native)), rows)) {
+	if (!FindArmageddon(d2r::api.unitDataFlag(reinterpret_cast<Unit*>(native)), rows)) {
 		rows->unique = -1;
 	}
 }

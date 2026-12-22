@@ -21,6 +21,7 @@
 // base. No SDK service builds a kick's hit.
 #include "common.h"
 #include "../item_rules.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "kick_base.h"
 #include "registry.h"
 
@@ -88,7 +89,7 @@ auto TargetFlags(Unit* unit) noexcept -> uint32_t {
 // already (a second MutationService patch on its E8 is refused), and core-rules' 178 calls this entry directly.
 auto Fill(Game* game, uint8_t* block, Unit* unit, Unit* target, int32_t skill, int32_t level) noexcept -> void {
 	const uint8_t* record = game != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), skill) : nullptr;
-	const bool pd2 = record != nullptr && d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc) != DragonFlightDo;
+	const bool pd2 = record != nullptr && sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc)) != DragonFlightDo;
 	uint8_t* const outerBlock = t_block;
 	Unit* const outerTarget = t_target;
 	t_block = pd2 ? block : nullptr;

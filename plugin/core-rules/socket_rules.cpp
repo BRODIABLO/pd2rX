@@ -634,7 +634,7 @@ auto PlayerOf(uint32_t owner, bool local) noexcept -> D2RL::PlayerHandle {
 }
 
 // The server game a live item belongs to (editNativeItem's pointer is only read inside the callback)
-void ReadGame(const D2RL::PluginContext*, void* nativeItem, void* user) noexcept {
+void ReadGame(const D2RL::PluginContext*, D2RL::Native::Unit* nativeItem, void* user) noexcept {
 	*static_cast<void**>(user) = nativeItem != nullptr ? At<void*>(nativeItem, d2r::rva::UnitGame) : nullptr;
 }
 

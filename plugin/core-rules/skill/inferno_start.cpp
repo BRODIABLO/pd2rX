@@ -13,6 +13,7 @@
 // Server only: clients draw the flames from cltdo 111, and PD2 leaves cltst 15 as 1.13c has it.
 #include "common.h"
 #include "../item_rules.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "registry.h"
 
 #include "log.h"
@@ -44,7 +45,7 @@ auto InfernoStart(Game* game, Unit* unit, int32_t skillId, int32_t level, int32_
 	const bool going = unit != nullptr && d2r::Engine<HasStateFn>(d2r::sig::UnitHasState)(unit, StateInferno) != 0;
 	const int64_t stock = g_start(game, unit, skillId, level, missile);
 	const uint8_t* skill = going && game != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), skillId) : nullptr;
-	if (skill == nullptr || d2r::At<uint16_t>(skill, d2r::rva::SkSrvDoFunc) != SrvDoChannelSlot) {
+	if (skill == nullptr || sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(skill, d2r::rva::SkSrvDoFunc)) != SrvDoChannelSlot) {
 		return stock;
 	}
 	const auto channel = *reinterpret_cast<SrvDoFn*>(d2r::sig::SrvDoTable.address + SrvDoChannelSlot * 8);

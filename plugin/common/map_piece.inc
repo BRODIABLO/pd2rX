@@ -1,7 +1,7 @@
 // core-ui: moves one map between the Compendium map slots and the cursor (plugin/compendium/README.md).
 // Inside stash_affinity::detail. Match core-ui/stack_split.cpp. A split map
 // gets its own area level, so adding that stat a second time would double it.
-void CollectMapStats(const D2RL::PluginContext*,void*,void*) noexcept;
+void CollectMapStats(const D2RL::PluginContext*,D2RL::Native::Unit*,void*) noexcept;
 bool CanSetMapCount() noexcept { return d2r::sig::SetUnitStat.rva!=0; }
 struct MapEvent {
     pd2::mapstack::Saved saved{};
@@ -13,8 +13,8 @@ struct MapEvent {
         saved.count=n;
         return !n || CanSetMapCount();
     }
-    static void apply(const D2RL::PluginContext*,void* native,void* data) noexcept {
-        pd2::mapstack::Apply(static_cast<d2r::Unit*>(native),*static_cast<pd2::mapstack::Saved*>(data),
+    static void apply(const D2RL::PluginContext*,D2RL::Native::Unit* native,void* data) noexcept {
+        pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native),*static_cast<pd2::mapstack::Saved*>(data),
             [](d2r::Unit* unit,int32_t stat,int32_t value,int32_t layer) noexcept {
                 d2r::Engine<void (*)(d2r::Unit*,int32_t,int32_t,int32_t) noexcept>(d2r::sig::SetUnitStat)(unit,stat,value,layer);
             });

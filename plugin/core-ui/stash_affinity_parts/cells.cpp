@@ -117,9 +117,9 @@ auto ToStorage(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> ite
 // An item's count: stat 70, read off the native item. Loader 1.3.1's ItemInfo.quantity reads 0 for PD2's map currency
 // and boss parts (#1628: a stack the game draws as 2 read q0), and no SDK call merges two stacks (item.h: Debit, Edit,
 // Move, splitStack), so Merge sets the sum with editItem. 0 when the read fails.
-void ReadQuantity(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
-	    static_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
+	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
 }
 
 auto TryQuantity(D2RL::ItemHandle item, int32_t& count) noexcept -> bool {
@@ -131,9 +131,9 @@ auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t {
 	return TryQuantity(item, count) ? count : 0;
 }
 
-void WriteQuantity(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void WriteQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	d2r::Engine<void (*)(d2r::Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(
-	    static_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, *static_cast<int32_t*>(user), 0);
+	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, *static_cast<int32_t*>(user), 0);
 }
 
 // Sets a stack's count, verified by the stat. editItem refuses a count past the item's maxstack (Slot5, #1763: result 2

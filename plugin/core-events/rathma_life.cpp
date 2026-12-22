@@ -50,7 +50,7 @@ auto Life(Unit* unit) noexcept -> int32_t {
 // it reports six types (physical, fire, lightning, cold, magic, poison); PD2's step also halves the three leech types.
 auto SharedStep(const D2RL::PluginContext*, D2RL::Combat::DamageEvent* event, void*) noexcept -> void {
 	using namespace d2r::rva;
-	Unit* other = pd2::rathma::Partner(static_cast<Game*>(event->game), static_cast<Unit*>(event->targetUnit));
+	Unit* other = pd2::rathma::Partner(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->targetUnit));
 	if (other == nullptr || event->damage <= 0) {
 		return;
 	}
@@ -72,10 +72,10 @@ void SharedPoison(const D2RL::PluginContext*, D2RL::Combat::TimedStateEvent* eve
 	    event->duration <= 0) {
 		return;
 	}
-	auto* victim = static_cast<Unit*>(event->targetUnit);
-	if (Unit* other = pd2::rathma::Partner(static_cast<Game*>(event->game), victim); other != nullptr) {
+	auto* victim = reinterpret_cast<Unit*>(event->targetUnit);
+	if (Unit* other = pd2::rathma::Partner(reinterpret_cast<Game*>(event->game), victim); other != nullptr) {
 		g_copying = true;  // a5..a7 as the hit's own call (0x44d262): its skill, -1, -1
-		d2r::Engine<PoisonFn>(d2r::sig::PoisonApply)(static_cast<Unit*>(event->sourceUnit), other, event->value,
+		d2r::Engine<PoisonFn>(d2r::sig::PoisonApply)(reinterpret_cast<Unit*>(event->sourceUnit), other, event->value,
 		                                             event->duration, static_cast<int32_t>(event->skillId), -1, -1);
 		g_copying = false;
 		++g_poisons;

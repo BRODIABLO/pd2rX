@@ -1,6 +1,7 @@
 // Split Throw's return missiles (shit 65, sdo 46, cdo 78).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"
+#include "../sdk_functions/sdk_functions.h"
 
 namespace missiles {
 
@@ -72,5 +73,5 @@ void CltDoReturn(Unit* missile, float partFrame) noexcept {
 	if (owner != nullptr) {
 		SteerHome(missile, owner, d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileCltFrames)(missile));
 	}
-	d2r::Engine<MissileCltDoFn>(MissileCltDoDefault)(missile, partFrame);
+	sdk_functions::ClientMissileStep(missile, partFrame);
 }

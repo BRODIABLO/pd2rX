@@ -58,7 +58,7 @@ inline void GrantCorpsefireTier(const D2RL::PluginContext* context, void* user) 
 			           verdict == Unlock::Outside ? "outside the Den of Evil" : "already unlocked");
 			continue;
 		}
-		const auto result = g_unlockStats->setUnitStat(context, player, TierStat, 0, 1);
+		const auto result = g_unlockStats->setUnitStat(context, reinterpret_cast<D2RL::Native::Unit*>(player), TierStat, 0, 1);
 		if (result != D2RL::Stats::Result::Success) {
 			plog::Warn("splash-unlock: player %u: tier write refused (%d)", unitId, static_cast<int>(result));
 			continue;
