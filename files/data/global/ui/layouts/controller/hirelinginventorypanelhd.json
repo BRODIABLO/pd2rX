@@ -482,6 +482,13 @@
                 },
             },
         },
+        // pd2rX (BRODIABLO/Diablo#1362): the splash tier line sits under the resistances
+        {
+            "type": "TextBoxWidget", "name": "SplashTier",
+            "fields": {
+                "rect": { "x": 677, "y": 1499, "width": 594, "height": 65 },
+            }
+        },
         // Hire skills
         {
             "type": "HirelingSkillIconWidget", "name": "Skill0",

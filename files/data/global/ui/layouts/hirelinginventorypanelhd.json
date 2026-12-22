@@ -489,6 +489,19 @@
                 },
             },
         },
+        // pd2rX (BRODIABLO/Diablo#1362): the mercenary's splash tier line, filled by core-ui
+        {
+            "type": "TextBoxWidget", "name": "SplashTier",
+            "fields": {
+                "text": "",
+                "rect": { "x": 93, "y": 1490, "width": 975, "height": 56 },
+                "style": {
+                    "fontColor": "$FontColorGold",
+                    "pointSize": "$SmallFontSize",
+                    "alignment": { "h": "center", "v": "center" },
+                },
+            },
+        },
         // To Advanced Stats panel
         {
             "type": "ButtonWidget", "name": "AdvancedStats",
