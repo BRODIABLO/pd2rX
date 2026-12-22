@@ -1,0 +1,27 @@
+# --- BRODIABLO/Diablo#1413: the Skeleton Key rule (PD2R #2030) on D2RLoader 1.4.2. PD2R hooks D2R's key use 0x4712a0;
+# the loader's chest and door calls no longer reach it. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "skeleton-key-rule"
+kind = "file"
+file = "plugin/core-rules/skill/skeleton_key.cpp"
+contains = ["mutations->stageSiteHook(context, transaction, &request, &operation)", "site->resumeRva = site->rva + AfterCall;"]
+excludes = ["KeyUsePattern", "HookBySignature"]
+why = "D2RLoader 1.4.2 sends the chest's and the locked door's key use to its own code, which never runs D2R's 0x4712a0, so the hook there was never reached. A site hook before each of the two calls tests for the Skeleton Key and skips the call when it is held."
+verify = "Core-rules logs 'skeleton-key: pd2 unlimited on' at load. Open a locked chest with a Skeleton Key and ordinary keys in the inventory (not as an Assassin): the log gains 'skeleton-key: locked chest opened with the Skeleton Key in the inventory, no key used' and the ordinary key count stays. Without the Skeleton Key it gains 'locked chest without a Skeleton Key' and one key is used. Each line comes once a session."
+
+[[change]]
+id = "skeleton-key-check"
+kind = "file"
+file = "plugin/tests/skeleton_key_check.cpp"
+contains = ["the site ends at the key use call and resumes at its result test"]
+why = "Host check of the two sites, the Skeleton Key test, and the reason logged when a lock cannot be hooked (BRODIABLO/Diablo#1413)."
+verify = "plugin/build.ps1 -Tests runs skeleton_key_check."
+
+[[change]]
+id = "skeleton-key-hook-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["The SDK's site hook (`stageSiteHook`) runs before each call instead"]
+why = "The hook list names the two site hooks instead of the key use hook the loader bypasses (BRODIABLO/Diablo#1413)."
+verify = "The Skeleton Key Unlimited row names stageSiteHook."
