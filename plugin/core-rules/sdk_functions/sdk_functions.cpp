@@ -2,7 +2,7 @@
 //
 // From 1.4.2 the game reads the loader's own copy of eight function tables (srvst, srvdo, cltst, cltdo and missiles'
 // srvdo, srvhit, cltdo, clthit), so a pointer written into D2R's tables never runs. The rule files still write D2R's
-// tables, as they do on 1.4.1. Two parts around them carry the result over:
+// tables. Two parts around them carry the result over:
 //   "sdktables" (before every rule)    copies the eight tables and points their signatures back at D2R's tables;
 //   "sdkfunctions" (after every rule)  registers each slot a rule changed with the SDK's GameFunction service and binds
 //                                      it to every row of the mod's txt that names that number.
@@ -12,7 +12,7 @@
 // each bound function's number, writes it into the cells that name the function, and empties the carriers.
 // ItemEffect 188 and ItemCltEffect 117 name empty slots on purpose: the dispatcher then makes the skill's own missile. The
 // loader zeroes such a cell, and D2R asserts on ItemEffect 0 when an item casts the skill, so the number is put back.
-// On 1.4.1 the signatures resolve and both parts do nothing.
+// On a loader that leaves the tables in place, the signatures resolve and both parts do nothing.
 // Missiles' srvdmg has no service kind; 1.4.2 still reads D2R's own table for it, so its slots work as written.
 #include "sdk_functions.h"
 
