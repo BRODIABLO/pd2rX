@@ -114,7 +114,7 @@
       "asset": "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll",
       "sha256": "1d9041fc4aaa5db1d1ddefb10655000b3fe6f0d718f7774ed81a6e8c2e3be8a6",
       "files": {
-        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/d2rl-ruffneckk-floating-damage.dll"
+        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/aa-d2rl-ruffneckk-floating-damage.dll"
       }
     },
     {
