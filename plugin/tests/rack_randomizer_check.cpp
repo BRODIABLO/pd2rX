@@ -135,11 +135,17 @@ void Rolls() {
 	g_exeBase = 0x10000;
 	g_weapon.returnRva = 0x234;
 	const auto rack = reinterpret_cast<const void*>(g_exeBase + g_weapon.returnRva);
-	const auto roll = [&](const void* caller, Seed* room) { return SelectBase(Stock, g_weapon, caller, game.data(), room, 23, -1, 1); };
+	const auto roll = [&](const void* caller, Seed* room) { return SelectBase(Stock, g_weapon, g_reportedWeapon, caller, game.data(), room, 23, -1, 1); };
 	constexpr Seed Room = 0x0000029A12345678;
 
 	Seed room = Room;
 	g_log.clear();
+	roll(rack, &room);
+	roll(rack, &room);
+	Check(g_log == "core-rules: rack randomizer: a weapon rack selected a base using a private RNG\n",
+	      "with the trace off, only the first pick of a kind logs, without the details");
+	g_log.clear();
+	SetRackTrace(true);
 	Check(roll(rack, &room) == 12, "the stock row is returned");
 	Check(g_call.game == game.data() && g_call.level == 23 && g_call.type == -1 && g_call.ignoreRarity == 1,
 	      "game, item level, type and rarity flag reach the stock picker unchanged");
@@ -148,7 +154,8 @@ void Rolls() {
 	roll(rack, &room);
 	Check(g_call.seed != first, "the next pick uses another seed");
 	Check(g_log.find("a weapon rack selected a base using a private RNG (row 12, item level 23, type -1, ignore rarity 1, "
-	                 "room seed 0x0000029A12345678)") != std::string::npos, "the roll line names the row, the limits and the room seed");
+	                 "room seed 0x0000029A12345678)") != std::string::npos, "the trace line names the row, the limits and the room seed");
+	Check(std::count(g_log.begin(), g_log.end(), '\n') == 2, "with the trace on, every pick logs one line");
 
 	g_log.clear();
 	g_row = -1;
@@ -163,6 +170,10 @@ void Rolls() {
 	game[GameModeOffset] = OfflineGameMode;
 	roll(rack, nullptr);
 	Check(g_call.rng == nullptr, "no room seed passes through");
+	SetRackTrace(false);
+	g_log.clear();
+	roll(rack, &room);
+	Check(g_log.empty(), "the trace turned off stops the lines");
 }
 
 }  // namespace

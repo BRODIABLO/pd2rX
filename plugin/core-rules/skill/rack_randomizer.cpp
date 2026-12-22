@@ -46,6 +46,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include "../skill_functions.h"
 #include "registry.h"
 
 #include "log.h"
@@ -58,6 +59,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -144,6 +146,10 @@ RackSite g_armor {"an armor stand", ArmorDropPattern, "SelectArmorDropRow", Armo
 RackSite g_weapon {"a weapon rack", WeaponDropPattern, "SelectWeaponDropRow", WeaponDrop, WeaponSelector};
 Picker g_originalArmor = nullptr;
 Picker g_originalWeapon = nullptr;
+std::atomic_bool g_reportedArmor {false};
+std::atomic_bool g_reportedWeapon {false};
+// `core-rules rack trace on` logs every pick for game checks. Off by default: no per-event disk line (AGENTS.md).
+std::atomic_bool g_rackTrace {false};
 
 bool ReadBytes(uintptr_t address, void* output, size_t size) noexcept {
 	SIZE_T copied = 0;
@@ -254,8 +260,8 @@ Picker AdmitRack(HMODULE core, const RackSite& site, uint64_t criteriaRva) noexc
 	return reinterpret_cast<Picker>(picker);
 }
 
-int SelectBase(Picker original, const RackSite& site, const void* caller, const void* game, Seed* roomSeed,
-               int level, int type, int ignoreRarity) noexcept {
+int SelectBase(Picker original, const RackSite& site, std::atomic_bool& reported, const void* caller, const void* game,
+               Seed* roomSeed, int level, int type, int ignoreRarity) noexcept {
 	uint8_t mode = 0;
 	Seed freshSeed = 0;
 	if (reinterpret_cast<uintptr_t>(caller) == g_exeBase + site.returnRva && game != nullptr && roomSeed != nullptr &&
@@ -264,13 +270,15 @@ int SelectBase(Picker original, const RackSite& site, const void* caller, const 
 	    freshSeed != 0) {
 		// The caller retains its original seed pointer for subsequent item creation.
 		const int selected = original(game, &freshSeed, level, type, ignoreRarity);
-		if (selected >= 0) {
+		if (selected >= 0 && g_rackTrace.load(std::memory_order_relaxed)) {
 			// One line per pick. D2R's drop function picks again, up to six times, when a base fails its type check, so
 			// the last line is the dropped base. The room seed is what D2R would have rolled with: the same seed with
 			// another row in a recreated game is the rule at work.
 			plog::Info("rack randomizer: %s selected a base using a private RNG (row %d, item level %d, type %d, "
 			           "ignore rarity %d, room seed 0x%016llX)",
 			           site.kind, selected, level, type, ignoreRarity, static_cast<unsigned long long>(*roomSeed));
+		} else if (selected >= 0 && !reported.exchange(true, std::memory_order_relaxed)) {
+			plog::Info("rack randomizer: %s selected a base using a private RNG", site.kind);
 		}
 		return selected;
 	}
@@ -278,11 +286,11 @@ int SelectBase(Picker original, const RackSite& site, const void* caller, const 
 }
 
 int __fastcall SelectArmor(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalArmor, g_armor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalArmor, g_armor, g_reportedArmor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 int __fastcall SelectWeapon(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalWeapon, g_weapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalWeapon, g_weapon, g_reportedWeapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 D2RL::Mutations::Result StagePicker(const D2RL::PluginContext* context, const D2RL::MutationService& mutations,
@@ -299,6 +307,10 @@ D2RL::Mutations::Result StagePicker(const D2RL::PluginContext* context, const D2
 }
 
 }  // namespace
+
+void SetRackTrace(bool on) noexcept {
+	g_rackTrace.store(on, std::memory_order_relaxed);
+}
 
 auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	using Result = D2RL::Mutations::Result;

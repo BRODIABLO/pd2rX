@@ -159,6 +159,16 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		command->plugin->WriteConsoleMessage(on ? "core-rules: splash trace on" : "core-rules: splash trace off");
 		return D2RL::ConsoleCommandResult::Handled;
 	}
+	if (std::strncmp(args, "rack trace ", 11) == 0) {
+		const bool on = std::strcmp(args + 11, "on") == 0;
+		if (!on && std::strcmp(args + 11, "off") != 0) {
+			command->plugin->WriteConsoleMessage("core-rules rack: usage `core-rules rack trace on|off`");
+			return D2RL::ConsoleCommandResult::Failed;
+		}
+		SetRackTrace(on);
+		command->plugin->WriteConsoleMessage(on ? "core-rules: rack trace on" : "core-rules: rack trace off");
+		return D2RL::ConsoleCommandResult::Handled;
+	}
 	if (std::strncmp(args, "installs", 8) == 0 && (args[8] == '\0' || args[8] == ' ')) {
 		const char* rest = args + 8;
 		while (*rest == ' ') {
@@ -225,7 +235,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	g_imageKnown = image_gate::Bind(context->exeBase);
 	InstallParts(context);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
-	                                       "PD2 Resurrected Core Rules: every part and its counters; `installs [failed]` lists each skills install; `armageddon` (dev) turns a Phase Blade into the Armageddon Blade; `wounds trace on|off` (dev) logs open wounds hits.");
+	                                       "PD2 Resurrected Core Rules: every part and its counters; `installs [failed]` lists each skills install; `armageddon` (dev) turns a Phase Blade into the Armageddon Blade; `wounds trace on|off` (dev) logs open wounds hits; `rack trace on|off` (dev) logs weapon rack and armor stand picks.");
 }
 
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
