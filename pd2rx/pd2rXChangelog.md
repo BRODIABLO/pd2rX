@@ -79,6 +79,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Pul to Zod runes no longer add a second light pillar over the loot filter's beam.
 - Item tooltips show the item's cube upgrade recipe and its level above the gold separator.
 - Arrows and bolts now show an icon before their name, and the map, rune, uber material and orb icons have a hand-drawn look.
 - Maps, runes, uber materials, orbs, grimoires and shards now show an icon before their name.
@@ -163,6 +164,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Stash Page Grid replaces Pyre Stash Search: page grid, notes and search with item previews.
 - 4Spartah's D2R Ragdoll Physics now comes with pd2rX, so Ragdoll Launch works without a separate download. If you installed it from Nexus before, delete d2r-ragdoll.dll from the game's d2rloader\plugins folder, and move your d2r-ragdoll.toml from the game's d2rloader\config folder to mods\pd2rX\d2rloader\config to keep your settings.
 - MapSense now marks drops with light beams and pop-up text on the map.
 
