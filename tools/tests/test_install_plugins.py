@@ -112,7 +112,7 @@ class KnownPlugins(unittest.TestCase):
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
                                   ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
-                                   "pyre-stashsearch.dll", "d2rl-ruffneckk-auto-pickup.dll"])
+                                   "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll"])
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
                     self.assertEqual((loader.parent / target).read_bytes(), (repo / source).read_bytes())
@@ -211,7 +211,8 @@ class InstallHarness(unittest.TestCase):
         bin_ = self.tmp / "bin"
         bin_.mkdir()
         (bin_ / "fake_py.py").write_text(FAKE_PY, encoding="utf-8")
-        (bin_ / "py.cmd").write_text(f'@"{sys.executable}" "{bin_ / "fake_py.py"}" %*\r\n', encoding="utf-8")
+        # cmd.exe reads a batch file in the OEM code page: UTF-8 breaks an accented Python path (C:\Users\Vincent Barrière)
+        (bin_ / "py.cmd").write_text(f'@"{sys.executable}" "{bin_ / "fake_py.py"}" %*\r\n', encoding="oem")
         self.repo, self.log = repo, self.tmp / "calls.log"
         self.env = dict(os.environ, PATH=f"{bin_}{os.pathsep}{os.environ['PATH']}", FAKE_LOG=str(self.log), FAKE_MOD=MOD,
                         FAKE_BACKUP=str(self.tmp / "backup"))

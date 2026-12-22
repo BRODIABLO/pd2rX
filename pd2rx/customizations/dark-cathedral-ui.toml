@@ -239,3 +239,115 @@ file = "files/data/global/ui/layouts/npcdialogpanelhd.json"
 contains = ['PANEL/pd2rx/cathedral/npc_dialog_border']
 why = "NPC menus use the iron Inventory-style border (R21). (BRODIABLO/Diablo#1313)"
 verify = "Check the screen in game; the art hashes are in pd2rx/docs/dark-cathedral-ui/final-sha256.json."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-creategame-difficultybtn-selected-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/creategame_difficultybtn_selected.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-creategame-difficultybtn-selected-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/creategame_difficultybtn_selected.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-difficultyselector-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/difficultyselector.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-difficultyselector-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/difficultyselector.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-joingame-joingame-desecratedbtn-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/joingame/joingame_desecratedbtn.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-joingame-joingame-desecratedbtn-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/joingame/joingame_desecratedbtn.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-joingame-joingame-refreshbtn-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/joingame/joingame_refreshbtn.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-joingame-joingame-refreshbtn-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/joingame/joingame_refreshbtn.sprite"
+contains = ["SpA1"]
+why = "Crimson frame for a native lobby sprite the D2RLoader Multiplayer panel reuses (Vincent: Host/Browse buttons and Difficulty need crimson framings), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py: the game's own face and icon with one clean crimson line."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-divider-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_divider.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-frontend-hd-final-frontend-divider-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/frontend/hd/final/frontend_divider.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-modals-inputslot-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/modals/inputslot.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-panel-modals-inputslot-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/modals/inputslot.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-creategame-textboxes-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/creategame_textboxes.lowend.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[change]]
+id = "dark-cathedral-ui-lobby-creategame-creategame-textboxes-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/lobby/creategame/creategame_textboxes.sprite"
+contains = ["SpA1"]
+why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
+verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."

@@ -4,8 +4,8 @@
 
 // Storage indices are the stash's own zero-based Shared pages. Public ordinals number only the pages a player pages
 // through: storage 0-14, then storage 22 onward, so the reserved pages 15-21 (Maps, map storage, Bossing) sit in a gap
-// the Shared arrows, Pyre's paging and its search never show. Labels are ordinal + 1.
-// Core checks the gap against stash_home.h's reserved pages; Pyre Stash Search carries a copy of this header.
+// the Shared arrows, Stash Page Grid's paging and its search never show. Labels are ordinal + 1.
+// Core checks the gap against stash_home.h's reserved pages; Stash Page Grid carries a copy of this header.
 namespace pd2rx_shared {
 inline constexpr std::uint32_t publicPages = 15;    // storage pages before the reserved ones
 inline constexpr std::uint32_t reservedPages = 7;   // storage 15-21
