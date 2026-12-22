@@ -44,6 +44,19 @@
                 "style": "$StyleTitleBlock"
             }
         },
+        // pd2rX: core-ui writes "Splash Tier N : X%, radius R" here (BRODIABLO/Diablo#1361)
+        {
+            "type": "TextBoxWidget", "name": "SplashTier",
+            "fields": {
+                "text": "",
+                "rect": { "x": 120, "y": 150, "width": 640, "height": 56 },
+                "style": {
+                    "fontColor": "$FontColorGold",
+                    "pointSize": "$SmallFontSize",
+                    "alignment": { "h": "center", "v": "center" },
+                },
+            }
+        },
         {
             "type": "ListWidget", "name": "ListContainer",
             "fields": {
