@@ -16,7 +16,7 @@ namespace splash_line {
 void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widgets, const char* panel,
            const char* widget, void* tierOwner, void* splasher) noexcept;
 
-extern sigscan::Entry* const Uses[9];
+extern sigscan::Entry* const Uses[8];
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
 }  // namespace splash_line

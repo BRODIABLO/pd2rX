@@ -31,12 +31,13 @@ constexpr int32_t UnitMonster = 1;
 
 // (unit, pettype row, 0) -> the id of the unit's first client pet of that type, or -1: how D2R's mercenary panel finds
 // the hireling it shows.
+// Resolved in Install, not listed in Uses: without it only the mercenary's line stays off.
 sigscan::Entry ClientPetUnitId {"ClientPetUnitId", "splashline", sigscan::Kind::Code, 0, 0,
                                 "48 89 5c 24 08 48 89 74 24 10 57 48 83 ec 20 41 8b f8 8b f2 48 85 c9 74 ?? 48 8b 1d"};
 
 // The local player's mercenary as the client holds it, or null. No SDK service names a player's hireling.
 auto Mercenary(void* player) noexcept -> void* {
-	if (player == nullptr) {
+	if (player == nullptr || ClientPetUnitId.state != sigscan::State::Ok) {
 		return nullptr;
 	}
 	const uint32_t id = d2r::Engine<uint32_t (*)(void*, int32_t, int32_t) noexcept>(ClientPetUnitId)(player, PetHireable, 0);
@@ -106,9 +107,9 @@ void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 	           types, static_cast<uint32_t>(result));
 }
 
-sigscan::Entry* const Uses[9] = {&d2r::sig::ClientPlayer,   &d2r::sig::LocalPlayerSlot,  &d2r::sig::UnitStat,
+sigscan::Entry* const Uses[8] = {&d2r::sig::ClientPlayer,   &d2r::sig::LocalPlayerSlot,  &d2r::sig::UnitStat,
                                  &d2r::sig::UnitDataFlag,   &d2r::sig::DataTables,       &d2r::sig::ClientUnitWeapon,
-                                 &d2r::sig::ItemIsType,     &d2r::sig::ClientFindUnit,   &ClientPetUnitId};
+                                 &d2r::sig::ItemIsType,     &d2r::sig::ClientFindUnit};
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
@@ -128,7 +129,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "off: frame callback refused");
 		return;
 	}
-	std::snprintf(report, size, "on: Advanced Stats and the mercenary panel show the splash tier");
+	sigscan::Entry* const own[] = {&ClientPetUnitId};
+	sigscan::Resolve(own, 1, context->exeBase, nullptr, 0);
+	std::snprintf(report, size, "on: Advanced Stats %sshows the splash tier",
+	              ClientPetUnitId.state == sigscan::State::Ok ? "and the mercenary panel " : "");
 }
 
 }  // namespace splash_line
