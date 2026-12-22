@@ -322,7 +322,8 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 	g_context = context;
 	const bool listening = ListenForTables(context);
 	if (!listening) {
-		plog::Error("sdktables: no table listener; item novas, charge-up releases and elite revives do not work");
+		plog::Error("sdktables: no table listener; item novas, charge-up releases and elite revives do not work, and the game can "
+		            "crash when an item casts Fire Ball or another skill with ItemEffect 188 (assert on ItemEffect 0)");
 	}
 	std::snprintf(report, size, "%d of %d tables moved by the loader%s", relocated, static_cast<int>(ColumnCount),
 	              listening ? "" : " (FAILED: no listener)");
@@ -339,28 +340,37 @@ auto NamedByOverride(int column, int number) noexcept -> bool {
 
 int g_carried = 0;
 
-// Binds a function named by an override cell to the next free carrier of its do column.
-void Carry(const D2RL::PluginContext* context, Column column, int number, gf::FunctionHandle handle) noexcept {
-	size_t used = 0;
+auto Carries(Column column, const char* row) noexcept -> bool {
 	for (const Bound& b : g_bound) {
-		used += b.carrier && b.table == column ? 1 : 0;
+		if (b.carrier && b.table == column && b.row == row) {
+			return true;
+		}
 	}
-	gf::Result result = gf::Result::LimitReached;
-	if (used < std::size(Carriers)) {
+	return false;
+}
+
+// Binds a function named by an override cell to the first carrier of its do column that is free and takes it.
+void Carry(const D2RL::PluginContext* context, Column column, int number, gf::FunctionHandle handle) noexcept {
+	const char* const name = Tables[column].table->name;
+	for (const char* row : Carriers) {
+		if (Carries(column, row)) {
+			continue;
+		}
 		const gf::BindFunctionRequest request {.structSize = gf::BindFunctionRequestSize,
 		                                       .function = handle,
-		                                       .rowName = Carriers[used],
+		                                       .rowName = row,
 		                                       .rowId = gf::NoRow,
 		                                       .cell = gf::RowCell::Default};
 		gf::RowBindingHandle binding = gf::InvalidRowBindingHandle;
-		result = g_service->bindFunctionToRow(context, &request, &binding);
+		const gf::Result result = g_service->bindFunctionToRow(context, &request, &binding);
+		if (result == gf::Result::Success) {
+			g_bound.push_back({column, number, row, true});
+			++g_carried;
+			return;
+		}
+		plog::Warn("sdkfunctions %s %d: carrier '%s' refused (%u)", name, number, row, static_cast<uint32_t>(result));
 	}
-	if (result == gf::Result::Success) {
-		g_bound.push_back({column, number, Carriers[used], true});
-		++g_carried;
-	} else {
-		plog::Error("sdkfunctions %s %d has no carrier (%u)", Tables[column].table->name, number, static_cast<uint32_t>(result));
-	}
+	plog::Error("sdkfunctions %s %d has no carrier", name, number);
 }
 
 void BindFunctions(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
