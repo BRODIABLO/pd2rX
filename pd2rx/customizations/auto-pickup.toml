@@ -33,3 +33,24 @@ file = "companions/config/ruffneckk-auto-pickup.toml"
 contains = ["interact_range = 4", "locked_chests = false", "corpses = false"]
 why = "BRODIABLO/Diablo#1387: Auto Interact on for chests, rocks and weapon and armor racks within 4 units, without walking to them; corpses and locked chests off; item pickup keeps the shipped defaults (nothing selected)."
 verify = "Confirm that the installed d2rloader/config/ruffneckk-auto-pickup.toml matches the source and Ctrl+P shows Auto Interact enabled."
+
+[[change]]
+id = "auto-pickup-patch-pd2rx-340"
+kind = "file"
+file = "plugin/auto-pickup/patches/1-pd2rx-340.patch"
+why = "BRODIABLO/Diablo#1127: first source patch of the shipped Auto Pickup DLL - pd2rX 3.4 coexistence (gold cap, client command observation)."
+verify = "git apply -p4 in a b416411 plugins/auto-pickup tree applies cleanly; the rebuild after patch 3 matches the README hash."
+
+[[change]]
+id = "auto-pickup-patch-auto-interact-relays"
+kind = "file"
+file = "plugin/auto-pickup/patches/2-auto-interact-relays.patch"
+why = "BRODIABLO/Diablo#1202: second source patch - Auto Interact for chests, rocks and racks, relayed through core-rules and core-events."
+verify = "git apply -p3 after patch 1 applies cleanly."
+
+[[change]]
+id = "auto-pickup-patch-interact-while-moving"
+kind = "file"
+file = "plugin/auto-pickup/patches/3-interact-while-moving.patch"
+why = "BRODIABLO/Diablo#1387: third source patch - Auto Interact also scans while the player walks or runs; barrels stay idle-only."
+verify = "git apply -p3 after patch 2 applies cleanly; ctest passes 30/30."
