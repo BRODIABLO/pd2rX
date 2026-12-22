@@ -1,0 +1,45 @@
+# --- BRODIABLO/Diablo#1409: potions in state 54 (Whirlwind and similar skills) through PluginSDK 0.6.0's item use
+# listener. PD2R matched D2RCore's host gate by its code; that broke on D2RLoader 1.4.1 (BRODIABLO/Diablo#1232) and again
+# on 1.4.2. Replaces the re-pinned signature of #1232. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "potion-uninterruptible-rule"
+kind = "file"
+file = "plugin/core-rules/skill/potion_state54.cpp"
+contains = ["registerItemUseListener(context, &use, &handle)", "event->decision = II::ItemDecision::Allow;", "PD2R_RULE_N(InstallPotionState54, 630, 2)"]
+excludes = ["GatePattern", "CoreDllName", "HookHostGate", "RedirectNativeUse", "RedirectBeltUse"]
+why = "D2RLoader 1.4.2 asks plugins when state 54 blocks an item use, on the client and on the host. The rule allows potions from the belt and the backpack there, so it matches no D2RCore code. PD2 still refuses a backpack right click on the client; pd2rX allows it. The belt and equipment tint is a second part with its own result: it redirects D2R's five draw calls, and potions still work when it cannot install."
+verify = "Core-rules logs 'potion-state54: belt and inventory potions on, belt and equipment tint on' at load. Hold Whirlwind and use a belt potion, then right-click a backpack potion: the log gains 'first belt use allowed in state 54' and 'first inventory use allowed in state 54' for client and host, and 'first belt|inventory potion used in state 54 took effect (host)'. Each line comes once a session."
+
+[[change]]
+id = "potion-uninterruptible-decisions"
+kind = "file"
+file = "plugin/core-rules/skill/potion_state54.h"
+contains = ["constexpr auto UsePasses(D2RL::ItemInteractions::ItemUseSource source, bool potion) noexcept -> bool {"]
+excludes = ["GatePattern"]
+why = "Which uses pass state 54 (belt and backpack potions only), and PD2's tint test (BRODIABLO/Diablo#1409)."
+verify = "plugin/tests/potion_state54_check.cpp."
+
+[[change]]
+id = "potion-uninterruptible-check"
+kind = "file"
+file = "plugin/tests/potion_state54_check.cpp"
+contains = ["the use rule stays on when the tint cannot install", "a belt scroll keeps the block"]
+why = "Host check of the listener's answers, the reason logged on a loader without it, and the independent tint part (BRODIABLO/Diablo#1409)."
+verify = "plugin/build.ps1 -Tests runs potion_state54_check."
+
+[[change]]
+id = "potion-uninterruptible-hook-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["ItemInteractionService `registerItemUseListener` (SDK 0.6.0): D2RLoader 1.4.2 calls it where state 54 blocks a use"]
+why = "The hook list names the service the potion rule uses instead of the D2RCore gate it no longer matches (BRODIABLO/Diablo#1409)."
+verify = "The 'Potions work while uninterruptable' row names registerItemUseListener."
+
+[[change]]
+id = "potion-uninterruptible-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["| Potions while uninterruptable (state 54) | approximated |"]
+why = "Backpack potions pass in state 54 and other items do not, both unlike PD2 (BRODIABLO/Diablo#1409)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"

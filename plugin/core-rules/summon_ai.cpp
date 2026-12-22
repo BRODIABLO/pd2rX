@@ -19,6 +19,7 @@
 #include "part_registry.h"
 
 #include "skill/common.h"
+#include "sdk_functions/monster_ai.h"
 #include "pd2_engine.h"
 #include "log.h"
 #include "sig.h"
@@ -377,6 +378,7 @@ SwAiFn g_smInitOriginal = nullptr;
 std::atomic<uint32_t> g_smInits {0};
 
 auto ShadowMasterInit(Game* game, Unit* pet, Tick* tick) noexcept -> void {
+	const monster_ai::ShadowMasterInitScope after {game, pet, tick};  // pd2rX: decoy.cpp's step on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
 	// PD2 reads the first skill before it adds Attack
 	void* first = pet != nullptr ? FirstSkill(pet) : nullptr;
 	const int32_t firstId = first != nullptr ? g_sw.skillId(first, SwFile, __LINE__) : -1;
