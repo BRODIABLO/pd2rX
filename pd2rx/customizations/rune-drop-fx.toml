@@ -1,5 +1,5 @@
 # Rune drop effects ported from My Reimagined (BKVince Enhanced Effects, Vincent's own mod).
-# Lem to Zod get a light pillar, ground glow and flash on drop; Vex to Zod speak their name through the loot filter.
+# Lem to Zod get a ground glow and flash on drop (PD2R's loot filter owns the light beams); Vex to Zod speak their name through the loot filter.
 
 [[change]]
 id = "rune-drop-fx-hd-lem"
@@ -13,104 +13,117 @@ verify = "Drop a Lem rune (/drop or kill); the effect plays where it lands."
 id = "rune-drop-fx-hd-pul"
 kind = "file"
 file = "files/data/hd/items/misc/rune/pul_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Pul rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Pul rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Pul rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-um"
 kind = "file"
 file = "files/data/hd/items/misc/rune/um_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Um rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Um rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Um rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-mal"
 kind = "file"
 file = "files/data/hd/items/misc/rune/mal_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Mal rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Mal rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Mal rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-ist"
 kind = "file"
 file = "files/data/hd/items/misc/rune/ist_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Ist rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Ist rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Ist rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-gul"
 kind = "file"
 file = "files/data/hd/items/misc/rune/gul_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Gul rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Gul rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Gul rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-vex"
 kind = "file"
 file = "files/data/hd/items/misc/rune/vex_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Vex rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Vex rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Vex rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-ohm"
 kind = "file"
 file = "files/data/hd/items/misc/rune/ohm_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Ohm rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Ohm rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Ohm rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-lo"
 kind = "file"
 file = "files/data/hd/items/misc/rune/lo_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Lo rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Lo rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Lo rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-sur"
 kind = "file"
 file = "files/data/hd/items/misc/rune/sur_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Sur rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Sur rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Sur rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-ber"
 kind = "file"
 file = "files/data/hd/items/misc/rune/ber_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Ber rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Ber rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Ber rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-jah"
 kind = "file"
 file = "files/data/hd/items/misc/rune/jah_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Jah rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Jah rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Jah rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-cham"
 kind = "file"
 file = "files/data/hd/items/misc/rune/cham_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Cham rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Cham rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Cham rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
 id = "rune-drop-fx-hd-zod"
 kind = "file"
 file = "files/data/hd/items/misc/rune/zod_rune.json"
-contains = ["aura_fanatic.particles", "valkriestart_overlay.particles", "fx_horadric_light.particles"]
-why = "My Reimagined drop effect: the Zod rune shows a light pillar, glow and flash when it lands. Vanilla model file plus the effect entities."
+contains = ["aura_fanatic.particles", "valkriestart_overlay.particles"]
+excludes = ["fx_horadric_light"]
+why = "My Reimagined drop effect: the Zod rune shows a glow and flash when it lands. Vanilla model file plus the effect entities, with no model light pillar: the loot filter draws the beam."
 verify = "Drop a Zod rune (/drop or kill); the effect plays where it lands."
 
 [[change]]
