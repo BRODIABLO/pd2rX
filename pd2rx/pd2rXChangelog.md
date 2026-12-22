@@ -141,6 +141,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Quality of Life
 
+- Auto Interact opens chests, rocks and racks within 4 yards while you walk or run.
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
 
 #### Plugins
