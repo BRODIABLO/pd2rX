@@ -130,7 +130,7 @@
         },
         "d2rcore.game_rules": {
           "shared_stash_gold_per_tab": 25000000,
-          "carried_gold_limit": 338933
+          "carried_gold_limit": 50505
         },
         "d2rcore.items": {
           "item_stat_ranges": true,

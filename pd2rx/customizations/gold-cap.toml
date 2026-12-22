@@ -27,14 +27,14 @@ verify = "The native test gold_cap_check passes in plugin/build.ps1 -Tests."
 id = "gold-cap-loader-setting"
 kind = "file"
 file = "companions/manifest.json"
-contains = ['"carried_gold_limit": 338933']
-why = "BRODIABLO/Diablo#1407: the loader's own calls bypass the wrap and keep its per-level limit. The highest allowed value lifts that limit above 5,000,000 from level 15, so automatic gold pickup goes on there (Vincent, 2026-12-22)."
-verify = "The installed mod's d2rloader/config/d2rloader.toml sets carried_gold_limit = 338933 under [d2rcore.game_rules]."
+contains = ['"carried_gold_limit": 50505']
+why = "BRODIABLO/Diablo#1407: the loader's own calls bypass the wrap and keep its per-level limit. 50505 is the highest value that never passes 5,000,000 (4,999,995 at level 99): automatic gold pickup goes on up to 50,505 per level and stops at the cap. A higher limit made it retry at the cap without picking anything up (Vincent, 2026-12-22)."
+verify = "The installed mod's d2rloader/config/d2rloader.toml sets carried_gold_limit = 50505 under [d2rcore.game_rules]."
 
 [[change]]
 id = "gold-cap-loader-setting-test"
 kind = "file"
 file = "tools/tests/test_install_plugins.py"
-contains = ['["carried_gold_limit"], 338933)']
+contains = ['["carried_gold_limit"], 50505)']
 why = "BRODIABLO/Diablo#1407: a new settings file and one without the key both get carried_gold_limit; a value already set is kept."
 verify = "KnownPlugins.test_loader_defaults_with_empty_companion_cache passes."

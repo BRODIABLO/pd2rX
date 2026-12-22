@@ -100,7 +100,7 @@ class KnownPlugins(unittest.TestCase):
             self.assertEqual(settings["d2rcore"]["stash"], dict(add_shared_tabs=995, set_materials_limit=255,
                                                                use_shared_gold_for_payments=False))
             self.assertEqual(settings["d2rcore"]["game_rules"]["shared_stash_gold_per_tab"], 25000000)
-            self.assertEqual(settings["d2rcore"]["game_rules"]["carried_gold_limit"], 338933)  # BRODIABLO/Diablo#1407
+            self.assertEqual(settings["d2rcore"]["game_rules"]["carried_gold_limit"], 50505)  # BRODIABLO/Diablo#1407
             self.assertEqual(settings["d2rcore"]["items"], dict(item_stat_ranges=True, floor_item_display_limit=64))
             config = loader / "config/d2rloader.toml"
             for choice in (32, 128):
@@ -109,7 +109,7 @@ class KnownPlugins(unittest.TestCase):
                 upgraded = tomllib.loads(config.read_text("utf-8"))
                 self.assertEqual(upgraded["d2rcore"]["items"], dict(item_stat_ranges=True, floor_item_display_limit=choice))
                 # an install over a file without the key adds it; one that sets it keeps its value
-                self.assertEqual(upgraded["d2rcore"]["game_rules"]["carried_gold_limit"], 338933)
+                self.assertEqual(upgraded["d2rcore"]["game_rules"]["carried_gold_limit"], 50505)
             config.write_text("[d2rcore.game_rules]\ncarried_gold_limit = 0\n", "utf-8")
             overlay(root, root / MOD)
             self.assertEqual(tomllib.loads(config.read_text("utf-8"))["d2rcore"]["game_rules"]["carried_gold_limit"], 0)

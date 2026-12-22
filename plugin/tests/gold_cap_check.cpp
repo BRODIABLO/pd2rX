@@ -181,7 +181,7 @@ int main() {
 	Check(Identify(5000000, 100) == Identified {100, 0, Handled}, "wrap off: the loader's identify drops the carried gold");
 	g_loaderLimit = FakeLimit;
 
-	for (const int32_t limit : {10000, 990000, 338933, 33554367}) {  // level 1, level 99, and carried_gold_limit = 338933 at 1 and 99
+	for (const int32_t limit : {10000, 990000, 50505, 4999995}) {  // level 1, level 99, and carried_gold_limit = 50505 at 1 and 99
 		g_limit = limit;
 		char name[96];
 		const auto check = [&](const char* what, bool ok) {
@@ -215,6 +215,22 @@ int main() {
 		check("a refused identify changes nothing", Identify(5000000, 100) == Identified {5000000, -1, Handled});
 		g_npcRefuses = false;
 		check("a save outside an identify is untouched", (g_player.gold = 1234, SaveGame(nullptr)) == 77 && g_saved == 1234);
+	}
+	// Level 99 with carried_gold_limit = 50505: only the last 5 gold are above the loader's limit.
+	g_limit = 4999995;
+	for (int32_t gold = 4999995; gold <= 5000000; ++gold) {
+		const int32_t room = 5000000 - gold;
+		char name[96];
+		const auto check = [&](const char* what, bool ok) {
+			std::snprintf(name, sizeof(name), "level 99 with %d gold: %s", gold, what);
+			Check(ok, name);
+		};
+		check("a withdrawal fills the cap", room == 0 || Move(g_page, {gold, 50}, room) == State {5000000, 50 - room});
+		check("one more is refused", Move(g_page, {gold, 50}, room + 1) == State {gold, 50});
+		check("a deposit of 1 keeps the rest", Move(g_page, {gold, 50}, -1) == State {gold - 1, 51});
+		check("a paid identify keeps the gold", Identify(gold, 100) == Identified {gold, gold - 100, Handled});
+		check("a fee of 1 keeps the gold", Identify(gold, 1) == Identified {gold, gold - 1, Handled});
+		check("a free identify keeps the gold", Identify(gold, 0) == Identified {gold, gold, Handled});
 	}
 	g_limit = 10000;
 	Check(Move(g_page, {3000000, 6000000}, 2000000, -1, NextWithRefused) == State {3000000, 6000000} && g_calls == 0 &&
