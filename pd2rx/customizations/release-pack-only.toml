@@ -49,7 +49,7 @@ kind = "file"
 file = "tools/release_precheck.py"
 contains = ["LAUNCHER_TAG_PREFIX"]
 excludes = ["--no-packs"]
-why = "The launcher-version gate refuses a config without packs or a feed repository, and reads only a launcher-v* release."
+why = "The launcher-version gate refuses a config without packs or a feed repository, reads only a launcher-v* release and, when releases/latest answers 404, says to publish the launcher first."
 verify = "Run tools/tests/test_release_packs.py."
 
 [[change]]
