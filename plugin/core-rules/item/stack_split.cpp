@@ -69,9 +69,9 @@ struct Port {
 		port.target = *info;
 		return inv::IterationAction::Stop;
 	}
-	static void ReadQuantity(const D2RL::PluginContext*, void* unit, void* data) noexcept {
+	static void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* unit, void* data) noexcept {
 		*static_cast<int32_t*>(data) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
-		    static_cast<Unit*>(unit), d2r::rva::StatQuantity, 0);
+		    reinterpret_cast<Unit*>(unit), d2r::rva::StatQuantity, 0);
 	}
 	int32_t TargetCount() noexcept {
 		if (target.handle == D2RL::InvalidItemHandle || !target.structSize) {
@@ -120,15 +120,15 @@ struct Inspect {
 	Port& port;
 	Unit* held {};
 	int32_t limit {};
-	static void Target(const D2RL::PluginContext*, void* raw, void* data) noexcept {
+	static void Target(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {
 		auto& check = *static_cast<Inspect*>(data);
-		auto* other = static_cast<Unit*>(raw);
+		auto* other = reinterpret_cast<Unit*>(raw);
 		if (other && g_stackEqualOriginal && g_stackEqualOriginal(check.held, other))
 			check.limit = ItemMaxStack(other);
 	}
-	static void Source(const D2RL::PluginContext*, void* raw, void* data) noexcept {
+	static void Source(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {
 		auto& check = *static_cast<Inspect*>(data);
-		auto* unit = static_cast<Unit*>(raw);
+		auto* unit = reinterpret_cast<Unit*>(raw);
 		const auto isType = [unit](int32_t type) {
 			return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(unit, type) != 0;
 		};
@@ -245,7 +245,7 @@ bool TryPlace(void* grid, const int32_t* xy) noexcept {
 	if (queued != D2RL::Threads::Result::Unavailable) return true;
 	Intent intent {.seen = job.request, .grid = job.cell.container, .page = job.cell.sharedStashPage,
 	               .x = job.cell.x, .y = job.cell.y};
-	if (target) Port::ReadQuantity(ctx, target, &intent.targetCount);
+	if (target) Port::ReadQuantity(ctx, reinterpret_cast<D2RL::Native::Unit*>(target), &intent.targetCount);
 	return SendSplit(intent);
 }
 

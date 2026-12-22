@@ -88,6 +88,10 @@ auto WrapSlot(const D2RL::PluginContext* context, uint64_t slotRva, Fn& own, Fn 
 }
 
 auto CltDoTableRva(uint64_t exeBase, uint64_t* table) noexcept -> bool {
+	if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)
+		*table = d2r::sig::CltDoTable.rva;
+		return true;
+	}
 	uint64_t at = 0;
 	if (sigscan::ScanUnique(exeBase, CltDoTablePattern, CltDoTableLea, &at) != 1) {
 		return false;

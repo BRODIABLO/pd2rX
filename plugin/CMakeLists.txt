@@ -1,5 +1,5 @@
 # PD2 Resurrected's D2RLoader plugins (ADR 0004): one project, d2rAI-toolkit's plugin_common static library plus our
-# engine facts (common/pd2_engine.h) in each plugin DLL. Target: D2R 3.3 build 93847 + D2RLoader 1.3.1, PluginSDK from the toolkit.
+# engine facts (common/pd2_engine.h) in each plugin DLL. Target: D2RLoader 1.4.2 (its D2R 3.4 image), PluginSDK pinned below.
 #
 # Build:  powershell -ExecutionPolicy Bypass -File build.ps1   (the toolkit's plugin-template build.ps1, see there)
 # Output: build/Release/core-rules.dll, core-events.dll and core-ui.dll -> tools/install.ps1 copies them to <game>/d2rloader/plugins/.
@@ -24,7 +24,7 @@ endfunction()
 # Shared code: d2rAI-toolkit's plugin_common (log, off switch, crash and image guards, d2r::api, shared RVAs), plus
 # our own engine facts in common/pd2_engine.h. The toolkit comes from its finder (docs/toolkit-finder.md there):
 # D2R_TOOLKIT, else a walk up from here (so worktrees find it), checked against ../toolkit.version. plugin_common
-# also adds the PluginSDK from the toolkit's third_party/PluginSDK.
+# also adds the PluginSDK, from the folder pinned below.
 if(D2R_TOOLKIT)  # -DD2R_TOOLKIT=<checkout> works as the environment variable does
 	set(ENV{D2R_TOOLKIT} "${D2R_TOOLKIT}")
 endif()
@@ -44,6 +44,16 @@ endif()
 # build.ps1 passes the template's variables; this project sets each plugin's own id, version and mod in modkit_add_plugin
 set(_modkit_template_vars "${MODKIT_PLUGIN_NAME}${MODKIT_MOD_NAME}${MODKIT_SOUND_ROWS}${MODKIT_TOOLKIT_DIR}")
 find_package(D2rToolkit REQUIRED)  # sets D2R_TOOLKIT_DIR; a toolkit.version mismatch is a warning (fatal when D2R_TOOLKIT_STRICT=1)
+# pd2rX pins its own PluginSDK (v0.6.0, plugin ABI 5): the toolkit at toolkit.version still carries 0.4.0
+# (BRODIABLO/Diablo#1400). plugin_common adds the SDK from this folder instead of its own copy. SOURCE_SUBDIR names no
+# CMakeLists.txt, so MakeAvailable only downloads. Drop this block when the pinned toolkit carries 0.6.0 or later.
+include(FetchContent)
+FetchContent_Declare(pluginsdk
+    URL https://codeload.github.com/D2RLoader/PluginSDK/zip/9345b9508b2448189fc41c97d7c31cbce07a0311
+    URL_HASH SHA256=7ac64d407a6fc4985baee93660615b514846e786b744026c7a4882451364a469
+    SOURCE_SUBDIR download-only)
+FetchContent_MakeAvailable(pluginsdk)
+set(PLUGIN_COMMON_SDK_DIR "${pluginsdk_SOURCE_DIR}" CACHE PATH "D2RLoader PluginSDK directory" FORCE)
 add_subdirectory("${D2R_TOOLKIT_DIR}/shared/plugin-common" plugin-common)
 message(STATUS "plugin_common from ${D2R_TOOLKIT_DIR}")
 include(ModkitPlugin)  # modkit_add_plugin(): one plugin DLL per call, linked to plugin_common, /W4, static CRT
@@ -62,7 +72,6 @@ target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
 # SQLite is part of core-rules.dll. Only a build needs the pinned source archive.
-include(FetchContent)
 # Read the same MPQ format used in the #3124 trial. Link statically so packed installs need no extra DLL.
 set(STORM_UNICODE ON)
 set(STORM_SKIP_INSTALL ON)
@@ -123,6 +132,16 @@ target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
+# pd2rX (BRODIABLO/Diablo#1416): the rows sdk_functions.cpp binds, read from the mod's own tables.
+set(_function_excel "${CMAKE_CURRENT_SOURCE_DIR}/../files/data/global/excel")
+set(_function_rows "${CMAKE_CURRENT_BINARY_DIR}/function-rows/function_rows.inc")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
+add_custom_command(OUTPUT "${_function_rows}"
+	COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/core-rules/sdk_functions/function_rows.py" "${_function_excel}" "${_function_rows}"
+	DEPENDS core-rules/sdk_functions/function_rows.py "${_function_excel}/skills.txt" "${_function_excel}/missiles.txt" VERBATIM)
+file(GLOB SDK_FUNCTION_SOURCES CONFIGURE_DEPENDS core-rules/sdk_functions/*.cpp)
+target_sources(plugin_core_rules PRIVATE ${SDK_FUNCTION_SOURCES} "${_function_rows}")
+target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
 set(CORE_EVENTS_VERSION "0.9.0")

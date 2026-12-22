@@ -186,7 +186,7 @@ auto InTestLevel() noexcept -> bool {
 	using namespace d2r::rva;
 	const d2r::Unit* player =
 		d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
-	return player != nullptr && g_levelOf(player) == TestLevel;
+	return player != nullptr && g_levelOf(reinterpret_cast<const D2RL::Native::Unit*>(player)) == TestLevel;
 }
 
 auto Lookup(int32_t levelType, int32_t tileType, uint32_t style, int32_t sequence) noexcept -> int32_t {

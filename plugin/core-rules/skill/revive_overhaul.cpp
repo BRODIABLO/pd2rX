@@ -34,6 +34,7 @@
 #include "revive_overhaul.h"
 
 #include "../item_rules.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "log.h"
 #include "part_registry.h"
 #include "sig.h"
@@ -261,6 +262,7 @@ auto ReadRoute(const void* row) noexcept -> rv::Route {
 	std::memcpy(&route.selectProc, static_cast<const uint8_t*>(row) + RowSelectProc, 1);
 	std::memcpy(&route.srvSt, static_cast<const uint8_t*>(row) + RowSrvSt, 2);
 	std::memcpy(&route.srvDo, static_cast<const uint8_t*>(row) + RowSrvDo, 2);
+	route.srvDo = static_cast<int16_t>(sdk_functions::SkillsTxtNumber(route.srvDo));
 	std::memcpy(&route.cltSt, static_cast<const uint8_t*>(row) + RowCltSt, 2);
 	std::memcpy(&route.cltDo, static_cast<const uint8_t*>(row) + RowCltDo, 2);
 	return route;

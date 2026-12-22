@@ -12,7 +12,7 @@ verify = "plugin/tests/splash_unlock_check.cpp passes."
 id = "splash-unlock-listener"
 kind = "file"
 file = "plugin/core-rules/splash_unlock/listener.h"
-contains = ["registerMonsterDeathListener", "runOnGameThread(context, GrantCorpsefireTier", "setUnitStat(context, player, TierStat, 0, 1)", "splash-unlock: player %u in level %d tier %d -> %d"]
+contains = ["registerMonsterDeathListener", "runOnGameThread(context, GrantCorpsefireTier", "setUnitStat(context, reinterpret_cast<D2RL::Native::Unit*>(player), TierStat, 0, 1)", "splash-unlock: player %u in level %d tier %d -> %d"]
 why = "The monster-death listener that queues the game-thread job granting splash tier 1 when Corpsefire dies (#1359)."
 verify = "A T0 character in the Den of Evil logs tier 0 -> 1 when Corpsefire dies, and keeps it after save and reload."
 

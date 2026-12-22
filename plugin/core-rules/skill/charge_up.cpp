@@ -13,6 +13,7 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "charge_hit.h"
 
 #include <D2RLPlugin/mutations.h>
@@ -133,7 +134,7 @@ void FireCharge(Game* game, Unit* unit, Unit* target, const uint8_t* skill, int3
                 int32_t charges) noexcept {
 	using namespace d2r::rva;
 	const int32_t n = std::min(charges, 3);
-	const int32_t prg = At<int16_t>(skill, SkSrvPrgFunc1 + (n - 1) * 2);
+	const int32_t prg = sdk_functions::SkillsTxtNumber(At<int16_t>(skill, SkSrvPrgFunc1 + (n - 1) * 2));
 	const SrvDoFn fn = prg > 0 && prg < SrvDoSlots ? VanillaSlot<SrvDoFn>(SrvDoTable, prg) : nullptr;
 	if (fn != nullptr) {
 		fn(game, unit, skillId, level);
