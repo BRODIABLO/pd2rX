@@ -21,6 +21,7 @@
 #include <D2RLPlugin/game_functions.h>
 #include <D2RLPlugin/lifecycle.h>
 
+#include "image_gate.h"
 #include "log.h"
 #include "../missile_functions.h"
 #include "part_registry.h"
@@ -293,6 +294,31 @@ auto ListenForTables(const D2RL::PluginContext* context) noexcept -> bool {
 	       lifecycle->registerDataTablesLoadedListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
 }
 
+// The loader took the table's address out of the code, so the fixed one is checked by content instead: the stock slots
+// that plugin/common/loader140_cache.inc lists for it. That list leaves out every slot a plugin or the loader patches.
+auto HoldsStockSlots(const TableInfo& info) noexcept -> bool {
+	for (const sigscan::CacheRow& row : image_gate::Rows) {
+		if (row.entry != info.entry || row.rva != info.table->rva || row.expectedBytes == nullptr) {
+			continue;
+		}
+		uint8_t bytes[sigscan::MaxPattern];
+		bool fixed[sigscan::MaxPattern];
+		uint8_t actual[sigscan::MaxPattern];
+		const int length = sigscan::Parse(row.expectedBytes, bytes, fixed);
+		if (length <= 0 || ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<const void*>(d2r::imageBase + row.rva), actual,
+		                                     static_cast<SIZE_T>(length), nullptr) == 0) {
+			return false;
+		}
+		for (int i = 0; i < length; ++i) {
+			if (fixed[i] && actual[i] != bytes[i]) {
+				return false;
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
 void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	int relocated = 0;
 	for (const TableInfo& info : Tables) {
@@ -308,9 +334,16 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 		plog::Error("sdktables %s", report);
 		return;
 	}
+	int refused = 0;
 	for (int c = 0; c < ColumnCount; ++c) {
 		const TableInfo& info = Tables[c];
 		if (info.entry->state != sigscan::State::OutOfImage) {
+			continue;
+		}
+		if (!HoldsStockSlots(info)) {
+			++refused;
+			plog::Error("sdktables: %s table mismatch at RVA 0x%llX: D2R's stock functions are not there, so its functions stay off",
+			            info.table->name, static_cast<unsigned long long>(info.table->rva));
 			continue;
 		}
 		g_before[c] = ReadTable(*info.table);
@@ -323,10 +356,10 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 	const bool listening = ListenForTables(context);
 	if (!listening) {
 		plog::Error("sdktables: no table listener; item novas, charge-up releases and elite revives do not work, and the game can "
-		            "crash when an item casts Fire Ball or another skill with ItemEffect 188 (assert on ItemEffect 0)");
+		            "crash when an item casts Fire Ball or another skill with ItemEffect 187 or 188 (assert on ItemEffect 0)");
 	}
-	std::snprintf(report, size, "%d of %d tables moved by the loader%s", relocated, static_cast<int>(ColumnCount),
-	              listening ? "" : " (FAILED: no listener)");
+	std::snprintf(report, size, "%d of %d tables moved by the loader, %d checked%s%s", relocated, static_cast<int>(ColumnCount),
+	              relocated - refused, refused == 0 ? "" : " (FAILED: table mismatch)", listening ? "" : " (FAILED: no listener)");
 }
 
 auto NamedByOverride(int column, int number) noexcept -> bool {
