@@ -30,7 +30,7 @@ It does **not** cover, and grants no rights to:
   (`maps_upscale.py` @ af17598), with their MIT notice.
 - **Rack Randomizer** ([MadMike616/d2rl-rack-randomizer](https://github.com/MadMike616/d2rl-rack-randomizer), MIT,
   Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with D2RLoader
-  1.4.0 and 1.4.1 native profiles) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
+  1.4.x native checks) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
   ours.
 - **Weapon Swap Queue** ([CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins), MIT, Copyright
   (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
