@@ -1,0 +1,1 @@
+- The Advanced Stats panel shows your Splash Tier, its damage and your total splash radius.
