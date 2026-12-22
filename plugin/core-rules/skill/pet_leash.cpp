@@ -23,6 +23,7 @@
 #include "registry.h"
 
 #include "../item_rules.h"
+#include "../sdk_functions/monster_ai.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "sig.h"
@@ -68,6 +69,7 @@ std::atomic<uint32_t> g_calls {0}, g_moves[6] {};
 
 auto PreThink(Game* game, Unit* unit, uint8_t* tick) noexcept -> int32_t {
 	const int32_t stock = g_preThink(game, unit, tick);
+	monster_ai::NoteTick(game, unit, tick);  // pd2rX: core-rules' thinks on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
 	if (stock != 0 || game == nullptr || unit == nullptr || tick == nullptr) {
 		return stock;
 	}
