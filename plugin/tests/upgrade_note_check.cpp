@@ -89,6 +89,11 @@ int main(int, char** argv) {
 	CHECK("exceptional rare armor to elite reads Ko, Pul and the amethyst glyph", koPul);
 	target = Target(real, "xth", &tier, Tier::Elite);  // Ornate Plate -> Lacquered Plate
 	CHECK("Ornate Plate upgrades to a level 62 base", tier == Tier::Exceptional && target != nullptr && target->levelreq == 62);
+	target = Target(real, "aqv", &tier, Tier::Exceptional);  // misc.txt quivers, tiers linked by core-rules
+	CHECK("a normal arrow quiver upgrades to a level 25 quiver", tier == Tier::Normal && target != nullptr && target->levelreq == 25);
+	target = Target(real, "cqv2", &tier, Tier::Elite);
+	CHECK("an exceptional bolt quiver upgrades to a level 45 quiver", tier == Tier::Exceptional && target != nullptr && target->levelreq == 45);
+	CHECK("an elite quiver has no upgrade", Target(real, "aqv3", &tier, Tier::Elite) == nullptr && tier == Tier::Elite);
 	std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;
 }

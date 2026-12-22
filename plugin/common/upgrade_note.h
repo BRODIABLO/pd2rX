@@ -2,7 +2,8 @@
 // upgrade row (output `useitem,mod,exc` or `useitem,mod,eli`) takes shows that row's recipe above the gold tooltip
 // separator, in two lines:
 //   Upgrade: (Req: Lvl:62)                        gold; the level the upgraded item will require: the higher of the
-//                                                 item's requirement now and the new base's levelreq (core-ui)
+//                                                 item's requirement now and the new base's levelreq plus its
+//                                                 item_levelreq stat (core-ui)
 //   This Item, Ko, Pul, <glyph>                   runes orange, the gem glyph of its own tooltip in its colour
 // The tables are read as text at load; the plugin matches the item against each row's first input in the engine's own
 // cubemain record (cube_input_match.h), so item type equivalence and quality are the cube's. No engine or Windows types
@@ -20,6 +21,7 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace pd2rx::upgrade_note {
@@ -34,6 +36,10 @@ struct Base {
 	std::string normal, exceptional, elite;  // normcode, ubercode, ultracode
 	int levelreq = 0;
 };
+
+// Quivers are misc.txt items with no tier columns: core-rules links these tiers in the engine's item records after each
+// table load (cube_rules.cpp LinkQuiverTiers, same list), so the cube upgrades them.
+inline constexpr std::string_view QuiverTiers[2][3] = {{"aqv", "aqv2", "aqv3"}, {"cqv", "cqv2", "cqv3"}};
 
 struct Recipe {
 	size_t row = 0;       // cubemain data row, the engine's record index
@@ -132,20 +138,30 @@ inline auto Parse(std::string_view cubemain, std::string_view itemtypes, std::st
 			names.emplace(lines::Table::Cell(row, code), lines::Table::Cell(row, name));
 		}
 	}
-	for (const std::string_view text : {misc, armor, weapons}) {
+	std::map<std::string_view, int> miscReq;  // misc.txt code -> levelreq, for the quiver tiers
+	const std::pair<std::string_view, bool> tables[] = {{misc, false}, {armor, true}, {weapons, true}};  // true: has tier columns
+	for (const auto& [text, tiered] : tables) {
 		const lines::Table t = lines::ParseTable(text);
 		const int code = t.Column("code"), name = t.Column("name"), norm = t.Column("normcode"), uber = t.Column("ubercode"),
 		          ultra = t.Column("ultracode"), req = t.Column("levelreq");
-		const bool bases = text.data() != misc.data();
 		for (const auto& row : t.rows) {
 			const std::string_view c = lines::Table::Cell(row, code);
 			if (c.empty()) {
 				continue;
 			}
 			names.emplace(c, lines::Table::Cell(row, name));
-			if (bases) {
+			if (tiered) {
 				data.bases.emplace(std::string(c), Base {std::string(lines::Table::Cell(row, norm)), std::string(lines::Table::Cell(row, uber)),
 				                                         std::string(lines::Table::Cell(row, ultra)), lines::Number(lines::Table::Cell(row, req))});
+			} else {
+				miscReq.emplace(c, lines::Number(lines::Table::Cell(row, req)));
+			}
+		}
+	}
+	for (const auto& tier : QuiverTiers) {
+		for (const std::string_view c : tier) {
+			if (const auto it = miscReq.find(c); it != miscReq.end()) {
+				data.bases.emplace(std::string(c), Base {std::string(tier[0]), std::string(tier[1]), std::string(tier[2]), it->second});
 			}
 		}
 	}
