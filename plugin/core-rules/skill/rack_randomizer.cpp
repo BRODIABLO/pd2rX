@@ -2,7 +2,7 @@
 // private random seed instead of the room seed.
 //
 // Ported from MadMike's d2rl-rack-randomizer (https://github.com/MadMike616/d2rl-rack-randomizer, base
-// 4d7058bdca3e09441ee5f7987ff2f864ba9b02b4, v1.0.0, with the D2RLoader 1.4.0 and 1.4.1 native profiles of the Diablo
+// 4d7058bdca3e09441ee5f7987ff2f864ba9b02b4, v1.0.0, with the D2RLoader 1.4.x native checks that started as the Diablo
 // workspace's plugin-dev/rack-randomizer v1.0.0+v140.1 patch), under its MIT license:
 //
 // MIT License
@@ -31,10 +31,15 @@
 // Addresses: every game function is found by a unique byte signature (plugin_common's sigscan), never a fixed RVA, and
 // the rest is derived from the found code: the drop function's signature ends with its call to the thunk (the return
 // address and the thunk), the thunk's `jmp [rip+disp]` names the picker slot, and the Core selector's
-// `mov r10, [rip+disp]` names the criteria slot. The rule installs only when the mode reader, the RNG, the criteria
-// filter, both drop functions and both Core selectors then hash to the bytes audited for D2RLoader 1.4.x (FNV-1a), the
-// thunks are `jmp [rip+disp]`, each picker slot holds its Core selector and the criteria slot holds the filter; both
-// slots are committed in one MutationService transaction. Anything else leaves racks to D2R untouched.
+// `mov r10, [rip+disp]` names the criteria slot. The rule installs only when the mode reader and the RNG match, the
+// criteria filter, both drop functions and both Core selectors are the audited code (BodyAudit below), the thunks are
+// `jmp [rip+disp]`, each picker slot holds its Core selector and the criteria slot holds the filter; both slots are
+// committed in one MutationService transaction. Anything else leaves racks to D2R untouched.
+//
+// Loader updates: a rebuilt D2RCore moves the pickers and what they point at, and a loader may route a game call through
+// another relay. Only those rip-relative and call operands may differ (BRODIABLO/Diablo#1410): every other byte, so the
+// arguments, the seed use, the level and rarity tests and the return value, must be the audited one. One audit covers
+// D2RLoader 1.4.0, 1.4.1 and 1.4.2.
 //
 // Why a hook: no PluginSDK service exposes the rack and armor stand base pick, so the rule redirects D2R's picker slots
 // through MutationService.
@@ -51,8 +56,8 @@
 #include <intrin.h>
 #pragma comment(lib, "bcrypt.lib")
 
+#include <algorithm>
 #include <array>
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -64,9 +69,9 @@ using Seed = uint64_t;
 using Picker = int(__fastcall*)(const void* game, Seed* rng, int itemLevel, int type, int ignoreRarity);
 
 // Signatures read from the D2RLoader 1.4.0 capture (BRODIABLO/Diablo#856), each unique in its executable sections. Every
-// call displacement and the stack cookie's rip operand is a wildcard: D2RLoader 1.4.1 changed one call displacement in
-// each drop function and in the filter. A drop function's signature starts at its entry and ends with its call to the
-// thunk, so the match plus the signature's length is the return address the rule recognizes.
+// call displacement and the stack cookie's rip operand is a wildcard, since a loader build may move them. A drop function's
+// signature starts at its entry and ends with its call to the thunk, so the match plus the signature's length is the return
+// address the rule recognizes.
 constexpr const char* ArmorDropPattern =
 	"40 55 53 56 57 41 55 41 56 41 57 48 8D 6C 24 B0 48 81 EC 50 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 30 "
 	"48 8B 85 B8 00 00 00 48 8B F1 48 8B CA 48 89 44 24 58 41 8B F9 4D 8B F8 4C 8B F2 E8 ?? ?? ?? ?? 44 0F B6 86 04 01 "
@@ -96,37 +101,24 @@ constexpr size_t PatternBytes(const char* pattern) noexcept {
 	return (std::string_view(pattern).size() + 1) / 3;
 }
 
-struct RackAudit {
-	const char* selectorExport;
-	size_t dropSize;
-	uint64_t dropHash;
-	uint64_t selectorHash;
+// One audited function: its size, the offsets of its 32-bit rip-relative and call operands, and the FNV-1a hash of its bytes
+// with those operands read as zero. The operands are where a loader build puts things, not what the function does.
+struct BodyAudit {
+	size_t size;
+	uint64_t hash;
+	std::array<uint16_t, 10> operands;  // 0 ends the list
 };
 
-struct NativeProfile {
-	const char* name;
-	RackAudit armor;
-	RackAudit weapon;
-	uint64_t criteriaHash;
-};
-
-// D2RLoader 1.4.0 (hashes from its mapped capture, BRODIABLO/Diablo#293).
-constexpr NativeProfile Loader140 {"1.4.0",
-                                   {"SelectArmorDropRow", 499, 0x0192743399E15B93, 0x3BB0318CFC1B99E6},
-                                   {"SelectWeaponDropRow", 533, 0x4BE743AF79BFE588, 0xC45BEEE9ACF8B66B},
-                                   0x5FAB47781EF730F3};
-// D2RLoader 1.4.1 (read from a live slot, BRODIABLO/Diablo#856): the game code is 1.4.0's with one call displacement into a
-// loader relay changed in each drop function and in the filter (2 bytes each); the Core selectors differ only in their five
-// relocated operands.
-constexpr NativeProfile Loader141 {"1.4.1",
-                                   {"SelectArmorDropRow", 499, 0x509EFF96EA20B2B8, 0xFF8BAE7D5FE5AEA4},
-                                   {"SelectWeaponDropRow", 533, 0xE8A4FE49408568EF, 0x07B55D45167E705B},
-                                   0xB274DE40ECB0C944};
-constexpr size_t CriteriaSize = 0x95;
-constexpr size_t SelectorSize = 519;
-constexpr size_t RngSize = 0x60;
-constexpr uint64_t RngHash = 0x81D7ABFA72A1C3D3;
-// Inside a hashed Core selector: `mov r10, [rip+disp32]`, the load of the filter from the criteria slot.
+// Read from the D2RLoader 1.4.0, 1.4.1 and 1.4.2 captures: the same three times (BRODIABLO/Diablo#1410).
+constexpr BodyAudit ArmorDrop {499, 0x08A2B28BAD86A8C3, {0x1A, 0x41, 0x61, 0x72, 0x90, 0xDB, 0x123, 0x1CD, 0x1DD}};
+constexpr BodyAudit WeaponDrop {533, 0xF774C373DAEDDAC6, {0x1C, 0x4A, 0x6A, 0x7D, 0xA2, 0xB6, 0x107, 0x151, 0x1ED, 0x1FD}};
+constexpr BodyAudit CriteriaFilter {0x95, 0xBE8BE7F504073AEA, {0x44, 0x5C}};
+// The table getter, the allocator, its panic location, the criteria slot and the deallocator.
+constexpr BodyAudit ArmorSelector {519, 0xC02940621EC9C8FA, {0x43, 0x112, 0x117, 0x163, 0x1FE}};
+constexpr BodyAudit WeaponSelector {519, 0xBCE88C471619F7A2, {0x43, 0x112, 0x117, 0x163, 0x1FE}};
+constexpr size_t MaxBody = 533;
+constexpr BodyAudit Rng {0x60, 0x81D7ABFA72A1C3D3, {}};
+// Inside an audited Core selector: `mov r10, [rip+disp32]`, the load of the filter from the criteria slot.
 constexpr size_t CriteriaLoadAt = 0x160;
 constexpr std::array<uint8_t, 3> CriteriaLoad {0x4C, 0x8B, 0x15};
 constexpr std::array<uint8_t, 2> ThunkJump {0xFF, 0x25};  // jmp [rip+disp32]
@@ -138,6 +130,9 @@ constexpr uint8_t OfflineGameMode = 3;
 struct RackSite {
 	const char* kind;  // as the roll line names it
 	const char* pattern;
+	const char* selectorExport;
+	const BodyAudit& drop;
+	const BodyAudit& selector;
 	uint64_t dropRva = 0;
 	uint64_t returnRva = 0;  // after the drop function's call to the thunk
 	uint64_t thunkRva = 0;
@@ -145,12 +140,10 @@ struct RackSite {
 };
 
 uintptr_t g_exeBase = 0;
-RackSite g_armor {"an armor stand", ArmorDropPattern};
-RackSite g_weapon {"a weapon rack", WeaponDropPattern};
+RackSite g_armor {"an armor stand", ArmorDropPattern, "SelectArmorDropRow", ArmorDrop, ArmorSelector};
+RackSite g_weapon {"a weapon rack", WeaponDropPattern, "SelectWeaponDropRow", WeaponDrop, WeaponSelector};
 Picker g_originalArmor = nullptr;
 Picker g_originalWeapon = nullptr;
-std::atomic_bool g_reportedArmor {false};
-std::atomic_bool g_reportedWeapon {false};
 
 bool ReadBytes(uintptr_t address, void* output, size_t size) noexcept {
 	SIZE_T copied = 0;
@@ -163,17 +156,27 @@ bool Matches(uintptr_t address, const std::array<uint8_t, N>& expected) noexcept
 	return ReadBytes(address, actual.data(), N) && actual == expected;
 }
 
-bool MatchesBody(uintptr_t address, size_t size, uint64_t expected) noexcept {
-	std::array<uint8_t, 533> code {};
-	if (size > code.size() || !ReadBytes(address, code.data(), size)) {
-		return false;
-	}
+uint64_t Fnv(const uint8_t* code, size_t size) noexcept {
 	uint64_t hash = 0xCBF29CE484222325;
 	for (size_t i = 0; i < size; ++i) {
 		hash ^= code[i];
 		hash *= 0x100000001B3;
 	}
-	return hash == expected;
+	return hash;
+}
+
+bool MatchesBody(uintptr_t address, const BodyAudit& audit) noexcept {
+	std::array<uint8_t, MaxBody> code {};
+	if (audit.size > code.size() || !ReadBytes(address, code.data(), audit.size)) {
+		return false;
+	}
+	for (const uint16_t operand : audit.operands) {
+		if (operand == 0) {
+			break;
+		}
+		std::fill_n(code.begin() + operand, sizeof(int32_t), uint8_t {0});
+	}
+	return Fnv(code.data(), audit.size) == audit.hash;
 }
 
 // The address a rip-relative operand names: `disp32` ends `instructionSize` bytes after `instruction`.
@@ -224,25 +227,35 @@ bool ResolveRack(RackSite& site) noexcept {
 	return true;
 }
 
-// The resolved rack against one audited profile: its drop function, its picker slot holding its Core selector, the
-// selector's bytes, and the selector's criteria slot holding the filter.
-Picker AdmitRack(HMODULE core, const RackAudit& audit, const RackSite& site, uint64_t criteriaRva) noexcept {
-	const auto picker = reinterpret_cast<uintptr_t>(GetProcAddress(core, audit.selectorExport));
+// The resolved rack against its audit: the drop function, the picker slot holding the Core selector, the selector, and the
+// selector's criteria slot holding the filter. The stock picker, or null with the reason logged.
+Picker AdmitRack(HMODULE core, const RackSite& site, uint64_t criteriaRva) noexcept {
+	const auto picker = reinterpret_cast<uintptr_t>(GetProcAddress(core, site.selectorExport));
 	uintptr_t installed = 0;
 	uintptr_t criteriaSlot = 0;
 	uintptr_t filter = 0;
-	if (picker == 0 || !MatchesBody(g_exeBase + site.dropRva, audit.dropSize, audit.dropHash) ||
-	    site.returnRva - site.dropRva > audit.dropSize || !ReadBytes(g_exeBase + site.slotRva, &installed, sizeof(installed)) ||
-	    installed != picker || !MatchesBody(picker, SelectorSize, audit.selectorHash) ||
-	    !Matches(picker + CriteriaLoadAt, CriteriaLoad) || !RipTarget(picker + CriteriaLoadAt, 7, &criteriaSlot) ||
-	    !ReadBytes(criteriaSlot, &filter, sizeof(filter)) || filter != g_exeBase + criteriaRva) {
+	const char* why = nullptr;
+	if (picker == 0) {
+		why = "D2RCore does not export it";
+	} else if (!MatchesBody(g_exeBase + site.dropRva, site.drop)) {
+		why = "the drop function's code differs from the audited one";
+	} else if (!ReadBytes(g_exeBase + site.slotRva, &installed, sizeof(installed)) || installed != picker) {
+		why = "the picker slot does not hold it";
+	} else if (!MatchesBody(picker, site.selector) || !Matches(picker + CriteriaLoadAt, CriteriaLoad)) {
+		why = "its code differs from the audited one";
+	} else if (!RipTarget(picker + CriteriaLoadAt, 7, &criteriaSlot) || !ReadBytes(criteriaSlot, &filter, sizeof(filter)) ||
+	           filter != g_exeBase + criteriaRva) {
+		why = "its criteria slot does not hold the candidate filter";
+	}
+	if (why != nullptr) {
+		plog::Warn("rack randomizer: %s picker %s: %s", site.kind, site.selectorExport, why);
 		return nullptr;
 	}
 	return reinterpret_cast<Picker>(picker);
 }
 
-int SelectBase(Picker original, const RackSite& site, std::atomic_bool& reported, const void* caller, const void* game,
-               Seed* roomSeed, int level, int type, int ignoreRarity) noexcept {
+int SelectBase(Picker original, const RackSite& site, const void* caller, const void* game, Seed* roomSeed,
+               int level, int type, int ignoreRarity) noexcept {
 	uint8_t mode = 0;
 	Seed freshSeed = 0;
 	if (reinterpret_cast<uintptr_t>(caller) == g_exeBase + site.returnRva && game != nullptr && roomSeed != nullptr &&
@@ -251,8 +264,12 @@ int SelectBase(Picker original, const RackSite& site, std::atomic_bool& reported
 	    freshSeed != 0) {
 		// The caller retains its original seed pointer for subsequent item creation.
 		const int selected = original(game, &freshSeed, level, type, ignoreRarity);
-		if (selected >= 0 && !reported.exchange(true, std::memory_order_relaxed)) {
-			plog::Info("rack randomizer: %s selected a base using a private RNG", site.kind);
+		if (selected >= 0) {
+			// One line per opened rack. The room seed is what D2R would have rolled with: the same seed with another row in
+			// a recreated game is the rule at work.
+			plog::Info("rack randomizer: %s selected a base using a private RNG (row %d, item level %d, type %d, "
+			           "ignore rarity %d, room seed 0x%016llX)",
+			           site.kind, selected, level, type, ignoreRarity, static_cast<unsigned long long>(*roomSeed));
 		}
 		return selected;
 	}
@@ -260,11 +277,11 @@ int SelectBase(Picker original, const RackSite& site, std::atomic_bool& reported
 }
 
 int __fastcall SelectArmor(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalArmor, g_armor, g_reportedArmor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalArmor, g_armor, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 int __fastcall SelectWeapon(const void* game, Seed* rng, int level, int type, int ignoreRarity) noexcept {
-	return SelectBase(g_originalWeapon, g_weapon, g_reportedWeapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
+	return SelectBase(g_originalWeapon, g_weapon, _ReturnAddress(), game, rng, level, type, ignoreRarity);
 }
 
 D2RL::Mutations::Result StagePicker(const D2RL::PluginContext* context, const D2RL::MutationService& mutations,
@@ -300,7 +317,7 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 	uint64_t criteria = 0;
 	if (why == nullptr &&
 	    (core == nullptr || !ScanOne("mode reader", ModeReaderPattern, &modeReader) || !ScanOne("RNG", RngPattern, &rng) ||
-	     !MatchesBody(g_exeBase + rng, RngSize, RngHash) || !ScanOne("seed getter", SeedGetterPattern, &seedGetter))) {
+	     !MatchesBody(g_exeBase + rng, Rng) || !ScanOne("seed getter", SeedGetterPattern, &seedGetter))) {
 		why = "native mode or RNG contract differs";
 	}
 	if (why == nullptr && (!ScanOne("candidate filter", CriteriaPattern, &criteria) || !ResolveRack(g_armor) ||
@@ -309,22 +326,16 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 	}
 	Picker armor = nullptr;
 	Picker weapon = nullptr;
-	const NativeProfile* admitted = nullptr;
 	if (why == nullptr) {
 		// Both selectors must forward the seed through the audited candidate filter.
-		for (const NativeProfile* profile : {&Loader140, &Loader141}) {
-			if (!MatchesBody(g_exeBase + criteria, CriteriaSize, profile->criteriaHash)) {
-				continue;
+		if (!MatchesBody(g_exeBase + criteria, CriteriaFilter)) {
+			why = "the candidate filter's code differs from the audited one";
+		} else {
+			armor = AdmitRack(core, g_armor, criteria);
+			weapon = AdmitRack(core, g_weapon, criteria);
+			if (armor == nullptr || weapon == nullptr) {
+				why = "a picker differs from the audited D2RLoader 1.4.x one";
 			}
-			armor = AdmitRack(core, profile->armor, g_armor, criteria);
-			weapon = AdmitRack(core, profile->weapon, g_weapon, criteria);
-			if (armor != nullptr && weapon != nullptr) {
-				admitted = profile;
-				break;
-			}
-		}
-		if (admitted == nullptr) {
-			why = "candidate filter, criteria slot or pickers differ from the audited 1.4.x images";
 		}
 	}
 	if (why == nullptr) {
@@ -348,13 +359,13 @@ auto InstallRackRandomizer(const D2RL::PluginContext* context, char* report, siz
 		std::snprintf(report, reportSize, "rack randomizer FAILED (%s)", why);
 		return false;
 	}
-	plog::Info("rack randomizer: armed for offline weapon racks and armor stands (%s image; by signature: armor drop 0x%llX "
+	plog::Info("rack randomizer: armed for offline weapon racks and armor stands (by signature: armor drop 0x%llX "
 	           "thunk 0x%llX slot 0x%llX, weapon drop 0x%llX thunk 0x%llX slot 0x%llX, filter 0x%llX)",
-	           admitted->name, static_cast<unsigned long long>(g_armor.dropRva), static_cast<unsigned long long>(g_armor.thunkRva),
+	           static_cast<unsigned long long>(g_armor.dropRva), static_cast<unsigned long long>(g_armor.thunkRva),
 	           static_cast<unsigned long long>(g_armor.slotRva), static_cast<unsigned long long>(g_weapon.dropRva),
 	           static_cast<unsigned long long>(g_weapon.thunkRva), static_cast<unsigned long long>(g_weapon.slotRva),
 	           static_cast<unsigned long long>(criteria));
-	std::snprintf(report, reportSize, "rack randomizer, armor and weapon picker slots (%s)", admitted->name);
+	std::snprintf(report, reportSize, "rack randomizer, armor and weapon picker slots");
 	return true;
 }
 
