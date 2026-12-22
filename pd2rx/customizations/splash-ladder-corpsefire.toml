@@ -35,15 +35,7 @@ verify = "cmake --build plugin/build --config Release --target splash_unlock_che
 [[change]]
 id = "splash-unlock-doc"
 kind = "file"
-file = "docs/features/core-rules/splash-unlock.md"
-contains = ["Splash tier 1 unlock (pd2rX)"]
-why = "Documents the pd2rX Corpsefire unlock (#1359)."
-verify = "The file is linked from the core-rules README."
-
-[[change]]
-id = "splash-unlock-doc-index"
-kind = "file"
-file = "docs/features/core-rules/README.md"
-contains = ["(splash-unlock.md)"]
-why = "Links the unlock's page from the core-rules hook list (#1359)."
-verify = "The Sections list links splash-unlock.md."
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["pd2rX: Corpsefire's death moves every player in the Den of Evil at splash tier 0 to tier 1"]
+why = "The core-rules hook list row for the pd2rX Corpsefire unlock (#1359)."
+verify = "The row names splash_unlock and links BRODIABLO/Diablo#1359."
