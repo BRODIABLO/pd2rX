@@ -1,0 +1,40 @@
+# --- BRODIABLO/Diablo#1407: the flat 5,000,000 carried gold cap on D2RLoader 1.4.2, which replaced the game's limit function
+
+[[change]]
+id = "gold-cap-loader-142"
+kind = "file"
+file = "plugin/core-rules/skill/gold_cap.cpp"
+contains = ["MaxCarriedGold = 0x34b320", "mutations->stageFunctionWrap(context, transaction, &request, &operation)", "opcode = cmd::BankGoldOpcode, .callback = OnBankGold", "request->callNextWith(request, bytes, sizeof(bytes))", ".opcode = cmd::IdentifyTransactionOpcode, .callback = OnIdentify", "context->InstallInlineHook(save, SaveGameEntry", "PD2R_RULE(InstallGoldCap, 50)"]
+why = "BRODIABLO/Diablo#1407: PD2R patches the first 6 bytes of 0x34b320; D2RLoader 1.4.2 replaced that function, so the patch refuses and the cap falls to level x 10000. An SDK function wrap answers 5,000,000 to D2R.exe's calls. The loader's own calls bypass a wrap, and its stash gold handler (client command 0x27) refuses a withdrawal past level x 10000 and sets the carried gold to 0 on a deposit that leaves more, so the rule wraps that command, hands the handler amounts within its limit and writes the rest. Its NPC identify handler (client command 0x34) sets carried gold above that limit to 0 while it saves the character with the fee paid, so the rule holds the rest back around that handler and a hook on the game's save function puts it back for that save. The wrap installs only with the hook and both command wrappers. The loader's carried_gold_limit is per level, so it cannot give a flat cap. The unused non-static GoldCapRva is gone."
+verify = "Core-rules logs 'gold-cap: pd2 5000000 on' at load. In game, after 'gold-trace on', withdrawing 5,000,000 from a shared page logs 'gold-cap: stash withdrawal of 5000000 done' and a further withdrawal of 1 is refused. plugin/tests/gold_cap_check.cpp covers the transfers and the identify against doubles of the loader's handlers."
+
+[[change]]
+id = "gold-cap-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["the wrap answers 5,000,000 to all 45 calls from D2R.exe"]
+why = "BRODIABLO/Diablo#1407: the carried gold row describes the wrap and the stash command."
+verify = "The row names stageFunctionWrap and client commands 0x27 and 0x34."
+
+[[change]]
+id = "gold-cap-check"
+kind = "file"
+file = "plugin/tests/gold_cap_check.cpp"
+why = "BRODIABLO/Diablo#1407: runs the rule's command wrappers against doubles of D2RLoader 1.4.2's stash gold and NPC identify handlers, at four loader limits."
+verify = "The native test gold_cap_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "gold-cap-loader-setting"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"carried_gold_limit": 50505']
+why = "BRODIABLO/Diablo#1407: the loader's own calls bypass the wrap and keep its per-level limit. 50505 is the highest value that never passes 5,000,000 (4,999,995 at level 99): automatic gold pickup goes on up to 50,505 per level and stops at the cap. A higher limit made it retry at the cap without picking anything up (Vincent, 2026-12-22)."
+verify = "The installed mod's d2rloader/config/d2rloader.toml sets carried_gold_limit = 50505 under [d2rcore.game_rules]."
+
+[[change]]
+id = "gold-cap-loader-setting-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['["carried_gold_limit"], 50505)']
+why = "BRODIABLO/Diablo#1407: a new settings file and one without the key both get carried_gold_limit; a value already set is kept."
+verify = "KnownPlugins.test_loader_defaults_with_empty_companion_cache passes."
