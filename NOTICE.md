@@ -61,7 +61,7 @@ It does **not** cover, and grants no rights to:
 | Death Recap | [synpoox/d2r-tools e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
 | DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 | Bind And Summon | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
-| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of CelestialRayOne's plugin) | MIT (our own plugin) |
+| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
 | Potion Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 
 ## No affiliation

@@ -60,7 +60,7 @@ checked is **not yet game-checked on 1.4**.
 | Loot Filter | `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Packed verification required before distribution |
 | Pyre Stash Search | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
 | Buff HUD | Pyre-Flies/d2rl-buff-hud `v1.3.1+rev.3` (a 1.3.1-era build) | loads ([runtime audit][r]) | the Blood Golem aura opt-out needs a 3.3 game; the HUD itself is not yet game-checked on 1.4 |
-| Left Click Auras | synpoox/d2r-tools `release-2026.12.03.3`, 0.1.1 | 0.1.0 loaded with every part on and passed a mouse and virtual-pad check ([#2738][p2738]) | the pinned 0.1.1 is not yet game-checked on 1.4; TCP/IP with several players is unchecked |
+| Left Click Auras | [pd2rX build](../pd2rx/companions/left-click-auras/README.md) of synpoox/d2r-tools 0.1.1, 0.1.2-pd2rx.1 | needs D2RLoader 1.4.2: Synpoo's 0.1.1 turns every part off there (BRODIABLO/Diablo#1437) | TCP/IP with several players is unchecked |
 | Cast Triggers | synpoox/d2r-tools, 1.2.0 (`companions/manifest.json`) | activated on loader 1.4 ([#2540][i2540]); the retired Hub build 1.1.12 loaded inert ([runtime audit][r]) | live skill-on-cast (Ormus' Robes, cast-skill items) and skill-on-block procs not yet game-checked on 1.4 |
 | Ethereal Item Rules | RuffDood/RuffnecKk-D2RLoader-Suite `v1.4.2`, 1.0.3 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
 | [Death Recap](#death-recap) | [project build e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | mod-scoped, after gameplay plugins (#3449) | partial observations, see below |

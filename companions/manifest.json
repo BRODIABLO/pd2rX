@@ -10,6 +10,9 @@
     "pd2rx/companions/cathedral-flight.dll": "d2rloader/plugins/cathedral-flight.dll",
     "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll": "d2rloader/plugins/zz-d2r-ragdoll.dll",
     "pd2rx/companions/d2r-ragdoll/README.txt": "licenses/d2r-ragdoll/README.txt",
+    "pd2rx/companions/left-click-auras/left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll",
+    "pd2rx/companions/left-click-auras/LICENSE": "licenses/left-click-auras/LICENSE",
+    "pd2rx/companions/left-click-auras/NOTICE.txt": "licenses/left-click-auras/NOTICE.txt",
     "plugin/common/packed-mpq-v1.txt": "d2rloader/packed-mpq-v1.txt",
     "plugin/buffhud/licenses/Buff-HUD.txt": "licenses/pd2r-buffhud/Buff-HUD.txt",
     "plugin/buffhud/licenses/PD2R.txt": "licenses/pd2r-buffhud/PD2R.txt",
@@ -41,16 +44,6 @@
       "sha256": "f6f65a0d257fb95e9feaf1f997503fb200332d40febe20aa347f9a9341f283ea",
       "files": {
         "d2rloader/plugins/d2rl-buffhud.mpq": "d2rloader/plugins/d2rl-buffhud.mpq"
-      }
-    },
-    {
-      "name": "Left Click Auras",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.03.3",
-      "asset": "left-click-auras-0.1.1.zip",
-      "sha256": "b122c9108df6ba4a48c2545e32c41db78b031b130482abaf98f77cde3de56d6d",
-      "files": {
-        "left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll"
       }
     },
     {

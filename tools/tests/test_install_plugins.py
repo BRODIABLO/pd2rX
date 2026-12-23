@@ -123,7 +123,7 @@ class KnownPlugins(unittest.TestCase):
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
                                   ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
-                                   "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll"])
+                                   "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll", "left-click-auras.dll"])
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
                     self.assertEqual((loader.parent / target).read_bytes(), (repo / source).read_bytes())
