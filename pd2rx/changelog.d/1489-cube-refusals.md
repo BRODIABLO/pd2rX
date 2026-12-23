@@ -1,4 +1,4 @@
 #### Bug Fixes
 
-- The Cube refuses what PD2 refuses, such as a Demonic Cube on a corrupted item or a Puzzlepiece on a unique or set.
-- Right-clicking a Worldstone Shard no longer corrupts mirrored items.
+- The Cube now refuses more of what PD2 refuses, like a Demonic Cube on a corrupted item.
+- Mirrored items cannot be corrupted by right-clicking a Worldstone Shard.
