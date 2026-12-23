@@ -166,7 +166,7 @@ class KnownPlugins(unittest.TestCase):
 
     def test_old_game_wide_copies_always_move(self):  # a second copy would load
         ours = re.search(r"^\$isOurs = \{(.*)\}", SCRIPT, re.M).group(1)
-        for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"'):
+        for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"', '"d2rl-ruffneckk-progressive-affixes.dll"'):
             self.assertIn(name, ours)
         # #1382: a plugin-only install lays no zz-d2r-ragdoll.dll, so it must leave a player's D2R Ragdoll in place
         self.assertNotIn('"d2r-ragdoll.dll"', ours)
@@ -486,7 +486,8 @@ class DroppedCompanionCleanup(InstallHarness):
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
-             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
+             "config/ruffneckk-progressive-affixes.toml")  # its DLL already pruned; core-rules replaced it
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
             "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
             "config/bindandsummon.toml",  # still read by the retained Bind And Summon
