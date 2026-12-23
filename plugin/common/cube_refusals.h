@@ -23,7 +23,7 @@ inline constexpr int32_t QualitySet = 5, QualityUnique = 7;
 inline constexpr int32_t StatMirrored = 539, StatCorrupted = 413, StatFortified = 546, StatForceEvent = 553, StatIndestructible = 152;
 inline constexpr int32_t ForceEventLayer = 1;
 // itemtypes rows; the Amazon bows are bows
-inline constexpr int32_t TypeBow = 27, TypeCrossbow = 35, TypeThrowingPotion = 38;
+inline constexpr int32_t TypeBow = 27, TypeCrossbow = 35, TypeThrowingPotion = 38, TypeCirclet = 76;
 
 // What the rules read of one item in the cube
 struct Item {
@@ -36,6 +36,7 @@ struct Item {
 	bool indestructible = false;
 	bool bow = false;  // bow or crossbow
 	bool throwingPotion = false;
+	bool circlet = false;
 };
 
 enum class Refusal : uint8_t {
@@ -48,9 +49,12 @@ enum class Refusal : uint8_t {
 	RerollCorrupted,
 	CannotBeEthereal,
 	ShardCorrupted,
+	CircletCraft,
 };
 
-constexpr auto Check(const Item* items, size_t count) noexcept -> Refusal {
+// `crafts`: the found row makes a crafted item. PD2's row matcher (0x10364ea0) skips its version 200 rows, which are
+// exactly the helm crafts, while a circlet is in the cube; no other crafting row takes one.
+constexpr auto Check(const Item* items, size_t count, bool crafts = false) noexcept -> Refusal {
 	const auto has = [&](uint32_t code) {
 		for (size_t i = 0; i < count; ++i) {
 			if (items[i].code == code) {
@@ -93,6 +97,9 @@ constexpr auto Check(const Item* items, size_t count) noexcept -> Refusal {
 	}
 	if (corrupted && (has(Code("wss ")) || has(Code("cwss")))) {
 		return Refusal::ShardCorrupted;
+	}
+	if (crafts && any([](const Item& i) { return i.circlet; })) {
+		return Refusal::CircletCraft;
 	}
 	return Refusal::None;
 }

@@ -35,6 +35,7 @@ using d2r::Game;
 using d2r::Unit;
 
 constexpr uint8_t OpBlock = 30;
+constexpr uint8_t QualityCrafted = 8;  // a `crf` output
 constexpr int Inputs = 7;
 
 struct SearchResult {
@@ -130,8 +131,8 @@ auto SoulAllows(Unit* player, int32_t grants) noexcept -> bool {
 	return pd2rx::soul::Allows(grants, [&](int32_t skill) { return stat(beacon, pd2rx::soul::StatOskill, skill); });
 }
 
-// PD2's refusal of what the player's cube holds
-auto RefusedContents(Unit* player) noexcept -> pd2::cuberefuse::Refusal {
+// PD2's refusal of what the player's cube holds; `crafts`: the found row makes a crafted item
+auto RefusedContents(Unit* player, bool crafts) noexcept -> pd2::cuberefuse::Refusal {
 	using namespace d2r::rva;
 	namespace refuse = pd2::cuberefuse;
 	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
@@ -158,9 +159,10 @@ auto RefusedContents(Unit* player) noexcept -> pd2::cuberefuse::Refusal {
 			.indestructible = stat(item, refuse::StatIndestructible, 0) != 0,
 			.bow = isType(item, refuse::TypeBow) != 0 || isType(item, refuse::TypeCrossbow) != 0,
 			.throwingPotion = isType(item, refuse::TypeThrowingPotion) != 0,
+			.circlet = isType(item, refuse::TypeCirclet) != 0,
 		};
 	}
-	return refuse::Check(items.data(), count);
+	return refuse::Check(items.data(), count, crafts);
 }
 
 auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out) noexcept -> void {
@@ -170,15 +172,15 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 	}
 	++g_searches;
 	if (result->found != 0) {
-		const auto refusal = RefusedContents(player);
+		const uint8_t* row =
+			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result->row);
+		const auto refusal = RefusedContents(player, row != nullptr && row[d2r::rva::CubeOutQuality] == QualityCrafted);
 		if (refusal != pd2::cuberefuse::Refusal::None) {
 			++g_refusals;
 			g_lastRefusal = static_cast<uint32_t>(refusal);
 			result->found = 0;
 			return;
 		}
-		const uint8_t* row =
-			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result->row);
 		const int32_t grants = row != nullptr ? SoulGrant(row) : 0;
 		if (grants != 0) {
 			if (!SoulAllows(player, grants)) {

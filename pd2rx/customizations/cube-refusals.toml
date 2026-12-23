@@ -4,7 +4,7 @@
 id = "cube-refusals-rules"
 kind = "file"
 file = "plugin/common/cube_refusals.h"
-contains = ["namespace pd2::cuberefuse {", "constexpr auto Check(const Item* items, size_t count) noexcept -> Refusal {"]
+contains = ["namespace pd2::cuberefuse {", "constexpr auto Check(const Item* items, size_t count, bool crafts = false) noexcept -> Refusal {", "CircletCraft"]
 why = "PD2's ProjectDiablo.dll (0x10366050) refuses some cube contents before it tries any recipe; PD2R never ported these and its cubemain rows do not cover them. One header with no engine types, so right-click use can share the rules."
 verify = "cube_refusals_check passes."
 
@@ -20,7 +20,7 @@ verify = "A corrupted unique with a Demonic Cube stays unchanged and the core-ev
 id = "cube-refusals-check"
 kind = "file"
 file = "plugin/tests/cube_refusals_check.cpp"
-contains = ["Puzzlepiece refuses a unique", "Demonic Cube refuses a corrupted unique"]
+contains = ["Puzzlepiece refuses a unique", "Demonic Cube refuses a corrupted unique", "a craft refuses a circlet"]
 why = "Host check of every refusal and of what stays allowed."
 verify = "cmake --build plugin/build --config Release --target cube_refusals_check exits 0."
 
