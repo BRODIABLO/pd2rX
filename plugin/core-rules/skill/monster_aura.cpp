@@ -10,6 +10,14 @@
 // 2. CmnAccess.h:1107, `nOverlay < overlayStats.size()` (client). A dying monster with BaseId hydra1, hydra2 or hydra3
 //    plays overlay `class - 173` (0x1a4e51). monhydra1 to 3 are classes 803 to 805, so D2R asks for overlay 630 to 632
 //    of 373. The class read at 0x1a4e46 now names the D2R head with the same place in the Hydra.
+//
+// Why call sites and not an SDK service (PluginSDK 0.6.0, D2RLoader 1.4.2):
+// 1. CombatService's aura tick listener comes before the pulse and can only skip the whole pulse, and startAura runs the
+//    same code. The damage build, hit and mitigation listeners come after 0x560f60 has asserted. No event covers the
+//    scaling, and the SDK's function report names no alternative for its callers 0x561280 and 0x561480.
+// 2. The death events report a death; none picks the overlay a client monster plays. overlay.h and graphics.h draw the
+//    plugin's own pictures, not Overlay.txt rows. The report names no alternative for the caller 0x1a4150.
+// The redirects go through MutationService.
 #include "monster_aura.h"
 
 #include "common.h"
