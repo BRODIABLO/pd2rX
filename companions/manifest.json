@@ -4,6 +4,7 @@
     "companions/config/"
   ],
   "loot_filter_sha256": "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b",
+  "loot_filter_source_commit": "420d8bb5b5eb4d8472b47ac22c0a111015517669",
   "death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
@@ -98,7 +99,7 @@
     },
     {
       "name": "DPS Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.12.14.1",
       "asset": "dps-counter-1.1.0.zip",
       "sha256": "2a0bfbd14c8a7f38e50d94c267ccabf5d18e0c0a7c538324d18c4f98bc497555",
@@ -133,7 +134,7 @@
     },
     {
       "name": "Bind And Summon",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.12.07.1",
       "asset": "bind-and-summon-1.0.1.zip",
       "sha256": "f6deabd493df4afa9fbc94f8f7580dae770f0a1df05f912ecb527bc7fa4277b7",
@@ -223,7 +224,7 @@
     },
     {
       "name": "Potion Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.11.18.2",
       "asset": "potion-counter-1.0.1.zip",
       "sha256": "cddcf117c03836fcae533cd216bc746f0d4f0643e30c6d7690b317ca2a42b124",

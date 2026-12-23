@@ -1,0 +1,1 @@
+- Short HD chat messages can show the sender’s title and badge together.

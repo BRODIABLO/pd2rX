@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string_view>
 
 namespace d2r { struct Game; struct Unit; }
 namespace D2RL { struct PluginContext; }
@@ -35,10 +36,17 @@ auto AfterSave(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& t
                persistence::HomeIdentity& identity) noexcept -> bool;
 auto TicketActive(const Ticket& ticket) noexcept -> bool;
 auto IsCosmeticDisplay(const char* text, uint32_t size) noexcept -> bool;
-auto GuestPortal(d2r::Unit* unit) noexcept -> int;
-auto SetGuestPortal(const Ticket& ticket, int choice, bool notify) noexcept -> bool;
-auto GuestAura(d2r::Unit* unit) noexcept -> int;
-void SetGuestAura(const Ticket& ticket, int choice) noexcept;
+auto GuestPortal(d2r::Game* game, d2r::Unit* unit, uint32_t clientId) noexcept -> int;
+void SetGuestPortal(const Ticket& ticket, int choice) noexcept;
+// The guest's aura; genesis, angelic and wings only with a held, verified presentation listing that look (#3540).
+auto GuestAura(d2r::Game* game, d2r::Unit* unit, uint32_t clientId,
+               bool& genesis, bool& angelic, bool& wings) noexcept -> int;
+void SetGuestAura(const Ticket& ticket, int choice, int footsteps, int back) noexcept;
+// Verified presentation (#3540): the companion's game token for this game, and a guest's signed presentation, which
+// waits for its peer to bind to an admitted slot (presentation::link::Session holds both).
+void OpenPresentation(uint64_t epoch, std::string_view game, int64_t expires) noexcept;
+void OfferPresentation(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
+                       const char* text, uint32_t size) noexcept;
 auto StillBound(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& ticket) noexcept -> bool;
 void RequestChat(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
                  const char* text, uint32_t size) noexcept;
