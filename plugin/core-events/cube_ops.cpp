@@ -13,11 +13,18 @@
 // only when the Beacon of Hope in the cube holds exactly the tier below; otherwise the result turns into "no recipe" too.
 // The row is told by its mod, not a custom op, so PD2R's table validator sees only D2R ops. The search is the hook point because D2R's own filters have no item-stat test, and it already
 // carries op 30; the gate only reads the Beacon, so a search that no transmute follows changes nothing.
+//
+// PD2's refusals (BRODIABLO/Diablo#1489, common/cube_refusals.h): PD2 collects no recipe at all when the cube holds a pair it
+// forbids (a corrupted item with a Demonic Cube, a fortified map with an Orb of Fortification...). Here a found row turns into
+// "no recipe" on the same contents, so nothing is made or used, op 31 and the corruption's second pass included: both search
+// through this hook.
 #include "cube_ops.h"
 
+#include "cube_refusals.h"
 #include "pd2_engine.h"
 #include "log.h"
 
+#include <array>
 #include <atomic>
 #include <cstdio>
 
@@ -49,6 +56,8 @@ std::atomic<uint32_t> g_searches {0};
 std::atomic<uint32_t> g_blocks {0};
 std::atomic<uint32_t> g_soulRuns {0};
 std::atomic<uint32_t> g_soulRefusals {0};
+std::atomic<uint32_t> g_refusals {0};
+std::atomic<uint32_t> g_lastRefusal {0};  // pd2::cuberefuse::Refusal
 
 auto InputsMatch(Game* game, void* inventory, const uint8_t* row) noexcept -> bool {
 	// Own buffers, as the search zeroes its own per row: the row the search found keeps its out untouched
@@ -121,6 +130,39 @@ auto SoulAllows(Unit* player, int32_t grants) noexcept -> bool {
 	return pd2rx::soul::Allows(grants, [&](int32_t skill) { return stat(beacon, pd2rx::soul::StatOskill, skill); });
 }
 
+// PD2's refusal of what the player's cube holds
+auto RefusedContents(Unit* player) noexcept -> pd2::cuberefuse::Refusal {
+	using namespace d2r::rva;
+	namespace refuse = pd2::cuberefuse;
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	if (inventory == nullptr) {
+		return refuse::Refusal::None;
+	}
+	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
+	std::array<refuse::Item, 256> items;  // more than the cube has cells
+	size_t count = 0;
+	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); item != nullptr && count < items.size();
+	     item = next(item)) {
+		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item) != CubePageCube) {
+			continue;
+		}
+		items[count++] = {
+			.code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item),
+			.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item),
+			.mirrored = stat(item, refuse::StatMirrored, 0) != 0,
+			.corrupted = stat(item, refuse::StatCorrupted, 0) != 0,
+			.fortified = stat(item, refuse::StatFortified, 0) != 0,
+			.forcedEvent = stat(item, refuse::StatForceEvent, refuse::ForceEventLayer) != 0,
+			.indestructible = stat(item, refuse::StatIndestructible, 0) != 0,
+			.bow = isType(item, refuse::TypeBow) != 0 || isType(item, refuse::TypeCrossbow) != 0,
+			.throwingPotion = isType(item, refuse::TypeThrowingPotion) != 0,
+		};
+	}
+	return refuse::Check(items.data(), count);
+}
+
 auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out) noexcept -> void {
 	g_searchOriginal(result, game, player, out);
 	if (result == nullptr || game == nullptr || player == nullptr) {
@@ -128,6 +170,13 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 	}
 	++g_searches;
 	if (result->found != 0) {
+		const auto refusal = RefusedContents(player);
+		if (refusal != pd2::cuberefuse::Refusal::None) {
+			++g_refusals;
+			g_lastRefusal = static_cast<uint32_t>(refusal);
+			result->found = 0;
+			return;
+		}
 		const uint8_t* row =
 			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result->row);
 		const int32_t grants = row != nullptr ? SoulGrant(row) : 0;
@@ -156,7 +205,7 @@ auto InstallCubeOps(const D2RL::PluginContext* context, char* report, size_t rep
 	using namespace d2r::rva;
 	const bool hook = context->InstallInlineHook(CubeRecipeSearch, CubeRecipeSearchEntry, sizeof(CubeRecipeSearchEntry),
 	                                             RecipeSearch, &g_searchOriginal);
-	std::snprintf(report, reportSize, "op 30 block, Soul gate%s", hook ? "" : " FAILED (bytes differ)");
+	std::snprintf(report, reportSize, "op 30 block, Soul gate, PD2 refusals%s", hook ? "" : " FAILED (bytes differ)");
 	return hook ? 1 : 0;
 }
 
@@ -165,6 +214,6 @@ auto CubeOpCount() noexcept -> int {
 }
 
 auto CubeOpCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "cube searches %u, op 30 blocks %u, Soul gate runs %u, refusals %u", g_searches.load(),
-	              g_blocks.load(), g_soulRuns.load(), g_soulRefusals.load());
+	std::snprintf(out, size, "cube searches %u, op 30 blocks %u, Soul gate runs %u, refusals %u, PD2 refusals %u (last rule %u)", g_searches.load(),
+	              g_blocks.load(), g_soulRuns.load(), g_soulRefusals.load(), g_refusals.load(), g_lastRefusal.load());
 }

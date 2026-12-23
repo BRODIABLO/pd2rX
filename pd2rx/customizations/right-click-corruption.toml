@@ -5,7 +5,7 @@
 id = "right-click-corruption-odds"
 kind = "file"
 file = "plugin/common/shard_odds.h"
-contains = ["namespace pd2rx::shard {", "inline auto MakePlan(const std::vector<Row>& rows, bool corrupted) noexcept -> Plan {", "inline auto TargetText("]
+contains = ["namespace pd2rx::shard {", "inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false) noexcept -> Plan {", "inline auto TargetText("]
 why = "The odds, refusals and tooltip lines of a corruption, worked out from the cubemain rows."
 verify = "plugin/build.ps1 -Tests runs shard_odds_check and it passes."
 

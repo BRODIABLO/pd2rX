@@ -27,7 +27,7 @@ The shard cannot be armed with an item on the cursor, or with a trade or vendor 
 | Adds sockets | items without sockets |
 | Adds a corrupted bonus | every other row |
 
-An item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
+A mirrored item, an item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
 
 ## How it works
 
@@ -65,3 +65,5 @@ still there after the guest rejoined; the map was not checked after a rejoin.
 
 Checked in single player on D2RLoader 1.4.2 (2026-12-22): the socketed items warning on two helms loaded from a save and on
 a unique shield after a Demonic Cube reroll, and no warning on an empty socket.
+
+Checked in single player on D2RLoader 1.4.2 (2026-12-23): a mirrored ring is refused and uses nothing, and a clean ring still corrupts.
