@@ -1,6 +1,30 @@
 # --- BRODIABLO/Diablo#1439: Death Recap names every damage source on D2RLoader 1.4.2
 
 [[change]]
+id = "death-recap-dll"
+kind = "file"
+file = "plugin/death-recap/death-recap.dll"
+why = "BRODIABLO/Diablo#1439: PD2R's build (synpoox/d2r-tools e56e0eeb, SHA-256 6f6a5494...) starts on D2RLoader 1.4.2 with direct life loss and burn damage off, because the loader replaced the code it hooks. pd2rX ships its own build of the same MIT source, 0.1.0-alpha.2.pd2rx.1 from BRODIABLO/Diablo plugin-dev/death-recap, which reads both from the loader's combat listeners. Keep pd2rX's DLL when PD2R changes its own, until PD2R's build covers D2RLoader 1.4.2; then compare plugin-dev/death-recap/CHANGES.md."
+verify = "On D2RLoader 1.4.2 death-recap.log says version 0.1.0-alpha.2.pd2rx.1, 'direct life loss on (loader hit listeners)' and 'burn source on (loader timed state listener)'. With `death-recap trace on`, a death after a melee hit, a missile, poison, burning and open wounds names each source."
+
+[[change]]
+id = "death-recap-manifest-pin"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061"']
+excludes = ["6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93"]
+why = "BRODIABLO/Diablo#1439: the installer and the release tools refuse a Death Recap DLL whose hash differs from this pin, so a PD2R sync that brings the old DLL or the old pin back fails."
+verify = "The pin equals the SHA-256 of plugin/death-recap/death-recap.dll."
+
+[[change]]
+id = "death-recap-reviewed-pin"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061"']
+why = "BRODIABLO/Diablo#1439: the public check admits only reviewed DLL builds, named by hash."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
 id = "death-recap-notice"
 kind = "file"
 file = "NOTICE.md"
