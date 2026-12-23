@@ -8,7 +8,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <string_view>
+#include <system_error>
 
 namespace pd2rx::summons {
 
@@ -158,9 +161,33 @@ inline auto Decode(const uint8_t* data, size_t size, Pet* out) noexcept -> int {
 	return static_cast<int>(count);
 }
 
-// Another pet of a type is due: fewer are out than were kept, and the skill's cap has room
-constexpr auto Due(int out, int kept, int petMax) noexcept -> bool {
-	return out < kept && out < petMax;
+inline constexpr int Damaged = -1, Unreadable = -2;
+
+// Reads the pets in the file at `path` and removes it: how many, or Damaged. One that cannot be opened or read (locked by
+// another program) is Unreadable and stays: nothing says it is damaged.
+inline auto TakeFile(const std::filesystem::path& path, Pet* out) -> int {
+	uint8_t bytes[MaxFileBytes + 1];
+	size_t size = 0;
+	{
+		std::ifstream in(path, std::ios::binary);
+		if (!in) {
+			return Unreadable;
+		}
+		in.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
+		if (in.bad()) {
+			return Unreadable;
+		}
+		size = static_cast<size_t>(in.gcount());
+	}
+	std::error_code error;
+	std::filesystem::remove(path, error);
+	return Decode(bytes, size, out);
+}
+
+// How many more pets of a type come back: up to the number kept, within the skill's cap
+constexpr auto Due(int out, int kept, int petMax) noexcept -> int {
+	const int limit = kept < petMax ? kept : petMax;
+	return out < limit ? limit - out : 0;
 }
 
 // Marks in `missing` the saved demons to bind again, and returns how many. D2R's own save brings one demon back, so each

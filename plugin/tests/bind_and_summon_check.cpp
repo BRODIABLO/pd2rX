@@ -4,6 +4,13 @@
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
 
 int main() {
 	using namespace pd2rx::summons;
@@ -54,6 +61,19 @@ int main() {
 	check("no skill, or a demon flag of 2", damaged(HeaderBytes + 4, 0) && damaged(HeaderBytes + 12, 2));
 	check("a file longer than any we write", Decode(bytes, MaxFileBytes + 1, out) == -1);
 
+	// Taking a file from the disk
+	const auto file = std::filesystem::temp_directory_path() / ("bind_and_summon_check_" + std::to_string(GetCurrentProcessId()) + ".pets");
+	const auto put = [&](size_t size) {
+		std::ofstream(file, std::ios::binary | std::ios::trunc).write(reinterpret_cast<const char*>(old), static_cast<std::streamsize>(size));
+	};
+	put(sizeof(old));
+	const HANDLE lock = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+	check("a file another program holds is left alone", lock != INVALID_HANDLE_VALUE && TakeFile(file, out) == Unreadable);
+	CloseHandle(lock);
+	check("and is taken once it is free", std::filesystem::exists(file) && TakeFile(file, out) == 2 && !std::filesystem::exists(file));
+	put(sizeof(old) - 1);
+	check("a damaged file is removed", TakeFile(file, out) == Damaged && !std::filesystem::exists(file));
+
 	// One owner per summon
 	check("Iron Golem and Revive are left to their owners", WayBack(57) == Way::None && WayBack(58) == Way::None);
 	check("skeletons, casts and demons", WayBack(31) == Way::Skeleton && WayBack(16) == Way::Cast && WayBack(49) == Way::Cast &&
@@ -61,7 +81,8 @@ int main() {
 	                                         WayBack(119) == Way::Cast && WayBack(158) == Way::Demon);
 	check("a loader's number is no summon", WayBack(256) == Way::None && WayBack(300) == Way::None);
 	check("a Decoy (no warp) is not kept", !Follows(0) && !Follows(2) && Follows(1) && Follows(3));
-	check("the pet cap", Due(0, 3, 8) && Due(2, 3, 8) && !Due(3, 3, 8) && !Due(1, 3, 1) && !Due(0, 3, 0));
+	check("the pet cap", Due(0, 3, 8) == 3 && Due(2, 3, 8) == 1 && Due(3, 3, 8) == 0 && Due(0, 3, 1) == 1 && Due(1, 3, 1) == 0 && Due(0, 3, 0) == 0);
+	check("a cast that makes several gives back no more than were kept", Due(0, 1, 5) == 1 && Due(3, 4, 5) == 1);
 
 	// D2R's own save brings one demon back
 	const Pet demons[] = {{612, 382, 5, 1, {}}, {363, 70, 5, 0, {}}, {700, 382, 5, 1, {}}, {612, 382, 5, 1, {}}};

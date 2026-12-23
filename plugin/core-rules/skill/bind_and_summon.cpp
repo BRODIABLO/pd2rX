@@ -141,16 +141,26 @@ std::atomic<uint32_t> g_kept {0}, g_restored {0}, g_failed {0}, g_damaged {0}, g
 struct Spot {
 	Unit* owner;
 	int32_t x, y;
+	int32_t due = 0;  // pets the do may still make: one Raven cast makes several
 };
-thread_local const Spot* t_spot = nullptr;  // set while a kept pet's own do runs
+thread_local Spot* t_spot = nullptr;  // set while a kept pet's own do runs
 
 auto SummonHook(Game* game, d2r::SummonParams* params) noexcept -> Unit* {
-	if (t_spot != nullptr && params != nullptr && params->owner == t_spot->owner && (params->flags & 1) == 0) {
-		params->flags |= 1;
-		params->x = t_spot->x;
-		params->y = t_spot->y;
+	Spot* spot = t_spot;
+	if (spot == nullptr || params == nullptr || params->owner != spot->owner) {
+		return g_summon(game, params);
 	}
-	return g_summon(game, params);
+	if (spot->due <= 0) {
+		return nullptr;  // as when D2R finds no room for the pet
+	}
+	if ((params->flags & 1) == 0) {
+		params->flags |= 1;
+		params->x = spot->x;
+		params->y = spot->y;
+	}
+	Unit* pet = g_summon(game, params);
+	spot->due -= pet != nullptr ? 1 : 0;
+	return pet;
 }
 
 auto PetTable(Unit* player) noexcept -> void* {
@@ -340,7 +350,7 @@ void PetFreeHook(Game* game, Unit* player) noexcept {
 	g_petFree(game, player);
 }
 
-// Reads and removes the file: the pets, 0 with no file, -1 for a damaged one
+// Takes the character's file: the pets, 0 with no file, summons::Damaged or summons::Unreadable
 auto TakePets(const char* name, Pet* out) noexcept -> int {
 	try {
 		for (const auto* folder : {&g_folder, &g_oldFolder}) {
@@ -349,19 +359,11 @@ auto TakePets(const char* name, Pet* out) noexcept -> int {
 			if (path.empty() || !std::filesystem::exists(path, error)) {
 				continue;
 			}
-			uint8_t bytes[summons::MaxFileBytes + 1];
-			size_t size = 0;
-			{
-				std::ifstream in(path, std::ios::binary);
-				in.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
-				size = static_cast<size_t>(in.gcount());
-			}
-			std::filesystem::remove(path, error);
-			return summons::Decode(bytes, size, out);
+			return summons::TakeFile(path, out);
 		}
 		return 0;
 	} catch (...) {
-		return -1;
+		return summons::Unreadable;
 	}
 }
 
@@ -399,8 +401,8 @@ auto RaiseWithoutCorpse(Game* game, Unit* owner, int32_t skillId, int32_t level,
 	return pet;
 }
 
-// The skill's do from D2R's table, as a cast calls it, with its pets put at `spot`
-auto RunOwnDo(Game* game, const Spot& spot, int32_t skillId, int32_t level, int32_t number) noexcept -> bool {
+// The skill's do from D2R's table, as a cast calls it: at most `spot.due` pets, put at `spot`
+auto RunOwnDo(Game* game, Spot& spot, int32_t skillId, int32_t level, int32_t number) noexcept -> bool {
 	if (number <= 0 || number >= d2r::rva::SrvDoSlots) {
 		return false;
 	}
@@ -453,7 +455,7 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	Game* game = d2r::FindHostGame().game;
 	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitPlayer, playerId)
 	                               : nullptr;
-	Spot spot {player, 0, 0};
+	Spot spot {player, 0, 0, 0};
 	if (player == nullptr || !d2r::UnitXY(player, &spot.x, &spot.y)) {
 		plog::Warn("bind and summon: local player %u not found on the game thread; summons are not kept this game", playerId);
 		return;
@@ -468,7 +470,9 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	PlayerName(player, name);
 	Pet pets[summons::MaxPets] {};
 	const int taken = TakePets(name, pets);
-	if (taken < 0) {
+	if (taken == summons::Unreadable) {
+		plog::Warn("bind and summon: the pets file could not be read; it is left as it is, and its pets are not returned");
+	} else if (taken < 0) {
 		++g_damaged;
 		plog::Warn("bind and summon: damaged pets file ignored and removed");
 	}
@@ -511,7 +515,8 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 			kept += other != nullptr && PetType(other) == type ? 1 : 0;
 		}
 		const int before = CountPets(game, player, type);
-		if (!summons::Due(before, kept, petMax)) {
+		spot.due = summons::Due(before, kept, petMax);
+		if (spot.due == 0) {
 			over += before < kept ? 1 : 0;
 			continue;
 		}
