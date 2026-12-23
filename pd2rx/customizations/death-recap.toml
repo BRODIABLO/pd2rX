@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#1439: Death Recap names every damage source on D2RLoader 1.4.2
+
+[[change]]
+id = "death-recap-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["pd2rX build for D2RLoader 1.4.2 from [BRODIABLO/Diablo plugin-dev/death-recap]"]
+why = "BRODIABLO/Diablo#1439: the shipped DLL is pd2rX's build of Synpoo's source. Author, MIT license and StormLib notice are unchanged."
+verify = "NOTICE.md's Death Recap row names Synpoo, d2r-tools e56e0eeb and the pd2rX build."
+
+[[change]]
+id = "death-recap-loader-doc"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ["`0.1.0-alpha.2.pd2rx.1`", "The game keeps a player at 1 HP in a damage tick", "death-recap trace on"]
+why = "BRODIABLO/Diablo#1439: the page names the build pd2rX ships, where its sources come from on D2RLoader 1.4.2, and why a damage tick is never the last blow."
+verify = "The Death Recap row and section describe pd2rX's build."
+
+[[change]]
+id = "death-recap-release-doc"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["pd2rX ships its own build of the plugin (`0.1.0-alpha.2.pd2rx.1`, BRODIABLO/Diablo#1439)"]
+why = "BRODIABLO/Diablo#1439: the release guide's Death Summary paragraph describes PD2R's binary, which pd2rX no longer ships."
+verify = "The Death Summary paragraph names pd2rX's build."
