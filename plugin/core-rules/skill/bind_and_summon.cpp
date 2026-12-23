@@ -1,6 +1,6 @@
 // Bind and Summon (BRODIABLO/Diablo#1455): the local player's summons and bound demons come back at the next join, and Raise
 // Skeleton and Raise Skeletal Mage need no corpse. It replaces synpoox's bind-and-summon.dll (synpoox/d2r-tools, MIT): the
-// file, the settings and the engine facts below follow its docs/reverse-engineering/bind-and-summon.md; the rules are
+// file, the settings and the engine facts below follow its bind-and-summon engine notes; the rules are
 // bind_and_summon.h. RVAs in comments are 1.4.2's; every one is found by signature.
 //
 // Keep: D2R frees a leaving player's pet table (0x4feec0) while the pets still exist, before GameLeft; a hook there writes
@@ -678,7 +678,7 @@ void ReadSettings(const D2RL::PluginContext* context) {
 	}
 }
 
-auto InstallKeep(const D2RL::PluginContext* context, const char** why) -> bool {
+auto StartKeeping(const D2RL::PluginContext* context, const char** why) -> bool {
 	if (!Resolved({&d2r::sig::UnitPlayerData, &d2r::sig::DataTables, &d2r::sig::PetEntry, &d2r::sig::FindUnit, &d2r::sig::GetSkillRecord,
 	               &d2r::sig::EvalSkillCalc, &d2r::sig::GetUnitSkill, &d2r::sig::UnitSkillLevel, &d2r::sig::GameKey, &d2r::sig::GameById}, why)) {
 		return false;
@@ -715,7 +715,7 @@ auto InstallKeep(const D2RL::PluginContext* context, const char** why) -> bool {
 }
 
 // Slots 15 and 31 of D2R's tables; sdk_functions.cpp carries them to the rows on 1.4.2. The do first: alone it changes nothing.
-auto InstallCorpseFree(const D2RL::PluginContext* context, uint64_t skeletonDo, const char** why) noexcept -> bool {
+auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, const char** why) noexcept -> bool {
 	if (!Resolved({&d2r::sig::SrvStTable, &d2r::sig::SrvDoTable}, why)) {
 		return false;
 	}
@@ -770,7 +770,7 @@ auto InstallBindAndSummon(const D2RL::PluginContext* context, char* report, size
 	}
 	if (g_settings.corpseFree) {
 		why = "Raise Skeleton's steps";
-		const bool on = g_skeletonsOn && InstallCorpseFree(context, skeletonDo, &why);
+		const bool on = g_skeletonsOn && WrapCorpseSlots(context, skeletonDo, &why);
 		g_corpseFreeOn.store(on, std::memory_order_release);
 		if (!on) {
 			Off("corpse-free skeletons", why, failed, sizeof(failed));
@@ -791,7 +791,7 @@ auto InstallBindAndSummon(const D2RL::PluginContext* context, char* report, size
 	}
 	bool keep = false;
 	try {
-		keep = InstallKeep(context, &why);
+		keep = StartKeeping(context, &why);
 	} catch (...) {
 		why = "save folder";
 	}
