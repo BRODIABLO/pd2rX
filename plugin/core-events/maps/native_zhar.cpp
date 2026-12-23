@@ -37,13 +37,12 @@ namespace {
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
-using native_unique::ZharBlue;
 using native_unique::ZharRed;
-using native_unique::ZharTome;
 
 // The hub and its wings, in act V
 constexpr int32_t Hub = native_unique::ZharHub, FirstWing = native_unique::ZharFirstWing, Wings = native_unique::ZharWings;
 constexpr int32_t Act = 4;
+constexpr int32_t BluePortal = native_unique::ZharBlue, Tome = native_unique::ZharTome;
 constexpr int32_t Travel = native_unique::ZharTravel, Closed = native_unique::ZharClosed;
 constexpr int32_t PlaceholderA = native_unique::PlaceholderObjA, PlaceholderB = PlaceholderA + 1;
 constexpr int32_t UnitObject = 2;
@@ -285,7 +284,7 @@ auto ReadTome(Game* game, Unit* player, Unit* tome) noexcept -> int32_t {
 		return Refuse(player);
 	}
 	const bool blue = wing != RedWing(game);
-	const int32_t row = blue ? ZharBlue : ZharRed;
+	const int32_t row = blue ? BluePortal : ZharRed;
 	const auto [x, y] = Coords(closed);
 	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(closed);
 	// PD2: the portal opens over its mode 1 frames (objects FrameCnt1), then event 1 sets mode 2
@@ -331,13 +330,13 @@ auto OperateZhar(ObjectOperate* args) noexcept -> int32_t {
 		return 0;
 	}
 	const int32_t row = At<int32_t>(object, UnitClassId);
-	if (row != ZharTome && row != ZharBlue && row != ZharRed && row != Travel && row != Closed) {
+	if (row != Tome && row != BluePortal && row != ZharRed && row != Travel && row != Closed) {
 		return 0;  // D2R's own operate 64 user (objects `Ancient Statue 2`) still does nothing
 	}
 	if (native_unique::OpenMap(game) != native_unique::Map::Zhar) {
 		return Refuse(player);
 	}
-	if (row == ZharTome) {
+	if (row == Tome) {
 		return ReadTome(game, player, object);
 	}
 	if (row == Closed || At<int32_t>(object, UnitMode) != ModeOpen) {
@@ -391,7 +390,7 @@ auto ZharPreset(Game* game, void* room, const uint8_t* preset) noexcept -> bool 
 			plog::Info("zhar: level %d's closed %s seal portal at (%d, %d) (%u portals)", level, red ? "red" : "blue", x,
 			           y, ++g_portals);
 		}
-	} else if (id == PlaceholderB && Spawn(game, room, ZharTome, x, y, ModeClosed, 0) != nullptr) {
+	} else if (id == PlaceholderB && Spawn(game, room, Tome, x, y, ModeClosed, 0) != nullptr) {
 		plog::Info("zhar: level %d's tome at (%d, %d)", level, x, y);
 	}
 	return true;
