@@ -1,13 +1,13 @@
 // Weapon Swap Queue (BRODIABLO/Diablo#860, decided in #834), ported from CelestialRayOne's weapon-swap-queue plugin (MIT, the
-// notice is in weapon_swap_queue.h and NOTICE.md). Why native hooks: D2R's Swap Weapons action asks a gate that refuses while
-// the character is busy and drops the press; no SDK service sees or changes that. The rule, the signatures, the byte tables and
-// the timing are in weapon_swap_queue.h. Two hooks: the swap gate (a press the gate refuses in a busy mode is queued, and the
-// queue runs the game's own action again when the mode allows it) and the mouse action dispatcher (a held attack button stops
-// repeating while a swap waits). Both are found from two unique byte signatures (the Swap Weapons action and the held mouse
-// button calls); every other address is read from the resolved code, and every range is then checked against its bytes: on
-// another game image the part turns itself off and logs what was not found or differs. pd2rX has no move-only DLL (its Move
-// Only is the data-only Force Move skill), so the upstream compat shim is not ported. Events write no log line (hot path,
-// #2101): they count, and the core-ui status command prints the counters; a game check reads them from that reply.
+// notice is in weapon_swap_queue.h and NOTICE.md). Why a native hook: D2R's Swap Weapons action asks a gate that refuses while
+// the character is busy and drops the press; no SDK service sees or changes that. The rule, the signature, the byte tables and
+// the timing are in weapon_swap_queue.h. One hook, on the swap gate: a press the gate refuses in a busy mode is queued, and the
+// queue runs the game's own action again when the mode allows it. One SDK listener (InputService world actions): a held attack
+// button stops repeating while a swap waits. The gate is found from the Swap Weapons action's unique byte signature; every
+// other address is read from the resolved code, and every range is then checked against its bytes: on another game image the
+// part turns itself off and logs what was not found or differs. pd2rX has no move-only DLL (its Move Only is the data-only
+// Force Move skill), so the upstream compat shim is not ported. Events write no log line (hot path, #2101): they count, and
+// the core-ui status command prints the counters; a game check reads them from that reply.
 #include "weapon_swap_queue.h"
 #include "part_registry.h"
 
@@ -15,6 +15,7 @@
 #include "sig.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/input.h>
 #include <D2RLPlugin/threads.h>
 
 #define WIN32_LEAN_AND_MEAN
@@ -37,7 +38,6 @@ static_assert(IsBusyMode(7) && IsBusyMode(8) && IsBusyMode(18) && !IsBusyMode(1)
 
 using SwapGateFn = uint8_t (*)(void* inputManager, uint32_t localContext) noexcept;
 using SwapActionFn = void (*)() noexcept;
-using MouseActionFn = int64_t (*)(void* player, int32_t kind, uint32_t x, uint32_t y, uint16_t flags) noexcept;
 using GetPointerFn = void* (*)() noexcept;
 using GetContextFn = uint32_t (*)() noexcept;
 using GetLocalPlayerFn = void* (*)(uint32_t localContext) noexcept;
@@ -50,7 +50,6 @@ struct Globals {
 	uintptr_t exeBase = 0;
 
 	SwapGateFn originalGate = nullptr;
-	MouseActionFn originalMouseAction = nullptr;
 	SwapActionFn swapAction = nullptr;
 	GetPointerFn getInputManager = nullptr;
 	GetContextFn getLocalContext = nullptr;
@@ -59,9 +58,7 @@ struct Globals {
 	GetPointerFn getUiModel = nullptr;
 	ReadUiModelBoolFn readUiModelBool = nullptr;
 
-	uint64_t gateReturn = 0;       // the gate call's return address in the Swap Weapons action
-	uint64_t heldLeftReturn = 0;   // the held left button call's return address
-	uint64_t heldRightReturn = 0;  // the held right button call's return address
+	uint64_t gateReturn = 0;  // the gate call's return address in the Swap Weapons action
 
 	std::atomic<bool> pollScheduled {false};
 	bool firing = false;  // the queue itself is running the action
@@ -122,8 +119,7 @@ void Drop(const char* reason) noexcept {
 }
 
 // Advances a pending swap: drops or finishes it, or runs the stock Swap Weapons action when a (re)send is due. Returns true
-// while it stays pending. Called from the UI-thread poll and from the held mouse button hook, both on the client's main
-// thread.
+// while it stays pending. Called from the UI-thread poll and from the world action listener, both on the UI thread.
 auto ServiceQueue() noexcept -> bool {
 	QueuedSwap& q = g.queue;
 	if (!q.pending) {
@@ -281,20 +277,18 @@ uint8_t HookSwapGate(void* inputManager, uint32_t localContext) noexcept {
 	return allowed;
 }
 
-// Every client frame a held left or right mouse button re-issues its skill through this dispatcher, even while the current
-// attack is still playing. While a swap is pending that repeat is held back, so the current animation ends with the character
-// idle and the swap goes out (from here or from the poll). Once the swap is confirmed or dropped, the repeat continues.
-int64_t HookMouseAction(void* player, int32_t kind, uint32_t x, uint32_t y, uint16_t flags) noexcept {
-	const uintptr_t caller = reinterpret_cast<uintptr_t>(_ReturnAddress());
-	const bool held = caller == g.heldLeftReturn || caller == g.heldRightReturn;
-	if (held && g.queue.pending && ServiceQueue()) {
-		if (!g.queue.heldLogged) {
-			g.queue.heldLogged = true;
-			g_heldPauses.fetch_add(1, std::memory_order_relaxed);
-		}
-		return 0;
+// Every client frame a held left or right mouse button starts its skill again, even while the current attack is still playing.
+// While a swap is pending that repeat is skipped, so the current animation ends with the character idle and the swap goes out
+// (from here or from the poll). Once the swap is confirmed or dropped, the repeat continues: only a skipped press ends a hold.
+void __cdecl OnWorldAction(const D2RL::PluginContext*, D2RL::Input::WorldActionEvent* event, void*) noexcept {
+	if (event->phase != D2RL::Input::WorldActionPhase::Held || !g.queue.pending || !ServiceQueue()) {
+		return;
 	}
-	return g.originalMouseAction(player, kind, x, y, flags);
+	event->decision = D2RL::Input::WorldActionDecision::Skip;
+	if (!g.queue.heldLogged) {
+		g.queue.heldLogged = true;
+		g_heldPauses.fetch_add(1, std::memory_order_relaxed);
+	}
 }
 
 template <typename Fn>
@@ -314,29 +308,22 @@ auto CheckRange(const D2RL::PluginContext* context, const Sites& sites, RangeId 
 	return false;
 }
 
-// Finds the two anchors by signature, reads every other address from the resolved code, and checks every range's bytes.
-// Returns the reason the feature stays off, or nullptr.
+// Finds the Swap Weapons action by signature, reads every other address from the resolved code, and checks every range's
+// bytes. Returns the reason the feature stays off, or nullptr.
 auto Resolve(const D2RL::PluginContext* context, Sites& sites) noexcept -> const char* {
-	uint64_t action = 0, held = 0;
-	const int actionMatches = sigscan::ScanUnique(context->exeBase, SwapActionPattern, 0, &action);
-	// Offset 0, then step back to the block: ScanUnique accepts a negative offset only onto a .pdata function start, and the
-	// held block sits inside the client frame function. The held block's byte check below covers the stepped-back bytes.
-	const int heldMatches = sigscan::ScanUnique(context->exeBase, HeldButtonsPattern, 0, &held);
-	held -= heldMatches == 1 ? static_cast<uint64_t>(HeldButtonsPatternAt) : 0;
-	if (actionMatches != 1 || heldMatches != 1) {
-		plog::Error("weapon swap queue: signature not unique (Swap Weapons action %d matches, held mouse buttons %d): nothing installed",
-		            actionMatches, heldMatches);
-		return "a signature is not found exactly once";
+	uint64_t action = 0;
+	const int matches = sigscan::ScanUnique(context->exeBase, SwapActionPattern, 0, &action);
+	if (matches != 1) {
+		plog::Error("weapon swap queue: signature not unique (Swap Weapons action %d matches): nothing installed", matches);
+		return "the signature is not found exactly once";
 	}
-	plog::Info("weapon swap queue: found the Swap Weapons action at 0x%llX and the held mouse button block at 0x%llX",
-	           static_cast<unsigned long long>(action), static_cast<unsigned long long>(held));
-	// The anchors' own bytes first: Derive reads the calls in them.
+	plog::Info("weapon swap queue: found the Swap Weapons action at 0x%llX", static_cast<unsigned long long>(action));
+	// The anchor's own bytes first: Derive reads the calls in them.
 	sites.swapAction = action;
-	sites.heldButtons = held;
-	if (!CheckRange(context, sites, RangeSwapAction) || !CheckRange(context, sites, RangeHeldButtons)) {
+	if (!CheckRange(context, sites, RangeSwapAction)) {
 		return "the anchor bytes differ";
 	}
-	if (!Derive(reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(context->exeBase)), action, held, sites)) {
+	if (!Derive(reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(context->exeBase)), action, sites)) {
 		plog::Error("weapon swap queue: a call the feature reads from the resolved code is missing: nothing installed");
 		return "a derived call is missing";
 	}
@@ -365,6 +352,13 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 
+	const D2RL::InputService* input = nullptr;
+	if (context->QueryService(&input) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasInputServiceField(input, D2RL::InputServiceRegisterWorldActionListenerFieldEnd) || input->registerWorldActionListener == nullptr) {
+		std::snprintf(report, size, "FAILED (the input service has no world action listener; feature off)");
+		return;
+	}
+
 	g.swapAction = At<SwapActionFn>(sites.swapAction);
 	g.getInputManager = At<GetPointerFn>(sites.inputManager);
 	g.getLocalContext = At<GetContextFn>(sites.localContext);
@@ -373,14 +367,14 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	g.getUiModel = At<GetPointerFn>(sites.uiModel);
 	g.readUiModelBool = At<ReadUiModelBoolFn>(sites.readUiModelBool);
 	g.gateReturn = g.exeBase + sites.gateCall + 5;
-	g.heldLeftReturn = g.exeBase + sites.heldLeftCall + 5;
-	g.heldRightReturn = g.exeBase + sites.heldRightCall + 5;
 
-	// The mouse hook first: it acts only while a swap is queued, so it stays inert if the gate hook below is refused.
-	if (!context->InstallInlineHook(sites.mouseAction, MouseActionBytes, MouseActionHookBytes, HookMouseAction, &g.originalMouseAction) ||
-	    g.originalMouseAction == nullptr) {
-		std::snprintf(report, size, "FAILED (the mouse action dispatcher at RVA 0x%llX is already hooked or unavailable; feature off)",
-		              static_cast<unsigned long long>(sites.mouseAction));
+	// The listener first: it acts only while a swap is queued, so it stays inert if the gate hook below is refused.
+	D2RL::Input::WorldActionListenerRegistration listener {};
+	listener.structSize = D2RL::Input::WorldActionListenerRegistrationSize;
+	listener.callback = OnWorldAction;
+	D2RL::Input::ListenerHandle handle = D2RL::Input::InvalidListenerHandle;
+	if (const auto result = input->registerWorldActionListener(context, &listener, &handle); result != D2RL::Input::Result::Success) {
+		std::snprintf(report, size, "FAILED (the world action listener was refused, result %u; feature off)", static_cast<unsigned>(result));
 		return;
 	}
 	if (!context->InstallInlineHook(sites.gate, SwapGateBytes, SwapGateHookBytes, HookSwapGate, &g.originalGate) || g.originalGate == nullptr) {
@@ -388,7 +382,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		              static_cast<unsigned long long>(sites.gate));
 		return;
 	}
-	std::snprintf(report, size, "a Swap Weapons press made while busy is queued once and swaps when the animation ends (signatures and byte checks passed)");
+	std::snprintf(report, size, "a Swap Weapons press made while busy is queued once and swaps when the animation ends (signature and byte checks passed)");
 }
 
 // The game check's proof (no event logs on the hot path): the counters before and after an action, from the status command.
