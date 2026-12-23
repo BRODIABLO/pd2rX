@@ -48,7 +48,8 @@ game checks its padlock before it sends: the host cannot see it, because lock sy
 A repeated request finds the item corrupted or gone and uses nothing. If either side lacks the part, the channel never
 connects: the guest's right click does nothing new, and the Cube still works.
 
-Log lines start with `shard:`; `core-ui status` counts the corruptions done, replaced and refused.
+`core-ui status` counts the corruptions done, replaced and refused. `shard-trace on` (dev, off at start) also logs each
+roll and refusal; every log line starts with `shard:`.
 
 ## Checks
 
@@ -61,3 +62,6 @@ without being moved.
 Checked over LAN with one guest on D2RLoader 1.4.2 (2026-12-22): replaced, sockets and bonus results on caps, a tier 1 map,
 both Annihilus results in a charm row, and the corrupted-item and locked-row refusals. Caps, charms and shard counts were
 still there after the guest rejoined; the map was not checked after a rejoin.
+
+Checked in single player on D2RLoader 1.4.2 (2026-12-22): the socketed items warning on two helms loaded from a save and on
+a unique shield after a Demonic Cube reroll, and no warning on an empty socket.
