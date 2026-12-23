@@ -66,7 +66,7 @@ void Text() {
 	check("short text is one line", Split("To Bob: ", "hi") == std::vector<std::string> {"To Bob: hi"} && Split("", std::string(280, 'a')).size() == 1);
 	check("no colour codes, no control characters",
 	      Plain("\xc3\xbf" "c1red \xff" "c2\n\x1b\xc2\x85 \xc3\xa9") == "yc1red c2    \xc3\xa9");
-	check("never system green", WhisperColour != 2 && NoteColour != 2);
+	check("whispers are the game's FONTCOLOR_WHISPER green, reasons are not", WhisperColour == 2 && NoteColour == 8);
 }
 
 void Messages() {
@@ -110,6 +110,19 @@ void Flow() {
 	check("/r before any whisper", Has(link.Typed(true, "hi", "id"), "No one"));
 	check("usage lines", Has(link.Typed(false, "Bob", "id"), "Type /w") && Has(link.Typed(true, " ", "id"), "Type /r") &&
 	                         link.Typed(false, "", "id") == "Type /w, then a PD2R username and your message. Example: /w Ashveil Is the ring still for sale?");
+	int explained = 0;
+	std::string sent;
+	for (const auto& c : Commands) {
+		Link fresh;
+		Launcher asked;
+		fresh.Set(State::Ready);
+		for (const char* args : {"Bob hi", " hi there", ""})
+			explained += fresh.Typed(c, args, "id") == "Type /w, then the player's PD2R username and your message.";
+		fresh.Step(false, asked);
+		if (!asked.asked.empty()) sent += std::string(c.name) + " ";
+	}
+	check("D2R's own four whisper names only explain", explained == 4 * 3);
+	check("only /w and /pm send to a typed name", sent == "w pm ");
 	check("a malformed name is named", link.Typed(false, "Foo! hi", "id") == "Foo! is not a PD2R username. They have 3 to 16 letters, digits, _ or -, and start with a letter." &&
 	                                       link.Typed(false, "\xc3\xbf" "c1Foo hi", "id").starts_with("yc1Foo is not") && link.Typed(false, std::string(200, 'x') + " hi", "id").starts_with("That is not"));
 	link.Say("first");
@@ -132,16 +145,21 @@ void Flow() {
 	check("incoming line", link.Take(shown) && shown.lines == std::vector<std::string> {"From Zoe: one"} && shown.colour == WhisperColour);
 	check("no reply target before it shows", Has(link.Typed(true, "x", "id"), "No one"));
 	link.Displayed(shown);
-	check("own line", link.Take(shown) && shown.lines == std::vector<std::string> {"To Bob: two"});
+	check("own line", link.Take(shown) && shown.lines == std::vector<std::string> {"To Bob: two"} && shown.colour == WhisperColour);
 	link.Displayed(shown);
 	check("/r goes to the last player shown", link.Typed(true, "back", "id-2").empty());
 	pipe = {};
 	pipe.replies = {R"({"error":"busy"})", R"({"lines":[{"kind":"note","seq":4,"text":"again"}]})"};
 	link.Step(true, pipe);
-	check("a full launcher queue is said once", link.Take(shown) && Has(shown.lines[0], "too many") && !link.Take(shown));
+	check("a full launcher queue is said once", link.Take(shown) && Has(shown.lines[0], "too many") && shown.colour == NoteColour && !link.Take(shown));
 	link.Step(true, pipe);
 	check("then the poll acknowledges both lines", pipe.asked.size() == 2 && Has(pipe.asked[0], R"("to":"Zoe")") && Has(pipe.asked[1], R"("ack":4)"));
 	check("a repeated line does not show again", !link.Take(shown));
+
+	pipe = {};
+	pipe.replies = {R"({"lines":[{"kind":"from","name":"Zoe","seq":5,"text":")" + std::string(600, 'a') + R"("}]})"};
+	link.Step(true, pipe);
+	check("every part of a long whisper has its colour", link.Take(shown) && shown.lines.size() == 3 && shown.colour == WhisperColour && !link.Take(shown));
 
 	link.Typed(false, "Bob lost", "id-3");
 	pipe = {};

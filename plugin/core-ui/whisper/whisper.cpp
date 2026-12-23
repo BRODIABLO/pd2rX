@@ -62,8 +62,8 @@ auto NewId() -> std::string {
 	return id;
 }
 
-void OnCommand(const D2RL::PluginContext* context, const char* args, void* reply) noexcept {
-	std::string reason = g_link.Typed(reply != nullptr, args ? args : "", NewId());
+void OnCommand(const D2RL::PluginContext* context, const char* args, void* command) noexcept {
+	std::string reason = g_link.Typed(*static_cast<const Command*>(command), args ? args : "", NewId());
 	if (reason.empty()) {
 		std::lock_guard lock(g_wakeLock);
 		g_typed = true;
@@ -153,11 +153,11 @@ void Claim(const D2RL::PluginContext* context) noexcept {
 		plog::Warn("whisper: no chat command service: /w and /r are not claimed");
 		return;
 	}
-	// Success does not prove a command reaches us: D2R's own aliases win, so the mod's whisper.json and reply.json drop them.
-	static bool reply = true;
-	const struct { const char* name; void* user; } commands[] = {{"w", nullptr}, {"pm", nullptr}, {"r", &reply}};
-	for (const auto& c : commands) {
-		const auto result = g_commands->registerCommand(context, c.name, OnCommand, c.user);
+	// Success does not prove a command reaches us: D2R's own names win, so the mod's whisper.json and reply.json give them up.
+	// D2R rewrites its own /reply to "/w <last Battle.net whisperer>", so a player's text would become the username.
+	// A name must be ASCII, so D2R's Chinese ones stay in the JSON.
+	for (const auto& c : Commands) {
+		const auto result = g_commands->registerCommand(context, c.name, OnCommand, const_cast<Command*>(&c));
 		if (result != D2RL::ChatCommands::Result::Success) plog::Warn("whisper: /%s refused (%u)", c.name, static_cast<unsigned>(result));
 	}
 }

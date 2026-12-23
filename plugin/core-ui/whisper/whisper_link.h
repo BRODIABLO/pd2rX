@@ -22,8 +22,8 @@ constexpr size_t MaxChars = 500, MaxBytes = 2000;  // one message
 constexpr size_t LineBytes = 280;                  // one chat line, prefix included
 constexpr size_t MaxOutbox = 4;
 constexpr int MaxTries = 3;
-// D2R text colours. Never 2: system lines are green.
-constexpr uint32_t WhisperColour = 4, NoteColour = 8;
+// D2R text colours. 2 is the green of the game's own FONTCOLOR_WHISPER; 8 is orange.
+constexpr uint32_t WhisperColour = 2, NoteColour = 8;
 
 // ---- text ----
 
@@ -186,6 +186,20 @@ inline auto ParseAnswer(std::string_view s, Answer& out) -> bool {
 	}) && members == 1 && j.End();
 }
 
+// ---- commands ----
+
+enum class Verb : uint8_t { Whisper, Reply, Explain };
+struct Command {
+	const char* name;
+	Verb verb;
+};
+// The long names are D2R's own, in English, Polish, Spanish and Portuguese. Its Whisper menu types "/whisper <character
+// name> ", or no name at all, so those only explain: a character name can be another player's username.
+inline constexpr Command Commands[] = {
+	{"w", Verb::Whisper}, {"pm", Verb::Whisper}, {"r", Verb::Reply},
+	{"reply", Verb::Reply}, {"odpisz", Verb::Reply}, {"responder", Verb::Reply},
+	{"whisper", Verb::Explain}, {"szepnij", Verb::Explain}, {"susurrar", Verb::Explain}, {"sussurrar", Verb::Explain}};
+
 // ---- the link ----
 
 // Lines to show together: one received message, or one local reason.
@@ -217,7 +231,12 @@ public:
 		state_ = state;
 	}
 
-	// Chat thread: /w (or /pm) and /r. Empty: queued for the launcher. Otherwise the one local reason it was not.
+	auto Typed(const Command& command, std::string_view args, std::string id) -> std::string {
+		if (command.verb == Verb::Explain) return "Type /w, then the player's PD2R username and your message.";
+		return Typed(command.verb == Verb::Reply, args, std::move(id));
+	}
+
+	// Chat thread: a whisper or a reply. Empty: queued for the launcher. Otherwise the one local reason it was not.
 	auto Typed(bool reply, std::string_view args, std::string id) -> std::string {
 		std::lock_guard lock(lock_);
 		if (state_ != State::Ready) return Reason(state_);
