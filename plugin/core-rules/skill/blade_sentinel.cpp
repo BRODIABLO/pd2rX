@@ -76,7 +76,7 @@ SrvDoFn g_sentinelSrvDo = nullptr;
 ai_registry::ThinkFn g_sentinelInit = nullptr;
 
 // In D2R's think: mov rdx,rbx / mov rcx,rax / call (missile made) / mov rcx,rsi (the owner) / call 0x3483c0 /
-// xor r9d,r9d / mov r8d,eax / mov rcx,rbx / lea edx,[r9+0x13] / call (set the sentinel's tohit)
+// xor r9d,r9d / mov r8d,eax / mov rcx,rbx / lea edx,[r9+0x13] / call (add it to the sentinel's tohit)
 constexpr const char* SentinelRatingPattern =
 	"48 8b d3 48 8b c8 e8 ?? ?? ?? ?? 48 8b ce e8 ?? ?? ?? ?? 45 33 c9 44 8b c0 48 8b cb 41 8d 51 13 e8";
 constexpr uint32_t SentinelRatingCall = 14;
@@ -85,12 +85,17 @@ using AttackRatingFn = int32_t (*)(Unit*) noexcept;
 
 AttackRatingFn g_attackRating = nullptr;
 
-// The attack rating D2R's think puts on the sentinel: D2R's own for a player, PD2's for a monster
+// The attack rating D2R's think adds to the sentinel, without D2R's player-only function for a monster owner
 auto SentinelOwnerRating(Unit* owner) noexcept -> int32_t {
 	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
-	return pd2r::blade_sentinel::OwnerRating(
-		At<int32_t>(owner, d2r::rva::UnitType) == d2r::rva::UnitMonster, [&] { return g_attackRating(owner); },
+	const int32_t type = At<int32_t>(owner, d2r::rva::UnitType);
+	const int32_t rating = pd2r::blade_sentinel::OwnerRating(
+		type == d2r::rva::UnitMonster, [&] { return g_attackRating(owner); },
 		[&](int32_t id) { return stat(owner, id, 0); });
+	if (pd2r::skills::SplashTraceOn()) {
+		plog::Info("blade sentinel rating: owner type %d, rating %d", type, rating);
+	}
+	return rating;
 }
 
 }  // namespace
@@ -233,8 +238,11 @@ void SentinelThink(Game* game, Unit* unit, uint8_t* tick) noexcept {
 		int32_t level = 0;
 		const int32_t skillId = SentinelSkill(At<const uint8_t*>(tick, AiTickMonStats), unit, &level);
 		set(unit, StatToHitPercent, stat(unit, StatToHitPercent, 0) + SkillToHitOf(owner, skillId, level), 0);
+		using pd2r::blade_sentinel::StatDexterity, pd2r::blade_sentinel::StatToHit;
+		if (At<int32_t>(owner, UnitType) == UnitMonster) {
+			set(unit, StatToHit, stat(owner, StatToHit, 0) + 5 * stat(owner, StatDexterity, 0), 0);
+		}
 		if (SplashTraceOn()) {
-			using pd2r::blade_sentinel::StatDexterity, pd2r::blade_sentinel::StatToHit;
 			plog::Info("blade sentinel made: owner type %d class %d id %u, tohit %d, dexterity %d; sentinel id %u, tohit %d, "
 			           "tohit percent %d",
 			           At<int32_t>(owner, UnitType), At<int32_t>(owner, UnitClassId), At<uint32_t>(owner, UnitIdField),

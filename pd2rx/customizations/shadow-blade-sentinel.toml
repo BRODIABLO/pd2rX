@@ -5,16 +5,15 @@
 id = "shadow-blade-sentinel-rule"
 kind = "file"
 file = "plugin/core-rules/skill/blade_sentinel.cpp"
-contains = ["RedirectCall(context, SentinelRatingPattern, SentinelRatingCall, reinterpret_cast<uint64_t>(&SentinelOwnerRating),", "return pd2r::blade_sentinel::OwnerRating("]
-excludes = ["set(unit, StatToHit, stat(owner, StatToHit, 0) + 5 * stat(owner, StatDexterity, 0), 0);"]
-why = "D2R's Blade Sentinel think asks the owner's attack rating from a function that accepts only a player, and PD2's rule makes the Shadow the owner. The call now gives a monster owner PD2's rating at once, where the rule replaced D2R's number afterwards; a player owner still gets D2R's."
-verify = "With `core-rules splash trace on`, a Shadow Warrior's and a Shadow Master's Blade Sentinel log 'blade sentinel made: owner type 1' with tohit = the Shadow's tohit + 5 x dexterity, and d2rloader.log has no Units.cpp:4870 assertion."
+contains = ["RedirectCall(context, SentinelRatingPattern, SentinelRatingCall, reinterpret_cast<uint64_t>(&SentinelOwnerRating),", "const int32_t rating = pd2r::blade_sentinel::OwnerRating("]
+why = "D2R's Blade Sentinel think asks the owner's attack rating from a function that accepts only a player, and PD2's rule makes the Shadow the owner. The call now computes the same number for a monster owner without the player check; the rule still sets PD2's rating afterwards, and a player owner still gets D2R's."
+verify = "With `core-rules splash trace on`, a Shadow Warrior's and a Shadow Master's Blade Sentinel log 'blade sentinel made: owner type 1' with sentinel tohit = the Shadow's tohit + 5 x dexterity + the skill's passive 5 per level, and d2rloader.log has no Units.cpp:4870 assertion."
 
 [[change]]
 id = "shadow-blade-sentinel-rating"
 kind = "file"
 file = "plugin/core-rules/skill/blade_sentinel.h"
-contains = ["return monster ? stat(StatToHit) + 5 * stat(StatDexterity) : stock();"]
+contains = ["return monster ? stat(StatToHit) + 5 * (stat(StatDexterity) - 7) : stock();"]
 why = "Which attack rating a sentinel takes from its owner (BRODIABLO/Diablo#1460)."
 verify = "plugin/build.ps1 -Tests runs blade_sentinel_check."
 
