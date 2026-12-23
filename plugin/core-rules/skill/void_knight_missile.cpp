@@ -58,7 +58,7 @@ auto KnightByte(Unit* unit, int* variant) noexcept -> uint8_t* {
 }
 
 template <typename Call>
-auto WithVariant(Unit* unit, Call call) noexcept -> int64_t {
+auto WithVariant(Unit* unit, const char* side, Call call) noexcept -> int64_t {
 	int variant = -1;
 	uint8_t* s3 = KnightByte(unit, &variant);
 	if (s3 == nullptr) {
@@ -68,15 +68,17 @@ auto WithVariant(Unit* unit, Call call) noexcept -> int64_t {
 	*s3 = static_cast<uint8_t>(variant);
 	const int64_t ran = call();
 	*s3 = own;
+	static std::atomic<bool> seen[4] {};  // per variant and side: the lambda type of `call` is one per side
+	LogFirst(seen[variant], "void-knight-missile: %s fires variant %d for class %d", side, variant, At<int32_t>(unit, d2r::rva::UnitClassId));
 	return ran;
 }
 
 auto SrvDo(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
-	return WithVariant(unit, [&] { return g_srvDo(game, unit, skillId, level); });
+	return WithVariant(unit, "server", [&] { return g_srvDo(game, unit, skillId, level); });
 }
 
 auto CltDo(Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
-	return WithVariant(unit, [&] { return g_cltDo(unit, skillId, level); });
+	return WithVariant(unit, "client", [&] { return g_cltDo(unit, skillId, level); });
 }
 
 template <typename Fn>

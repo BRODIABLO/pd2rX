@@ -156,6 +156,9 @@ auto SrvDoUnsummon(Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 	Unit* copy = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(ItemCopy)(game, held.item);
 	if (copy != nullptr) {
 		DropCopy(game, copy, held);
+		static std::atomic<bool> seen {false};
+		LogFirst(seen, "unsummon: the iron golem's item (class %d) went down at %d,%d on unsummon", At<int32_t>(copy, UnitClassId),
+		         held.at[0], held.at[1]);
 	}
 	return unsummon();
 }
@@ -183,6 +186,9 @@ auto SrvDoIronGolem(Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 		d2r::Engine<void (*)(Game*, Unit*) noexcept>(ItemFree)(game, copy);  // no new golem: the old one keeps its item
 	} else {
 		DropCopy(game, copy, held);
+		static std::atomic<bool> seen {false};
+		LogFirst(seen, "unsummon: the old iron golem's item (class %d) went down at %d,%d on replace", At<int32_t>(copy, UnitClassId),
+		         held.at[0], held.at[1]);
 	}
 	return made;
 }
