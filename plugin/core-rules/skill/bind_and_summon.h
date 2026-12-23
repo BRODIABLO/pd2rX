@@ -88,6 +88,11 @@ constexpr auto KeepsDemon(const Settings& settings, int playerClass) noexcept ->
 	return playerClass == Warlock || settings.demonsForAllClasses;
 }
 
+// Whether the settings keep this pet: asked at the leave, and again at the join, as they can change between the two
+constexpr auto Keeps(const Settings& settings, bool demon, int skillClass, int playerClass) noexcept -> bool {
+	return demon ? KeepsDemon(settings, playerClass) : KeepsSummon(settings, skillClass);
+}
+
 // How a summon comes back, by its skill's skills.txt srvdofunc (never the loader's number for a function of ours).
 // Skeleton: 31 needs a corpse, so its own steps after the corpse are run. Cast: the do itself, which needs no target: 16
 // Valkyrie, 49 shadows and item summons, 56 golems and the Warlock's demons, 114 ravens, 115 vines, 119 spirits, wolves
@@ -164,7 +169,8 @@ inline auto Decode(const uint8_t* data, size_t size, Pet* out) noexcept -> int {
 inline constexpr int Damaged = -1, Unreadable = -2;
 
 // Reads the pets in the file at `path` and removes it: how many, or Damaged. One that cannot be opened or read (locked by
-// another program) is Unreadable and stays: nothing says it is damaged.
+// another program) is Unreadable and stays: nothing says it is damaged. One that cannot be removed (held open by another) counts the
+// same, or its pets would come back at every join.
 inline auto TakeFile(const std::filesystem::path& path, Pet* out) -> int {
 	uint8_t bytes[MaxFileBytes + 1];
 	size_t size = 0;
@@ -181,6 +187,9 @@ inline auto TakeFile(const std::filesystem::path& path, Pet* out) -> int {
 	}
 	std::error_code error;
 	std::filesystem::remove(path, error);
+	if (error) {
+		return Unreadable;
+	}
 	return Decode(bytes, size, out);
 }
 

@@ -270,8 +270,7 @@ auto Collect(Game* game, Unit* player, Pet* out) noexcept -> size_t {
 			}
 			const summons::Way way = summons::WayBack(DoFunction(record));
 			const bool demon = way == summons::Way::Demon;
-			if (!PartOn(way) || !(demon ? summons::KeepsDemon(g_settings, At<int32_t>(player, d2r::rva::UnitClassId))
-			                            : summons::KeepsSummon(g_settings, At<int8_t>(record, SkClass)))) {
+			if (!PartOn(way) || !summons::Keeps(g_settings, demon, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId))) {
 				return;
 			}
 			Pet& pet = out[count++];
@@ -476,7 +475,7 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		g_localId = playerId;
 	}
 	if (taken == summons::Unreadable) {
-		plog::Warn("bind and summon: the pets file could not be read; it is left as it is for the next join, and no summons are kept this game");
+		plog::Warn("bind and summon: the pets file could not be read or removed; it is left as it is for the next join, and no summons are kept this game");
 	} else if (taken < 0) {
 		++g_damaged;
 		plog::Warn("bind and summon: damaged pets file ignored and removed");
@@ -484,8 +483,15 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	if (taken <= 0) {
 		return;
 	}
-	const auto count = static_cast<size_t>(taken);
 	const auto recordOf = [&](const Pet& pet) noexcept { return d2r::api.getSkillRecord(dataFlag, pet.skill); };
+	size_t count = 0;  // the pets the settings still keep
+	for (int i = 0; i < taken; ++i) {
+		const uint8_t* record = recordOf(pets[i]);
+		if (record == nullptr ||
+		    summons::Keeps(g_settings, pets[i].demon != 0, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId))) {
+			pets[count++] = pets[i];
+		}
+	}
 	const auto levelOf = [&](const Pet& pet) noexcept {
 		const int32_t now = SkillLevel(player, d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, pet.skill, 0));
 		return now > 0 ? now : pet.level;
@@ -565,8 +571,8 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	const int demonsOut = demonType > 0 ? CountPets(game, player, demonType) : 0;
 	g_restored += back + demonsBack;
 	g_failed += failed;
-	plog::Info("bind and summon: returned %u summons and %u bound demons (%d kept, %d demons out, %u over the pet cap, %u failed)", back,
-	           demonsBack, taken, demonsOut, over, failed);
+	plog::Info("bind and summon: returned %u summons and %u bound demons (%d kept, %d demons out, %u over the pet cap, %u failed, %u off in the settings)", back,
+	           demonsBack, taken, demonsOut, over, failed, static_cast<uint32_t>(taken - count));
 }
 
 void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {

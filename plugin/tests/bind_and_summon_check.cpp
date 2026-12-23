@@ -71,10 +71,20 @@ int main() {
 	check("a file another program holds is left alone", lock != INVALID_HANDLE_VALUE && TakeFile(file, out) == Unreadable);
 	CloseHandle(lock);
 	check("and is taken once it is free", std::filesystem::exists(file) && TakeFile(file, out) == 2 && !std::filesystem::exists(file));
+	put(sizeof(old));
+	const HANDLE reader = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+	check("a file that cannot be removed returns no pets, or they would come back at every join",
+	      reader != INVALID_HANDLE_VALUE && TakeFile(file, out) == Unreadable && std::filesystem::exists(file));
+	CloseHandle(reader);
 	check("a leave never overwrites a file the join could not read", !KeepsAfter(Unreadable));
 	check("a leave keeps pets after no file, a damaged one or a taken one", KeepsAfter(0) && KeepsAfter(Damaged) && KeepsAfter(2));
 	put(sizeof(old) - 1);
 	check("a damaged file is removed", TakeFile(file, out) == Damaged && !std::filesystem::exists(file));
+
+	// The settings, asked at the leave and at the join
+	const Settings off = ParseSettings("necromancer-summon-persistence = false\nbind-demon-all-classes = false\n");
+	check("a class turned off keeps no summons, the others do", !Keeps(off, false, 2, 2) && Keeps(off, false, 5, 2));
+	check("a demon goes by the player's class", !Keeps(off, true, Warlock, 2) && Keeps(off, true, Warlock, Warlock));
 
 	// One owner per summon
 	check("Iron Golem and Revive are left to their owners", WayBack(57) == Way::None && WayBack(58) == Way::None);
