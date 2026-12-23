@@ -50,6 +50,9 @@ It does **not** cover, and grants no rights to:
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D
   textures are repaints made with it from the game's own tiles ([`docs/process/art-generation.md`](docs/process/art-generation.md)).
   They are derived from Blizzard and PD2 art, so the MIT license does not cover them.
+  pd2rX's unique-item inventory icons ([`pd2rx/art/unique-icons`](pd2rx/art/unique-icons/README.md)) are also made with
+  OpenAI image generation: 52 are redesigns made with ChatGPT from Blizzard's D2R base-item sprites, and Arkaine's Valor
+  is a remaster made with Codex from PD2's classic sprite. The MIT license does not cover them either.
 
 | Companion | Source | Author | License |
 |---|---|---|---|

@@ -1,5 +1,7 @@
-# HD inventory icons for 53 uniques (BRODIABLO/Diablo#1274): Vincent's own Codex-made art, from
-# pd2rx/art/unique-icons/ through pd2rx/tools/make_unique_icons.py. Rerun that tool to remake every file below.
+# HD inventory icons for 53 uniques (BRODIABLO/Diablo#1274). 52 are Vincent's redesigns, made with ChatGPT image
+# generation from Blizzard's D2R base-item sprites; Arkaine's Valor is still the earlier Codex-made remaster of PD2's
+# classic sprite. They go from pd2rx/art/unique-icons/ through pd2rx/tools/make_unique_icons.py: rerun that tool to
+# remake every file below.
 #
 # The same tool also redraws those uniques' Compendium cards: files/data/hd/global/ui/compendium/owned0_<*ID> and
 # missing0_<*ID> with their .lowend twins, 216 files for 54 *IDs. Their entries stay in compendium-stash.toml, but
@@ -14,6 +16,14 @@ file = "files/data/hd/items/uniques.json"
 contains = ['"normal": "axe/pd2rx_achilles_strike"', '"normal": "h2h/pd2rx_aidans_scar"', '"normal": "scepter/pd2rx_akarats_devotion"', '"normal": "armor/pd2rx_arkaines_valor"', '"normal": "belt/pd2rx_band_of_skulls"', '"normal": "bow/pd2rx_bloodravens_charge"', '"normal": "staff/pd2rx_brimstone_rain"', '"normal": "armor/pd2rx_cage_of_the_unsullied"', '"normal": "bow/pd2rx_crackleshot"', '"normal": "helmet/pd2rx_cyclopean_roar"', '"normal": "armor/pd2rx_dark_abyss"', '"normal": "pelt/pd2rx_denmother"', '"normal": "bow/pd2rx_ebonbane"', '"normal": "orb/pd2rx_embersworn"', '"normal": "shield/pd2rx_ephemeral"', '"normal": "pelt/pd2rx_fenris"', '"normal": "polearm/pd2rx_giant_maimer"', '"normal": "sword/pd2rx_hadriels_hand"', '"normal": "boot/pd2rx_itheraels_path"', '"normal": "voodoo_head/pd2rx_kalans_legacy"', '"normal": "sword/pd2rx_leorics_mithril_blade"', '"normal": "h2h/pd2rx_mage_slayer"', '"normal": "voodoo_head/pd2rx_martyr"', '"normal": "boot/pd2rx_mermans_speed"', '"normal": "shield/pd2rx_mirror_shield"', '"normal": "wand/pd2rx_nethercrux"', '"normal": "pelt/pd2rx_nightmares_feast"', '"normal": "glove/pd2rx_occultist"', '"normal": "sword/pd2rx_odium"', '"normal": "helmet/pd2rx_overlords_helm"', '"normal": "armor/pd2rx_purgatory"', '"normal": "pelt/pd2rx_quetzalcoatl"', '"normal": "helmet/pd2rx_raekors_virtue"', '"normal": "voodoo_head/pd2rx_sacred_totem"', '"normal": "helmet/pd2rx_sages_defiance"', '"normal": "shield/pd2rx_sankekurs_fall"', '"normal": "knife/pd2rx_shatterblade"', '"normal": "belt/pd2rx_sigurds_staunch"', '"normal": "orb/pd2rx_skorn"', '"normal": "orb/pd2rx_skyfall"', '"normal": "shield/pd2rx_skywarden"', '"normal": "armor/pd2rx_spectral_plate"', '"normal": "h2h/pd2rx_stalkers_cull"', '"normal": "orb/pd2rx_tempest"', '"normal": "glove/pd2rx_titangrip"', '"normal": "javelin/pd2rx_true_silver"', '"normal": "spear/pd2rx_uldyssians_awakening"', '"normal": "helmet/pd2rx_veil_of_steel"', '"normal": "shield/pd2rx_warrivs_warder"', '"normal": "h2h/pd2rx_whispering_mirage"', '"normal": "helmet/pd2rx_wildspeaker"', '"normal": "armor/pd2rx_wraithskin"', '"normal": "spear/pd2rx_zeraes_resolve"']
 why = "53 uniques show their own HD inventory icon instead of their base item's picture."
 verify = "Spawn Achilles Strike, Aidan's Scar and Occultist: each shows its own icon in the HD inventory, filling its cells."
+
+[[change]]
+id = "unique-hd-icons-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["pd2rX's unique-item inventory icons"]
+why = "The icons are image-generation derivatives of Blizzard and PD2 art, so the repository's MIT license does not cover them."
+verify = "NOTICE.md's OpenAI image generation entry names the 52 redesigned icons and Arkaine's Valor with their sources."
 
 [[change]]
 id = "unique-hd-icons-achilles-strike"
