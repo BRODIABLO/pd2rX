@@ -1,0 +1,41 @@
+# --- BRODIABLO/Diablo#1425: Baal's 125-frame wave delay comes from D2RLoader's setting, not from a byte patch
+
+[[change]]
+id = "baal-wave-delay-patch-removed"
+kind = "file"
+file = "plugin/core-rules/skill/baal_wave_delay.cpp"
+deleted = true
+why = "BRODIABLO/Diablo#1425: D2RLoader 1.4.2 replaces the taunt delay instructions with a jump to its own baal_wave_delay_frames, so PD2R's byte patch refused to install and waves waited 250 frames."
+verify = "The file is gone and core-rules logs no 'baal-waves' line at load."
+
+[[change]]
+id = "baal-wave-delay-loader-setting"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"baal_wave_delay_frames": 125']
+why = "BRODIABLO/Diablo#1425: 125 frames from Baal's taunt to the wave, as PD2 (D2Game +0xa8534). The installer adds the key; a file that already sets it keeps its value."
+verify = "The installed mod's d2rloader/config/d2rloader.toml sets baal_wave_delay_frames = 125 under [d2rcore.game_rules]."
+
+[[change]]
+id = "baal-wave-delay-setting-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['["baal_wave_delay_frames"], 125)']
+why = "BRODIABLO/Diablo#1425: a new settings file and one without the key both get baal_wave_delay_frames; a value already set is kept."
+verify = "KnownPlugins.test_loader_defaults_with_empty_companion_cache passes."
+
+[[change]]
+id = "baal-wave-delay-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["d2rcore.game_rules.baal_wave_delay_frames = 125"]
+why = "BRODIABLO/Diablo#1425: the Baal's throne row describes the loader setting."
+verify = "The row names baal_wave_delay_frames."
+
+[[change]]
+id = "baal-wave-delay-patch-table-row"
+kind = "file"
+file = "docs/pd2/patch-table/records-outside-range-2.md"
+contains = ["D2RLoader setting `baal_wave_delay_frames = 125`"]
+why = "BRODIABLO/Diablo#1425: the +0xa8534 record no longer names the removed rule file."
+verify = "The row names baal_wave_delay_frames."
