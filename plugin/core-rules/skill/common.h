@@ -192,6 +192,17 @@ inline constexpr auto Pd2Chance(int32_t def, int32_t ar, int32_t dlvl, int32_t a
 	return soft < 100 ? soft : 100;
 }
 
+// `to-hit-trace on` (to_hit.cpp), a test aid, off at start: logs each to-hit roll and each new chance on the sheet
+extern std::atomic<bool> g_toHitTrace;
+
+// One line the first time a rule acts in a session: the proof that it runs, not only that it installed
+template <typename... Args>
+void LogFirst(std::atomic<bool>& seen, const char* format, Args... args) noexcept {
+	if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true, std::memory_order_relaxed)) {
+		plog::Info(format, args...);
+	}
+}
+
 // --- PD2's leech reductions (#2009, leech.cpp) ---
 // Missile and area hits halve life and mana leech; a Leap Attack hit divides life leech by 3.
 // Names the victim of the one Leap Attack hit about to run (skill_functions.cpp LeapHitOne); nullptrs after it.
