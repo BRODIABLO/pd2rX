@@ -143,6 +143,53 @@ auto RollWith(const Numbers& n, int32_t listener = -1) -> int32_t {
 	return site.resumeRva == 0 ? static_cast<int32_t>(site.rdi) : -1;
 }
 
+// A roll that begins at a stack address: the first site, then `End` for the second. A nested roll's address is lower.
+void Begin(uint8_t* rsp, int32_t ar, int32_t def) {
+	mut::SiteContext site {.structSize = mut::SiteContextSize, .rva = g_hooks[0].rva};
+	site.rsp = reinterpret_cast<uint64_t>(rsp);
+	site.rax = static_cast<uint32_t>(ar);
+	site.rbx = static_cast<uint32_t>(def);
+	site.r13 = 85;
+	g_hooks[0].callback(&site, nullptr);
+}
+auto End(uint8_t* rsp, int32_t loader) -> int32_t {
+	mut::SiteContext site {.structSize = mut::SiteContextSize, .rva = g_hooks[1].rva};
+	site.rsp = reinterpret_cast<uint64_t>(rsp);
+	site.rdi = static_cast<uint32_t>(loader);
+	g_hooks[1].callback(&site, nullptr);
+	return static_cast<int32_t>(site.rdi);
+}
+
+void NestedRolls() {
+	(void)Install(InstallToHit);
+	alignas(16) static uint8_t stack[0x1000] = {};
+	const int32_t level = 85;
+	for (size_t at = 0x38; at + 4 <= sizeof(stack); at += 0x80) {
+		std::memcpy(stack + at, &level, 4);  // the defender's level of the roll at at - 0x38
+	}
+	const auto frame = [](size_t depth) { return stack + 0xf00 - depth * 0x80; };
+	Begin(frame(0), 10000, 100);
+	Begin(frame(1), 1000, 1000);
+	Check(End(frame(1), 55) == 55 && End(frame(0), 95) == 100, "a roll inside another's event leaves the outer one its chance");
+	Begin(frame(0), 10000, 100);
+	Begin(frame(1), 1000, 1000);
+	Check(End(frame(0), 95) == 100 && End(frame(1), 95) == 95, "an inner roll that never ended does not hold the outer one back");
+	Begin(frame(2), 1000, 1000);
+	Begin(frame(1), 10000, 100);
+	Check(End(frame(1), 95) == 100 && End(frame(2), 95) == 95, "an abandoned roll is dropped by the next one above it");
+	Begin(frame(1), 1000, 1000);
+	Begin(frame(1), 10000, 100);
+	Check(End(frame(1), 95) == 100 && End(frame(1), 95) == 95, "a new roll in the same frame replaces an abandoned one, and ends once");
+	for (size_t i = 0; i < 9; ++i) {
+		Begin(frame(i), 10000, 100);
+	}
+	bool kept = End(frame(8), 95) == 95;
+	for (size_t i = 8; i-- > 0;) {
+		kept = kept && End(frame(i), 95) == 100;
+	}
+	Check(kept, "a ninth nested roll keeps the loader's limits, the eight around it do not");
+}
+
 int32_t g_stats[512] = {};
 auto Stat_(d2r::Unit*, int32_t stat, int32_t) noexcept -> int32_t { return g_stats[stat]; }
 
@@ -232,6 +279,7 @@ int main() {
 	plog::Init(&Context, "check");
 	Services();
 	ToHit();
+	NestedRolls();
 	Sheet();
 	Running();
 	std::printf("%d failure(s)\n", g_failures);

@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -66,21 +67,51 @@ auto Limit(D2RL::GameRules::Rule rule, int32_t stock) noexcept -> int32_t {
 	return read ? value : stock;
 }
 
-// The roll between the two sites. The stack pointer names it: a listener of the loader's event could start another roll.
+// The rolls between the two sites, newest last: a listener of the loader's event may start another roll on this thread.
+// The stack pointer names a roll, and a nested one's is lower. So a record at or below the roll at hand's was left by a roll
+// that never reached the second site, and goes. A roll deeper than the list holds is not recorded and keeps the loader's
+// limits; the rolls around it keep their records.
 struct Roll {
 	uint64_t rsp;
 	int32_t def, ar, dlvl, alvl, chance;
 };
-thread_local Roll t_roll {};
+class PendingRolls {
+public:
+	void Push(const Roll& roll) noexcept {
+		while (count_ > 0 && rolls_[count_ - 1].rsp <= roll.rsp) {
+			--count_;
+		}
+		if (count_ < Size) {
+			rolls_[count_++] = roll;
+		}
+	}
+	// The record of the roll at `rsp`, taken off the list; false when it has none
+	auto Take(uint64_t rsp, Roll* roll) noexcept -> bool {
+		while (count_ > 0 && rolls_[count_ - 1].rsp < rsp) {
+			--count_;
+		}
+		if (count_ == 0 || rolls_[count_ - 1].rsp != rsp) {
+			return false;
+		}
+		*roll = rolls_[--count_];
+		return true;
+	}
+
+private:
+	static constexpr size_t Size = 8;
+	Roll rolls_[Size] = {};
+	size_t count_ = 0;
+};
+thread_local PendingRolls t_rolls;
 
 void __cdecl RollChance(D2RL::Mutations::SiteContext* site, void*) noexcept {
-	Roll& roll = t_roll;
-	roll.rsp = site->rsp;
+	Roll roll {.rsp = site->rsp};
 	roll.def = static_cast<int32_t>(site->rbx);
 	roll.ar = static_cast<int32_t>(site->rax);
 	roll.dlvl = d2r::At<int32_t>(reinterpret_cast<const void*>(site->rsp), StackDefenderLevel);
 	roll.alvl = static_cast<int32_t>(site->r13);
 	roll.chance = Pd2Chance(roll.def, roll.ar, roll.dlvl, roll.alvl);
+	t_rolls.Push(roll);
 	site->rax = static_cast<uint32_t>(roll.chance);
 	site->resumeRva = site->rva + LoaderCallAt;
 }
@@ -97,8 +128,8 @@ void TraceRoll(const D2RL::Mutations::SiteContext* site, const Roll& roll, int32
 }
 
 void __cdecl RollWithChance(D2RL::Mutations::SiteContext* site, void*) noexcept {
-	const Roll& roll = t_roll;
-	if (roll.rsp != site->rsp) {
+	Roll roll {};
+	if (!t_rolls.Take(site->rsp, &roll)) {
 		return;
 	}
 	const auto loader = static_cast<int32_t>(site->rdi);
@@ -108,7 +139,6 @@ void __cdecl RollWithChance(D2RL::Mutations::SiteContext* site, void*) noexcept 
 	if (g_toHitTrace.load(std::memory_order_relaxed)) {
 		TraceRoll(site, roll, loader);
 	}
-	t_roll.rsp = 0;
 }
 
 constexpr sitehook::Site RollSites[] = {

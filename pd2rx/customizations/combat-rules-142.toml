@@ -5,7 +5,7 @@
 id = "combat-rules-142-to-hit"
 kind = "file"
 file = "plugin/core-rules/skill/to_hit.cpp"
-contains = ["{\"to-hit chance\", RollPattern, 0, 5, RollChance},", "site->resumeRva = site->rva + LoaderCallAt;", "WithoutLoaderLimits(roll.chance, loader, low, high)", "std::atomic<bool> g_toHitTrace {false};"]
+contains = ["{\"to-hit chance\", RollPattern, 0, 5, RollChance},", "site->resumeRva = site->rva + LoaderCallAt;", "WithoutLoaderLimits(roll.chance, loader, low, high)", "class PendingRolls {", "std::atomic<bool> g_toHitTrace {false};"]
 excludes = ["ChanceStock", "PatchBytes"]
 why = "D2RLoader 1.4.2 cut the 5-95 clamp out of the block PD2R replaces and put a call of its own there, so the patch was refused and every attack used D2R's chance. The SDK's HitRollEvent has no attack rating, defense or levels (#1428). Two site hooks around the loader's call work out PD2's chance and lift the loader's 95 limit; the event is still sent. `to-hit-trace on` (off at start) logs each roll."
 verify = "Core-rules logs 'to-hit: pd2 chance on' at load. With `to-hit-trace on`, an attack logs a 'to-hit trace: roll' line whose 'rolled with' equals 'pd2'."
@@ -83,7 +83,7 @@ kind = "file"
 file = "plugin/core-rules/skill/whirlwind.cpp"
 contains = ["whirlwind: %s spins past a target"]
 why = "The install line does not show that the rule runs on a rewritten loader."
-verify = "A Whirlwind clicked on a monster in reach logs a server and a client line once a session."
+verify = "A monster's Whirlwind aimed at the player logs a server line once a session (`cheat mspawn InvaderBarbarian,1`). A player's click gives the skill a point, not a unit, so it logs none."
 
 [[change]]
 id = "combat-rules-142-proof-unsummon"
