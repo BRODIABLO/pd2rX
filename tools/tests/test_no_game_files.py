@@ -19,7 +19,7 @@ TOP = {".claude", ".github", ".gitignore", ".gitattributes", "AGENTS.md", "CHANG
 
 # Only these exact project plugin paths and reviewed builds may be tracked.
 FILTER = "plugin/loot-filter/loot-filter.dll"
-FILTER_SHA256 = "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b"
+FILTER_SHA256 = "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"
 RECAP = "plugin/death-recap/death-recap.dll"
 COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/compendium/README.md
 REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
@@ -32,6 +32,8 @@ REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa
                 "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9",
             "pd2rx/companions/left-click-auras/left-click-auras.dll":  # pd2rx/companions/left-click-auras/README.md
                 "9db9e7379366be7ee20a4ca91db271d9587a0463f117bb17a3761d23384acd9e",
+            "pd2rx/companions/mapsense/d2rl-ruffneckk-mapsense.dll":  # pd2rx/companions/mapsense/README.md
+                "3224d58b0a99f2e55c5802313800686a5aa3985fb3069b96a3cb933a12cf6523",
             "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll":  # pd2rx/companions/d2r-ragdoll/README.md
                 "9a1a7f08bdc4ccfb864b30c4f742150d79780145677aef37559f2bb3769be3c7"}
 

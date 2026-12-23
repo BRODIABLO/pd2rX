@@ -3,13 +3,14 @@
   "config": [
     "companions/config/"
   ],
-  "loot_filter_sha256": "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b",
+  "loot_filter_sha256": "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b",
   "death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
     "pd2rx/companions/cathedral-flight.dll": "d2rloader/plugins/cathedral-flight.dll",
     "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll": "d2rloader/plugins/zz-d2r-ragdoll.dll",
     "pd2rx/companions/d2r-ragdoll/README.txt": "licenses/d2r-ragdoll/README.txt",
+    "pd2rx/companions/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll",
     "pd2rx/companions/left-click-auras/left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll",
     "pd2rx/companions/left-click-auras/LICENSE": "licenses/left-click-auras/LICENSE",
     "pd2rx/companions/left-click-auras/NOTICE.txt": "licenses/left-click-auras/NOTICE.txt",
@@ -139,16 +140,6 @@
       "sha256": "f6deabd493df4afa9fbc94f8f7580dae770f0a1df05f912ecb527bc7fa4277b7",
       "files": {
         "bind-and-summon.dll": "d2rloader/plugins/bind-and-summon.dll"
-      }
-    },
-    {
-      "name": "MapSense",
-      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "962fe09bc2d9a029a7723b204a82ce9ce7bbc258",
-      "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
-      "sha256": "77965675381c60a2cda8b43b19e8850d43d67982e36a822e97ef00ccd30581d6",
-      "files": {
-        "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
     },
     {
