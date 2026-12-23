@@ -8,6 +8,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The stash shows an item's tooltip again when you hover an empty gem, rune, material, map or bossing cell on D2RLoader 1.4.2.
+- The Cube now refuses more of what PD2 refuses, like a Demonic Cube on a corrupted item.
+- Mirrored items cannot be corrupted by right-clicking a Worldstone Shard.
 - Item skills that trigger on casting or on block work on D2RLoader 1.4.2.
 - Arrows, bolts and throwing weapons never run out again, and weapons and armor wear at half rate again.
 - Every character carries up to 5,000,000 gold again on D2RLoader 1.4.2, and stash transfers and identifying at an NPC work with that much gold.
