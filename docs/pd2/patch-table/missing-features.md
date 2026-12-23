@@ -7,7 +7,7 @@ Part of the [PD2's patch table against our ports](README.md) index.
 
 Filed by this audit, each a sub-issue of [#1817](https://github.com/synpoox/pd2-resurrected/issues/1817) (verdicts from the triage on PR [#1850](https://github.com/synpoox/pd2-resurrected/issues/1850)):
 - [#1828](https://github.com/synpoox/pd2-resurrected/issues/1828): item sockets also roll on set items, and only for non-stackables, throwing weapons and quivers.
-- [#1829](https://github.com/synpoox/pd2-resurrected/issues/1829): magic items get both affixes at high item level. Data fix: the Progressive Affixes companion's `[magic]` 255 to 65/85/90.
+- [#1829](https://github.com/synpoox/pd2-resurrected/issues/1829): magic items get both affixes at high item level. Built: `plugin/core-rules/item/affix_counts.cpp` ([BRODIABLO/Diablo#1484](https://github.com/BRODIABLO/Diablo/issues/1484)).
 - [#1830](https://github.com/synpoox/pd2-resurrected/issues/1830): aura-enchanted bosses take their aura from PD2's list at level mlvl/7.
 - [#1831](https://github.com/synpoox/pd2-resurrected/issues/1831): Frenzy stacks in the srvdo 9 helper.
 - [#1832](https://github.com/synpoox/pd2-resurrected/issues/1832): new characters' starting item creator.

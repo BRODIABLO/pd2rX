@@ -31,6 +31,8 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   config turns both options on, unless you already set them yourself. Neither is yet game-checked on 1.4.
 - **Dropped:** Controller QOL Updates. pd2rX no longer ships it, so its controller features are gone. Delete `Controller QOL Updates.dll`
   from `d2rloader\plugins\` if an earlier release left it there.
+- **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. A copy left in the mod's plugins folder
+  refuses to start; delete `d2rl-ruffneckk-progressive-affixes.dll` and `ruffneckk-progressive-affixes.toml` if they are still there.
 - **New builds for 1.4:** Bind and Summon (rewritten: it no longer crashes the game on exit), Left Click Auras, the project loot filter and Pyre Stash Search.
 
 The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file no
@@ -56,7 +58,6 @@ checked is **not yet game-checked on 1.4**.
 | Left Click Auras | synpoox/d2r-tools `release-2026.12.03.3`, 0.1.1 | 0.1.0 loaded with every part on and passed a mouse and virtual-pad check ([#2738][p2738]) | the pinned 0.1.1 is not yet game-checked on 1.4; TCP/IP with several players is unchecked |
 | Cast Triggers | synpoox/d2r-tools, 1.2.0 (`companions/manifest.json`) | activated on loader 1.4 ([#2540][i2540]); the retired Hub build 1.1.12 loaded inert ([runtime audit][r]) | live skill-on-cast (Ormus' Robes, cast-skill items) and skill-on-block procs not yet game-checked on 1.4 |
 | Ethereal Item Rules | RuffDood/RuffnecKk-D2RLoader-Suite `v1.4.2`, 1.0.3 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
-| Progressive Affixes | same suite, 0.3.5 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
 | [Death Recap](#death-recap) | [project build e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | mod-scoped, after gameplay plugins (#3449) | partial observations, see below |
 | DPS Counter | synpoox/d2r-tools `release-2026.11.24.1`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4 |
 | Potion Counter | synpoox/d2r-tools `release-2026.11.18.2`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4; no counts under the controller HUD ([#1469][i1469]) |

@@ -133,7 +133,7 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
     throw "Death Recap conflict: move $upstreamRecap outside the mod plugins folder or run the full -Data install without -KeepExtras. Keep death-recap.toml."
 }
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object {
@@ -298,7 +298,7 @@ if ($companionsInstalled -and -not $KeepExtras) {
     # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875), never deleted. A dropped
     # companion's config is named after its plugin id, not its DLL, and the prune may delete the DLL first, so those
     # configs are listed by the DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
-    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml" }
+    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml"; "d2rl-ruffneckk-progressive-affixes.dll" = "ruffneckk-progressive-affixes.toml" }
     $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
         Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }

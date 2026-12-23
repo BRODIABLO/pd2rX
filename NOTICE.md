@@ -56,7 +56,7 @@ It does **not** cover, and grants no rights to:
 | D2R Ragdoll Physics Mod 1.1.0 | [Nexus Mods 1402](https://www.nexusmods.com/diablo2resurrected/mods/1402), unmodified, in [pd2rx/companions/d2r-ragdoll](pd2rx/companions/d2r-ragdoll/README.md) with 4Spartah's permission | 4Spartah | [4Spartah's license](pd2rx/companions/d2r-ragdoll/README.txt) (proprietary; redistributed by permission) |
 | Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
-| Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
+| Ethereal Item Rules | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
 | Cast Triggers | 1.3.0 build in [RuffDood/RuffnecKk-D2RLoader-Suite c4b3573f](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c4b3573f45e202d125832a3155bdda9d5d155e6e/pd2rx/cast-triggers): [synpoox/d2r-tools 034bbab4](https://github.com/synpoox/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus a hooked-GetServerUnit check and D2RLoader 1.4.2 support | RuffnecKk and contributors | MIT, with separate third-party notices |
 | Death Recap | [synpoox/d2r-tools e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
 | DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
@@ -128,7 +128,7 @@ sublicense, or sell this software unless the copyright holder grants that
 permission in writing. Third-party components remain subject to their own
 licenses, including the D2RLoader Plugin SDK referenced as a Git submodule.
 
-### Ethereal Item Rules and Progressive Affixes
+### Ethereal Item Rules
 
 MIT License
 

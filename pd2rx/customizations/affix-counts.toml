@@ -1,0 +1,126 @@
+# --- BRODIABLO/Diablo#1484: core-rules sets PD2's magic and rare affix counts; pd2rX stops shipping Progressive Affixes.
+
+[[change]]
+id = "affix-counts"
+kind = "file"
+file = "plugin/core-rules/item/affix_counts.cpp"
+contains = ["PD2R_ITEM_RULE(InstallAffixCounts, 10030)", "return charm ? 90 : jewelry ? 85 : 65;", "return itemLevel >= 85 ? 6 : itemLevel >= 65 ? 5 : itemLevel >= 45 ? 4 : 3;", "stageSiteHook(context, transaction, &request, &operation)"]
+why = "PD2's rules, read in ProjectDiablo.dll 0x103855d0 (magic: prefix and suffix from item level 90 charms, 85 rings, amulets and jewels, 65 the rest) and 0x10384080 (rare: jewels 4, else a minimum of 3/4/5/6 at 1/45/65/85 plus rand % (7 - minimum)). Three SDK site hooks in D2R's own generators; crafted items keep D2R's roll, which PD2 does not change either."
+verify = "Core-rules logs 'affix counts: magic on, rare on' at load. `core-rules` prints 'affix counts: magic items forced to two affixes N, rares with 3/4/5/6 affixes N/N/N/N'. plugin/tests/affix_counts_check.cpp covers both sides of every level."
+
+[[change]]
+id = "affix-counts-check"
+kind = "file"
+file = "plugin/tests/affix_counts_check.cpp"
+contains = ["other magic items from item level 65", "charms from 90", "rare jewels always 4"]
+why = "Host check of the three hooks (BRODIABLO/Diablo#1484)."
+verify = "plugin/build.ps1 -Tests runs affix_counts_check."
+
+[[change]]
+id = "affix-counts-map-hook-at-load"
+kind = "file"
+file = "plugin/core-rules/item/map_items.cpp"
+contains = ['context, "MagicAffixMaker",', 'rule(noMagicMaps, "no magic maps", " FAILED (signature or bytes differ)");']
+excludes = ["DataTablesLoadedListener", "HookMagicMaker"]
+why = "The magic affix maker hook waited for the first table load only because Progressive Affixes checked those bytes. It now installs at load, so a leftover copy of that plugin finds the bytes changed and refuses to start."
+verify = "The start log's items line lists 'no magic maps'; a map spawned as magic is never magic."
+
+[[change]]
+id = "affix-counts-map-hook-declaration"
+kind = "file"
+file = "plugin/core-rules/item/shared.h"
+excludes = ["HookMagicMaker"]
+why = "The listener's declaration goes with it."
+verify = "core-rules builds."
+
+[[change]]
+id = "affix-counts-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"name": "Ethereal Item Rules"']
+excludes = ["Progressive Affixes", "progressive-affixes"]
+why = "core-rules does the companion's work. The public plugin stays in the Suite."
+verify = "A new install has no d2rl-ruffneckk-progressive-affixes.dll in the mod's plugins folder."
+
+[[change]]
+id = "affix-counts-config-removed"
+kind = "file"
+file = "companions/config/ruffneckk-progressive-affixes.toml"
+deleted = true
+why = "The config of the companion pd2rX no longer ships."
+verify = "A new install has no ruffneckk-progressive-affixes.toml in the mod's config folder."
+
+[[change]]
+id = "affix-counts-installer"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['"d2rl-ruffneckk-progressive-affixes.dll" = "ruffneckk-progressive-affixes.toml"', '"d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll")']
+why = "An update moves the old DLL and config, in the mod folder or game-wide, to the backup folder."
+verify = "Installing over an older pd2rX leaves neither file; both are in the backup folder."
+
+[[change]]
+id = "affix-counts-installer-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['"config/ruffneckk-progressive-affixes.toml")  # its DLL already pruned; core-rules replaced it', "'\"d2rl-ruffneckk-progressive-affixes.dll\"'"]
+why = "Covers the retired companion's leftovers."
+verify = "py -3.12 -m unittest discover -s tools/tests -p test_install_plugins.py"
+
+[[change]]
+id = "affix-counts-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["### Ethereal Item Rules"]
+excludes = ["Progressive Affixes"]
+why = "The companion is no longer shipped and none of its code was copied. affix_counts.cpp names it as the source of the three hook places."
+verify = "NOTICE.md names no Progressive Affixes."
+
+[[change]]
+id = "affix-counts-loader-doc"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ["- **Dropped:** Progressive Affixes."]
+excludes = ["| Progressive Affixes |"]
+why = "The loader 1.4 guide lists the shipped companions."
+verify = "docs/loader-1.4.md has no Progressive Affixes row in its companion table."
+
+[[change]]
+id = "affix-counts-feature-rows"
+kind = "file"
+file = "docs/features/core-rules/item-rules.md"
+contains = ["| Magic items get a prefix and a suffix at high item level |", "| Crafted affix count |", "`item/affix_counts.cpp`: an SDK site hook"]
+excludes = ["companions/config/ruffneckk-progressive-affixes.toml"]
+why = "Rows for the magic, rare and crafted counts, with where PD2's crafted count was read."
+verify = "The three rows are in the item events and item rules table."
+
+[[change]]
+id = "affix-counts-feature-text"
+kind = "file"
+file = "docs/features/item-rules.md"
+contains = ["core-rules builds PD2's magic and rare affix counts (`item/affix_counts.cpp`)"]
+why = "Names what sets the counts now."
+verify = "docs/features/item-rules.md names item/affix_counts.cpp."
+
+[[change]]
+id = "affix-counts-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+excludes = ["Rare affix count at item level 45-64"]
+why = "The rare count is now PD2's exact roll, not percentages with two decimals."
+verify = "The deviation list has no rare affix count row."
+
+[[change]]
+id = "affix-counts-patch-table"
+kind = "file"
+file = "docs/pd2/patch-table/records-by-feature-1.md"
+contains = ["| ported | plugin/core-rules/item/affix_counts.cpp ([#1829]", "| ported | plugin/core-rules/item/affix_counts.cpp ([BRODIABLO/Diablo#1484]"]
+why = "Both PD2 patches are ported in core-rules."
+verify = "The rows for D2Game +0x103c0 and +0x15240 say ported."
+
+[[change]]
+id = "affix-counts-missing-features"
+kind = "file"
+file = "docs/pd2/patch-table/missing-features.md"
+contains = ["Built: `plugin/core-rules/item/affix_counts.cpp`"]
+why = "#1829's magic affix rule is built."
+verify = "The #1829 line names item/affix_counts.cpp."
