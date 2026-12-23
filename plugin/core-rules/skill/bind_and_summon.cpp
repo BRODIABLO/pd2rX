@@ -53,7 +53,7 @@ using summons::Pet;
 constexpr int32_t UnitPlayer = 0, UnitMonster = 1;
 constexpr uint32_t NoPlayer = 0xffffffffu;
 constexpr int32_t RaiseSkeleton = 70, RaiseSkeletalMage = 80;
-constexpr int StartNeedsCorpse = 15, DoRaiseSkeleton = 31;
+constexpr int StartNeedsCorpse = 15, DoRaiseSkeleton = 31, ClientStartNeedsCorpse = 20;
 constexpr int32_t ModeDeath = 0, ModeDead = 12;
 
 // Fields the toolkit has no name for
@@ -63,6 +63,7 @@ constexpr int GameMonsterRegions = 0x1d0, UnitGroup = 0xc0;
 constexpr int TablesPetTypes = 0x12d8, TablesPetTypeCount = 0x12e0, PetTypeBytes = 200, PetTypeFlags = 4;
 constexpr int NodeFlags = 0x00, NodeUnitId = 0x04, NodeNext = 0x18;
 constexpr int MonsterLook = 0x08;
+constexpr int SkillNodeX = 0x24, SkillNodeY = 0x28;  // where the client do draws the raise
 constexpr int PathTargetX = 0x10, PathTargetY = 0x12;
 constexpr uint32_t SkillDone = 0x40;  // unit +0x124: a do function ran; left set outside a cast, D2R skips the next do (#3360)
 
@@ -72,6 +73,7 @@ constexpr uint8_t PetFreeEntry[] = {0x40, 0x55, 0x56, 0x41, 0x56, 0x41, 0x57, 0x
 constexpr uint8_t SummonEntry[] = {0x48, 0x89, 0x5C, 0x24, 0x18, 0x48, 0x89, 0x6C, 0x24, 0x20, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57};
 // Start 15's entry; a second function starts with the same bytes, so it is read through the table's slot, never scanned for
 constexpr uint8_t StartEntry[] = {0x40, 0x53, 0x48, 0x83, 0xEC, 0x20, 0xE8};
+constexpr uint8_t ClientStartEntry[] = {0x48, 0x89, 0x5C, 0x24, 0x10, 0x56, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x8B, 0xD9, 0xE8};
 // Raise Skeleton's do: the summon class call, then its tail from the petmax calc to the pet AI
 constexpr const char* SkeletonClassPattern =
 	"33 FF 48 8D 45 E3 48 89 7C 24 30 44 8B CB 48 89 7C 24 28 45 8B C4 33 D2 48 89 44 24 20 49 8B CF E8";
@@ -133,6 +135,7 @@ std::filesystem::path g_folder, g_oldFolder;  // the mod's saves; where the old 
 PetFreeFn g_petFree = nullptr;
 d2r::SummonPetFn g_summon = nullptr;
 SrvDoFn g_start15 = nullptr, g_do31 = nullptr;
+pd2r::skills::CltDoFn g_clientStart20 = nullptr;
 bool g_skeletonsOn = false, g_castsOn = false, g_demonsOn = false;  // written while the plugin loads
 std::atomic<bool> g_keepOn {false}, g_corpseFreeOn {false};
 std::atomic<uint32_t> g_localId {NoPlayer};
@@ -588,6 +591,27 @@ auto StartWithoutCorpse(Game* game, Unit* unit, int32_t skillId, int32_t level) 
 	return started == 0 && CorpseFree(unit, skillId) ? 1 : started;
 }
 
+// The client's start 20 (0x2b0fc0) has the same test, and without it the client never asks for the cast. It keeps the
+// corpse's place for the raise effect; here that is the cast's target, or the player.
+auto ClientStartWithoutCorpse(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t {
+	const int32_t started = g_clientStart20(unit, skillId, level);
+	if (started != 0 || !CorpseFree(unit, skillId)) {
+		return started;
+	}
+	auto* used = d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit);
+	const uint8_t* path = At<const uint8_t*>(unit, d2r::rva::UnitPath);
+	if (used == nullptr || path == nullptr) {
+		return 0;
+	}
+	int32_t x = At<uint16_t>(path, PathTargetX), y = At<uint16_t>(path, PathTargetY);
+	if ((x == 0 || y == 0) && !d2r::UnitXY(unit, &x, &y)) {
+		return 0;
+	}
+	std::memcpy(used + SkillNodeX, &x, sizeof(x));
+	std::memcpy(used + SkillNodeY, &y, sizeof(y));
+	return 1;
+}
+
 // With a corpse, D2R's do; the start's own test tells which
 auto DoWithoutCorpse(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
 	if (game == nullptr || !CorpseFree(unit, skillId) || g_start15(game, unit, skillId, level) != 0) {
@@ -719,9 +743,10 @@ auto StartKeeping(const D2RL::PluginContext* context, const char** why) -> bool 
 	return true;
 }
 
-// Slots 15 and 31 of D2R's tables; sdk_functions.cpp carries them to the rows on 1.4.2. The do first: alone it changes nothing.
+// Slots 15 and 31 of D2R's server tables and 20 of its client starts; sdk_functions.cpp carries them to the rows on 1.4.2.
+// The client start last: it is what lets a cast begin.
 auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, const char** why) noexcept -> bool {
-	if (!Resolved({&d2r::sig::SrvStTable, &d2r::sig::SrvDoTable}, why)) {
+	if (!Resolved({&d2r::sig::SrvStTable, &d2r::sig::SrvDoTable, &d2r::sig::CltStTable, &d2r::sig::CurrentSkill, &d2r::sig::UnitCoords}, why)) {
 		return false;
 	}
 	const uint64_t startSlot = d2r::sig::SrvStTable.rva + uint64_t {StartNeedsCorpse} * 8, doSlot = d2r::sig::SrvDoTable.rva + uint64_t {DoRaiseSkeleton} * 8;
@@ -731,6 +756,13 @@ auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, co
 	if (start == 0 || std::memcmp(reinterpret_cast<const void*>(start), StartEntry, sizeof(StartEntry)) != 0) {
 		return false;
 	}
+	const uint64_t clientSlot = d2r::sig::CltStTable.rva + uint64_t {ClientStartNeedsCorpse} * 8;
+	const auto clientStart = At<uint64_t>(reinterpret_cast<const void*>(d2r::imageBase + clientSlot), 0);
+	*why = "client start slot 20 is not D2R's";
+	if (clientStart == 0 || std::memcmp(reinterpret_cast<const void*>(clientStart), ClientStartEntry, sizeof(ClientStartEntry)) != 0) {
+		return false;
+	}
+	g_clientStart20 = reinterpret_cast<pd2r::skills::CltDoFn>(clientStart);
 	g_start15 = reinterpret_cast<SrvDoFn>(start);
 	g_do31 = reinterpret_cast<SrvDoFn>(own);
 	*why = "do slot 31 is not D2R's";
@@ -739,6 +771,10 @@ auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, co
 	}
 	*why = "start slot 15 refused";
 	if (!pd2r::skills::SwapSlot(context, startSlot, start, reinterpret_cast<const void*>(&StartWithoutCorpse))) {
+		return false;
+	}
+	*why = "client start slot 20 refused";
+	if (!pd2r::skills::SwapSlot(context, clientSlot, clientStart, reinterpret_cast<const void*>(&ClientStartWithoutCorpse))) {
 		return false;
 	}
 	*why = nullptr;
