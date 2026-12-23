@@ -467,6 +467,9 @@ extern ToHitRollFn g_toHitRoll;
 // the deviation row.
 auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t;
 
+// `core-rules splash trace on`: SplashOne logs each hit; Blade Sentinel logs its owner and attack rating too
+auto SplashTraceOn() noexcept -> bool;
+
 // The splash around `struck`. Returns 1 as PD2 does, also when nothing is in range or the struck unit has no
 // position left (killed by the hit); 0 without a struck unit, or inside another splash.
 auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level) noexcept -> int64_t;

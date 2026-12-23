@@ -1,4 +1,5 @@
 // blade_sentinel
+#include "blade_sentinel.h"
 #include "common.h"
 #include "registry.h"
 
@@ -41,7 +42,8 @@ constexpr int MeleeRollToHitCall = 0x120;  // MeleeRoll's call to D2R's to-hit r
 // points (stuck time 15, run 20). PD2's think adds, around D2R's:
 // - on the missile's think, item_tohit_percent on the sentinel also gets the skill's ToHit (PD2's 0x1030b960, D2R's
 //   SkillToHit): the blade creeper missile (ToHit 1) rolls with it; a monster owner (a Shadow Warrior's or Master's
-//   sentinel) gives the sentinel tohit = its tohit + 5 x dexterity;
+//   sentinel) gives the sentinel tohit = its tohit + 5 x dexterity. D2R's own attack rating (0x3483c0, called at
+//   +0x1f1) asserts on any owner but a player, so that call goes to SentinelOwnerRating (BRODIABLO/Diablo#1460);
 // - 6 frames after the missile, then at most every 12 frames, on a think where the sentinel reached a path point: an
 //   area hit within aurarangecalc of the sentinel through PD2's callback 0x10303190 (SplashOne). The owner hits with
 //   Blade Sentinel's damage and its weapon at SrcDam, after a to-hit roll with the skill's ToHit, full leech, 75% of
@@ -62,7 +64,7 @@ constexpr int SentinelLeg = d2r::rva::AiControlParams + 4, SentinelNext = d2r::r
 
 constexpr int32_t SentinelPercent = 75;
 
-constexpr int32_t StatToHit = 19, StatDexterity = 2, StatToHitPercent = 119;  // the same rows in PD2's and our itemstatcost
+constexpr int32_t StatToHitPercent = 119;  // the same row in PD2's and our itemstatcost
 
 constexpr int32_t SentinelSrvDo = 44;
 // The monster data's AI block (unit data +0x30) and its owner id / type, as 0x4a5800 writes and 0x4a53c0 reads them
@@ -72,6 +74,24 @@ thread_local Unit* t_sentinelCaster = nullptr;  // a monster casting srvdo 44, w
 SrvDoFn g_sentinelSrvDo = nullptr;
 
 ai_registry::ThinkFn g_sentinelInit = nullptr;
+
+// In D2R's think: mov rdx,rbx / mov rcx,rax / call (missile made) / mov rcx,rsi (the owner) / call 0x3483c0 /
+// xor r9d,r9d / mov r8d,eax / mov rcx,rbx / lea edx,[r9+0x13] / call (set the sentinel's tohit)
+constexpr const char* SentinelRatingPattern =
+	"48 8b d3 48 8b c8 e8 ?? ?? ?? ?? 48 8b ce e8 ?? ?? ?? ?? 45 33 c9 44 8b c0 48 8b cb 41 8d 51 13 e8";
+constexpr uint32_t SentinelRatingCall = 14;
+
+using AttackRatingFn = int32_t (*)(Unit*) noexcept;
+
+AttackRatingFn g_attackRating = nullptr;
+
+// The attack rating D2R's think puts on the sentinel: D2R's own for a player, PD2's for a monster
+auto SentinelOwnerRating(Unit* owner) noexcept -> int32_t {
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	return pd2r::blade_sentinel::OwnerRating(
+		At<int32_t>(owner, d2r::rva::UnitType) == d2r::rva::UnitMonster, [&] { return g_attackRating(owner); },
+		[&](int32_t id) { return stat(owner, id, 0); });
+}
 
 }  // namespace
 
@@ -183,6 +203,11 @@ void SentinelHit(Game* game, Unit* unit, Unit* owner, const uint8_t* monstats) n
 	}
 	g_sentinelUnits.fetch_add(static_cast<uint32_t>(hit.victims));
 	++g_sentinelHits;
+	if (SplashTraceOn()) {
+		plog::Info("blade sentinel hit: attacker type %d class %d id %u, skill %d level %d, radius %d, in range %lld, landed %lld",
+		           At<int32_t>(owner, UnitType), At<int32_t>(owner, UnitClassId), At<uint32_t>(owner, UnitIdField), skillId,
+		           level, radius, static_cast<long long>(hit.inRange), static_cast<long long>(hit.victims));
+	}
 }
 
 
@@ -208,8 +233,13 @@ void SentinelThink(Game* game, Unit* unit, uint8_t* tick) noexcept {
 		int32_t level = 0;
 		const int32_t skillId = SentinelSkill(At<const uint8_t*>(tick, AiTickMonStats), unit, &level);
 		set(unit, StatToHitPercent, stat(unit, StatToHitPercent, 0) + SkillToHitOf(owner, skillId, level), 0);
-		if (At<int32_t>(owner, UnitType) == UnitMonster) {
-			set(unit, StatToHit, stat(owner, StatToHit, 0) + 5 * stat(owner, StatDexterity, 0), 0);
+		if (SplashTraceOn()) {
+			using pd2r::blade_sentinel::StatDexterity, pd2r::blade_sentinel::StatToHit;
+			plog::Info("blade sentinel made: owner type %d class %d id %u, tohit %d, dexterity %d; sentinel id %u, tohit %d, "
+			           "tohit percent %d",
+			           At<int32_t>(owner, UnitType), At<int32_t>(owner, UnitClassId), At<uint32_t>(owner, UnitIdField),
+			           stat(owner, StatToHit, 0), stat(owner, StatDexterity, 0), At<uint32_t>(unit, UnitIdField),
+			           stat(unit, StatToHit, 0), stat(unit, StatToHitPercent, 0));
 		}
 	}
 	if (step.hit) {
@@ -265,11 +295,17 @@ auto SwapSlot(const D2RL::PluginContext* context, uint64_t rva, uint64_t expecte
 
 namespace {
 
-// The monster-caster owner: row 102's init, then srvdo 44, each slot checked against D2R's function found by
-// signature. The init first: alone it is inert (no caster is ever remembered). False when either is refused.
+// The monster-caster owner: the think's attack rating call, row 102's init, then srvdo 44, each checked against D2R's code
+// found by signature. The rating first: without it D2R asserts on a monster owner, so the player then stays the owner. The
+// init next: alone it is inert (no caster is ever remembered). False when one is refused.
 auto PatchSentinelOwner(const D2RL::PluginContext* context) noexcept -> bool {
 	if (SrvDoBladeSentinelD2R.state != sigscan::State::Ok || AiInitBladeCreeper.state != sigscan::State::Ok ||
 	    d2r::sig::SrvDoTable.state != sigscan::State::Ok || d2r::sig::AiTable.state != sigscan::State::Ok) {
+		return false;
+	}
+	if (!RedirectCall(context, SentinelRatingPattern, SentinelRatingCall, reinterpret_cast<uint64_t>(&SentinelOwnerRating),
+	                  reinterpret_cast<uint64_t*>(&g_attackRating))) {
+		plog::Warn("blade sentinel: attack rating call not found or not writable, a Shadow's sentinel stays the player's");
 		return false;
 	}
 	g_sentinelInit = reinterpret_cast<ai_registry::ThinkFn>(AiInitBladeCreeper.address);
