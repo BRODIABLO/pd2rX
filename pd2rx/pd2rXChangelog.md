@@ -8,6 +8,12 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The loot filter works again on D2RLoader 1.4.2, together with MapSense.
+- Valkyries and Decoys no longer stop the game while they fight.
+- Circlets, coronets, tiaras and diadems can no longer be crafted, as in PD2.
+- Entering Rathma's arena no longer raises an error popup.
+- Raise Skeleton Archer no longer crashes the game.
+- Aura Enchanted bosses with Holy Fire or Holy Shock, and monster Hydras that end, no longer stop the game.
 - The stash shows an item's tooltip again when you hover an empty gem, rune, material, map or bossing cell on D2RLoader 1.4.2.
 - The Cube now refuses more of what PD2 refuses, like a Demonic Cube on a corrupted item.
 - Mirrored items cannot be corrupted by right-clicking a Worldstone Shard.
@@ -73,6 +79,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Raise Skeleton and Raise Skeletal Mage work without a corpse again, and your summons and bound demons come back when you rejoin; pd2rX now does this itself instead of the Bind And Summon plugin.
 - Baal's waves again arrive 5 seconds after his taunt, as in PD2, instead of 10.
 - Raise your melee splash tier in the Horadric Cube with runes, jewels and perfect gems (T2 to T9).
 - The Advanced Stats panel shows your Splash Tier, its damage and your total splash radius.
