@@ -1,4 +1,4 @@
-// Site hooks through the SDK's MutationService (stageSiteHook): a callback at one instruction inside a D2R function, for
+// core-rules: site hooks through the SDK's MutationService (stageSiteHook): a callback at one instruction inside a D2R function, for
 // code whose neighbourhood D2RLoader rewrote. Sites are found by signature, and one call's sites go in together or not at
 // all (BRODIABLO/Diablo#1435).
 #pragma once
