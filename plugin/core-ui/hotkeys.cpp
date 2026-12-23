@@ -22,6 +22,7 @@
 #include "hotkey_gate.h"
 #include "binds/guest_stash.h"
 #include "binds/receipt.h"
+#include "binds/shard_corrupt.h"
 #include "stash_tabs.h"
 
 #include "inventory_lock.h"
@@ -442,6 +443,10 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	-> D2RL::ItemInteractions::Decision {
 	using D2RL::ItemInteractions::Decision;
 	if (event->inputSource != D2RL::ItemInteractions::InputSource::KeyboardMouse) return Decision::Continue;
+	if (shard::Armed()) {  // pd2rX: a right-clicked Worldstone Shard waits for the item to corrupt
+		items::ItemInfo target {.structSize = items::ItemInfoSize};
+		if (g_items->getItemInfo(g_context, event->item, &target) == items::Result::Success && shard::LeftClick(target, event->modifiers)) return Decision::Consume;
+	}
 	// #2115: D2R's Ctrl+click quick-move does nothing for a map or bossing item while a Gems/Materials/Runes tab is up (no grid to
 	// land in), so the affinity watch never saw it move. With the stash up and no real Cube (panel 0x19 reads shut on the stack tabs), send it home as the stash bind does.
 	// #2619: a stash bind on the left button needs the stash open too, as on the right
@@ -556,6 +561,13 @@ void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
 	if (g_key(0x10) != 0) mods |= ModifierBit(Modifier::Shift);
 	if (g_key(0x11) != 0) mods |= ModifierBit(Modifier::Control);
 	if (g_key(0x12) != 0) mods |= ModifierBit(Modifier::Alt);
+	if (mods == 0 && !cubeOnly) {  // pd2rX: a bare right click on a Worldstone Shard arms it
+		uint64_t at = cell;
+		void* unit = reinterpret_cast<AtFn>((*static_cast<void***>(widget))[SlotItemAt / sizeof(void*)])(widget, &at);
+		if (shard::RightClick(unit != nullptr ? d2r::At<uint32_t>(unit, d2r::rva::UnitIdField) : 0)) return;
+	} else {
+		shard::PutAway();
+	}
 	const int act = mods == 0 ? -1 : Match(mods, true);
 	if (act >= 0) {
 		void** vtable = *static_cast<void***>(widget);
@@ -794,6 +806,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	std::snprintf(report, size, "inventory hotkeys: Ctrl+right drop, Shift+right stash, Ctrl+Shift+right Cube, Shift+left identify (core-ui-hotkeys.toml)%s",
 	              right ? "" : "; right-click binds off");
 }
+
+auto Ui() noexcept -> GridUi { return {g_panel, g_right != nullptr ? g_key : nullptr, PlayUi}; }
 
 auto StashBindIsShiftRight() noexcept -> bool {
 	const Bind& b = g_binds[static_cast<int>(Act::Stash)];

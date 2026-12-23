@@ -10032,7 +10032,7 @@
   {
     "id": 50981,
     "Key": "cwssDesc",
-    "enUS": "ÿc5to corrupt it unpredictably\nÿc5Cube with Annihilus",
+    "enUS": "ÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it",
     "zhTW": "to corrupt it unpredictably\nCube with Annihilus",
     "deDE": "to corrupt it unpredictably\nCube with Annihilus",
     "esES": "to corrupt it unpredictably\nCube with Annihilus",
@@ -10848,7 +10848,7 @@
   {
     "id": 51357,
     "Key": "wssDesc",
-    "enUS": "ÿc5to corrupt it unpredictably\nÿc5Cube with a map or an item",
+    "enUS": "ÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it",
     "zhTW": "to corrupt it unpredictably\nCube with a map or an item",
     "deDE": "to corrupt it unpredictably\nCube with a map or an item",
     "esES": "to corrupt it unpredictably\nCube with a map or an item",
