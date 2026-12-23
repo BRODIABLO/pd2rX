@@ -295,9 +295,10 @@ foreach ($dll in $dlls) {
 
 if ($companionsInstalled -and -not $KeepExtras) {
     # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): every unlisted DLL that is
-    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875), never deleted. A dropped
-    # companion's config is named after its plugin id, not its DLL, and the prune may delete the DLL first, so those
-    # configs are listed by the DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
+    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875). The prune has already
+    # deleted what an earlier install recorded, so those files are not in the backup. A dropped companion's config is
+    # named after its plugin id, not its DLL, and the prune may delete the DLL first, so those configs are listed by the
+    # DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
     $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml"; "d2rl-ruffneckk-progressive-affixes.dll" = "ruffneckk-progressive-affixes.toml" }
     $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |

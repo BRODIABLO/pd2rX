@@ -55,8 +55,16 @@ id = "affix-counts-installer"
 kind = "file"
 file = "tools/install.ps1"
 contains = ['"d2rl-ruffneckk-progressive-affixes.dll" = "ruffneckk-progressive-affixes.toml"', '"d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll")']
-why = "An update moves the old DLL and config, in the mod folder or game-wide, to the backup folder."
-verify = "Installing over an older pd2rX leaves neither file; both are in the backup folder."
+why = "An update leaves neither the old DLL nor its config. The toolkit's prune deletes both when an earlier install recorded them; an unrecorded copy, or a game-wide DLL, moves to the backup folder."
+verify = "Installing over an older pd2rX leaves neither file in the mod's d2rloader folder."
+
+[[change]]
+id = "affix-counts-items-report"
+kind = "file"
+file = "plugin/core-rules/item_rules.cpp"
+contains = ["ItemRuleCount, 2600>"]
+why = "The items part's report was cut at 600 bytes, inside its 33rd rule, so the start log did not name the last rules."
+verify = "The start log's items line ends with 'magic affix count; rare affix count'."
 
 [[change]]
 id = "affix-counts-installer-test"

@@ -32,17 +32,22 @@ entering a game on 1.3.1. Keep your backup if you might go back.
 - **Dropped:** Controller QOL Updates. pd2rX no longer ships it, so its controller features are gone. Delete `Controller QOL Updates.dll`
   from `d2rloader\plugins\` if an earlier release left it there.
 - **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. A copy left in the mod's plugins folder
-  refuses to start; delete `d2rl-ruffneckk-progressive-affixes.dll` and `ruffneckk-progressive-affixes.toml` if they are still there.
+  refuses to start. A copy in the game-wide `d2rloader\plugins\` loads before core-rules and still works: it keeps its own crafted
+  weights and any lower magic limits from its config. The launcher and a manual unpack do not touch that folder, so delete
+  `d2rl-ruffneckk-progressive-affixes.dll` from it yourself.
 - **New builds for 1.4:** Bind and Summon (rewritten: it no longer crashes the game on exit), Left Click Auras, the project loot filter and Pyre Stash Search.
 
-The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file no
-release shipped, such as a config a plugin wrote itself. With a manual install, delete these from
-`mods\PD2Resurrected\d2rloader\plugins\` before unpacking, if they are there: `Controller QOL Updates.dll`, `Item Roll Ranges.dll`,
-`d2rl-mercenary-drop-on-hire.dll`, `BindAndSummon.dll` and `d2rl-celestialrayone-left-click-auras.dll`. These old files in
-`d2rloader\config\` are no longer read and can be deleted: `controller-qol-updates.toml`, `item-roll-ranges.toml` and
-`celestialrayone.left-click-auras.toml`. Keep `bindandsummon.toml`: the bundled Bind And Summon still reads it, and it wins
-over `bind-and-summon.toml`. The repository's `tools\install.ps1` moves the dropped DLLs and those two configs into its
-backup folder when it installs the companions (not with `-KeepExtras`).
+The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file
+no release shipped, such as a config a plugin wrote itself. D2RLoader 1.4.2 can rewrite
+`ruffneckk-progressive-affixes.toml`; the launcher then keeps it as a changed file. It does nothing without its DLL and
+can be deleted. With a manual install, delete these from `mods\PD2Resurrected\d2rloader\plugins\` before unpacking, if
+they are there: `Controller QOL Updates.dll`, `Item Roll Ranges.dll`, `d2rl-mercenary-drop-on-hire.dll`,
+`BindAndSummon.dll`, `d2rl-celestialrayone-left-click-auras.dll` and `d2rl-ruffneckk-progressive-affixes.dll`. These old
+files in `d2rloader\config\` are no longer read and can be deleted: `controller-qol-updates.toml`,
+`item-roll-ranges.toml`, `celestialrayone.left-click-auras.toml` and `ruffneckk-progressive-affixes.toml`. Keep
+`bindandsummon.toml`: the bundled Bind And Summon still reads it, and it wins over `bind-and-summon.toml`. The
+repository's `tools\install.ps1` removes the dropped DLLs and those configs when it installs the companions: it deletes
+the ones an earlier run of it installed and moves the rest into its backup folder (not with `-KeepExtras`).
 
 ## Bundled companions on 1.4
 
