@@ -10,7 +10,6 @@
     "pd2rx/companions/cathedral-flight.dll": "d2rloader/plugins/cathedral-flight.dll",
     "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll": "d2rloader/plugins/zz-d2r-ragdoll.dll",
     "pd2rx/companions/d2r-ragdoll/README.txt": "licenses/d2r-ragdoll/README.txt",
-    "pd2rx/companions/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll",
     "pd2rx/companions/left-click-auras/left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll",
     "pd2rx/companions/left-click-auras/LICENSE": "licenses/left-click-auras/LICENSE",
     "pd2rx/companions/left-click-auras/NOTICE.txt": "licenses/left-click-auras/NOTICE.txt",
@@ -133,13 +132,13 @@
       }
     },
     {
-      "name": "Bind And Summon",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.07.1",
-      "asset": "bind-and-summon-1.0.1.zip",
-      "sha256": "f6deabd493df4afa9fbc94f8f7580dae770f0a1df05f912ecb527bc7fa4277b7",
+      "name": "MapSense",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
+      "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
+      "sha256": "0470100579322684d4c4eadf378c68d3726cce872b8f35d44175157fc015c815",
       "files": {
-        "bind-and-summon.dll": "d2rloader/plugins/bind-and-summon.dll"
+        "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
     },
     {
@@ -155,9 +154,9 @@
     {
       "name": "MapSense Settings",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
       "asset": "pd2rx/mapsense/ruffneckk-mapsense.toml",
-      "sha256": "bdb3794aa38853b23815730dc389b77b8085f91e36232d4520c2aa200db7293d",
+      "sha256": "11a523883a0e341839d821b9f7b4dd7818f37f3b43ef832506b52aadbe37a60e",
       "files": {
         "pd2rx/mapsense/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml"
       }

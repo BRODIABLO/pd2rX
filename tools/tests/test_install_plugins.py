@@ -123,7 +123,6 @@ class KnownPlugins(unittest.TestCase):
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
                                   ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
-                                   "zz-d2rl-ruffneckk-mapsense.dll",
                                    "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll", "left-click-auras.dll"])
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
@@ -486,12 +485,13 @@ class DroppedCompanionCleanup(InstallHarness):
     bindandsummon.toml stay. Not with -KeepExtras, not when the install fails, not from the toolkit's own install."""
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
+             "plugins/bind-and-summon.dll",  # core-rules does this now; the two must never run together
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
              "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
              "config/ruffneckk-progressive-affixes.toml")  # its DLL already pruned; core-rules replaced it
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
-            "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
-            "config/bindandsummon.toml",  # still read by the retained Bind And Summon
+            "config/d2rloader.toml", "config/loot-filter.toml",
+            "config/bindandsummon.toml", "config/bind-and-summon.toml",  # still read by core-rules' Bind and Summon
             "plugins/zz-d2r-ragdoll.dll",  # 4Spartah's mod, a listed project file that Ragdoll Launch hooks
             "config/d2r-ragdoll.toml")  # its settings, read under either file name
 

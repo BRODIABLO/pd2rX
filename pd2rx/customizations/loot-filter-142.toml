@@ -20,8 +20,8 @@ verify = "The pin equals the SHA-256 of plugin/loot-filter/loot-filter.dll."
 id = "loot-filter-142-reviewed-pin"
 kind = "file"
 file = "tools/tests/test_no_game_files.py"
-contains = ['FILTER_SHA256 = "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"', "3224d58b0a99f2e55c5802313800686a5aa3985fb3069b96a3cb933a12cf6523"]
-why = "BRODIABLO/Diablo#1284: the public check admits only reviewed DLL builds, named by hash: the patched filter and the MapSense build that runs beside it."
+contains = ['FILTER_SHA256 = "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"']
+why = "BRODIABLO/Diablo#1284: the public check admits only reviewed DLL builds, named by hash: the patched filter."
 verify = "python -m unittest tools.tests.test_no_game_files passes."
 
 [[change]]
