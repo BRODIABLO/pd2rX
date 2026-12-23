@@ -16,7 +16,8 @@ It does **not** cover, and grants no rights to:
 - **The bundled companion plugins** below. Each retains its own license. The manifest lists downloaded
   builds and project files separately.
 - **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and
-  Lukaszpg (Unhoarder). The project distributes the modified binary by permission. The original authors
+  Lukaszpg (Unhoarder). The project distributes the modified binary by permission; pd2rX
+  changes nine bytes of it for D2RLoader 1.4.2 ([how](pd2rx/companions/loot-filter/README.md)). The original authors
   retain their rights. This permission does not relicense the binary under MIT.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission

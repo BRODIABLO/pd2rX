@@ -3,7 +3,7 @@
   "config": [
     "companions/config/"
   ],
-  "loot_filter_sha256": "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b",
+  "loot_filter_sha256": "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b",
   "death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
@@ -134,9 +134,9 @@
     {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "962fe09bc2d9a029a7723b204a82ce9ce7bbc258",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
       "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
-      "sha256": "77965675381c60a2cda8b43b19e8850d43d67982e36a822e97ef00ccd30581d6",
+      "sha256": "0470100579322684d4c4eadf378c68d3726cce872b8f35d44175157fc015c815",
       "files": {
         "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
@@ -154,9 +154,9 @@
     {
       "name": "MapSense Settings",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
       "asset": "pd2rx/mapsense/ruffneckk-mapsense.toml",
-      "sha256": "bdb3794aa38853b23815730dc389b77b8085f91e36232d4520c2aa200db7293d",
+      "sha256": "11a523883a0e341839d821b9f7b4dd7818f37f3b43ef832506b52aadbe37a60e",
       "files": {
         "pd2rx/mapsense/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml"
       }
