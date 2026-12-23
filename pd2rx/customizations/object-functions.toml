@@ -1,0 +1,112 @@
+# --- BRODIABLO/Diablo#1433: object functions on D2RLoader 1.4.2. From 1.4.2 the game reads the loader's copy of the object
+# operate table, so pointers written into D2R's table never run; these functions go through the SDK instead.
+
+[[change]]
+id = "object-functions-adapter"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/object_functions.cpp"
+contains = ["g_service->registerObjectFunction(context, &registration, &handle)", "g_service->bindFunctionToRow(context, &request, &binding)", "g_world->registerObjectOperateListener(context, &registration, &handle)", "objects: %s ran for class %d, result %d"]
+why = "Registers PD2's object functions with D2RLoader 1.4.2. Replace and Wrap bind a function to every objects.txt row that names its OperateFn number (rows read at build time by function_rows.py); Intercept decides the operate of one row and leaves its compiled OperateFn alone. A function or row that fails is named in the log and the others still load. The log names each object class and outcome once per session, a fault included."
+verify = "object_functions_check passes. In game core-events and core-rules log 'objects: <name> is on n/n rows (LoD), n/n (RotW)' for mapPortal, eventAltar, zharSeal and sharedWaypoints, and an 'objects: <name> ran for class <id>' line the first time each class is used."
+
+[[change]]
+id = "object-functions-header"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/object_functions.h"
+contains = ["struct ObjectOperate {", "auto TxtOperateFn(int32_t row) noexcept -> int32_t;"]
+why = "The interface of the object function adapter, with the one ObjectOperate block its users share."
+verify = "Core-rules and core-events build."
+
+[[change]]
+id = "object-functions-check"
+kind = "file"
+file = "plugin/tests/object_functions_check.cpp"
+contains = ["a wrap runs before, stock, after", "the Temple's chest keeps the chest OperateFn that Auto Interact reads"]
+why = "Host check of the adapter against doubles of the loader's services."
+verify = "ctest runs object_functions_check."
+
+[[change]]
+id = "object-functions-open-gate"
+kind = "file"
+file = "plugin/core-events/open_gate.h"
+contains = ["#include \"../core-rules/sdk_functions/object_functions.h\""]
+excludes = ["struct ObjectOperate"]
+why = "ObjectOperate moves to the adapter's header."
+verify = "Core-events builds."
+
+[[change]]
+id = "object-functions-map-portal"
+kind = "file"
+file = "plugin/core-events/map_open.cpp"
+contains = ["object_functions::Replace(context, \"mapPortal\", ObjectOperateFree60, OperatePortal)"]
+excludes = ["ObjectOperateTable"]
+why = "The map and uber portals (OperateFn 60) run through the SDK instead of a table write that 1.4.2 never reads."
+verify = "A map opened from the Cube has a portal that takes the player into the map; the log says 'objects: mapPortal ran for class <id>, result 1'."
+
+[[change]]
+id = "object-functions-event-altars"
+kind = "file"
+file = "plugin/core-events/map_events.cpp"
+contains = ["object_functions::Replace(context, \"eventAltar\", ObjectOperateFree35, OperateAltar)"]
+excludes = ["ObjectOperateTable"]
+why = "The Tainted Sun, Force Shard and Sacrifice altars (OperateFn 35) run through the SDK."
+verify = "Each altar logs 'objects: eventAltar ran for class 596, 614 or 621' when used."
+
+[[change]]
+id = "object-functions-zhar"
+kind = "file"
+file = "plugin/core-events/maps/native_zhar.cpp"
+contains = ["object_functions::Replace(context, \"zharSeal\", ObjectOperateZhar, OperateZhar)", "Spawn(game, room, red ? ZharRed : ZharBlue, x, y, ModeClosed, Hub)"]
+excludes = ["ObjectOperateTable", "red ? RedPortal"]
+why = "Zhar's portals and tome (OperateFn 64) run through the SDK. The red wing's seal is Zhar's red portal (602): the file's own RedPortal was hidden by native_unique's (587), which has no closed mode, so the game asserted when the red wing's room loaded."
+verify = "Zhar's portals and tome log 'objects: zharSeal ran for class 601, 602 or 603' when used."
+
+[[change]]
+id = "object-functions-temple-chest"
+kind = "file"
+file = "plugin/core-events/lucion_chests.cpp"
+contains = ["object_functions::Intercept(context, \"templeChest\", LucionChest, OperateTempleChest)", "temple: chest %d opened"]
+excludes = ["ObjectOperateTable", "g_original"]
+why = "The Temple's chest (object 623) runs Lucion's drops through the SDK's operate decision. Its compiled OperateFn stays 4, by which Auto Interact knows a chest; every other chest stays stock."
+verify = "A Temple chest opens and drops by click and by Auto Interact; the log says 'temple: chest 623 opened, ...'."
+
+[[change]]
+id = "object-functions-temple-chest-header"
+kind = "file"
+file = "plugin/core-events/lucion_chests.h"
+contains = ["// Takes over the chests' operate;"]
+why = "The comment follows the change above."
+verify = "Core-events builds."
+
+[[change]]
+id = "object-functions-uber-waypoint"
+kind = "file"
+file = "plugin/core-events/uber_entry.cpp"
+contains = ["object_functions::TxtOperateFn(At<int32_t>(preset, PresetId)) != OperateWaypoint"]
+excludes = ["ObjOperateFn"]
+why = "The uber levels still refuse their waypoints. The compiled OperateFn of a waypoint row now holds the loader's number, so the test reads the objects.txt number."
+verify = "An uber level has no waypoint."
+
+[[change]]
+id = "object-functions-shrine-log"
+kind = "file"
+file = "plugin/core-rules/shrine_rules.cpp"
+contains = ["shrines: code %d ran for class %d, %d other players reached"]
+why = "One log line per session for each shrine code and object class. The shrine function table is still D2R's own on 1.4.2, so the rules themselves are unchanged."
+verify = "The first use of a shrine logs its code and object class."
+
+[[change]]
+id = "object-functions-rows"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/function_rows.py"
+contains = ["OBJECT_ROW({row}, {int(line[number])}, \"{name}\")"]
+why = "Lists the objects.txt rows that name an OperateFn, so a PD2R table sync needs no hand edit."
+verify = "pd2rx/tests/test_object_functions.py passes."
+
+[[change]]
+id = "object-functions-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-rules/sdk_functions/object_functions.cpp", "add_custom_target(pd2rx_function_rows"]
+why = "Builds the adapter into core-events too, and makes the generated row list once for every target that reads it."
+verify = "Core-rules, core-events and object_functions_check build."

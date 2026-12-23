@@ -2,17 +2,19 @@
 // (OperateFn 4): for its LucionChest (object 623) in mode 0 it plays the chest sound, sets mode 1,
 // drops LucionChestLow (at most 3 items) and LucionChestHigh (at most 2 + tier: 2, 3 or 4) at the item level of the
 // player's area, and opens on event 1 after the open frames. D2R's own chest roll never runs for it. Any other chest
-// goes to the original.
+// runs D2R's operate.
 //
-// No PluginSDK service reports or changes an object's operate, so this wraps the operate table slot (as map_open.cpp
-// takes slot 60). The sound, the item level and the TC drop are engine calls.
+// The World service's operate decision runs this for the LucionChest row only (object_functions.h, Intercept): every other
+// chest stays wholly stock, and the row keeps OperateFn 4, by which Auto Interact knows a chest. The sound, the item level and the TC drop are engine calls.
 // shortcut: PD2 also calls a D2Common function on the player first (0x10309650, ordinal 10331, not identified) and
 // clears bit 2 of the chest's 1.13c unit flags; D2R's chest is unselectable from mode 1 on anyway. Port both if the
 // opened chest ever acts differently from PD2's.
 #include "lucion_chests.h"
 
+#include "../core-rules/sdk_functions/object_functions.h"
 #include "pd2_engine.h"
 #include "log.h"
+#include "log_once.h"
 
 #include <atomic>
 #include <cstdio>
@@ -27,23 +29,12 @@ constexpr int32_t LucionChest = 623;      // objects.txt row (pinned by test_obj
 constexpr uint32_t TierKey = 0x55425254;  // 'UBRT', as map_open.cpp
 constexpr int LowMax = 3;
 
-// The argument block D2R's operate dispatcher 0x592c40 passes an operate function (as map_open.cpp)
-struct ObjectOperate {
-	Game* game;
-	Unit* object;
-	Unit* player;
-	uint64_t seed;
-	int32_t classId;
-};
-using OperateFn = int32_t (*)(ObjectOperate*) noexcept;
-
 // PD2: the High TC's cap is 3 at tier 1, 4 at tier 2, else 2
 constexpr auto HighMax(int32_t tier) noexcept -> int {
 	return tier == 1 ? 3 : tier == 2 ? 4 : 2;
 }
 static_assert(HighMax(0) == 2 && HighMax(1) == 3 && HighMax(2) == 4 && HighMax(3) == 2);
 
-OperateFn g_original = nullptr;
 std::atomic<uint32_t> g_opened {0};
 std::atomic<uint32_t> g_items {0};
 
@@ -74,9 +65,6 @@ auto OperateTempleChest(ObjectOperate* args) noexcept -> int32_t {
 	Game* game = args->game;
 	Unit* chest = args->object;
 	Unit* player = args->player;
-	if (game == nullptr || chest == nullptr || player == nullptr || args->classId != LucionChest) {
-		return g_original(args);
-	}
 	if (At<int32_t>(chest, UnitMode) != 0) {
 		return 1;
 	}
@@ -104,18 +92,18 @@ auto OperateTempleChest(ObjectOperate* args) noexcept -> int32_t {
 	}
 	g_items.fetch_add(static_cast<uint32_t>(low + high), std::memory_order_relaxed);
 	g_opened.fetch_add(1, std::memory_order_relaxed);
+	static pd2::LogOnce once;  // one line per tier and item counts; the counters carry the rest
+	if (once.First(pd2::Key(static_cast<uint32_t>(tier) + 1, static_cast<uint32_t>(low << 8 | high)))) {
+		plog::Info("temple: chest %d opened, tier %d, item level %d, %d low and %d high items", LucionChest, tier, ilvl, low, high);
+	}
 	return 1;
 }
 
 }  // namespace
 
 auto InstallLucionChests(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
-	using namespace d2r::rva;
-	g_original = reinterpret_cast<OperateFn>(d2r::imageBase + OperateChestFn);
-	const uint64_t expected = d2r::imageBase + OperateChestFn;
-	const bool on = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(OperateChest) * 8, &expected,
-	                                       sizeof(expected), reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperateTempleChest)));
-	std::snprintf(report, reportSize, "chest operate %d%s", OperateChest, on ? "" : " FAILED (slot differs)");
+	const bool on = object_functions::Intercept(context, "templeChest", LucionChest, OperateTempleChest);
+	std::snprintf(report, reportSize, "chest operate of object %d%s", LucionChest, on ? "" : " FAILED (see the objects lines)");
 	return on ? 1 : 0;
 }
 

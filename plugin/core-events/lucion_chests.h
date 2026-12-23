@@ -5,7 +5,7 @@
 
 #include <cstddef>
 
-// Wraps the chest operate slot; `report` gets one entry. Returns 1 when it is on.
+// Takes over the chests' operate; `report` gets one entry. Returns 1 when it is on.
 auto InstallLucionChests(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;
 // Live counters for the status command.
 auto LucionChestsCounters(char* out, size_t size) noexcept -> void;

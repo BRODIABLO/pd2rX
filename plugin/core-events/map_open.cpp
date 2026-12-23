@@ -5,7 +5,7 @@
 // maps (#964); the native maps open through maps/native_open.cpp, which owns the item spell dispatchers (#2360).
 // The uber keys open through item spell 19 (uber_entry.cpp's use slot patches), not through this file.
 //
-// What stays here is PD2's portal operate (77 in PD2, D2R's free operate slot 60 here), which the uber areas' grey portals
+// What stays here is PD2's portal operate (77 in PD2, OperateFn 60 here, which D2R leaves empty), which the uber areas' grey portals
 // use: each runs the area rules on entry, warps the player in and goes (uber_entry.cpp's UberPortalBegin and Finish).
 #include "map_open.h"
 
@@ -26,7 +26,7 @@
 
 namespace {
 
-// PD2's portal operate (77), in D2R's operate slot 60 (the uber entry's, uber_entry.cpp)
+// PD2's portal operate (77), as OperateFn 60 (the uber entry's, uber_entry.cpp)
 auto OperatePortal(ObjectOperate* args) noexcept -> int32_t {
 	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::rva::PortalLevel)(args->object);
 	if (native_unique::OuterVoidWarp(args->game, args->player, args->object)) {
@@ -196,18 +196,14 @@ auto TempleRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void {
 
 auto InstallMapOpen(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
-	static constexpr uint8_t Empty[8] = {};
-	using OperateFn = int32_t (*)(ObjectOperate*) noexcept;
-	const bool portal = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(ObjectOperateFree60) * 8,
-	                                           Empty, sizeof(Empty),
-	                                           reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperatePortal)));
+	const bool portal = object_functions::Replace(context, "mapPortal", ObjectOperateFree60, OperatePortal);
 	const bool rooms = InstallBossRoomKeep(context);
 	const bool presets = context->InstallInlineHook(PresetSpawn, PresetSpawnEntry, sizeof(PresetSpawnEntry),
 	                                                OnPresetSpawn, &g_presetSpawnOriginal);
 	const bool spawns = context->InstallInlineHook(SpawnCore, SpawnCoreEntry, sizeof(SpawnCoreEntry), OnSpawnCore,
 	                                               &g_coreOriginal);
 	std::snprintf(report, reportSize, "portal operate %d%s, boss rooms kept%s, uber waypoints%s, uber scaling%s", ObjectOperateFree60,
-	              portal ? "" : " FAILED (slot not empty)", rooms ? "" : " FAILED (bytes differ)",
+	              portal ? "" : " FAILED (see the objects lines)", rooms ? "" : " FAILED (bytes differ)",
 	              presets ? "" : " FAILED (bytes differ)", spawns ? "" : " FAILED (bytes differ)");
 	return (portal ? 1 : 0) + (rooms ? 1 : 0) + (presets ? 1 : 0) + (spawns ? 1 : 0);
 }

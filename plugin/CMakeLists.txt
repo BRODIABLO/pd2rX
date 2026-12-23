@@ -138,9 +138,11 @@ set(_function_rows "${CMAKE_CURRENT_BINARY_DIR}/function-rows/function_rows.inc"
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 add_custom_command(OUTPUT "${_function_rows}"
 	COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/core-rules/sdk_functions/function_rows.py" "${_function_excel}" "${_function_rows}"
-	DEPENDS core-rules/sdk_functions/function_rows.py "${_function_excel}/skills.txt" "${_function_excel}/missiles.txt" VERBATIM)
+	DEPENDS core-rules/sdk_functions/function_rows.py "${_function_excel}/skills.txt" "${_function_excel}/missiles.txt" "${_function_excel}/objects.txt" VERBATIM)
+add_custom_target(pd2rx_function_rows DEPENDS "${_function_rows}")  # one build of the list for every target that reads it
 file(GLOB SDK_FUNCTION_SOURCES CONFIGURE_DEPENDS core-rules/sdk_functions/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${SDK_FUNCTION_SOURCES} "${_function_rows}")
+add_dependencies(plugin_core_rules pd2rx_function_rows)
 target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
@@ -148,7 +150,10 @@ set(CORE_EVENTS_VERSION "0.9.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
 	core-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
+	core-rules/sdk_functions/object_functions.cpp  # pd2rX: object functions on D2RLoader 1.4.2 (BRODIABLO/Diablo#1433)
 )
+add_dependencies(plugin_core_events pd2rx_function_rows)
+target_include_directories(plugin_core_events PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 # Feature folders (maps/, ubers/, generic/) register their parts from there (#943): new files there need no edit here.
 file(GLOB CORE_EVENTS_FOLDER_SOURCES CONFIGURE_DEPENDS core-events/maps/*.cpp core-events/ubers/*.cpp core-events/generic/*.cpp)
 target_sources(plugin_core_events PRIVATE ${CORE_EVENTS_FOLDER_SOURCES})
@@ -245,6 +250,8 @@ target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
 target_link_libraries(player_store_check PRIVATE player_store)
 target_compile_definitions(mod_resources_check PRIVATE UNICODE _UNICODE)
 target_link_libraries(mod_resources_check PRIVATE StormLib::storm)
+add_dependencies(object_functions_check pd2rx_function_rows)
+target_include_directories(object_functions_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
