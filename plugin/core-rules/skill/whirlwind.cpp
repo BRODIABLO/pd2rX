@@ -107,7 +107,7 @@ auto Sign(int32_t v) noexcept -> int32_t {
 }
 
 // PD2's 0x1036c800 after a successful target point: past the path's target unit, then the path aims at that point
-auto SpinPast(Unit* unit, int32_t* x, int32_t* y) noexcept -> void {
+auto SpinPast(Unit* unit, int32_t* x, int32_t* y, bool client) noexcept -> void {
 	auto* path = At<uint8_t*>(unit, d2r::rva::UnitPath);
 	Unit* target = path != nullptr ? At<Unit*>(path, d2r::rva::PathTargetUnit) : nullptr;
 	int32_t ux = 0, uy = 0;
@@ -121,6 +121,9 @@ auto SpinPast(Unit* unit, int32_t* x, int32_t* y) noexcept -> void {
 	*x = tx + Sign(tx - ux) * steps;
 	*y = ty + Sign(ty - uy) * steps;
 	d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::PathSetTargetXY)(path, *x, *y);
+	static std::atomic<bool> seen[2] {};  // server, client
+	LogFirst(seen[client ? 1 : 0], "whirlwind: %s spins past a target at %d,%d from %d,%d to %d,%d", client ? "client" : "server", tx, ty,
+	         ux, uy, *x, *y);
 }
 
 // srvst 38 reaches its target-point call only with the skill's record and the unit's skill, as checked here
@@ -130,7 +133,7 @@ auto SrvStSpin(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 	    d2r::api.getSkillRecord(d2r::DataFlag(game), skillId) != nullptr &&
 	    d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(unit, skillId, 0) != nullptr &&
 	    d2r::Engine<ServerTargetFn>(d2r::sig::SkillTargetXY)(game, unit, &x, &y) != 0) {
-		SpinPast(unit, &x, &y);
+		SpinPast(unit, &x, &y, false);
 	}
 	return g_srvSt38(game, unit, skillId, level);
 }
@@ -138,7 +141,7 @@ auto SrvStSpin(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 auto ClientTarget(Unit* unit, int32_t* x, int32_t* y) noexcept -> int32_t {
 	const int32_t ok = g_clientTarget(unit, x, y);
 	if (ok != 0 && reinterpret_cast<uint64_t>(_ReturnAddress()) == g_clientReturn) {
-		SpinPast(unit, x, y);
+		SpinPast(unit, x, y, true);
 	}
 	return ok;
 }
