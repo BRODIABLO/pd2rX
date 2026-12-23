@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1532: a monster that casts a server function 49 summon no longer stops the game on an assertion.
+# PD2R has the fault too. Offer upstream; drop this file once PD2R carries the fix.
+
+[[change]]
+id = "monster-summon-list-rule"
+kind = "file"
+file = "plugin/core-rules/skill/monster_summon_list.cpp"
+contains = ["pd2r::monster_summon_list::JoinsList(list)", "constexpr uint32_t JoinCallAt = 20;", "PD2R_RULE(InstallMonsterSummonList, 10100)"]
+why = "Server function 49 puts a new summon in its caster's target list and asserts (Targets.cpp:84) when the caster is in no player's list. SummonVoidling, SummonVoidlingUniqueMap and SummonViperUniqueMap are cast by monsters. Their summons now skip the step, as in 1.13c; D2R adds nothing after the assertion either."
+verify = "Core-rules logs 'monster-summon-list: on' at load. A Void Beast (`cheat mspawn voidBeast`) summons Voidlings without Targets.cpp:84, and core-rules logs one 'first summon of class 960' line."
+
+[[change]]
+id = "monster-summon-list-lists"
+kind = "file"
+file = "plugin/core-rules/skill/monster_summon_list.h"
+contains = ["constexpr int32_t PlayerLists = 8;", "return list < PlayerLists;"]
+why = "Which target lists a summon can join (BRODIABLO/Diablo#1532)."
+verify = "plugin/build.ps1 -Tests runs monster_summon_list_check."
+
+[[change]]
+id = "monster-summon-list-check"
+kind = "file"
+file = "plugin/tests/monster_summon_list_check.cpp"
+contains = ["!JoinsList(8) && !JoinsList(9) && !JoinsList(11)", "a monster's summon never reaches D2R's assertion"]
+why = "Host check: a monster's summon skips the target list, a player's joins it, a missing call site is reported (BRODIABLO/Diablo#1532)."
+verify = "plugin/build.ps1 -Tests runs monster_summon_list_check."
