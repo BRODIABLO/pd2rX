@@ -71,6 +71,8 @@ int main() {
 	check("a file another program holds is left alone", lock != INVALID_HANDLE_VALUE && TakeFile(file, out) == Unreadable);
 	CloseHandle(lock);
 	check("and is taken once it is free", std::filesystem::exists(file) && TakeFile(file, out) == 2 && !std::filesystem::exists(file));
+	check("a leave never overwrites a file the join could not read", !KeepsAfter(Unreadable));
+	check("a leave keeps pets after no file, a damaged one or a taken one", KeepsAfter(0) && KeepsAfter(Damaged) && KeepsAfter(2));
 	put(sizeof(old) - 1);
 	check("a damaged file is removed", TakeFile(file, out) == Damaged && !std::filesystem::exists(file));
 

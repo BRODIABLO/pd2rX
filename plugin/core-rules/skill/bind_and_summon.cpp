@@ -463,7 +463,6 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		plog::Warn("bind and summon: local player %u not found on the game thread; summons are not kept this game", playerId);
 		return;
 	}
-	g_localId = playerId;
 	const uint32_t dataFlag = d2r::DataFlag(game);
 	int64_t types = 0;
 	if (!LayoutHolds(dataFlag) || PetTypes(dataFlag, &types) == nullptr) {
@@ -473,8 +472,11 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	PlayerName(player, name);
 	Pet pets[summons::MaxPets] {};
 	const int taken = TakePets(name, pets);
+	if (summons::KeepsAfter(taken)) {
+		g_localId = playerId;
+	}
 	if (taken == summons::Unreadable) {
-		plog::Warn("bind and summon: the pets file could not be read; it is left as it is, and its pets are not returned");
+		plog::Warn("bind and summon: the pets file could not be read; it is left as it is for the next join, and no summons are kept this game");
 	} else if (taken < 0) {
 		++g_damaged;
 		plog::Warn("bind and summon: damaged pets file ignored and removed");

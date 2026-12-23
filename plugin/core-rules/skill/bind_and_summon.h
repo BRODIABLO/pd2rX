@@ -184,6 +184,12 @@ inline auto TakeFile(const std::filesystem::path& path, Pet* out) -> int {
 	return Decode(bytes, size, out);
 }
 
+// Whether the pets out at leave may replace the character's file, by what the join took (a TakeFile result, or 0 with no
+// file). An unreadable file still holds the pets of the last game: this game's would overwrite them.
+constexpr auto KeepsAfter(int taken) noexcept -> bool {
+	return taken != Unreadable;
+}
+
 // How many more pets of a type come back: up to the number kept, within the skill's cap
 constexpr auto Due(int out, int kept, int petMax) noexcept -> int {
 	const int limit = kept < petMax ? kept : petMax;
