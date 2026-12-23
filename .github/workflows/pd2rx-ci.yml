@@ -58,7 +58,7 @@ jobs:
           if (-not $pin) { throw "toolkit.version: no full 40-character commit SHA" }
           $tk = Join-Path $env:PD2RX_CACHE "d2rAI-toolkit"
           if (-not (Test-Path "$tk\.git")) {
-              git clone -q https://github.com/synpoox/d2rAI-toolkit $tk; if ($LASTEXITCODE) { throw "toolkit clone failed" }
+              git clone -q https://github.com/Project-Resurrected/d2rAI-toolkit $tk; if ($LASTEXITCODE) { throw "toolkit clone failed" }
           }
           git -C $tk cat-file -e "$pin^{commit}" 2>$null
           if ($LASTEXITCODE) { git -C $tk fetch -q origin $pin; if ($LASTEXITCODE) { throw "toolkit fetch of $pin failed" } }

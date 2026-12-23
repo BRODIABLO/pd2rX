@@ -5,7 +5,7 @@ id = "release-pack-only-config"
 kind = "file"
 file = "release.toml"
 contains = ['github = "BRODIABLO/pd2rX"', 'feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"', 'feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_tag = "catalog"', "complete_archive = false", 'loader_versions = ["1.4.1"]', '{name = "cathedral-sky"']
-excludes = ['github = "synpoox/pd2-resurrected"', "complete_archive = true"]
+excludes = ['github = "Project-Resurrected/pd2-resurrected"', 'github = "synpoox/pd2-resurrected"', "complete_archive = true"]
 why = "Content releases upload to BRODIABLO/pd2rX, the catalog is the shared feed of BRODIABLO/resurrected-launcher, no complete archive is built, and the loader pin is D2RLoader 1.4.1 (BRODIABLO/Diablo#844)."
 verify = "Run tools/tests/test_release_packs.py: ReleaseConfig."
 

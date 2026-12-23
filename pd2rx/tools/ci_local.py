@@ -288,7 +288,7 @@ def prepare_environment(tree: Path, home: Path | None = None) -> tuple[dict, dic
     toolkit, pinned = find_toolkit(home or tree), toolkit_pin(tree)
     if not toolkit or not (toolkit / ".git").exists():
         problems.append("no d2rAI-toolkit: set D2R_TOOLKIT to a clone, or clone it beside a parent folder of this checkout "
-                        "(https://github.com/synpoox/d2rAI-toolkit)")
+                        "(https://github.com/Project-Resurrected/d2rAI-toolkit)")
     elif git(toolkit, "rev-parse", "HEAD", check=False).lower() != pinned:
         problems.append(f"the toolkit at {toolkit} is not at toolkit.version ({pinned}):\n"
                         f"    git -C \"{toolkit}\" worktree add --detach <folder> {pinned}\n"

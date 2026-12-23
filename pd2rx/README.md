@@ -1,6 +1,6 @@
 # pd2rX
 
-pd2rX is Vincent's build of [PD2 Resurrected](https://github.com/synpoox/pd2-resurrected) by synpoox (MIT, see
+pd2rX is Vincent's build of [PD2 Resurrected](https://github.com/Project-Resurrected/pd2-resurrected) by synpoox (MIT, see
 `LICENSE` and `NOTICE.md`). Everything outside this folder is PD2R's; this folder is pd2rX's own.
 
 Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any numbered table may pin new rows since 2026-12-18), #830 (this register).
