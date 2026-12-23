@@ -74,5 +74,15 @@ int main() {
 	      Of({corrupted, Material("wss ")}) == Refusal::ShardCorrupted && Of({corrupted, Material("cwss")}) == Refusal::ShardCorrupted);
 	check("a shard takes a unique", Of({unique, Material("wss ")}) == Refusal::None);
 	check("a corrupted item with no such material is not refused", Of({corrupted, Material("r01 ")}) == Refusal::None);
+	const Item circlet {.code = Code("ci0 "), .quality = 4, .circlet = true}, helm {.code = Code("cap "), .quality = 4};
+	const auto craft = [](std::initializer_list<Item> items) {
+		const std::vector<Item> cube(items);
+		return pd2::cuberefuse::Check(cube.data(), cube.size(), true);
+	};
+	check("a craft refuses a circlet", craft({circlet, Material("crfb")}) == Refusal::CircletCraft);
+	check("a craft takes a helm", craft({helm, Material("crfb")}) == Refusal::None);
+	check("a craft takes a corrupted helm", craft({{.code = Code("cap "), .quality = 6, .corrupted = true}, Material("crfb")}) == Refusal::None);
+	check("a mirrored circlet reads as mirrored", craft({{.code = Code("ci0 "), .mirrored = true, .circlet = true}, Material("crfb")}) == Refusal::Mirrored);
+	check("other recipes take a circlet", Of({circlet, Material("lbox")}) == Refusal::None && Of({circlet, Material("wss ")}) == Refusal::None);
 	return fail;
 }

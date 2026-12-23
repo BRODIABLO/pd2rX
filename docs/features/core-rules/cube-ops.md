@@ -27,6 +27,7 @@ pd2rX ([BRODIABLO/Diablo#1489](https://github.com/BRODIABLO/Diablo/issues/1489))
 | Demonic Cube | an item is corrupted |
 | Vial of Lightsong | an item is a bow, crossbow, throwing potion or Phase Blade, or is indestructible |
 | Worldstone Shard | an item is corrupted |
+| Any crafted helm recipe | the helm is a circlet, coronet, tiara or diadem (PD2's row matcher, `0x10364ea0`) |
 
 The core-events status shows `PD2 refusals <n> (last rule <r>)`, `r` being the `Refusal` number in that header. Right-click corruption refuses mirrored items too.
 
