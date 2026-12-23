@@ -1,0 +1,42 @@
+# --- pd2rX ships its own build of Synpoo's Left Click Auras (MIT) for D2RLoader 1.4.2 (BRODIABLO/Diablo#1437): the
+# release 0.1.1 finds no aura tick there and turns every part off. DLL, licence and notice: pd2rx/companions/left-click-auras/.
+
+[[change]]
+id = "left-click-auras-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"pd2rx/companions/left-click-auras/left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll"', '"pd2rx/companions/left-click-auras/LICENSE": "licenses/left-click-auras/LICENSE"', '"pd2rx/companions/left-click-auras/NOTICE.txt": "licenses/left-click-auras/NOTICE.txt"']
+why = "Installs pd2rX's build under the name of the release entry it replaces, so an update overwrites the old DLL and keeps left-click-auras.toml. Drop it for Synpoo's release when one supports D2RLoader 1.4.2."
+verify = "left-click-auras.log says 0.1.2-pd2rx.1 loaded and 'left slot auras on, single emanation on, move-only clicks on, controller auras on'."
+
+[[change]]
+id = "left-click-auras-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras]"]
+why = "NOTICE names the author, source and licence of every bundled companion; this one is Synpoo's, changed by pd2rX."
+verify = "NOTICE.md's companion table links the licence and notice in pd2rx/companions/left-click-auras/."
+
+[[change]]
+id = "left-click-auras-reviewed-dll"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['"pd2rx/companions/left-click-auras/left-click-auras.dll":', '"9db9e7379366be7ee20a4ca91db271d9587a0463f117bb17a3761d23384acd9e"']
+why = "Only reviewed DLLs at exact paths and hashes may be tracked."
+verify = "py -3 -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "left-click-auras-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['"d2rl-ruffneckk-auto-pickup.dll", "left-click-auras.dll"])']
+why = "The overlay installs left-click-auras.dll from pd2rx/companions/, not from a downloaded release."
+verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
+
+[[change]]
+id = "left-click-auras-loader-doc"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ["0.1.2-pd2rx.1"]
+why = "The companion table names the build pd2rX ships."
+verify = "docs/loader-1.4.md's Left Click Auras row links pd2rx/companions/left-click-auras/README.md."
