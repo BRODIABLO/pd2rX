@@ -29,6 +29,7 @@
 #include <map>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace hotkeys::shard {
@@ -63,6 +64,7 @@ struct UniqueRow {
 };
 std::map<uint32_t, UniqueRow> g_uniques;  // item code -> its uniqueitems row
 std::atomic<uint32_t> g_done {0}, g_replaced {0}, g_refused {0};
+std::atomic<bool> g_trace {false};  // `shard-trace on`, a test aid, off at start
 
 constexpr auto IsShard(uint32_t code) noexcept -> bool { return code == Worldstone || code == Tainted; }
 
@@ -109,6 +111,12 @@ auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow) -> std::vector<
 	return rows;
 }
 
+// Read natively: ItemInfo.socketedItemCount can be 0 for filled sockets (a cube reroll's, a reloaded runeword's; cube_rules.cpp)
+auto HasSocketed(Unit* item) noexcept -> bool {
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(item, __FILE__, __LINE__);
+	return inventory != nullptr && d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory) != nullptr;
+}
+
 struct Judged {
 	std::vector<odds::Row> rows;
 	odds::Plan plan;
@@ -121,7 +129,7 @@ void Judge(Unit* item, const items::ItemInfo& info, int32_t shardClass, Judged* 
 	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1);
 	out->plan = odds::MakePlan(out->rows, stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0);
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
-	               .filled = info.socketedItemCount > 0};
+	               .filled = HasSocketed(item)};
 	if (out->plan.refusal == odds::Refusal::None && out->target.map && info.quantity > 1) {
 		out->plan = {odds::Refusal::Stacked};  // one shard, one map: a new map would take the whole stack
 	}
@@ -352,8 +360,10 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 		}
 	}
 	++g_done;
-	plog::Info("shard: %s item %u: roll %d of %d-%d, value %d, %s", guest ? "guest's" : "own", target.runtimeId, roll, plan.roll->rollMin,
-	           plan.roll->rollMax, outcome->value, odds::Replaces(outcome->kind) ? "replaced" : "changed");
+	if (g_trace) {
+		plog::Info("shard: %s item %u: roll %d of %d-%d, value %d, %s", guest ? "guest's" : "own", target.runtimeId, roll, plan.roll->rollMin,
+		           plan.roll->rollMax, outcome->value, odds::Replaces(outcome->kind) ? "replaced" : "changed");
+	}
 	return nullptr;
 }
 
@@ -453,6 +463,20 @@ void Counters(char* out, size_t size) noexcept {
 	              g_refused.load());
 }
 
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("shard-trace: usage `shard-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace = args == "on";
+	command->plugin->WriteConsoleMessage(args == "on" ? "shard-trace: on" : "shard-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
 	const auto ui = Ui();
@@ -516,6 +540,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (no tooltip listener, and no corruption without its odds)");
 		return;
 	}
+	if (!context->RegisterConsoleCommand("shard-trace", TraceCommand, "`shard-trace on|off` (dev) logs each shard corruption's roll and each refusal.")) {
+		plog::Warn("shard-trace: the console command is not registered");
+	}
 	g_ui = ui;  // last: RightClick arms nothing without it
 	std::snprintf(report, size, "right-click a Worldstone Shard, then click an inventory item to corrupt it (guests too)");
 }
@@ -528,7 +555,9 @@ void Execute(D2RL::PlayerHandle player, const Request& request, bool guest) noex
 	}
 	if (const char* why = Run(player, request, guest)) {
 		++g_refused;
-		plog::Info("shard: %s click refused: %s", guest ? "guest's" : "own", why);
+		if (g_trace) {
+			plog::Info("shard: %s click refused: %s", guest ? "guest's" : "own", why);
+		}
 	} else if (!guest) {
 		g_threads->runOnUiThread(g_context, [](const D2RL::PluginContext*, void*) noexcept { g_ui.sound(SoundUse); }, nullptr);
 	}
@@ -597,7 +626,7 @@ auto LeftClick(const items::ItemInfo& item, uint32_t modifiers) noexcept -> bool
 namespace {
 
 sigscan::Entry* const Uses[] = {&d2r::sig::ItemIsType, &d2r::sig::ItemQuality, &d2r::sig::ItemIsEthereal, &d2r::sig::ItemHasSockets,
-                                &d2r::sig::ItemRecord, &d2r::sig::ClientFindUnit};
+                                &d2r::sig::ItemRecord, &d2r::sig::ClientFindUnit, &d2r::sig::UnitInventory, &d2r::sig::InventoryFirstItem};
 parts::PartReg g_part(32, "shardcorrupt", hotkeys::shard::Install, Uses);  // after hotkeys (30): it reads what that found
 parts::CountersReg g_counters(35, hotkeys::shard::Counters);
 
