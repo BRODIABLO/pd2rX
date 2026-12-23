@@ -1,11 +1,17 @@
 // #3364: Assassin sentries keep mastery and target-side resistance rules, but not caster pierce.
 #include "common.h"
 #include "registry.h"
-#include "../item/shared.h"
 #include "log.h"
+#include "sentry_pierce.h"
 
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/console.h>
+#include <D2RLPlugin/units.h>
+
+#include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <string_view>
 
 namespace {
 
@@ -29,92 +35,164 @@ static_assert(IsSentry(1, 759) && !IsSentry(0, 759) && !IsSentry(1, 413));
 static_assert(IsElementalPierce(333) && IsElementalPierce(336) &&
               !IsElementalPierce(332) && !IsElementalPierce(337));
 
-bool HasSentrySource(Game* game, Unit* source) noexcept {
-	// A child projectile may refer to its parent missile rather than directly to the trap.
-	for (int depth = 0; source != nullptr && depth < 4; ++depth) {
-		const auto type = d2r::At<int32_t>(source, d2r::rva::UnitType);
-		if (type != 3) {
-			return IsSentry(type, d2r::At<int32_t>(source, d2r::rva::UnitClassId));
-		}
-		source = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::MissileOwner)(game, source);
+// The attacker's pierce stat for each damage type (D2RCore 1.4.2's table at 0xad8170, the same for a hit's resistance and
+// for getEffectiveResistance). Physical and magic pierce are no trap rule.
+constexpr int32_t PierceStat(D2RL::Combat::DamageType type) noexcept {
+	switch (type) {
+		case D2RL::Combat::DamageType::Fire: return 333;
+		case D2RL::Combat::DamageType::Lightning: return 334;
+		case D2RL::Combat::DamageType::Cold: return 335;
+		case D2RL::Combat::DamageType::Poison: return 336;
+		default: return -1;
 	}
-	return false;
 }
 
-// Native resistance initializes 12 local 0x40-byte component descriptors. In each, +0x10 is the
-// attacker-side pierce stat (e.g. fire 333); -1 is the no-stat sentinel used by non-piercing components.
-// The loader-owned component callback stays in place: it dispatches CombatService with the damage-field
-// pointer, not the pierce stat. The defender's resistance, pierce-immunity gating, absorb and mastery are untouched.
-void FilterPierce(const uint8_t* hit, uint8_t* component) noexcept {
-	const auto stat = d2r::At<int32_t>(component, 0x10);
-	const auto* amount = d2r::At<const int32_t*>(component, 0);
-	if (!IsElementalPierce(stat) || amount == nullptr || *amount <= 0) {
+constexpr const char* TypeName(D2RL::Combat::DamageType type) noexcept {
+	constexpr const char* Names[] = {"physical", "fire", "lightning", "cold", "magic", "poison"};
+	const auto index = static_cast<uint32_t>(type);
+	return index < 6 ? Names[index] : "unknown";
+}
+
+const D2RL::CombatService* g_combat = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+std::atomic<bool> g_trace {false};  // `sentry-trace on`, a test aid, off at start
+std::atomic<bool> g_mismatchLogged {false};
+
+// Who hits, read once for all damage types of a hit
+struct Source {
+	uint64_t hitId;
+	D2RL::UnitHandle shooter;  // whose pierce the game uses: the attacker, or a missile's owner
+	int32_t type, classId;     // the shooter's, or for a sentry the trap's
+	bool sentry;
+};
+thread_local Source t_source {};
+
+void ReadSource(const D2RL::PluginContext* context, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* nativeUnit, void* out) noexcept {
+	auto* game = reinterpret_cast<Game*>(nativeGame);
+	auto* unit = reinterpret_cast<Unit*>(nativeUnit);
+	auto& source = *static_cast<Source*>(out);
+	if (game == nullptr) {
 		return;
 	}
-	auto* game = d2r::At<Game*>(hit, 0);
-	auto* attacker = d2r::At<Unit*>(hit, 0x10);
-	const auto* damage = d2r::At<const void*>(hit, 0x28);
-	if (game != nullptr &&
-	    (HasSentrySource(game, attacker) || HasSentrySource(game, CurrentDamageMissile(game, damage)))) {
-		constexpr int32_t NoAttackerPierce = -1;
-		std::memcpy(component + 0x10, &NoAttackerPierce, sizeof(NoAttackerPierce));
+	const auto owner = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::MissileOwner);
+	Unit* shooter = nullptr;
+	// A child projectile may refer to its parent missile rather than directly to the trap.
+	for (int depth = 0; unit != nullptr && depth < 4; ++depth) {
+		source.type = d2r::At<int32_t>(unit, d2r::rva::UnitType);
+		source.classId = d2r::At<int32_t>(unit, d2r::rva::UnitClassId);
+		if (source.type != 3) {
+			source.sentry = IsSentry(source.type, source.classId);
+			shooter = shooter != nullptr ? shooter : unit;
+			break;
+		}
+		// D2R's missile damage (0x462e40, 0x436e90) goes one step up, and keeps the missile when it has no owner
+		unit = owner(game, unit);
+		shooter = shooter != nullptr ? shooter : unit;
+	}
+	if (shooter != nullptr) {
+		(void)g_units->handleFromNative(context, reinterpret_cast<const D2RL::Native::Unit*>(shooter), &source.shooter);
 	}
 }
 
-// At the native component call preparation (D2R 3.4 95032, D2RLoader 1.4), the three instructions
-// overwritten below only set RCX/RDX/R8. A call relay runs our filter, then replays those arguments
-// and returns to the loader's unchanged CALL. At this site the original RSP is 16-aligned.
-constexpr const char* LoopPattern =
-    "48 8d 5d 80 83 7b 24 00 74 05 45 85 e4 74 22 44 8b c7 48 8d 4c 24 40 48 8b d3 e8 ?? ?? ?? ?? "
-    "44 8b 64 24 60 41 ff c6 48 83 c3 40 41 83 fe 0c";
-constexpr uint64_t PrepAt = 15;
-constexpr uint8_t Prep[] = {0x44, 0x8b, 0xc7, 0x48, 0x8d, 0x4c, 0x24, 0x40, 0x48, 0x8b, 0xd3};
+// The hit's resistance step, once per damage type. The event names no pierce, so the loader is asked for the same attacker
+// and target; its answer counts only when it gives this hit's own resistance. Then a sentry's hit gets the resistance
+// without the pierce. Base damage (with mastery), flat reduction, absorb and the target's own resistance stay as they are.
+void Mitigation(const D2RL::PluginContext* context, D2RL::Combat::MitigationEvent* event, void*) noexcept {
+	namespace combat = D2RL::Combat;
+	if (event == nullptr || event->structSize < combat::MitigationEventMinimumResistanceFieldEnd ||
+	    !IsElementalPierce(PierceStat(event->type))) {
+		return;
+	}
+	if (t_source.hitId != event->hit.hitId || event->hit.hitId == combat::NoHitId) {
+		t_source = {.hitId = event->hit.hitId, .shooter = event->hit.attacker, .type = -1, .classId = -1};
+		if (g_units->withNativeUnit(context, event->hit.attacker, ReadSource, &t_source) != D2RL::Units::Result::Success) {
+			t_source.sentry = false;
+		}
+	}
+	const Source& source = t_source;
+	const bool trace = g_trace.load(std::memory_order_relaxed);
+	if (!source.sentry && !trace) {
+		return;
+	}
+	combat::ResistanceInfo info {.structSize = combat::ResistanceInfoSize};
+	const auto asked = g_combat->getEffectiveResistance(context, source.shooter, event->hit.target, event->type, &info);
+	const pd2::sentry::Hit hit {event->resistance, event->beforeFloor, info.resistance, info.maximum, info.pierce};
+	if (asked != combat::Result::Success || !pd2::sentry::SameResistance(hit)) {
+		if (source.sentry && !g_mismatchLogged.exchange(true, std::memory_order_relaxed)) {
+			plog::Warn("sentry-pierce: a %s hit of trap %d keeps its pierce: the loader's answer (result %u, resistance %d) is not the "
+			           "hit's (resistance %d, before floor %d); logged once",
+			           TypeName(event->type), source.classId, static_cast<unsigned>(asked), info.resistance, event->resistance,
+			           event->beforeFloor);
+		}
+		return;
+	}
+	const int32_t before = event->resistance;
+	if (source.sentry) {
+		event->resistance = pd2::sentry::WithoutPierce(hit);
+	}
+	if (trace) {
+		plog::Info("sentry-pierce: %s hit from %s (unit type %d, class %d): attacker pierce %d -> %d, target resistance %d -> %d "
+		           "(own %d%s), damage %d in 1/256",
+		           TypeName(event->type), source.sentry ? "a sentry" : "no sentry", source.type, source.classId, info.pierce,
+		           source.sentry ? 0 : info.pierce, before, event->resistance, info.baseResistance,
+		           (event->flags & combat::MitigationImmune) != 0 ? ", immune" : "", event->baseDamage);
+	}
+}
 
-bool InstallFilter(const D2RL::PluginContext* context) noexcept {
-	uint64_t match = 0;
-	if (d2r::sig::MissileOwner.state != sigscan::State::Ok ||
-	    sigscan::ScanUnique(context->exeBase, LoopPattern, 0, &match) != 1) {
-		return false;
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
 	}
-	uint8_t* relay = itemrules::AllocateRelay(context->exeBase);
-	if (relay == nullptr) {
-		return false;
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("sentry-trace: usage `sentry-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
 	}
-	// CALL pushes 8 bytes; sub rsp,0x28 allocates Win64 shadow space and realigns the stack.
-	// RCX = original RSP+0x40 (hit context), RDX = RBX (component). After restoring the stack,
-	// original RSP is relay RSP+8; reissue the original instruction's LEA with that adjustment.
-	constexpr uint8_t Head[] = {0x48, 0x83, 0xec, 0x28, 0x48, 0x8d, 0x4c, 0x24, 0x70,
-	                             0x48, 0x8b, 0xd3, 0x48, 0xb8};
-	constexpr uint8_t Tail[] = {0xff, 0xd0, 0x48, 0x83, 0xc4, 0x28, 0x44, 0x8b, 0xc7,
-	                             0x48, 0x8d, 0x4c, 0x24, 0x48, 0x48, 0x8b, 0xd3, 0xc3};
-	const uint64_t filter = reinterpret_cast<uint64_t>(&FilterPierce);
-	std::memcpy(relay, Head, sizeof(Head));
-	std::memcpy(relay + sizeof(Head), &filter, sizeof(filter));
-	std::memcpy(relay + sizeof(Head) + sizeof(filter), Tail, sizeof(Tail));
-	const auto step = context->exeBase + match + PrepAt;
-	const auto reach = reinterpret_cast<int64_t>(relay) - static_cast<int64_t>(step + 5);
-	const auto relative = static_cast<int32_t>(reach);
-	DWORD old = 0;
-	if (reach != relative || VirtualProtect(relay, 0x1000, PAGE_EXECUTE_READ, &old) == 0) {
-		VirtualFree(relay, 0, MEM_RELEASE);
-		return false;
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "sentry-trace: on" : "sentry-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when the listener is in, else why not
+auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+	namespace combat = D2RL::Combat;
+	if (d2r::sig::MissileOwner.state != sigscan::State::Ok) {
+		return "missile owner signature";
 	}
-	FlushInstructionCache(GetCurrentProcess(), relay, sizeof(Head) + sizeof(filter) + sizeof(Tail));
-	uint8_t call[sizeof(Prep)] = {0xe8, 0, 0, 0, 0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90};
-	std::memcpy(call + 1, &relative, sizeof(relative));
-	return context->PatchBytes(match + PrepAt, Prep, sizeof(Prep), call, sizeof(call));
+	if (context->QueryService(&g_combat) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceGetEffectiveResistanceFieldEnd)) {
+		return "no mitigation service";
+	}
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+		return "no native unit service";
+	}
+	// First in the chain: it compares the game's own resistance, before another listener changes it
+	const combat::MitigationListener listener {.structSize = combat::MitigationListenerSize, .priority = INT32_MAX, .callback = Mitigation};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	return g_combat->registerMitigationListener(context, &listener, &handle) == combat::Result::Success ? nullptr
+	                                                                                                  : "mitigation listener refused";
 }
 
 }  // namespace
 
 auto InstallSentryPierce(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const bool on = InstallFilter(context);
-	plog::Info("sentry-pierce: PD2 sentry resistance rules %s", on ? "on" : "FAILED");
+	const char* why = Listen(context);
+	if (why == nullptr) {
+		plog::Info("sentry-pierce: PD2 sentry resistance rules on (mitigation listener)");
+		if (!context->RegisterConsoleCommand("sentry-trace", TraceCommand,
+		                                     "`sentry-trace on|off` (dev) logs each elemental hit's attacker pierce and the resistance it meets.")) {
+			plog::Warn("sentry-trace: the console command is not registered");
+		}
+	} else {
+		plog::Error("sentry-pierce: PD2 sentry resistance rules FAILED (%s)", why);
+	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; sentry pierce %s", on ? "on" : "FAILED");
+		std::snprintf(report + used, reportSize - used, "; sentry pierce %s%s%s", why == nullptr ? "on" : "FAILED (",
+		              why == nullptr ? "" : why, why == nullptr ? "" : ")");
 	}
-	return on;
+	return why == nullptr;
 }
 
 PD2R_RULE(InstallSentryPierce, 680)
