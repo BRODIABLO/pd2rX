@@ -166,9 +166,9 @@ id = "remodded-tooltip-cwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50981 }
-cells = { enUS = "ÿc5to corrupt it unpredictably\nÿc5Cube with Annihilus" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
-verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
+cells = { enUS = "ÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it" }
+why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
+verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 
 [[change]]
 id = "remodded-tooltip-fortdesc"
@@ -427,9 +427,9 @@ id = "remodded-tooltip-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5to corrupt it unpredictably\nÿc5Cube with a map or an item" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
-verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
+cells = { enUS = "ÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
+why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
+verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 
 [[change]]
 id = "remodded-tooltip-maptiervalue"

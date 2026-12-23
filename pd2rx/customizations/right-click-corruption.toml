@@ -1,0 +1,82 @@
+# Right-click corruption: right-click a Worldstone Shard, then click an inventory item (docs/features/right-click-corruption.md).
+# The two shards' text is in remodded-tooltips.toml (remodded-tooltip-wssdesc, remodded-tooltip-cwssdesc).
+
+[[change]]
+id = "right-click-corruption-odds"
+kind = "file"
+file = "plugin/common/shard_odds.h"
+contains = ["namespace pd2rx::shard {", "inline auto MakePlan(const std::vector<Row>& rows, bool corrupted) noexcept -> Plan {", "inline auto TargetText("]
+why = "The odds, refusals and tooltip lines of a corruption, worked out from the cubemain rows."
+verify = "plugin/build.ps1 -Tests runs shard_odds_check and it passes."
+
+[[change]]
+id = "right-click-corruption-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ['parts::PartReg g_part(32, "shardcorrupt", hotkeys::shard::Install, Uses);', "auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const char* {"]
+why = "Arming the shard, the target's odds tooltip, and the host's roll, one-shard cost and outcome, without the Cube."
+verify = "Right-click a Worldstone Shard, hover a magic helm without sockets: 25% replaced, 25% sockets, 50% bonus. Click it: one shard is used and the helm is corrupted in its cell."
+
+[[change]]
+id = "right-click-corruption-part-header"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.h"
+contains = ["auto LeftClick(const D2RL::Items::ItemInfo& item, uint32_t modifiers) noexcept -> bool;"]
+why = "What hotkeys.cpp's click handlers call."
+verify = "plugin/build.ps1 builds core-ui."
+
+[[change]]
+id = "right-click-corruption-channel"
+kind = "file"
+file = "plugin/core-ui/binds/shard_channel.cpp"
+contains = [".localChannelId = 5,", "auto SendToHost(const Request& request) noexcept -> bool {"]
+why = "A TCP/IP guest's click reaches the host, which checks both items and rolls."
+verify = "On a LAN game a guest corrupts an item; after a rejoin the item and the shard count match the host's log."
+
+[[change]]
+id = "right-click-corruption-channel-header"
+kind = "file"
+file = "plugin/core-ui/binds/shard_channel.h"
+contains = ["static_assert(sizeof(Request) == 24);"]
+why = "The guest request's wire format."
+verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
+
+[[change]]
+id = "right-click-corruption-hotkeys"
+kind = "file"
+file = "plugin/core-ui/hotkeys.cpp"
+contains = ['#include "binds/shard_corrupt.h"', "shard::LeftClick(target, event->modifiers)", "if (shard::RightClick(", "auto Ui() noexcept -> GridUi {"]
+why = "The grid's bare right click and the SDK's item click go to right-click corruption first."
+verify = "A bare right click on a potion still drinks it, and on a Worldstone Shard it arms the shard."
+
+[[change]]
+id = "right-click-corruption-odds-check"
+kind = "file"
+file = "plugin/tests/shard_odds_check.cpp"
+contains = ['#include "shard_odds.h"']
+why = "Host check of the odds, also on the committed cubemain.txt."
+verify = "plugin/build.ps1 -Tests runs shard_odds_check and it passes."
+
+[[change]]
+id = "right-click-corruption-channel-check"
+kind = "file"
+file = "plugin/tests/shard_channel_check.cpp"
+contains = ['#include "../core-ui/binds/shard_channel.cpp"']
+why = "Host check of the guest channel's callbacks."
+verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
+
+[[change]]
+id = "right-click-corruption-doc"
+kind = "file"
+file = "docs/features/right-click-corruption.md"
+contains = ["# Right-click corruption"]
+why = "How the feature plays, how it works, and what is still to check in game."
+verify = "Read it."
+
+[[change]]
+id = "right-click-corruption-docs-index"
+kind = "file"
+file = "docs/README.md"
+contains = ["(features/right-click-corruption.md)"]
+why = "The docs index lists every feature page."
+verify = "tools/tests/test_layout.py passes."

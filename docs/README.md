@@ -43,6 +43,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port
 - [features/warlock.md](features/warlock.md) — The Warlock in PD2's style
 - [features/inventory-hotkeys.md](features/inventory-hotkeys.md) — Inventory hotkeys
+- [features/right-click-corruption.md](features/right-click-corruption.md) — Right-click corruption
 - [features/inventory-lock.md](features/inventory-lock.md) — Lock Inventory
 - [features/map-affixes.md](features/map-affixes.md) — Map affixes (#1305, part of #1303)
 - [features/map-recipes.md](features/map-recipes.md) — Map cube recipes (#1306, part of #1303)
