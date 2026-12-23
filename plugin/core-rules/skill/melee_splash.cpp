@@ -62,6 +62,10 @@ void SetSplashTrace(bool on) noexcept {
 
 namespace pd2r::skills {
 
+auto SplashTraceOn() noexcept -> bool {
+	return g_splashTrace.load(std::memory_order_relaxed);
+}
+
 // PD2 skips Revive's event 32 and item event functions 14 (item_freeze) and 20 (skill on hit) while a splash hit fires
 // its events (the handler set 0x105dc628, read by 0x10347510), so a splash never splashes again or procs on the splashed
 // units. Its skill filter (0x105dc5c8, proc_SplashDamage) on events 21 and 30 only refuses a splash inside a splash,
