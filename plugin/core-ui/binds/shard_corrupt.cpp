@@ -9,6 +9,7 @@
 
 #include "corruption_lines.h"
 #include "cube_input_match.h"
+#include "cube_refusals.h"
 #include "../inventory_lock.h"
 #include "log.h"
 #include "part_registry.h"
@@ -127,7 +128,8 @@ void Judge(Unit* item, const items::ItemInfo& info, int32_t shardClass, Judged* 
 	using namespace d2r::rva;
 	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
 	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1);
-	out->plan = odds::MakePlan(out->rows, stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0);
+	out->plan = odds::MakePlan(out->rows, stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0,
+	                           stat(item, pd2::cuberefuse::StatMirrored, 0) != 0);
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
 	               .filled = HasSocketed(item)};
 	if (out->plan.refusal == odds::Refusal::None && out->target.map && info.quantity > 1) {

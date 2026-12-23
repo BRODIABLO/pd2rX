@@ -13,6 +13,25 @@ Part of the [core-rules hook list](README.md) index.
 | Demonic cube reroll of unique and set items (16 rows) | cubemain `op` 31 | c | 31 | CubeExecutor (hook point only); PluginSDK ThreadService, InventoryService, ItemService | Approximated | M | [Host transaction and game checks](#demonic-cube-rerolls) | `reroll: <n> demonic cube rows switched on`; `reroll: refused, the row did not roll %u sockets in %d tries` when no try matches; `reroll: refused (%u), no room for the new item?`; warnings `reroll: the new item refused %d of %d socketed items; the old item keeps them (%d not placed)`, `reroll: could not take out the socketed items; the old item stays beside the new one`, `reroll: the old item could not be destroyed and stays beside the new one` | [IR6](https://github.com/synpoox/pd2-resurrected/issues/241) |
 | Stack-aware cube matching (rune upgrades from a stack, bulk imbue and reroll x4-x50, Perfect Skull x6, jewel and torch fragments) | ProjectDiablo.dll `0x364e30` (matcher), `0x3653d0` (executor) | c | none | CubeInputMatch (hook), CubeNumInputsJump (MutationService patch), CubeRecipeSearch, CubeExecutor; PluginSDK ThreadService, InventoryService, ItemService (createItem) | Approximated | M | built (core-rules `stacks`): a matched stack counts as its quantity (stat 70) toward qty, the input matches once the sum reaches it and the row only when every cube item is used, as PD2 does; the search's numinputs == items filter is patched out and the hook refuses more items than numinputs. D2R's executor takes every input whole, so the units a row leaves come back through createItem (cube, else the ground) once the stack is gone; a non-normal stack with units left is refused, and so is a stack whose rest would be past its max stack (GetMaxStack, 50; a stash tab's 255 that reached the Cube): createItem cannot make it back, so nothing is consumed (#2899). In a hosted game the host makes them for the presser: its own player, or a joined one whose core-rules named its unit id on the sockets' channel; with no handle for the presser the transmute is refused before anything is consumed (#2129). The merge sets numinputs to the sum of the inputs' qty, 150 for the x50 rows. Game check passed (slot 3, Hell, level 90 Paladin): a stack of 3 El + a key made Eld (key kept, useitem); a stack of 5 El + a key made Eld and 2 El came back (they read as one stack: with one more El and the key they made Eld); `upma` x10 + El x10 + Perfect Amethyst x10, three stacks, made the imbue x10 output. Not yet checked: the identified flag on a remade leftover (it came back unidentified before it) | a leftover is back in its stack; `core-rules` status: stack matches, leftovers back | [#315](https://github.com/synpoox/pd2-resurrected/issues/315) |
 
+## PD2 refusals
+
+pd2rX ([BRODIABLO/Diablo#1489](https://github.com/BRODIABLO/Diablo/issues/1489)): PD2 collects no recipe at all when the cube holds contents it forbids (ProjectDiablo.dll `0x10366050`). core-events' recipe search hook (`cube_ops.cpp`) turns a found row into "no recipe" on the same contents, so nothing is made or used. The rules are in `plugin/common/cube_refusals.h`:
+
+| Cube contents | Refused when |
+|---|---|
+| Any recipe | an item is mirrored |
+| Larzuk's Puzzlepiece | an item is a unique or set, or a throwing potion |
+| Larzuk's Puzzlebox, Malus | an item is a throwing potion |
+| Orb of Fortification | the map is already fortified |
+| Catalyst Shard | the map already has a random event |
+| Demonic Cube | an item is corrupted |
+| Vial of Lightsong | an item is a bow, crossbow, throwing potion or Phase Blade, or is indestructible |
+| Worldstone Shard | an item is corrupted |
+
+The core-events status shows `PD2 refusals <n> (last rule <r>)`, `r` being the `Refusal` number in that header. Right-click corruption refuses mirrored items too.
+
+Three PD2 rules are left out: at most two separate stacks (pd2rX counts stacks itself), the Skeleton Key with a normal key (no recipe names it) and a quest item list (its lookup looks broken in PD2, so it should never fire). See the [deviation row](../../deviations/05-engine-cut.md).
+
 ## Demonic Cube rerolls
 
 Game check passed for items without socketed items (slot 8, Hell, level 90 Paladin: Nagelring rerolled three times, Demonic Cubes 3 -> 2 -> 1 -> used up; Goblin Toe at 13 of 18 durability came back at 13 of 18 with new rolls; an ethereal Spectral Plate came back ethereal at its stored 38/50 with new rolls; the rows log `16 demonic cube rows switched on`). Slot7, Hell, level 95 ([#424](https://github.com/synpoox/pd2-resurrected/issues/424)): set items reroll (Hsarus' Iron Heel; Civerb's Cudgel with a Perfect Ruby, which stayed socketed), and Deathbit at 58 of 100 came back as one stack of 58 with new rolls, the old stack taken whole ([#328](https://github.com/synpoox/pd2-resurrected/issues/328)); Slot5, Hell, level 95 (#328): Deathbit at 69 of 100 came back as 69 and a stack of 1 as 1, both `result 0` with new rolls. The transaction takes the old item's whole quantity, and asks for `AllowDuplicateUnique` only on a unique (a set item with it was refused, `InvalidArgument`).

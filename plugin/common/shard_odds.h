@@ -38,15 +38,18 @@ struct Row {
 	const void* record = nullptr;
 };
 
-enum class Refusal : uint8_t { None, Corrupted, NoRecipe, Normal, Locked, CubeOnly, Stacked };
+enum class Refusal : uint8_t { None, Corrupted, NoRecipe, Normal, Locked, CubeOnly, Stacked, Mirrored };
 
 struct Plan {
 	Refusal refusal = Refusal::NoRecipe;
 	const Row* roll = nullptr;
 };
 
-// `corrupted`: the item's corrupted or corruptor stat is set.
-inline auto MakePlan(const std::vector<Row>& rows, bool corrupted) noexcept -> Plan {
+// `corrupted`: the item's corrupted or corruptor stat is set. `mirrored`: the Cube refuses it for every recipe (cube_refusals.h).
+inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false) noexcept -> Plan {
+	if (mirrored) {
+		return {Refusal::Mirrored};
+	}
 	if (corrupted) {
 		return {Refusal::Corrupted};
 	}
@@ -124,6 +127,7 @@ struct Target {
 inline auto RefusalText(Refusal refusal) -> std::string_view {
 	switch (refusal) {
 	case Refusal::Corrupted: return "Already corrupted";
+	case Refusal::Mirrored: return "Mirrored items cannot be corrupted";
 	case Refusal::Normal: return "White maps cannot be corrupted";
 	case Refusal::Locked: return "Unlock this inventory row to corrupt it";
 	case Refusal::Stacked: return "Split this stack to corrupt one";

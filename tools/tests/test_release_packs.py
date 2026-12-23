@@ -112,6 +112,7 @@ class ReleaseConfig(unittest.TestCase):
     def test_no_destination_names_pd2r_or_the_retired_releases_repository(self):
         text = "\n".join(line for line in (ROOT / "release.toml").read_text("utf-8").splitlines()
                          if not line.lstrip().startswith("#") and "website" not in line)
+        self.assertNotIn("Project-Resurrected/resurrected-launcher", text)
         self.assertNotIn("synpoox/resurrected-launcher", text)
         self.assertNotIn("pd2rX-releases", text)
 

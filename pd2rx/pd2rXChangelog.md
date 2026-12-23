@@ -8,6 +8,27 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The stash shows an item's tooltip again when you hover an empty gem, rune, material, map or bossing cell on D2RLoader 1.4.2.
+- The Cube now refuses more of what PD2 refuses, like a Demonic Cube on a corrupted item.
+- Mirrored items cannot be corrupted by right-clicking a Worldstone Shard.
+- Item skills that trigger on casting or on block work on D2RLoader 1.4.2.
+- Arrows, bolts and throwing weapons never run out again, and weapons and armor wear at half rate again.
+- Every character carries up to 5,000,000 gold again on D2RLoader 1.4.2, and stash transfers and identifying at an NPC work with that much gold.
+- Critical and deadly strike follow PD2's rules again on D2RLoader 1.4.2, in melee and at range.
+- Belt and inventory potions work again during Whirlwind and similar skills.
+- Weapon racks and armor stands also roll a fresh base each game on D2RLoader 1.4.2.
+- The Skeleton Key opens locked chests and doors again without using up a key.
+- Custom skills and missiles work on D2RLoader 1.4.2.
+- Map bosses, uber bosses, wild Imps and other monsters with custom AI fight the PD2 way on D2RLoader 1.4.2. Blade Sentinel hits at both ends of its path again.
+- Monsters killed by Sacrifice explode again on D2RLoader 1.4.2.
+- Map portals, Zhar's portals, event altars, Temple chests and shared waypoints work again.
+- PD2's chance to hit, the defense of running players and Holy Sword's parry work again on D2RLoader 1.4.2.
+- The MapSense map-seed picker works again on D2RLoader 1.4.2.
+- An aura on the left skill slot works on D2RLoader 1.4.2, beside the aura on the right slot.
+- Pressing Swap Weapons while you attack or cast swaps weapons when the animation ends again on D2RLoader 1.4.2.
+- The Death Summary shows hits and burning again on D2RLoader 1.4.2.
+- The corruption tooltip always warns when an item's socketed gems, runes or jewels can be lost.
+- The stash no longer shows sample tab names such as "TEST" or "Rare"; your own names stay.
 - MapSense map labels no longer draw over the Compendium.
 - Split and Double Throw throw the right weapons with wind streaks, Double Throw's ricochets fly from monster to monster, and thrown axes and knives are bigger.
 - Cast Triggers procs fire again on D2RLoader 1.4.1 (Cast Triggers 1.2.1).
@@ -52,6 +73,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Baal's waves again arrive 5 seconds after his taunt, as in PD2, instead of 10.
 - Raise your melee splash tier in the Horadric Cube with runes, jewels and perfect gems (T2 to T9).
 - The Advanced Stats panel shows your Splash Tier, its damage and your total splash radius.
 - The mercenary panel now shows your mercenary's splash tier, damage and radius.
@@ -84,6 +106,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Right-click a Worldstone Shard, then click an item or map to corrupt it. The tooltip shows the odds.
+- Progressive Affixes is no longer a separate plugin: pd2rX itself now sets PD2's affix counts.
 - Pul to Zod runes no longer add a second light pillar over the loot filter's beam.
 - Item tooltips show the item's cube upgrade recipe and its level above the gold separator.
 - Arrows and bolts now show an icon before their name, and the map, rune, uber material and orb icons have a hand-drawn look.
