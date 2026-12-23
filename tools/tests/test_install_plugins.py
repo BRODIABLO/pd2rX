@@ -485,12 +485,13 @@ class DroppedCompanionCleanup(InstallHarness):
     bindandsummon.toml stay. Not with -KeepExtras, not when the install fails, not from the toolkit's own install."""
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
+             "plugins/bind-and-summon.dll",  # core-rules does this now; the two must never run together
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
              "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
              "config/ruffneckk-progressive-affixes.toml")  # its DLL already pruned; core-rules replaced it
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
-            "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
-            "config/bindandsummon.toml",  # still read by the retained Bind And Summon
+            "config/d2rloader.toml", "config/loot-filter.toml",
+            "config/bindandsummon.toml", "config/bind-and-summon.toml",  # still read by core-rules' Bind and Summon
             "plugins/zz-d2r-ragdoll.dll",  # 4Spartah's mod, a listed project file that Ragdoll Launch hooks
             "config/d2r-ragdoll.toml")  # its settings, read under either file name
 

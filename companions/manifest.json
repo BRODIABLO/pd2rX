@@ -132,16 +132,6 @@
       }
     },
     {
-      "name": "Bind And Summon",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.07.1",
-      "asset": "bind-and-summon-1.0.1.zip",
-      "sha256": "f6deabd493df4afa9fbc94f8f7580dae770f0a1df05f912ecb527bc7fa4277b7",
-      "files": {
-        "bind-and-summon.dll": "d2rloader/plugins/bind-and-summon.dll"
-      }
-    },
-    {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
       "commit": "962fe09bc2d9a029a7723b204a82ce9ce7bbc258",
