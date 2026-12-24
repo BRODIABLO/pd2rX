@@ -23,8 +23,12 @@ rebase or amend that changes no content, the same commit under another branch na
 prints `pre-push: tree <id> already passed, skipping` and exits 0 without taking the lock; GitHub CI still runs
 everything. Any content change is a new tree and runs every step. A failed or interrupted run records nothing.
 
-One gate runs per machine at a time (BRODIABLO/Diablo#965): a second run finds the lock held, names the run that holds it
-and exits 75 at once, because two runs at once stalled for 30+ minutes in lane #856.
+One gate runs per machine at a time (BRODIABLO/Diablo#965), because two runs at once stalled for 30+ minutes in lane
+#856. A second run waits its turn, first come first served (BRODIABLO/Diablo#1569): it says who holds the gate and how
+many runs are ahead, and gives up with exit 75 after an hour (PD2RX_CI_WAIT sets the limit in seconds).
+
+Before it waits, a run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the
+same commit. The full steps run them again, so the gate stays `pd2rx-ci`'s job.
 
 Needs a Python with numpy, Pillow and PyYAML on a path without accents (the install tests build a .cmd file from
 sys.executable), and the pinned ruff beside it or on PATH. A Python that fails a precondition stops the run at once,
@@ -50,7 +54,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = ".github/workflows/pd2rx-ci.yml"
 ZEROS = "0" * 40
-BUSY = 75  # the exit code of a run that found the machine's gate lock held (EX_TEMPFAIL); pd2rx/hooks/pre-push words it
+BUSY = 75  # the exit code of a run that gave up waiting for the machine's gate lock (EX_TEMPFAIL); the hook words it
+WAIT_SECONDS = 3600.0  # how long a run waits its turn, unless PD2RX_CI_WAIT says otherwise
+POLL_SECONDS = 1.0
+REPORT_SECONDS = 60.0  # a waiting run repeats its line this often, and at once when the holder or the count changes
+GATE_CHECKOUT = "pd2rx-gate-"
+QUICK_CHECKOUT = "pd2rx-quick-"
+QUICK_STALE_SECONDS = 3600  # quick checks run without the lock, so only an old folder is a killed run's leftover
 LOCK_NAME = "pd2rx-ci-local.lock"
 PLUGIN_TRIGGERS = ("plugin/", "toolkit.version")
 PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
@@ -81,6 +91,14 @@ STEPS = (
     Step("Plugin build and tests",
          (("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "plugin\\build.ps1", "-Tests"),),
          ("powershell -NoProfile -ExecutionPolicy Bypass -File plugin\\build.ps1 -Tests",), plugin=True),
+)
+
+# Run before the run joins the queue, so a failure that takes seconds is not found after the wait and the build
+# (BRODIABLO/Diablo#1569). STEPS runs them all again.
+QUICK_STEPS = (
+    Step("Layout", (("python", "-m", "unittest", "tools/tests/test_layout.py"),), ()),
+    Step("Rule registry", (("python", "-m", "unittest", "tools/tests/test_rule_registry.py"),), ()),
+    Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),), ()),
 )
 
 
@@ -139,28 +157,126 @@ def _lock_byte(f, lock: bool) -> None:
         fcntl.flock(f, (fcntl.LOCK_EX | fcntl.LOCK_NB) if lock else fcntl.LOCK_UN)
 
 
+def _open_lock(path: Path):
+    return os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0)), "r+b")
+
+
+def _try_lock(f) -> bool:
+    try:
+        _lock_byte(f, True)
+    except OSError:
+        return False
+    return True
+
+
+def _write_owner(f, label: str) -> None:
+    """What describe_holder reads, from byte 1: byte 0 is the locked one."""
+    f.seek(1)
+    f.write(f"{os.getpid()}\t{int(time.time())}\t{label}".encode("utf-8"))
+    f.truncate()
+    f.flush()
+
+
 @contextlib.contextmanager
-def single_gate(path: Path, label: str):
-    """Hold the machine's gate lock for the run, or raise GateBusy naming the holder. The OS drops the lock when its
-    holder exits, so a crashed run leaves none behind. A lock file that cannot be opened is no reason to refuse a push:
-    the run goes ahead without it."""
+def _queue_guard(folder: Path):
+    """Serialize changes to the queue folder. Held for milliseconds, and the OS frees it if its holder dies."""
+    with _open_lock(folder / "guard") as f:
+        while not _try_lock(f):
+            time.sleep(0.02)
+        try:
+            yield
+        finally:
+            _lock_byte(f, False)
+
+
+def _waiting(ticket: Path) -> bool:
+    """Whether the run that made `ticket` still waits: it holds the ticket's lock for as long as it lives, so a ticket
+    that can be locked is a dead run's and is removed. The caller holds the queue guard."""
+    try:
+        f = open(ticket, "r+b")
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    with f:
+        if not _try_lock(f):
+            return True
+        _lock_byte(f, False)
+    with contextlib.suppress(OSError):
+        ticket.unlink()
+    return False
+
+
+def _wait_turn(gate, path: Path, label: str, wait: float) -> None:
+    """Lock `gate` in arrival order. Each run holds a numbered ticket in `<lock>.queue` and only the lowest live one
+    tries the lock. Raises GateBusy after `wait` seconds. A checkout with the older gate takes the same lock without a
+    ticket: it is waited for like any holder, and can get in ahead of the queue."""
+    folder = path.with_name(path.name + ".queue")
+    try:
+        folder.mkdir(exist_ok=True)
+        with _queue_guard(folder):
+            numbers = [int(p.stem) for p in folder.glob("*.ticket") if p.stem.isdigit()]
+            ticket = folder / f"{max(numbers, default=0) + 1:012d}.ticket"
+            mine = _open_lock(ticket)
+            _lock_byte(mine, True)
+            _write_owner(mine, label)
+    except OSError as err:
+        print(f"warn: the gate queue {folder} cannot be used ({err}); not waiting", flush=True)
+        if _try_lock(gate):
+            return
+        raise GateBusy(describe_holder(path)) from None
+    started, said, said_at = time.monotonic(), None, 0.0
+    try:
+        while True:
+            with _queue_guard(folder):
+                ahead = sum(_waiting(p) for p in sorted(folder.glob("*.ticket")) if p.name < ticket.name)
+            if _try_lock(gate):
+                if not ahead:
+                    return
+                _lock_byte(gate, False)  # free, but it is an earlier run's turn
+                holder = "nobody (the next run is taking it)"
+            else:
+                holder = describe_holder(path)
+            queued = f"{ahead} queued ahead of this one"
+            now = time.monotonic()
+            if now - started >= wait:
+                raise GateBusy(f"held by {holder}; {queued}; waited {(now - started) / 60:.0f} min")
+            state = (holder.rsplit(" (", 1)[0], ahead)
+            if state != said or now - said_at >= REPORT_SECONDS:
+                print(f"wait Gate busy: held by {holder}; {queued} (waited {(now - started) / 60:.0f} of "
+                      f"{wait / 60:.0f} min)", flush=True)
+                said, said_at = state, now
+            time.sleep(POLL_SECONDS)
+    finally:
+        with contextlib.suppress(OSError), _queue_guard(folder):
+            _lock_byte(mine, False)
+            mine.close()
+            ticket.unlink()
+
+
+def wait_limit() -> float:
+    try:
+        return float(os.environ.get("PD2RX_CI_WAIT") or WAIT_SECONDS)
+    except ValueError:
+        return WAIT_SECONDS
+
+
+@contextlib.contextmanager
+def single_gate(path: Path, label: str, wait: float = 0.0):
+    """Hold the machine's gate lock for the run, waiting up to `wait` seconds for the turn, else raise GateBusy naming
+    the holder. The OS drops the lock when its holder exits, so a crashed run leaves none behind (the file stays). A lock
+    file that cannot be opened is no reason to refuse a push: the run goes ahead without it."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        f = os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0)), "r+b")
+        f = _open_lock(path)
     except OSError as err:
         print(f"warn: the gate lock {path} cannot be opened ({err}); running without it", flush=True)
         yield
         return
     with f:
+        _wait_turn(f, path, label, wait)
         try:
-            _lock_byte(f, True)
-        except OSError:
-            raise GateBusy(describe_holder(path)) from None
-        try:
-            f.seek(1)
-            f.write(f"{os.getpid()}\t{int(time.time())}\t{label}".encode("utf-8"))
-            f.truncate()
-            f.flush()
+            _write_owner(f, label)
             yield
         finally:
             _lock_byte(f, False)
@@ -198,17 +314,19 @@ class CheckoutFailed(Exception):
 
 
 @contextlib.contextmanager
-def commit_checkout(repo: Path, commit: str, parent: Path):
+def commit_checkout(repo: Path, commit: str, parent: Path, prefix: str = GATE_CHECKOUT):
     """A temporary detached worktree of `commit` in a new folder under `parent`, removed afterwards. The gate runs there,
     so an uncommitted edit to the files the steps test, even one made during the run, can neither fail nor pass the push
-    (BRODIABLO/Diablo#1156). The caller holds the gate lock, so any older pd2rx-gate-* folder under `parent` is a killed
-    run's leftover (or one a lingering build process kept open) and is removed first."""
+    (BRODIABLO/Diablo#1156). Any older `prefix` folder under `parent` is a killed run's leftover (or one a lingering build
+    process kept open) and is removed first: at once for the gate's, whose caller holds the gate lock, and after an hour
+    for the quick checks', which other runs may be using."""
     try:
         parent.mkdir(parents=True, exist_ok=True)
-        for stale in parent.glob("pd2rx-gate-*"):
-            shutil.rmtree(stale, ignore_errors=True)
+        for stale in parent.glob(f"{prefix}*"):
+            if prefix == GATE_CHECKOUT or time.time() - stale.stat().st_mtime > QUICK_STALE_SECONDS:
+                shutil.rmtree(stale, ignore_errors=True)
         git(repo, "worktree", "prune", check=False)
-        folder = Path(tempfile.mkdtemp(prefix="pd2rx-gate-", dir=parent))
+        folder = Path(tempfile.mkdtemp(prefix=prefix, dir=parent))
     except OSError as err:
         raise CheckoutFailed(str(err)) from err
     try:
@@ -335,16 +453,22 @@ def main(argv: list[str] | None = None) -> int:
     if key and key in passed_keys(REPO):
         print(f"pre-push: tree {key[0][:12]} already passed, skipping", flush=True)
         return 0
+    code = quick_checks(args)
+    if code:
+        return code
     try:
-        with single_gate(lock_path(), str(REPO)):
+        with single_gate(lock_path(), str(REPO), wait_limit()):
+            if key and key in passed_keys(REPO):  # another run passed the same tree while this one waited
+                print(f"pre-push: tree {key[0][:12]} already passed, skipping", flush=True)
+                return 0
             code = gate(args)
             if code == 0 and key:
                 record_pass(REPO, key)
             return code
     except GateBusy as busy:
-        print(f"FAIL Gate busy: another pd2rx gate run holds {lock_path()} ({busy}).\n"
-              "Concurrent gate runs stalled for over 30 minutes in lane #856 (BRODIABLO/Diablo#965), so a second run is "
-              "refused. Wait for that run to end, then push or run this again.", flush=True)
+        print(f"FAIL Gate busy: the turn on {lock_path()} did not come ({busy}).\n"
+              "One gate runs at a time (BRODIABLO/Diablo#965). Push or run this again; PD2RX_CI_WAIT sets how many "
+              "seconds a run waits.", flush=True)
         return BUSY
 
 
@@ -405,20 +529,40 @@ def record_pass(repo: Path, key: tuple[str, str, str]) -> None:
         print(f"warn: the pass record {path} cannot be written ({err})", flush=True)
 
 
-def gate(args) -> int:
+def range_needs_plugin(args) -> bool | None:
+    """Whether the range needs the plugin step; None, with the reason printed, when the range cannot be read."""
     try:
-        run_plugin = plugin_needed(changed_paths(REPO, args.base, args.head or "HEAD"), args.full)
+        return plugin_needed(changed_paths(REPO, args.base, args.head or "HEAD"), args.full)
     except RuntimeError as err:
         print(f"FAIL range: {err}\nFetch origin first: git fetch origin main", flush=True)
+        return None
+
+
+def quick_checks(args) -> int:
+    """QUICK_STEPS and the machine's preconditions on the pushed commit, without the gate lock."""
+    run_plugin = range_needs_plugin(args)
+    if run_plugin is None:
         return 1
+    return on_pushed_commit(args, lambda tree: run_in(tree, run_plugin, QUICK_STEPS), QUICK_CHECKOUT)
+
+
+def gate(args) -> int:
+    run_plugin = range_needs_plugin(args)
+    if run_plugin is None:
+        return 1
+    return on_pushed_commit(args, lambda tree: run_in(tree, run_plugin), GATE_CHECKOUT)
+
+
+def on_pushed_commit(args, run, prefix: str) -> int:
+    """`run(tree)` on the commit being pushed, or on the working tree without --head."""
     if not args.head:
-        return run_in(REPO, run_plugin)
+        return run(REPO)
     pushed = git(REPO, "rev-parse", "--verify", "--quiet", f"{args.head}^{{commit}}", check=False)
     before = tree_state(REPO)
     if before == (pushed, ""):
         # The checkout is the pushed commit and clean: run in place, keeping the incremental plugin build, unless an
         # edit during the run voids the result (BRODIABLO/Diablo#1156).
-        code = run_in(REPO, run_plugin)
+        code = run(REPO)
         if tree_state(REPO) == before:
             return code
         print("note: the working tree changed during the run, so its result does not count: rerunning on a checkout "
@@ -428,9 +572,10 @@ def gate(args) -> int:
               "the pushed commit", flush=True)
     started = time.monotonic()
     try:
-        with commit_checkout(REPO, args.head, ascii_temp(os.environ, REPO) or Path(tempfile.gettempdir())) as tree:
+        parent = ascii_temp(os.environ, REPO) or Path(tempfile.gettempdir())
+        with commit_checkout(REPO, args.head, parent, prefix) as tree:
             print(f"ok   Checkout of {args.head[:12]} ({time.monotonic() - started:.0f}s)", flush=True)
-            return run_in(tree, run_plugin)
+            return run(tree)
     except CheckoutFailed as err:
         print(f"FAIL Checkout of {args.head}: {err}", flush=True)
         return 1
@@ -452,7 +597,7 @@ def plugin_tool_problems(env: dict) -> list[str]:
             "(...\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin) to PATH"]
 
 
-def run_in(tree: Path, run_plugin: bool) -> int:
+def run_in(tree: Path, run_plugin: bool, steps=None) -> int:
     """Run the steps in `tree`: the pushing checkout, or a temporary checkout of the pushed commit."""
     env, tools, problems = prepare_environment(tree, REPO)
     if run_plugin:
@@ -460,7 +605,7 @@ def run_in(tree: Path, run_plugin: bool) -> int:
     if problems:
         print("FAIL Environment:\n  " + "\n  ".join(problems), flush=True)
         return 1
-    ok, _ = run_steps(STEPS, tree, env, tools, run_plugin)
+    ok, _ = run_steps(STEPS if steps is None else steps, tree, env, tools, run_plugin)
     return 0 if ok else 1
 
 
