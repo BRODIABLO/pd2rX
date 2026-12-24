@@ -11,6 +11,7 @@ namespace net = D2RL::Network;
 namespace life = D2RL::Lifecycle;
 namespace th = D2RL::Threads;
 using Context = const D2RL::PluginContext*;
+extern "C" bool Pd2rXSendSplitBack(uint32_t, uint32_t, uint32_t, int32_t) noexcept;
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "failed line %d: %s\n", __LINE__, #x); std::abort(); } } while (false)
 
 namespace {
@@ -21,6 +22,9 @@ void* ticket {};
 bool available = true, busy = false, connected = true;
 int transfers = 0, resolutions = 0;
 Intent wire {};
+Back backWire {};
+BackReply reply {};
+int backs = 0, replies = 0;
 constexpr uint64_t channel = 91, peer = 7;
 D2RL::NetworkService network {sizeof(network), 1};
 D2RL::LifecycleService lifecycle {sizeof(lifecycle), 1};
@@ -52,11 +56,16 @@ int main() {
 	};
 	network.sendToHost = [](Context c, uint64_t ch, uint16_t id, const void* data, uint32_t size) noexcept {
 		if (size == sizeof(wire)) std::memcpy(&wire, data, size);
+		if (size == sizeof(backWire)) std::memcpy(&backWire, data, size);
 		reg.hostMessage(c, ch, peer, id, data, size, nullptr);
 		return net::Result::CallbackFault; // delivery cannot be ruled out
 	};
 	network.sendToClient = [](Context c, uint64_t ch, uint64_t to, uint16_t id, const void* data, uint32_t size) noexcept {
-		CHECK(to == peer);
+		CHECK(to == peer || to == peer + 1);  // a peer with no session is still told it was rejected
+		if (size == sizeof(reply)) {
+			std::memcpy(&reply, data, size);
+			++replies;
+		}
 		reg.clientMessage(c, ch, id, data, size, nullptr);
 		return net::Result::Success;
 	};
@@ -78,6 +87,10 @@ int main() {
 		CHECK(player == 42);
 		++transfers;
 		return Result::Committed;
+	}, [](uint64_t player, const Back& back) noexcept {
+		CHECK(player == 42);
+		++backs;
+		return back.op == BackOp::Note ? BackResult::Noted : BackResult::NotFound;
 	});
 	Intent click {.seen = {7, 11, 50, 0}, .grid = D2RL::Items::ItemContainer::Inventory};
 	CHECK(reg.localChannelId == 2 && reg.compatibilityToken == SplitV1 && !SendSplit(click));
@@ -110,4 +123,43 @@ int main() {
 	CHECK(transfers == 1);
 	queued(&ctx, ticket);
 	CHECK(transfers == 2);
+
+	// core-ui's fallback (BRODIABLO/Diablo#1335): the note and the split of one stack are both in flight
+	const auto send = [&](BackOp op) { return Pd2rXSendSplitBack(static_cast<uint32_t>(op), 11, 7, 3); };
+	CHECK(send(BackOp::Note) && queued);
+	const auto note = ticket;
+	const auto noteRun = queued;
+	CHECK(send(BackOp::Split) && ticket != note);
+	noteRun(&ctx, note);
+	queued(&ctx, ticket);
+	CHECK(backs == 2 && replies == 1 && reply.result == BackResult::NotFound && reply.serial == backWire.serial);
+	// Forged requests, as the host receives them from a modified guest
+	const auto forge = [&](Back request) {
+		const auto before = backs;
+		queued = nullptr;
+		reg.hostMessage(&ctx, channel, peer, 3, &request, sizeof(request), nullptr);
+		if (queued) queued(&ctx, ticket);
+		return backs == before && reply.result == BackResult::Rejected;
+	};
+	Back good = backWire;
+	CHECK(forge(good));  // replayed serial
+	good.serial += 100;
+	Back bad = good;
+	bad.session += 1;  // another session's token
+	CHECK(forge(bad));
+	bad = good;
+	bad.held = 512;
+	CHECK(forge(bad));
+	bad = good;
+	bad.op = static_cast<BackOp>(3);
+	CHECK(forge(bad));
+	available = false;  // the loader gives no player for this peer
+	CHECK(forge(good));
+	available = true;
+	const auto counted = backs;
+	reg.hostMessage(&ctx, channel, peer + 1, 3, &good, sizeof(good), nullptr);  // a peer with no session
+	reg.hostMessage(&ctx, channel, peer, 3, &good, sizeof(good) - 1, nullptr);  // a short message
+	CHECK(backs == counted);
+	connected = false;
+	CHECK(!send(BackOp::Split));
 }

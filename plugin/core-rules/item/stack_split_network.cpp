@@ -5,18 +5,20 @@
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/network.h>
 #include <atomic>
+#include <cstdio>
 #include <cstring>
 #include <mutex>
 
 namespace pd2::directsplit {
 namespace {
 namespace net = D2RL::Network;
-constexpr uint16_t Hello = 1, Place = 2;
+constexpr uint16_t Hello = 1, Place = 2, TakeBack = 3, BackDone = 4;
 const D2RL::PluginContext* context;
 const D2RL::ThreadService* queue;
 const D2RL::NetworkService* network;
 net::ChannelHandle channel;
 Transfer transfer;
+SplitBack splitBack;
 std::atomic<uint64_t> clientToken {}, serial {};
 std::atomic<unsigned> attempts {};
 std::atomic<bool> active {};
@@ -27,6 +29,11 @@ struct Slot {
 	Session session;
 	uint64_t ticket;
 	Intent pending;
+	// A note and its split are in flight together, so each has its own ticket
+	struct {
+		uint64_t ticket;
+		Back request;
+	} back[2];
 };
 std::mutex lock;
 Slot slots[16] {};
@@ -61,6 +68,58 @@ void ApplyPeer(const D2RL::PluginContext* ctx, void* data) noexcept {
 	}
 }
 
+void Answer(const D2RL::PluginContext* ctx, uint64_t peer, uint64_t serialNo, BackResult result) noexcept {
+	if (result == BackResult::Noted) return;
+	const BackReply reply {serialNo, result, 0};
+	network->sendToClient(ctx, channel, peer, BackDone, &reply, sizeof(reply));
+}
+
+// Game thread. The player is resolved here, from the peer the loader reports, never from the request
+void ApplyBack(const D2RL::PluginContext* ctx, void* data) noexcept {
+	const auto ticket = reinterpret_cast<uintptr_t>(data);
+	Back request {};
+	uint64_t peer = 0, player = 0;
+	{
+		std::lock_guard guard(lock);
+		for (auto& slot : slots)
+			for (auto& back : slot.back)
+				if (ticket && back.ticket == ticket) {
+					request = back.request;
+					back.ticket = 0;
+					peer = slot.session.peer;
+				}
+	}
+	if (!peer) return;
+	D2RL::PlayerHandle resolved = D2RL::InvalidPlayerHandle;
+	const bool known = network->getPeerPlayer(ctx, channel, peer, &resolved) == net::Result::Success;
+	{
+		std::lock_guard guard(lock);
+		if (auto* slot = Find(peer))
+			player = slot->session.Admit(peer, request, [known, resolved](uint64_t) noexcept {
+				return known ? resolved : D2RL::InvalidPlayerHandle;
+			});
+	}
+	Answer(ctx, peer, request.serial, player ? splitBack(player, request) : BackResult::Rejected);
+}
+
+void QueueBack(const D2RL::PluginContext* ctx, uint64_t peer, const Back& request) noexcept {
+	uint64_t ticket = 0;
+	const bool valid = request.Valid();
+	const size_t kind = request.op == BackOp::Split;
+	if (valid) {
+		std::lock_guard guard(lock);
+		auto* slot = Find(peer);
+		if (slot && !slot->back[kind].ticket && slot->session.token == request.session)
+			slot->back[kind] = {ticket = ++nextTicket, request};
+	}
+	if (ticket && queue->runOnGameThread(ctx, ApplyBack, reinterpret_cast<void*>(ticket)) == D2RL::Threads::Result::Success) return;
+	if (ticket) {
+		std::lock_guard guard(lock);
+		if (auto* slot = Find(peer); slot && slot->back[kind].ticket == ticket) slot->back[kind].ticket = 0;
+	}
+	Answer(ctx, peer, request.serial, BackResult::Rejected);
+}
+
 void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle peer, uint16_t id,
           const void* data, uint32_t size, void*) noexcept {
 	if (!active || ch != channel || !peer || !data) return;
@@ -78,6 +137,11 @@ void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle
 		}
 		network->sendToClient(ctx, ch, peer, Hello, &token, sizeof(token));
 		return;
+	}
+	if (id == TakeBack && size == sizeof(Back)) {
+		Back request;
+		std::memcpy(&request, data, sizeof(request));
+		return QueueBack(ctx, peer, request);
 	}
 	if (id != Place || size != sizeof(Intent)) return;
 	Intent intent;
@@ -97,7 +161,15 @@ void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle
 	}
 }
 
-void Client(const D2RL::PluginContext*, net::ChannelHandle ch, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+void Client(const D2RL::PluginContext* ctx, net::ChannelHandle ch, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+	if (active && ch == channel && id == BackDone && data && size == sizeof(BackReply)) {
+		BackReply reply;
+		std::memcpy(&reply, data, size);
+		char line[160];
+		std::snprintf(line, sizeof(line), "split: host answered %llu: %s", static_cast<unsigned long long>(reply.serial), Why(reply.result));
+		if (reply.result == BackResult::Split) ctx->LogInfo(line);
+		else ctx->LogWarn(line);
+	}
 	if (active && ch == channel && id == Hello && data && size == sizeof(uint64_t)) {
 		uint64_t token;
 		std::memcpy(&token, data, size);
@@ -145,6 +217,15 @@ void Ready(const D2RL::PluginContext* ctx, const D2RL::Lifecycle::GameplayEvent*
 }
 }  // namespace
 
+bool SendBack(Back back) noexcept {
+	back.session = clientToken.load();
+	back.serial = ++serial;
+	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
+	if (!active || !back.Valid() || !Connected(info)) return false;
+	network->sendToHost(context, channel, TakeBack, &back, sizeof(back));
+	return true;
+}
+
 bool SendSplit(Intent intent) noexcept {
 	intent.session = clientToken.load();
 	if (!intent.session) return false;
@@ -155,10 +236,11 @@ bool SendSplit(Intent intent) noexcept {
 	});
 }
 
-void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* threads, Transfer handler) noexcept {
+void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* threads, Transfer handler, SplitBack back) noexcept {
 	context = ctx;
 	queue = threads;
 	transfer = handler;
+	splitBack = back;
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const net::ChannelRegistration reg {.structSize = net::ChannelRegistrationSize, .localChannelId = 2,
 	                                    .compatibilityToken = SplitV1, .hostMessage = Host, .clientMessage = Client,
@@ -175,3 +257,9 @@ void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* t
 		network->unregisterChannel(ctx, channel);
 }
 }  // namespace pd2::directsplit
+
+// core-ui's guest fallback sends through this channel (stack_split_guest.h SendBackExport)
+extern "C" __declspec(dllexport) bool Pd2rXSendSplitBack(uint32_t op, uint32_t code, uint32_t runtimeId, int32_t held) noexcept {
+	using namespace pd2::directsplit;
+	return SendBack({0, 0, static_cast<BackOp>(op), code, runtimeId, held});
+}

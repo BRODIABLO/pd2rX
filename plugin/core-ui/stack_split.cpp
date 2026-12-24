@@ -9,8 +9,8 @@
 // the result is the same, but the one item left down here is the original and the cursor stack is the new one.
 // In core-ui (client-only, ADR 0004) though it changes items: the result is what a put-down and a pick-up would give.
 //
-// shortcut: a TCP/IP client has no game thread (runOnGameThread is Unavailable), so it gets no split; upgrade with a
-// plugin message to the host if online play needs it.
+// A TCP/IP guest has no game thread (runOnGameThread is Unavailable): the note and the split go to the host over
+// core-rules' stack-split channel, and the host runs the same split (core-rules/item/stack_split_back.h) (#1335).
 // A Ctrl+click on a stored stack of the same item (#362): D2R merges the whole held stack into it, so while a stack is
 // held the watch notes the stored stacks with its code, and the job splits N-1 back off the one that rose by N.
 // shortcut: a merge that stops at the stack cap leaves the rest on the cursor, and that is kept as D2R does it (PD2
@@ -24,6 +24,7 @@
 // back to its page and cell. No room in the inventory: no split, the stack stays down whole.
 #include "stack_split.h"
 #include "part_registry.h"
+#include "../core-rules/item/stack_split_back.h"
 
 #include "controller_split.h"
 #include "log.h"
@@ -75,26 +76,15 @@ const D2RL::WidgetService* g_widgets = nullptr;  // optional: without it the pad
 // The cursor stack as last seen (UI thread only); quantity 0 when there is none
 items::ItemInfo g_held {};
 
-// A stored stack with the held item's code, as it was when that stack was picked up
-struct Stack {
-	uint32_t runtimeId;
-	int32_t quantity;
-};
-constexpr uint32_t MaxStacks = 64;  // shortcut: stacks past 64 of one code are not noted (no merge split onto them)
-
-struct Stacks {
-	uint32_t code;
-	uint32_t count;
-	Stack stack[MaxStacks];
-};
+using pd2::splitback::Job;
+using pd2::splitback::Listed;
+using pd2::splitback::ListCode;
+using pd2::splitback::MaxStacks;
+using pd2::splitback::Quantity;
+using pd2::splitback::Stacks;
+using pd2::splitback::StoredFilter;
 
 // One split in flight: the UI thread fills it, the game job reads it and clears `g_busy`
-struct Job {
-	D2RL::PlayerHandle player;
-	uint32_t code;
-	uint32_t runtimeId;
-	int32_t held;
-};
 Job g_job {};
 // The stored stacks noted for a held stack: the UI thread notes them first, a game job then fills the counts the UI
 // could not read (the shared stash's, a native game-thread call), and the split job, queued after it, reads them
@@ -107,37 +97,8 @@ bool g_watching = false;  // the UI-thread watch is queued (UI thread only)
 std::atomic<uint32_t> g_splits {0}, g_failed {0};
 uint32_t g_ticks = 0, g_putDowns = 0, g_ctrlPutDowns = 0;  // UI thread only; the status line reads them racily
 
-constexpr D2RL::Inventory::ItemFilter StoredFilter {.structSize = D2RL::Inventory::ItemFilterSize, .containerMask = StoredGrids};
-
-// The stored stacks with one code, as the SDK lists them (game thread)
-struct Listed {
-	uint32_t code;
-	uint32_t count;
-	items::ItemInfo item[MaxStacks];
-};
-
-auto ListCode(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
-	auto* listed = static_cast<Listed*>(user);
-	if (item->code == listed->code && listed->count < MaxStacks) {
-		listed->item[listed->count++] = *item;
-	}
-	return D2RL::Inventory::IterationAction::Continue;
-}
-
-void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
-	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
-}
-
-// A stack's count; the SDK reads 0 for a shared stash stack (#1820), so that one is read off the native item (game
-// thread). 0 when neither read works.
-auto Quantity(const items::ItemInfo& item) noexcept -> int32_t {
-	int32_t count = item.quantity;
-	if (count == 0 && d2r::sig::UnitStat.state == sigscan::State::Ok &&
-	    g_items->editNativeItem(g_context, item.handle, ReadQuantity, &count) != items::Result::Success) {
-		count = 0;
-	}
-	return count;
+auto Sdk() noexcept -> pd2::splitback::Services {
+	return {g_context, g_items, g_inventory};
 }
 
 // The stored stacks of the held code, before any put-down can merge it. The UI thread notes them first, with the SDK's
@@ -159,7 +120,7 @@ void NoteStored(uint32_t code, D2RL::PlayerHandle player, bool game) noexcept {
 		const items::ItemInfo& item = listed.item[i];
 		int32_t count = item.quantity;
 		if (game) {
-			count = Quantity(item);
+			count = Quantity(Sdk(), item);
 			for (uint32_t j = 0; j < old.count; ++j) {
 				if (old.code == code && old.stack[j].runtimeId == item.runtimeId && old.stack[j].quantity != 0) {
 					count = old.stack[j].quantity;
@@ -177,167 +138,27 @@ void NoteNow(const D2RL::PluginContext*, void*) noexcept {
 	NoteStored(g_noteCode.load(), g_notePlayer.load(), true);
 }
 
-// What the job found: the held stack itself, whole, or the noted stack it merged into
-struct Placed {
-	items::ItemInfo item;
-	int32_t before;
-	int32_t quantity;
-};
-
-// The counts are read after the listing: the native read is a second SDK call, kept out of the iteration callback
-auto FindPlaced(const Listed& listed) noexcept -> Placed {
+void SplitNow(const D2RL::PluginContext*, void*) noexcept {
+	const Job job = g_job;
 	AcquireSRWLockShared(&g_storedLock);
 	const Stacks stored = g_stored;
 	ReleaseSRWLockShared(&g_storedLock);
-	for (uint32_t i = 0; i < listed.count; ++i) {
-		const items::ItemInfo& item = listed.item[i];
-		if (item.runtimeId == g_job.runtimeId) {
-			return {item, 0, Quantity(item)};
-		}
-		for (uint32_t j = 0; j < stored.count; ++j) {
-			const Stack& s = stored.stack[j];
-			if (s.runtimeId == item.runtimeId && stored.code == g_job.code) {
-				if (const int32_t now = Quantity(item); now == s.quantity + g_job.held) {
-					return {item, s.quantity, now};
-				}
-			}
-		}
-	}
-	return {};
-}
-
-auto Move(D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemDestination& to) noexcept -> items::Result {
-	items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Move, .item = item};
-	op.move.destination = to;
-	const items::ExistingItemTransaction transaction {
-		.structSize = items::ExistingItemTransactionSize, .player = player, .operationCount = 1, .operations = &op};
-	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	return g_items->executeExistingItemTransaction(g_context, &transaction, &result);
-}
-
-constexpr items::ItemDestination ToInventory {
-	.structSize = items::ItemDestinationSize, .container = C::Inventory, .placement = items::Placement::Automatic};
-
-auto BackTo(const items::ItemInfo& at) noexcept -> items::ItemDestination {
-	return {.structSize = items::ItemDestinationSize, .container = C::SharedStash, .placement = items::Placement::Exact,
-	        .x = static_cast<uint32_t>(at.x), .y = static_cast<uint32_t>(at.y), .sharedStashPage = at.sharedStashPage};
-}
-
-// splitStack copies no stats; the piece is made with its own Area Level, so only the forced event (stat 553) is set again:
-// read off the source before the split, set on the piece after (two callbacks, never both units at once)
-void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	auto& saved = *static_cast<pd2::mapstack::Saved*>(user);
-	pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
-	                       d2r::Engine<int32_t (*)(d2r::Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::rva::UnitStatEntries), saved);
-	int32_t kept = 0;
-	for (int32_t i = 0; i < saved.count; ++i) {
-		if (saved.entry[i].stat == d2r::rva::StatMapForceEvent) {
-			saved.entry[kept++] = saved.entry[i];
-		}
-	}
-	saved.count = kept;
-}
-
-void ApplyNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),
-	                     [](d2r::Unit* unit, int32_t stat, int32_t value, int32_t layer) noexcept {
-		                     d2r::Engine<void (*)(d2r::Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::rva::SetUnitStat)(unit, stat, value, layer);
-	                     });
-}
-
-// Native: the SDK's ItemInfo has no item type; ItemIsType walks the type's parents as PD2's test does
-void CheckRefused(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	const auto isType = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
-	*static_cast<bool*>(user) = RefusedByType([&](int32_t type) { return isType(reinterpret_cast<d2r::Unit*>(native), type) != 0; });
-}
-
-void SplitNow(const D2RL::PluginContext*, void*) noexcept {
-	const Job& job = g_job;  // stays put until g_busy clears below
-	// The UI thread's handle is to the client's unit, stale on the game thread and without seeds, so find the server's
-	// unit by its code and unit id, which the two share
-	static Listed stacks;
-	stacks = {.code = job.code};
-	const auto listed = g_inventory->forEachInventoryItem(g_context, job.player, &StoredFilter, ListCode, &stacks);
-	const Placed found = FindPlaced(stacks);
-	items::ItemInfo placed = found.item;
-	const uint32_t back = SplitOff(job.code, job.held, true, found.before, found.quantity, placed.container);
-	const D2RL::PlayerHandle player = job.player;
-	const int32_t held = job.held;
 	g_busy = false;
-	if (listed != D2RL::Inventory::Result::Success || back == 0) {
-		// Not found (dropped, merged into a stack not noted) or not split (a tome)
-		return;
-	}
-	const bool shared = placed.container == C::SharedStash;
-	const items::ItemInfo home = placed;
-	bool refused = true;  // stays true (no split) if the item cannot be read
-	g_items->editNativeItem(g_context, placed.handle, CheckRefused, &refused);
-	if (refused) {
-		plog::Info("split: refused, code %08x is a throwable or ammo (PD2 never splits those), %d stays whole", placed.code,
-		           found.quantity);
-		return;
-	}
-	// splitStack refuses the shared stash (#1820): the stack goes to the inventory first, the same item and handle
-	if (shared) {
-		const items::Result out = D2RL::HasItemServiceCapability(g_items, items::ItemServiceCapability::SharedStashWrite)
-		                              ? Move(player, placed.handle, ToInventory)
-		                              : items::Result::Unsupported;
-		if (out != items::Result::Success) {
-			++g_failed;
-			plog::Info("split: refused, could not move it to the inventory (%u), %d stays whole on page %u cell %d,%d",
-			           static_cast<uint32_t>(out), found.quantity, home.sharedStashPage, home.x, home.y);
-			return;
-		}
-		placed.container = C::Inventory;
-	}
-	// Only the forced event is set again: the piece already has its Area Level, and setting that on top doubled it on the
-	// server (87 -> 174), so the piece would not stack until a reload (#1499)
-	const bool isMap = pd2::mapstack::IsMapCode(placed.code);
-	pd2::mapstack::Saved saved;
-	if (isMap) {
-		g_items->editNativeItem(g_context, placed.handle, CollectForcedEvent, &saved);
-	}
-	const items::SplitStackRequest request {.structSize = items::SplitStackRequestSize,
-	                                        .player = player,
-	                                        .sourceItem = placed.handle,
-	                                        .quantity = back};
-	items::SplitStackResult result {.structSize = items::SplitStackResultSize};
-	const items::Result status = g_items->splitStack(g_context, &request, &result);
-	if (status == items::Result::Success) {
-		++g_splits;
-	} else {
-		++g_failed;
-		plog::Warn("split: splitStack failed (%u), %d stays whole", static_cast<uint32_t>(status), found.before);
-	}
-	if (shared) {
-		// What stays down goes home: the one item, or the whole stack when the split failed
-		const items::Result returned = Move(player, placed.handle, BackTo(home));
-		g_failed += returned == items::Result::Success ? 0 : 1;
-		if (returned != items::Result::Success) {
-			plog::Warn("split: shared stash page %u cell %d,%d: back home failed (%u), left in the inventory", home.sharedStashPage,
-			           home.x, home.y, static_cast<uint32_t>(returned));
-		}
-	}
-	if (isMap && saved.count > 0 && status == items::Result::Success) {
-		const auto applied = g_items->editNativeItem(g_context, result.cursorItem, ApplyNative, &saved);
-		if (applied != items::Result::Success) {
-			plog::Warn("split: the forced event (%d entries) was not set on the new map piece (%u)", saved.count,
-			           static_cast<uint32_t>(applied));
-		}
-	}
-	// #2097: on a shared stash page the move back home takes over the client's cursor (as a merge's move does, #1762), so
-	// the client held the rest undrawn until the next click put it down. An editItem of the cursor stack to its own count,
-	// after that move, sends it again (0x9d action 0x15: the client rebuilds it as its cursor item), as stash_affinity's
-	// ResendCursor does. An inventory, cube or personal stash split is drawn already.
-	auto resent = items::Result::Unsupported;
-	if (shared && status == items::Result::Success) {
-		const items::ItemEdit same {.structSize = items::ItemEditSize,
-		                            .fields = items::EditFieldBit(items::EditField::Quantity),
-		                            .quantity = back};
-		resent = g_items->editItem(g_context, player, result.cursorItem, &same);
-	}
-	if (shared && status == items::Result::Success && resent != items::Result::Success) {
-		plog::Warn("split: the cursor stack could not be sent again (%u)", static_cast<uint32_t>(resent));
+	const auto done = pd2::splitback::Split(Sdk(), job, stored);
+	using Result = pd2::directsplit::BackResult;
+	g_splits += done.result == Result::Split ? 1 : 0;
+	g_failed += (done.result == Result::SplitFailed || done.result == Result::NoRoom ? 1 : 0) + (done.homeFailed ? 1 : 0);
+}
+
+// A TCP/IP guest has no game thread: core-rules sends the note or the split to the host over its stack-split channel
+// (stack_split_network.cpp), which runs the same splitback on the sender's own player
+void SendToHost(pd2::directsplit::BackOp op, uint32_t code, uint32_t runtimeId, int32_t held) noexcept {
+	const HMODULE rules = GetModuleHandleA("core-rules.dll");
+	const auto send = rules == nullptr ? nullptr
+	                                   : reinterpret_cast<pd2::directsplit::SendBackFn>(
+	                                         GetProcAddress(rules, pd2::directsplit::SendBackExport));
+	if ((send == nullptr || !send(static_cast<uint32_t>(op), code, runtimeId, held)) && op == pd2::directsplit::BackOp::Split) {
+		plog::Warn("split: not sent, no stack-split channel to the host; %d stays whole", held);
 	}
 }
 
@@ -398,7 +219,10 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 			g_noteCode = g_held.code;
 			NoteStored(g_noteCode, player, false);
 			// queued before any split job of this stack
-			if (const auto queued = g_threads->runOnGameThread(g_context, NoteNow, nullptr); queued != D2RL::Threads::Result::Success) {
+			const auto queued = g_threads->runOnGameThread(g_context, NoteNow, nullptr);
+			if (queued == D2RL::Threads::Result::Unavailable) {
+				SendToHost(pd2::directsplit::BackOp::Note, g_held.code, g_held.runtimeId, g_held.quantity);
+			} else if (queued != D2RL::Threads::Result::Success) {
 				plog::Info("split: could not queue the note (%u)", static_cast<uint32_t>(queued));
 			}
 		}
@@ -415,7 +239,11 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 		g_job = {player, g_held.code, g_held.runtimeId, g_held.quantity};
 		if (const auto queued = g_threads->runOnGameThread(g_context, SplitNow, nullptr); queued != D2RL::Threads::Result::Success) {
 			g_busy = false;
-			plog::Info("split: could not queue it (%u)", static_cast<uint32_t>(queued));
+			if (queued == D2RL::Threads::Result::Unavailable) {
+				SendToHost(pd2::directsplit::BackOp::Split, g_job.code, g_job.runtimeId, g_job.held);
+			} else {
+				plog::Info("split: could not queue it (%u)", static_cast<uint32_t>(queued));
+			}
 		}
 	}
 	g_held.quantity = 0;

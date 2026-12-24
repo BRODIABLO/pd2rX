@@ -53,7 +53,17 @@ itemtypes `Throwable`, ItemTypesTxt +0x10) and not type 0x38 (`misl`: arrows, bo
 before it (`0x1037de80`). The port tests ItemIsType `thro` (48) and `misl` (56) on the placed stack. D2R places the stack, so the cell and panel are D2R's own. Differences
 from PD2: the item left down is the original
 (PD2 makes a new one); a Ctrl+click on a same-type stack merges the whole held stack (D2R's put-down), where PD2 adds
-one; a TCP/IP client gets no split (no game thread).
+one; a TCP/IP client has no game thread, so
+it sends the split to the host (below).
+
+### TCP/IP guest (BRODIABLO/Diablo#1335)
+
+core-ui calls `Pd2rXSendSplitBack`, an export of core-rules, which owns the private stack-split channel (SDK handles do
+not cross plugins, so only values cross that call). Two messages: a note when a stack is picked up, so the host records
+the sender's stacks of that code with their counts before a put-down can merge them, and a split when the stack leaves
+the cursor with Ctrl or the pad's modifier held. The host takes the player from `getPeerPlayer`, checks the session
+token and a rising serial, and runs the same job as the local path (`core-rules/item/stack_split_back.h`) over that
+player's stored items only. A request that is not done is answered, and the guest logs `split: host answered`.
 
 ## 4. Game check
 

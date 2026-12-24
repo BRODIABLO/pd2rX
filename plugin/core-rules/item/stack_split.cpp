@@ -4,11 +4,14 @@
 // The SDK handles local/host authority. No custom wire commands or save formats.
 #include "shared.h"
 #include "../buy_stacks.h"
+#include "stack_split_back.h"
 #include "stack_split_network.h"
 #include "stash_home.h"
 #include "../../core-ui/stack_split.h"
 
 #include <D2RLPlugin/inventory.h>
+#include <algorithm>
+#include <iterator>
 #include <memory>
 
 namespace pd2::directsplit {
@@ -166,6 +169,27 @@ Result GuestTransfer(D2RL::PlayerHandle player, const Intent& intent) noexcept {
 	return result;
 }
 
+// core-ui's fallback for a TCP/IP guest (BRODIABLO/Diablo#1335), game thread. `player` is the sender's own.
+BackResult GuestBack(D2RL::PlayerHandle player, const Back& request) noexcept {
+	namespace back = pd2::splitback;
+	if (!D2RL::HasItemServiceField(items, D2RL::ItemServiceSplitStackFieldEnd)) return BackResult::Unavailable;
+	const back::Services sdk {ctx, items, inventory};
+	static struct { D2RL::PlayerHandle player; back::Stacks stacks; } notes[16];
+	static size_t next = 0;
+	auto* note = std::find_if(std::begin(notes), std::end(notes), [player](const auto& n) noexcept { return n.player == player; });
+	if (request.op == BackOp::Note) {
+		if (note == std::end(notes)) note = &notes[next++ % 16];
+		*note = {player, back::Note(sdk, player, request.code)};
+		return BackResult::Noted;
+	}
+	static const back::Stacks none {};
+	const back::Job job {player, request.code, request.runtimeId, request.held};
+	const auto result = back::Split(sdk, job, note == std::end(notes) ? none : note->stacks).result;
+	if (result != BackResult::Split)
+		plog::Info("split: a guest's request was not done: %s", Why(result));
+	return result;
+}
+
 void Apply(const D2RL::PluginContext*, void* data) noexcept {
 	const std::unique_ptr<Job> job(static_cast<Job*>(data));
 	if (suspended.load()) return;
@@ -276,7 +300,7 @@ bool Install(const D2RL::PluginContext* context) noexcept {
 	const bool installed = sigscan::HookBySignature(ctx, "DirectStackGridClick",
 	    "48 89 5c 24 18 55 56 57 41 54 41 55 41 56 41 57 48 8d 6c 24 f0 48 81 ec 10 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 08 48 8b f2 48 8b f9 e8",
 	    0, entry, sizeof(entry), GridClick, &original);
-	if (installed) InstallChannel(ctx, threads, GuestTransfer);
+	if (installed) InstallChannel(ctx, threads, GuestTransfer, GuestBack);
 	return installed;
 }
 }  // namespace
