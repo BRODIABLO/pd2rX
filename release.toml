@@ -14,7 +14,7 @@ build = "95032"
 
 [d2rloader]
 # The loader build this release is tested on; stage.loader_from_game pins the official D2RLoader.exe at this version.
-version = "1.4.1"
+version = "1.4.2-beta"
 url = "https://d2rloader.net/"
 
 [launch]
@@ -57,7 +57,7 @@ feed_repo = "BRODIABLO/resurrected-launcher"   # also the repository whose lates
 feed_tag = "catalog"
 min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
 # Exactly the tested loader (#3119): the launcher refuses Play on any other, later 1.4 patches included.
-loader_versions = ["1.4.1"]
+loader_versions = ["1.4.2-beta"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = true
 # Loader 1.4 rewrites saves on first save (#2854); the 2.5M stash-gold loss is accepted for the alpha (#2693).
