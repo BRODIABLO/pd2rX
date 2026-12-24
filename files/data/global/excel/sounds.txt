@@ -3568,7 +3568,7 @@ alkor_act3_q6_after_va	3565	alkor_act3_q6_after_va_hd	vo/eax/dialog_sd	act3\alko
 alkor_act3_q6_early	3566	alkor_act3_q6_early_hd	vo/eax/dialog_sd	act3\alkor\alk_act3_q6_early.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 alkor_act3_q6_early_va	3567	alkor_act3_q6_early_va_hd	vo/eax/dialog_sd	act3\alkor\alk_act3_q6_early_va.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 alkor_act3_q6_success	3568	alkor_act3_q6_success_hd	vo/eax/dialog_sd	act3\alkor\alk_act3_q6_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-angel_act4_stone	3569	angel_act4_stone_hd	vo/eax/dialog_sd	act4\angel\angel_mephistone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+angel_act4_stone	3569	angel_act4_stone_hd	vo/eax/dialog_sd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 angel_act4_stone_smashed	3570	angel_act4_stone_smashed_hd	vo/eax/dialog_sd	act4\angel\angel_mephistonesmashed.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 asheara_greeting_1	3571	asheara_greeting_hd1	vo/eax/dialog_sd	act3\asheara\ash_hello.flac	1	0	0	0	0	210	210	100	100	2	0	0	0	0	1	0	0	0	4	0	0	255	1	0	1	0	0	-1	-1	-1	0	0	
 asheara_greeting_2	3572		vo/eax/dialog_sd	act3\asheara\ash_greetings.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	1	0	0	0	4	0	0	255	1	0	1	0	0	-1	-1	-1	0	0	
@@ -3733,8 +3733,8 @@ cain_act4_q1_success	3730	cain_act4_q1_success_hd	vo/eax/dialog_sd	act4\cain\cai
 cain_act4_q2_after	3731	cain_act4_q2_after_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q2_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q2_success	3732	cain_act4_q2_success_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q2_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q2_successexp	3733	cain_act4_q2_successexp_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q2_successfulExp.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act4_q3_init_has_stone	3734	cain_act4_q3_init_has_stone_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q3_inithasstone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act4_q3_init_no_stone	3735	cain_act4_q3_init_no_stone_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q3_initnostone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act4_q3_init_has_stone	3734	cain_act4_q3_init_has_stone_hd	vo/eax/dialog_sd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act4_q3_init_no_stone	3735	cain_act4_q3_init_no_stone_hd	vo/eax/dialog_sd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q3_success	3736	cain_act4_q3_success_hd	vo/eax/dialog_sd	act4\cain\cain_act4_q3_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 charsi_greeting_1	3737	charsi_greeting_hd1	vo/eax/dialog_sd	act1\charsi\cha_greetings.flac	1	0	0	0	0	210	210	100	100	2	0	0	0	0	1	0	0	0	4	0	0	255	1	0	1	0	0	-1	-1	-1	0	0	
 charsi_greeting_2	3738		vo/eax/dialog_sd	act1\charsi\cha_goodtoseeyou.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	1	0	0	0	4	0	0	255	1	0	1	0	0	-1	-1	-1	0	0	
@@ -5269,7 +5269,7 @@ amazon_act5_rescued_wussies_hd	5266		vo/eax/player-dialog_hd	act5\amazon\ama_act
 amazon_cantuseyet_hd	5267		vo/eax/boss-dialog_hd	common\amazon\ama_cantuseyet.flac	1	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	4	0	0	255	1	0	1	0	0	-1	-1	-1	0	0	
 ancient_act5_intro_hd	5268		vo/eax/dialog_hd	act5\ancients\anc_act5_intro.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	1	0	1	0	-1	-1	-1	0	0	
 ancient_act5_reward_spiel_hd	5269		vo/eax/dialog_hd	act5\ancients\anc_act5_q6_init.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	1	0	1	0	-1	-1	-1	0	0	
-angel_act4_stone_hd	5270		vo/eax/dialog_hd	act4\angel\angel_mephistone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+angel_act4_stone_hd	5270		vo/eax/dialog_hd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 angel_act4_stone_smashed_hd	5271		vo/eax/dialog_hd	act4\angel\angel_mephistonesmashed.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 anya_act5_gossip_1_hd	5272		vo/eax/dialog_hd	Act5\Anya\any_act5_gossip_01.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 anya_act5_gossip_2_hd	5273		vo/eax/dialog_hd	Act5\Anya\any_act5_gossip_02.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
@@ -5554,8 +5554,8 @@ cain_act4_q1_success_hd	5551		vo/eax/dialog_hd	act4\cain\cain_act4_q1_successful
 cain_act4_q2_after_hd	5552		vo/eax/dialog_hd	act4\cain\cain_act4_q2_after.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q2_success_hd	5553		vo/eax/dialog_hd	act4\cain\cain_act4_q2_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q2_successexp_hd	5554		vo/eax/dialog_hd	act4\cain\cain_act4_q2_successfulExp.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act4_q3_init_has_stone_hd	5555		vo/eax/dialog_hd	act4\cain\cain_act4_q3_inithasstone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
-cain_act4_q3_init_no_stone_hd	5556		vo/eax/dialog_hd	act4\cain\cain_act4_q3_initnostone.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act4_q3_init_has_stone_hd	5555		vo/eax/dialog_hd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
+cain_act4_q3_init_no_stone_hd	5556		vo/eax/dialog_hd	none.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act4_q3_success_hd	5557		vo/eax/dialog_hd	act4\cain\cain_act4_q3_successful.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act5_gossip_1_hd	5558		vo/eax/dialog_hd	Act5\Cain\cain_act5_01.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	
 cain_act5_gossip_2_hd	5559		vo/eax/dialog_hd	Act5\Cain\cain_act5_02.flac	1	0	0	0	0	210	210	100	100	0	0	0	0	0	0	1	0	0	4	0	0	255	1	0	1	1	0	-1	-1	-1	0	0	

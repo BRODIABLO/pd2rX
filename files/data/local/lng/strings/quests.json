@@ -1328,7 +1328,7 @@
   {
     "id": 1000,
     "Key": "qstsa4q31",
-    "enUS": "Take Mephisto's Soulstone to the Hellforge.",
+    "enUS": "Kill Hephasto, then break the Hellforge.",
     "zhTW": "帶著墨菲斯托的靈魂石，前往地獄熔爐。",
     "deDE": "Bringt Mephistos Seelenstein zur Höllenschmiede.",
     "esES": "Lleva la piedra de alma de Mefisto a la Fragua del Infierno.",
@@ -1362,7 +1362,7 @@
   {
     "id": 1002,
     "Key": "qstsa4q33",
-    "enUS": "Use the Hellforge Hammer on the Forge.",
+    "enUS": "Kill Hephasto, then break the Hellforge.",
     "zhTW": "使用地獄熔爐之鎚敲擊靈魂石。",
     "deDE": "Benutzt den Hammer an der Höllenschmiede.",
     "esES": "Utiliza el martillo de la Fragua del Infierno en la fragua.",

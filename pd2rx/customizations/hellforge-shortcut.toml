@@ -1,0 +1,125 @@
+# Hellforge breaks on click (BRODIABLO/Diablo#1380): the core-rules rule, its host check, the quest log, Cain's and
+# Hadriel's lines and their voice rows. English only (Vincent, 2026-12-24): the other languages keep their stock text.
+
+[[change]]
+id = "hellforge-breaks-on-click"
+kind = "file"
+file = "plugin/core-rules/skill/hellforge.cpp"
+contains = ["PD2R_RULE_N(InstallHellforge, 10120, 2)", "hf::BreaksOnClick(", "ItemPattern", "WeaponPattern", "CainPattern"]
+why = "Hellforge breaks on click: once Hephasto died in this game, core-rules answers the two item questions of the forge's native operate and puts the forge one strike from breaking, so one click runs the native smash: stock's gems and runes, the player's and the party's quest flags, and the delete of a soulstone or hammer the player carries. With Hephasto alive every click is stock's. Cain's line no longer makes a soulstone. If a signature does not match, the forge and Cain stay stock and the log says so. Rule order 10120: the next free pd2rX order (pd2rx/README.md, Rule orders)."
+verify = "Kill Hephasto and click the Hellforge with neither item: it breaks, drops the gems and the rune, and Cain has his thanks. The log says `hellforge: break on click on, Cain gives no soulstone` at load and `hellforge: broken on click` at the click. Cain's quest line leaves no soulstone in the inventory."
+
+[[change]]
+id = "hellforge-breaks-on-click-rules"
+kind = "file"
+file = "plugin/core-rules/skill/hellforge.h"
+contains = ["BreaksOnClick", "HephastoDead", "Hephasto = 409"]
+why = "The decision rules of Hellforge breaks on click, kept free of engine code so a host check runs them (BRODIABLO/Diablo#1380)."
+verify = "Run the hellforge_check target; every line passes."
+
+[[change]]
+id = "hellforge-breaks-on-click-check"
+kind = "file"
+file = "plugin/tests/hellforge_check.cpp"
+contains = ["BreaksOnClick", "HephastoDead"]
+why = "Host self-check of the Hellforge breaks on click decision rules (BRODIABLO/Diablo#1380)."
+verify = "Run the hellforge_check target; every line passes."
+
+[[change]]
+id = "hellforge-quest-log-start"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 1000 }
+cells = { enUS = "Kill Hephasto, then break the Hellforge." }
+why = "Hellforge breaks on click: the quest log no longer sends the player to the forge with a soulstone. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1380)."
+verify = "Hear Cain's Hell's Forge line: the quest log reads \"Kill Hephasto, then break the Hellforge.\""
+
+[[change]]
+id = "hellforge-quest-log-hammer"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 1002 }
+cells = { enUS = "Kill Hephasto, then break the Hellforge." }
+why = "Hellforge breaks on click: a player who laid a soulstone while Hephasto lived needs no hammer either (BRODIABLO/Diablo#1380)."
+verify = "Lay an old soulstone on the forge with Hephasto alive: the quest log reads \"Kill Hephasto, then break the Hellforge.\""
+
+[[change]]
+id = "hellforge-cain-line"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 679 }
+cells = { enUS = "50The time has come to destroy Mephisto's Soulstone!\n\nIt lies upon the Hellforge already, guarded by Hephasto the Armorer. Slay him, then break the forge.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again." }
+why = "Hellforge breaks on click: Cain hands over no soulstone, so his line places it on the forge. His recorded thanks (vo 680, \"when you smashed his Brother's Soulstone\") still fit. Vanilla 3.4 vo.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1380)."
+verify = "Talk to Cain in the Pandemonium Fortress: no voice, the new subtitle, no soulstone in the inventory."
+
+[[change]]
+id = "hellforge-cain-line-with-stone"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 678 }
+cells = { enUS = "53The time has come for you to destroy Mephisto's Soulstone!\n\nTake the Stone to the Hellforge. Slay Hephasto, its keeper, then break the forge.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again." }
+why = "Hellforge breaks on click: Cain's line to a player who still carries a soulstone no longer asks for the hammer (BRODIABLO/Diablo#1380)."
+verify = "Talk to Cain with Mephisto's Soulstone in the inventory: no voice, the new subtitle."
+
+[[change]]
+id = "hellforge-hadriel-line"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 668 }
+cells = { enUS = "72Halt! Before venturing into Diablo's lair, go to the Hellforge.\n\nSlay Hephasto, its keeper, then break the forge to destroy Mephisto's Soulstone." }
+why = "Hellforge breaks on click: Hadriel, at the end of the River of Flame, told the player to bring the soulstone and use the hammer (BRODIABLO/Diablo#1380)."
+verify = "Talk to Hadriel with the Hellforge whole: no voice, the new subtitle."
+
+[[change]]
+id = "hellforge-cain-voice"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act4_q3_init_no_stone" }
+cells = { FileName = "none.flac" }
+why = "Hellforge breaks on click: the recording hands over the soulstone and asks for the hammer, and no other Cain recording tells of the Hellforge before it breaks, so the line plays vanilla's silent none.flac (as alkor_act3_gossip_10 does) under its new subtitle. No generated voice (BRODIABLO/Diablo#1380)."
+verify = "As hellforge-cain-line."
+
+[[change]]
+id = "hellforge-cain-voice-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act4_q3_init_no_stone_hd" }
+cells = { FileName = "none.flac" }
+why = "The HD redirect row of hellforge-cain-voice."
+verify = "As hellforge-cain-line, with HD audio."
+
+[[change]]
+id = "hellforge-cain-voice-with-stone"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act4_q3_init_has_stone" }
+cells = { FileName = "none.flac" }
+why = "Hellforge breaks on click: the recording asks for the hammer, so the line is silent under its new subtitle (BRODIABLO/Diablo#1380)."
+verify = "As hellforge-cain-line-with-stone."
+
+[[change]]
+id = "hellforge-cain-voice-with-stone-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cain_act4_q3_init_has_stone_hd" }
+cells = { FileName = "none.flac" }
+why = "The HD redirect row of hellforge-cain-voice-with-stone."
+verify = "As hellforge-cain-line-with-stone, with HD audio."
+
+[[change]]
+id = "hellforge-hadriel-voice"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "angel_act4_stone" }
+cells = { FileName = "none.flac" }
+why = "Hellforge breaks on click: Hadriel's recording asks for the soulstone and the hammer, so the line is silent under its new subtitle (BRODIABLO/Diablo#1380)."
+verify = "As hellforge-hadriel-line."
+
+[[change]]
+id = "hellforge-hadriel-voice-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "angel_act4_stone_hd" }
+cells = { FileName = "none.flac" }
+why = "The HD redirect row of hellforge-hadriel-voice."
+verify = "As hellforge-hadriel-line, with HD audio."
