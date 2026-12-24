@@ -3,8 +3,8 @@
 //
 // D2RLoader's collision event names the missile, its owner and its target just before the hit effects of that impact
 // (BRODIABLO/Diablo#1573). It comes for each impact, also for a missile that always hits, so the last one is this hit's
-// and a missed or blocked arrow's record never outlives the next impact. The to-hit roll does not fit: a missile that
-// always hits has none, and would take a missed arrow's.
+// and a missed or blocked arrow's record never outlives the next impact. The roll events do not fit: a missile that
+// always hits has no to-hit roll and would take a missed arrow's, and a hit without physical damage has no block roll.
 #include "common.h"
 #include "registry.h"
 
