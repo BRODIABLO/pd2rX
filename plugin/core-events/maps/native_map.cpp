@@ -11,7 +11,7 @@ namespace {
 
 // The toolkit's entries (d2r::Bind resolved them) and this file's own
 sigscan::Entry* const Entries[] = {&d2r::sig::ItemSpellCheck, &d2r::sig::ItemSpellUse, &d2r::sig::OpenRedPortal,
-                                   &d2r::sig::GameCounter, &d2r::sig::PlayerTick};
+                                   &d2r::sig::GameCounter};
 
 // One entry as "<name> 0x<rva> x<matches>": the cache gives known builds their rva without a scan, so the pattern is
 // scanned again here to show it is unique on this image.

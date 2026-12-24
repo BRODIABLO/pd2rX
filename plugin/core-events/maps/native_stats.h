@@ -136,6 +136,95 @@ constexpr auto RouteOf(int32_t stat, int32_t layer, int32_t value) noexcept -> O
 	return {stat < Pd2First ? Route::Player : Route::Elsewhere, stat, layer, value};
 }
 
+// --- The list a unit gets (PD2's 0x1038aa00), from the routed stats --------------------------------------------------
+
+inline constexpr int MaxEntries = 64;               // routed stats per unit kind; a map rolls far fewer
+inline constexpr int MaxListStats = 3 * MaxEntries;  // phys-as-extra makes up to three stats of one
+
+struct ListStat {
+	int32_t id, layer, value;
+};
+
+// A state's stats, each stat and layer once
+struct StatList {
+	ListStat stats[MaxListStats];
+	int count;
+};
+
+// The list setter sets and does not add: of two map stats with one target the later one stays.
+constexpr void Set(StatList& list, int32_t id, int32_t layer, int32_t value) noexcept {
+	for (int i = 0; i < list.count; ++i) {
+		if (list.stats[i].id == id && list.stats[i].layer == layer) {
+			list.stats[i].value = value;
+			return;
+		}
+	}
+	if (list.count < MaxListStats) {
+		list.stats[list.count++] = {id, layer, value};
+	}
+}
+
+// Phys-as-extra (port 485-489, PD2 432-436): elemental damage of v% of the monster's physical damage. A length of 0
+// (the stat's layer) takes the default.
+struct Extra {
+	int16_t stat;
+	int16_t min, max, length, defaultLength;
+};
+inline constexpr Extra Extras[] = {
+	{485, 50, 51, 0, 0},     // lightning
+	{486, 54, 55, 56, 25},   // cold
+	{487, 48, 49, 0, 0},     // fire
+	{488, 57, 58, 59, 125},  // poison
+	{489, 52, 53, 0, 0},     // magic
+};
+
+inline constexpr int32_t MaxHpPercent = 76;      // item_maxhp_percent: on a monster, PD2 scales its maxhp instead
+inline constexpr int32_t MaxHpScaledMark = 485;  // PD2 marks that in the list with stat 432 (port 485) = 1
+
+// What a monster's list reads from the monster: physical damage and life with every bonus, and life's own (base) value
+struct Fighter {
+	int32_t minDamage, maxDamage;
+	int32_t maxLife, baseMaxLife;
+};
+
+// Unsigned as in PD2, so a negative value would cap maxhp; no PD2 map rolls one.
+constexpr auto ScaledMaxLife(int32_t maxLife, int32_t percent) noexcept -> int32_t {
+	const auto life = static_cast<uint32_t>(maxLife);
+	const uint64_t scaled = life + static_cast<uint64_t>(life / 100) * static_cast<uint32_t>(percent);
+	return scaled > 0x7fffffffu ? 0x7fffffff : static_cast<int32_t>(scaled);
+}
+
+// The list from the routed stats, in their order. A monster's maxhp% goes on its own maxhp (monster->baseMaxLife is
+// changed), a player's (null) stays a stat.
+// shortcut: life stays as it was (PD2 raises only maxhp); upgrade if play shows monsters spawning hurt
+constexpr void BuildList(const ListStat* routed, int count, Fighter* monster, StatList& out) noexcept {
+	out.count = 0;
+	for (int i = 0; i < count; ++i) {
+		const auto [stat, layer, value] = routed[i];
+		const Extra* extra = nullptr;
+		for (const Extra& e : Extras) {
+			extra = e.stat == stat ? &e : extra;
+		}
+		if (extra != nullptr && monster != nullptr) {
+			// (int)(v / 100.f * damage); the min goes through PD2's 0 -> 1 rule, the max does not
+			const float share = static_cast<float>(value) / 100.0f;
+			const auto min = static_cast<int32_t>(share * static_cast<float>(monster->minDamage));
+			Set(out, extra->min, 0, min != 0 ? min : 1);
+			Set(out, extra->max, 0, static_cast<int32_t>(share * static_cast<float>(monster->maxDamage)));
+			if (extra->length != 0) {
+				Set(out, extra->length, 0, layer != 0 ? layer : extra->defaultLength);
+			}
+		} else if (stat == MaxHpPercent && monster != nullptr) {
+			const int32_t bonus = monster->maxLife - monster->baseMaxLife;
+			monster->baseMaxLife = ScaledMaxLife(monster->maxLife, value);
+			monster->maxLife = monster->baseMaxLife + bonus;
+			Set(out, MaxHpScaledMark, 0, 1);
+		} else {
+			Set(out, stat, layer, value != 0 ? value : 1);
+		}
+	}
+}
+
 }  // namespace native_stats
 
 namespace d2r {
@@ -148,8 +237,6 @@ namespace native_stats {
 // Defined in native_stats.cpp.
 // native_open.cpp, once its red portal opened: routes the map item's stats into this game's lists (before the item goes)
 void RouteMapStats(d2r::Game* game, d2r::Unit* item, int32_t level) noexcept;
-// map_open.cpp's OnSpawnCore: a hostile monster spawning in a native map level gets the monster list
-void MonsterSpawned(d2r::Game* game, d2r::Unit* monster) noexcept;
 // native_area.cpp (B3): the open map's area entries ('r'), in the map's stat order; returns how many it wrote
 struct AreaValue {
 	int32_t slot, value;
