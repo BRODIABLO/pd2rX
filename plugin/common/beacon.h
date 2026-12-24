@@ -14,6 +14,7 @@ inline constexpr int32_t HellBaalClass = 544;    // monstats baalcrab
 inline constexpr uint32_t Hell = 2;              // difficulty
 inline constexpr int32_t UniqueId = 537;         // uniqueitems "Beacon of Hope", pinned in pd2rx/identities.toml
 inline constexpr uint32_t Code = 0x20686f62;     // 'boh ' as ItemCode returns it
+inline constexpr const char* TreasureClass = "pd2rX Beacon";  // treasureclassex: one Beacon, no NoDrop
 
 constexpr auto IsHellBaal(int32_t monClass, uint32_t difficulty) noexcept -> bool {
 	return monClass == HellBaalClass && difficulty == Hell;
@@ -23,6 +24,12 @@ constexpr auto IsHellBaal(int32_t monClass, uint32_t difficulty) noexcept -> boo
 // read. A drop needs one player known to hold none, so an unread player never earns one (no duplicate on a misread).
 constexpr auto ShouldDrop(int players, int holders, int unread = 0) noexcept -> bool {
 	return players > 0 && players - holders - unread > 0;
+}
+
+// The player credited with the drop, chosen while the players are walked in order: `current` is the choice so far (-1 for
+// none). The first living player wins; a dead one is kept only while no living one is found, so a drop is never lost.
+constexpr auto Credited(int current, int index, bool living, bool currentLiving) noexcept -> int {
+	return current < 0 || (living && !currentLiving) ? index : current;
 }
 
 // Client command 0x16, pick up from the ground: exactly 17 bytes, the item's unit id at +1 (the server callback requires

@@ -31,10 +31,27 @@ verify = "The check runs in plugin/build.ps1 -Tests."
 id = "almanac-beacon-sdk-beacon"
 kind = "file"
 file = "plugin/core-events/ubers/beacon_drop.cpp"
-contains = ["g_items->createItem(context, player, &spec, &made)", "g_world->findFreeTile(", ".qualityRecordId = items::RandomQualityRecord"]
-excludes = ["d2r::sig::", "d2r::Engine<"]
-why = "The SDK lists the players and their items, shared stash tabs included, and makes the Beacon on the ground by Hell Baal's body."
+contains = ["g_world->rollTreasureClass(context, &request, &made)", "dt::TableId::TreasureClasses, beacon::TreasureClass", "beacon::Credited("]
+excludes = ["d2r::sig::", "d2r::Engine<", "createItem"]
+why = "The SDK lists the players and their items, shared stash tabs included. The drop is an SDK treasure class roll with Hell Baal as the source, so it needs no player in his area; the credited player is a living one when there is one."
 verify = "The checks of beacon-drop-plugin pass, for the host and a TCP/IP guest."
+
+[[change]]
+id = "almanac-beacon-sdk-treasure-class"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "pd2rX Beacon" }
+cells = { "Picks" = "1", "Unique" = "1024", "NoDrop" = "", "Item1" = "boh", "Prob1" = "1", "Item2" = "", "*eol" = "0" }
+why = "The class core-events rolls for Hell Baal's Beacon of Hope: one pick, only the Beacon, always unique, no NoDrop. No monster uses it. The plugin finds it by name (common/beacon.h), so its row number is free to move."
+verify = "Kill Hell Baal with no Beacon held: one unique Beacon of Hope by his body, and no 'beacon drop failed' line."
+
+[[change]]
+id = "almanac-beacon-sdk-uber-drops-comment"
+kind = "file"
+file = "plugin/core-events/uber_drops.cpp"
+contains = ["but only while a player stands in the monster's area"]
+why = "Comment only: the reason for the native drop, corrected for D2RLoader 1.4.2."
+verify = "Read the file header."
 
 [[change]]
 id = "almanac-beacon-sdk-feedback"

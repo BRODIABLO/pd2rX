@@ -5,21 +5,23 @@
 // Everything goes through the SDK (BRODIABLO/Diablo#1575). The drop's trigger is the monster-death listener, on the server
 // thread after D2R's own drop; UnitService lists the players of the game and InventoryService each player's items, the
 // shared stash tabs included, for the host and a TCP/IP client alike. A player whose list fails is unread, which earns no
-// drop and blocks no pickup. ItemService makes the Beacon on free ground by the body. The pickup block wraps client command
-// 0x16 (pick up from the ground), on the host game thread, and drops the command for a holder: the item stays on the
-// ground. The unique's carry1 still refuses a second Beacon in the inventory (uniqueitems.txt). Deaths and pickups write no
-// log line (no per-event disk logging, #2101): they count, and the core-events status command prints the counters with the
-// last verdict and the last per-source Beacon counts; a game check reads them from that reply before and after each action.
+// drop and blocks no pickup. WorldService rolls the treasure class "pd2rX Beacon", which holds only the Beacon, with Hell
+// Baal as the source: D2R places the item by the body at his level, wherever the players are. The pickup block wraps client
+// command 0x16 (pick up from the ground), on the host game thread, and drops the command for a holder: the item stays on
+// the ground. The unique's carry1 still refuses a second Beacon in the inventory (uniqueitems.txt). Deaths and pickups write
+// no log line (no per-event disk logging, #2101): they count, and the core-events status command prints the counters with
+// the last verdict and the last per-source Beacon counts; a game check reads them from that reply before and after each
+// action.
 #include "beacon_drop.h"
 
 #include "beacon.h"
 #include "log.h"
 
+#include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/network.h>
-#include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 #include <D2RLPlugin/world.h>
 
@@ -30,17 +32,18 @@
 namespace {
 
 namespace beacon = pd2rx::beacon;
+namespace dt = D2RL::DataTables;
 namespace inv = D2RL::Inventory;
 namespace items = D2RL::Items;
 namespace net = D2RL::Network;
 namespace units = D2RL::Units;
+namespace world = D2RL::World;
 
 constexpr int MaxPlayers = 8;
-constexpr uint32_t LevelStat = 12;  // itemstatcost.txt level
 
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ItemService* g_items = nullptr;
-const D2RL::StatService* g_stats = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::WorldService* g_world = nullptr;
 
@@ -100,40 +103,28 @@ auto AddPlayer(const D2RL::PluginContext*, const units::PlayerInfo* info, void* 
 	return all.count < MaxPlayers ? units::Visit::Continue : units::Visit::Stop;
 }
 
-// `boh` has one unique row, so D2R's own roll always takes it (nolimit). Naming the row instead marks it as made in this
-// game, and D2R's next roll of a Beacon then falls back to magic and asserts (Items.cpp:906).
-// Makes the Beacon on free ground by the body, at the monster's level as a monster drop. `player` must stand in its area.
-auto Drop(const D2RL::PluginContext* context, D2RL::UnitHandle monster, D2RL::PlayerHandle player) noexcept -> bool {
-	units::UnitInfo body {.structSize = units::UnitInfoSize};
-	int32_t level = 0;
-	D2RL::World::Point spot {};
-	auto status = items::Result::NotFound;
-	if (g_units->getUnitInfo(context, monster, &body) == units::Result::Success &&
-	    g_stats->readStat(context, monster, LevelStat, 0, D2RL::Stats::ValueKind::Effective, &level) == D2RL::Stats::Result::Success && level > 0) {
-		const D2RL::World::Point at {static_cast<int32_t>(body.x), static_cast<int32_t>(body.y)};
-		if (g_world->findFreeTile(context, body.levelId, &at, 1, &spot) == D2RL::World::Result::Success) {
-			const items::ItemCreateSpec spec {
-			    .structSize = items::ItemCreateSpecSize,
-			    .code = beacon::Code,
-			    .quality = items::Quality::Unique,
-			    .qualityRecordId = items::RandomQualityRecord,
-			    .itemLevel = static_cast<uint32_t>(level),
-			    .seedMode = items::SeedMode::Random,
-			    .quantity = items::DefaultValue,
-			    .durability = items::DefaultValue,
-			    .destination = {.structSize = items::ItemDestinationSize,
-			                    .container = items::ItemContainer::Ground,
-			                    .placement = items::Placement::Exact,
-			                    .x = static_cast<uint32_t>(spot.x),
-			                    .y = static_cast<uint32_t>(spot.y)}};
-			D2RL::ItemHandle made = D2RL::InvalidItemHandle;
-			status = g_items->createItem(context, player, &spec, &made);
-		}
+// Rolls the Beacon's treasure class at the monster. `player` only takes the credit and may stand in any area. The roll comes
+// back to core-events' own treasure listener (quantity_drops.cpp) as source Plugin, which it leaves alone.
+auto Drop(const D2RL::PluginContext* context, D2RL::UnitHandle monster, D2RL::UnitHandle player) noexcept -> bool {
+	dt::Bank bank {};
+	dt::RowView row {.structSize = dt::RowViewSize};
+	auto found = g_tables->getUnitBank(context, monster, &bank);
+	if (found == dt::Result::Success) {
+		found = g_tables->findRowByName(context, bank, dt::TableId::TreasureClasses, beacon::TreasureClass, &row);
 	}
-	if (status != items::Result::Success && !g_failLogged.exchange(true)) {
-		plog::Warn("beacon drop failed: item result %u, area %u, level %d", static_cast<uint32_t>(status), body.levelId, level);
+	auto rolled = world::Result::NotFound;
+	uint32_t made = 0;
+	if (found == dt::Result::Success) {
+		const world::TreasureRollRequest request {
+		    .structSize = world::TreasureRollRequestSize, .treasureClass = row.rowIndex, .player = player, .source = monster};
+		rolled = g_world->rollTreasureClass(context, &request, &made);
 	}
-	return status == items::Result::Success;
+	const bool dropped = rolled == world::Result::Success && made > 0;
+	if (!dropped && !g_failLogged.exchange(true)) {
+		plog::Warn("beacon drop failed: treasure class lookup %u, row %u, roll %u, %u item(s)", static_cast<uint32_t>(found),
+		           row.rowIndex, static_cast<uint32_t>(rolled), made);
+	}
+	return dropped;
 }
 
 // Keeps the last judgement for the status command: its verdict, the players judged and their Beacons by source
@@ -161,7 +152,8 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	g_units->forEachPlayer(context, AddPlayer, &all, nullptr);
 	int holders = 0, unread = 0;
 	Holdings sum;
-	D2RL::PlayerHandle nearby = D2RL::InvalidPlayerHandle;
+	int credited = -1;
+	bool creditedLives = false;
 	for (int i = 0; i < all.count; ++i) {
 		const units::PlayerInfo& player = all.info[i];
 		const Holdings h = Read(context, player.player);
@@ -171,10 +163,10 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 		sum.shared += h.shared;
 		sum.advanced += h.advanced;
 		units::UnitInfo info {.structSize = units::UnitInfoSize};
-		if (g_units->getUnitInfo(context, player.unit, &info) == units::Result::Success &&
-		    static_cast<int32_t>(info.levelId) == event->levelId) {
-			nearby = player.player;
-		}
+		const bool living = g_units->getUnitInfo(context, player.unit, &info) == units::Result::Success &&
+		                    (info.flags & units::UnitDeadOrDying) == 0;
+		credited = beacon::Credited(credited, i, living, creditedLives);
+		creditedLives = creditedLives || living;
 	}
 	g_unreadPlayers.fetch_add(static_cast<uint32_t>(unread), std::memory_order_relaxed);
 	if (!beacon::ShouldDrop(all.count, holders, unread)) {
@@ -182,7 +174,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 		Record(NoDrop, all.count, holders, unread, sum);
 		return;
 	}
-	const bool dropped = Drop(context, monster, nearby);
+	const bool dropped = Drop(context, monster, all.info[credited].unit);
 	if (dropped) {
 		g_drops.fetch_add(1, std::memory_order_relaxed);
 	}
@@ -230,11 +222,11 @@ auto InstallPickupBlock(const D2RL::PluginContext* context) noexcept -> const ch
 auto InstallBeaconDrop(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
 	if (context->QueryService(&g_inventory) != Ok || !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize) ||
+	    context->QueryService(&g_tables) != Ok || !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceFindRowByNameFieldEnd) ||
 	    context->QueryService(&g_items) != Ok || !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd) ||
-	    context->QueryService(&g_stats) != Ok || !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadStatFieldEnd) ||
 	    context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachPlayerFieldEnd) ||
-	    context->QueryService(&g_world) != Ok || !D2RL::HasWorldServiceField(g_world, D2RL::WorldServiceFindFreeTileFieldEnd)) {
-		std::snprintf(report, reportSize, "off: an inventory, item, stat, unit or world service is missing");
+	    context->QueryService(&g_world) != Ok || !D2RL::HasWorldServiceField(g_world, D2RL::WorldServiceRollTreasureClassFieldEnd)) {
+		std::snprintf(report, reportSize, "off: an inventory, data table, item, unit or world service is missing");
 		return 0;
 	}
 	const D2RL::LifecycleService* lifecycle = nullptr;
