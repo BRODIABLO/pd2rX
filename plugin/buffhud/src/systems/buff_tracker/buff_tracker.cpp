@@ -4,10 +4,10 @@
 
 #include "core/buff_display_bus.hpp"
 #include "core/services.hpp"
-#include "core/stat_read_bus.hpp"
 #include "core/stat_list_post_bus.hpp"
 #include "native/native_contract.hpp"
 
+#include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
 #include <Windows.h>
@@ -40,8 +40,9 @@ using GetStatListFromUnitAndStateFn = void*(__fastcall*)(void* unit, std::int32_
 // rows require finite future expiry metadata. Native skill ID is preferred;
 // timer skill_id is an optional fallback when the StatList exposes skill=0.
 // skillLevel is not used for qualification. Resource rows read their
-// current/max values through the already-owned Core unit-stat reader and do not
-// require an expiry.
+// state and their current/max values through the SDK's StatService and do not
+// require an expiry. Timers keep the native list: StatListInfo has no curse,
+// suppressed or disabled flag, and gives the skill of some lists only.
 constexpr std::uint32_t UnitTypeOffset = 0x00;
 constexpr std::uint32_t UnitIdOffset = 0x08;
 constexpr std::uint32_t UnitStatListExOffset = 0x88;
@@ -56,6 +57,7 @@ const D2RL::PluginContext* Context{};
 const D2RL::ThreadService* Threads{};
 const D2RL::LifecycleService* Lifecycle{};
 const D2RL::UnitService* Units{};
+const D2RL::StatService* UnitStats{};
 GetStatListFromUnitAndStateFn GetStatListFromUnitAndState{};
 D2RL::Lifecycle::ListenerHandle DataTablesListener{D2RL::Lifecycle::InvalidHandle};
 std::array<D2RL::Lifecycle::ListenerHandle, 3> GameplayListeners{};
@@ -151,16 +153,31 @@ void __cdecl AuthorityProbe(const D2RL::PluginContext*, void*) noexcept {}
     return authoritative;
 }
 
-// Runs `callback` with the host's copy of this client's player. D2RLoader reads the copy of the calling thread, so only
-// the game thread gets one: a null game is a client copy, and a joined client has no host copy.
-[[nodiscard]] bool WithHostPlayer(D2RL::Units::NativeUnitCallback callback, void* userData) noexcept {
-    D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
-    return Units != nullptr
-        && Units->getLocalPlayer(Context, &player) == D2RL::Units::Result::Success
-        && Units->withNativeUnit(Context, player, callback, userData) == D2RL::Units::Result::Success;
+// Whether the unit has a stat list of the state, as D2R's own lookup finds it.
+[[nodiscard]] bool HasStateList(D2RL::UnitHandle unit, std::uint32_t state) noexcept {
+    D2RL::Stats::StatListInfo info{.structSize = D2RL::Stats::StatListInfoSize};
+    return UnitStats != nullptr && UnitStats->getStateInfo(Context, unit, state, &info) == D2RL::Stats::Result::Success;
 }
 
-[[nodiscard]] bool IsHostPlayer(const void* unit) noexcept {
+[[nodiscard]] std::int32_t ReadStat(D2RL::UnitHandle unit, std::int32_t stat) noexcept {
+    std::int32_t value{};
+    return UnitStats != nullptr
+            && UnitStats->readStat(Context, unit, static_cast<std::uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective, &value)
+                == D2RL::Stats::Result::Success
+        ? value : 0;
+}
+
+// This client's player. On the game thread the handle reads the host's copy, and a joined client has none.
+// D2RLoader 1.3 materializes the shared stash as a UNIT_PLAYER-shaped proxy carrying state 186 (sharedstash):
+// it is not the gameplay player and is never taken for it.
+[[nodiscard]] bool HostPlayer(D2RL::UnitHandle& player) noexcept {
+    player = D2RL::InvalidUnitHandle;
+    return Units != nullptr
+        && Units->getLocalPlayer(Context, &player) == D2RL::Units::Result::Success
+        && !HasStateList(player, SharedStashProxyState);
+}
+
+[[nodiscard]] bool IsSameHostUnit(D2RL::UnitHandle player, const void* unit) noexcept {
     struct Match final {
         const void* unit{};
         bool same{};
@@ -169,7 +186,7 @@ void __cdecl AuthorityProbe(const D2RL::PluginContext*, void*) noexcept {}
         auto& out = *static_cast<Match*>(userData);
         out.same = game != nullptr && native == out.unit;
     };
-    return WithHostPlayer(compare, &match) && match.same;
+    return Units->withNativeUnit(Context, player, compare, &match) == D2RL::Units::Result::Success && match.same;
 }
 
 // The host game's frame counter, the clock of every StatList expiry. The client's own counter is never used.
@@ -527,19 +544,9 @@ void RefreshTimerPresence(void* player, std::uint32_t currentFrame) noexcept {
     return static_cast<std::int32_t>(static_cast<std::int64_t>(rawValue) / divisor);
 }
 
-void RefreshResourceBuffs(void* player) noexcept {
-    const auto getter = Core::StatReads().RawGetter();
+void RefreshResourceBuffs(D2RL::UnitHandle player) noexcept {
     const auto* cache = Whitelist.load(std::memory_order_acquire);
-    if (player == nullptr || getter == nullptr || cache == nullptr) return;
-
-    // D2RLoader 1.3 materializes the shared stash as a UNIT_PLAYER-shaped
-    // proxy carrying state 186 (sharedstash). Never poll player stats from that
-    // proxy: Loader deliberately asserts if its proxy is queried before/without
-    // the marker state, and the proxy is not the gameplay player anyway.
-    if (GetStatListFromUnitAndState != nullptr
-        && GetStatListFromUnitAndState(player, SharedStashProxyState) != nullptr) {
-        return;
-    }
+    if (cache == nullptr) return;
 
     const auto snapshot = Core::BuffDisplays().Snapshot();
     for (const auto& definition : cache->definitions) {
@@ -565,17 +572,14 @@ void RefreshResourceBuffs(void* player) noexcept {
         // Mods can reuse stat IDs (Reimagined uses stock Psychic Ward IDs for
         // corruption flags), and a depleted buff can leave its maximum behind.
         // Require the attached native state for EVERY resource definition.
-        const bool isAttached = GetStatListFromUnitAndState != nullptr
-            && GetStatListFromUnitAndState(
-                player, static_cast<std::int32_t>(definition.stateId)) != nullptr;
-        if (!isAttached) {
+        if (!HasStateList(player, definition.stateId)) {
             if (existing != nullptr && Core::BuffDisplays().Remove(key)) {
             }
             continue;
         }
 
-        const auto rawCurrent = getter(player, definition.valueStatId, 0);
-        const auto rawMaximum = getter(player, definition.maxStatId, 0);
+        const auto rawCurrent = ReadStat(player, definition.valueStatId);
+        const auto rawMaximum = ReadStat(player, definition.maxStatId);
         const auto current = NormalizeResourceValue(rawCurrent, definition.valueShift);
         const auto maximum = NormalizeResourceValue(rawMaximum, definition.valueShift);
 
@@ -626,9 +630,6 @@ void DiscoverAttachedTimers(void* player, std::uint32_t currentFrame) noexcept {
     LastTimerDiscoveryFrame.store(currentFrame, std::memory_order_relaxed);
     const auto* cache = Whitelist.load(std::memory_order_acquire);
     if (player == nullptr || GetStatListFromUnitAndState == nullptr || cache == nullptr) return;
-    // The loader's UNIT_PLAYER-shaped shared stash proxy must never be treated
-    // as a gameplay player. This matches RefreshResourceBuffs' safety guard.
-    if (GetStatListFromUnitAndState(player, SharedStashProxyState) != nullptr) return;
 
     auto snapshot = Core::BuffDisplays().Snapshot();
     for (const auto& definition : cache->definitions) {
@@ -680,27 +681,10 @@ void DiscoverAttachedTimers(void* player, std::uint32_t currentFrame) noexcept {
 
 void QueueFramePump() noexcept;
 
-struct PumpPass final {
-    std::uint64_t session{};
-    bool tracked{};
-};
-
-// One pass over the player's buffs. The native pointer is used only here, inside withNativeUnit's callback.
-void PumpPlayer(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* native, void* userData) noexcept {
-    void* player = native;
-    std::uint32_t frame{};
-    if (game == nullptr
-        || (GetStatListFromUnitAndState != nullptr
-            && GetStatListFromUnitAndState(player, SharedStashProxyState) != nullptr)
-        || !ReadGameFrame(frame)) {
-        return;
-    }
-    ReportClock(frame);
-    auto& pass = *static_cast<PumpPass*>(userData);
-    pass.tracked = true;
-    if (LastPumpedGameFrame.exchange(frame, std::memory_order_acq_rel) == frame) return;
-    Core::BuffDisplays().PublishGameFrame(pass.session, frame);
-    RefreshResourceBuffs(player);
+// The timers of the player's native lists. The pointer is used only here, inside withNativeUnit's callback.
+void PumpTimers(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* player, void* userData) noexcept {
+    if (game == nullptr) return;
+    const auto frame = *static_cast<const std::uint32_t*>(userData);
     RefreshTimerPresence(player, frame);
     DiscoverAttachedTimers(player, frame);
 }
@@ -708,9 +692,17 @@ void PumpPlayer(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Nati
 void __cdecl FramePumpOnGameThread(const D2RL::PluginContext* context, void*) noexcept {
     FramePumpScheduled.store(false, std::memory_order_release);
     if (context == nullptr || context != Context) return;
-    PumpPass pass{.session = CurrentSessionGeneration.load(std::memory_order_acquire)};
-    if (pass.session == 0) return;
-    if (WithHostPlayer(&PumpPlayer, &pass) && pass.tracked) QueueFramePump();
+    const auto session = CurrentSessionGeneration.load(std::memory_order_acquire);
+    D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+    std::uint32_t frame{};
+    if (session == 0 || !HostPlayer(player) || !ReadGameFrame(frame)) return;
+    ReportClock(frame);
+    if (LastPumpedGameFrame.exchange(frame, std::memory_order_acq_rel) != frame) {
+        Core::BuffDisplays().PublishGameFrame(session, frame);
+        RefreshResourceBuffs(player);
+        (void)Units->withNativeUnit(Context, player, &PumpTimers, &frame);
+    }
+    QueueFramePump();
 }
 
 void QueueFramePump() noexcept {
@@ -767,13 +759,9 @@ void OnStatListPost(
     // Only this client's player, and only the host's copy of it: a party member's
     // unit or a client-side unit would publish wrong buffs or a wrong clock.
     std::uint32_t unitType{};
+    D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
     if (!ReadField(event.unit, UnitTypeOffset, unitType) || unitType != PlayerUnitType
-        || !IsHostPlayer(event.unit)) {
-        return;
-    }
-
-    if (GetStatListFromUnitAndState != nullptr
-        && GetStatListFromUnitAndState(event.unit, SharedStashProxyState) != nullptr) {
+        || !HostPlayer(player) || !IsSameHostUnit(player, event.unit)) {
         return;
     }
 
@@ -854,7 +842,7 @@ void OnStatListPost(
     // state/skill/level tuple on the posted list. Refresh resource buffs once
     // the native post completes and again on 25 Hz frame advances.
     if (phase == Core::StatListPostPhase::AfterNative) {
-        RefreshResourceBuffs(event.unit);
+        RefreshResourceBuffs(player);
     }
     return;
 
@@ -974,6 +962,13 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
         Shutdown();
         return false;
     }
+    if (Context->QueryService(&UnitStats) != D2RL::ServiceQueryResult::Success
+        || !D2RL::HasStatServiceField(UnitStats, D2RL::StatServiceGetStateInfoFieldEnd)) {
+        UnitStats = nullptr;
+        Context->LogError("Buff HUD: required Stat service unavailable; resource-mode BuffHud entries cannot be supported.");
+        Shutdown();
+        return false;
+    }
 
     if (!Context->CheckExpectedBytes(
             Native::Contract::GenericCurseStateLookupCallRva,
@@ -985,12 +980,6 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
     }
     GetStatListFromUnitAndState = reinterpret_cast<GetStatListFromUnitAndStateFn>(
         context->exeBase + Native::Contract::GetStatListFromUnitAndStateRva);
-
-    if (Core::StatReads().RawGetter() == nullptr) {
-        Context->LogError("Buff HUD: shared Core unit-stat reader is unavailable; resource-mode BuffHud entries cannot be supported.");
-        Shutdown();
-        return false;
-    }
 
     if (!Core::StatListPosts().EnsureInstalled(
             Native::Contract::PostStatListRva,
@@ -1036,6 +1025,7 @@ void Shutdown() noexcept {
     ClearTimerPresenceRecords();
     GetStatListFromUnitAndState = nullptr;
     Units = nullptr;
+    UnitStats = nullptr;
     Threads = nullptr;
     Lifecycle = nullptr;
     Context = nullptr;
@@ -1045,30 +1035,33 @@ void Shutdown() noexcept {
 void CollectRemoteBuffs(void* serverUnit, Core::RemoteBuffList& list) noexcept {
     list = {};
     const auto* cache = Whitelist.load(std::memory_order_acquire);
-    const auto getter = Core::StatReads().RawGetter();
     if (serverUnit == nullptr || cache == nullptr
         || GetStatListFromUnitAndState == nullptr) {
         return;
     }
+    D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
     std::uint32_t frame{};
-    if (!ReadGameFrame(frame)) return;
+    if (!ReadGameFrame(frame)
+        || Units->handleFromNative(Context, static_cast<const D2RL::Native::Unit*>(serverUnit), &player)
+            != D2RL::Units::Result::Success) {
+        return;
+    }
     list.sampledFrame = frame;
 
     for (const auto& definition : cache->definitions) {
         if (list.count >= list.buffs.size()) break;
         const auto state = definition.stateId;
-        void* nativeState = GetStatListFromUnitAndState(serverUnit, static_cast<std::int32_t>(state));
-        if (nativeState == nullptr) continue;
+        if (!HasStateList(player, state)) continue;
 
         // The same rules the local tracker applies (RefreshResourceBuffs,
         // DiscoverAttachedTimers), read from the server's copy of the player.
         if (definition.displayMode == Core::BuffDisplayMode::Resource) {
-            if (getter == nullptr || definition.valueStatId <= 0 || definition.maxStatId <= 0
+            if (definition.valueStatId <= 0 || definition.maxStatId <= 0
                 || definition.sourceSkillId <= 0) {
                 continue;
             }
-            const auto rawCurrent = getter(serverUnit, definition.valueStatId, 0);
-            const auto rawMaximum = getter(serverUnit, definition.maxStatId, 0);
+            const auto rawCurrent = ReadStat(player, definition.valueStatId);
+            const auto rawMaximum = ReadStat(player, definition.maxStatId);
             if (rawCurrent <= 0 || rawMaximum <= 0) continue;
             list.buffs[list.count++] = Core::RemoteBuff{
                 .state = static_cast<std::uint16_t>(state),

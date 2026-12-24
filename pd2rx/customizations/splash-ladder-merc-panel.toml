@@ -21,6 +21,6 @@ verify = "With a gamepad, open the mercenary panel: the line sits under the resi
 id = "splash-merc-panel-line"
 kind = "file"
 file = "plugin/core-ui/stat_buttons/splash_line.cpp"
-contains = ["sigscan::Entry ClientPetUnitId", "Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));"]
-why = "core-ui fills the mercenary panel's line through #1361's writer, with the player's tier and the client mercenary's radius bonuses (#1362). The mercenary is found as D2R's own panel finds it (the player's hireable pet)."
+contains = ["monster.hirelingAct == 0", "Write(g_context, g_widgets, MercPanel, Widget, player, mercenary);"]
+why = "core-ui fills the mercenary panel's line through #1361's writer, with the player's tier and the client mercenary's radius bonuses (#1362). The mercenary is the monster the SDK's UnitService reports as the player's with a Hireling.txt act."
 verify = "With a hired mercenary, opening their panel logs one `splash line: HirelingInventoryPanel` line."

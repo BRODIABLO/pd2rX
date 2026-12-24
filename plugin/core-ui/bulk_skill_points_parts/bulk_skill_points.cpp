@@ -55,20 +55,19 @@ D2RL::CustomTables::TableHandle g_table = D2RL::CustomTables::InvalidHandle;
 std::atomic<uint32_t> g_perCtrlClick {DefaultPerCtrlClick};
 std::atomic<uint32_t> g_ctrlBatches {0}, g_singles {0}, g_notReady {0}, g_refused {0};
 
-// What each source says about Ctrl: the loader's key state of the last client update, then Win32 for a key pressed since
+// What each source says about Ctrl. The loader's key state is a copy of the last client update, and D2R asked Windows at
+// the click: GetAsyncKeyState covers a Ctrl pressed since that update.
 struct CtrlReads {
-	bool loader, async, keyState;
+	bool loader, async;
 	constexpr auto Held() const noexcept -> bool {
-		return loader || async || keyState;
+		return loader || async;
 	}
 };
 auto ReadCtrl(const D2RL::PluginContext* context) noexcept -> CtrlReads {
 	D2RL::Input::InputState state {.structSize = D2RL::Input::InputStateSize};
 	const bool read = g_input != nullptr && g_input->getInputState(context, &state) == D2RL::Input::Result::Success;
 	return {read && D2RL::Input::IsKeyHeld(state, VK_CONTROL),
-	        (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0,
-	        (GetKeyState(VK_CONTROL) & 0x8000) != 0 || (GetKeyState(VK_LCONTROL) & 0x8000) != 0 ||
-	            (GetKeyState(VK_RCONTROL) & 0x8000) != 0};
+	        (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0};
 }
 
 // UI thread, for each allocate-skill command D2R sends. PassThrough reports the next layer's result, and runs that layer
@@ -88,8 +87,8 @@ auto __cdecl OnAllocate(const D2RL::PluginContext* context, const net::OutgoingC
 			plog::Warn("bulk skill points: the Ctrl amount was refused: this click spends D2R's own amount");
 		}
 	} else if (g_ctrlBatches.fetch_add(1, std::memory_order_relaxed) == 0) {  // once per process
-		plog::Info("bulk skill points: ctrl-batch: skill %u, %u point(s) (Ctrl: loader %d, async %d, key state %d)",
-		           static_cast<uint32_t>(send.bytes[1] | send.bytes[2] << 8), perClick, reads.loader, reads.async, reads.keyState);
+		plog::Info("bulk skill points: ctrl-batch: skill %u, %u point(s) (Ctrl: loader %d, async %d)",
+		           static_cast<uint32_t>(send.bytes[1] | send.bytes[2] << 8), perClick, reads.loader, reads.async);
 	}
 	return net::OutgoingClientCommandOutcome::PassThrough;
 }

@@ -15,7 +15,7 @@ kind = "file"
 file = "plugin/core-ui/bulk_skill_points_parts/bulk_skill_points.cpp"
 contains = ["network->wrapOutgoingClientCommand(context, &wrapper, &wrapping)", "request->callNextWith(request, send.bytes, CommandSize)", "g_input->getInputState(context, &state)"]
 excludes = ["InstallInlineHook", "sigscan::"]
-why = "An SDK outgoing command wrapper sets the Ctrl amount in place of the hook on D2R's five-byte packet sender, and the loader's key state replaces D2R's own key test."
+why = "An SDK outgoing command wrapper sets the Ctrl amount in place of the hook on D2R's five-byte packet sender, and the loader's key state replaces D2R's own key test; GetAsyncKeyState stays for a Ctrl pressed after the loader's last update."
 verify = "With 20 skill points, two Ctrl + clicks on one skill spend 5 each; a plain click spends 1 and Shift + click the rest."
 
 [[change]]
@@ -55,10 +55,10 @@ verify = "The plugin build passes."
 id = "ui-reads-sdk-buff-tracker"
 kind = "file"
 file = "plugin/buffhud/src/systems/buff_tracker/buff_tracker.cpp"
-contains = ["Units->withNativeUnit(Context, player, callback, userData)", "Units->getSessionInfo(Context, &session)"]
-excludes = ["BloodAuraContract", "GameHandles"]
-why = "The Buff HUD finds the host's player and the game's frame counter through the SDK's UnitService in place of a walk over D2R's hosted games by address."
-verify = "Cast a timed buff: its timer counts down as before and leaves with the buff, and the log has one `Buff HUD: tracking buffs from a player unit with a game clock` line per game."
+contains = ["Units->getLocalPlayer(Context, &player)", "Units->getSessionInfo(Context, &session)", "UnitStats->getStateInfo(Context, unit, state, &info)"]
+excludes = ["BloodAuraContract", "GameHandles", "StatReads"]
+why = "The Buff HUD finds the host's player and the game's frame counter through the SDK's UnitService in place of a walk over D2R's hosted games by address, and reads resource buffs through its StatService. Timers keep D2R's own stat list: the SDK's copy has no curse, suppressed or disabled flag and names the skill of some lists only."
+verify = "Cast a timed buff and an absorb buff (Bone Armor): the absorb amount falls with damage, the timer counts down as before and leaves with the buff, and the log has one `Buff HUD: tracking buffs from a player unit with a game clock` line per game."
 
 [[change]]
 id = "ui-reads-sdk-blood-aura-contract"

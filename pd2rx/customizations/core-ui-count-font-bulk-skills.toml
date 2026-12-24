@@ -28,9 +28,9 @@ verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
 id = "core-ui-bulk-skill-points-impl"
 kind = "file"
 file = "plugin/core-ui/bulk_skill_points_parts/bulk_skill_points.cpp"
-contains = ["constexpr char SendFiveBytePacketSignature[]", "HookSend", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
-why = "Hooks D2R's five-byte packet sender (found by its unique entry-byte signature, bytes checked) and sends the allocate-skill packet (opcode 0x3b) with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
-verify = "With 20 skill points, Ctrl + click on a skill with the default table spends 5; with SkillPointsPerCtrlClick changed to 3 in skillpoints.txt, it spends 3. The core-ui log line 'bulk skill points: ctrl-batch' names the points."
+contains = ["wrapOutgoingClientCommand", "OnAllocate", "\"skillpoints\"", "parts::PartReg g_part(170, \"bulkskill\""]
+why = "Wraps D2R's allocate-skill command (opcode 0x3b) through the SDK's NetworkService and sends it on with the Ctrl amount while Ctrl is held; the amount is read from core-ui's skillpoints.txt custom table (part order 170, part word bulkskill)."
+verify = "With 20 skill points, Ctrl + click on a skill with the default table spends 5; with SkillPointsPerCtrlClick changed to 3 in skillpoints.txt, it spends 3. The core-ui log line 'bulk skill points: ctrl-batch', written for the first Ctrl + click of a game process only, names the points."
 
 [[change]]
 id = "core-ui-bulk-skill-points-table"
