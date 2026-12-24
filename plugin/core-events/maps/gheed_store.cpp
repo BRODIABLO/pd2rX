@@ -41,6 +41,10 @@
 
 #include <windows.h>
 
+// The Holy Grail (discovery.inc): an item this store made for sale, and an item it identified itself
+void GrailVendorStock(d2r::Game* game, d2r::Unit* item) noexcept;
+D2RL_PLUGIN_EXPORT void Pd2rXSeason14ItemIdentified(d2r::Game* game, d2r::Unit* player, d2r::Unit* item) noexcept;
+
 namespace {
 
 using d2r::At;
@@ -234,6 +238,7 @@ auto MakeUnique(Game* game, Unit* npc, int32_t row, uint32_t code) noexcept -> U
 	g_forceUnique = -1;
 	if (item != nullptr) {
 		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(item, ItemFlagIdentified, 0);
+		GrailVendorStock(game, item);  // the loader sends no Created notice for this store's items
 	}
 	return item;
 }
@@ -369,6 +374,8 @@ auto Buy(Game* game, Unit* player, Unit* npc, uint32_t itemId, uint32_t x, uint3
 	}
 	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, player, item, 0);
 	++g_identified;
+	// D2RLoader sends no notice for this direct call, so the Holy Grail hears of it here (BRODIABLO/Diablo#1419)
+	Pd2rXSeason14ItemIdentified(game, player, item);
 	return result;
 }
 

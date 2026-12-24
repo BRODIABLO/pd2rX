@@ -237,9 +237,9 @@ parts::CountersReg c8(8, NativeAreaCounters);
 
 void InstallGrail(const D2RL::PluginContext* ctx,char* report,size_t size) noexcept {
     if(g_dropOriginal) grail::install(ctx);
-    std::snprintf(report,size,"Season 14 identification %s",grail::original?"on":"off");
+    std::snprintf(report,size,"Season 14 identification %s",grail::observing?"on":"off");
 }
-sigscan::Entry* const GrailEntries[]={&d2r::sig::ClientUnit,&d2r::sig::IdentifyItem,&d2r::sig::ItemTestFlag,
+sigscan::Entry* const GrailEntries[]={&d2r::sig::ClientUnit,&d2r::sig::ItemTestFlag,
     &d2r::sig::GameKey,&d2r::sig::GameById,&d2r::sig::InventoryFirstItem,
     &d2r::sig::InventoryNextItem,&d2r::sig::UnitInventory,&d2r::sig::ClientFindUnit};
 parts::PartReg grailEntry(398,"graildiscovery",InstallGrail,GrailEntries);

@@ -37,6 +37,7 @@ struct Drop {
     Roster present;
     Roster pending;
     bool approved{};
+    bool stock{};  // made by a vendor, not dropped: only the buyer is credited
 };
 
 struct AwardMessage {
@@ -121,9 +122,18 @@ public:
         const auto [entry,inserted]=drops.try_emplace(item.id,drop);
         // A later creation can reuse a runtime ID. The old item can no longer be identified.
         if(inserted) return DropResult::Registered;
-        if(entry->second.item==item) return DropResult::Duplicate;
+        if(entry->second.item==item && !entry->second.stock) return DropResult::Duplicate;
         entry->second=drop;
         return DropResult::Registered;
+    }
+    // A unique or set item a vendor made for sale or gamble. It is identified when it is bought.
+    bool stocked(uint64_t game,Item item) {
+        if(!game || !item.unit || (item.quality!=5 && item.quality!=7)) return false;
+        if(gameKey!=game) reset(game);
+        Drop entry{item};
+        entry.stock=true;
+        drops.insert_or_assign(item.id,entry);
+        return true;
     }
     Identification identified(uint64_t game,Item item,uint32_t by,const Roster& now) {
         Roster winners{};
@@ -136,6 +146,13 @@ public:
         const auto& before=drop.present;
         const auto* then=before.find(by);
         const auto* current=now.find(by);
+        if(drop.stock) {
+            if(!current) return {IdentifyResult::RosterRejected};
+            winners.add(*current);
+            drop.approved=true;
+            drop.pending=winners;
+            return {IdentifyResult::Eligible,winners};
+        }
         if(!then || !current || then->client!=current->client) return {IdentifyResult::RosterRejected};
         for(unsigned i=0;i<before.count;++i) {
             const auto& old=before.players[i];
