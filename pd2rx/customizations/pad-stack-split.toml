@@ -33,6 +33,22 @@ why = "Declares the test above."
 verify = "plugin/build.ps1 builds."
 
 [[change]]
+id = "pad-stack-split-shared-pages"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["if (stack_split::LbClaimed() && g_view == View::None && g_tab == 1) {"]
+why = "The split keeps LB from the game, so LB + LT/RT would switch the stash tab instead of the Shared page."
+verify = "Pad in a slot, Shared stash, a splittable stack held: LB + RT and LB + LT turn the page and the stack stays on the cursor."
+
+[[change]]
+id = "pad-stack-split-shared-pages-test"
+kind = "file"
+file = "plugin/tests/stash_affinity_check.cpp"
+contains = ["RT queues one page right", "LT on the first page stays there"]
+why = "Checks the Shared page step above without a game."
+verify = "plugin/build.ps1 -Tests passes stash_affinity_check."
+
+[[change]]
 id = "pad-stack-split-legend"
 kind = "file"
 file = "files/data/global/ui/layouts/controller/playerinventoryexpansionlayouthd.json"

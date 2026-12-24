@@ -64,6 +64,9 @@ legend is offered: a splittable stack is held and the inventory panel is open. T
 counts as Ctrl. Splittable is the rule the legend uses, with the `thro` and `misl` type test read on the UI thread through
 `ItemService::isItemOfType`, so the legend no longer shows for a throwable or ammo. RB is never kept.
 
+The stash's Shared pages also turn on LB, and D2R cannot see a kept LB. While LB is kept, LB + LT / RT on Shared queues
+the page arrow in `stash_tabs.cpp`, so a held stack can still be carried to another page.
+
 ### TCP/IP guest (BRODIABLO/Diablo#1335)
 
 core-ui calls `Pd2rXSendSplitBack`, an export of core-rules, which owns the private stack-split channel (SDK handles do

@@ -6,6 +6,11 @@
 
 #include <cstdio>
 
+namespace stack_split {
+bool g_claimed = false;  // the split keeps LB from the game (BRODIABLO/Diablo#1598)
+auto LbClaimed() noexcept -> bool { return g_claimed; }
+}  // namespace stack_split
+
 namespace inventory_lock {
 auto GuestRowAllowed(D2RL::PlayerHandle, int32_t) noexcept -> bool { return false; }
 }
@@ -158,6 +163,23 @@ int main() {
 		Pass();
 		Check(g_withdrawn == 1, "the stack is withdrawn once the tab shows");
 	}
+	std::printf("LB + LT/RT on Shared while the split keeps LB\n");
+	stash_tabs::g_view = stash_tabs::View::None;
+	stash_tabs::g_tab = 1;
+	stash_tabs::g_page = 1;
+	stash_tabs::g_head = stash_tabs::g_tail = 0;
+	stack_split::g_claimed = true;
+	Check(stash_tabs::OnPadAction(stash_tabs::TabRight) && stash_tabs::g_page == 2 && stash_tabs::g_tail == 1 &&
+	          std::strcmp(stash_tabs::g_queue[0], "SharedStashRight") == 0,
+	      "RT queues one page right");
+	stash_tabs::g_head = stash_tabs::g_tail = 0;
+	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 1 && stash_tabs::g_tail == 1 &&
+	          std::strcmp(stash_tabs::g_queue[0], "SharedStashLeft") == 0,
+	      "LT queues one page left");
+	stash_tabs::g_page = 0;
+	stash_tabs::g_head = stash_tabs::g_tail = 0;
+	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 0 && stash_tabs::g_tail == 0,
+	      "LT on the first page stays there");
 	std::printf(g_failures == 0 ? "all passed\n" : "%d failed\n", g_failures);
 	return g_failures == 0 ? 0 : 1;
 }
