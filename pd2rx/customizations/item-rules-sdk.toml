@@ -1,0 +1,78 @@
+# --- BRODIABLO/Diablo#1426: the crafted level requirement, the repair cap and half freeze use PluginSDK 0.6.0 listeners
+# instead of a call redirect, a price hook and a byte patch in code that D2RLoader 1.4.2 redirects. Offer upstream; drop
+# this file once PD2R carries it.
+
+[[change]]
+id = "item-rules-sdk-crafted-level"
+kind = "file"
+file = "plugin/core-rules/item/crafted_level_req.cpp"
+contains = ["interaction->registerItemRequirementListener(context, &requirement, &handle)", "events->registerItemTooltipEditListener(context, &tooltip, &tooltipHandle)", "PD2R_ITEM_RULE(InstallItemCraftedLevelReq, 140)"]
+excludes = ["PatchBytes", "sigscan::", "d2r::sig::", "d2r::rva::", "d2r::Engine"]
+why = "D2R's requirement check and Required Level line are reached by public listeners: the check is allowed when only the level fails and PD2's level is met, and the line shows PD2's level. PD2's level is recomputed from the loaded tables."
+verify = "Core-rules logs 'crafted level requirement: no +10 +3 per affix bonus on (requirement and tooltip listeners)' at load. A crafted item's Required Level is its highest base or affix requirement."
+
+[[change]]
+id = "item-rules-sdk-crafted-level-rule"
+kind = "file"
+file = "plugin/common/crafted_level.h"
+contains = ["constexpr auto Crafted(const Terms& t, int32_t maxLevel, bool bonus) noexcept -> int32_t {", "constexpr auto Host("]
+why = "How the requirement's terms combine, without engine types."
+verify = "plugin/tests/crafted_level_check.cpp."
+
+[[change]]
+id = "item-rules-sdk-crafted-level-check"
+kind = "file"
+file = "plugin/tests/crafted_level_check.cpp"
+contains = ["Crafted(Capped, 99, false) == 75", "Host(69, 69, 50, 3, 0) == 50"]
+why = "Host check of the bonus, the level cap and a crafted filler."
+verify = "plugin/build.ps1 -Tests runs crafted_level_check."
+
+[[change]]
+id = "item-rules-sdk-half-freeze"
+kind = "file"
+file = "plugin/core-rules/item/half_freeze.cpp"
+contains = ["service->registerTimedStateListener(context, &listener, &handle)", "combat::ListenerIncludeCold", "PD2R_ITEM_RULE(InstallItemHalfFreeze, 160)"]
+excludes = ["PatchBytes", "sigscan::", "d2r::sig::", "d2r::rva::", "d2r::Engine"]
+why = "A timed state listener rejects a hit's chill and freeze on a target with 2 or more half freeze duration points, so no byte patch is needed."
+verify = "Core-rules logs 'half freeze: 2 or more points cannot be frozen on (timed state listener)' at load, and 'half freeze: N points, chill kept off unit type 0' the first time it acts."
+
+[[change]]
+id = "item-rules-sdk-half-freeze-rule"
+kind = "file"
+file = "plugin/common/half_freeze.h"
+contains = ["constexpr auto Rejects(D2RL::Combat::Origin origin, int32_t points) noexcept -> bool {"]
+why = "Which hits the rule rejects, without engine types."
+verify = "plugin/tests/half_freeze_check.cpp."
+
+[[change]]
+id = "item-rules-sdk-half-freeze-check"
+kind = "file"
+file = "plugin/tests/half_freeze_check.cpp"
+contains = ["static_assert(Rejects(Origin::Freeze, 2));", "static_assert(!Rejects(Origin::Chill, 0));"]
+why = "Host check of the point threshold and the hit origins."
+verify = "plugin/build.ps1 -Tests runs half_freeze_check."
+
+[[change]]
+id = "item-rules-sdk-repair-cap"
+kind = "file"
+file = "plugin/core-rules/item_prices.cpp"
+contains = ["service->registerVendorPriceListener(context, &listener, &handle)", "event->price = CapRepair(quote);"]
+excludes = ["PriceHook"]
+why = "The loader reports every vendor price on host and client, so the 250,000 repair cap needs no hook on the price function."
+verify = "Core-rules logs 'items: ... repair cap in' at load, and 'repair cap: a quote of N capped at 250000' the first time it acts."
+
+[[change]]
+id = "item-rules-sdk-patches"
+kind = "file"
+file = "plugin/core-rules/item/patches.cpp"
+excludes = ["PatchHalfFreeze", "HalfFreezeTest"]
+why = "The half freeze byte patch is gone (item/half_freeze.cpp replaces it)."
+verify = "pd2rx/tools/check_customizations.py."
+
+[[change]]
+id = "item-rules-sdk-item-prices-note"
+kind = "file"
+file = "docs/research/items/item-prices.md"
+contains = ["now the SDK vendor price listener"]
+why = "The research note names how the repair cap is applied now."
+verify = "Read the note."

@@ -1,269 +1,355 @@
-// Crafted level requirement (#1866). PD2 NOPs 1.13c D2Common's `add ebp,esi` (+0x26473): a crafted item (quality 8)
-// needs only the highest requirement of its base and affixes, not that plus 10 + 3 per affix.
+// Crafted level requirement (#1866, BRODIABLO/Diablo#1426). PD2 NOPs 1.13c D2Common's `add ebp,esi` (+0x26473): a crafted
+// item (quality 8) needs only the highest requirement of its base and affixes, not that plus 10 + 3 per affix. An item
+// holding a crafted one in a socket takes the filler's requirement without the bonus too.
 //
-// D2R's level requirement (0x376de0, (item, player) -> int) is a D2RLoader thunk, `jmp [slot]` into D2RCore's own copy
-// (1.4.0: ReadWideItemLevelRequirement, body D2RCore+0x4b88a0), which adds the bonus and calls itself for socket
-// fillers. D2RCore is never written. Its only callers are D2R.exe code: the requirement check (0x36c06d, server and
-// client) and the UI wrapper 0x371aa0 (`jmp` to the thunk; tooltips, the inventory's red tint). Both are pointed at
-// CraftedLevelReq through one relay, in one MutationService transaction, so the shown and the enforced value never part.
-// CraftedLevelReq asks D2RCore first (the slot, read only). An item with no crafted unit in it keeps that answer. For one
-// with, the requirement is recomputed the way D2RCore's body does (1.4.0 disassembly), once with the bonus and once
-// without: the first must equal D2RCore's answer, or D2RCore's answer stands (logged once). Same in every process, so
-// a joined TCP/IP client and its host show and enforce the same value.
+// D2R's requirement is read only in PluginSDK 0.6.0, so nothing is changed in the game: the item requirement listener
+// allows a check that fails on the level alone when the user meets PD2's level (the inventory tint follows), and the
+// tooltip edit listener writes that level on the Required Level line, white instead of red when the player meets it. PD2's level is recomputed from the loaded tables, once with the bonus and once without
+// (common/crafted_level.h): the first must equal D2R's level, or D2R's answer stands (logged once). Host and client compute
+// it from the same tables, so they agree.
 #include "shared.h"
+
+#include "crafted_level.h"
+
+#include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
+
+#include <optional>
 
 namespace {
 
-using LevelReqFn = int32_t (*)(Unit* item, Unit* player) noexcept;
-using MaxLevelFn = int32_t (*)(uint32_t dataFlag, int32_t charClass) noexcept;
-using MasteryFn = int32_t (*)(Unit* player, Unit* item, int32_t a3, int32_t a4) noexcept;
-using InventoryFn = uint8_t* (*)(Unit* unit, const char* file, int32_t line) noexcept;
+namespace interactions = D2RL::ItemInteractions;
+namespace shared = D2RL::SharedEvents;
+namespace tables = D2RL::DataTables;
+namespace items = D2RL::Items;
+namespace craft = pd2::craftedlevel;
 
-LevelReqFn g_levelReqNative = nullptr;
-MaxLevelFn g_maxLevel = nullptr;
-std::atomic<uint32_t> g_levelReqMismatch {0};
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::DataTableService* g_data = nullptr;
+std::atomic<bool> g_allowLogged {false}, g_shownLogged {false}, g_mismatchLogged {false}, g_unreadLogged {false};
+thread_local bool g_busy = false;  // a filler's requirement read raises the requirement listener again
 
-// Call sites (D2R 1.4.0 image, same on loader 1.3.1)
-constexpr const char* ReqCheckCall = "48 8b d5 48 8b cf e8 ?? ?? ?? ?? 4c 8b 7c 24 40 44 8b f0 83 f8 ff 74";
-constexpr int ReqCheckCallAt = 6;
-constexpr const char* UiWrapperCall = "85 c0 74 2f 49 8b d4 48 8b cb e8 ?? ?? ?? ?? 83 f8 01 7e 1f";  // a caller of 0x371aa0
-constexpr int UiWrapperCallAt = 10;
-// experience.txt MaxLvl by (dataFlag, class) (0x300c70); D2RCore's body caps the crafted value at its class 0 value - 1
-constexpr const char* MaxLevelEntry = "48 89 5c 24 08 48 89 74 24 10 57 48 83 ec 30 33 f6 0f b6 c1 83 fa 07 48 89 44 24 50 8b fa 0f 47 fe";
+constexpr int32_t StatSingleSkill = 107, StatNonClassSkill = 97, StatItemLevelReq = 92;
+constexpr int MaxDepth = 2;  // an item and its fillers
+constexpr uint32_t MaxFillers = 6;
 
-// Engine layout the body reads (D2RCore+0x4b88a0, 1.4.0)
-constexpr int UnitTypeAt = 0x0, UnitClassAt = 0x4, UnitItemDataAt = 0x10, UnitStatsAt = 0x88, UnitDataFlagAt = 0x1bd;
-constexpr uint32_t UnitItem = 4;
-constexpr int ItemQualityAt = 0x0, ItemFileIndexAt = 0x34, ItemUniqueFlagAt = 0x40, ItemNextAt = 0xb0;
-constexpr int ItemAffixAt[6] = {-0x18, -0xc, -0x14, -0x8, -0x10, -0x4};  // the body's order; the first two only on magic
-constexpr int ItemAutoAffixAt = -0x1c;
-constexpr uint32_t QualityMagic = 4, QualitySet = 5, QualityUnique = 7, QualityCrafted = 8;
-constexpr int TablesAffixes = 0x15e8, TablesAffixCount = 0x15f0, AffixSize = 0x8c;
-constexpr int AffixLevelReq = 0x65, AffixClass = 0x67, AffixClassLevelReq = 0x68;
-constexpr int TablesItems = 0x15a0, TablesItemCount = 0x15a8, ItemsSize = 0x1c0, ItemsLevelReq = 0x14f;
-constexpr int TablesUniques = 0x13c8, TablesUniqueCount = 0x13d0, UniqueSize = 0x15c, UniqueLevelReq = 0x3a;
-constexpr int TablesSets = 0x13a8, TablesSetCount = 0x13b0, SetSize = 0x1cc, SetLevelReq = 0x36;
-constexpr int SkillReqLevel = 0x214, SkillCharClass = 0x2c;
-constexpr int StatListFlags = 0x1c, StatListStats = 0xa8, StatListCount = 0xb0, StatEntrySize = 0x10;
-constexpr uint32_t InventoryMagic = 0x1020304;
-constexpr int InventoryFirstAt = 0x10;
-constexpr int32_t StatItemLevelReq = 0x5c, StatNonClassSkill = 0x61, StatSingleSkill = 0x6b;
+struct Column {
+	tables::TableId table;
+	const char* name;
+};
+constexpr Column AffixLevel {tables::TableId::MagicAffixes, "levelreq"};
+constexpr Column AffixClass {tables::TableId::MagicAffixes, "class"};
+constexpr Column AffixClassLevel {tables::TableId::MagicAffixes, "classlevelreq"};
+constexpr Column BaseLevel {tables::TableId::Items, "levelreq"};
+constexpr Column UniqueLevel {tables::TableId::UniqueItems, "lvl req"};
+constexpr Column SetLevel {tables::TableId::SetItems, "lvl req"};
+constexpr Column SkillLevel {tables::TableId::Skills, "reqlevel"};
+constexpr Column SkillClass {tables::TableId::Skills, "charclass"};
+constexpr Column MaxLevelRow {tables::TableId::Experience, "Amazon"};  // row 0 is MaxLvl
 
-auto IsItem(const Unit* unit) noexcept -> bool {
-	return unit != nullptr && At<uint32_t>(unit, UnitTypeAt) == UnitItem && At<const uint8_t*>(unit, UnitItemDataAt) != nullptr;
-}
+// One row's cells; `ok` turns false on a row or column the service does not give
+struct Row {
+	const D2RL::PluginContext* context;
+	tables::RowView view {.structSize = tables::RowViewSize};
+	bool* ok;
 
-// The body's socket walk: the item's inventory, its first item, then each item's next
-template <typename Visit>
-auto ForEachFiller(Unit* item, Visit visit) noexcept -> void {
-	const uint8_t* inventory = d2r::Engine<InventoryFn>(d2r::rva::UnitInventory)(item, __FILE__, __LINE__);
-	if (inventory == nullptr || At<uint32_t>(inventory, 0) != InventoryMagic) {
-		return;
+	Row(const D2RL::PluginContext* c, tables::Bank bank, tables::TableId table, uint32_t index, bool* good) noexcept
+		: context(c), ok(good) {
+		*ok = g_data->getRow(c, bank, table, index, &view) == tables::Result::Success && *ok;
 	}
-	for (Unit* filler = At<Unit*>(inventory, InventoryFirstAt); IsItem(filler);
-	     filler = At<Unit*>(At<const uint8_t*>(filler, UnitItemDataAt), ItemNextAt)) {
-		visit(filler);
-	}
-}
-
-auto HasCrafted(Unit* item) noexcept -> bool {
-	bool crafted = At<uint32_t>(At<const uint8_t*>(item, UnitItemDataAt), ItemQualityAt) == QualityCrafted;
-	ForEachFiller(item, [&](Unit* filler) { crafted = crafted || HasCrafted(filler); });
-	return crafted;
-}
-
-// An affix's requirement: its class level requirement for a player of its class, else its level requirement
-auto AffixReq(const uint8_t* tables, uint32_t index, const Unit* player, bool* present) noexcept -> int32_t {
-	*present = index != 0 && index <= At<uint64_t>(tables, TablesAffixCount);
-	if (!*present) {
-		return 0;
-	}
-	const uint8_t* row = At<const uint8_t*>(tables, TablesAffixes) + static_cast<uint64_t>(index - 1) * AffixSize;
-	const uint8_t cls = row[AffixClass];
-	return row[player != nullptr && cls != 0xff && At<uint32_t>(player, UnitClassAt) == cls ? AffixClassLevelReq : AffixLevelReq];
-}
-
-// The highest requirement of the item's skill stats (stat, layer = skill) in its full stat list, as the body binary-searches it
-template <typename Req>
-auto SkillStatReq(const uint8_t* list, int32_t stat, int32_t req, Req skillReq) noexcept -> int32_t {
-	if (list == nullptr || At<int32_t>(list, StatListFlags) >= 0) {
-		return req;
-	}
-	const uint8_t* stats = At<const uint8_t*>(list, StatListStats);
-	const uint64_t count = At<uint64_t>(list, StatListCount);
-	uint64_t lo = 0;
-	for (uint64_t n = count; n != 0;) {
-		const uint64_t half = n >> 1;
-		if (At<uint32_t>(stats, static_cast<int>((lo + half) * StatEntrySize + 4)) < static_cast<uint32_t>(stat)) {
-			lo += half + 1;
-			n -= half + 1;
-		} else {
-			n = half;
-		}
-	}
-	for (uint64_t i = lo; i < count && At<uint16_t>(stats, static_cast<int>(i * StatEntrySize + 4)) == stat; ++i) {
-		const uint32_t skill = At<uint32_t>(stats, static_cast<int>(i * StatEntrySize));
-		if (skill < 0x8000) {
-			req = std::max(req, skillReq(static_cast<int32_t>(skill)));
-		}
-	}
-	return req;
-}
-
-// D2RCore's level requirement, with or without the crafted bonus (and so with or without it on crafted fillers)
-auto LevelReq(Unit* item, Unit* player, bool bonus) noexcept -> int32_t {
-	if (!IsItem(item)) {
-		return 0;
-	}
-	const uint8_t dataFlag = At<uint8_t>(item, UnitDataFlagAt);
-	const uint8_t* tables = DataTables(dataFlag);
-	if (tables == nullptr) {
-		return 0;
-	}
-	const uint8_t* data = At<const uint8_t*>(item, UnitItemDataAt);
-	const uint32_t quality = At<uint32_t>(data, ItemQualityAt);
-	int32_t req = 0;
-	if (quality == QualityMagic || quality == 6 || quality == QualityCrafted) {
-		int32_t affixes = 0;
-		for (int i = 0; i < (quality == QualityMagic ? 2 : 6); ++i) {
-			bool present = false;
-			req = std::max(req, AffixReq(tables, At<uint32_t>(data, ItemAffixAt[i]), player, &present));
-			affixes += present ? 1 : 0;
-		}
-		if (quality == QualityCrafted) {
-			// PD2 drops the bonus (#1866); D2R adds 10 + 3 per affix. Both keep D2R's cap below the max level.
-			req = std::min(req + (bonus ? 10 + 3 * affixes : 0), g_maxLevel(dataFlag, 0) - 1);
-		} else {
-			bool present = false;
-			req = std::max(req, AffixReq(tables, At<uint32_t>(data, ItemAutoAffixAt), player, &present));
-		}
-	} else if (quality == QualityUnique || quality == QualitySet) {
-		const uint32_t file = At<uint32_t>(data, ItemFileIndexAt);
-		const bool unique = quality == QualityUnique;
-		if (file < At<uint64_t>(tables, unique ? TablesUniqueCount : TablesSetCount) &&
-		    (!unique || player == nullptr || At<uint8_t>(player, UnitDataFlagAt) != 1 || At<int16_t>(data, ItemUniqueFlagAt) != 0)) {
-			const uint8_t* row = At<const uint8_t*>(tables, unique ? TablesUniques : TablesSets) +
-			                     static_cast<uint64_t>(file) * (unique ? UniqueSize : SetSize);
-			req = std::max<int16_t>(At<int16_t>(row, unique ? UniqueLevelReq : SetLevelReq), 0);
-		}
-	}
-	const uint32_t cls = At<uint32_t>(item, UnitClassAt);
-	if (cls < At<uint64_t>(tables, TablesItemCount)) {
-		req = std::max<int32_t>(req, At<const uint8_t*>(tables, TablesItems)[static_cast<uint64_t>(cls) * ItemsSize + ItemsLevelReq]);
-	}
-	ForEachFiller(item, [&](Unit* filler) { req = std::max(req, LevelReq(filler, player, bonus)); });
-	const uint8_t* list = At<const uint8_t*>(item, UnitStatsAt);
-	req = SkillStatReq(list, StatSingleSkill, req, [&](int32_t skill) {
-		const uint8_t* row = d2r::api.getSkillRecord(dataFlag, skill);
-		return row != nullptr ? static_cast<int32_t>(At<int16_t>(row, SkillReqLevel)) : 0;
-	});
-	req = SkillStatReq(list, StatNonClassSkill, req, [&](int32_t skill) {
-		const uint8_t* row = d2r::api.getSkillRecord(dataFlag, skill);
-		if (row == nullptr) {
+	auto operator()(const Column& column) const noexcept -> int32_t {
+		tables::ColumnInfo info {.structSize = tables::ColumnInfoSize};
+		if (!*ok || g_data->getColumnInfo(context, column.table, column.name, &info) != tables::Result::Success) {
+			*ok = false;
 			return 0;
 		}
-		const uint8_t skillClass = row[SkillCharClass];
-		const bool own = player != nullptr && skillClass <= 7 && At<uint32_t>(player, UnitTypeAt) == 0 &&
-		                 At<uint8_t>(player, UnitClassAt) == skillClass;  // the body compares the byte
-		return At<int16_t>(row, SkillReqLevel) + (own ? 0 : 6);  // another class's skill needs 6 more levels
-	});
-	const int32_t raised = StatOf(item, StatItemLevelReq, 0) + req;
-	const int32_t total = std::max(raised, 0);
-	if (player == nullptr) {
-		return total;
-	}
-	// The player's requirement percent (D2RCore's call: (player, item, 0, 7)), with the body's overflow branches
-	const int32_t percent = d2r::Engine<MasteryFn>(d2r::rva::MasteryBonus)(player, item, 0, 7);
-	int32_t extra = 0;
-	if (raised >= 0x100001) {
-		extra = static_cast<int32_t>(static_cast<uint32_t>(percent) * (static_cast<uint32_t>(total) / 100));
-	} else if (percent >= 0x10001) {
-		extra = static_cast<int32_t>((static_cast<uint32_t>(percent) / 100) * static_cast<uint32_t>(total));
-	} else {
-		extra = static_cast<int32_t>(static_cast<uint32_t>(percent) * static_cast<uint32_t>(total)) / 100;
-	}
-	return total + extra;
-}
-
-auto CraftedLevelReq(Unit* item, Unit* player) noexcept -> int32_t {
-	const int32_t native = g_levelReqNative(item, player);
-	if (!IsItem(item) || !HasCrafted(item)) {
-		return native;
-	}
-	if (LevelReq(item, player, true) != native) {  // our model of D2RCore's body is off for this item: keep its answer
-		if (g_levelReqMismatch.fetch_add(1, std::memory_order_relaxed) == 0) {
-			plog::Warn("crafted level requirement: recompute differs from D2RCore (%d), its value kept", native);
+		tables::ColumnValue value {.structSize = tables::ColumnValueSize, .type = info.type};
+		if (g_data->readColumn(context, &view, &info, &value) != tables::Result::Success) {
+			*ok = false;
+			return 0;
 		}
-		return native;
+		return static_cast<int32_t>(value.integer);
 	}
-	return LevelReq(item, player, false);
+};
+
+// The requirement of one item: D2R's (with the bonus) and PD2's (without)
+struct Levels {
+	int32_t d2r = 0;
+	int32_t pd2 = 0;
+	bool crafted = false;  // the item or a filler is crafted
+};
+
+struct Fillers {
+	items::ItemInfo info[MaxFillers] {};
+	uint32_t count = 0;
+};
+
+auto CollectFiller(const D2RL::PluginContext*, const items::ItemInfo* item, uint32_t, void* data) noexcept -> D2RL::Units::Visit {
+	auto& fillers = *static_cast<Fillers*>(data);
+	if (fillers.count < MaxFillers) {
+		fillers.info[fillers.count++] = *item;
+	}
+	return D2RL::Units::Visit::Continue;
 }
 
-}  // namespace
+struct SkillStats {
+	uint32_t skill[16] {};
+	bool nonClass[16] {};
+	uint32_t count = 0;
+};
 
-auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool {
-	uint64_t check = 0, ui = 0, maxLevel = 0;
-	if (sigscan::ScanUnique(context->exeBase, ReqCheckCall, ReqCheckCallAt, &check) != 1 ||
-	    sigscan::ScanUnique(context->exeBase, UiWrapperCall, UiWrapperCallAt, &ui) != 1 ||
-	    sigscan::ScanUnique(context->exeBase, MaxLevelEntry, 0, &maxLevel) != 1) {
-		return false;
+auto CollectSkill(const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* data) noexcept -> D2RL::Units::Visit {
+	auto& found = *static_cast<SkillStats*>(data);
+	const bool nonClass = entry->statId == StatNonClassSkill;
+	if ((nonClass || entry->statId == StatSingleSkill) && entry->layer < 0x8000 && found.count < std::size(found.skill)) {
+		found.nonClass[found.count] = nonClass;
+		found.skill[found.count++] = entry->layer;
 	}
-	const auto target = [](uint64_t at) { return at + 5 + *reinterpret_cast<const int32_t*>(at + 1); };
-	const uint64_t checkSite = context->exeBase + check;
-	const uint64_t thunk = target(checkSite);
-	const uint64_t wrapper = target(context->exeBase + ui);  // 0x371aa0: `jmp thunk`
-	const auto* t = reinterpret_cast<const uint8_t*>(thunk);
-	if (*reinterpret_cast<const uint8_t*>(checkSite) != 0xe8 || *reinterpret_cast<const uint8_t*>(wrapper) != 0xe9 ||
-	    target(wrapper) != thunk || t[0] != 0xff || t[1] != 0x25) {
-		return false;
-	}
-	g_levelReqNative = *reinterpret_cast<const LevelReqFn*>(thunk + 6 + *reinterpret_cast<const int32_t*>(thunk + 2));
-	g_maxLevel = reinterpret_cast<MaxLevelFn>(context->exeBase + maxLevel);
-	if (g_levelReqNative == nullptr) {
-		return false;
-	}
-	uint8_t* const relay = AllocateRelay(context->exeBase);
-	if (relay == nullptr) {
-		return false;
-	}
-	const uint64_t entry = reinterpret_cast<uint64_t>(&CraftedLevelReq);
-	static constexpr uint8_t Jump[6] = {0xff, 0x25, 0, 0, 0, 0};  // jmp [rip+0]; &CraftedLevelReq
-	std::memcpy(relay, Jump, sizeof(Jump));
-	std::memcpy(relay + sizeof(Jump), &entry, sizeof(entry));
-	const uint64_t sites[2] = {checkSite, wrapper};
-	uint8_t stock[2][5];
-	uint8_t bytes[2][5];
-	D2RL::Mutations::BytePatchRequest requests[2] {};
-	bool fits = true;
-	for (int i = 0; i < 2; ++i) {
-		std::memcpy(stock[i], reinterpret_cast<const void*>(sites[i]), 5);
-		const int64_t reach = static_cast<int64_t>(reinterpret_cast<uint64_t>(relay)) - static_cast<int64_t>(sites[i] + 5);
-		const int32_t rel = static_cast<int32_t>(reach);
-		fits = fits && reach == rel;
-		bytes[i][0] = stock[i][0];  // the call stays a call, the wrapper's jmp a jmp
-		std::memcpy(bytes[i] + 1, &rel, 4);
-		requests[i] = {.structSize = D2RL::Mutations::BytePatchRequestSize,
-		               .rva = sites[i] - context->exeBase,
-		               .expected = stock[i],
-		               .expectedSize = 5,
-		               .bytes = bytes[i],
-		               .size = 5};
-	}
-	DWORD old = 0;
-	if (!fits || VirtualProtect(relay, 0x1000, PAGE_EXECUTE_READ, &old) == 0) {
-		VirtualFree(relay, 0, MEM_RELEASE);
-		return false;
-	}
-	if (!PatchBytesTogether(context, requests, 2)) {  // the page stays: a failed commit may not have restored both sites
-		return false;
-	}
-	plog::Info("crafted level requirement: no +10 +3 per affix bonus (check +0x%llx, wrapper +0x%llx)",
-	           static_cast<unsigned long long>(check), static_cast<unsigned long long>(wrapper - context->exeBase));
-	return true;
+	return D2RL::Units::Visit::Continue;
 }
 
-// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
-static void InstallItemCraftedLevelReq(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
-	rule(PatchCraftedLevelReq(context), "crafted level requirement", " FAILED: D2R's +10 +3 per affix stays (signature, thunk or relay)");
+// The level a unit's class gives a class-bound requirement: -1 for no player
+auto ClassOf(const D2RL::PluginContext* context, D2RL::UnitHandle user) noexcept -> int32_t {
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	return user != D2RL::InvalidUnitHandle && g_units->getUnitInfo(context, user, &info) == D2RL::Units::Result::Success &&
+	               info.identity.type == D2RL::Lifecycle::UnitType::Player
+	           ? static_cast<int32_t>(info.identity.classId)
+	           : -1;
+}
+
+// The requirement of `info` for `user`. `shown` is D2R's own when the caller knows it, else it is asked (never for an
+// item that is or holds a crafted one). Empty when a service does not answer.
+auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info, D2RL::UnitHandle user,
+                 std::optional<int32_t> shown, int depth) noexcept -> std::optional<Levels> {
+	Fillers fillers;
+	if (depth < MaxDepth && info.socketedItemCount != 0) {
+		uint32_t total = 0;
+		if (g_items->forEachSocketedItem(context, info.unit, CollectFiller, &fillers, &total) != items::Result::Success) {
+			return std::nullopt;
+		}
+	}
+	int32_t d2rFillers = 0, pd2Fillers = 0;
+	bool craftedFiller = false;
+	for (uint32_t i = 0; i < fillers.count; ++i) {
+		const auto filler = Requirement(context, fillers.info[i], user, std::nullopt, depth + 1);
+		if (!filler) {
+			return std::nullopt;
+		}
+		d2rFillers = std::max(d2rFillers, filler->d2r);
+		pd2Fillers = std::max(pd2Fillers, filler->pd2);
+		craftedFiller = craftedFiller || filler->crafted;
+	}
+	const bool crafted = info.quality == items::Quality::Crafted;
+	if (!crafted && !shown) {
+		items::ItemRequirements required {.structSize = items::ItemRequirementsSize};
+		if (g_items->getItemRequirements(context, info.unit, user, &required) != items::Result::Success) {
+			return std::nullopt;
+		}
+		shown = static_cast<int32_t>(required.level);
+	}
+	if (!crafted && !craftedFiller) {
+		return Levels {.d2r = *shown, .pd2 = *shown};
+	}
+
+	tables::Bank bank {};
+	int32_t stat = 0;
+	if (g_data->getUnitBank(context, info.unit, &bank) != tables::Result::Success ||
+	    g_stats->readStat(context, info.unit, StatItemLevelReq, 0, D2RL::Stats::ValueKind::Effective, &stat) !=
+	        D2RL::Stats::Result::Success) {
+		return std::nullopt;
+	}
+	bool ok = true;
+	craft::Terms terms {.stat = stat};
+	const int32_t userClass = ClassOf(context, user);
+	const auto affix = [&](uint32_t id) {
+		if (id == 0) {
+			return;
+		}
+		const Row row(context, bank, tables::TableId::MagicAffixes, id - 1, &ok);
+		const bool own = userClass >= 0 && row(AffixClass) == userClass;
+		terms.affix = std::max(terms.affix, row(own ? AffixClassLevel : AffixLevel));
+		++terms.affixes;
+	};
+	if (crafted || info.quality == items::Quality::Magic || info.quality == items::Quality::Rare) {
+		for (int i = 0; i < 3; ++i) {
+			affix(info.prefixIds[i]);
+			affix(info.suffixIds[i]);
+		}
+	}
+	terms.base = Row(context, bank, tables::TableId::Items, info.classId, &ok)(BaseLevel);
+	int32_t record = 0;
+	if (info.quality == items::Quality::Unique || info.quality == items::Quality::Set) {
+		const bool unique = info.quality == items::Quality::Unique;
+		if (info.qualityRecordId >= 0) {
+			record = Row(context, bank, unique ? tables::TableId::UniqueItems : tables::TableId::SetItems,
+			             static_cast<uint32_t>(info.qualityRecordId), &ok)(unique ? UniqueLevel : SetLevel);
+		}
+	}
+	SkillStats skills;
+	uint32_t total = 0;
+	if (g_stats->forEachStat(context, info.unit, D2RL::Stats::ValueKind::Effective, CollectSkill, &skills, &total) !=
+	    D2RL::Stats::Result::Success) {
+		return std::nullopt;
+	}
+	for (uint32_t i = 0; i < skills.count; ++i) {
+		const Row row(context, bank, tables::TableId::Skills, skills.skill[i], &ok);
+		int32_t level = row(SkillLevel);
+		if (skills.nonClass[i] && (userClass < 0 || row(SkillClass) != userClass)) {
+			level += 6;  // another class's skill needs 6 more levels
+		}
+		terms.skills = std::max(terms.skills, level);
+	}
+	Levels out {.crafted = true};
+	if (crafted) {
+		const int32_t maxLevel = Row(context, bank, tables::TableId::Experience, 0, &ok)(MaxLevelRow);
+		craft::Terms d2r = terms;
+		d2r.fillers = d2rFillers;
+		terms.fillers = pd2Fillers;
+		out.d2r = craft::Crafted(d2r, maxLevel, true);
+		out.pd2 = craft::Crafted(terms, maxLevel, false);
+	} else {
+		out.d2r = *shown;
+		out.pd2 = craft::Host(*shown, d2rFillers, pd2Fillers,
+		                      std::max({terms.affix, terms.base, record, terms.skills}), stat);
+	}
+	return ok ? std::optional<Levels> {out} : std::nullopt;
+}
+
+// PD2's level for an item D2R says needs `shown`: nothing for an item without a crafted unit, or one that cannot be read
+auto Pd2Level(const D2RL::PluginContext* context, D2RL::UnitHandle item, D2RL::UnitHandle user, int32_t shown) noexcept
+    -> std::optional<int32_t> {
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	if (g_busy || g_items->getItemInfoForUnit(context, item, &info) != items::Result::Success ||
+	    (info.quality != items::Quality::Crafted && info.socketedItemCount == 0)) {
+		return std::nullopt;
+	}
+	g_busy = true;
+	const auto levels = Requirement(context, info, user, shown, 0);
+	g_busy = false;
+	if (!levels) {
+		if (!g_unreadLogged.exchange(true, std::memory_order_relaxed)) {
+			plog::Warn("crafted level requirement: an item was not read, D2R's value kept; logged once");
+		}
+		return std::nullopt;
+	}
+	if (!levels->crafted) {
+		return std::nullopt;
+	}
+	if (levels->d2r != shown) {  // our model of D2R's requirement is off for this item: keep its answer
+		if (!g_mismatchLogged.exchange(true, std::memory_order_relaxed)) {
+			plog::Warn("crafted level requirement: recompute %d differs from D2R's %d, its value kept; logged once", levels->d2r,
+			           shown);
+		}
+		return std::nullopt;
+	}
+	return levels->pd2;
+}
+
+void __cdecl OnRequirement(const D2RL::PluginContext* context, interactions::ItemRequirementEvent* event, void*) noexcept {
+	if (event == nullptr || event->failedMask != items::RequirementLevel) {
+		return;
+	}
+	const auto pd2 = Pd2Level(context, event->item, event->user, static_cast<int32_t>(event->level));
+	int32_t level = 0;
+	if (!pd2 || g_stats->readStat(context, event->user, 12, 0, D2RL::Stats::ValueKind::Effective, &level) !=
+	                D2RL::Stats::Result::Success || level < *pd2) {
+		return;
+	}
+	event->decision = interactions::ItemDecision::Allow;
+	if (!g_allowLogged.exchange(true, std::memory_order_relaxed)) {
+		plog::Info("crafted level requirement: level %d allowed for %d where D2R asks %u; logged once", level, *pd2,
+		           event->level);
+	}
+}
+
+void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
+	if (event == nullptr || event->part != shared::ItemTooltipEditPart::RequiredLevel) {
+		return;
+	}
+	D2RL::UnitHandle item = D2RL::InvalidUnitHandle, user = D2RL::InvalidUnitHandle;
+	if (g_units->handleFromItem(context, event->item, &item) != D2RL::Units::Result::Success ||
+	    g_units->getLocalPlayer(context, &user) != D2RL::Units::Result::Success) {
+		return;
+	}
+	const auto pd2 = Pd2Level(context, item, user, event->value);
+	if (!pd2 || *pd2 == event->value) {
+		return;
+	}
+	const std::string_view text(event->text, event->length);
+	char was[12], now[12];
+	std::snprintf(was, sizeof(was), "%d", event->value);
+	std::snprintf(now, sizeof(now), "%d", *pd2);
+	const size_t at = text.rfind(was);
+	if (at == std::string_view::npos) {
+		return;
+	}
+	std::string line(text);
+	line.replace(at, std::strlen(was), now);
+	int32_t level = 0;
+	// D2R coloured the line red for its own level: white when the player meets PD2's
+	const size_t red = line.find("\xEE\x81\xBE" "1");
+	if (red != std::string::npos && g_stats->readStat(context, user, 12, 0, D2RL::Stats::ValueKind::Effective, &level) ==
+	                                    D2RL::Stats::Result::Success && level >= *pd2) {
+		line[red + 3] = '0';
+	}
+	if (line.size() + 1 > event->replacementCapacity) {
+		return;
+	}
+	std::memcpy(event->replacement, line.c_str(), line.size() + 1);
+	event->replacementLength = static_cast<uint32_t>(line.size());
+	if (!g_shownLogged.exchange(true, std::memory_order_relaxed)) {
+		plog::Info("crafted level requirement: tooltip shows %d for D2R's %d; logged once", *pd2, event->value);
+	}
+}
+
+// Null when both listeners are in, else why not
+auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+	const D2RL::ItemInteractionService* interaction = nullptr;
+	const D2RL::SharedEventService* events = nullptr;
+	if (context->QueryService(&interaction) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemInteractionServiceField(interaction, D2RL::ItemInteractionServiceItemRequirementFieldEnd) ||
+	    context->QueryService(&events) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd)) {
+		return "no requirement or tooltip service";
+	}
+	if (context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequirementsFieldEnd) ||
+	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetLocalPlayerFieldEnd) ||
+	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadStatFieldEnd) ||
+	    context->QueryService(&g_data) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasDataTableServiceField(g_data, D2RL::DataTableServiceReadColumnFieldEnd)) {
+		return "no item, unit, stat or data table service";
+	}
+	const shared::ItemTooltipEditListener tooltip {.structSize = shared::ItemTooltipEditListenerSize,
+	                                               .flags = shared::ItemTooltipEditIncludeNamedParts,
+	                                               .callback = OnTooltip};
+	const interactions::ItemRequirementListener requirement {.structSize = interactions::ItemRequirementListenerSize,
+	                                                         .callback = OnRequirement};
+	shared::ListenerHandle tooltipHandle {};
+	interactions::ListenerHandle handle {};
+	// The tooltip first: an item allowed without its line saying so would mislead less than the other way round
+	if (events->registerItemTooltipEditListener(context, &tooltip, &tooltipHandle) != shared::Result::Success ||
+	    interaction->registerItemRequirementListener(context, &requirement, &handle) != interactions::Result::Success) {
+		return "listener refused";
+	}
+	return nullptr;
+}
+
+void InstallItemCraftedLevelReq(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const char* why = Listen(context);
+	if (why == nullptr) {
+		plog::Info("crafted level requirement: no +10 +3 per affix bonus on (requirement and tooltip listeners)");
+	} else {
+		plog::Error("crafted level requirement: FAILED (%s), D2R's +10 +3 per affix stays", why);
+	}
+	rule(why == nullptr, "crafted level requirement", " FAILED: D2R's +10 +3 per affix stays (no listener)");
 }
 PD2R_ITEM_RULE(InstallItemCraftedLevelReq, 140)
+
+}  // namespace
