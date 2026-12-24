@@ -5,18 +5,21 @@
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/network.h>
 #include <atomic>
+#include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <mutex>
 
 namespace pd2::directsplit {
 namespace {
 namespace net = D2RL::Network;
-constexpr uint16_t Hello = 1, Place = 2;
+constexpr uint16_t Hello = 1, Place = 2, TakeBack = 3, BackDone = 4;
 const D2RL::PluginContext* context;
 const D2RL::ThreadService* queue;
 const D2RL::NetworkService* network;
 net::ChannelHandle channel;
 Transfer transfer;
+SplitBack splitBack;
 std::atomic<uint64_t> clientToken {}, serial {};
 std::atomic<unsigned> attempts {};
 std::atomic<bool> active {};
@@ -27,6 +30,11 @@ struct Slot {
 	Session session;
 	uint64_t ticket;
 	Intent pending;
+	// A note and its split are in flight together, so each has its own ticket
+	struct {
+		uint64_t ticket;
+		Back request;
+	} back[2];
 };
 std::mutex lock;
 Slot slots[16] {};
@@ -61,6 +69,62 @@ void ApplyPeer(const D2RL::PluginContext* ctx, void* data) noexcept {
 	}
 }
 
+std::atomic<bool> trace {false};
+
+void Answer(const D2RL::PluginContext* ctx, uint64_t peer, uint64_t serialNo, BackResult result, bool homeFailed = false) noexcept {
+	if (result == BackResult::Noted) return;
+	const BackReply reply {serialNo, result, homeFailed ? 1u : 0u};
+	network->sendToClient(ctx, channel, peer, BackDone, &reply, sizeof(reply));
+}
+
+// Game thread. The player is resolved here, from the peer the loader reports, never from the request
+void ApplyBack(const D2RL::PluginContext* ctx, void* data) noexcept {
+	const auto ticket = reinterpret_cast<uintptr_t>(data);
+	Back request {};
+	uint64_t peer = 0, player = 0;
+	{
+		std::lock_guard guard(lock);
+		for (auto& slot : slots)
+			for (auto& back : slot.back)
+				if (ticket && back.ticket == ticket) {
+					request = back.request;
+					back.ticket = 0;
+					peer = slot.session.peer;
+				}
+	}
+	if (!peer) return;
+	D2RL::PlayerHandle resolved = D2RL::InvalidPlayerHandle;
+	const bool known = network->getPeerPlayer(ctx, channel, peer, &resolved) == net::Result::Success;
+	{
+		std::lock_guard guard(lock);
+		if (auto* slot = Find(peer))
+			player = slot->session.Admit(peer, request, [known, resolved](uint64_t) noexcept {
+				return known ? resolved : D2RL::InvalidPlayerHandle;
+			});
+	}
+	bool homeFailed = false;
+	const BackResult result = player ? splitBack(player, request, homeFailed) : BackResult::Rejected;
+	Answer(ctx, peer, request.serial, result, homeFailed);
+}
+
+void QueueBack(const D2RL::PluginContext* ctx, uint64_t peer, const Back& request) noexcept {
+	uint64_t ticket = 0;
+	const bool valid = request.Valid();
+	const size_t kind = request.op == BackOp::Split;
+	if (valid) {
+		std::lock_guard guard(lock);
+		auto* slot = Find(peer);
+		if (slot && !slot->back[kind].ticket && slot->session.token == request.session)
+			slot->back[kind] = {ticket = ++nextTicket, request};
+	}
+	if (ticket && queue->runOnGameThread(ctx, ApplyBack, reinterpret_cast<void*>(ticket)) == D2RL::Threads::Result::Success) return;
+	if (ticket) {
+		std::lock_guard guard(lock);
+		if (auto* slot = Find(peer); slot && slot->back[kind].ticket == ticket) slot->back[kind].ticket = 0;
+	}
+	Answer(ctx, peer, request.serial, BackResult::Rejected);
+}
+
 void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle peer, uint16_t id,
           const void* data, uint32_t size, void*) noexcept {
 	if (!active || ch != channel || !peer || !data) return;
@@ -78,6 +142,11 @@ void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle
 		}
 		network->sendToClient(ctx, ch, peer, Hello, &token, sizeof(token));
 		return;
+	}
+	if (id == TakeBack && size == sizeof(Back)) {
+		Back request;
+		std::memcpy(&request, data, sizeof(request));
+		return QueueBack(ctx, peer, request);
 	}
 	if (id != Place || size != sizeof(Intent)) return;
 	Intent intent;
@@ -97,7 +166,25 @@ void Host(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle
 	}
 }
 
-void Client(const D2RL::PluginContext*, net::ChannelHandle ch, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+void Client(const D2RL::PluginContext* ctx, net::ChannelHandle ch, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+	if (active && ch == channel && id == BackDone && data && size == sizeof(BackReply)) {
+		BackReply reply;
+		std::memcpy(&reply, data, size);
+		// A plugin line is flushed to disk on arrival, so: nothing for a split, each reason for a refusal once, and every
+		// reply only under `split-trace on`
+		static bool told[static_cast<size_t>(BackResult::Unavailable) + 1] {};
+		const auto kind = static_cast<size_t>(reply.result);
+		const bool first = reply.result != BackResult::Split && kind < std::size(told) && !told[kind];
+		if (first) told[kind] = true;
+		if (first || Tracing()) {
+			char line[160];
+			std::snprintf(line, sizeof(line), "split: host answered %llu: %s", static_cast<unsigned long long>(reply.serial), Why(reply.result));
+			if (reply.result == BackResult::Split) ctx->LogInfo(line);
+			else ctx->LogWarn(line);
+		}
+		// An item is not where the player left it: said each time, as the local split does
+		if (reply.reserved != 0) ctx->LogWarn("split: the stack could not go back to its shared stash page; it is in your inventory");
+	}
 	if (active && ch == channel && id == Hello && data && size == sizeof(uint64_t)) {
 		uint64_t token;
 		std::memcpy(&token, data, size);
@@ -145,6 +232,18 @@ void Ready(const D2RL::PluginContext* ctx, const D2RL::Lifecycle::GameplayEvent*
 }
 }  // namespace
 
+void SetTrace(bool on) noexcept { trace.store(on, std::memory_order_relaxed); }
+bool Tracing() noexcept { return trace.load(std::memory_order_relaxed); }
+
+bool SendBack(Back back) noexcept {
+	back.session = clientToken.load();
+	back.serial = ++serial;
+	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
+	if (!active || !back.Valid() || !Connected(info)) return false;
+	network->sendToHost(context, channel, TakeBack, &back, sizeof(back));
+	return true;
+}
+
 bool SendSplit(Intent intent) noexcept {
 	intent.session = clientToken.load();
 	if (!intent.session) return false;
@@ -155,10 +254,11 @@ bool SendSplit(Intent intent) noexcept {
 	});
 }
 
-void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* threads, Transfer handler) noexcept {
+void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* threads, Transfer handler, SplitBack back) noexcept {
 	context = ctx;
 	queue = threads;
 	transfer = handler;
+	splitBack = back;
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const net::ChannelRegistration reg {.structSize = net::ChannelRegistrationSize, .localChannelId = 2,
 	                                    .compatibilityToken = SplitV1, .hostMessage = Host, .clientMessage = Client,
@@ -175,3 +275,9 @@ void InstallChannel(const D2RL::PluginContext* ctx, const D2RL::ThreadService* t
 		network->unregisterChannel(ctx, channel);
 }
 }  // namespace pd2::directsplit
+
+// core-ui's guest fallback sends through this channel (stack_split_guest.h SendBackExport)
+extern "C" __declspec(dllexport) bool Pd2rXSendSplitBack(uint32_t op, uint32_t code, uint32_t runtimeId, int32_t held) noexcept {
+	using namespace pd2::directsplit;
+	return SendBack({0, 0, static_cast<BackOp>(op), code, runtimeId, held});
+}

@@ -6,6 +6,7 @@
 #include "set_home.h"
 #include "kick_base.h"
 #include "host_game.h"
+#include "grail_identify.h"
 #include <D2RLPlugin/api.h>
 #include <algorithm>
 #include <filesystem>
@@ -34,15 +35,15 @@ namespace net=D2RL::Network;
 namespace life=D2RL::Lifecycle;
 namespace inv=D2RL::Inventory;
 namespace items=D2RL::Items;
-using Identify=void (*)(Game*,Unit*,Unit*,int32_t) noexcept;
 using Party=uint16_t (*)(Game*,Unit*) noexcept;
-static Identify original{};
 static Party party{};
 static Ledger ledger;
 static const D2RL::NetworkService* network{};
 static const D2RL::ThreadService* threads{};
 static const D2RL::InventoryService* inventory{};
 static const Ctx* context{};
+static IdentifyServices identifyServices{};
+static bool observing{};
 static bool nativeRecipes{};
 static net::ChannelHandle channel{};
 static std::atomic<uint32_t> local{UINT32_MAX};
@@ -640,7 +641,7 @@ static bool known(Unit* item) noexcept {
 }
 static void drop(Game* game,Unit* source,Unit* item) noexcept {
     Item row{};
-    if(!original || !game || !source || !readItem(item,row)) return;
+    if(!observing || !game || !source || !readItem(item,row)) return;
     const auto key=gameKey(game);
     trace("creation",key,row,UINT32_MAX,"drop-item-at");
     if(known(item)) {
@@ -699,24 +700,71 @@ static bool award(uint64_t key,Item row,Player recipient) noexcept {
     }
 }
 
-static void identify(Game* game,Unit* player,Unit* item,int32_t mode) noexcept {
-    Item row{};
-    const bool relevant=game && player && readItem(item,row);
-    const bool before=relevant && known(item);
-    original(game,player,item,mode);
-    if(!relevant) return;
-    const auto key=gameKey(game);
-    const auto by=unitId(player);
-    if(before || !known(item)) {
-        trace("identifier",key,row,by,before?"already-identified":"unchanged");
-        return;
-    }
+struct NativeItem {
+    Game* game;
+    uint64_t key;
+    Item row;
+};
+static void nativeItem(const Ctx*,D2RL::Native::Game* game,D2RL::Native::Unit* unit,void* data) noexcept {
+    auto& found=*static_cast<NativeItem*>(data);
+    auto* item=reinterpret_cast<Unit*>(unit);
+    if(!game || !readItem(item,found.row)) return;
+    found.game=reinterpret_cast<Game*>(game);
+    found.key=gameKey(found.game);
+}
+
+// Both reports of an identified item end here. The ledger credits a drop once, so an item reported twice counts once.
+static void credit(Game* game,uint64_t key,const Item& row,uint32_t by,const char* source) noexcept {
     trace("identifier",key,row,by,"identified");
     const auto result=ledger.identified(key,row,by,roster(game));
     trace("recipients",key,row,by,name(result.result),result.recipients.count);
-    plog::Info("Grail identified player=%u quality=%u row=%u recipients=%u",by,row.quality,row.record,result.recipients.count);
+    plog::Info("Grail identified player=%u quality=%u row=%u recipients=%u source=%s",by,row.quality,row.record,
+               result.recipients.count,source);
     for(unsigned i=0;i<result.recipients.count;++i)
         award(key,row,result.recipients.players[i]);
+}
+
+// A vendor made this unique or set item. Remember it so that its buyer is credited when the purchase identifies it.
+static void stock(uint64_t key,const Item& row) noexcept {
+    if(!observing) return;
+    try {
+        const bool added=ledger.stocked(key,row);
+        trace("vendor-stock",key,row,UINT32_MAX,added?"registered":"invalid");
+    } catch(...) {
+        plog::Warn("Grail vendor item could not be recorded");
+    }
+}
+
+// The loader's notice comes on the host's game thread, after the identify is complete.
+static void itemChanged(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent* event,void*) noexcept {
+    if(event->kind==D2RL::ItemInteractions::ItemChangeKind::Created) {
+        NativeItem offer{};
+        if(IsGambleOffer(ctx,identifyServices,*event) &&
+           identifyServices.units->withNativeUnit(ctx,event->item,nativeItem,&offer)==D2RL::Units::Result::Success && offer.key)
+            stock(offer.key,offer.row);
+        return;
+    }
+    IdentifiedItem notice{};
+    const auto read=ReadNotice(ctx,identifyServices,*event,&notice);
+    if(read==NoticeRead::NotTracked) return;
+    // The ledger matches the exact unit registered at the drop, so read that unit once here.
+    NativeItem found{};
+    if(read!=NoticeRead::Ok ||
+       identifyServices.units->withNativeUnit(ctx,event->item,nativeItem,&found)!=D2RL::Units::Result::Success ||
+       !found.key || found.row.id!=notice.item) {
+        static std::atomic<bool> warned{};
+        if(!warned.exchange(true)) plog::Warn("Grail identify notice not counted: %s",Name(read));
+        return;
+    }
+    credit(found.game,found.key,found.row,notice.player,"notice");
+}
+
+// A plugin that calls the game's identify function itself reports here, on the host's game thread: the loader sends no
+// notice for that call.
+static void identifiedByPlugin(Game* game,Unit* player,Unit* item) noexcept {
+    Item row{};
+    if(!observing || !game || !player || At<int32_t>(player,d2r::rva::UnitType)!=0 || !readItem(item,row) || !known(item)) return;
+    credit(game,gameKey(game),row,unitId(player),"plugin");
 }
 
 // The existing socket insertion calls ResolveRuneword(item) at +0x46efe5.
@@ -772,7 +820,7 @@ static MakerWork lastMaker{};
 static int32_t lastRecipe{-1};
 
 static void madeRuneword(Game* game,Unit* maker,Unit* item) noexcept {
-    if(!original || !nativeRecipes || !game || !maker || !item ||
+    if(!observing || !nativeRecipes || !game || !maker || !item ||
        At<int32_t>(maker,d2r::rva::UnitType)!=0 ||
        At<Game*>(maker,d2r::rva::UnitGame)!=game) return;
     const auto host=d2r::FindHostGame();
@@ -860,15 +908,25 @@ static void install(const Ctx* ctx) noexcept {
         channel=net::InvalidChannelHandle;
         plog::Warn("Grail party channel unavailable");
     }
-    // IdentifyItem witnesses from the pinned loader cache; no additional drop hook.
-    constexpr uint8_t entry[]={0x48,0x89,0x6c,0x24,0x20,0x41,0x54,0x41,0x56,0x41,0x57,0x48,0x83,0xec,0x50};
-    const bool active=ctx->InstallInlineHook(d2r::sig::IdentifyItem.rva,entry,sizeof(entry),identify,&original);
-    plog::Info("Grail Season 14 drop and identification observer=%d party channel=%d trace=%d",int(active),int(channel!=0),int(tracing));
+    const char* missing=ListenForIdentify(ctx,&identifyServices,itemChanged);
+    observing=missing==nullptr;
+    if(missing) plog::Warn("Grail discovery off: %s",missing);
+    plog::Info("Grail Season 14 drop and identification observer=%d party channel=%d trace=%d identify=loader notice",
+               int(observing),int(channel!=0),int(tracing));
 }
 }
 
 D2RL_PLUGIN_EXPORT void Pd2rXSeason14RunewordCompleted(d2r::Game* game,d2r::Unit* maker,d2r::Unit* item) noexcept {
     grail::madeRuneword(game,maker,item);
+}
+
+D2RL_PLUGIN_EXPORT void Pd2rXSeason14ItemIdentified(d2r::Game* game,d2r::Unit* player,d2r::Unit* item) noexcept {
+    grail::identifiedByPlugin(game,player,item);
+}
+
+void GrailVendorStock(d2r::Game* game,d2r::Unit* item) noexcept {
+    grail::Item row{};
+    if(game && grail::readItem(item,row)) grail::stock(grail::gameKey(game),row);
 }
 
 D2RL_PLUGIN_EXPORT uint64_t Pd2rXDiscoveryRevision() noexcept {

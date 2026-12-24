@@ -67,7 +67,7 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-item-crushing-blow"
 kind = "file"
 file = "plugin/core-rules/item/crushing_blow.cpp"
-contains = ["auto* game = reinterpret_cast<Game*>(event->game);", "auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);", "auto* target = reinterpret_cast<Unit*>(event->targetUnit);", "CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),", "reinterpret_cast<Unit*>(event->targetUnit), event->damage, event->life - event->damage);"]
+contains = ["auto* game = reinterpret_cast<Game*>(event->game);", "auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);", "auto* target = reinterpret_cast<Unit*>(event->targetUnit);", "CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),", "reinterpret_cast<Unit*>(event->targetUnit), BlowToCredit(t_hitBlow, event->damage), event->life - event->damage);"]
 why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
@@ -186,8 +186,9 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 [[change]]
 id = "plugin-sdk-060-types-core-ui-stack-split"
 kind = "file"
-file = "plugin/core-ui/stack_split.cpp"
-contains = ["void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);", "void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,", "void ApplyNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),", "void CheckRefused(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "*static_cast<bool*>(user) = RefusedByType([&](int32_t type) { return isType(reinterpret_cast<d2r::Unit*>(native), type) != 0; });"]
+# The callbacks moved from core-ui/stack_split.cpp with BRODIABLO/Diablo#1335
+file = "plugin/core-rules/item/stack_split_back.h"
+contains = ["void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);", "void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,", "void ApplyNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),", "void CheckRefused(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "*static_cast<bool*>(user) = stack_split::RefusedByType([&](int32_t type) { return isType(reinterpret_cast<d2r::Unit*>(native), type) != 0; });"]
 why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
