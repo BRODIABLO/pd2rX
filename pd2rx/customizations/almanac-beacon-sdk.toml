@@ -6,9 +6,9 @@
 id = "almanac-beacon-sdk-almanac"
 kind = "file"
 file = "plugin/core-rules/almanac.cpp"
-contains = ["g_inventory->forEachInventoryItem(", "g_items->editItem(", "network->wrapClientCommand(context, &wrap, &handle)"]
-excludes = ["PatchWriteU64", "d2r::Engine<"]
-why = "A wrapper of client command 0x26 finds and identifies the items through the SDK on the host, for the local player and TCP/IP clients alike. The write of D2R's item use table is gone, so use slot 14 is the Scroll of Inifuss's alone again."
+contains = ["g_inventory->forEachInventoryItem(", "d2r::sig::IdentifyItem", "network->wrapClientCommand(context, &wrap, &handle)"]
+excludes = ["PatchWriteU64", "d2r::rva"]
+why = "A wrapper of client command 0x26 finds the items through the SDK on the host, for the local player and TCP/IP clients alike. D2R's identify call stays: ItemService.editItem sets the flag but leaves the item out of D2R's Chronicle. The write of D2R's item use table is gone, so use slot 14 is the Scroll of Inifuss's alone again."
 verify = "Right-click the Almanac with unidentified items in the inventory, the Cube and the stash: the first two are identified, the stash is not, and core-rules logs 'almanac: identified <n> of <n>'."
 
 [[change]]
@@ -31,7 +31,7 @@ verify = "The check runs in plugin/build.ps1 -Tests."
 id = "almanac-beacon-sdk-beacon"
 kind = "file"
 file = "plugin/core-events/ubers/beacon_drop.cpp"
-contains = ["g_items->createItem(context, player, &spec, &made)", "g_world->findFreeTile("]
+contains = ["g_items->createItem(context, player, &spec, &made)", "g_world->findFreeTile(", ".qualityRecordId = items::RandomQualityRecord"]
 excludes = ["d2r::sig::", "d2r::Engine<"]
 why = "The SDK lists the players and their items, shared stash tabs included, and makes the Beacon on the ground by Hell Baal's body."
 verify = "The checks of beacon-drop-plugin pass, for the host and a TCP/IP guest."

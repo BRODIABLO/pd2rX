@@ -3,7 +3,8 @@
 // handler (ProjectDiablo.dll 0x10383ea0) walks the player's inventory list the same way.
 //
 // A right click sends client command 0x26 (use an item). The host wraps it through NetworkService, for the local player and
-// TCP/IP clients alike, and InventoryService and ItemService find and identify the items (BRODIABLO/Diablo#1575). The
+// TCP/IP clients alike, and InventoryService finds the items (BRODIABLO/Diablo#1575). D2R's own identify call stays, because
+// ItemService.editItem only sets the flag and leaves the item out of D2R's Chronicle. The
 // command of an Almanac stops here: D2R would run its item spell, entry 18 (item/books.cpp), whose use slot 14 belongs to
 // the deciphered Scroll of Inifuss and sends the Cairn Stone order to the reader (#1538). A dead or uninterruptable player's
 // command goes on to D2R, which refuses it before the spell.
@@ -17,6 +18,7 @@
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -76,68 +78,61 @@ private:
 	void (*notify_)(Game*, Unit*, Unit*) noexcept = nullptr;
 };
 
-struct Target {
-	D2RL::ItemHandle item;
-	D2RL::UnitHandle unit;
-};
-
 auto Collect(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> inv::IterationAction {
 	if (almanac::IsTarget(*item)) {
-		static_cast<std::vector<Target>*>(user)->push_back({item->handle, item->unit});
+		static_cast<std::vector<D2RL::UnitHandle>*>(user)->push_back(item->unit);
 	}
 	return inv::IterationAction::Continue;
 }
 
 struct Report {
-	const std::vector<Target>* identified;
+	const std::vector<D2RL::UnitHandle>* targets;
 	Unit* player;
 	GrailReport grail;
 };
 
-void ReportItem(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* unit, void* user) noexcept {
-	const auto& [identified, player, grail] = *static_cast<const Report*>(user);
+// D2R's identify, which also enters the item in the Chronicle and tells the client.
+void IdentifyOne(const D2RL::PluginContext* context, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* unit, void* user) noexcept {
+	const auto& [targets, player, grail] = *static_cast<const Report*>(user);
 	auto* game = reinterpret_cast<Game*>(nativeGame);
 	auto* item = reinterpret_cast<Unit*>(unit);
-	grail.Identified(game, player, item);
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, player, item, 1);
+	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	if (g_units->handleFromNative(context, unit, &handle) == units::Result::Success &&
+	    g_items->getItemInfoForUnit(context, handle, &info) == items::Result::Success && !almanac::IsTarget(info)) {
+		grail.Identified(game, player, item);
+	}
 }
 
-void ReportAll(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* player, void* user) noexcept {
+void IdentifyEach(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* player, void* user) noexcept {
 	auto& report = *static_cast<Report*>(user);
 	report.player = reinterpret_cast<Unit*>(player);
-	for (const Target& target : *report.identified) {
-		g_units->withNativeUnit(context, target.unit, ReportItem, &report);
+	for (const D2RL::UnitHandle target : *report.targets) {
+		g_units->withNativeUnit(context, target, IdentifyOne, &report);
 	}
 }
 
 void IdentifyAll(const D2RL::PluginContext* context, D2RL::PlayerHandle player) noexcept {
 	const uint32_t use = ++g_uses;
-	std::vector<Target> targets, identified;
+	std::vector<D2RL::UnitHandle> targets;
 	const inv::ItemFilter filter {.structSize = inv::ItemFilterSize,
 	                              .containerMask = items::ContainerBit(items::ItemContainer::Inventory) |
 	                                               items::ContainerBit(items::ItemContainer::Cube)};
 	const inv::Result listed = g_inventory->forEachInventoryItem(context, player, &filter, Collect, &targets);
-	const items::ItemEdit edit {.structSize = items::ItemEditSize,
-	                            .fields = items::EditFieldBit(items::EditField::Identified),
-	                            .stateFlags = items::ItemStateIdentified};
-	items::Result last = items::Result::Success;
-	for (const Target& target : targets) {
-		const items::Result result = g_items->editItem(context, player, target.item, &edit);
-		if (result == items::Result::Success) {
-			identified.push_back(target);
-		} else {
-			last = result;
-		}
+	if (!targets.empty()) {
+		Report report {.targets = &targets, .player = nullptr, .grail = {}};
+		g_units->withNativePlayer(context, player, IdentifyEach, &report);
 	}
-	const auto failed = static_cast<uint32_t>(targets.size() - identified.size());
-	g_identified += static_cast<uint32_t>(identified.size());
-	g_failed += failed;
-	if (!identified.empty()) {
-		Report report {.identified = &identified, .player = nullptr, .grail = {}};
-		g_units->withNativePlayer(context, player, ReportAll, &report);
-	}
+	const auto open = static_cast<size_t>(std::count_if(targets.begin(), targets.end(), [context](D2RL::UnitHandle unit) noexcept {
+		items::ItemInfo item {.structSize = items::ItemInfoSize};
+		return g_items->getItemInfoForUnit(context, unit, &item) != items::Result::Success || almanac::IsTarget(item);
+	}));
+	g_identified += static_cast<uint32_t>(targets.size() - open);
+	g_failed += static_cast<uint32_t>(open);
 	if (use <= MaxLines) {
-		plog::Info("almanac: identified %zu of %zu (list %u, last edit %u)", identified.size(), targets.size(),
-		           static_cast<uint32_t>(listed), static_cast<uint32_t>(last));
+		plog::Info("almanac: identified %zu of %zu (list %u)", targets.size() - open, targets.size(),
+		           static_cast<uint32_t>(listed));
 	}
 }
 
@@ -199,6 +194,9 @@ auto WrapUse(const D2RL::PluginContext* context) noexcept -> const char* {
 	}
 	if (context->QueryService(&network) != Ok || !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapClientCommandFieldEnd)) {
 		return "no client command wrappers";
+	}
+	if (d2r::sig::IdentifyItem.state != sigscan::State::Ok) {
+		return "no identify call";
 	}
 	const net::ClientCommandWrapperRegistration wrap {
 		.structSize = net::ClientCommandWrapperRegistrationSize, .opcode = D2RL::ClientCommands::UseItemOpcode, .callback = OnUseItem};

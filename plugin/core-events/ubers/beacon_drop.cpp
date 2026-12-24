@@ -100,6 +100,8 @@ auto AddPlayer(const D2RL::PluginContext*, const units::PlayerInfo* info, void* 
 	return all.count < MaxPlayers ? units::Visit::Continue : units::Visit::Stop;
 }
 
+// `boh` has one unique row, so D2R's own roll always takes it (nolimit). Naming the row instead marks it as made in this
+// game, and D2R's next roll of a Beacon then falls back to magic and asserts (Items.cpp:906).
 // Makes the Beacon on free ground by the body, at the monster's level as a monster drop. `player` must stand in its area.
 auto Drop(const D2RL::PluginContext* context, D2RL::UnitHandle monster, D2RL::PlayerHandle player) noexcept -> bool {
 	units::UnitInfo body {.structSize = units::UnitInfoSize};
@@ -112,10 +114,9 @@ auto Drop(const D2RL::PluginContext* context, D2RL::UnitHandle monster, D2RL::Pl
 		if (g_world->findFreeTile(context, body.levelId, &at, 1, &spot) == D2RL::World::Result::Success) {
 			const items::ItemCreateSpec spec {
 			    .structSize = items::ItemCreateSpecSize,
-			    .flags = items::ItemCreateFlagBit(items::ItemCreateFlag::AllowDuplicateUnique),
 			    .code = beacon::Code,
 			    .quality = items::Quality::Unique,
-			    .qualityRecordId = beacon::UniqueId,
+			    .qualityRecordId = items::RandomQualityRecord,
 			    .itemLevel = static_cast<uint32_t>(level),
 			    .seedMode = items::SeedMode::Random,
 			    .quantity = items::DefaultValue,
