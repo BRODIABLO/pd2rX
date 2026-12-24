@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Beacons of Hope drop from Hell Baal again when the shared stash has many pages.
 - With a controller, the Compendium stash no longer covers the inventory's first column and part of the equipment.
 - The optional LAN relay that verifies who a TCP/IP guest is works again on D2RLoader 1.4.2.
 - A Shadow Warrior or Shadow Master that casts Blade Sentinel no longer stops the game with an error popup.
@@ -84,6 +85,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Controller LB + RB + A on a stack tab puts one stack of up to 50 in the Cube, not single items.
+- TCP/IP guests: stash to Cube moves need no free backpack space or open padlock.
+- Shift + right click on a stack fills a nearly full stack tab; what does not fit stays with you.
 - A TCP/IP guest can now split a stack with a controller, and split maps and other special stacks with Ctrl+click, as the host does.
 - Touch the frozen Anya to thaw her; no potion from Malah is needed.
 - Raise Skeleton and Raise Skeletal Mage work without a corpse again, and your summons and bound demons come back when you rejoin; pd2rX now does this itself instead of the Bind And Summon plugin.
