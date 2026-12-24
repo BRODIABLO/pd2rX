@@ -130,6 +130,8 @@ void OnResult(const D2RL::PluginContext*, const inv::ItemMoveResult* result, voi
 // ---- Gems, Materials and Runes cells ----
 // The stack of the class that no other container holds. Two of them (a remove-only tab from another season): not told apart.
 struct TabStack {
+	uint32_t belt[16] {};  // the player's own belt: rejuvenation potions of the tab's class
+	uint32_t carried = 0;
 	uint32_t found = 0;
 	D2RL::ItemHandle item {};
 	items::ItemInfo info {};
@@ -139,6 +141,15 @@ bool FindTabStack(uint32_t classId, TabStack* stack) noexcept {
 	namespace un = D2RL::Units;
 	const un::UnitQuery query {.structSize = un::UnitQuerySize, .kindMask = un::KindItem, .classId = classId};
 	uint32_t count = 0;
+	D2RL::PlayerHandle player {};
+	const inv::ItemFilter filter {.structSize = inv::ItemFilterSize, .containerMask = items::ContainerBit(Container::Belt)};
+	const auto belt = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
+		auto& out = *static_cast<TabStack*>(user);
+		if (out.carried < 16) out.belt[out.carried++] = item->runtimeId;
+		return inv::IterationAction::Continue;
+	};
+	if (g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success ||
+	    g_inventory->forEachInventoryItem(g_context, player, &filter, belt, stack) != inv::Result::Success) return false;
 	const auto visit = [](const D2RL::PluginContext*, const un::UnitInfo* seen, void* user) noexcept {
 		auto& out = *static_cast<TabStack*>(user);
 		D2RL::UnitHandle unit {};
@@ -146,7 +157,8 @@ bool FindTabStack(uint32_t classId, TabStack* stack) noexcept {
 		items::ItemInfo info {};
 		if (g_units->handleFromIdentity(g_context, &seen->identity, &unit) != un::Result::Success ||
 		    g_units->toItemHandle(g_context, unit, &item) != un::Result::Success || !Info(item, &info)) return un::Visit::Continue;
-		// on 1.4.2 the client reads a tab stack's container as Belt, and a Gems, Materials or Runes item cannot be in a belt
+		for (uint32_t i = 0; i < out.carried; ++i) if (out.belt[i] == info.runtimeId) return un::Visit::Continue;
+		// on 1.4.2 the client reads a tab stack's container as Belt; the player's belt list does not hold it
 		if (info.container == Container::Belt || info.container == Container::AdvancedStash) {
 			++out.found;
 			out.item = item;
@@ -159,7 +171,7 @@ bool FindTabStack(uint32_t classId, TabStack* stack) noexcept {
 
 // Game thread. The take is one new stack: the tab's count drops and the stack appears, or nothing happens. Carried stacks of
 // the class are then filled from it (#1775). Each fill is undone if its other half fails, so the total stays the same.
-void FillCarried(D2RL::PlayerHandle player, D2RL::ItemHandle taken) noexcept {
+void FillCarried(D2RL::PlayerHandle player, D2RL::ItemHandle taken, uint32_t quantity) noexcept {
 	struct Bag {
 		items::ItemInfo source {};
 		items::ItemInfo stacks[80] {};
@@ -167,7 +179,8 @@ void FillCarried(D2RL::PlayerHandle player, D2RL::ItemHandle taken) noexcept {
 	};
 	static Bag bag;  // game thread only; too big for the stack
 	bag = {};
-	if (!Info(taken, &bag.source)) return;
+	// the SDK misread some stacks before (#1628), and filling from a wrong count would lose or make items
+	if (!Info(taken, &bag.source) || bag.source.quantity != static_cast<int32_t>(quantity)) return;
 	const inv::ItemFilter filter {.structSize = inv::ItemFilterSize, .containerMask = items::ContainerBit(Container::Inventory)};
 	const auto collect = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
 		auto& out = *static_cast<Bag*>(user);
@@ -214,12 +227,19 @@ void TakeNow(const D2RL::PluginContext*, void* token) noexcept {
 	if (g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success || !PlayerUnit(player, &request.place.owner)) return;
 	request.player = player;
 	items::AdvancedStashWithdrawResult result {.structSize = items::AdvancedStashWithdrawResultSize};
-	const auto status = g_items->withdrawAdvancedStashItem(g_context, &request, &result);
-	if (MayLog()) {
-		plog::Info("item move: tab class %u x%u to the %s: result %u, %u left", request.classId, request.quantity, cube ? "Cube" : "inventory",
-		           static_cast<unsigned>(status), result.remainingCount);
+	auto status = g_items->withdrawAdvancedStashItem(g_context, &request, &result);
+	const uint32_t wanted = request.quantity;
+	uint32_t taken = status == items::Result::Success ? wanted : 0;
+	const bool singles = status == items::Result::Unsupported && wanted > 1;
+	if (singles) {  // potions, tokens and shards make no stack: one at a time, until one does not fit
+		request.quantity = 1;
+		while (taken < wanted && (status = g_items->withdrawAdvancedStashItem(g_context, &request, &result)) == items::Result::Success) ++taken;
 	}
-	if (status == items::Result::Success && !cube) FillCarried(player, result.item);
+	if (MayLog()) {
+		plog::Info("item move: tab class %u x%u to the %s: result %u, %u taken, %u left", request.classId, wanted, cube ? "Cube" : "inventory",
+		           static_cast<unsigned>(status), taken, result.remainingCount);
+	}
+	if (status == items::Result::Success && !cube && !singles) FillCarried(player, result.item, wanted);
 }
 
 // True when the click is ours. A refused take leaves the tab as it was.
@@ -284,11 +304,15 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 	const uint32_t mods = Modifiers(event->modifiers);
 	bool ours = false;
 	if (uint32_t classId = 0; CellClass(entry, &classId)) {
+		const bool cube = pad && controller_split::ModifierAndRbHeld();
+		uint32_t limit = 0;
+		if (right && mods == ModifierBit(Modifier::Shift) && hotkeys::StashBindIsShiftRight()) limit = 50;  // #2180
+		if (left && mods == ModifierBit(Modifier::Control)) limit = 50;                                      // #2185
+		if (cube) limit = 50;                                                                                // #2899
+		else if (pad && controller_split::RbAloneHeld()) limit = 5;                                          // #1515
+		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
-		if (right && mods == ModifierBit(Modifier::Shift) && hotkeys::StashBindIsShiftRight()) ours = TakeFromTab(classId, 50, false);  // #2180
-		if (left && mods == ModifierBit(Modifier::Control)) ours = TakeFromTab(classId, 50, false);  // #2185
-		if (pad && controller_split::ModifierAndRbHeld()) ours = TakeFromTab(classId, 50, true);     // #2899
-		else if (pad && controller_split::RbAloneHeld()) ours = TakeFromTab(classId, 5, false);      // #1515
+		ours = limit != 0 && TakeFromTab(classId, limit, cube);
 	} else if (right && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
 		D2RL::ItemHandle item {};
 		items::ItemInfo info {};
@@ -323,11 +347,18 @@ bool Drop(const items::ItemInfo& item) noexcept {
 	return Ask(Automatic(Container::Cursor)) == inv::Result::Success;
 }
 
-bool Fits(const items::ItemInfo& item, Container target) noexcept {
+bool Fits(const items::ItemInfo& item, Container target, items::ItemPlace* cell) noexcept {
 	D2RL::UnitHandle unit {};
 	items::ItemPlace place = Automatic(target), found {.structSize = items::ItemPlaceSize};
-	return g_units != nullptr && g_units->handleFromItem(g_context, item.handle, &unit) == D2RL::Units::Result::Success &&
-	       g_inventory->findPlacement(g_context, unit, &place, &found) == inv::Result::Success;
+	if (g_units == nullptr || g_units->handleFromItem(g_context, item.handle, &unit) != D2RL::Units::Result::Success ||
+	    g_inventory->findPlacement(g_context, unit, &place, &found) != inv::Result::Success) return false;
+	if (cell != nullptr) *cell = found;
+	return true;
+}
+
+bool MayDropLocked(const items::ItemInfo& item) noexcept {
+	bool charm = true;
+	return g_items->isItemOfType(g_context, item.unit, inv::MakeItemTypeFourCC("char"), &charm) == items::Result::Success && !charm;
 }
 
 bool TabItem(D2RL::PlayerHandle player, D2RL::ItemHandle item) noexcept {
@@ -344,6 +375,27 @@ bool TabPlace(D2RL::PlayerHandle player, items::ItemPlace* place) noexcept {
 	return PlayerUnit(player, &place->owner);
 }
 
+items::Result DepositPart(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
+	D2RL::UnitHandle owner {};
+	uint32_t classId = 0;
+	inv::AdvancedStashEntry entry {.structSize = inv::AdvancedStashEntrySize};
+	if (!PlayerUnit(player, &owner) || g_inventory->getAdvancedStashClass(g_context, item.unit, &classId) != inv::Result::Success ||
+	    g_inventory->getAdvancedStashEntry(g_context, owner, classId, &entry) != inv::Result::Success) return items::Result::NoSpace;
+	const int32_t part = TabPart(item.quantity, entry.count, entry.capacity);
+	if (part == 0 || (entry.flags & inv::AdvancedStashRemoveOnly) != 0) return items::Result::NoSpace;
+	items::ExistingItemOperation ops[2] {};
+	ops[0].structSize = ops[1].structSize = items::ExistingItemOperationSize;
+	ops[0].kind = items::ExistingItemOperationKind::Debit;
+	ops[0].item = item.handle;
+	ops[0].debit.quantity = static_cast<uint32_t>(part);
+	ops[1].kind = items::ExistingItemOperationKind::AdvancedStashChange;
+	ops[1].stashChange = {.classId = classId, .delta = part};
+	const items::ExistingItemTransaction transaction {
+	    .structSize = items::ExistingItemTransactionSize, .player = player, .operationCount = 2, .operations = ops};
+	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
+	return g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+}
+
 bool Install(const D2RL::PluginContext* context) noexcept {
 	using D2RL::ServiceQueryResult;
 	const D2RL::UnitService* units = nullptr;
@@ -357,9 +409,11 @@ bool Install(const D2RL::PluginContext* context) noexcept {
 	    context->QueryService(&g_widgets) != ServiceQueryResult::Success || context->QueryService(&g_tables) != ServiceQueryResult::Success) return false;
 	g_inventory = inventory;
 	g_units = units;
-	// mouse and controller buttons (InputDeviceMask), down only (InputEventMask)
-	const in::InputListenerRegistration listener {.structSize = in::InputListenerRegistrationSize, .priority = 50, .stage = in::InputStage::First,
-	                                              .devices = 0x12u, .events = 2u, .callback = OnInput};
+	const in::InputListenerRegistration listener {
+	    .structSize = in::InputListenerRegistrationSize, .priority = 50, .stage = in::InputStage::First,
+	    .devices = static_cast<uint32_t>(in::InputDeviceMask::Mouse) | static_cast<uint32_t>(in::InputDeviceMask::Controller),
+	    .events = static_cast<uint32_t>(in::InputEventMask::MouseButton) | static_cast<uint32_t>(in::InputEventMask::ControllerButton),
+	    .callback = OnInput};
 	in::ListenerHandle handle {};
 	return g_input->registerInputListener(context, &listener, &handle) == in::Result::Success;
 }

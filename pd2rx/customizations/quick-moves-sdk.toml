@@ -45,7 +45,7 @@ verify = "plugin/build.ps1 builds core-ui."
 id = "quick-moves-sdk-pad-binds"
 kind = "file"
 file = "plugin/core-ui/pad_binds.cpp"
-contains = ['void GuestToCube(const items::ItemInfo& item) noexcept {']
+contains = ['void GuestToCube(const items::ItemInfo& item) noexcept {', 'g_network->sendClientCommand(']
 why = "A guest's LB + RB + A is a move request, and the stack-tab chords moved to binds/item_moves.cpp."
 verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
 
@@ -130,12 +130,20 @@ why = "Its nine signatures drove D2R's own grid moves for a guest. SDK move requ
 verify = "The file does not exist and plugin/build.ps1 -Tests passes."
 
 [[change]]
-id = "quick-moves-sdk-pad-stage-deleted"
+id = "quick-moves-sdk-pad-stage"
 kind = "file"
 file = "plugin/core-ui/binds/pad_stage.h"
-deleted = true
-why = "It watched the backpack for a natively withdrawn stack. The SDK reports the result of a request."
-verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+contains = ["A joined client's LB + RB + A on a Maps or Bossing stack past 50 withdraws 50"]
+why = "Only a Maps or Bossing stack past 50 still goes through the backpack: the host answers it with a new item."
+verify = "plugin/build.ps1 -Tests runs pad_transfer_check and it passes."
+
+[[change]]
+id = "quick-moves-sdk-doc-controller"
+kind = "file"
+file = "docs/controller.md"
+contains = ['asks the host for one move straight to the Cube']
+why = "The stack-tab chords no longer hook D2R's cell activation."
+verify = "docs/controller.md names no hook for RB + A or LB + RB + A."
 
 [[change]]
 id = "quick-moves-sdk-guest-stash-check-deleted"

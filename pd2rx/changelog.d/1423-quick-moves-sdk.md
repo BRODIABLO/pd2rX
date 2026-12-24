@@ -1,1 +1,2 @@
 - Controller LB + RB + A on a stack tab puts one stack of up to 50 in the Cube, not single items.
+- TCP/IP guests: stash to Cube moves need no free backpack space or open padlock.

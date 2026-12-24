@@ -5,6 +5,8 @@
 // shortcut: the SDK emits no shop, merc or "Move 5" event, so those three PD2 binds are not here (docs/controller.md).
 #include "pad_binds.h"
 #include "binds/item_moves.h"
+#include "binds/pad_stage.h"
+#include "binds/stock_exchange.h"
 #include "binds/transfer.h"
 #include "part_registry.h"
 
@@ -14,12 +16,19 @@
 #include "stash_home.h"
 #include "stash_tabs.h"
 
+#include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+#include <array>
 #include <cstdio>
 #include <mutex>
 
@@ -33,6 +42,8 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
+const D2RL::NetworkService* g_network = nullptr;  // both only for a guest's StageToCube
+const D2RL::UnitService* g_units = nullptr;
 
 struct Job {
 	D2RL::PlayerHandle player;
@@ -110,12 +121,72 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 hotkeys::binds::ConnectionId g_connection {};
 void SendArrived(const items::ItemInfo& now) noexcept { hotkeys::binds::Send(now, g_connection); }
 
+// A Maps or Bossing stack past 50. The host answers the withdrawal with a new item of 50 (QueueTake in inventory_lock.cpp), so a move
+// request, which waits for the item it named, can never be Applied. One withdrawal command, then the one new backpack stack is sent on.
+struct Stage {
+	hotkeys::binds::ConnectionId connection {};
+	D2RL::PlayerHandle player {};
+	uint64_t deadline = 0;
+	uint32_t cls = 0;
+	inventory_lock::stock::Bag before {};
+};
+Stage g_stage {};
+uintptr_t g_observation = 0;
+
+void Observe(const D2RL::PluginContext*, void* token) noexcept {
+	if (reinterpret_cast<uintptr_t>(token) != g_observation || !g_stage.deadline) return;
+	std::array<items::ItemInfo, 80> info {};
+	inventory_lock::stock::Inventory now {.info = info.data()};
+	D2RL::PlayerHandle player {};
+	const int at = hotkeys::binds::CurrentGuest() == g_stage.connection && GetTickCount64() < g_stage.deadline &&
+	               hotkeys::StashPanelsOpen() &&
+	               g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
+	               player == g_stage.player && now.Read(g_context, g_inventory, player)
+	    ? stage::Arrival(g_stage.before, now.bag, g_stage.cls) : stage::Reject;
+	// A refused Cube request leaves the stack in the backpack: nothing is retried or rolled back.
+	if (at >= 0) hotkeys::binds::Send(info[at], g_stage.connection);
+	if (at != stage::Wait || g_threads->runOnUiThread(g_context, Observe, token) != D2RL::Threads::Result::Success) g_stage = {};
+}
+
+// One stage at a time. A discarded observer frees it at its deadline.
+void StageToCube(const items::ItemInfo& item) noexcept {
+	namespace cc = D2RL::ClientCommands;
+	const auto connection = hotkeys::binds::CurrentGuest();
+	inventory_lock::stock::Inventory before {};
+	D2RL::PlayerHandle player {};
+	items::ItemPlace cell {};
+	D2RL::Units::UnitInfo stash {.structSize = D2RL::Units::UnitInfoSize};
+	if ((g_stage.deadline && GetTickCount64() < g_stage.deadline) || !connection.epoch || g_network == nullptr || g_units == nullptr ||
+	    g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success ||
+	    !before.Read(g_context, g_inventory, player) || !item_moves::Fits(item, items::ItemContainer::Inventory, &cell)) return;
+	if (g_units->getUnitInfo(g_context, item.owner, &stash) != D2RL::Units::Result::Success) {
+		if (item_moves::MayLog()) plog::Info("padbinds: guest stack not sent: the stash page's owner is unknown");
+		return;
+	}
+	const cc::GridSharedStashTransactionCommand take {
+	    .opcode = cc::GridSharedStashTransactionOpcode, .itemId = item.runtimeId, .stashId = stash.identity.id,
+	    .fromPage = 4, .fromX = static_cast<uint16_t>(item.x), .fromY = static_cast<uint16_t>(item.y),  // 4: the stash grid
+	    .toPage = 0, .toPosition = cell.y << 16 | cell.x, .direction = 1};
+	g_stage = {connection, player, GetTickCount64() + 1500, item.classId, before.bag};
+	const bool sent = g_threads->runOnUiThread(g_context, Observe, reinterpret_cast<void*>(++g_observation)) == D2RL::Threads::Result::Success &&
+	    g_network->sendClientCommand(g_context, reinterpret_cast<const uint8_t*>(&take), cc::GridSharedStashTransactionCommandSize) ==
+	        D2RL::Network::Result::Success;
+	if (!sent) g_stage = {};
+	if (item_moves::MayLog()) plog::Info("item move: guest %.4s id %u, 50 to the Cube by the backpack: %s",
+	                                     reinterpret_cast<const char*>(&item.code), item.runtimeId, sent ? "sent" : "not sent");
+}
+
 void GuestToCube(const items::ItemInfo& item) noexcept {
 	if (item_moves::Busy() || !hotkeys::StashPanelsOpen()) return;
 	// 0 or 1 is a stack the client cannot count (#1628, #1820): it may be past 50, so it takes the way that caps it
 	if (item.quantity >= 2 && item.quantity <= pd2::affinity::WithdrawMax) {
 		item_moves::Start(item, items::ItemContainer::Cube);
-	} else if (item_moves::Fits(item, items::ItemContainer::Cube)) {  // a full Cube: nothing moves
+	} else if (!item_moves::Fits(item, items::ItemContainer::Cube)) {
+		return;  // a full Cube: nothing moves
+	} else if (item.container == items::ItemContainer::SharedStash && item.sharedStashPage != UINT32_MAX &&
+	           item.sharedStashPage >= pd2::affinity::FirstReservedPage) {
+		StageToCube(item);
+	} else {
 		g_connection = hotkeys::binds::CurrentGuest();
 		item_moves::Start(item, items::ItemContainer::Inventory, 0, SendArrived);
 	}
@@ -168,6 +239,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (an item, item interaction, inventory or thread service is missing)");
 		return;
 	}
+	if (context->QueryService(&g_network) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceSendClientCommandFieldEnd)) g_network = nullptr;
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd)) g_units = nullptr;
 	namespace life = D2RL::Lifecycle;
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const life::GameplayEventListener left {.structSize = life::GameplayEventListenerSize,

@@ -98,8 +98,10 @@ A click that is not a bind stays D2R's.
 
 Local moves, drops and identify are SDK item transactions (`executeExistingItemTransaction`) on the game thread. A drop is one
 `Place` to the ground, and a Gems, Materials or Runes deposit is one `Place` to the Advanced Stash, so a refusal moves nothing.
+When the tab has less room than the stack, a second transaction fills the tab and the rest stays in its cell.
 A local take from those tabs is one new stack of up to 50 (`withdrawAdvancedStashItem`), which then fills the carried stacks of
-that item. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own
+that item. Potions, tokens and shards make no stack, so they come out one at a time until one does not fit.
+With the padlock on, a drop from rows 5-8 is refused for charms only. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own
 right-click use spends that one) and scroll `isc`: the first one in the inventory is used.
 
 Sounds play through the SDK. An item's drop sound id has no public source in SDK 0.6.0, so D2R's own lookup finds it.
@@ -121,8 +123,10 @@ Reserved pages and stock stack tabs are outside this shortcut.
 The plugin build reads item dimensions and stack flags from armor, weapons and misc tables. The host checks
 the last occupied backpack row against the padlock, including items that cross into the charm rows.
 
-LB + RB + A on a stash stack of up to 50 makes the same request. A larger stack, or a Shared-page stack, goes to the
-backpack first; the host then sends at most 50 of it to the Cube and the rest stays in the backpack.
+LB + RB + A on a stash stack of up to 50 makes the same request. A larger stack, or one whose count the client cannot read,
+goes to the backpack first; the host then sends at most 50 of it to the Cube and the rest stays in the backpack.
+On the Maps and Bossing pages the host answers a take past 50 with a new item of 50, which a move request cannot follow.
+There the guest sends D2R's shared stash withdrawal command, waits for the one new stack and sends that to the Cube.
 
 ## Guest stock withdrawals (#2191, #2130, #2131)
 

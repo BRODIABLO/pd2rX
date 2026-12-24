@@ -1,4 +1,4 @@
-// The SDK discards queued game work on leave. Exercise the real stash listener
+// #2131, #1423. The SDK discards queued game work on leave. Exercise the real stash listener
 // with a delayed callback and a new game that reuses the same handles.
 #include "../core-ui/pad_binds.cpp"
 
@@ -32,7 +32,11 @@ bool hotkeys::binds::Send(const Items::ItemInfo& item, ConnectionId expected) no
 	return true;
 }
 bool item_moves::Busy() noexcept { return open; }
-bool item_moves::Fits(const Items::ItemInfo&, C) noexcept { return cubeRoom; }
+bool item_moves::MayLog() noexcept { return false; }
+bool item_moves::Fits(const Items::ItemInfo&, C to, Items::ItemPlace* cell) noexcept {
+	if (cell) *cell = {.x = 3, .y = 2};
+	return to != C::Cube || cubeRoom;
+}
 bool item_moves::Start(const Items::ItemInfo& item, C to, uint32_t, Arrived then) noexcept {
 	++starts;
 	asked = item;
@@ -40,6 +44,27 @@ bool item_moves::Start(const Items::ItemInfo& item, C to, uint32_t, Arrived then
 	arrived = then;
 	return true;
 }
+
+constexpr bool ArrivalCases() {
+	using namespace pad_binds::stage;
+	Bag a, b;
+	a.Add({3, 640, 0, 0, 3});
+	b = a;
+	if (Arrival(a, b, 640) != Wait) return false;
+	b.Add({11, 640, 1, 0, 50});
+	auto two = b, merged = a;
+	two.Add({12, 640, 2, 0, 1});
+	merged.cells[0].quantity = 53;
+	return Arrival(a, b, 640) == 1 && Arrival(a, two, 640) == Reject && Arrival(a, b, 641) == Reject &&
+	       Arrival(a, merged, 640) == Reject && Arrival(b, a, 640) == Reject;
+}
+static_assert(ArrivalCases());
+
+Items::ItemInfo backpack[2] {};
+unsigned backpackCount {}, commands {};
+ClientCommands::GridSharedStashTransactionCommand command {};
+Threads::Callback ui {};
+void* uiToken {};
 
 // #2131, #1423: a joined client asks for the move, and never lets D2R also pick the stack up.
 int Guest() {
@@ -64,16 +89,37 @@ int Guest() {
 	if (!chord() || starts != 2 || askedTo != C::Inventory || !arrived || sent.runtimeId) return 24;
 	auto now = source;
 	now.container = C::Inventory;
-	source.code = pd2::affinity::Code("imma");  // #1628: a stack whose count reads 1 never goes straight to the Cube
-	source.quality = Items::Quality::Normal;
-	source.quantity = 1;
-	if (!chord() || starts != 3 || askedTo != C::Inventory || !arrived) return 27;
 	arrived(now);
 	if (sent.runtimeId != 7 || sent.container != C::Inventory) return 25;
 	sent = {};
 	guest = {2, 1};  // another game: the old request must not send there
 	arrived(now);
-	return sent.runtimeId ? 26 : 0;
+	if (sent.runtimeId) return 26;
+	// A Maps stack whose count reads 1 (#1628): one withdrawal, and the host answers it with a new item of 50.
+	source.code = pd2::affinity::Code("imma");
+	source.quality = Items::Quality::Normal;
+	source.quantity = 1;
+	source.sharedStashPage = pd2::affinity::MapsPage;
+	source.x = 5, source.y = 6;
+	backpack[0] = {.classId = 640, .runtimeId = 3, .container = C::Inventory, .quantity = 3};
+	backpackCount = 1;
+	if (!chord() || starts != 2 || commands != 1 || !ui) return 27;
+	if (command.opcode != 0x55 || command.itemId != 7 || command.stashId != 0x31 || command.fromPage != 4 || command.fromX != 5 ||
+	    command.fromY != 6 || command.toPage != 0 || command.toPosition != (2u << 16 | 3u) || command.direction != 1) return 28;
+	if (!chord() || commands != 1) return 29;  // one at a time
+	ui(nullptr, uiToken);
+	if (sent.runtimeId || !g_stage.deadline) return 30;
+	backpack[1] = {.classId = 640, .runtimeId = 11, .container = C::Inventory, .x = 1, .quantity = 50};
+	backpackCount = 2;
+	ui(nullptr, uiToken);
+	if (sent.runtimeId != 11 || sent.quantity != 50 || g_stage.deadline) return 31;
+	sent = {};
+	backpackCount = 1;
+	if (!chord() || commands != 2) return 32;
+	backpackCount = 2;
+	panels = false;  // the stash closed before the send: the stack stays in the backpack
+	ui(nullptr, uiToken);
+	return sent.runtimeId || g_stage.deadline ? 33 : 0;
 }
 
 int main() {
@@ -135,5 +181,29 @@ int main() {
 	if (!activate() || scheduled != 4) return 7;
 	callback(nullptr, queued);
 	if (lookups != 2 || moves != 2) return 8;
+	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle, const Inventory::ItemFilter*,
+	                                    Inventory::ItemCallback visit, void* user) noexcept {
+		for (unsigned i = 0; i < backpackCount; ++i) visit(ctx, &backpack[i], user);
+		return Inventory::Result::Success;
+	};
+	threads.runOnUiThread = [](const PluginContext*, Threads::Callback fn, void* token) noexcept {
+		ui = fn;
+		uiToken = token;
+		return Threads::Result::Success;
+	};
+	NetworkService network {};
+	network.sendClientCommand = [](const PluginContext*, const uint8_t* bytes, uint32_t size) noexcept {
+		if (size != sizeof command) return Network::Result::InvalidArgument;
+		std::memcpy(&command, bytes, size);
+		++commands;
+		return Network::Result::Success;
+	};
+	UnitService units {};
+	units.getUnitInfo = [](const PluginContext*, UnitHandle, Units::UnitInfo* out) noexcept {
+		out->identity.id = 0x31;
+		return Units::Result::Success;
+	};
+	g_network = &network;
+	g_units = &units;
 	return Guest();
 }

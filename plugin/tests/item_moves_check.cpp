@@ -27,6 +27,7 @@ void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 
 namespace {
 static_assert(TabTake(255, 50) == 50 && TabTake(255, 200) == 50 && TabTake(7, 50) == 7 && TabTake(80, 5) == 5 && TabTake(0, 50) == 0);
+static_assert(TabPart(20, 240, 250) == 10 && TabPart(20, 250, 250) == 0 && TabPart(20, 200, 250) == 0 && TabPart(1, 250, 250) == 0);
 static_assert(TopUp(20, 50) == 30 && TopUp(49, 5) == 1 && TopUp(50, 5) == 0 && TopUp(255, 5) == 0 && TopUp(3, 0) == 0);
 static_assert(After(Step::Drop, Outcome::TimedOut, Where::Cursor) == Next::Stop);
 static_assert(After(Step::PickUp, Outcome::Cancelled, Where::Cursor) == Next::Stop);
@@ -123,16 +124,71 @@ int Fills() {
 		return items::ItemInfo {.handle = handle, .classId = 640, .runtimeId = static_cast<uint32_t>(handle), .container = Container::Inventory, .quantity = count};
 	};
 	g_bag = {stack(1, 20), stack(2, 50), stack(3, 50)};
-	FillCarried(1, 3);
+	FillCarried(1, 3, 50);
 	if (g_bag[0].quantity != 50 || g_bag[1].quantity != 50 || g_bag[2].quantity != 20) return 40;
 	g_bag = {stack(1, 47), stack(2, 48), stack(3, 5)};
-	FillCarried(1, 3);
+	FillCarried(1, 3, 5);
 	if (g_bag.size() != 2 || Total() != 100) return 41;
 	g_bag = {stack(1, 20), stack(3, 50)};
 	g_failDebit = true;
-	FillCarried(1, 3);
+	FillCarried(1, 3, 50);
 	g_failDebit = false;
-	return g_bag[0].quantity == 20 && g_bag[1].quantity == 50 ? 0 : 42;
+	if (g_bag[0].quantity != 20 || g_bag[1].quantity != 50) return 42;
+	g_bag = {stack(1, 20), stack(3, 1)};  // #1628: the new stack of 50 reads 1, so it is left alone
+	FillCarried(1, 3, 50);
+	return g_bag.size() == 2 && g_bag[0].quantity == 20 ? 0 : 43;
+}
+
+// A tab of potions: they make no stack, so a take of 6 is six takes of one, and it stops at the first that does not fit.
+unsigned g_tab {}, g_room {}, g_calls {};
+int Singles(D2RL::ItemService& service) {
+	service.withdrawAdvancedStashItem = [](const PluginContext*, const items::AdvancedStashWithdrawRequest* request,
+	                                       items::AdvancedStashWithdrawResult*) noexcept {
+		++g_calls;
+		if (request->quantity != 1) return items::Result::Unsupported;
+		if (g_room == 0) return items::Result::NoSpace;
+		--g_room;
+		--g_tab;
+		return items::Result::Success;
+	};
+	g_tab = 20, g_room = 40;
+	TakeNow(nullptr, reinterpret_cast<void*>(Pack(515, 6, false)));
+	if (g_tab != 14 || g_calls != 7) return 50;
+	g_room = 2;
+	TakeNow(nullptr, reinterpret_cast<void*>(Pack(515, 6, true)));
+	return g_tab == 12 ? 0 : 51;
+}
+
+// The loader refuses unknown mask bits, and a missing one drops the mouse or the pad without a word.
+in::InputListenerRegistration g_registered {};
+template <class Service>
+const void* Full() {
+	static Service service {.serviceSize = sizeof(Service), .serviceVersion = Service::AbiVersion};
+	return &service;
+}
+int Installs() {
+	static D2RL::InputService input {.serviceSize = sizeof(D2RL::InputService), .serviceVersion = D2RL::InputService::AbiVersion};
+	input.registerInputListener = [](const PluginContext*, const in::InputListenerRegistration* registration, in::ListenerHandle*) noexcept {
+		g_registered = *registration;
+		return in::Result::Success;
+	};
+	static D2RL::PluginApi api {.apiSize = sizeof(D2RL::PluginApi)};
+	api.queryService = [](const PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept {
+		switch (id) {
+		case D2RL::ServiceId::Input: *service = &input; break;
+		case D2RL::ServiceId::Inventory: *service = Full<D2RL::InventoryService>(); break;
+		case D2RL::ServiceId::Item: *service = Full<D2RL::ItemService>(); break;
+		case D2RL::ServiceId::Thread: *service = Full<D2RL::ThreadService>(); break;
+		case D2RL::UnitService::Id: *service = Full<D2RL::UnitService>(); break;
+		case D2RL::ServiceId::Widget: *service = Full<D2RL::WidgetService>(); break;
+		case D2RL::ServiceId::DataTable: *service = Full<D2RL::DataTableService>(); break;
+		default: return D2RL::ServiceQueryResult::Unavailable;
+		}
+		return D2RL::ServiceQueryResult::Success;
+	};
+	static PluginContext context {.contextSize = sizeof(PluginContext), .api = &api};
+	if (!Install(&context)) return 60;
+	return g_registered.devices == (2u | 4u) && g_registered.events == (0x02u | 0x10u) && g_registered.stage == in::InputStage::First ? 0 : 61;
 }
 }  // namespace
 
@@ -167,6 +223,12 @@ int main() {
 	int failed = Moves();
 	if (failed == 0) failed = Drops();
 	if (failed == 0) failed = Fills();
+	static D2RL::UnitService unitService {};
+	unitService.handleFromPlayer = [](const PluginContext*, D2RL::PlayerHandle, D2RL::UnitHandle*) noexcept { return D2RL::Units::Result::Success; };
+	inventory.getLocalPlayer = [](const PluginContext*, D2RL::PlayerHandle*) noexcept { return inv::Result::Success; };
+	g_units = &unitService;
+	if (failed == 0) failed = Singles(itemService);
+	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);
 	return failed;
 }

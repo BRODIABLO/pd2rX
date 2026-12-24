@@ -335,7 +335,8 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 			spentScroll = source.found;
 		}
 	} else if (job.act == Act::Drop) {
-		if (find.info.y >= d2r::CharmFirstRow && find.info.container == items::ItemContainer::Inventory && inventory_lock::IsLocked()) {
+		if (find.info.y >= d2r::CharmFirstRow && find.info.container == items::ItemContainer::Inventory && inventory_lock::IsLocked() &&
+		    !item_moves::MayDropLocked(find.info)) {
 			if (item_moves::MayLog()) plog::Info("hotkeys: drop refused: inventory lock, charm row %d", find.info.y + 1);
 			return;
 		}
@@ -393,11 +394,13 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		ops[0].move.destination.sharedStashPage = 0;
 		status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	}
+	if (status == items::Result::NoSpace && ops[0].kind == items::ExistingItemOperationKind::Place &&
+	    ops[0].place.container == items::ItemContainer::AdvancedStash) status = item_moves::DepositPart(job.player, find.info);
 	if (status == items::Result::Success && spentScroll != D2RL::InvalidItemHandle &&
 	    g_items->destroyItem(g_context, job.player, spentScroll, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
 		plog::Warn("hotkeys: identify worked but the scroll was not spent");
 	}
-	if (status != items::Result::Success) {
+	if (status != items::Result::Success && item_moves::MayLog()) {
 		plog::Warn("hotkeys: %s failed (%u)", ActName[static_cast<int>(job.act)], static_cast<uint32_t>(status));
 	}
 	if (job.act != Act::Identify && item_moves::MayLog()) {
@@ -539,7 +542,8 @@ auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {
 	if (!pd2::hotkey_gate::Runs(what, PanelOpen(PanelStash))) return false;
 	const bool backpack = item->container == items::ItemContainer::Inventory;
 	if (what == Act::Drop && !backpack && item->container != items::ItemContainer::Cube) return true;  // only the player's own inventory or Cube
-	if (what != Act::Identify && backpack && item->y >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
+	if (what != Act::Identify && backpack && item->y >= d2r::CharmFirstRow && inventory_lock::IsLocked() &&
+	    (what != Act::Drop || !item_moves::MayDropLocked(*item))) {
 		if (item_moves::MayLog()) plog::Info("hotkeys: %s refused: inventory lock, charm row %d", ActName[act], item->y + 1);
 		return true;
 	}
