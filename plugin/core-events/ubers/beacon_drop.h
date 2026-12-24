@@ -1,8 +1,6 @@
 // pd2rX: the Beacon of Hope's Hell Baal drop (ubers/beacon_drop.cpp, BRODIABLO/Diablo#913).
 #pragma once
 
-#include "pd2_engine.h"
-
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>

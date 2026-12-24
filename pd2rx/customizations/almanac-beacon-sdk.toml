@@ -1,0 +1,46 @@
+# --- BRODIABLO/Diablo#1575: the Horadric Almanac, the Beacon of Hope rule and the Holy Grail's discovery feedback use
+# PluginSDK 0.6.0's item, inventory, network, sound and chat services instead of a use-table write, inventory memory
+# reads and direct game calls.
+
+[[change]]
+id = "almanac-beacon-sdk-almanac"
+kind = "file"
+file = "plugin/core-rules/almanac.cpp"
+contains = ["g_inventory->forEachInventoryItem(", "g_items->editItem(", "network->wrapClientCommand(context, &wrap, &handle)"]
+excludes = ["PatchWriteU64", "d2r::Engine<"]
+why = "A wrapper of client command 0x26 finds and identifies the items through the SDK on the host, for the local player and TCP/IP clients alike. The write of D2R's item use table is gone, so use slot 14 is the Scroll of Inifuss's alone again."
+verify = "Right-click the Almanac with unidentified items in the inventory, the Cube and the stash: the first two are identified, the stash is not, and core-rules logs 'almanac: identified <n> of <n>'."
+
+[[change]]
+id = "almanac-beacon-sdk-almanac-header"
+kind = "file"
+file = "plugin/core-rules/almanac.h"
+contains = ["UsedItemId", "IsTarget"]
+why = "The parse of client command 0x26 and the choice of the items to identify, shared with the host check."
+verify = "plugin/tests/almanac_identify_check.cpp passes."
+
+[[change]]
+id = "almanac-beacon-sdk-almanac-check"
+kind = "file"
+file = "plugin/tests/almanac_identify_check.cpp"
+contains = ["almanac::UsedItemId", "almanac::IsTarget"]
+why = "Checks the right click's command parse and its targets."
+verify = "The check runs in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "almanac-beacon-sdk-beacon"
+kind = "file"
+file = "plugin/core-events/ubers/beacon_drop.cpp"
+contains = ["g_items->createItem(context, player, &spec, &made)", "g_world->findFreeTile("]
+excludes = ["d2r::sig::", "d2r::Engine<"]
+why = "The SDK lists the players and their items, shared stash tabs included, and makes the Beacon on the ground by Hell Baal's body."
+verify = "The checks of beacon-drop-plugin pass, for the host and a TCP/IP guest."
+
+[[change]]
+id = "almanac-beacon-sdk-feedback"
+kind = "file"
+file = "plugin/core-events/maps/discovery_feedback.inc"
+contains = ["sounds->playSound(owner,&request,nullptr)", "chatLines->postLocalLine(ctx, text.c_str())"]
+excludes = ["sigscan::ScanUnique"]
+why = "The discovery sound and chat line go through SoundService and ChatCommandService instead of a byte pattern and a copied struct offset."
+verify = "Identify a new unique: the discovery sound plays, the chat shows 'New item discovered: <name>' and core-events logs 'Grail discovery feedback ... chat=1 sound=2594' with no 'sound refused' line."

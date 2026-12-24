@@ -6,8 +6,8 @@
 id = "beacon-drop-plugin"
 kind = "file"
 file = "plugin/core-events/ubers/beacon_drop.cpp"
-contains = ["Hell Baal kills judged", "QualityUnique", "beacon::ShouldDrop", "pickups %u refused", "ForEachPageOwner"]
-why = "Hell Baal in Hell drops one Beacon of Hope while at least one player in the game holds none (Vincent, 2026-12-12 on #913), and a player holding one anywhere cannot pick another up. Holding counts the shared stash tabs (Vincent's decision on #913): the holder test walks the player's page owners, and a wrapper of client command 0x16 refuses the pickup. The unique's carry1 still covers the inventory."
+contains = ["Hell Baal kills judged", "Quality::Unique", "beacon::ShouldDrop", "pickups %u refused", "g_inventory->forEachInventoryItem(", "g_units->forEachPlayer("]
+why = "Hell Baal in Hell drops one Beacon of Hope while at least one player in the game holds none (Vincent, 2026-12-12 on #913), and a player holding one anywhere cannot pick another up. Holding counts the shared stash tabs (Vincent's decision on #913): the holder test counts what InventoryService lists for each player, and a wrapper of client command 0x16 refuses the pickup. The unique's carry1 still covers the inventory."
 verify = "Read the 'core-events' status line 'beacon drop:' before and after each action (no event logs). Kill Hell Baal without a Beacon: drops +1, last 'drop'; with one in the inventory or only in a shared tab: no-drops +1, last 'no drop' with the Beacon under 'own list' or 'shared tabs'. A holder clicking a Beacon on the ground: pickups refused +1, last 'pickup refused', and the Beacon stays on the ground."
 
 [[change]]
@@ -22,16 +22,16 @@ verify = "core-events status lists the beacon part on."
 id = "beacon-rule-header"
 kind = "file"
 file = "plugin/common/beacon.h"
-contains = ["ShouldDrop", "UniqueId = 537", "PickupItemId", "ForEachPageOwner"]
-why = "The Beacon drop rule, the 0x16 pickup parse and the page-owner walk, with no engine types, shared by the plugin and its host check (#913)."
+contains = ["ShouldDrop", "UniqueId = 537", "PickupItemId"]
+why = "The Beacon drop rule and the 0x16 pickup parse, with no engine types, shared by the plugin and its host check (#913)."
 verify = "plugin/tests/beacon_drop_check.cpp passes."
 
 [[change]]
 id = "beacon-drop-check"
 kind = "file"
 file = "plugin/tests/beacon_drop_check.cpp"
-contains = ["ShouldDrop(2, 1)", "a looping list stops as unread"]
-why = "Host check of the Beacon drop rule, the pickup parse and the page-owner walk (#913)."
+contains = ["ShouldDrop(2, 1)"]
+why = "Host check of the Beacon drop rule and the pickup parse (#913)."
 verify = "cmake --build plugin/build --config Release --target beacon_drop_check exits 0."
 
 [[change]]
