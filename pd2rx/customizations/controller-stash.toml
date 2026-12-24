@@ -1,9 +1,9 @@
-# BRODIABLO/Diablo#1195: the controller Compendium stash keeps to the left half of the screen.
+# BRODIABLO/Diablo#1195: the controller Compendium stash fits the stash half of the controller screen.
 
 [[change]]
 id = "controller-stash-panel-place"
 kind = "file"
 file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
-contains = ['"x": -1582']
-why = "The Compendium is wider than D2R's controller stash and covered the first inventory column. The whole panel moves 216 units left, so its right edge meets the middle of the screen. 216 divides by 6, so 720p, 1080p and 1440p keep the art on the same pixels. (BRODIABLO/Diablo#1195)"
-verify = "Open the stash with a controller: the first inventory column and the left weapon slot are fully visible on every stash and collection tab."
+contains = ['"scale": 0.82', '"StashSearchAnchor"']
+why = "The Compendium is wider than D2R's controller stash and covered the first inventory column and the left weapon slot. The panel's rect now scales it by 0.82 into the stash half of the controller screen, close to the 0.79 the controller inventory uses. StashSearchAnchor, parked off screen, makes Stash Page Grid hide its page grid, which the mouse layout has room for and the controller screen has not; the Compendium layout had dropped it. (BRODIABLO/Diablo#1195)"
+verify = "Open the stash with a controller: the panel ends at the middle of the screen, no page grid shows, and the first inventory column and left weapon slot are fully visible on every stash and collection tab. With the mouse the stash looks as before."

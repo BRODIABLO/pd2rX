@@ -1,7 +1,8 @@
 """Tests for the controller Compendium stash layout (BRODIABLO/Diablo#1195).
 
-The mouse and controller banks hold the same widgets and item data. Only the controller panel's place on screen and the
-tab routing differ, and that place keeps every widget in the left half, clear of the inventory.
+The mouse and controller banks hold the same widgets and item data. Only the controller panel's place and scale, its tab
+routing and the parked search anchor differ. The panel stays inside the stash half of D2R's controller screen, clear of
+the inventory.
 Run: python -m unittest discover pd2rx/tests
 """
 import copy
@@ -10,8 +11,11 @@ import unittest
 from pathlib import Path
 
 LAYOUTS = Path(__file__).resolve().parents[2] / "files/data/global/ui/layouts"
-HALF = 1920  # HD layouts are 2160 units high, so half of a 16:9 screen is 1920. Both controller panels anchor on the middle.
-PARKED = {"CurrentSharedStashText"}  # off screen on purpose, in both banks
+# From the middle of the screen, where both controller panels anchor, in HD layout units (2160 to the screen height). D2R's
+# controller stone runs from 480 to 3360 of 3840 on a 16:9 screen, and the inventory has the right half of it.
+STASH_HALF = (-1440, 0)
+ANCHOR = "StashSearchAnchor"  # controller only: off screen, it makes Stash Page Grid hide itself (docs/controller.md)
+PARKED = {ANCHOR, "CurrentSharedStashText"}
 TAB_ROUTING = ("tabMessages", "onSwitchTabMessage")
 
 
@@ -20,18 +24,19 @@ def bank(name):
 
 
 def without_place(layout):
-    """The layout without its base, its panel rect and its tab routing"""
+    """The layout without its base, its panel rect, its tab routing and the search anchor"""
     out = copy.deepcopy(layout)
     del out["basedOn"]
     out["fields"].pop("rect", None)
+    out["children"] = [child for child in out["children"] if child["name"] != ANCHOR]
     tabs = next(child for child in out["children"] if child["name"] == "BankTabs")
     for field in TAB_ROUTING:
         tabs["fields"].pop(field, None)
     return out
 
 
-def spans(node, x):
-    """(name, left, right) of each widget under node, in screen units"""
+def spans(node, x=0):
+    """(name, left, right) of each widget under node, in the panel's own units"""
     for child in node.get("children", []):
         fields = child.get("fields", {})
         rect = fields.get("rect", {})
@@ -53,15 +58,21 @@ class ControllerStash(unittest.TestCase):
         self.assertEqual(self.pad["basedOn"], "Controller/BankOriginalLayoutHD.json")
         self.assertEqual(without_place(self.mouse), without_place(self.pad))
 
-    def test_the_controller_panel_stays_in_the_left_half(self):
-        placed = list(spans(self.pad, HALF + self.pad["fields"]["rect"]["x"]))
+    def test_the_controller_panel_stays_in_the_stash_half(self):
+        place = self.pad["fields"]["rect"]
+        placed = list(spans(self.pad))
         self.assertIn("CollectionBody", [name for name, _, _ in placed])
         for name, left, right in placed:
             if name in PARKED:
                 continue
             with self.subTest(widget=name):
-                self.assertGreaterEqual(left, 0)
-                self.assertLessEqual(right, HALF)
+                self.assertGreaterEqual(place["x"] + left * place["scale"], STASH_HALF[0])
+                self.assertLessEqual(place["x"] + right * place["scale"], STASH_HALF[1])
+
+    def test_only_the_controller_bank_hides_the_page_grid(self):
+        anchors = {name: x for name, x, _ in spans(self.pad) if name == ANCHOR}
+        self.assertGreater(anchors[ANCHOR] * self.pad["fields"]["rect"]["scale"], 3840)
+        self.assertNotIn(ANCHOR, [child["name"] for child in self.mouse["children"]])
 
 
 if __name__ == "__main__":
