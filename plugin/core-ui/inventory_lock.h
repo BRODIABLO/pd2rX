@@ -12,31 +12,57 @@
 
 namespace inventory_lock {
 
-// One locked entry per connection. PlayerHandle values here come from getPeerPlayer.
+// What a guest's command says about the handle getPeerPlayer gave for its connection.
+enum class HandleCheck { Known, Matched, Differs };
+
+// One locked entry per connection. PlayerHandle values here come from getPeerPlayer, unit IDs from that handle's unit.
 class GuestLocks {
 	struct Entry {
 		uint64_t peer = 0;
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		uint64_t update = 0;  // Increasing sequence in the high bits, desired lock state in bit 0.
+		uint32_t unit = 0;
+		HandleCheck check = HandleCheck::Known;
+
+		constexpr bool On() const noexcept { return check != HandleCheck::Differs; }
 	};
 	std::array<Entry, 8> entries {};
 
 public:
 	constexpr uint64_t Version(uint64_t peer) const noexcept {
-		for (const auto& entry : entries) if (peer && entry.peer == peer) return entry.update;
+		for (const auto& entry : entries) if (peer && entry.peer == peer && entry.On()) return entry.update;
 		return 0;
+	}
+	// The SDK does not promise that a command carries the same handle for a player as getPeerPlayer gives. The sender's unit
+	// proves it. The first match is reported once. A guest whose handles differ stays off until its player changes, and
+	// `off(peer)` is called for it.
+	template <class Off>
+	constexpr auto Check(uint32_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {
+		auto result = HandleCheck::Known;
+		if (player == D2RL::InvalidPlayerHandle) return result;  // the SDK had no handle to give: that proves nothing
+		for (auto& entry : entries) {
+			if (entry.peer == 0 || !entry.On() || (entry.unit != unit && entry.player != player)) continue;
+			if (entry.unit != unit || entry.player != player) {
+				entry.check = result = HandleCheck::Differs;
+				off(entry.peer);
+			} else if (entry.check == HandleCheck::Known) {
+				entry.check = HandleCheck::Matched;
+				if (result == HandleCheck::Known) result = HandleCheck::Matched;
+			}
+		}
+		return result;
 	}
 	// Includes unlocked guests. Only compare a command handle during its callback.
 	constexpr auto PeerFor(D2RL::PlayerHandle player) const noexcept -> uint64_t {
 		for (const auto& entry : entries) {
-			if (player != D2RL::InvalidPlayerHandle && entry.player == player) return entry.peer;
+			if (player != D2RL::InvalidPlayerHandle && entry.player == player && entry.On()) return entry.peer;
 		}
 		return 0;
 	}
 
 	constexpr auto Contains(D2RL::PlayerHandle player) const noexcept -> bool {
 		for (const auto& entry : entries) {
-			if (player != D2RL::InvalidPlayerHandle && entry.player == player && (entry.update & 1) != 0) {
+			if (player != D2RL::InvalidPlayerHandle && entry.player == player && entry.On() && (entry.update & 1) != 0) {
 				return true;
 			}
 		}
@@ -61,21 +87,24 @@ public:
 		}
 	}
 
-	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint64_t update) noexcept -> uint64_t {
+	// The update now in force, 0 when the guest is off or no entry is free.
+	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint32_t unit, uint64_t update) noexcept -> uint64_t {
 		Entry* free = nullptr;
 		for (auto& entry : entries) {
 			if (entry.peer == peer) {
-				if (entry.player != player || update > entry.update) {
-					entry = {peer, player, update};
+				if (entry.player != player || entry.unit != unit) {
+					entry = {peer, player, update, unit};
+				} else if (update > entry.update) {
+					entry.update = update;
 				}
-				return entry.update;
+				return entry.On() ? entry.update : 0;
 			}
 			if (entry.peer == 0 && free == nullptr) {
 				free = &entry;
 			}
 		}
 		if (free != nullptr) {
-			*free = {peer, player, update};
+			*free = {peer, player, update, unit};
 			return update;
 		}
 		return 0;

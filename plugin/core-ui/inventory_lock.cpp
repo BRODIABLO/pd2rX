@@ -34,6 +34,7 @@
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 #include <D2RLPlugin/widgets.h>
 
 #include <algorithm>
@@ -246,6 +247,7 @@ std::string g_name;
 std::atomic<uint64_t> g_session {0};
 const D2RL::NetworkService* g_network = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 net::ChannelHandle g_channel = net::InvalidChannelHandle;
 constexpr uint16_t SetGuestLock = 1, AckGuestLock = 2;
 std::atomic<uint64_t> g_acknowledged {0};
@@ -253,6 +255,11 @@ uint64_t g_update = 0;
 ULONGLONG g_retryAt = 0;
 bool g_remote = false;
 bool g_toggledBeforeName = false;
+std::atomic<bool> g_declined {false};  // the host cannot hold this guest's lock in this game: ask no more
+
+constexpr uint32_t MaxGuestLines = 32;
+uint32_t g_guestLines = 0;  // game thread
+bool MayLogGuest() noexcept { return g_guestLines < MaxGuestLines && ++g_guestLines; }
 
 // At most one queued update per peer. Queue tokens are values because the SDK can discard scheduled work.
 struct PendingUpdate {
@@ -621,17 +628,17 @@ namespace {
 
 static_assert([] {
 	GuestLocks locks;
-	if (locks.Set(1, 101, 3) != 3 || locks.Set(2, 102, 2) != 2 ||
+	if (locks.Set(1, 101, 11, 3) != 3 || locks.Set(2, 102, 12, 2) != 2 ||
 		!locks.Contains(101) || locks.Contains(102) || locks.Contains(D2RL::InvalidPlayerHandle) ||
 		locks.PeerFor(101) != 1 || locks.PeerFor(102) != 2 || locks.PeerFor(D2RL::InvalidPlayerHandle) != 0) {
 		return false;
 	}
-	if (locks.Set(2, 102, 5) != 5 || locks.Set(1, 101, 4) != 4 ||
-	    locks.Set(1, 101, 3) != 4 || locks.Contains(101) || !locks.Contains(102)) {
+	if (locks.Set(2, 102, 12, 5) != 5 || locks.Set(1, 101, 11, 4) != 4 ||
+	    locks.Set(1, 101, 11, 3) != 4 || locks.Contains(101) || !locks.Contains(102)) {
 		return false;
 	}
 	locks.Remove(2);
-	return locks.Set(3, 103, 7) == 7 && locks.PeerFor(102) == 0 && !locks.Contains(102) && locks.Contains(103);
+	return locks.Set(3, 103, 13, 7) == 7 && locks.PeerFor(102) == 0 && !locks.Contains(102) && locks.Contains(103);
 }());
 
 void RefreshGuestSession() noexcept {
@@ -649,6 +656,32 @@ void HostMessage(uint64_t peer, uint16_t message, const void* data, uint32_t siz
 void ClientMessage(const void* data, uint32_t size) noexcept;
 void Reset(uint64_t peer) noexcept;
 bool Departed(D2RL::PlayerHandle player) noexcept;
+}
+
+// The native unit ID behind a handle of ours.
+auto UnitIdOf(const D2RL::PluginContext* context, D2RL::PlayerHandle player, uint32_t& id) noexcept -> bool {
+	D2RL::UnitHandle unit {};
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	if (g_units->handleFromPlayer(context, player, &unit) != D2RL::Units::Result::Success ||
+	    g_units->getUnitInfo(context, unit, &info) != D2RL::Units::Result::Success) return false;
+	id = info.identity.id;
+	return true;
+}
+
+// In a guest's command, before anything trusts request.player: the sender's unit must be the unit of the connection that has
+// that handle. If not, this guest gets no lock and no consolidation, and its padlock shows unlocked.
+void CheckGuest(uint32_t unit, D2RL::PlayerHandle player) noexcept {
+	const auto result = g_guests.Check(unit, player, [](uint64_t peer) noexcept {
+		constexpr uint64_t Off = 0;
+		g_takes.Forget(peer);
+		g_network->sendToClient(g_context, g_channel, peer, AckGuestLock, &Off, sizeof(Off));
+	});
+	if (result == HandleCheck::Known || !MayLogGuest()) return;
+	if (result == HandleCheck::Matched) {
+		plog::Info("inventory lock: guest unit %u: its commands match its connection, sync on", unit);
+	} else {
+		plog::Warn("inventory lock: guest unit %u: its commands carry another player handle than its connection, sync off for it", unit);
+	}
 }
 
 void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
@@ -672,6 +705,8 @@ void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 	    player == D2RL::InvalidPlayerHandle) {
 		return;
 	}
+	uint32_t unit = 0;
+	if (!UnitIdOf(context, player, unit)) return;  // the guest asks again
 	RefreshGuestSession();
 	g_guests.Prune([context, peer, player](net::PeerHandle candidate, D2RL::PlayerHandle saved) noexcept {
 		if (candidate == peer) return saved == player; // already resolved above, including handle reuse
@@ -685,7 +720,7 @@ void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 		return !stock_impl::Departed(saved);
 	});
 	const bool fresh = !g_guests.Version(peer);
-	const uint64_t applied = g_guests.Set(peer, player, update);
+	const uint64_t applied = g_guests.Set(peer, player, unit, update);
 	if (applied != 0) {
 		stock_impl::BindPeer(peer, fresh);
 		g_network->sendToClient(context, g_channel, peer, AckGuestLock, &applied, sizeof(applied));
@@ -741,6 +776,13 @@ void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t me
 		return;
 	}
 	const uint64_t update = LockUpdate(data, size);
+	if (update == 0) {  // the host cannot tell this guest's commands apart
+		if (size == sizeof(update)) {
+			g_declined.store(true);
+			g_acknowledged.store(0);
+		}
+		return;
+	}
 	uint64_t previous = g_acknowledged.load();
 	while (update > previous && !g_acknowledged.compare_exchange_weak(previous, update)) {
 	}
@@ -762,7 +804,7 @@ void PublishPreference() noexcept {
 }
 
 void SyncLock() noexcept {
-	if (!g_remote || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
+	if (!g_remote || g_declined.load() || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
 		return;
 	}
 	const auto now = GetTickCount64();
@@ -889,10 +931,15 @@ auto OnCommand(const D2RL::PluginContext*, const net::ClientCommandRequest* requ
 	if (player != nullptr) {
 		const bool local = d2r::At<uint32_t>(player, d2r::rva::UnitIdField) == g_localId.load();
 		RefreshGuestSession();
+		if (!local) CheckGuest(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->player);
 		const bool locked = local ? g_locked.load(std::memory_order_relaxed)
 		                          : request->clientId != net::InvalidClientCommandClientId && g_guests.Contains(request->player);
-		if (Refuses(game, player, local, locked, request->bytes, request->size) ||
-		    (!local && (RefuseDeposit(player, *request) || QueueTake(game, player, *request) || GuestDrop(player, *request)))) {
+		const bool refused = Refuses(game, player, local, locked, request->bytes, request->size);
+		if (refused && !local && MayLogGuest()) {
+			plog::Info("inventory lock: guest unit %u: message 0x%02x refused, its inventory is locked",
+			           d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->bytes[0]);
+		}
+		if (refused || (!local && (RefuseDeposit(player, *request) || QueueTake(game, player, *request) || GuestDrop(player, *request)))) {
 			return net::ClientCommandOutcome::Done;
 		}
 	}
@@ -949,6 +996,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 void OnPlayerReady(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
 	g_session.store(event->sessionGeneration);
 	g_acknowledged.store(0);
+	g_declined.store(false);
 	g_name.clear();
 	g_toggledBeforeName = false;
 	g_remote = g_channel != net::InvalidChannelHandle &&
@@ -1047,16 +1095,15 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused; the hook passes everything while unlocked)");
 		return;
 	}
-	// In the verified 1.4.0 core, the wrapper and getPeerPlayer intern handles by plugin,
-	// game generation and native unit ID. The public SDK does not promise cross-API equality.
-	// Keep guest sync off on unverified D2RCore builds.
+	// The wrapper and getPeerPlayer gave equal handles on Loader 1.4.0 and 1.4.2. The SDK does not promise it, so
+	// CheckGuest compares both with the sender's unit for each guest instead of trusting one D2RCore build.
 	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
 	                                        .localChannelId = 2,
 	                                        .compatibilityToken = 0x504432524c4f4301ULL,
 	                                        .hostMessage = OnHostMessage,
 	                                        .clientMessage = OnClientMessage,
 	                                        .connectionState = OnConnection};
-	const bool guests = d2r::BoundCoreStamp() == image_gate::CacheCoreStamp &&
+	const bool guests = Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
 	                    Query(g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &&
 	                    g_network->registerChannel(context, &channel, &g_channel) == net::Result::Success;
 	Query(stock_impl::inventoryService, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize);

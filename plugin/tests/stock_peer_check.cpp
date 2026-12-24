@@ -33,7 +33,7 @@ std::array<Player, 32> players {};
 std::array<Result, 32> errors {};
 Peer unresolved {};
 std::array<bool, 512> gone {}; // player handles whose unit has left the host game
-Peer acknowledged {};
+Peer acknowledged {}, declined {};
 unsigned lookups {};
 
 void Start() {
@@ -44,13 +44,15 @@ void Start() {
 	errors = {};
 	unresolved = 0;
 	gone = {};
+	declined = 0;
 	queued = {};
 }
 
-bool Sync(Peer peer, Player player) {
+constexpr uint32_t UnitOfPlayer(Player player) { return static_cast<uint32_t>(1000 + player); }
+
+bool Sync(Peer peer, Player player, uint64_t update = 2) {
 	players[peer] = player;
 	acknowledged = 0;
-	const uint64_t update = 2;
 	OnHostMessage(nullptr, 0, peer, SetGuestLock, &update, sizeof(update), nullptr);
 	const auto work = queued;
 	queued = {};
@@ -177,6 +179,39 @@ bool Disconnect() {
 	queued = {};
 	return !g_guests.Version(1) && Find(2) && Find(2)->gate.phase == Phase::Armed;
 }
+
+// The command handle is compared with the peer's per guest: one guest that differs is off, the other keeps its lock.
+bool Handles() {
+	Start();
+	if (!Sync(1, 101, 3) || !Sync(2, 102, 3)) return false;
+	CheckGuest(UnitOfPlayer(101), 101);
+	CheckGuest(UnitOfPlayer(102), 102);
+	CheckGuest(UnitOfPlayer(102), D2RL::InvalidPlayerHandle);  // the SDK had no handle to give
+	CheckGuest(UnitOfPlayer(500), 500);                         // a guest that sent no lock
+	if (declined || !g_guests.Contains(101) || !g_guests.Contains(102)) return false;
+	CheckGuest(UnitOfPlayer(102), 777);
+	if (declined != 2 || g_guests.Contains(102) || g_guests.PeerFor(102) || g_guests.PeerFor(777) || g_guests.Version(2) ||
+	    GuestRowAllowed(102, 7)) return false;
+	if (!g_guests.Contains(101) || g_guests.PeerFor(101) != 1) return false;
+	if (Sync(2, 102, 5) || acknowledged) return false;        // asking again does not turn it on
+	if (!Sync(2, 202, 3) || !g_guests.Contains(202)) return false;  // a new player is judged again
+	declined = 0;
+	CheckGuest(UnitOfPlayer(101), 202);  // the handle of another guest: neither can be trusted
+	return declined && !g_guests.PeerFor(101) && !g_guests.PeerFor(202);
+}
+
+bool Declined() {
+	g_remote = true;
+	g_acknowledged = 9;
+	const uint64_t off = 0;
+	OnClientMessage(nullptr, 0, AckGuestLock, &off, 4, nullptr);
+	if (g_declined || g_acknowledged != 9) return false;
+	OnClientMessage(nullptr, 0, AckGuestLock, &off, sizeof(off), nullptr);
+	const bool ok = g_declined && g_acknowledged == 0;
+	g_remote = false;
+	g_declined = false;
+	return ok;
+}
 }
 
 int main() {
@@ -194,8 +229,8 @@ int main() {
 		return players[peer] ? Result::Success : Result::NotFound;
 	};
 	network.sendToClient = [](const D2RL::PluginContext*, D2RL::Network::ChannelHandle, Peer peer, uint16_t id,
-	                          const void*, uint32_t) noexcept {
-		if (id == AckGuestLock) acknowledged = peer;
+	                          const void* data, uint32_t) noexcept {
+		if (id == AckGuestLock) (*static_cast<const uint64_t*>(data) ? acknowledged : declined) = peer;
 		return Result::Success;
 	};
 	D2RL::InventoryService inventory {};
@@ -203,6 +238,16 @@ int main() {
 	                                    D2RL::Inventory::ItemCallback, void*) noexcept {
 		return player < gone.size() && gone[player] ? D2RL::Inventory::Result::NotFound : D2RL::Inventory::Result::Success;
 	};
+	D2RL::UnitService units {};
+	units.handleFromPlayer = [](const D2RL::PluginContext*, Player player, D2RL::UnitHandle* unit) noexcept {
+		*unit = player;
+		return D2RL::Units::Result::Success;
+	};
+	units.getUnitInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept {
+		info->identity.id = UnitOfPlayer(unit);
+		return D2RL::Units::Result::Success;
+	};
+	g_units = &units;
 	impl::inventoryService = &inventory;
 	g_network = &network;
 	g_threads = &threads;
@@ -212,5 +257,7 @@ int main() {
 	if (!Concurrent()) return 2;
 	if (!Reuse()) return 3;
 	if (!Disconnect()) return 4;
+	if (!Handles()) return 5;
+	if (!Declined()) return 6;
 	return 0;
 }

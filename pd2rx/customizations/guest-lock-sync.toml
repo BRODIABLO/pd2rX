@@ -1,0 +1,50 @@
+# The TCP/IP guest inventory lock sync runs on any accepted loader (BRODIABLO/Diablo#1556, docs/features/inventory-lock.md).
+
+[[change]]
+id = "guest-lock-sync"
+kind = "file"
+file = "plugin/core-ui/inventory_lock.cpp"
+contains = ["CheckGuest(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->player);", "sync off for it"]
+excludes = ["image_gate::CacheCoreStamp"]
+why = "PD2R registers the guest sync only on the D2RCore 1.4.0 stamp, because the SDK does not promise that a command and getPeerPlayer give the same player handle. pd2rX compares the two for each guest through the sender's unit instead, and turns the sync off only for a guest whose handles differ."
+verify = "TCP/IP pair on D2RLoader 1.4.2: the core-ui log has no 'TCP/IP guest sync is off', and after the guest moves an item the host logs 'its commands match its connection, sync on'. With the guest's padlock on, the host logs 'refused, its inventory is locked' when the guest takes off a worn item."
+
+[[change]]
+id = "guest-lock-sync-table"
+kind = "file"
+file = "plugin/core-ui/inventory_lock.h"
+contains = ["constexpr auto Check(uint32_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {"]
+why = "Each guest's entry keeps the unit of its connection and whether its commands matched."
+verify = "plugin/build.ps1 -Tests runs stock_peer_check and it passes."
+
+[[change]]
+id = "guest-lock-sync-stock"
+kind = "file"
+file = "plugin/core-ui/binds/stock_channel.inl"
+contains = ["CheckGuest(unit, req->player);", "singles from a stash tab"]
+why = "A tab withdrawal can be a guest's first command, so it runs the same check. One capped line says what the consolidation did."
+verify = "A guest that carries a stack takes singles of it from a stash tab: the host logs 'joined into carried stacks'."
+
+[[change]]
+id = "guest-lock-sync-lan-comments"
+kind = "file"
+file = "plugin/core-rules/lan_identity.cpp"
+contains = ["SDK 0.6.0 runs the lower layers itself after PassThrough.", "if they differ, the guest is never bound."]
+why = "Comments only: what SDK 0.6.0 does without callNext, and that binding a guest depends on equal handles."
+verify = "Read both comments."
+
+[[change]]
+id = "guest-lock-sync-check"
+kind = "file"
+file = "plugin/tests/stock_peer_check.cpp"
+contains = ["bool Handles() {", "bool Declined() {"]
+why = "Two guests at once with equal, different and swapped handles, and the guest side of a declined sync."
+verify = "plugin/build.ps1 -Tests runs stock_peer_check and it passes."
+
+[[change]]
+id = "guest-lock-sync-doc"
+kind = "file"
+file = "docs/features/inventory-lock.md"
+contains = ["TCP/IP guest enforcement runs on any accepted D2RLoader."]
+why = "The rule for guests no longer names one loader build."
+verify = "Read the Differences section."

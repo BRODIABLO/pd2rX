@@ -535,7 +535,9 @@ void ResolveOffers(const D2RL::PluginContext* context, void* = nullptr) noexcept
 	}
 }
 
-// A guest's first move names its native client and player: bind the peer whose request waits for that player.
+// A guest's first move names its native client and player: bind the peer whose request waits for that player. This works
+// only while the command carries the same player handle as getPeerPlayer gave ResolvePeer. The SDK does not promise that:
+// if they differ, the guest is never bound.
 void BindMover(const D2RL::PluginContext* context, const net::ClientCommandRequest* request) noexcept {
 	if (!g_required || !request || request->structSize < net::ClientCommandRequestSize ||
 	    request->player == D2RL::InvalidPlayerHandle || request->clientId == 0 || request->clientId == InvalidClient) return;
@@ -625,7 +627,7 @@ void BindMover(const D2RL::PluginContext* context, const net::ClientCommandReque
 auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept
     -> net::ClientCommandOutcome {
 	BindMover(context, request);
-	// PassThrough only forwards the result: without callNext the SDK drops the move (#3434).
+	// SDK 0.6.0 runs the lower layers itself after PassThrough. Before that, a wrapper without callNext dropped the move (#3434).
 	if (request) (void)request->callNext(request);
 	return net::ClientCommandOutcome::PassThrough;
 }
