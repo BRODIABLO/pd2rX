@@ -167,6 +167,55 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	return MapSlotItem(entry, &info) ? 83 : 0;
 }
 
+// A joined client's take finds the tab's stack among all the items of its class. The places are as the SDK gave them on 1.4.2: a
+// stack put in the tab in this game, one the game was loaded with, and what must never be taken for it.
+int TabStacks(D2RL::UnitService& units, D2RL::InventoryService& inventory) {
+	units.forEachUnit = [](const PluginContext* context, const D2RL::Units::UnitQuery* query, D2RL::Units::UnitCallback visit, void* user, uint32_t* count) noexcept {
+		for (const auto& item : g_bag) {
+			if (item.classId != query->classId) continue;
+			const D2RL::Units::UnitInfo unit {.structSize = D2RL::Units::UnitInfoSize, .identity = {.id = item.runtimeId}};
+			++*count;
+			visit(context, &unit, user);
+		}
+		return D2RL::Units::Result::Success;
+	};
+	units.handleFromIdentity = [](const PluginContext*, const D2RL::Lifecycle::UnitIdentity* identity, D2RL::UnitHandle* unit) noexcept {
+		*unit = identity->id;
+		return D2RL::Units::Result::Success;
+	};
+	units.toItemHandle = [](const PluginContext*, D2RL::UnitHandle unit, D2RL::ItemHandle* item) noexcept {
+		*item = unit;
+		return D2RL::Units::Result::Success;
+	};
+	inventory.getCursorItem = [](const PluginContext*, D2RL::PlayerHandle, D2RL::ItemHandle*) noexcept { return inv::Result::NotFound; };
+	inventory.getAdvancedStashEntry = [](const PluginContext*, D2RL::UnitHandle, uint32_t classId, inv::AdvancedStashEntry* out) noexcept {
+		*out = {.structSize = inv::AdvancedStashEntrySize, .classId = classId, .count = 100, .capacity = 250};
+		return inv::Result::Success;
+	};
+	static D2RL::ThreadService threads {};
+	threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Unavailable; };
+	g_threads = &threads;
+	const auto at = [](uint32_t id, Container container, int32_t inventoryPage, uint32_t sharedPage) {
+		return items::ItemInfo {.handle = id, .classId = 545, .runtimeId = id, .container = container, .inventoryPage = inventoryPage,
+		                        .sharedStashPage = sharedPage, .quantity = 1};
+	};
+	const auto placed = at(14, Container::Belt, 4, UINT32_MAX), loaded = at(3, Container::SharedStash, 4, UINT32_MAX);
+	const auto belt = at(15, Container::Belt, -1, UINT32_MAX), carried = at(16, Container::Inventory, 0, UINT32_MAX);
+	const auto page = at(5, Container::SharedStash, 4, 2);
+	const auto takes = [](std::vector<items::ItemInfo> bag) {
+		Begin(Cap());
+		g_bag = std::move(bag);
+		const bool ours = TakeFromTab(545, 50, false);  // ours even when nothing is found: D2R's own click must not run
+		return ours && !g_asked.empty() && g_asked[0].quantity == 50 && Busy() ? g_asked[0].item : D2RL::ItemHandle {};
+	};
+	if (takes({belt, carried, placed, page}) != 14) return 90;
+	if (takes({page, belt, loaded, carried}) != 3) return 91;
+	if (takes({belt, carried, page}) != 0 || !g_asked.empty()) return 92;
+	if (takes({placed, loaded}) != 0) return 93;
+	g_move = {};
+	return 0;
+}
+
 // A tab of potions: they make no stack, so a take of 6 is six takes of one, and it stops at the first that does not fit.
 unsigned g_tab {}, g_room {}, g_calls {};
 int Singles(D2RL::ItemService& service) {
@@ -310,6 +359,7 @@ int main() {
 	if (failed == 0) failed = Singles(itemService);
 	if (failed == 0) failed = Deposits(inventory, itemService);
 	if (failed == 0) failed = MapSlots(inventory);
+	if (failed == 0) failed = TabStacks(unitService, inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);
 	return failed;

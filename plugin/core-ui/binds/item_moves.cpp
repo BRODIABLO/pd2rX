@@ -132,12 +132,9 @@ void OnResult(const D2RL::PluginContext*, const inv::ItemMoveResult* result, voi
 }
 
 // ---- Gems, Materials and Runes cells ----
-// The stack of the class that no other container holds. Two of them (a remove-only tab from another season): not told apart.
+// The class's stack in its tab. Two of them (a remove-only tab from another season): not told apart.
 struct TabStack {
-	uint32_t belt[16] {};  // the player's own belt: rejuvenation potions of the tab's class
-	uint32_t carried = 0;
 	uint32_t found = 0;
-	D2RL::ItemHandle item {};
 	items::ItemInfo info {};
 };
 
@@ -145,29 +142,16 @@ bool FindTabStack(uint32_t classId, TabStack* stack) noexcept {
 	namespace un = D2RL::Units;
 	const un::UnitQuery query {.structSize = un::UnitQuerySize, .kindMask = un::KindItem, .classId = classId};
 	uint32_t count = 0;
-	D2RL::PlayerHandle player {};
-	const inv::ItemFilter filter {.structSize = inv::ItemFilterSize, .containerMask = items::ContainerBit(Container::Belt)};
-	const auto belt = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
-		auto& out = *static_cast<TabStack*>(user);
-		if (out.carried < 16) out.belt[out.carried++] = item->runtimeId;
-		return inv::IterationAction::Continue;
-	};
-	if (g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success ||
-	    g_inventory->forEachInventoryItem(g_context, player, &filter, belt, stack) != inv::Result::Success) return false;
 	const auto visit = [](const D2RL::PluginContext*, const un::UnitInfo* seen, void* user) noexcept {
 		auto& out = *static_cast<TabStack*>(user);
 		D2RL::UnitHandle unit {};
 		D2RL::ItemHandle item {};
 		items::ItemInfo info {};
 		if (g_units->handleFromIdentity(g_context, &seen->identity, &unit) != un::Result::Success ||
-		    g_units->toItemHandle(g_context, unit, &item) != un::Result::Success || !Info(item, &info)) return un::Visit::Continue;
-		for (uint32_t i = 0; i < out.carried; ++i) if (out.belt[i] == info.runtimeId) return un::Visit::Continue;
-		// on 1.4.2 the client reads a tab stack's container as Belt; the player's belt list does not hold it
-		if (info.container == Container::Belt || info.container == Container::AdvancedStash) {
-			++out.found;
-			out.item = item;
-			out.info = info;
-		}
+		    g_units->toItemHandle(g_context, unit, &item) != un::Result::Success || !Info(item, &info) || !InTab(info)) return un::Visit::Continue;
+		++out.found;
+		out.info = info;
+		out.info.handle = item;
 		return un::Visit::Continue;
 	};
 	return g_units->forEachUnit(g_context, &query, visit, stack, &count) == un::Result::Success && stack->found == 1;
@@ -263,7 +247,7 @@ bool TakeFromTab(uint32_t classId, uint32_t limit, bool cube) noexcept {
 	}
 	// the host merges the new singles onto carried stacks once this client has seen them (#2191)
 	if (!cube) inventory_lock::GuestStock(player, stack.info.runtimeId, classId, wanted);
-	g_move = {.withdrawal = true, .step = Step::Single, .item = stack.item, .from = stack.info, .target = cube ? Container::Cube : Container::Inventory};
+	g_move = {.withdrawal = true, .step = Step::Single, .item = stack.info.handle, .from = stack.info, .target = cube ? Container::Cube : Container::Inventory};
 	if (Ask(Automatic(g_move.target), wanted) != inv::Result::Success) inventory_lock::CancelStock();
 	return true;
 }

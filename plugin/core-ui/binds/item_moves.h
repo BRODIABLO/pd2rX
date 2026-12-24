@@ -26,6 +26,13 @@ constexpr bool SameCell(const items::ItemInfo& a, const items::ItemInfo& b) noex
 	       (a.container != Container::SharedStash || a.sharedStashPage == b.sharedStashPage);
 }
 
+// A client reads a tab's stack as Belt when it was put there in this game, and as a shared stash item of no known tab when the game
+// was joined or loaded with it (seen on 1.4.2). Both have an inventory page; a potion in a belt has none.
+constexpr bool InTab(const items::ItemInfo& item) noexcept {
+	return item.container == Container::AdvancedStash || (item.container == Container::Belt && item.inventoryPage >= 0) ||
+	       (item.container == Container::SharedStash && item.sharedStashPage == UINT32_MAX);
+}
+
 // Where the item is now. now is null when its handle no longer resolves.
 constexpr Where Locate(const items::ItemInfo* now, const items::ItemInfo& from, Container target) noexcept {
 	if (now == nullptr || now->runtimeId != from.runtimeId || now->code != from.code) return Where::Lost;
