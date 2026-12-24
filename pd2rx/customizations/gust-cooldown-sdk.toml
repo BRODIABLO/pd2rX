@@ -1,0 +1,28 @@
+# --- BRODIABLO/Diablo#1421: Twister and Tornado shorten Gust's cooldown through PluginSDK 0.6.0's skill cooldown service.
+# PD2R hooks the server's and the client's do functions and D2R's own expiry callbacks. Offer upstream; drop this file once
+# PD2R carries it.
+
+[[change]]
+id = "gust-cooldown-sdk"
+kind = "file"
+file = "plugin/core-rules/skill/gust_cooldown.cpp"
+contains = ["g_combat->registerSkillResultListener(context, &listener, &handle)", "g_combat->setSkillCooldown(context, caster, gust::Gust, shortened)", "PD2R_RULE(InstallGustCooldown, 400)"]
+excludes = ["HookBySignature", "sigscan::", "d2r::sig::", "d2r::rva::"]
+why = "The loader reports each host cast's result and reads and sets a running cooldown, so the rule needs no hook, no byte pattern and no client half. The amount (Param6) and the one-frame floor are PD2R's."
+verify = "Core-rules logs 'gust-cooldown: Twister/Tornado reduction on (skill result listener)' at load. With Gust on cooldown, a Twister or Tornado logs 'gust-cooldown: skill 240: Gust N -> N-13 frames' (245 for Tornado), for the first 8 casts."
+
+[[change]]
+id = "gust-cooldown-sdk-rule"
+kind = "file"
+file = "plugin/common/gust_cooldown.h"
+contains = ["constexpr auto Shorten(int32_t left, int32_t frames) noexcept -> int32_t {"]
+why = "The shortened cooldown, without engine types (BRODIABLO/Diablo#1421)."
+verify = "plugin/tests/gust_cooldown_check.cpp."
+
+[[change]]
+id = "gust-cooldown-sdk-check"
+kind = "file"
+file = "plugin/tests/gust_cooldown_check.cpp"
+contains = ["a Tornado takes 13 frames off, once", "a cast without its effect changes nothing"]
+why = "Host check of the amount, the floor and the casts that count (BRODIABLO/Diablo#1421)."
+verify = "plugin/build.ps1 -Tests runs gust_cooldown_check."
