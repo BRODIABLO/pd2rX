@@ -17,4 +17,4 @@ file = "plugin/core-rules/item/crushing_blow.cpp"
 contains = ["!MultipleShotHit(attacker, target)"]
 excludes = ["SacrificeKillMissile"]
 why = "Multiple Shot's hit effects ask the rule on the loader's collision event for the missile instead of a hook on the missile damage function (BRODIABLO/Diablo#1573)."
-verify = "A Multiple Shot arrow still gives crushing blow and open wounds: with `core-rules wounds trace on`, each such hit logs a wounds line."
+verify = "A Multiple Shot arrow still gives crushing blow and open wounds: with `core-rules wounds trace on`, each such hit logs a wounds line, and `multiple-shot-trace on` names the missile of each hit without on-hit effects."
