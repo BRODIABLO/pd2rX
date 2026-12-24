@@ -5,6 +5,7 @@
 
 using pd2::craftedlevel::Crafted;
 using pd2::craftedlevel::Host;
+using pd2::craftedlevel::Own;
 using pd2::craftedlevel::Terms;
 
 constexpr Terms Amulet {.affix = 53, .affixes = 4};
@@ -26,6 +27,10 @@ static_assert(Host(69, 69, 50, 55, 0) == 55);  // the helm's own part is between
 static_assert(Host(75, 69, 50, 75, 0) == 75);  // the helm's own part wins in both
 static_assert(Host(72, 69, 50, 3, 3) == 53);
 static_assert(Host(40, 6, 6, 40, 0) == 40);
+// a magic or rare host keeps its automagic requirement under a crafted filler (a Chromatic paladin shield: 42)
+static_assert(Host(50, 50, 20, Own({.affix = 10, .automagic = 42}, 0), 0) == 42);
+// and a crafted item still ignores its automagic, as D2R does
+static_assert(Crafted({.affix = 5, .affixes = 1, .automagic = 42}, 99, false) == 5);
 
 int main() {
 	std::puts("crafted_level_check: ok (compile-time)");

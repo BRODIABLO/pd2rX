@@ -135,6 +135,39 @@ auto ClassOf(const D2RL::PluginContext* context, D2RL::UnitHandle user) noexcept
 	           : -1;
 }
 
+// The item service names no automagic affix, so it is read from the item's data (the pointer at unit +0x10): the
+// combined affix IDs sit before it, automagic at -0x1c, three prefixes from -0x18 and three suffixes from -0xc. The six
+// must be the ones the service reports, else the layout is not this one and nothing is returned. A read, no patch.
+struct NativeAffixes {
+	uint32_t six[6] {};
+	uint32_t automagic = 0;
+	bool     read = false;
+};
+
+void __cdecl ReadAffixes(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* out) noexcept {
+	const uint8_t* data = *reinterpret_cast<const uint8_t* const*>(reinterpret_cast<const uint8_t*>(unit) + 0x10);
+	if (data == nullptr) {
+		return;
+	}
+	auto& affixes = *static_cast<NativeAffixes*>(out);
+	std::memcpy(&affixes.automagic, data - 0x1c, sizeof(uint32_t));
+	std::memcpy(affixes.six, data - 0x18, sizeof(affixes.six));
+	affixes.read = true;
+}
+
+auto AutomagicOf(const D2RL::PluginContext* context, const items::ItemInfo& info) noexcept -> std::optional<uint32_t> {
+	NativeAffixes native;
+	if (g_units->withNativeUnit(context, info.unit, ReadAffixes, &native) != D2RL::Units::Result::Success || !native.read) {
+		return std::nullopt;
+	}
+	for (int i = 0; i < 3; ++i) {
+		if (native.six[i] != info.prefixIds[i] || native.six[3 + i] != info.suffixIds[i]) {
+			return std::nullopt;
+		}
+	}
+	return native.automagic;
+}
+
 // The requirement of `info` for `user`. `shown` is D2R's own when the caller knows it, else it is asked (never for an
 // item that is or holds a crafted one). Empty when a service does not answer.
 auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info, D2RL::UnitHandle user,
@@ -182,19 +215,31 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	bool ok = true;
 	craft::Terms terms {.stat = stat};
 	const int32_t userClass = ClassOf(context, user);
-	const auto affix = [&](uint32_t id) {
-		if (id == 0) {
-			return;
-		}
+	const auto required = [&](uint32_t id) -> int32_t {
 		const Row row(context, bank, tables::TableId::MagicAffixes, id - 1, &ok);
 		const bool own = userClass >= 0 && row.Byte(AffixClassAt) == userClass;
-		terms.affix = std::max(terms.affix, row.Byte(own ? AffixClassLevelAt : AffixLevelAt));
-		++terms.affixes;
+		return row.Byte(own ? AffixClassLevelAt : AffixLevelAt);
+	};
+	const auto affix = [&](uint32_t id) {
+		if (id != 0) {
+			terms.affix = std::max(terms.affix, required(id));
+			++terms.affixes;
+		}
 	};
 	if (crafted || info.quality == items::Quality::Magic || info.quality == items::Quality::Rare) {
 		for (int i = 0; i < 3; ++i) {
 			affix(info.prefixIds[i]);
 			affix(info.suffixIds[i]);
+		}
+	}
+	if (info.quality == items::Quality::Magic || info.quality == items::Quality::Rare) {
+		const auto automagic = AutomagicOf(context, info);
+		if (!automagic) {
+			g_unread = "automagic affix";
+			return std::nullopt;
+		}
+		if (*automagic != 0) {
+			terms.automagic = required(*automagic);
 		}
 	}
 	terms.base = Row(context, bank, tables::TableId::Items, info.classId, &ok).Byte(BaseLevelAt);
@@ -232,7 +277,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	} else {
 		out.d2r = *shown;
 		out.pd2 = craft::Host(*shown, d2rFillers, pd2Fillers,
-		                      std::max({terms.affix, terms.base, record, terms.skills}), stat);
+		                      craft::Own(terms, record), stat);
 	}
 	return ok ? std::optional<Levels> {out} : std::nullopt;
 }
@@ -337,7 +382,7 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 	if (context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequirementsFieldEnd) ||
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetLocalPlayerFieldEnd) ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadStatFieldEnd) ||
 	    context->QueryService(&g_data) != D2RL::ServiceQueryResult::Success ||

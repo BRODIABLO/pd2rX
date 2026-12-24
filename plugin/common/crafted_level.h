@@ -16,7 +16,13 @@ struct Terms {
 	int32_t fillers = 0;  // the highest requirement of the socket fillers
 	int32_t skills = 0;   // the highest requirement of the item's skill stats
 	int32_t stat = 0;     // item_levelreq on the item
+	int32_t automagic = 0;  // the automagic affix's requirement; D2R leaves it out on a crafted item
 };
+
+// The part of a non-crafted host that is its own, `record` being its unique or set row's requirement
+constexpr auto Own(const Terms& t, int32_t record) noexcept -> int32_t {
+	return std::max({t.affix, t.automagic, t.base, record, t.skills});
+}
 
 // D2R adds 10 + 3 per affix to a crafted item and keeps the affix part below the maximum level; PD2 adds nothing
 constexpr auto Crafted(const Terms& t, int32_t maxLevel, bool bonus) noexcept -> int32_t {
