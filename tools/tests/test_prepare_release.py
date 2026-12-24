@@ -149,8 +149,8 @@ class PrepareRelease(unittest.TestCase):
             self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.2.1"))
             self.assertIs(packs["packs"]["complete_archive"], False)   # launcher only: no complete archive
             self.assertIn("2427-content-packs.md", [f.name for f in (root / packs["repos"]["fragments"]).iterdir()])
-            self.assertEqual(packs["catalog"]["loader_versions"], ["1.4.1"])
-            self.assertEqual(packs["d2rloader"]["version"], "1.4.1")   # the loader_from_game pin's label
+            self.assertEqual(packs["catalog"]["loader_versions"], ["1.4.2-beta"])
+            self.assertEqual(packs["d2rloader"]["version"], "1.4.2-beta")   # the loader_from_game pin's label
 
     def test_the_notes_of_the_version_in_mod_json_name_the_launcher_download(self):
         repo = Path(__file__).resolve().parents[2]
