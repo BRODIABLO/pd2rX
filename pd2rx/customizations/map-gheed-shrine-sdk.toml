@@ -68,3 +68,12 @@ file = "tools/tests/layout_baseline.json"
 contains = ["docs/features/map-system.md: c69437874937"]
 why = "The Stock entry was already over the line limit; its text changed, so its fingerprint did."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[change]]
+id = "map-gheed-shrine-sdk-rules-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["`WorldService::registerObjectOperateListener` queues the share for the next update"]
+excludes = ["PlayerIterate"]
+why = "The shrine row names the listener; only the gem shrine still wraps a table slot."
+verify = "Read the Shrines row."
