@@ -1,0 +1,11 @@
+# --- BRODIABLO/Diablo#1573: the player death count reads PluginSDK 0.6.0's host frame instead of redirecting a call in
+# D2R's player death. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "combat-events-sdk-player-deaths"
+kind = "file"
+file = "plugin/core-rules/skill/combat_statistics.cpp"
+contains = ["threads->registerHostFrameCallback(context, &frame, &handle)", "g_units->forEachPlayer(context, OnPlayer, &scan, nullptr)", "PD2R_RULE(InstallCombatStatistics, 500)"]
+excludes = ["RedirectCall(", "registerUnitKilledListener(", "registerUnitDeathListener("]
+why = "Each player that enters the death mode counts once. The SDK's death events do not fit: a shape-shifted player raises two for one death, and a death by a direct call of the game's kill function raises none (BRODIABLO/Diablo#1573)."
+verify = "Core-rules logs 'monster kills on, player deaths on' at load, and one 'combat statistics: death of player N counted' for a softcore, a shape-shifted and a hardcore death; `/deaths` shows the same count."
