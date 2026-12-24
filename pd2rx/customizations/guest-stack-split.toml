@@ -31,3 +31,27 @@ file = "plugin/core-rules/item/stack_split.cpp"
 contains = ["BackResult GuestBack(D2RL::PlayerHandle player, const Back& request) noexcept {", "InstallChannel(ctx, threads, GuestTransfer, GuestBack);"]
 why = "The host runs the fallback's split on the sender's own stored items."
 verify = "Host + guest slot pair: the guest's split gives the counts the host gets."
+
+[[change]]
+id = "guest-stack-split-channel-api"
+kind = "file"
+file = "plugin/core-rules/item/stack_split_network.h"
+contains = ["void InstallChannel(const D2RL::PluginContext*, const D2RL::ThreadService*, Transfer, SplitBack) noexcept;"]
+why = "The channel now takes the split-back handler beside the Ctrl+click one."
+verify = "plugin/build.ps1 -Tests builds."
+
+[[change]]
+id = "guest-stack-split-check"
+kind = "file"
+file = "plugin/tests/stack_split_network_check.cpp"
+contains = ["// core-ui's fallback (BRODIABLO/Diablo#1335): the note and the split of one stack are both in flight"]
+why = "Covers the split-back messages and forged requests."
+verify = "plugin/build.ps1 -Tests passes stack_split_network_check."
+
+[[change]]
+id = "guest-stack-split-doc"
+kind = "file"
+file = "docs/research/items/stack-split.md"
+contains = ["### TCP/IP guest (BRODIABLO/Diablo#1335)"]
+why = "PD2R's note says a guest gets no split; in pd2rX it does."
+verify = "Read the section."
