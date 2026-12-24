@@ -1,77 +1,134 @@
-// Slow does not slow the prime evils, as in PD2 (#2004).
+// Item slow and Slow Missiles do not touch the prime evils, as in PD2 (#2004, #2219).
 //
-// PD2's aura event 19 (item_slow; ProjectDiablo.dll 0x10346df0 PD2.gpr, 0x10346e00 installed, over 1.13c's in D2Game's
-// event table +0x1077a8) returns 0 when the target is a monster for which D2Common #10278 is true (monstats flags bit 7,
-// the `primeevil` column), and on player vs player (not ported: PvP is cut), else runs vanilla. In D2R an equipped
-// item's slow node (events 5 and 6) runs through D2RCore's dispatcher and its own copy of the event table, never D2R's
-// event 19 (0x5849d0), as item crushing blow does (#446). So item_rules.cpp's HitEvent relay, which already hides
-// crushing blow and open wounds nodes for that dispatch, calls in here: on a prime evil the slow nodes are hidden for
-// the call and not rerun. No SDK service reaches an item event node.
+// Item slow: PD2's aura event 19 (item_slow; ProjectDiablo.dll 0x10346df0 PD2.gpr, 0x10346e00 installed, over 1.13c's in
+// D2Game's event table +0x1077a8) returns 0 when the target is a monster for which D2Common #10278 is true (monstats
+// `primeevil`), and on player vs player (not ported: PvP is cut), else runs vanilla.
+// Slow Missiles: PD2's srvdo 6 (PD2.gpr 0x103ae7c0) callback 0x1036c920 rejects state 87 on the same monsters.
+//
+// One timed state listener (SDK 0.6.0) rejects both before the game applies them (BRODIABLO/Diablo#1420); the target's
+// `primeevil` cell comes from the loaded monstats table through the SDK too. Nothing in the game is patched.
 #include "common.h"
+#include "registry.h"
+#include "slow_immunity.h"
 
-#include "log.h"
-#include "pd2_engine.h"
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/console.h>
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/units.h>
+
+#include <cstdio>
+#include <string_view>
 
 namespace {
 
-using d2r::At;
-using d2r::Game;
-using d2r::Unit;
+namespace combat = D2RL::Combat;
+namespace tables = D2RL::DataTables;
 
-constexpr int32_t StatSlow = 150;     // item_slow
-thread_local const SlowNodes* t_slowScope = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
+std::atomic<bool> g_trace {false};  // `slow-trace on`, a test aid, off at start
+std::atomic<bool> g_itemSlowLogged {false}, g_slowMissilesLogged {false}, g_unreadLogged {false};
 
-// A hidden slow node holds its event in the high byte and 0xff in the low one: neither a byte nor a word compare matches
-// an event, and a nested call for the other event (5 melee, 6 missile) never shows it
-constexpr auto Hidden(int32_t event) noexcept -> uint16_t {
-	return static_cast<uint16_t>(event << 8 | 0xff);
-}
-static_assert(Hidden(5) == 0x05ff && (Hidden(6) & 0xff) != 6);
-
-// Walk the live list so new registrations follow the same rule and freed nodes are never written.
-auto SetSlowNodes(Unit* unit, int32_t event, bool hide) noexcept -> void {
-	using namespace d2r::rva;
-	const auto visible = static_cast<uint16_t>(event);
-	const auto hidden = Hidden(event);
-	const auto from = hide ? visible : hidden;
-	const auto to = hide ? hidden : visible;
-	d2r::ForEachEventNode(unit, [&](uint8_t* node) noexcept {
-		if (At<int32_t>(node, EventNodeStat) == StatSlow && At<uint16_t>(node, EventNodeEvent) == from) {
-			*reinterpret_cast<uint16_t*>(node + EventNodeEvent) = to;
-		}
-		return true;
-	});
-}
-
-auto IsPrimeEvil(Game* game, Unit* target) noexcept -> bool {
-	using namespace d2r::rva;
-	if (At<int32_t>(target, UnitType) != UnitMonster) {
-		return false;
+// The target's monstats `primeevil` cell; empty when a service does not answer
+auto IsPrimeEvil(const D2RL::PluginContext* context, const D2RL::Lifecycle::UnitIdentity& target) noexcept -> std::optional<bool> {
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	tables::Bank bank {};
+	tables::RowView row {.structSize = tables::RowViewSize};
+	tables::ColumnInfo column {.structSize = tables::ColumnInfoSize};
+	tables::ColumnValue value {.structSize = tables::ColumnValueSize, .type = tables::ColumnType::Bit};
+	if (g_units->handleFromIdentity(context, &target, &unit) != D2RL::Units::Result::Success ||
+	    g_tables->getUnitBank(context, unit, &bank) != tables::Result::Success ||
+	    g_tables->getRow(context, bank, tables::TableId::MonStats, target.classId, &row) != tables::Result::Success ||
+	    g_tables->getColumnInfo(context, tables::TableId::MonStats, "primeevil", &column) != tables::Result::Success ||
+	    g_tables->readColumn(context, &row, &column, &value) != tables::Result::Success) {
+		return std::nullopt;
 	}
-	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(
-	    d2r::DataFlag(game), At<int32_t>(target, UnitClassId));
-	return record != nullptr && (At<uint32_t>(record, MonFlags) & MonPrimeEvil) != 0;
+	return value.integer != 0;
+}
+
+void OnTimedState(const D2RL::PluginContext* context, combat::TimedStateEvent* event, void*) noexcept {
+	using pd2::slow::Rule;
+	if (event == nullptr) {
+		return;
+	}
+	const Rule rule = pd2::slow::RuleFor(event->origin, event->stateId, event->target.type);
+	if (rule == Rule::None) {
+		return;
+	}
+	const auto prime = IsPrimeEvil(context, event->target);
+	if (!prime.has_value()) {
+		if (!g_unreadLogged.exchange(true, std::memory_order_relaxed)) {
+			plog::Warn("slow: monstats row %u not read, its slow is applied; logged once", event->target.classId);
+		}
+		return;
+	}
+	if (*prime) {
+		event->action = combat::StateAction::Reject;
+		LogFirst(rule == Rule::ItemSlow ? g_itemSlowLogged : g_slowMissilesLogged, "slow: %s kept off prime evil %u; logged once",
+		         rule == Rule::ItemSlow ? "item slow" : "Slow Missiles", event->target.classId);
+	}
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("slow-trace: %s, state %u, origin %u, monster %u (unit %u), prime evil %d: %s",
+		           rule == Rule::ItemSlow ? "item slow" : "Slow Missiles", event->stateId, static_cast<unsigned>(event->origin),
+		           event->target.classId, event->target.id, *prime ? 1 : 0, *prime ? "rejected" : "applied");
+	}
+}
+
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("slow-trace: usage `slow-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "slow-trace: on" : "slow-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when the listener is in, else why not
+auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+	const D2RL::CombatService* service = nullptr;
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(service, D2RL::CombatServiceRequiredSize)) {
+		return "no combat service";
+	}
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceHandleFromIdentityFieldEnd)) {
+		return "no unit service";
+	}
+	if (context->QueryService(&g_tables) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceReadColumnFieldEnd)) {
+		return "no data table service";
+	}
+	// Every state: item slow is told by its origin, Slow Missiles by its state
+	const combat::TimedStateListener listener {.structSize = combat::TimedStateListenerSize, .stateId = combat::AnyState, .callback = OnTimedState};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	return service->registerTimedStateListener(context, &listener, &handle) == combat::Result::Success ? nullptr
+	                                                                                                   : "timed state listener refused";
 }
 
 }  // namespace
 
-auto SlowPrimeEvilBegin(Game* game, int32_t event, Unit* unit, Unit* target, SlowNodes& nodes) noexcept -> void {
-	nodes = {unit, event, t_slowScope, IsPrimeEvil(game, target), false};
-	for (auto* outer = nodes.outer; outer != nullptr; outer = outer->outer) {
-		if (outer->unit == unit && outer->event == event) {
-			nodes.outerPrime = outer->prime;
-			break;
+auto InstallSlowPrimeEvil(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	const char* why = Listen(context);
+	if (why == nullptr) {
+		plog::Info("slow: item slow and Slow Missiles skip prime evils on (timed state listener)");
+		if (!context->RegisterConsoleCommand("slow-trace", TraceCommand,
+		                                     "`slow-trace on|off` (dev) logs each item slow and Slow Missiles on a monster and whether it is kept off.")) {
+			plog::Warn("slow-trace: the console command is not registered");
 		}
+	} else {
+		plog::Error("slow: item slow and Slow Missiles skip prime evils FAILED (%s)", why);
 	}
-	t_slowScope = &nodes;
-	if (nodes.prime || nodes.outerPrime) {
-		SetSlowNodes(unit, event, nodes.prime);
+	const size_t used = std::strlen(report);
+	if (used < reportSize) {
+		std::snprintf(report + used, reportSize - used, "; slow: skip prime evils %s%s%s", why == nullptr ? "on" : "FAILED (",
+		              why == nullptr ? "" : why, why == nullptr ? "" : ")");
 	}
+	return why == nullptr;
 }
 
-auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void {
-	if (nodes.prime || nodes.outerPrime) {
-		SetSlowNodes(nodes.unit, nodes.event, nodes.outerPrime);
-	}
-	t_slowScope = nodes.outer;
-}
+PD2R_RULE(InstallSlowPrimeEvil, 430)

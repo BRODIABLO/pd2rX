@@ -1,0 +1,76 @@
+# --- BRODIABLO/Diablo#1420: item slow and Slow Missiles skip prime evils through one PluginSDK 0.6.0 timed state listener.
+# PD2R hooks Slow Missiles' apply function and hides item slow event nodes during a hit. Offer upstream; drop this file once
+# PD2R carries it.
+
+[[change]]
+id = "slow-immunity-sdk-rule"
+kind = "file"
+file = "plugin/core-rules/skill/slow_prime_evil.cpp"
+contains = ["service->registerTimedStateListener(context, &listener, &handle)", "\"primeevil\"", "PD2R_RULE(InstallSlowPrimeEvil, 430)", "std::atomic<bool> g_trace {false};"]
+excludes = ["HookBySignature", "SetSlowNodes", "MonStatsRecord"]
+why = "The loader reports each timed state before the game applies it, so one listener rejects both slows on a prime evil and no game code is patched. `slow-trace on` (off at start) logs each one for a game check."
+verify = "Core-rules logs 'slow: item slow and Slow Missiles skip prime evils on (timed state listener)' at load. With `slow-trace on`, an item slow hit and a Slow Missiles cast log 'applied' on a zombie and 'rejected' on Mephisto."
+
+[[change]]
+id = "slow-immunity-sdk-decision"
+kind = "file"
+file = "plugin/common/slow_immunity.h"
+contains = ["constexpr auto RuleFor("]
+why = "Which timed states fall under PD2's two rules, without engine types."
+verify = "plugin/tests/slow_prime_evil_check.cpp."
+
+[[change]]
+id = "slow-immunity-sdk-missiles-hook-removed"
+kind = "file"
+file = "plugin/core-rules/skill/slow_missiles.cpp"
+deleted = true
+why = "Its hook on Slow Missiles' apply function is replaced by the listener in slow_prime_evil.cpp."
+verify = "The file is gone and core-rules logs no 'slow-missiles' line at load."
+
+[[change]]
+id = "slow-immunity-sdk-hit-relay"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+excludes = ["SlowNodes", "SlowPrimeEvilBegin", "SlowPrimeEvilEnd", "slow: skip prime evils"]
+why = "The hit relay no longer hides slow nodes. Crushing blow, open wounds and the Multiple Shot filter are unchanged."
+verify = "Core-rules reports 'crushing blow roll' with no FAILED."
+
+[[change]]
+id = "slow-immunity-sdk-shared-names"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+excludes = ["SlowNodes", "SlowPrimeEvilBegin"]
+why = "No other file calls the slow rule any more."
+verify = "The plugin builds."
+
+[[change]]
+id = "slow-immunity-sdk-engine-comment"
+kind = "file"
+file = "plugin/common/pd2_engine.h"
+excludes = ["Slow never re-shows a saved node"]
+why = "The comment described the removed node hiding."
+verify = "The plugin builds."
+
+[[change]]
+id = "slow-immunity-sdk-check"
+kind = "file"
+file = "plugin/tests/slow_prime_evil_check.cpp"
+contains = ["Slow Missiles is kept off a prime evil", "Inner Sight still marks a prime evil"]
+why = "Host check of the states the listener rejects, replacing the check of the hidden nodes."
+verify = "plugin/build.ps1 -Tests runs slow_prime_evil_check."
+
+[[change]]
+id = "slow-immunity-sdk-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["rejects origin `ItemSlow` and state 87"]
+why = "The slow row names the listener instead of the hit relay, and Slow Missiles."
+verify = "The row names registerTimedStateListener."
+
+[[change]]
+id = "slow-immunity-sdk-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+excludes = ["docs/features/core-rules/server-rules-1.md: d8d5b7228c1f"]
+why = "The slow row is now short enough for the layout check, so its baseline entry is gone."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
