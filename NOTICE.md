@@ -16,7 +16,8 @@ It does **not** cover, and grants no rights to:
 - **The bundled companion plugins** below. Each retains its own license. The manifest lists downloaded
   builds and project files separately.
 - **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and
-  Lukaszpg (Unhoarder). The project distributes the modified binary by permission. The original authors
+  Lukaszpg (Unhoarder). The project distributes the modified binary by permission; pd2rX
+  changes nine bytes of it for D2RLoader 1.4.2 ([how](pd2rx/companions/loot-filter/README.md)). The original authors
   retain their rights. This permission does not relicense the binary under MIT.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
@@ -62,7 +63,7 @@ It does **not** cover, and grants no rights to:
 | Cast Triggers | 1.3.0 build in [RuffDood/RuffnecKk-D2RLoader-Suite c4b3573f](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c4b3573f45e202d125832a3155bdda9d5d155e6e/pd2rx/cast-triggers): [Project-Resurrected/d2r-tools 034bbab4](https://github.com/Project-Resurrected/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus a hooked-GetServerUnit check and D2RLoader 1.4.2 support | RuffnecKk and contributors | MIT, with separate third-party notices |
 | Death Recap | [Project-Resurrected/d2r-tools e56e0eeb](https://github.com/Project-Resurrected/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap), pd2rX build for D2RLoader 1.4.2 from [BRODIABLO/Diablo plugin-dev/death-recap](https://github.com/BRODIABLO/Diablo/tree/main/plugin-dev/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
 | DPS Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
-| Bind And Summon | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
+| Bind and Summon, built into core-rules | pd2rX's own code; the kept-pets file, the settings keys and the engine notes come from [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/main/plugins/bind-and-summon) | synpoox (idea: yinyin333333's plugin) | MIT |
 | Left Click Auras | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
 | Potion Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
 

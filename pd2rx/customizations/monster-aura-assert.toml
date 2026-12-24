@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#970: monster auras and monster Hydras on the mod's own ids no longer stop the game on an assertion.
+# PD2R has both faults. Offer upstream; drop this file once PD2R carries the fix.
+
+[[change]]
+id = "monster-aura-rule"
+kind = "file"
+file = "plugin/core-rules/skill/monster_aura.cpp"
+contains = ["pd2r::monster_aura::ScalesByRange(skillId)", "return pd2r::monster_aura::HydraEndClass(g_classId(unit, file, line));", "PD2R_RULE_N(InstallMonsterAura, 690, 3)"]
+why = "D2R's range scaling of area aura damage knows only D2R's skill ids and asserts on Mon Holy Shock and Mon Holy Fire, which Aura Enchanted bosses get; the damage now stays unscaled, as in PD2. D2R's Hydra end overlay is the monster class minus 173, out of range for monhydra1 to 3; they now play the end of D2R's own heads."
+verify = "Core-rules logs 'monster-aura: fire and lightning auras on, cold auras on, monster Hydra end overlay on' at load. Bremm Sparkfist (`cheat monster super:28`) spawns, burns or shocks the player, casts Hydras and dies without SkilPal.cpp:675 or CmnAccess.h:1107."
+
+[[change]]
+id = "monster-aura-hydra-class"
+kind = "file"
+file = "plugin/core-rules/skill/monster_aura.h"
+contains = ["constexpr auto ScalesByRange(int32_t skillId) noexcept -> bool {", "constexpr int32_t MonHydra1 = 803;", "constexpr auto HydraEndClass(int32_t classId) noexcept -> int32_t {"]
+why = "Which auras D2R scales by range, and which D2R Hydra head stands in for a monster Hydra's end overlay (BRODIABLO/Diablo#970)."
+verify = "py -3 -m unittest discover -s pd2rx/tests -p test_monster_aura.py checks the ids against monstats.txt and overlay.txt."
+
+[[change]]
+id = "monster-aura-check"
+kind = "file"
+file = "plugin/tests/monster_aura_check.cpp"
+contains = ["static_assert(EndOverlay(803) == 178", "the mod's aura skips D2R's range scaling"]
+why = "Host check of the auras that skip range scaling, the overlay range and the independent parts (BRODIABLO/Diablo#970)."
+verify = "plugin/build.ps1 -Tests runs monster_aura_check."

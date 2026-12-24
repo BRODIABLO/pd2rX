@@ -1,0 +1,8 @@
+# Rathma's arena opens without an error popup (BRODIABLO/Diablo#1502).
+
+[[change]]
+id = "rathma-arena-exit-tiles"
+kind = "file"
+file = "files/data/global/tiles/pd2r25d/necropolis_2.ds1"
+why = "The map of level 224 held four hidden exit tiles (wall layer 0, orientation 10, style 0) at (101,12), (131,16), (102,30) and (167,56), left from PD2. Building their room makes the game look up the level's Warp0 in lvlwarp.txt; it is -1, so the game asserts `i != dataTable->warpDefs.end()` (LvlTbls.cpp:817). MapSense's reveal builds every room on arrival. The four cells are now empty, like the hidden cells around them; nothing was drawn there and the level has no exit (BRODIABLO/Diablo#1502). PD2R `next` 5d7f2531 still has the tiles. pd2rx/tests/test_exit_tiles.py checks every shipped map for the same fault."
+verify = "Open Rathma's arena with the key (rtma) in Harrogath with MapSense on: no assertion popup, and the automap reveals the whole level."

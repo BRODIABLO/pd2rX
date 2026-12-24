@@ -1,0 +1,65 @@
+# --- BRODIABLO/Diablo#1489: the Cube contents PD2's DLL refuses.
+
+[[change]]
+id = "cube-refusals-rules"
+kind = "file"
+file = "plugin/common/cube_refusals.h"
+contains = ["namespace pd2::cuberefuse {", "constexpr auto Check(const Item* items, size_t count, bool crafts = false) noexcept -> Refusal {", "CircletCraft"]
+why = "PD2's ProjectDiablo.dll (0x10366050) refuses some cube contents before it tries any recipe; PD2R never ported these and its cubemain rows do not cover them. One header with no engine types, so right-click use can share the rules."
+verify = "cube_refusals_check passes."
+
+[[change]]
+id = "cube-refusals-search"
+kind = "file"
+file = "plugin/core-events/cube_ops.cpp"
+contains = ["RefusedContents", "PD2 refusals %u (last rule %u)"]
+why = "The recipe search hook turns a found row into no recipe on the contents PD2 refuses, so nothing is made or used."
+verify = "A corrupted unique with a Demonic Cube stays unchanged and the core-events status counter 'PD2 refusals' rises."
+
+[[change]]
+id = "cube-refusals-check"
+kind = "file"
+file = "plugin/tests/cube_refusals_check.cpp"
+contains = ["Puzzlepiece refuses a unique", "Demonic Cube refuses a corrupted unique", "a craft refuses a circlet"]
+why = "Host check of every refusal and of what stays allowed."
+verify = "cmake --build plugin/build --config Release --target cube_refusals_check exits 0."
+
+[[change]]
+id = "cube-refusals-lane-b"
+kind = "file"
+file = "tools/tests/test_lane_b_separation.py"
+contains = ['"cube_refusals.h"']
+why = "cube_ops.cpp includes the shared refusal header, which is no map-lane header."
+verify = "py -3 -m unittest tools.tests.test_lane_b_separation passes."
+
+[[change]]
+id = "cube-refusals-doc"
+kind = "file"
+file = "docs/features/core-rules/cube-ops.md"
+contains = ["## PD2 refusals"]
+why = "The rules and their status counter, beside the other cube rules."
+verify = "Read the section."
+
+[[change]]
+id = "cube-refusals-right-click"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["pd2::cuberefuse::StatMirrored"]
+why = "Right-click corruption refuses a mirrored item, as the Cube does."
+verify = "Arm a Worldstone Shard and hover a mirrored item: the tooltip refuses it, and a click uses nothing."
+
+[[change]]
+id = "cube-refusals-right-click-text"
+kind = "file"
+file = "plugin/common/shard_odds.h"
+contains = ["Mirrored items cannot be corrupted"]
+why = "The refusal and its tooltip line."
+verify = "shard_odds_check passes."
+
+[[change]]
+id = "cube-refusals-deviation"
+kind = "file"
+file = "docs/deviations/05-engine-cut.md"
+contains = ["Cube contents PD2 refuses: the stack limit"]
+why = "The PD2 cube refusals left out, with the reasons."
+verify = "py -3 -m unittest tools.tests.test_deviation_tables passes."

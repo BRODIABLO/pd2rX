@@ -304,8 +304,8 @@ if ($companionsInstalled -and -not $KeepExtras) {
         Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll") -and $listed -notcontains $_.Name })
     $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
     $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
-    # Never moved (-ne ignores case): the retained Bind And Summon still reads the original BindAndSummon.dll's settings.
-    $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/bindandsummon.toml" })
+    # Never moved (-notin ignores case): core-rules' own Bind and Summon reads both old plugins' settings (pd2rX, BRODIABLO/Diablo#1455).
+    $rels = @($rels | Where-Object { $_ -notin @("d2rloader/config/bindandsummon.toml", "d2rloader/config/bind-and-summon.toml") })
     # A mod-folder d2r-ragdoll.dll goes (the bundled zz-d2r-ragdoll.dll replaces it); its settings stay, read by the new name.
     $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/d2r-ragdoll.toml" })
     # Both DLL names use death-recap.toml. The new companion still reads the player's settings.

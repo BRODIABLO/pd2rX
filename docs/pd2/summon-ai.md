@@ -87,6 +87,20 @@ through `0x103a2490`; D2R `0x5cc810`: not the skill that summons this pet, pet t
 core-rules' `summons` part wraps D2R's init (`ShadowMaster init`): it reads the pet's first skill before D2R's init
 runs, then sets both slots to it and applies the five sumskills with D2R's calc (`0x3b5160`).
 
+## Skills without a sequence (pd2rX, BRODIABLO/Diablo#1389)
+
+The init copies every class skill of the owner, learned or not, to the pet, each in the mode of its `monanim`
+(`0x33a010`, skills record `+0x31`). For the Amazon's class skills that is mode 14, a sequence. A monster gets a
+sequence number only for a skill in its own monstats slots (`0x33dbc0`, record `+0x1c4` and `+0x1dc`); for any other
+it is 0, and entering mode 14 stops the game on `ptUnit->hAnimSequence` (Units.cpp 2835; `0x5ceb43` -> `0x4a7bc0` ->
+`0x446730` -> `0x34c880`). PD2 never gets there because `aitype` is blank on those skills, which scores 0. pd2rX sets
+it on five for the Amazon Soul (Inner Sight, Charged Strike, Plague Javelin, Lightning Strike, Lightning Fury), and
+the Soul has them in its slots.
+
+core-rules' `summon-sequence-skills` rule hooks the think's one aitype read (`0x5cdfed`, `stageSiteHook`) and answers
+PD2's blank when the skill is in mode 14 and `0x33dbc0` finds no sequence for it on this monster. The Shadow Master keeps
+Dragon Claw and the Decoy its strafe, which are in their slots.
+
 ## The vine thinks (#1802)
 
 AI table rows 110 and 111 give D2R's thinks `0x5d0630` (Vines) and `0x5c83c0` (CycleOfLife). core-rules' `summons` part

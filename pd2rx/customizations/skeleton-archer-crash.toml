@@ -1,0 +1,26 @@
+# Raise Skeleton Archer no longer crashes the HD renderer (BRODIABLO/Diablo#1517).
+
+[[change]]
+id = "skeleton-archer-crash-utrans"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "necroarcher" }
+cells = { "Utrans" = "", "Utrans(N)" = "", "Utrans(H)" = "" }
+why = "255 gives a monster colour index 0 or 1. For those two, D2R's HD renderer (exe+0x750C0C to 0x750CB2, unit_translation.cpp) marks the model's colours as present, then sets their pointers only for classes 363 (necroskeleton) and 364 (necromage). The archer is class 759: its pointers stayed empty and the draw at exe+0xEE9308 read address 0. Blank gives index 2, whose pointers are set for every class; indexes 0, 1 and 2 are the same colours in the archer's skeleton1_variant.json. PD2R `next` d00be357 still has 255. pd2rx/tests/test_monster_tint.py checks every monster and super unique for the same fault."
+verify = "Cast Raise Skeleton Archer on corpses ten times in HD: no crash, and the summons are skeletons with bows."
+
+[[change]]
+id = "skeleton-archer-crash-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["| pd2rX Raise Skeleton Archer: the archer keeps one colour (monstats2 `Utrans` blank) | approximated |"]
+why = "PD2R's table-diff gate needs zero open deviations; the three blank cells above differ from PD2's 255."
+verify = "python -m unittest tools.tests.test_upstream_reference passes."
+
+[[change]]
+id = "skeleton-archer-crash-gate-pattern"
+kind = "file"
+file = "docs/deviations/10-gate-patterns.md"
+contains = ["`monstats2.necroarcher.Utrans*`"]
+why = "Gate pattern that covers the three cells under the deviation row above."
+verify = "python -m unittest tools.tests.test_upstream_reference passes."

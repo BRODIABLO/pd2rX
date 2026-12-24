@@ -103,6 +103,8 @@ int main(int, char** argv) {
 	                                        "50% - Adds a corrupted bonus", "tooltip lines");
 	Check(TargetText(plan, rows, {.filled = true}).find("rare, socketed items are lost") != std::string::npos, "filled sockets are named");
 	Check(MakePlan(rows, true).refusal == Refusal::Corrupted && TargetText(MakePlan(rows, true), rows, {}) == r + "Already corrupted", "a corrupted item is refused");
+	Check(TargetText(MakePlan(rows, false, true), rows, {}) == r + "Mirrored items cannot be corrupted", "a mirrored item is refused");
+	Check(MakePlan(rows, true, true).refusal == Refusal::Mirrored, "a mirrored corrupted item is refused as mirrored");
 	Check(MakePlan({}, false).refusal == Refusal::NoRecipe, "no row refuses");
 	Check(MakePlan({{OpRefuse}, rows[0], rows[3]}, false).refusal == Refusal::Normal, "an op 30 row ahead refuses");
 	Check(MakePlan({rows[0], rows[1]}, false).refusal == Refusal::CubeOnly, "a gap in the outcomes refuses before a shard is spent");

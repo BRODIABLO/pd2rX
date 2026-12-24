@@ -1,0 +1,76 @@
+# --- BRODIABLO/Diablo#1455: pd2rX's own Bind and Summon, inside core-rules.
+
+[[change]]
+id = "bind-and-summon-core"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.cpp"
+contains = ["PD2R_RULE(InstallBindAndSummon, 10080)", "bind and summon: returned %u summons and %u bound demons"]
+why = "D2RLoader 1.4.2 broke the prebuilt bind-and-summon.dll, so pd2rX keeps summons and bound demons between games and raises skeletons without a corpse in its own code. Each failing part turns off alone and is named in the log."
+verify = "Core-rules logs 'bind and summon: keeping on'. Save and Exit with summons out logs 'kept N summons'; rejoining logs 'returned N summons' and they stand by the player."
+
+[[change]]
+id = "bind-and-summon-rules"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.h"
+contains = ["enum class Way { None, Skeleton, Cast, Demon };", "inline constexpr char Magic[4] = {'B', 'A', 'S', '1'};"]
+why = "The pure rules: settings, the old plugin's .pets file, which skill owns which summon, the pet cap."
+verify = "bind_and_summon_check passes."
+
+[[change]]
+id = "bind-and-summon-spawn"
+kind = "file"
+file = "plugin/core-rules/skill/spawn_near.h"
+contains = ["auto SpawnNear(d2r::Game* game, d2r::Unit* player, int32_t classId) noexcept -> d2r::Unit*;"]
+why = "Bound demons are spawned next to the player by the code that spawns revives."
+verify = "Core-rules builds."
+
+[[change]]
+id = "bind-and-summon-check"
+kind = "file"
+file = "plugin/tests/bind_and_summon_check.cpp"
+contains = ["the old plugin's file loads"]
+why = "Host check of the rules, damaged files included."
+verify = "bind_and_summon_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "bind-and-summon-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ["\"name\": \"Buff HUD\""]
+excludes = ["bind-and-summon"]
+why = "The prebuilt DLL must never run beside core-rules' own Bind and Summon."
+verify = "The installed mod has no bind-and-summon.dll."
+
+[[change]]
+id = "bind-and-summon-installer"
+kind = "file"
+file = "tools/install.ps1"
+contains = ["\"d2rloader/config/bind-and-summon.toml\") })"]
+why = "An update moves the old DLL away but keeps its settings, which core-rules reads."
+verify = "tools/tests/test_install_plugins.py passes."
+
+[[change]]
+id = "bind-and-summon-installer-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ["\"plugins/bind-and-summon.dll\",  # core-rules does this now"]
+why = "The install test expects the DLL moved and the settings kept."
+verify = "The test passes."
+
+[[change]]
+id = "bind-and-summon-docs"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ["- **Built into core-rules:** Bind and Summon."]
+excludes = ["| Bind And Summon |"]
+why = "The loader guide lists the shipped companions and the files to delete by hand."
+verify = "The guide has no Bind And Summon row."
+
+[[change]]
+id = "bind-and-summon-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["| Bind and Summon, built into core-rules |"]
+excludes = ["| Bind And Summon |"]
+why = "Credit for the file format, settings and engine notes."
+verify = "NOTICE.md credits synpoox."
