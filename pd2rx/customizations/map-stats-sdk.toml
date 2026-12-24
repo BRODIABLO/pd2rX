@@ -1,0 +1,62 @@
+# --- BRODIABLO/Diablo#1576: the open map's stats reach a player through PluginSDK 0.6.0's host frame callback and timed
+# states. PD2R hooks D2R's player tick and builds the list by hand. The monsters' stats stay on the spawn core hook: in
+# pd2rX as it is, the SDK's monster spawned notice did not come for ordinary monsters at their first spawn. Why is not
+# known; core-events' own RoomPopulate hook may hide it (BRODIABLO/Diablo#1610). Offer upstream; drop
+# this file once PD2R carries it.
+
+[[change]]
+id = "map-stats-sdk"
+kind = "file"
+file = "plugin/core-events/maps/native_stats.cpp"
+contains = ["frames->registerHostFrameCallback(context, &frame, &handle)", "g_combat->applyTimedState(context, &request, &result)", "g_combat->setTimedStateStat(context, player, result.listId,", "g_combat->endTimedState(context, player, listId)", "g_stats->getStateInfo(context, player, native_map::MapState, &info)"]
+excludes = ["InstallInlineHook", "PlayerTickEntry", "DetachStatList", "hasState("]
+why = "The loader runs a callback each host frame and holds a state's stats, so the player's part needs no hook. A request holds 16 stats; the others are set on the same list, and if one is refused the list ends and the next frame tries again. Monsters keep PD2R's code."
+verify = "Core-events logs 'monster map stats on the spawn core, player map stats on the host frame callback' at load. In a map its counters show one player list on; after the portal to town, one off and 0 refused calls."
+
+[[change]]
+id = "map-stats-sdk-rule"
+kind = "file"
+file = "plugin/core-events/maps/native_stats.h"
+contains = ["constexpr void BuildPlayerList(const ListStat* routed, int count, StatList& out) noexcept {", "constexpr auto AddRest(", "constexpr auto NextStep("]
+why = "The list a player gets and when, without engine types, so a host check covers it. The values are PD2R's."
+verify = "plugin/tests/native_stats_check.cpp."
+
+[[change]]
+id = "map-stats-sdk-check"
+kind = "file"
+file = "plugin/tests/native_stats_check.cpp"
+contains = ["of two stats with one target the later one stays", "every routed stat of a full list is kept", "a refused stat ends the list and sets no more", "a list that could not be read changes nothing"]
+why = "Host check of the values and of a list past 16 stats (BRODIABLO/Diablo#1576)."
+verify = "plugin/build.ps1 -Tests runs native_stats_check."
+
+[[change]]
+id = "map-stats-sdk-signature"
+kind = "file"
+file = "plugin/core-events/maps/native_map.cpp"
+excludes = ["PlayerTick"]
+why = "Nothing hooks the player tick any more, so its signature is not resolved."
+verify = "The nativemaps line of the start log says '4/4 resolve once'."
+
+[[change]]
+id = "map-stats-sdk-signature-header"
+kind = "file"
+file = "plugin/core-events/maps/native_map.h"
+excludes = ["PlayerTickHookBytes"]
+why = "As map-stats-sdk-signature."
+verify = "Core-events builds."
+
+[[change]]
+id = "map-stats-sdk-hook-owners"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["NEVER = (\"ItemSpawn\", \"PlayerRegenEvent\", \"PlayerTick\","]
+why = "No plugin hooks the player tick now."
+verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
+
+[[change]]
+id = "map-stats-sdk-spawn-comment"
+kind = "file"
+file = "plugin/core-events/map_open.cpp"
+contains = ["come for ordinary monsters at their first spawn (BRODIABLO/Diablo#1428, rank 36)"]
+why = "A comment only: PD2R's says that no SDK service reports a spawning monster. PluginSDK 0.6.0 has one, which did not come for ordinary monsters here."
+verify = "None needed; the spawn core hook is PD2R's."

@@ -17,9 +17,7 @@ using d2r::Game;
 
 // --- Signatures (B0) -------------------------------------------------------------------------------------------------
 // Toolkit entries (d2r::sig, resolved by d2r::Bind): ItemSpellCheck, ItemSpellUse (the dispatchers B1 hooks),
-// OpenRedPortal and GameCounter (B1 calls them), PlayerTick (B2 hooks it, (game, player): the player mana step, once per
-// frame per live player).
-inline constexpr size_t PlayerTickHookBytes = 14;  // whole instructions before the pattern (Cartographer's cut)
+// OpenRedPortal and GameCounter (B1 calls them).
 
 // --- Levels (section 3, ID allocations) ------------------------------------------------------------------------------
 
