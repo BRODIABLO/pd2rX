@@ -132,16 +132,9 @@ auto InstallBlazePhasing(const D2RL::PluginContext* context, char* report, size_
 		g_threads = nullptr;
 	}
 	// srvdo 23's slot keeps its current function and calls it; the watch needs the game thread and the keyed lookup
-	bool blaze = false;
-	if (d2r::sig::SrvDoTable.state == sigscan::State::Ok && g_threads != nullptr &&
-	    d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok) {
-		const uint64_t slotRva = d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SrvDoPhasingSlot) * 8;
-		uint64_t current = 0;
-		std::memcpy(&current, reinterpret_cast<const void*>(context->exeBase + slotRva), sizeof(current));
-		g_srvDo23 = reinterpret_cast<SrvDoFn>(current);
-		blaze = current != 0 &&
-		        context->PatchWriteU64(slotRva, &current, sizeof(current), reinterpret_cast<uint64_t>(&SrvDoPhasing));
-	}
+	const bool blaze = d2r::sig::SrvDoTable.state == sigscan::State::Ok && g_threads != nullptr &&
+	                   d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok &&
+	                   sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoPhasingSlot, g_srvDo23, &SrvDoPhasing);
 	// The client player's mask follows its phasing states each frame (Blaze and Spectral Plate)
 	const D2RL::OverlayService* overlay = nullptr;
 	const D2RL::Overlay::CallbackRegistration frame {.structSize = D2RL::Overlay::CallbackRegistrationSize,

@@ -9,15 +9,16 @@
 // start frame; zero refuses the cast. srvdofunc 190 is a router: one slot shared by several PD2 do functions, picked
 // by skill id.
 // PD2's channel take-over is an inline hook on D2R's mode gate for a busy player (BusyModeGate), which also logs the
-// Run/Concentration answers W19's game checks read. Each slot is written with PatchWriteU64 and an expected value of
-// eight zero bytes (D2R's own function for the slots it wraps: aura events 32 and 16, srvdo 58), so a slot D2R or
-// another plugin already uses is refused and logged, never overwritten. Slots keep PD2's own numbers where free (docs/features/core-rules.md).
+// Run/Concentration answers W19's game checks read. Each slot is checked first: it must be
+// empty (D2R's own function for the slots it wraps: aura events 32 and 16, srvdo 58), so a slot D2R or
+// another plugin already uses is refused and logged, never overwritten. pd2rX: sdk_functions registers them. Slots keep PD2's own numbers where free (docs/features/core-rules.md).
 #include "skill_functions.h"
 #include "part_registry.h"
 
 #include "install_report.h"
 #include "log.h"
 #include "missile_functions.h"
+#include "sdk_functions/sdk_functions.h"
 #include "skill_router.h"
 #include "skill/common.h"
 #include "skill/registry.h"
@@ -34,7 +35,7 @@ int g_skillTotal = 0;
 pd2r::installs::Report g_installs;  // the session's results: `core-rules installs`
 }  // namespace
 
-auto InstallRouter(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+auto InstallRouter(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	std::vector<pd2r::skills::RouteEntry> routes = pd2r::skills::Routes();  // each rule file adds its own (PD2R_ROUTE)
 	std::sort(routes.begin(), routes.end(),
@@ -44,10 +45,12 @@ auto InstallRouter(const D2RL::PluginContext* context, char* report, size_t repo
 			plog::Warn("srvdo router: skill %d not routed", r.skillId);
 		}
 	}
-	char routerReport[160];
-	const bool router = skill_router::InstallRouter(context, routerReport, sizeof(routerReport));
+	// pd2rX: the toolkit's InstallRouter writes D2R's table; its dispatch goes to the SDK instead (BRODIABLO/Diablo#1578)
+	const bool router = sdk_functions::Replace(d2r::rva::SrvDoTable, skill_router::Slot, 0,
+	                                           reinterpret_cast<const void*>(&skill_router::Dispatch));
 	if (used < reportSize) {
-		const int n = std::snprintf(report + used, reportSize - used, "; %s", routerReport);
+		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d router, %d route(s)%s", skill_router::Slot,
+		                            skill_router::Count(), router ? "" : " FAILED (slot not empty)");
 		used += n > 0 ? static_cast<size_t>(n) : 0;
 	}
 	return router;
@@ -110,7 +113,11 @@ auto InstallSkillFunctions(const D2RL::PluginContext* context, char* report, siz
 				return 0;
 			}
 			const uint64_t rva = table.rva + static_cast<uint64_t>(f.slot) * 8;
-			if (!context->PatchWriteU64(rva, Empty, sizeof(Empty), reinterpret_cast<uint64_t>(f.function))) {
+			// pd2rX: the SDK runs every kind but missiles' srvdmg, which it has none for (BRODIABLO/Diablo#1578)
+			const bool written = table.rva == d2r::rva::MissileSrvDmgTable
+			                         ? context->PatchWriteU64(rva, Empty, sizeof(Empty), reinterpret_cast<uint64_t>(f.function))
+			                         : sdk_functions::Replace(table.rva, f.slot, 0, f.function);
+			if (!written) {
 				std::snprintf(why, size, "slot not empty (D2R or another plugin uses it)");
 				return 0;
 			}

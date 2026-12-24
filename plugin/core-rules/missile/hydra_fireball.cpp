@@ -1,6 +1,7 @@
 // Sorceress Hydra fireball pierce: PD2's srvhit 1 kill rule, for the Hydra's fireball only (#2228).
 #include "shared.h"
 
+#include "../sdk_functions/sdk_functions.h"
 #include "../skill/registry.h"
 #include "sig.h"
 
@@ -31,12 +32,9 @@ auto SrvHitExplode(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 
 }  // namespace
 
-auto InstallHydraFireball(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const uint64_t slot = d2r::rva::MissileSrvHitTable + StockSlot * 8;
-	const uint64_t stock = *reinterpret_cast<const uint64_t*>(context->exeBase + slot);
-	g_stock = reinterpret_cast<MissileSrvHitFn>(stock);  // set before the slot points at SrvHitExplode
-	const bool ok = stock != 0 && d2r::sig::MissileRecord.state == sigscan::State::Ok &&
-	                context->PatchWriteU64(slot, &stock, sizeof(stock), reinterpret_cast<uint64_t>(&SrvHitExplode));
+auto InstallHydraFireball(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
+	const bool ok = d2r::sig::MissileRecord.state == sigscan::State::Ok &&
+	                sdk_functions::Wrap<MissileSrvHitFn>(d2r::rva::MissileSrvHitTable, StockSlot, g_stock, &SrvHitExplode);
 	plog::Info("hydra fireball pierce%s", ok ? "" : " FAILED");  // own line: the skills report is full (#2286)
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {

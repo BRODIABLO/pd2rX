@@ -198,26 +198,22 @@ auto SrvDoIronGolem(Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 
 auto InstallUnsummon(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
-	uint8_t expected[8];
 	// Unsummon's do is D2R's: the expected slot value is the function its signature found, which the wrapper calls
 	sigscan::Resolve(UnsummonEntries, std::size(UnsummonEntries), context->exeBase, nullptr, 0);
 	const bool found = d2r::sig::SrvDoTable.rva != 0 &&
 	                   std::all_of(std::begin(UnsummonEntries), std::end(UnsummonEntries),
 	                               [](const sigscan::Entry* e) { return e->state == sigscan::State::Ok; });
-	std::memcpy(expected, &UnsummonD2R.address, sizeof(expected));
-	const bool golemItem = found && context->PatchWriteU64(d2r::sig::SrvDoTable.rva + uint64_t {4} * 8, expected,
-	                                                       sizeof(expected),
-	                                                       reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoUnsummon)));
+	const bool golemItem = found && sdk_functions::Replace(d2r::sig::SrvDoTable.rva, 4, UnsummonD2R.address,
+	                                                       reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoUnsummon)));
 	plog::Info("unsummon: PD2 iron golem item drop %s",
 	           golemItem ? "on" : found ? "FAILED (srvdo 4 slot is not D2R's)" : "FAILED (signature)");
 	// The replacement needs the unsummon's entries too (copy, spot, drop, pet test)
 	sigscan::Resolve(ReplaceEntries, std::size(ReplaceEntries), context->exeBase, nullptr, 0);
 	const bool replaceFound = found && std::all_of(std::begin(ReplaceEntries), std::end(ReplaceEntries),
 	                                               [](const sigscan::Entry* e) { return e->state == sigscan::State::Ok; });
-	std::memcpy(expected, &IronGolemD2R.address, sizeof(expected));
 	const bool replaceItem =
-		replaceFound && context->PatchWriteU64(d2r::sig::SrvDoTable.rva + uint64_t {IronGolemSrvDo} * 8, expected,
-	                                           sizeof(expected), reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoIronGolem)));
+		replaceFound && sdk_functions::Replace(d2r::sig::SrvDoTable.rva, IronGolemSrvDo, IronGolemD2R.address,
+	                                       reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoIronGolem)));
 	plog::Info("unsummon: PD2 iron golem item on replace %s",
 	           replaceItem ? "on" : replaceFound ? "FAILED (srvdo 57 slot is not D2R's)" : "FAILED (signature)");
 	used = std::strlen(report);

@@ -148,19 +148,12 @@ auto SrvDoAllyBuff(Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 
 }  // namespace
 
-auto InstallAllyBuff(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+auto InstallAllyBuff(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	// srvdo 25: the table by signature, the slot's current function kept (expected value) for rows with no aurafilter
 	constexpr int AllyBuffSlot = 25;
-	bool allyBuff = false;
-	if (d2r::sig::SrvDoTable.state == sigscan::State::Ok) {
-		const uint64_t slotRva = d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(AllyBuffSlot) * 8;
-		uint64_t own = 0;
-		std::memcpy(&own, reinterpret_cast<const void*>(context->exeBase + slotRva), sizeof(own));
-		g_srvDo25 = reinterpret_cast<SrvDoFn>(own);
-		allyBuff = own != 0 && context->PatchWriteU64(slotRva, &own, sizeof(own),
-		                                              reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoAllyBuff)));
-	}
+	const bool allyBuff = d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
+	                      sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, AllyBuffSlot, g_srvDo25, SrvDoAllyBuff);
 	used = std::strlen(report);
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d ally buff%s", AllyBuffSlot,

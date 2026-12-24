@@ -1,9 +1,10 @@
 // Power Strike family, srvst 10 (#2224): ProjectDiablo.dll 0x103b5dd0.
 // PD2 rolls with SkillToHit and adds only the skill's lightning, without calc1 damage% or calc4/EType conversion.
 // D2R 93847's 0x558930 supplies the remaining start/queue layout. No SDK service exposes this melee start;
-// replace its shared table slot through MutationService, using signature-resolved engine helpers.
+// replace its shared table slot (sdk_functions.h), using signature-resolved engine helpers.
 #include "pd2_engine.h"
 #include "log.h"
+#include "../sdk_functions/sdk_functions.h"
 #include "registry.h"
 
 #include <algorithm>
@@ -69,9 +70,8 @@ auto InstallPowerStrike(const D2RL::PluginContext* context, char* report, size_t
 	bool on = d2r::imageBase == context->exeBase && d2r::api.getSkillRecord &&
 		std::all_of(std::begin(uses), std::end(uses), [](const auto* e) { return e->state == sigscan::State::Ok; });
 	if (on) {
-		const uint64_t slot = d2r::sig::SrvStTable.rva + 10 * sizeof(uint64_t);
-		const uint64_t own = At<uint64_t>(reinterpret_cast<const void*>(context->exeBase + slot), 0);
-		on = own != 0 && context->PatchWriteU64(slot, &own, sizeof(own), reinterpret_cast<uint64_t>(&SrvStPowerStrike));
+		const uint64_t own = sdk_functions::SlotFunction(d2r::sig::SrvStTable.rva, 10);
+		on = own != 0 && sdk_functions::Replace(d2r::sig::SrvStTable.rva, 10, own, reinterpret_cast<const void*>(&SrvStPowerStrike));
 	}
 	plog::Info("power-strike: PD2 srvst 10 %s", on ? "on" : "FAILED (image, signatures or slot)");
 	const size_t used = std::strlen(report);

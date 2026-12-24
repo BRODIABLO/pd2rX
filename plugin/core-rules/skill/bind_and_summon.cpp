@@ -751,21 +751,19 @@ auto StartKeeping(const D2RL::PluginContext* context, const char** why) -> bool 
 	return true;
 }
 
-// Slots 15 and 31 of D2R's server tables and 20 of its client starts; sdk_functions.cpp carries them to the rows on 1.4.2.
+// Slots 15 and 31 of D2R's server tables and 20 of its client starts, replaced through sdk_functions.h.
 // The client start last: it is what lets a cast begin.
-auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, const char** why) noexcept -> bool {
+auto WrapCorpseSlots(uint64_t skeletonDo, const char** why) noexcept -> bool {
 	if (!Resolved({&d2r::sig::SrvStTable, &d2r::sig::SrvDoTable, &d2r::sig::CltStTable, &d2r::sig::CurrentSkill, &d2r::sig::UnitCoords}, why)) {
 		return false;
 	}
-	const uint64_t startSlot = d2r::sig::SrvStTable.rva + uint64_t {StartNeedsCorpse} * 8, doSlot = d2r::sig::SrvDoTable.rva + uint64_t {DoRaiseSkeleton} * 8;
-	const auto start = At<uint64_t>(reinterpret_cast<const void*>(d2r::imageBase + startSlot), 0);
+	const uint64_t start = sdk_functions::SlotFunction(d2r::sig::SrvStTable.rva, StartNeedsCorpse);
 	const uint64_t own = d2r::imageBase + skeletonDo;
 	*why = "start slot 15 is not D2R's";
 	if (start == 0 || std::memcmp(reinterpret_cast<const void*>(start), StartEntry, sizeof(StartEntry)) != 0) {
 		return false;
 	}
-	const uint64_t clientSlot = d2r::sig::CltStTable.rva + uint64_t {ClientStartNeedsCorpse} * 8;
-	const auto clientStart = At<uint64_t>(reinterpret_cast<const void*>(d2r::imageBase + clientSlot), 0);
+	const uint64_t clientStart = sdk_functions::SlotFunction(d2r::sig::CltStTable.rva, ClientStartNeedsCorpse);
 	*why = "client start slot 20 is not D2R's";
 	if (clientStart == 0 || std::memcmp(reinterpret_cast<const void*>(clientStart), ClientStartEntry, sizeof(ClientStartEntry)) != 0) {
 		return false;
@@ -774,15 +772,15 @@ auto WrapCorpseSlots(const D2RL::PluginContext* context, uint64_t skeletonDo, co
 	g_start15 = reinterpret_cast<SrvDoFn>(start);
 	g_do31 = reinterpret_cast<SrvDoFn>(own);
 	*why = "do slot 31 is not D2R's";
-	if (!pd2r::skills::SwapSlot(context, doSlot, own, reinterpret_cast<const void*>(&DoWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::SrvDoTable.rva, DoRaiseSkeleton, own, reinterpret_cast<const void*>(&DoWithoutCorpse))) {
 		return false;
 	}
 	*why = "start slot 15 refused";
-	if (!pd2r::skills::SwapSlot(context, startSlot, start, reinterpret_cast<const void*>(&StartWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::SrvStTable.rva, StartNeedsCorpse, start, reinterpret_cast<const void*>(&StartWithoutCorpse))) {
 		return false;
 	}
 	*why = "client start slot 20 refused";
-	if (!pd2r::skills::SwapSlot(context, clientSlot, clientStart, reinterpret_cast<const void*>(&ClientStartWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::CltStTable.rva, ClientStartNeedsCorpse, clientStart, reinterpret_cast<const void*>(&ClientStartWithoutCorpse))) {
 		return false;
 	}
 	*why = nullptr;
@@ -819,7 +817,7 @@ auto InstallBindAndSummon(const D2RL::PluginContext* context, char* report, size
 	}
 	if (g_settings.corpseFree) {
 		why = "Raise Skeleton's steps";
-		const bool on = g_skeletonsOn && WrapCorpseSlots(context, skeletonDo, &why);
+		const bool on = g_skeletonsOn && WrapCorpseSlots(skeletonDo, &why);
 		g_corpseFreeOn.store(on, std::memory_order_release);
 		if (!on) {
 			Off("corpse-free skeletons", why, failed, sizeof(failed));

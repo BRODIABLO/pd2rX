@@ -87,16 +87,13 @@ auto SrvStSmite(Game* game, Unit* unit, int32_t, int32_t) noexcept -> int64_t {
 
 auto InstallSmite(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
-	uint8_t expected[8];
 	// The hit queue hook first (inert until the Smite or the charge-up wrapper runs), then Smite's do, D2R's (expected
 	// value), which the wrapper calls.
 	const uint64_t d2rSmite = d2r::imageBase + d2r::rva::SrvDoSmiteD2R;
-	std::memcpy(expected, &d2rSmite, sizeof(expected));
 	const bool smite = context->InstallInlineHook(d2r::rva::QueueHit, d2r::rva::QueueHitEntry,
 	                                              sizeof(d2r::rva::QueueHitEntry), QueueHitHook, &g_queueHitOriginal) &&
-	                   context->PatchWriteU64(d2r::rva::SrvDoTable + static_cast<uint64_t>(d2r::rva::SrvDoSmite) * 8,
-	                                          expected, sizeof(expected),
-	                                          reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoSmite)));
+	                   sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoSmite, d2rSmite,
+	                                          reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoSmite)));
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d smite crushing blow%s",
 		                            d2r::rva::SrvDoSmite, smite ? "" : " FAILED (slot or hit queue bytes differ)");

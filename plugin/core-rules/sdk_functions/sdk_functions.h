@@ -1,16 +1,35 @@
-// pd2rX (BRODIABLO/Diablo#1416): skill and missile functions on D2RLoader 1.4.2 and later.
+// pd2rX (BRODIABLO/Diablo#1416, #1578): skill and missile functions on D2RLoader 1.4.2 and later.
 #pragma once
 
 #include "d2r.h"
 
+#include <cstdint>
+
 namespace sdk_functions {
+
+// The function of slot `slot` in the skill or missile table at RVA `table`: a rule's when one replaced it, else D2R's own;
+// 0 for an empty slot.
+auto SlotFunction(uint64_t table, int slot) noexcept -> uint64_t;
+
+// `function` runs for every row that names `slot`, from the end of the plugin's load. `expected` is what SlotFunction must
+// return now (0 for a free slot). False, with nothing changed, when it does not, when the table was not checked, when the SDK
+// has no kind for the table (missiles' srvdmg), or after the load.
+auto Replace(uint64_t table, int slot, uint64_t expected, const void* function) noexcept -> bool;
+
+// The same, keeping the slot's present function in `own` for `function` to call; false for an empty slot.
+template <typename Fn>
+auto Wrap(uint64_t table, int slot, Fn& own, Fn function) noexcept -> bool {
+	const uint64_t current = SlotFunction(table, slot);
+	own = reinterpret_cast<Fn>(current);
+	return current != 0 && Replace(table, slot, current, reinterpret_cast<const void*>(function));
+}
 
 // D2R's stock client missile step for the missile whose cltdo function is running. D2RLoader 1.4.2 passes a registered
 // function no frame fraction, so there the loader runs the stock step with the game's own arguments; outside such a
 // call it runs directly with `partFrame`.
 void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept;
 
-// The skills.txt number behind a compiled srvdofunc, ItemEffect or srvprgfunc cell. On D2RLoader 1.4.2 the cell holds the loader's number for a
+// The skills.txt number behind a compiled srvdofunc, ItemEffect or srvprgfunc cell. The cell holds the loader's number for a
 // function of ours; everywhere else `number` comes back unchanged.
 auto SkillsTxtNumber(int32_t number) noexcept -> int32_t;
 
