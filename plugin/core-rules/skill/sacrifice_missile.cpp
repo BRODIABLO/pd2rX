@@ -27,7 +27,7 @@ using d2r::Unit;
 constexpr int32_t MultipleShotSkill = 12;
 
 struct Key {
-	int32_t type = -1;
+	int32_t type = -1;  // -1: not read
 	uint32_t id = 0;
 	friend auto operator==(const Key&, const Key&) noexcept -> bool = default;
 };
@@ -44,7 +44,7 @@ std::atomic<bool> g_trace {false};           // `multiple-shot-trace on`, a test
 thread_local Impact t_impact;
 
 auto KeyOf(const Unit* unit) noexcept -> Key {
-	return {d2r::At<int32_t>(unit, d2r::rva::UnitType), d2r::At<uint32_t>(unit, d2r::rva::UnitId)};
+	return {d2r::At<int32_t>(unit, d2r::rva::UnitType), d2r::At<uint32_t>(unit, d2r::rva::UnitIdField)};
 }
 
 void ReadSkill(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* missile, void* out) noexcept {
@@ -112,12 +112,15 @@ auto MultipleShotHit(const Unit* attacker, const Unit* target) noexcept -> bool 
 	const Impact impact = t_impact;
 	t_impact = {};  // one impact gives one hit
 	const Key shooter = KeyOf(attacker), victim = KeyOf(target);
-	const bool arrow = impact.skill == MultipleShotSkill && impact.owner == shooter && impact.target == victim;
+	const bool multipleShot = impact.skill == MultipleShotSkill;
+	const bool arrow = multipleShot && impact.owner == shooter && impact.target == victim;
 	if (g_trace.load(std::memory_order_relaxed)) {
-		const char* const what = arrow                               ? "an arrow of Multiple Shot"
-		                         : impact.skill == MultipleShotSkill ? "an arrow of Multiple Shot from another impact"
-		                         : impact.skill >= 0                 ? "another missile"
-		                                                             : "no missile known";
+		const char* const what = arrow                                    ? "an arrow of Multiple Shot"
+		                         : multipleShot && impact.owner.type < 0  ? "an arrow of Multiple Shot, owner read FAILED"
+		                         : multipleShot && impact.target.type < 0 ? "an arrow of Multiple Shot, target read FAILED"
+		                         : multipleShot                           ? "an arrow of Multiple Shot from another impact"
+		                         : impact.skill >= 0                      ? "another missile"
+		                                                                  : "no missile known";
 		plog::Info("multiple-shot-trace: hit on unit %u by missile row %u of skill %d: %s", victim.id, impact.row, impact.skill, what);
 	}
 	return arrow;
