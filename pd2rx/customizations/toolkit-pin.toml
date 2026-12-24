@@ -1,0 +1,8 @@
+# pd2rX pins a newer d2rAI-toolkit than PD2R's last merged next.
+[[change]]
+id = "toolkit-pin-save-writer"
+kind = "file"
+file = "toolkit.version"
+contains = ["15e8eefc5ee36f6469f1599d0ac64f0842dec339"]
+why = "The toolkit's save writer put the item quantity flag before the defense, so the game read doubled defense and durability on every written test character. Fixed in the toolkit by 28b155b. Drop this entry when PD2R's own pin contains that commit."
+verify = "plugin/build.ps1 -Tests passes. Slot: a character written from a loadout keeps its defense and durability through Save and Exit."

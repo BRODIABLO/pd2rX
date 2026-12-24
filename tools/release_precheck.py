@@ -10,6 +10,10 @@ always passes it) the launcher repository's latest launcher-v* release (catalog.
 least catalog.min_launcher_version: older launchers only say "update the launcher" for a schema-4 product. pd2rX
 releases are packs only, so a config without packs.fallback or catalog.feed_repo is refused. A release with
 catalog.loader_series (#2688) needs launcher 0.2.1.
+
+--cosmetics DIR (repeatable; off unless given) checks a built or staged package's cosmetics against files/data (#3543):
+DIR is out/data or a staged mod folder (its <name>.mpq/data). Pass the Standard and the League folder to check both
+modes against the one source; see cosmetics_art.package_problems.
 """
 import argparse
 import json
@@ -68,7 +72,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=pd2_merge.ROOT)
     ap.add_argument("--config", type=Path, help="the staging config (prepare_release.py's dist/release-stage.toml)")
+    ap.add_argument("--cosmetics", type=Path, action="append", default=[], metavar="DIR",
+                    help="a package's out/data or staged mod folder whose cosmetics must match files/data")
     a = ap.parse_args(argv)
+    if a.cosmetics:
+        import cosmetics_art
+        failed = False
+        for folder in a.cosmetics:
+            mpq = list(folder.glob("*.mpq/data"))
+            data = mpq[0] if len(mpq) == 1 else folder
+            for problem in cosmetics_art.package_problems(data, a.root / "files" / "data"):
+                print(f"release: cosmetics in {data}: {problem}", file=sys.stderr)
+                failed = True
+        if failed:
+            return 1
     if old := pd2_merge.legacy_output(a.root / "out" / "data"):
         print(f"release: out/data holds the retired converter's output {old}: rebuild from a clean out/ and generated/",
               file=sys.stderr)

@@ -31,18 +31,18 @@ verify = "plugin/build.ps1 -Tests runs sacrifice_blast_check."
 id = "damage-listeners-multiple-shot-missile"
 kind = "file"
 file = "plugin/core-rules/skill/sacrifice_missile.cpp"
-contains = ["auto SacrificeKillMissile() noexcept -> Unit* {", "PD2R_RULE(InstallSacrificeMissile, 210)"]
-excludes = ["AreaApplyPattern", "CurrentDamageMissile"]
-why = "Sacrifice and the sentries no longer need the tracked missile, so the AreaApply hook is gone. The missile damage hook stays for Multiple Shot's hit effects (item/crushing_blow.cpp), its only user now."
-verify = "Core-rules logs 'multiple shot: missile of the hit on' at load."
+contains = ["service->registerMissileCollisionListener(context, &listener, &handle)", "PD2R_RULE(InstallMultipleShotMissile, 210)"]
+excludes = ["HookBySignature(", "AreaApplyPattern", "MissileDamagePattern"]
+why = "Sacrifice and the sentries take the missile from the loader's hit identity (BRODIABLO/Diablo#1422), and Multiple Shot's hit effects (item/crushing_blow.cpp) take it from the loader's collision event, so PD2R's hooks on AreaApply and on the missile damage function are gone (BRODIABLO/Diablo#1573). `multiple-shot-trace on` (off at start) logs each flagged missile hit for a game check."
+verify = "Core-rules logs 'multiple shot: missile of the hit on (missile collision listener)' at load. With `multiple-shot-trace on`, a Multiple Shot arrow without D2R's on-hit effects logs 'an arrow of Multiple Shot'."
 
 [[change]]
 id = "damage-listeners-shared-names"
 kind = "file"
 file = "plugin/core-rules/skill/common.h"
 contains = ["// --- Multiple Shot's missile (sacrifice_missile.cpp) ---"]
-excludes = ["CurrentDamageMissile"]
-why = "The tracked missile has one user left, Multiple Shot (BRODIABLO/Diablo#1422)."
+excludes = ["CurrentDamageMissile", "SacrificeKillMissile"]
+why = "Multiple Shot's hit effects ask whether the hit is one of its arrows; no rule reads a tracked missile any more (BRODIABLO/Diablo#1573)."
 verify = "The core-rules plugin builds."
 
 [[change]]

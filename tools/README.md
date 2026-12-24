@@ -61,7 +61,8 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `pd2_monsters_hd.py`: HD entries for the monsters PD2 adds.
 - `pd2_objects_hd.py`: HD entries for the objects PD2 adds.
 - `pd2_overlays_hd.py`: HD entries for the overlays PD2 adds.
-- `solar_eclipse.py` audits CASC and rebuilds the Angelic Portal particles, masks and variant list with pinned AssetKit. Pass `--game <stock-install>` and add `--verify` to check the stock source and generated bindings without writing. See [qualification and controls](../docs/research/cosmetics/portal-vfx-variant.md#angelic-portal-readiness-3330).
+- `archangels_wake.py` builds the Archangel's Wake portal particles, its masks and both variant lists from the Angelic Portal's billboard builder. Add `--verify` to check the committed files without writing.
+- `solar_eclipse.py` audits the retained Wake path in CASC and rebuilds the retired Angelic particles, masks and town variant list with pinned AssetKit. Pass `--game <stock-install>` and add `--verify` to check the stock source and generated bindings without writing. See [qualification and controls](../docs/research/cosmetics/portal-vfx-variant.md#angelic-portal-readiness-3330).
 - `pd2_invaders_hd.py`: the seven Invader HD units in player-class art (#1215).
 - `pd2_sequence_states_hd.py`: D2R state machines and body motion for PD2's sequence skills.
 - `pd2_decoy_strafe_hd.py`: rebuilds Decoy's draw and release banks. No test: run once; its output is committed.
@@ -96,7 +97,10 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 
 - `ascendant_assets.py`: verifies the optional Ascendant assets and merges their model registrations.
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
-- `cosmetics_art.py`: renders the inventory Cosmetics tab art into `files/data` (animated previews of each option in `cosmetics.txt`, made with AssetKit like the stock Chronicle reward animations; the inset backdrop; the header tabs). It is derived from Blizzard art, so it is gitignored; `release.yml` runs it so the release package carries it, as with the 2.5D maps, and `install.ps1` runs it for a dev install that lacks it. Players never run it.
+- `genesis_footsteps.py` builds the Silver Smoke effect from the installed Chronicle graph and verifies its output before the Cosmetics previews render.
+- `angelic_footsteps.py` builds the white-gold Angelic Footprints effect the same way.
+- `angelic_wings.py` builds the white-gold Angelic Wings ribbons, which take their facing from the way the unit walks.
+- `cosmetics_art.py`: renders the inventory Cosmetics tab art into `files/data` (animated previews of each option in `cosmetics.txt`, made with AssetKit like the stock Chronicle reward animations; the inset backdrop; the header tabs). It is derived from Blizzard art, so it is gitignored; `release.yml` runs it so the release package carries it, as with the 2.5D maps, and `install.ps1` runs it for every dev install. Finished art is kept once per set of inputs (game build, renderer, effect files, options) in `PD2R_CACHE\cosmetics`, so a matching install from any path only copies it; the 3 last used versions stay (#3499). Players never run it.
 - `make_legacy_stash.py`: the Legacy stash layout and its DC6 art. No test: run once; its output is committed.
 - `make_map_item_icons.py`: packs the owner-supplied map art into the map item paths (#2810). No test: run once; its output is committed.
 - `map_immunities.py`: writes each map item's immunity tooltip strings from the map monsters (#3122). Test: `test_map_immunities.py`.

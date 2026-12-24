@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- With a controller, the Compendium stash no longer covers the inventory's first column and part of the equipment.
 - The optional LAN relay that verifies who a TCP/IP guest is works again on D2RLoader 1.4.2.
 - A Shadow Warrior or Shadow Master that casts Blade Sentinel no longer stops the game with an error popup.
 - The Void Beast in Rathma's third arena, and two map bosses, no longer stop the game when they summon.

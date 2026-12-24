@@ -209,8 +209,9 @@ void LogFirst(std::atomic<bool>& seen, const char* format, Args... args) noexcep
 auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 
 // --- Multiple Shot's missile (sacrifice_missile.cpp) ---
-// The missile of the missile damage call running on this thread (D2R passes the deal its owner), or null.
-auto SacrificeKillMissile() noexcept -> d2r::Unit*;
+// True when the missile hit whose effects start now (D2R passes only its owner) is an arrow or bolt of Multiple Shot.
+// Asked once per hit: it uses up the record of the impact.
+auto MultipleShotHit(const d2r::Unit* attacker, const d2r::Unit* target) noexcept -> bool;
 
 // --- D2R's corpse test without monstats2 `soft` (grim_ward_corpse.cpp #2019, hunger_corpse.cpp #2067) ---
 // 0x33a5c0, the corpse test without bit 12 (#10678); 0x33a510 differs only in its tail (call 0x34fa60, not mov eax,1)

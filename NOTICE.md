@@ -23,6 +23,8 @@ It does **not** cover, and grants no rights to:
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
+- **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked
+  into core-rules to check signed player presentations.
 - **StormLib** by Ladislav Zezula is statically linked into core-rules, core-events, core-ui and d2rl-buffhud. Its MIT notice is below.
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
 - **MXL2012-D2R** tools ([Nugwa628/mxl2012-d2r](https://github.com/Nugwa628/mxl2012-d2r), MIT, Copyright (c) 2026
@@ -58,12 +60,12 @@ It does **not** cover, and grants no rights to:
 | Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
 | Ethereal Item Rules | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
-| Cast Triggers | 1.3.0 build in [RuffDood/RuffnecKk-D2RLoader-Suite c4b3573f](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c4b3573f45e202d125832a3155bdda9d5d155e6e/pd2rx/cast-triggers): [synpoox/d2r-tools 034bbab4](https://github.com/synpoox/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus a hooked-GetServerUnit check and D2RLoader 1.4.2 support | RuffnecKk and contributors | MIT, with separate third-party notices |
-| Death Recap | [synpoox/d2r-tools e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap), pd2rX build for D2RLoader 1.4.2 from [BRODIABLO/Diablo plugin-dev/death-recap](https://github.com/BRODIABLO/Diablo/tree/main/plugin-dev/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
-| DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
-| Bind and Summon, built into core-rules | pd2rX's own code; the kept-pets file, the settings keys and the engine notes come from [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/main/plugins/bind-and-summon) | synpoox (idea: yinyin333333's plugin) | MIT |
-| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
-| Potion Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
+| Cast Triggers | 1.3.0 build in [RuffDood/RuffnecKk-D2RLoader-Suite c4b3573f](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c4b3573f45e202d125832a3155bdda9d5d155e6e/pd2rx/cast-triggers): [Project-Resurrected/d2r-tools 034bbab4](https://github.com/Project-Resurrected/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus a hooked-GetServerUnit check and D2RLoader 1.4.2 support | RuffnecKk and contributors | MIT, with separate third-party notices |
+| Death Recap | [Project-Resurrected/d2r-tools e56e0eeb](https://github.com/Project-Resurrected/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap), pd2rX build for D2RLoader 1.4.2 from [BRODIABLO/Diablo plugin-dev/death-recap](https://github.com/BRODIABLO/Diablo/tree/main/plugin-dev/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
+| DPS Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
+| Bind and Summon, built into core-rules | pd2rX's own code; the kept-pets file, the settings keys and the engine notes come from [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/main/plugins/bind-and-summon) | synpoox (idea: yinyin333333's plugin) | MIT |
+| Left Click Auras | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
+| Potion Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
 
 ## No affiliation
 
@@ -86,7 +88,7 @@ respective owners, used here only to say what this mod is for.
 
 ## Takedown
 
-Rights holders: open a [GitHub issue](https://github.com/synpoox/pd2-resurrected/issues) and we will promptly remove the
+Rights holders: open a [GitHub issue](https://github.com/Project-Resurrected/pd2-resurrected/issues) and we will promptly remove the
 content in question.
 
 ## StormLib license

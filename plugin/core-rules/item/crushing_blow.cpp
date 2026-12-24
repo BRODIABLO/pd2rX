@@ -208,7 +208,6 @@ constexpr uint32_t StatOpenWounds = 135;     // item_openwounds
 constexpr uint32_t StatMapOpenWounds = 460;  // map_mon_openwounds (PD2 407), the same event
 auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept -> void;
 constexpr uint32_t NoMissileProcs = 0x80;
-constexpr int32_t MultipleShotSkill = 12;
 thread_local void* t_filteredMissileDamage = nullptr;
 
 using MissileHitEventsFn = void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept;
@@ -217,10 +216,8 @@ uint64_t g_missileHitEventsAddress = 0;
 auto MultipleShotHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
 	using namespace d2r::rva;
 	auto original = reinterpret_cast<MissileHitEventsFn>(g_missileHitEventsAddress);
-	Unit* missile = SacrificeKillMissile();  // this direct collision path already tracks its current missile
-	if (isMissile == 0 || damage == nullptr || missile == nullptr ||
-	    (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
-	    d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileSkill)(missile) != MultipleShotSkill) {
+	if (isMissile == 0 || damage == nullptr || (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
+	    !MultipleShotHit(attacker, target)) {
 		original(game, attacker, target, isMissile, damage);
 		return;
 	}

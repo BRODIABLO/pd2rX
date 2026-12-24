@@ -1,6 +1,6 @@
 // Inventory | Cosmetics header tabs in the HD inventory panel: the one place to equip a cosmetic. The Cosmetics view
 // covers the backpack grid with an inset panel. Its row holds one tile per category, Town Portal, Backlight (the
-// cosmetic aura) and Footsteps, showing the equipped option. A tile opens the picker beside them: the category's
+// cosmetic aura), Footsteps and Back, showing the equipped option. A tile opens the picker beside them: the category's
 // options from data/global/excel/d2rloader/core-rules/cosmetics.txt as a grid in a native scroll view (wheel, arrows
 // and bar), clipped, so a part row shows that more follow. Each tile is a stock Chronicle reward slot with a preview
 // of the effect alone (tools/cosmetics_art.py renders them at install); a locked option shows the same still in grey,
@@ -34,6 +34,7 @@
 #include "mod_resources.h"
 #include "part_registry.h"
 #include "../player_persistence.h"
+#include "account_appearance.h"
 
 #include <D2RLPlugin/custom_tables.h>
 #include <D2RLPlugin/lifecycle.h>
@@ -48,6 +49,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <mutex>
 #include <span>
@@ -65,19 +67,22 @@ constexpr char Prefix[] = "core-rules/Cosmetics/";
 constexpr const char* Panels[] = {"PlayerInventoryExpansionLayout", "PlayerInventoryOriginalLayout"};
 // A tile is a stock Chronicle reward slot (the frame button), <name>On (the slot's gold frame), <name>Art (the
 // preview) and, in the picker, <name>Check (the equipped check mark).
-// The equipped tiles: a row (0.7) while no picker shows, else a column (0.55, as the cards) left of the picker.
-constexpr const char* EquipTiles[] = {"CosmeticsEquip0", "CosmeticsEquip1", "CosmeticsEquip2"};
-constexpr const char* SideTiles[] = {"CosmeticsSide0", "CosmeticsSide1", "CosmeticsSide2"};
+// The equipped tiles: a row (0.7) while no picker shows, else a column (HD 0.42, so four fit) left of the picker. The
+// legacy layouts have no Back tiles: its wings draw in HD only, and a missing tile stays hidden.
+constexpr const char* EquipTiles[] = {"CosmeticsEquip0", "CosmeticsEquip1", "CosmeticsEquip2", "CosmeticsEquip3"};
+constexpr const char* SideTiles[] = {"CosmeticsSide0", "CosmeticsSide1", "CosmeticsSide2", "CosmeticsSide3"};
 static_assert(std::size(EquipTiles) == std::size(Categories) && std::size(SideTiles) == std::size(Categories));
 constexpr size_t PoolSize = 24;  // picker cards in the HD layouts: 8 rows of 3 (the legacy one has 9 cards)
 // The tiles' sizes in a layout's units. HD: a stock reward slot (300 x 421) at the layout's 0.55 (cards) and 0.7
 // (equipped) scale. Legacy (no scroll view, its picker fits 3 rows): one DC6 card size, as legacy draws DC6 unscaled.
 struct Sizes {
 	Grid picker;
-	int pickerView, cardInset, equipWidth, equipHeight, equipInset;
+	int pickerView, cardInset, equipWidth, equipHeight, equipInset, sideWidth, sideHeight, sideInset;
 };
-constexpr Sizes HdSizes {{.columns = 3, .tileWidth = 165, .tileHeight = 232, .gap = 18, .viewWidth = 546}, 672, 8, 210, 295, 10};
-constexpr Sizes LegacySizes {{.columns = 3, .tileWidth = 52, .tileHeight = 73, .gap = 6, .viewWidth = 225}, 231, 3, 52, 73, 3};
+constexpr Sizes HdSizes {{.columns = 3, .tileWidth = 165, .tileHeight = 232, .gap = 18, .viewWidth = 546}, 672, 8, 210, 295, 10,
+                         126, 177, 6};
+constexpr Sizes LegacySizes {{.columns = 3, .tileWidth = 52, .tileHeight = 73, .gap = 6, .viewWidth = 225}, 231, 3, 52, 73, 3,
+                             52, 73, 3};
 constexpr int CheckSize = 29;    // the check mark, at its 0.42 scale (HD only: legacy marks the equipped card gold)
 constexpr size_t MaxRows = 64;
 constexpr uint32_t WatchFrames = 10;
@@ -253,7 +258,7 @@ void Draw(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) noex
 		                            .width = z.equipWidth, .height = z.equipHeight, .inset = z.equipInset});
 		Tile(panel, SideTiles[c], {.shown = picking && *box.art, .art = box.art, .tooltip = box.tooltip,
 		                           .gold = g_open == static_cast<int>(c), .enabled = s.valid,
-		                           .width = grid.tileWidth, .height = grid.tileHeight, .inset = z.cardInset});
+		                           .width = z.sideWidth, .height = z.sideHeight, .inset = z.sideInset});
 		char labelName[32];
 		std::snprintf(labelName, sizeof(labelName), "CosmeticsLabel%zu", c);
 		Show(panel, labelName, on && !picking && *box.art);  // ivory names over the row (#3424: the owner found none legible)
@@ -421,6 +426,7 @@ void ParkInventory() noexcept {
 }
 
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
+	chronicle::DrawTrails();
 	if (g_panels) ParkInventory();
 	if (++g_frames % WatchFrames != 0) return;
 	// Without the tab (no art or no store) the stock Chronicle panel stays the way to toggle D2R's rewards.
@@ -689,8 +695,26 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	return D2RL::SharedEvents::UiMessageAction::Consume;
 }
 
+// The launcher's account appearance handoff (docs/features/cosmetic-rewards.md), read once per process. The legacy
+// PD2R_GENESIS_FOOTSTEPS=1 flag counts only without PD2R_ACCOUNT_APPEARANCE. No grant leaves every choice stored.
+auto LoadAppearance() noexcept -> const char* {
+	static char body[32768];
+	SetLastError(ERROR_SUCCESS);
+	const DWORD n = GetEnvironmentVariableA("PD2R_ACCOUNT_APPEARANCE", body, sizeof(body));
+	const bool absent = n == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND;
+	const std::string_view text = n < sizeof(body) ? std::string_view(body, n) : std::string_view();  // too long: none
+	wchar_t grant[2] {};
+	const bool legacy = GetEnvironmentVariableW(L"PD2R_GENESIS_FOOTSTEPS", grant, 2) == 1 && grant[0] == L'1';
+	const auto account = appearance::Load(absent ? nullptr : &text, legacy);
+	appearance::Publish(account);
+	if (account.legacy) return "account looks: legacy Genesis";
+	if (account.valid == 0) return "account looks: none";
+	return account.Current(std::time(nullptr)) ? "account looks: current" : "account looks: stale";
+}
+
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
+	const char* looks = LoadAppearance();
 	g_art = ArtInstalled(context);
 	if (!g_art) plog::Warn("cosmetics tab: off, its art is not installed (run tools/cosmetics_art.py, then install)");
 	const D2RL::SharedEventService* events = nullptr;
@@ -750,8 +774,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	char chronicle[96] = "Chronicle rewards on";
 	chronicle::Resolve(context->exeBase, chronicle, sizeof(chronicle));
 	const char* pad = g_art ? RegisterPadTab(context) : "controller tab off: no art";
-	std::snprintf(report, size, "ok (%s; %s; %s)", CosmeticCommandsAvailable() ? "saving on" : "saving OFF, tab hidden",
-	              chronicle, pad);
+	std::snprintf(report, size, "ok (%s; %s; %s; %s)",
+	              CosmeticCommandsAvailable() ? "saving on" : "saving OFF, tab hidden", chronicle, pad, looks);
 }
 
 parts::PartReg g_part(165, "cosmetictab", Install);  // after "chat": it runs /portal and /aura
@@ -782,7 +806,8 @@ void PollTab() noexcept {
 		const auto aura = persistence::ReadAura(identity.View());
 		const auto portal = persistence::ReadPortal(identity.View());
 		const auto footsteps = persistence::ReadFootsteps(identity.View());
-		if (aura && portal && footsteps) next = {true, *aura, *portal, *footsteps};
+		const auto back = persistence::ReadBack(identity.View());
+		if (aura && portal && footsteps && back) next = {true, *aura, *portal, *footsteps, *back};
 	} else if (playtime::IsReplicaSession() && g_context) {
 		// a TCP/IP guest knows its character only once the host binds it: ask, as the cosmetic chat commands do
 		playtime::RequestReplicaBinding(g_context);
