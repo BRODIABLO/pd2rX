@@ -1,5 +1,6 @@
 // core-events: the Holy Grail's view of D2RLoader's "item identified" notice (BRODIABLO/Diablo#1419). The host reports a
-// scroll, Cain and a gamble. It reports nothing when a plugin calls the game's identify function itself (the Almanac).
+// scroll, Cain and a gamble. It reports nothing when a plugin calls the game's identify function itself, so the Almanac
+// reports its items through core-events' Pd2rXSeason14ItemIdentified.
 #pragma once
 
 #include <D2RLPlugin/api.h>
@@ -30,6 +31,21 @@ inline auto Name(NoticeRead read) noexcept -> const char* {
 		case NoticeRead::NoPlayer: return "player-unreadable";
 	}
 	return "unknown";
+}
+
+// A unique or set item that a vendor just made for a gamble. Drops, Cube results, console items and items that a player
+// sold do not pass. No notice comes for map Gheed's stock: gheed_store.cpp registers it.
+inline auto IsGambleOffer(const D2RL::PluginContext* context, const IdentifyServices& services,
+                          const D2RL::ItemInteractions::ItemChangeEvent& event) noexcept -> bool {
+	namespace items = D2RL::Items;
+	namespace changes = D2RL::ItemInteractions;
+	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Created ||
+	    event.source != changes::ItemSource::Gamble) {
+		return false;
+	}
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	return services.items->getItemInfoForUnit(context, event.item, &info) == items::Result::Success &&
+	       (info.quality == items::Quality::Unique || info.quality == items::Quality::Set);
 }
 
 inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ItemInteractions::ItemChangeEvent& event,
@@ -75,7 +91,8 @@ inline auto ListenForIdentify(const D2RL::PluginContext* context, IdentifyServic
 	}
 	const changes::ItemChangeListener listener {.structSize = changes::ItemChangeListenerSize,
 	                                            .callback = callback,
-	                                            .kindMask = 1U << static_cast<uint32_t>(changes::ItemChangeKind::Identified),
+	                                            .kindMask = 1U << static_cast<uint32_t>(changes::ItemChangeKind::Identified) |
+	                                                        1U << static_cast<uint32_t>(changes::ItemChangeKind::Created),
 	                                            .sideMask = 1U << static_cast<uint32_t>(changes::ItemSide::Host)};
 	changes::ListenerHandle handle = changes::InvalidHandle;
 	return interactions->registerItemChangeListener(context, &listener, &handle) == changes::Result::Success ? nullptr : "listener refused";
