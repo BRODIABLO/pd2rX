@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#1412: the LAN identity relay checks the functions it needs, not one D2RCore build
+
+[[change]]
+id = "lan-identity-relay-functions"
+kind = "file"
+file = "plugin/core-rules/lan_identity.cpp"
+contains = ["HasNativeFunctions(context->exeBase, why, sizeof(why))", "HasServices(context, why, sizeof(why))", "LAN identity: off, %s", "(void)request->callNext(request);"]
+excludes = ["image_gate::CacheCoreStamp"]
+why = "BRODIABLO/Diablo#1412: PD2R starts the relay, and hashes joining saves, only on the D2RCore 1.4.0 stamp, so both were off on 1.4.2. The game image stays pinned; on any accepted loader the relay now needs ClientUnit, GameKey, GameById, the two hooked functions (each found exactly once) and the SDK services, and logs the first one missing. The admission rules are unchanged. The wrapper calls callNext as in PD2R #3566: without it an authenticated host drops every walk and run. New log lines name each guest admitted, bound or refused."
+verify = "With pd2r-lan-host.txt in place, core-rules logs 'LAN identity: authenticated admission is on (D2RCore 0x6b286ae7)'. A guest through tools/lan_admission.py logs 'admitted by its relay grant'; a direct join logs 'refused, no relay grant'."
+
+[[change]]
+id = "lan-identity-relay-check"
+kind = "file"
+file = "plugin/tests/lan_identity_check.cpp"
+why = "BRODIABLO/Diablo#1412: runs the function and service checks with each one missing or ambiguous, the move wrapper and the admission refusals. PD2R's next has a test of the same name (#3566) that also covers its presentation code; the sync keeps both sets of cases."
+verify = "The native test lan_identity_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "lan-identity-relay-doc"
+kind = "file"
+file = "docs/player-persistence.md"
+contains = ["starts on any 1.4.x Loader that still has every function it uses"]
+why = "BRODIABLO/Diablo#1412: the setup section names the functions rule instead of the 1.4.0 core stamp."
+verify = "Read the Authenticated direct TCP/IP section."

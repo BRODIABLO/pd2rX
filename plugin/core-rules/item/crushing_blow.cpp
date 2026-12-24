@@ -291,14 +291,11 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 			return true;
 		});
 	}
-	SlowNodes slow;  // PD2's slow skips prime evils (#2004, skill/slow_prime_evil.cpp)
-	SlowPrimeEvilBegin(game, event, unit, target, slow);
 	const int32_t result = g_hitEventOriginal(game, event, unit, target, damage);
 	// Inside the hidden-node window, so the splashed units get open wounds as a plain splash's do
 	if (event == EventMeleeDamage) {
 		SpinSplashes(game, event, unit, target, static_cast<const uint8_t*>(damage));
 	}
-	SlowPrimeEvilEnd(slow);
 	for (const auto& node : disallowed) {
 		d2r::RestoreEventNode(unit, node, NoEvent, static_cast<uint16_t>(event));
 	}
@@ -734,7 +731,6 @@ static void InstallItemCrushingBlowRoll(const D2RL::PluginContext* context, pd2r
 	plog::Info("open wounds: state kept while another attacker's list runs %s",
 	           itemrules::WoundsEndDefault.state == sigscan::State::Ok ? "on" : "FAILED (signature)");
 	rule(blowRoll, "crushing blow roll", " FAILED (call sites)");
-	plog::Info("slow: skip prime evils %s", blowRoll ? "on" : "FAILED");  // rides on the HitEvent relay
 }
 PD2R_ITEM_RULE(InstallItemCrushingBlowRoll, 40)
 

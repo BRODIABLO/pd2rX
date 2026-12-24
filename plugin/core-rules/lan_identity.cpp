@@ -380,15 +380,59 @@ void OnAllocate(void* native, uint64_t key) noexcept {
 	}
 }
 
+struct NativeFunction {
+	const char* name;
+	const char* pattern;
+	int offset;
+};
+constexpr NativeFunction EndpointFunction {"LAN native endpoint",
+    "48 89 5c 24 18 48 89 6c 24 20 41 54 41 56 41 57 48 83 ec 30 45 0f b7 f1 48 c7 44 24 20 00 00 00 00 45 8b f8 4c 8b e2 48 8b e9 e8", 0};
+constexpr NativeFunction AllocateFunction {"LAN client allocation",
+    "83 b9 38 00 02 00 02 48 8b fa 48 8b f1 0f 85 ?? ?? ?? ?? 48 85 d2 0f 84 ?? ?? ?? ?? 48 8b 91 48 00 02 00", -18};
+
+// The relay runs on any accepted loader that still has every function it uses. Names the first one that is missing or
+// ambiguous, before anything is hooked. The game image itself is pinned by the caller.
+auto HasNativeFunctions(uint64_t exeBase, char* why, size_t size) noexcept -> bool {
+	for (const auto* entry : {&d2r::sig::ClientUnit, &d2r::sig::GameKey, &d2r::sig::GameById}) {
+		if (entry->state == sigscan::State::Ok) continue;
+		std::snprintf(why, size, "%s: %s", entry->name, sigscan::StateText(entry->state));
+		return false;
+	}
+	for (const auto& function : {EndpointFunction, AllocateFunction}) {
+		uint64_t rva = 0;
+		const int matches = sigscan::ScanUnique(exeBase, function.pattern, function.offset, &rva);
+		if (matches == 1) continue;
+		std::snprintf(why, size, "%s: %s", function.name,
+		              matches == 0 ? "not found" : matches > 1 ? "several matches" : "no usable address");
+		return false;
+	}
+	return true;
+}
+
+auto HasServices(const D2RL::PluginContext* context, char* why, size_t size) noexcept -> bool {
+	const char* missing = nullptr;
+	if (!g_sha) missing = "Windows SHA-256";
+	else if (!LanChatHostAvailable()) missing = "host chat dispatch";
+	else if (!SocketChatAvailable()) missing = "guest message channel";
+	else if (context->QueryService(&g_network) != D2RL::ServiceQueryResult::Success ||
+	         !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceUnwrapClientCommandFieldEnd) ||
+	         !g_network->getPeerPlayer || !g_network->wrapClientCommand || !g_network->sendToClient) missing = "SDK network service";
+	else if (context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success ||
+	         !D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize) || !g_threads->runOnGameThread) missing = "SDK thread service";
+	if (missing) std::snprintf(why, size, "%s: unavailable", missing);
+	return !missing;
+}
+
 auto GateHooks(const D2RL::PluginContext* context) noexcept -> bool {
 	constexpr uint8_t EndpointEntry[] {0x48,0x89,0x5c,0x24,0x18,0x48,0x89,0x6c,0x24,0x20,0x41,0x54,0x41,0x56};
 	constexpr uint8_t AllocateEntry[] {0x48,0x89,0x54,0x24,0x10,0x55,0x56,0x57,0x48,0x8b,0xec,0x48,0x81,0xec,0x80,0,0,0};
-	return sigscan::HookBySignature(context, "LAN native endpoint",
-	    "48 89 5c 24 18 48 89 6c 24 20 41 54 41 56 41 57 48 83 ec 30 45 0f b7 f1 48 c7 44 24 20 00 00 00 00 45 8b f8 4c 8b e2 48 8b e9 e8",
-	    0, EndpointEntry, sizeof(EndpointEntry), OnEndpoint, &g_endpoint) &&
-	    sigscan::HookBySignature(context, "LAN client allocation",
-	    "83 b9 38 00 02 00 02 48 8b fa 48 8b f1 0f 85 ?? ?? ?? ?? 48 85 d2 0f 84 ?? ?? ?? ?? 48 8b 91 48 00 02 00",
-	    -18, AllocateEntry, sizeof(AllocateEntry), OnAllocate, &g_allocate);
+	const auto hook = [&](const NativeFunction& function, const auto& entry, auto callback, auto* original) {
+		if (sigscan::HookBySignature(context, function.name, function.pattern, function.offset, entry, sizeof(entry), callback, original)) return true;
+		plog::Warn("LAN identity: off, %s: the hook was refused", function.name);
+		return false;
+	};
+	return hook(EndpointFunction, EndpointEntry, OnEndpoint, &g_endpoint) &&
+	       hook(AllocateFunction, AllocateEntry, OnAllocate, &g_allocate);
 }
 
 void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
@@ -558,6 +602,7 @@ void BindMover(const D2RL::PluginContext* context, const net::ClientCommandReque
 		}
 		if (!took) return;
 	}
+	plog::Info("LAN identity: guest client %u, unit %u is bound to its connection", request->clientId, unit);
 	constexpr size_t prefixSize = sizeof(TimeBindPrefix) - 1;
 	TimeBinding binding {};
 	if (matched.size == prefixSize + sizeof(binding.nonce) &&
@@ -589,8 +634,8 @@ auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandReques
 
 void Start(const D2RL::PluginContext* context) noexcept {
 	presentation::link::Start();  // guests too: they ask their companion for a presentation
-	const bool knownImage = build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)) == image_gate::GameStamp &&
-	                        d2r::BoundCoreStamp().value_or(0) == image_gate::CacheCoreStamp;
+	// Snapshot and the admission read the pinned game image's records; no part of them belongs to one D2RCore build.
+	const bool knownImage = build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)) == image_gate::GameStamp;
 	if (knownImage) BCryptOpenAlgorithmProvider(&g_sha, BCRYPT_SHA256_ALGORITHM, nullptr, 0);
 	try {
 		const auto directory = resources::SidecarDirectory(context);
@@ -599,25 +644,20 @@ void Start(const D2RL::PluginContext* context) noexcept {
 		g_requested = std::filesystem::exists(path);
 		if (!g_requested) return;
 		std::ifstream config(path);
-		if (!g_sha || !LanChatHostAvailable() || !SocketChatAvailable() || d2r::sig::ClientUnit.state != sigscan::State::Ok ||
-		    d2r::sig::GameKey.state != sigscan::State::Ok || d2r::sig::GameById.state != sigscan::State::Ok ||
-		    context->QueryService(&g_network) != D2RL::ServiceQueryResult::Success ||
-		    !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceUnwrapClientCommandFieldEnd) ||
-		    !g_network->getPeerPlayer || !g_network->wrapClientCommand ||
-		    context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success ||
-		    !D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize) || !g_threads->runOnGameThread) {
-			plog::Warn("LAN identity: unsupported game, core, or SDK; relay unavailable");
+		char why[128] = "game image: not the supported one";
+		if (!knownImage || !HasNativeFunctions(context->exeBase, why, sizeof(why)) || !HasServices(context, why, sizeof(why))) {
+			plog::Warn("LAN identity: off, %s", why);
 			return;
 		}
 		std::string name;
 		std::getline(config, name);
 		constexpr std::string_view Prefix = "pd2r-lan-";
 		if (!name.starts_with(Prefix) || name.size() <= Prefix.size() || name.size() > Prefix.size() + 48 ||
-		    name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != std::string::npos ||
-		    !GateHooks(context)) {
-			plog::Warn("LAN identity: invalid host configuration or native hooks");
+		    name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != std::string::npos) {
+			plog::Warn("LAN identity: off, pd2r-lan-host.txt does not hold a pd2r-lan- pipe name");
 			return;
 		}
+		if (!GateHooks(context)) return;
 		const net::ClientCommandWrapperRegistration walk {net::ClientCommandWrapperRegistrationSize, 0x01, OnNative, nullptr};
 		const net::ClientCommandWrapperRegistration run {net::ClientCommandWrapperRegistrationSize, 0x03, OnNative, nullptr};
 		net::ClientCommandWrapperHandle walkHandle {}, runHandle {};
@@ -634,7 +674,7 @@ void Start(const D2RL::PluginContext* context) noexcept {
 		}
 		g_worker = new std::thread(Serve);
 		g_required = true;
-		plog::Info("LAN identity: authenticated admission is on");
+		plog::Info("LAN identity: authenticated admission is on (D2RCore 0x%08x)", d2r::BoundCoreStamp().value_or(0));
 	} catch (...) {
 		plog::Warn("LAN identity: could not initialize authenticated admission");
 	}
@@ -699,20 +739,25 @@ auto BeforeSave(Game* game, void* client, const Digest* digest, Ticket& ticket) 
 		GameLeft();
 		return true;
 	}
+	const auto refuse = [id](const char* why) {
+		plog::Warn("LAN identity: guest client %u refused, %s", id, why);
+		return false;
+	};
 	std::lock_guard lock(g_lock);
-	if (!g_required || game != g_game || g_providerAmbiguous || !digest) return false;
+	if (!g_required) return refuse("the relay is off");
+	if (game != g_game || g_providerAmbiguous || !digest) return refuse("the game or its save is not verifiable");
 	Expire();
 	for (auto& entry : g_admissions) {
 		if (entry.client != id || entry.consumed || entry.retired) continue;
 		entry.consumed = true;
 		if (entry.grant.digest != *digest) {
 			entry = {};
-			return false;
+			return refuse("its save is not the authorized one");
 		}
 		ticket = entry.grant.token;
 		return true;
 	}
-	return false;
+	return refuse("no relay grant");
 }
 
 auto AfterSave(Game* game, void* client, Unit* player, const Ticket& ticket, HomeIdentity& identity) noexcept -> bool {
@@ -741,6 +786,7 @@ auto AfterSave(Game* game, void* client, Unit* player, const Ticket& ticket, Hom
 		}
 		IdentityOf(entry, identity);
 		g_hadGuest = true;
+		plog::Info("LAN identity: guest client %u, unit %u admitted by its relay grant", entry.client, entry.unitId);
 		return true;
 	}
 	return false;

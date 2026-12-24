@@ -12,7 +12,7 @@
   <a href="https://github.com/Project-Resurrected/pd2-resurrected/releases"><img alt="Release: alpha 0.9.0" src="https://img.shields.io/badge/release-alpha%200.9.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
   <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
   <a href="#install"><img alt="Platforms: Windows and Linux (Wine/Proton)" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%28Wine%2FProton%29-455F78?style=flat-square&amp;labelColor=252127"></a>
-  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.0-beta" src="https://img.shields.io/badge/D2RLoader-1.4.0--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.2-beta" src="https://img.shields.io/badge/D2RLoader-1.4.2--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-367C73?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord" src="https://img.shields.io/badge/-Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white&amp;labelColor=222226"></a>
 </p>
@@ -56,7 +56,7 @@
 pd2rX installs only through the **pd2rX launcher**: there is no archive to download or unpack. The Resurrected launcher and PD2R's releases install PD2Resurrected, not pd2rX. The full player guide is [Install, update and repair pd2rX](pd2rx/docs/install.md).
 
 1. Download the pd2rX launcher installer (`..._x64-setup.exe`) from the [launcher's Latest release](https://github.com/BRODIABLO/resurrected-launcher/releases/latest) (pending: nothing is published yet) and run it.
-2. Install [D2RLoader 1.4.1](https://d2rloader.net/download.html). pd2rX supports that exact version; the launcher tells you if it is missing or the wrong one.
+2. Install [D2RLoader 1.4.2-beta](https://d2rloader.net/download.html). pd2rX supports that exact version; the launcher tells you if it is missing or the wrong one.
 3. Start the launcher, point it at your Diablo II: Resurrected folder, choose pd2rX and press **Install**. Acknowledge the save notice, then press **Play**. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
 
 <details>
@@ -66,12 +66,12 @@ pd2rX installs only through the **pd2rX launcher**: there is no archive to downl
 - **Saves:** pd2rX keeps its own `mods\pd2rX` folder and its own saves in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\`. The launcher never touches them, and an installed PD2Resurrected and its saves stay untouched.
 - **Updating?** Alpha updates can break save compatibility. Back up the whole `Saved Games\...\mods\pd2rX\` folder, then press **Update** in the launcher. It downloads only what changed and keeps your edited settings and loot filters. **Repair** in the **⋯** menu next to **Play** restores damaged files.
 - **Already have a manual install?** Back up your saves, then press **Install** in the launcher and choose **Clean install** when it reports conflicts. The old files go to a backup folder. See the [transition steps](pd2rx/docs/install.md#already-have-a-manual-pd2rx-install).
-- **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves.
+- **Coming from an older loader?** Read the [loader migration notes](docs/loader-1.4.md) before opening your saves. They are PD2R's page: wherever it says 1.4.0-beta, pd2rX needs 1.4.2-beta.
 </details>
 
 **Ragdoll Physics:** pd2rX includes [D2R Ragdoll Physics Mod](https://www.nexusmods.com/diablo2resurrected/mods/1402) 1.1.0 by 4Spartah, bundled with his permission, which adds ragdoll deaths and hit reactions. Offline only. If you installed it before in the game's own `d2rloader/plugins` folder, remove that copy so it does not load twice. pd2rX's Ragdoll Launch plugin (permission from 4Spartah) throws the kills of Apocalypse, Fissure and Leap Attack almost straight up, and those of Meteor, Volcano and Corpse Explosion up and out.
 
-**Linux:** [Installation guide for Wine and Proton](docs/linux.md).
+**Linux:** [Installation guide for Wine and Proton](docs/linux.md). It is PD2R's page: wherever it says 1.4.0-beta, pd2rX needs 1.4.2-beta.
 
 ## Roadmap
 
