@@ -1,0 +1,35 @@
+# --- BRODIABLO/Diablo#1555: a normal hit's crushing blow raises D2RLoader's Crushing Blow event, as Smite's does.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "crushing-blow-event-hit"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ["d2r::rva::CrushingBlowApply)(", "event->damage = BlowLifeTaken(event->life, blow);", "HitCrushingBlow(game, unit, target, damage, event == EventMissileDamage);"]
+excludes = ["OverlayCrushingBlow", "auto CrushingBlow("]
+why = "PD2R wrote the life of a hit's blow itself, so the loader sent no Crushing Blow event and Floating Damage showed no number. The hit now calls D2R's blow function as Smite does. The roll, PD2's amount, the life left and the DPS credit are unchanged."
+verify = "With `item_crushingblow` 100 and Floating Damage 1.5.7+v142.1 or later, a melee hit and an arrow on a high-life monster each log 'crushing blow HP loss captured', and the popup equals the life the blow took. On a zombie with 50 physical resistance a melee blow takes a sixteenth of its life and an arrow's a twenty-fourth."
+
+[[change]]
+id = "crushing-blow-event-shared-names"
+kind = "file"
+file = "plugin/core-rules/item/shared.h"
+excludes = ["auto CrushingBlow(Game* game"]
+why = "The function that wrote the life itself is gone."
+verify = "The plugin builds."
+
+[[change]]
+id = "crushing-blow-event-life"
+kind = "file"
+file = "plugin/core-rules/item/blow_life.h"
+contains = ["constexpr auto BlowLifeTaken(int32_t life, double blow) noexcept -> int32_t {", "constexpr auto BlowToCredit(const HitBlow& hit, int32_t damage) noexcept -> double {"]
+why = "The event takes a whole number of 1/256 life; this rounds PD2's amount so that the life left and the credit stay the same."
+verify = "plugin/tests/blow_life_check.cpp."
+
+[[change]]
+id = "crushing-blow-event-check"
+kind = "file"
+file = "plugin/tests/blow_life_check.cpp"
+contains = ["lives that differ from PD2's write", "credits that differ from PD2's"]
+why = "Host check that the event's amount leaves the same life and credits the same damage as PD2's write."
+verify = "plugin/build.ps1 -Tests runs blow_life_check."

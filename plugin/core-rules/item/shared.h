@@ -73,7 +73,6 @@ auto AltSkinned(Unit* item) noexcept -> bool;
 auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -> void;
 auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t;
 auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> void;
-auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t;
 auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool;
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto DyeDrawHooked() noexcept -> bool;
