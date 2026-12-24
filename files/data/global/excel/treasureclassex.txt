@@ -1723,3 +1723,4 @@ Soul Pay MapT5 1			1					0	Soul Pay MapT5 2	1	Soul Miss	7																							
 Soul Gate MapT5			1					16	Soul Pay MapT5 1	16																												0
 Soul Pay DoneT5 1			1					0	sfg	3	Soul Miss	2																										0
 Soul Gate DoneT5			1					16	Soul Pay DoneT5 1	16																												0
+pd2rX Beacon			1	1024					boh	1																												0

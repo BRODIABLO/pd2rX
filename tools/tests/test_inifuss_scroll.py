@@ -25,8 +25,7 @@ class InifussScroll(unittest.TestCase):
         source = almanac.read_text(encoding="utf-8")
         self.assertRegex(
             source,
-            r'if \(item == nullptr \|\| itemCode\(item\) != D2RL::Items::MakeItemCode\("rid"\)\) \{\s*'
-            r'return [^\n]+\(AlmanacUseSlotOriginal\)\(game, player, item\);',
+            r'item\.code != almanac::Code\) \{\s*return net::ClientCommandOutcome::PassThrough;',
         )
 
 

@@ -108,12 +108,13 @@ class HookOwners(unittest.TestCase):
                 self.assertNotIn(old, text, path.name)
         self.assertEqual(list((PLUGIN / "common").glob("cartographer_*")), [])
 
-    def test_almanac_is_a_use_slot_write_not_a_hook_or_a_listener(self):
+    def test_almanac_is_a_client_command_wrapper_not_a_hook_or_a_listener(self):
         # A right-click raises no ItemInteraction event (Slot4, #975) and the map open owns both dispatchers, so the
-        # Almanac is a write of item spell use slot 14, which entry 18 names (item/books.cpp)
+        # Almanac wraps client command 0x26, use an item (BRODIABLO/Diablo#1575)
         self.assertFalse((PLUGIN / "core-events" / "almanac.cpp").exists())
         text = (PLUGIN / "core-rules" / "almanac.cpp").read_text(encoding="utf-8")
-        self.assertIn("PatchWriteU64(ItemSpellUseTable", text)
+        self.assertIn("network->wrapClientCommand(context, &wrap, &handle)", text)
+        self.assertNotIn("PatchWriteU64", text)
         self.assertNotIn("InstallInlineHook", text)
         self.assertNotIn("registerListener", text)
         self.assertNotIn("almanac-diag", text)
@@ -125,8 +126,8 @@ class HookOwners(unittest.TestCase):
         rules = (PLUGIN / "core-rules" / "item" / "books.cpp").read_text(encoding="utf-8")
         self.assertIn("{UnlimitedPortalCheck, UnlimitedPortalUse, 1, 0, AlmanacUseSlot, 1}", rules)
         text = (PLUGIN / "core-rules" / "almanac.cpp").read_text(encoding="utf-8")
-        self.assertIn("if (where == 0) {", text)
-        self.assertNotIn("where == 0 || where == d2r::rva::CubePageCube", text)
+        self.assertRegex(text, r"(?s)if \(item\.container != items::ItemContainer::Inventory \|\| item\.owner != player\) \{"
+                               r"(?:(?!\n\t\}).)*?return net::ClientCommandOutcome::Done;\n\t\}\n\tIdentifyAll\(")
 
 
 if __name__ == "__main__":
