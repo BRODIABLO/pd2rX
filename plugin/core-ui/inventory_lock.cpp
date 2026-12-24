@@ -1075,9 +1075,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 
 void CancelStock() noexcept { stock_impl::Interrupt(); }
 
-bool GuestStock(D2RL::PlayerHandle player, void* slot, uint32_t wanted) noexcept {
+bool GuestStock(D2RL::PlayerHandle player, uint32_t id, uint32_t cls, uint32_t wanted) noexcept {
 	if (!g_remote) return false;
-	stock_impl::Begin(player, slot, wanted);
+	stock_impl::Begin(player, id, cls, wanted);
 	return true;
 }
 

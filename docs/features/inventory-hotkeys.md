@@ -5,13 +5,13 @@ The table describes local play. Guest shortcuts are covered below.
 
 | Action | Default | What it does |
 |---|---|---|
-| `drop` | Ctrl + right click | Drops the item (D2R's own drop path), with the stash, Cube, trade or any other panel open |
+| `drop` | Ctrl + right click | Drops the item at your feet, with the stash, Cube, trade or any other panel open |
 | `stash` | Shift + right click | Moves the item to the stash, or back to the inventory; only with the stash panel open, on either button (with it shut the click stays D2R's, #2619). A Gems, Materials or Runes tab item goes to its tab cell and a map of the base the Maps tab shows goes onto the Maps tab, as Ctrl + click puts them (#1773, #1774) |
 | `cube` | Ctrl + Shift + right click | Moves the item to the Cube (back from the Cube), even with the Cube closed and any other panel open. A stash stack past its max stack (50; stash tabs hold 255) sends 50 and the rest stays home (#2899): one SDK transaction when the SDK reads the count, else (map currency, boss parts: #1628) 50 made in the Cube and the source cut natively, each read back and undone on failure |
 | `identify` | Shift + left click | With a Horadric Almanac in the inventory, identifies the clicked item plus all unidentified inventory and Cube items. A Tome of Identify (one charge, never its last) or Scroll of Identify identifies only the clicked item |
 
 A full destination leaves the item in place. Stash moves require an open stash panel.
-Local moves and drops play the item drop sound. Local identification plays the identify cursor sound.
+Local moves play the item drop sound; D2R plays it for an item that lands on the ground. Local identification plays the identify cursor sound.
 Shift + left click on an identified item still equips it. The sections below describe which shortcuts
 TCP/IP guests can use with the default bindings (#2130).
 
@@ -74,21 +74,36 @@ Guests can Shift + right click an ordinary backpack item to send it to the selec
 The same click on a stored item sends it back to the backpack. Open both panels and leave the cursor empty.
 The inventory padlock still protects the lower rows. Reserved items and pages keep their own routing.
 
-The guest has no authoritative SDK game thread. The right-click handler uses the native grid quick move with the
-clicked cell. D2R sends the request and the host validates it as for Ctrl + left click. This adds no server permission.
-On builds 93847 and 95032 the seven signatures in `guest_stash.cpp` each matched once. The left-click handler
-(`0x2c7540`) checks grid access, owner, cursor, interaction mode, item and target before the stash branch.
-It checks withdrawal (`0x15a2f0`) before special and ordinary deposit (`0x15a0b0`, `0x15a340`).
-Grid slot `+0xd8` (`0x2c73d0`, widget, pointer to packed cell, destination byte 0 or 4) repeats only the deposit check.
+A guest has no authoritative SDK game thread, so the move is an SDK request (`requestItemMove`, #1423). The client checks
+the destination first and sends nothing when it is full. The request itself runs through the cursor in two commands.
+
+| Result | Where the item is | What the plugin does |
+|---|---|---|
+| Applied | anywhere | Nothing more |
+| Refused | old cell, destination or not found | Nothing more. A drop that worked can be reported as Refused |
+| Refused | cursor | Asks once for the item's old cell |
+| TimedOut or Cancelled | anywhere | Nothing: the host may still apply the move, and a second request could lose or double the item |
+
+One request is open at a time. A click during it does nothing.
 
 For a LAN check, move one ordinary item both ways on each tab and rejoin to verify one copy.
 Repeat with a full destination and a locked lower-row source. Both should leave the item in place.
 
 ## How
 
-Left clicks arrive as the SDK's item interaction event. D2R sends none for a right click, so the grid widget's right-click
-handler (93847 `0x2c3310`) is hooked by signature; every other right click goes to D2R unchanged. Local moves and identify are SDK
-item transactions (`executeExistingItemTransaction`) on the game thread. The SDK reaches no Gems, Materials or Runes tab, so a stash move of an inventory item those tabs take runs D2R's own Ctrl + click deposit on the UI thread, both found by signature: the gate 93847 `0x15a0b0` (stash open, the item's class in the tabs' table) and the grid's deposit `0x2aaaa0` (sends the tab deposit 0x63), as the grid's left click `0x2c7540` calls them (#1774). A drop blanks D2R's panel-open table around the call so the game takes its inventory-only drop path. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own right-click use spends that one) and scroll `isc`: the first one in the inventory is used.
+Left clicks arrive as the SDK's item interaction event. D2R sends none for a right click or for a click on a Gems, Materials
+or Runes cell, so one SDK input listener (`binds/item_moves.cpp`, stage First) sees those before D2R acts (#1423). `getUiFocus`
+names the item under the mouse or the pad's focus. A tab cell has no item handle: its widget name ends in the item code.
+A click that is not a bind stays D2R's.
+
+Local moves, drops and identify are SDK item transactions (`executeExistingItemTransaction`) on the game thread. A drop is one
+`Place` to the ground, and a Gems, Materials or Runes deposit is one `Place` to the Advanced Stash, so a refusal moves nothing.
+A local take from those tabs is one new stack of up to 50 (`withdrawAdvancedStashItem`), which then fills the carried stacks of
+that item. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own
+right-click use spends that one) and scroll `isc`: the first one in the inventory is used.
+
+Sounds play through the SDK. An item's drop sound id has no public source in SDK 0.6.0, so D2R's own lookup finds it.
+`core-ui` logs up to 60 `item move:` lines per game process, each with the item, the destination and the result.
 
 ## Guest Cube moves and reserved deposits (#2130)
 
@@ -97,32 +112,23 @@ the host can still refuse it (a full Cube, a changed item), so check the Cube. S
 
 On Personal or ordinary Shared pages, guests can Ctrl + Shift + right click any occupied cell of
 nonstacking armor, weapons, rings, amulets, jewels and charms. Quest items and containers are excluded.
-Carry the Cube, unlock the backpack, empty the cursor and leave a rectangle of free space in both grids.
-For example, quilted armor needs two adjacent columns with three free rows in each. Keep the tab open.
+Carry the Cube, empty the cursor and leave room in it. Keep the stash open.
 Plain stacks (stacked runes and gems, keys, tomes, arrows, throwing weapons) of up to 50 on Personal move
 whole. A larger stack, a stock-tab stackable or a Shared-page stack (its count reads 0, #1820) stays put.
-The stock withdrawal moves the item to the backpack first. Only when the same item appears there does the
-guest send its current cell and quantity over channel 4. The host still accepts only backpack and Cube sources.
-
-This takes two moves. Closing or switching tabs, rearranging either grid, losing the connection or waiting
-more than 1.5 seconds can interrupt the shortcut. A completed withdrawal then leaves the item in the backpack.
-Check there before retrying. A stack the withdrawal merges into a backpack stack also stays there.
+The item goes straight to the Cube by one request (#1423), with the results of the table above.
 Reserved pages and stock stack tabs are outside this shortcut.
 
-The plugin build reads item dimensions and stack flags from armor, weapons and misc tables.
-The guest compares every occupied cell in the selected 10×10 stash, 10×8 backpack and 4×4 Cube,
-including the carried Cube's identity. Only the withdrawn item may change location. The host checks
+The plugin build reads item dimensions and stack flags from armor, weapons and misc tables. The host checks
 the last occupied backpack row against the padlock, including items that cross into the charm rows.
 
-The stock Ctrl + Shift branch at `0x2c7540` gates destination 3 on a carried Cube and BankTabs indices 2–4
-(`0x23bac0`). Personal and Shared use indices 0 and 1. The shortcut checks the selected index (`0x23af50`),
-owner (`0x15eec0`) and available Cube space (`0x15a170`), then asks the grid only for destination 0.
+LB + RB + A on a stash stack of up to 50 makes the same request. A larger stack, or a Shared-page stack, goes to the
+backpack first; the host then sends at most 50 of it to the Cube and the rest stays in the backpack.
 
 ## Guest stock withdrawals (#2191, #2130, #2131)
 
 With the cursor empty, Ctrl + left click or the configured Shift + right click on Gems, Materials or Runes
-asks D2R for up to 50. Leave the tab open while the backpack updates. Each guest click makes one native
-withdrawal. If only four cells are free, at most four singles arrive. Click again after consolidation to take more.
+asks for up to 50. Leave the tab open while the backpack updates. Each guest click makes one SDK
+withdrawal request (#1423). If only four cells are free, at most four singles arrive. Click again after consolidation to take more.
 RB + A keeps D2R's five singles.
 
 The host checks the sender's backpack and the stock count byte around command 0x63. The guest must confirm

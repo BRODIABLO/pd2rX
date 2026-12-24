@@ -8,7 +8,8 @@
 
 namespace inventory_lock {
 void CancelStock() noexcept;
-bool GuestStock(D2RL::PlayerHandle player, void* slot, uint32_t wanted) noexcept;
+// id and cls name the tab's stack as the SDK reads it (ItemInfo).
+bool GuestStock(D2RL::PlayerHandle player, uint32_t id, uint32_t cls, uint32_t wanted) noexcept;
 
 namespace stock {
 constexpr uint16_t Arm = 3, Offer = 4, Confirm = 5, Cancel = 6;

@@ -21,6 +21,12 @@ auto StashBindIsShiftRight() noexcept -> bool;
 // and stays home. False: the stack fits, so the caller moves it whole.
 auto CubeSplit(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item, D2RL::Items::Result* status, bool requireStack = false) noexcept -> bool;
 
+// UI thread, from the input listener (binds/item_moves.cpp): a right click on a grid cell. item: null for an empty cell.
+// True when the click is ours and D2R must not see it.
+auto RightClick(const D2RL::Items::ItemInfo* item, uint32_t mods) noexcept -> bool;
+// UI thread. Plays the drop sound of the client item with this unit id.
+void DropSound(uint32_t runtimeId) noexcept;
+
 // #2131: the stash and inventory are up with no trade, shop or other panel that the keyboard's guest receipt refuses
 auto StashPanelsOpen() noexcept -> bool;
 
