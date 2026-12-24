@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <mutex>
 
 namespace pd2::directsplit {
@@ -68,9 +69,11 @@ void ApplyPeer(const D2RL::PluginContext* ctx, void* data) noexcept {
 	}
 }
 
-void Answer(const D2RL::PluginContext* ctx, uint64_t peer, uint64_t serialNo, BackResult result) noexcept {
+std::atomic<bool> trace {false};
+
+void Answer(const D2RL::PluginContext* ctx, uint64_t peer, uint64_t serialNo, BackResult result, bool homeFailed = false) noexcept {
 	if (result == BackResult::Noted) return;
-	const BackReply reply {serialNo, result, 0};
+	const BackReply reply {serialNo, result, homeFailed ? 1u : 0u};
 	network->sendToClient(ctx, channel, peer, BackDone, &reply, sizeof(reply));
 }
 
@@ -99,7 +102,9 @@ void ApplyBack(const D2RL::PluginContext* ctx, void* data) noexcept {
 				return known ? resolved : D2RL::InvalidPlayerHandle;
 			});
 	}
-	Answer(ctx, peer, request.serial, player ? splitBack(player, request) : BackResult::Rejected);
+	bool homeFailed = false;
+	const BackResult result = player ? splitBack(player, request, homeFailed) : BackResult::Rejected;
+	Answer(ctx, peer, request.serial, result, homeFailed);
 }
 
 void QueueBack(const D2RL::PluginContext* ctx, uint64_t peer, const Back& request) noexcept {
@@ -165,10 +170,20 @@ void Client(const D2RL::PluginContext* ctx, net::ChannelHandle ch, uint16_t id, 
 	if (active && ch == channel && id == BackDone && data && size == sizeof(BackReply)) {
 		BackReply reply;
 		std::memcpy(&reply, data, size);
-		char line[160];
-		std::snprintf(line, sizeof(line), "split: host answered %llu: %s", static_cast<unsigned long long>(reply.serial), Why(reply.result));
-		if (reply.result == BackResult::Split) ctx->LogInfo(line);
-		else ctx->LogWarn(line);
+		// A plugin line is flushed to disk on arrival, so: nothing for a split, each reason for a refusal once, and every
+		// reply only under `split-trace on`
+		static bool told[static_cast<size_t>(BackResult::Unavailable) + 1] {};
+		const auto kind = static_cast<size_t>(reply.result);
+		const bool first = reply.result != BackResult::Split && kind < std::size(told) && !told[kind];
+		if (first) told[kind] = true;
+		if (first || Tracing()) {
+			char line[160];
+			std::snprintf(line, sizeof(line), "split: host answered %llu: %s", static_cast<unsigned long long>(reply.serial), Why(reply.result));
+			if (reply.result == BackResult::Split) ctx->LogInfo(line);
+			else ctx->LogWarn(line);
+		}
+		// An item is not where the player left it: said each time, as the local split does
+		if (reply.reserved != 0) ctx->LogWarn("split: the stack could not go back to its shared stash page; it is in your inventory");
 	}
 	if (active && ch == channel && id == Hello && data && size == sizeof(uint64_t)) {
 		uint64_t token;
@@ -216,6 +231,9 @@ void Ready(const D2RL::PluginContext* ctx, const D2RL::Lifecycle::GameplayEvent*
 	Connect(ctx, nullptr);
 }
 }  // namespace
+
+void SetTrace(bool on) noexcept { trace.store(on, std::memory_order_relaxed); }
+bool Tracing() noexcept { return trace.load(std::memory_order_relaxed); }
 
 bool SendBack(Back back) noexcept {
 	back.session = clientToken.load();

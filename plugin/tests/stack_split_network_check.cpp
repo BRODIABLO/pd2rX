@@ -24,7 +24,7 @@ int transfers = 0, resolutions = 0;
 Intent wire {};
 Back backWire {};
 BackReply reply {};
-int backs = 0, replies = 0;
+int backs = 0, replies = 0, lines = 0;
 constexpr uint64_t channel = 91, peer = 7;
 D2RL::NetworkService network {sizeof(network), 1};
 D2RL::LifecycleService lifecycle {sizeof(lifecycle), 1};
@@ -32,6 +32,8 @@ D2RL::LifecycleService lifecycle {sizeof(lifecycle), 1};
 
 int main() {
 	D2RL::PluginApi api {.apiSize = sizeof(api)};
+	api.logInfo = [](Context, const char*) noexcept { ++lines; };
+	api.logWarn = api.logInfo;
 	api.queryService = [](Context, D2RL::ServiceId id, uint32_t, const void** out) noexcept {
 		if (id == network.Id) *out = &network;
 		else if (id == lifecycle.Id) *out = &lifecycle;
@@ -87,7 +89,7 @@ int main() {
 		CHECK(player == 42);
 		++transfers;
 		return Result::Committed;
-	}, [](uint64_t player, const Back& back) noexcept {
+	}, [](uint64_t player, const Back& back, bool&) noexcept {
 		CHECK(player == 42);
 		++backs;
 		return back.op == BackOp::Note ? BackResult::Noted : BackResult::NotFound;
@@ -160,6 +162,20 @@ int main() {
 	reg.hostMessage(&ctx, channel, peer + 1, 3, &good, sizeof(good), nullptr);  // a peer with no session
 	reg.hostMessage(&ctx, channel, peer, 3, &good, sizeof(good) - 1, nullptr);  // a short message
 	CHECK(backs == counted);
+	// No line per request: nothing for a split, a refusal reason once, every reply under `split-trace on`; a stack left
+	// out of the shared stash is said each time
+	const auto answered = [&](BackResult result, uint32_t homeFailed = 0) {
+		const BackReply wireReply {1, result, homeFailed};
+		const int before = lines;
+		reg.clientMessage(&ctx, channel, 4, &wireReply, sizeof(wireReply), nullptr);
+		return lines - before;
+	};
+	CHECK(answered(BackResult::Split) == 0);
+	CHECK(answered(BackResult::Refused) == 1 && answered(BackResult::Refused) == 0);
+	CHECK(answered(BackResult::Split, 1) == 1 && answered(BackResult::Split, 1) == 1);
+	SetTrace(true);
+	CHECK(answered(BackResult::Split) == 1 && answered(BackResult::Refused) == 1);
+	SetTrace(false);
 	connected = false;
 	CHECK(!send(BackOp::Split));
 }

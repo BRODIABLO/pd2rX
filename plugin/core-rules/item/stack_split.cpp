@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <string_view>
 
 namespace pd2::directsplit {
 namespace {
@@ -170,10 +171,10 @@ Result GuestTransfer(D2RL::PlayerHandle player, const Intent& intent) noexcept {
 }
 
 // core-ui's fallback for a TCP/IP guest (BRODIABLO/Diablo#1335), game thread. `player` is the sender's own.
-BackResult GuestBack(D2RL::PlayerHandle player, const Back& request) noexcept {
+BackResult GuestBack(D2RL::PlayerHandle player, const Back& request, bool& homeFailed) noexcept {
 	namespace back = pd2::splitback;
 	if (!D2RL::HasItemServiceField(items, D2RL::ItemServiceSplitStackFieldEnd)) return BackResult::Unavailable;
-	const back::Services sdk {ctx, items, inventory};
+	const back::Services sdk {ctx, items, inventory, !Tracing()};
 	static struct { D2RL::PlayerHandle player; back::Stacks stacks; } notes[16];
 	static size_t next = 0;
 	auto* note = std::find_if(std::begin(notes), std::end(notes), [player](const auto& n) noexcept { return n.player == player; });
@@ -184,10 +185,11 @@ BackResult GuestBack(D2RL::PlayerHandle player, const Back& request) noexcept {
 	}
 	static const back::Stacks none {};
 	const back::Job job {player, request.code, request.runtimeId, request.held};
-	const auto result = back::Split(sdk, job, note == std::end(notes) ? none : note->stacks).result;
-	if (result != BackResult::Split)
-		plog::Info("split: a guest's request was not done: %s", Why(result));
-	return result;
+	const auto done = back::Split(sdk, job, note == std::end(notes) ? none : note->stacks);
+	homeFailed = done.homeFailed;
+	if (Tracing())
+		plog::Info("split: a guest's request: %s%s", Why(done.result), done.homeFailed ? ", left in their inventory" : "");
+	return done.result;
 }
 
 void Apply(const D2RL::PluginContext*, void* data) noexcept {
@@ -285,6 +287,18 @@ bool Resolve(const char* pattern, Fn& fn) noexcept {
 	return true;
 }
 
+D2RL::ConsoleCommandResult TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept {
+	if (command == nullptr || command->plugin == nullptr) return D2RL::ConsoleCommandResult::Failed;
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("split-trace: usage `split-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	SetTrace(args == "on");
+	command->plugin->WriteConsoleMessage(args == "on" ? "split-trace: on" : "split-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
 bool Install(const D2RL::PluginContext* context) noexcept {
 	ctx = context;
 	if (ctx->QueryService(&inventory) != D2RL::ServiceQueryResult::Success || !D2RL::HasInventoryServiceField(inventory, D2RL::InventoryServiceRequiredSize) ||
@@ -300,7 +314,11 @@ bool Install(const D2RL::PluginContext* context) noexcept {
 	const bool installed = sigscan::HookBySignature(ctx, "DirectStackGridClick",
 	    "48 89 5c 24 18 55 56 57 41 54 41 55 41 56 41 57 48 8d 6c 24 f0 48 81 ec 10 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 08 48 8b f2 48 8b f9 e8",
 	    0, entry, sizeof(entry), GridClick, &original);
-	if (installed) InstallChannel(ctx, threads, GuestTransfer, GuestBack);
+	if (installed) {
+		InstallChannel(ctx, threads, GuestTransfer, GuestBack);
+		if (!ctx->RegisterConsoleCommand("split-trace", TraceCommand, "`split-trace on|off` (dev) logs each TCP/IP guest split request."))
+			plog::Warn("split-trace: the console command is not registered");
+	}
 	return installed;
 }
 }  // namespace

@@ -23,6 +23,7 @@ struct Services {
 	const D2RL::PluginContext* context;
 	const D2RL::ItemService* items;
 	const D2RL::InventoryService* inventory;
+	bool quiet = false;  // a guest's request on the host: no line per request unless `split-trace on`
 };
 
 // A stored stack with the held item's code, as it was when that stack was picked up
@@ -189,8 +190,10 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 	bool refused = true;  // stays true (no split) if the item cannot be read
 	sdk.items->editNativeItem(sdk.context, placed.handle, CheckRefused, &refused);
 	if (refused) {
-		plog::Info("split: refused, code %08x is a throwable or ammo (PD2 never splits those), %d stays whole", placed.code,
-		           found.quantity);
+		if (!sdk.quiet) {
+			plog::Info("split: refused, code %08x is a throwable or ammo (PD2 never splits those), %d stays whole", placed.code,
+			           found.quantity);
+		}
 		outcome.result = Result::Refused;
 		return outcome;
 	}
@@ -200,8 +203,10 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 		                              ? Move(sdk, player, placed.handle, ToInventory)
 		                              : items::Result::Unsupported;
 		if (out != items::Result::Success) {
-			plog::Info("split: refused, could not move it to the inventory (%u), %d stays whole on page %u cell %d,%d",
-			           static_cast<uint32_t>(out), found.quantity, home.sharedStashPage, home.x, home.y);
+			if (!sdk.quiet) {
+				plog::Info("split: refused, could not move it to the inventory (%u), %d stays whole on page %u cell %d,%d",
+				           static_cast<uint32_t>(out), found.quantity, home.sharedStashPage, home.x, home.y);
+			}
 			outcome.result = Result::NoRoom;
 			return outcome;
 		}
@@ -222,22 +227,28 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 	const items::Result status = sdk.items->splitStack(sdk.context, &request, &result);
 	outcome.result = status == items::Result::Success ? Result::Split : Result::SplitFailed;
 	if (status != items::Result::Success) {
-		plog::Warn("split: splitStack failed (%u), %d stays whole", static_cast<uint32_t>(status), found.before);
+		if (!sdk.quiet) {
+			plog::Warn("split: splitStack failed (%u), %d stays whole", static_cast<uint32_t>(status), found.before);
+		}
 	}
 	if (shared) {
 		// What stays down goes home: the one item, or the whole stack when the split failed
 		const items::Result returned = Move(sdk, player, placed.handle, BackTo(home));
 		outcome.homeFailed = returned != items::Result::Success;
 		if (returned != items::Result::Success) {
-			plog::Warn("split: shared stash page %u cell %d,%d: back home failed (%u), left in the inventory", home.sharedStashPage,
-			           home.x, home.y, static_cast<uint32_t>(returned));
+			if (!sdk.quiet) {
+				plog::Warn("split: shared stash page %u cell %d,%d: back home failed (%u), left in the inventory", home.sharedStashPage,
+				           home.x, home.y, static_cast<uint32_t>(returned));
+			}
 		}
 	}
 	if (isMap && saved.count > 0 && status == items::Result::Success) {
 		const auto applied = sdk.items->editNativeItem(sdk.context, result.cursorItem, ApplyNative, &saved);
 		if (applied != items::Result::Success) {
-			plog::Warn("split: the forced event (%d entries) was not set on the new map piece (%u)", saved.count,
-			           static_cast<uint32_t>(applied));
+			if (!sdk.quiet) {
+				plog::Warn("split: the forced event (%d entries) was not set on the new map piece (%u)", saved.count,
+				           static_cast<uint32_t>(applied));
+			}
 		}
 	}
 	// #2097: on a shared stash page the move back home takes over the client's cursor (as a merge's move does, #1762), so
@@ -252,7 +263,9 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 		resent = sdk.items->editItem(sdk.context, player, result.cursorItem, &same);
 	}
 	if (shared && status == items::Result::Success && resent != items::Result::Success) {
-		plog::Warn("split: the cursor stack could not be sent again (%u)", static_cast<uint32_t>(resent));
+		if (!sdk.quiet) {
+			plog::Warn("split: the cursor stack could not be sent again (%u)", static_cast<uint32_t>(resent));
+		}
 	}
 	return outcome;
 }

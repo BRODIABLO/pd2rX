@@ -158,7 +158,11 @@ void SendToHost(pd2::directsplit::BackOp op, uint32_t code, uint32_t runtimeId, 
 	                                   : reinterpret_cast<pd2::directsplit::SendBackFn>(
 	                                         GetProcAddress(rules, pd2::directsplit::SendBackExport));
 	if ((send == nullptr || !send(static_cast<uint32_t>(op), code, runtimeId, held)) && op == pd2::directsplit::BackOp::Split) {
-		plog::Warn("split: not sent, no stack-split channel to the host; %d stays whole", held);
+		static bool told = false;  // once: a plugin line is flushed to disk on the game's thread
+		if (!told) {
+			told = true;
+			plog::Warn("split: not sent, no stack-split channel to the host; %d stays whole", held);
+		}
 	}
 }
 
