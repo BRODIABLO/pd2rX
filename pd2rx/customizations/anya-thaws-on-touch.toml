@@ -1,0 +1,52 @@
+# Anya thaws on touch (BRODIABLO/Diablo#1378): the core-rules rule, its host check, the quest log and Malah's potion line.
+
+[[change]]
+id = "anya-thaws-on-touch"
+kind = "file"
+file = "plugin/core-rules/skill/anya_thaw.cpp"
+contains = ["PD2R_RULE(InstallAnyaThaw, 10110)", "TouchPattern", "TakeAfterTouch", "at::OnTouch("]
+why = "Anya thaws on touch: core-rules redirects the one call where the frozen Anya's native operate asks for Malah's potion. A player without the potion who still needs the quest gets the native thaw in that click, so Malah's Scroll of Resistance and Anya's item stay in town; a player who already freed her is no longer sent to Malah; a player who has the potion gets the native answer. If a signature does not match, the rule stays off and logs it. Rule order 10110: the next free pd2rX order (pd2rx/README.md, Rule orders)."
+verify = "Click the frozen Anya without the potion: she thaws, opens her portal and goes home, and core-rules logs `anya-thaw: touched without the potion, thawed`. Malah then gives the Scroll of Resistance and Anya her item. At load the log says `anya-thaw: thaw on touch on`."
+
+[[change]]
+id = "anya-thaws-on-touch-rules"
+kind = "file"
+file = "plugin/core-rules/skill/anya_thaw.h"
+contains = ["OnTouch", "Touch::Nothing"]
+why = "The decision rule of Anya thaws on touch, kept free of engine code so a host check runs it (BRODIABLO/Diablo#1378)."
+verify = "Run the anya_thaw_check target; every line passes."
+
+[[change]]
+id = "anya-thaws-on-touch-check"
+kind = "file"
+file = "plugin/tests/anya_thaw_check.cpp"
+contains = ["OnTouch"]
+why = "Host self-check of the Anya thaws on touch decision rule (BRODIABLO/Diablo#1378)."
+verify = "Run the anya_thaw_check target; every line passes."
+
+[[change]]
+id = "anya-thaw-quest-log-found"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 22629 }
+cells = { enUS = "Touch Anya to thaw her.", zhTW = "與瑪拉交談。", deDE = "Sprecht mit Malah.", esES = "Habla con Malah.", frFR = "Parlez à Malah.", itIT = "Parla con Malah.", koKR = "말라와 대화하십시오.", plPL = "Porozmawiaj z Malah.", esMX = "Habla con Malah.", jaJP = "マラーと話す。", ptBR = "Fale com Malah.", ruRU = "Поговорите с Маллой.", zhCN = "跟马拉交谈。" }
+why = "Anya thaws on touch: the quest log no longer sends the player to Malah once Anya is found. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1378)."
+verify = "With Anya found and still frozen, the Prison of Ice quest log reads \"Touch Anya to thaw her.\""
+
+[[change]]
+id = "anya-thaw-quest-log-potion"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 22630 }
+cells = { enUS = "Touch Anya to thaw her.", zhTW = "使用瑪拉給你的藥水融化安亞身上的冰。", deDE = "Benutzt das Elixier, das Malah Euch gegeben hat, um Anya aufzutauen.", esES = "Utiliza la poción que te dio Malah para descongelar a Anya.", frFR = "Utilisez la potion que Malah vous a donnée pour libérer Anya.", itIT = "Usa la pozione che ti ha dato Malah per scongelare Anya.", koKR = "말라에게 받은 물약을 사용하여 안야를 녹이십시오.", plPL = "Użyj otrzymanej od Malah mikstury do rozmrożenia Anyi.", esMX = "Usa la poción que te dio Malah para descongelar a Anya.", jaJP = "マラーに渡されたポーションでアニャの氷を解かす。", ptBR = "Use a poção que Malah deu a você para descongelar Anya.", ruRU = "Отогрейте Аню с помощью зелья, которое дала вам Малла.", zhCN = "用马拉给你的药水解冻安雅。" }
+why = "Anya thaws on touch: a player who holds the potion reads the same step, as the potion is no longer needed. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1378)."
+verify = "Hold Malah's potion: the Prison of Ice quest log reads \"Touch Anya to thaw her.\""
+
+[[change]]
+id = "anya-thaw-malah-found-line"
+kind = "string"
+file = "files/data/local/lng/strings/vo.json"
+key = { id = 20127 }
+cells = { enUS = "56So! That snake Nihlathak was behind Anya's disappearance... and he trapped her with a freezing curse.\n\nGo to Anya. Your touch alone will release her.", zhTW = "原來如此！那個狡猾的尼拉塞克就是安亞失蹤的幕後黑手…而且還用冰凍詛咒困住她。\n\n拿著，把這瓶藥水交給安亞，這樣應該可以解救她。", deDE = "45Ah! Diese Schlange Nihlathak steckt hinter Anyas Verschwinden... Und er hat sie mit einem Eisfluch gefangen.\n\nHier. Bringt Anya dieses Elixier und gebt es ihr. Das müsste sie befreien.", esES = "56¡Vaya! Esa serpiente de Nihlathak estaba detrás de la desaparición de Anya... La atrapó con una maldición de congelación.\n\nToma esta poción y dásela a Anya. Eso debería liberarla.", frFR = "56Ainsi ce serpent de Nihlathak était à l’origine de la disparition d’Anya… Il l’a piégé avec sa malédiction.\n\nTenez. Prenez cette potion et donnez-la à Anya. Cela devrait la libérer.", itIT = "56Allora dietro la scomparsa di Anya si celava davvero quella serpe di Nihlathak! L'ha intrappolata con una maledizione gelida!\n\nTieni. Da' questa pozione ad Anya. Dovrebbe bastare per liberarla.", koKR = "역시! 뱀 같은 니흘라탁이 안야가 사라진 일의 배후에 있었고... 그 아이를 빙결 저주로 가뒀군.\n\n자, 이 물약을 안야에게 가져다주면 저주에서 풀려날 걸세.", plPL = "46A więc za zniknięciem Anyi stoi ten wąż Nihlathak... Uwięził ją przy pomocy lodowej klątwy. \n\nProszę. Weź ten eliksir i zanieś go jej. To powinno ją uwolnić.", esMX = "Ja. Así que esa víbora, Nihlathak, fue el responsable de la desaparición de Anya... y la atrapó con una maldición glacial.\n\nTen. Llévate esta poción y dásela a Anya. Así podrás liberarla.", jaJP = "ああ！ アニャはやはりニーラサックのせいで… そして氷の呪いで捕らえられてしまったと…\n\nわかりました。では、この薬をアニャに渡せば助けられるはずです。", ptBR = "Ah! Então Nilatak, aquela víbora, estava por trás do desaparecimento de Anya e a prendeu com uma maldição congelante.\n\nTome. Leve esta poção para Anya. Isso deve libertá-la.", ruRU = "Вот оно что! Этот змей Нильятак подстроил пропажу Ани... а потом заморозил ее заклинанием.\n\nДержи. Отнеси это зелье Ане и дай выпить. Тогда заклинание перестанет действовать.", zhCN = "果然如此！尼拉塞克那条毒蛇就是安雅失踪的幕后凶手……他用某种冰冻诅咒困住了安雅。\n\n给。把这个药水带给安雅。这东西可以还她自由。" }
+why = "Anya thaws on touch: Malah's line on finding Anya no longer hands over a potion to carry back. Only the frozen Anya's own plea (line 20131) made Malah offer this line, and the rule no longer lets her say it, so neither line plays in the new flow. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 vo.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1378)."
+verify = "Free Anya, then talk to Malah: she thanks you and gives the Scroll of Resistance, with no potion line before it."
