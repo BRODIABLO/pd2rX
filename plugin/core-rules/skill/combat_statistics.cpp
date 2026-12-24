@@ -87,6 +87,7 @@ auto InstallCombatStatistics(const D2RL::PluginContext* context, char* report, s
 			g_monsters = pd2::lan::RegisterMonsterKills(context);
 		g_deaths = RegisterPlayerDeaths(context);
 	}
+	plog::Info("combat statistics: monster kills %s, player deaths %s", g_monsters ? "on" : "off", g_deaths ? "on" : "off");
 	std::snprintf(report, size, "monster kills %s, player deaths %s", g_monsters ? "on" : "off", g_deaths ? "on" : "off");
 	return g_monsters && g_deaths;
 }

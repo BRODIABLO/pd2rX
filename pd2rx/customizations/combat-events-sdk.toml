@@ -8,4 +8,4 @@ file = "plugin/core-rules/skill/combat_statistics.cpp"
 contains = ["threads->registerHostFrameCallback(context, &frame, &handle)", "g_units->forEachPlayer(context, OnPlayer, &scan, nullptr)", "PD2R_RULE(InstallCombatStatistics, 500)"]
 excludes = ["RedirectCall(", "registerUnitKilledListener(", "registerUnitDeathListener("]
 why = "Each player that enters the death mode counts once. The SDK's death events do not fit: a shape-shifted player raises two for one death, and a death by a direct call of the game's kill function raises none (BRODIABLO/Diablo#1573)."
-verify = "Core-rules logs 'monster kills on, player deaths on' at load, and one 'combat statistics: death of player N counted' for a softcore, a shape-shifted and a hardcore death; `/deaths` shows the same count."
+verify = "Core-rules logs 'combat statistics: monster kills on, player deaths on' at load, and one 'combat statistics: death of player N counted' for a softcore, a shape-shifted and a hardcore death; `/deaths` shows the same count."
