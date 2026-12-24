@@ -12,7 +12,7 @@
   <a href="https://github.com/synpoox/pd2-resurrected/releases"><img alt="Release: alpha 0.9.0" src="https://img.shields.io/badge/release-alpha%200.9.0-B58A54?style=flat-square&amp;labelColor=252127"></a>
   <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
   <a href="#install"><img alt="Platforms: Windows and Linux (Wine/Proton)" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%28Wine%2FProton%29-455F78?style=flat-square&amp;labelColor=252127"></a>
-  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.0-beta" src="https://img.shields.io/badge/D2RLoader-1.4.0--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.2" src="https://img.shields.io/badge/D2RLoader-1.4.2-68636E?style=flat-square&amp;labelColor=252127"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-367C73?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord" src="https://img.shields.io/badge/-Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white&amp;labelColor=222226"></a>
 </p>
@@ -56,7 +56,7 @@
 pd2rX installs only through the **pd2rX launcher**: there is no archive to download or unpack. The Resurrected launcher and PD2R's releases install PD2Resurrected, not pd2rX. The full player guide is [Install, update and repair pd2rX](pd2rx/docs/install.md).
 
 1. Download the pd2rX launcher installer (`..._x64-setup.exe`) from the [launcher's Latest release](https://github.com/BRODIABLO/resurrected-launcher/releases/latest) (pending: nothing is published yet) and run it.
-2. Install [D2RLoader 1.4.1](https://d2rloader.net/download.html). pd2rX supports that exact version; the launcher tells you if it is missing or the wrong one.
+2. Install [D2RLoader 1.4.2](https://d2rloader.net/download.html). pd2rX supports that exact version; the launcher tells you if it is missing or the wrong one.
 3. Start the launcher, point it at your Diablo II: Resurrected folder, choose pd2rX and press **Install**. Acknowledge the save notice, then press **Play**. Choose **Reign of the Warlock** when creating a character to play the full PD2 gameplay port.
 
 <details>

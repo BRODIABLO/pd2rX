@@ -4,9 +4,9 @@
 id = "release-pack-only-config"
 kind = "file"
 file = "release.toml"
-contains = ['github = "BRODIABLO/pd2rX"', 'feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"', 'feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_tag = "catalog"', "complete_archive = false", 'loader_versions = ["1.4.1"]', '{name = "cathedral-sky"']
+contains = ['github = "BRODIABLO/pd2rX"', 'feed_url = "https://github.com/BRODIABLO/resurrected-launcher/releases/download/catalog/feed.json"', 'feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_tag = "catalog"', "complete_archive = false", 'loader_versions = ["1.4.2-beta"]', '{name = "cathedral-sky"']
 excludes = ['github = "Project-Resurrected/pd2-resurrected"', 'github = "synpoox/pd2-resurrected"', "complete_archive = true"]
-why = "Content releases upload to BRODIABLO/pd2rX, the catalog is the shared feed of BRODIABLO/resurrected-launcher, no complete archive is built, and the loader pin is D2RLoader 1.4.1 (BRODIABLO/Diablo#844)."
+why = "Content releases upload to BRODIABLO/pd2rX, the catalog is the shared feed of BRODIABLO/resurrected-launcher, no complete archive is built, and the loader pin is D2RLoader 1.4.2 (BRODIABLO/Diablo#1411)."
 verify = "Run tools/tests/test_release_packs.py: ReleaseConfig."
 
 [[change]]
@@ -83,3 +83,11 @@ file = "release/notes/0.9.0-alpha.md"
 contains = ["## Install or update", "pd2rX launcher"]
 why = "The 0.9.0-alpha player notes name the launcher download."
 verify = "Run tools/tests/test_prepare_release.py."
+
+[[change]]
+id = "release-pack-only-loader-tests"
+kind = "file"
+file = "tools/tests/test_alpha_stage.py"
+contains = ['"loader_versions": ["1.4.2-beta"]']
+why = "BRODIABLO/Diablo#1411: the staged release config carries pd2rX's loader pin, D2RLoader 1.4.2-beta."
+verify = "Run tools/tests/test_alpha_stage.py."
