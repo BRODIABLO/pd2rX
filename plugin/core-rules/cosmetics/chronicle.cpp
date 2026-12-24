@@ -7,6 +7,7 @@
 #include "../character_time.h"
 #include "../chat_commands.h"
 #include "log.h"
+#include "cosmetic_aura.h"
 #include "pd2_engine.h"
 
 #include <windows.h>
@@ -94,6 +95,62 @@ auto Resolve(uintptr_t exeBase, char* report, size_t size) noexcept -> bool {
 	return g_ready;
 }
 
+// The host replicates only the marker. Read it on each visible player, including a player already
+// wearing it when we join. SDK 0x65 cannot express another reward. Use the existing client missile
+// factory for a stationary visual, with no server missile, damage or traffic per step.
+void DrawTrails() noexcept {
+	using namespace d2r::rva;
+	static Trails trails;
+	static uint64_t after = 0;
+	const auto now = GetTickCount64();
+	if (!g_ready || now < after) return;
+	after = now + 60;
+	auto* local = LocalPlayer();
+	// 1.4.0 ClientFindUnit begins movsxd r9,edx / lea rax,[rip+disp32] (loader140_cache.inc).
+	// Resolve its player buckets from that verified instruction. The standalone ClientUnits signature
+	// has no paired cache entry. Never guess the address if the lookup changes.
+	const auto* find = d2r::Engine<const uint8_t*>(d2r::sig::ClientFindUnit);
+	constexpr uint8_t lookup[] = {0x4c, 0x63, 0xca, 0x48, 0x8d, 0x05};
+	if (!find || std::memcmp(find, lookup, sizeof(lookup))) return;
+	int32_t displacement;
+	std::memcpy(&displacement, find + sizeof(lookup), sizeof(displacement));
+	auto* buckets = reinterpret_cast<Unit* const*>(find + 10 + displacement);
+	const auto tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables);
+	if (!local || !tables || !d2r::api.clientCreateMissile || !d2r::api.missileCount ||
+	    !d2r::api.unitDataFlag) {
+		trails = {};
+		return;
+	}
+	const auto bank = d2r::api.unitDataFlag(local);
+	const auto* data = tables(bank);
+	if (!data) return;
+	// Each look needs its own state and missile row, so older tables keep whichever look they carry.
+	const auto states = d2r::At<uint64_t>(data, TablesStateCount);
+	const bool genesis = states > aura::GenesisState && d2r::ValidMissile(bank, GenesisPrint);
+	const bool angelic = states > aura::AngelicState && d2r::ValidMissile(bank, AngelicPrint);
+	if (!genesis && !angelic) return;
+	const auto has = d2r::Engine<int (*)(Unit*, int) noexcept>(d2r::sig::UnitHasState);
+	Trails current;
+	for (int i = 0; i < 128; ++i) {
+		auto* unit = buckets[i];
+		for (int n = 0; unit && n < 16; ++n, unit = d2r::At<Unit*>(unit, UnitListNext)) {
+			if (d2r::At<int>(unit, UnitType) != 0 || has(unit, Footsteps.state)) continue;
+			const int missile = genesis && has(unit, aura::GenesisState) ? GenesisPrint
+			                  : angelic && has(unit, aura::AngelicState) ? AngelicPrint : 0;
+			if (!missile) continue;
+			d2r::MissileParams print {};
+			if (!d2r::UnitXY(unit, &print.x, &print.y) ||
+			    !current.Sample(trails, d2r::At<uint32_t>(unit, UnitIdField), d2r::At<int>(unit, UnitMode),
+			                    print.x, print.y, now)) continue;
+			print.flags = MissileAtXY;
+			print.owner = unit;
+			print.missile = missile;
+			d2r::api.clientCreateMissile(&print, 0);
+		}
+	}
+	trails = current;
+}
+
 void Tick() noexcept {
 	if (!g_ready) return;
 	auto* player = LocalPlayer();
@@ -107,8 +164,8 @@ void Tick() noexcept {
 	Run(g_backlight, Backlight, player,
 	    {.choice = c.aura, .stored = c.auraStored, .native = AuraChoice::Chronicle, .off = AuraChoice::None}, Cosmetic::Aura);
 	Run(g_portal, Portal, player,
-	    {.choice = c.portal, .stored = c.portal != PortalChoice::Follow, .native = PortalChoice::Chronicle,
-	     .off = PortalChoice::Blue, .hostOwned = c.portal == PortalChoice::Angelic || c.portal == PortalChoice::Invader}, Cosmetic::Portal);
+	    {.choice = c.portal, .stored = c.portalStored, .native = PortalChoice::Chronicle,
+	     .off = PortalChoice::Blue, .hostOwned = c.portal == PortalChoice::Invader || c.portal == PortalChoice::Wake}, Cosmetic::Portal);
 	Run(g_footsteps, Footsteps, player,
 	    {.choice = c.footsteps, .stored = c.footstepsStored, .native = FootstepsChoice::Chronicle,
 	     .off = FootstepsChoice::None}, Cosmetic::Footsteps);

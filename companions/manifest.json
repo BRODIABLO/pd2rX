@@ -98,7 +98,7 @@
     },
     {
       "name": "DPS Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.12.14.1",
       "asset": "dps-counter-1.1.0.zip",
       "sha256": "2a0bfbd14c8a7f38e50d94c267ccabf5d18e0c0a7c538324d18c4f98bc497555",
@@ -213,7 +213,7 @@
     },
     {
       "name": "Potion Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.11.18.2",
       "asset": "potion-counter-1.0.1.zip",
       "sha256": "cddcf117c03836fcae533cd216bc746f0d4f0643e30c6d7690b317ca2a42b124",
