@@ -31,6 +31,7 @@ const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 const D2RL::DataTableService* g_data = nullptr;
 std::atomic<bool> g_allowLogged {false}, g_shownLogged {false}, g_mismatchLogged {false}, g_unreadLogged {false};
+thread_local const char* g_unread = "";  // what did not answer, for the one warning
 thread_local bool g_busy = false;  // a filler's requirement read raises the requirement listener again
 
 constexpr int32_t StatSingleSkill = 107, StatNonClassSkill = 97, StatItemLevelReq = 92;
@@ -41,10 +42,9 @@ struct Column {
 	tables::TableId table;
 	const char* name;
 };
-constexpr Column AffixLevel {tables::TableId::MagicAffixes, "levelreq"};
-constexpr Column AffixClass {tables::TableId::MagicAffixes, "class"};
-constexpr Column AffixClassLevel {tables::TableId::MagicAffixes, "classlevelreq"};
-constexpr Column BaseLevel {tables::TableId::Items, "levelreq"};
+// The service reads rows of the affix and item tables but describes none of their columns (Unsupported), so these are
+// offsets in the game's compiled rows (the layout D2R's own requirement reads, affix record 0x8c, item record 0x1c0)
+constexpr uint32_t AffixLevelAt = 0x65, AffixClassAt = 0x67, AffixClassLevelAt = 0x68, BaseLevelAt = 0x14f;
 constexpr Column UniqueLevel {tables::TableId::UniqueItems, "lvl req"};
 constexpr Column SetLevel {tables::TableId::SetItems, "lvl req"};
 constexpr Column SkillLevel {tables::TableId::Skills, "reqlevel"};
@@ -59,16 +59,30 @@ struct Row {
 
 	Row(const D2RL::PluginContext* c, tables::Bank bank, tables::TableId table, uint32_t index, bool* good) noexcept
 		: context(c), ok(good) {
-		*ok = g_data->getRow(c, bank, table, index, &view) == tables::Result::Success && *ok;
+		if (g_data->getRow(c, bank, table, index, &view) != tables::Result::Success) {
+			g_unread = "table row";
+			*ok = false;
+		}
+	}
+	auto Byte(uint32_t at) const noexcept -> int32_t {
+		if (!*ok || view.row == nullptr) {
+			*ok = false;
+			return 0;
+		}
+		return static_cast<const uint8_t*>(view.row)[at];
 	}
 	auto operator()(const Column& column) const noexcept -> int32_t {
 		tables::ColumnInfo info {.structSize = tables::ColumnInfoSize};
 		if (!*ok || g_data->getColumnInfo(context, column.table, column.name, &info) != tables::Result::Success) {
+			if (*ok) {
+				g_unread = column.name;
+			}
 			*ok = false;
 			return 0;
 		}
 		tables::ColumnValue value {.structSize = tables::ColumnValueSize, .type = info.type};
 		if (g_data->readColumn(context, &view, &info, &value) != tables::Result::Success) {
+			g_unread = column.name;
 			*ok = false;
 			return 0;
 		}
@@ -129,6 +143,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	if (depth < MaxDepth && info.socketedItemCount != 0) {
 		uint32_t total = 0;
 		if (g_items->forEachSocketedItem(context, info.unit, CollectFiller, &fillers, &total) != items::Result::Success) {
+			g_unread = "socket fillers";
 			return std::nullopt;
 		}
 	}
@@ -147,6 +162,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	if (!crafted && !shown) {
 		items::ItemRequirements required {.structSize = items::ItemRequirementsSize};
 		if (g_items->getItemRequirements(context, info.unit, user, &required) != items::Result::Success) {
+			g_unread = "filler requirement";
 			return std::nullopt;
 		}
 		shown = static_cast<int32_t>(required.level);
@@ -160,6 +176,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	if (g_data->getUnitBank(context, info.unit, &bank) != tables::Result::Success ||
 	    g_stats->readStat(context, info.unit, StatItemLevelReq, 0, D2RL::Stats::ValueKind::Effective, &stat) !=
 	        D2RL::Stats::Result::Success) {
+		g_unread = "bank or stat 92";
 		return std::nullopt;
 	}
 	bool ok = true;
@@ -170,8 +187,8 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 			return;
 		}
 		const Row row(context, bank, tables::TableId::MagicAffixes, id - 1, &ok);
-		const bool own = userClass >= 0 && row(AffixClass) == userClass;
-		terms.affix = std::max(terms.affix, row(own ? AffixClassLevel : AffixLevel));
+		const bool own = userClass >= 0 && row.Byte(AffixClassAt) == userClass;
+		terms.affix = std::max(terms.affix, row.Byte(own ? AffixClassLevelAt : AffixLevelAt));
 		++terms.affixes;
 	};
 	if (crafted || info.quality == items::Quality::Magic || info.quality == items::Quality::Rare) {
@@ -180,7 +197,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 			affix(info.suffixIds[i]);
 		}
 	}
-	terms.base = Row(context, bank, tables::TableId::Items, info.classId, &ok)(BaseLevel);
+	terms.base = Row(context, bank, tables::TableId::Items, info.classId, &ok).Byte(BaseLevelAt);
 	int32_t record = 0;
 	if (info.quality == items::Quality::Unique || info.quality == items::Quality::Set) {
 		const bool unique = info.quality == items::Quality::Unique;
@@ -193,6 +210,7 @@ auto Requirement(const D2RL::PluginContext* context, const items::ItemInfo& info
 	uint32_t total = 0;
 	if (g_stats->forEachStat(context, info.unit, D2RL::Stats::ValueKind::Effective, CollectSkill, &skills, &total) !=
 	    D2RL::Stats::Result::Success) {
+		g_unread = "stat list";
 		return std::nullopt;
 	}
 	for (uint32_t i = 0; i < skills.count; ++i) {
@@ -232,7 +250,7 @@ auto Pd2Level(const D2RL::PluginContext* context, D2RL::UnitHandle item, D2RL::U
 	g_busy = false;
 	if (!levels) {
 		if (!g_unreadLogged.exchange(true, std::memory_order_relaxed)) {
-			plog::Warn("crafted level requirement: an item was not read, D2R's value kept; logged once");
+			plog::Warn("crafted level requirement: an item was not read (%s), D2R's value kept; logged once", g_unread);
 		}
 		return std::nullopt;
 	}
