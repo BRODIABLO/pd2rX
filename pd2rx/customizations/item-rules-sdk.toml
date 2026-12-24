@@ -16,8 +16,8 @@ id = "item-rules-sdk-crafted-level-read"
 kind = "file"
 file = "plugin/common/crafted_level_read.h"
 contains = ["inline auto Pd2Level(", "inline auto Bind("]
-excludes = ["PatchBytes", "sigscan::", "d2r::Engine"]
-why = "PD2's level of an item with a crafted unit, read through SDK services for core-rules' listeners and core-ui's upgrade note."
+excludes = ["PatchBytes"]
+why = "PD2's level of an item with a crafted unit, read through SDK services for core-rules' listeners and core-ui's upgrade note. Its one engine call is the existing ItemIsType, for a mastery percent's layer."
 verify = "A crafted item's upgrade note states the same level as its Required Level line."
 
 [[change]]
@@ -32,7 +32,7 @@ verify = "plugin/tests/crafted_level_check.cpp."
 id = "item-rules-sdk-crafted-level-check"
 kind = "file"
 file = "plugin/tests/crafted_level_check.cpp"
-contains = ["Crafted(Capped, 99, false) == 75", "Host(69, 69, 50, 3, 0) == 50"]
+contains = ["Crafted(Capped, 99, false) == 75", "Host(49, 69, 50, 3, 0, 0, -30).pd2 == 35"]
 why = "Host check of the bonus, the level cap and a crafted filler."
 verify = "plugin/build.ps1 -Tests runs crafted_level_check."
 
