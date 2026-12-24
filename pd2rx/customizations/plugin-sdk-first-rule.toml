@@ -1,0 +1,10 @@
+# --- BRODIABLO/Diablo#1579: new plugin code starts on the PluginSDK.
+
+[[change]]
+id = "plugin-sdk-first-rule"
+kind = "file"
+file = "AGENTS.md"
+contains = ["Use a public PluginSDK service (the version `plugin/CMakeLists.txt` pins) when one covers the rule.", "name the missing service in a comment at the hook or patch."]
+excludes = ["Use the PluginSDK (toolkit `third_party/PluginSDK`) before any native hook"]
+why = "New plugin code uses a public SDK service when one covers the rule and names the gap when none does (Vincent, 2026-12-24); pd2rX pins its own PluginSDK, not the toolkit's copy."
+verify = "The Plugin code section of AGENTS.md states the rule and points at the version plugin/CMakeLists.txt pins."

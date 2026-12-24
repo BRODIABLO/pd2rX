@@ -1,7 +1,11 @@
 // Exercise the real invader resolver against separate AI and flag-gated owner records (#3181).
 #include "maps/invaders.h"
 #include "quantity_drops.h"
+#include "log.h"
 #include "sig.h"
+
+#include <D2RLPlugin/units.h>
+#include <D2RLPlugin/world.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -70,11 +74,56 @@ auto Stat(Unit* unit, int32_t stat, int32_t layer) noexcept -> int32_t {
 	return unit == guest.unit() ? 100 : 0;
 }
 
-void Drop(Game* current, Unit* victim, int32_t, void* request) noexcept {
-	if (current != game || victim != invader.unit() || d2r::At<Unit*>(request, 2 * sizeof(void*)) != guest.unit()) {
+// The SDK services QuantityDrops uses, faked: a handle is the fake unit's address
+namespace World = D2RL::World;
+namespace Units = D2RL::Units;
+World::TreasureRollListenerRegistration listener {};
+
+auto Handle(const void* unit) noexcept -> D2RL::UnitHandle { return reinterpret_cast<uintptr_t>(unit); }
+
+auto __cdecl HandleFromNative(const D2RL::PluginContext*, const D2RL::Native::Unit* unit, D2RL::UnitHandle* handle) noexcept
+	-> Units::Result {
+	*handle = Handle(unit);
+	return Units::Result::Success;
+}
+auto __cdecl UnitInfo(const D2RL::PluginContext*, D2RL::UnitHandle unit, Units::UnitInfo* info) noexcept -> Units::Result {
+	const auto* u = reinterpret_cast<const Fake*>(static_cast<uintptr_t>(unit));
+	info->identity.type = static_cast<UnitType>(u->type);
+	info->identity.id = u->id;
+	return Units::Result::Success;
+}
+auto __cdecl Listen(const D2RL::PluginContext*, const World::TreasureRollListenerRegistration* r, World::ListenerHandle*) noexcept
+	-> World::Result {
+	listener = *r;
+	return World::Result::Success;
+}
+auto __cdecl Roll(const D2RL::PluginContext*, const World::TreasureRollRequest* request, uint32_t* count) noexcept -> World::Result {
+	if (request->treasureClass != 675 || request->itemLevel != 4 || request->source != Handle(invader.unit()) ||
+	    request->player != Handle(guest.unit())) {
 		++failures;
 	}
 	++rolls;
+	*count = 1;
+	return World::Result::Success;
+}
+
+D2RL::UnitService unitService {};
+D2RL::WorldService worldService {};
+
+auto __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+	*service = id == D2RL::UnitService::Id    ? static_cast<const void*>(&unitService)
+	           : id == D2RL::WorldService::Id ? static_cast<const void*>(&worldService)
+	                                          : nullptr;
+	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::Unavailable;
+}
+void __cdecl Log(const D2RL::PluginContext*, const char*) noexcept {}
+
+// The roll notice of a drop, as the loader raises it before the death notice
+void Notice(World::TreasureSource source, World::TreasureRollAction action) noexcept {
+	const World::TreasureRollEvent event {.structSize = World::TreasureRollEventSize, .source = source,
+	                                      .unit = Handle(invader.unit()), .treasureClass = 675, .itemLevel = 4};
+	World::TreasureRollDecision decision {.structSize = World::TreasureRollDecisionSize, .action = action, .treasureClass = 675};
+	(void)listener.callback(nullptr, &event, &decision, listener.userData);
 }
 
 void Check(UnitType type, uint32_t id, Fake& expected, const char* name) {
@@ -100,6 +149,7 @@ void Check(UnitType type, uint32_t id, Fake& expected, const char* name) {
 		auto* source = !excluded && expected.type == 0 ? expected.unit() : nullptr;
 		statSource = nullptr;
 		rolls = 0;
+		Notice(World::TreasureSource::Monster, World::TreasureRollAction::Native);
 		QuantityDrops(death);
 		if (KillerPlayer(death) != source || statSource != source || rolls != (source == guest.unit() ? 1 : 0)) {
 			std::printf("FAIL extra loot %s excluded=%d\n", name, excluded);
@@ -116,8 +166,19 @@ int main() {
 	Check(UnitType::Player, guest.id, guest, "direct without owner service");
 	Check(UnitType::Missile, bolt.id, invader, "missing owner service");
 	d2r::sig::UnitStat.address = reinterpret_cast<uint64_t>(&Stat);
-	d2r::sig::MonsterTcDrop.address = reinterpret_cast<uint64_t>(&Drop);
-	d2r::sig::UnitStat.state = d2r::sig::MonsterTcDrop.state = sigscan::State::Ok;
+	d2r::sig::UnitStat.state = sigscan::State::Ok;
+	unitService.serviceSize = sizeof(unitService);
+	unitService.serviceVersion = D2RL::UnitService::AbiVersion;
+	unitService.handleFromNative = HandleFromNative;
+	unitService.getUnitInfo = UnitInfo;
+	worldService.serviceSize = sizeof(worldService);
+	worldService.serviceVersion = D2RL::WorldService::AbiVersion;
+	worldService.registerTreasureRollListener = Listen;
+	worldService.rollTreasureClass = Roll;
+	const D2RL::PluginApi api {.apiSize = D2RL::PluginApiSize, .logInfo = Log, .logWarn = Log, .logError = Log, .queryService = Query};
+	const D2RL::PluginContext context {.contextSize = D2RL::PluginContextSize, .api = &api};
+	plog::Init(&context, "invader owner check");
+	if (!InstallQuantityDrops(&context)) ++failures;
 	d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&Owner);
 	d2r::sig::MissileOwner.state = sigscan::State::Ok;
 
@@ -167,5 +228,28 @@ int main() {
 	}
 	Check(UnitType::Player, 108, invader, "departed player");
 	Check(UnitType::Invalid, D2RL::Lifecycle::InvalidUnitId, invader, "debug kill");
+	// Only the drop's own roll is rolled again: a quest TC is, a plugin's or a skipped roll is not, and one notice pays once
+	D2RL::Lifecycle::MonsterDeathEvent event {};
+	event.monster.type = UnitType::Monster;
+	event.monster.id = invader.id;
+	event.killer.type = UnitType::Player;
+	event.killer.id = guest.id;
+	uint32_t seed[2] {1, 2};
+	const DeathContext death {game, invader.unit(), &event, 2, seed};
+	const auto extra = [&](const char* name, int expected) {
+		rolls = 0;
+		QuantityDrops(death);
+		if (rolls != expected) {
+			std::printf("FAIL %s: %d extra rolls, expected %d\n", name, rolls, expected);
+			++failures;
+		}
+	};
+	Notice(World::TreasureSource::Quest, World::TreasureRollAction::Native);
+	extra("quest roll", 1);
+	extra("the same notice again", 0);
+	Notice(World::TreasureSource::Plugin, World::TreasureRollAction::Native);
+	extra("a plugin's roll", 0);
+	Notice(World::TreasureSource::Monster, World::TreasureRollAction::Skip);
+	extra("a skipped roll", 0);
 	return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

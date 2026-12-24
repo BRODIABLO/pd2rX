@@ -1,4 +1,4 @@
-// Byte patches and small hooks: telekinesis, shrine potions, freeze, chill, stun, curse length, dual wield, pierce cap.
+// Byte patches and small hooks: telekinesis, shrine potions, chill, stun, curse length, dual wield, pierce cap.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 #include "mod_resources.h"
@@ -84,30 +84,6 @@ auto PatchShrinePotions(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	plog::Info("shrine potions: tpgs at 0x%llx, tpfs at 0x%llx", static_cast<unsigned long long>(gas),
 	           static_cast<unsigned long long>(fire));
-	return true;
-}
-
-// --- Half freeze duration: 2 or more points cannot be frozen (#1864) -----------------------------------------------
-// PD2's freeze length check (ProjectDiablo.dll 0x10304db0, called at 1.13c D2Game +0xdc477 in place of +0xda7b0):
-// without item_cannotbefrozen (153), item_halffreezeduration (118) == 1 halves the freeze and cold lengths, >= 2 sets
-// both to 0, <= 0 leaves them. D2R's damage effects (93847: 0x44df10, the hit path of every unit, monsters' and
-// players') halve for any nonzero 118: `test eax,eax; jz skip; mov eax,[r15+0x118]` at 0x44eb83 becomes `cmp eax,1;
-// jl skip; jg <the 153 path's zeroing, 0x44eb68>; mov eax,[rbx-4]; nop` (rbx = r15+0x11c). No SDK service covers a
-// hit's freeze length, hence the byte patch. The match starts at the `lea rbx`, so the patched jumps' targets are in it.
-constexpr const char* HalfFreezeTest =
-    "49 8d 9f 1c 01 00 00 45 39 b7 18 01 00 00 7f 05 44 39 33 7e 4f 45 33 c0 ba 99 00 00 00 48 8b ce e8 ?? ?? ?? ?? "
-    "85 c0 74 0c 45 89 b7 18 01 00 00 44 89 33 eb 2f 45 33 c0 48 8b ce 41 8d 50 76 e8 ?? ?? ?? ?? 85 c0 74 1c";
-constexpr int HalfFreezeTestAt = 68;  // the stat 118 `test eax,eax` inside the match
-
-auto PatchHalfFreeze(const D2RL::PluginContext* context) noexcept -> bool {
-	uint64_t rva = 0;
-	static constexpr uint8_t Stock[] = {0x85, 0xc0, 0x74, 0x1c, 0x41, 0x8b, 0x87, 0x18, 0x01, 0x00, 0x00};
-	static constexpr uint8_t Pd2[] = {0x83, 0xf8, 0x01, 0x7c, 0x1b, 0x7f, 0xde, 0x8b, 0x43, 0xfc, 0x90};
-	if (sigscan::ScanUnique(context->exeBase, HalfFreezeTest, HalfFreezeTestAt, &rva) != 1 ||
-	    !PatchBytes(context, rva, Stock, Pd2, sizeof(Pd2))) {
-		return false;
-	}
-	plog::Info("half freeze: 2 or more points cannot be frozen, test patched at 0x%llx", static_cast<unsigned long long>(rva));
 	return true;
 }
 
@@ -540,12 +516,6 @@ static void InstallItemCurseLength(const D2RL::PluginContext* context, pd2r::Ite
 	rule(curseLength, "curse length", " FAILED (signature, bytes or states.txt)");
 }
 PD2R_ITEM_RULE(InstallItemCurseLength, 150)
-
-static void InstallItemHalfFreeze(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
-	const bool halfFreeze = PatchHalfFreeze(context);
-	rule(halfFreeze, "half freeze", " FAILED (signature or bytes differ)");
-}
-PD2R_ITEM_RULE(InstallItemHalfFreeze, 160)
 
 static void InstallItemChillRates(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	const bool chillRates = PatchChillRates(context);

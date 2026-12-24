@@ -1,0 +1,28 @@
+# --- BRODIABLO/Diablo#1573: the player death count reads PluginSDK 0.6.0's host frame instead of redirecting a call in
+# D2R's player death. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "combat-events-sdk-player-deaths"
+kind = "file"
+file = "plugin/core-rules/skill/combat_statistics.cpp"
+contains = ["threads->registerHostFrameCallback(context, &frame, &handle)", "g_units->forEachPlayer(context, OnPlayer, &scan, nullptr)", "PD2R_RULE(InstallCombatStatistics, 500)"]
+excludes = ["RedirectCall(", "registerUnitKilledListener(", "registerUnitDeathListener("]
+why = "Each player that enters the death mode counts once. The SDK's death events do not fit: a shape-shifted player raises two for one death, and a death by a direct call of the game's kill function raises none (BRODIABLO/Diablo#1573)."
+verify = "Core-rules logs 'combat statistics: monster kills on, player deaths on' at load, and one 'combat statistics: death of player N counted' for each softcore, shape-shifted or hardcore death. The line stops after 8 deaths per process; `/deaths` keeps counting."
+
+[[change]]
+id = "combat-events-sdk-multiple-shot"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ["!MultipleShotHit(attacker, target)"]
+excludes = ["SacrificeKillMissile"]
+why = "Multiple Shot's hit effects ask the rule on the loader's collision event for the missile instead of a hook on the missile damage function (BRODIABLO/Diablo#1573)."
+verify = "A Multiple Shot arrow still gives crushing blow and open wounds: with `core-rules wounds trace on`, each such hit logs a wounds line, and `multiple-shot-trace on` names the missile of each hit without on-hit effects."
+
+[[change]]
+id = "combat-events-sdk-multiple-shot-check"
+kind = "file"
+file = "plugin/tests/multiple_shot_check.cpp"
+contains = ["another target of the same type does not count", "an impact answers for one hit"]
+why = "Runs Multiple Shot's impact match on fake units: owner, target, use once and unreadable units. It fails when the unit id is read at a wrong offset (BRODIABLO/Diablo#1573)."
+verify = "plugin/build.ps1 -Tests runs multiple_shot_check."
