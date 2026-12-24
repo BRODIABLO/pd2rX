@@ -107,6 +107,7 @@ right-click use spends that one) and scroll `isc`: the first one in the inventor
 
 Sounds play through the SDK. An item's drop sound id has no public source in SDK 0.6.0, so D2R's own lookup finds it.
 `core-ui` logs up to 60 `item move:` lines per game process, each with the item, the destination and the result.
+The `core-ui` console command also prints how many item sounds the plugin has played.
 
 ## Guest Cube moves and reserved deposits (#2130)
 

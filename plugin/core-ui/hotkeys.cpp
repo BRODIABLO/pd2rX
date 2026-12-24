@@ -196,6 +196,7 @@ auto Look(D2RL::PlayerHandle player, uint32_t mask, Find* find) noexcept -> bool
 }
 
 const D2RL::SoundService* g_sounds = nullptr;
+std::atomic<uint32_t> g_played {0};
 // Gap (#1423): SDK 0.6.0 plays a sound but has no public source for an item's drop sound (the Items "dropsound" column reads
 // Unsupported, and a unique can have its own), so D2R's own lookup stays: 93847 0x1c3420, client item unit -> sound id.
 using ItemSoundFn = int (*)(void*) noexcept;
@@ -206,7 +207,7 @@ void PlayUi(int id) noexcept {
 	const D2RL::Sounds::SoundRequest request {.structSize = D2RL::Sounds::SoundRequestSize, .kind = D2RL::Sounds::SoundKind::Row,
 	                                          .soundId = static_cast<uint32_t>(id), .volume = 1.0F};
 	D2RL::Sounds::SoundInstance instance {};
-	g_sounds->playSound(g_context, &request, &instance);
+	if (g_sounds->playSound(g_context, &request, &instance) == D2RL::Sounds::Result::Success) ++g_played;
 }
 int ItemSound(uint32_t runtimeId) noexcept {
 	if (g_itemSound == nullptr || d2r::sig::ClientFindUnit.rva == 0) return 0;
@@ -648,5 +649,6 @@ namespace {
 // PD2 inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click drop, stash and Cube, Shift+left click identifies;
 // configurable (#1567)
 parts::PartReg g_part(30, "hotkeys", false, hotkeys::Install);
+parts::CountersReg g_counters(35, [](char* out, size_t size) noexcept { std::snprintf(out, size, "hotkeys: %u item sounds played", hotkeys::g_played.load()); });
 
 }  // namespace
