@@ -7,6 +7,7 @@
 
 #include "crafted_level.h"
 #include "log.h"
+#include "pd2_engine.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/item.h>
@@ -133,6 +134,56 @@ inline auto ClassOf(const D2RL::PluginContext* context, D2RL::UnitHandle user) n
 	               info.identity.type == D2RL::Lifecycle::UnitType::Player
 	           ? static_cast<int32_t>(info.identity.classId)
 	           : -1;
+}
+
+// The player's entries of one mastery percent stat
+struct PercentEntries {
+	uint32_t stat = 0;
+	craft::PercentEntry entry[16] {};
+	uint32_t count = 0;
+};
+
+inline auto CollectPercent(const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* data) noexcept -> D2RL::Units::Visit {
+	auto& found = *static_cast<PercentEntries*>(data);
+	if (static_cast<uint32_t>(entry->statId) == found.stat && found.count < std::size(found.entry)) {
+		found.entry[found.count++] = {.layer = static_cast<int32_t>(entry->layer), .value = entry->value};
+	}
+	return D2RL::Units::Visit::Continue;
+}
+
+// The 209 and 203 percents of the masteries that count the item, as core-rules' HandStatSum reads a mastery: by the
+// stat's layer, an item type the item belongs to (ItemIsType)
+struct MasteryPercents {
+	PercentEntries stat[2] {{.stat = StatMasteryLevelReq}, {.stat = StatMasteryItemReq}};
+	int32_t percent[2] {};
+};
+
+inline void __cdecl SumPercents(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* data) noexcept {
+	auto& found = *static_cast<MasteryPercents*>(data);
+	const auto isType = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
+	for (int i = 0; i < 2; ++i) {
+		found.percent[i] = craft::PercentFor(found.stat[i].entry, found.stat[i].count, [&](int32_t type) {
+			return isType(reinterpret_cast<d2r::Unit*>(unit), type) != 0;
+		});
+	}
+}
+
+inline void ReadPercents(const D2RL::PluginContext* context, const items::ItemInfo& info, D2RL::UnitHandle user,
+                         MasteryPercents* out) noexcept {
+	if (d2r::sig::ItemIsType.state != sigscan::State::Ok) {
+		return;
+	}
+	for (PercentEntries& entries : out->stat) {
+		uint32_t total = 0;
+		if (g_stats->forEachStat(context, user, D2RL::Stats::ValueKind::Effective, CollectPercent, &entries, &total) !=
+		    D2RL::Stats::Result::Success) {
+			entries.count = 0;
+		}
+	}
+	if ((out->stat[0].count != 0 || out->stat[1].count != 0) &&
+	    g_units->withNativeUnit(context, info.unit, SumPercents, out) != D2RL::Units::Result::Success) {
+		out->percent[0] = out->percent[1] = 0;
+	}
 }
 
 // The item service names no automagic affix, so it is read from the item's data (the pointer at unit +0x10): the
@@ -268,16 +319,11 @@ inline auto Requirement(const D2RL::PluginContext* context, const items::ItemInf
 	}
 	// D2R raises its level by the player's requirement percent (MasteryBonus kind 7) where a mastery applies to the item.
 	// Which of the two mastery percent stats that is, D2R's own answer says: the one that reproduces it, else none.
-	int32_t percent[2] {};
+	MasteryPercents mastery;
 	if (shown && user != D2RL::InvalidUnitHandle) {
-		constexpr int32_t MasteryStats[2] = {StatMasteryLevelReq, StatMasteryItemReq};
-		for (int i = 0; i < 2; ++i) {
-			if (g_stats->readStat(context, user, MasteryStats[i], 0, D2RL::Stats::ValueKind::Effective, &percent[i]) !=
-			    D2RL::Stats::Result::Success) {
-				percent[i] = 0;
-			}
-		}
+		ReadPercents(context, info, user, &mastery);
 	}
+	const int32_t (&percent)[2] = mastery.percent;
 	const auto percentOf = [&](int32_t level) -> int32_t {
 		for (const int32_t p : {0, percent[0], percent[1]}) {
 			if (shown && craft::WithPercent(level, p) == *shown) {
@@ -300,9 +346,12 @@ inline auto Requirement(const D2RL::PluginContext* context, const items::ItemInf
 		out.d2r = craft::WithPercent(level, p);
 		out.pd2 = craft::WithPercent(craft::Crafted(terms, maxLevel, false), p);
 	} else {
-		out.d2r = *shown;
-		const int32_t own = craft::Own(terms, record);
-		out.pd2 = craft::Host(*shown, d2rFillers, pd2Fillers, own, stat, percentOf(std::max(std::max(own, d2rFillers) + stat, 0)));
+		const auto host = craft::Host(*shown, d2rFillers, pd2Fillers, craft::Own(terms, record), stat, percent[0], percent[1]);
+		out.d2r = host.d2r;
+		out.pd2 = host.pd2;
+		if (host.pd2 != host.d2r) {
+			(void)percentOf(std::max(std::max(craft::Own(terms, record), d2rFillers) + stat, 0));  // logs the percent once
+		}
 	}
 	return ok ? std::optional<Levels> {out} : std::nullopt;
 }

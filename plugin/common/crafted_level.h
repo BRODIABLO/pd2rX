@@ -3,6 +3,7 @@
 #pragma once
 
 #include <algorithm>
+#include <initializer_list>
 #include <cstdint>
 
 namespace pd2::craftedlevel {
@@ -35,15 +36,46 @@ constexpr auto WithPercent(int32_t level, int32_t percent) noexcept -> int32_t {
 	return level + level * percent / 100;
 }
 
+// One entry of a mastery's requirement percent on the player: a passive mastery's stats sit on the layer of its
+// passiveitype, and layer 0 is no item type
+struct PercentEntry {
+	int32_t layer = 0;
+	int32_t value = 0;
+};
+
+// The sum of the entries whose layer is an item type the item belongs to
+template <typename IsType>
+constexpr auto PercentFor(const PercentEntry* entries, uint32_t count, IsType isType) noexcept -> int32_t {
+	int32_t sum = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		if (entries[i].layer != 0 && isType(entries[i].layer)) {
+			sum += entries[i].value;
+		}
+	}
+	return sum;
+}
+
+struct HostLevels {
+	int32_t d2r = 0;  // the model of D2R's level: other than D2R's own answer, the caller keeps D2R's
+	int32_t pd2 = 0;
+};
+
 // An item that is not crafted but holds a crafted one: `shown` is D2R's requirement of it, `d2rFillers` and `pd2Fillers`
 // its fillers' with and without the bonus, `own` the part of the item itself (affixes, unique or set row, base, skills),
-// read only when D2R's answer is the fillers'.
+// `percent` the two candidate requirement percents. The one that reproduces D2R's level applies.
 constexpr auto Host(int32_t shown, int32_t d2rFillers, int32_t pd2Fillers, int32_t own, int32_t stat,
-                    int32_t percent = 0) noexcept -> int32_t {
-	if (d2rFillers == pd2Fillers || shown > WithPercent(d2rFillers + stat, percent)) {
-		return shown;
+                    int32_t percentA = 0, int32_t percentB = 0) noexcept -> HostLevels {
+	if (d2rFillers == pd2Fillers) {
+		return {shown, shown};
 	}
-	return WithPercent(std::max(std::max(own, pd2Fillers) + stat, 0), percent);
+	const int32_t level = std::max(std::max(own, d2rFillers) + stat, 0);
+	for (const int32_t p : {0, percentA, percentB}) {
+		if (WithPercent(level, p) == shown) {
+			return {shown, WithPercent(std::max(std::max(own, pd2Fillers) + stat, 0), p)};
+		}
+	}
+	// the item's own part wins over the filler: D2R's level is PD2's. Else no percent explains D2R's level.
+	return own > d2rFillers ? HostLevels {shown, shown} : HostLevels {level, shown};
 }
 
 }  // namespace pd2::craftedlevel

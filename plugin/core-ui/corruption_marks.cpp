@@ -264,8 +264,6 @@ auto LoadUpgrades(const D2RL::PluginContext* context) -> bool {
 	return !g_upgrade.recipes.empty();
 }
 
-// pd2rX: the upgrade note above the gold bar. The first enabled upgrade row whose first input takes the item (the
-// cube's own match on its record, then the row's tier against the item's base) is the one the cube would run.
 // `d2r` is D2R's level of the item; PD2's where the item is or holds a crafted one
 auto OwnLevel(Unit* item, Unit* player, int32_t d2rLevel) noexcept -> int32_t {
 	namespace read = pd2::craftedlevel::read;
@@ -280,6 +278,8 @@ auto OwnLevel(Unit* item, Unit* player, int32_t d2rLevel) noexcept -> int32_t {
 	return read::Pd2Level(g_context, itemHandle, user, d2rLevel).value_or(d2rLevel);
 }
 
+// pd2rX: the upgrade note above the gold bar. The first enabled upgrade row whose first input takes the item (the
+// cube's own match on its record, then the row's tier against the item's base) is the one the cube would run.
 void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 	using namespace d2r::rva;
 	namespace note = pd2rx::upgrade_note;
