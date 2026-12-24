@@ -34,11 +34,28 @@ constexpr auto ExtraFor(bool ctrlHeld, uint16_t extra, uint32_t perCtrlClick) no
 	return static_cast<uint16_t>(more < 0xfffe ? more : 0xfffe);
 }
 
-// Hooks D2R's five-byte packet sender (opcode 0x3b: allocate a skill point) and registers the amount's table. Returns the
+// The allocate-skill command as D2R sends it: the opcode, the skill id and the extra, both little-endian.
+constexpr uint8_t AllocateSkillOpcode = 0x3b;
+constexpr size_t CommandSize = 5;
+struct Command {
+	uint8_t bytes[CommandSize];
+};
+
+// The command a skill click sends. False: `bytes` is not an allocate-skill command, so it goes out as it is.
+constexpr auto Rewrite(const uint8_t* bytes, size_t size, bool ctrlHeld, uint32_t perCtrlClick, Command* out) noexcept -> bool {
+	if (bytes == nullptr || size != CommandSize || bytes[0] != AllocateSkillOpcode) {
+		return false;
+	}
+	const uint16_t extra = ExtraFor(ctrlHeld, static_cast<uint16_t>(bytes[3] | bytes[4] << 8), perCtrlClick);
+	*out = {{bytes[0], bytes[1], bytes[2], static_cast<uint8_t>(extra), static_cast<uint8_t>(extra >> 8)}};
+	return true;
+}
+
+// Wraps D2R's outgoing allocate-skill command (the SDK's NetworkService) and registers the amount's table. Returns the
 // report for the log.
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// The hook's counters, for the status command.
+// The wrapper's counters, for the status command.
 void Counters(char* out, size_t size) noexcept;
 
 }  // namespace bulk_skill_points

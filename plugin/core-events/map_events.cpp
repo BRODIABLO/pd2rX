@@ -383,7 +383,7 @@ auto SpawnEvent(Game* game, void* room, int32_t level, int32_t rooms, int32_t pr
 	Notify(game, event);
 }
 
-// PD2's operate 79 (0x103aa460) for both event altars, in D2R's operate slot 35. The Spire's first use starts the
+// PD2's operate 79 (0x103aa460) for both event altars, as OperateFn 35. The Spire's first use starts the
 // waves. The Catalyst altar's first use calls its guardian 10-29 subtiles off (40 tries, spot size 2), its second,
 // once the guardian is dead (AltarGuardianDied), drops 2-3 Catalyst Shards (PD2 at item level 90).
 // Each use also plays its sounds to the user's level (0x1037f240); the Spire's darkens the act (0x1037dc70).
@@ -948,14 +948,11 @@ auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t r
 		g_items = nullptr;
 		g_threads = nullptr;  // a map stack's use is then refused (UseOneOfStack), never taken whole
 	}
-	static constexpr uint8_t Empty[8] = {};
-	using OperateFn = int32_t (*)(ObjectOperate*) noexcept;
-	const bool altars = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(ObjectOperateFree35) * 8, Empty,
-	                                           sizeof(Empty), reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperateAltar)));
+	const bool altars = object_functions::Replace(context, "eventAltar", ObjectOperateFree35, OperateAltar);
 	std::snprintf(report, reportSize, "room activation%s, map use %s%s, altar operate %d%s%s",
 	              rooms ? "" : " FAILED (bytes differ)",
 	              uses ? "on" : "FAILED (native maps roll as normal)",
-	              stacks ? " (one map of a stack)" : " (map stacks refused: missing game lookup, inventory or SDK service)", ObjectOperateFree35, altars ? "" : " FAILED (slot not empty)",
+	              stacks ? " (one map of a stack)" : " (map stacks refused: missing game lookup, inventory or SDK service)", ObjectOperateFree35, altars ? "" : " FAILED (see the objects lines)",
 	              g_strings != nullptr ? "" : ", no notify (no localization service)");
 	return rooms ? 1 : 0;
 }

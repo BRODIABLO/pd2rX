@@ -168,8 +168,8 @@ class AlphaStageTests(unittest.TestCase):
 
     def test_manifest_with_another_loader_pin_refused(self):
         self.write_manifest(compatibility={**json.loads(self.manifest.read_bytes())["compatibility"],
-                                           "loader_versions": ["1.4.1"],
-                                           "loader_builds": [{**self.loader_pin, "version": "1.4.1"}]})
+                                           "loader_versions": ["1.4.2-beta"],
+                                           "loader_builds": [{**self.loader_pin, "version": "1.4.2-beta"}]})
         self.refused("does not pin exactly the official")
 
     def test_not_standard_refused(self):

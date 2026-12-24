@@ -1,38 +1,42 @@
 // Included by Core Events. Post on the recipient's UI thread after persistence.
 #include "discovery_feedback_text.h"
 
+#include <D2RLPlugin/sounds.h>
+
 namespace discovery_feedback {
 namespace chat = D2RL::ChatCommands;
 using Context = D2RL::PluginContext;
-using PostLine = chat::Result (__cdecl*)(const Context*, const char*) noexcept;
-using PlaySound = void (*)(int, void*, int, int, char) noexcept;
 
 #include "discovery_feedback_keys.h"
 
+static const Context* owner{};
 static const D2RL::LocalizationService* strings{};
-static PostLine postLine{};
-static PlaySound playSound{};
+static const D2RL::ChatCommandService* chatLines{};
+static const D2RL::SoundService* sounds{};
+
+// Null while the sound service is missing. The caller (discovery.inc) passes D2R's own play arguments: only the row counts.
+static void (*playSound)(int,void*,int,int,char) noexcept {};
+
+static void playRow(int row,void*,int,int,char) noexcept {
+    const D2RL::Sounds::SoundRequest request{.structSize=D2RL::Sounds::SoundRequestSize,
+        .kind=D2RL::Sounds::SoundKind::Row,.soundId=static_cast<uint32_t>(row),
+        .source=D2RL::InvalidUnitHandle,.volume=1.0f};
+    const auto result=sounds->playSound(owner,&request,nullptr);
+    static std::atomic<bool> logged{};
+    if(result!=D2RL::Sounds::Result::Success && !logged.exchange(true))
+        plog::Warn("Grail feedback sound refused result=%u",static_cast<unsigned>(result));
+}
 
 static void install(const Context* ctx) noexcept {
-    const D2RL::ChatCommandService* service{};
-    // Loader 1.4.1 appends postLocalLine to ABI 1. The Core pin's SDK still
-    // declares the original prefix, so require the documented appended field.
-    constexpr size_t postOffset = offsetof(D2RL::ChatCommandService, reply) + sizeof(chat::ReplyFn);
-    static_assert(postOffset == 32);
-    if(ctx->QueryService(&service) == D2RL::ServiceQueryResult::Success &&
-       D2RL::HasChatCommandServiceField(service, postOffset + sizeof(PostLine))) {
-        std::memcpy(&postLine, reinterpret_cast<const std::byte*>(service) + postOffset, sizeof(postLine));
-    }
+    owner = ctx;
+    if(ctx->QueryService(&chatLines) != D2RL::ServiceQueryResult::Success ||
+       !D2RL::HasChatCommandServiceField(chatLines, D2RL::ChatCommandServicePostLocalLineFieldEnd)) chatLines = nullptr;
     if(ctx->QueryService(&strings) != D2RL::ServiceQueryResult::Success ||
        !D2RL::HasLocalizationServiceField(strings, D2RL::LocalizationServiceRequiredSize) ||
        !strings->getStringByKey) strings = nullptr;
-
-    // Same signature and UI-thread call convention as Core UI hotkeys.
-    uint64_t playRva = 0;
-    constexpr auto soundEntry = "40 55 56 57 41 56 41 57 48 8d 6c 24 d1 48 81 ec 00 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 0f 83 3d";
-    if(sigscan::ScanUnique(ctx->exeBase, soundEntry, 0, &playRva) == 1)
-        playSound = reinterpret_cast<PlaySound>(ctx->exeBase + playRva);
-    plog::Info("Grail feedback ready chat=%d localization=%d sound=%d", int(postLine != nullptr),
+    if(ctx->QueryService(&sounds) == D2RL::ServiceQueryResult::Success &&
+       D2RL::HasSoundServiceField(sounds, D2RL::SoundServicePlaySoundFieldEnd)) playSound = playRow;
+    plog::Info("Grail feedback ready chat=%d localization=%d sound=%d", int(chatLines != nullptr),
                int(strings != nullptr), playSound ? discoverySound : 0);
 }
 
@@ -46,7 +50,7 @@ static std::string lookup(const Context* ctx, const char* key) {
 }
 
 static bool show(const Context* ctx, unsigned category, unsigned identity) noexcept {
-    if(!postLine) return false;
+    if(!chatLines) return false;
     try {
         const std::span<const char* const> names = category == 0 ? std::span<const char* const>(uniqueKeys)
             : category == 1 ? std::span<const char* const>(setKeys) : std::span<const char* const>(recipeKeys);
@@ -56,7 +60,7 @@ static bool show(const Context* ctx, unsigned category, unsigned identity) noexc
 
         // Use the short translated label only. It carries no Chronicle credit.
         const auto text = message(lookup(ctx, "d2r:ChronicleFilterDiscovered"),name);
-        return postLine(ctx, text.c_str()) == chat::Result::Success;
+        return chatLines->postLocalLine(ctx, text.c_str()) == chat::Result::Success;
     } catch(...) {
         return false;
     }

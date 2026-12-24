@@ -9,7 +9,7 @@
 namespace pd2::stashstack {
 
 // 255 is the ceiling of the saved 8-bit count. The limit in force is D2RCore's `set_materials_limit` (default 99): past it D2RCore's
-// own add stops and loses the rest, so the plugin must refuse there (#1767). stash_stacks.cpp reads it from D2RCore (CoreLimit);
+// own add stops and loses the rest, so the plugin must refuse there (#1767). stash_stacks.cpp asks D2RCore for it (ProbeLimit);
 // LimitOf is core-ui's reading of the toml for the tooltip and the settings repair.
 inline constexpr int32_t TabMax = 255;
 inline constexpr int32_t DefaultLimit = 99;
@@ -109,34 +109,36 @@ constexpr auto WriteStub(uint8_t* out, const uint8_t (&head)[H], uint64_t target
 	return H + 8 + T;
 }
 
-// D2RCore's own limit (#2656). Its count getter and its add, the two functions behind the deposit's thunks, compare the
-// slot's count with one dword of D2RCore's data, its set_materials_limit as D2RCore resolved it, read through a dword getter
-// (loader 1.4.0, D2RCore 0x6b0f6e5b: #109 0x47b200 `lea rcx,[rip+X] / xor ebx,ebx / xor edx,edx / call / cmp [rdi+0x9c],eax`;
-// IncrementAdvancedStashItemQuantity 0xa19132 `lea rcx,[rip+X] / xor edx,edx / call / mov ecx,[rdi+0x9c] / cmp ecx,eax / jae`).
-// The plugin reads that dword, so its fit check and D2RCore's add use one limit. The patterns start after the lea's REX
-// byte, so its disp32 is at bytes 2-5 as RipTarget reads it. -1 in a pattern is any byte.
-inline constexpr int16_t CoreCountLimit[] = {0x8d, 0x0d, -1, -1, -1, -1, 0x31, 0xdb, 0x31, 0xd2, 0xe8, -1, -1, -1, -1, 0x39, 0x87, 0x9c, 0x00, 0x00, 0x00};
-inline constexpr int16_t CoreAddLimit[] = {0x8d, 0x0d, -1, -1, -1, -1, 0x31, 0xd2, 0xe8, -1, -1, -1, -1, 0x8b, 0x8f, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xc1, 0x73};
-
-// The address of the rip-relative dword that `pattern` loads (its bytes 2-5), in `code` loaded at `at`; 0 when it is absent
-template <size_t N>
-constexpr auto RipTarget(const uint8_t* code, size_t size, uint64_t at, const int16_t (&pattern)[N]) noexcept -> uint64_t {
-	for (size_t i = 0; i + N <= size; ++i) {
-		size_t k = 0;
-		while (k < N && (pattern[k] < 0 || code[i + k] == pattern[k])) {
-			++k;
-		}
-		if (k == N) {
-			const uint32_t rel = code[i + 2] | code[i + 3] << 8 | code[i + 4] << 16 | static_cast<uint32_t>(code[i + 5]) << 24;
-			return at + i + 6 + static_cast<int32_t>(rel);
+// D2RCore's own limit (#2656), asked for instead of read out of its code (BRODIABLO/Diablo#1405: loader 1.4.2 compiled the add
+// differently, and a byte pattern on it found nothing). `accepts(count)` is D2RCore's count check, the function D2R itself
+// calls before a deposit, on a slot holding `count`: true while one more item fits. The first count it refuses is the
+// limit, at most the saved byte's 255. 0 when the answers name no limit (an empty slot refused, or a count past a refused
+// one accepted): the caller then takes no stack.
+template <typename Accepts>
+constexpr auto ProbeLimit(Accepts accepts) -> int32_t {  // not noexcept: the caller's __except must see a fault in `accepts`
+	int32_t limit = 0;
+	while (limit < TabMax && accepts(limit)) {
+		++limit;
+	}
+	for (int32_t count = limit + 1; count <= TabMax; ++count) {
+		if (accepts(count)) {
+			return 0;
 		}
 	}
-	return 0;
+	return limit;
 }
 
-// The limit in force for D2RCore's dword: what its add stops at, at most the saved byte's 255
-constexpr auto CoreLimit(uint32_t raw) noexcept -> int32_t {
-	return raw > TabMax ? TabMax : static_cast<int32_t>(raw);
+// Whether D2RCore's add takes the last of `units` onto a slot at `count`, tried on the slot and undone. Asked before the
+// source moves, so the count check's limit and the add's are the same for this deposit, whatever the loader: a lower limit
+// in the add would lose the rest (#2616). The caller has checked Takes, so `count` + `units` is at most TabMax.
+template <typename AddOne>
+constexpr auto AddTakes(uint32_t& count, int32_t units, AddOne addOne) noexcept -> bool {
+	const uint32_t before = count;
+	const uint32_t whole = before + static_cast<uint32_t>(units);
+	count = whole - 1;
+	const bool taken = addOne() && count == whole;
+	count = before;
+	return taken;
 }
 
 // The first native add has already succeeded. The caller publishes the last increment when we return success.

@@ -33,7 +33,7 @@ import identities
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTER = REPO_ROOT / "pd2rx" / "customizations.toml"
-PD2R = "https://github.com/synpoox/pd2-resurrected"
+PD2R = "https://github.com/Project-Resurrected/pd2-resurrected"
 PD2R_BRANCH = "next"
 PREFIX = "sync/pd2r-"
 LABEL = "upstream-sync"

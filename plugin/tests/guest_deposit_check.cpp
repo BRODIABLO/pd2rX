@@ -20,6 +20,8 @@ items::ItemInfo bag, home;
 int32_t incoming, stored;
 bool failReturn, wrong, failDestroy, failBorrow, failRead, failRest, retryReturn, failUndo, failQuantity;
 bool inCommand, unavailable;
+bool capped, failSet;  // editItem refuses a count past maxstack 50, as the loader does; setStat fails too
+int statSets;
 PlayerHandle resolvedGuest = Guest;
 uint32_t refreshed;
 uint32_t feedback;
@@ -113,6 +115,35 @@ auto GuestRowAllowed(D2RL::PlayerHandle player, int32_t row) noexcept -> bool {
 }
 
 int main() {
+	// The unit of an item has the item's handle. Set before the first count: Counts() keeps what it finds.
+	static UnitService units {.serviceSize = sizeof(UnitService), .serviceVersion = UnitService::AbiVersion};
+	units.handleFromItem = [](const PluginContext*, ItemHandle item, UnitHandle* unit) noexcept {
+		*unit = item;
+		return D2RL::Units::Result::Success;
+	};
+	static StatService stats {.serviceSize = sizeof(StatService), .serviceVersion = StatService::AbiVersion};
+	stats.readStat = [](const PluginContext*, UnitHandle unit, uint32_t stat, uint32_t layer, D2RL::Stats::ValueKind,
+	                    int32_t* value) noexcept {
+		wrong |= stat != 70 || layer != 0;
+		if (failQuantity) return D2RL::Stats::Result::NotFound;
+		++quantityReads;
+		*value = unit == 1 ? incoming : stored;
+		return D2RL::Stats::Result::Success;
+	};
+	stats.setStat = [](const PluginContext*, UnitHandle unit, uint32_t stat, uint32_t layer, int32_t value) noexcept {
+		wrong |= stat != 70 || layer != 0;
+		if (!capped || failSet) return D2RL::Stats::Result::Unsupported;
+		++statSets;
+		(unit == 1 ? incoming : stored) = value;
+		return D2RL::Stats::Result::Success;
+	};
+	static PluginApi api {.apiSize = PluginApiSize};
+	api.queryService = [](const PluginContext*, ServiceId id, uint32_t, const void** found) noexcept {
+		*found = id == UnitService::Id ? static_cast<const void*>(&units) : id == StatService::Id ? &stats : nullptr;
+		return *found != nullptr ? ServiceQueryResult::Success : ServiceQueryResult::Unavailable;
+	};
+	static const PluginContext context {.contextSize = PluginContextSize, .api = &api};
+	g_context = &context;
 	InventoryService inventory {};
 	inventory.forEachInventoryItem = Each;
 	inventory.getCursorItem = [](const PluginContext*, PlayerHandle player, ItemHandle* item) noexcept {
@@ -127,14 +158,12 @@ int main() {
 		*info = id == 1 ? bag : home;
 		return info->code ? Result::Success : Result::Conflict;
 	};
-	service.editNativeItem = [](const PluginContext*, ItemHandle id, items::NativeItemEditCallback cb, void* out) noexcept {
-		if (cb != ReadQuantity || failQuantity) return Result::Conflict;
-		++quantityReads;
-		*static_cast<int32_t*>(out) = id == 1 ? incoming : stored;
-		return Result::Success;
+	service.editNativeItem = [](const PluginContext*, ItemHandle, items::NativeItemEditCallback, void*) noexcept {
+		return Result::Conflict;  // the map stats: not read here
 	};
 	service.editItem = [](const PluginContext*, PlayerHandle p, ItemHandle id, const items::ItemEdit* edit) noexcept {
 		wrong |= p != Guest;
+		if (capped && edit->quantity > 50) return Result::Unsupported;
 		if (id == 2 && edit->quantity == 200 && std::exchange(failUndo, false)) return Result::Conflict;
 		if (failRest && id == 1 && edit->quantity == 35) return Result::Conflict;
 		if (id == 1 && edit->quantity == static_cast<uint32_t>(incoming)) refreshed = bag.runtimeId;
@@ -198,6 +227,15 @@ int main() {
 		Deposit(code, 200, true);
 		Check(stored == 250 && !incoming && home.container == C::Inventory && !feedback, "unpublished sum never flashes");
 	}
+	capped = true;
+	Deposit(aff::Code("irra"), 200);
+	Check(statSets == 1 && stored == 250 && !incoming && home.container == C::SharedStash && feedback == aff::Code("irra"),
+	      "setStat sets a count editItem refuses");
+	failSet = true;
+	Deposit(aff::Code("irra"), 200);
+	Check(statSets == 1 && stored == 200 && incoming == 50 && bag.code && home.container == C::SharedStash && !feedback,
+	      "a failed setStat conserves the total");
+	capped = failSet = false;
 	const auto map = aff::BaseCode(1, 1);
 	Deposit(map, 0);
 	Check(bag.sharedStashPage == aff::MapsPage && aff::InMapView(bag.x, bag.y) && feedback == map, "guest selected base");

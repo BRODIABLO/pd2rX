@@ -192,30 +192,26 @@ inline constexpr auto Pd2Chance(int32_t def, int32_t ar, int32_t dlvl, int32_t a
 	return soft < 100 ? soft : 100;
 }
 
+// `to-hit-trace on` (to_hit.cpp), a test aid, off at start: logs each to-hit roll and each new chance on the sheet
+extern std::atomic<bool> g_toHitTrace;
+
+// One line the first time a rule acts in a session: the proof that it runs, not only that it installed
+template <typename... Args>
+void LogFirst(std::atomic<bool>& seen, const char* format, Args... args) noexcept {
+	if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true, std::memory_order_relaxed)) {
+		plog::Info(format, args...);
+	}
+}
+
 // --- PD2's leech reductions (#2009, leech.cpp) ---
 // Missile and area hits halve life and mana leech; a Leap Attack hit divides life leech by 3.
 // Names the victim of the one Leap Attack hit about to run (skill_functions.cpp LeapHitOne); nullptrs after it.
 auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 
-// --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
-// Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
-// target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
-// Each active hit holds its scope on the caller's stack. Event nodes can be replaced during a dispatch (#2849).
-struct SlowNodes {
-	d2r::Unit* unit = nullptr;
-	int32_t event = -1;
-	const SlowNodes* outer = nullptr;
-	bool prime = false;
-	bool outerPrime = false;  // nearest outer hit for this unit and event
-};
-auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;
-auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void;
-
-// --- Sacrifice's missile kills (#2043, sacrifice_missile.cpp) ---
-// The missile of the missile damage or AreaApply call running on this thread (D2R passes the deal its owner), or null.
-auto SacrificeKillMissile() noexcept -> d2r::Unit*;
-// The original missile only if this is the same game and damage block.
-auto CurrentDamageMissile(d2r::Game* game, const void* block) noexcept -> d2r::Unit*;
+// --- Multiple Shot's missile (sacrifice_missile.cpp) ---
+// True when the missile hit whose effects start now (D2R passes only its owner) is an arrow or bolt of Multiple Shot.
+// Asked once per hit: it uses up the record of the impact.
+auto MultipleShotHit(const d2r::Unit* attacker, const d2r::Unit* target) noexcept -> bool;
 
 // --- D2R's corpse test without monstats2 `soft` (grim_ward_corpse.cpp #2019, hunger_corpse.cpp #2067) ---
 // 0x33a5c0, the corpse test without bit 12 (#10678); 0x33a510 differs only in its tail (call 0x34fa60, not mov eax,1)
@@ -457,6 +453,9 @@ extern ToHitRollFn g_toHitRoll;
 // shortcut: PD2 also writes the skill id to a player victim's data (+0x194 of 1.13c's), not decoded; upgrade with
 // the deviation row.
 auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t;
+
+// `core-rules splash trace on`: SplashOne logs each hit; Blade Sentinel logs its owner and attack rating too
+auto SplashTraceOn() noexcept -> bool;
 
 // The splash around `struck`. Returns 1 as PD2 does, also when nothing is in range or the struck unit has no
 // position left (killed by the hit); 0 without a struck unit, or inside another splash.

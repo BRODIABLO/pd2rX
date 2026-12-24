@@ -321,7 +321,9 @@ so a player who skipped versions still downloads only what differs. `catalog.loa
 (`release-rehearsal.md`, Loader). A manifest over 8 MiB is allowed (launcher 0.2.0 reads up to 64 MiB); the toolkit's packaging
 only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
 
-**Death Summary (#3452).** Ship the reviewed binary from [d2r-tools #619](https://github.com/synpoox/d2r-tools/pull/619)
+**Death Summary (#3452).** pd2rX ships its own build of the plugin (`0.1.0-alpha.2.pd2rx.1`, BRODIABLO/Diablo#1439);
+the rest of this paragraph describes PD2R's binary, except the hash, path and notice checks, which stay the same.
+Ship the reviewed binary from [d2r-tools #619](https://github.com/Project-Resurrected/d2r-tools/pull/619)
 and its matching HD layout together. The tested build at `e63ea0b9` has the same tree as the upstream squash
 `034bbab4`. Check both SHA-256 values in `companions/manifest.json` against the installed files and the packed
 layout. Keep the DLL under `d2rloader/plugins/zz-death-recap.dll` after gameplay plugins, with both notices in

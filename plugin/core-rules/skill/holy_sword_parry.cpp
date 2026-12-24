@@ -45,6 +45,8 @@ namespace {
 // A class 5 parry plays PD2's sound 4713 (`parry`, row 11926 in our sounds.txt) to the defender (PD2 0x1037f2c0, packet 0x2c).
 // Block chance (0x450070 (unit)), composit weapon class (0x3b6e00 (unit, unit data, int* out, -1, 1)) and the unit
 // data (UnitInventory) are what 0x44ef70 itself calls. Found by signature: the prologue and the first calls, calls masked.
+// D2RLoader 1.4.2 moved the register setup after the prologue into its own code, a call and 8 nops (BRODIABLO/Diablo#1435);
+// the hook's entry bytes and both callers are D2R's still.
 constexpr int32_t StatEvade = 0x154, StatDodge = 0x152, StatAvoid = 0x153;
 
 auto StatOf(Unit* unit, int32_t stat) noexcept -> int32_t {
@@ -57,7 +59,7 @@ constexpr uint8_t AvoidD2REntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0
 constexpr uint64_t BlockChanceD2R = 0x450070, CompositClassD2R = 0x3b6e00;
 
 constexpr const char* AvoidPattern =
-    "48 89 5C 24 08 48 89 6C 24 10 56 57 41 56 48 83 EC 30 48 8B F1 45 8B F0 48 8B CA 48 8B FA 33 ED E8 ?? ?? ?? ?? "
+    "48 89 5C 24 08 48 89 6C 24 10 56 57 41 56 48 83 EC 30 FF 15 ?? ?? ?? ?? 90 90 90 90 90 90 90 90 E8 ?? ?? ?? ?? "
     "48 8B CF 85 C0 0F 85 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C0 FE 48 8B CF 83 F8 01 0F 86 ?? ?? ?? ?? E8 ?? ?? ?? ??";
 
 using AvoidFn = uint32_t (*)(Unit* attacker, Unit* defender, int32_t ranged) noexcept;
@@ -149,6 +151,8 @@ auto AvoidRolled(Unit* attacker, Unit* defender, int32_t ranged) noexcept -> uin
 				d2r::Roll(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::rva::UnitSeed)(defender)) % 100);
 			const bool parried = pd2::parry::Parries(chance, static_cast<uint32_t>(roll));
 			if (parried) {
+				static std::atomic<bool> seen {false};
+				LogFirst(seen, "holy sword parry: first parry, weapon class %d, chance %d, roll %d", weaponClass, chance, roll);
 				if (weaponClass == pd2::parry::WeaponClass2HS) {
 					PlayParrySound(defender);
 				}

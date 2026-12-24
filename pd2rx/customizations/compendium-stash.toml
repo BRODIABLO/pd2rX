@@ -22822,14 +22822,14 @@ verify = "Open the consuming screen in game and compare it with the slot 3 scree
 id = "compendium-hd-global-ui-panel-pd2rx-collection-unified-search-edge-lowend-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.lowend.sprite"
-why = "Ship the owner-approved Compendium stash and Bronze frame composition (slot 3, 2026-12-17) as the default UI."
+why = "Footer search hover, recolored crimson for Dark Cathedral by pd2rx/docs/dark-cathedral-ui/crimson_search_edge.py (Stash Page Grid search box)."
 verify = "Open the consuming screen in game and compare it with the slot 3 screenshots."
 
 [[change]]
 id = "compendium-hd-global-ui-panel-pd2rx-collection-unified-search-edge-sprite"
 kind = "file"
 file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/search_edge.sprite"
-why = "Ship the owner-approved Compendium stash and Bronze frame composition (slot 3, 2026-12-17) as the default UI."
+why = "Footer search hover, recolored crimson for Dark Cathedral by pd2rx/docs/dark-cathedral-ui/crimson_search_edge.py (Stash Page Grid search box)."
 verify = "Open the consuming screen in game and compare it with the slot 3 screenshots."
 
 [[change]]
@@ -23158,15 +23158,15 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-compendium-readme-md"
 kind = "file"
 file = "plugin/compendium/README.md"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
-verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads, and export the card search index (RXCompendiumSearchIndex, compendium/Find) that Stash Page Grid search uses."
+verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique, and Stash Page Grid search for 'arkaine' opens its Uniques card with filters reset and a pulse."
 
 [[change]]
 id = "compendium-plugin-compendium-d2rl-ruffneckk-pd2rx-compendium-dll"
 kind = "file"
 file = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
-verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads, and export the card search index (RXCompendiumSearchIndex, compendium/Find) that Stash Page Grid search uses."
+verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique, and Stash Page Grid search for 'arkaine' opens its Uniques card with filters reset and a pulse."
 
 [[change]]
 id = "compendium-plugin-core-events-maps-catalogue-identity-h"
@@ -23186,8 +23186,22 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-discovery-inc"
 kind = "file"
 file = "plugin/core-events/maps/discovery.inc"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
-verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. Identified uniques and sets come from D2RLoader's item change notice, not a hook on the game's identify function (BRODIABLO/Diablo#1419)."
+verify = "Core-events logs 'Grail Season 14 drop and identification observer=1 ... identify=loader notice' at load. In game, a unique that dropped in the same game and is then identified by scroll, Cain or the Horadric Almanac logs 'Grail identified ... recipients=1' and one 'Grail discovery saved'; so does a gambled unique."
+
+[[change]]
+id = "compendium-plugin-common-grail-identify-h"
+kind = "file"
+file = "plugin/common/grail_identify.h"
+why = "The Holy Grail reads D2RLoader's item created and identified notices through the PluginSDK (BRODIABLO/Diablo#1419)."
+verify = "plugin/tests/grail_identify_check.cpp passes."
+
+[[change]]
+id = "compendium-plugin-tests-grail-identify-check-cpp"
+kind = "file"
+file = "plugin/tests/grail_identify_check.cpp"
+why = "Checks the Grail's read of the item identified notice and one credit per drop (BRODIABLO/Diablo#1419)."
+verify = "The check runs in plugin/build.ps1 -Tests."
 
 [[change]]
 id = "compendium-plugin-core-events-maps-discovery-feedback-inc"
@@ -23228,7 +23242,7 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-discovery-rules-h"
 kind = "file"
 file = "plugin/core-events/maps/discovery_rules.h"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. A vendor-made unique or set item credits its buyer alone (BRODIABLO/Diablo#1419)."
 verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
 
 [[change]]
@@ -23242,7 +23256,7 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-native-area-cpp"
 kind = "file"
 file = "plugin/core-events/maps/native_area.cpp"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. The Grail part no longer needs the identify function's address (BRODIABLO/Diablo#1419)."
 verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
 
 [[change]]
@@ -23363,24 +23377,31 @@ kind = "file"
 file = "tools/tests/test_stash_glow.py"
 why = "Check the shipped Compendium stash art, layouts and plugin instead of the pre-Compendium files."
 verify = "Run py -3 -m unittest discover -s tools/tests."
-[[change]]
-id = "compendium-pyre-stashsearch-dll"
-kind = "file"
-file = "plugin/pyre-stashsearch/pyre-stashsearch.dll"
-why = "Ship the owner-approved Pyre Stash Search build (Search in the stash footer, Materials search, Shared paging before the Compendium pages), with PyreFly's permission."
-verify = "Open the stash in game: Search sits in the footer box, not over the tab bar."
 
 [[change]]
-id = "compendium-pyre-stashsearch-license"
+id = "compendium-hd-global-ui-compendium-missing0-339-lowend-sprite"
 kind = "file"
-file = "plugin/pyre-stashsearch/LICENSE"
-why = "PyreFly's license travels with the pd2rX build of Pyre Stash Search."
-verify = "The installed mod has licenses/pyre-stashsearch/LICENSE."
+file = "files/data/hd/global/ui/compendium/missing0_339.lowend.sprite"
+why = "Armageddon's Blade secret card (core-rules imbue at Charsi): the Phase Blade HD inventory sprite on the Compendium card frame, composed like the other unique cards."
+verify = "Run core-rules armageddon in game, identify the blade and open Uniques > Swords: the card shows the sword in colour once owned."
 
 [[change]]
-id = "compendium-pyre-stashsearch-readme"
+id = "compendium-hd-global-ui-compendium-missing0-339-sprite"
 kind = "file"
-file = "plugin/pyre-stashsearch/README.md"
-why = "Record the pd2rX Pyre Stash Search build's source, changes and permission."
-verify = "The README's SHA-256 matches plugin/pyre-stashsearch/pyre-stashsearch.dll."
+file = "files/data/hd/global/ui/compendium/missing0_339.sprite"
+why = "Armageddon's Blade secret card (core-rules imbue at Charsi): the Phase Blade HD inventory sprite on the Compendium card frame, composed like the other unique cards."
+verify = "Run core-rules armageddon in game, identify the blade and open Uniques > Swords: the card shows the sword in colour once owned."
 
+[[change]]
+id = "compendium-hd-global-ui-compendium-owned0-339-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/compendium/owned0_339.lowend.sprite"
+why = "Armageddon's Blade secret card (core-rules imbue at Charsi): the Phase Blade HD inventory sprite on the Compendium card frame, composed like the other unique cards."
+verify = "Run core-rules armageddon in game, identify the blade and open Uniques > Swords: the card shows the sword in colour once owned."
+
+[[change]]
+id = "compendium-hd-global-ui-compendium-owned0-339-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/compendium/owned0_339.sprite"
+why = "Armageddon's Blade secret card (core-rules imbue at Charsi): the Phase Blade HD inventory sprite on the Compendium card frame, composed like the other unique cards."
+verify = "Run core-rules armageddon in game, identify the blade and open Uniques > Swords: the card shows the sword in colour once owned."

@@ -1,0 +1,19 @@
+# --- BRODIABLO/Diablo#1419: the Holy Grail reads D2RLoader's item change notices instead of hooking D2R's identify
+# function, and credits the buyer of a unique or set item that a vendor made. The loader sends no Identified notice when a
+# plugin calls identify itself, so the two callers in pd2rX report to core-events' Pd2rXSeason14ItemIdentified.
+
+[[change]]
+id = "grail-identify-sdk-almanac"
+kind = "file"
+file = "plugin/core-rules/almanac.cpp"
+contains = ["Pd2rXSeason14ItemIdentified", "grail.Identified(game, player, item);"]
+why = "The Horadric Almanac's right click identifies through a direct call, so it reports each item it identified to the Holy Grail (BRODIABLO/Diablo#1419)."
+verify = "In game, right-click the Almanac with several dropped, unidentified uniques: core-events logs one 'Grail identified ... recipients=1 source=plugin' for each, and core-rules logs 'almanac: identified <n>'."
+
+[[change]]
+id = "grail-identify-sdk-map-gheed"
+kind = "file"
+file = "plugin/core-events/maps/gheed_store.cpp"
+contains = ["GrailVendorStock(game, item);", "Pd2rXSeason14ItemIdentified(game, player, item);"]
+why = "The loader sends no notice when map Gheed's stock is made, nor when his buy identifies an item through a direct call, so the store reports both to the Holy Grail (BRODIABLO/Diablo#1419)."
+verify = "In game, buy a unique from map Gheed: core-events logs 'Grail identified ... recipients=1 source=plugin'."

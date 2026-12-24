@@ -1,5 +1,5 @@
 # PD2 Resurrected's D2RLoader plugins (ADR 0004): one project, d2rAI-toolkit's plugin_common static library plus our
-# engine facts (common/pd2_engine.h) in each plugin DLL. Target: D2R 3.3 build 93847 + D2RLoader 1.3.1, PluginSDK from the toolkit.
+# engine facts (common/pd2_engine.h) in each plugin DLL. Target: D2RLoader 1.4.2 (its D2R 3.4 image), PluginSDK pinned below.
 #
 # Build:  powershell -ExecutionPolicy Bypass -File build.ps1   (the toolkit's plugin-template build.ps1, see there)
 # Output: build/Release/core-rules.dll, core-events.dll and core-ui.dll -> tools/install.ps1 copies them to <game>/d2rloader/plugins/.
@@ -24,7 +24,7 @@ endfunction()
 # Shared code: d2rAI-toolkit's plugin_common (log, off switch, crash and image guards, d2r::api, shared RVAs), plus
 # our own engine facts in common/pd2_engine.h. The toolkit comes from its finder (docs/toolkit-finder.md there):
 # D2R_TOOLKIT, else a walk up from here (so worktrees find it), checked against ../toolkit.version. plugin_common
-# also adds the PluginSDK from the toolkit's third_party/PluginSDK.
+# also adds the PluginSDK, from the folder pinned below.
 if(D2R_TOOLKIT)  # -DD2R_TOOLKIT=<checkout> works as the environment variable does
 	set(ENV{D2R_TOOLKIT} "${D2R_TOOLKIT}")
 endif()
@@ -44,6 +44,16 @@ endif()
 # build.ps1 passes the template's variables; this project sets each plugin's own id, version and mod in modkit_add_plugin
 set(_modkit_template_vars "${MODKIT_PLUGIN_NAME}${MODKIT_MOD_NAME}${MODKIT_SOUND_ROWS}${MODKIT_TOOLKIT_DIR}")
 find_package(D2rToolkit REQUIRED)  # sets D2R_TOOLKIT_DIR; a toolkit.version mismatch is a warning (fatal when D2R_TOOLKIT_STRICT=1)
+# pd2rX pins its own PluginSDK (v0.6.0, plugin ABI 5): the toolkit at toolkit.version still carries 0.4.0
+# (BRODIABLO/Diablo#1400). plugin_common adds the SDK from this folder instead of its own copy. SOURCE_SUBDIR names no
+# CMakeLists.txt, so MakeAvailable only downloads. Drop this block when the pinned toolkit carries 0.6.0 or later.
+include(FetchContent)
+FetchContent_Declare(pluginsdk
+    URL https://codeload.github.com/D2RLoader/PluginSDK/zip/9345b9508b2448189fc41c97d7c31cbce07a0311
+    URL_HASH SHA256=7ac64d407a6fc4985baee93660615b514846e786b744026c7a4882451364a469
+    SOURCE_SUBDIR download-only)
+FetchContent_MakeAvailable(pluginsdk)
+set(PLUGIN_COMMON_SDK_DIR "${pluginsdk_SOURCE_DIR}" CACHE PATH "D2RLoader PluginSDK directory" FORCE)
 add_subdirectory("${D2R_TOOLKIT_DIR}/shared/plugin-common" plugin-common)
 message(STATUS "plugin_common from ${D2R_TOOLKIT_DIR}")
 include(ModkitPlugin)  # modkit_add_plugin(): one plugin DLL per call, linked to plugin_common, /W4, static CRT
@@ -62,7 +72,6 @@ target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
 # SQLite is part of core-rules.dll. Only a build needs the pinned source archive.
-include(FetchContent)
 # Read the same MPQ format used in the #3124 trial. Link statically so packed installs need no extra DLL.
 set(STORM_UNICODE ON)
 set(STORM_SKIP_INSTALL ON)
@@ -82,6 +91,42 @@ target_compile_definitions(mod_resources PRIVATE UNICODE _UNICODE)
 target_link_libraries(mod_resources PRIVATE plugin_common StormLib::storm)
 core_options(mod_resources)
 target_link_libraries(core_common INTERFACE mod_resources)
+
+# Ed25519 verification of signed player presentations (#3540): Monocypher 4.0.2's release archive (audited, BSD-2/CC0).
+FetchContent_Declare(monocypher
+    URL https://github.com/LoupVaillant/Monocypher/releases/download/4.0.2/monocypher-4.0.2.tar.gz
+    URL_HASH SHA256=38d07179738c0c90677dba3ceb7a7b8496bcfea758ba1a53e803fed30ae0879c)
+FetchContent_MakeAvailable(monocypher)
+add_library(monocypher STATIC "${monocypher_SOURCE_DIR}/src/monocypher.c" "${monocypher_SOURCE_DIR}/src/optional/monocypher-ed25519.c")
+target_include_directories(monocypher PUBLIC "${monocypher_SOURCE_DIR}/src" "${monocypher_SOURCE_DIR}/src/optional")
+if(MSVC)
+    set_property(TARGET monocypher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    file(TO_NATIVE_PATH "${monocypher_SOURCE_DIR}" _mono_root)
+    target_compile_options(monocypher PRIVATE /Brepro "/d1trimfile:${_mono_root}")
+endif()
+
+# Presentation trust (#3540). Release builds trust only the live keys pinned in cosmetics/presentation.h. A disposable
+# test build may pin test public keys: -DPD2R_TEST_PRESENTATION_KEYS="<id>=<key>;..." (id: 1-32 of [A-Za-z0-9_-], key:
+# 32 bytes, unpadded base64url). Anything else stops configuration. That DLL carries a mark plugin_repro_check refuses.
+set(PD2R_TEST_PRESENTATION_KEYS "" CACHE STRING "Test-only presentation public keys; such a build never ships")
+set(PD2R_PRESENTATION_TRUST "// No test presentation keys: release trust (cosmetics/presentation.h).\n")
+if(PD2R_TEST_PRESENTATION_KEYS)
+    set(_keys "")
+    foreach(_pair IN LISTS PD2R_TEST_PRESENTATION_KEYS)
+        if(NOT _pair MATCHES "^([A-Za-z0-9_-]+)=([A-Za-z0-9_-]+)$")
+            message(FATAL_ERROR "PD2R_TEST_PRESENTATION_KEYS: '${_pair}' is not <id>=<key>")
+        endif()
+        string(LENGTH "${CMAKE_MATCH_1}" _id_size)
+        string(LENGTH "${CMAKE_MATCH_2}" _key_size)
+        if(_id_size GREATER 32 OR NOT _key_size EQUAL 43)
+            message(FATAL_ERROR "PD2R_TEST_PRESENTATION_KEYS: '${_pair}' needs an id of 1-32 characters and a 43-character key")
+        endif()
+        string(APPEND _keys "{\"${CMAKE_MATCH_1}\", \"${CMAKE_MATCH_2}\"}, ")
+    endforeach()
+    message(WARNING "core-rules trusts TEST presentation keys: this build must not ship")
+    set(PD2R_PRESENTATION_TRUST "#define PD2R_PRESENTATION_TEST_TRUST 1\n#define PD2R_PRESENTATION_TEST_KEYS ${_keys}\n")
+endif()
+file(CONFIGURE OUTPUT presentation_trust.h CONTENT "#pragma once\n${PD2R_PRESENTATION_TRUST}")
 
 FetchContent_Declare(sqlite
     URL https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
@@ -123,12 +168,29 @@ target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
-target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
+# pd2rX (BRODIABLO/Diablo#1416): the rows sdk_functions.cpp binds, read from the mod's own tables.
+set(_function_excel "${CMAKE_CURRENT_SOURCE_DIR}/../files/data/global/excel")
+set(_function_rows "${CMAKE_CURRENT_BINARY_DIR}/function-rows/function_rows.inc")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
+add_custom_command(OUTPUT "${_function_rows}"
+	COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/core-rules/sdk_functions/function_rows.py" "${_function_excel}" "${_function_rows}"
+	DEPENDS core-rules/sdk_functions/function_rows.py "${_function_excel}/skills.txt" "${_function_excel}/missiles.txt" "${_function_excel}/objects.txt" VERBATIM)
+add_custom_target(pd2rx_function_rows DEPENDS "${_function_rows}")  # one build of the list for every target that reads it
+file(GLOB SDK_FUNCTION_SOURCES CONFIGURE_DEPENDS core-rules/sdk_functions/*.cpp)
+target_sources(plugin_core_rules PRIVATE ${SDK_FUNCTION_SOURCES} "${_function_rows}")
+add_dependencies(plugin_core_rules pd2rx_function_rows)
+target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
+target_link_libraries(plugin_core_rules PRIVATE core_common player_store monocypher bcrypt iphlpapi ws2_32 advapi32)
+target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 set(CORE_EVENTS_VERSION "0.9.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
+	core-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
+	core-rules/sdk_functions/object_functions.cpp  # pd2rX: object functions on D2RLoader 1.4.2 (BRODIABLO/Diablo#1433)
 )
+add_dependencies(plugin_core_events pd2rx_function_rows)
+target_include_directories(plugin_core_events PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 # Feature folders (maps/, ubers/, generic/) register their parts from there (#943): new files there need no edit here.
 file(GLOB CORE_EVENTS_FOLDER_SOURCES CONFIGURE_DEPENDS core-events/maps/*.cpp core-events/ubers/*.cpp core-events/generic/*.cpp)
 target_sources(plugin_core_events PRIVATE ${CORE_EVENTS_FOLDER_SOURCES})
@@ -143,7 +205,7 @@ set(CORE_UI_VERSION "0.9.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp core-ui/whisper/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 file(GLOB PD2R_CORE_UI_STAT_BUTTONS CONFIGURE_DEPENDS core-ui/stat_buttons/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_STAT_BUTTONS})
@@ -173,16 +235,48 @@ target_compile_features(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE cxx_std_20)
 target_compile_definitions(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common)  # sigscan::Find for the d2r-ragdoll.dll sites
 
+# pd2rX: A Darker Atmosphere (plugin id horror-night), latedozer's MIT plugin built from source with pd2rX's night storms
+# (BRODIABLO/Diablo#1386). It reads the game's own sounds through CascLib, vendored in horror-night/third_party (the CI
+# toolkit clone fetches only PluginSDK), built static here.
+# Its own version, inline, like Ragdoll Launch's.
+set(_casc "${CMAKE_CURRENT_SOURCE_DIR}/horror-night/third_party/CascLib/src")
+add_library(horror_night_casc STATIC
+	${_casc}/CascDecompress.cpp ${_casc}/CascDecrypt.cpp ${_casc}/CascDumpData.cpp ${_casc}/CascFiles.cpp ${_casc}/CascFindFile.cpp
+	${_casc}/CascIndexFiles.cpp ${_casc}/CascOpenFile.cpp ${_casc}/CascOpenStorage.cpp ${_casc}/CascReadFile.cpp
+	${_casc}/CascRootFile_Diablo3.cpp ${_casc}/CascRootFile_Install.cpp ${_casc}/CascRootFile_MNDX.cpp ${_casc}/CascRootFile_OW.cpp
+	${_casc}/CascRootFile_TVFS.cpp ${_casc}/CascRootFile_Text.cpp ${_casc}/CascRootFile_WoW.cpp
+	${_casc}/common/Common.cpp ${_casc}/common/Csv.cpp ${_casc}/common/Directory.cpp ${_casc}/common/FileStream.cpp
+	${_casc}/common/FileTree.cpp ${_casc}/common/ListFile.cpp ${_casc}/common/Mime.cpp ${_casc}/common/RootHandler.cpp
+	${_casc}/common/Sockets.cpp ${_casc}/hashes/md5.cpp ${_casc}/hashes/sha1.cpp
+	${_casc}/overwatch/aes.cpp ${_casc}/overwatch/apm.cpp ${_casc}/overwatch/cmf.cpp
+	${_casc}/jenkins/lookup3.c ${_casc}/zlib/adler32.c ${_casc}/zlib/crc32.c ${_casc}/zlib/inffast.c ${_casc}/zlib/inflate.c
+	${_casc}/zlib/inftrees.c ${_casc}/zlib/zutil.c)
+target_compile_definitions(horror_night_casc PUBLIC CASCLIB_NO_AUTO_LINK_LIBRARY CASCLIB_NODEBUG UNICODE _UNICODE CASCLIB_UNICODE
+	PRIVATE __CASCLIB_SELF__ _CRT_SECURE_NO_WARNINGS)
+target_include_directories(horror_night_casc PUBLIC "${_casc}")
+set_property(TARGET horror_night_casc PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(horror_night_casc PRIVATE /w)
+modkit_add_plugin(d2rl-horror-night VERSION "1.6.1" SOURCES
+	horror-night/horror_night.cpp
+	horror-night/game_sounds.cpp
+	horror-night/horror-night.rc
+)
+target_compile_features(plugin_d2rl_horror_night PRIVATE cxx_std_20)
+target_compile_definitions(plugin_d2rl_horror_night PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS)
+target_include_directories(plugin_d2rl_horror_night PRIVATE horror-night)
+target_link_libraries(plugin_d2rl_horror_night PRIVATE horror_night_casc winmm ws2_32 shell32 ole32 uuid advapi32 user32)
+
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
 set(PD2R_CHECK_EXTRA_invader_owner_check core-events/quantity_drops.cpp)
 set(PD2R_CHECK_EXTRA_stack_split_network_check core-rules/item/stack_split_network.cpp)
+set(PD2R_CHECK_EXTRA_presentation_flow_check core-rules/cosmetics/presentation_link.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	get_filename_component(_check "${_source}" NAME_WLE)
 	add_executable(${_check} EXCLUDE_FROM_ALL "${_source}" ${PD2R_CHECK_EXTRA_${_check}})
-	target_include_directories(${_check} PRIVATE common core-rules core-rules/skill core-events core-ui "${D2R_TOOLKIT_DIR}/plugin-template/src")
+	target_include_directories(${_check} PRIVATE common core-rules core-rules/skill core-events core-ui "${D2R_TOOLKIT_DIR}/plugin-template/src" "${CMAKE_CURRENT_BINARY_DIR}")
 	target_link_libraries(${_check} PRIVATE core_common)
 	target_compile_features(${_check} PRIVATE cxx_std_20)
 	core_options(${_check})
@@ -192,8 +286,13 @@ target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_D
 # The one check that needs SQLite links the store library instead of a source.
 target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
 target_link_libraries(player_store_check PRIVATE player_store)
+target_link_libraries(presentation_check PRIVATE monocypher)
+target_link_libraries(presentation_flow_check PRIVATE monocypher)
+target_link_libraries(lan_identity_check PRIVATE monocypher bcrypt iphlpapi ws2_32 advapi32)
 target_compile_definitions(mod_resources_check PRIVATE UNICODE _UNICODE)
 target_link_libraries(mod_resources_check PRIVATE StormLib::storm)
+add_dependencies(object_functions_check pd2rx_function_rows)
+target_include_directories(object_functions_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
@@ -214,5 +313,5 @@ if(MODKIT_BUILD_TESTS)
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
 		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>
-		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch>)
+		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch> $<TARGET_FILE:plugin_d2rl_horror_night>)
 endif()

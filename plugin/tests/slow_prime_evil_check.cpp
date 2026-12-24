@@ -1,110 +1,150 @@
-// Slow's hide/re-show around nested hit dispatches (#2004), and its restore after a node is replaced mid-dispatch (#2849).
+// Item slow and Slow Missiles against prime evils (#2004, #2219, BRODIABLO/Diablo#1420): only those two are rejected, only
+// on a monster whose monstats `primeevil` is set, and a service that does not answer leaves the slow on.
 #include "../core-rules/skill/slow_prime_evil.cpp"
 
-#include <array>
-#include <cstdio>
 #include <cstdlib>
+#include <string>
 
 namespace {
-std::array<uint8_t, 0x200> attacker {}, primeEvil {}, plain {}, gameBytes {}, primeRow {}, plainRow {};
-std::array<uint8_t, 0x40> slowNode {};
-void Check(bool ok, const char* name) {
-	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
-	if (!ok) {
-		std::exit(1);
+
+using combat::Origin;
+using combat::StateAction;
+using D2RL::Lifecycle::UnitType;
+using pd2::slow::Rule;
+using pd2::slow::RuleFor;
+
+constexpr uint32_t Slowed = 24, InnerSight = 17, Decrepify = 60, SlowMissiles = 87;
+static_assert(RuleFor(Origin::ItemSlow, Slowed, UnitType::Monster) == Rule::ItemSlow);
+static_assert(RuleFor(Origin::Native, SlowMissiles, UnitType::Monster) == Rule::SlowMissiles);
+static_assert(RuleFor(Origin::Native, Slowed, UnitType::Monster) == Rule::None);      // a skill's own slow
+static_assert(RuleFor(Origin::Native, InnerSight, UnitType::Monster) == Rule::None);
+static_assert(RuleFor(Origin::Native, Decrepify, UnitType::Monster) == Rule::None);
+static_assert(RuleFor(Origin::ItemSlow, Slowed, UnitType::Player) == Rule::None);
+static_assert(RuleFor(Origin::Native, SlowMissiles, UnitType::Player) == Rule::None);
+
+constexpr uint32_t PrimeClass = 1, PlainClass = 2;
+int g_failures = 0, g_reads = 0;
+bool g_haveRow = true;
+std::string g_log;
+D2RL::CombatService g_combatService {};
+D2RL::UnitService g_unitService {};
+D2RL::DataTableService g_tableService {};
+combat::TimedStateListener g_listener {};
+constexpr char Rows[3] = {};  // a row's address names its class
+
+void Check(bool ok, const char* what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what);
+	g_failures += ok ? 0 : 1;
+}
+
+void Log(const D2RL::PluginContext*, const char* line) noexcept {
+	g_log += line;
+	g_log += '\n';
+}
+
+auto Count(const std::string& text) -> int {
+	int count = 0;
+	for (size_t at = g_log.find(text); at != std::string::npos; at = g_log.find(text, at + 1)) {
+		++count;
 	}
+	return count;
 }
-template <class T> void Put(void* p, int offset, T value) { std::memcpy(static_cast<uint8_t*>(p) + offset, &value, sizeof(value)); }
-auto Record(uint32_t, int32_t id) noexcept -> const uint8_t* { return id == 1 ? primeRow.data() : plainRow.data(); }
-std::array<uint8_t, 0x40> spare {};  // another slow registration
-auto Event(const std::array<uint8_t, 0x40>& n = slowNode) -> uint16_t { return At<uint16_t>(n.data(), d2r::rva::EventNodeEvent); }
-void Slow(std::array<uint8_t, 0x40>& n, uint8_t* next = nullptr) {
-	n = {};
-	Put(n.data(), d2r::rva::EventNodeEvent, uint16_t {5});
-	Put(n.data(), d2r::rva::EventNodeStat, int32_t {StatSlow});
-	Put(n.data(), d2r::EventNodeLayer, uint16_t {7});
-	Put(n.data(), d2r::EventNodeHandler, uint64_t {0xaaaa});
-	Put(n.data(), d2r::rva::EventNodeNext, next);
+
+auto Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+	*service = id == D2RL::ServiceId::Combat     ? static_cast<const void*>(&g_combatService)
+	           : id == D2RL::ServiceId::DataTable  ? static_cast<const void*>(&g_tableService)
+	                                               : &g_unitService;
+	return D2RL::ServiceQueryResult::Success;
 }
+
+const D2RL::PluginApi Api {.apiSize = D2RL::PluginApiSize, .logInfo = Log, .logWarn = Log, .logError = Log, .queryService = Query};
+const D2RL::PluginContext Context {.contextSize = D2RL::PluginContextSize, .api = &Api};
+
+auto Apply(Origin origin, uint32_t state, uint32_t classId, UnitType type = UnitType::Monster) -> StateAction {
+	combat::TimedStateEvent event {.structSize = combat::TimedStateEventSize, .origin = origin, .stateId = state, .target = {type, 7, classId, 0}};
+	event.value = -25;
+	event.duration = 100;
+	g_listener.callback(&Context, &event, g_listener.userData);
+	Check(event.value == -25 && event.duration == 100, "a slow that is applied keeps its value and duration");
+	return event.action;
+}
+
 }  // namespace
 
 int main() {
-	using namespace d2r::rva;
-	d2r::imageBase = reinterpret_cast<uint64_t>(&Record) - MonStatsRecord;
-	auto* game = reinterpret_cast<Game*>(gameBytes.data());
-	auto* unit = reinterpret_cast<Unit*>(attacker.data());
-	auto* prime = reinterpret_cast<Unit*>(primeEvil.data());
-	auto* other = reinterpret_cast<Unit*>(plain.data());
-	for (auto* u : {prime, other}) {
-		Put(u, UnitType, int32_t {UnitMonster});
-	}
-	Put(prime, UnitClassId, int32_t {1});
-	Put(primeRow.data(), MonFlags, uint32_t {MonPrimeEvil});
-	Put(unit, UnitEventNodes, slowNode.data());
-	const uint16_t hidden = 0x05ff;
+	plog::Init(&Context, "core-rules");
+	g_combatService.serviceVersion = D2RL::CombatService::AbiVersion;
+	g_combatService.registerTimedStateListener = [](const D2RL::PluginContext*, const combat::TimedStateListener* listener, combat::ListenerHandle* handle) noexcept {
+		g_listener = *listener;
+		*handle = 1;
+		return combat::Result::Success;
+	};
+	g_unitService.serviceSize = D2RL::UnitServiceSize;
+	g_unitService.serviceVersion = D2RL::UnitService::AbiVersion;
+	g_unitService.handleFromIdentity = [](const D2RL::PluginContext*, const D2RL::Lifecycle::UnitIdentity* identity, D2RL::UnitHandle* handle) noexcept {
+		*handle = identity->id;
+		return D2RL::Units::Result::Success;
+	};
+	g_tableService.serviceSize = D2RL::DataTableServiceSize;
+	g_tableService.serviceVersion = D2RL::DataTableService::AbiVersion;
+	g_tableService.getUnitBank = [](const D2RL::PluginContext*, D2RL::UnitHandle, tables::Bank* bank) noexcept {
+		*bank = tables::Bank::Rotw;
+		return tables::Result::Success;
+	};
+	g_tableService.getRow = [](const D2RL::PluginContext*, tables::Bank bank, tables::TableId table, uint32_t index, tables::RowView* view) noexcept {
+		if (!g_haveRow || bank != tables::Bank::Rotw || table != tables::TableId::MonStats || index >= std::size(Rows)) {
+			return tables::Result::NotFound;
+		}
+		++g_reads;
+		view->row = &Rows[index];
+		return tables::Result::Success;
+	};
+	g_tableService.getColumnInfo = [](const D2RL::PluginContext*, tables::TableId, const char* name, tables::ColumnInfo* info) noexcept {
+		info->type = tables::ColumnType::Bit;
+		return std::string_view(name) == "primeevil" ? tables::Result::Success : tables::Result::NotFound;
+	};
+	g_tableService.readColumn = [](const D2RL::PluginContext*, const tables::RowView* row, const tables::ColumnInfo*, tables::ColumnValue* value) noexcept {
+		value->integer = row->row == &Rows[PrimeClass] ? 1 : 0;
+		return tables::Result::Success;
+	};
 
-	Slow(slowNode);
-	SlowNodes outer, inner;
-	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
-	Check(Event() == hidden && (Event() & 0xff) != 5, "a prime evil hides the slow node from a byte or word compare");
-	SlowPrimeEvilBegin(game, 5, unit, other, inner);
-	Check(Event() == 5, "a nested splash on another monster shows it again");
-	SlowPrimeEvilEnd(inner);
-	Check(Event() == hidden, "the nested end hides it for the rest of the prime evil's dispatch");
-	SlowPrimeEvilEnd(outer);
-	Check(Event() == 5, "the outer end shows it");
+	char report[256] = "";
+	g_combatService.serviceSize = D2RL::CombatServiceRequiredSize - 8;
+	Check(!InstallSlowPrimeEvil(&Context, report, sizeof(report)) && g_listener.callback == nullptr, "without the service the rule is off");
+	Check(std::strstr(report, "slow: skip prime evils FAILED (no combat service)") != nullptr, "the report says why");
+	report[0] = '\0';
+	g_combatService.serviceSize = D2RL::CombatServiceSize;
+	Check(InstallSlowPrimeEvil(&Context, report, sizeof(report)) && std::strstr(report, "slow: skip prime evils on") != nullptr, "the rule is on");
+	Check(g_listener.stateId == combat::AnyState && g_listener.flags == 0, "one listener hears every state");
 
-	// The nested dispatch frees the node and registers Slow again at the same address, same stat, layer and handler
-	Slow(slowNode);
-	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
-	SlowPrimeEvilBegin(game, 5, unit, other, inner);
-	Slow(slowNode);
-	SlowPrimeEvilEnd(inner);
-	Check(Event() == hidden, "a registration made mid-dispatch is hidden from the prime evil like any slow node");
-	SlowPrimeEvilEnd(outer);
-	Check(Event() == 5, "and shown at the outer end, not left hidden (#2849)");
+	g_log.clear();
+	Check(Apply(Origin::ItemSlow, Slowed, PrimeClass) == StateAction::Reject, "item slow is kept off a prime evil");
+	Check(Apply(Origin::Native, SlowMissiles, PrimeClass) == StateAction::Reject, "Slow Missiles is kept off a prime evil");
+	Check(Apply(Origin::ItemSlow, Slowed, PlainClass) == StateAction::Native, "item slow slows another monster");
+	Check(Apply(Origin::Native, SlowMissiles, PlainClass) == StateAction::Native, "Slow Missiles marks another monster");
+	Apply(Origin::ItemSlow, Slowed, PrimeClass);
+	Check(Count("item slow kept off prime evil 1") == 1 && Count("Slow Missiles kept off prime evil 1") == 1, "each rule logs its first refusal once");
+	Check(Count("slow-trace") == 0, "the trace is off at start");
 
-	// A second Slow registration appears before another prime-evil hit by the same attacker.
-	Slow(slowNode);
-	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
-	Slow(spare);
-	Put(slowNode.data(), EventNodeNext, spare.data());
-	SlowPrimeEvilBegin(game, 5, unit, prime, inner);
-	Check(Event() == hidden && Event(spare) == hidden, "a nested prime hit hides newly registered Slow");
-	SlowPrimeEvilEnd(inner);
-	Check(Event() == hidden && Event(spare) == hidden, "both Slow nodes stay hidden through the inner end");
-	SlowPrimeEvilEnd(outer);
-	Check(Event() == 5 && Event(spare) == 5, "both nodes end on event 5");
-	Put(slowNode.data(), EventNodeNext, static_cast<uint8_t*>(nullptr));
+	g_reads = 0;
+	Check(Apply(Origin::Native, InnerSight, PrimeClass) == StateAction::Native, "Inner Sight still marks a prime evil");
+	Check(Apply(Origin::Native, Decrepify, PrimeClass) == StateAction::Native, "a curse still slows a prime evil");
+	Check(Apply(Origin::Native, SlowMissiles, PrimeClass, UnitType::Player) == StateAction::Native &&
+	          Apply(Origin::ItemSlow, Slowed, PrimeClass, UnitType::Player) == StateAction::Native,
+	      "a player is never immune");
+	Check(g_reads == 0, "other states read no table");
 
-	// The node is unlinked during the dispatch: nothing is written to it
-	Slow(slowNode);
-	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
-	Put(unit, UnitEventNodes, static_cast<uint8_t*>(nullptr));
-	SlowPrimeEvilEnd(outer);
-	Check(Event() == hidden, "an unlinked node is not written (#2849)");
-	Put(unit, UnitEventNodes, slowNode.data());
+	g_haveRow = false;
+	Check(Apply(Origin::ItemSlow, Slowed, PrimeClass) == StateAction::Native, "a row that is not read leaves the slow on");
+	Apply(Origin::ItemSlow, Slowed, PrimeClass);
+	Check(Count("monstats row 1 not read") == 1, "and is logged once");
+	g_haveRow = true;
 
-	// A nested hit by another attacker on a plain target leaves this unit's hidden nodes alone
-	Slow(slowNode);
-	std::array<uint8_t, 0x200> second {};
-	auto* attacker2 = reinterpret_cast<Unit*>(second.data());
-	Slow(spare);
-	Put(attacker2, UnitEventNodes, spare.data());
-	SlowPrimeEvilBegin(game, 5, unit, prime, outer);
-	SlowPrimeEvilBegin(game, 5, attacker2, other, inner);
-	SlowPrimeEvilEnd(inner);
-	Check(Event() == hidden && Event(spare) == 5, "another attacker's splash changes neither unit");
-	SlowNodes splash;
-	SlowPrimeEvilBegin(game, 5, attacker2, prime, inner);
-	SlowPrimeEvilBegin(game, 5, unit, other, splash);
-	Check(Event() == 5 && Event(spare) == hidden, "a splash finds its outer scope across another attacker");
-	SlowPrimeEvilEnd(splash);
-	SlowPrimeEvilEnd(inner);
-	Check(Event() == hidden && Event(spare) == 5, "each attacker restores its own Slow nodes");
-	SlowPrimeEvilBegin(game, 6, unit, prime, inner);  // a nested missile hit: event 6 nodes only
-	SlowPrimeEvilEnd(inner);
-	SlowPrimeEvilEnd(outer);
-	Check(Event() == 5, "a nested event 6 dispatch leaves the event 5 node to its own end");
-	return 0;
+	g_trace = true;
+	Apply(Origin::ItemSlow, Slowed, PlainClass);
+	Apply(Origin::Native, SlowMissiles, PrimeClass);
+	Check(Count("slow-trace: item slow, state 24, origin 4, monster 2 (unit 7), prime evil 0: applied") == 1 &&
+	          Count("slow-trace: Slow Missiles, state 87, origin 0, monster 1 (unit 7), prime evil 1: rejected") == 1,
+	      "the trace names the state, the monster and the outcome");
+	return g_failures == 0 ? 0 : 1;
 }

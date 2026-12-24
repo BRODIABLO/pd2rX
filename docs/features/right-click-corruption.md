@@ -1,0 +1,69 @@
+# Right-click corruption
+
+pd2rX only: core-ui's `shardcorrupt` part corrupts an inventory item without opening the Cube. The Cube recipes keep
+working and stay the only source of the odds and the outcomes.
+
+1. Right-click a Worldstone Shard in the inventory. It is now armed, and the identify cursor sound plays.
+2. Hover an inventory item. Its tooltip shows what the shard can do and how likely each result is, or why it refuses.
+3. Left-click the item. One shard is used, and the result stays in the item's cell.
+
+A Tainted Worldstone Shard works the same way, on Annihilus only. A Catalyst Shard still needs the Cube.
+
+These put the shard away and use nothing:
+
+- a second right click on it, or any other right click, with or without Shift, Ctrl or Alt;
+- Esc, or closing the inventory;
+- a left click on anything but an inventory item, or on an item the shard refuses.
+
+The shard cannot be armed with an item on the cursor, or with a trade or vendor panel open.
+
+## What the tooltip shows
+
+| Line | Outcome |
+|---|---|
+| Replaced by a random rare | a rare of the same base; the old item and everything in its sockets are gone |
+| Replaced by a magic item | Annihilus only: a magic small charm |
+| Replaced by a unique map | tier 1 to 3 maps, 1% |
+| Adds sockets | items without sockets |
+| Adds a corrupted bonus | every other row |
+
+A mirrored item, an item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
+
+## How it works
+
+`binds/shard_corrupt.cpp` walks the compiled cubemain rows that take the shard and the item, in file order, with the
+input test the corruption markers use (`common/cube_input_match.h`) plus the named-unique test. `common/shard_odds.h`
+turns them into the odds. The first row (op 18) rolls `corruptnum`; the outcome is the first op 16 row whose value is at
+or above the roll. D2R's own matcher passes `roll <= value` (read at `0x52a275` in the mapped D2RLoader 1.4.2 image), so a
+value of 250 is exactly 25%. If the rows leave a gap, or make something this part does not know, it refuses before it uses
+a shard.
+
+The host does the work on its game thread. A replaced item is one SDK transaction: the item and one shard for the new item,
+all or nothing. A unique map is made from its own uniqueitems row, so one already found this game can still come up. Any other outcome takes the shard first, then applies the roll and the row's mods to the item and sends it
+to its player.
+
+A TCP/IP guest gets the same clicks and tooltip. The click sends the shard, the item and its cell to the host over
+core-ui's channel 5. The host resolves the sender, checks both items and an empty cursor, and rolls. The guest's own
+game checks its padlock before it sends: the host cannot see it, because lock sync is off on D2RLoader 1.4.2.
+A repeated request finds the item corrupted or gone and uses nothing. If either side lacks the part, the channel never
+connects: the guest's right click does nothing new, and the Cube still works.
+
+`core-ui status` counts the corruptions done, replaced and refused. `shard-trace on` (dev, off at start) also logs each
+roll and refusal; every log line starts with `shard:`.
+
+## Checks
+
+`shard_odds_check` covers the odds on the committed cubemain.txt, and `shard_channel_check` covers the guest channel.
+
+Checked in single player on D2RLoader 1.4.2 (2026-12-22): replaced, sockets and bonus results, tier 1 to 3 maps, throwing
+weapons, the refusals, and the saved items and shard counts after a rejoin. A corrupted Annihilus applies its new stats
+without being moved.
+
+Checked over LAN with one guest on D2RLoader 1.4.2 (2026-12-22): replaced, sockets and bonus results on caps, a tier 1 map,
+both Annihilus results in a charm row, and the corrupted-item and locked-row refusals. Caps, charms and shard counts were
+still there after the guest rejoined; the map was not checked after a rejoin.
+
+Checked in single player on D2RLoader 1.4.2 (2026-12-22): the socketed items warning on two helms loaded from a save and on
+a unique shield after a Demonic Cube reroll, and no warning on an empty socket.
+
+Checked in single player on D2RLoader 1.4.2 (2026-12-23): a mirrored ring is refused and uses nothing, and a clean ring still corrupts.

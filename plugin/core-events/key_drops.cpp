@@ -160,7 +160,8 @@ auto InstallKeyDrops(const D2RL::PluginContext* context, char* report, size_t re
 		std::snprintf(report, reportSize, "off: monster-death listener refused");
 		return 0;
 	}
-	std::snprintf(report, reportSize, "%d rolls and the uber boss drops on every monster death", RollCount);
+	std::snprintf(report, reportSize, "%d rolls and the uber boss drops on every monster death; item quantity %s",
+	              RollCount, InstallQuantityDrops(context) ? "on" : "off: no treasure roll service");
 	return 1;
 }
 

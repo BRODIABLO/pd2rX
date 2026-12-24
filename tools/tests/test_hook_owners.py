@@ -20,7 +20,6 @@ OWNERS = {
     "ItemSpellUse": "core-events/maps/native_open.cpp",  # B1
     "UseItem": "core-events/map_events.cpp",  # B1 ports UseConsume as a patch, never a second hook
     "SpawnCore": "core-events/map_open.cpp",  # B2 extends OnSpawnCore with the monster map stats
-    "PlayerTick": "core-events/maps/native_stats.cpp",  # B2
     "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
     "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, the toolkit's AreaMonsterLevelFn signature
     "DropItemAt": "core-events/maps/native_area.cpp",  # B3: the map drop flags on the drop request, not ItemSpawn
@@ -30,8 +29,9 @@ OWNERS = {
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
 TODAY = ("UseItem", "SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
 # Never hooked by a PD2 plugin: D2RCore's (ItemSpawn); MonsterSpawned and its MonsterSetup stay off (the spawn core
-# serves the map stats); RoomActivate was hooked only beside Cartographer (#2367)
-NEVER = ("ItemSpawn", "PlayerRegenEvent", "MonsterSpawned", "MonsterSetup", "RoomActivate")
+# serves the map stats); the PluginSDK's host frame callback serves PlayerTick's rule (BRODIABLO/Diablo#1576);
+# RoomActivate was hooked only beside Cartographer (#2367)
+NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate")
 # Called only, never hooked
 CALLS_ONLY = ("OpenRedPortal", "GameCounter")
 
@@ -108,12 +108,13 @@ class HookOwners(unittest.TestCase):
                 self.assertNotIn(old, text, path.name)
         self.assertEqual(list((PLUGIN / "common").glob("cartographer_*")), [])
 
-    def test_almanac_is_a_use_slot_write_not_a_hook_or_a_listener(self):
+    def test_almanac_is_a_client_command_wrapper_not_a_hook_or_a_listener(self):
         # A right-click raises no ItemInteraction event (Slot4, #975) and the map open owns both dispatchers, so the
-        # Almanac is a write of item spell use slot 14, which entry 18 names (item/books.cpp)
+        # Almanac wraps client command 0x26, use an item (BRODIABLO/Diablo#1575)
         self.assertFalse((PLUGIN / "core-events" / "almanac.cpp").exists())
         text = (PLUGIN / "core-rules" / "almanac.cpp").read_text(encoding="utf-8")
-        self.assertIn("PatchWriteU64(ItemSpellUseTable", text)
+        self.assertIn("network->wrapClientCommand(context, &wrap, &handle)", text)
+        self.assertNotIn("PatchWriteU64", text)
         self.assertNotIn("InstallInlineHook", text)
         self.assertNotIn("registerListener", text)
         self.assertNotIn("almanac-diag", text)
@@ -125,8 +126,8 @@ class HookOwners(unittest.TestCase):
         rules = (PLUGIN / "core-rules" / "item" / "books.cpp").read_text(encoding="utf-8")
         self.assertIn("{UnlimitedPortalCheck, UnlimitedPortalUse, 1, 0, AlmanacUseSlot, 1}", rules)
         text = (PLUGIN / "core-rules" / "almanac.cpp").read_text(encoding="utf-8")
-        self.assertIn("if (where == 0) {", text)
-        self.assertNotIn("where == 0 || where == d2r::rva::CubePageCube", text)
+        self.assertRegex(text, r"(?s)if \(item\.container != items::ItemContainer::Inventory \|\| item\.owner != player\) \{"
+                               r"(?:(?!\n\t\}).)*?return net::ClientCommandOutcome::Done;\n\t\}\n\tIdentifyAll\(")
 
 
 if __name__ == "__main__":

@@ -7,12 +7,10 @@ namespace itemrules {
 // --- Critical and deadly strike (IR3, docs/research/items/ir3-combat-stats.md) ---
 // Merged stat ids (merge/ids-itemstatcost.tsv; PD2's 337, 141, 256, 257, 258, 210)
 constexpr uint32_t StatPassiveCrit = 337;     // passive_critical_strike
-constexpr uint32_t StatDeadlyStrike = 141;    // item_deadlystrike
 constexpr uint32_t StatCritMultiplier = 390;  // item_crit_multiplier
 constexpr uint32_t StatDsMultiplier = 391;    // item_ds_multiplier
 constexpr uint32_t StatCritChance = 392;      // item_crit_chance
 constexpr uint32_t StatMaxDeadly = 386;       // item_maxdeadlystrike
-constexpr int32_t StrikeCap = 75;
 
 std::atomic<uint32_t> g_strikeRolls {0};
 std::atomic<uint32_t> g_crits {0};
@@ -23,36 +21,15 @@ auto Stat(Unit* unit, uint32_t stat) noexcept -> int32_t {
 }
 
 
-struct Strike {
-	int kind = 0;  // 0 none, 1 critical strike, 2 deadly strike
-	int32_t critChance = 0, critRoll = -1, dsChance = 0, dsCap = 0, dsRoll = -1;
-};
-
-// PD2's roll (ProjectDiablo.dll 0x10304710): crit = the weapon mastery's crit + passive_critical_strike +
-// item_crit_chance, at most 75; only when it fails, deadly strike at most 75 + item_maxdeadlystrike
+// PD2's roll (ProjectDiablo.dll 0x10304710) on the unit's stats and seed: crit = the weapon mastery's crit +
+// passive_critical_strike + item_crit_chance, then deadly strike (PickStrike, shared.h)
 auto RollStrike(Unit* unit, Unit* weapon) noexcept -> Strike {
 	using namespace d2r::rva;
-	Strike s;
 	const int32_t mastery = weapon != nullptr
 		? d2r::Engine<int32_t (*)(Unit*, Unit*, int32_t, int32_t) noexcept>(MasteryBonus)(unit, weapon, 0, 2) : 0;
-	s.critChance = mastery + Stat(unit, StatPassiveCrit) + Stat(unit, StatCritChance);
 	auto* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
-	if (s.critChance > 0) {
-		s.critChance = s.critChance < StrikeCap ? s.critChance : StrikeCap;
-		s.critRoll = static_cast<int32_t>(d2r::RandomBelow(seed, 100));
-		if (s.critRoll < s.critChance) {
-			s.kind = 1;
-			return s;
-		}
-	}
-	s.dsCap = StrikeCap + Stat(unit, StatMaxDeadly);
-	s.dsChance = Stat(unit, StatDeadlyStrike);
-	if (s.dsChance > 0) {
-		s.dsChance = s.dsChance < s.dsCap ? s.dsChance : s.dsCap;
-		s.dsRoll = static_cast<int32_t>(d2r::RandomBelow(seed, 100));
-		s.kind = s.dsRoll < s.dsChance ? 2 : 0;
-	}
-	return s;
+	return PickStrike(mastery + Stat(unit, StatPassiveCrit) + Stat(unit, StatCritChance), Stat(unit, StatDeadlyStrike),
+	                  Stat(unit, StatMaxDeadly), [seed] { return static_cast<int32_t>(d2r::RandomBelow(seed, 100)); });
 }
 
 // Counts every unit's rolls, players' too: Multiple Shot rolls once per arrow (#1609)
@@ -86,55 +63,47 @@ auto WeaponStrike(Unit* attacker, uint8_t* damage, int32_t a5) noexcept -> void 
 		*reinterpret_cast<uint16_t*>(damage + 4) |= 0x2000;
 	}
 	CountStrike(s);
+	TraceWeaponStrike(attacker, weapon, s, before, At<uint32_t>(damage, 0x18), multiplier);
 }
-
-// D2R's missile roll (MissileCritRoll) with PD2's chances; the hit doubles, as in PD2, whose live missile fill
-// (0x102fe730) rolls the same way and whose multiplier for missiles (0x103045a0) nothing calls
-// (docs/research/items/ir3-combat-stats.md)
-auto MissileStrike(Unit* unit, Unit* weapon) noexcept -> uint64_t {
-	if (unit == nullptr) {
-		return 0;
-	}
-	const Strike s = RollStrike(unit, weapon);
-	CountStrike(s);
-	return s.kind != 0 ? 1 : 0;
-}
-
-MissileRollFn g_missileRollOriginal = nullptr;  // not called: PD2's roll replaces D2R's
 
 // WeaponDamage's roll block, found by signature (93847: 0x44c2b4 / 0x44c320 / 0x44c3d9). Cast Triggers byte-checks
 // 0x44c2a4..0x44c2b8 (its measurement site), so the head is left stock but for the two bytes at +5: a short jump (EB 65)
-// to the stub, which sits over the a5 != 0 path's first 28 bytes (the block's `jne` lands there). Both paths now run
-// WeaponStrike (#385).
+// to the stub, which sits over the a5 != 0 path (the block's `jne` lands there). Both paths now run WeaponStrike (#385).
+// D2RLoader 1.4.2 writes its hit-roll event over the seed call at the stub's +0x16 (8 bytes), so the stub stops before it
+// and goes on at +0x1e, in D2R's own code (BRODIABLO/Diablo#1408). The loader sends no critical HitRollEvent for a hit
+// that PD2's roll decides.
 sigscan::Entry CritHead {"WeaponCritHead", "crit", sigscan::Kind::Code, 0, 0,
                          "45 85 f6 75 67 48 8b ce e8 ?? ?? ?? ?? 48 85 c0 74 5a 45 8d 4e 02 45 33 c0 48 8b d0"};
 sigscan::Entry CritStub {"WeaponCritStub", "crit", sigscan::Kind::Code, 0, 0,
-                         "45 33 c0 ba 51 01 00 00 48 8b ce e8 ?? ?? ?? ?? 8b d8 85 c0 7e 3e 48 8b ce e8"};
+                         "45 33 c0 ba 51 01 00 00 48 8b ce e8 ?? ?? ?? ?? 8b d8 85 c0 7e 3e ?? ?? ?? ?? ?? ?? ?? ?? "
+                         "4c 8b c8 8b 08 4c 69"};
 sigscan::Entry CritEnd {"WeaponCritEnd", "crit", sigscan::Kind::Code, 0, 0, "8b 6f 20 45 33 c0 48 8b ce 41 8d 50 31"};
 sigscan::Entry* const CritOwn[] = {&CritHead, &CritStub, &CritEnd};
 constexpr uint8_t CritHeadJoin[] = {0x48, 0x8b};  // mov rcx,rsi's first two bytes, at CritHead + 5
 constexpr int CritHeadJoinAt = 5;
-constexpr uint8_t CritStubStock[28] = {0x45, 0x33, 0xc0, 0xba, 0x51, 0x01, 0x00, 0x00, 0x48, 0x8b, 0xce, 0xe8, 0xf0, 0x8c,
-                                       0xea, 0xff, 0x8b, 0xd8, 0x85, 0xc0, 0x7e, 0x3e, 0x48, 0x8b, 0xce, 0xe8, 0xa2, 0xde};
+constexpr uint8_t CritStubStock[22] = {0x45, 0x33, 0xc0, 0xba, 0x51, 0x01, 0x00, 0x00, 0x48, 0x8b, 0xce,
+                                       0xe8, 0xf0, 0x8c, 0xea, 0xff, 0x8b, 0xd8, 0x85, 0xc0, 0x7e, 0x3e};
+constexpr uint32_t CritTailAt = 0x1e;  // from the stub: mov r9,rax / mov ecx,[rax] / imul r8,rcx's first two bytes
+constexpr uint8_t CritTailStock[7] = {0x4c, 0x8b, 0xc8, 0x8b, 0x08, 0x4c, 0x69};
 
-// The stub: mov rcx,rsi / mov rdx,rdi / mov r8d,r14d / mov rax,WeaponStrike / call rax / jmp CritEnd / nop nop.
+// The stub: mov rcx,rsi / mov rdx,rdi / mov r8d,r14d / mov rax,target / jmp tail / nop. The tail: call rax / jmp CritEnd.
 // The block's own volatile registers are set again after CritEnd.
-auto WeaponCritPatch(uint8_t (&out)[28], uint64_t stub, uint64_t end) noexcept -> void {
+auto WeaponCritPatch(uint8_t (&stub)[22], uint8_t (&tail)[7], uint64_t target, uint64_t stubRva, uint64_t end) noexcept -> void {
 	const uint8_t head[] = {0x48, 0x8b, 0xce, 0x48, 0x8b, 0xd7, 0x45, 0x8b, 0xc6, 0x48, 0xb8};
-	std::memcpy(out, head, sizeof(head));
-	const uint64_t target = reinterpret_cast<uint64_t>(&WeaponStrike);
-	std::memcpy(out + 11, &target, 8);
-	out[19] = 0xff;
-	out[20] = 0xd0;
-	out[21] = 0xe9;
-	const int32_t rel = static_cast<int32_t>(end - (stub + 26));
-	std::memcpy(out + 22, &rel, 4);
-	out[26] = 0x90;
-	out[27] = 0x90;
+	std::memcpy(stub, head, sizeof(head));
+	std::memcpy(stub + 11, &target, 8);
+	stub[19] = 0xeb;
+	stub[20] = static_cast<uint8_t>(CritTailAt - 21);
+	stub[21] = 0x90;
+	tail[0] = 0xff;
+	tail[1] = 0xd0;
+	tail[2] = 0xe9;
+	const int32_t rel = static_cast<int32_t>(end - (stubRva + CritTailAt + sizeof(tail)));
+	std::memcpy(tail + 3, &rel, 4);
 }
 
-// The two writes: the jump at CritHead + 5, then the stub. False (nothing written) when a signature is off, the three
-// are not the layout the jump encodes (stub = head + 0x6c), or either site's bytes differ.
+// The jump at CritHead + 5, the stub and its tail, all or none. False (nothing written) when a signature is off, the three
+// are not the layout the jump encodes (stub = head + 0x6c), or any site's bytes differ.
 auto PatchWeaponCrit(const D2RL::PluginContext* context) noexcept -> bool {
 	sigscan::Resolve(CritOwn, std::size(CritOwn), context->exeBase, nullptr, 0);
 	for (const sigscan::Entry* e : CritOwn) {
@@ -146,11 +115,18 @@ auto PatchWeaponCrit(const D2RL::PluginContext* context) noexcept -> bool {
 	if (CritStub.rva != CritHead.rva + 0x6c || CritEnd.rva != CritHead.rva + 0x125) {
 		return false;
 	}
-	uint8_t stub[28];
-	WeaponCritPatch(stub, CritStub.rva, CritEnd.rva);
-	// the stub first: alone it is harmless (the a5 != 0 path), and the jump is the only way into it for a5 == 0
-	return context->PatchBytes(CritStub.rva, CritStubStock, sizeof(CritStubStock), stub, sizeof(stub)) &&
-	       context->PatchBytes(CritHead.rva + CritHeadJoinAt, CritHeadJoin, sizeof(CritHeadJoin), Jump, sizeof(Jump));
+	uint8_t stub[22], tail[7];
+	WeaponCritPatch(stub, tail, reinterpret_cast<uint64_t>(&WeaponStrike), CritStub.rva, CritEnd.rva);
+	const auto patch = [](uint64_t rva, const uint8_t* stock, const uint8_t* bytes, uint32_t size) {
+		return D2RL::Mutations::BytePatchRequest {.structSize = D2RL::Mutations::BytePatchRequestSize, .rva = rva,
+			.expected = stock, .expectedSize = size, .bytes = bytes, .size = size};
+	};
+	const D2RL::Mutations::BytePatchRequest patches[] = {
+		patch(CritStub.rva, CritStubStock, stub, sizeof(stub)),
+		patch(CritStub.rva + CritTailAt, CritTailStock, tail, sizeof(tail)),
+		patch(CritHead.rva + CritHeadJoinAt, CritHeadJoin, Jump, sizeof(Jump)),
+	};
+	return PatchBytesTogether(context, patches, std::size(patches));
 }
 
 // --- Op bases (IR3): PD2's 0x102fa640 computes two stats no one sets, for ops 4 / 5 (item_dmgpercent_pereth,
@@ -332,14 +308,6 @@ static void InstallItemWeaponStrike(const D2RL::PluginContext* context, pd2r::It
 	rule(weaponStrike, "weapon strike");
 }
 PD2R_ITEM_RULE(InstallItemWeaponStrike, 20)
-
-static void InstallItemMissileStrike(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
-	using namespace d2r::rva;
-	const bool missileStrike = context->InstallInlineHook(MissileCritRoll, MissileCritRollEntry,
-	                                                      sizeof(MissileCritRollEntry), MissileStrike, &g_missileRollOriginal);
-	rule(missileStrike, "missile strike");
-}
-PD2R_ITEM_RULE(InstallItemMissileStrike, 30)
 
 static void InstallItemLifeStealCap(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;

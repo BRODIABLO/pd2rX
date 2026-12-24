@@ -198,10 +198,10 @@ struct Socketed {
 };
 
 // Takes them out (inventory and stat list); takes none when there are more than MaxSocketed.
-void TakeSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto& taken = *static_cast<Socketed*>(user);
-	auto* item = static_cast<Unit*>(native);
+	auto* item = reinterpret_cast<Unit*>(native);
 	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(item, __FILE__, __LINE__)) {
 		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
 		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
@@ -220,10 +220,10 @@ void TakeSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept
 
 // Counts them natively: ItemInfo.socketedItemCount reads 0 for the ones PutSocketed places (#2770) and for a reloaded
 // runeword (toolkit knowledge/runeword-stat-list.md), so a second press would destroy them with the old item.
-void CountSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void CountSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto& count = *static_cast<int*>(user);
-	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(static_cast<Unit*>(native), __FILE__, __LINE__)) {
+	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {
 		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
 		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
 			++count;
@@ -255,10 +255,10 @@ struct PutBack {
 // the take-out's InventoryRemove leaves a gem or rune without its magic list (#2689; freed on loader 1.4), so its gems.txt
 // mods are applied again (#2312). A jewel keeps its own list; the same call only links it. Through #450's hook, so the
 // filler is marked compact and the next save and load apply its mods once.
-void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void PutSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto& put = *static_cast<PutBack*>(user);
-	auto* parent = static_cast<Unit*>(native);
+	auto* parent = reinterpret_cast<Unit*>(native);
 	const auto inventoryOf = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory);
 	if (inventoryOf(parent, __FILE__, __LINE__) == nullptr) {
 		d2r::Engine<void (*)(Unit*) noexcept>(CreateInventory)(parent);
@@ -628,7 +628,7 @@ void ApplyUpgrade(const UpgradePress& press) noexcept {
 		plog::Info("splash-cube: could not read the cube (%d of %d items); nothing consumed", scan.found, debits.count);
 		return;
 	}
-	const auto set = g_stats->setUnitStat(g_context, unit, ladder::TierStat, 0, target);
+	const auto set = g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, target);
 	if (set != D2RL::Stats::Result::Success) {
 		plog::Warn("splash-cube: could not write the tier (%u); nothing consumed", static_cast<uint32_t>(set));
 		return;
@@ -640,7 +640,7 @@ void ApplyUpgrade(const UpgradePress& press) noexcept {
 	items::TransactionResult result {.structSize = items::TransactionResultSize};
 	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
 	if (status != items::Result::Success) {
-		g_stats->setUnitStat(g_context, unit, ladder::TierStat, 0, at.tier);
+		g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, at.tier);
 		plog::Warn("splash-cube: T%d refused by the item transaction (%u); nothing consumed", target,
 		           static_cast<uint32_t>(status));
 		return;

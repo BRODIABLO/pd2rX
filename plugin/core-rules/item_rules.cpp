@@ -67,7 +67,7 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 
 namespace {
 
-parts::PartReg g_part(40, "items", parts::Counted<InstallItemRules, ItemRuleCount, 600>);
+parts::PartReg g_part(40, "items", parts::Counted<InstallItemRules, ItemRuleCount, 2600>);
 parts::CountersReg g_counters(20, ItemRuleCounters);
 
 }  // namespace

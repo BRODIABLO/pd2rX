@@ -6,7 +6,13 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
 
 - Source: BRODIABLO/Diablo `plugin-dev/pd2rx-compendium/experiments/tooltip-proof` (its development home).
 - Build: `plugin-dev/compatibility-check/experiments/pd2rx-shared-pages/build_candidate.py`, the owner-approved
-  slot 3 candidate, rebuilt with the Holy Grail Progress label and approved on slot 5. SHA-256 `3b908d6a43e4c62a9c38e7ca7ba8d1e53ba1d794a3dffb408f87a0a1e65ee884`.
+  slot 3 candidate, rebuilt with the Holy Grail Progress label and approved on slot 5, then rebuilt (0.3.5) with the
+  card search export `RXCompendiumSearchIndex` and the `compendium/Find` action that Stash Page Grid search uses.
+- 0.3.6: hover tooltips on empty stash cells and on Maps and Bossing cells work on D2RLoader 1.4.2, and the plugin
+  pins no D2RCore version or address (BRODIABLO/Diablo#1404). Only the Compendium is rebuilt, from its own
+  `CMakeLists.txt` with `COMPENDIUM_NATIVE_HOVER=ON`, `core_common` set to this `plugin/common` and `stash_data` to
+  `files/data`; `NATIVE-PREVIEW.md` in the source folder has the details.
+  SHA-256 `673f106ed8b374ba52f8ab8af51ccb0a34698e8c7694d4a170b7c4a28dfd3046`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.

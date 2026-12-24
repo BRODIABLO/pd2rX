@@ -63,7 +63,7 @@ $installHud = ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"
     ((Test-Path $hudMpq -PathType Leaf) -and
      (Get-FileHash -LiteralPath $hudMpq -Algorithm SHA256).Hash -eq "b2fcaebfc0840e421bc9901d10442ed2eea2e1ca817eae912b7707a0f9037950")
 if (-not $installHud) { Write-Warning "Buff HUD skipped. Use -Data . to install the pinned companion MPQ." }
-$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch")) {
+$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night")) {
     if ($name -eq "d2rl-buffhud" -and -not $installHud) { continue }
     $dll = Join-Path $PSScriptRoot "..\plugin\build\Release\$name.dll"
     if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
@@ -133,7 +133,7 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
     throw "Death Recap conflict: move $upstreamRecap outside the mod plugins folder or run the full -Data install without -KeepExtras. Keep death-recap.toml."
 }
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object {
@@ -252,12 +252,9 @@ if ($Data) {
             py -3 -m modkit --game $Game install $Data
             if ($LASTEXITCODE -ne 0) { throw "modkit install failed ($LASTEXITCODE)" }
         }
-        # The Cosmetics tab's art is derived from Blizzard art and not in git: the release package carries it, and a dev
-        # install without it renders it once (tools\cosmetics_art.py, cached). Without it the plugin keeps the tab off.
-        if (-not (Test-Path (Join-Path $modData "hd\global\ui\panel\pd2r\cosmetics_backdrop.sprite"))) {
-            py -3 (Join-Path $Data "tools\cosmetics_art.py") --game $Game --out $modData --toolkit $Toolkit
-            if ($LASTEXITCODE -ne 0) { Write-Warning "cosmetics_art failed ($LASTEXITCODE): the Cosmetics tab stays off" }
-        }
+        # Finished Cosmetics art is shared by its inputs (#3499): an install copies it, and only new inputs render
+        py -3 (Join-Path $Data "tools\cosmetics_art.py") --game $Game --out $modData --toolkit $Toolkit
+        if ($LASTEXITCODE -ne 0) { throw "cosmetics_art failed ($LASTEXITCODE): required Cosmetics assets could not be generated" }
         if (Test-Path $maps25d) {
             # Link maps that are already built; building them is pd2_25d_install.py's job (#3054)
             py -3 (Join-Path $Data "tools\link_maps.py") $modData
@@ -295,19 +292,20 @@ foreach ($dll in $dlls) {
 
 if ($companionsInstalled -and -not $KeepExtras) {
     # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): every unlisted DLL that is
-    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875), never deleted. A dropped
-    # companion's config is named after its plugin id, not its DLL, and the prune may delete the DLL first, so those
-    # configs are listed by the DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
-    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml" }
+    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875). The prune has already
+    # deleted what an earlier install recorded, so those files are not in the backup. A dropped companion's config is
+    # named after its plugin id, not its DLL, and the prune may delete the DLL first, so those configs are listed by the
+    # DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
+    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml"; "d2rl-ruffneckk-progressive-affixes.dll" = "ruffneckk-progressive-affixes.toml" }
     $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
         Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
     $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll") -and $listed -notcontains $_.Name })
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll") -and $listed -notcontains $_.Name })
     $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
     $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
-    # Never moved (-ne ignores case): the retained Bind And Summon still reads the original BindAndSummon.dll's settings.
-    $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/bindandsummon.toml" })
+    # Never moved (-notin ignores case): core-rules' own Bind and Summon reads both old plugins' settings (pd2rX, BRODIABLO/Diablo#1455).
+    $rels = @($rels | Where-Object { $_ -notin @("d2rloader/config/bindandsummon.toml", "d2rloader/config/bind-and-summon.toml") })
     # A mod-folder d2r-ragdoll.dll goes (the bundled zz-d2r-ragdoll.dll replaces it); its settings stay, read by the new name.
     $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/d2r-ragdoll.toml" })
     # Both DLL names use death-recap.toml. The new companion still reads the player's settings.

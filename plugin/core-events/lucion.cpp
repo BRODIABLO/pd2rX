@@ -242,9 +242,9 @@ struct Rolls {
 };
 
 // PD2's two 0x103649d0 calls on the new amulet, then a refresh on the client (item flag 1), as UB7a's success
-void RollBrick(const D2RL::PluginContext*, void* native, void* user) noexcept {
+void RollBrick(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
-	auto* item = static_cast<Unit*>(native);
+	auto* item = reinterpret_cast<Unit*>(native);
 	auto& rolls = *static_cast<Rolls*>(user);
 	rolls.corrupted = CorruptFreshItem(rolls.game, item);
 	rolls.desecrated = DesecrateItem(rolls.game, item);

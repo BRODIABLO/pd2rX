@@ -11,13 +11,13 @@
 // active bank's compiled ActInfo, Levels and LevelDefs hold the layout of shared_waypoints/layout.h and the game's
 // slot-to-bit table is the one the record uses; anything else leaves the operate to D2R untouched.
 //
-// No SDK service runs code on a waypoint operate, so the waypoints' slot (23) of D2R's object operate table is pointed at
-// this function; the table resolves by the toolkit's signature, the slot must hold D2R's waypoint operate (its entry
-// bytes are checked), and the patch keeps the stock pointer as its expected value. No other pd2rX part writes slot 23.
+// The rule wraps the stock operate of every objects.txt row with OperateFn 23 (sdk_functions/object_functions.h). The uber
+// areas' missing waypoints do not collide with it: uber_entry.cpp refuses those objects when their room spawns.
 // The tables come from the DataTableService.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include "../sdk_functions/object_functions.h"
 #include "../shared_waypoints/layout.h"
 #include "../shared_waypoints/policy.h"
 #include "../shared_waypoints/profile.h"
@@ -29,6 +29,7 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "log_once.h"
 #include "pd2_engine.h"
 #include "set_home.h"
 #include "sig.h"
@@ -63,27 +64,21 @@ constexpr int RecordMask = 2;          // the slot mask: 48 bits after the versi
 constexpr int ClientStatus = 0x0e;     // uint16: the save header's status word
 constexpr uint32_t UnitPlayer = 0;
 
-// D2R's waypoint operate (93847 0x58fe00, rva::OperateWaypoint's slot): mov [rsp+0x18],rsi / push rdi / sub rsp,0x40 /
-// mov rdi,rcx / mov rcx,[rcx+8] / call (the object's level) / cmp eax,2 / ja.
-constexpr uint8_t WaypointOperateEntry[] = {0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xec, 0x40, 0x48, 0x8b, 0xf9, 0x48, 0x8b, 0x49,
-                                            0x08, 0xe8, 0x4a, 0xad, 0xdb, 0xff, 0x83, 0xf8, 0x02, 0x0f, 0x87, 0x1a, 0x01, 0x00, 0x00, 0x48};
 // The waypoint bit setter's table read (93847 0x3d68f9): lea rdx,[rbx*4] / lea r8,[slot table] / movzx eax,word [rdx+r8] /
 // lea rcx,[rdi+rax*2] / movzx eax,word [rdx+r8+2] / or [rcx],ax. The table address is the lea's rip operand.
 constexpr const char* MaskTablePattern =
     "48 8d 14 9d 00 00 00 00 4c 8d 05 ?? ?? ?? ?? 42 0f b7 04 02 48 8d 0c 47 42 0f b7 44 02 02 66 09 01";
 constexpr int MaskTableDisp = 11, MaskTableNext = 15;
 
-using OperateFn = int32_t (*)(void* operation, int32_t argument) noexcept;
 using PlayerClientFn = void* (*)(void* player) noexcept;
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::DataTableService* g_tables = nullptr;
-OperateFn g_original = nullptr;
 PlayerClientFn g_playerClient = nullptr;
 const uint8_t* g_maskTable = nullptr;
 std::filesystem::path g_folder;
 std::atomic<uint32_t> g_inherited {0}, g_discovered {0}, g_refused {0};
-// The last merge's recipient mask before and after, for the status line: no per-event log line (pd2rX AGENTS.md).
+// The last merge's recipient mask before and after, for the status line.
 std::atomic<uint64_t> g_lastBefore {0}, g_lastAfter {0};
 
 struct Interaction {
@@ -120,14 +115,10 @@ auto LayoutVerified(uint8_t bank) noexcept -> bool {
 }
 
 // The operating player's record when sharing applies to this operate; record null otherwise.
-auto Resolve(void* operation) noexcept -> Interaction {
-	if (operation == nullptr) {
-		return {};
-	}
-	auto* game = d2r::At<uint8_t*>(operation, 0);
-	auto* object = d2r::At<void*>(operation, 8);
-	auto* player = d2r::At<uint8_t*>(operation, 0x10);
-	if (game == nullptr || object == nullptr || player == nullptr || d2r::At<uint32_t>(player, d2r::rva::UnitType) != UnitPlayer ||
+auto Resolve(const ObjectOperate* operation) noexcept -> Interaction {
+	auto* game = reinterpret_cast<uint8_t*>(operation->game);
+	auto* player = reinterpret_cast<uint8_t*>(operation->player);
+	if (game == nullptr || player == nullptr || d2r::At<uint32_t>(player, d2r::rva::UnitType) != UnitPlayer ||
 	    d2r::At<uint8_t>(game, GameMode) != OfflineGame) {
 		return {};
 	}
@@ -160,10 +151,18 @@ auto ReadMask(const uint8_t* record) noexcept -> WaypointMask {
 	return mask;
 }
 
-int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {
+// What the step before stock left for the step after it, on the game thread
+struct Pending {
+	bool on = false;
+	WaypointMask applied = 0;
+};
+thread_local Pending t_pending;
+
+int32_t BeforeWaypoint(ObjectOperate* operation) noexcept {
+	t_pending = {};
 	const Interaction interaction = Resolve(operation);
 	if (interaction.record == nullptr) {
-		return g_original(operation, argument);
+		return 0;
 	}
 	const WaypointMask own = ReadMask(interaction.record);
 	WaypointMask applied = own;
@@ -177,28 +176,50 @@ int32_t OperateWaypoint(void* operation, int32_t argument) noexcept {
 				g_lastBefore.store(own, std::memory_order_relaxed);
 				g_lastAfter.store(applied, std::memory_order_relaxed);
 				g_inherited.fetch_add(count, std::memory_order_relaxed);
+				static pd2::LogOnce once;  // the first of a session; the counters carry the rest
+				if (once.First(1)) {
+					plog::Info("shared waypoints: %u inherited, 0x%llX -> 0x%llX", count, static_cast<unsigned long long>(own),
+					           static_cast<unsigned long long>(applied));
+				}
 			}
 		}
 	} catch (...) {
-		plog::Warn("shared waypoints: could not read the ledger");
-	}
-
-	const int32_t result = g_original(operation, argument);
-	if (result != 0) {
-		const WaypointMask now = ReadMask(interaction.record);
-		const WaypointMask found = now & ~applied & Slots;
-		if (found != 0) {
-			try {
-				WaypointMask pool = 0;
-				if (MergeLedger(g_folder, interaction.mode, interaction.difficulty, now, 0, &pool)) {
-					g_discovered.fetch_add(1, std::memory_order_relaxed);
-				}
-			} catch (...) {
-				plog::Warn("shared waypoints: could not record the discovery");
-			}
+		static pd2::LogOnce once;
+		if (once.First(1)) {
+			plog::Warn("shared waypoints: could not read the ledger");
 		}
 	}
-	return result;
+	t_pending = {true, applied};
+	return 1;
+}
+
+void AfterWaypoint(ObjectOperate* operation, int32_t result) noexcept {
+	const Pending pending = t_pending;
+	t_pending = {};
+	const Interaction interaction = pending.on && result != 0 ? Resolve(operation) : Interaction {};
+	if (interaction.record == nullptr) {
+		return;
+	}
+	const WaypointMask now = ReadMask(interaction.record);
+	if ((now & ~pending.applied & Slots) == 0) {
+		return;
+	}
+	try {
+		WaypointMask pool = 0;
+		if (MergeLedger(g_folder, interaction.mode, interaction.difficulty, now, 0, &pool)) {
+			g_discovered.fetch_add(1, std::memory_order_relaxed);
+			static pd2::LogOnce once;  // the first of a session; the counters carry the rest
+			if (once.First(1)) {
+				plog::Info("shared waypoints: discovery shared, 0x%llX -> 0x%llX", static_cast<unsigned long long>(pending.applied),
+				           static_cast<unsigned long long>(now));
+			}
+		}
+	} catch (...) {
+		static pd2::LogOnce once;
+		if (once.First(1)) {
+			plog::Warn("shared waypoints: could not record the discovery");
+		}
+	}
 }
 
 }  // namespace
@@ -286,9 +307,6 @@ parts::CountersReg g_counters(180, SharedWaypointsCounters);
 
 auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	const char* why = nullptr;
-	if (d2r::sig::ObjectOperateTable.rva == 0) {
-		why = "object operate table signature";
-	}
 	try {
 		g_context = context;
 		const D2RL::DataTableService* tables = nullptr;
@@ -301,17 +319,10 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 		if (why == nullptr && (g_playerClient == nullptr || sigscan::ScanUnique(context->exeBase, MaskTablePattern, 0, &site) != 1)) {
 			why = "player client or slot table signature";
 		}
-		uint64_t slot = 0, stock = 0;
 		if (why == nullptr) {
 			int32_t disp = 0;
 			std::memcpy(&disp, reinterpret_cast<const void*>(context->exeBase + site + MaskTableDisp), sizeof(disp));
 			g_maskTable = reinterpret_cast<const uint8_t*>(context->exeBase + site + MaskTableNext + disp);
-			slot = d2r::sig::ObjectOperateTable.rva + static_cast<uint64_t>(d2r::rva::OperateWaypoint) * 8;
-			std::memcpy(&stock, reinterpret_cast<const void*>(context->exeBase + slot), sizeof(stock));
-			if (stock <= context->exeBase ||
-			    !context->CheckExpectedBytes(stock - context->exeBase, WaypointOperateEntry, sizeof(WaypointOperateEntry))) {
-				why = "the waypoint operate slot differs";
-			}
 		}
 		if (why == nullptr) {
 			g_folder = ModSaveFolder(context, &why);
@@ -321,9 +332,8 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 		}
 		if (why == nullptr) {
 			g_tables = tables;
-			g_original = reinterpret_cast<OperateFn>(stock);
-			if (!context->PatchWriteU64(slot, &stock, sizeof(stock), reinterpret_cast<uint64_t>(&OperateWaypoint))) {
-				why = "operate slot patch";
+			if (!object_functions::Wrap(context, "sharedWaypoints", d2r::rva::OperateWaypoint, BeforeWaypoint, AfterWaypoint)) {
+				why = "operate function, see the objects lines";
 			}
 		}
 	} catch (...) {
@@ -335,7 +345,7 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 		return false;
 	}
 	plog::Info("shared waypoints: on, ledger %s in the mod's save folder", LedgerFile);
-	std::snprintf(report, reportSize, "shared waypoints, operate slot %d", d2r::rva::OperateWaypoint);
+	std::snprintf(report, reportSize, "shared waypoints, operate %d", d2r::rva::OperateWaypoint);
 	return true;
 }
 

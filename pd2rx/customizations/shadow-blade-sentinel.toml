@@ -1,0 +1,42 @@
+# --- BRODIABLO/Diablo#1460: a Shadow Warrior's or Shadow Master's Blade Sentinel no longer stops the game on an assertion.
+# PD2R has the fault too. Offer upstream; drop this file once PD2R carries the fix.
+
+[[change]]
+id = "shadow-blade-sentinel-rule"
+kind = "file"
+file = "plugin/core-rules/skill/blade_sentinel.cpp"
+contains = ["RedirectCall(context, SentinelRatingPattern, SentinelRatingCall, reinterpret_cast<uint64_t>(&SentinelOwnerRating),", "const int32_t rating = pd2r::blade_sentinel::OwnerRating("]
+why = "D2R's Blade Sentinel think asks the owner's attack rating from a function that accepts only a player, and PD2's rule makes the Shadow the owner. The call now computes the same number for a monster owner without the player check; the rule still sets PD2's rating afterwards, and a player owner still gets D2R's."
+verify = "With `core-rules splash trace on`, a Shadow Warrior's and a Shadow Master's Blade Sentinel log 'blade sentinel made: owner type 1' with sentinel tohit = the Shadow's tohit + 5 x dexterity + the skill's passive 5 per level, and d2rloader.log has no Units.cpp:4870 assertion."
+
+[[change]]
+id = "shadow-blade-sentinel-rating"
+kind = "file"
+file = "plugin/core-rules/skill/blade_sentinel.h"
+contains = ["return monster ? stat(StatToHit) + 5 * (stat(StatDexterity) - 7) : stock();"]
+why = "Which attack rating a sentinel takes from its owner (BRODIABLO/Diablo#1460)."
+verify = "plugin/build.ps1 -Tests runs blade_sentinel_check."
+
+[[change]]
+id = "shadow-blade-sentinel-trace"
+kind = "file"
+file = "plugin/core-rules/skill/melee_splash.cpp"
+contains = ["auto SplashTraceOn() noexcept -> bool {"]
+why = "Blade Sentinel's trace lines follow `core-rules splash trace` (BRODIABLO/Diablo#1460)."
+verify = "`core-rules splash trace on` logs each sentinel's owner, attack rating and hits; off logs none."
+
+[[change]]
+id = "shadow-blade-sentinel-trace-decl"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+contains = ["auto SplashTraceOn() noexcept -> bool;"]
+why = "Declares the trace switch for the skill files (BRODIABLO/Diablo#1460)."
+verify = "plugin/build.ps1 builds core-rules.dll."
+
+[[change]]
+id = "shadow-blade-sentinel-check"
+kind = "file"
+file = "plugin/tests/blade_sentinel_check.cpp"
+contains = ["a monster owner never reaches D2R's player-only attack rating", "a player owner keeps D2R's attack rating"]
+why = "Host check of the attack rating choice (BRODIABLO/Diablo#1460)."
+verify = "plugin/build.ps1 -Tests runs blade_sentinel_check."

@@ -520,7 +520,7 @@ auto UberPortalFinish(ObjectOperate* args, int32_t level) noexcept -> int32_t {
 // PD2 removes the `Waypoint` objects (operate 23) from the rooms around a player arriving in an uber level (tail of
 // 0x1038a680, and its portal entry). D2R spawns the arrival rooms' presets after the warp returns, so a removal there
 // finds nothing (#466): the waypoint preset is refused at spawn instead, which leaves the same level.
-auto NoUberWaypoint(Game* game, void* room, const uint8_t* preset) noexcept -> bool {
+auto NoUberWaypoint(Game*, void* room, const uint8_t* preset) noexcept -> bool {
 	using namespace d2r::rva;
 	if (At<int32_t>(preset, PresetType) != UnitObject) {
 		return false;
@@ -529,9 +529,8 @@ auto NoUberWaypoint(Game* game, void* room, const uint8_t* preset) noexcept -> b
 	if (!placements::NoWaypointLevel(level)) {
 		return false;
 	}
-	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(ObjectRecord)(
-		d2r::DataFlag(game), At<int32_t>(preset, PresetId));
-	if (record == nullptr || At<uint8_t>(record, ObjOperateFn) != OperateWaypoint) {
+	// objects.txt's number, not the compiled one: core-rules' shared waypoints take those rows (BRODIABLO/Diablo#1433)
+	if (object_functions::TxtOperateFn(At<int32_t>(preset, PresetId)) != OperateWaypoint) {
 		return false;
 	}
 	++g_waypoints;

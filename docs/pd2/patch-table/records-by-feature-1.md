@@ -185,7 +185,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 2: D2Game call `+0x1040c`, `+0x1047c` (to `0x144d0`) -> PD2 `0x103855d0` | `+0x103c0` | the magic affix roll (+0x103c0, calls +0x1040b and +0x1047b to 103855d0) forces a prefix and a suffix at ilvl 65+ (85+ rings amulets jewels, 90+ charms, always type 105) | missing | [#1829](https://github.com/synpoox/pd2-resurrected/issues/1829); companions/config/ruffneckk-progressive-affixes.toml [magic] is all 255 and its header says no magic item is forced; likely a config fix; data fix: Progressive Affixes companion [magic] 255 to 65/85/90 | D2R's magic affix roll |
+| 2: D2Game call `+0x1040c`, `+0x1047c` (to `0x144d0`) -> PD2 `0x103855d0` | `+0x103c0` | the magic affix roll (+0x103c0, calls +0x1040b and +0x1047b to 103855d0) forces a prefix and a suffix at ilvl 65+ (85+ rings amulets jewels, 90+ charms, always type 105) | ported | plugin/core-rules/item/affix_counts.cpp ([#1829](https://github.com/synpoox/pd2-resurrected/issues/1829), [BRODIABLO/Diablo#1484](https://github.com/BRODIABLO/Diablo/issues/1484)) | D2R's magic affix roll |
 
 ### Forced unique and set id
 
@@ -215,7 +215,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 5: D2Game `+0x152bf`..`+0x152c0`: `83f8` -> `56e8`<br>D2Game call `+0x152c0(f8)` (to `0x7508ddff`) -> PD2 `0x10384080`<br>D2Game `+0x152c5`..`+0x15301`: `1fb9c590c66af7e18b4f0403..` -> `909090909090909090909090..`<br>D2Game `+0x15303`: `54` -> `44` | `+0x15240` | PD2's rare affix count by item level (10384080) | ported | progressive affixes companion config; deviations row rare affix count at item level 45-64 | - |
+| 5: D2Game `+0x152bf`..`+0x152c0`: `83f8` -> `56e8`<br>D2Game call `+0x152c0(f8)` (to `0x7508ddff`) -> PD2 `0x10384080`<br>D2Game `+0x152c5`..`+0x15301`: `1fb9c590c66af7e18b4f0403..` -> `909090909090909090909090..`<br>D2Game `+0x15303`: `54` -> `44` | `+0x15240` | PD2's rare affix count by item level (10384080) | ported | plugin/core-rules/item/affix_counts.cpp ([BRODIABLO/Diablo#1484](https://github.com/BRODIABLO/Diablo/issues/1484)) | - |
 
 ### Room spawn roll
 

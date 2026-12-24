@@ -36,6 +36,7 @@
 #include "revive_overhaul.h"
 #include "revive_persist.h"
 #include "save_folder.h"
+#include "spawn_near.h"
 
 #include "../item_rules.h"
 #include "host_game.h"
@@ -275,7 +276,9 @@ auto TakeRecord(const char* name, persist::Kept* out) noexcept -> int {
 // spawns from the player's own cell found no spot once the first revive stood there.
 constexpr int32_t SpawnStarts[][2] = {{0, 0}, {3, 0}, {-3, 0}, {0, 3}, {0, -3}, {3, 3}, {-3, -3}, {3, -3}, {-3, 3}};
 
-auto SpawnNear(Game* game, Unit* player, int32_t classId) noexcept -> Unit* {
+}  // namespace
+
+auto pd2rx::revive::SpawnNear(Game* game, Unit* player, int32_t classId) noexcept -> Unit* {
 	int32_t origin[2] = {};
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(player, origin);
 	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(player);
@@ -298,12 +301,17 @@ auto SpawnNear(Game* game, Unit* player, int32_t classId) noexcept -> Unit* {
 	return nullptr;
 }
 
-void RemoveMonster(Game* game, Unit* monster) noexcept {
+void pd2rx::revive::RemoveMonster(Game* game, Unit* monster) noexcept {
 	d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomUnitRemoved)(
 		d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(monster), UnitMonster,
 		static_cast<int32_t>(At<uint32_t>(monster, d2r::rva::UnitIdField)));
 	d2r::Engine<void (*)(Game*, Unit*) noexcept>(d2r::sig::RemoveUnit)(game, monster);
 }
+
+namespace {
+
+using pd2rx::revive::RemoveMonster;
+using pd2rx::revive::SpawnNear;
 
 // Game thread, after LocalPlayerReady: the local player's name, then the kept revives back
 void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {

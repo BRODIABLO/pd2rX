@@ -136,6 +136,59 @@ constexpr auto RouteOf(int32_t stat, int32_t layer, int32_t value) noexcept -> O
 	return {stat < Pd2First ? Route::Player : Route::Elsewhere, stat, layer, value};
 }
 
+inline constexpr int MaxEntries = 64;  // routed stats per list; a map rolls far fewer
+
+struct ListStat {
+	int32_t id, layer, value;
+};
+struct StatList {
+	ListStat stats[MaxEntries];  // each stat and layer once
+	int count;
+};
+
+// The stats of a player's list, from the routed ones in their order. As the game's list setter does, a stat sets and does
+// not add: of two map stats with one target the later one stays. A value of 0 is stored as 1 (PD2's 0x1038aa00).
+constexpr void BuildPlayerList(const ListStat* routed, int count, StatList& out) noexcept {
+	out.count = 0;
+	for (int i = 0; i < count && i < MaxEntries; ++i) {
+		const auto [id, layer, value] = routed[i];
+		int at = 0;
+		while (at < out.count && (out.stats[at].id != id || out.stats[at].layer != layer)) {
+			++at;
+		}
+		out.stats[at] = {id, layer, value != 0 ? value : 1};
+		out.count = at == out.count ? at + 1 : out.count;
+	}
+}
+
+// Puts the stats from `first` on into a list that has the ones before. All or nothing: at the first refused stat the list
+// is ended, so a player never keeps a part of the map's stats.
+template <typename Set, typename End>
+constexpr auto AddRest(const StatList& list, int first, Set&& set, End&& end) noexcept -> bool {
+	for (int i = first; i < list.count; ++i) {
+		if (!set(list.stats[i])) {
+			end();
+			return false;
+		}
+	}
+	return true;
+}
+
+// The map list on a player. Part: a list AddRest could not fill and the game did not end. Unknown: it could not be read.
+enum class Held : uint8_t { None, Whole, Part, Unknown };
+enum class Step : uint8_t { Nothing, Give, Take };
+
+// What a player's frame does. A part list is taken off in the map too, so a later frame gives the whole one.
+constexpr auto NextStep(bool inMap, Held held) noexcept -> Step {
+	if (held == Held::Unknown) {
+		return Step::Nothing;
+	}
+	if (held == Held::None) {
+		return inMap ? Step::Give : Step::Nothing;
+	}
+	return inMap && held == Held::Whole ? Step::Nothing : Step::Take;
+}
+
 }  // namespace native_stats
 
 namespace d2r {

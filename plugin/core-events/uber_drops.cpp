@@ -5,10 +5,11 @@
 // shortcut: PD2's gold portal to Harrogath at the body is left out; a later UB4 slice adds it.
 //
 // key_drops' monster-death listener calls it on the server thread, and the items drop by the body through D2R's own
-// monster drop with the unique row forced (rva::DropItemAt, as key_drops). Native, not the SDK's createItem: its ground
-// destination (the only way to put an item at a body) crashed the game a frame after Annihilus appeared, on a null
-// room, with exact and automatic placement alike (Slot4, #229). The drop's item level is the monster's level stat, so
-// Dclone's (110) is raised to PD2's item level for the drop: at 110, Annihilus (lvl 130) came out magic.
+// monster drop with the unique row forced (rva::DropItemAt, as key_drops). Native, not the SDK's createItem: on an older
+// D2RLoader its ground destination crashed the game a frame after Annihilus appeared (Slot4, #229). On 1.4.2 it works on
+// a free tile (BRODIABLO/Diablo#1575), but only while a player stands in the monster's area. The drop's item level is the
+// monster's level stat, so Dclone's (110) is raised to PD2's item level for the drop: at 110, Annihilus (lvl 130) came
+// out magic.
 #include "uber_drops.h"
 
 #include "log.h"

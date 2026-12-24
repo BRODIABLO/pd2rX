@@ -3,6 +3,13 @@
   "type": "BankPanel",
   "name": "BankExpansionLayout",
   "fields": {
+    "rect": {
+      "x": -1295,
+      "y": -582,
+      "width": 1305,
+      "height": 1421,
+      "scale": 0.82
+    },
     "backgroundFile": [
       "PANEL\\pd2rx\\collection\\unified\\personal-shared",
       "PANEL\\pd2rx\\collection\\unified\\personal-shared",
@@ -9363,6 +9370,18 @@
         "hoveredFrame": 1,
         "pressedFrame": 2,
         "disabledFrame": 3
+      }
+    },
+    {
+      "type": "Widget",
+      "name": "StashSearchAnchor",
+      "fields": {
+        "rect": {
+          "x": 20000,
+          "y": -1,
+          "width": 10,
+          "height": 10
+        }
       }
     },
     {

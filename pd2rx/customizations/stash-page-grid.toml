@@ -1,0 +1,76 @@
+[[change]]
+id = "stash-page-grid-dll"
+kind = "file"
+file = "plugin/stash-page-grid/stash-page-grid.dll"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages; with the Compendium loaded Search also lists every Compendium card and the Materials, Gems/Runes and Maps items held, and opens them on click. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission. The built-in default config carries no sample page notes (D2RLoader 1.4.2 copied them into the installed file), and the plugin removes each name or color still at its sample value from an installed file once."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items; 'arkaine' opens the Uniques card with a pulse, a held material opens Materials, and a held map opens its tier. On D2RLoader 1.4.2, after two starts no sample page name or color shows, an installed file holding the 15 samples loses each setting still equal to its sample, and the player's own names and colors stay."
+
+[[change]]
+id = "stash-page-grid-readme"
+kind = "file"
+file = "plugin/stash-page-grid/README.md"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages; with the Compendium loaded Search also lists every Compendium card and the Materials, Gems/Runes and Maps items held, and opens them on click. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items; 'arkaine' opens the Uniques card with a pulse, a held material opens Materials, and a held map opens its tier."
+
+[[change]]
+id = "stash-page-grid-license-credits-md"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/CREDITS.md"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-third-party-notices-md"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/THIRD-PARTY-NOTICES.md"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-pyrefly-license-txt"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/PyreFly-LICENSE.txt"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-ruffneckk-mit-txt"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/RuffnecKk-MIT.txt"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-d2rloader-pluginsdk-mit-txt"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/D2RLoader-PluginSDK-MIT.txt"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-dear-imgui-mit-txt"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/Dear-ImGui-MIT.txt"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-license-minhook-bsd-txt"
+kind = "file"
+file = "plugin/stash-page-grid/licenses/MinHook-BSD.txt"
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items."
+
+[[change]]
+id = "stash-page-grid-settings"
+kind = "file"
+file = "companions/config/stash-page-grid.toml"
+contains = ["grid_skin = \"darkred-ultra\"", "deposit_enabled = false", "search_enabled = true", "note_font = \"exocet\""]
+why = "pd2rX look and roles for Stash Page Grid: darkred-ultra skin, Exocet page notes, numbers and search results (note_font = exocet), Search on, Deposit Materials off (Bulk Currency Deposit keeps that job), no sample page notes."
+verify = "Confirm that the installed d2rloader/config/stash-page-grid.toml matches the source and the grid uses the darkred-ultra skin."
+[[change]]
+id = "stash-page-grid-install-target-test"
+kind = "file"
+file = "tools/tests/test_install_target.py"
+why = "A game-wide copy of a shipped companion is now stash-page-grid.dll; pyre-stashsearch.dll is no longer in the manifest."
+verify = "Run py -3 -m unittest tools.tests.test_install_target."

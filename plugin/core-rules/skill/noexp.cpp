@@ -31,7 +31,7 @@ auto Read(d2r::Unit* player, int32_t& value) noexcept -> bool {
 	D2RL::DataTables::TableView view {.structSize = D2RL::DataTables::TableViewSize};
 	if (g_tables->getTable(g_context, bank, D2RL::DataTables::TableId::ItemStatCost, &view) !=
 		D2RL::DataTables::Result::Success || !ContainsFlag(view.rowCount)) return false;
-	return g_stats->readUnitStat(g_context, player, NoExpStat, 0, D2RL::Stats::ValueKind::Base, &value) ==
+	return g_stats->readUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(player), NoExpStat, 0, D2RL::Stats::ValueKind::Base, &value) ==
 		   D2RL::Stats::Result::Success;
 }
 
@@ -69,7 +69,7 @@ void SetNoExpCommandAvailable(bool registered) noexcept { g_registered.store(reg
 auto ToggleNoExp(d2r::Unit* player) noexcept -> const char* {
 	int32_t disabled = 0;
 	if (!g_registered.load() || !Read(player, disabled) ||
-		g_stats->setUnitStat(g_context, player, NoExpStat, 0, disabled ? 0 : 1) != D2RL::Stats::Result::Success)
+		g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(player), NoExpStat, 0, disabled ? 0 : 1) != D2RL::Stats::Result::Success)
 		return "Experience toggle is unavailable.";
 	return disabled ? "Your character gains experience again." : "Your character no longer gains experience.";
 }

@@ -1,0 +1,43 @@
+# --- BRODIABLO/Diablo#1424: Item Quantity's extra monster drops use PluginSDK 0.6.0's treasure roll listener and
+# rollTreasureClass instead of a call to D2R's MonsterTcDrop. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "quantity-drops-sdk"
+kind = "file"
+file = "plugin/core-events/quantity_drops.cpp"
+contains = ["g_world->registerTreasureRollListener(context, &listener, &handle)", "g_world->rollTreasureClass(g_context, &request, &items)"]
+excludes = ["d2r::sig::MonsterTcDrop"]
+why = "The loader reports the TC class and item level of the monster's own drop and rolls that class again, so the rule needs no native treasure call. The number of extra rolls, the seed it takes and the credited player are PD2R's."
+verify = "Core-events' load report says 'item quantity on'. A player with Item Quantity kills a monster: core-events logs 'item quantity: first extra roll: TC ...' once, and the `core-events` command counts the extra rolls, items and lost rolls."
+
+[[change]]
+id = "quantity-drops-sdk-install"
+kind = "file"
+file = "plugin/core-events/quantity_drops.h"
+contains = ["auto InstallQuantityDrops(const D2RL::PluginContext* context) noexcept -> bool;"]
+why = "The roll listener's registration (BRODIABLO/Diablo#1424)."
+verify = "plugin/tests/invader_owner_check.cpp registers it with faked services."
+
+[[change]]
+id = "quantity-drops-sdk-stock-roll"
+kind = "file"
+file = "plugin/common/quantity_rolls.h"
+contains = ["class StockRolls {"]
+why = "The class of a monster's own drop is held from the roll notice to the death notice, without engine types (BRODIABLO/Diablo#1424)."
+verify = "The header's static_assert, at build."
+
+[[change]]
+id = "quantity-drops-sdk-trigger"
+kind = "file"
+file = "plugin/core-events/key_drops.cpp"
+contains = ["InstallQuantityDrops(context) ? \"on\" : \"off: no treasure roll service\""]
+why = "The roll listener registers beside the monster-death listener that spends it (BRODIABLO/Diablo#1424)."
+verify = "Core-events' load report says 'item quantity on'."
+
+[[change]]
+id = "quantity-drops-sdk-check"
+kind = "file"
+file = "plugin/tests/invader_owner_check.cpp"
+contains = ["a plugin's roll", "the same notice again"]
+why = "Host check: the owner resolution now pays through rollTreasureClass, and only the drop's own roll is rolled again (BRODIABLO/Diablo#1424)."
+verify = "plugin/build.ps1 -Tests runs invader_owner_check."

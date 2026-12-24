@@ -6,26 +6,36 @@ PD2 Resurrected creates a SQLite database named **pd2r-player.sqlite3** in the a
 
 Inventory > Cosmetics is the place to equip portals, backlights and footsteps, including the native Chronicle
 rewards, with the mouse, the controller menu's Cosmetics tab or the Legacy (G) view; see
-[the tab notes](research/cosmetics/inventory-tab-prototype.md). Each character keeps one choice per category
+[the tab notes](research/cosmetics/inventory-tab-prototype.md). The HD panel also has a Back category for wings. Each character keeps one choice per category
 (`cosmetic_portal`, `cosmetic_aura` and, from schema 9, `cosmetic_footsteps`: None or Chronicle Footsteps).
-Schema 10 adds Black Invader Portal as choice 4 and keeps all earlier portal choices. The identity tool
-only opens the current schema. If it refuses a version 9 profile, close the tool, preserve a copy of the
+Schema 10 adds Black Invader Portal as choice 4 and keeps all earlier portal choices.
+Schema 11 preserves both earlier footsteps choices and adds Genesis Footsteps as choice 3. The launcher supplies
+the account unlock for this session ([handoff](features/cosmetic-rewards.md#account-appearance-handoff)). Without it, a saved Genesis choice displays as None and stays stored until
+the player chooses another option. Schema 12 adds Angelic Footprints as choice 4, owned the same way
+(`angelic_footprints`). Schema 13 keeps all earlier portal choices and adds Archangel's Wake as choice 5.
+A saved Wake the account no longer owns displays as Default and stays stored. Schema 14 moves every category
+into one `cosmetic_choice` table keyed by account, character and category (`aura`, `portal`, `footsteps`, `back`)
+with a choice from 0 to 255. Each row copies unchanged, including defaults and dormant or retired choices. The store
+code decides what each choice means and what the account may equip, so a new look or category needs no migration.
+Category names and choice numbers are stable: never rename or reuse one. A choice this build does not know reads as
+the category default, cannot be written and keeps its row. Back holds None (1) or Angelic Wings (2). Profiles from the
+schema 13 Wings preview, which had a `cosmetic_back` table and the schema 12 portal constraint, move both into the
+shared table. Unrecognized schema 13 combinations are left untouched.
+The identity tool only opens the current schema. If it refuses an older profile, close the tool, preserve a copy of the
 profile and saves, then start the updated mod once in that same profile and exit before retrying. Core-rules
 backs up the previous database before upgrading it. If the upgrade fails or the profile is newer, keep the
 original and backup intact and use the matching release. Never edit the version stamp to force a profile open.
 
 **/portal** and **/aura** only report status and point to the tab (#3426); they equip nothing.
 
-Use **/portal** to check the Angelic Portal reward. At one million tracked monster kills across
-Hardcore and Softcore, the account unlocks it automatically. Retired and deleted saves still count,
-including older kills whose mode is unknown. Fortified non-boss map kills already count twice.
+The Angelic Portal is retired (#3537): one million monster kills no longer unlock it, and a character
+that had it equipped shows **Default** instead. Lifetime kill counts are unchanged. Its stored choice 2 and
+rendering variant 2 stay reserved and are never reused.
 
-Equip it in Inventory > Cosmetics. **Default** returns control to the game's blue or Chronicle gold
+Equip town portals in Inventory > Cosmetics. **Default** returns control to the game's blue or Chronicle gold
 setting. Changes affect future casts. Each character keeps its own choice across games, separately
 from its backlight. For LAN development, install the exact same data and
 plugin build on every machine, including late joiners. Two local builds can share a version string.
-A client with the old two-entry portal list can crash when it sees an Angelic Portal, even one
-that was open before it joined.
 
 ## Cosmetic auras
 
@@ -60,7 +70,7 @@ The game resolves an enrolled local character from its native selection and the 
 
 ## Authenticated direct TCP/IP
 
-Authenticated admission is opt-in and currently qualified for D2R 3.4.95032 with Loader 1.4.0-beta, game stamp **0x69a774a9** and core stamp **0x6b0f6e5b**. The game and relay run under the same Windows user. Use a trusted LAN and a certificate provisioned for the host address or DNS name. Share the certificate over a trusted channel. Keep the private key and the separate **pd2r-lan-authority.sqlite3** database private.
+Authenticated admission is opt-in. It needs the game image with stamp **0x69a774a9** and starts on any 1.4.x Loader that still has every function it uses. It was checked in game on Loader 1.4.2-beta, core stamp **0x6b286ae7**. The core-rules log says **LAN identity: authenticated admission is on**, or **LAN identity: off,** with the first missing or ambiguous function. The game and relay run under the same Windows user. Use a trusted LAN and a certificate provisioned for the host address or DNS name. Share the certificate over a trusted channel. Keep the private key and the separate **pd2r-lan-authority.sqlite3** database private.
 
 1. The guest enrolls their selected character and runs **tools/lan_admission.py SAVE_DIR describe CHARACTER**. This prints their profile UUID, character UUID and verified D2S SHA-256.
 2. Generate a random 32-byte profile key and exchange it with the host over a trusted channel. On the host run **tools/lan_admission.py SAVE_DIR enroll PROFILE** and enter the key at the hidden prompt. Run **authorize PROFILE CHARACTER SHA256** to admit that revision. Update the authorized digest after the guest reconciles a changed native save. The guest relay verifies the pair again on every new connection. Running **enroll** again rotates the credential. **revoke PROFILE** retires the credential and the relay closes existing streams when it observes the change.
@@ -75,7 +85,7 @@ Authenticated admission is opt-in and currently qualified for D2R 3.4.95032 with
 
 The relay authenticates a fresh TLS challenge against the host's grant for the profile, character and save digest. It reserves a local backend socket, gives its exact port to the process over a user-restricted named pipe and forwards the native stream. The game independently verifies the connecting process owns that socket and requires the matching single-use grant before SaveRead. The host attests the D2S stream. The guest checks its local D2RL pair during reconciliation and selection. Loader remains responsible for native admission, including its simultaneous duplicate-name rule, and for writing both save files.
 
-The SDK opens the command channel after placement. The host rechecks the command sender against the previously bound native client and player. Missing bindings leave guest persistence unavailable. Unknown builds or missing hooks and SDK services leave the relay unavailable. When the shared SaveRead hook is available, a configured host refuses unverified guests even if its relay setup fails. Without that hook the native game owns admission and the relay has no grant pipe. Ordinary Loader sessions without the host configuration still use native guest admission and placement. The LAN credential store applies only to these direct sessions.
+The SDK opens the command channel after placement. The host rechecks the command sender against the previously bound native client and player. Missing bindings leave guest persistence unavailable. Another game image, or a missing or ambiguous function, hook or SDK service, leaves the relay unavailable. When the shared SaveRead hook is available, a configured host refuses unverified guests even if its relay setup fails. Without that hook the native game owns admission and the relay has no grant pipe. Ordinary Loader sessions without the host configuration still use native guest admission and placement. The LAN credential store applies only to these direct sessions.
 
 ## Experience toggle
 
@@ -89,7 +99,7 @@ The authoritative game credits the player who killed the monster, including miss
 
 The SQLite writer batches copied events and commits the per-game event IDs and character totals together. Account totals use those same character rows and survive retirement. The host relay publishes committed, cumulative per-session snapshots for the authenticated guest only. The guest validates its enrolled character and authorized revision in the write transaction, then acknowledges the commit. Native traffic keeps flowing during SQLite contention. Repeated or out-of-order snapshots can only raise a session's total to its highest committed value. Reconnect replays the host's committed snapshots, including updates that missed the last connection. Each guest profile keeps its own records, and a guest claim matching the host's own profile UUID cannot contribute to it.
 
-LAN snapshots are informational and unranked. The SDK provides the authoritative monster-death event and has no general save-commit notification, durable character identity, or pre-placement transport API. The LAN gate remains limited to the qualified game and core stamps above. Older relays cannot exchange v2 frames. The game owns the native saves and keeps its usual simultaneous duplicate-name admission rule.
+LAN snapshots are informational and unranked. The SDK provides the authoritative monster-death event and has no general save-commit notification, durable character identity, or pre-placement transport API. The LAN gate remains limited to the game stamp and functions above. Older relays cannot exchange v2 frames. The game owns the native saves and keeps its usual simultaneous duplicate-name admission rule.
 
 A forced process exit can lose queued events before SQLite commits them. The host retries transient SQLite contention within a bounded writer queue. Sustained contention or an exhausted queue can drop uncommitted events and emits a warning. A guest can miss late updates during disconnect, then recover them on its next authenticated join to that host. Guest-only replication commits to the primary profile database. The regular plugin backup refresh runs after local writer commits.
 

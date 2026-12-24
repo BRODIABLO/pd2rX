@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1389: Valkyrie and Decoy no longer pick an owner skill they have no animation sequence for.
+# The five Amazon aitypes that opened those skills are pd2rX's own (amazon-soul.toml), so PD2R does not need this.
+
+[[change]]
+id = "summon-sequence-skills-rule"
+kind = "file"
+file = "plugin/core-rules/skill/summon_sequence_skills.cpp"
+contains = ["if (g_sequenceNumber(pet, skill) != 0) {", "site->rax = 0;", "PD2R_RULE(InstallSummonSequenceSkills, 10090)"]
+why = "D2R copies every class skill of the owner, learned or not, to a Valkyrie, Decoy or Shadow Master. pd2rX gives five Amazon skills an aitype for the Amazon Soul, which opened them to those pets too: the pet cast Lightning Fury in the sequence mode without having its sequence, and the game stopped on 'ptUnit->hAnimSequence'. The think now reads PD2's blank aitype for a skill whose sequence the monster does not have."
+verify = "core-rules logs 'summon-sequence-skills: on' at load. With an Amazon, whatever skills she learned, cast Valkyrie and Decoy near monsters: both fight for their full life, and the log gains 'monster class 357 has no sequence for skill' and 'monster class 949 has no sequence for skill' once a session. The Amazon Soul still casts her javelin skills."
+
+[[change]]
+id = "summon-sequence-skills-check"
+kind = "file"
+file = "plugin/tests/summon_sequence_skills_check.cpp"
+contains = ["the Valkyrie does not pick the owner's Lightning Fury", "the Decoy does not pick the owner's Lightning Fury", "the Amazon Soul keeps Lightning Fury"]
+why = "Host check of the site and of the skills each user of the ShadowMaster think may pick (BRODIABLO/Diablo#1389)."
+verify = "plugin/build.ps1 -Tests runs summon_sequence_skills_check."
+
+[[change]]
+id = "summon-sequence-skills-doc"
+kind = "file"
+file = "docs/pd2/summon-ai.md"
+contains = ["## Skills without a sequence (pd2rX, BRODIABLO/Diablo#1389)"]
+why = "The ShadowMaster page records why the pets skip the owner skills opened for the Amazon Soul."
+verify = "The page has the section 'Skills without a sequence'."

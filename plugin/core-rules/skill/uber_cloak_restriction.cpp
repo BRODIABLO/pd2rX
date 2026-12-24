@@ -1,3 +1,4 @@
+#include "common.h"
 #include "registry.h"
 
 #include "log.h"
@@ -64,7 +65,10 @@ D2RL::Reimplementations::GetLevelIdFromUnitFn g_getLevel = nullptr;
 
 // Refuse the player skill before it applies states. ZharCloak keeps the stock handler (#2298).
 auto SrvDoCloak(Game* game, Unit* caster, int32_t skillId, int32_t skillLevel) noexcept -> int64_t {
-	if (RefusesCloak(skillId, skillId == CloakOfShadows ? g_getLevel(caster) : 0)) {
+	if (RefusesCloak(skillId, skillId == CloakOfShadows ? g_getLevel(reinterpret_cast<const D2RL::Native::Unit*>(caster)) : 0)) {
+		static std::atomic<bool> seen {false};
+		LogFirst(seen, "uber cloak restriction: Cloak of Shadows refused in area %d",
+		         g_getLevel(reinterpret_cast<const D2RL::Native::Unit*>(caster)));
 		return 0;
 	}
 	return g_original(game, caster, skillId, skillLevel);

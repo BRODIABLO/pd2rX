@@ -30,6 +30,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 
 ## Features and rule lists
 
+- [features/account-whispers.md](features/account-whispers.md) — Account whispers: `/w`, `/r` and the launcher pipe (#3567)
 - [features/core-rules-inventory.md](features/core-rules-inventory.md) — Inventory of core-rules engine rules
 - [features/core-rules.md](features/core-rules.md) — core-rules hook list
 - [features/core-rules/README.md](features/core-rules/README.md) — core-rules hook list, by section: [work-items](features/core-rules/work-items.md), [skill-functions-amazon](features/core-rules/skill-functions-amazon.md), [skill-functions-sorceress](features/core-rules/skill-functions-sorceress.md), [skill-functions-necromancer](features/core-rules/skill-functions-necromancer.md), [skill-functions-paladin](features/core-rules/skill-functions-paladin.md), [skill-functions-barbarian](features/core-rules/skill-functions-barbarian.md), [skill-functions-druid](features/core-rules/skill-functions-druid.md), [skill-functions-assassin](features/core-rules/skill-functions-assassin.md), [skill-functions-shared](features/core-rules/skill-functions-shared.md), [start-functions](features/core-rules/start-functions.md), [missile-functions](features/core-rules/missile-functions.md), [item-rules](features/core-rules/item-rules.md), [hot-path-log-lines](features/core-rules/hot-path-log-lines.md), [cube-ops](features/core-rules/cube-ops.md), [server-rules-1](features/core-rules/server-rules-1.md), [server-rules-2](features/core-rules/server-rules-2.md)
@@ -43,6 +44,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port
 - [features/warlock.md](features/warlock.md) — The Warlock in PD2's style
 - [features/inventory-hotkeys.md](features/inventory-hotkeys.md) — Inventory hotkeys
+- [features/right-click-corruption.md](features/right-click-corruption.md) — Right-click corruption
 - [features/inventory-lock.md](features/inventory-lock.md) — Lock Inventory
 - [features/map-affixes.md](features/map-affixes.md) — Map affixes (#1305, part of #1303)
 - [features/map-recipes.md](features/map-recipes.md) — Map cube recipes (#1306, part of #1303)
@@ -133,7 +135,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 - [research/items/split-throw.md](research/items/split-throw.md) — Spike: PD2 Split Throw in a free srvdofunc slot
 - [research/items/suite-companions.md](research/items/suite-companions.md) — RuffnecKk's suite plugins as item-rule companions
 - [research/items/item-durability.md](research/items/item-durability.md) — PD2's item durability rules
-- [research/items/item-prices.md](research/items/item-prices.md) — [#1539](https://github.com/synpoox/pd2-resurrected/issues/1539): vendor and gamble prices, D2R vs PD2
+- [research/items/item-prices.md](research/items/item-prices.md) — [#1539](https://github.com/Project-Resurrected/pd2-resurrected/issues/1539): vendor and gamble prices, D2R vs PD2
 
 ## Research: map opening and uber fights (MS, UB notes)
 
@@ -183,6 +185,8 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 
 ## Research: other
 
+- [research/cosmetics/chat-sender-badge.md](research/cosmetics/chat-sender-badge.md) — Chat sender badge: where a badge can go on a native chat line (#3535)
 - [research/cosmetics/portal-vfx-variant.md](research/cosmetics/portal-vfx-variant.md) — Town portal VFX variant: how D2R picks blue or Chronicle gold
+- [research/cosmetics/wings-prototype.md](research/cosmetics/wings-prototype.md) — Wings prototype: an overlay state follows movement; stock wings cannot be reused (#3534)
 - [research/monsters-remaining.md](research/monsters-remaining.md) — Monsters Remaining: what PD2 counts (#1656)
 - [research/saves/non-rotw-characters.md](research/saves/non-rotw-characters.md) — Classic and LoD characters (#1825)

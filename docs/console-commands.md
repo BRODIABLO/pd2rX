@@ -37,6 +37,11 @@ unique row <n>, item level 87`, or `armageddon: console: <reason>`. Example: `co
 frame <f>, unit type <t> id <i> on unit id <u>: stack <n>, own <d>/256 per frame, ends frame <e>; target: <k> lists,
 <sum>/256 per frame`, and every list end logs `wounds trace: a list ended on unit id <u>, state kept|ended`. Answers `core-rules: wounds trace on|off`. Example: `core-rules wounds trace on`.
 
+`core-rules rack trace on|off` : pd2rX dev test aid (BRODIABLO/Diablo#1410), off at start: while on, every weapon rack and
+armor stand base pick in an offline game logs `rack randomizer: a weapon rack|an armor stand selected a base using a
+private RNG (row <n>, item level <n>, type <n>, ignore rarity <n>, room seed 0x<hex>)`. While off, only the first pick of
+each kind logs, without the details. Answers `core-rules: rack trace on|off`. Example: `core-rules rack trace on`.
+
 ## core-ui
 
 `core-ui` : the same for the client plugin: version, image, mod, file, off-file words, parts, and the counters (stack
@@ -57,6 +62,12 @@ and the Options rows and clicks counted so far. No arguments. Example: `aa-setti
 
 `ragdolllaunch` : prints whether Ragdoll Launch is on, the fresh kills it saw, and how many kills each of its skills
 launched. No arguments. Example: `ragdolllaunch`.
+
+## horror-night (pd2rX)
+
+`horror` : A Darker Atmosphere. `horror status` says what is going on (storms, the day and night clock, effects),
+`horror toggle` switches the plugin off and on (Ctrl+H in game). The other words (`sky`, `fx`, `sand`, `ash`, `devil`,
+`probe`, `test`) are its author's tuning tools; `horror` alone lists them.
 
 ## core-events
 

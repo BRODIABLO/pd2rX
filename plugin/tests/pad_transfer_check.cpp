@@ -1,4 +1,4 @@
-// The SDK discards queued game work on leave. Exercise the real stash listener
+// #2131, #1423. The SDK discards queued game work on leave. Exercise the real stash listener
 // with a delayed callback and a new game that reuses the same handles.
 #include "../core-ui/pad_binds.cpp"
 
@@ -14,20 +14,16 @@ unsigned scheduled {}, lookups {}, moves {};
 }
 
 bool controller_split::ModifierAndRbHeld() noexcept { return true; }
-void inventory_lock::CancelStock() noexcept {}
-bool inventory_lock::GuestStock(D2RL::PlayerHandle, void*, uint32_t) noexcept { return false; }
-bool controller_split::RbAloneHeld() noexcept { return false; }
 void stash_tabs::CancelBaseStep() noexcept {}
-bool hotkeys::StashBindIsShiftRight() noexcept { return false; }
 bool hotkeys::CubeSplit(PlayerHandle, const Items::ItemInfo&, Items::Result*, bool) noexcept { return false; }
 namespace {
 hotkeys::binds::ConnectionId guest {};
-Items::ItemInfo sent {}, backpack[2] {};
-unsigned withdrawals {}, natives {}, backpackCount {};
-Threads::Callback ui {};
-void* uiToken {};
+Items::ItemInfo sent {}, asked {};
+C askedTo {};
+item_moves::Arrived arrived {};
+unsigned starts {};
+bool open {}, cubeRoom = true, panels = true;
 }
-bool panels = true;
 bool hotkeys::StashPanelsOpen() noexcept { return panels; }
 hotkeys::binds::ConnectionId hotkeys::binds::CurrentGuest() noexcept { return guest; }
 bool hotkeys::binds::Send(const Items::ItemInfo& item, ConnectionId expected) noexcept {
@@ -35,9 +31,18 @@ bool hotkeys::binds::Send(const Items::ItemInfo& item, ConnectionId expected) no
 	sent = item;
 	return true;
 }
-bool guest_stash::StartWithdrawal(void*, uint64_t, void*, Container from, bool tabItems) noexcept {
-	++withdrawals;
-	return from == C::SharedStash && tabItems;
+bool item_moves::Busy() noexcept { return open; }
+bool item_moves::MayLog() noexcept { return false; }
+bool item_moves::Fits(const Items::ItemInfo&, C to, Items::ItemPlace* cell) noexcept {
+	if (cell) *cell = {.x = 3, .y = 2};
+	return to != C::Cube || cubeRoom;
+}
+bool item_moves::Start(const Items::ItemInfo& item, C to, uint32_t, Arrived then) noexcept {
+	++starts;
+	asked = item;
+	askedTo = to;
+	arrived = then;
+	return true;
 }
 
 constexpr bool ArrivalCases() {
@@ -55,48 +60,66 @@ constexpr bool ArrivalCases() {
 }
 static_assert(ArrivalCases());
 
-// #2131: a joined client withdraws natively, then sends only the one new backpack stack to the Cube.
+Items::ItemInfo backpack[2] {};
+unsigned backpackCount {}, commands {};
+ClientCommands::GridSharedStashTransactionCommand command {};
+Threads::Callback ui {};
+void* uiToken {};
+
+// #2131, #1423: a joined client asks for the move, and never lets D2R also pick the stack up.
 int Guest() {
 	using namespace pad_binds;
 	guest = {1, 9};
-	source = {.code = 42, .classId = 640, .runtimeId = 7, .container = C::SharedStash, .quantity = 250};
+	source = {.code = 42, .classId = 640, .runtimeId = 7, .container = C::SharedStash, .quantity = 50};
 	const ItemInteractionEvent event {.player = 21, .item = 17, .action = Action::Activate,
 	    .inputSource = InputSource::Controller, .container = C::SharedStash};
 	const auto before = scheduled;
-	if (OnActivate(nullptr, &event, nullptr) != Decision::Consume || scheduled != before) return 20;  // no grid hook: stays inert
-	g_grid = [](void*, uint64_t) noexcept { ++natives; };
-	if (OnActivate(nullptr, &event, nullptr) != Decision::Continue || g_chord.runtimeId != 7 || scheduled != before) return 21;
-	alignas(8) static uint8_t unit[16] {};
-	unit[8] = 7;
-	static void* table[0x100 / sizeof(void*)] {};
-	table[SlotItemAt / sizeof(void*)] = reinterpret_cast<void*>(+[](void*, uint64_t*) noexcept -> void* { return unit; });
-	void* widget = table;
+	const auto chord = [&] { return OnActivate(nullptr, &event, nullptr) == Decision::Consume; };
+	if (!chord() || scheduled != before || starts != 1 || asked.runtimeId != 7 || askedTo != C::Cube || arrived) return 20;
+	open = true;  // the first request has no result yet
+	if (!chord() || starts != 1) return 21;
+	open = false;
+	panels = false;
+	if (!chord() || starts != 1) return 22;
+	panels = true;
+	source.quantity = 250;  // #2899: past a stack it goes through the backpack, and the host sends 50 of it
+	cubeRoom = false;
+	if (!chord() || starts != 1) return 23;
+	cubeRoom = true;
+	if (!chord() || starts != 2 || askedTo != C::Inventory || !arrived || sent.runtimeId) return 24;
+	auto now = source;
+	now.container = C::Inventory;
+	arrived(now);
+	if (sent.runtimeId != 7 || sent.container != C::Inventory) return 25;
+	sent = {};
+	guest = {2, 1};  // another game: the old request must not send there
+	arrived(now);
+	if (sent.runtimeId) return 26;
+	// A Maps stack whose count reads 1 (#1628): one withdrawal, and the host answers it with a new item of 50.
+	source.code = pd2::affinity::Code("imma");
+	source.quality = Items::Quality::Normal;
+	source.quantity = 1;
+	source.sharedStashPage = pd2::affinity::MapsPage;
+	source.x = 5, source.y = 6;
 	backpack[0] = {.classId = 640, .runtimeId = 3, .container = C::Inventory, .quantity = 3};
 	backpackCount = 1;
-	OnGrid(&widget, 0x600000001);
-	if (natives || withdrawals != 1 || !ui || g_chord.runtimeId) return 22;
-	ui(nullptr, uiToken);  // nothing arrived yet
-	if (sent.runtimeId || !g_stage.deadline) return 23;
+	if (!chord() || starts != 2 || commands != 1 || !ui) return 27;
+	if (command.opcode != 0x55 || command.itemId != 7 || command.stashId != 0x31 || command.fromPage != 4 || command.fromX != 5 ||
+	    command.fromY != 6 || command.toPage != 0 || command.toPosition != (2u << 16 | 3u) || command.direction != 1) return 28;
+	if (!chord() || commands != 1) return 29;  // one at a time
+	ui(nullptr, uiToken);
+	if (sent.runtimeId || !g_stage.deadline) return 30;
 	backpack[1] = {.classId = 640, .runtimeId = 11, .container = C::Inventory, .x = 1, .quantity = 50};
 	backpackCount = 2;
-	panels = false;  // the stash closed before the send: nothing goes to the Cube
 	ui(nullptr, uiToken);
-	if (sent.runtimeId || g_stage.deadline) return 26;
-	panels = true;
+	if (sent.runtimeId != 11 || sent.quantity != 50 || g_stage.deadline) return 31;
+	sent = {};
 	backpackCount = 1;
-	if (OnActivate(nullptr, &event, nullptr) != Decision::Continue) return 27;
-	OnGrid(&widget, 0x600000001);
-	ui(nullptr, uiToken);
+	if (!chord() || commands != 2) return 32;
 	backpackCount = 2;
+	panels = false;  // the stash closed before the send: the stack stays in the backpack
 	ui(nullptr, uiToken);
-	if (sent.runtimeId != 11 || sent.quantity != 50 || g_stage.deadline) return 24;
-	if (OnActivate(nullptr, &event, nullptr) != Decision::Continue) return 28;
-	alignas(8) static uint8_t cell[0x700] {};  // an empty stack-tab cell
-	g_activate = [](void*, uint64_t) noexcept {};
-	OnActivateCell(cell, 0);  // a stack-tab cell clears the chord
-	if (g_chord.runtimeId) return 29;
-	OnGrid(&widget, 0x600000001);  // a later plain A is D2R's
-	return natives == 1 && withdrawals == 2 ? 0 : 25;
+	return sent.runtimeId || g_stage.deadline ? 33 : 0;
 }
 
 int main() {
@@ -139,11 +162,6 @@ int main() {
 	};
 	inventory.getCursorItem = [](const PluginContext*, PlayerHandle, ItemHandle*) noexcept { return Inventory::Result::NotFound; };
 	g_inventory = &inventory;
-	threads.runOnUiThread = [](const PluginContext*, Threads::Callback fn, void* token) noexcept {
-		ui = fn;
-		uiToken = token;
-		return Threads::Result::Success;
-	};
 	const ItemInteractionEvent event {.player = 21, .item = 17, .action = Action::Activate,
 	    .inputSource = InputSource::Controller, .container = C::PersonalStash};
 	auto activate = [&] { return OnActivate(nullptr, &event, nullptr) == Decision::Consume; };
@@ -168,5 +186,24 @@ int main() {
 		for (unsigned i = 0; i < backpackCount; ++i) visit(ctx, &backpack[i], user);
 		return Inventory::Result::Success;
 	};
+	threads.runOnUiThread = [](const PluginContext*, Threads::Callback fn, void* token) noexcept {
+		ui = fn;
+		uiToken = token;
+		return Threads::Result::Success;
+	};
+	NetworkService network {};
+	network.sendClientCommand = [](const PluginContext*, const uint8_t* bytes, uint32_t size) noexcept {
+		if (size != sizeof command) return Network::Result::InvalidArgument;
+		std::memcpy(&command, bytes, size);
+		++commands;
+		return Network::Result::Success;
+	};
+	UnitService units {};
+	units.getUnitInfo = [](const PluginContext*, UnitHandle, Units::UnitInfo* out) noexcept {
+		out->identity.id = 0x31;
+		return Units::Result::Success;
+	};
+	g_network = &network;
+	g_units = &units;
 	return Guest();
 }

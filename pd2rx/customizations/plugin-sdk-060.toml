@@ -1,0 +1,337 @@
+# pd2rX builds its plugins against PluginSDK 0.6.0 (BRODIABLO/Diablo#1400).
+[[change]]
+id = "plugin-sdk-060-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["PluginSDK/zip/9345b9508b2448189fc41c97d7c31cbce07a0311", "URL_HASH SHA256=7ac64d407a6fc4985baee93660615b514846e786b744026c7a4882451364a469", "set(PLUGIN_COMMON_SDK_DIR \"${pluginsdk_SOURCE_DIR}\" CACHE PATH \"D2RLoader PluginSDK directory\" FORCE)"]
+why = "D2RLoader 1.4.2 needs SDK 0.6.0 services, and PD2R's toolkit still carries 0.4.0. Drop it when the toolkit at toolkit.version carries 0.6.0 or later."
+verify = "plugin/build.ps1 -Tests passes. Slot on D2RLoader 1.4.2: no ERROR line that the 1.4.2 start of 2026-12-22 on SDK 0.4.0 did not have."
+
+[[change]]
+id = "plugin-sdk-060-types-common-map-piece"
+kind = "file"
+file = "plugin/common/map_piece.inc"
+contains = ["void CollectMapStats(const D2RL::PluginContext*,D2RL::Native::Unit*,void*) noexcept;", "static void apply(const D2RL::PluginContext*,D2RL::Native::Unit* native,void* data) noexcept {", "pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native),*static_cast<pd2::mapstack::Saved*>(data),"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-events-altar-panel"
+kind = "file"
+file = "plugin/core-events/altar_panel.cpp"
+contains = ["void RollNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "roll.result = Desecrate(roll.game, roll.player, reinterpret_cast<d2r::Unit*>(native));"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-events-lucion"
+kind = "file"
+file = "plugin/core-events/lucion.cpp"
+contains = ["void RollBrick(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* item = reinterpret_cast<Unit*>(native);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-events-rathma-life"
+kind = "file"
+file = "plugin/core-events/rathma_life.cpp"
+contains = ["Unit* other = pd2::rathma::Partner(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->targetUnit));", "auto* victim = reinterpret_cast<Unit*>(event->targetUnit);", "if (Unit* other = pd2::rathma::Partner(reinterpret_cast<Game*>(event->game), victim); other != nullptr) {", "d2r::Engine<PoisonFn>(d2r::sig::PoisonApply)(reinterpret_cast<Unit*>(event->sourceUnit), other, event->value,"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-events-test-item"
+kind = "file"
+file = "plugin/core-events/test_item.cpp"
+contains = ["void Act(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* item = reinterpret_cast<Unit*>(native);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-boss-aura"
+kind = "file"
+file = "plugin/core-rules/boss_aura.cpp"
+contains = ["const int32_t skill = Pd2Pick(reinterpret_cast<Unit*>(request->unit), &level);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-cube-rules"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* item = reinterpret_cast<Unit*>(native);", "void CountSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {", "void PutSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* parent = reinterpret_cast<Unit*>(native);", "const auto set = g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, target);", "g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, at.tier);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-item-crushing-blow"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ["auto* game = reinterpret_cast<Game*>(event->game);", "auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);", "auto* target = reinterpret_cast<Unit*>(event->targetUnit);", "CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),", "reinterpret_cast<Unit*>(event->targetUnit), BlowToCredit(t_hitBlow, event->damage), event->life - event->damage);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-item-stack-split"
+kind = "file"
+file = "plugin/core-rules/item/stack_split.cpp"
+contains = ["static void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* unit, void* data) noexcept {", "reinterpret_cast<Unit*>(unit), d2r::rva::StatQuantity, 0);", "static void Target(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {", "auto* other = reinterpret_cast<Unit*>(raw);", "static void Source(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {", "auto* unit = reinterpret_cast<Unit*>(raw);", "if (target) Port::ReadQuantity(ctx, reinterpret_cast<D2RL::Native::Unit*>(target), &intent.targetCount);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-loot-rules"
+kind = "file"
+file = "plugin/core-rules/loot_rules.cpp"
+contains = ["void ReadRows(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "if (!FindArmageddon(d2r::api.unitDataFlag(reinterpret_cast<Unit*>(native)), rows)) {"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-missile-client-hits"
+kind = "file"
+file = "plugin/core-rules/missile/client_hits.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::ClientMissileStep(missile, partFrame);"]
+why = "D2RLoader 1.4.2 runs a registered client missile function without the frame fraction, so the stock step goes through sdk_functions (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-missile-fragments"
+kind = "file"
+file = "plugin/core-rules/missile/fragments.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::ClientMissileStep(missile, partFrame);"]
+why = "D2RLoader 1.4.2 runs a registered client missile function without the frame fraction, so the stock step goes through sdk_functions (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-missile-return-missiles"
+kind = "file"
+file = "plugin/core-rules/missile/return_missiles.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::ClientMissileStep(missile, partFrame);"]
+why = "D2RLoader 1.4.2 runs a registered client missile function without the frame fraction, so the stock step goes through sdk_functions (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-skill-decoy-strafe-hd"
+kind = "file"
+file = "plugin/core-rules/skill/decoy_strafe_hd.cpp"
+contains = ["if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)", "ClientDoTable.rva = d2r::sig::CltDoTable.rva;", "ClientDoTable.address = d2r::sig::CltDoTable.address;"]
+why = "On D2RLoader 1.4.2 the client do table signature points into the loader; this reads the table RVA that sdk_functions.cpp restores (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-skill-noexp"
+kind = "file"
+file = "plugin/core-rules/skill/noexp.cpp"
+contains = ["return g_stats->readUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(player), NoExpStat, 0, D2RL::Stats::ValueKind::Base, &value) ==", "g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(player), NoExpStat, 0, disabled ? 0 : 1) != D2RL::Stats::Result::Success)"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-skill-uber-cloak-restriction"
+kind = "file"
+file = "plugin/core-rules/skill/uber_cloak_restriction.cpp"
+contains = ["if (RefusesCloak(skillId, skillId == CloakOfShadows ? g_getLevel(reinterpret_cast<const D2RL::Native::Unit*>(caster)) : 0)) {"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-skill-void-knight-missile"
+kind = "file"
+file = "plugin/core-rules/skill/void_knight_missile.cpp"
+contains = ["if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)", "*table = d2r::sig::CltDoTable.rva;"]
+why = "On D2RLoader 1.4.2 the client do table signature points into the loader; this reads the table RVA that sdk_functions.cpp restores (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-socket-rules"
+kind = "file"
+file = "plugin/core-rules/socket_rules.cpp"
+contains = ["void ReadGame(const D2RL::PluginContext*, D2RL::Native::Unit* nativeItem, void* user) noexcept {"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-rules-splash-unlock-listener"
+kind = "file"
+file = "plugin/core-rules/splash_unlock/listener.h"
+contains = ["const auto result = g_unlockStats->setUnitStat(context, reinterpret_cast<D2RL::Native::Unit*>(player), TierStat, 0, 1);"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-ui-level-automap"
+kind = "file"
+file = "plugin/core-ui/level_automap.cpp"
+contains = ["return player != nullptr && g_levelOf(reinterpret_cast<const D2RL::Native::Unit*>(player)) == TestLevel;"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-ui-monsters-remaining"
+kind = "file"
+file = "plugin/core-ui/monsters_remaining.cpp"
+contains = ["return unit && g_levelOf(static_cast<const D2RL::Native::Unit*>(unit)) == request.level;"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-ui-stack-split"
+kind = "file"
+# The callbacks moved from core-ui/stack_split.cpp with BRODIABLO/Diablo#1335
+file = "plugin/core-rules/item/stack_split_back.h"
+contains = ["void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);", "void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,", "void ApplyNative(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native), *static_cast<const pd2::mapstack::Saved*>(user),", "void CheckRefused(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "*static_cast<bool*>(user) = stack_split::RefusedByType([&](int32_t type) { return isType(reinterpret_cast<d2r::Unit*>(native), type) != 0; });"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "plugin-sdk-060-types-core-ui-stash-affinity-parts-stacking"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/stacking.cpp"
+contains = ["void CollectMapStats(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,"]
+why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
+verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
+
+[[change]]
+id = "sdk-functions-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["target_sources(plugin_core_rules PRIVATE ${SDK_FUNCTION_SOURCES} \"${_function_rows}\")"]
+why = "Builds the row list sdk_functions.cpp binds from skills.txt and missiles.txt (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 builds plugin/build/function-rows/function_rows.inc."
+
+[[change]]
+id = "sdk-functions-function-rows-py"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/function_rows.py"
+contains = ["FUNCTION_ROW({column}, {int(value)}, \"{name}\")"]
+why = "D2RLoader 1.4.2 reads its own copy of the skill and missile function tables; this registers PD2's functions with the SDK instead (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log names every function registered, every row bound and every override cell written; Teleport moves the character."
+
+[[change]]
+id = "sdk-functions-sdk-functions-h"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/sdk_functions.h"
+contains = ["void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept;"]
+why = "D2RLoader 1.4.2 reads its own copy of the skill and missile function tables; this registers PD2's functions with the SDK instead (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log names every function registered, every row bound and every override cell written; Teleport moves the character."
+
+[[change]]
+id = "sdk-functions-sdk-functions-cpp"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/sdk_functions.cpp"
+contains = ["parts::PartReg g_bind(1000, \"sdkfunctions\", parts::Reported<BindFunctions>);", "if (o.number < firstOwn[o.table] && WriteCell(cell, static_cast<int16_t>(o.number))) {"]
+why = "D2RLoader 1.4.2 reads its own copy of the skill and missile function tables; this registers PD2's functions with the SDK instead (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log names every function registered, every row bound and every override cell written; Teleport moves the character."
+
+[[change]]
+id = "sdk-functions-charge-up"
+kind = "file"
+file = "plugin/core-rules/skill/charge_up.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::SkillsTxtNumber(At<int16_t>(skill, SkSrvPrgFunc1 + (n - 1) * 2));"]
+why = "On D2RLoader 1.4.2 a compiled srvprgfunc cell holds the loader's number for our function; the charge-up hit needs the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: Fists of Fire and Cobra Strike release their charges, and a charge-up hit still spreads its missiles."
+
+[[change]]
+id = "sdk-functions-busy-mode-gate"
+kind = "file"
+file = "plugin/core-rules/skill/busy_mode_gate.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::SkillsTxtNumber(At<uint16_t>(now, SkSrvDoFunc))", "sdk_functions::SkillsTxtNumber(At<uint16_t>(next, SkSrvDoFunc))"]
+why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the channel and Blade Fury checks need the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: another skill interrupts a held Inferno (the take-overs counter rises)."
+
+[[change]]
+id = "sdk-functions-inferno-start"
+kind = "file"
+file = "plugin/core-rules/skill/inferno_start.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(skill, d2r::rva::SkSrvDoFunc)) != SrvDoChannelSlot"]
+why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the channel check needs the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: a held Inferno keeps firing."
+
+[[change]]
+id = "sdk-functions-kick-base"
+kind = "file"
+file = "plugin/core-rules/skill/kick_base.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc)) != DragonFlightDo"]
+why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the Dragon Flight check needs the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "plugin/build.ps1 -Tests; the core-rules log names every bound cell numbered on D2RLoader 1.4.2."
+
+[[change]]
+id = "sdk-functions-skill-sequences"
+kind = "file"
+file = "plugin/core-rules/skill/skill_sequences.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(record, d2r::rva::SkSrvDoFunc))"]
+why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the Jab, Inferno, Arctic Blast and Blade Fury sequences are chosen by the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: a held Inferno plays PD2's 8-frame sequence."
+
+[[change]]
+id = "sdk-functions-revive-overhaul"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["#include \"../sdk_functions/sdk_functions.h\"", "route.srvDo = static_cast<int16_t>(sdk_functions::SkillsTxtNumber(route.srvDo));"]
+why = "On D2RLoader 1.4.2 a compiled srvdofunc cell holds the loader's number for our function; the Revive route check needs the skills.txt number (BRODIABLO/Diablo#1416)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log says 'elite Revive route on'."
+
+[[change]]
+id = "monster-ai-h"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/monster_ai.h"
+contains = ["void NoteTick(d2r::Game* game, d2r::Unit* unit, uint8_t* tick) noexcept;"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table; this is the bridge both plugins build in (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-cpp"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/monster_ai.cpp"
+contains = ["parts::PartReg g_wrap(1010, \"monsterai\", parts::Reported<WrapThinks>);"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table; this wraps each think PD2 changed with the SDK and puts the old pointers back (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-tick"
+kind = "file"
+file = "plugin/core-events/maps/monster_ai_tick.cpp"
+contains = ["parts::PartReg g_part(3, \"aitick\", Install);"]
+why = "The SDK gives a monster AI wrapper no tick block; this hook hands it to core-events (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: both plugins log every think wrapped and no pointer left, the loader logs no \"old regular monster AI table changed\" warning, and the monsterai lines name the map bosses met."
+
+[[change]]
+id = "monster-ai-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["\tcore-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)"]
+why = "Builds the monster AI bridge into core-events too (BRODIABLO/Diablo#1417)."
+verify = "plugin/build.ps1 builds core-events.dll."
+
+[[change]]
+id = "monster-ai-pet-leash"
+kind = "file"
+file = "plugin/core-rules/skill/pet_leash.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "monster_ai::NoteTick(game, unit, tick);"]
+why = "The pet leash hook already sees every monster's tick block; it hands it to core-rules' monster AI (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: core-rules-counters shows monster ai thinks above 0 and none without tick, with a Blade Sentinel or a wild Imp in the area."
+
+[[change]]
+id = "monster-ai-summon-ai"
+kind = "file"
+file = "plugin/core-rules/summon_ai.cpp"
+contains = ["#include \"sdk_functions/monster_ai.h\"", "const monster_ai::ShadowMasterInitScope after {game, pet, tick};"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Decoy's step after the ShadowMaster init runs from this hook on the same init (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: a cast Decoy lives its full time; one restored at a rejoin is removed."
+
+[[change]]
+id = "monster-ai-decoy"
+kind = "file"
+file = "plugin/core-rules/skill/decoy.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "monster_ai::SetAfterShadowMasterInit(&AfterShadowMasterInit);"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Decoy's init step runs from summon_ai's hook there (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: a cast Decoy lives its full time; one restored at a rejoin is removed."
+
+[[change]]
+id = "monster-ai-blade-sentinel"
+kind = "file"
+file = "plugin/core-rules/skill/blade_sentinel.cpp"
+contains = ["#include \"../sdk_functions/monster_ai.h\"", "context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)"]
+why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Blade Sentinel's init is hooked at its entry there (BRODIABLO/Diablo#1417)."
+verify = "Slot on D2RLoader 1.4.2: the core-rules log says the Blade Sentinel rule is on, and a cast sentinel hits monsters on its path."

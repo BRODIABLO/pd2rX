@@ -9,13 +9,12 @@
 // globals (0x105b1c6c / 0x105b1c48, set by PD2's monster hover 0x102f3c2a from MonsterData type flags 0x02 superunique
 // / 0x08 unique of the last hovered monster) also block 115 and halve 116 (superunique) for those monsters.
 // D2R 93847: the sheet's formatter 0x14e7fe0 (called from 0x14e83fa, 0x14e8476, 0x14e85d1, 0x14e866b) calls the
-// chance 0x1514700 (its only caller, 0x14e8011) and clamps the result to 5-95 (0x14e8066). 0x1514700 adds charstats
-// +0x38 (ToHitFactor, which the shown AR already holds) to AR at 0x151493b, which PD2's 0x10305340 does not, then
-// computes 100 x AR / (AR + def) x 2 x alvl / (alvl + dlvl) clamped to 5-95 (0x1514976-0x15149d5); it reads neither
-// stat. All inline, so patched (PatchBytes): the ToHitFactor add goes, the chance block saves AR, defense and the
-// player and calls SheetChance, which applies PD2's 0x10304f40 (monstats flags from D2R's row lookup 0x976e0, as
-// 0x1514700 reads the row) and Pd2Chance with D2R's monster level (max of monstats level and 0x90be0's area level).
-// The formatter's 95 becomes 100. D2RCore and Cartographer hook neither.
+// chance 0x1514700 (its only caller, 0x14e8011). 0x1514700 adds charstats +0x38 (ToHitFactor, which the shown AR already
+// holds) to AR, which PD2's 0x10305340 does not, reads neither target stat, and works out D2R's chance. D2RLoader 1.4.2
+// put its own limits (hit_chance_min_percent, hit_chance_max_percent) over both functions' 5-95 clamps, where PD2R's byte
+// patches were (BRODIABLO/Diablo#1435). Two site hooks take their place: one in 0x1514700, before the ToHitFactor add,
+// where AR, defense, levels and the monster's row are all at hand, works out PD2's chance; one in the formatter, after
+// the clamps, shows it. The game's own result only decides whether there is a chance to show, as before.
 // Approximated: D2R's sheet keeps a monster class, not a unit, so the superunique / unique gates are never set (the
 // chance is the one against a plain monster of that class).
 // Multiplayer: the sheet is client-side; a joined client runs the same patch on its own unit, and Pd2Chance is the
@@ -23,12 +22,13 @@
 #include "common.h"
 
 #include "log.h"
-#include "sig.h"
+#include "site_hook.h"
 
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 
 namespace {
 
@@ -74,115 +74,75 @@ static_assert(TargetAr(500, 100, 50, 0x0800) == 550);
 static_assert(TargetAr(500, 100, 50, 0x1000) == 550);
 static_assert(TargetAr(500, 100, 50, FlagBoss) == 500);
 
-// 0x1514938: mov eax,[rax+0x38] / add r14d,eax (the charstats AR add, +3) ... the moves of a negative side
-// (+0x3e: test r13d,r13d; r13d AR and edx defense, moved; eax/ecx the moves), the 100 x ratio into [rbp-0x35], D2R's
-// level read (call at +0x5f), restores of r13/r12, then (+0x74, eax player level, edi monster level) the level factor
-// and the 5-95 clamp into eax.
-constexpr const char* ChanceTail =
-    "8b 40 38 44 03 f0 4c 8b bc 24 b0 00 00 00 41 8b c5 48 8b b4 24 e8 00 00 00 41 8b ce 2b cb 85 db 0f 49 c3 41 0f "
-    "49 ce 48 8b 9c 24 e0 00 00 00 85 c9 8b d0 44 0f 49 e9 2b d1 85 c9 0f 49 d0 45 85 ed 75 04 85 d2 74 0e 41 6b c5 "
-    "64 42 8d 0c 2a 99 f7 f9 89 45 cb 45 33 c0 49 8b cc 41 8d 50 0c e8 ?? ?? ?? ?? 4c 8b ac 24 b8 00 00 00 4c 8b a4 "
-    "24 c0 00 00 00 8d 0c 38 0f af 45 cb 48 8b bc 24 f0 00 00 00 03 c0 99 f7 f9 83 f8 05 7d 07 b8 05 00 00 00 eb 0a "
-    "b9 5f 00 00 00 3b c1 0f 4f c1";
-constexpr int HitFactorAt = 3;
-constexpr uint8_t HitFactorStock[3] = {0x44, 0x03, 0xf0};  // add r14d,eax
-constexpr uint8_t HitFactorNop[3] = {0x0f, 0x1f, 0x00};
-constexpr int RatioAt = 0x3e;  // 23 bytes: the ratio, up to the level read's xor r8d,r8d
-constexpr uint8_t RatioStock[23] = {0x45, 0x85, 0xed, 0x75, 0x04, 0x85, 0xd2, 0x74, 0x0e, 0x41, 0x6b, 0xc5,
-                                    0x64, 0x42, 0x8d, 0x0c, 0x2a, 0x99, 0xf7, 0xf9, 0x89, 0x45, 0xcb};
-constexpr int MathAt = 0x74;  // 42 bytes: the level factor, the restore of rdi, the clamp; the epilogue follows
-constexpr uint8_t MathStock[42] = {0x8d, 0x0c, 0x38, 0x0f, 0xaf, 0x45, 0xcb, 0x48, 0x8b, 0xbc, 0x24, 0xf0, 0x00, 0x00,
-                                   0x00, 0x03, 0xc0, 0x99, 0xf7, 0xf9, 0x83, 0xf8, 0x05, 0x7d, 0x07, 0xb8, 0x05, 0x00,
-                                   0x00, 0x00, 0xeb, 0x0a, 0xb9, 0x5f, 0x00, 0x00, 0x00, 0x3b, 0xc1, 0x0f, 0x4f, 0xc1};
-// 0x15147b9: movzx esi,al (data flag) / call / cwde (monster class) ... mov [rbp-0x31],eax / call 0x976e0 (+0x12), the
-// monstats row of (data flag, class)
-constexpr const char* RowCall = "0f b6 f0 e8 ?? ?? ?? ?? 98 40 0f b6 ce 8b d0 89 45 cf e8 ?? ?? ?? ?? 48 8b f0";
-constexpr int RowCallAt = 0x12;
+// 0x151489a: mov rcx,r12 / call the unit type test (the site) / test eax,eax / jne past the ToHitFactor add / mov r8d,0xa1.
+// r14d AR as passed in, ebx the monster's defense (x10/12 outside Normal), edi its level, rsi its monstats row, r12 the
+// player.
+constexpr const char* InputsPattern = "49 8b cc e8 ?? ?? ?? ?? 85 c0 0f 85 94 00 00 00 41 b8 a1 00 00 00";
+constexpr int LocClass = -0x31;  // 0x1514700's monster class, from rbp
+// 0x14e80ba: xor edx,edx / lea rcx,[rsp+0x40] / mov r8d,0x100 (the site, 11 bytes) / call memset ... mov r9d,esi (the
+// chance to print)
+constexpr const char* ShownPattern =
+    "33 d2 48 8d 4c 24 40 41 b8 00 01 00 00 e8 ?? ?? ?? ?? 0f b7 4b 36 e8 ?? ?? ?? ?? 48 8b c8 e8 ?? ?? ?? ?? 48 8b d8 "
+    "48 c7 44 24 30 0c 00 00 00 48 8d 05 ?? ?? ?? ?? 48 8d 4c 24 28 48 89 44 24 28 e8 ?? ?? ?? ?? 44 8b ce";
+constexpr int ShownAt = 2;
 
-// 0x1514700's locals from rbp-0x39 (the block passes that address): data flag [rbp-0x38], AR [rbp-0x35], monster
-// class [rbp-0x31] (read by D2R before), defense [rbp-0x21] and player [rbp-0x19] (dead locals the block writes)
-constexpr int LocDataFlag = 0x01, LocAr = 0x04, LocClass = 0x08, LocDef = 0x18, LocPlayer = 0x20;
+constexpr int32_t StatLevel = 12, StatIgnoreAc = 115, StatFractionalAc = 116, StatDemonHit = 123, StatUndeadHit = 124;
 
-constexpr int32_t StatIgnoreAc = 115, StatFractionalAc = 116, StatDemonHit = 123, StatUndeadHit = 124;
+// What the last line's chance was made of, so the trace logs a line only when it changes
+struct Shown {
+	int32_t monster, def, ar, dlvl, alvl, chance;
+	auto operator==(const Shown&) const noexcept -> bool = default;
+};
+thread_local Shown t_line {};
+thread_local Shown t_traced {};
 
-using MonStatsRowFn = const uint8_t* (*)(uint32_t dataFlag, int32_t monster) noexcept;
-MonStatsRowFn g_row = nullptr;
-
-auto SheetChance(const uint8_t* locals, int32_t, int32_t dlvl, int32_t alvl) noexcept -> int32_t {
-	const int32_t ar = d2r::At<int32_t>(locals, LocAr);
-	const int32_t def = d2r::At<int32_t>(locals, LocDef);
-	const int32_t monster = d2r::At<int32_t>(locals, LocClass);
-	auto* player = d2r::At<d2r::Unit*>(locals, LocPlayer);
-	const uint8_t* row = g_row != nullptr ? g_row(d2r::At<uint8_t>(locals, LocDataFlag), monster) : nullptr;
+void __cdecl WorkOutChance(D2RL::Mutations::SiteContext* site, void*) noexcept {
+	auto* player = reinterpret_cast<d2r::Unit*>(site->r12);
+	const auto* row = reinterpret_cast<const uint8_t*>(site->rsi);
 	const uint32_t flags = row != nullptr ? d2r::At<uint32_t>(row, RowFlags) : 0;
-	const auto stat = [player](int32_t id) {
-		return player != nullptr && d2r::api.unitStat != nullptr ? d2r::api.unitStat(player, id, 0) : 0;
-	};
-	const int32_t ignore = stat(StatIgnoreAc), fraction = stat(StatFractionalAc);
-	const int32_t demon = stat(StatDemonHit), undead = stat(StatUndeadHit);
-	const int32_t pd2Def = TargetDefense(def, ignore, fraction, flags);
-	const int32_t pd2Ar = TargetAr(ar, demon, undead, flags);
-	const int32_t chance = Pd2Chance(pd2Def, pd2Ar, dlvl, alvl);
-	return chance;
+	const auto stat = [player](int32_t id) { return player != nullptr ? d2r::api.unitStat(player, id, 0) : 0; };
+	Shown line {.monster = d2r::At<int32_t>(reinterpret_cast<const void*>(site->rbp), LocClass)};
+	line.def = TargetDefense(static_cast<int32_t>(site->rbx), stat(StatIgnoreAc), stat(StatFractionalAc), flags);
+	line.ar = TargetAr(static_cast<int32_t>(site->r14), stat(StatDemonHit), stat(StatUndeadHit), flags);
+	line.dlvl = static_cast<int32_t>(site->rdi);
+	line.alvl = stat(StatLevel);
+	line.chance = Pd2Chance(line.def, line.ar, line.dlvl, line.alvl);
+	t_line = line;
 }
 
-auto PatchChance(const D2RL::PluginContext* context) noexcept -> bool {
-	uint64_t rva = 0, call = 0;
-	if (sigscan::ScanUnique(context->exeBase, ChanceTail, 0, &rva) != 1 ||
-	    sigscan::ScanUnique(context->exeBase, RowCall, RowCallAt, &call) != 1) {
-		return false;
+void __cdecl ShowChance(D2RL::Mutations::SiteContext* site, void*) noexcept {
+	if (t_line.chance == 0) {
+		return;  // the chance was not worked out for this line
 	}
-	int32_t rel = 0;
-	std::memcpy(&rel, reinterpret_cast<const void*>(context->exeBase + call + 1), sizeof(rel));
-	g_row = reinterpret_cast<MonStatsRowFn>(context->exeBase + call + 5 + static_cast<int64_t>(rel));
-	// eax + r14d - ecx = the defense before the moves / mov [rbp-0x21],eax / mov [rbp-0x35],r14d (AR) /
-	// mov [rbp-0x19],r12 (player) / jmp to the level read
-	uint8_t ratio[sizeof(RatioStock)];
-	std::memset(ratio, 0xcc, sizeof(ratio));
-	const uint8_t save[] = {0x44, 0x01, 0xf0, 0x29, 0xc8, 0x89, 0x45, 0xdf, 0x44, 0x89, 0x75, 0xcb, 0x4c, 0x89, 0x65, 0xe7, 0xeb, 0x00};
-	std::memcpy(ratio, save, sizeof(save));
-	ratio[sizeof(save) - 1] = static_cast<uint8_t>(sizeof(ratio) - sizeof(save));
-	// mov r9d,eax (alvl) / mov r8d,edi (dlvl) / lea rcx,[rbp-0x39] / mov rdi,[rsp+0xf0] (D2R's restore) /
-	// mov rax,SheetChance / call rax / jmp to the epilogue (eax = the chance)
-	uint8_t math[sizeof(MathStock)];
-	std::memset(math, 0xcc, sizeof(math));
-	const uint8_t head[] = {0x41, 0x89, 0xc1, 0x41, 0x89, 0xf8, 0x48, 0x8d, 0x4d, 0xc7,
-	                        0x48, 0x8b, 0xbc, 0x24, 0xf0, 0x00, 0x00, 0x00, 0x48, 0xb8};
-	std::memcpy(math, head, sizeof(head));
-	const uint64_t target = reinterpret_cast<uint64_t>(&SheetChance);
-	std::memcpy(math + sizeof(head), &target, 8);
-	constexpr size_t Tail = sizeof(head) + 8;
-	const uint8_t tail[] = {0xff, 0xd0, 0xeb, static_cast<uint8_t>(sizeof(math) - (Tail + 4))};
-	std::memcpy(math + Tail, tail, sizeof(tail));
-	return context->PatchBytes(rva + MathAt, MathStock, sizeof(MathStock), math, sizeof(math)) &&
-	       context->PatchBytes(rva + RatioAt, RatioStock, sizeof(RatioStock), ratio, sizeof(ratio)) &&
-	       context->PatchBytes(rva + HitFactorAt, HitFactorStock, sizeof(HitFactorStock), HitFactorNop, sizeof(HitFactorNop));
+	const auto loader = static_cast<int32_t>(site->rsi);
+	site->rsi = static_cast<uint32_t>(t_line.chance);
+	if (g_toHitTrace.load(std::memory_order_relaxed) && t_line != t_traced) {
+		t_traced = t_line;
+		plog::Info("to-hit trace: sheet, on monster class %d: AR %d, defense %d, levels %d on %d: pd2 %d, loader %d, shows %d",
+		           t_line.monster, t_line.ar, t_line.def, t_line.alvl, t_line.dlvl, t_line.chance, loader,
+		           static_cast<int32_t>(site->rsi));
+	}
+	t_line.chance = 0;
 }
 
-// 0x14e8066 (formatter): cmp esi,5 / jge / mov esi,5 / jmp / mov eax,0x5f / cmp esi,eax / cmovg esi,eax
-constexpr const char* SheetClamp = "83 fe 05 7d 07 be 05 00 00 00 eb 0a b8 5f 00 00 00 3b f0 0f 4f f0";
-constexpr int SheetCapAt = 12;
-
-auto PatchCap(const D2RL::PluginContext* context) noexcept -> bool {
-	uint64_t rva = 0;
-	const uint8_t stock[] = {0xb8, 0x5f, 0x00, 0x00, 0x00};  // mov eax,95
-	const uint8_t pd2[] = {0xb8, 0x64, 0x00, 0x00, 0x00};    // mov eax,100 (PD2's printer 0x102ab290)
-	return sigscan::ScanUnique(context->exeBase, SheetClamp, SheetCapAt, &rva) == 1 &&
-	       context->PatchBytes(rva, stock, sizeof(stock), pd2, sizeof(pd2));
-}
+constexpr sitehook::Site SheetSites[] = {
+	{"sheet chance", InputsPattern, 0, 8, WorkOutChance},
+	{"sheet text", ShownPattern, ShownAt, 11, ShowChance},
+};
 
 }  // namespace
 
 auto InstallSheetToHit(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const bool chance = PatchChance(context);
-	const bool cap = PatchCap(context);
-	const char* a = chance ? "on" : "FAILED";
-	const char* b = cap ? "on" : "FAILED";
+	char why[96] = "no unit stat function";
+	const bool on = d2r::api.unitStat != nullptr && sitehook::Install(context, SheetSites, std::size(SheetSites), why, sizeof(why));
+	if (!on) {
+		plog::Error("sheet-to-hit: pd2 chance FAILED (%s): the character sheet shows D2R's chance to hit", why);
+	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; sheet-to-hit: pd2 chance %s, cap 100 %s", a, b);
+		std::snprintf(report + used, reportSize - used, "; sheet-to-hit: pd2 chance %s", on ? "on" : "FAILED");
 	}
-	return chance && cap;
+	return on;
 }
 
 #include "registry.h"

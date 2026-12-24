@@ -1,9 +1,11 @@
 from pathlib import Path
+import io
 import sys
 import tempfile
 import tomllib
 import unittest
 import unittest.mock
+import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_precheck
@@ -11,6 +13,10 @@ from release_precheck import launcher_problem
 
 ROOT = Path(__file__).resolve().parents[2]
 LAUNCHER = "BRODIABLO/resurrected-launcher"
+
+
+def http_error(code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("https://api.github.com/repos/o/launcher/releases/latest", code, "error", {}, None)
 
 
 class LauncherGate(unittest.TestCase):
@@ -69,6 +75,25 @@ class LauncherGate(unittest.TestCase):
                 self.assertEqual(release_precheck.main(["--root", tmp, "--config", str(config)]), 1)
             gate.assert_called_once_with(tomllib.loads(config.read_text("utf-8")))
 
+    def test_a_launcher_repo_with_no_release_yet_says_publish_the_launcher_first(self):
+        # releases/latest answers 404 until the first public release
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "release-stage.toml"
+            config.write_text('[catalog]\nfeed_repo = "o/launcher"\nmin_launcher_version = "0.2.0"\n'
+                              '[packs]\nfallback = "core"\n', "utf-8")
+            with unittest.mock.patch("urllib.request.urlopen", side_effect=http_error(404)), \
+                    unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                self.assertEqual(release_precheck.main(["--root", tmp, "--config", str(config)]), 1)
+        self.assertIn("o/launcher", err.getvalue())
+        self.assertIn("publish the launcher first", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_another_http_or_network_error_is_not_taken_for_no_release(self):
+        for error in (http_error(403), http_error(500), urllib.error.URLError("offline")):
+            with self.subTest(error=str(error)), unittest.mock.patch("urllib.request.urlopen", side_effect=error):
+                with self.assertRaises(type(error)):
+                    launcher_problem(self.cfg)
+
 
 class ReleaseConfig(unittest.TestCase):
     """release.toml names pd2rX's own destinations and is pack-only (BRODIABLO/Diablo#1300)."""
@@ -87,6 +112,7 @@ class ReleaseConfig(unittest.TestCase):
     def test_no_destination_names_pd2r_or_the_retired_releases_repository(self):
         text = "\n".join(line for line in (ROOT / "release.toml").read_text("utf-8").splitlines()
                          if not line.lstrip().startswith("#") and "website" not in line)
+        self.assertNotIn("Project-Resurrected/resurrected-launcher", text)
         self.assertNotIn("synpoox/resurrected-launcher", text)
         self.assertNotIn("pd2rX-releases", text)
 
@@ -105,8 +131,8 @@ class ReleaseConfig(unittest.TestCase):
         self.assertEqual(len(groups[2]["paths"]), 9)
 
     def test_the_loader_pin_is_1_4_1(self):
-        self.assertEqual(self.cfg["d2rloader"]["version"], "1.4.1")
-        self.assertEqual(self.cfg["catalog"]["loader_versions"], ["1.4.1"])
+        self.assertEqual(self.cfg["d2rloader"]["version"], "1.4.2-beta")
+        self.assertEqual(self.cfg["catalog"]["loader_versions"], ["1.4.2-beta"])
 
 
 if __name__ == "__main__":

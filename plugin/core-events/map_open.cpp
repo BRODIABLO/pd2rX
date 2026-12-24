@@ -5,7 +5,7 @@
 // maps (#964); the native maps open through maps/native_open.cpp, which owns the item spell dispatchers (#2360).
 // The uber keys open through item spell 19 (uber_entry.cpp's use slot patches), not through this file.
 //
-// What stays here is PD2's portal operate (77 in PD2, D2R's free operate slot 60 here), which the uber areas' grey portals
+// What stays here is PD2's portal operate (77 in PD2, OperateFn 60 here, which D2R leaves empty), which the uber areas' grey portals
 // use: each runs the area rules on entry, warps the player in and goes (uber_entry.cpp's UberPortalBegin and Finish).
 #include "map_open.h"
 
@@ -26,7 +26,7 @@
 
 namespace {
 
-// PD2's portal operate (77), in D2R's operate slot 60 (the uber entry's, uber_entry.cpp)
+// PD2's portal operate (77), as OperateFn 60 (the uber entry's, uber_entry.cpp)
 auto OperatePortal(ObjectOperate* args) noexcept -> int32_t {
 	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::rva::PortalLevel)(args->object);
 	if (native_unique::OuterVoidWarp(args->game, args->player, args->object)) {
@@ -144,7 +144,9 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 }
 
 // PD2's monster spawn hook 0x1038af90 ran the uber tier scaling for every monster spawning in a PD2 level; the map stats it
-// also ran are cut (#964). No SDK service reports or changes a spawning monster, so this hooks D2R. Not MonsterSpawned
+// also ran are maps/native_stats.cpp's. This hooks D2R: in pd2rX as it is, PluginSDK 0.6.0's monster spawned notice did not
+// come for ordinary monsters at their first spawn (BRODIABLO/Diablo#1428, rank 36). Why is not known: core-events' own
+// RoomPopulate hook (map_events.cpp) may be what hides it (BRODIABLO/Diablo#1610). Not MonsterSpawned
 // (0x494a60): Cartographer hooks it first and the loader cannot hook one address twice (#1032). Its only caller, the
 // spawn core 0x493cc0 (params), is free and returns the monster it made (null when it made none, 1 on the 0x49427c path), so the scaling runs
 // as the core returns: after the whole spawn, where PD2's hook ran it right after the class setup.
@@ -196,18 +198,14 @@ auto TempleRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void {
 
 auto InstallMapOpen(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
-	static constexpr uint8_t Empty[8] = {};
-	using OperateFn = int32_t (*)(ObjectOperate*) noexcept;
-	const bool portal = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(ObjectOperateFree60) * 8,
-	                                           Empty, sizeof(Empty),
-	                                           reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperatePortal)));
+	const bool portal = object_functions::Replace(context, "mapPortal", ObjectOperateFree60, OperatePortal);
 	const bool rooms = InstallBossRoomKeep(context);
 	const bool presets = context->InstallInlineHook(PresetSpawn, PresetSpawnEntry, sizeof(PresetSpawnEntry),
 	                                                OnPresetSpawn, &g_presetSpawnOriginal);
 	const bool spawns = context->InstallInlineHook(SpawnCore, SpawnCoreEntry, sizeof(SpawnCoreEntry), OnSpawnCore,
 	                                               &g_coreOriginal);
 	std::snprintf(report, reportSize, "portal operate %d%s, boss rooms kept%s, uber waypoints%s, uber scaling%s", ObjectOperateFree60,
-	              portal ? "" : " FAILED (slot not empty)", rooms ? "" : " FAILED (bytes differ)",
+	              portal ? "" : " FAILED (see the objects lines)", rooms ? "" : " FAILED (bytes differ)",
 	              presets ? "" : " FAILED (bytes differ)", spawns ? "" : " FAILED (bytes differ)");
 	return (portal ? 1 : 0) + (rooms ? 1 : 0) + (presets ? 1 : 0) + (spawns ? 1 : 0);
 }

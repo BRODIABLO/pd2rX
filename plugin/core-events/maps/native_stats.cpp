@@ -5,10 +5,12 @@
 // the monster list, and a player standing in one the player list, as a stat list of state `map` (244); a player outside
 // the map levels loses it.
 //
-// Hooks: monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
-// 0x494a60 is Cartographer's. Players hook the player tick on the toolkit's PlayerTick signature:
-// PlayerRegenEvent, the old site, is unhooked (core-rules' gold pickup was retired, #2717). No SDK service reports a spawning
-// monster or a player's frame.
+// Monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
+// 0x494a60 is Cartographer's, and in pd2rX as it is, PluginSDK 0.6.0's monster spawned notice did not come for ordinary
+// monsters at their first spawn (BRODIABLO/Diablo#1576). Why is not known: core-events' own RoomPopulate hook
+// (map_events.cpp) may be what hides it (BRODIABLO/Diablo#1610). Players need no hook: the SDK's host frame
+// callback watches their levels, and a timed state carries their list. A request holds 16 stats; setTimedStateStat adds
+// the others to the same list.
 #include "require_entries.h"
 #include "native_stats.h"
 
@@ -19,8 +21,15 @@
 
 #include "log.h"
 
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
+
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <iterator>
 #include <utility>
 
 namespace {
@@ -28,7 +37,16 @@ namespace {
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
+using native_stats::Held;
+using native_stats::ListStat;
+using native_stats::MaxEntries;
 using native_stats::Route;
+using native_stats::Step;
+
+namespace combat = D2RL::Combat;
+namespace stats = D2RL::Stats;
+namespace threads = D2RL::Threads;
+namespace units = D2RL::Units;
 
 // Phys-as-extra (port 485-489, PD2 432-436): elemental damage of v% of the monster's physical damage. A length of 0
 // (the stat's layer) takes the default.
@@ -46,7 +64,6 @@ constexpr Extra Extras[] = {
 
 constexpr int32_t MaxHpPercent = 76;      // item_maxhp_percent: on a monster, PD2 scales its maxhp instead
 constexpr int32_t MaxHpScaledMark = 485;  // PD2 marks that in the list with stat 432 (port 485) = 1
-constexpr int MaxEntries = 64;            // per list; a map rolls far fewer stats
 
 // The lists' counter keys, 'N' 'M' <list> <entry> (native_map.h's NM prefix): the lower-case list letter holds
 // stat << 16 | layer, the upper-case one the value; entry 0xff of the lower-case one the count. 'm' monsters, 'p' players,
@@ -63,10 +80,18 @@ std::atomic<bool> g_on {false};  // the part installed
 std::atomic<uint32_t> g_routed {0}, g_monsters {0}, g_playersOn {0}, g_playersOff {0};
 std::atomic<int32_t> g_lastLevel {0}, g_lastCounts[3] {};  // the last routed map: its level and m/p/r entry counts
 
-using PlayerTickFn = uint64_t (*)(Game* game, Unit* player) noexcept;
-PlayerTickFn g_tickOriginal = nullptr;
-constexpr uint8_t PlayerTickEntry[native_map::PlayerTickHookBytes] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89,
-                                                                     0x6c, 0x24, 0x18, 0x56, 0x57, 0x41, 0x57};
+const D2RL::CombatService* g_combat = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+std::atomic<uint32_t> g_refused {0};  // an SDK call that did not do its part
+uint64_t g_partList = 0;              // the last list that kept only a part of its stats (host game thread only)
+constexpr uint32_t LogLimit = 8;      // a line costs a disk flush on the game thread
+
+void Refused(const char* what, int32_t stat, int result) noexcept {
+	if (g_refused.fetch_add(1) < LogLimit) {
+		plog::Warn("native map stats: %s refused (stat %d, result %d)", what, stat, result);
+	}
+}
 
 auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
 	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
@@ -167,54 +192,162 @@ auto Apply(Game* game, Unit* unit, char which) noexcept -> bool {
 	return true;
 }
 
-auto Remove(Game* game, Unit* unit) noexcept -> bool {
-	using namespace d2r::rva;
-	void* list = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(unit, native_map::MapState);
-	if (list == nullptr) {
-		return false;
+// The open map's player list, read from the game's counters
+struct Routed {
+	ListStat stats[MaxEntries];
+	int count;
+};
+void ReadPlayerList(const D2RL::PluginContext*, D2RL::Native::Game* native, D2RL::Native::Unit*, void* user) noexcept {
+	auto* game = reinterpret_cast<Game*>(native);
+	auto& routed = *static_cast<Routed*>(user);
+	const int32_t count = std::min<int32_t>(Count(game, 'p'), MaxEntries);
+	for (int32_t i = 0; i < count; ++i) {
+		// Each Counter call may insert, so the packed entry is read before the value is fetched.
+		const int32_t* packed = Counter(game, Key('p', i));
+		const int32_t entry = packed != nullptr ? *packed : 0;
+		const int32_t* value = packed != nullptr ? Counter(game, Key('P', i)) : nullptr;
+		if (value != nullptr) {
+			routed.stats[routed.count++] = {static_cast<int32_t>(static_cast<uint32_t>(entry) >> 16), entry & 0xffff, *value};
+		}
 	}
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(unit, native_map::MapState, 0);
-	d2r::Engine<void (*)(Unit*, void*) noexcept>(DetachStatList)(unit, list);
-	d2r::Engine<void (*)(uint32_t, void*) noexcept>(FreeStatList)(d2r::DataFlag(game), list);
-	return true;
 }
 
-// PD2's level-change hook 0x1038b000, checked every frame: a player in a native map level has the player list,
+auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint64_t listId) noexcept -> bool {
+	const auto ended = g_combat->endTimedState(context, player, listId);
+	if (ended != combat::Result::Success) {
+		Refused("the list's end", 0, static_cast<int>(ended));
+	}
+	return ended == combat::Result::Success;
+}
+
+// PD2's 0x1038aa00 for a player: the state-`map` stat list, without an end. The caller checked that the player has none.
+// False when the player did not get the whole list; the next frame tries again.
+auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> bool {
+	Routed routed {};
+	if (g_units->withNativeUnit(context, player, ReadPlayerList, &routed) != units::Result::Success || routed.count == 0) {
+		return false;
+	}
+	native_stats::StatList list {};
+	native_stats::BuildPlayerList(routed.stats, routed.count, list);
+	combat::TimedStateRequest request {.structSize = combat::TimedStateRequestSize, .unit = player, .stateId = native_map::MapState};
+	request.statCount = static_cast<uint32_t>(std::min<int>(list.count, combat::MaxTimedStateStats));
+	for (uint32_t i = 0; i < request.statCount; ++i) {
+		const ListStat& s = list.stats[i];
+		request.stats[i] = {static_cast<uint32_t>(s.id), static_cast<uint32_t>(s.layer), s.value, 0};
+	}
+	combat::TimedStateResult result {.structSize = combat::TimedStateResultSize};
+	const auto applied = g_combat->applyTimedState(context, &request, &result);
+	if (applied != combat::Result::Success || result.listId == 0) {
+		Refused("the list", 0, static_cast<int>(applied));
+		return false;
+	}
+	const auto set = [&](const ListStat& s) noexcept {
+		const auto done = g_combat->setTimedStateStat(context, player, result.listId, static_cast<uint32_t>(s.id),
+		                                              static_cast<uint32_t>(s.layer), s.value);
+		if (done != combat::Result::Success) {
+			Refused("a stat past the 16th", s.id, static_cast<int>(done));
+		}
+		return done == combat::Result::Success;
+	};
+	const auto end = [&]() noexcept { g_partList = Take(context, player, result.listId) ? g_partList : result.listId; };
+	return native_stats::AddRest(list, combat::MaxTimedStateStats, set, end);
+}
+
+// The list itself, as PD2R's player tick tested it: the state's bit can be on without a list.
+auto HeldList(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint64_t* listId) noexcept -> Held {
+	stats::StatListInfo info {.structSize = stats::StatListInfoSize};
+	const auto found = g_stats->getStateInfo(context, player, native_map::MapState, &info);
+	if (found != stats::Result::Success) {
+		return found == stats::Result::NotFound ? Held::None : Held::Unknown;
+	}
+	*listId = info.listId;
+	return info.listId == g_partList ? Held::Part : Held::Whole;
+}
+
+// PD2's level-change hook 0x1038b000, checked every frame: a living player in a native map level has the player list,
 // elsewhere not.
-auto PlayerTick(Game* game, Unit* player) noexcept -> uint64_t {
-	const uint64_t result = g_tickOriginal(game, player);
-	if (game == nullptr || player == nullptr || At<int32_t>(player, d2r::rva::UnitType) != 0) {
-		return result;
+void PlayerFrame(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept {
+	units::UnitInfo info {.structSize = units::UnitInfoSize};
+	if (g_units->getUnitInfo(context, player, &info) != units::Result::Success || (info.flags & units::UnitDeadOrDying) != 0) {
+		return;
 	}
-	if (native_map::IsNativeMapLevel(LevelOf(player))) {
-		g_playersOn += Apply(game, player, 'p') ? 1 : 0;
-	} else {
-		g_playersOff += Remove(game, player) ? 1 : 0;
+	uint64_t listId = 0;
+	const Held held = HeldList(context, player, &listId);
+	switch (native_stats::NextStep(native_map::IsNativeMapLevel(static_cast<int32_t>(info.levelId)), held)) {
+	case Step::Give:
+		g_playersOn += Give(context, player) ? 1 : 0;
+		break;
+	case Step::Take:
+		// a part list was never counted on
+		g_playersOff += Take(context, player, listId) && held == Held::Whole ? 1 : 0;
+		break;
+	case Step::Nothing:
+		break;
 	}
-	return result;
+}
+
+void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent*, void*) noexcept {
+	struct Players {
+		D2RL::UnitHandle unit[8];
+		int count;
+	} players {};
+	const auto collect = [](const D2RL::PluginContext*, const units::PlayerInfo* info, void* user) noexcept {
+		auto& found = *static_cast<Players*>(user);
+		if ((info->flags & units::PlayerHasUnit) != 0 && found.count < static_cast<int>(std::size(found.unit))) {
+			found.unit[found.count++] = info->unit;
+		}
+		return units::Visit::Continue;
+	};
+	if (g_units->forEachPlayer(context, collect, &players, nullptr) != units::Result::Success) {
+		return;
+	}
+	for (int i = 0; i < players.count; ++i) {
+		PlayerFrame(context, players.unit[i]);
+	}
+}
+
+// Null when the services and the callback are in, else why not
+auto WatchPlayers(const D2RL::PluginContext* context) noexcept -> const char* {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const D2RL::ThreadService* frames = nullptr;
+	if (context->QueryService(&g_combat) != Ok || !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceSetTimedStateStatFieldEnd)) {
+		return "no timed state service";
+	}
+	if (context->QueryService(&g_stats) != Ok || !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceGetStateInfoFieldEnd)) {
+		return "no state list service";
+	}
+	if (context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+		return "no unit service";
+	}
+	if (context->QueryService(&frames) != Ok || !D2RL::HasThreadServiceField(frames, D2RL::ThreadServiceRegisterHostFrameCallbackFieldEnd)) {
+		return "no host frame service";
+	}
+	const threads::HostFrameCallbackRegistration frame {
+		.structSize = threads::HostFrameCallbackRegistrationSize, .everyFrames = 1, .callback = HostFrame};
+	threads::CallbackHandle handle = threads::InvalidCallbackHandle;
+	return frames->registerHostFrameCallback(context, &frame, &handle) == threads::Result::Success ? nullptr : "host frame callback refused";
 }
 
 void InstallNativeStatsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (d2r::sig::PlayerTick.state != sigscan::State::Ok || d2r::sig::GameCounter.state != sigscan::State::Ok) {
+	if (d2r::sig::GameCounter.state != sigscan::State::Ok) {
 		std::snprintf(report, size, "FAILED (a signature is unresolved), no map stats");
 		return;
 	}
-	const bool players = context->InstallInlineHook(d2r::sig::PlayerTick.rva, PlayerTickEntry, sizeof(PlayerTickEntry),
-	                                                PlayerTick, &g_tickOriginal);
-	g_on = true;  // monsters ride map_open.cpp's spawn core hook, whichever way the tick went
-	std::snprintf(report, size, "monster map stats on the spawn core, player map stats%s",
-	              players ? " on the player tick" : " FAILED (tick bytes differ)");
+	const char* why = WatchPlayers(context);
+	g_on = true;  // monsters ride map_open.cpp's spawn core hook, whichever way the players went
+	std::snprintf(report, size, "monster map stats on the spawn core, player map stats%s%s%s",
+	              why == nullptr ? " on the host frame callback" : " FAILED (", why == nullptr ? "" : why, why == nullptr ? "" : ")");
 }
 
 void NativeStatsCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
 	              "native map stats routed %u (last level %d: %d monster, %d player, %d area entries), monster lists %u, "
-	              "player lists on %u, off %u",
+	              "player lists on %u, off %u, refused calls %u",
 	              g_routed.load(), g_lastLevel.load(), g_lastCounts[0].load(), g_lastCounts[1].load(),
-	              g_lastCounts[2].load(), g_monsters.load(), g_playersOn.load(), g_playersOff.load());
+	              g_lastCounts[2].load(), g_monsters.load(), g_playersOn.load(), g_playersOff.load(), g_refused.load());
 }
 
-sigscan::Entry* const Uses[] = {&d2r::sig::PlayerTick, &d2r::sig::GameCounter};
+sigscan::Entry* const Uses[] = {&d2r::sig::GameCounter};
 // Order 7: after nativeopen (6), whose red portal routes the stats
 parts::PartReg r7(7, "nativestats", InstallNativeStatsPart, Uses);
 parts::CountersReg c7(7, NativeStatsCounters);

@@ -100,19 +100,30 @@ class KnownPlugins(unittest.TestCase):
             self.assertEqual(settings["d2rcore"]["stash"], dict(add_shared_tabs=995, set_materials_limit=255,
                                                                use_shared_gold_for_payments=False))
             self.assertEqual(settings["d2rcore"]["game_rules"]["shared_stash_gold_per_tab"], 25000000)
+            self.assertEqual(settings["d2rcore"]["game_rules"]["carried_gold_limit"], 50505)  # BRODIABLO/Diablo#1407
             self.assertEqual(settings["d2rcore"]["items"], dict(item_stat_ranges=True, floor_item_display_limit=64))
+            self.assertEqual(settings["d2rcore"]["game_rules"]["baal_wave_delay_frames"], 125)  # BRODIABLO/Diablo#1425
             config = loader / "config/d2rloader.toml"
             for choice in (32, 128):
                 config.write_text(f"[d2rcore.items]\nfloor_item_display_limit = {choice}\n", "utf-8")
                 overlay(root, root / MOD)
                 upgraded = tomllib.loads(config.read_text("utf-8"))
                 self.assertEqual(upgraded["d2rcore"]["items"], dict(item_stat_ranges=True, floor_item_display_limit=choice))
+                # an install over a file without the key adds it; one that sets it keeps its value
+                self.assertEqual(upgraded["d2rcore"]["game_rules"]["carried_gold_limit"], 50505)
+                self.assertEqual(upgraded["d2rcore"]["game_rules"]["baal_wave_delay_frames"], 125)
+            config.write_text("[d2rcore.game_rules]\ncarried_gold_limit = 0\n", "utf-8")
+            overlay(root, root / MOD)
+            self.assertEqual(tomllib.loads(config.read_text("utf-8"))["d2rcore"]["game_rules"]["carried_gold_limit"], 0)
+            config.write_text("[d2rcore.game_rules]\nbaal_wave_delay_frames = 250\n", "utf-8")
+            overlay(root, root / MOD)
+            self.assertEqual(tomllib.loads(config.read_text("utf-8"))["d2rcore"]["game_rules"]["baal_wave_delay_frames"], 250)
             self.assertTrue(settings["d2rcore"]["player"]["drop_mercenary_equipment_on_hire"])
             self.assertTrue(settings["d2rcore"]["gold"]["enabled"])
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
                                   ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
-                                   "pyre-stashsearch.dll", "d2rl-ruffneckk-auto-pickup.dll"])
+                                   "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll", "left-click-auras.dll"])
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
                     self.assertEqual((loader.parent / target).read_bytes(), (repo / source).read_bytes())
@@ -155,7 +166,7 @@ class KnownPlugins(unittest.TestCase):
 
     def test_old_game_wide_copies_always_move(self):  # a second copy would load
         ours = re.search(r"^\$isOurs = \{(.*)\}", SCRIPT, re.M).group(1)
-        for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"'):
+        for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"', '"d2rl-ruffneckk-progressive-affixes.dll"'):
             self.assertIn(name, ours)
         # #1382: a plugin-only install lays no zz-d2r-ragdoll.dll, so it must leave a player's D2R Ragdoll in place
         self.assertNotIn('"d2r-ragdoll.dll"', ours)
@@ -199,7 +210,7 @@ class InstallHarness(unittest.TestCase):
         shutil.copy(TOOLS.parent / layout, repo / layout)
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
-        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch"):
+        for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night"):
             (release / f"{name}.dll").write_bytes(b"x")
         self.game = self.tmp / "game"
         self.game.mkdir()
@@ -211,7 +222,8 @@ class InstallHarness(unittest.TestCase):
         bin_ = self.tmp / "bin"
         bin_.mkdir()
         (bin_ / "fake_py.py").write_text(FAKE_PY, encoding="utf-8")
-        (bin_ / "py.cmd").write_text(f'@"{sys.executable}" "{bin_ / "fake_py.py"}" %*\r\n', encoding="utf-8")
+        # cmd.exe reads a batch file in the OEM code page: UTF-8 breaks an accented Python path (C:\Users\Vincent Barrière)
+        (bin_ / "py.cmd").write_text(f'@"{sys.executable}" "{bin_ / "fake_py.py"}" %*\r\n', encoding="oem")
         self.repo, self.log = repo, self.tmp / "calls.log"
         self.env = dict(os.environ, PATH=f"{bin_}{os.pathsep}{os.environ['PATH']}", FAKE_LOG=str(self.log), FAKE_MOD=MOD,
                         FAKE_BACKUP=str(self.tmp / "backup"))
@@ -473,11 +485,13 @@ class DroppedCompanionCleanup(InstallHarness):
     bindandsummon.toml stay. Not with -KeepExtras, not when the install fails, not from the toolkit's own install."""
 
     MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
+             "plugins/bind-and-summon.dll",  # core-rules does this now; the two must never run together
              "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
-             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml",
+             "config/ruffneckk-progressive-affixes.toml")  # its DLL already pruned; core-rules replaced it
     KEPT = ("plugins/d2rl-buffhud.dll", "plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/loot-filter.dll",
-            "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/loot-filter.toml",
-            "config/bindandsummon.toml",  # still read by the retained Bind And Summon
+            "config/d2rloader.toml", "config/loot-filter.toml",
+            "config/bindandsummon.toml", "config/bind-and-summon.toml",  # still read by core-rules' Bind and Summon
             "plugins/zz-d2r-ragdoll.dll",  # 4Spartah's mod, a listed project file that Ragdoll Launch hooks
             "config/d2r-ragdoll.toml")  # its settings, read under either file name
 

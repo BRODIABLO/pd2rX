@@ -40,7 +40,6 @@ using d2r::Unit;
 using AddLifeFn = int32_t (*)(Unit*, int32_t) noexcept;
 using ApplyCurseFn = int64_t (*)(Unit* target, d2r::CurseParams* params) noexcept;
 using BossCurseFn = void (*)(Game*, Unit*, Unit*, int32_t) noexcept;
-using MissileRollFn = uint64_t (*)(Unit*, Unit*) noexcept;
 using ItemAuraTickFn = void (*)(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept;
 using StatCallbackInitFn = uint64_t (*)(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept;
 using ScheduleReplenishFn = void (*)(Game* game, Unit* item) noexcept;
@@ -74,14 +73,45 @@ auto AltSkinned(Unit* item) noexcept -> bool;
 auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -> void;
 auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t;
 auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> void;
-auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t;
 auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool;
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto DyeDrawHooked() noexcept -> bool;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
 auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t;
 auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool;
+// Critical and deadly strike: the roll and the melee block in strikes.cpp, missiles and the trace in missile_strikes.cpp
+constexpr uint32_t StatDeadlyStrike = 141;  // item_deadlystrike; on a missile, its strike: the hit doubles when it is set
+constexpr int32_t StrikeCap = 75;
+struct Strike {
+	int kind = 0;  // 0 none, 1 critical strike, 2 deadly strike
+	int32_t critChance = 0, critRoll = -1, dsChance = 0, dsCap = 0, dsRoll = -1;
+};
+// PD2's rule: crit at most 75; only when it fails, deadly strike at most 75 + item_maxdeadlystrike. `roll` draws 0-99,
+// and only for a chance above 0.
+template <typename Draw>
+auto PickStrike(int32_t crit, int32_t deadly, int32_t maxDeadly, Draw roll) noexcept -> Strike {
+	Strike s;
+	s.critChance = crit < StrikeCap ? crit : StrikeCap;
+	if (s.critChance > 0) {
+		s.critRoll = roll();
+		if (s.critRoll < s.critChance) {
+			s.kind = 1;
+			return s;
+		}
+	}
+	s.dsCap = StrikeCap + maxDeadly;
+	s.dsChance = deadly < s.dsCap ? deadly : s.dsCap;
+	if (deadly > 0) {
+		s.dsRoll = roll();
+		s.kind = s.dsRoll < s.dsChance ? 2 : 0;
+	}
+	return s;
+}
+auto RollStrike(Unit* unit, Unit* weapon) noexcept -> Strike;
+auto CountStrike(const Strike& s) noexcept -> void;
 auto MissileStrike(Unit* unit, Unit* weapon) noexcept -> uint64_t;
+auto TraceWeaponStrike(Unit* attacker, Unit* weapon, const Strike& s, uint32_t before, uint32_t after, int32_t multiplier) noexcept
+    -> void;
 auto PropSorcSkillRandCtc(uint8_t dataFlag, uint32_t a1, uint64_t a2, Unit* item, const void* property, uint8_t set,
                           uint16_t stat, uint16_t val, int32_t first, uint32_t a8, uint32_t a9, uint64_t a10) noexcept
 	-> int32_t;
@@ -109,7 +139,6 @@ extern std::atomic<uint32_t> g_equipCallbacks;
 extern std::atomic<uint32_t> g_equipTicks;
 extern std::atomic<uint32_t> g_ethReads;
 extern ItemAuraTickFn g_itemAuraTickOriginal;
-extern MissileRollFn g_missileRollOriginal;
 extern std::atomic<uint32_t> g_phasing;
 extern ReplenishEventFn g_replenishEventOriginal;
 extern std::atomic<uint32_t> g_rolls;
@@ -136,16 +165,13 @@ constexpr const char* ClientPierceRollEntry =
 constexpr uint8_t ClientPierceRollStock[] = {0x48, 0x89, 0x6c, 0x24, 0x18, 0x48, 0x89, 0x74,
                                              0x24, 0x20, 0x57, 0x41, 0x56, 0x41, 0x57};  // whole instructions
 void ClientPierceRoll(Unit* missile, Unit* owner) noexcept;
-void __cdecl HookMagicMaker(const D2RL::PluginContext* context, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept;
 auto InstallCharmRows(const D2RL::PluginContext* context, char* why, size_t whySize) noexcept -> bool;
 auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char*;
 auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t;
 auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t;
 auto PatchChillRates(const D2RL::PluginContext* context) noexcept -> bool;
-auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchCurseLength(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchDualWieldRate(const D2RL::PluginContext* context) noexcept -> bool;
-auto PatchHalfFreeze(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchShrinePotions(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchStunLength(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchTelekinesisArrows(const D2RL::PluginContext* context) noexcept -> bool;

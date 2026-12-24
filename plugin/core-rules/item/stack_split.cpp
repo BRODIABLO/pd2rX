@@ -4,12 +4,16 @@
 // The SDK handles local/host authority. No custom wire commands or save formats.
 #include "shared.h"
 #include "../buy_stacks.h"
+#include "stack_split_back.h"
 #include "stack_split_network.h"
 #include "stash_home.h"
 #include "../../core-ui/stack_split.h"
 
 #include <D2RLPlugin/inventory.h>
+#include <algorithm>
+#include <iterator>
 #include <memory>
+#include <string_view>
 
 namespace pd2::directsplit {
 namespace {
@@ -69,9 +73,9 @@ struct Port {
 		port.target = *info;
 		return inv::IterationAction::Stop;
 	}
-	static void ReadQuantity(const D2RL::PluginContext*, void* unit, void* data) noexcept {
+	static void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* unit, void* data) noexcept {
 		*static_cast<int32_t*>(data) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
-		    static_cast<Unit*>(unit), d2r::rva::StatQuantity, 0);
+		    reinterpret_cast<Unit*>(unit), d2r::rva::StatQuantity, 0);
 	}
 	int32_t TargetCount() noexcept {
 		if (target.handle == D2RL::InvalidItemHandle || !target.structSize) {
@@ -120,15 +124,15 @@ struct Inspect {
 	Port& port;
 	Unit* held {};
 	int32_t limit {};
-	static void Target(const D2RL::PluginContext*, void* raw, void* data) noexcept {
+	static void Target(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {
 		auto& check = *static_cast<Inspect*>(data);
-		auto* other = static_cast<Unit*>(raw);
+		auto* other = reinterpret_cast<Unit*>(raw);
 		if (other && g_stackEqualOriginal && g_stackEqualOriginal(check.held, other))
 			check.limit = ItemMaxStack(other);
 	}
-	static void Source(const D2RL::PluginContext*, void* raw, void* data) noexcept {
+	static void Source(const D2RL::PluginContext*, D2RL::Native::Unit* raw, void* data) noexcept {
 		auto& check = *static_cast<Inspect*>(data);
-		auto* unit = static_cast<Unit*>(raw);
+		auto* unit = reinterpret_cast<Unit*>(raw);
 		const auto isType = [unit](int32_t type) {
 			return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(unit, type) != 0;
 		};
@@ -164,6 +168,28 @@ Result GuestTransfer(D2RL::PlayerHandle player, const Intent& intent) noexcept {
 		plog::Warn("guest stack split suspended for this peer: %s",
 		           result == Result::RefreshFailed ? "cursor refresh failed after commit" : "could not verify item counts");
 	return result;
+}
+
+// core-ui's fallback for a TCP/IP guest (BRODIABLO/Diablo#1335), game thread. `player` is the sender's own.
+BackResult GuestBack(D2RL::PlayerHandle player, const Back& request, bool& homeFailed) noexcept {
+	namespace back = pd2::splitback;
+	if (!D2RL::HasItemServiceField(items, D2RL::ItemServiceSplitStackFieldEnd)) return BackResult::Unavailable;
+	const back::Services sdk {ctx, items, inventory, !Tracing()};
+	static struct { D2RL::PlayerHandle player; back::Stacks stacks; } notes[16];
+	static size_t next = 0;
+	auto* note = std::find_if(std::begin(notes), std::end(notes), [player](const auto& n) noexcept { return n.player == player; });
+	if (request.op == BackOp::Note) {
+		if (note == std::end(notes)) note = &notes[next++ % 16];
+		*note = {player, back::Note(sdk, player, request.code)};
+		return BackResult::Noted;
+	}
+	static const back::Stacks none {};
+	const back::Job job {player, request.code, request.runtimeId, request.held};
+	const auto done = back::Split(sdk, job, note == std::end(notes) ? none : note->stacks);
+	homeFailed = done.homeFailed;
+	if (Tracing())
+		plog::Info("split: a guest's request: %s%s", Why(done.result), done.homeFailed ? ", left in their inventory" : "");
+	return done.result;
 }
 
 void Apply(const D2RL::PluginContext*, void* data) noexcept {
@@ -245,7 +271,7 @@ bool TryPlace(void* grid, const int32_t* xy) noexcept {
 	if (queued != D2RL::Threads::Result::Unavailable) return true;
 	Intent intent {.seen = job.request, .grid = job.cell.container, .page = job.cell.sharedStashPage,
 	               .x = job.cell.x, .y = job.cell.y};
-	if (target) Port::ReadQuantity(ctx, target, &intent.targetCount);
+	if (target) Port::ReadQuantity(ctx, reinterpret_cast<D2RL::Native::Unit*>(target), &intent.targetCount);
 	return SendSplit(intent);
 }
 
@@ -259,6 +285,18 @@ bool Resolve(const char* pattern, Fn& fn) noexcept {
 	if (sigscan::ScanUnique(ctx->exeBase, pattern, 0, &offset) != 1) return false;
 	fn = d2r::Engine<Fn>(offset);
 	return true;
+}
+
+D2RL::ConsoleCommandResult TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept {
+	if (command == nullptr || command->plugin == nullptr) return D2RL::ConsoleCommandResult::Failed;
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("split-trace: usage `split-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	SetTrace(args == "on");
+	command->plugin->WriteConsoleMessage(args == "on" ? "split-trace: on" : "split-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
 }
 
 bool Install(const D2RL::PluginContext* context) noexcept {
@@ -276,7 +314,11 @@ bool Install(const D2RL::PluginContext* context) noexcept {
 	const bool installed = sigscan::HookBySignature(ctx, "DirectStackGridClick",
 	    "48 89 5c 24 18 55 56 57 41 54 41 55 41 56 41 57 48 8d 6c 24 f0 48 81 ec 10 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 08 48 8b f2 48 8b f9 e8",
 	    0, entry, sizeof(entry), GridClick, &original);
-	if (installed) InstallChannel(ctx, threads, GuestTransfer);
+	if (installed) {
+		InstallChannel(ctx, threads, GuestTransfer, GuestBack);
+		if (!ctx->RegisterConsoleCommand("split-trace", TraceCommand, "`split-trace on|off` (dev) logs each TCP/IP guest split request."))
+			plog::Warn("split-trace: the console command is not registered");
+	}
 	return installed;
 }
 }  // namespace

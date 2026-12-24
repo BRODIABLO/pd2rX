@@ -114,8 +114,8 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertEqual(self.changes(RELEASE + "\n# a comment\n[stage]\nnotes = \"x\"\n"), [])
 
     def test_a_changed_destination_is_flagged(self):
-        for old, new in (('github = "BRODIABLO/pd2rX"', 'github = "synpoox/pd2-resurrected"'),
-                         ('feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_repo = "synpoox/resurrected-launcher"'),
+        for old, new in (('github = "BRODIABLO/pd2rX"', 'github = "Project-Resurrected/pd2-resurrected"'),
+                         ('feed_repo = "BRODIABLO/resurrected-launcher"', 'feed_repo = "Project-Resurrected/resurrected-launcher"'),
                          ('feed_tag = "catalog"', 'feed_tag = "catalog-pd2r"'),
                          ("releases/download/catalog/feed.json", "releases/download/catalog/other.json")):
             with self.subTest(old=old):

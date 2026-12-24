@@ -1,0 +1,104 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/overlays/sorceress/enchant/vfx_enchant.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/character/enemy/diablo/vfx_DiabloFire_Skill3.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/missiles/ground_fire_big/vfx_ground_fire_big.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/missiles/ground_fire_big/vfx_ground_fire_firewall.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/vfx/meshes/character/enemy/Diablo/fx_mesh_DiabloFireSkill3.model"
+      },
+      {
+        "path": "data/hd/vfx/meshes/fx_mesh_polarDiscLump.model"
+      }
+    ],
+    "skeletons": [],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_flame_gradient_07.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/decal/T_FX_burning_ash_E.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/distortion/T_FX_Stringy_Caustic_Distortion_02.texture"
+      },
+      {
+        "path": "data/hd/vfx/textures/gradient/T_FX_AlphaRemapCurve_blinkfix.texture"
+      }
+    ],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "OverlayDefinition",
+  "name": "enchant",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1942950687,
+      "components": []
+    },
+    {
+      "type": "Entity",
+      "name": "vfx",
+      "id": 1254384983,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_VfxDefinition",
+          "filename": "data/hd/vfx/particles/overlays/sorceress/enchant/vfx_enchant.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "rmd_additional_enchant_0",
+      "id": 2421258502,
+      "components": [
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "component_transform1",
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        },
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_vfx1_VfxDefinition",
+          "filename": "data/hd/vfx/particles/missiles/ground_fire_big/vfx_ground_fire_big.particles",
+          "hardKillOnDestroy": false
+        }
+      ]
+    }
+  ]
+}

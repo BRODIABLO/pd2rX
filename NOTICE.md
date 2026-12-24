@@ -16,12 +16,15 @@ It does **not** cover, and grants no rights to:
 - **The bundled companion plugins** below. Each retains its own license. The manifest lists downloaded
   builds and project files separately.
 - **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and
-  Lukaszpg (Unhoarder). The project distributes the modified binary by permission. The original authors
+  Lukaszpg (Unhoarder). The project distributes the modified binary by permission; pd2rX
+  changes nine bytes of it for D2RLoader 1.4.2 ([how](pd2rx/companions/loot-filter/README.md)). The original authors
   retain their rights. This permission does not relicense the binary under MIT.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
+- **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked
+  into core-rules to check signed player presentations.
 - **StormLib** by Ladislav Zezula is statically linked into core-rules, core-events, core-ui and d2rl-buffhud. Its MIT notice is below.
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
 - **MXL2012-D2R** tools ([Nugwa628/mxl2012-d2r](https://github.com/Nugwa628/mxl2012-d2r), MIT, Copyright (c) 2026
@@ -30,7 +33,7 @@ It does **not** cover, and grants no rights to:
   (`maps_upscale.py` @ af17598), with their MIT notice.
 - **Rack Randomizer** ([MadMike616/d2rl-rack-randomizer](https://github.com/MadMike616/d2rl-rack-randomizer), MIT,
   Copyright (c) 2026 MadMike): `plugin/core-rules/skill/rack_randomizer.cpp` is ported from it (v1.0.0, with D2RLoader
-  1.4.0 and 1.4.1 native profiles) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
+  1.4.x native checks) and keeps its MIT notice in the file header. That file is MadMike's work under his license, not
   ours.
 - **Weapon Swap Queue** ([CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins), MIT, Copyright
   (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
@@ -52,18 +55,18 @@ It does **not** cover, and grants no rights to:
 
 | Companion | Source | Author | License |
 |---|---|---|---|
-| Pyre Stash Search | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods), pd2rX build in [plugin/pyre-stashsearch](plugin/pyre-stashsearch/README.md) with PyreFly's permission | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
+| Stash Page Grid | [jaycachou-svg/stash-page-grid](https://github.com/jaycachou-svg/stash-page-grid) 0.5.39, pd2rX build in [plugin/stash-page-grid](plugin/stash-page-grid/README.md) with Unique OC's permission; its search carries Pyre Stash Search code with PyreFly's permission | Unique OC, PyreFly | No license: redistributed with the authors' permission. [PyreFly's license](plugin/stash-page-grid/licenses/PyreFly-LICENSE.txt), [third-party notices](plugin/stash-page-grid/licenses/THIRD-PARTY-NOTICES.md) |
 | D2R Ragdoll Physics Mod 1.1.0 | [Nexus Mods 1402](https://www.nexusmods.com/diablo2resurrected/mods/1402), unmodified, in [pd2rx/companions/d2r-ragdoll](pd2rx/companions/d2r-ragdoll/README.md) with 4Spartah's permission | 4Spartah | [4Spartah's license](pd2rx/companions/d2r-ragdoll/README.txt) (proprietary; redistributed by permission) |
 | Auto Pickup | RuffnecKk build of [atsay714/D2R-Pickit](https://github.com/atsay714/D2R-Pickit) 0.10.1, pd2rX build in [plugin/auto-pickup](plugin/auto-pickup/README.md) | Andrew Tsay (atsay714), RuffnecKk | MIT, with [third-party notices](plugin/auto-pickup/THIRD_PARTY_NOTICES.md) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
-| Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
-| Cast Triggers | 1.2.2 build in [RuffDood/RuffnecKk-D2RLoader-Suite ed864009](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/ed864009e590df400dff7938d715b943986aba07/pd2rx/cast-triggers): [synpoox/d2r-tools 034bbab4](https://github.com/synpoox/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus the D2RCore 1.4.1 provider port and a hooked-GetServerUnit check | RuffnecKk and contributors | MIT, with separate third-party notices |
-| Floating Damage | 1.5.6+v141.1 build in [RuffDood/RuffnecKk-D2RLoader-Suite c9566ab6](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c9566ab6979410f492a5162c0d0e161bea39a757/pd2rx/floating-damage); adapts [locbones/D2RHUD-2.4](https://github.com/locbones/D2RHUD-2.4), design from [Fr4nsson/D2RDamageNumbers](https://github.com/Fr4nsson/D2RDamageNumbers) | RuffnecKk and contributors | MIT, with [third-party notices](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/blob/c9566ab6979410f492a5162c0d0e161bea39a757/THIRD_PARTY_NOTICES.md) |
-| Death Recap | [synpoox/d2r-tools e56e0eeb](https://github.com/synpoox/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
-| DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
-| Bind And Summon | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
-| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of CelestialRayOne's plugin) | MIT (our own plugin) |
-| Potion Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
+| Ethereal Item Rules | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
+| Cast Triggers | 1.3.0 build in [RuffDood/RuffnecKk-D2RLoader-Suite c4b3573f](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/c4b3573f45e202d125832a3155bdda9d5d155e6e/pd2rx/cast-triggers): [Project-Resurrected/d2r-tools 034bbab4](https://github.com/Project-Resurrected/d2r-tools/tree/034bbab4/plugins/cast-triggers) plus a hooked-GetServerUnit check and D2RLoader 1.4.2 support | RuffnecKk and contributors | MIT, with separate third-party notices |
+| Floating Damage | 2.0.0+v142.1 build in [RuffDood/RuffnecKk-D2RLoader-Suite b30cbad9](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/tree/b30cbad940782821a1e00ce04866145a21b4a0ff/pd2rx/floating-damage); adapts [locbones/D2RHUD-2.4](https://github.com/locbones/D2RHUD-2.4), design from [Fr4nsson/D2RDamageNumbers](https://github.com/Fr4nsson/D2RDamageNumbers) | RuffnecKk and contributors | MIT, with [third-party notices](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite/blob/b30cbad940782821a1e00ce04866145a21b4a0ff/THIRD_PARTY_NOTICES.md) |
+| Death Recap | [Project-Resurrected/d2r-tools e56e0eeb](https://github.com/Project-Resurrected/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap), pd2rX build for D2RLoader 1.4.2 from [BRODIABLO/Diablo plugin-dev/death-recap](https://github.com/BRODIABLO/Diablo/tree/main/plugin-dev/death-recap) | Synpoo | MIT, including [StormLib notice](plugin/death-recap/THIRD_PARTY_NOTICES.md) |
+| DPS Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
+| Bind and Summon, built into core-rules | pd2rX's own code; the kept-pets file, the settings keys and the engine notes come from [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/main/plugins/bind-and-summon) | synpoox (idea: yinyin333333's plugin) | MIT |
+| Left Click Auras | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
+| Potion Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
 
 ## No affiliation
 
@@ -86,7 +89,7 @@ respective owners, used here only to say what this mod is for.
 
 ## Takedown
 
-Rights holders: open a [GitHub issue](https://github.com/synpoox/pd2-resurrected/issues) and we will promptly remove the
+Rights holders: open a [GitHub issue](https://github.com/Project-Resurrected/pd2-resurrected/issues) and we will promptly remove the
 content in question.
 
 ## StormLib license
@@ -118,7 +121,7 @@ THE SOFTWARE.
 The same pinned companion builds and their existing terms apply in loose and packed installs.
 A change of packaging grants no permission to redistribute these files on another site.
 
-### PyreFly plugins (Pyre Loot Filter and Pyre Stash Search)
+### PyreFly plugins (Pyre Loot Filter, and the Pyre Stash Search code in Stash Page Grid)
 
 Copyright (c) 2026 PyreFly
 
@@ -129,7 +132,7 @@ sublicense, or sell this software unless the copyright holder grants that
 permission in writing. Third-party components remain subject to their own
 licenses, including the D2RLoader Plugin SDK referenced as a Git submodule.
 
-### Ethereal Item Rules and Progressive Affixes
+### Ethereal Item Rules
 
 MIT License
 

@@ -2,6 +2,7 @@
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 #include "../../core-events/maps/native_area.h"
+#include "blow_life.h"
 #include "dps_credit_v1.h"
 #include "kill_owner.h"
 
@@ -13,9 +14,10 @@ namespace itemrules {
 constexpr uint32_t StatDamageResist = 36;
 constexpr uint32_t StatPlayerCount = 100;   // monster_playercount
 constexpr uint32_t StatCbEfficiency = 394;  // item_crushingblow_efficiency (PD2's 268)
-constexpr int32_t OverlayCrushingBlow = 147;  // PD2's 0x93
 
 std::atomic<uint32_t> g_blows {0};
+bool g_blowListener = false;            // BlowListener is registered
+thread_local HitBlow t_hitBlow {};      // set while HitCrushingBlow runs
 
 // --- PD2's damage meter (#3386): credits go to the DPS Counter companion's service ---
 // Leased on first use: the companion may load after core-rules, or not at all.
@@ -114,8 +116,7 @@ auto BlowEffectiveness(Game* game, Unit* unit) noexcept -> double {
 
 // PD2's blow: life / (divisor / (efficiency / 100 + effectiveness)) (divisor x1.5 for a missile), efficiency =
 // item_crushingblow_efficiency + its per-hand sum (Two Hand Mastery's 2han layer), less the target's damageresist
-// percent, nothing at 100 or more; then the kill flag and the overlay. D2R's event 16 and Smite's roll
-// (skill_functions.cpp) both call it.
+// percent, nothing at 100 or more.
 auto BlowAmount(Game* game, Unit* unit, Unit* target, bool missile, double life) noexcept -> double {
 	const int32_t resist = Stat(target, StatDamageResist);
 	const double divisor = BlowDivisor(game, target) * (missile ? 1.5 : 1.0);
@@ -124,19 +125,24 @@ auto BlowAmount(Game* game, Unit* unit, Unit* target, bool missile, double life)
 	return blow - static_cast<int32_t>(static_cast<int64_t>(static_cast<int32_t>(blow)) * resist / 100);  // 0x1037c4c0
 }
 
-// The loader's crushing blow event (CombatService, #2695): the loader keeps the roll, the life write, the kill flag and
-// the overlay; the amount is PD2's. It runs for the loader's own roll (Smite's); the hit roll is HitEvent's below.
-// Gap: the loader's chance, not PD2's item_crushingblow plus per-hand sum, rolls the blow.
+// The loader's crushing blow event (CombatService, #2695): the loader keeps the life write, the kill flag and
+// the overlay; the amount is PD2's. core-rules rolls the chance itself: Smite's in skill/holy_sword_parry.cpp, a hit's in
+// HitEvent below.
 void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
-	auto* game = static_cast<Game*>(event->game);
-	auto* unit = static_cast<Unit*>(event->attackerUnit);
-	auto* target = static_cast<Unit*>(event->targetUnit);
+	auto* game = reinterpret_cast<Game*>(event->game);
+	auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);
+	auto* target = reinterpret_cast<Unit*>(event->targetUnit);
 	if (game == nullptr || unit == nullptr || target == nullptr) {
 		return;
 	}
 	const double life = event->life;
 	const double blow = Stat(target, StatDamageResist) >= 100 ? 0.0 : BlowAmount(game, unit, target, event->ranged != 0, life);
-	event->damage = static_cast<int32_t>(std::clamp(blow, 0.0, life));
+	if (t_hitBlow.active) {
+		event->damage = BlowLifeTaken(event->life, blow);
+		t_hitBlow = {true, event->damage, blow};
+	} else {
+		event->damage = static_cast<int32_t>(std::clamp(blow, 0.0, life));
+	}
 	++g_blows;
 }
 
@@ -145,8 +151,8 @@ void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* e
 void ObserveBlowCredit(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
 	if (!event || event->structSize < D2RL::Combat::CrushingBlowEventSize || !event->game ||
 	    !event->attackerUnit || !event->targetUnit || event->damage <= 0 || event->life <= event->damage) return;
-	CreditBlow(static_cast<Game*>(event->game), static_cast<Unit*>(event->attackerUnit),
-	           static_cast<Unit*>(event->targetUnit), event->damage, event->life - event->damage);
+	CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),
+	           reinterpret_cast<Unit*>(event->targetUnit), BlowToCredit(t_hitBlow, event->damage), event->life - event->damage);
 }
 
 auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool {
@@ -158,30 +164,24 @@ auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept ->
 	if (context->QueryService(&combat) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasCombatServiceField(combat, D2RL::CombatServiceRequiredSize) ||
 	    combat->registerCrushingBlowListener(context, &listener, &handle) != D2RL::Combat::Result::Success) return false;
+	g_blowListener = true;
 	return combat->registerCrushingBlowListener(context, &credit, &handle) == D2RL::Combat::Result::Success;
 }
 
-auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t {
-	using namespace d2r::rva;
-	if (game == nullptr || unit == nullptr || target == nullptr || args == nullptr) {
-		return 0;
+// A hit's blow, through D2R's own function as Smite's: the loader raises its crushing blow event there, so other plugins
+// see the blow (Floating Damage's number, BRODIABLO/Diablo#1555). It rolls nothing; the listeners above set PD2's amount
+// and credit it, and the loader writes the life, the kill flag and the overlay.
+void HitCrushingBlow(Game* game, Unit* unit, Unit* target, void* damage, bool missile) noexcept {
+	// Without the listener the loader would take D2R's quarter of the life
+	if (!g_blowListener || Stat(target, StatDamageResist) >= 100) {
+		return;
 	}
-	if (Stat(target, StatDamageResist) >= 100) {
-		return 0;
-	}
-	const double life = static_cast<uint32_t>(Stat(target, StatLife));
-	const double blow = BlowAmount(game, unit, target, args->missile != 0, life);
-	const int32_t after = std::max(static_cast<int32_t>(life - blow), 0);
-	d2r::Engine<void (*)(Unit*, uint32_t, int32_t, uint32_t) noexcept>(SetUnitStat)(target, StatLife, after, 0);
-	if (after < 1 && args->damage != nullptr) {
-		*reinterpret_cast<uint16_t*>(static_cast<uint8_t*>(args->damage) + DamageResult) |= 2;  // killed
-	}
-	CreditBlow(game, unit, target, blow, Stat(target, StatLife));
-	if (blow > 0) {
-		d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetOverlay)(target, OverlayCrushingBlow, 0);
-	}
-	const uint32_t n = ++g_blows;
-	return 1;
+	d2r::CrushingBlowArgs args {damage, {4, 10, 10}, static_cast<uint8_t>(missile ? 1 : 0)};
+	const HitBlow outer = t_hitBlow;
+	t_hitBlow = {true, 0, 0.0};
+	d2r::Engine<int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept>(d2r::rva::CrushingBlowApply)(
+		game, unit, target, &args);
+	t_hitBlow = outer;
 }
 
 // PD2's event 16 roll on a hit: item_crushingblow plus its per-hand sum, % 100 on the unit's seed. D2R would roll it
@@ -208,7 +208,6 @@ constexpr uint32_t StatOpenWounds = 135;     // item_openwounds
 constexpr uint32_t StatMapOpenWounds = 460;  // map_mon_openwounds (PD2 407), the same event
 auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept -> void;
 constexpr uint32_t NoMissileProcs = 0x80;
-constexpr int32_t MultipleShotSkill = 12;
 thread_local void* t_filteredMissileDamage = nullptr;
 
 using MissileHitEventsFn = void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept;
@@ -217,10 +216,8 @@ uint64_t g_missileHitEventsAddress = 0;
 auto MultipleShotHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
 	using namespace d2r::rva;
 	auto original = reinterpret_cast<MissileHitEventsFn>(g_missileHitEventsAddress);
-	Unit* missile = SacrificeKillMissile();  // this direct collision path already tracks its current missile
-	if (isMissile == 0 || damage == nullptr || missile == nullptr ||
-	    (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
-	    d2r::Engine<int32_t (*)(Unit*) noexcept>(MissileSkill)(missile) != MultipleShotSkill) {
+	if (isMissile == 0 || damage == nullptr || (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
+	    !MultipleShotHit(attacker, target)) {
 		original(game, attacker, target, isMissile, damage);
 		return;
 	}
@@ -291,14 +288,11 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 			return true;
 		});
 	}
-	SlowNodes slow;  // PD2's slow skips prime evils (#2004, skill/slow_prime_evil.cpp)
-	SlowPrimeEvilBegin(game, event, unit, target, slow);
 	const int32_t result = g_hitEventOriginal(game, event, unit, target, damage);
 	// Inside the hidden-node window, so the splashed units get open wounds as a plain splash's do
 	if (event == EventMeleeDamage) {
 		SpinSplashes(game, event, unit, target, static_cast<const uint8_t*>(damage));
 	}
-	SlowPrimeEvilEnd(slow);
 	for (const auto& node : disallowed) {
 		d2r::RestoreEventNode(unit, node, NoEvent, static_cast<uint16_t>(event));
 	}
@@ -324,8 +318,7 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit), 100));
 	++g_blowRolls;
 	if (roll < chance) {
-		d2r::CrushingBlowArgs args {damage, {4, 10, 10}, static_cast<uint8_t>(event == EventMissileDamage ? 1 : 0)};
-		CrushingBlow(game, unit, target, &args);
+		HitCrushingBlow(game, unit, target, damage, event == EventMissileDamage);
 	}
 	return result;
 }
@@ -734,7 +727,6 @@ static void InstallItemCrushingBlowRoll(const D2RL::PluginContext* context, pd2r
 	plog::Info("open wounds: state kept while another attacker's list runs %s",
 	           itemrules::WoundsEndDefault.state == sigscan::State::Ok ? "on" : "FAILED (signature)");
 	rule(blowRoll, "crushing blow roll", " FAILED (call sites)");
-	plog::Info("slow: skip prime evils %s", blowRoll ? "on" : "FAILED");  // rides on the HitEvent relay
 }
 PD2R_ITEM_RULE(InstallItemCrushingBlowRoll, 40)
 

@@ -76,7 +76,7 @@ a file, and old plugin DLLs would stay behind. A safe clean moves the whole old 
    |---|---|
    | `d2rloader\config\d2rloader.toml` and `loot-filter.toml` | Keep your loader and filter settings |
    | Other TOML files | Transfer only your own edits to new defaults |
-   | `d2rloader\config\bind-and-summon\` | Per-character binds, if present |
+   | `d2rloader\config\bind-and-summon\` | Kept summons of older versions, if present |
    | `d2rloader\config\*.locked` | Inventory locks |
    | `d2rloader\config\*-off.txt` | Parts you switched off |
    | your own files in `d2rloader\config\filter\` | Include edited bundled profiles and any separate `d2rloader\config\filter.json` |
@@ -100,4 +100,4 @@ Restore the entire matching Saved Games backup, including the player database.
 
 Delete `<mod>` and remove the `default_mod` line. Your saves in `Saved Games` stay.
 
-Releases before 0.4.0 also need the [loader 1.4 migration notes](https://github.com/synpoox/pd2-resurrected/blob/next/docs/loader-1.4.md). Linux: [Wine and Proton](https://github.com/synpoox/pd2-resurrected/blob/next/docs/linux.md).
+Releases before 0.4.0 also need the [loader 1.4 migration notes](https://github.com/Project-Resurrected/pd2-resurrected/blob/next/docs/loader-1.4.md). Linux: [Wine and Proton](https://github.com/Project-Resurrected/pd2-resurrected/blob/next/docs/linux.md).

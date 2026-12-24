@@ -3,7 +3,7 @@ set(hud buffhud/src)
 add_library(d2rl-buffhud SHARED
     ${hud}/plugin.cpp ${hud}/plugin.rc
     ${hud}/core/services.cpp ${hud}/core/hook_registry.cpp
-    ${hud}/core/stat_list_post_bus.cpp ${hud}/core/stat_read_bus.cpp ${hud}/core/buff_display_bus.cpp
+    ${hud}/core/stat_list_post_bus.cpp ${hud}/core/buff_display_bus.cpp
     ${hud}/systems/buff_tracker/buff_tracker.cpp ${hud}/systems/buff_tracker/loose_buff_hud.cpp
     ${hud}/systems/buff_hud/buff_hud.cpp ${hud}/systems/buff_hud/hud_input.cpp
     ${hud}/systems/buff_hud/icon_frame_backend.cpp ${hud}/systems/buff_hud/skill_icon_resolver.cpp

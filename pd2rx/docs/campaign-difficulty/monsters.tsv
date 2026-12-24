@@ -1,0 +1,409 @@
+Id	hcIdx	BaseId	AI	Role	Origin	AreaPools	SuperUnique	CampaignLinks	LaterPools	LaterLinks	MonStatsEx	mWL	mRN	Velocity	Run	aidel	aidist	RangeRule	Review
+skeleton1	0	skeleton1	Skeleton	Basic infantry	area	4:mon|4:nmon|4:umon|9:mon|9:nmon|9:umon|13:mon|13:nmon|13:umon|17:mon|17:nmon|17:umon|18:mon|18:nmon|18:umon|19:mon|19:nmon|19:umon	1:Bonebreak		138:mon|138:nmon|138:umon|139:mon|139:nmon|139:umon		skeleton1	1		3	3	15/14/13	-/-/-	role	
+skeleton2	1	skeleton1	Skeleton	Basic infantry	area	6:mon|6:nmon|6:umon|38:mon|38:nmon|38:umon		unraveler1:minion1			skeleton2	1		4	4	15/14/13	-/-/-	role	
+skeleton3	2	skeleton1	Skeleton	Basic infantry	area	12:mon|12:nmon|12:umon|16:mon|16:nmon|16:umon		unraveler2:minion1			skeleton3	1		4	4	15/14/13	-/-/-	role	
+skeleton4	3	skeleton1	Skeleton	Basic infantry	area	47:mon|47:nmon|47:umon|48:mon|48:nmon|48:umon|49:mon|49:nmon|49:umon		unraveler3:minion1|radament:minion1	165:mon|165:nmon|165:umon		skeleton4	1		5	5	15/14/13	-/-/-	role	
+skeleton5	4	skeleton1	Skeleton	Basic infantry	area	55:mon|55:nmon|55:umon|59:mon|59:nmon|59:umon		unraveler4:minion1	167:mon|167:nmon|167:umon	unraveler4:minion1	skeleton5	1		5	5	15/14/13	-/-/-	role	
+zombie1	5	zombie1	Zombie	Basic infantry	area	2:mon|2:nmon|2:umon|8:mon|8:nmon|8:umon	40:Corpsefire				zombie1	1	1	1	3	15/14/13	-/-/-	role	
+zombie2	6	zombie1	Zombie	Basic infantry	area	4:mon|4:nmon|4:umon|9:mon|9:nmon|9:umon|13:mon|13:nmon|13:umon|17:mon|17:nmon|17:umon|18:mon|18:nmon|18:umon|19:mon|19:nmon|19:umon			138:mon|138:nmon|138:umon|139:mon|139:nmon|139:umon		zombie2	1	1	1	4	15/14/13	-/-/-	role	
+zombie3	7	zombie1	Zombie	Basic infantry	area	36:mon|36:nmon|36:umon|37:mon|37:nmon|37:umon					zombie3	1	1	1	4	15/14/13	-/-/-	role	
+zombie4	8	zombie1	Zombie	Basic infantry	area	77:mon|77:nmon|77:umon|87:mon|87:nmon|87:umon					zombie4	1	1	1	5	15/14/13	-/-/-	role	
+zombie5	9	zombie1	Zombie	Basic infantry	area	44:mon|44:nmon|44:umon|65:mon|65:nmon|65:umon	17:Dark Elder				zombie5	1	1	1	5	15/14/13	-/-/-	role	
+bighead1	10	bighead1	Bighead	Arcane caster	area	36:mon|36:nmon|36:umon|37:mon|37:nmon|37:umon					bighead1	1		6	6	15/14/13	-/-/-	role	
+bighead2	11	bighead1	Bighead	Arcane caster	area	33:mon|33:nmon|33:umon|34:mon|34:nmon|34:umon|35:mon|35:nmon|35:umon	7:Pitspawn Fouldog		166:mon|166:nmon|166:umon		bighead2	1		6	6	15/14/13	-/-/-	role	
+bighead3	12	bighead1	Bighead	Arcane caster	area	10:mon|10:nmon|10:umon|11:mon|11:nmon|11:umon|14:mon|14:nmon|14:umon|15:mon|15:nmon|15:umon					bighead3	1		5	5	15/14/13	-/-/-	role	
+bighead4	13	bighead1	Bighead	Arcane caster	area	26:mon|26:nmon|26:umon					bighead4	1		5	5	15/14/13	-/-/-	role	
+bighead5	14	bighead1	Bighead	Arcane caster	area	106:mon|106:nmon|106:umon					bighead5	1		7	7	15/14/13	-/-/-	role	
+foulcrow1	15	foulcrow1	BloodHawk	Swarmer	area	4:umon		crownest1:spawn			foulcrow1	1		4	4	15/14/13	-/-/-	role	umon only
+foulcrow2	16	foulcrow1	BloodHawk	Swarmer	area	6:umon		crownest2:spawn			foulcrow2	1		4	4	15/14/13	-/-/-	role	umon only
+foulcrow3	17	foulcrow1	BloodHawk	Swarmer	area	43:umon		crownest3:spawn			foulcrow3	1		5	5	15/14/13	-/-/-	role	umon only
+foulcrow4	18	foulcrow1	BloodHawk	Swarmer	area	76:mon|76:nmon|76:umon					foulcrow4	1		6	6	15/14/13	-/-/-	role	
+fallen1	19	fallen1	Fallen	Swarmer	area	2:mon|2:nmon|2:umon		fallen1:minion1|fallenshaman1:minion1			fallen1	1		5	5	15/14/13	-/-/-	role	
+fallen2	20	fallen1	Fallen	Swarmer	area	5:mon|5:nmon|5:umon|10:mon|10:nmon|10:umon|11:mon|11:nmon|11:umon|14:mon|14:nmon|14:umon|15:mon|15:nmon|15:umon	3:Rakanishu	fallen2:minion1|fallenshaman2:minion1			fallen2	1		5	5	15/14/13	-/-/-	role	
+fallen3	21	fallen1	Fallen	Swarmer	area	12:mon|12:nmon|12:umon|16:mon|16:nmon|16:umon|21:mon|21:nmon|21:umon|22:mon|22:nmon|22:umon|23:mon|23:nmon|23:umon|24:mon|24:nmon|24:umon|25:mon|25:nmon|25:umon		fallen3:minion1|fallenshaman3:minion1		fallenshaman3:minion1|fallen3:minion1	fallen3	1		6	6	15/14/13	-/-/-	role	
+fallen4	22	fallen1	Fallen	Swarmer	area	29:mon|29:nmon|29:umon|30:mon|30:nmon|30:umon|31:mon|31:nmon|31:umon|32:mon|32:nmon|32:umon		fallen4:minion1|fallenshaman4:minion1	159:mon|159:nmon|159:umon	fallen4:minion1|fallenshaman4:minion1	fallen4	1		6	6	15/14/13	-/-/-	role	
+fallen5	23	fallen1	Fallen	Swarmer	linked			fallenshaman5:minion1|fallen5:minion1			fallen5	1		8	8	15/14/13	-/-/-	role	verify spawn
+brute2	24	brute2	Brute	Heavy brute	area	6:mon|6:nmon|6:umon|11:mon|11:nmon|11:umon|15:mon|15:nmon|15:umon	4:Treehead WoodFist				brute2	1		4	4	15/14/13	-/-/-	role	
+brute3	25	brute2	Brute	Heavy brute	area	27:mon|27:nmon|27:umon					brute3	1		4	4	15/14/13	-/-/-	role	
+brute4	26	brute2	Brute	Heavy brute	area	46:mon|46:nmon|46:umon					brute4	1		5	5	15/14/13	-/-/-	role	
+brute5	27	brute2	Brute	Heavy brute	area	94:mon|94:nmon|94:umon|95:mon|95:nmon|95:umon|96:mon|96:nmon|96:umon					brute5	1		5	5	15/14/13	-/-/-	role	
+brute1	28	brute2	Brute	Heavy brute	area	3:mon|3:nmon|3:umon|8:mon|8:nmon|8:umon					brute1	1		3	3	15/14/13	-/-/-	role	
+sandraider1	29	sandraider1	SandRaider	Aggressive melee	area	47:mon|47:nmon|47:umon|48:mon|48:nmon|48:umon			165:mon|165:nmon|165:umon		sandraider1	1		5	5	15/14/13	-/-/-	role	
+sandraider2	30	sandraider1	SandRaider	Aggressive melee	area	44:mon|44:nmon|44:umon					sandraider2	1		5	5	15/14/13	-/-/-	role	
+sandraider3	31	sandraider1	SandRaider	Aggressive melee	area	51:mon|51:nmon|51:umon|52:mon|52:nmon|52:umon|53:mon|53:nmon|53:umon|54:mon|54:nmon|54:umon|65:mon|65:nmon|65:umon	16:Fire Eye		163:mon|163:nmon|163:umon|164:mon|164:nmon|164:umon|217:mon|217:nmon|217:umon		sandraider3	1		6	6	15/14/13	-/-/-	role	
+sandraider4	32	sandraider1	SandRaider	Aggressive melee	area	82:mon|82:nmon|82:umon					sandraider4	1		6	6	15/14/13	-/-/-	role	
+wraith1	38	wraith1	Wraith	Basic infantry	area	21:mon|21:nmon|21:umon|22:mon|22:nmon|22:umon|23:mon|23:nmon|23:umon|24:mon|24:nmon|24:umon|25:mon|25:nmon|25:umon					wraith1	1		5	5	15/14/13	-/-/-	role	
+wraith2	39	wraith1	Wraith	Basic infantry	area	29:mon|29:nmon|29:umon|30:mon|30:nmon|30:umon|31:mon|31:nmon|31:umon|33:mon|33:nmon|33:umon			159:mon|159:nmon|159:umon|217:mon|217:nmon|217:umon		wraith2	1		6	6	15/14/13	-/-/-	role	
+wraith3	40	wraith1	Wraith	Basic infantry	area	74:mon|74:nmon|74:umon			153:mon|153:nmon|153:umon		wraith3	1		6	6	15/14/13	-/-/-	role	
+wraith4	41	wraith1	Wraith	Basic infantry	area	66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon					wraith4	1		7	7	15/14/13	-/-/-	role	
+wraith5	42	wraith1	Wraith	Basic infantry	area	88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon					wraith5	1		8	8	15/14/13	-/-/-	role	
+corruptrogue1	43	corruptrogue1	CorruptRogue	Basic infantry	area	3:mon|3:nmon|3:umon			217:mon|217:nmon|217:umon		corruptrogue1	1	1	5	5	15/14/13	-/-/-	role	
+corruptrogue2	44	corruptrogue1	CorruptRogue	Basic infantry	area	5:mon|5:nmon|5:umon|10:mon|10:nmon|10:umon|14:mon|14:nmon|14:umon					corruptrogue2	1	1	6	8	15/14/13	-/-/-	role	
+corruptrogue3	45	corruptrogue1	CorruptRogue	Basic infantry	area	7:mon|7:nmon|7:umon|12:mon|12:nmon|12:umon|16:mon|16:nmon|16:umon|26:mon|26:nmon|26:umon					corruptrogue3	1	1	6	10	15/14/13	-/-/-	role	
+corruptrogue4	46	corruptrogue1	CorruptRogue	Basic infantry	area	27:mon|27:nmon|27:umon|28:mon|28:nmon|28:umon			162:mon|162:nmon|162:umon		corruptrogue4	1	1	7	12	15/14/13	-/-/-	role	
+corruptrogue5	47	corruptrogue1	CorruptRogue	Basic infantry	area	94:mon|94:nmon|94:umon|95:mon|95:nmon|95:umon|96:mon|96:nmon|96:umon	24:Sarina the Battlemaid				corruptrogue5	1	1	8	12	15/14/13	-/-/-	role	
+baboon1	48	baboon1	Baboon	Aggressive melee	area	51:mon|51:nmon|51:umon|52:mon|52:nmon|52:umon|53:mon|53:nmon|53:umon|54:mon|54:nmon|54:umon			163:mon|163:nmon|163:umon|164:mon|164:nmon|164:umon		baboon1	1		7	12	15/14/13	-/-/-	role	
+baboon3	50	baboon1	Baboon	Aggressive melee	area	76:mon|76:nmon|76:umon					baboon3	1		7	13	15/14/13	-/-/-	role	
+baboon4	51	baboon1	Baboon	Aggressive melee	area	79:mon|79:nmon|79:umon					baboon4	1		7	13	15/14/13	-/-/-	role	
+baboon5	52	baboon1	Baboon	Aggressive melee	area	82:mon|82:nmon|82:umon					baboon5	1		7	14	15/14/13	-/-/-	role	
+goatman1	53	goatman1	Goatman	Aggressive melee	area	4:mon|4:nmon|4:umon					goatman1	1		5	5	15/14/13	-/-/-	role	
+goatman2	54	goatman1	Goatman	Aggressive melee	area	6:mon|6:nmon|6:umon|38:mon|38:nmon|38:umon					goatman2	1		6	6	15/14/13	-/-/-	role	
+goatman3	55	goatman1	Goatman	Aggressive melee	area	21:mon|21:nmon|21:umon|22:mon|22:nmon|22:umon|23:mon|23:nmon|23:umon|24:mon|24:nmon|24:umon|25:mon|25:nmon|25:umon					goatman3	1		7	7	15/14/13	-/-/-	role	
+goatman4	56	goatman1	Goatman	Aggressive melee	area	74:mon|74:nmon|74:umon			153:mon|153:nmon|153:umon		goatman4	1		9	9	15/14/13	-/-/-	role	
+goatman5	57	goatman1	Goatman	Aggressive melee	area	28:mon|28:nmon|28:umon|29:mon|29:nmon|29:umon|30:mon|30:nmon|30:umon|31:mon|31:nmon|31:umon			159:mon|159:nmon|159:umon|162:mon|162:nmon|162:umon		goatman5	1		8	8	15/14/13	-/-/-	role	
+fallenshaman1	58	fallenshaman1	FallenShaman	Support	area	3:mon|3:nmon|3:umon|8:mon|8:nmon|8:umon	0:Bishibosh				fallenshaman1	1		4	4	15/14/13	-/-/-	role	
+fallenshaman2	59	fallenshaman1	FallenShaman	Support	area	6:mon|6:nmon|6:umon|38:mon|38:nmon|38:umon					fallenshaman2	1		4	4	15/14/13	-/-/-	role	
+fallenshaman3	60	fallenshaman1	FallenShaman	Support	area	27:mon|27:nmon|27:umon|28:mon|28:nmon|28:umon			162:mon|162:nmon|162:umon		fallenshaman3	1		5	5	15/14/13	-/-/-	role	
+fallenshaman4	61	fallenshaman1	FallenShaman	Support	area	33:mon|33:nmon|33:umon|34:mon|34:nmon|34:umon|35:mon|35:nmon|35:umon			166:mon|166:nmon|166:umon		fallenshaman4	1		5	5	15/14/13	-/-/-	role	
+fallenshaman5	62	fallenshaman1	FallenShaman	Support	named		61:Baal Subject 1				fallenshaman5	1		6	6	15/14/13	-/-/-	verify named	verify exclusivity
+quillrat1	63	quillrat1	QuillRat	Physical ranged	area	2:mon|2:nmon|2:umon					quillrat1	1		3	3	15/14/13	-/-/-	role	
+quillrat2	64	quillrat1	QuillRat	Physical ranged	area	5:mon|5:nmon|5:umon					quillrat2	1		3	3	15/14/13	-/-/-	role	
+quillrat3	65	quillrat1	QuillRat	Physical ranged	area	7:mon|7:nmon|7:umon					quillrat3	1		4	4	15/14/13	-/-/-	role	
+quillrat4	66	quillrat1	QuillRat	Physical ranged	area	27:mon|27:nmon|27:umon	8:Flamespike the Crawler				quillrat4	1		4	4	15/14/13	-/-/-	role	
+sandmaggot1	68	sandmaggot1	SandMaggot	Support	area	43:mon|43:nmon|43:umon|62:mon|62:nmon|62:umon|63:mon|63:nmon|63:umon|64:mon|64:nmon|64:umon		maggotqueen1:spawn	160:mon|160:nmon|160:umon		sandmaggot1	1		4	4	15/14/13	-/-/-	role	
+sandmaggot2	69	sandmaggot1	SandMaggot	Support	area	62:mon|62:nmon|62:umon|63:mon|63:nmon|63:umon|64:mon|64:nmon|64:umon			160:mon|160:nmon|160:umon		sandmaggot2	1		4	4	15/14/13	-/-/-	role	
+sandmaggot3	70	sandmaggot1	SandMaggot	Support	area	46:mon|46:nmon|46:umon					sandmaggot3	1		4	4	15/14/13	-/-/-	role	
+sandmaggot4	71	sandmaggot1	SandMaggot	Support	area	84:mon|84:nmon|84:umon|85:mon|85:nmon|85:umon			168:mon|168:nmon|168:umon		sandmaggot4	1		4	4	15/14/13	-/-/-	role	
+sandmaggot5	72	sandmaggot1	SandMaggot	Support	area	107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon		sandmaggot5	1		4	4	15/14/13	-/-/-	role	
+clawviper2	74	clawviper1	ClawViper	Aggressive melee	area	45:mon|45:nmon|45:umon|58:mon|58:nmon|58:umon|61:mon|61:nmon|61:umon					clawviper2	1		4	10	15/14/13	-/-/-	role	
+clawviper3	75	clawviper1	ClawViper	Aggressive melee	area	45:mon|45:nmon|45:umon|58:mon|58:nmon|58:umon|61:mon|61:nmon|61:umon	12:Fangskin				clawviper3	1		5	12	15/14/13	-/-/-	role	
+clawviper5	77	clawviper1	ClawViper	Aggressive melee	area	97:mon|97:nmon|97:umon|98:mon|98:nmon|98:umon|99:mon|99:nmon|99:umon					clawviper5	1		6	14	15/14/13	-/-/-	role	
+sandleaper1	78	sandleaper1	SandLeaper	Swarmer	area	41:mon|41:nmon|41:umon					sandleaper1	1		10	10	15/14/13	-/-/-	role	
+sandleaper2	79	sandleaper1	SandLeaper	Swarmer	area	42:mon|42:nmon|42:umon					sandleaper2	1		8	8	15/14/13	-/-/-	role	
+sandleaper3	80	sandleaper1	SandLeaper	Swarmer	area	44:mon|44:nmon|44:umon					sandleaper3	1		8	8	15/14/13	-/-/-	role	
+sandleaper4	81	sandleaper1	SandLeaper	Swarmer	area	79:mon|79:nmon|79:umon					sandleaper4	1		8	8	15/14/13	-/-/-	role	
+sandleaper5	82	sandleaper1	SandLeaper	Swarmer	area	104:mon|104:nmon|104:umon					sandleaper5	1		8	8	15/14/13	-/-/-	role	
+pantherwoman1	83	pantherwoman1	PantherWoman	Basic infantry	area	41:mon|41:nmon|41:umon|49:mon|49:nmon|49:umon					pantherwoman1	1		5	10	15/14/13	-/-/-	role	
+pantherwoman2	84	pantherwoman1	PantherWoman	Basic infantry	area	42:mon|42:nmon|42:umon					pantherwoman2	1		6	11	15/14/13	-/-/-	role	
+pantherwoman3	85	pantherwoman1	PantherWoman	Basic infantry	area	44:mon|44:nmon|44:umon					pantherwoman3	1		7	12	15/14/13	-/-/-	role	
+pantherwoman4	86	pantherwoman1	PantherWoman	Basic infantry	area	46:mon|46:nmon|46:umon					pantherwoman4	1		8	13	15/14/13	-/-/-	role	
+swarm1	87	swarm1	Swarm	Swarmer	area	43:mon|43:nmon|43:umon					swarm1	1		5	5	15/14/13	-/-/-	role	
+swarm2	88	swarm1	Swarm	Swarmer	area	62:mon|62:nmon|62:umon|63:mon|63:nmon|63:umon|64:mon|64:nmon|64:umon			160:mon|160:nmon|160:umon		swarm2	1		6	6	15/14/13	-/-/-	role	
+swarm4	90	swarm1	Swarm	Swarmer	area	80:mon|80:nmon|80:umon					swarm4	1		8	8	15/14/13	-/-/-	role	
+scarab1	91	scarab1	Scarab	Basic infantry	area	41:mon|41:nmon|41:umon|55:mon|55:nmon|55:umon|59:mon|59:nmon|59:umon		scarab1:minion1	167:mon|167:nmon|167:umon|217:mon|217:nmon|217:umon	scarab1:minion1|scarab1DjinnLight:minion1	scarab1	1		4	4	15/14/13	-/-/-	role	
+scarab2	92	scarab1	Scarab	Basic infantry	area	43:mon|43:nmon|43:umon|62:mon|62:nmon|62:umon|63:mon|63:nmon|63:umon|64:mon|64:nmon|64:umon	13:Beetleburst	scarab2:minion1	160:mon|160:nmon|160:umon	scarab2:minion1	scarab2	1		5	5	15/14/13	-/-/-	role	
+scarab3	93	scarab1	Scarab	Basic infantry	area	62:mon|62:nmon|62:umon|63:mon|63:nmon|63:umon|64:mon|64:nmon|64:umon		scarab3:minion1	160:mon|160:nmon|160:umon	scarab3:minion1	scarab3	1		5	5	15/14/13	-/-/-	role	
+scarab4	94	scarab1	Scarab	Basic infantry	area	46:mon|46:nmon|46:umon|66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon		scarab4:minion1			scarab4	1		6	6	15/14/13	-/-/-	role	
+scarab5	95	scarab1	Scarab	Basic infantry	area	97:mon|97:nmon|97:umon|98:mon|98:nmon|98:umon|99:mon|99:nmon|99:umon		scarab5:minion1			scarab5	1		6	6	15/14/13	-/-/-	role	
+mummy1	96	mummy1	Mummy	Basic infantry	area	47:mon|47:nmon|47:umon|48:mon|48:nmon|48:umon|49:mon|49:nmon|49:umon			165:mon|165:nmon|165:umon		mummy1	1		3	3	15/14/13	-/-/-	role	
+mummy2	97	mummy1	Mummy	Basic infantry	area	56:mon|56:nmon|56:umon|57:mon|57:nmon|57:umon|60:mon|60:nmon|60:umon	14:Leatherarm				mummy2	1		3	3	15/14/13	-/-/-	role	
+mummy3	98	mummy1	Mummy	Basic infantry	area	45:mon|45:nmon|45:umon|58:mon|58:nmon|58:umon|61:mon|61:nmon|61:umon|65:mon|65:nmon|65:umon					mummy3	1		3	3	15/14/13	-/-/-	role	
+mummy4	99	mummy1	Mummy	Basic infantry	area	66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon|86:mon|86:nmon|86:umon|92:mon|92:nmon|92:umon|93:mon|93:nmon|93:umon			158:mon|158:nmon|158:umon|161:mon|161:nmon|161:umon		mummy4	1		3	3	15/14/13	-/-/-	role	
+mummy5	100	mummy1	Mummy	Basic infantry	area	100:mon|100:nmon|100:umon|101:mon|101:nmon|101:umon			152:mon|152:nmon|152:umon		mummy5	1		3	3	15/14/13	-/-/-	role	
+unraveler1	101	unraveler1	GreaterMummy	Support	area	56:mon|56:nmon|56:umon|57:mon|57:nmon|57:umon|60:mon|60:nmon|60:umon					unraveler1	1		2	2	15/14/13	-/-/-	role	
+unraveler2	102	unraveler1	GreaterMummy	Support	area	45:mon|45:nmon|45:umon|58:mon|58:nmon|58:umon|61:mon|61:nmon|61:umon					unraveler2	1		2	2	15/14/13	-/-/-	role	
+unraveler3	103	unraveler1	GreaterMummy	Support	area	66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon	19:Ancient Kaa the Soulless				unraveler3	1		3	3	15/14/13	-/-/-	role	
+unraveler4	104	unraveler1	GreaterMummy	Support	area	92:mon|92:nmon|92:umon|93:mon|93:nmon|93:umon			161:mon|161:nmon|161:umon		unraveler4	1		4	4	15/14/13	-/-/-	role	
+unraveler5	105	unraveler1	GreaterMummy	Support	named		62:Baal Subject 2				unraveler5	1		5	5	15/14/13	-/-/-	verify named	verify exclusivity
+vulture1	110	vulture1	Vulture	Basic infantry	area	41:mon|41:nmon|41:umon					vulture1	1		4	4	15/14/13	-/-/-	role	
+vulture2	111	vulture1	Vulture	Basic infantry	area	42:mon|42:nmon|42:umon|43:mon|43:nmon|43:umon					vulture2	1		4	4	15/14/13	-/-/-	role	
+vulture3	112	vulture1	Vulture	Basic infantry	area	79:mon|79:nmon|79:umon					vulture3	1		5	5	15/14/13	-/-/-	role	
+vulture4	113	vulture1	Vulture	Basic infantry	area	78:mon|78:nmon|78:umon|81:mon|81:nmon|81:umon					vulture4	1		5	5	15/14/13	-/-/-	role	
+mosquito1	114	mosquito1	Mosquito	Swarmer	area	76:mon|76:nmon|76:umon					mosquito1	1		6	12	15/14/13	-/-/-	role	
+mosquito2	115	mosquito1	Mosquito	Swarmer	area	90:umon|92:mon|92:nmon|92:umon			161:mon|161:nmon|161:umon		mosquito2	1		6	12	15/14/13	-/-/-	role	
+mosquito4	117	mosquito1	Mosquito	Swarmer	area	93:mon|93:nmon|93:umon					mosquito4	1		6	12	15/14/13	-/-/-	role	
+willowisp1	118	willowisp1	WillOWisp	Arcane caster	area	77:mon|77:nmon|77:umon|86:mon|86:nmon|86:umon|87:mon|87:nmon|87:umon|90:mon|90:nmon|90:umon			158:mon|158:nmon|158:umon		willowisp1	1		15	15	15/14/13	-/-/-	role	
+willowisp3	120	willowisp1	WillOWisp	Arcane caster	area	105:mon|105:nmon|105:umon	33:The Tormentor				willowisp3	1		15	15	15/14/13	-/-/-	role	
+arach1	122	arach1	Arach	Basic infantry	area	35:mon|35:nmon|35:umon					arach1	1		6	6	15/14/13	-/-/-	role	
+arach3	124	arach1	Arach	Basic infantry	area	84:mon|84:nmon|84:umon|85:mon|85:nmon|85:umon			168:mon|168:nmon|168:umon		arach3	1		8	8	15/14/13	-/-/-	role	
+arach4	125	arach1	Arach	Basic infantry	area	84:mon|84:nmon|84:umon|85:mon|85:nmon|85:umon	21:Web Mage the Burning		168:mon|168:nmon|168:umon		arach4	1		8	9	15/14/13	-/-/-	role	
+arach5	126	arach1	Arach	Basic infantry	area	94:mon|94:nmon|94:umon|95:mon|95:nmon|95:umon|96:mon|96:nmon|96:umon					arach5	1		8	11	15/14/13	-/-/-	role	
+thornhulk1	127	thornhulk1	ThornHulk	Heavy brute	area	76:mon|76:nmon|76:umon					thornhulk1	1		3	3	15/14/13	-/-/-	role	
+thornhulk2	128	thornhulk1	ThornHulk	Heavy brute	area	77:mon|77:nmon|77:umon					thornhulk2	1		3	3	15/14/13	-/-/-	role	
+thornhulk3	129	thornhulk1	ThornHulk	Heavy brute	area	80:mon|80:nmon|80:umon|81:mon|81:nmon|81:umon	23:Stormtree				thornhulk3	1		3	3	15/14/13	-/-/-	role	
+vampire1	131	vampire1	Vampire	Arcane caster	area	66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon|74:mon|74:nmon|74:umon			153:mon|153:nmon|153:umon		vampire1	1		6	6	15/14/13	-/-/-	role	
+vampire2	132	vampire1	Vampire	Arcane caster	area	83:mon|83:nmon|83:umon|94:mon|94:nmon|94:umon|95:mon|95:nmon|95:umon|96:mon|96:nmon|96:umon					vampire2	1		7	7	15/14/13	-/-/-	role	
+vampire3	133	vampire1	Vampire	Arcane caster	area	100:mon|100:nmon|100:umon|101:mon|101:nmon|101:umon			152:mon|152:nmon|152:umon		vampire3	1		7	7	15/14/13	-/-/-	role	
+vampire4	134	vampire1	Vampire	Arcane caster	area	102:mon|102:nmon|102:umon					vampire4	1		8	8	15/14/13	-/-/-	role	
+vampire5	135	vampire1	Vampire	Arcane caster	area	36:mon|36:nmon|36:umon					vampire5	1		9	9	15/14/13	-/-/-	role	
+batdemon1	136	batdemon1	BatDemon	Swarmer	area	56:mon|56:nmon|56:umon|57:mon|57:nmon|57:umon|60:mon|60:nmon|60:umon					batdemon1	1		7	7	15/14/13	60/60/60	role	keep 60
+batdemon2	137	batdemon1	BatDemon	Swarmer	area	84:mon|84:nmon|84:umon|85:mon|85:nmon|85:umon|86:mon|86:nmon|86:umon|87:mon|87:nmon|87:umon|90:mon|90:nmon|90:umon			158:mon|158:nmon|158:umon|168:mon|168:nmon|168:umon		batdemon2	1		8	8	15/14/13	60/60/60	role	keep 60
+batdemon3	138	batdemon1	BatDemon	Swarmer	area	88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon|92:mon|92:nmon|92:umon	25:Icehawk Riftwing		161:mon|161:nmon|161:umon		batdemon3	1		9	9	15/14/13	60/60/60	role	keep 60
+batdemon4	139	batdemon1	BatDemon	Swarmer	area	97:mon|97:nmon|97:umon|98:mon|98:nmon|98:umon|99:mon|99:nmon|99:umon					batdemon4	1		10	10	15/14/13	60/60/60	role	keep 60
+batdemon5	140	batdemon1	BatDemon	Swarmer	area	106:mon|106:nmon|106:umon					batdemon5	1		12	12	15/14/13	60/60/60	role	keep 60
+fetish1	141	fetish1	Fetish	Swarmer	area	34:mon|34:nmon|34:umon		fetish1:minion1	166:mon|166:nmon|166:umon	fetish1:minion1	fetish1	1		6	6	15/14/13	-/-/-	role	
+fetish2	142	fetish1	Fetish	Swarmer	area	76:mon|76:nmon|76:umon		fetish2:minion1|fetishshaman2:minion1			fetish2	1		7	7	15/14/13	-/-/-	role	
+fetish3	143	fetish1	Fetish	Swarmer	area	78:mon|78:nmon|78:umon|88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon		fetish3:minion1|fetishshaman3:minion1			fetish3	1		8	8	15/14/13	-/-/-	role	
+fetish4	144	fetish1	Fetish	Swarmer	area	78:mon|78:nmon|78:umon|88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon		fetish4:minion1|fetishshaman4:minion1			fetish4	1		9	9	15/14/13	-/-/-	role	
+andariel	156	andariel	Andariel	Act boss	boss						andariel	1		8	8	15/11/9	-/-/-	boss	nonrandom
+cr_archer1	160	cr_archer1	CorruptArcher	Physical ranged	area	4:mon|4:nmon|4:umon|9:mon|9:nmon|9:umon|13:mon|13:nmon|13:umon	2:Coldcrow		138:mon|138:nmon|138:umon		cr_archer1	1	1	4	4	15/14/13	-/-/-	role	
+cr_archer2	161	cr_archer1	CorruptArcher	Physical ranged	area	6:mon|6:nmon|6:umon|11:mon|11:nmon|11:umon|15:mon|15:nmon|15:umon					cr_archer2	1	1	5	6	15/14/13	-/-/-	role	
+cr_archer3	162	cr_archer1	CorruptArcher	Physical ranged	area	12:mon|12:nmon|12:umon|16:mon|16:nmon|16:umon|21:mon|21:nmon|21:umon|22:mon|22:nmon|22:umon|23:mon|23:nmon|23:umon|24:mon|24:nmon|24:umon|25:mon|25:nmon|25:umon					cr_archer3	1	1	5	8	15/14/13	-/-/-	role	
+cr_archer4	163	cr_archer1	CorruptArcher	Physical ranged	area	32:mon|32:nmon|32:umon					cr_archer4	1	1	6	9	15/14/13	-/-/-	role	
+cr_archer5	164	cr_archer1	CorruptArcher	Physical ranged	area	97:mon|97:nmon|97:umon|98:mon|98:nmon|98:umon|99:mon|99:nmon|99:umon					cr_archer5	1	1	7	10	15/14/13	-/-/-	role	
+cr_lancer1	165	cr_lancer1	CorruptLancer	Aggressive melee	area	3:mon|3:nmon|3:umon			217:mon|217:nmon|217:umon		cr_lancer1	1	1	4	4	15/14/13	-/-/-	role	
+cr_lancer2	166	cr_lancer1	CorruptLancer	Aggressive melee	area	5:mon|5:nmon|5:umon					cr_lancer2	1	1	5	6	15/14/13	-/-/-	role	
+cr_lancer3	167	cr_lancer1	CorruptLancer	Aggressive melee	area	7:mon|7:nmon|7:umon					cr_lancer3	1	1	5	8	15/14/13	-/-/-	role	
+sk_archer1	170	sk_archer1	SkeletonBow	Physical ranged	area	5:mon|5:nmon|5:umon|10:mon|10:nmon|10:umon|14:mon|14:nmon|14:umon|38:mon|38:nmon|38:umon		bloodraven:minion2			sk_archer1	1		4	4	15/14/13	-/-/-	role	
+sk_archer2	171	sk_archer1	SkeletonBow	Physical ranged	area	7:mon|7:nmon|7:umon|26:mon|26:nmon|26:umon					sk_archer2	1		4	4	15/14/13	-/-/-	role	
+sk_archer3	172	sk_archer1	SkeletonBow	Physical ranged	area	28:mon|28:nmon|28:umon|29:mon|29:nmon|29:umon|30:mon|30:nmon|30:umon|31:mon|31:nmon|31:umon			159:mon|159:nmon|159:umon|162:mon|162:nmon|162:umon		sk_archer3	1		5	5	15/14/13	-/-/-	role	
+sk_archer4	173	sk_archer1	SkeletonBow	Physical ranged	area	47:mon|47:nmon|47:umon|48:mon|48:nmon|48:umon			165:mon|165:nmon|165:umon		sk_archer4	1		5	5	15/14/13	-/-/-	role	
+sk_archer5	174	sk_archer1	SkeletonBow	Physical ranged	area	51:mon|51:nmon|51:umon|52:mon|52:nmon|52:umon|53:mon|53:nmon|53:umon|54:mon|54:nmon|54:umon			163:mon|163:nmon|163:umon|164:mon|164:nmon|164:umon		sk_archer5	1		5	5	15/14/13	-/-/-	role	
+maggotbaby1	180	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg1:spawn		maggotegg1:spawn	maggotbaby1	1		4	4	15/14/13	-/-/-	role	nonrandom|verify spawn
+maggotbaby2	181	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg2:spawn		maggotegg2:spawn	maggotbaby2	1		4	4	15/14/13	-/-/-	role	nonrandom|verify spawn
+maggotbaby3	182	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg3:spawn			maggotbaby3	1		5	5	15/14/13	-/-/-	role	nonrandom|verify spawn
+maggotbaby4	183	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg4:spawn		maggotegg4:spawn	maggotbaby4	1		5	5	15/14/13	-/-/-	role	nonrandom|verify spawn
+maggotbaby5	184	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg5:spawn		maggotegg5:spawn	maggotbaby5	1		6	6	15/14/13	-/-/-	role	nonrandom|verify spawn
+blunderbore1	186	blunderbore1	PinHead	Heavy brute	area	51:mon|51:nmon|51:umon|52:mon|52:nmon|52:umon|53:mon|53:nmon|53:umon|54:mon|54:nmon|54:umon			163:mon|163:nmon|163:umon|164:mon|164:nmon|164:umon		blunderbore1	1		3	3	15/14/13	-/-/-	role	
+blunderbore2	187	blunderbore1	PinHead	Heavy brute	area	66:mon|66:nmon|66:umon|67:mon|67:nmon|67:umon|68:mon|68:nmon|68:umon|69:mon|69:nmon|69:umon|70:mon|70:nmon|70:umon|71:mon|71:nmon|71:umon|72:mon|72:nmon|72:umon|73:mon|73:nmon|73:umon					blunderbore2	1		4	4	15/14/13	-/-/-	role	
+blunderbore3	188	blunderbore1	PinHead	Heavy brute	area	100:mon|100:nmon|100:umon|101:mon|101:nmon|101:umon			152:mon|152:nmon|152:umon		blunderbore3	1		6	6	15/14/13	-/-/-	role	
+blunderbore4	189	blunderbore1	PinHead	Heavy brute	area	107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon		blunderbore4	1		8	8	15/14/13	-/-/-	role	
+maggotegg1	190	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot1:spawn		sandmaggot1:spawn	maggotegg1			1	1	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+maggotegg2	191	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot2:spawn		sandmaggot2:spawn	maggotegg2			1	1	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+maggotegg3	192	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot3:spawn			maggotegg3			1	1	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+maggotegg4	193	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot4:spawn		sandmaggot4:spawn	maggotegg4			1	1	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+maggotegg5	194	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot5:spawn		sandmaggot5:spawn	maggotegg5			1	1	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+crownest1	206	crownest1	FoulCrowNest	Stationary	area	4:mon|4:nmon					crownest1			0	0	15/15/15	-/-/-	hold	hold
+crownest2	207	crownest1	FoulCrowNest	Stationary	area	6:mon|6:nmon					crownest2			0	0	15/15/15	-/-/-	hold	hold
+crownest3	208	crownest1	FoulCrowNest	Stationary	area	43:mon|43:nmon					crownest3			0	0	15/15/15	-/-/-	hold	hold
+duriel	211	duriel	Duriel	Act boss	boss						duriel	1		10	15	15/15/15	-/-/-	boss	nonrandom
+bonefetish3	214	bonefetish1	Fetish	Swarmer	area	88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon					bonefetish3	1		8	8	15/14/13	-/-/-	role	
+bonefetish4	215	bonefetish1	Fetish	Swarmer	area	86:mon|86:nmon|86:umon|87:mon|87:nmon|87:umon|90:mon|90:nmon|92:mon|92:nmon|92:umon|93:mon|93:nmon|93:umon			158:mon|158:nmon|158:umon|161:mon|161:nmon|161:umon		bonefetish4	1		9	9	15/14/13	-/-/-	role	
+bonefetish5	216	bonefetish1	Fetish	Swarmer	area	86:mon|86:nmon|86:umon|87:mon|87:nmon|87:umon|90:mon|90:nmon|90:umon|100:mon|100:nmon|100:umon|101:mon|101:nmon|101:umon|102:umon|119:nmon			152:mon|152:nmon|152:umon|158:mon|158:nmon|158:umon		bonefetish5	1		10	10	15/14/13	-/-/-	role	
+radament	229	radament	GreaterMummy	Support	named		10:Radament				radament	1		2	2	15/14/13	-/-/-	verify named	verify exclusivity
+zealot1	235	zealot1	ZakarumZealot	Basic infantry	area	79:mon|79:nmon|79:umon		cantor1:minion1			zealot1	1	1	6	8	15/14/13	-/-/-	role	
+zealot2	236	zealot1	ZakarumZealot	Basic infantry	area	80:mon|80:nmon|80:umon		cantor2:minion1			zealot2	1	1	6	9	15/14/13	-/-/-	role	
+zealot3	237	zealot1	ZakarumZealot	Basic infantry	area	81:mon|81:nmon|81:umon		cantor3:minion1			zealot3	1	1	6	11	15/14/13	-/-/-	role	
+cantor1	238	cantor1	ZakarumPriest	Support	area	80:mon|80:nmon|80:umon					cantor1	1		6	6	15/14/13	-/-/-	role	
+cantor2	239	cantor1	ZakarumPriest	Support	area	81:mon|81:nmon|81:umon					cantor2	1		6	6	15/14/13	-/-/-	role	
+cantor3	240	cantor1	ZakarumPriest	Support	area	82:mon|82:nmon|82:umon|83:mon|83:nmon|83:umon					cantor3	1		6	6	15/14/13	-/-/-	role	
+mephisto	242	mephisto	Mephisto	Act boss	boss						mephisto	1		8	8	15/10/6	-/40/46	boss	nonrandom
+diablo	243	diablo	Diablo	Act boss	boss						diablo	1	1	6	6	15/13/12	-/-/-	boss	nonrandom
+frogdemon1	247	frogdemon1	FrogDemon	Arcane caster	area	77:mon|77:nmon|77:umon					frogdemon1	1		9	9	15/14/13	-/-/-	role	
+frogdemon2	248	frogdemon1	FrogDemon	Arcane caster	area	77:mon|77:nmon|77:umon					frogdemon2	1		10	10	15/14/13	-/-/-	role	
+frogdemon3	249	frogdemon1	FrogDemon	Arcane caster	area	78:mon|78:nmon|78:umon|93:mon|93:nmon|93:umon					frogdemon3	1		11	11	15/14/13	-/-/-	role	
+summoner	250	summoner	Summoner	Arcane caster	named		18:The Summoner				summoner	1		5	5	15/13/10	-/-/-	verify named	nonrandom|verify exclusivity
+izual	256	izual	Izual	Heavy brute	quest						izual	1		10	16	15/12/8	-/-/-	role	nonrandom
+bloodraven	267	bloodraven	BloodRaven	Physical ranged	quest						bloodraven	1	1	6	8	15/13/10	-/-/-	role	nonrandom
+skmage_pois3	276	skmage_pois1	SkeletonMage	Arcane caster	area	59:mon|59:nmon|59:umon	9:Boneash				skmage_pois3	1		5	5	15/15/15	-/-/-	role	
+skmage_pois4	277	skmage_pois1	SkeletonMage	Arcane caster	area	53:mon|53:nmon|53:umon					skmage_pois4	1		5	5	15/15/15	-/-/-	role	
+fetishshaman2	279	fetishshaman1	FetishShaman	Support	area	77:mon|77:nmon|77:umon					fetishshaman2	1		7	7	15/14/13	-/-/-	role	
+fetishshaman3	280	fetishshaman1	FetishShaman	Support	area	78:mon|78:nmon|78:umon|88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon					fetishshaman3	1		8	8	15/14/13	-/-/-	role	
+fetishshaman4	281	fetishshaman1	FetishShaman	Support	area	78:mon|78:nmon|78:umon|88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon	22:Witch Doctor Endugu				fetishshaman4	1		9	9	15/14/13	-/-/-	role	
+maggotqueen1	284	maggotqueen1	SandMaggotQueen	Stationary	named		15:Coldworm the Burrower				maggotqueen1			4	4	15/15/15	-/-/-	hold	nonrandom|hold
+baboon6	295	baboon6	Baboon	Aggressive melee	area	124:nmon					baboon6	1		10	16	15/14/13	-/-/-	role	
+vilemother1	298	vilemother1	VileMother	Support	area	104:mon|104:nmon|104:umon|105:mon|105:nmon|105:umon					vilemother1	1		7	7	15/14/13	-/-/-	role	
+vilemother2	299	vilemother1	VileMother	Support	area	106:mon|106:nmon|106:umon	34:Taintbreeder				vilemother2	1		7	7	15/14/13	-/-/-	role	
+vilemother3	300	vilemother1	VileMother	Support	area	107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon		vilemother3	1		7	7	15/14/13	-/-/-	role	
+vilechild1	301	vilechild1	VileDog	Swarmer	linked			vilemother1:spawn			vilechild1	1		8	10	15/14/13	-/-/-	role	verify spawn
+vilechild2	302	vilechild1	VileDog	Swarmer	linked			vilemother2:spawn			vilechild2	1		9	11	15/14/13	-/-/-	role	verify spawn
+vilechild3	303	vilechild1	VileDog	Swarmer	linked			vilemother3:spawn		vilemother3:spawn	vilechild3	1		10	12	15/14/13	-/-/-	role	verify spawn
+fingermage1	304	fingermage1	FingerMage	Arcane caster	area	104:mon|104:nmon|104:umon|105:mon|105:nmon|105:umon					fingermage1	1		10	16	15/14/13	-/-/-	role	
+fingermage2	305	fingermage1	FingerMage	Arcane caster	area	106:mon|106:nmon|106:umon|107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon|217:mon|217:nmon|217:umon		fingermage2	1		10	16	15/14/13	-/-/-	role	
+fingermage3	306	fingermage1	FingerMage	Arcane caster	area	108:mon|108:nmon|108:umon	38:Grand Vizier of Chaos				fingermage3	1		10	16	15/14/13	-/-/-	role	
+regurgitator1	307	regurgitator1	Regurgitator	Heavy brute	area	104:mon|104:nmon|104:umon|105:mon|105:nmon|105:umon					regurgitator1	1		6	12	15/14/13	-/-/-	role	
+regurgitator2	308	regurgitator1	Regurgitator	Heavy brute	area	106:mon|106:nmon|106:umon	35:Riftwraith the Cannibal				regurgitator2	1		7	12	15/14/13	-/-/-	role	
+regurgitator3	309	regurgitator1	Regurgitator	Heavy brute	area	107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon		regurgitator3	1		8	12	15/14/13	-/-/-	role	
+doomknight1	310	doomknight1	DoomKnight	Aggressive melee	area	104:mon|104:nmon|104:umon|105:mon|105:nmon|105:umon		doomknight3:minion1			doomknight1	1		6	7	15/14/13	-/-/-	role	
+doomknight2	311	doomknight2	AbyssKnight	Arcane caster	area	106:mon|106:nmon|106:umon|107:mon|107:nmon|107:umon			140:mon|140:nmon|140:umon		doomknight2	1		7	7	15/14/13	-/-/-	role	
+doomknight3	312	doomknight3	OblivionKnight	Arcane caster	area	108:mon|108:nmon|108:umon	37:Lord De Seis				doomknight3	1		8	7	15/14/13	-/-/-	role	
+boneprison1	340	boneprison1	Idle	Special	linked			diablo:Skill7			boneprison1			0	0	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold
+councilmember1	345	councilmember1	HighPriest	Support	named		26:Ismail Vilehand|29:Toorc Icefist				councilmember1	1		6	12	15/13/12	-/-/-	verify named	verify exclusivity
+councilmember2	346	councilmember1	HighPriest	Support	named		27:Geleb Flamefinger|30:Wyand Voidfinger				councilmember2	1		8	12	15/13/12	-/-/-	verify named	verify exclusivity
+councilmember3	347	councilmember1	HighPriest	Support	named		28:Bremm Sparkfist|31:Maffer Dragonhand				councilmember3	1		10	12	15/13/12	-/-/-	verify named	verify exclusivity
+megademon1	360	megademon1	Megademon	Heavy brute	area	104:umon					megademon1	1		10	16	15/13/11	-/-/-	role	umon only
+megademon2	361	megademon1	Megademon	Heavy brute	area	105:umon|106:mon|106:nmon|106:umon|107:mon|107:nmon			140:mon|140:nmon		megademon2	1		10	16	15/13/11	-/-/-	role	
+megademon3	362	megademon1	Megademon	Heavy brute	area	104:mon|104:nmon|105:mon|105:nmon|107:umon|108:mon|108:nmon|108:umon	32:Winged Death|36:Infector of Souls		140:umon		megademon3	1		10	16	15/13/11	-/-/-	role	
+griswold	365	griswold	Griswold	Heavy brute	named		5:Griswold				griswold	1		3	4	15/13/10	-/-/-	verify named	nonrandom|verify exclusivity
+slinger1	373	slinger1	PantherJavelin	Physical ranged	area	41:mon|41:nmon|41:umon					slinger1	1		5	10	15/14/13	-/-/-	role	
+slinger2	374	slinger1	PantherJavelin	Physical ranged	area	56:mon|56:nmon|56:umon|57:mon|57:nmon|57:umon|60:mon|60:nmon|60:umon					slinger2	1		5	10	15/14/13	-/-/-	role	
+slinger4	376	slinger1	PantherJavelin	Physical ranged	area	46:mon|46:nmon|46:umon					slinger4	1		5	10	15/14/13	-/-/-	role	
+skmage_cold4	382	skmage_cold1	SkeletonMage	Arcane caster	area	51:mon|51:nmon|51:umon			163:mon|163:nmon|163:umon		skmage_cold4	1		5	5	15/15/15	-/-/-	role	
+skmage_fire1	383	skmage_fire1	SkeletonMage	Arcane caster	area	7:mon|7:nmon|7:umon					skmage_fire1	1		4	4	15/15/15	-/-/-	role	
+skmage_fire2	384	skmage_fire1	SkeletonMage	Arcane caster	area	28:mon|28:nmon|28:umon|29:mon|29:nmon|29:umon|30:mon|30:nmon|30:umon			159:mon|159:nmon|159:umon|162:mon|162:nmon|162:umon		skmage_fire2	1		4	4	15/15/15	-/-/-	role	
+skmage_fire3	385	skmage_fire1	SkeletonMage	Arcane caster	area	49:mon|49:nmon|49:umon					skmage_fire3	1		5	5	15/15/15	-/-/-	role	
+skmage_fire4	386	skmage_fire1	SkeletonMage	Arcane caster	area	52:mon|52:nmon|52:umon			164:mon|164:nmon|164:umon		skmage_fire4	1		5	5	15/15/15	-/-/-	role	
+skmage_ltng1	387	skmage_ltng1	SkeletonMage	Arcane caster	area	26:mon|26:nmon|26:umon					skmage_ltng1	1		4	4	15/15/15	-/-/-	role	
+skmage_ltng2	388	skmage_ltng1	SkeletonMage	Arcane caster	area	31:mon|31:nmon|31:umon|32:mon|32:nmon|32:umon					skmage_ltng2	1		4	4	15/15/15	-/-/-	role	
+skmage_ltng3	389	skmage_ltng1	SkeletonMage	Arcane caster	area	55:mon|55:nmon|55:umon			167:mon|167:nmon|167:umon		skmage_ltng3	1		5	5	15/15/15	-/-/-	role	
+skmage_ltng4	390	skmage_ltng1	SkeletonMage	Arcane caster	area	54:mon|54:nmon|54:umon|65:mon|65:nmon|65:umon					skmage_ltng4	1		5	5	15/15/15	-/-/-	role	
+slinger5	394	slinger5	PantherJavelin	Physical ranged	area	42:mon|42:nmon|42:umon					slinger5	1		5	10	15/14/13	-/-/-	role	
+slinger6	395	slinger5	PantherJavelin	Physical ranged	area	44:mon|44:nmon|44:umon					slinger6	1		5	10	15/14/13	-/-/-	role	
+fetishblow2	397	fetishblow1	FetishBlowgun	Physical ranged	area	76:mon|76:nmon|76:umon		fetishblow2:minion1|fetishshaman2:minion2			fetishblow2	1		7	7	15/14/13	-/-/-	role	
+fetishblow3	398	fetishblow1	FetishBlowgun	Physical ranged	area	78:mon|78:nmon|78:umon|88:mon|88:nmon|88:umon|89:mon|89:nmon|89:umon|91:mon|91:nmon|91:umon		fetishshaman3:minion2|fetishblow3:minion1			fetishblow3	1		8	8	15/14/13	-/-/-	role	
+fetishblow4	399	fetishblow1	FetishBlowgun	Physical ranged	linked			fetishshaman4:minion2|fetishblow4:minion1			fetishblow4	1		9	9	15/14/13	-/-/-	role	verify spawn
+smith	402	smith	Smith	Heavy brute	named		20:The Smith				smith	1		7	7	15/13/12	-/-/-	verify named	nonrandom|verify exclusivity
+hephasto	409	hephasto	Smith	Heavy brute	named		41:The Feature Creep				hephasto	1		8	8	15/13/12	-/-/-	verify named	nonrandom|verify exclusivity
+reanimatedhorde1	436	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	114:mon|114:nmon|115:nmon					reanimatedhorde1	1	1	1	5	15/14/13	-/-/-	role	
+reanimatedhorde2	437	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	115:mon|118:nmon|122:umon	47:Bonesaw Breaker		169:umon		reanimatedhorde2	1	1	1	5	15/14/13	-/-/-	role	
+reanimatedhorde3	438	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	119:mon|122:mon|122:nmon|123:umon|124:nmon			169:mon|169:nmon		reanimatedhorde3	1	1	2	5	15/14/13	-/-/-	role	
+reanimatedhorde4	439	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	123:mon					reanimatedhorde4	1	1	2	5	15/14/13	-/-/-	role	
+reanimatedhorde5	440	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	128:mon	52:Pindleskin				reanimatedhorde5	1	1	3	5	15/14/13	-/-/-	role	
+siegebeast1	441	siegebeast1	SiegeBeast	Heavy brute	area	111:nmon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		siegebeast1	1		3	7	15/14/13	-/-/-	role	
+siegebeast2	442	siegebeast1	SiegeBeast	Heavy brute	area	111:mon|117:mon|117:nmon			142:mon|143:mon|143:nmon|154:mon|155:mon|156:mon|157:mon		siegebeast2	1		3	8	15/14/13	-/-/-	role	
+siegebeast3	443	siegebeast1	SiegeBeast	Heavy brute	area	112:nmon	51:Threash Socket				siegebeast3	1		4	9	15/14/13	-/-/-	role	
+snowyeti1	446	snowyeti1	Brute	Heavy brute	area	113:nmon|113:umon|114:nmon|115:nmon|116:mon			141:nmon|141:umon		snowyeti1	1		5	8	15/14/13	-/-/-	role	
+snowyeti2	447	snowyeti1	Brute	Heavy brute	area	114:mon|115:umon|116:nmon|118:nmon|119:nmon					snowyeti2	1		6	6	15/14/13	-/-/-	role	
+snowyeti4	449	snowyeti1	Brute	Heavy brute	area	119:mon|119:umon	59:Frozenstein				snowyeti4	1		7	7	15/14/13	-/-/-	role	
+minion1	453	minion1	Minion	Swarmer	area	110:mon|110:nmon	49:Megaflow Rectifier	overseer1:minion1	144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon	overseer1:minion1	minion1	1	1	7	10	15/14/13	-/-/-	role	
+minion2	454	minion1	Minion	Swarmer	area	111:nmon|112:mon		overseer2:minion1	142:nmon|154:nmon|155:nmon|156:nmon|157:nmon	overseer2:minion1	minion2	1	1	7	10	15/14/13	-/-/-	role	
+minion3	455	minion1	Minion	Swarmer	linked			overseer3:minion1			minion3	1	1	7	10	15/14/13	-/-/-	role	verify spawn
+minion4	456	minion1	Minion	Swarmer	area	112:nmon		overseer4:minion1			minion4	1	1	7	10	15/14/13	-/-/-	role	
+minion5	457	minion1	Minion	Swarmer	area	117:nmon		overseer5:minion1	143:nmon	overseer6:minion1	minion5	1	1	7	10	15/14/13	-/-/-	role	
+minion6	458	minion1	Minion	Swarmer	area	124:mon|124:umon					minion6	1	1	7	10	15/14/13	-/-/-	role	
+minion7	459	minion1	Minion	Swarmer	area	129:mon|129:umon					minion7	1	1	7	10	15/14/13	-/-/-	role	
+suicideminion1	461	suicideminion1	SuicideMinion	Swarmer	linked			overseer1:Skill3|overseer2:Skill3|overseer5:Skill3|overseer3:Skill3|overseer4:Skill3|nihlathakboss:Skill2		overseer6:Skill3|overseer2:Skill3|overseer1:Skill3|overseerRat:Skill3|overseerRat2:Skill3|overseer2BitterDepths:Skill3|overseerThrone:Skill3|overseer3Frozen:Skill3|overseer1Westmarch:Skill3	suicideminion1	1		10	10	15/14/13	-/-/-	role	verify spawn
+suicideminion6	466	suicideminion1	SuicideMinion	Swarmer	area	129:mon|129:nmon					suicideminion6	1		10	10	15/14/13	-/-/-	role	
+succubus1	469	succubus1	Succubus	Arcane caster	area	113:nmon|118:umon			141:nmon		succubus1	1		10	10	15/14/13	-/-/-	role	
+succubus2	470	succubus1	Succubus	Arcane caster	area	116:mon					succubus2	1		11	11	15/14/13	-/-/-	role	
+succubus3	471	succubus1	Succubus	Arcane caster	area	113:mon|116:umon|119:mon			141:mon|217:mon|217:nmon|217:umon		succubus3	1		12	12	15/14/13	-/-/-	role	
+succubus4	472	succubus1	Succubus	Arcane caster	area	119:nmon|124:mon|124:nmon|124:umon|130:nmon	54:Anodized Elite				succubus4	1		13	13	15/14/13	-/-/-	role	
+succubus5	473	succubus1	Succubus	Arcane caster	area	114:mon|117:nmon|119:umon			143:nmon		succubus5	1		14	14	15/14/13	-/-/-	role	
+succubuswitch2	475	succubuswitch1	SuccubusWitch	Arcane caster	area	128:mon|128:umon	55:Vinvear Molech				succubuswitch2	1		8	8	15/14/13	-/-/-	role	
+succubuswitch3	476	succubuswitch1	SuccubusWitch	Arcane caster	area	130:umon|131:mon|131:umon					succubuswitch3	1		9	9	15/14/13	-/-/-	role	
+succubuswitch5	478	succubuswitch1	SuccubusWitch	Arcane caster	area	127:nmon|131:nmon					succubuswitch5	1		12	12	15/14/13	-/-/-	role	
+overseer1	479	overseer1	Overseer	Support	area	110:mon|110:nmon	42:Siege Boss		144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon		overseer1	1		4	4	15/14/13	-/-/-	role	
+overseer2	480	overseer1	Overseer	Support	area	111:nmon|112:mon|112:umon|125:umon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		overseer2	1		4	4	15/14/13	-/-/-	role	
+overseer3	481	overseer1	Overseer	Support	area	126:mon|126:umon	56:Sharp Tooth Sayer				overseer3	1		5	5	15/14/13	-/-/-	role	
+overseer4	482	overseer1	Overseer	Support	area	127:mon|127:nmon|127:umon|130:nmon					overseer4	1		5	5	15/14/13	-/-/-	role	
+overseer5	483	overseer1	Overseer	Support	area	112:nmon					overseer5	1		6	6	15/14/13	-/-/-	role	
+imp1	492	imp1	Imp	Arcane caster	area	110:mon|110:nmon|111:mon		siegebeast1:minion1	142:mon|144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon|154:mon|155:mon|156:mon|157:mon|217:mon|217:nmon|217:umon	siegebeast1:minion1	imp1	1		7	7	15/14/13	-/-/-	role	shared AI
+imp2	493	imp1	Imp	Arcane caster	area	111:umon|117:nmon|125:mon		siegebeast2:minion1	142:umon|143:nmon|154:umon|155:umon|156:umon|157:umon	siegebeast2:minion1	imp2	1		7	7	15/14/13	-/-/-	role	shared AI
+imp3	494	imp1	Imp	Arcane caster	area	111:nmon|112:nmon	48:Dac Farren	siegebeast3:minion1	142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		imp3	1		7	7	15/14/13	-/-/-	role	shared AI
+imp4	495	imp1	Imp	Arcane caster	area	117:mon|117:umon|127:mon			143:mon|143:umon		imp4	1		7	7	15/14/13	-/-/-	role	shared AI
+imp5	496	imp1	Imp	Arcane caster	area	130:mon|130:nmon	57:Magma Torquer				imp5	1		7	7	15/14/13	-/-/-	role	shared AI
+frozenhorror1	501	frozenhorror1	FrozenHorror	Heavy brute	area	113:mon|113:nmon|114:nmon|115:nmon	53:Snapchip Shatter		141:mon|141:nmon		frozenhorror1	1		3	3	15/14/13	-/-/-	role	
+frozenhorror2	502	frozenhorror1	FrozenHorror	Heavy brute	area	114:umon|115:mon|116:nmon|118:nmon|119:nmon					frozenhorror2	1		3	3	15/14/13	-/-/-	role	
+frozenhorror3	503	frozenhorror1	FrozenHorror	Heavy brute	area	116:umon|118:mon|118:umon					frozenhorror3	1		3	3	15/14/13	-/-/-	role	
+bloodlord1	506	bloodlord1	BloodLord	Aggressive melee	area	113:mon|113:umon|114:umon|118:mon			141:mon|141:umon		bloodlord1	1		9	9	15/14/13	-/-/-	role	
+bloodlord2	507	bloodlord1	BloodLord	Aggressive melee	area	122:mon|122:nmon|122:umon|123:nmon|126:mon|127:nmon			169:mon|169:nmon|169:umon		bloodlord2	1		9	9	15/14/13	-/-/-	role	
+bloodlord3	508	bloodlord1	BloodLord	Aggressive melee	area	113:nmon|125:mon|125:nmon|126:nmon|128:umon	46:Axe Dweller		141:nmon		bloodlord3	1		9	9	15/14/13	-/-/-	role	
+bloodlord4	509	bloodlord1	BloodLord	Aggressive melee	area	125:umon|126:umon|129:umon					bloodlord4	1		9	9	15/14/13	-/-/-	role	umon only
+bloodlord5	510	bloodlord1	BloodLord	Aggressive melee	area	127:umon|128:nmon|130:mon|130:nmon|130:umon|131:mon|131:nmon|131:umon					bloodlord5	1		9	9	15/14/13	-/-/-	role	
+nihlathakboss	526	nihlathakboss	Nihlathak	Arcane caster	named		60:Nihlathak Boss				nihlathakboss	1		7	7	15/15/15	-/-/-	verify named	nonrandom|verify exclusivity
+deathmauler1	529	deathmauler1	DeathMauler	Heavy brute	area	110:mon|110:nmon	50:Eyeback Unleashed		144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon		deathmauler1	1		4	4	15/15/15	-/-/-	role	
+deathmauler2	530	deathmauler1	DeathMauler	Heavy brute	area	111:nmon|123:mon|123:umon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		deathmauler2	1		4	4	15/15/15	-/-/-	role	
+deathmauler3	531	deathmauler1	DeathMauler	Heavy brute	area	112:nmon|114:umon|115:mon|115:umon|118:mon					deathmauler3	1		5	5	15/15/15	-/-/-	role	
+deathmauler4	532	deathmauler1	DeathMauler	Heavy brute	area	117:nmon			143:nmon		deathmauler4	1		5	5	15/15/15	-/-/-	role	
+deathmauler5	533	deathmauler1	DeathMauler	Heavy brute	area	119:umon|122:nmon	58:Blaze Ripper		169:nmon		deathmauler5	1		6	6	15/15/15	-/-/-	role	
+ancientbarb1	540	ancientbarb1	Ancient	Aggressive melee	area	120:mon|120:nmon|120:umon	43:Ancient Barbarian 1				ancientbarb1	1		10	10	15/13/11	-/-/-	role	nonrandom|quest
+ancientbarb2	541	ancientbarb1	Ancient	Physical ranged	area	120:mon|120:nmon|120:umon	44:Ancient Barbarian 2				ancientbarb2	1		10	10	15/13/11	-/-/-	role	nonrandom|quest
+ancientbarb3	542	ancientbarb1	Ancient	Aggressive melee	area	120:mon|120:nmon|120:umon	45:Ancient Barbarian 3				ancientbarb3	1		10	10	15/13/11	-/-/-	role	nonrandom|quest
+baalcrab	544	baalcrab	BaalCrab	Act boss	boss						baalcrab	1		6	6	15/13/12	-/-/-	boss	nonrandom
+baaltaunt	545	baaltaunt	BaalTaunt	Special	area	123:umon					baaltaunt	1		12	12	15/15/15	-/-/-	hold	umon only|hold
+putriddefiler1	546	putriddefiler1	PutridDefiler	Support	area	123:mon|124:umon					putriddefiler1	1		6	6	15/15/15	-/-/-	role	
+putriddefiler2	547	putriddefiler1	PutridDefiler	Support	area	124:mon|124:nmon|128:umon					putriddefiler2	1		6	6	15/15/15	-/-/-	role	
+putriddefiler3	548	putriddefiler1	PutridDefiler	Support	area	128:mon|128:nmon|130:umon					putriddefiler3	1		6	6	15/15/15	-/-/-	role	
+putriddefiler4	549	putriddefiler1	PutridDefiler	Support	area	130:mon|130:nmon					putriddefiler4	1		6	6	15/15/15	-/-/-	role	
+painworm1	551	painworm1	VileDog	Swarmer	linked			putriddefiler1:Skill1|putriddefiler2:Skill1|putriddefiler3:Skill1|putriddefiler4:Skill1			painworm1	1		8	10	15/14/13	-/-/-	role	verify spawn
+baalhighpriest	557	baalhighpriest	HighPriest	Support	named		63:Baal Subject 3				baalhighpriest	1		10	12	15/14/13	-/-/-	verify named	verify exclusivity
+venomlord	558	venomlord	Megademon	Heavy brute	named		64:Baal Subject 4				venomlord	1		10	16	15/14/13	-/-/-	verify named	verify exclusivity
+baalminion1	571	baalminion1	BaalMinion	Aggressive melee	named		65:Baal Subject 5				baalminion1	1		8	8	15/14/13	-/-/-	verify named	verify exclusivity
+sk_archer6	575	sk_archer1	SkeletonBow	Physical ranged	area	110:mon|110:nmon|111:nmon			142:nmon|144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon|154:nmon|155:nmon|156:nmon|157:nmon		sk_archer6	1		4	4	15/14/13	-/-/-	role	
+sk_archer7	576	sk_archer1	SkeletonBow	Physical ranged	area	117:nmon			143:nmon		sk_archer7	1		4	4	15/14/13	-/-/-	role	
+sk_archer9	578	sk_archer1	SkeletonBow	Physical ranged	area	124:nmon					sk_archer9	1		5	5	15/14/13	-/-/-	role	
+sk_archer10	579	sk_archer1	SkeletonBow	Physical ranged	area	125:nmon					sk_archer10	1		5	5	15/14/13	-/-/-	role	
+bighead6	580	bighead1	Bighead	Arcane caster	area	110:mon|116:nmon|118:nmon			144:mon|145:mon|149:mon|150:mon		bighead6	1		9	9	15/14/13	-/-/-	role	
+goatman7	586	goatman1	Goatman	Aggressive melee	area	112:nmon|116:nmon					goatman7	1		10	10	15/14/13	-/-/-	role	
+goatman8	587	goatman1	Goatman	Aggressive melee	area	126:nmon					goatman8	1		10	10	15/14/13	-/-/-	role	
+goatman9	588	goatman1	Goatman	Aggressive melee	area	123:nmon					goatman9	1		11	11	15/14/13	-/-/-	role	
+goatman10	589	goatman1	Goatman	Aggressive melee	area	117:nmon			143:nmon		goatman10	1		12	12	15/14/13	-/-/-	role	
+foulcrow5	590	foulcrow1	BloodHawk	Swarmer	area	110:nmon			144:nmon|145:nmon|149:nmon|150:nmon		foulcrow5	1		9	9	15/15/15	-/-/-	role	
+clawviper6	594	clawviper1	ClawViperEx	Arcane caster	area	113:nmon|114:nmon			141:nmon		clawviper6	1		6	10	15/14/13	-/-/-	role	
+clawviper7	595	clawviper1	ClawViperEx	Arcane caster	area	115:nmon|119:nmon			217:mon|217:nmon|217:umon		clawviper7	1		6	10	15/14/13	-/-/-	role	
+clawviper8	596	clawviper1	ClawViperEx	Arcane caster	area	126:nmon|127:nmon					clawviper8	1		8	12	15/14/13	-/-/-	role	
+clawviper9	597	clawviper1	ClawViperEx	Arcane caster	area	124:nmon					clawviper9	1		8	12	15/14/13	-/-/-	role	
+clawviper10	598	clawviper1	ClawViperEx	Arcane caster	area	129:nmon|131:nmon					clawviper10	1		9	14	15/14/13	-/-/-	role	
+sandraider7	600	sandraider1	SandRaider	Aggressive melee	area	113:nmon|116:nmon|123:nmon			141:nmon		sandraider7	1		15	15	15/9/7	-/-/-	role	
+sandraider9	602	sandraider1	SandRaider	Aggressive melee	area	128:nmon					sandraider9	1		15	15	15/9/7	-/-/-	role	
+sandraider10	603	sandraider1	SandRaider	Aggressive melee	area	131:nmon					sandraider10	1		15	15	15/9/7	-/-/-	role	
+quillrat6	605	quillrat1	QuillRat	Physical ranged	area	110:mon|110:nmon			144:mon|144:nmon|145:mon|145:nmon|149:mon|149:nmon|150:mon|150:nmon		quillrat1	1		6	6	15/12/9	-/-/-	role	
+quillrat7	606	quillrat1	QuillRat	Physical ranged	area	118:nmon					quillrat1	1		6	6	15/12/9	-/-/-	role	
+quillrat8	607	quillrat1	QuillRat	Physical ranged	area	123:nmon					quillrat1	1		6	6	15/12/9	-/-/-	role	
+vulture5	608	vulture1	Vulture	Basic infantry	area	110:nmon|117:nmon			143:nmon|144:nmon|145:nmon|149:nmon|150:nmon		vulture1	1		4	4	15/13/11	-/-/-	role	
+thornhulk5	609	thornhulk1	ThornHulk	Heavy brute	area	110:nmon			144:nmon|145:nmon|149:nmon|150:nmon		thornhulk1	1		6	6	15/13/12	-/-/-	role	
+slinger7	610	slinger1	PantherJavelin	Physical ranged	area	110:nmon			144:nmon|145:nmon|149:nmon|150:nmon		slinger1	1		12	16	15/13/12	-/-/-	role	
+slinger8	611	slinger1	PantherJavelin	Physical ranged	area	111:nmon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		slinger1	1		12	16	15/13/12	-/-/-	role	
+slinger9	612	slinger1	PantherJavelin	Physical ranged	area	112:nmon					slinger1	1		12	16	15/13/12	-/-/-	role	
+cr_archer6	613	cr_archer1	CorruptArcher	Physical ranged	area	111:nmon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		cr_archer1	1	1	8	12	15/13/11	-/-/-	role	
+cr_archer7	614	cr_archer1	CorruptArcher	Physical ranged	area	113:nmon|116:nmon			141:nmon		cr_archer1	1	1	8	12	15/13/11	-/-/-	role	
+cr_lancer6	615	cr_lancer1	CorruptLancer	Aggressive melee	area	111:nmon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		cr_lancer1	1	1	8	12	15/13/12	-/-/-	role	
+cr_lancer7	616	cr_lancer1	CorruptLancer	Aggressive melee	area	114:nmon|118:nmon					cr_lancer1	1	1	8	12	15/13/12	-/-/-	role	
+cr_lancer8	617	cr_lancer1	CorruptLancer	Aggressive melee	area	128:nmon					cr_lancer1	1	1	8	12	15/13/12	-/-/-	role	
+blunderbore5	618	blunderbore1	PinHead	Heavy brute	area	111:nmon			142:nmon|154:nmon|155:nmon|156:nmon|157:nmon		blunderbore1	1		6	6	15/13/12	-/-/-	role	
+blunderbore6	619	blunderbore1	PinHead	Heavy brute	area	126:nmon					blunderbore1	1		6	6	15/13/12	-/-/-	role	
+skmage_fire5	620	skmage_fire1	SkeletonMage	Arcane caster	area	112:nmon					skmage_fire1	1		6	6	15/13/12	-/-/-	role	
+skmage_fire6	621	skmage_fire1	SkeletonMage	Arcane caster	area	126:nmon					skmage_fire1	1		6	6	15/13/12	-/-/-	role	
+skmage_ltng5	622	skmage_ltng1	SkeletonMage	Arcane caster	area	112:nmon|117:nmon			143:nmon		skmage_ltng1	1		6	6	15/13/12	-/-/-	role	
+skmage_ltng6	623	skmage_ltng1	SkeletonMage	Arcane caster	area	130:nmon					skmage_ltng1	1		6	6	15/13/12	-/-/-	role	
+skmage_cold5	624	skmage_cold1	SkeletonMage	Arcane caster	area	113:nmon|114:nmon|115:nmon|116:nmon|118:nmon			141:nmon		skmage_cold1	1		6	6	15/13/12	-/-/-	role	
+skmage_pois5	625	skmage_pois1	SkeletonMage	Arcane caster	area	122:nmon			169:nmon		skmage_pois1	1		5	5	15/15/15	-/-/-	role	
+skmage_pois6	626	skmage_pois1	SkeletonMage	Arcane caster	area	129:nmon					skmage_pois1	1		5	5	15/15/15	-/-/-	role	
+pantherwoman6	628	pantherwoman1	PantherWoman	Basic infantry	area	117:nmon			143:nmon		pantherwoman1	1		9	12	15/13/12	-/-/-	role	
+sandleaper6	629	sandleaper1	SandLeaper	Swarmer	area	113:nmon			141:nmon		sandleaper1	1		8	8	15/14/13	-/-/-	role	
+sandleaper7	630	sandleaper1	SandLeaper	Swarmer	area	122:nmon			169:nmon		sandleaper1	1		8	8	15/14/13	-/-/-	role	
+wraith6	631	wraith1	Wraith	Basic infantry	area	113:nmon|114:nmon|116:nmon|119:nmon|124:nmon			141:nmon		wraith1	1		8	8	15/14/13	-/-/-	role	
+wraith7	632	wraith1	Wraith	Basic infantry	area	115:nmon					wraith1	1		8	8	15/14/13	-/-/-	role	
+wraith8	633	wraith1	Wraith	Basic infantry	area	130:nmon					wraith1	1		8	8	15/14/13	-/-/-	role	
+succubus6	634	succubus1	Succubus	Arcane caster	area	114:nmon|116:nmon					succubus1	1		14	14	15/14/13	-/-/-	role	
+succubus7	635	succubus1	Succubus	Arcane caster	area	125:nmon|126:nmon					succubus1	1		14	14	15/14/13	-/-/-	role	
+succubuswitch6	636	succubuswitch1	SuccubusWitch	Arcane caster	area	114:nmon|119:nmon					succubuswitch1	1		12	12	15/14/13	-/-/-	role	
+succubuswitch7	637	succubuswitch1	SuccubusWitch	Arcane caster	area	125:nmon					succubuswitch1	1		12	12	15/14/13	-/-/-	role	
+succubuswitch8	638	succubuswitch1	SuccubusWitch	Arcane caster	area	128:nmon					succubuswitch1	1		12	12	15/14/13	-/-/-	role	
+willowisp5	639	willowisp1	WillOWisp	Arcane caster	area	114:nmon|119:nmon					willowisp1	1		15	15	15/14/13	-/-/-	role	
+willowisp6	640	willowisp1	WillOWisp	Arcane caster	area	129:nmon					willowisp1	1		15	15	15/14/13	-/-/-	role	
+willowisp7	641	willowisp1	WillOWisp	Arcane caster	area	131:nmon					willowisp1	1		15	15	15/14/13	-/-/-	role	
+fallen6	642	fallen1	Fallen	Swarmer	linked			fallenshaman6:minion1|fallen6:minion1			fallen1	1		10	10	15/14/13	-/-/-	role	verify spawn
+fallen7	643	fallen1	Fallen	Swarmer	linked			fallenshaman7:minion1|fallen7:minion1		fallenshaman7:minion1|fallen7:minion1	fallen1	1		10	10	15/14/13	-/-/-	role	verify spawn
+fallen8	644	fallen1	Fallen	Swarmer	linked			fallenshaman8:minion1|fallen8:minion1			fallen1	1		10	10	15/14/13	-/-/-	role	verify spawn
+fallenshaman6	645	fallenshaman1	FallenShaman	Support	area	112:nmon|118:nmon					fallenshaman1	1		6	6	15/14/13	-/-/-	role	
+fallenshaman7	646	fallenshaman1	FallenShaman	Support	area	122:nmon			169:nmon		fallenshaman1	1		6	6	15/14/13	-/-/-	role	
+fallenshaman8	647	fallenshaman1	FallenShaman	Support	area	125:nmon					fallenshaman1	1		6	6	15/14/13	-/-/-	role	
+skeleton6	648	skeleton1	Skeleton	Basic infantry	area	115:nmon					skeleton1	1		5	5	15/14/13	-/-/-	role	
+skeleton7	649	skeleton1	Skeleton	Basic infantry	area	122:nmon			169:nmon		skeleton1	1		5	5	15/14/13	-/-/-	role	
+batdemon6	650	batdemon1	BatDemon	Swarmer	area	115:nmon|119:nmon					batdemon1	1		12	12	15/14/13	60/60/60	role	keep 60
+batdemon7	651	batdemon1	BatDemon	Swarmer	area	129:nmon					batdemon1	1		12	12	15/14/13	60/60/60	role	keep 60
+bloodlord6	652	bloodlord1	BloodLord	Aggressive melee	area	115:nmon|116:nmon					bloodlord1	1		9	9	15/14/13	-/-/-	role	
+bloodlord7	653	bloodlord1	BloodLord	Aggressive melee	area	118:nmon|119:nmon					bloodlord1	1		9	9	15/14/13	-/-/-	role	
+scarab6	654	scarab1	Scarab	Basic infantry	area	122:nmon		scarab6:minion1	169:nmon	scarab6:minion1	scarab1	1		6	6	15/14/13	-/-/-	role	
+scarab7	655	scarab1	Scarab	Basic infantry	area	129:nmon		scarab7:minion1		scarab8:minion1|scarab7:minion1	scarab1	1		6	6	15/14/13	-/-/-	role	
+fetish6	656	fetish1	Fetish	Swarmer	area	122:nmon		fetish6:minion1|fetishshaman6:minion1	169:nmon	fetish6:minion1	fetish1	1		10	10	15/14/13	-/-/-	role	
+fetish8	658	fetish1	Fetish	Swarmer	area	129:nmon		fetishshaman8:minion1|fetish8:minion1			fetish1	1		10	10	15/14/13	-/-/-	role	
+fetishblow6	659	fetishblow1	FetishBlowgun	Physical ranged	area	123:nmon		fetishblow6:minion1|fetishshaman6:minion2			fetishblow1	1		10	10	15/14/13	-/-/-	role	
+fetishblow7	660	fetishblow1	FetishBlowgun	Physical ranged	area	127:nmon		fetishblow7:minion1			fetishblow1	1		10	10	15/14/13	-/-/-	role	
+fetishblow8	661	fetishblow1	FetishBlowgun	Physical ranged	area	130:nmon		fetishshaman8:minion2|fetishblow8:minion1			fetishblow1	1		10	10	15/14/13	-/-/-	role	
+fetishshaman6	662	fetishshaman1	FetishShaman	Support	area	124:nmon					fetishshaman1	1		10	10	15/14/13	-/-/-	role	
+fetishshaman8	664	fetishshaman1	FetishShaman	Support	area	128:nmon					fetishshaman1	1		10	10	15/14/13	-/-/-	role	
+baboon7	665	baboon1	Baboon	Aggressive melee	area	122:nmon			169:nmon		baboon1	1		7	14	15/14/13	-/-/-	role	
+baboon8	666	baboon1	Baboon	Aggressive melee	area	123:nmon					baboon1	1		7	14	15/14/13	-/-/-	role	
+unraveler6	667	unraveler1	GreaterMummy	Support	area	123:nmon					unraveler1	1		5	5	15/14/13	-/-/-	role	
+unraveler7	668	unraveler1	GreaterMummy	Support	area	126:nmon					unraveler1	1		5	5	15/14/13	-/-/-	role	
+unraveler8	669	unraveler1	GreaterMummy	Support	area	129:nmon					unraveler1	1		5	5	15/14/13	-/-/-	role	
+unraveler9	670	unraveler1	GreaterMummy	Support	area	131:nmon					unraveler1	1		5	5	15/14/13	-/-/-	role	
+zealot4	671	zealot1	ZakarumZealot	Basic infantry	linked			cantor5:minion1			zealot1	1	1	6	11	15/14/13	-/-/-	role	verify spawn
+zealot5	672	zealot1	ZakarumZealot	Basic infantry	linked			cantor6:minion1			zealot1	1	1	6	11	15/14/13	-/-/-	role	verify spawn
+cantor5	673	cantor1	ZakarumPriest	Support	area	123:nmon					cantor1	1		6	6	15/14/13	-/-/-	role	
+cantor6	674	cantor1	ZakarumPriest	Support	area	128:nmon					cantor1	1		6	6	15/14/13	-/-/-	role	
+vilemother4	675	vilemother1	VileMother	Support	area	123:nmon					vilemother1	1		7	7	15/14/13	-/-/-	role	
+vilemother5	676	vilemother1	VileMother	Support	area	128:nmon					vilemother1	1		7	7	15/14/13	-/-/-	role	
+vilechild4	677	vilechild1	VileDog	Swarmer	linked			vilemother4:spawn			vilechild1	1		10	12	15/14/13	-/-/-	role	verify spawn
+vilechild5	678	vilechild1	VileDog	Swarmer	linked			vilemother5:spawn			vilechild1	1		10	12	15/14/13	-/-/-	role	verify spawn
+sandmaggot6	679	sandmaggot1	SandMaggot	Support	area	123:nmon					sandmaggot1	1		4	4	15/14/13	-/-/-	role	
+maggotbaby6	680	maggotbaby1	MaggotLarva	Swarmer	linked			maggotegg6:spawn		maggotegg6:spawn	maggotbaby1	1		6	6	15/14/13	-/-/-	role	nonrandom|verify spawn
+maggotegg6	681	maggotegg1	MaggotEgg	Stationary	linked			sandmaggot6:spawn		sandmaggot7:spawn	maggotegg1			1	1	15/14/13	-/-/-	hold	nonrandom|verify spawn|hold
+minion9	682	minion1	Minion	Swarmer	area	124:nmon					minion1	1	1	7	10	15/14/13	-/-/-	role	
+minion10	683	minion1	Minion	Swarmer	area	125:nmon					minion1	1	1	7	10	15/14/13	-/-/-	role	
+minion11	684	minion1	Minion	Swarmer	area	129:nmon					minion1	1	1	7	10	15/14/13	-/-/-	role	
+arach6	685	arach1	Arach	Basic infantry	area	124:nmon					arach1	1		8	11	15/14/13	-/-/-	role	
+megademon4	686	megademon1	Megademon	Heavy brute	area	125:nmon|126:nmon|127:nmon					megademon1	1		10	16	15/13/11	-/-/-	role	
+megademon5	687	megademon1	Megademon	Heavy brute	area	131:nmon					megademon1	1		10	16	15/13/11	-/-/-	role	
+imp6	688	imp1	Imp	Arcane caster	area	125:nmon|126:nmon					imp1	1		7	7	15/14/13	-/-/-	role	shared AI
+imp7	689	imp1	Imp	Arcane caster	area	127:nmon					imp1	1		7	7	15/14/13	-/-/-	role	shared AI
+bonefetish6	690	bonefetish1	Fetish	Swarmer	area	125:nmon					bonefetish1	1		10	10	15/14/13	-/-/-	role	
+bonefetish7	691	bonefetish1	Fetish	Swarmer	area	131:nmon					bonefetish1	1		10	10	15/14/13	-/-/-	role	
+fingermage4	692	fingermage1	FingerMage	Arcane caster	area	125:nmon					fingermage1	1		10	16	15/14/13	-/-/-	role	
+fingermage5	693	fingermage1	FingerMage	Arcane caster	area	130:nmon					fingermage1	1		10	16	15/14/13	-/-/-	role	
+regurgitator4	694	regurgitator1	Regurgitator	Heavy brute	area	126:nmon					regurgitator1	1		8	12	15/14/13	-/-/-	role	
+vampire6	695	vampire1	Vampire	Arcane caster	area	127:nmon					vampire1	1		8	8	15/14/13	-/-/-	role	
+vampire7	696	vampire1	Vampire	Arcane caster	area	128:nmon					vampire1	1		8	8	15/14/13	-/-/-	role	
+vampire8	697	vampire1	Vampire	Arcane caster	area	131:nmon					vampire1	1		8	8	15/14/13	-/-/-	role	
+reanimatedhorde6	698	reanimatedhorde1	ReanimatedHorde	Aggressive melee	area	127:nmon|128:nmon					reanimatedhorde1	1	1	3	5	15/14/13	-/-/-	role	
+dkfig1	699	doomknight1	DoomKnight	Aggressive melee	linked			dkmag1:minion1			doomknight1	1		6	7	15/14/13	-/-/-	role	verify spawn
+dkfig2	700	doomknight1	DoomKnight	Aggressive melee	linked			dkmag2:minion1		dkmag3:minion1	doomknight1	1		6	7	15/14/13	-/-/-	role	verify spawn
+dkmag1	701	doomknight3	OblivionKnight	Arcane caster	area	127:nmon					doomknight3	1		8	7	15/14/13	-/-/-	role	
+dkmag2	702	doomknight3	OblivionKnight	Arcane caster	area	130:nmon|131:nmon					doomknight3	1		8	7	15/14/13	-/-/-	role	
+mummy6	703	mummy1	Mummy	Basic infantry	area	129:nmon					mummy1	1		3	3	15/14/13	-/-/-	role	
+countess		countess	CorruptRogue	Basic infantry	named		6:The Countess				corruptrogue3	1	1	6	10	15/14/13	-/-/-	verify named	verify exclusivity
+bloodwitch		bloodwitch	PantherWoman	Basic infantry	named		11:Bloodwitch the Wild				pantherwoman1	1		5	10	15/14/13	-/-/-	verify named	verify exclusivity
+bloodravenzombie		zombie1	Zombie	Basic infantry	linked			bloodraven:minion1|bloodraven:spawn			zombie2	1	1	3	8	15/14/13	-/-/-	role	verify spawn
+monhydra1		hydra1	Hydra	Special	linked			councilmember1:Skill1|councilmember2:Skill1|councilmember3:Skill1|baalhighpriest:Skill1		councilmemberBlood:Skill1|councilmembermap:Skill1|councilmemberJungle:Skill1|councilmemberFallenGardens:Skill1|councilmember3TortureHalls:Skill1|councilmember3DjinnDark:Skill1|councilmember1DarkTemple:Skill1	hydra1			0	0	15/15/15	-/-/-	hold	nonrandom|verify spawn|hold

@@ -24,26 +24,26 @@
 // attack instead of attack, attack, attack, swap). pd2rX has no move-only DLL: its Move Only is the data-only `Force Move`
 // skill, so the upstream compat shim is not ported.
 //
-// How the stock game decides (the addresses are RVAs of the captured game image; D2RLoader 1.3.1 and 1.4.x agree):
+// How the stock game decides (the addresses are RVAs of the captured game image; D2RLoader 1.3.1 to 1.4.2 agree):
 //   Swap Weapons action 0x11BF00: needs world (or inventory) input focus, asks the gate below, and on yes reads the active
 //     weapon set from the UI model and tail-jumps into the request sender 0x1E33A0.
 //   Swap gate 0x14B380 (inputManager, localDataContext) -> bool: refuses while the player mode is A1, A2, SC, TH, KK, S1-S4
 //     or SQ (jump table 0x14B4F8), while a controller hold binding is active (input record +0x196C != -1), or while
 //     PlayerData+0x1C8 is set.
-//   Held mouse buttons: every client frame (0x8B3C0) the held left button calls the mouse action dispatcher 0x0FE3B0 with
-//     kind 1 (call 0x8BA1A) and the held right button with kind 4 (call 0x8BAA7). The left path re-issues the left skill
-//     even while the current attack animation is still playing, so a held button chains the next attack straight after
-//     the current one and the gate never sees the character idle.
+//   Held mouse buttons: every client frame the held left or right button starts its skill again, even while the current
+//     attack animation is still playing, so a held button chains the next attack straight after the current one and the gate
+//     never sees the character idle. D2RLoader 1.4.2 offers each repeat to a world action listener first (InputService
+//     registerWorldActionListener, phase Held), and that listener skips it while a swap waits; no native code is touched.
 //   Server reply 0x12E1E0: the only writer of the UI weapon-set value. A changed value therefore means the swap happened.
 // The request sent to the server carries the weapon set it starts from, and the server refuses a stale one, so repeating the
 // same request can never swap twice; the queue resends when the server turned the first request down because its own copy
 // of the animation had not finished yet.
 //
-// The plugin uses none of these addresses as such: it finds the Swap Weapons action and the held mouse button calls by unique
-// byte signatures and reads every other address from the calls and operands in that code (Derive). Every resolved range is
-// then checked against the exact bytes below before anything is installed: a signature that is not found exactly once, or
-// any byte mismatch, turns the feature off and logs why. This header is the pure part (the signatures, the bytes, the
-// derivation, the busy modes and the queue's timing rules), host-checked by tests/weapon_swap_queue_check.cpp.
+// The plugin uses none of these addresses as such: it finds the Swap Weapons action by a unique byte signature and reads every
+// other address from the calls and operands in that code (Derive). Every resolved range is then checked against the exact
+// bytes below before anything is installed: a signature that is not found exactly once, or any byte mismatch, turns the
+// feature off and logs why. This header is the pure part (the signature, the bytes, the derivation, the busy modes and the
+// queue's timing rules), host-checked by tests/weapon_swap_queue_check.cpp.
 #pragma once
 
 #include <cstddef>
@@ -52,10 +52,9 @@
 namespace weapon_swap_queue {
 
 // ---------------------------------------------------------------------------
-// Signatures (toolkit plugin-common sig.h format, `??` = any byte). Two anchors are found by a unique byte signature;
-// every other address is read from the calls and operands inside the resolved code. Each pattern is the pinned range
-// below with its call targets and rip-relative operands masked. Both match exactly once in the executable sections of the
-// captured 1.4.0 and 1.4.1 Loader game images (Swap Weapons action at 0x11BF00, held button pattern at 0x8B9C2).
+// Signature (toolkit plugin-common sig.h format, `??` = any byte). The one anchor is the pinned action below with its call
+// targets masked; every other address is read from the calls and operands inside the resolved code. It matches exactly once
+// in the executable sections of the captured 1.4.0, 1.4.1 and 1.4.2 Loader game images (0x11BF00).
 // ---------------------------------------------------------------------------
 
 // The whole Swap Weapons action (no arguments); the match is its entry. The weapon-set key makes it unique.
@@ -74,20 +73,6 @@ constexpr uint32_t ReadUiModelBoolCallAt = 0x5A;  // -> (model, key) -> byte, lo
 constexpr uint32_t LocalPlayerCallAt = 0x17;  // -> CLIENT_GetLocalPlayer(context)
 constexpr uint32_t UnitModeCallAt = 0xBD;     // -> UNITS_GetUnitMode(unit)
 constexpr uint32_t ModeTableDispAt = 0xD4;    // disp32 of `mov ecx, [rdx + rax*4 + table]`: the jump table's RVA
-
-// The held left and right mouse button calls into the mouse action dispatcher, from the client frame. The pattern starts
-// HeldButtonsPatternAt bytes into the pinned held-button block (scanned at offset 0 and stepped back by hand: sig.h takes a
-// negative offset only onto a function start); the call offsets are from the block's start.
-inline constexpr const char* HeldButtonsPattern =
-	"e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 48 8b cf 0f b7 d8 e8 ?? ?? ?? ?? 85 c0 75 41 e8 ?? ?? ?? ?? 89 44 24 50 e8 ?? ?? ?? ?? "
-	"48 8d 54 24 4c 89 44 24 4c 48 8d 4c 24 50 e8 ?? ?? ?? ?? 84 c0 74 1c 44 8b 4c 24 4c ba 01 00 00 00 44 8b 44 24 50 48 8b cf "
-	"66 89 5c 24 20 e8 ?? ?? ?? ?? 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 83 3d ?? ?? ?? ?? 00 c7 05 ?? ?? ?? ?? 08 00 00 00 74 6d "
-	"8b 0d ?? ?? ?? ?? c7 05 ?? ?? ?? ?? 01 00 00 00 e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 48 8b cf 0f b7 d8 e8 ?? ?? ?? ?? 85 c0 "
-	"75 41 e8 ?? ?? ?? ?? 89 44 24 58 e8 ?? ?? ?? ?? 48 8d 54 24 54 89 44 24 54 48 8d 4c 24 58 e8 ?? ?? ?? ?? 84 c0 74 1c 44 8b "
-	"4c 24 54 ba 04 00 00 00 44 8b 44 24 58 48 8b cf 66 89 5c 24 20 e8 ?? ?? ?? ??";
-constexpr int32_t HeldButtonsPatternAt = 0x32;
-constexpr uint32_t HeldLeftCallAt = 0x8A;    // the held left button call (kind 1)
-constexpr uint32_t HeldRightCallAt = 0x117;  // the held right button call (kind 4)
 
 // UI model key of the active weapon set (0 or 1).
 constexpr uint64_t WeaponSetKey = 0xF2D7CF8E9CC08212ULL;
@@ -239,38 +224,8 @@ inline constexpr uint8_t ReadUiModelBoolBytes[] = {
 	0x44, 0x24, 0x30, 0x00,
 };
 
-// Mouse action dispatcher entry 0x0FE3B0..0x0FE3EF. The first 16 bytes (register saves, no relative operands) are where
-// the hook goes.
-inline constexpr uint8_t MouseActionBytes[] = {
-	0x48, 0x89, 0x5C, 0x24, 0x10, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8D, 0xAC, 0x24,
-	0xC0, 0xFB, 0xFF, 0xFF, 0x48, 0x81, 0xEC, 0x40, 0x05, 0x00, 0x00, 0x48, 0x8B, 0x05, 0xF2, 0xCE, 0x8C, 0x02, 0x48, 0x33,
-	0xC4, 0x48, 0x89, 0x85, 0x30, 0x04, 0x00, 0x00, 0x41, 0x8B, 0xD9, 0x4C, 0x63, 0xF2, 0x89, 0x5D, 0x90, 0x45, 0x8B, 0xE8,
-	0x4C, 0x8B, 0xE1, 0xE8,
-};
-constexpr uint32_t MouseActionHookBytes = 16;
-
-// Held mouse button block of the client frame 0x8B990..0x8BAAF: pins the two calls into the dispatcher (0x8BA1A kind 1,
-// 0x8BAA7 kind 4) and therefore the two return addresses the hook filters on.
-inline constexpr uint8_t HeldButtonsBytes[] = {
-	0x0F, 0x84, 0x89, 0x00, 0x00, 0x00, 0x83, 0x3D, 0x27, 0x7A, 0x99, 0x02, 0x00, 0xC7, 0x05, 0xA1, 0x77, 0x20, 0x02, 0x08,
-	0x00, 0x00, 0x00, 0x74, 0x76, 0x83, 0x3D, 0xCC, 0x7A, 0x99, 0x02, 0x00, 0x75, 0x6D, 0x8B, 0x0D, 0x4C, 0x7D, 0x99, 0x02,
-	0xC7, 0x05, 0xBE, 0x7A, 0x99, 0x02, 0x01, 0x00, 0x00, 0x00, 0xE8, 0xB9, 0xEA, 0x00, 0x00, 0x48, 0x8B, 0xF8, 0xE8, 0x01,
-	0xF6, 0xFF, 0xFF, 0x48, 0x8B, 0xCF, 0x0F, 0xB7, 0xD8, 0xE8, 0xF6, 0xFF, 0x2B, 0x00, 0x85, 0xC0, 0x75, 0x41, 0xE8, 0x0D,
-	0x38, 0x0C, 0x00, 0x89, 0x44, 0x24, 0x50, 0xE8, 0x14, 0x38, 0x0C, 0x00, 0x48, 0x8D, 0x54, 0x24, 0x4C, 0x89, 0x44, 0x24,
-	0x4C, 0x48, 0x8D, 0x4C, 0x24, 0x50, 0xE8, 0xD1, 0x39, 0x00, 0x00, 0x84, 0xC0, 0x74, 0x1C, 0x44, 0x8B, 0x4C, 0x24, 0x4C,
-	0xBA, 0x01, 0x00, 0x00, 0x00, 0x44, 0x8B, 0x44, 0x24, 0x50, 0x48, 0x8B, 0xCF, 0x66, 0x89, 0x5C, 0x24, 0x20, 0xE8, 0x91,
-	0x29, 0x07, 0x00, 0x83, 0x3D, 0x52, 0x7A, 0x99, 0x02, 0x00, 0x0F, 0x84, 0x80, 0x00, 0x00, 0x00, 0x83, 0x3D, 0x91, 0x79,
-	0x99, 0x02, 0x00, 0xC7, 0x05, 0x57, 0x7A, 0x20, 0x02, 0x08, 0x00, 0x00, 0x00, 0x74, 0x6D, 0x8B, 0x0D, 0xBF, 0x7C, 0x99,
-	0x02, 0xC7, 0x05, 0x35, 0x7A, 0x99, 0x02, 0x01, 0x00, 0x00, 0x00, 0xE8, 0x2C, 0xEA, 0x00, 0x00, 0x48, 0x8B, 0xF8, 0xE8,
-	0x74, 0xF5, 0xFF, 0xFF, 0x48, 0x8B, 0xCF, 0x0F, 0xB7, 0xD8, 0xE8, 0x69, 0xFF, 0x2B, 0x00, 0x85, 0xC0, 0x75, 0x41, 0xE8,
-	0x80, 0x37, 0x0C, 0x00, 0x89, 0x44, 0x24, 0x58, 0xE8, 0x87, 0x37, 0x0C, 0x00, 0x48, 0x8D, 0x54, 0x24, 0x54, 0x89, 0x44,
-	0x24, 0x54, 0x48, 0x8D, 0x4C, 0x24, 0x58, 0xE8, 0x44, 0x39, 0x00, 0x00, 0x84, 0xC0, 0x74, 0x1C, 0x44, 0x8B, 0x4C, 0x24,
-	0x54, 0xBA, 0x04, 0x00, 0x00, 0x00, 0x44, 0x8B, 0x44, 0x24, 0x58, 0x48, 0x8B, 0xCF, 0x66, 0x89, 0x5C, 0x24, 0x20, 0xE8,
-	0x04, 0x29, 0x07, 0x00, 0xBA, 0x01, 0x00, 0x00,
-};
-
-// The byte ranges the feature verifies, at the addresses the signatures resolved, before it hooks anything.
-enum RangeId { RangeSwapAction, RangeSwapGate, RangeModeTable, RangeReadUiModelBool, RangeMouseAction, RangeHeldButtons, RangeCount };
+// The byte ranges the feature verifies, at the addresses the signature resolved, before it hooks anything.
+enum RangeId { RangeSwapAction, RangeSwapGate, RangeModeTable, RangeReadUiModelBool, RangeCount };
 struct Range {
 	const uint8_t* bytes;
 	uint32_t size;
@@ -281,8 +236,6 @@ inline constexpr Range Ranges[RangeCount] = {
 	{SwapGateBytes, sizeof(SwapGateBytes), "swap gate"},
 	{SwapGateModeTable, sizeof(SwapGateModeTable), "swap gate mode table"},
 	{ReadUiModelBoolBytes, sizeof(ReadUiModelBoolBytes), "weapon-set reader"},
-	{MouseActionBytes, sizeof(MouseActionBytes), "mouse action dispatcher"},
-	{HeldButtonsBytes, sizeof(HeldButtonsBytes), "held mouse button block"},
 };
 
 // The relative call at `callRva` inside code that starts at `base`: where it lands, or 0 when the byte there is not a call
@@ -303,16 +256,15 @@ constexpr auto Word(const uint8_t* bytes, uint64_t at) noexcept -> uint32_t {
 	       static_cast<uint32_t>(bytes[at + 3]) << 24;
 }
 
-// Every address the feature uses, as RVAs, read from the two signature matches.
+// Every address the feature uses, as RVAs, read from the signature match.
 struct Sites {
 	uint64_t swapAction = 0, gateCall = 0, gate = 0, modeTable = 0, readUiModelBool = 0;
 	uint64_t inputManager = 0, localContext = 0, uiModel = 0, localPlayer = 0, unitMode = 0;
-	uint64_t heldButtons = 0, heldLeftCall = 0, heldRightCall = 0, mouseAction = 0;
 };
 
-// Fills `s` from the action's RVA, the held block's RVA and the image mapped at `image` (RVA 0). False when a call that
-// should be there is not a call or the two held buttons call different functions.
-constexpr auto Derive(const uint8_t* image, uint64_t swapAction, uint64_t heldButtons, Sites& s) noexcept -> bool {
+// Fills `s` from the action's RVA and the image mapped at `image` (RVA 0). False when a call that should be there is not a
+// call.
+constexpr auto Derive(const uint8_t* image, uint64_t swapAction, Sites& s) noexcept -> bool {
 	s.swapAction = swapAction;
 	s.inputManager = CallTarget(image, 0, swapAction + InputManagerCallAt);
 	s.localContext = CallTarget(image, 0, swapAction + LocalContextCallAt);
@@ -326,12 +278,7 @@ constexpr auto Derive(const uint8_t* image, uint64_t swapAction, uint64_t heldBu
 	s.localPlayer = CallTarget(image, 0, s.gate + LocalPlayerCallAt);
 	s.unitMode = CallTarget(image, 0, s.gate + UnitModeCallAt);
 	s.modeTable = Word(image, s.gate + ModeTableDispAt);
-	s.heldButtons = heldButtons;
-	s.heldLeftCall = heldButtons + HeldLeftCallAt;
-	s.heldRightCall = heldButtons + HeldRightCallAt;
-	s.mouseAction = CallTarget(image, 0, s.heldLeftCall);
-	return s.localPlayer != 0 && s.unitMode != 0 && s.modeTable != 0 && s.mouseAction != 0 &&
-	       CallTarget(image, 0, s.heldRightCall) == s.mouseAction;
+	return s.localPlayer != 0 && s.unitMode != 0 && s.modeTable != 0;
 }
 
 // The RVA where range `id` is checked.
@@ -341,8 +288,6 @@ constexpr auto RangeRva(const Sites& s, RangeId id) noexcept -> uint64_t {
 		case RangeSwapGate: return s.gate;
 		case RangeModeTable: return s.modeTable;
 		case RangeReadUiModelBool: return s.readUiModelBool;
-		case RangeMouseAction: return s.mouseAction;
-		case RangeHeldButtons: return s.heldButtons;
 		default: return 0;
 	}
 }

@@ -3,13 +3,16 @@
   "config": [
     "companions/config/"
   ],
-  "loot_filter_sha256": "b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b",
-  "death_recap_sha256": "6f6a5494933f679136dc542dc6627bba856644e87fb745d4c9fb67c752b72e93",
+  "loot_filter_sha256": "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b",
+  "death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
     "pd2rx/companions/cathedral-flight.dll": "d2rloader/plugins/cathedral-flight.dll",
     "pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll": "d2rloader/plugins/zz-d2r-ragdoll.dll",
     "pd2rx/companions/d2r-ragdoll/README.txt": "licenses/d2r-ragdoll/README.txt",
+    "pd2rx/companions/left-click-auras/left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll",
+    "pd2rx/companions/left-click-auras/LICENSE": "licenses/left-click-auras/LICENSE",
+    "pd2rx/companions/left-click-auras/NOTICE.txt": "licenses/left-click-auras/NOTICE.txt",
     "plugin/common/packed-mpq-v1.txt": "d2rloader/packed-mpq-v1.txt",
     "plugin/buffhud/licenses/Buff-HUD.txt": "licenses/pd2r-buffhud/Buff-HUD.txt",
     "plugin/buffhud/licenses/PD2R.txt": "licenses/pd2r-buffhud/PD2R.txt",
@@ -20,8 +23,14 @@
     "plugin/death-recap/LICENSE": "licenses/death-recap/LICENSE",
     "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md",
     "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll": "d2rloader/plugins/d2rl-ruffneckk-pd2rx-compendium.dll",
-    "plugin/pyre-stashsearch/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll",
-    "plugin/pyre-stashsearch/LICENSE": "licenses/pyre-stashsearch/LICENSE",
+    "plugin/stash-page-grid/stash-page-grid.dll": "d2rloader/plugins/stash-page-grid.dll",
+    "plugin/stash-page-grid/licenses/CREDITS.md": "licenses/stash-page-grid/CREDITS.md",
+    "plugin/stash-page-grid/licenses/THIRD-PARTY-NOTICES.md": "licenses/stash-page-grid/THIRD-PARTY-NOTICES.md",
+    "plugin/stash-page-grid/licenses/PyreFly-LICENSE.txt": "licenses/stash-page-grid/PyreFly-LICENSE.txt",
+    "plugin/stash-page-grid/licenses/RuffnecKk-MIT.txt": "licenses/stash-page-grid/RuffnecKk-MIT.txt",
+    "plugin/stash-page-grid/licenses/D2RLoader-PluginSDK-MIT.txt": "licenses/stash-page-grid/D2RLoader-PluginSDK-MIT.txt",
+    "plugin/stash-page-grid/licenses/Dear-ImGui-MIT.txt": "licenses/stash-page-grid/Dear-ImGui-MIT.txt",
+    "plugin/stash-page-grid/licenses/MinHook-BSD.txt": "licenses/stash-page-grid/MinHook-BSD.txt",
     "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll": "d2rloader/plugins/d2rl-ruffneckk-auto-pickup.dll",
     "plugin/auto-pickup/LICENSE": "licenses/auto-pickup/LICENSE",
     "plugin/auto-pickup/THIRD_PARTY_NOTICES.md": "licenses/auto-pickup/THIRD_PARTY_NOTICES.md"
@@ -38,21 +47,11 @@
       }
     },
     {
-      "name": "Left Click Auras",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.03.3",
-      "asset": "left-click-auras-0.1.1.zip",
-      "sha256": "b122c9108df6ba4a48c2545e32c41db78b031b130482abaf98f77cde3de56d6d",
-      "files": {
-        "left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll"
-      }
-    },
-    {
       "name": "Cast Triggers",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "ed864009e590df400dff7938d715b943986aba07",
+      "commit": "c4b3573f45e202d125832a3155bdda9d5d155e6e",
       "asset": "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll",
-      "sha256": "f48e17164aa4c6b1c731f986a7f6cdfd90fcfb7f2eee56a18cbd51d004e02790",
+      "sha256": "434a4260a400434e78c8c57037664ee463b225a5d01b8b7fb68f2b144acb5751",
       "files": {
         "pd2rx/cast-triggers/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll"
       }
@@ -98,29 +97,19 @@
       }
     },
     {
-      "name": "Progressive Affixes",
-      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "tag": "v1.4.2",
-      "asset": "RuffnecKk-progressive-affixes-v0.3.5.zip",
-      "sha256": "d3229d384abe3d199a714ec2893070267f5f0dfc0909060b6317ce45dfbe8157",
-      "files": {
-        "plugins/d2rl-ruffneckk-progressive-affixes.dll": "d2rloader/plugins/d2rl-ruffneckk-progressive-affixes.dll"
-      }
-    },
-    {
       "name": "Floating Damage",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
       "asset": "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll",
-      "sha256": "1d9041fc4aaa5db1d1ddefb10655000b3fe6f0d718f7774ed81a6e8c2e3be8a6",
+      "sha256": "81e3142624354fee28aafeb4e33e9e8fd536e4d73960de0556cee299f50004a4",
       "files": {
-        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/aa-d2rl-ruffneckk-floating-damage.dll"
+        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/d2rl-ruffneckk-floating-damage.dll"
       }
     },
     {
       "name": "Floating Damage License",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
       "asset": "LICENSE",
       "sha256": "e9472fe982609a6d6d79f01dd17d895649303445506a8843f1c79969a939321f",
       "files": {
@@ -130,9 +119,9 @@
     {
       "name": "Floating Damage Third-Party Notices",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
       "asset": "THIRD_PARTY_NOTICES.md",
-      "sha256": "8ecba7d2f844183f11c3861ed7b980882a787379cf12c776ef3fedb1a2b9fcb8",
+      "sha256": "e92ecee208020a0586956cb51768813b582c048b0bdc40afc7269715cd4e95c7",
       "files": {
         "THIRD_PARTY_NOTICES.md": "d2rloader/licenses/floating-damage/THIRD_PARTY_NOTICES.md"
       }
@@ -140,7 +129,7 @@
     {
       "name": "Floating Damage D2R Damage Numbers License",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
       "asset": "third_party/notices/D2R-DAMAGE-NUMBERS-LICENSE.txt",
       "sha256": "7911f351100f6ff80e53b7780267c508aa59174a132d6e821cf9298856d7fc75",
       "files": {
@@ -148,28 +137,8 @@
       }
     },
     {
-      "name": "Floating Damage Dear ImGui License",
-      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
-      "asset": "third_party/notices/IMGUI-LICENSE.txt",
-      "sha256": "0ebf8feb061536bdebd7c6a365b64808ae3479048b1c44113e19037680c5f2be",
-      "files": {
-        "third_party/notices/IMGUI-LICENSE.txt": "d2rloader/licenses/floating-damage/IMGUI-LICENSE.txt"
-      }
-    },
-    {
-      "name": "Floating Damage MinHook License",
-      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
-      "asset": "third_party/notices/MINHOOK-LICENSE.txt",
-      "sha256": "2bfff5fa29fc5d1cb2745acfaad9d930e983f5c8dd97e0ec5735d9199cf8f416",
-      "files": {
-        "third_party/notices/MINHOOK-LICENSE.txt": "d2rloader/licenses/floating-damage/MINHOOK-LICENSE.txt"
-      }
-    },
-    {
       "name": "DPS Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.12.14.1",
       "asset": "dps-counter-1.1.0.zip",
       "sha256": "2a0bfbd14c8a7f38e50d94c267ccabf5d18e0c0a7c538324d18c4f98bc497555",
@@ -183,7 +152,9 @@
           "use_shared_gold_for_payments": false
         },
         "d2rcore.game_rules": {
-          "shared_stash_gold_per_tab": 25000000
+          "shared_stash_gold_per_tab": 25000000,
+          "carried_gold_limit": 50505,
+          "baal_wave_delay_frames": 125
         },
         "d2rcore.items": {
           "item_stat_ranges": true,
@@ -201,21 +172,11 @@
       }
     },
     {
-      "name": "Bind And Summon",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.07.1",
-      "asset": "bind-and-summon-1.0.1.zip",
-      "sha256": "f6deabd493df4afa9fbc94f8f7580dae770f0a1df05f912ecb527bc7fa4277b7",
-      "files": {
-        "bind-and-summon.dll": "d2rloader/plugins/bind-and-summon.dll"
-      }
-    },
-    {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "e605df2158fd699687ead451ce1a6226786654c3",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
       "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
-      "sha256": "6b501a24a36f78e4f4fd65aff5a9e0ee2efc014458c8816b1a04e38b2b5c86cd",
+      "sha256": "0470100579322684d4c4eadf378c68d3726cce872b8f35d44175157fc015c815",
       "files": {
         "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
@@ -233,9 +194,9 @@
     {
       "name": "MapSense Settings",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
       "asset": "pd2rx/mapsense/ruffneckk-mapsense.toml",
-      "sha256": "bdb3794aa38853b23815730dc389b77b8085f91e36232d4520c2aa200db7293d",
+      "sha256": "11a523883a0e341839d821b9f7b4dd7818f37f3b43ef832506b52aadbe37a60e",
       "files": {
         "pd2rx/mapsense/ruffneckk-mapsense.toml": "d2rloader/config/ruffneckk-mapsense.toml"
       }
@@ -292,7 +253,7 @@
     },
     {
       "name": "Potion Counter",
-      "repo": "synpoox/d2r-tools",
+      "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.11.18.2",
       "asset": "potion-counter-1.0.1.zip",
       "sha256": "cddcf117c03836fcae533cd216bc746f0d4f0643e30c6d7690b317ca2a42b124",

@@ -1,0 +1,118 @@
+# --- BRODIABLO/Diablo#1435: PD2's chance to hit, the defense of running players and Holy Sword's parry on D2RLoader 1.4.2,
+# which rewrote the code these rules patch. Offer upstream; drop this file once PD2R carries them.
+
+[[change]]
+id = "combat-rules-142-to-hit"
+kind = "file"
+file = "plugin/core-rules/skill/to_hit.cpp"
+contains = ["{\"to-hit chance\", RollPattern, 0, 5, RollChance},", "site->resumeRva = site->rva + LoaderCallAt;", "WithoutLoaderLimits(roll.chance, loader, low, high)", "class PendingRolls {", "std::atomic<bool> g_toHitTrace {false};"]
+excludes = ["ChanceStock", "PatchBytes"]
+why = "D2RLoader 1.4.2 cut the 5-95 clamp out of the block PD2R replaces and put a call of its own there, so the patch was refused and every attack used D2R's chance. The SDK's HitRollEvent has no attack rating, defense or levels (#1428). Two site hooks around the loader's call work out PD2's chance and lift the loader's 95 limit; the event is still sent. `to-hit-trace on` (off at start) logs each roll."
+verify = "Core-rules logs 'to-hit: pd2 chance on' at load. With `to-hit-trace on`, an attack logs a 'to-hit trace: roll' line whose 'rolled with' equals 'pd2'."
+
+[[change]]
+id = "combat-rules-142-sheet"
+kind = "file"
+file = "plugin/core-rules/skill/sheet_to_hit.cpp"
+contains = ["line.chance = Pd2Chance(line.def, line.ar, line.dlvl, line.alvl);", "{\"sheet text\", ShownPattern, ShownAt, 11, ShowChance},"]
+excludes = ["ChanceTail", "SheetClamp", "PatchBytes"]
+why = "D2RLoader 1.4.2 put its own limits over both clamps PD2R patches, so all four patches were refused and the sheet showed D2R's chance. Two site hooks work out PD2's chance with the roll's Pd2Chance and show it."
+verify = "The skills report has 'sheet-to-hit: pd2 chance on'. With `to-hit-trace on`, the character sheet logs a 'to-hit trace: sheet' line; an attack on that monster logs the same chance for the same attack rating, defense and levels."
+
+[[change]]
+id = "combat-rules-142-running"
+kind = "file"
+file = "plugin/core-rules/skill/running_defense.cpp"
+contains = ["{\"melee run check\", RunCheck, 0, 8, StepOverRunCheck}", "constexpr int AfterRunCheck = 0x10;"]
+excludes = ["RunJumpAt"]
+why = "D2RLoader 1.4.2 replaced the melee roll's run check with its own, so PD2R's two-byte patch was refused and melee always hit a running player. The loader's running_defense_percent = 100 is the same rule, but a player who edited d2rloader.toml never receives it (#1470), so a site hook steps over the check."
+verify = "The skills report has 'to-hit roll on runners on'. With `to-hit-trace on`, a monster's melee attack on a running player logs a roll line with 'mode 3'."
+
+[[change]]
+id = "combat-rules-142-parry"
+kind = "file"
+file = "plugin/core-rules/skill/holy_sword_parry.cpp"
+contains = ["48 83 EC 30 FF 15 ?? ?? ?? ?? 90 90 90 90 90 90 90 90 E8", "holy sword parry: first parry"]
+why = "D2RLoader 1.4.2 moved the register setup after the avoid function's prologue into its own code, so PD2R's signature had no match. The new one covers the loader's call; the hook itself is unchanged."
+verify = "The skills report has 'holy sword parry' without FAILED. A character with Holy Sword on and a two-handed sword parries melee hits, with the parry sound."
+
+[[change]]
+id = "combat-rules-142-trace"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+contains = ["extern std::atomic<bool> g_toHitTrace;", "void LogFirst("]
+why = "The roll and the sheet share one trace switch, and LogFirst writes one line the first time a rule acts in a session."
+verify = "The plugin builds."
+
+[[change]]
+id = "combat-rules-142-site-hook"
+kind = "file"
+file = "plugin/common/site_hook.h"
+why = "One helper finds sites by signature and hooks them together or not at all."
+verify = "plugin/tests/combat_rules_142_check.cpp covers a refused site and a loader without site hooks."
+
+[[change]]
+id = "combat-rules-142-check"
+kind = "file"
+file = "plugin/tests/combat_rules_142_check.cpp"
+contains = ["the sheet shows the chance the roll uses for the same numbers"]
+why = "Host check of the sites in the 1.4.2 bytes, PD2's chance through both, a listener's chance, and the reasons logged on refusal."
+verify = "plugin/build.ps1 -Tests runs combat_rules_142_check."
+
+[[change]]
+id = "combat-rules-142-docs-1"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["two site hooks (`stageSiteHook`) around the loader's call", "a site hook steps over the check (`0x44b7d7` to `0x44b7e7`, [BRODIABLO"]
+why = "The to-hit and running rows name the site hooks and what 1.4.2 changed."
+verify = "Both rows name BRODIABLO/Diablo#1435."
+
+[[change]]
+id = "combat-rules-142-docs-2"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["a site hook at `0x151489a`"]
+why = "The sheet row names the two site hooks that replace the four byte patches."
+verify = "The row names BRODIABLO/Diablo#1435."
+
+# These rules already install on 1.4.2; one line the first time each acts shows that it runs.
+
+[[change]]
+id = "combat-rules-142-proof-whirlwind"
+kind = "file"
+file = "plugin/core-rules/skill/whirlwind.cpp"
+contains = ["whirlwind: %s spins past a target"]
+why = "The install line does not show that the rule runs on a rewritten loader."
+verify = "A monster's Whirlwind aimed at the player logs a server line once a session (`cheat mspawn InvaderBarbarian,1`). A player's click gives the skill a point, not a unit, so it logs none."
+
+[[change]]
+id = "combat-rules-142-proof-unsummon"
+kind = "file"
+file = "plugin/core-rules/skill/unsummon.cpp"
+contains = ["went down at %d,%d on unsummon", "went down at %d,%d on replace"]
+why = "The install line does not show that the rule runs on a rewritten loader."
+verify = "Unsummoning an Iron Golem and replacing one each log a line once a session, and the item lies on the ground."
+
+[[change]]
+id = "combat-rules-142-proof-cloak"
+kind = "file"
+file = "plugin/core-rules/skill/uber_cloak_restriction.cpp"
+contains = ["Cloak of Shadows refused in area %d"]
+why = "The install line does not show that the rule runs on a rewritten loader."
+verify = "Cloak of Shadows cast in area 136 logs the line once a session and cloaks nothing."
+
+[[change]]
+id = "combat-rules-142-proof-void-knight"
+kind = "file"
+file = "plugin/core-rules/skill/void_knight_missile.cpp"
+contains = ["void-knight-missile: %s fires variant %d for class %d"]
+why = "The install line does not show that the rule runs on a rewritten loader."
+verify = "Each kind of Void Knight that shoots logs a server and a client line once a session."
+
+[[change]]
+id = "combat-rules-142-proof-dodge"
+kind = "file"
+file = "plugin/core-rules/skill/dodge_no_mode.cpp"
+contains = ["dodge/avoid without a mode: a %s plays no animation"]
+why = "The install line does not show that the rule runs on a rewritten loader."
+verify = "An Amazon with Dodge and Avoid logs a line for each once a session and never freezes."

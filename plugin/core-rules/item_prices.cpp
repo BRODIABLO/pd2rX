@@ -1,6 +1,7 @@
 // PD2's vendor and gamble prices (#1539, #1625, docs/research/items/item-prices.md). D2R's price function (93847: 0x36f0c0,
-// Items.cpp) differs from PD2's in four ways. Native: no PluginSDK service reaches any of these computations. Every rule
-// fails safe: a signature that does not match exactly once leaves that rule out.
+// Items.cpp) differs from PD2's in four ways. Rule 4 uses PluginSDK's vendor price listener; for the others no PluginSDK
+// service reaches the computation. Every rule fails safe: a signature that does not match exactly once, or a listener the
+// loader refuses, leaves that rule out.
 //
 // 1. The quantity step starts at `ItemIsType(item, 0x12)` (0x37069f; the type number is built in r12 + 0x12): non-zero
 //    skips it. Only that call is pointed at a wrapper (a relay page), so every other caller sees D2R's own answer.
@@ -13,8 +14,9 @@
 //    calls the bonus-stat pricer (0x37c390, a D2RLoader thunk, so the call site is the place). The switch table (0x3709dc,
 //    RVAs) entry for 3 is moved past that call (+27); 9 keeps it. The code after the call reads the three price slots in
 //    place, so skipping it adds nothing, as PD2's `if (quality != 3)`.
-// 4. A repair quote (type 3) is capped at 250000, as PD2's final `min(price, 250000)`: the price function is hooked and its
-//    result clamped for type 3.
+// 4. A repair quote is capped at 250000, as PD2's final `min(price, 250000)`: a vendor price listener (SDK 0.6.0) clamps
+//    every Repair price on host and client, after every other listener (BRODIABLO/Diablo#1426). The game prices one item at
+//    a time, so Repair All adds capped items.
 // 5. Vendors refuse what PD2's refuse (#1777, #2012). ItemIsSellable (0x374370, D2Common Items.cpp: not item flag 0x1000, not a
 //    quest item, not type 0x27) is hooked and, when D2R says yes, PD2's own list is applied (ProjectDiablo.dll 0x1037f760, over
 //    1.13c D2Common #10705): an item whose own items.txt type (an exact compare, as PD2's #11088) is gem, rune or `rung`; a
@@ -36,6 +38,7 @@
 #include "sig_hook.h"
 
 #include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/item_interactions.h>
 
 #include <windows.h>
 
@@ -90,28 +93,40 @@ constexpr uint8_t StatLabel[] = {0x8b, 0x45, 0xdb, 0x4c, 0x8d, 0x4d, 0xd7, 0x4c,
 constexpr uint64_t StatSkip = 27;
 constexpr uint8_t AfterCall[] = {0x8b, 0x45, 0xcb};
 
-// 0x36f0c0 (player, item, difficulty, quest flags, vendor, type): type 0 buy, 1 sell, 2 gamble, 3 repair
-constexpr uint8_t PriceEntry[] = {0x4c, 0x89, 0x4c, 0x24, 0x20, 0x44, 0x89, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10, 0x48, 0x89, 0x4c, 0x24, 0x08};
-constexpr const char* PricePattern =
-    "4c 89 4c 24 20 44 89 44 24 18 48 89 54 24 10 48 89 4c 24 08 55 57 41 55 48 8d 6c 24 c9 48 81 ec b0 00 00 00 48 8b fa 4c 8b e9";
-using PriceFn = uint64_t (*)(void* player, Unit* item, int32_t difficulty, uint64_t quest, uint32_t vendor, int32_t type) noexcept;
-PriceFn g_price = nullptr;
+namespace interactions = D2RL::ItemInteractions;
 std::atomic<uint32_t> g_repairCaps {0};
 std::atomic<int32_t> g_repairMax {0};  // the highest repair quote seen before the cap, for the console counters
 
-auto PriceHook(void* player, Unit* item, int32_t difficulty, uint64_t quest, uint32_t vendor, int32_t type) noexcept -> uint64_t {
-	uint64_t result = g_price(player, item, difficulty, quest, vendor, type);
-	if (type == 3) {
-		const int32_t quote = static_cast<int32_t>(result);
-		int32_t seen = g_repairMax.load();
-		while (quote > seen && !g_repairMax.compare_exchange_weak(seen, quote)) {
-		}
+void __cdecl OnVendorPrice(const D2RL::PluginContext*, interactions::VendorPriceEvent* event, void*) noexcept {
+	if (event == nullptr || event->kind != interactions::VendorPriceKind::Repair) {
+		return;
 	}
-	if (type == 3 && static_cast<int32_t>(result) != CapRepair(static_cast<int32_t>(result))) {
-		g_repairCaps.fetch_add(1);
-		result = RepairCap;
+	const int32_t quote = event->price;
+	int32_t seen = g_repairMax.load();
+	while (quote > seen && !g_repairMax.compare_exchange_weak(seen, quote)) {
 	}
-	return result;
+	event->price = CapRepair(quote);
+	if (event->price != quote && g_repairCaps.fetch_add(1) == 0) {
+		plog::Info("repair cap: a quote of %d capped at %d; logged once", quote, RepairCap);
+	}
+}
+
+auto InstallRepairCap(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::ItemInteractionService* service = nullptr;
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemInteractionServiceField(service, D2RL::ItemInteractionServiceVendorPriceFieldEnd)) {
+		plog::Warn("skipped repair cap: this loader has no vendor price listener");
+		return false;
+	}
+	const interactions::VendorPriceListener listener {.structSize = interactions::VendorPriceListenerSize,
+	                                                  .priority = INT32_MIN,  // the cap is final: it runs last
+	                                                  .callback = OnVendorPrice};
+	interactions::ListenerHandle handle {};
+	if (service->registerVendorPriceListener(context, &listener, &handle) != interactions::Result::Success) {
+		plog::Warn("skipped repair cap: the loader refused the vendor price listener");
+		return false;
+	}
+	return true;
 }
 
 // Moves the switch table's entry for superior (3) past the stat call. Fails safe: one match, the two entries equal, and the
@@ -304,7 +319,7 @@ auto InstallItemPrices(const D2RL::PluginContext* context, char* report, size_t 
 		gamble = context->PatchBytes(GambleMid.rva + MidImul, MidImulStock, sizeof(MidImulStock), MidOne, sizeof(MidOne));
 	}
 	const bool superior = InstallSuperiorStats(context);
-	const bool repair = sigscan::HookBySignature(context, "ItemPrice", PricePattern, 0, PriceEntry, sizeof(PriceEntry), PriceHook, &g_price);
+	const bool repair = InstallRepairCap(context);
 	const bool sells = InstallSellRefusals(context);
 	std::snprintf(report, reportSize, "weapon prices %s, gamble midpoint %s, superior stat skip %s, repair cap %s, vendor sell refusals %s",
 	              quantity ? "in" : "FAILED", gamble ? "in" : "FAILED", superior ? "in" : "FAILED", repair ? "in" : "FAILED",

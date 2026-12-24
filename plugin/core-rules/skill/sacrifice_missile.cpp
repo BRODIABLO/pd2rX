@@ -1,100 +1,148 @@
-// Sacrifice's missile kills follow PD2's rule (#2043): a missile kill explodes only when the missile's skill is
-// Sacrifice.
+// Whether a missile hit is an arrow of Multiple Shot, for its hit effects (item/crushing_blow.cpp, MultipleShotHitEvents),
+// which get only the shooter.
 //
-// PD2's deal wrapper (ProjectDiablo.dll 0x103025c0) takes the killer's skill from the missile in the block (+0x5c):
-// when it is a missile with a skill, it asks the walked owner (0x10374a60, a pet up to its player) for that skill
-// (0x10380710), else the attacker's current skill (0x1030dd10), and explodes on skill 96. The only skill-96 missile
-// is the guts missile, owned by the corpse, so a missile kill explodes only when the corpse (or its pet owner) has
-// Sacrifice; a Blessed Hammer kill never does.
-// D2R: both missile damage paths swap the missile for its owner before the deal and keep no missile in the block:
-// AreaApply (93847 0x436e90, via MissileOwner 0x490300) and the missile damage function (0x462e40, its deal call
-// at 0x4630ce). No SDK service names the missile of a deal: inline hooks on both entries keep it for the call, and
-// SacrificeKill (skill_functions.cpp) reads it. AreaApply's entry is `test rdx,rdx / je rel32`, which a trampoline
-// cannot copy, so its hook sits on the saves after it (+9), with the arguments still in place. If a hook fails, its
-// path keeps the current-skill test.
+// D2RLoader's collision event names the missile, its owner and its target just before the hit effects of that impact
+// (BRODIABLO/Diablo#1573). It comes for each impact, also for a missile that always hits, so the last one is this hit's
+// and a missed or blocked arrow's record never outlives the next impact. The roll events do not fit: a missile that
+// always hits has no to-hit roll and would take a missed arrow's, and a hit without physical damage has no block roll.
 #include "common.h"
 #include "registry.h"
 
 #include "log.h"
 #include "pd2_engine.h"
-#include "sig_hook.h"
 
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/console.h>
+#include <D2RLPlugin/units.h>
+
+#include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <string_view>
 
 namespace {
 
-using d2r::Game;
 using d2r::Unit;
 
-// The missile damage function (game, missile or unit, defender, block): push rbx/rdi/r14/r15 / sub rsp,0x38 /
-// mov rbx,r9 .. the unit-type test (one match in 93847)
-constexpr const char* MissileDamagePattern =
-    "40 53 57 41 56 41 57 48 83 ec 38 49 8b d9 4d 8b f8 48 8b fa 4c 8b f1 48 85 d2 74 ?? 48 8b ca e8 ?? ?? ?? ?? 83 f8 "
-    "03";
-constexpr uint8_t MissileDamageEntry[] = {0x40, 0x53, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x83, 0xec, 0x38, 0x49, 0x8b, 0xd9};
-// AreaApply (game, missile or unit, defender, block): test rdx,rdx / je / the three saves / push rdi / sub rsp,0x30
-// .. the unit-type test (one match in 93847); hooked at the saves
-constexpr const char* AreaApplyPattern =
-    "48 85 d2 0f 84 ?? ?? ?? ?? 48 89 5c 24 08 48 89 6c 24 10 48 89 74 24 18 57 48 83 ec 30 49 8b d9 49 8b f0 48 8b fa "
-    "48 8b e9 4d 85 c0 0f 84 ?? ?? ?? ?? 48 8b ca e8 ?? ?? ?? ?? 83 f8 03";
-constexpr int AreaApplyHookAt = 9;
-constexpr uint8_t AreaApplyEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c,
-                                      0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18};
-constexpr int32_t UnitMissile = 3;
+constexpr int32_t MultipleShotSkill = 12;
 
-using DealFn = uint64_t (*)(Game*, Unit*, Unit*, void*) noexcept;
-DealFn g_missileDamage = nullptr, g_areaApply = nullptr;
-struct DamageSource {
-	Game* game;
-	const void* block;
-	Unit* missile;
+struct Key {
+	int32_t type = -1;  // -1: not read
+	uint32_t id = 0;
+	friend auto operator==(const Key&, const Key&) noexcept -> bool = default;
 };
-thread_local DamageSource t_source {};
 
-auto Keep(DealFn original, Game* game, Unit* unit, Unit* defender, void* block) noexcept -> uint64_t {
-	const auto outer = t_source;
-	t_source = {game, block,
-	            unit != nullptr && d2r::At<int32_t>(unit, d2r::rva::UnitType) == UnitMissile ? unit : nullptr};
-	const uint64_t result = original(game, unit, defender, block);
-	t_source = outer;
-	return result;
+// All of it is read inside the collision event: a build that asked for the missile at the hit effects got none (#1573)
+struct Impact {
+	uint32_t row = 0;
+	int32_t skill = -1;  // -1: no impact since the last hit
+	Key owner, target;   // read for an arrow of Multiple Shot only
+};
+
+const D2RL::UnitService* g_units = nullptr;  // null until the listener is in
+std::atomic<bool> g_trace {false};           // `multiple-shot-trace on`, a test aid, off at start
+thread_local Impact t_impact;
+
+auto KeyOf(const Unit* unit) noexcept -> Key {
+	return {d2r::At<int32_t>(unit, d2r::rva::UnitType), d2r::At<uint32_t>(unit, d2r::rva::UnitIdField)};
 }
 
-auto MissileDamage(Game* game, Unit* unit, Unit* defender, void* block) noexcept -> uint64_t {
-	return Keep(g_missileDamage, game, unit, defender, block);
+void ReadSkill(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* missile, void* out) noexcept {
+	*static_cast<int32_t*>(out) = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::MissileSkill)(reinterpret_cast<Unit*>(missile));
 }
 
-auto AreaApply(Game* game, Unit* unit, Unit* defender, void* block) noexcept -> uint64_t {
-	return Keep(g_areaApply, game, unit, defender, block);
+void ReadKey(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* out) noexcept {
+	*static_cast<Key*>(out) = KeyOf(reinterpret_cast<const Unit*>(unit));
+}
+
+void OnCollision(const D2RL::PluginContext* context, D2RL::Combat::MissileCollisionEvent* event, void*) noexcept {
+	t_impact = {.row = event->missileId};
+	(void)g_units->withNativeUnit(context, event->missile, ReadSkill, &t_impact.skill);
+	if (t_impact.skill == MultipleShotSkill) {
+		(void)g_units->withNativeUnit(context, event->owner, ReadKey, &t_impact.owner);
+		(void)g_units->withNativeUnit(context, event->targetUnit, ReadKey, &t_impact.target);
+	}
+}
+
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("multiple-shot-trace: usage `multiple-shot-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "multiple-shot-trace: on" : "multiple-shot-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when the listener is in, else why not
+auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+	namespace combat = D2RL::Combat;
+	const D2RL::CombatService* service = nullptr;
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(service, D2RL::CombatServiceRegisterMissileCollisionListenerFieldEnd)) {
+		return "no missile collision service";
+	}
+	const D2RL::UnitService* units = nullptr;
+	if (context->QueryService(&units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+		return "no native unit service";
+	}
+	// Last in the chain: a collision that another listener skips never hits
+	g_units = units;
+	const combat::MissileCollisionListener listener {
+		.structSize = combat::MissileCollisionListenerSize, .priority = INT32_MIN, .callback = OnCollision};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	if (service->registerMissileCollisionListener(context, &listener, &handle) != combat::Result::Success) {
+		g_units = nullptr;
+		return "missile collision listener refused";
+	}
+	return nullptr;
 }
 
 }  // namespace
 
-auto SacrificeKillMissile() noexcept -> Unit* {
-	return t_source.missile;
+auto MultipleShotHit(const Unit* attacker, const Unit* target) noexcept -> bool {
+	if (g_units == nullptr || attacker == nullptr || target == nullptr) {
+		return false;
+	}
+	const Impact impact = t_impact;
+	t_impact = {};  // one impact gives one hit
+	const Key shooter = KeyOf(attacker), victim = KeyOf(target);
+	const bool multipleShot = impact.skill == MultipleShotSkill;
+	const bool arrow = multipleShot && impact.owner == shooter && impact.target == victim;
+	if (g_trace.load(std::memory_order_relaxed)) {
+		const char* const what = arrow                                    ? "an arrow of Multiple Shot"
+		                         : multipleShot && impact.owner.type < 0  ? "an arrow of Multiple Shot, owner read FAILED"
+		                         : multipleShot && impact.target.type < 0 ? "an arrow of Multiple Shot, target read FAILED"
+		                         : multipleShot                           ? "an arrow of Multiple Shot from another impact"
+		                         : impact.skill >= 0                      ? "another missile"
+		                                                                  : "no missile known";
+		plog::Info("multiple-shot-trace: hit on unit %u by missile row %u of skill %d: %s", victim.id, impact.row, impact.skill, what);
+	}
+	return arrow;
 }
 
-auto CurrentDamageMissile(Game* game, const void* block) noexcept -> Unit* {
-	return block != nullptr && t_source.game == game && t_source.block == block ? t_source.missile : nullptr;
-}
-
-auto InstallSacrificeMissile(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const bool damage = sigscan::HookBySignature(context, "MissileDamage", MissileDamagePattern, 0, MissileDamageEntry,
-	                                             sizeof(MissileDamageEntry), reinterpret_cast<void*>(&MissileDamage),
-	                                             reinterpret_cast<void**>(&g_missileDamage));
-	const bool area = sigscan::HookBySignature(context, "AreaApply", AreaApplyPattern, AreaApplyHookAt, AreaApplyEntry,
-	                                           sizeof(AreaApplyEntry), reinterpret_cast<void*>(&AreaApply),
-	                                           reinterpret_cast<void**>(&g_areaApply));
-	const bool on = damage && area;
-	plog::Info("sacrifice: missile kills %s", on ? "on"
-	                                         : !damage ? "FAILED (missile damage signature or bytes)"
-	                                                   : "FAILED (AreaApply signature or bytes)");
+auto InstallMultipleShotMissile(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	const char* why = Listen(context);
+	if (why == nullptr) {
+		plog::Info("multiple shot: missile of the hit on (missile collision listener)");
+		if (!context->RegisterConsoleCommand("multiple-shot-trace", TraceCommand,
+		                                     "`multiple-shot-trace on|off` (dev) logs whether each missile hit without on-hit effects is Multiple Shot's.")) {
+			plog::Warn("multiple-shot-trace: the console command is not registered");
+		}
+	} else {
+		plog::Error("multiple shot: missile of the hit FAILED (%s)", why);
+	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; sacrifice missile kills%s", on ? "" : " FAILED");
+		std::snprintf(report + used, reportSize - used, "; multiple shot missile%s%s%s", why == nullptr ? "" : " FAILED (",
+		              why == nullptr ? "" : why, why == nullptr ? "" : ")");
 	}
-	return on;
+	return why == nullptr;
 }
 
-PD2R_RULE(InstallSacrificeMissile, 210)
+PD2R_RULE(InstallMultipleShotMissile, 210)

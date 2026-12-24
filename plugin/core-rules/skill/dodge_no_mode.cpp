@@ -44,6 +44,8 @@ auto StartModeSkipsNeutralDodge(Game* game, Unit* unit, void* unitSkill, uint32_
 		const int32_t id = UnitSkillIdOf(unitSkill);
 		if (id == SkillDodge || id == SkillAvoid) {
 			if (At<int32_t>(unitSkill, UnitSkillMode) == ModeNeutral) {
+				static std::atomic<bool> seen[2] {};
+				LogFirst(seen[id == SkillAvoid ? 1 : 0], "dodge/avoid without a mode: a %s plays no animation", id == SkillAvoid ? "avoid" : "dodge");
 				return 1;
 			}
 		}
