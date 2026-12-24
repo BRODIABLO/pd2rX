@@ -6,6 +6,7 @@
 using pd2::craftedlevel::Crafted;
 using pd2::craftedlevel::Host;
 using pd2::craftedlevel::Own;
+using pd2::craftedlevel::WithPercent;
 using pd2::craftedlevel::Terms;
 
 constexpr Terms Amulet {.affix = 53, .affixes = 4};
@@ -31,6 +32,12 @@ static_assert(Host(40, 6, 6, 40, 0) == 40);
 static_assert(Host(50, 50, 20, Own({.affix = 10, .automagic = 42}, 0), 0) == 42);
 // and a crafted item still ignores its automagic, as D2R does
 static_assert(Crafted({.affix = 5, .affixes = 1, .automagic = 42}, 99, false) == 5);
+
+// a mastery's requirement percent (Levitate) applies to both levels
+static_assert(WithPercent(75, -30) == 53);
+static_assert(WithPercent(53, 0) == 53);
+static_assert(Host(49, 69, 50, 3, 0, -30) == 35);
+static_assert(Host(53, 69, 50, 3, 0, -30) == 53);  // the host's own part wins
 
 int main() {
 	std::puts("crafted_level_check: ok (compile-time)");

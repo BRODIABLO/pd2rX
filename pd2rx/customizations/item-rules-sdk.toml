@@ -12,6 +12,15 @@ why = "D2R's requirement check and Required Level line are reached by public lis
 verify = "Core-rules logs 'crafted level requirement: no +10 +3 per affix bonus on (requirement and tooltip listeners)' at load. A crafted item's Required Level is its highest base or affix requirement."
 
 [[change]]
+id = "item-rules-sdk-crafted-level-read"
+kind = "file"
+file = "plugin/common/crafted_level_read.h"
+contains = ["inline auto Pd2Level(", "inline auto Bind("]
+excludes = ["PatchBytes", "sigscan::", "d2r::Engine"]
+why = "PD2's level of an item with a crafted unit, read through SDK services for core-rules' listeners and core-ui's upgrade note."
+verify = "A crafted item's upgrade note states the same level as its Required Level line."
+
+[[change]]
 id = "item-rules-sdk-crafted-level-rule"
 kind = "file"
 file = "plugin/common/crafted_level.h"

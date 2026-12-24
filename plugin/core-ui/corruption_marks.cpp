@@ -16,6 +16,7 @@
 #include "part_registry.h"
 
 #include "corruption_lines.h"
+#include "crafted_level_read.h"
 #include "cube_input_match.h"
 #include "log.h"
 #include "pd2_engine.h"
@@ -72,12 +73,15 @@ int32_t g_corrupt = -1, g_corruptNum = -1;
 
 std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0}, g_separated {0}, g_upgrades {0};
 pd2rx::upgrade_note::Data g_upgrade;  // the cubemain upgrade rows (upgrade_note.h); empty leaves the note off
-// D2R's tooltip level requirement wrapper (0x371aa0 on 93847, (item, player) -> i32, a `jmp` that core-rules' crafted
-// level requirement points at its own value), found by its caller as core-rules finds it. Null: the note shows the base's.
+// D2R's tooltip level requirement wrapper (0x371aa0 on 93847, (item, player) -> i32), found by its caller and only
+// called. It gives D2R's own level: a crafted unit's PD2 level comes from crafted_level_read.h. Null: the note shows
+// the base's.
 constexpr const char* LevelReqCall = "85 c0 74 2f 49 8b d4 48 8b cb e8 ?? ?? ?? ?? 83 f8 01 7e 1f";
 constexpr int LevelReqCallAt = 10;
 using LevelReqFn = int32_t (*)(Unit* item, Unit* player) noexcept;
 LevelReqFn g_levelReq = nullptr;
+const D2RL::PluginContext* g_context = nullptr;
+bool g_craftedRead = false;
 
 // The stats a property function sets with no stat column of its own (D2R's property functions 5, 6 and 7)
 auto FixedStats(int32_t func, std::vector<int32_t>* out) -> void {
@@ -240,6 +244,12 @@ auto LoadUpgrades(const D2RL::PluginContext* context) -> bool {
 		return false;
 	}
 	g_upgrade = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
+	g_context = context;
+	namespace read = pd2::craftedlevel::read;
+	g_craftedRead = read::Bind(context) && D2RL::HasUnitServiceField(read::g_units, D2RL::UnitServiceHandleFromNativeFieldEnd);
+	if (!g_craftedRead) {
+		plog::Warn("upgrade note: no crafted level read; the note states D2R's level");
+	}
 	uint64_t call = 0;
 	if (sigscan::ScanUnique(context->exeBase, LevelReqCall, LevelReqCallAt, &call) == 1) {
 		const uint64_t site = context->exeBase + call;
@@ -256,6 +266,20 @@ auto LoadUpgrades(const D2RL::PluginContext* context) -> bool {
 
 // pd2rX: the upgrade note above the gold bar. The first enabled upgrade row whose first input takes the item (the
 // cube's own match on its record, then the row's tier against the item's base) is the one the cube would run.
+// `d2r` is D2R's level of the item; PD2's where the item is or holds a crafted one
+auto OwnLevel(Unit* item, Unit* player, int32_t d2rLevel) noexcept -> int32_t {
+	namespace read = pd2::craftedlevel::read;
+	D2RL::UnitHandle itemHandle = D2RL::InvalidUnitHandle, user = D2RL::InvalidUnitHandle;
+	if (!g_craftedRead ||
+	    read::g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(item), &itemHandle) !=
+	        D2RL::Units::Result::Success ||
+	    read::g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(player), &user) !=
+	        D2RL::Units::Result::Success) {
+		return d2rLevel;
+	}
+	return read::Pd2Level(g_context, itemHandle, user, d2rLevel).value_or(d2rLevel);
+}
+
 void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 	using namespace d2r::rva;
 	namespace note = pd2rx::upgrade_note;
@@ -289,7 +313,7 @@ void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 		if (g_levelReq != nullptr && d2r::sig::ClientPlayer.state == sigscan::State::Ok && d2r::sig::LocalPlayerSlot.state == sigscan::State::Ok) {
 			Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 			if (player != nullptr) {
-				req = std::max(req, g_levelReq(item, player));
+				req = std::max(req, OwnLevel(item, player, g_levelReq(item, player)));
 			}
 		}
 		if (note::Add(out, static_cast<size_t>(size), recipe, req)) {

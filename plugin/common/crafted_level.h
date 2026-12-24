@@ -30,14 +30,20 @@ constexpr auto Crafted(const Terms& t, int32_t maxLevel, bool bonus) noexcept ->
 	return std::max(std::max({affix, t.base, t.fillers, t.skills}) + t.stat, 0);
 }
 
+// The player's requirement percent on a level, truncated toward zero as D2R does
+constexpr auto WithPercent(int32_t level, int32_t percent) noexcept -> int32_t {
+	return level + level * percent / 100;
+}
+
 // An item that is not crafted but holds a crafted one: `shown` is D2R's requirement of it, `d2rFillers` and `pd2Fillers`
 // its fillers' with and without the bonus, `own` the part of the item itself (affixes, unique or set row, base, skills),
 // read only when D2R's answer is the fillers'.
-constexpr auto Host(int32_t shown, int32_t d2rFillers, int32_t pd2Fillers, int32_t own, int32_t stat) noexcept -> int32_t {
-	if (d2rFillers == pd2Fillers || shown - stat > d2rFillers) {
+constexpr auto Host(int32_t shown, int32_t d2rFillers, int32_t pd2Fillers, int32_t own, int32_t stat,
+                    int32_t percent = 0) noexcept -> int32_t {
+	if (d2rFillers == pd2Fillers || shown > WithPercent(d2rFillers + stat, percent)) {
 		return shown;
 	}
-	return std::max(std::max(own, pd2Fillers) + stat, 0);
+	return WithPercent(std::max(std::max(own, pd2Fillers) + stat, 0), percent);
 }
 
 }  // namespace pd2::craftedlevel
