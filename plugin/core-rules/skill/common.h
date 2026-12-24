@@ -208,20 +208,6 @@ void LogFirst(std::atomic<bool>& seen, const char* format, Args... args) noexcep
 // Names the victim of the one Leap Attack hit about to run (skill_functions.cpp LeapHitOne); nullptrs after it.
 auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 
-// --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
-// Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
-// target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
-// Each active hit holds its scope on the caller's stack. Event nodes can be replaced during a dispatch (#2849).
-struct SlowNodes {
-	d2r::Unit* unit = nullptr;
-	int32_t event = -1;
-	const SlowNodes* outer = nullptr;
-	bool prime = false;
-	bool outerPrime = false;  // nearest outer hit for this unit and event
-};
-auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;
-auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void;
-
 // --- Multiple Shot's missile (sacrifice_missile.cpp) ---
 // The missile of the missile damage call running on this thread (D2R passes the deal its owner), or null.
 auto SacrificeKillMissile() noexcept -> d2r::Unit*;

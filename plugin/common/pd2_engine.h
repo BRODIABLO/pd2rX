@@ -101,7 +101,6 @@ namespace d2r {
 // running), and a write through the saved pointer then lands in freed heap: the allocator crash of #2849. So the event
 // goes back only into a node still on the unit's list, still hidden (0xffff, which no registration starts with; a nested
 // call that hides a node shows it again before the outer call ends) and still of the stat, layer and handler it had.
-// Slow never re-shows a saved node: it sets every slow node of the unit by walking the live list (slow_prime_evil.cpp).
 struct EventNodeRef {
 	uint8_t* node = nullptr;
 	int32_t stat = 0;
