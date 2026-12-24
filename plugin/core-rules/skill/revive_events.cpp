@@ -100,15 +100,12 @@ auto InstallReviveAuraEvent(const D2RL::PluginContext* context, char* report, si
 
 PD2R_RULE(InstallReviveAuraEvent, -120)
 
-auto InstallReviveDo(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+auto InstallReviveDo(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
-	uint8_t expected[8];
 	// Revive's do is D2R's: the expected value is D2R's function, which the wrapper calls first.
 	const uint64_t d2rRevive = d2r::imageBase + d2r::rva::SrvDoReviveD2R;
-	std::memcpy(expected, &d2rRevive, sizeof(expected));
-	const bool reviveDo = context->PatchWriteU64(
-		d2r::rva::SrvDoTable + static_cast<uint64_t>(d2r::rva::SrvDoRevive) * 8, expected, sizeof(expected),
-		reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoRevive)));
+	const bool reviveDo = sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoRevive, d2rRevive,
+	                                             reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRevive)));
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d revive events%s",
 		                            d2r::rva::SrvDoRevive, reviveDo ? "" : " FAILED (slot is not D2R's Revive)");

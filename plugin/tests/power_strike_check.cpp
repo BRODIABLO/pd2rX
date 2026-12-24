@@ -1,5 +1,6 @@
 // Exercise the real srvst 10 with engine doubles, including monster callers (#2224).
 #include "../core-rules/skill/power_strike.cpp"
+#include "sdk_functions_double.h"
 
 #include <array>
 #include <cstdlib>

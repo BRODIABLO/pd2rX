@@ -93,8 +93,8 @@ auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	if (d2r::sig::SrvDoTable.state != sigscan::State::Ok) {
 		return "no srvdo table";
 	}
-	const auto own = pd2r::skills::VanillaSlot<uint64_t>(d2r::sig::SrvDoTable.rva, MonsterCurseDo);
-	return pd2r::skills::SwapSlot(context, d2r::sig::SrvDoTable.rva + MonsterCurseDo * sizeof(own), own,
+	const auto own = sdk_functions::SlotFunction(d2r::sig::SrvDoTable.rva, MonsterCurseDo);
+	return sdk_functions::Replace(d2r::sig::SrvDoTable.rva, MonsterCurseDo, own,
 	                              reinterpret_cast<const void*>(&SrvDoMonsterCurse))
 	           ? nullptr
 	           : "srvdo 112 refused";

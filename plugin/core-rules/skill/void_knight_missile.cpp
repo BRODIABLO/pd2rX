@@ -40,10 +40,6 @@ constexpr auto Variant(int32_t classId) noexcept -> int {
 static_assert(Variant(KnightPoison) == 0 && Variant(KnightFire) == 1 && Variant(KnightCold) == 2);
 static_assert(Variant(KnightPhys) == 3 && Variant(987) == -1);  // voidKnightCorridor keeps its byte
 
-// cltdo's dispatch: movsx rax,word [rbx+0x14c] (cltdofunc) / lea r9,[cltdo table] / mov r9,[r9+rax*8] / test r9,r9 / jz
-constexpr const char* CltDoTablePattern = "48 0f bf 83 4c 01 00 00 4c 8d 0d ?? ?? ?? ?? 4d 8b 0c c1 4d 85 c9 0f 84";
-constexpr int CltDoTableLea = 8;
-
 SrvDoFn g_srvDo = nullptr;
 CltDoFn g_cltDo = nullptr;
 
@@ -81,37 +77,13 @@ auto CltDo(Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
 	return WithVariant(unit, "client", [&] { return g_cltDo(unit, skillId, level); });
 }
 
-template <typename Fn>
-auto WrapSlot(const D2RL::PluginContext* context, uint64_t slotRva, Fn& own, Fn function) noexcept -> bool {
-	uint64_t current = 0;
-	std::memcpy(&current, reinterpret_cast<const void*>(context->exeBase + slotRva), sizeof(current));
-	own = reinterpret_cast<Fn>(current);
-	return current != 0 && context->PatchWriteU64(slotRva, &current, sizeof(current), reinterpret_cast<uint64_t>(function));
-}
-
-auto CltDoTableRva(uint64_t exeBase, uint64_t* table) noexcept -> bool {
-	if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)
-		*table = d2r::sig::CltDoTable.rva;
-		return true;
-	}
-	uint64_t at = 0;
-	if (sigscan::ScanUnique(exeBase, CltDoTablePattern, CltDoTableLea, &at) != 1) {
-		return false;
-	}
-	int32_t rel = 0;
-	std::memcpy(&rel, reinterpret_cast<const void*>(exeBase + at + 3), sizeof(rel));
-	*table = at + 7 + static_cast<int64_t>(rel);
-	return true;
-}
-
 }  // namespace
 
-auto InstallVoidKnightMissile(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	uint64_t cltTable = 0;
+auto InstallVoidKnightMissile(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	const bool server = d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
-	                    WrapSlot(context, d2r::sig::SrvDoTable.rva + uint64_t {SlotSrvDo} * 8, g_srvDo, &SrvDo);
-	const bool client = CltDoTableRva(context->exeBase, &cltTable) &&
-	                    WrapSlot(context, cltTable + uint64_t {SlotCltDo} * 8, g_cltDo, &CltDo);
+	                    sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SlotSrvDo, g_srvDo, &SrvDo);
+	const bool client = d2r::sig::CltDoTable.state == sigscan::State::Ok &&
+	                    sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable.rva, SlotCltDo, g_cltDo, &CltDo);
 	const char* state = server && client ? "on" : server ? "server only" : client ? "client only" : "FAILED";
 	plog::Info("void-knight-missile: variant by class %s", state);
 	const size_t used = std::strlen(report);

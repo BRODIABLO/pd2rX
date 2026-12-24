@@ -326,8 +326,8 @@ auto PatchSentinelOwner(const D2RL::PluginContext* context) noexcept -> bool {
 	                      ? context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)
 	                      : SwapSlot(context, initSlot, AiInitBladeCreeper.address, reinterpret_cast<const void*>(&SentinelInit));
 	return init &&
-	       SwapSlot(context, d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SentinelSrvDo) * 8,
-	                SrvDoBladeSentinelD2R.address, reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoBladeSentinel)));
+	       sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SentinelSrvDo, SrvDoBladeSentinelD2R.address,
+	                              reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoBladeSentinel)));
 }
 
 // Finds D2R's think and the owner call in it, then registers the think on row 102; false (nothing written) on a miss

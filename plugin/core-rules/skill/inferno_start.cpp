@@ -83,12 +83,7 @@ auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	    d2r::sig::SrvDoTable.state != sigscan::State::Ok) {
 		return "no skill record or function tables";
 	}
-	g_start = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvStTable.rva, InfernoStartSlot);
-	if (g_start == nullptr) {
-		return "srvst 11 is empty";
-	}
-	return pd2r::skills::SwapSlot(context, d2r::sig::SrvStTable.rva + InfernoStartSlot * sizeof(g_start),
-	                              reinterpret_cast<uint64_t>(g_start), reinterpret_cast<const void*>(&SrvStInferno))
+	return sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable.rva, InfernoStartSlot, g_start, &SrvStInferno)
 	           ? nullptr
 	           : "srvst 11 refused";
 }

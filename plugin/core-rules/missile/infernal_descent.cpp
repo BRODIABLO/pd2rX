@@ -15,6 +15,7 @@
 // update (the ThreadService, as blaze_phasing.cpp) until it is gone: an idle imp still ends at its end frame.
 #include "shared.h"
 
+#include "../sdk_functions/sdk_functions.h"
 #include "../skill/registry.h"
 #include "../skill_functions.h"  // AiOwnerGetter
 #include "sig.h"
@@ -151,7 +152,7 @@ auto Swap(const D2RL::PluginContext* context, uint64_t slotRva, uint64_t* stock,
 }  // namespace
 
 auto InstallInfernalDescent(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	uint64_t hit = 0, think = 0;
+	uint64_t think = 0;
 	g_context = context;
 	if (context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize)) {
@@ -167,13 +168,9 @@ auto InstallInfernalDescent(const D2RL::PluginContext* context, char* report, si
 	const uint64_t thinkSlot = d2r::sig::AiTable.rva + static_cast<uint64_t>(ImpAiRow) * d2r::rva::AiRowSize;
 	g_aiOwner = AiOwnerGetter();
 	g_impThink = sigs ? *reinterpret_cast<ThinkFn const*>(context->exeBase + thinkSlot) : nullptr;
-	g_stock = sigs ? *reinterpret_cast<MissileSrvHitFn const*>(
-	                     context->exeBase + d2r::rva::MissileSrvHitTable + StockSlot * 8)
-	               : nullptr;
-	const bool ok = sigs && g_aiOwner != nullptr && g_impThink != nullptr && g_stock != nullptr &&
+	const bool ok = sigs && g_aiOwner != nullptr && g_impThink != nullptr &&
 	                Swap(context, thinkSlot, &think, reinterpret_cast<uint64_t>(&ImpThink)) &&
-	                Swap(context, d2r::rva::MissileSrvHitTable + StockSlot * 8, &hit,
-	                     reinterpret_cast<uint64_t>(&SrvHitDescent));
+	                sdk_functions::Wrap<MissileSrvHitFn>(d2r::rva::MissileSrvHitTable, StockSlot, g_stock, &SrvHitDescent);
 	plog::Info("infernal descent%s", ok ? "" : " FAILED");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
