@@ -163,3 +163,4 @@ is thousands of cells), so the cell count shows breadth, not work left.
 | pd2rX Teleport cast flash | `skills.Teleport.castoverlay` |
 | pd2rX Cloak of Shadows leaves the screen lit | `skills.Cloak of Shadows.cltstfunc` |
 | pd2rX Raise Skeleton Archer: the archer keeps one colour (monstats2 `Utrans` blank) | `monstats2.necroarcher.Utrans*` |
+| pd2rX Raise Skeleton Archer: dead archers fall down (monstats2 `compositeDeath` blank) | `monstats2.necroarcher.compositeDeath` |
