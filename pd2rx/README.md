@@ -170,12 +170,21 @@ So push from a clean checkout and leave it alone while the gate runs. The gate's
 always runs from your checkout, and edits to ignored files are not detected. A manual `ci_local.py` run without
 `--head` tests the working tree, uncommitted edits included.
 
-**One gate at a time** (BRODIABLO/Diablo#965). `ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock`
-(`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it
-starts from. A second run finds it held, prints `FAIL Gate busy` with the holder's pid, worktree and start time, and
-exits 75; the hook then refuses that push with "another pd2rx gate run is in progress". Wait for the first run to end
-and push again. The OS frees the lock when its holder exits, so a crashed run leaves nothing to clean. Two gates at once
-stalled for over 30 minutes in lane #856.
+**Quick checks first** (BRODIABLO/Diablo#1569). Before it waits for the gate, a run checks the layout ratchet, the
+rule registry, the player changelog and the machine's needs below, on the pushed commit, so a failure that takes seconds
+is not found after the wait and the build. The full steps then run them again: they are still `pd2rx-ci`'s job. A dirty
+checkout pays one more temporary checkout for this.
+
+**One gate at a time** (BRODIABLO/Diablo#965), because two at once stalled for over 30 minutes in lane #856.
+`ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows;
+`PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it starts from. A second run waits its
+turn, first come first served: its ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints
+`wait Gate busy` with the holder's pid, worktree and start time and how many runs are queued ahead. After one hour
+(`PD2RX_CI_WAIT`, in seconds) it prints `FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry
+loop: push once, and give the command more than a tool's default timeout, for example by running it in the background.
+The OS frees the lock and the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay
+on disk, so their presence says nothing. A checkout with an older gate takes the same lock without a ticket: it does not
+wait, and it can get in ahead of the queue.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 
