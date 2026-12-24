@@ -3,6 +3,12 @@
   "type": "BankPanel",
   "name": "BankExpansionLayout",
   "fields": {
+    "rect": {
+      "x": -1582,
+      "y": -582,
+      "width": 1305,
+      "height": 1421
+    },
     "backgroundFile": [
       "PANEL\\pd2rx\\collection\\unified\\personal-shared",
       "PANEL\\pd2rx\\collection\\unified\\personal-shared",

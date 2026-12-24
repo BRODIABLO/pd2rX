@@ -1,0 +1,9 @@
+# BRODIABLO/Diablo#1195: the controller Compendium stash keeps to the left half of the screen.
+
+[[change]]
+id = "controller-stash-panel-place"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
+contains = ['"x": -1582']
+why = "The Compendium is wider than D2R's controller stash and covered the first inventory column. The whole panel moves 216 units left, so its right edge meets the middle of the screen. 216 divides by 6, so 720p, 1080p and 1440p keep the art on the same pixels. (BRODIABLO/Diablo#1195)"
+verify = "Open the stash with a controller: the first inventory column and the left weapon slot are fully visible on every stash and collection tab."
