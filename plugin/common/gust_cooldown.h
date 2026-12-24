@@ -1,5 +1,5 @@
-// Twister and Tornado shorten Gust's running cooldown (#2222, PD2 srvdo 118): the numbers, without engine types, so
-// tests/gust_cooldown_check.cpp builds them on the host.
+// core-rules: Twister and Tornado shorten Gust's running cooldown (#2222, PD2 srvdo 118): the numbers, without engine types,
+// so tests/gust_cooldown_check.cpp builds them on the host.
 #pragma once
 
 #include <algorithm>
