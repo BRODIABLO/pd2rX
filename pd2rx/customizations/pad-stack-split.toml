@@ -1,0 +1,57 @@
+# --- BRODIABLO/Diablo#1598: LB + A splits a held stack; D2R's own LB switched the menu tab first.
+
+[[change]]
+id = "pad-stack-split-claim"
+kind = "file"
+file = "plugin/core-ui/stack_split.cpp"
+contains = ["auto __cdecl OnPadButton(", "g_lb.On(event->kind, splittable)", "input->registerInputListener(context, &pad, &padHandle)", "UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);"]
+why = "PD2R relies on Controller QOL Updates moving the menu tabs off LB; pd2rX does not ship it (#1160), so an SDK input listener keeps LB from the game while a splittable stack is held."
+verify = "Pad in a slot: LB + A on an empty inventory, stash or Cube cell leaves 1 and keeps the rest on the cursor. LB with an empty cursor or a single item switches the tab; RB always does."
+
+[[change]]
+id = "pad-stack-split-rule"
+kind = "file"
+file = "plugin/core-ui/stack_split.h"
+contains = ["struct LbClaim {", "auto LbClaimed() noexcept -> bool;"]
+why = "The LB press rule, checked by static_asserts in stack_split.cpp."
+verify = "plugin/build.ps1 builds."
+
+[[change]]
+id = "pad-stack-split-modifier"
+kind = "file"
+file = "plugin/core-ui/controller_split.cpp"
+contains = ["auto ModifierIsLb() noexcept -> bool {"]
+why = "LB is kept only when it is the split modifier; a leftover Controller QOL Updates config may name another button."
+verify = "plugin/build.ps1 builds."
+
+[[change]]
+id = "pad-stack-split-modifier-api"
+kind = "file"
+file = "plugin/core-ui/controller_split.h"
+contains = ["auto ModifierIsLb() noexcept -> bool;"]
+why = "Declares the test above."
+verify = "plugin/build.ps1 builds."
+
+[[change]]
+id = "pad-stack-split-legend"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/playerinventoryexpansionlayouthd.json"
+contains = ['"rect": { "x": 1320, "y": 890, "width": 420, "height": 48 }']
+why = "At 1280x720 the 300-wide legend wrapped as Split Stac / k."
+verify = "Pad in a slot at 1280x720 with a stack held: LB + A Split Stack is on one line."
+
+[[change]]
+id = "pad-stack-split-controller-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ["LB does not switch the menu tab; with an empty cursor or another item it does"]
+why = "The controls table names what LB does while a stack is held."
+verify = "Read the Modifier (LB) + A row."
+
+[[change]]
+id = "pad-stack-split-doc"
+kind = "file"
+file = "docs/research/items/stack-split.md"
+contains = ["### Pad: LB + A (BRODIABLO/Diablo#1598)"]
+why = "Says how the pad split and D2R's LB tab switch share the button."
+verify = "Read the section."
