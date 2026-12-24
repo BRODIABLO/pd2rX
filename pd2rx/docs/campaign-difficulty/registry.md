@@ -74,8 +74,25 @@ establish spawn frequency, every runtime path or 129 mobile map monsters.
 - **Unlisted routes** need review of [presets](../../../files/data/global/excel/monpreset.txt), placement
   codes, quests, AI spawns, transformations and skills before declaring exhaustive coverage. Check Flying
   Scimitars, Pain Worm variants, nests, tentacles, Baal clone, sarcophagi, traps, catapults and Hydra variants.
-  Record evidence or keep them outside the initial diff. Exclude dedicated map rows, Ubers, ambient actors,
+  Record evidence or keep them outside the initial diff. Exclude map bosses, Ubers, ambient actors,
   NPCs, hirelings and player-owned summon templates from direct edits.
+
+## Map monsters
+
+[map-monsters.tsv](map-monsters.tsv) holds 344 classes that map levels list or link to, or that a map affix
+adds, and the campaign registry does not. 337 are mobile and 7 are held: nests, eggs, towers, tentacles and
+sarcophagi. `LaterLinks` names the affix for the five classes that only a `map-glob-add-mon` affix adds.
+
+- `RoleSource` says where the role comes from. `family`: every campaign row with the same `BaseId` and AI has
+  that role. `AI`: every campaign row with that AI has it. `assigned`: the six Flying Scimitars, set to Swarmer
+  because the campaign registry has none. `hold`: stationary, no change.
+- `aidel(H)` and `aidist(H)` are the Hell baseline. The columns are otherwise those of the campaign registry.
+- Left out on purpose: the 13 classes of the Pandemonium mini-uber levels (133–135), one of which Uber Diablo
+  also summons, the Rathma encounter's own classes (levels 146–148 and 224–226) and `TombBoss`.
+  Map bosses are not in the area lists, so they are unchanged too.
+- `hellbovine`, which the Bovine affix adds, is also the Secret Cow Level's monster. It is unchanged because
+  its walk speed would change there on every difficulty.
+- The adds that the Shadow of Mendeln event spawns (`*NihlMinion`) are part of a boss encounter and unchanged.
 
 ## Hybrid choices from Q60
 
