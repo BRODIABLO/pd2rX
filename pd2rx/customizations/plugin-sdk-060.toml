@@ -67,7 +67,7 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-item-crushing-blow"
 kind = "file"
 file = "plugin/core-rules/item/crushing_blow.cpp"
-contains = ["auto* game = reinterpret_cast<Game*>(event->game);", "auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);", "auto* target = reinterpret_cast<Unit*>(event->targetUnit);", "CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),", "reinterpret_cast<Unit*>(event->targetUnit), event->damage, event->life - event->damage);"]
+contains = ["auto* game = reinterpret_cast<Game*>(event->game);", "auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);", "auto* target = reinterpret_cast<Unit*>(event->targetUnit);", "CreditBlow(reinterpret_cast<Game*>(event->game), reinterpret_cast<Unit*>(event->attackerUnit),", "reinterpret_cast<Unit*>(event->targetUnit), BlowToCredit(t_hitBlow, event->damage), event->life - event->damage);"]
 why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
