@@ -97,6 +97,46 @@
       }
     },
     {
+      "name": "Floating Damage",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
+      "asset": "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll",
+      "sha256": "81e3142624354fee28aafeb4e33e9e8fd536e4d73960de0556cee299f50004a4",
+      "files": {
+        "pd2rx/floating-damage/d2rl-ruffneckk-floating-damage.dll": "d2rloader/plugins/d2rl-ruffneckk-floating-damage.dll"
+      }
+    },
+    {
+      "name": "Floating Damage License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
+      "asset": "LICENSE",
+      "sha256": "e9472fe982609a6d6d79f01dd17d895649303445506a8843f1c79969a939321f",
+      "files": {
+        "LICENSE": "d2rloader/licenses/floating-damage/LICENSE"
+      }
+    },
+    {
+      "name": "Floating Damage Third-Party Notices",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
+      "asset": "THIRD_PARTY_NOTICES.md",
+      "sha256": "e92ecee208020a0586956cb51768813b582c048b0bdc40afc7269715cd4e95c7",
+      "files": {
+        "THIRD_PARTY_NOTICES.md": "d2rloader/licenses/floating-damage/THIRD_PARTY_NOTICES.md"
+      }
+    },
+    {
+      "name": "Floating Damage D2R Damage Numbers License",
+      "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
+      "commit": "b30cbad940782821a1e00ce04866145a21b4a0ff",
+      "asset": "third_party/notices/D2R-DAMAGE-NUMBERS-LICENSE.txt",
+      "sha256": "7911f351100f6ff80e53b7780267c508aa59174a132d6e821cf9298856d7fc75",
+      "files": {
+        "third_party/notices/D2R-DAMAGE-NUMBERS-LICENSE.txt": "d2rloader/licenses/floating-damage/D2R-DAMAGE-NUMBERS-LICENSE.txt"
+      }
+    },
+    {
       "name": "DPS Counter",
       "repo": "Project-Resurrected/d2r-tools",
       "tag": "release-2026.12.14.1",
