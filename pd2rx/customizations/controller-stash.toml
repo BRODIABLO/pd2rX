@@ -7,3 +7,11 @@ file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
 contains = ['"scale": 0.82', '"StashSearchAnchor"']
 why = "The Compendium is wider than D2R's controller stash and covered the first inventory column and the left weapon slot. The panel's rect now scales it by 0.82 into the stash half of the controller screen, close to the 0.79 the controller inventory uses. StashSearchAnchor, parked off screen, makes Stash Page Grid hide its page grid, which the mouse layout has room for and the controller screen has not; the Compendium layout had dropped it. (BRODIABLO/Diablo#1195)"
 verify = "Open the stash with a controller: the panel ends at the middle of the screen, no page grid shows, and the first inventory column and left weapon slot are fully visible on every stash and collection tab. With the mouse the stash looks as before."
+
+[[change]]
+id = "controller-stash-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ["The Compendium panel is scaled by 0.82"]
+why = "The controller controls table states how the Compendium stash fits the controller screen and what was checked with Stash Page Grid. (BRODIABLO/Diablo#1195)"
+verify = "The StashSearchAnchor row in docs/controller.md names the 0.82 scale and the 1.4.2 check."
