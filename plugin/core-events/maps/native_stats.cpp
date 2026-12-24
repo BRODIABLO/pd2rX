@@ -37,9 +37,11 @@ namespace {
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
+using native_stats::Held;
 using native_stats::ListStat;
 using native_stats::MaxEntries;
 using native_stats::Route;
+using native_stats::Step;
 
 namespace combat = D2RL::Combat;
 namespace stats = D2RL::Stats;
@@ -82,6 +84,7 @@ const D2RL::CombatService* g_combat = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 std::atomic<uint32_t> g_refused {0};  // an SDK call that did not do its part
+uint64_t g_partList = 0;              // the last list that kept only a part of its stats (host game thread only)
 constexpr uint32_t LogLimit = 8;      // a line costs a disk flush on the game thread
 
 void Refused(const char* what, int32_t stat, int result) noexcept {
@@ -209,7 +212,16 @@ void ReadPlayerList(const D2RL::PluginContext*, D2RL::Native::Game* native, D2RL
 	}
 }
 
+auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint64_t listId) noexcept -> bool {
+	const auto ended = g_combat->endTimedState(context, player, listId);
+	if (ended != combat::Result::Success) {
+		Refused("the list's end", 0, static_cast<int>(ended));
+	}
+	return ended == combat::Result::Success;
+}
+
 // PD2's 0x1038aa00 for a player: the state-`map` stat list, without an end. The caller checked that the player has none.
+// False when the player did not get the whole list; the next frame tries again.
 auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> bool {
 	Routed routed {};
 	if (g_units->withNativeUnit(context, player, ReadPlayerList, &routed) != units::Result::Success || routed.count == 0) {
@@ -229,41 +241,48 @@ auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept 
 		Refused("the list", 0, static_cast<int>(applied));
 		return false;
 	}
-	for (int i = combat::MaxTimedStateStats; i < list.count; ++i) {
-		const ListStat& s = list.stats[i];
-		const auto set = g_combat->setTimedStateStat(context, player, result.listId, static_cast<uint32_t>(s.id),
-		                                             static_cast<uint32_t>(s.layer), s.value);
-		if (set != combat::Result::Success) {
-			Refused("a stat past the 16th", s.id, static_cast<int>(set));
+	const auto set = [&](const ListStat& s) noexcept {
+		const auto done = g_combat->setTimedStateStat(context, player, result.listId, static_cast<uint32_t>(s.id),
+		                                              static_cast<uint32_t>(s.layer), s.value);
+		if (done != combat::Result::Success) {
+			Refused("a stat past the 16th", s.id, static_cast<int>(done));
 		}
-	}
-	return true;
+		return done == combat::Result::Success;
+	};
+	const auto end = [&]() noexcept { g_partList = Take(context, player, result.listId) ? g_partList : result.listId; };
+	return native_stats::AddRest(list, combat::MaxTimedStateStats, set, end);
 }
 
-auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> bool {
+// The list itself, as PD2R's player tick tested it: the state's bit can be on without a list.
+auto HeldList(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint64_t* listId) noexcept -> Held {
 	stats::StatListInfo info {.structSize = stats::StatListInfoSize};
 	const auto found = g_stats->getStateInfo(context, player, native_map::MapState, &info);
-	const auto ended = found == stats::Result::Success ? g_combat->endTimedState(context, player, info.listId) : combat::Result::NotFound;
-	if (ended != combat::Result::Success) {
-		Refused("the list's end", 0, static_cast<int>(ended));
-		return false;
+	if (found != stats::Result::Success) {
+		return found == stats::Result::NotFound ? Held::None : Held::Unknown;
 	}
-	return true;
+	*listId = info.listId;
+	return info.listId == g_partList ? Held::Part : Held::Whole;
 }
 
 // PD2's level-change hook 0x1038b000, checked every frame: a living player in a native map level has the player list,
 // elsewhere not.
 void PlayerFrame(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept {
 	units::UnitInfo info {.structSize = units::UnitInfoSize};
-	bool has = false;
-	if (g_units->getUnitInfo(context, player, &info) != units::Result::Success || (info.flags & units::UnitDeadOrDying) != 0 ||
-	    g_stats->hasState(context, player, native_map::MapState, &has) != stats::Result::Success) {
+	if (g_units->getUnitInfo(context, player, &info) != units::Result::Success || (info.flags & units::UnitDeadOrDying) != 0) {
 		return;
 	}
-	if (!native_map::IsNativeMapLevel(static_cast<int32_t>(info.levelId))) {
-		g_playersOff += has && Take(context, player) ? 1 : 0;
-	} else if (!has) {
+	uint64_t listId = 0;
+	const Held held = HeldList(context, player, &listId);
+	switch (native_stats::NextStep(native_map::IsNativeMapLevel(static_cast<int32_t>(info.levelId)), held)) {
+	case Step::Give:
 		g_playersOn += Give(context, player) ? 1 : 0;
+		break;
+	case Step::Take:
+		// a part list was never counted on
+		g_playersOff += Take(context, player, listId) && held == Held::Whole ? 1 : 0;
+		break;
+	case Step::Nothing:
+		break;
 	}
 }
 

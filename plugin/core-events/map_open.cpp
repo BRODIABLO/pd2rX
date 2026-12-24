@@ -144,7 +144,9 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 }
 
 // PD2's monster spawn hook 0x1038af90 ran the uber tier scaling for every monster spawning in a PD2 level; the map stats it
-// also ran are cut (#964). No SDK service reports or changes a spawning monster, so this hooks D2R. Not MonsterSpawned
+// also ran are maps/native_stats.cpp's. This hooks D2R: in pd2rX as it is, PluginSDK 0.6.0's monster spawned notice did not
+// come for ordinary monsters at their first spawn (BRODIABLO/Diablo#1428, rank 36). Why is not known: core-events' own
+// RoomPopulate hook (map_events.cpp) may be what hides it (BRODIABLO/Diablo#1610). Not MonsterSpawned
 // (0x494a60): Cartographer hooks it first and the loader cannot hook one address twice (#1032). Its only caller, the
 // spawn core 0x493cc0 (params), is free and returns the monster it made (null when it made none, 1 on the 0x49427c path), so the scaling runs
 // as the core returns: after the whole spawn, where PD2's hook ran it right after the class setup.

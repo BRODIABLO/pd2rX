@@ -101,6 +101,25 @@ int main() {
 	BuildPlayerList(many, MaxEntries, list);
 	check("every routed stat of a full list is kept", list.count == MaxEntries && value(list, 163) == 64);
 
+	// The stats past a request's 16, and a refused one (BRODIABLO/Diablo#1576)
+	int sets = 0, ends = 0, refuse = -1;
+	const auto set = [&](const ListStat& s) noexcept { ++sets; return s.id != refuse; };
+	const auto end = [&]() noexcept { ++ends; };
+	check("the rest of a list is set, from the 17th stat on", AddRest(list, 16, set, end) && sets == MaxEntries - 16 && ends == 0);
+	sets = 0, refuse = 118;  // the 19th
+	check("a refused stat ends the list and sets no more", !AddRest(list, 16, set, end) && sets == 3 && ends == 1);
+	BuildPlayerList(routed, 5, list);
+	sets = ends = 0;
+	check("a short list has no rest", AddRest(list, 16, set, end) && sets == 0 && ends == 0);
+
+	check("in the map: give without a list, keep a whole one, take a part of one",
+	      NextStep(true, Held::None) == Step::Give && NextStep(true, Held::Whole) == Step::Nothing &&
+	          NextStep(true, Held::Part) == Step::Take);
+	check("outside the map: take any list", NextStep(false, Held::None) == Step::Nothing &&
+	                                            NextStep(false, Held::Whole) == Step::Take && NextStep(false, Held::Part) == Step::Take);
+	check("a list that could not be read changes nothing",
+	      NextStep(true, Held::Unknown) == Step::Nothing && NextStep(false, Held::Unknown) == Step::Nothing);
+
 	std::printf("%s\n", fail == 0 ? "native_stats_check: all passed" : "native_stats_check: FAILED");
 	return fail == 0 ? 0 : 1;
 }

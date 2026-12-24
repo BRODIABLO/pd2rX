@@ -161,6 +161,34 @@ constexpr void BuildPlayerList(const ListStat* routed, int count, StatList& out)
 	}
 }
 
+// Puts the stats from `first` on into a list that has the ones before. All or nothing: at the first refused stat the list
+// is ended, so a player never keeps a part of the map's stats.
+template <typename Set, typename End>
+constexpr auto AddRest(const StatList& list, int first, Set&& set, End&& end) noexcept -> bool {
+	for (int i = first; i < list.count; ++i) {
+		if (!set(list.stats[i])) {
+			end();
+			return false;
+		}
+	}
+	return true;
+}
+
+// The map list on a player. Part: a list AddRest could not fill and the game did not end. Unknown: it could not be read.
+enum class Held : uint8_t { None, Whole, Part, Unknown };
+enum class Step : uint8_t { Nothing, Give, Take };
+
+// What a player's frame does. A part list is taken off in the map too, so a later frame gives the whole one.
+constexpr auto NextStep(bool inMap, Held held) noexcept -> Step {
+	if (held == Held::Unknown) {
+		return Step::Nothing;
+	}
+	if (held == Held::None) {
+		return inMap ? Step::Give : Step::Nothing;
+	}
+	return inMap && held == Held::Whole ? Step::Nothing : Step::Take;
+}
+
 }  // namespace native_stats
 
 namespace d2r {
