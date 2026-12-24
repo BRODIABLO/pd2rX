@@ -1,16 +1,16 @@
-// Bulk Skill Point Allocation (BRODIABLO/Diablo#859); the rule is in bulk_skill_points.h. Why a hook: D2R builds the
-// allocate-skill packet (opcode 0x3b) in its five-byte packet sender (found by signature; value = skill id, extra = points after the
-// first, 0xffff for Shift = all), and the SDK has no service that changes that packet. The hook sends D2R's packet with
-// the Ctrl amount when Ctrl is held. The amount is core-ui's skillpoints.txt (a custom table, as automap.txt), read when
+// Bulk Skill Point Allocation (BRODIABLO/Diablo#859); the rule is in bulk_skill_points.h. D2R sends the allocate-skill
+// command (opcode 0x3b; skill id, then the points after the first, 0xffff for Shift = all). An SDK outgoing command
+// wrapper sends it on with the Ctrl amount when Ctrl is held (#1577). The amount is core-ui's skillpoints.txt (a custom table, as automap.txt), read when
 // the data tables load, so a changed file shows after the next load of them.
 #include "bulk_skill_points.h"
 #include "part_registry.h"
 
 #include "log.h"
-#include "sig_hook.h"
 
 #include <D2RLPlugin/custom_tables.h>
+#include <D2RLPlugin/input.h>
 #include <D2RLPlugin/lifecycle.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/resources.h>
 #include <D2RLPlugin/api.h>
 
@@ -27,25 +27,15 @@ namespace bulk_skill_points {
 
 namespace {
 
+namespace net = D2RL::Network;
+
 static_assert(ClampPerClick(5) == 5 && ClampPerClick(1) == 1 && ClampPerClick(1000) == 1000);
 static_assert(ClampPerClick(0) == DefaultPerCtrlClick && ClampPerClick(1001) == DefaultPerCtrlClick &&
               ClampPerClick(-3) == DefaultPerCtrlClick);
 static_assert(ExtraFor(true, 0, 5) == 4 && ExtraFor(true, 0, 1) == 0 && ExtraFor(false, 0, 5) == 0);
 static_assert(ExtraFor(false, AssignAllExtra, 5) == AssignAllExtra && ExtraFor(true, AssignAllExtra, 5) == 4);
 
-// Resolved at install by the entry bytes as a unique signature (no fixed RVA); the bytes are then the hook's check
-constexpr char SendFiveBytePacketSignature[] = "48 83 ec 28 88 4c 24 48 48 8d 4c 24 48 66 89 54 24 49 ba 05 00 00 00 66 44 89 44 24 4b";
-constexpr uint8_t SendFiveBytePacketEntry[] = {0x48, 0x83, 0xec, 0x28, 0x88, 0x4c, 0x24, 0x48, 0x48, 0x8d,
-                                               0x4c, 0x24, 0x48, 0x66, 0x89, 0x54, 0x24, 0x49, 0xba, 0x05,
-                                               0x00, 0x00, 0x00, 0x66, 0x44, 0x89, 0x44, 0x24, 0x4b};
-constexpr uint8_t AllocateSkillOpcode = 0x3b;
-
-using SendFn = void(__fastcall*)(uint8_t opcode, uint16_t value, uint16_t extra) noexcept;
-SendFn g_send = nullptr;
-
-// D2R's IsVirtualKeyDown (key code -> bool): sub rsp,0x28 / call GetAsyncKeyState / shr eax,15 / and eax,1 / add rsp,0x28 / ret
-using KeyDownFn = uint32_t(__fastcall*)(int32_t) noexcept;
-KeyDownFn g_keyDown = nullptr;
+const D2RL::InputService* g_input = nullptr;
 
 struct Row {
 	uint32_t perCtrlClick;
@@ -63,47 +53,45 @@ const D2RL::CustomTables::ColumnDefinition Columns[] = {
 const D2RL::CustomTableService* g_tables = nullptr;
 D2RL::CustomTables::TableHandle g_table = D2RL::CustomTables::InvalidHandle;
 std::atomic<uint32_t> g_perCtrlClick {DefaultPerCtrlClick};
-std::atomic<uint32_t> g_ctrlBatches {0}, g_singles {0}, g_notReady {0};
+std::atomic<uint32_t> g_ctrlBatches {0}, g_singles {0}, g_notReady {0}, g_refused {0};
 
-// D2R's own key-state read (the plugin asked it first): the test harness holds Ctrl through it, and it is what the game
-// itself sees; the Win32 read covers a real keyboard.
-auto NativeKeyDown(int32_t virtualKey) noexcept -> bool {
-	if (g_keyDown == nullptr) {
-		return false;
-	}
-	__try {
-		return g_keyDown(virtualKey) != 0;
-	} __except (EXCEPTION_EXECUTE_HANDLER) {
-		return false;
-	}
-}
-
-// What each source says about Ctrl
+// What each source says about Ctrl: the loader's key state of the last client update, then Win32 for a key pressed since
 struct CtrlReads {
-	bool native, async, keyState;
+	bool loader, async, keyState;
 	constexpr auto Held() const noexcept -> bool {
-		return native || async || keyState;
+		return loader || async || keyState;
 	}
 };
-auto ReadCtrl() noexcept -> CtrlReads {
-	return {NativeKeyDown(VK_CONTROL) || NativeKeyDown(VK_LCONTROL) || NativeKeyDown(VK_RCONTROL),
+auto ReadCtrl(const D2RL::PluginContext* context) noexcept -> CtrlReads {
+	D2RL::Input::InputState state {.structSize = D2RL::Input::InputStateSize};
+	const bool read = g_input != nullptr && g_input->getInputState(context, &state) == D2RL::Input::Result::Success;
+	return {read && D2RL::Input::IsKeyHeld(state, VK_CONTROL),
 	        (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0,
 	        (GetKeyState(VK_CONTROL) & 0x8000) != 0 || (GetKeyState(VK_LCONTROL) & 0x8000) != 0 ||
 	            (GetKeyState(VK_RCONTROL) & 0x8000) != 0};
 }
 
-void __fastcall HookSend(uint8_t opcode, uint16_t value, uint16_t extra) noexcept {
-	if (opcode != AllocateSkillOpcode) {
-		g_send(opcode, value, extra);
-		return;
-	}
-	const CtrlReads reads = ReadCtrl();
-	const bool ctrl = reads.Held();
+// UI thread, for each allocate-skill command D2R sends. PassThrough reports the next layer's result, and runs that layer
+// with D2R's own bytes when callNextWith did not.
+auto __cdecl OnAllocate(const D2RL::PluginContext* context, const net::OutgoingClientCommandRequest* request, void*) noexcept
+    -> net::OutgoingClientCommandOutcome {
+	const CtrlReads reads = ReadCtrl(context);
 	const uint32_t perClick = g_perCtrlClick.load(std::memory_order_relaxed);
-	const uint16_t send = ExtraFor(ctrl, extra, perClick);
-	// Counters only: no per-click disk log (it is read by the counters line)
-	(ctrl ? g_ctrlBatches : g_singles).fetch_add(1, std::memory_order_relaxed);
-	g_send(opcode, value, send);
+	Command send {};
+	if (!reads.Held() || !Rewrite(request->bytes, request->size, true, perClick, &send) ||
+	    !net::HasOutgoingClientCommandRequestField(request, net::OutgoingClientCommandRequestCallNextWithFieldEnd)) {
+		g_singles.fetch_add(1, std::memory_order_relaxed);
+		return net::OutgoingClientCommandOutcome::PassThrough;
+	}
+	if (request->callNextWith(request, send.bytes, CommandSize) == net::OutgoingClientCommandCallNextError) {
+		if (plog::Sample(g_refused)) {
+			plog::Warn("bulk skill points: the Ctrl amount was refused: this click spends D2R's own amount");
+		}
+	} else if (g_ctrlBatches.fetch_add(1, std::memory_order_relaxed) == 0) {  // once per process
+		plog::Info("bulk skill points: ctrl-batch: skill %u, %u point(s) (Ctrl: loader %d, async %d, key state %d)",
+		           static_cast<uint32_t>(send.bytes[1] | send.bytes[2] << 8), perClick, reads.loader, reads.async, reads.keyState);
+	}
+	return net::OutgoingClientCommandOutcome::PassThrough;
 }
 
 void __cdecl OnTablesLoaded(const D2RL::PluginContext* context, const D2RL::Lifecycle::DataTablesLoadedEvent*,
@@ -162,20 +150,19 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		          lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) ==
 		              D2RL::Lifecycle::Result::Success;
 	}
-	uint64_t keyRva = 0;  // the call's rip-relative displacement differs per build, so it is a wildcard
-	if (sigscan::ScanUnique(context->exeBase, "48 83 ec 28 ff 15 ?? ?? ?? ?? c1 e8 0f", 0, &keyRva) == 1) {
-		g_keyDown = reinterpret_cast<KeyDownFn>(context->exeBase + keyRva);
-	} else {
-		plog::Warn("bulk skill points: D2R's key-state call was not found: only the Win32 Ctrl state counts");
+	if (context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd)) {
+		g_input = nullptr;
+		plog::Warn("bulk skill points: no loader key state: only the Win32 Ctrl state counts");
 	}
-	uint64_t sendRva = 0;
-	if (sigscan::ScanUnique(context->exeBase, SendFiveBytePacketSignature, 0, &sendRva) != 1) {
-		std::snprintf(report, size, "FAILED (the five-byte packet sender signature is not unique or not found)");
-		return;
-	}
-	if (!context->InstallInlineHook(sendRva, SendFiveBytePacketEntry, sizeof(SendFiveBytePacketEntry), HookSend,
-	                                &g_send)) {
-		std::snprintf(report, size, "FAILED (the five-byte packet sender bytes differ or the hook was refused)");
+	const D2RL::NetworkService* network = nullptr;
+	const net::OutgoingClientCommandWrapperRegistration wrapper {
+	    .structSize = net::OutgoingClientCommandWrapperRegistrationSize, .opcode = AllocateSkillOpcode, .callback = OnAllocate};
+	net::OutgoingClientCommandWrapperHandle wrapping = net::InvalidOutgoingClientCommandWrapperHandle;
+	if (context->QueryService(&network) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapOutgoingClientCommandFieldEnd) ||
+	    network->wrapOutgoingClientCommand(context, &wrapper, &wrapping) != net::Result::Success) {
+		std::snprintf(report, size, "FAILED (the outgoing command wrapper was refused)");
 		return;
 	}
 	std::snprintf(report, size, "Ctrl + click on a skill spends %s%s", tableOk ? "the amount of " : "5 points: custom table not registered: ",
@@ -191,7 +178,7 @@ void Counters(char* out, size_t size) noexcept {
 
 namespace {
 
-parts::PartReg g_part(170, "bulkskill", bulk_skill_points::Install);  // BRODIABLO/Diablo#859
+parts::PartReg g_part(170, "bulkskill", false, bulk_skill_points::Install);  // BRODIABLO/Diablo#859
 parts::CountersReg g_counters(110, bulk_skill_points::Counters);
 
 }  // namespace

@@ -1,7 +1,9 @@
 // The splash tier line of the Advanced Stats panel (BRODIABLO/Diablo#1361) and of the mercenary panel (#1362): a text
-// widget of its own (the layouts' SplashTier: between the title and the stat list, and under the resistances), filled through the SDK's WidgetService after the game UI each frame
-// while the panel shows. The widget is read back first, so it is written only when the line changes or the panel was
-// built again. No native hook: a row of the scrolling list would need one in the panel's row builder.
+// widget of its own (the layouts' SplashTier: between the title and the stat list, and under the resistances), filled
+// through the SDK's WidgetService in each client update while the panel shows. The widget is read back first, so it is
+// written only when the line changes or the panel was built again. The players, the mercenary and their stats are SDK
+// reads (#1577). One game call is left, ClientUnitWeapon: the SDK lists the weapons in both hands, but not which one
+// the unit's current skill uses.
 #include "splash_line.h"
 #include "splash_line_text.h"
 
@@ -9,7 +11,11 @@
 #include "part_registry.h"
 #include "pd2_engine.h"
 
-#include <D2RLPlugin/overlay.h>
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/item.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -18,81 +24,141 @@
 namespace splash_line {
 namespace {
 
+namespace un = D2RL::Units;
+namespace dt = D2RL::DataTables;
 using Result = D2RL::Widgets::Result;
 using WidgetHandle = D2RL::Widgets::WidgetHandle;
 
-constexpr int32_t IncSplashRadius = 531;  // itemstatcost inc_splash_radius
+constexpr uint32_t IncSplashRadius = 531;  // itemstatcost inc_splash_radius
 constexpr const char* Panel = "AdvancedStatsPanel";  // the HD and controller layouts share the name
 constexpr const char* MercPanel = "HirelingInventoryPanel";  // the HD and controller layouts share the name
 constexpr const char* Widget = "SplashTier";
-constexpr int32_t PetHireable = 7;  // pettype.txt row
-constexpr uint32_t NoUnit = UINT32_MAX;
-constexpr int32_t UnitMonster = 1;
-
-// (unit, pettype row, 0) -> the id of the unit's first client pet of that type, or -1: how D2R's mercenary panel finds
-// the hireling it shows.
-// Resolved in Install, not listed in Uses: without it only the mercenary's line stays off.
-sigscan::Entry ClientPetUnitId {"ClientPetUnitId", "splashline", sigscan::Kind::Code, 0, 0,
-                                "48 89 5c 24 08 48 89 74 24 10 57 48 83 ec 20 41 8b f8 8b f2 48 85 c9 74 ?? 48 8b 1d"};
-
-// The local player's mercenary as the client holds it, or null. No SDK service names a player's hireling.
-auto Mercenary(void* player) noexcept -> void* {
-	if (player == nullptr || ClientPetUnitId.state != sigscan::State::Ok) {
-		return nullptr;
-	}
-	const uint32_t id = d2r::Engine<uint32_t (*)(void*, int32_t, int32_t) noexcept>(ClientPetUnitId)(player, PetHireable, 0);
-	return id != NoUnit ? d2r::Engine<void* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, UnitMonster)
-	                    : nullptr;
-}
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
 
-auto Stat(void* unit, int32_t stat, int32_t layer) noexcept -> int32_t {
-	return d2r::Engine<int32_t (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, stat, layer);
+template <class Service>
+auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*has)(const Service*, uint32_t) noexcept,
+           uint32_t fieldEnd) noexcept -> bool {
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success || !has(service, fieldEnd)) {
+		service = nullptr;
+	}
+	return service != nullptr;
+}
+
+// The local player's mercenary as the client holds it, or InvalidUnitHandle: the player's pet with a Hireling.txt act,
+// so a golem or another summon is not taken for it.
+auto Mercenary(D2RL::UnitHandle player) noexcept -> D2RL::UnitHandle {
+	const un::UnitQuery query {
+	    .structSize = un::UnitQuerySize, .kindMask = un::KindMonster, .classId = un::InvalidUnitId, .owner = player};
+	D2RL::UnitHandle found = D2RL::InvalidUnitHandle;
+	const auto visit = [](const D2RL::PluginContext* context, const un::UnitInfo* info, void* user) noexcept {
+		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+		un::MonsterInfo monster {.structSize = un::MonsterInfoSize};
+		if (g_units->handleFromIdentity(context, &info->identity, &unit) != un::Result::Success ||
+		    g_units->getMonsterInfo(context, unit, &monster) != un::Result::Success ||
+		    monster.structSize < un::MonsterInfoHirelingActFieldEnd || monster.hirelingAct == 0) {
+			return un::Visit::Continue;
+		}
+		*static_cast<D2RL::UnitHandle*>(user) = unit;
+		return un::Visit::Stop;
+	};
+	return g_units->forEachUnit(g_context, &query, visit, &found, nullptr) == un::Result::Success ? found
+	                                                                                              : D2RL::InvalidUnitHandle;
+}
+
+auto Stat(D2RL::UnitHandle unit, uint32_t stat, int32_t* value) noexcept -> bool {
+	return g_stats->readStat(g_context, unit, stat, 0, D2RL::Stats::ValueKind::Effective, value) ==
+	       D2RL::Stats::Result::Success;
+}
+
+// The weapon the unit's current skill uses, as D2R picks it (weapsel, then the hand of the last attack).
+void PickWeapon(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
+	const auto* weapon = d2r::Engine<D2RL::Native::Unit* (*)(D2RL::Native::Unit*) noexcept>(d2r::sig::ClientUnitWeapon)(unit);
+	if (weapon != nullptr) {
+		g_units->handleFromNative(context, weapon, static_cast<D2RL::UnitHandle*>(user));
+	}
+}
+
+auto Shown(const D2RL::PluginContext* context, const D2RL::WidgetService* widgets, const char* panel, WidgetHandle* root) noexcept
+    -> bool {
+	D2RL::Widgets::State state {};
+	return widgets->findPanel(context, panel, root) == Result::Success &&
+	       widgets->getWidgetState(context, *root, &state) == Result::Success && state.visible;
+}
+
+struct TypeSum {
+	D2RL::UnitHandle weapon;
+	dt::Bank bank;
+	int32_t sum;
+};
+
+// The code of an ItemTypes row: the row starts with it, and the lookup by that code must give the same row back.
+auto TypeCode(dt::Bank bank, uint32_t type, uint32_t* code) noexcept -> bool {
+	dt::RowView row {.structSize = dt::RowViewSize}, same {.structSize = dt::RowViewSize};
+	if (g_tables->getRow(g_context, bank, dt::TableId::ItemTypes, type, &row) != dt::Result::Success ||
+	    row.row == nullptr || row.rowSize < sizeof(*code)) {
+		return false;
+	}
+	std::memcpy(code, row.row, sizeof(*code));
+	return g_tables->findRowByCode(g_context, bank, dt::TableId::ItemTypes, *code, &same) == dt::Result::Success &&
+	       same.rowIndex == type;
 }
 
 // inc_splash_radius on the layers of the weapon's item types, as melee splash sums it (the masteries' passive stats).
-auto WeaponTypeSplash(void* unit) noexcept -> int32_t {
-	void* weapon = d2r::Engine<void* (*)(void*) noexcept>(d2r::sig::ClientUnitWeapon)(unit);
-	const uint32_t flag = d2r::Engine<uint8_t (*)(void*) noexcept>(d2r::sig::UnitDataFlag)(unit);
-	const auto* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables)(flag);
-	if (weapon == nullptr || tables == nullptr) {
+auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
+	TypeSum types {};
+	un::UnitInfo info {.structSize = un::UnitInfoSize};
+	if (g_units->withNativeUnit(g_context, unit, PickWeapon, &types.weapon) != un::Result::Success ||
+	    types.weapon == D2RL::InvalidUnitHandle || g_units->getUnitInfo(g_context, unit, &info) != un::Result::Success) {
 		return 0;
 	}
-	const auto isType = d2r::Engine<int32_t (*)(void*, int32_t) noexcept>(d2r::sig::ItemIsType);
-	int64_t types = 0;
-	std::memcpy(&types, tables + d2r::rva::TablesItemTypesCount, sizeof(types));
-	int32_t sum = 0;
-	for (int32_t type = 1; type < types; ++type) {  // layer 0 is the stat's own
-		if (isType(weapon, type) != 0) {
-			sum += Stat(unit, IncSplashRadius, type);
+	types.bank = info.bank;
+	const auto visit = [](const D2RL::PluginContext* context, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
+		auto& out = *static_cast<TypeSum*>(user);
+		uint32_t code = 0;
+		bool matches = false;
+		// layer 0 is the stat's own
+		if (entry->statId == IncSplashRadius && entry->layer != 0 && TypeCode(out.bank, entry->layer, &code) &&
+		    g_items->isItemOfType(context, out.weapon, code, &matches) == D2RL::Items::Result::Success && matches) {
+			out.sum += entry->value;
 		}
-	}
-	return sum;
+		return un::Visit::Continue;
+	};
+	g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, visit, &types, nullptr);
+	return types.sum;
 }
 
-void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
-	void* player = d2r::Engine<void* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(
-		d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
+void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent* event, void*) noexcept {
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	if ((event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) == 0 ||
+	    g_units->getLocalPlayer(g_context, &player) != un::Result::Success) {
+		return;
+	}
+	WidgetHandle root {};
 	Write(g_context, g_widgets, Panel, Widget, player, player);
 	// The mercenary splashes with its owner's tier and its own radius bonuses (melee_splash.cpp's TierOwner).
-	Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));
+	if (Shown(g_context, g_widgets, MercPanel, &root)) {  // the unit list is walked only while the panel is open
+		Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));
+	}
 }
 
 }  // namespace
 
 void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widgets, const char* panel,
-           const char* widget, void* tierOwner, void* splasher) noexcept {
+           const char* widget, D2RL::UnitHandle tierOwner, D2RL::UnitHandle splasher) noexcept {
 	WidgetHandle root {}, label {};
-	D2RL::Widgets::State state {};
-	if (tierOwner == nullptr || splasher == nullptr || widgets->findPanel(context, panel, &root) != Result::Success ||
-	    widgets->getWidgetState(context, root, &state) != Result::Success || !state.visible ||
-	    widgets->findWidget(context, root, widget, &label) != Result::Success) {
+	int32_t tier = 0, own = 0;
+	if (tierOwner == D2RL::InvalidUnitHandle || splasher == D2RL::InvalidUnitHandle ||
+	    !Shown(context, widgets, panel, &root) ||
+	    widgets->findWidget(context, root, widget, &label) != Result::Success ||
+	    !Stat(tierOwner, pd2rx::splash::TierStat, &tier) || !Stat(splasher, IncSplashRadius, &own)) {
 		return;
 	}
-	const int32_t tier = Stat(tierOwner, pd2rx::splash::TierStat, 0);
-	const int32_t own = Stat(splasher, IncSplashRadius, 0);
 	const int32_t types = WeaponTypeSplash(splasher);
 	char text[64] {}, shown[64] {};
 	uint32_t required = 0;
@@ -107,32 +173,29 @@ void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 	           types, static_cast<uint32_t>(result));
 }
 
-sigscan::Entry* const Uses[8] = {&d2r::sig::ClientPlayer,   &d2r::sig::LocalPlayerSlot,  &d2r::sig::UnitStat,
-                                 &d2r::sig::UnitDataFlag,   &d2r::sig::DataTables,       &d2r::sig::ClientUnitWeapon,
-                                 &d2r::sig::ItemIsType,     &d2r::sig::ClientFindUnit};
+sigscan::Entry* const Uses[1] = {&d2r::sig::ClientUnitWeapon};
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
-	const D2RL::OverlayService* overlay = nullptr;
-	if (context->QueryService(&g_widgets) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetTextFieldEnd) ||
-	    context->QueryService(&overlay) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasOverlayServiceField(overlay, D2RL::OverlayServiceRequiredSize)) {
-		std::snprintf(report, size, "off: widget or overlay service missing");
+	const D2RL::ThreadService* threads = nullptr;
+	// `&`, not `&&`: every service is queried
+	if (!(Query(context, g_widgets, D2RL::HasWidgetServiceField, D2RL::WidgetServiceGetTextFieldEnd) &
+	      Query(context, g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceWithNativeUnitFieldEnd) &
+	      Query(context, g_stats, D2RL::HasStatServiceField, D2RL::StatServiceForEachStatFieldEnd) &
+	      Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceUnitReadsFieldEnd) &
+	      Query(context, g_tables, D2RL::HasDataTableServiceField, D2RL::DataTableServiceRequiredSize) &
+	      Query(context, threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd))) {
+		std::snprintf(report, size, "off: a widget, unit, stat, item, table or thread service is missing");
 		return;
 	}
-	const D2RL::Overlay::CallbackRegistration frame {.structSize = D2RL::Overlay::CallbackRegistrationSize,
-	                                                 .phase = D2RL::Overlay::Phase::AfterGameUi,
-	                                                 .callback = OnFrame};
-	D2RL::Overlay::CallbackHandle handle = D2RL::Overlay::InvalidCallbackHandle;
-	if (overlay->registerFrameCallback(context, &frame, &handle) != D2RL::Overlay::Result::Success) {
-		std::snprintf(report, size, "off: frame callback refused");
+	const D2RL::Threads::ClientUpdateCallbackRegistration update {
+	    .structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize, .callback = OnUpdate};
+	D2RL::Threads::CallbackHandle handle = D2RL::Threads::InvalidCallbackHandle;
+	if (threads->registerClientUpdateCallback(context, &update, &handle) != D2RL::Threads::Result::Success) {
+		std::snprintf(report, size, "off: client update callback refused");
 		return;
 	}
-	sigscan::Entry* const own[] = {&ClientPetUnitId};
-	sigscan::Resolve(own, 1, context->exeBase, nullptr, 0);
-	std::snprintf(report, size, "on: Advanced Stats %sshows the splash tier",
-	              ClientPetUnitId.state == sigscan::State::Ok ? "and the mercenary panel " : "");
+	std::snprintf(report, size, "on: Advanced Stats and the mercenary panel show the splash tier");
 }
 
 }  // namespace splash_line

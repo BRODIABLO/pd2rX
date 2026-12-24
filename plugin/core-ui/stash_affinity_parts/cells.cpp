@@ -2,6 +2,9 @@
 // Moved verbatim from stash_affinity.cpp (#2198).
 #include "shared.h"
 
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
+
 namespace stash_affinity {
 
 namespace detail {
@@ -114,16 +117,37 @@ auto ToStorage(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> ite
 	return MoveTo(player, item, home.page, column, column >= 0 ? home.row : -1);
 }
 
-// An item's count: stat 70, read off the native item. Loader 1.3.1's ItemInfo.quantity reads 0 for PD2's map currency
-// and boss parts (#1628: a stack the game draws as 2 read q0), and no SDK call merges two stacks (item.h: Debit, Edit,
-// Move, splitStack), so Merge sets the sum with editItem. 0 when the read fails.
-void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
-	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, 0);
+// The services behind an item's count, asked for at the first use (game thread). Null when the loader has none.
+struct CountServices {
+	const D2RL::UnitService* units = nullptr;
+	const D2RL::StatService* stats = nullptr;
+};
+auto Counts() noexcept -> const CountServices* {
+	static const CountServices services = [] {
+		CountServices out;
+		if (g_context->QueryService(&out.units) != D2RL::ServiceQueryResult::Success ||
+		    !D2RL::HasUnitServiceField(out.units, D2RL::UnitServiceHandleFromItemFieldEnd) ||
+		    g_context->QueryService(&out.stats) != D2RL::ServiceQueryResult::Success ||
+		    !D2RL::HasStatServiceField(out.stats, D2RL::StatServiceSetStatFieldEnd)) {
+			out = {};
+			plog::Error("affinity: the unit or stat service is missing: stack counts cannot be read");
+		}
+		return out;
+	}();
+	return services.stats != nullptr ? &services : nullptr;
 }
 
+constexpr uint32_t StatQuantity = 70;  // itemstatcost quantity
+
+// An item's count: stat 70 through the StatService (#1577). Loader 1.3.1's ItemInfo.quantity reads 0 for PD2's map
+// currency and boss parts (#1628: a stack the game draws as 2 read q0), and no SDK call merges two stacks (item.h:
+// Debit, Edit, Move, splitStack), so Merge sets the sum with editItem. False when the read fails.
 auto TryQuantity(D2RL::ItemHandle item, int32_t& count) noexcept -> bool {
-	return g_items->editNativeItem(g_context, item, ReadQuantity, &count) == items::Result::Success;
+	const CountServices* services = Counts();
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	return services != nullptr && services->units->handleFromItem(g_context, item, &unit) == D2RL::Units::Result::Success &&
+	       services->stats->readStat(g_context, unit, StatQuantity, 0, D2RL::Stats::ValueKind::Effective, &count) ==
+	           D2RL::Stats::Result::Success;
 }
 
 auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t {
@@ -131,24 +155,28 @@ auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t {
 	return TryQuantity(item, count) ? count : 0;
 }
 
-void WriteQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	d2r::Engine<void (*)(d2r::Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(
-	    reinterpret_cast<d2r::Unit*>(native), d2r::rva::StatQuantity, *static_cast<int32_t*>(user), 0);
-}
-
 // Sets a stack's count, verified by the stat. editItem refuses a count past the item's maxstack (Slot5, #1763: result 2
-// for 50 + 50), and no SDK call sets more, so a stash stack past 50 gets stat 70 natively (SetUnitStat, by signature)
-// through editNativeItem; the caller's next move of the item publishes it to the client.
+// for 50 + 50), so a stash stack past 50 gets stat 70 from the StatService's setStat, which knows no maxstack; the
+// caller's next move of the item publishes it to the client. setStat reports Unsupported for a value the item has
+// already, so the read-back decides, not its result.
 auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result {
 	const items::ItemEdit edit {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Quantity),
 	                            .quantity = static_cast<uint32_t>(count)};
-	if (g_items->editItem(g_context, player, item, &edit) == items::Result::Success && Quantity(item) == count) {
+	int32_t now = 0;
+	if (g_items->editItem(g_context, player, item, &edit) == items::Result::Success && TryQuantity(item, now) && now == count) {
 		return items::Result::Success;
 	}
-	if (d2r::sig::SetUnitStat.rva == 0 || g_items->editNativeItem(g_context, item, WriteQuantity, &count) != items::Result::Success) {
+	const CountServices* services = Counts();
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (services == nullptr || services->units->handleFromItem(g_context, item, &unit) != D2RL::Units::Result::Success) {
 		return items::Result::Unsupported;
 	}
-	return Quantity(item) == count ? items::Result::Success : items::Result::Unsupported;
+	const auto set = services->stats->setStat(g_context, unit, StatQuantity, 0, count);
+	const bool done = TryQuantity(item, now) && now == count;
+	if (static std::atomic<uint32_t> sets {0}; plog::Sample(sets)) {  // the 1st, 100th, 10,000th
+		plog::Info("affinity: count %d set through the stat service (result %u, reads %d)", count, static_cast<uint32_t>(set), now);
+	}
+	return done ? items::Result::Success : items::Result::Unsupported;
 }
 
 }  // namespace detail

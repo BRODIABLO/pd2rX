@@ -1,0 +1,69 @@
+# Stash routing, bulk skill points and the buff displays read units and items through SDK 0.6.0 (BRODIABLO/Diablo#1577).
+# bulk_skill_points.* and splash_line.* also have entries in core-ui-count-font-bulk-skills.toml and splash-ladder-*.toml.
+
+[[change]]
+id = "ui-reads-sdk-stack-counts"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/cells.cpp"
+contains = ["services->stats->readStat(g_context, unit, StatQuantity, 0, D2RL::Stats::ValueKind::Effective, &count)", "services->stats->setStat(g_context, unit, StatQuantity, 0, count)"]
+why = "Stash Affinity reads and sets a stack's count (stat 70) through the SDK's StatService in place of D2R's own stat functions; editItem still refuses a count past the item's maximum."
+verify = "Quick-move a stack onto a reserved cell so the sum passes 50: the cell shows the sum, also after Save and Exit, and the core-ui log has one `affinity: count N set through the stat service (result 0` line."
+
+[[change]]
+id = "ui-reads-sdk-bulk-skill-points"
+kind = "file"
+file = "plugin/core-ui/bulk_skill_points_parts/bulk_skill_points.cpp"
+contains = ["network->wrapOutgoingClientCommand(context, &wrapper, &wrapping)", "request->callNextWith(request, send.bytes, CommandSize)", "g_input->getInputState(context, &state)"]
+excludes = ["InstallInlineHook", "sigscan::"]
+why = "An SDK outgoing command wrapper sets the Ctrl amount in place of the hook on D2R's five-byte packet sender, and the loader's key state replaces D2R's own key test."
+verify = "With 20 skill points, two Ctrl + clicks on one skill spend 5 each; a plain click spends 1 and Shift + click the rest."
+
+[[change]]
+id = "ui-reads-sdk-bulk-skill-points-rule"
+kind = "file"
+file = "plugin/common/bulk_skill_points.h"
+contains = ["constexpr auto Rewrite(const uint8_t* bytes, size_t size, bool ctrlHeld, uint32_t perCtrlClick, Command* out) noexcept -> bool {"]
+why = "The command bytes a Ctrl + click sends, as a pure rule the host check covers."
+verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
+
+[[change]]
+id = "ui-reads-sdk-bulk-skill-points-check"
+kind = "file"
+file = "plugin/tests/bulk_skill_points_check.cpp"
+contains = ["Ctrl changes only the extra", "another command or size is left alone"]
+why = "Host check of the rewritten command."
+verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
+
+[[change]]
+id = "ui-reads-sdk-splash-line"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line.cpp"
+contains = ["g_units->forEachUnit(g_context, &query, visit, &found, nullptr)", "threads->registerClientUpdateCallback(context, &update, &handle)", "sigscan::Entry* const Uses[1] = {&d2r::sig::ClientUnitWeapon};"]
+excludes = ["ClientPetUnitId"]
+why = "The splash line's player, mercenary, stats and item types are SDK reads, on the UI thread the SDK's unit reads need. The weapon pick stays D2R's: the SDK does not say which hand the unit's current skill uses."
+verify = "Advanced Stats and the mercenary panel show the same `Splash Tier N : X%, radius R` as before, and each opening logs one `splash line:` line."
+
+[[change]]
+id = "ui-reads-sdk-splash-line-header"
+kind = "file"
+file = "plugin/core-ui/stat_buttons/splash_line.h"
+contains = ["D2RL::UnitHandle tierOwner, D2RL::UnitHandle splasher) noexcept;"]
+why = "The line's writer takes SDK unit handles in place of native pointers."
+verify = "The plugin build passes."
+
+[[change]]
+id = "ui-reads-sdk-buff-tracker"
+kind = "file"
+file = "plugin/buffhud/src/systems/buff_tracker/buff_tracker.cpp"
+contains = ["Units->withNativeUnit(Context, player, callback, userData)", "Units->getSessionInfo(Context, &session)"]
+excludes = ["BloodAuraContract", "GameHandles"]
+why = "The Buff HUD finds the host's player and the game's frame counter through the SDK's UnitService in place of a walk over D2R's hosted games by address."
+verify = "Cast a timed buff: its timer counts down as before and leaves with the buff, and the log has one `Buff HUD: tracking buffs from a player unit with a game clock` line per game."
+
+[[change]]
+id = "ui-reads-sdk-blood-aura-contract"
+kind = "file"
+file = "plugin/buffhud/src/native/blood_aura_contract.hpp"
+deleted = true
+why = "It held only the game addresses and byte patterns of the hosted-game walk that the UnitService replaced."
+verify = "The file is gone and plugin/build.ps1 builds d2rl-buffhud."
