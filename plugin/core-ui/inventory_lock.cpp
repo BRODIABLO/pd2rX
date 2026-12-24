@@ -257,8 +257,8 @@ bool g_remote = false;
 bool g_toggledBeforeName = false;
 std::atomic<bool> g_declined {false};  // the host cannot hold this guest's lock in this game: ask no more
 
-constexpr uint32_t MaxGuestLines = 32;
-uint32_t g_guestLines = 0;  // game thread
+constexpr uint32_t MaxGuestLines = 8;  // for what a guest does; CheckGuest logs once per guest and never counts here
+uint32_t g_guestLines = 0;             // game thread
 bool MayLogGuest() noexcept { return g_guestLines < MaxGuestLines && ++g_guestLines; }
 
 // At most one queued update per peer. Queue tokens are values because the SDK can discard scheduled work.
@@ -676,10 +676,9 @@ void CheckGuest(uint32_t unit, D2RL::PlayerHandle player) noexcept {
 		g_takes.Forget(peer);
 		g_network->sendToClient(g_context, g_channel, peer, AckGuestLock, &Off, sizeof(Off));
 	});
-	if (result == HandleCheck::Known || !MayLogGuest()) return;
 	if (result == HandleCheck::Matched) {
 		plog::Info("inventory lock: guest unit %u: its commands match its connection, sync on", unit);
-	} else {
+	} else if (result == HandleCheck::Differs) {
 		plog::Warn("inventory lock: guest unit %u: its commands carry another player handle than its connection, sync off for it", unit);
 	}
 }
