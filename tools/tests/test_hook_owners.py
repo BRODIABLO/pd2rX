@@ -19,6 +19,7 @@ OWNERS = {
     "ItemSpellCheck": "core-events/maps/native_open.cpp",  # B1
     "ItemSpellUse": "core-events/maps/native_open.cpp",  # B1
     "UseItem": "core-events/map_events.cpp",  # B1 ports UseConsume as a patch, never a second hook
+    "SpawnCore": "core-events/map_open.cpp",  # B2 extends OnSpawnCore with the monster map stats
     "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
     "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, the toolkit's AreaMonsterLevelFn signature
     "DropItemAt": "core-events/maps/native_area.cpp",  # B3: the map drop flags on the drop request, not ItemSpawn
@@ -26,11 +27,11 @@ OWNERS = {
     "AutoMapTileLookup": "core-ui/level_automap.cpp",  # #2346: level 170's wall rows
 }
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
-TODAY = ("UseItem", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
-# Never hooked by a PD2 plugin: D2RCore's (ItemSpawn); the spawn and player sites, as the PluginSDK's monster spawned
-# notice and host frame callback serve the map stats and the uber scaling (BRODIABLO/Diablo#1576); RoomActivate was hooked
-# only beside Cartographer (#2367)
-NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "SpawnCore", "MonsterSpawned", "MonsterSetup", "RoomActivate")
+TODAY = ("UseItem", "SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
+# Never hooked by a PD2 plugin: D2RCore's (ItemSpawn); MonsterSpawned and its MonsterSetup stay off (the spawn core
+# serves the map stats); the PluginSDK's host frame callback serves PlayerTick's rule (BRODIABLO/Diablo#1576);
+# RoomActivate was hooked only beside Cartographer (#2367)
+NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate")
 # Called only, never hooked
 CALLS_ONLY = ("OpenRedPortal", "GameCounter")
 

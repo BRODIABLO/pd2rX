@@ -1,13 +1,14 @@
 // Native PD2 maps, B2 (#2361): the open map's monster and player stats (docs/research/pd2-native-maps/phase0-runtime.md,
 // sections 2 and 3). Recovered from old core-maps map_stats.cpp (d50c5ecd^, #280/#382): when a map opens, each of its
 // stats goes by the route table (native_stats.h) into this game's monster or player list (or the area entries B3
-// applies, kept in D2R's per-game counters). A hostile monster spawning in a native map level gets
+// applies), kept in D2R's per-game counters, never per process. A hostile monster spawning in a native map level gets
 // the monster list, and a player standing in one the player list, as a stat list of state `map` (244); a player outside
 // the map levels loses it.
 //
-// The PluginSDK does the rest (BRODIABLO/Diablo#1576), no hook: its monster spawned notice gives a new monster its list,
-// its host frame callback watches the players' levels, and its timed states carry the lists. A request holds 16 stats;
-// setTimedStateStat adds the others to the same list.
+// Monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
+// 0x494a60 is Cartographer's, and PluginSDK 0.6.0's monster spawned notice names pack members only, not an ordinary
+// monster (BRODIABLO/Diablo#1576). Players need no hook: the SDK's host frame callback watches their levels, and a timed
+// state carries their list. A request holds 16 stats; setTimedStateStat adds the others to the same list.
 #include "require_entries.h"
 #include "native_stats.h"
 
@@ -19,8 +20,6 @@
 #include "log.h"
 
 #include <D2RLPlugin/combat.h>
-#include <D2RLPlugin/data_tables.h>
-#include <D2RLPlugin/encounters.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/units.h>
@@ -28,6 +27,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <iterator>
 #include <utility>
 
 namespace {
@@ -35,44 +35,50 @@ namespace {
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
-using native_stats::Route;
-
 using native_stats::ListStat;
 using native_stats::MaxEntries;
+using native_stats::Route;
 
 namespace combat = D2RL::Combat;
-namespace encounters = D2RL::Encounters;
 namespace stats = D2RL::Stats;
-namespace tables = D2RL::DataTables;
 namespace threads = D2RL::Threads;
 namespace units = D2RL::Units;
 
-// The area entries' counter keys, 'N' 'M' <list> <entry> (native_map.h's NM prefix): list 'r' holds slot << 16, 'R' the
-// value; entry 0xff of 'r' the count. B3's ApplyMapArea reads them. No clash with NMLV/NMTR/NMOW.
+// Phys-as-extra (port 485-489, PD2 432-436): elemental damage of v% of the monster's physical damage. A length of 0
+// (the stat's layer) takes the default.
+struct Extra {
+	int16_t stat;
+	int16_t min, max, length, defaultLength;
+};
+constexpr Extra Extras[] = {
+	{485, 50, 51, 0, 0},     // lightning
+	{486, 54, 55, 56, 25},   // cold
+	{487, 48, 49, 0, 0},     // fire
+	{488, 57, 58, 59, 125},  // poison
+	{489, 52, 53, 0, 0},     // magic
+};
+
+constexpr int32_t MaxHpPercent = 76;      // item_maxhp_percent: on a monster, PD2 scales its maxhp instead
+constexpr int32_t MaxHpScaledMark = 485;  // PD2 marks that in the list with stat 432 (port 485) = 1
+
+// The lists' counter keys, 'N' 'M' <list> <entry> (native_map.h's NM prefix): the lower-case list letter holds
+// stat << 16 | layer, the upper-case one the value; entry 0xff of the lower-case one the count. 'm' monsters, 'p' players,
+// 'r' the area entries (slot << 16, value) B3's ApplyMapArea reads. No clash with NMLV/NMTR/NMOW.
 constexpr auto Key(char list, int entry) noexcept -> uint32_t {
 	return 0x4e4d0000u | static_cast<uint32_t>(static_cast<uint8_t>(list)) << 8 | static_cast<uint32_t>(entry & 0xff);
 }
-
-// The open map's lists for one host game, named by its session generation (one map per game, one host game per process).
-// Host game thread only.
-struct MapLists {
-	uint64_t generation;
-	ListStat monster[MaxEntries], player[MaxEntries];
-	int monsters, players;
-};
-MapLists g_lists {};
-
-const D2RL::PluginContext* g_context = nullptr;
-const D2RL::CombatService* g_combat = nullptr;
-const D2RL::StatService* g_stats = nullptr;
-const D2RL::DataTableService* g_tables = nullptr;
-const D2RL::UnitService* g_units = nullptr;
+constexpr auto Upper(char list) noexcept -> char {
+	return static_cast<char>(list - 'a' + 'A');
+}
 
 std::atomic<bool> g_on {false};  // the part installed
 // Status counters (the game check's proof, read on the status command only)
 std::atomic<uint32_t> g_routed {0}, g_monsters {0}, g_playersOn {0}, g_playersOff {0};
 std::atomic<int32_t> g_lastLevel {0}, g_lastCounts[3] {};  // the last routed map: its level and m/p/r entry counts
 
+const D2RL::CombatService* g_combat = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 std::atomic<uint32_t> g_refused {0};  // an SDK call that did not do its part
 constexpr uint32_t LogLimit = 8;      // a line costs a disk flush on the game thread
 
@@ -87,51 +93,129 @@ auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 
-auto Count(Game* game) noexcept -> int32_t {
-	const int32_t* count = Counter(game, Key('r', 0xff));
+auto Count(Game* game, char list) noexcept -> int32_t {
+	const int32_t* count = Counter(game, Key(list, 0xff));
 	return count != nullptr ? *count : 0;
 }
 
-void PushArea(Game* game, int32_t slot, int32_t value) noexcept {
+auto LevelOf(Unit* unit) noexcept -> int32_t {
+	using namespace d2r::rva;
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(unit);
+	return room != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(room) : -1;
+}
+
+auto Push(Game* game, char list, int32_t stat, int32_t layer, int32_t value) noexcept -> void {
 	// Each Counter call may insert, so no pointer is kept across another call.
-	const int32_t n = Count(game);
-	int32_t* packed = n < MaxEntries ? Counter(game, Key('r', n)) : nullptr;
+	const int32_t n = Count(game, list);
+	int32_t* packed = n < MaxEntries ? Counter(game, Key(list, n)) : nullptr;
 	if (packed != nullptr) {
-		*packed = slot << 16;
+		*packed = stat << 16 | (layer & 0xffff);
 	}
-	int32_t* stored = packed != nullptr ? Counter(game, Key('R', n)) : nullptr;
-	if (stored != nullptr) {
-		*stored = value;
-	}
-	int32_t* count = stored != nullptr ? Counter(game, Key('r', 0xff)) : nullptr;
+	int32_t* stored = packed != nullptr ? Counter(game, Key(Upper(list), n)) : nullptr;
+	int32_t* count = stored != nullptr ? Counter(game, Key(list, 0xff)) : nullptr;
 	if (count == nullptr) {
-		plog::Warn("native map stats: area list full, slot %d dropped", slot);
+		plog::Warn("native map stats: list '%c' full, stat %d dropped", list, stat);
 		return;
 	}
+	*stored = value;
 	*count = n + 1;
 }
 
-void Push(ListStat (&list)[MaxEntries], int& count, int32_t stat, int32_t layer, int32_t value) noexcept {
-	if (count == MaxEntries) {
-		plog::Warn("native map stats: list full, stat %d dropped", stat);
-		return;
+// PD2's 0x1038aa00 phys-as-extra: (int)(v / 100.f * damage), from the monster's mindamage and maxdamage.
+auto SetExtra(uint32_t dataFlag, void* list, Unit* monster, const Extra& e, int32_t layer, int32_t value) noexcept -> void {
+	using namespace d2r::rva;
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto set = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
+	const float share = static_cast<float>(value) / 100.0f;
+	const auto min = static_cast<int32_t>(share * static_cast<float>(stat(monster, StatMinDamage, 0)));
+	const auto max = static_cast<int32_t>(share * static_cast<float>(stat(monster, StatMaxDamage, 0)));
+	set(dataFlag, list, e.min, min != 0 ? min : 1, 0);  // the min goes through PD2's 0 -> 1 rule, the max does not
+	set(dataFlag, list, e.max, max, 0);
+	if (e.length != 0) {
+		set(dataFlag, list, e.length, layer != 0 ? layer : e.defaultLength, 0);
 	}
-	list[count++] = {stat, layer, value};
 }
 
-auto Generation(const D2RL::PluginContext* context) noexcept -> uint64_t {
-	units::SessionInfo session {.structSize = units::SessionInfoSize};
-	return g_units->getSessionInfo(context, &session) == units::Result::Success ? session.generation : 0;
+// PD2's 0x1038aa00: the unit's state-`map` stat list from a routed list, unless it has one.
+auto Apply(Game* game, Unit* unit, char which) noexcept -> bool {
+	using namespace d2r::rva;
+	const int32_t count = Count(game, which);
+	if (count <= 0 || d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(unit, native_map::MapState) != nullptr) {
+		return false;
+	}
+	const int32_t type = At<int32_t>(unit, UnitType);
+	const int32_t id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(unit, __FILE__, __LINE__);
+	void* list = d2r::Engine<void* (*)(int32_t, int32_t, int32_t, int32_t) noexcept>(NewStatList)(0, 0, type, id);
+	if (list == nullptr) {
+		return false;
+	}
+	d2r::Engine<void (*)(void*, int32_t) noexcept>(SetListState)(list, native_map::MapState);
+	const uint32_t dataFlag = d2r::DataFlag(game);
+	const auto set = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
+	for (int32_t i = 0; i < count && i < MaxEntries; ++i) {
+		const int32_t* packed = Counter(game, Key(which, i));
+		const int32_t* stored = Counter(game, Key(Upper(which), i));
+		if (packed == nullptr || stored == nullptr) {
+			continue;
+		}
+		const int32_t stat = static_cast<int32_t>(static_cast<uint32_t>(*packed) >> 16);
+		const int32_t layer = *packed & 0xffff;
+		const int32_t value = *stored;
+		const Extra* extra = nullptr;
+		for (const Extra& e : Extras) {
+			extra = e.stat == stat ? &e : extra;
+		}
+		if (extra != nullptr) {
+			SetExtra(dataFlag, list, unit, *extra, layer, value);
+		} else if (stat == MaxHpPercent && type == UnitMonster) {
+			// Unsigned as in PD2, so a negative value would cap maxhp; no PD2 map rolls one.
+			// shortcut: life stays as it was (PD2 raises only maxhp); upgrade if play shows monsters spawning hurt
+			const auto maxhp = static_cast<uint32_t>(
+				d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(unit, StatMaxLife, 0));
+			uint64_t scaled = maxhp + static_cast<uint64_t>(maxhp / 100) * static_cast<uint32_t>(value);
+			scaled = scaled > 0x7fffffffu ? 0x7fffffffu : scaled;
+			d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(SetUnitStat)(unit, StatMaxLife,
+			                                                                             static_cast<int32_t>(scaled), 0);
+			set(dataFlag, list, MaxHpScaledMark, 1, 0);
+		} else {
+			set(dataFlag, list, stat, value != 0 ? value : 1, layer);
+		}
+	}
+	d2r::Engine<void (*)(Unit*, void*, int32_t) noexcept>(AttachStatList)(unit, list, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(unit, native_map::MapState, 1);  // AttachStatList does not (#630)
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateGfxFlag)(unit, native_map::MapState, 1);
+	return true;
 }
 
-auto HasMapState(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
-	bool active = false;
-	return g_stats->hasState(context, unit, native_map::MapState, &active) == stats::Result::Success && active;
+// The open map's player list, read from the game's counters
+struct Routed {
+	ListStat stats[MaxEntries];
+	int count;
+};
+void ReadPlayerList(const D2RL::PluginContext*, D2RL::Native::Game* native, D2RL::Native::Unit*, void* user) noexcept {
+	auto* game = reinterpret_cast<Game*>(native);
+	auto& routed = *static_cast<Routed*>(user);
+	const int32_t count = std::min<int32_t>(Count(game, 'p'), MaxEntries);
+	for (int32_t i = 0; i < count; ++i) {
+		// Each Counter call may insert, so the packed entry is read before the value is fetched.
+		const int32_t* packed = Counter(game, Key('p', i));
+		const int32_t entry = packed != nullptr ? *packed : 0;
+		const int32_t* value = packed != nullptr ? Counter(game, Key('P', i)) : nullptr;
+		if (value != nullptr) {
+			routed.stats[routed.count++] = {static_cast<int32_t>(static_cast<uint32_t>(entry) >> 16), entry & 0xffff, *value};
+		}
+	}
 }
 
-// PD2's 0x1038aa00: the unit's state-`map` stat list, without an end. The caller checked that it has none.
-auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const native_stats::StatList& list) noexcept -> bool {
-	combat::TimedStateRequest request {.structSize = combat::TimedStateRequestSize, .unit = unit, .stateId = native_map::MapState};
+// PD2's 0x1038aa00 for a player: the state-`map` stat list, without an end. The caller checked that the player has none.
+auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> bool {
+	Routed routed {};
+	if (g_units->withNativeUnit(context, player, ReadPlayerList, &routed) != units::Result::Success || routed.count == 0) {
+		return false;
+	}
+	native_stats::StatList list {};
+	native_stats::BuildPlayerList(routed.stats, routed.count, list);
+	combat::TimedStateRequest request {.structSize = combat::TimedStateRequestSize, .unit = player, .stateId = native_map::MapState};
 	request.statCount = static_cast<uint32_t>(std::min<int>(list.count, combat::MaxTimedStateStats));
 	for (uint32_t i = 0; i < request.statCount; ++i) {
 		const ListStat& s = list.stats[i];
@@ -145,7 +229,7 @@ auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const nativ
 	}
 	for (int i = combat::MaxTimedStateStats; i < list.count; ++i) {
 		const ListStat& s = list.stats[i];
-		const auto set = g_combat->setTimedStateStat(context, unit, result.listId, static_cast<uint32_t>(s.id),
+		const auto set = g_combat->setTimedStateStat(context, player, result.listId, static_cast<uint32_t>(s.id),
 		                                             static_cast<uint32_t>(s.layer), s.value);
 		if (set != combat::Result::Success) {
 			Refused("a stat past the 16th", s.id, static_cast<int>(set));
@@ -154,10 +238,10 @@ auto Give(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const nativ
 	return true;
 }
 
-auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
+auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> bool {
 	stats::StatListInfo info {.structSize = stats::StatListInfoSize};
-	const auto found = g_stats->getStateInfo(context, unit, native_map::MapState, &info);
-	const auto ended = found == stats::Result::Success ? g_combat->endTimedState(context, unit, info.listId) : combat::Result::NotFound;
+	const auto found = g_stats->getStateInfo(context, player, native_map::MapState, &info);
+	const auto ended = found == stats::Result::Success ? g_combat->endTimedState(context, player, info.listId) : combat::Result::NotFound;
 	if (ended != combat::Result::Success) {
 		Refused("the list's end", 0, static_cast<int>(ended));
 		return false;
@@ -167,22 +251,21 @@ auto Take(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept ->
 
 // PD2's level-change hook 0x1038b000, checked every frame: a living player in a native map level has the player list,
 // elsewhere not.
-void PlayerFrame(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint64_t generation) noexcept {
+void PlayerFrame(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept {
 	units::UnitInfo info {.structSize = units::UnitInfoSize};
-	if (g_units->getUnitInfo(context, player, &info) != units::Result::Success || (info.flags & units::UnitDeadOrDying) != 0) {
+	bool has = false;
+	if (g_units->getUnitInfo(context, player, &info) != units::Result::Success || (info.flags & units::UnitDeadOrDying) != 0 ||
+	    g_stats->hasState(context, player, native_map::MapState, &has) != stats::Result::Success) {
 		return;
 	}
-	const bool has = HasMapState(context, player);
 	if (!native_map::IsNativeMapLevel(static_cast<int32_t>(info.levelId))) {
 		g_playersOff += has && Take(context, player) ? 1 : 0;
-	} else if (!has && g_lists.generation == generation && g_lists.players > 0) {
-		static native_stats::StatList list;  // 2 KB, host game thread only
-		native_stats::BuildList(g_lists.player, g_lists.players, nullptr, list);
-		g_playersOn += Give(context, player, list) ? 1 : 0;
+	} else if (!has) {
+		g_playersOn += Give(context, player) ? 1 : 0;
 	}
 }
 
-void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent* event, void*) noexcept {
+void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent*, void*) noexcept {
 	struct Players {
 		D2RL::UnitHandle unit[8];
 		int count;
@@ -194,64 +277,17 @@ void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent
 		}
 		return units::Visit::Continue;
 	};
-	if (event == nullptr || g_units->forEachPlayer(context, collect, &players, nullptr) != units::Result::Success) {
+	if (g_units->forEachPlayer(context, collect, &players, nullptr) != units::Result::Success) {
 		return;
 	}
 	for (int i = 0; i < players.count; ++i) {
-		PlayerFrame(context, players.unit[i], event->generation);
+		PlayerFrame(context, players.unit[i]);
 	}
 }
 
-// monstats `Align` in the monster's tables, 0 for hostile; -1 when it cannot be read
-auto Alignment(const D2RL::PluginContext* context, D2RL::UnitHandle monster, uint32_t classId) noexcept -> int64_t {
-	tables::Bank bank {};
-	tables::RowView row {.structSize = tables::RowViewSize};
-	tables::ColumnInfo column {.structSize = tables::ColumnInfoSize};
-	if (g_tables->getUnitBank(context, monster, &bank) != tables::Result::Success ||
-	    g_tables->getRow(context, bank, tables::TableId::MonStats, classId, &row) != tables::Result::Success ||
-	    g_tables->getColumnInfo(context, tables::TableId::MonStats, "Align", &column) != tables::Result::Success) {
-		return -1;
-	}
-	tables::ColumnValue value {.structSize = tables::ColumnValueSize, .type = column.type};
-	return g_tables->readColumn(context, &row, &column, &value) == tables::Result::Success ? value.integer : -1;
-}
-
-auto Read(const D2RL::PluginContext* context, D2RL::UnitHandle unit, uint32_t stat, stats::ValueKind kind) noexcept -> int32_t {
-	int32_t value = 0;
-	return g_stats->readStat(context, unit, stat, 0, kind, &value) == stats::Result::Success ? value : 0;
-}
-
-// PD2's monster spawn hook 0x1038af90: a hostile monster spawning in a map area gets the monster list. PD2 gives a
-// monster with a monstats Align an empty list under the state.
-// shortcut: an aligned monster gets no list and no state; upgrade if something reads the map state on minions
-void MonsterSpawned(const D2RL::PluginContext* context, const encounters::MonsterSpawnedEvent* event, void*) noexcept {
-	using namespace d2r::rva;
-	if (event == nullptr || !native_map::IsNativeMapLevel(event->levelId) || g_lists.monsters == 0 ||
-	    g_lists.generation != Generation(context) || HasMapState(context, event->monster) ||
-	    Alignment(context, event->monster, event->classId) != 0) {
-		return;
-	}
-	using Kind = stats::ValueKind;
-	native_stats::Fighter monster {Read(context, event->monster, StatMinDamage, Kind::Effective),
-	                               Read(context, event->monster, StatMaxDamage, Kind::Effective),
-	                               Read(context, event->monster, StatMaxLife, Kind::Effective),
-	                               Read(context, event->monster, StatMaxLife, Kind::Base)};
-	const int32_t before = monster.baseMaxLife;
-	static native_stats::StatList list;  // 2 KB, host game thread only
-	native_stats::BuildList(g_lists.monster, g_lists.monsters, &monster, list);
-	if (monster.baseMaxLife != before) {
-		const auto set = g_stats->setStat(context, event->monster, StatMaxLife, 0, monster.baseMaxLife);
-		if (set != stats::Result::Success) {
-			Refused("a monster's max life", StatMaxLife, static_cast<int>(set));
-		}
-	}
-	g_monsters += Give(context, event->monster, list) ? 1 : 0;
-}
-
-// Null when the services and both callbacks are in, else why not
-auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
+// Null when the services and the callback are in, else why not
+auto WatchPlayers(const D2RL::PluginContext* context) noexcept -> const char* {
 	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
-	const D2RL::EncounterService* spawns = nullptr;
 	const D2RL::ThreadService* frames = nullptr;
 	if (context->QueryService(&g_combat) != Ok || !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceSetTimedStateStatFieldEnd)) {
 		return "no timed state service";
@@ -259,24 +295,11 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 	if (context->QueryService(&g_stats) != Ok || !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceGetStateInfoFieldEnd)) {
 		return "no state list service";
 	}
-	if (context->QueryService(&g_tables) != Ok || !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceReadColumnFieldEnd)) {
-		return "no table column service";
-	}
-	if (context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetSessionInfoFieldEnd)) {
+	if (context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
 		return "no unit service";
-	}
-	if (context->QueryService(&spawns) != Ok ||
-	    !D2RL::HasEncounterServiceField(spawns, D2RL::EncounterServiceRegisterMonsterSpawnedListenerFieldEnd)) {
-		return "no monster spawned service";
 	}
 	if (context->QueryService(&frames) != Ok || !D2RL::HasThreadServiceField(frames, D2RL::ThreadServiceRegisterHostFrameCallbackFieldEnd)) {
 		return "no host frame service";
-	}
-	const encounters::MonsterSpawnedListenerRegistration spawned {
-		.structSize = encounters::MonsterSpawnedListenerRegistrationSize, .callback = MonsterSpawned};
-	encounters::ListenerHandle listener = encounters::InvalidListenerHandle;
-	if (spawns->registerMonsterSpawnedListener(context, &spawned, &listener) != encounters::Result::Success) {
-		return "monster spawned listener refused";
 	}
 	const threads::HostFrameCallbackRegistration frame {
 		.structSize = threads::HostFrameCallbackRegistrationSize, .everyFrames = 1, .callback = HostFrame};
@@ -285,19 +308,22 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 }
 
 void InstallNativeStatsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	const char* why = d2r::sig::GameCounter.state == sigscan::State::Ok ? Listen(context) : "GameCounter is unresolved";
-	g_context = context;
-	g_on = why == nullptr;
-	std::snprintf(report, size, "map stats%s%s%s", g_on ? " on (monster spawned listener, host frame callback)" : " FAILED (",
-	              g_on ? "" : why, g_on ? "" : ")");
+	if (d2r::sig::GameCounter.state != sigscan::State::Ok) {
+		std::snprintf(report, size, "FAILED (a signature is unresolved), no map stats");
+		return;
+	}
+	const char* why = WatchPlayers(context);
+	g_on = true;  // monsters ride map_open.cpp's spawn core hook, whichever way the players went
+	std::snprintf(report, size, "monster map stats on the spawn core, player map stats%s%s%s",
+	              why == nullptr ? " on the host frame callback" : " FAILED (", why == nullptr ? "" : why, why == nullptr ? "" : ")");
 }
 
 void NativeStatsCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
 	              "native map stats routed %u (last level %d: %d monster, %d player, %d area entries), monster lists %u, "
 	              "player lists on %u, off %u, refused calls %u",
-	              g_routed.load(), g_lastLevel.load(), g_lastCounts[0].load(), g_lastCounts[1].load(), g_lastCounts[2].load(),
-	              g_monsters.load(), g_playersOn.load(), g_playersOff.load(), g_refused.load());
+	              g_routed.load(), g_lastLevel.load(), g_lastCounts[0].load(), g_lastCounts[1].load(),
+	              g_lastCounts[2].load(), g_monsters.load(), g_playersOn.load(), g_playersOff.load(), g_refused.load());
 }
 
 sigscan::Entry* const Uses[] = {&d2r::sig::GameCounter};
@@ -314,17 +340,11 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 		return;
 	}
 	// A new map replaces the last one's lists. Units that already have a list keep it until they lose it.
-	if (int32_t* areas = Counter(game, Key('r', 0xff)); areas != nullptr) {
-		*areas = 0;
+	for (const char which : {'m', 'p', 'r'}) {
+		if (int32_t* count = Counter(game, Key(which, 0xff)); count != nullptr) {
+			*count = 0;
+		}
 	}
-	g_lists.generation = Generation(g_context);
-	g_lists.monsters = g_lists.players = 0;
-	if (g_lists.generation == 0) {
-		plog::Error("native map stats: no host session, the map gives monsters and players no stats");
-	}
-	const auto toMonsters = [](int32_t stat, int32_t layer, int32_t value) noexcept {
-		Push(g_lists.monster, g_lists.monsters, stat, layer, value);
-	};
 	const uint8_t* list = d2r::Engine<const uint8_t* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitFlagList)(item, 0, 0x40);
 	struct Entry {
 		int32_t layer, stat, value, extra;
@@ -339,11 +359,11 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 		}
 		const Out o = RouteOf(entries[i].stat, entries[i].layer, entries[i].value);
 		if (o.route == Route::Monster || o.route == Route::PhysAsExtra) {
-			toMonsters(o.stat, o.layer, o.value);
+			Push(game, 'm', o.stat, o.layer, o.value);
 		} else if (o.route == Route::Player) {
-			Push(g_lists.player, g_lists.players, o.stat, o.layer, o.value);
+			Push(game, 'p', o.stat, o.layer, o.value);
 		} else if (o.route == Route::Area) {
-			PushArea(game, o.stat, o.value);
+			Push(game, 'r', o.stat, 0, o.value);
 		}
 	}
 	// PD2's 0x1038b4d0 on the entry level: fortify, drop bonus and treacherous also give the monsters stats, after the
@@ -353,29 +373,44 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 	for (int i = 0; i < areaCount; ++i) {
 		const int32_t v = area[i].value;
 		if (area[i].slot == native_area::Fortify) {
-			for (const auto& [stat, value] : {std::pair {native_stats::MaxHpPercent, 100}, {25, 40}, {329, 40}, {331, 40}, {330, 40},
+			for (const auto& [stat, value] : {std::pair {MaxHpPercent, 100}, {25, 40}, {329, 40}, {331, 40}, {330, 40},
 			                                  {332, 40}, {357, 20}, {native_area::SkirmishStat, v}}) {
-				toMonsters(stat, 0, value);  // max life %, damage %, the masteries, map_glob_skirmish_mode
+				Push(game, 'm', stat, 0, value);  // max life %, damage %, the masteries, map_glob_skirmish_mode
 			}
 		} else if (area[i].slot == native_area::DropBonus) {
-			toMonsters(native_area::DropBonusStat, 0, v);
+			Push(game, 'm', native_area::DropBonusStat, 0, v);
 		} else if (area[i].slot == native_area::Treacherous) {
-			toMonsters(native_stats::MaxHpPercent, 0, 100);
-			toMonsters(402, 0, v);  // treacherous
+			Push(game, 'm', MaxHpPercent, 0, 100);
+			Push(game, 'm', 402, 0, v);  // treacherous
 		}
 	}
 	native_map::ApplyMapArea(game, level);
 	native_map_panel::Open(game, level, item, display, displayed);
 	g_lastLevel = level;
-	g_lastCounts[0] = g_lists.monsters, g_lastCounts[1] = g_lists.players, g_lastCounts[2] = Count(game);
+	g_lastCounts[0] = Count(game, 'm'), g_lastCounts[1] = Count(game, 'p'), g_lastCounts[2] = Count(game, 'r');
 	plog::Info("native map stats: level %d routes %llu stats: %d monster, %d player, %d area (%u maps)", level,
 	           static_cast<unsigned long long>(count), g_lastCounts[0].load(), g_lastCounts[1].load(),
 	           g_lastCounts[2].load(), ++g_routed);
 }
 
+// PD2's monster spawn hook 0x1038af90: a hostile monster spawning in a map area gets the monster list. PD2 gives a
+// monster with a monstats Align an empty list under the state.
+// shortcut: an aligned monster gets no list and no state; upgrade if something reads the map state on minions
+void MonsterSpawned(Game* game, Unit* monster) noexcept {
+	using namespace d2r::rva;
+	if (!g_on || !native_map::IsNativeMapLevel(LevelOf(monster))) {
+		return;
+	}
+	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(
+		d2r::DataFlag(game), At<int32_t>(monster, UnitClassId));
+	if (record != nullptr && At<uint8_t>(record, MonAlign) == 0 && Apply(game, monster, 'm')) {
+		++g_monsters;
+	}
+}
+
 auto AreaEntries(Game* game, AreaValue* out, int max) noexcept -> int {
 	int n = 0;
-	for (int32_t i = 0; game != nullptr && i < Count(game) && n < max; ++i) {
+	for (int32_t i = 0; game != nullptr && i < Count(game, 'r') && n < max; ++i) {
 		// Each Counter call may insert, so the packed entry is read before the value is fetched.
 		const int32_t* packed = Counter(game, Key('r', i));
 		const int32_t slot = packed != nullptr ? static_cast<int32_t>(static_cast<uint32_t>(*packed) >> 16) : -1;

@@ -15,14 +15,12 @@
 #include "log.h"
 #include "maps/native_area.h"
 #include "maps/native_dungeon.h"
+#include "maps/native_stats.h"
 #include "maps/native_unique.h"
 #include "open_gate.h"
 #include "placements.h"
 #include "uber_entry.h"
 #include "uber_scaling.h"
-
-#include <D2RLPlugin/encounters.h>
-#include <D2RLPlugin/units.h>
 
 #include <cstdio>
 
@@ -145,33 +143,27 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 	native_area::ExtraBossPreset(game, room, preset, g_presetSpawnOriginal);
 }
 
-// PD2's monster spawn hook 0x1038af90 ran the uber tier scaling for every monster spawning in a PD2 level (the map stats
-// it also ran are maps/native_stats.cpp's). The SDK's monster spawned notice names each finished spawn
-// (BRODIABLO/Diablo#1576); the scaling itself works on D2R's own unit.
-const D2RL::UnitService* g_units = nullptr;
+// PD2's monster spawn hook 0x1038af90 ran the uber tier scaling for every monster spawning in a PD2 level; the map stats it
+// also ran are cut (#964). No SDK service reports or changes a spawning monster, so this hooks D2R. Not MonsterSpawned
+// (0x494a60): Cartographer hooks it first and the loader cannot hook one address twice (#1032). Its only caller, the
+// spawn core 0x493cc0 (params), is free and returns the monster it made (null when it made none, 1 on the 0x49427c path), so the scaling runs
+// as the core returns: after the whole spawn, where PD2's hook ran it right after the class setup.
+constexpr uint64_t SpawnCore = 0x493cc0;  // mov [rsp+0x10],rbx / mov [rsp+0x18],rsi
+constexpr uint8_t SpawnCoreEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18};
+using SpawnCoreFn = d2r::Unit* (*)(void* params) noexcept;
+SpawnCoreFn g_coreOriginal = nullptr;
 
-void ScaleSpawned(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* monster, void*) noexcept {
-	ScaleUberMonster(reinterpret_cast<d2r::Game*>(game), reinterpret_cast<d2r::Unit*>(monster));
-}
-
-void UberMonsterSpawned(const D2RL::PluginContext* context, const D2RL::Encounters::MonsterSpawnedEvent* event, void*) noexcept {
-	if (event != nullptr && IsUberLevel(event->levelId)) {
-		(void)g_units->withNativeUnit(context, event->monster, ScaleSpawned, nullptr);
+auto OnSpawnCore(void* params) noexcept -> d2r::Unit* {
+	d2r::Unit* monster = g_coreOriginal(params);
+	d2r::Game* game = params != nullptr ? *static_cast<d2r::Game**>(params) : nullptr;  // params +0: the game
+	// The core returns 1, not a monster, when bit 0 of params+0x30 is set (0x49427c; spawns nothing, #1050): null and 1 are no unit.
+	if (game != nullptr && reinterpret_cast<uintptr_t>(monster) > 1 && d2r::At<int32_t>(monster, d2r::rva::UnitType) == d2r::rva::UnitMonster) {
+		if (IsUberLevel(ai_common::LevelOf(monster))) {
+			ScaleUberMonster(game, monster);
+		}
+		native_stats::MonsterSpawned(game, monster);  // a native map level's monster list (#2361)
 	}
-}
-
-auto ListenForSpawns(const D2RL::PluginContext* context) noexcept -> bool {
-	const D2RL::EncounterService* encounters = nullptr;
-	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
-	    context->QueryService(&encounters) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasEncounterServiceField(encounters, D2RL::EncounterServiceRegisterMonsterSpawnedListenerFieldEnd)) {
-		return false;
-	}
-	const D2RL::Encounters::MonsterSpawnedListenerRegistration listener {
-		.structSize = D2RL::Encounters::MonsterSpawnedListenerRegistrationSize, .callback = UberMonsterSpawned};
-	D2RL::Encounters::ListenerHandle handle = D2RL::Encounters::InvalidListenerHandle;
-	return encounters->registerMonsterSpawnedListener(context, &listener, &handle) == D2RL::Encounters::Result::Success;
+	return monster;
 }
 
 }  // namespace
@@ -208,10 +200,11 @@ auto InstallMapOpen(const D2RL::PluginContext* context, char* report, size_t rep
 	const bool rooms = InstallBossRoomKeep(context);
 	const bool presets = context->InstallInlineHook(PresetSpawn, PresetSpawnEntry, sizeof(PresetSpawnEntry),
 	                                                OnPresetSpawn, &g_presetSpawnOriginal);
-	const bool spawns = ListenForSpawns(context);
+	const bool spawns = context->InstallInlineHook(SpawnCore, SpawnCoreEntry, sizeof(SpawnCoreEntry), OnSpawnCore,
+	                                               &g_coreOriginal);
 	std::snprintf(report, reportSize, "portal operate %d%s, boss rooms kept%s, uber waypoints%s, uber scaling%s", ObjectOperateFree60,
 	              portal ? "" : " FAILED (see the objects lines)", rooms ? "" : " FAILED (bytes differ)",
-	              presets ? "" : " FAILED (bytes differ)", spawns ? "" : " FAILED (no monster spawned listener)");
+	              presets ? "" : " FAILED (bytes differ)", spawns ? "" : " FAILED (bytes differ)");
 	return (portal ? 1 : 0) + (rooms ? 1 : 0) + (presets ? 1 : 0) + (spawns ? 1 : 0);
 }
 

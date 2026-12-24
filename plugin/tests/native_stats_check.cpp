@@ -79,7 +79,7 @@ int main() {
 	check("every translation is applied somewhere", lands);
 	check("86 of the 88 Cartographer stats translate", sizeof(CartoStats) / sizeof(CartoStats[0]) == 86);
 
-	// The list a unit gets (BRODIABLO/Diablo#1576): main's 0x1038aa00 port, without engine types
+	// A player's list (BRODIABLO/Diablo#1576)
 	const auto value = [](const StatList& list, int32_t id, int32_t layer = 0) {
 		for (int i = 0; i < list.count; ++i) {
 			if (list.stats[i].id == id && list.stats[i].layer == layer) {
@@ -89,32 +89,16 @@ int main() {
 		return -999;
 	};
 	static StatList list;
-	const ListStat players[] = {{39, 0, -20}, {76, 0, 10}, {80, 0, 0}, {39, 0, -30}};
-	BuildList(players, 4, nullptr, list);
-	check("a player's maxhp% stays a stat", list.count == 3 && value(list, 76) == 10);
-	check("of two stats with one target the later one stays", value(list, 39) == -30);
+	const ListStat routed[] = {{39, 0, -20}, {80, 0, 0}, {39, 0, -30}, {412, 1, 5}, {412, 2, 6}};
+	BuildPlayerList(routed, 5, list);
+	check("of two stats with one target the later one stays", list.count == 4 && value(list, 39) == -30);
 	check("a value of 0 is stored as 1", value(list, 80) == 1);
-
-	Fighter monster {10, 21, 10002, 10002};
-	const ListStat monsters[] = {{76, 0, 17}, {486, 0, 50}, {485, 0, 1}, {488, 75, 10}, {412, 27521, 100}, {412, 27522, 100}};
-	BuildList(monsters, 6, &monster, list);
-	check("a monster's maxhp% scales its max life", monster.baseMaxLife == 11702 && value(list, 76) == -999 && value(list, 485) == 1);
-	check("cold is a share of its damage, with the default length", value(list, 54) == 5 && value(list, 55) == 10 && value(list, 56) == 25);
-	check("only the min damage goes from 0 to 1", value(list, 50) == 1 && value(list, 51) == 0);
-	check("a length on the layer stays", value(list, 57) == 1 && value(list, 58) == 2 && value(list, 59) == 75);
-	check("one stat keeps its layers apart", value(list, 412, 27521) == 100 && value(list, 412, 27522) == 100);
-
-	Fighter twice {1, 1, 1500, 1000};  // 500 of the 1500 come from another list
-	const ListStat both[] = {{76, 0, 100}, {76, 0, 100}};
-	BuildList(both, 2, &twice, list);
-	check("two maxhp% compound on the life the monster shows", twice.baseMaxLife == 7000 && twice.maxLife == 7500);
-	check("max life stops at the game's limit", ScaledMaxLife(0x7fffff00, 100) == 0x7fffffff);
-
+	check("one stat keeps its layers apart", value(list, 412, 1) == 5 && value(list, 412, 2) == 6);
 	ListStat many[MaxEntries];
 	for (int i = 0; i < MaxEntries; ++i) {
 		many[i] = {100 + i, 0, i + 1};
 	}
-	BuildList(many, MaxEntries, nullptr, list);
+	BuildPlayerList(many, MaxEntries, list);
 	check("every routed stat of a full list is kept", list.count == MaxEntries && value(list, 163) == 64);
 
 	std::printf("%s\n", fail == 0 ? "native_stats_check: all passed" : "native_stats_check: FAILED");

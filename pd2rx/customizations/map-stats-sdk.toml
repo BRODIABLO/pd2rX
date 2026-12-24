@@ -1,23 +1,22 @@
-# --- BRODIABLO/Diablo#1576: the open map's stats reach monsters and players through PluginSDK 0.6.0's monster spawned
-# notice, host frame callback and timed states. PD2R hooks D2R's spawn core and player tick. Offer upstream; drop this
-# file once PD2R carries it.
+# --- BRODIABLO/Diablo#1576: the open map's stats reach a player through PluginSDK 0.6.0's host frame callback and timed
+# states. PD2R hooks D2R's player tick and builds the list by hand. The monsters' stats stay on the spawn core hook: the
+# SDK's monster spawned notice names pack members only. Offer upstream; drop this file once PD2R carries it.
 
 [[change]]
 id = "map-stats-sdk"
 kind = "file"
 file = "plugin/core-events/maps/native_stats.cpp"
-contains = ["spawns->registerMonsterSpawnedListener(context, &spawned, &listener)", "frames->registerHostFrameCallback(context, &frame, &handle)", "g_combat->applyTimedState(context, &request, &result)", "g_combat->setTimedStateStat(context, unit, result.listId,", "g_combat->endTimedState(context, unit, info.listId)"]
-excludes = ["InstallInlineHook", "PlayerTick", "NewStatList", "AttachStatList", "MonStatsRecord"]
-why = "The loader names each finished spawn, runs a callback each host frame and holds a state's stats, so the rule needs no hook and builds no stat list by hand. A request holds 16 stats; the others are set on the same list."
-verify = "Core-events logs 'map stats on (monster spawned listener, host frame callback)' at load. In a map, its counters show monster lists and one player list on; after the portal to town, one player list off and 0 refused calls."
+contains = ["frames->registerHostFrameCallback(context, &frame, &handle)", "g_combat->applyTimedState(context, &request, &result)", "g_combat->setTimedStateStat(context, player, result.listId,", "g_combat->endTimedState(context, player, info.listId)"]
+excludes = ["InstallInlineHook", "PlayerTickEntry", "DetachStatList"]
+why = "The loader runs a callback each host frame and holds a state's stats, so the player's part needs no hook. A request holds 16 stats; the others are set on the same list. Monsters keep PD2R's code."
+verify = "Core-events logs 'monster map stats on the spawn core, player map stats on the host frame callback' at load. In a map its counters show one player list on; after the portal to town, one off and 0 refused calls."
 
 [[change]]
 id = "map-stats-sdk-rule"
 kind = "file"
 file = "plugin/core-events/maps/native_stats.h"
-contains = ["constexpr void BuildList(const ListStat* routed, int count, Fighter* monster, StatList& out) noexcept {"]
-excludes = ["void MonsterSpawned("]
-why = "The list a unit gets, without engine types, so a host check covers it (BRODIABLO/Diablo#1576). The values are PD2R's."
+contains = ["constexpr void BuildPlayerList(const ListStat* routed, int count, StatList& out) noexcept {"]
+why = "The list a player gets, without engine types, so a host check covers it. The values are PD2R's."
 verify = "plugin/tests/native_stats_check.cpp."
 
 [[change]]
@@ -27,15 +26,6 @@ file = "plugin/tests/native_stats_check.cpp"
 contains = ["of two stats with one target the later one stays", "every routed stat of a full list is kept"]
 why = "Host check of the values and of a list past 16 stats (BRODIABLO/Diablo#1576)."
 verify = "plugin/build.ps1 -Tests runs native_stats_check."
-
-[[change]]
-id = "map-stats-sdk-uber-scaling"
-kind = "file"
-file = "plugin/core-events/map_open.cpp"
-contains = ["encounters->registerMonsterSpawnedListener(context, &listener, &handle)", "g_units->withNativeUnit(context, event->monster, ScaleSpawned, nullptr)"]
-excludes = ["SpawnCore", "OnSpawnCore"]
-why = "The uber tier scaling rode the same spawn core hook as the map stats; it rides the SDK's notice now and the hook goes."
-verify = "A boss of an uber fight has state 287 (uberscaling) and its tier's max life."
 
 [[change]]
 id = "map-stats-sdk-signature"
@@ -57,6 +47,6 @@ verify = "Core-events builds."
 id = "map-stats-sdk-hook-owners"
 kind = "file"
 file = "tools/tests/test_hook_owners.py"
-contains = ["NEVER = (\"ItemSpawn\", \"PlayerRegenEvent\", \"PlayerTick\", \"SpawnCore\","]
-why = "The spawn core and the player tick are sites no plugin hooks now."
+contains = ["NEVER = (\"ItemSpawn\", \"PlayerRegenEvent\", \"PlayerTick\","]
+why = "No plugin hooks the player tick now."
 verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
