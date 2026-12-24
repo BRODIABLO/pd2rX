@@ -67,8 +67,8 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
   missile functions in `plugin/core-rules/missile/` (shared names: the folder's `shared.h`). Do not add to
   `plugin/core-rules/skill_functions.cpp`; never read it whole:
   `grep -n` the function, then read only that range.
-- Use the PluginSDK (toolkit `third_party/PluginSDK`) before any native hook; hook D2R only when no service covers it,
-  and say why in the code. Byte patches go through MutationService.
+- Use a public PluginSDK service (the version `plugin/CMakeLists.txt` pins) when one covers the rule. When none does,
+  name the missing service in a comment at the hook or patch. Byte patches go through MutationService.
 - New hooks resolve by unique byte signature (toolkit `shared/plugin-common` scanner), never a fixed RVA. Reviewers block fixed RVAs.
 - Plugins keep the ADR 0004 image check: on an unknown PE stamp they load, log it, and leave every part off.
 - PD2 DLL row ids: look them up by name in `pd2-data/s14-alliance` raw tables, never in merged `files/data` or `pd2-import`.
