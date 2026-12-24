@@ -67,3 +67,37 @@ file = "plugin/buffhud/src/native/blood_aura_contract.hpp"
 deleted = true
 why = "It held only the game addresses and byte patterns of the hosted-game walk that the UnitService replaced."
 verify = "The file is gone and plugin/build.ps1 builds d2rl-buffhud."
+
+[[change]]
+id = "ui-reads-sdk-buffhud-stat-reader"
+kind = "file"
+file = "plugin/buffhud/src/core/stat_read_bus.hpp"
+deleted = true
+why = "It found D2R's stat reader by address for the buff tracker, which now reads stats through the SDK's StatService."
+verify = "The file is gone and plugin/build.ps1 builds d2rl-buffhud."
+
+[[change]]
+id = "ui-reads-sdk-buffhud-stat-reader-source"
+kind = "file"
+file = "plugin/buffhud/src/core/stat_read_bus.cpp"
+deleted = true
+why = "The storage of the removed stat reader (stat_read_bus.hpp)."
+verify = "The file is gone and plugin/build.ps1 builds d2rl-buffhud."
+
+[[change]]
+id = "ui-reads-sdk-buffhud-load"
+kind = "file"
+file = "plugin/buffhud/src/plugin.cpp"
+contains = ["if (!Systems::BuffTracker::Initialize(context)) {"]
+excludes = ["StatReads", "GetUnitStat"]
+why = "Loading no longer needs the address of D2R's stat reader, so a failed lookup of it no longer stops the Buff HUD."
+verify = "The log has the `Buff HUD 1.3.2-pd2r.1 loaded` line and a timed buff shows its icon."
+
+[[change]]
+id = "ui-reads-sdk-buffhud-sources"
+kind = "file"
+file = "plugin/buffhud/plugin.cmake"
+contains = ["${hud}/core/stat_list_post_bus.cpp ${hud}/core/buff_display_bus.cpp"]
+excludes = ["stat_read_bus"]
+why = "The build list without the removed stat reader."
+verify = "plugin/build.ps1 builds d2rl-buffhud."

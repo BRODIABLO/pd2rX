@@ -4,10 +4,8 @@
 #include <D2RLPlugin/api.h>
 #include "core/services.hpp"
 #include "core/hook_registry.hpp"
-#include "core/stat_read_bus.hpp"
 #include "core/stat_list_post_bus.hpp"
 #include "core/buff_display_bus.hpp"
-#include "native/native_contract.hpp"
 #include "systems/blood_aura/blood_aura.hpp"
 #include "systems/buff_hud/buff_hud.hpp"
 #include "systems/buff_tracker/buff_tracker.hpp"
@@ -35,7 +33,6 @@ void ShutdownRuntime() noexcept {
     Systems::BuffTracker::Shutdown();
     Systems::BuffHud::Shutdown();
     Core::StatListPosts().Reset();
-    Core::StatReads().Reset();
     Core::Hooks().Reset();
     Core::BuffDisplays().EndSession();
     Core::ShutdownServices();
@@ -63,16 +60,6 @@ D2RL_PLUGIN_EXPORT bool __cdecl D2RLoaderLoadPlugin(
     }
     if (!Core::InitializeServices(context)) return false;
     if (!Systems::BuffHud::Initialize(context)) {
-        ShutdownRuntime();
-        return false;
-    }
-    // Buff HUD only needs to read live stat values. Resolve the loader-owned,
-    // already-qualified bridge without installing a global stat-read hook.
-    if (!Core::StatReads().ResolveRawGetter(
-            Native::Contract::GetUnitStatRva,
-            Native::Contract::GetUnitStatExpected,
-            Native::Contract::GetUnitStatBridgeSlotRva)) {
-        context->LogError("Buff HUD: cannot resolve D2RLoader's qualified GetUnitStat bridge; refusing to load.");
         ShutdownRuntime();
         return false;
     }
