@@ -1,0 +1,29 @@
+# --- BRODIABLO/Diablo#1574: the monster curse list and Inferno's channel start replace the whole skill function, which
+# sdk_functions.cpp registers with PluginSDK 0.6.0. PD2R redirects a call inside each. Offer upstream; drop this file once
+# PD2R carries it.
+
+[[change]]
+id = "monster-curse-sdk"
+kind = "file"
+file = "plugin/core-rules/skill/monster_curse.cpp"
+contains = ["g_units->rollUnitRandom(g_context, handle, static_cast<uint32_t>(std::size(Curses)), pick)", "g_tables->findRowByName(g_context, bank, dt::TableId::Skills, Curses[*pick], &row)", "VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, CurseDo)", "PD2R_RULE(InstallMonsterCurse, 10)"]
+excludes = ["RedirectCall", "TcIndexByName", "CurseParams"]
+why = "D2R's own curse do (srvdo 30) fills the area curse from the picked Mon* row, so srvdo 112 is replaced as a whole and no call inside it is redirected."
+verify = "Core-rules logs 'monster curse: pd2 list on' at load and one 'monster curse: MonWeaken (skill 490) cast at level N, result 1' line per curse once an Oblivion Knight curses."
+
+[[change]]
+id = "inferno-start-sdk"
+kind = "file"
+file = "plugin/core-rules/skill/inferno_start.cpp"
+contains = ["g_stats->hasState(g_context, handle, StateInferno, &on)", "g_start(game, unit, skillId, level)", "PD2R_RULE(InstallInfernoStart, 140)"]
+excludes = ["RedirectCall", "UnitHasState"]
+why = "srvst 11 is replaced as a whole and calls D2R's, so no call inside it is redirected; the SDK reads the channel state."
+verify = "Core-rules logs 'inferno-start: skill 41 level N goes on, line fired' while Inferno is held, for the first 4 loops."
+
+[[change]]
+id = "monster-curse-rows-test"
+kind = "file"
+file = "tools/tests/test_monster_curse_list.py"
+contains = ["test_rows_give_pd2_fill"]
+why = "The curse values now come from D2R's srvdo 30 reading the rows, so the test holds the cells that make its fill PD2's."
+verify = "python -m unittest discover -s tools/tests -p test_monster_curse_list.py"
