@@ -1,0 +1,154 @@
+# Quick item moves on SDK 0.6.0 input and item moves (BRODIABLO/Diablo#1423, docs/features/inventory-hotkeys.md).
+# plugin/core-ui/hotkeys.cpp also has entries in compendium-stash.toml and right-click-corruption.toml.
+
+[[change]]
+id = "quick-moves-sdk-requests"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.cpp"
+contains = [".stage = in::InputStage::First", "g_inventory->requestItemMove(g_context, &request, &id)", "g_items->withdrawAdvancedStashItem(g_context, &request, &result)"]
+why = "One SDK input listener and SDK move requests replace five click hooks and D2R's own grid move, tab deposit and bulk take."
+verify = "Ctrl+left click a Gems cell: up to 50 arrive and the log has one 'item move:' line with result 0."
+
+[[change]]
+id = "quick-moves-sdk-decisions"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.h"
+contains = ["constexpr Next After(Step step, Outcome outcome, Where where) noexcept {"]
+why = "What follows a guest's move result, so an unknown outcome is never sent again."
+verify = "plugin/build.ps1 -Tests runs item_moves_check and it passes."
+
+[[change]]
+id = "quick-moves-sdk-check"
+kind = "file"
+file = "plugin/tests/item_moves_check.cpp"
+contains = ['#include "../core-ui/binds/item_moves.cpp"']
+why = "Runs the guest result handling, the two-step drop and the 50-per-stack limit against a fake SDK."
+verify = "plugin/build.ps1 -Tests runs item_moves_check and it passes."
+
+[[change]]
+id = "quick-moves-sdk-hotkeys"
+kind = "file"
+file = "plugin/core-ui/hotkeys.cpp"
+contains = ["auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {", ".container = items::ItemContainer::Ground"]
+why = "The right-click binds take the SDK's item instead of a hooked widget, and a drop is one transaction."
+verify = "Ctrl + right click with the stash open drops the item, and the log line reads result 0."
+
+[[change]]
+id = "quick-moves-sdk-hotkeys-header"
+kind = "file"
+file = "plugin/core-ui/hotkeys.h"
+contains = ["auto RightClick(const D2RL::Items::ItemInfo* item, uint32_t mods) noexcept -> bool;"]
+why = "What the input listener calls."
+verify = "plugin/build.ps1 builds core-ui."
+
+[[change]]
+id = "quick-moves-sdk-pad-binds"
+kind = "file"
+file = "plugin/core-ui/pad_binds.cpp"
+contains = ['void GuestToCube(const items::ItemInfo& item) noexcept {', 'g_network->sendClientCommand(']
+why = "A guest's LB + RB + A is a move request, and the stack-tab chords moved to binds/item_moves.cpp."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-receipt"
+kind = "file"
+file = "plugin/core-ui/binds/receipt.h"
+contains = ['constexpr bool CanStage(const items::ItemInfo& item) noexcept {']
+why = "The staged backpack receipt is gone: a guest's stash item goes straight to the Cube."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-guest-stash"
+kind = "file"
+file = "plugin/core-ui/binds/guest_stash.h"
+contains = ['constexpr bool Ordinary(']
+why = "Only the ordinary-item rule stays; the native grid calls are gone."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-stock-take"
+kind = "file"
+file = "plugin/core-ui/binds/stock_take.h"
+contains = ['bool GuestStock(D2RL::PlayerHandle player, uint32_t id, uint32_t cls, uint32_t wanted) noexcept;']
+why = "The guest's tab withdrawal names the stack by the SDK's ids instead of a native pointer."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-stock-channel"
+kind = "file"
+file = "plugin/core-ui/binds/stock_channel.inl"
+contains = ['void Begin(D2RL::PlayerHandle player, uint32_t id, uint32_t cls, uint32_t wanted) noexcept {']
+why = "As stock_take.h."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-lock"
+kind = "file"
+file = "plugin/core-ui/inventory_lock.cpp"
+contains = ['stock_impl::Begin(player, id, cls, wanted);']
+why = "As stock_take.h."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-pad-check"
+kind = "file"
+file = "plugin/tests/pad_transfer_check.cpp"
+contains = ['bool item_moves::Start(']
+why = "Drives the guest chord through the move request."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-receipt-check"
+kind = "file"
+file = "plugin/tests/guest_receipt_check.cpp"
+contains = ['check(CanStage(ring), ']
+why = "Follows receipt.h."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-doc"
+kind = "file"
+file = "docs/features/inventory-hotkeys.md"
+contains = ['TimedOut or Cancelled']
+why = "The behavior of the SDK moves."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-doc-affinity"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ['one SDK withdrawal makes one new stack']
+why = "The take from a tab."
+verify = "plugin/build.ps1 -Tests builds and passes; the 1423 game check covers the behavior."
+
+[[change]]
+id = "quick-moves-sdk-guest-stash-native-deleted"
+kind = "file"
+file = "plugin/core-ui/binds/guest_stash.cpp"
+deleted = true
+why = "Its nine signatures drove D2R's own grid moves for a guest. SDK move requests in item_moves.cpp replace them."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "quick-moves-sdk-pad-stage"
+kind = "file"
+file = "plugin/core-ui/binds/pad_stage.h"
+contains = ["A joined client's LB + RB + A on a Maps or Bossing stack past 50 withdraws 50"]
+why = "Only a Maps or Bossing stack past 50 still goes through the backpack: the host answers it with a new item."
+verify = "plugin/build.ps1 -Tests runs pad_transfer_check and it passes."
+
+[[change]]
+id = "quick-moves-sdk-doc-controller"
+kind = "file"
+file = "docs/controller.md"
+contains = ['asks the host for one move straight to the Cube']
+why = "The stack-tab chords no longer hook D2R's cell activation."
+verify = "docs/controller.md names no hook for RB + A or LB + RB + A."
+
+[[change]]
+id = "quick-moves-sdk-guest-stash-check-deleted"
+kind = "file"
+file = "plugin/tests/guest_stash_check.cpp"
+deleted = true
+why = "It tested guest_stash.cpp, which is gone. item_moves_check.cpp covers the requests that replace it."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."

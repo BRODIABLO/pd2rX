@@ -196,12 +196,11 @@ void Interrupt() noexcept {
 	}
 	if (current) g_network->sendToHost(g_context, g_channel, Cancel, &serial, sizeof(serial));
 }
-void Begin(D2RL::PlayerHandle player, void* slot, uint32_t wanted) noexcept {
+void Begin(D2RL::PlayerHandle player, uint32_t id, uint32_t cls, uint32_t wanted) noexcept {
 	const auto view = stash_tabs::StockView();
 	const auto session = g_session.load();
-	if (!enabled || !view || !session || !slot || g_update != g_acknowledged.load()) return;
-	const auto id = d2r::At<uint32_t>(slot, d2r::rva::UnitIdField);
-	const auto cls = d2r::At<uint32_t>(slot, d2r::rva::UnitClassId);
+	if (!enabled || !view || !session || g_update != g_acknowledged.load()) return;
+	auto* slot = d2r::Engine<void* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, 4);
 	const Click click {++nextClick, g_update, id, cls, static_cast<uint32_t>(Bank(slot, id, cls)), wanted};
 	Inventory before {};
 	if (!click.Valid() || !before.Read(g_context, inventoryService, player)) return;

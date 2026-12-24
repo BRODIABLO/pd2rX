@@ -1,5 +1,5 @@
-// #2131. A joined client's LB + RB + A takes the stash stack to its backpack with D2R's own withdrawal, then sends
-// the one new backpack stack to the Cube over the guest Cube channel. No stash item goes to the Cube directly.
+// #2131. A joined client's LB + RB + A on a Maps or Bossing stack past 50 withdraws 50 to its backpack, then sends
+// that one new backpack stack to the Cube over the guest Cube channel.
 #pragma once
 #include "stock_take.h"
 

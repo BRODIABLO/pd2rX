@@ -1,10 +1,10 @@
-// LB + RB + A on a stack in a stash or stack tab sends the stack to the Cube (#1472), at most its max stack (#2899). The pad's A activates the focused
-// item (ItemInteractionService, UI thread, before D2R acts); the move is a game-thread transaction on the server unit, found by code and id as in stack_split.
-// Its stack-tab Activate hook also tops up an inventory stack after a mouse Ctrl+click out of a stack tab (#1775).
-// A joined TCP/IP client has no game thread: it withdraws the stack natively and sends the arrival to the Cube (#2131).
+// LB + RB + A on a stack in a stash tab sends the stack to the Cube (#1472), at most its max stack (#2899). The pad's A activates the
+// focused item (ItemInteractionService, UI thread, before D2R acts); the move is a game-thread transaction on the server unit, found by
+// code and id as in stack_split. A joined TCP/IP client has no game thread and asks for the move instead (#2131, #1423).
+// The chords on a Gems, Materials or Runes cell are in binds/item_moves.cpp: D2R sends no item event there.
 // shortcut: the SDK emits no shop, merc or "Move 5" event, so those three PD2 binds are not here (docs/controller.md).
 #include "pad_binds.h"
-#include "binds/guest_stash.h"
+#include "binds/item_moves.h"
 #include "binds/pad_stage.h"
 #include "binds/stock_exchange.h"
 #include "binds/transfer.h"
@@ -13,17 +13,17 @@
 #include "controller_split.h"
 #include "hotkeys.h"
 #include "log.h"
-#include "pd2_engine.h"
-#include "sig.h"
-#include "sig_hook.h"
 #include "stash_home.h"
 #include "stash_tabs.h"
 
+#include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -31,7 +31,6 @@
 #include <array>
 #include <cstdio>
 #include <mutex>
-#include <utility>
 
 namespace pad_binds {
 
@@ -43,6 +42,8 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
+const D2RL::NetworkService* g_network = nullptr;  // both only for a guest's StageToCube
+const D2RL::UnitService* g_units = nullptr;
 
 struct Job {
 	D2RL::PlayerHandle player;
@@ -115,13 +116,13 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 	}
 }
 
-// #2131, UI thread only. The SDK event has no widget, so a guest's chord lets D2R's grid activation (InventoryLeftClick,
-// 95032 0x2c7540, widget and cell) run and the hook below replaces it. No SDK service exposes that widget.
-using GridFn = void (*)(void*, uint64_t) noexcept;
-GridFn g_grid = nullptr;
-constexpr uint8_t GridEntry[] = {0x40, 0x55, 0x56, 0x48, 0x8d, 0xac, 0x24, 0x48, 0xfd, 0xff, 0xff, 0x48, 0x81, 0xec, 0xb8, 0x03, 0x00, 0x00};
-constexpr size_t SlotItemAt = 0xc8;
-items::ItemInfo g_chord {};  // the guest's chord item until its grid activation
+// #2131, UI thread. A guest's chord. A request moves a stack whole, so one past its max stack goes to the backpack first, and the
+// host then sends 50 of it to the Cube as for Ctrl+Shift+right click; the rest stays in the backpack.
+hotkeys::binds::ConnectionId g_connection {};
+void SendArrived(const items::ItemInfo& now) noexcept { hotkeys::binds::Send(now, g_connection); }
+
+// A Maps or Bossing stack past 50. The host answers the withdrawal with a new item of 50 (QueueTake in inventory_lock.cpp), so a move
+// request, which waits for the item it named, can never be Applied. One withdrawal command, then the one new backpack stack is sent on.
 struct Stage {
 	hotkeys::binds::ConnectionId connection {};
 	D2RL::PlayerHandle player {};
@@ -148,36 +149,53 @@ void Observe(const D2RL::PluginContext*, void* token) noexcept {
 }
 
 // One stage at a time. A discarded observer frees it at its deadline.
-void StageToCube(void* widget, uint64_t cell, void* unit, const items::ItemInfo& item) noexcept {
+void StageToCube(const items::ItemInfo& item) noexcept {
+	namespace cc = D2RL::ClientCommands;
 	const auto connection = hotkeys::binds::CurrentGuest();
 	inventory_lock::stock::Inventory before {};
 	D2RL::PlayerHandle player {};
-	if ((g_stage.deadline && GetTickCount64() < g_stage.deadline) || !connection.epoch ||
+	items::ItemPlace cell {};
+	D2RL::Units::UnitInfo stash {.structSize = D2RL::Units::UnitInfoSize};
+	if ((g_stage.deadline && GetTickCount64() < g_stage.deadline) || !connection.epoch || g_network == nullptr || g_units == nullptr ||
 	    g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success ||
-	    !before.Read(g_context, g_inventory, player)) return;
+	    !before.Read(g_context, g_inventory, player) || !item_moves::Fits(item, items::ItemContainer::Inventory, &cell)) return;
+	if (g_units->getUnitInfo(g_context, item.owner, &stash) != D2RL::Units::Result::Success) {
+		if (item_moves::MayLog()) plog::Info("padbinds: guest stack not sent: the stash page's owner is unknown");
+		return;
+	}
+	const cc::GridSharedStashTransactionCommand take {
+	    .opcode = cc::GridSharedStashTransactionOpcode, .itemId = item.runtimeId, .stashId = stash.identity.id,
+	    .fromPage = 4, .fromX = static_cast<uint16_t>(item.x), .fromY = static_cast<uint16_t>(item.y),  // 4: the stash grid
+	    .toPage = 0, .toPosition = cell.y << 16 | cell.x, .direction = 1};
 	g_stage = {connection, player, GetTickCount64() + 1500, item.classId, before.bag};
-	// StartWithdrawal refuses a full Cube or backpack before anything moves.
-	if (g_threads->runOnUiThread(g_context, Observe, reinterpret_cast<void*>(++g_observation)) != D2RL::Threads::Result::Success ||
-	    !guest_stash::StartWithdrawal(widget, cell, unit, item.container, true)) g_stage = {};
+	const bool sent = g_threads->runOnUiThread(g_context, Observe, reinterpret_cast<void*>(++g_observation)) == D2RL::Threads::Result::Success &&
+	    g_network->sendClientCommand(g_context, reinterpret_cast<const uint8_t*>(&take), cc::GridSharedStashTransactionCommandSize) ==
+	        D2RL::Network::Result::Success;
+	if (!sent) g_stage = {};
+	if (item_moves::MayLog()) plog::Info("item move: guest %.4s id %u, 50 to the Cube by the backpack: %s",
+	                                     reinterpret_cast<const char*>(&item.code), item.runtimeId, sent ? "sent" : "not sent");
 }
 
-void OnGrid(void* widget, uint64_t cell) noexcept {
-	const auto chord = std::exchange(g_chord, {});
-	uint64_t at = cell;
-	void* unit = chord.runtimeId ? reinterpret_cast<void* (*)(void*, uint64_t*) noexcept>(
-	                                   (*static_cast<void***>(widget))[SlotItemAt / sizeof(void*)])(widget, &at)
-	                             : nullptr;
-	if (!unit || d2r::At<uint32_t>(unit, d2r::rva::UnitIdField) != chord.runtimeId || !controller_split::ModifierAndRbHeld()) {
-		return g_grid(widget, cell);
+void GuestToCube(const items::ItemInfo& item) noexcept {
+	if (item_moves::Busy() || !hotkeys::StashPanelsOpen()) return;
+	// 0 or 1 is a stack the client cannot count (#1628, #1820): it may be past 50, so it takes the way that caps it
+	if (item.quantity >= 2 && item.quantity <= pd2::affinity::WithdrawMax) {
+		item_moves::Start(item, items::ItemContainer::Cube);
+	} else if (!item_moves::Fits(item, items::ItemContainer::Cube)) {
+		return;  // a full Cube: nothing moves
+	} else if (item.container == items::ItemContainer::SharedStash && item.sharedStashPage != UINT32_MAX &&
+	           item.sharedStashPage >= pd2::affinity::FirstReservedPage) {
+		StageToCube(item);
+	} else {
+		g_connection = hotkeys::binds::CurrentGuest();
+		item_moves::Start(item, items::ItemContainer::Inventory, 0, SendArrived);
 	}
-	StageToCube(widget, cell, unit, chord);  // never also the native pickup (#1772)
 }
 
 auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions::ItemInteractionEvent* event, void*) noexcept
 	-> D2RL::ItemInteractions::Decision {
 	using D2RL::ItemInteractions::Decision;
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
-	g_chord = {};
 	if (event->inputSource != D2RL::ItemInteractions::InputSource::Controller || !controller_split::ModifierAndRbHeld()) {
 		return Decision::Continue;
 	}
@@ -188,9 +206,8 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 		return Decision::Continue;
 	}
 	if (hotkeys::binds::CurrentGuest().epoch) {
-		if (!g_grid) return Decision::Consume;
-		g_chord = info;
-		return Decision::Continue;
+		GuestToCube(info);
+		return Decision::Consume;  // never also the native pickup (#1772)
 	}
 	// Once claimed, never let a repeat or a failed queue also take the stack to hand (#1772).
 	uintptr_t ticket;
@@ -205,308 +222,6 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 		if (g_pending == ticket) g_pending = 0;
 	}
 	return Decision::Consume;
-}
-
-// A on a Runes, Gems or other stack-tab cell never reaches the item interaction events: D2R's AdvancedStashSlotWidget::Activate
-// (93847 0x2cf760, widget, focus) moves the item itself. No SDK service covers it, so it is hooked by signature here (#1515).
-using ActivateFn = void (*)(void*, uint64_t) noexcept;
-ActivateFn g_activate = nullptr;
-constexpr uint8_t ActivateEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57};
-// 93847 0x2cf590 (widget, unused, mode 0 = inventory, 3 = Cube, count): the bulk move D2R's hold-Y calls
-using BulkFn = void (*)(void*, void*, uint8_t, uint8_t) noexcept;
-BulkFn g_bulk = nullptr;
-// #1775: Ctrl+click on a stack-tab cell (0x2cf760's Ctrl branch: vtable 0xd8, mode 0) takes one out as a new single into a free
-// inventory cell (stash_stacks.cpp: D2R's withdraw lowers the slot count by one) and never tops up an inventory stack. So the
-// click notes the inventory's items and the slot item's class; the next game updates merge a new item of that class onto the
-// first inventory item of it that editItem lets take it (misc.txt maxstack, 50 for every stack-tab stackable), then destroy it.
-// Only counts change: the stack takes the sum, read back natively (#1628: ItemInfo.quantity misreads PD2 stackables), before
-// the single goes; a failed destroy puts the stack's count back. The SDK sees no stack tab, so it cannot do the take itself.
-// shortcut: a click on another tab's class while one is pending drops the first's top-up (its single stays in its cell).
-using KeyFn = int (*)(int) noexcept;  // D2R's "is this virtual key down" (93847 0x120a100), as 0x2cf760 reads Ctrl and Shift
-KeyFn g_key = nullptr;
-constexpr uint32_t MaxCarried = 128;   // an inventory holds at most 10 x 8 items
-constexpr uint32_t TopUpUpdates = 50;  // game updates (25 a second) the top-up waits for the server's take
-struct TopUp {
-	bool on = false;
-	uint32_t classId = 0;
-	uint32_t updates = 0;
-	uint32_t count = 0;
-	uint32_t arrived = 0;  // new singles of the class seen since the take
-	uint32_t ids[MaxCarried] {};  // the inventory's items before the take; a merged-into or tried item joins them
-};
-TopUp g_topUp;
-SRWLOCK g_topUpLock = SRWLOCK_INIT;
-
-// #2185: D2R's bulk take (0x2cf590) is a loop of single withdraws that stops at the first one without a free cell, so one call moves
-// at most (free cells / item size). After a top-up pass has merged the singles, the rest is asked for again (bounded rounds).
-constexpr uint32_t MaxRefillRounds = 50;
-struct Refill {
-	bool active = false;
-	void* widget = nullptr;
-	uint32_t wanted = 0, got = 0, rounds = 0, classId = 0;
-};
-Refill g_refill;  // under g_topUpLock
-void NoteTake(D2RL::PlayerHandle player, void* slotItem) noexcept;
-constexpr size_t WidgetItem = 0x608;
-
-constexpr auto Listed(const uint32_t* ids, uint32_t count, uint32_t id) noexcept -> bool {
-	for (uint32_t i = 0; i < count; ++i) {
-		if (ids[i] == id) {
-			return true;
-		}
-	}
-	return false;
-}
-constexpr uint32_t ListedTest[] = {7, 9};
-static_assert(Listed(ListedTest, 2, 9) && !Listed(ListedTest, 2, 8) && !Listed(ListedTest, 0, 7));
-
-constexpr D2RL::Inventory::ItemFilter InventoryOnly {.structSize = D2RL::Inventory::ItemFilterSize,
-                                                     .containerMask = items::ContainerBit(items::ItemContainer::Inventory)};
-
-auto NoteId(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
-	auto* snap = static_cast<TopUp*>(user);
-	if (snap->count < MaxCarried) {
-		snap->ids[snap->count++] = item->runtimeId;
-	}
-	return D2RL::Inventory::IterationAction::Continue;
-}
-
-struct Carried {
-	uint32_t classId;
-	uint32_t count = 0;
-	items::ItemInfo item[MaxCarried];
-};
-auto NoteClass(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
-	auto* carried = static_cast<Carried*>(user);
-	if (item->classId == carried->classId && carried->count < MaxCarried) {
-		carried->item[carried->count++] = *item;
-	}
-	return D2RL::Inventory::IterationAction::Continue;
-}
-
-void ReadQuantity(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-	*static_cast<int32_t*>(user) =
-	    d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(reinterpret_cast<d2r::Unit*>(native), 70, 0);
-}
-auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t {
-	int32_t count = 0;
-	return g_items->editNativeItem(g_context, item, ReadQuantity, &count) == items::Result::Success ? count : 0;
-}
-auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> bool {
-	const items::ItemEdit edit {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Quantity),
-	                            .quantity = static_cast<uint32_t>(count)};
-	return g_items->editItem(g_context, player, item, &edit) == items::Result::Success && Quantity(item) == count;
-}
-
-// The single onto a stack; true when it is gone into the stack
-auto Merge(D2RL::PlayerHandle player, const items::ItemInfo& single, const items::ItemInfo& stack) noexcept -> bool {
-	const int32_t have = Quantity(stack.handle), add = Quantity(single.handle);
-	if (have < 1 || add < 1 || !SetQuantity(player, stack.handle, have + add)) {
-		if (have >= 1 && Quantity(stack.handle) != have && !SetQuantity(player, stack.handle, have)) {
-			plog::Warn("padbinds: top-up of %08x: the stack's count could not be put back to %d", stack.code, have);
-		}
-		return false;  // past maxstack (editItem refuses) or unread: the next stack, or it stays in its cell
-	}
-	const items::Result gone = g_items->destroyItem(g_context, player, single.handle, items::SocketedItemPolicy::RejectIfNotEmpty);
-	if (gone != items::Result::Success) {
-		const bool back = SetQuantity(player, stack.handle, have);
-		(back ? plog::Info : plog::Warn)("padbinds: top-up of %08x: destroy failed (%u), the stack %s %d", stack.code,
-		                                 static_cast<uint32_t>(gone), back ? "is back to" : "COULD NOT be put back to", have);
-		return false;
-	}
-	return true;
-}
-
-void Reissue(const D2RL::PluginContext*, void*) noexcept;
-
-// Game thread: each update until TopUpUpdates pass, a new item of the class merges onto a stack of it
-void TopUpNow(const D2RL::PluginContext*, void*) noexcept {
-	AcquireSRWLockExclusive(&g_topUpLock);
-	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	static Carried carried;  // game thread only; too big for the stack
-	carried.classId = g_topUp.classId;
-	carried.count = 0;
-	if (g_topUp.on && g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
-	    g_inventory->forEachInventoryItem(g_context, player, &InventoryOnly, NoteClass, &carried) == D2RL::Inventory::Result::Success) {
-		for (uint32_t i = 0; i < carried.count; ++i) {
-			const items::ItemInfo& single = carried.item[i];
-			if (Listed(g_topUp.ids, g_topUp.count, single.runtimeId)) {
-				continue;
-			}
-			++g_topUp.arrived;
-			bool merged = false;
-			for (uint32_t j = 0; j < carried.count && !merged; ++j) {
-				const items::ItemInfo& stack = carried.item[j];
-				merged = j != i && Listed(g_topUp.ids, g_topUp.count, stack.runtimeId) && Merge(player, single, stack);
-			}
-			if (!merged && g_topUp.count < MaxCarried) {
-				g_topUp.ids[g_topUp.count++] = single.runtimeId;  // a stack now, for the next single
-			}
-		}
-	}
-	if (g_topUp.on && ++g_topUp.updates < TopUpUpdates) {
-		g_topUp.on = g_threads->runOnGameThread(g_context, TopUpNow, nullptr) == D2RL::Threads::Result::Success;
-	} else {
-		g_topUp.on = false;
-		if (g_refill.active) {
-			g_refill.got += g_topUp.arrived;
-			// no new item this round, or all of them, or too many rounds: stop (the counts stay as they are)
-			g_refill.active = g_refill.got < g_refill.wanted && g_topUp.arrived > 0 && ++g_refill.rounds <= MaxRefillRounds &&
-			                  g_threads->runOnUiThread(g_context, Reissue, nullptr) == D2RL::Threads::Result::Success;
-		}
-	}
-	ReleaseSRWLockExclusive(&g_topUpLock);
-}
-
-// UI thread, before D2R's Ctrl+click take of the slot's item
-void NoteTake(D2RL::PlayerHandle player, void* slotItem) noexcept {
-	static TopUp snap;  // UI thread only
-	snap = {};
-	snap.on = true;
-	snap.classId = static_cast<uint32_t>(
-	    d2r::Engine<int32_t (*)(void*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(slotItem, __FILE__, __LINE__));
-	if (g_inventory->forEachInventoryItem(g_context, player, &InventoryOnly, NoteId, &snap) != D2RL::Inventory::Result::Success) {
-		return;
-	}
-	AcquireSRWLockExclusive(&g_topUpLock);
-	if (g_topUp.on && g_topUp.classId == snap.classId) {
-		g_topUp.updates = 0;  // another take of the same class: wait for it too
-	} else {
-		const bool queued = g_topUp.on;
-		g_topUp = snap;
-		if (!queued) {
-			g_topUp.on = g_threads->runOnGameThread(g_context, TopUpNow, nullptr) == D2RL::Threads::Result::Success;
-		}
-	}
-	ReleaseSRWLockExclusive(&g_topUpLock);
-}
-
-// UI thread: ask the slot for what the last round left (the widget can be gone: its item is re-read before every call)
-auto Readable(const void* p, size_t size) noexcept -> bool {
-	MEMORY_BASIC_INFORMATION info {};
-	return p != nullptr && VirtualQuery(p, &info, sizeof info) == sizeof info && info.State == MEM_COMMIT &&
-	       (info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) == 0 &&
-	       static_cast<const char*>(p) + size <= static_cast<const char*>(info.BaseAddress) + info.RegionSize;
-}
-
-void Reissue(const D2RL::PluginContext*, void*) noexcept {
-	AcquireSRWLockExclusive(&g_topUpLock);
-	void* const widget = g_refill.active ? g_refill.widget : nullptr;
-	const uint32_t remaining = g_refill.wanted - g_refill.got, classId = g_refill.classId;
-	ReleaseSRWLockExclusive(&g_topUpLock);
-	void* slotItem = nullptr;
-	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
-	int32_t count = 0;
-	if (widget != nullptr && Readable(static_cast<char*>(widget) + WidgetItem, sizeof(void*))) {
-		slotItem = *reinterpret_cast<void**>(static_cast<char*>(widget) + WidgetItem);
-	}
-	if (slotItem != nullptr && g_bulk != nullptr && Readable(slotItem, 0x100) &&
-	    static_cast<uint32_t>(d2r::Engine<int32_t (*)(void*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(slotItem, __FILE__, __LINE__)) == classId &&
-	    g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
-	    g_inventory->getCursorItem(g_context, player, &cursor) == D2RL::Inventory::Result::NotFound) {
-		count = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(static_cast<d2r::Unit*>(slotItem), 70, 0);
-	}
-	if (count < 1) {
-		AcquireSRWLockExclusive(&g_topUpLock);
-		g_refill.active = false;
-		ReleaseSRWLockExclusive(&g_topUpLock);
-		return;
-	}
-	NoteTake(player, slotItem);
-	g_bulk(widget, nullptr, 0, static_cast<uint8_t>(static_cast<uint32_t>(count) < remaining ? count : remaining));
-}
-
-// #2185: take min(limit, count) of the slot's stack (the same take as hold-Y's: mode 0, inventory). It withdraws singles and stops when
-// one has no free cell, so Reissue asks again after the top-up has merged them. False (nothing done) when the count or take is unavailable.
-bool TakeStack(void* widget, void* slotItem, D2RL::PlayerHandle player, uint32_t limit = 50) noexcept {
-	if (g_bulk == nullptr || d2r::sig::UnitStat.rva == 0 || d2r::sig::UnitClassOf.rva == 0) {
-		return false;
-	}
-	const int32_t count = d2r::Engine<int32_t (*)(d2r::Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(static_cast<d2r::Unit*>(slotItem), 70, 0);
-	if (count < 1) {
-		return false;
-	}
-	const uint32_t wanted = static_cast<uint32_t>(count) < limit ? count : limit;
-	if (inventory_lock::GuestStock(player, slotItem, wanted)) {
-		g_bulk(widget, nullptr, 0, static_cast<uint8_t>(wanted));
-		return true;
-	}
-	AcquireSRWLockExclusive(&g_topUpLock);
-	g_refill = {.active = true, .widget = widget, .wanted = wanted, .got = 0, .rounds = 1,
-	             .classId = static_cast<uint32_t>(d2r::Engine<int32_t (*)(void*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(
-	                 slotItem, __FILE__, __LINE__))};
-	ReleaseSRWLockExclusive(&g_topUpLock);
-	NoteTake(player, slotItem);
-	g_bulk(widget, nullptr, 0, static_cast<uint8_t>(wanted));
-	return true;
-}
-
-void OnActivateCell(void* widget, uint64_t focus) noexcept {
-	g_chord = {};  // a stack-tab activation is never the guest chord's grid activation
-	inventory_lock::CancelStock();
-	void* const slotItem = *reinterpret_cast<void**>(static_cast<char*>(widget) + WidgetItem);
-	if (g_key != nullptr && slotItem != nullptr && d2r::sig::UnitClassOf.rva != 0 && d2r::sig::UnitStat.rva != 0 && g_key(0x11) != 0 &&
-	    g_key(0x10) == 0) {
-		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-		D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
-		if (g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
-		    g_inventory->getCursorItem(g_context, player, &cursor) == D2RL::Inventory::Result::NotFound) {
-			if (TakeStack(widget, slotItem, player)) {
-				return;
-			}
-			NoteTake(player, slotItem);
-		}
-	}
-	if (g_bulk != nullptr && slotItem != nullptr) {
-		const bool whole = controller_split::ModifierAndRbHeld();
-		if (whole || controller_split::RbAloneHeld()) {
-			D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-			D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
-			// With an item on the cursor A places it: stock path. Only NotFound means an empty cursor; any other error is stock too.
-			// A mouse click on a stack cell while RB is held also takes this path (shortcut: not told apart from the pad's A).
-			if (g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
-			    g_inventory->getCursorItem(g_context, player, &cursor) == D2RL::Inventory::Result::NotFound) {
-				// #2131: RB + A's five merge onto carried stacks as a Ctrl+click take does
-				if (whole || !TakeStack(widget, slotItem, player, 5)) {
-					g_bulk(widget, nullptr, whole ? 3 : 0, whole ? pd2::affinity::WithdrawMax : 5);  // #2899: at most 50 leave a 255 cell
-				}
-				return;
-			}
-		}
-	}
-	g_activate(widget, focus);
-}
-
-// #2180: Shift+right click on a stack-tab cell did nothing: the slot widget's right click (93847 0x2ce2c0, vtable 0x108) only acts with
-// Ctrl held, and the hotkeys' grid hook never sees this widget. With the stash bind on Shift+right, it takes up to 50 out as Ctrl+click does
-// (TakeStack, else vtable 0xd8 mode 0 for one, with the same inventory top-up).
-using SlotRightFn = void (*)(void*) noexcept;
-SlotRightFn g_slotRight = nullptr;
-constexpr uint8_t SlotRightEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x18, 0x55, 0x56, 0x57, 0x48, 0x83, 0xec, 0x30};
-constexpr size_t SlotTake = 0xd8;
-
-void OnSlotRightClick(void* widget) noexcept {
-	inventory_lock::CancelStock();
-	void* const slotItem = *reinterpret_cast<void**>(static_cast<char*>(widget) + WidgetItem);
-	if (g_key != nullptr && slotItem != nullptr && hotkeys::StashBindIsShiftRight() && g_key(0x10) != 0 && g_key(0x11) == 0 &&
-	    g_key(0x12) == 0) {
-		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-		D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
-		if (g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
-		    g_inventory->getCursorItem(g_context, player, &cursor) == D2RL::Inventory::Result::NotFound) {
-			if (TakeStack(widget, slotItem, player)) {
-				return;
-			}
-			if (d2r::sig::UnitClassOf.rva != 0 && d2r::sig::UnitStat.rva != 0) {
-				NoteTake(player, slotItem);
-			}
-			uint64_t cell = 0;
-			reinterpret_cast<void (*)(void*, uint64_t*, char) noexcept>((*static_cast<void***>(widget))[SlotTake / sizeof(void*)])(widget, &cell, 0);
-			return;
-		}
-	}
-	g_slotRight(widget);
 }
 
 }  // namespace
@@ -524,6 +239,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (an item, item interaction, inventory or thread service is missing)");
 		return;
 	}
+	if (context->QueryService(&g_network) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceSendClientCommandFieldEnd)) g_network = nullptr;
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd)) g_units = nullptr;
 	namespace life = D2RL::Lifecycle;
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const life::GameplayEventListener left {.structSize = life::GameplayEventListenerSize,
@@ -549,33 +268,6 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	if (interactions->registerListener(context, &listener, &handle) != D2RL::ItemInteractions::Result::Success) {
 		std::snprintf(report, size, "FAILED (no item interaction listener)");
 		return;
-	}
-	uint64_t bulk = 0;
-	const bool hooked =
-	    sigscan::ScanUnique(context->exeBase,
-	                        "48 89 5c 24 10 48 89 6c 24 18 48 89 74 24 20 57 48 83 ec 30 48 8b b1 08 06 00 00", 0, &bulk) == 1 &&
-	    sigscan::HookBySignature(context, "StackTabActivate", "48 89 5c 24 18 48 89 54 24 10 55 56 57 41 56 41 57", 0, ActivateEntry,
-	                             sizeof ActivateEntry, OnActivateCell, &g_activate);
-	if (!sigscan::HookBySignature(context, "StackTabRightClick",
-	                              "48 89 5c 24 18 55 56 57 48 83 ec 30 48 8b b1 08 06 00 00 48 8b d9 48 8b ce e8 ?? ?? ?? ?? bd 03 00 00 00", 0,
-	                              SlotRightEntry, sizeof SlotRightEntry, OnSlotRightClick, &g_slotRight)) {
-		plog::Warn("padbinds: Shift+right click on a stack tab cell is off (signature not found)");
-	}
-	if (hooked) {
-		g_bulk = reinterpret_cast<BulkFn>(context->exeBase + bulk);
-	} else {
-		plog::Warn("padbinds: stack tab RB + A and the Ctrl+click top-up are off (signature not found)");
-	}
-	if (!sigscan::HookBySignature(context, "InventoryLeftClick", "40 55 56 48 8d ac 24 48 fd ff ff 48 81 ec b8 03 00 00 48 8b 05", 0,
-	                              GridEntry, sizeof GridEntry, OnGrid, &g_grid)) {
-		plog::Warn("padbinds: LB + RB + A on a TCP/IP guest is off (grid signature not found)");
-	}
-	uint64_t key = 0;
-	if (sigscan::ScanUnique(context->exeBase, "48 83 ec 28 ff 15 ?? ?? ?? ?? c1 e8 0f", 0, &key) == 1) {
-		g_key = reinterpret_cast<KeyFn>(context->exeBase + key);
-	}
-	if (g_key == nullptr || d2r::sig::UnitClassOf.rva == 0 || d2r::sig::UnitStat.rva == 0) {
-		plog::Warn("padbinds: Ctrl+click out of a stack tab does not top up inventory stacks (signature not found)");
 	}
 	std::snprintf(report, size, "LB + RB + A sends the stack under the pad focus to the Cube (up to its max stack)");
 }
