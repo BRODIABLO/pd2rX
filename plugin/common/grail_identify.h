@@ -1,6 +1,6 @@
+// core-events: the Holy Grail's view of D2RLoader's "item identified" notice (BRODIABLO/Diablo#1419). The host reports a
+// scroll, Cain and a gamble. It reports nothing when a plugin calls the game's identify function itself (the Almanac).
 #pragma once
-// The Holy Grail's view of D2RLoader's "item identified" notice (BRODIABLO/Diablo#1419). The host reports it after every
-// identify the game or a plugin completes, so the Grail needs no hook on the game's identify function.
 
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/item.h>
