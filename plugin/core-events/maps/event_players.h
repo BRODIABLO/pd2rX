@@ -38,20 +38,6 @@ struct Session {
 	void Leave(D2RL::Network::PeerHandle peer) noexcept {
 		for (auto& p : peers) if (p == peer) p = 0;
 	}
-
-	// The caller must first verify the item's native owner against the acting
-	// unit. The same runtime item in an SDK inventory proves which handle to use.
-	template<class Resolve, class Contains>
-	auto Owner(const Session& now, uint32_t actor, Resolve resolve, Contains contains) const noexcept -> D2RL::PlayerHandle {
-		if (!generation || generation != now.generation || localId != now.localId) return {};
-		if (actor == localId) return local && local == now.local && contains(local) ? local : D2RL::InvalidPlayerHandle;
-		for (size_t i = 0; i < peers.size(); ++i) {
-			if (!Same(now, i)) continue;
-			const auto player = resolve(peers[i]);
-			if (player && player != now.local && contains(player)) return player;
-		}
-		return {};
-	}
 };
 
 auto Send(D2RL::Network::PeerHandle peer, uint16_t message, const void* data, uint32_t size) noexcept -> bool;

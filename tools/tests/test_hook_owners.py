@@ -18,7 +18,6 @@ PLUGIN = ROOT / "plugin"
 OWNERS = {
     "ItemSpellCheck": "core-events/maps/native_open.cpp",  # B1
     "ItemSpellUse": "core-events/maps/native_open.cpp",  # B1
-    "UseItem": "core-events/map_events.cpp",  # B1 ports UseConsume as a patch, never a second hook
     "SpawnCore": "core-events/map_open.cpp",  # B2 extends OnSpawnCore with the monster map stats
     "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
     "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, the toolkit's AreaMonsterLevelFn signature
@@ -27,11 +26,12 @@ OWNERS = {
     "AutoMapTileLookup": "core-ui/level_automap.cpp",  # #2346: level 170's wall rows
 }
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
-TODAY = ("UseItem", "SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
+TODAY = ("SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
 # Never hooked by a PD2 plugin: D2RCore's (ItemSpawn); MonsterSpawned and its MonsterSetup stay off (the spawn core
 # serves the map stats); the PluginSDK's host frame callback serves PlayerTick's rule (BRODIABLO/Diablo#1576);
-# RoomActivate was hooked only beside Cartographer (#2367)
-NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate")
+# RoomActivate was hooked only beside Cartographer (#2367); a map use is a client command 0x26 wrapper
+# (BRODIABLO/Diablo#1592)
+NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate", "UseItem")
 # Called only, never hooked
 CALLS_ONLY = ("OpenRedPortal", "GameCounter")
 
@@ -119,6 +119,18 @@ class HookOwners(unittest.TestCase):
         self.assertNotIn("registerListener", text)
         self.assertNotIn("almanac-diag", text)
         self.assertNotIn("UnlimitedIdentifySpell", (PLUGIN / "core-events" / "map_open.cpp").read_text(encoding="utf-8"))
+
+    def test_map_use_map_gheed_prices_and_shared_shrines_run_from_the_sdk(self):
+        # BRODIABLO/Diablo#1592: a command wrapper, a vendor price listener and an object operate listener
+        events = (PLUGIN / "core-events" / "map_events.cpp").read_text(encoding="utf-8")
+        self.assertRegex(events, r"\.opcode = D2RL::ClientCommands::UseItemOpcode, \.callback = OnUseItem\b")
+        gheed = (PLUGIN / "core-events" / "maps" / "gheed_store.cpp").read_text(encoding="utf-8")
+        self.assertIn("interactions->registerVendorPriceListener(context, &listener, &handle)", gheed)
+        price = gheed[gheed.index("auto IsStock("):]
+        # The store window's price comes without the vendor, so a rule that needs him shows another price than is charged
+        self.assertNotIn("event->vendor", price)
+        shrines = (PLUGIN / "core-rules" / "shrine_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("registerObjectOperateListener(", shrines)
 
     def test_almanac_use_slot_matches_entry_18_and_stays_in_inventory_only(self):
         engine = (PLUGIN / "common" / "pd2_engine.h").read_text(encoding="utf-8")

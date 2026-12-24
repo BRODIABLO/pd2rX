@@ -1,0 +1,79 @@
+# --- BRODIABLO/Diablo#1592: map use, map Gheed's prices and shared shrines run from PluginSDK 0.6.0 events. PD2R hooks
+# D2R's use-item handler, redirects D2R's price calls and replaces entries of its shrine function table. The room, preset,
+# store and gem shrine hooks stay. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "map-gheed-shrine-sdk-map-use"
+kind = "file"
+file = "plugin/core-events/map_events.cpp"
+contains = [".opcode = D2RL::ClientCommands::UseItemOpcode, .callback = OnUseItem", "callNextWith(request, "]
+excludes = ["UseItemEntry", "InstallInlineHook(UseItem"]
+why = "A map use is a client command 0x26, so a wrapper reads the map first and then runs D2R's use. One map leaves a stack in one SDK transaction and is the item used."
+verify = "In game, use one map of a stack of 5: a portal opens and 4 are left. A second use in that game is refused and the stack stays whole."
+
+[[change]]
+id = "map-gheed-shrine-sdk-session"
+kind = "file"
+file = "plugin/core-events/maps/event_players.h"
+excludes = ["Owner"]
+why = "The command names its player, so nothing matches an item to a player any more."
+verify = "plugin/tests/event_players_check.cpp."
+
+[[change]]
+id = "map-gheed-shrine-sdk-session-check"
+kind = "file"
+file = "plugin/tests/event_players_check.cpp"
+excludes = ["Owner"]
+why = "As map-gheed-shrine-sdk-session."
+verify = "plugin/build.ps1 -Tests runs event_players_check."
+
+[[change]]
+id = "map-gheed-shrine-sdk-prices"
+kind = "file"
+file = "plugin/core-events/maps/gheed_store.cpp"
+contains = ["interactions->registerVendorPriceListener(context, &listener, &handle)", "item.container == D2RL::Items::ItemContainer::Vendor"]
+excludes = ["event->vendor"]
+why = "One listener answers for the store window and for the host's buy. The window's price comes without the vendor, so the rule uses the buyer's level and the item only: both sides then give one price."
+verify = "In game, a unique of map Gheed shows 1,000,000 less the reduced-prices percent, and the buy takes that much gold."
+
+[[change]]
+id = "map-gheed-shrine-sdk-shrines"
+kind = "file"
+file = "plugin/core-rules/shrine_rules.cpp"
+contains = ["g_world->registerObjectOperateListener(context, &listener, &handle)", "g_world->applyShrineEffect("]
+excludes = ["PlayerIterate"]
+why = "After D2R's own shrine ran, a job gives its effect to the players in range. Only the gem shrine still replaces a table entry and hooks the gem upgrade."
+verify = "In game, a Resist Fire shrine logs 'shrines: code 8 ran for class ...' and gives +10 maximum fire resistance to each player in range."
+
+[[change]]
+id = "map-gheed-shrine-sdk-owners"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["def test_map_use_map_gheed_prices_and_shared_shrines_run_from_the_sdk(self):"]
+why = "No plugin hooks D2R's use-item handler now."
+verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
+
+[[change]]
+id = "map-gheed-shrine-sdk-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["a PluginSDK vendor price listener answers for the buy handler and for the store window"]
+why = "Names the listener in place of the redirected calls."
+verify = "Read the Stock entry."
+
+[[change]]
+id = "map-gheed-shrine-sdk-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ["docs/features/map-system.md: c69437874937"]
+why = "The Stock entry was already over the line limit; its text changed, so its fingerprint did."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[change]]
+id = "map-gheed-shrine-sdk-rules-doc"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["`WorldService::registerObjectOperateListener` queues the share for the next update"]
+excludes = ["PlayerIterate"]
+why = "The shrine row names the listener; only the gem shrine still wraps a table slot."
+verify = "Read the Shrines row."
