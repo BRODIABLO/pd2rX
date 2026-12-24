@@ -115,6 +115,16 @@ auto TypeCode(dt::Bank bank, uint32_t type, uint32_t* code) noexcept -> bool {
 	       same.rowIndex == type;
 }
 
+// The table pads a short code with spaces, isItemOfType with zero bytes.
+auto TypeFourCC(uint32_t code) noexcept -> D2RL::Inventory::ItemTypeFourCC {
+	D2RL::Inventory::ItemTypeFourCC type {};
+	std::memcpy(type.value, &code, sizeof(type.value));
+	for (int i = 3; i > 0 && type.value[i] == ' '; --i) {
+		type.value[i] = 0;
+	}
+	return type;
+}
+
 // inc_splash_radius on the layers of the weapon's item types, as melee splash sums it (the masteries' passive stats).
 auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
 	TypeSum types {};
@@ -130,7 +140,7 @@ auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
 		bool matches = false;
 		// layer 0 is the stat's own
 		if (entry->statId == IncSplashRadius && entry->layer != 0 && TypeCode(out.bank, entry->layer, &code) &&
-		    g_items->isItemOfType(context, out.weapon, code, &matches) == D2RL::Items::Result::Success && matches) {
+		    g_items->isItemOfType(context, out.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success && matches) {
 			out.sum += entry->value;
 		}
 		return un::Visit::Continue;
