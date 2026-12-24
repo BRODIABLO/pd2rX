@@ -269,5 +269,18 @@ int main() {
 	if (!joined.Sample({}, 7, 3, 10, 20, 100) || !joined.Sample({}, 9, 3, 20, 10, 100) ||
 	    remaining.Sample(joined, 9, 3, 21, 10, 120) || remaining.count != 1 ||
 	    !rejoined.Sample(remaining, 7, 3, 10, 20, 140) || !rejoined.Sample(remaining, 9, 3, 21, 10, 300)) return 26;
+	// Only a print this client drew is stepped: not another unit, not a reused address or id, not an old entry.
+	pd2::chronicle::Prints prints;
+	const int units[2] {};
+	prints.Add(&units[0], 5, 1000);
+	if (!prints.Has(&units[0], 5, 1000) || !prints.Has(&units[0], 5, 3999) || prints.Has(&units[0], 5, 4000) ||
+	    prints.Has(&units[1], 5, 1000) || prints.Has(&units[0], 6, 1000) || prints.Has(nullptr, 0, 0)) return 40;
+	// 16 walkers, one print each per 160 ms: the first is still known through its whole life.
+	uint32_t id = 6;
+	for (uint64_t now = 1000; now < 4000; now += 160)
+		for (int walker = now == 1000; walker < 16; ++walker) {
+			if (!prints.Has(&units[0], 5, now)) return 41;
+			prints.Add(&units[1], id++, now);
+		}
 	return ChronicleSync();
 }

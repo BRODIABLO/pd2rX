@@ -119,7 +119,24 @@ struct Trails {
 		return entry.trail.Step(mode, x, y, now);
 	}
 };
-void DrawTrails() noexcept;
+// The prints this client drew, by unit and id. A print's missile lives 60 frames (2.4 s), past its last spark (2 s), as
+// the effect ends with it. At most 16 walkers leave one per 160 ms.
+struct Prints {
+	static constexpr uint64_t LifeMs = 3000;
+	struct Entry { const void* unit; uint32_t id; uint64_t until; };
+	Entry made[16 * (LifeMs / 160 + 1)] {};
+	unsigned next = 0;
+
+	void Add(const void* unit, uint32_t id, uint64_t now) noexcept { made[next++ % (sizeof(made) / sizeof(made[0]))] = {unit, id, now + LifeMs}; }
+	auto Has(const void* unit, uint32_t id, uint64_t now) const noexcept -> bool {
+		for (const auto& e : made)
+			if (unit && e.unit == unit && e.id == id && now < e.until) return true;
+		return false;
+	}
+};
+inline constexpr int PrintDo = 81;  // the pCltDoFunc of both print rows: ends a print this client did not draw
+void DrawLooks() noexcept;  // the footprints and Wings of every visible player whose right to them this client knows
+auto WakeShown(const char* opener) noexcept -> bool;  // portal_state.h WakeService
 
 // The UI thread, while a character is bound: run the three rewards (chronicle.cpp).
 void Tick() noexcept;
