@@ -1,9 +1,9 @@
 // The splash tier line of the Advanced Stats panel (BRODIABLO/Diablo#1361) and of the mercenary panel (#1362): a text
 // widget of its own (the layouts' SplashTier: between the title and the stat list, and under the resistances), filled
 // through the SDK's WidgetService in each client update while the panel shows. The widget is read back first, so it is
-// written only when the line changes or the panel was built again. The players, the mercenary and their stats are SDK
-// reads (#1577). One game call is left, ClientUnitWeapon: the SDK lists the weapons in both hands, but not which one
-// the unit's current skill uses.
+// written only when the line changes or the panel was built again. The player, both units' stats and the item types are
+// SDK reads (#1577). Two game calls are left: ClientUnitWeapon, as the SDK lists the weapons in both hands but not which
+// one the unit's current skill uses, and ClientPetUnitId, as it does not tell a mercenary from another pet.
 #include "splash_line.h"
 #include "splash_line_text.h"
 
@@ -50,25 +50,31 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 	return service != nullptr;
 }
 
-// The local player's mercenary as the client holds it, or InvalidUnitHandle: the player's pet with a Hireling.txt act,
-// so a golem or another summon is not taken for it.
+constexpr int32_t PetHireable = 7;  // pettype.txt row
+
+// (unit, pettype row, 0) -> the id of the unit's first client pet of that type, or -1: how D2R's mercenary panel finds
+// the hireling it shows.
+// Resolved in Install, not listed in Uses: without it only the mercenary's line stays off.
+sigscan::Entry ClientPetUnitId {"ClientPetUnitId", "splashline", sigscan::Kind::Code, 0, 0,
+                                "48 89 5c 24 08 48 89 74 24 10 57 48 83 ec 20 41 8b f8 8b f2 48 85 c9 74 ?? 48 8b 1d"};
+
+// The local player's mercenary as the client holds it, or InvalidUnitHandle. The SDK names no pet's type, and its
+// hirelingAct is 0 for the Holy Freeze hirelings, whose Hireling.txt Act is 0.
 auto Mercenary(D2RL::UnitHandle player) noexcept -> D2RL::UnitHandle {
-	const un::UnitQuery query {
-	    .structSize = un::UnitQuerySize, .kindMask = un::KindMonster, .classId = un::InvalidUnitId, .owner = player};
 	D2RL::UnitHandle found = D2RL::InvalidUnitHandle;
-	const auto visit = [](const D2RL::PluginContext* context, const un::UnitInfo* info, void* user) noexcept {
-		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
-		un::MonsterInfo monster {.structSize = un::MonsterInfoSize};
-		if (g_units->handleFromIdentity(context, &info->identity, &unit) != un::Result::Success ||
-		    g_units->getMonsterInfo(context, unit, &monster) != un::Result::Success ||
-		    monster.structSize < un::MonsterInfoHirelingActFieldEnd || monster.hirelingAct == 0) {
-			return un::Visit::Continue;
-		}
-		*static_cast<D2RL::UnitHandle*>(user) = unit;
-		return un::Visit::Stop;
+	if (ClientPetUnitId.state != sigscan::State::Ok) {
+		return found;
+	}
+	uint32_t id = un::InvalidUnitId;
+	const auto pick = [](const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
+		*static_cast<uint32_t*>(user) =
+		    d2r::Engine<uint32_t (*)(D2RL::Native::Unit*, int32_t, int32_t) noexcept>(ClientPetUnitId)(unit, PetHireable, 0);
 	};
-	return g_units->forEachUnit(g_context, &query, visit, &found, nullptr) == un::Result::Success ? found
-	                                                                                              : D2RL::InvalidUnitHandle;
+	if (g_units->withNativeUnit(g_context, player, pick, &id) != un::Result::Success || id == un::InvalidUnitId) {
+		return found;
+	}
+	const D2RL::Lifecycle::UnitIdentity identity = un::Identity(D2RL::Lifecycle::UnitType::Monster, id);
+	return g_units->handleFromIdentity(g_context, &identity, &found) == un::Result::Success ? found : D2RL::InvalidUnitHandle;
 }
 
 auto Stat(D2RL::UnitHandle unit, uint32_t stat, int32_t* value) noexcept -> bool {
@@ -142,13 +148,8 @@ void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpd
 	WidgetHandle root {};
 	Write(g_context, g_widgets, Panel, Widget, player, player);
 	// The mercenary splashes with its owner's tier and its own radius bonuses (melee_splash.cpp's TierOwner).
-	if (Shown(g_context, g_widgets, MercPanel, &root)) {  // the unit list is walked only while the panel is open
-		const D2RL::UnitHandle mercenary = Mercenary(player);
-		if (static bool said = false; mercenary == D2RL::InvalidUnitHandle && !said) {
-			said = true;  // once per process
-			plog::Info("splash line: %s is open but the player has no mercenary in the client's units", MercPanel);
-		}
-		Write(g_context, g_widgets, MercPanel, Widget, player, mercenary);
+	if (Shown(g_context, g_widgets, MercPanel, &root)) {  // looked up only while the panel is open
+		Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));
 	}
 }
 
@@ -200,7 +201,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "off: client update callback refused");
 		return;
 	}
-	std::snprintf(report, size, "on: Advanced Stats and the mercenary panel show the splash tier");
+	sigscan::Entry* const own[] = {&ClientPetUnitId};
+	sigscan::Resolve(own, 1, context->exeBase, nullptr, 0);
+	std::snprintf(report, size, "on: Advanced Stats %sshows the splash tier",
+	              ClientPetUnitId.state == sigscan::State::Ok ? "and the mercenary panel " : "");
 }
 
 }  // namespace splash_line

@@ -38,10 +38,10 @@ verify = "plugin/build.ps1 -Tests runs bulk_skill_points_check and it passes."
 id = "ui-reads-sdk-splash-line"
 kind = "file"
 file = "plugin/core-ui/stat_buttons/splash_line.cpp"
-contains = ["g_units->forEachUnit(g_context, &query, visit, &found, nullptr)", "threads->registerClientUpdateCallback(context, &update, &handle)", "sigscan::Entry* const Uses[1] = {&d2r::sig::ClientUnitWeapon};"]
-excludes = ["ClientPetUnitId"]
-why = "The splash line's player, mercenary, stats and item types are SDK reads, on the UI thread the SDK's unit reads need. The weapon pick stays D2R's: the SDK does not say which hand the unit's current skill uses."
-verify = "Advanced Stats and the mercenary panel show the same `Splash Tier N : X%, radius R` as before, and each opening logs one `splash line:` line."
+contains = ["g_units->withNativeUnit(g_context, player, pick, &id)", "threads->registerClientUpdateCallback(context, &update, &handle)", "sigscan::Entry* const Uses[1] = {&d2r::sig::ClientUnitWeapon};"]
+excludes = ["LocalPlayerSlot", "d2r::sig::UnitStat"]
+why = "The splash line's player, stats and item types are SDK reads, on the UI thread the SDK's unit reads need. Two lookups stay D2R's: the weapon pick, as the SDK does not say which hand the unit's current skill uses, and the mercenary, as the SDK gives no pet type and reads a Holy Freeze hireling (Hireling.txt Act 0) as none."
+verify = "Advanced Stats and the mercenary panel show the same `Splash Tier N : X%, radius R` as before, also for a saved Holy Freeze mercenary, and each opening logs one `splash line:` line."
 
 [[change]]
 id = "ui-reads-sdk-splash-line-header"
@@ -101,3 +101,11 @@ contains = ["${hud}/core/stat_list_post_bus.cpp ${hud}/core/buff_display_bus.cpp
 excludes = ["stat_read_bus"]
 why = "The build list without the removed stat reader."
 verify = "plugin/build.ps1 builds d2rl-buffhud."
+
+[[change]]
+id = "ui-reads-sdk-guest-deposit-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ["setStat sets a count editItem refuses", "a failed setStat conserves the total"]
+why = "The check's item counts come from doubles of the SDK's unit and stat services, which the stash cells now read."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
