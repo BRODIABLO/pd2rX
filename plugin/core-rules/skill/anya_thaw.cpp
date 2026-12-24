@@ -68,7 +68,6 @@ auto QuestRecordFor(const void* game, const void* player) noexcept -> const void
 auto FindPotion(void* game, void* player, uint32_t code) noexcept -> void* {
 	void* potion = g_findPotion(game, player, code);
 	if (potion != nullptr) {
-		plog::Info("anya-thaw: touched with the potion, native answer");
 		return potion;
 	}
 	const void* record = QuestRecordFor(game, player);
@@ -82,16 +81,13 @@ auto FindPotion(void* game, void* player, uint32_t code) noexcept -> void* {
 	case at::Touch::Thaw: {
 		const int32_t potions = At<int32_t>(quest, QuestPotions) + 1;
 		std::memcpy(quest + QuestPotions, &potions, sizeof(potions));
-		plog::Info("anya-thaw: touched without the potion, thawed");
 		return quest;
 	}
 	case at::Touch::Nothing:
-		plog::Info("anya-thaw: touched by a player who already freed her, nothing to do");
 		return quest;
-	case at::Touch::Stock:
+	case at::Touch::Stock:  // no quest record: the native answer
 		break;
 	}
-	plog::Warn("anya-thaw: no quest record, native answer");
 	return nullptr;
 }
 
