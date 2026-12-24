@@ -7,13 +7,13 @@ kind = "file"
 file = "plugin/core-rules/skill/hellforge.cpp"
 contains = ["PD2R_RULE_N(InstallHellforge, 10120, 2)", "hf::BreaksOnClick(", "ItemPattern", "WeaponPattern", "CainPattern"]
 why = "Hellforge breaks on click: once Hephasto died in this game, core-rules answers the two item questions of the forge's native operate and puts the forge one strike from breaking, so one click runs the native smash: stock's gems and runes, the player's and the party's quest flags, and the delete of a soulstone or hammer the player carries. With Hephasto alive every click is stock's. Cain's line no longer makes a soulstone. If a signature does not match, the forge and Cain stay stock and the log says so. Rule order 10120: the next free pd2rX order (pd2rx/README.md, Rule orders)."
-verify = "Kill Hephasto and click the Hellforge with neither item: it breaks, drops the gems and the rune, and Cain has his thanks. The log says `hellforge: break on click on, Cain gives no soulstone` at load and `hellforge: broken on click` at the click. Cain's quest line leaves no soulstone in the inventory."
+verify = "Kill Hephasto and click the Hellforge with neither item: it breaks, drops the gems and the rune, and Cain has his thanks. The log says `hellforge: break on click on, Cain gives no soulstone` at load and `hellforge: broken on click` at the click. Cain's quest line leaves no soulstone in the inventory. Save and Exit, start another game and click the forge with Hephasto alive: it does not break."
 
 [[change]]
 id = "hellforge-breaks-on-click-rules"
 kind = "file"
 file = "plugin/core-rules/skill/hellforge.h"
-contains = ["BreaksOnClick", "HephastoDead", "Hephasto = 409"]
+contains = ["BreaksOnClick", "hephastoDeaths", "Hephasto = 409"]
 why = "The decision rules of Hellforge breaks on click, kept free of engine code so a host check runs them (BRODIABLO/Diablo#1380)."
 verify = "Run the hellforge_check target; every line passes."
 
@@ -21,7 +21,7 @@ verify = "Run the hellforge_check target; every line passes."
 id = "hellforge-breaks-on-click-check"
 kind = "file"
 file = "plugin/tests/hellforge_check.cpp"
-contains = ["BreaksOnClick", "HephastoDead"]
+contains = ["BreaksOnClick", "ModeBroken"]
 why = "Host self-check of the Hellforge breaks on click decision rules (BRODIABLO/Diablo#1380)."
 verify = "Run the hellforge_check target; every line passes."
 

@@ -21,14 +21,9 @@ inline constexpr int32_t ModeBroken = 3;  // smashed, the reward drops
 
 inline constexpr int32_t StrikesBeforeLast = 2;  // the native operate breaks the forge on the third strike
 
-// The key of a hosted game is never 0, so 0 stands for "no game".
-inline constexpr auto HephastoDead(uint64_t gameKey, uint64_t deathKey) noexcept -> bool {
-	return gameKey != 0 && gameKey == deathKey;
-}
-
 // While the soulstone is being laid (mode 1) the click is stock's; the next one breaks the forge.
-inline constexpr auto BreaksOnClick(bool questOpen, bool granted, bool pending, bool hephastoDead, int32_t mode) noexcept -> bool {
-	return questOpen && !granted && !pending && hephastoDead && (mode == ModeEmpty || mode == ModeStone);
+inline constexpr auto BreaksOnClick(bool questOpen, bool granted, bool pending, int32_t hephastoDeaths, int32_t mode) noexcept -> bool {
+	return questOpen && !granted && !pending && hephastoDeaths > 0 && (mode == ModeEmpty || mode == ModeStone);
 }
 
 }  // namespace pd2::hellforge

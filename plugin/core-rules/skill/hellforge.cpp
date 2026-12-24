@@ -16,6 +16,9 @@
 // Cain's line 679 asks 0x517530 to put a soulstone in the player's inventory and only tests the answer. It now gets "yes"
 // with no item made: he says his line once, and the quest moves on as it did.
 //
+// Hephasto's deaths are counted in the game's own counters, which end with the game. The game key cannot tell two games apart:
+// it belongs to a table slot, and the next game takes the same one.
+//
 // SDK: the GameFunction service wraps the operate (object_functions) and the Lifecycle service reports Hephasto's death. No
 // service answers a question inside an operate or a quest's dialogue (World, Item and Inventory services checked in SDK
 // 0.6.0), and World's operate decision can only replace the whole operate, so those three calls are redirected.
@@ -75,8 +78,6 @@ FindItemFn g_findItem = nullptr;
 WeaponFn g_weapon = nullptr;
 CreateItemFn g_createItem = nullptr;
 
-uint64_t g_deathKey = 0;  // the game Hephasto last died in
-
 // The click under way, from BeforeOperate to AfterOperate (the host's game thread).
 struct Click {
 	bool breaks = false;
@@ -89,8 +90,13 @@ Click g_click;
 // the difficulty check; then it only compares the two answers.
 alignas(16) std::byte g_item[0x200];
 
-auto GameKeyOf(uint32_t id) noexcept -> uint64_t {
-	return id == 0 || id > 0xffff ? 0 : d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(static_cast<uint16_t>(id));
+constexpr uint32_t DeathsKey = 0x48464f52;  // 'HFOR': Hephasto's deaths in this game
+
+// The counter of one game, made at 0 when missing.
+auto HephastoDeaths(void* game) noexcept -> int32_t* {
+	uint32_t key = DeathsKey;
+	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
+	    static_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 
 auto QuestRecordFor(const void* game, const void* player) noexcept -> const void* {
@@ -116,8 +122,9 @@ auto BeforeOperate(ObjectOperate* operation) noexcept -> int32_t {
 		return d2r::Engine<int32_t (*)(const void*, uint32_t, uint32_t) noexcept>(d2r::sig::QuestFlag)(record, hf::QuestRecord, flag) != 0;
 	};
 	const int32_t mode = At<int32_t>(operation->object, d2r::rva::UnitMode);
-	const bool dead = hf::HephastoDead(GameKeyOf(At<uint16_t>(operation->game, d2r::rva::GameIdField)), g_deathKey);
-	if (!hf::BreaksOnClick(At<uint8_t>(quest, QuestOpen) != 0, hasFlag(hf::FlagGranted), hasFlag(hf::FlagPending), dead, mode)) {
+	const int32_t* deaths = HephastoDeaths(operation->game);
+	if (!hf::BreaksOnClick(At<uint8_t>(quest, QuestOpen) != 0, hasFlag(hf::FlagGranted), hasFlag(hf::FlagPending),
+	                       deaths == nullptr ? 0 : *deaths, mode)) {
 		return 0;
 	}
 	g_click = {true, mode, At<int32_t>(quest, QuestStrikes)};
@@ -168,8 +175,18 @@ auto CainSoulstone(void*, void* player, uint32_t, int32_t, int32_t, int32_t) noe
 }
 
 void __cdecl OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDeathEvent* event, void*) noexcept {
-	if (event->monster.type == D2RL::Lifecycle::UnitType::Monster && event->monster.classId == hf::Hephasto) {
-		g_deathKey = GameKeyOf(event->gameId);
+	if (event->monster.type != D2RL::Lifecycle::UnitType::Monster || event->monster.classId != hf::Hephasto ||
+	    event->gameId > 0xffff) {
+		return;
+	}
+	const auto id = static_cast<uint16_t>(event->gameId);
+	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
+	void* game = key == 0 ? nullptr : d2r::Engine<void* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key);
+	if (game == nullptr || At<uint16_t>(game, d2r::rva::GameIdField) != id) {
+		return;
+	}
+	if (int32_t* deaths = HephastoDeaths(game); deaths != nullptr) {
+		++*deaths;
 	}
 }
 
@@ -192,7 +209,8 @@ auto CallTarget(uint64_t call) noexcept -> uint64_t {
 // Null when the forge breaks on click, else what failed; stock's forge stays then. The operate is wrapped last: until then the
 // redirected calls pass every question on.
 auto SetUpForge(const D2RL::PluginContext* context) noexcept -> const char* {
-	for (const auto* entry : {&d2r::sig::QuestFlag, &d2r::sig::UnitPlayerData, &d2r::sig::SetObjectMode, &d2r::sig::GameKey}) {
+	for (const auto* entry : {&d2r::sig::QuestFlag, &d2r::sig::UnitPlayerData, &d2r::sig::SetObjectMode,
+	                          &d2r::sig::GameKey, &d2r::sig::GameById, &d2r::sig::GameCounter}) {
 		if (entry->state != sigscan::State::Ok) {
 			return entry->name;
 		}
