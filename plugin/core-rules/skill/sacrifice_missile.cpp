@@ -26,28 +26,42 @@ using d2r::Unit;
 
 constexpr int32_t MultipleShotSkill = 12;
 
-struct Impact {
-	D2RL::UnitHandle missile, owner, target;
-	uint32_t row;
+struct Key {
+	int32_t type = -1;
+	uint32_t id = 0;
+	friend auto operator==(const Key&, const Key&) noexcept -> bool = default;
 };
 
-const D2RL::PluginContext* g_context = nullptr;
+// All of it is read inside the collision event: a build that asked for the missile at the hit effects got none (#1573)
+struct Impact {
+	uint32_t row = 0;
+	int32_t skill = -1;  // -1: no impact since the last hit
+	Key owner, target;   // read for an arrow of Multiple Shot only
+};
+
 const D2RL::UnitService* g_units = nullptr;  // null until the listener is in
 std::atomic<bool> g_trace {false};           // `multiple-shot-trace on`, a test aid, off at start
-thread_local Impact t_impact {D2RL::InvalidUnitHandle, D2RL::InvalidUnitHandle, D2RL::InvalidUnitHandle, 0};
+thread_local Impact t_impact;
 
-void OnCollision(const D2RL::PluginContext*, D2RL::Combat::MissileCollisionEvent* event, void*) noexcept {
-	t_impact = {event->missile, event->owner, event->targetUnit, event->missileId};
+auto KeyOf(const Unit* unit) noexcept -> Key {
+	return {d2r::At<int32_t>(unit, d2r::rva::UnitType), d2r::At<uint32_t>(unit, d2r::rva::UnitId)};
 }
 
 void ReadSkill(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* missile, void* out) noexcept {
 	*static_cast<int32_t*>(out) = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::MissileSkill)(reinterpret_cast<Unit*>(missile));
 }
 
-auto Handle(const Unit* unit) noexcept -> D2RL::UnitHandle {
-	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
-	const auto result = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &handle);
-	return result == D2RL::Units::Result::Success ? handle : D2RL::InvalidUnitHandle;
+void ReadKey(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* out) noexcept {
+	*static_cast<Key*>(out) = KeyOf(reinterpret_cast<const Unit*>(unit));
+}
+
+void OnCollision(const D2RL::PluginContext* context, D2RL::Combat::MissileCollisionEvent* event, void*) noexcept {
+	t_impact = {.row = event->missileId};
+	(void)g_units->withNativeUnit(context, event->missile, ReadSkill, &t_impact.skill);
+	if (t_impact.skill == MultipleShotSkill) {
+		(void)g_units->withNativeUnit(context, event->owner, ReadKey, &t_impact.owner);
+		(void)g_units->withNativeUnit(context, event->targetUnit, ReadKey, &t_impact.target);
+	}
 }
 
 auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
@@ -78,14 +92,14 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 		return "no native unit service";
 	}
 	// Last in the chain: a collision that another listener skips never hits
+	g_units = units;
 	const combat::MissileCollisionListener listener {
 		.structSize = combat::MissileCollisionListenerSize, .priority = INT32_MIN, .callback = OnCollision};
 	combat::ListenerHandle handle = combat::InvalidHandle;
 	if (service->registerMissileCollisionListener(context, &listener, &handle) != combat::Result::Success) {
+		g_units = nullptr;
 		return "missile collision listener refused";
 	}
-	g_context = context;
-	g_units = units;
 	return nullptr;
 }
 
@@ -96,15 +110,15 @@ auto MultipleShotHit(const Unit* attacker, const Unit* target) noexcept -> bool 
 		return false;
 	}
 	const Impact impact = t_impact;
-	t_impact.missile = D2RL::InvalidUnitHandle;  // one impact gives one hit
-	int32_t skill = -1;
-	const bool known = impact.missile != D2RL::InvalidUnitHandle && impact.owner == Handle(attacker) &&
-	                   impact.target == Handle(target) &&
-	                   g_units->withNativeUnit(g_context, impact.missile, ReadSkill, &skill) == D2RL::Units::Result::Success;
-	const bool arrow = known && skill == MultipleShotSkill;
+	t_impact = {};  // one impact gives one hit
+	const Key shooter = KeyOf(attacker), victim = KeyOf(target);
+	const bool arrow = impact.skill == MultipleShotSkill && impact.owner == shooter && impact.target == victim;
 	if (g_trace.load(std::memory_order_relaxed)) {
-		plog::Info("multiple-shot-trace: hit on unit %u by missile row %u of skill %d: %s", static_cast<uint32_t>(Handle(target)),
-		           known ? impact.row : 0, skill, arrow ? "an arrow of Multiple Shot" : known ? "another missile" : "no missile known");
+		const char* const what = arrow                               ? "an arrow of Multiple Shot"
+		                         : impact.skill == MultipleShotSkill ? "an arrow of Multiple Shot from another impact"
+		                         : impact.skill >= 0                 ? "another missile"
+		                                                             : "no missile known";
+		plog::Info("multiple-shot-trace: hit on unit %u by missile row %u of skill %d: %s", victim.id, impact.row, impact.skill, what);
 	}
 	return arrow;
 }
