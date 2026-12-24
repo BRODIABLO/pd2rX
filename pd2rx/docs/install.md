@@ -19,9 +19,9 @@ PD2R's launcher and releases install PD2Resurrected, not pd2rX.
    so Windows SmartScreen may warn you: choose **More info**, then **Run anyway**.
 
 **Needs:** Windows 10 (22H2) or Windows 11, 64-bit; your own Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the
-Warlock; [D2RLoader](https://d2rloader.net/download.html) 1.4.2 (pd2rX supports that exact version, and the launcher tells you if it is missing
+Warlock; [D2RLoader](https://d2rloader.net/download.html) 1.4.2-beta (pd2rX supports that exact version, and the launcher tells you if it is missing
 or the wrong one); about **24.5 GB** of free disk space; and an internet connection to install and update.
-Linux players use the [Wine and Proton guide](../../docs/linux.md).
+Linux players use the [Wine and Proton guide](../../docs/linux.md). It is PD2R's page: wherever it says 1.4.0-beta, pd2rX needs 1.4.2-beta.
 
 ## Install
 
