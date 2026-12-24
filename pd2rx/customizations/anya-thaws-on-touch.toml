@@ -40,7 +40,7 @@ file = "files/data/local/lng/strings/quests.json"
 key = { id = 22630 }
 cells = { enUS = "Touch Anya to thaw her.", zhTW = "使用瑪拉給你的藥水融化安亞身上的冰。", deDE = "Benutzt das Elixier, das Malah Euch gegeben hat, um Anya aufzutauen.", esES = "Utiliza la poción que te dio Malah para descongelar a Anya.", frFR = "Utilisez la potion que Malah vous a donnée pour libérer Anya.", itIT = "Usa la pozione che ti ha dato Malah per scongelare Anya.", koKR = "말라에게 받은 물약을 사용하여 안야를 녹이십시오.", plPL = "Użyj otrzymanej od Malah mikstury do rozmrożenia Anyi.", esMX = "Usa la poción que te dio Malah para descongelar a Anya.", jaJP = "マラーに渡されたポーションでアニャの氷を解かす。", ptBR = "Use a poção que Malah deu a você para descongelar Anya.", ruRU = "Отогрейте Аню с помощью зелья, которое дала вам Малла.", zhCN = "用马拉给你的药水解冻安雅。" }
 why = "Anya thaws on touch: a player who holds the potion reads the same step, as the potion is no longer needed. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1378)."
-verify = "Check the string in the file: the quest only reaches this step after the frozen Anya's plea, which the rule no longer lets her say."
+verify = "Hold Malah's Potion while Anya is still frozen: the Prison of Ice quest log reads \"Touch Anya to thaw her.\""
 
 [[change]]
 id = "anya-thaw-malah-found-line"
