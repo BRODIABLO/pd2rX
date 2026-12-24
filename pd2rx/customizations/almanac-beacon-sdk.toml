@@ -44,3 +44,19 @@ contains = ["sounds->playSound(owner,&request,nullptr)", "chatLines->postLocalLi
 excludes = ["sigscan::ScanUnique"]
 why = "The discovery sound and chat line go through SoundService and ChatCommandService instead of a byte pattern and a copied struct offset."
 verify = "Identify a new unique: the discovery sound plays, the chat shows 'New item discovered: <name>' and core-events logs 'Grail discovery feedback ... chat=1 sound=2594' with no 'sound refused' line."
+
+[[change]]
+id = "almanac-beacon-sdk-hook-owners-test"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["test_almanac_is_a_client_command_wrapper_not_a_hook_or_a_listener", "test_almanac_use_slot_matches_entry_18_and_stays_in_inventory_only"]
+why = "The Almanac is a wrapper of client command 0x26, not a table write, a hook or a listener, and it works only from the inventory."
+verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
+
+[[change]]
+id = "almanac-beacon-sdk-inifuss-test"
+kind = "file"
+file = "tools/tests/test_inifuss_scroll.py"
+contains = ["test_almanac_leaves_the_deciphered_scroll_on_the_native_handler", "ClientCommandOutcome::PassThrough;"]
+why = "The use of any item but the Almanac goes on to D2R, so the deciphered Scroll of Inifuss keeps its own handler (BRODIABLO/Diablo#1538)."
+verify = "python -m unittest discover -s tools/tests -p test_inifuss_scroll.py"
