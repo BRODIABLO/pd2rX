@@ -1,0 +1,227 @@
+# --- BRODIABLO/Diablo#1578: skill and missile rules hand their functions to sdk_functions.cpp in memory, which registers them
+# with PluginSDK's GameFunction service. PD2R writes D2R's function tables, which D2RLoader 1.4.2 no longer reads. On a sync, a
+# new PD2R rule that writes one of the eight tables fails pd2rx/tests/test_skill_function_tables.py: use Replace or Wrap there.
+
+[[change]]
+id = "skill-layer-holy-bolt-cpp"
+kind = "file"
+file = "plugin/core-rules/missile/holy_bolt.cpp"
+contains = ["sdk_functions::SlotFunction(d2r::rva::MissileSrvHitTable, StockSlot)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-hydra-fireball-cpp"
+kind = "file"
+file = "plugin/core-rules/missile/hydra_fireball.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>(d2r::rva::MissileSrvHitTable, StockSlot, g_stock, &SrvHitExplode)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-infernal-descent-cpp"
+kind = "file"
+file = "plugin/core-rules/missile/infernal_descent.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>(d2r::rva::MissileSrvHitTable, StockSlot, g_stock, &SrvHitDescent)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-ally-buff-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/ally_buff.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, AllyBuffSlot, g_srvDo25, SrvDoAllyBuff)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-bind-and-summon-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, DoRaiseSkeleton, own,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-blade-sentinel-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/blade_sentinel.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SentinelSrvDo, SrvDoBladeSentinelD2R.address,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-blaze-phasing-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/blaze_phasing.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoPhasingSlot, g_srvDo23, &SrvDoPhasing)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-common-h"
+kind = "file"
+file = "plugin/core-rules/skill/common.h"
+contains = ["return reinterpret_cast<Fn>(sdk_functions::SlotFunction(table, slot));"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-decoy-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/decoy.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoSummonSlot, g_srvDo, &SrvDoSummon)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-fend-splash-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/fend_splash.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable.rva, SrvStMeleeSplashSlot, g_srvSt37, SrvStMeleeSplash)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-holy-sword-smite-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/holy_sword_smite.cpp"
+contains = ["sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoSmite, d2rSmite,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-inferno-start-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/inferno_start.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable.rva, InfernoStartSlot, g_start, &SrvStInferno)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-monster-curse-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/monster_curse.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, MonsterCurseDo, own,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-power-strike-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/power_strike.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvStTable.rva, 10, own,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-raven-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/raven.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SrvDoRavenSlot, d2rDo,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-revive-events-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/revive_events.cpp"
+contains = ["sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoRevive, d2rRevive,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-taunt-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/taunt.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, 71, own,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-uber-cloak-restriction-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/uber_cloak_restriction.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SrvDoCloakSlot, original,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-unsummon-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/unsummon.cpp"
+contains = ["sdk_functions::Replace(d2r::sig::SrvDoTable.rva, 4, UnsummonD2R.address,", "sdk_functions::Replace(d2r::sig::SrvDoTable.rva, IronGolemSrvDo, IronGolemD2R.address,"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-whirlwind-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/whirlwind.cpp"
+contains = ["sdk_functions::Wrap<SrvStFn>(d2r::sig::SrvStTable.rva, SrvStSpinSlot, g_srvSt38, SrvStSpin)"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-skill-functions-cpp"
+kind = "file"
+file = "plugin/core-rules/skill_functions.cpp"
+contains = ["sdk_functions::Replace(table.rva, f.slot, 0, f.function);", "reinterpret_cast<const void*>(&skill_router::Dispatch));"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-sdk-functions-cpp"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/sdk_functions.cpp"
+contains = ["auto Replace(uint64_t table, int slot, uint64_t expected, const void* function) noexcept -> bool {"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-sdk-functions-h"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/sdk_functions.h"
+contains = ["auto SlotFunction(uint64_t table, int slot) noexcept -> uint64_t;", "auto Wrap(uint64_t table, int slot, Fn& own, Fn function) noexcept -> bool {"]
+why = "The function goes to the SDK, not into D2R's table, which the game no longer reads."
+verify = "The loader log has no 'old ... table changed while loading plugin' line, and core-rules logs every function registered and every row bound."
+
+[[change]]
+id = "skill-layer-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["add_dependencies(sdk_functions_check pd2rx_function_rows)"]
+why = "The layer's check reads the generated row list."
+verify = "plugin/build.ps1 -Tests runs sdk_functions_check."
+
+[[change]]
+id = "skill-layer-check"
+kind = "file"
+file = "plugin/tests/sdk_functions_check.cpp"
+contains = ["no table is written"]
+why = "Checks the layer against doubles of the loader's services."
+verify = "plugin/build.ps1 -Tests runs sdk_functions_check."
+
+[[change]]
+id = "skill-layer-rule-check-taunt"
+kind = "file"
+file = "plugin/tests/taunt_check.cpp"
+contains = ["#include \"sdk_functions_double.h\""]
+why = "The rule now hands its function to the SDK layer, so the check that compiles it alone needs a double of the layer."
+verify = "plugin/build.ps1 -Tests runs taunt_check."
+
+[[change]]
+id = "skill-layer-rule-check-power-strike"
+kind = "file"
+file = "plugin/tests/power_strike_check.cpp"
+contains = ["#include \"sdk_functions_double.h\""]
+why = "The rule now hands its function to the SDK layer, so the check that compiles it alone needs a double of the layer."
+verify = "plugin/build.ps1 -Tests runs power_strike_check."
+
+[[change]]
+id = "skill-layer-double"
+kind = "file"
+file = "plugin/tests/sdk_functions_double.h"
+contains = ["auto Replace(uint64_t, int, uint64_t, const void*) noexcept -> bool { return false; }"]
+why = "The double of the SDK layer for the checks that compile one rule on its own."
+verify = "plugin/build.ps1 -Tests runs taunt_check and power_strike_check."

@@ -3,6 +3,7 @@
 #include "shared.h"
 
 #include "../item_rules.h"        // StunOwner: PD2's 0x103749f0(unit, 1)
+#include "../sdk_functions/sdk_functions.h"
 #include "../skill/registry.h"
 #include "../skill_functions.h"  // AiOwnerGetter
 #include "kick_base.h"           // CallTarget
@@ -136,7 +137,7 @@ auto SrvHitHolyBolt(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 }
 
 auto InstallHolyBoltHeal(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	g_stock = *reinterpret_cast<MissileSrvHitFn*>(context->exeBase + d2r::rva::MissileSrvHitTable + StockSlot * 8);
+	g_stock = reinterpret_cast<MissileSrvHitFn>(sdk_functions::SlotFunction(d2r::rva::MissileSrvHitTable, StockSlot));
 	g_aiOwner = AiOwnerGetter();
 	bool ok = g_stock != nullptr && g_aiOwner != nullptr;
 	for (const sigscan::Entry* e : Uses) {

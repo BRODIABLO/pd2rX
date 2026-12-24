@@ -115,8 +115,8 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-skill-decoy-strafe-hd"
 kind = "file"
 file = "plugin/core-rules/skill/decoy_strafe_hd.cpp"
-contains = ["if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)", "ClientDoTable.rva = d2r::sig::CltDoTable.rva;", "ClientDoTable.address = d2r::sig::CltDoTable.address;"]
-why = "On D2RLoader 1.4.2 the client do table signature points into the loader; this reads the table RVA that sdk_functions.cpp restores (BRODIABLO/Diablo#1416)."
+contains = ["sdk_functions::Replace(d2r::sig::CltDoTable.rva, StrafeClientSlot, VanillaStrafe.address,"]
+why = "On D2RLoader 1.4.2 the client do table signature points into the loader; so the rule wraps the slot through sdk_functions.h (BRODIABLO/Diablo#1416, #1578)."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
 [[change]]
@@ -139,8 +139,8 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-skill-void-knight-missile"
 kind = "file"
 file = "plugin/core-rules/skill/void_knight_missile.cpp"
-contains = ["if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)", "*table = d2r::sig::CltDoTable.rva;"]
-why = "On D2RLoader 1.4.2 the client do table signature points into the loader; this reads the table RVA that sdk_functions.cpp restores (BRODIABLO/Diablo#1416)."
+contains = ["sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable.rva, SlotCltDo, g_cltDo, &CltDo)"]
+why = "On D2RLoader 1.4.2 the client do table signature points into the loader; so the rule wraps the slot through sdk_functions.h (BRODIABLO/Diablo#1416, #1578)."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
 [[change]]

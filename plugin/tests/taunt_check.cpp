@@ -1,5 +1,6 @@
 // Exercise the actual cast and callback with host engine doubles; no game required (#2221).
 #include "../core-rules/skill/taunt.cpp"
+#include "sdk_functions_double.h"
 
 #include <array>
 #include <cstdlib>

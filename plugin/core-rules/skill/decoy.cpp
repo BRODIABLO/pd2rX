@@ -144,7 +144,7 @@ auto WrapInit(const D2RL::PluginContext* context) noexcept -> bool {
 auto InstallDecoy(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	// The AI table's rows start 8 bytes before d2r::sig::AiTable's think column: {kind, init, think, next}
 	const bool on = d2r::sig::SrvDoTable.state == sigscan::State::Ok && d2r::sig::AiTable.state == sigscan::State::Ok &&
-	                Wrap(context, d2r::sig::SrvDoTable.rva + uint64_t {SrvDoSummonSlot} * 8, g_srvDo, &SrvDoSummon) &&
+	                sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoSummonSlot, g_srvDo, &SrvDoSummon) &&
 	                WrapInit(context);
 	plog::Info("decoy: restored Decoys removed, beside-caster casts aimed %s", on ? "on" : "FAILED");
 	const size_t used = std::strlen(report);
