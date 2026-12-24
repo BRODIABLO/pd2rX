@@ -1,6 +1,6 @@
 // core-events: the Holy Grail's view of D2RLoader's "item identified" notice (BRODIABLO/Diablo#1419). The host reports a
 // scroll, Cain and a gamble. It reports nothing when a plugin calls the game's identify function itself, so the Almanac
-// reports its items through core-events' Pd2rXSeason14ItemIdentified.
+// and map Gheed's purchase (gheed_store.cpp) report their items through core-events' Pd2rXSeason14ItemIdentified.
 #pragma once
 
 #include <D2RLPlugin/api.h>
