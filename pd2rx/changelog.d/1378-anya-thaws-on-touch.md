@@ -1,1 +1,0 @@
-- Touch the frozen Anya to thaw her; no potion from Malah is needed.

@@ -8,6 +8,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The optional LAN relay that verifies who a TCP/IP guest is works again on D2RLoader 1.4.2.
+- A Shadow Warrior or Shadow Master that casts Blade Sentinel no longer stops the game with an error popup.
+- The Void Beast in Rathma's third arena, and two map bosses, no longer stop the game when they summon.
+- Floating Damage can show a number for Crushing Blows from normal hits, not only from Smite.
 - The loot filter works again on D2RLoader 1.4.2, together with MapSense.
 - Valkyries and Decoys no longer stop the game while they fight.
 - Circlets, coronets, tiaras and diadems can no longer be crafted, as in PD2.
@@ -79,6 +83,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- A TCP/IP guest can now split a stack with a controller, and split maps and other special stacks with Ctrl+click, as the host does.
+- Touch the frozen Anya to thaw her; no potion from Malah is needed.
 - Raise Skeleton and Raise Skeletal Mage work without a corpse again, and your summons and bound demons come back when you rejoin; pd2rX now does this itself instead of the Bind And Summon plugin.
 - Baal's waves again arrive 5 seconds after his taunt, as in PD2, instead of 10.
 - Raise your melee splash tier in the Horadric Cube with runes, jewels and perfect gems (T2 to T9).
@@ -113,6 +119,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Uniques and set items that you buy or gamble now count for the Holy Grail.
 - Right-click a Worldstone Shard, then click an item or map to corrupt it. The tooltip shows the odds.
 - Progressive Affixes is no longer a separate plugin: pd2rX itself now sets PD2's affix counts.
 - Pul to Zod runes no longer add a second light pillar over the loot filter's beam.
@@ -191,6 +198,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Install
 
+- pd2rX now needs D2RLoader 1.4.2-beta. Update D2RLoader before you play.
 - Install and update pd2rX with the pd2rX launcher; there is no archive to download.
 
 #### Compendium
