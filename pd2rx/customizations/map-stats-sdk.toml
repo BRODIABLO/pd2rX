@@ -1,6 +1,8 @@
 # --- BRODIABLO/Diablo#1576: the open map's stats reach a player through PluginSDK 0.6.0's host frame callback and timed
-# states. PD2R hooks D2R's player tick and builds the list by hand. The monsters' stats stay on the spawn core hook: the
-# SDK's monster spawned notice names pack members only. Offer upstream; drop this file once PD2R carries it.
+# states. PD2R hooks D2R's player tick and builds the list by hand. The monsters' stats stay on the spawn core hook: in
+# pd2rX as it is, the SDK's monster spawned notice did not come for ordinary monsters at their first spawn. Why is not
+# known; core-events' own RoomPopulate hook may hide it (BRODIABLO/Diablo#1610). Offer upstream; drop
+# this file once PD2R carries it.
 
 [[change]]
 id = "map-stats-sdk"

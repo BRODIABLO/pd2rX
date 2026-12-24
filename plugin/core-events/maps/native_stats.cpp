@@ -6,9 +6,11 @@
 // the map levels loses it.
 //
 // Monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
-// 0x494a60 is Cartographer's, and PluginSDK 0.6.0's monster spawned notice names pack members only, not an ordinary
-// monster (BRODIABLO/Diablo#1576). Players need no hook: the SDK's host frame callback watches their levels, and a timed
-// state carries their list. A request holds 16 stats; setTimedStateStat adds the others to the same list.
+// 0x494a60 is Cartographer's, and in pd2rX as it is, PluginSDK 0.6.0's monster spawned notice did not come for ordinary
+// monsters at their first spawn (BRODIABLO/Diablo#1576). Why is not known: core-events' own RoomPopulate hook
+// (map_events.cpp) may be what hides it (BRODIABLO/Diablo#1610). Players need no hook: the SDK's host frame
+// callback watches their levels, and a timed state carries their list. A request holds 16 stats; setTimedStateStat adds
+// the others to the same list.
 #include "require_entries.h"
 #include "native_stats.h"
 
