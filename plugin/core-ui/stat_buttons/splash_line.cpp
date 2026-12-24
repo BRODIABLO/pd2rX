@@ -143,7 +143,12 @@ void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpd
 	Write(g_context, g_widgets, Panel, Widget, player, player);
 	// The mercenary splashes with its owner's tier and its own radius bonuses (melee_splash.cpp's TierOwner).
 	if (Shown(g_context, g_widgets, MercPanel, &root)) {  // the unit list is walked only while the panel is open
-		Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));
+		const D2RL::UnitHandle mercenary = Mercenary(player);
+		if (static bool said = false; mercenary == D2RL::InvalidUnitHandle && !said) {
+			said = true;  // once per process
+			plog::Info("splash line: %s is open but the player has no mercenary in the client's units", MercPanel);
+		}
+		Write(g_context, g_widgets, MercPanel, Widget, player, mercenary);
 	}
 }
 
