@@ -1,107 +1,119 @@
 // Monster curse cast (#2003): PD2's srvdo 112 (ProjectDiablo.dll 0x103b02d0, PD2.gpr; 0x103b0340 installed; Oblivion
 // Knights and the void knights) picks unit rand & 3 from {MonAmplifyDamage, MonWeaken, MonLowerRes, MonDecrepify}
-// (PD2 raw 424, 420, 585, 427 at 0x10450600) and fills 1.13c's curse context from that row: auralencalc frames,
-// aurarangecalc radius, auratargetstate, and per pick fixed stats valued by aurastatcalc1-5 at the cast level
-// (decrepify also sets the context's +0xc flag), then runs the stock area curse callback (1.13c D2Game +0x50250).
-// D2R's srvdo 112 (93847 0x5794b0) picks rand % 5 from the player curses at 0x1d3e798 (66, 72, 82, 87, 91) and fills
-// fixed stat values per pick before the same area call (0x434390, callback 0x55a7e0, context = CurseParams). Its fill
-// is per index, so a list swap alone would put Life Tap's fill on MonLowerRes: the area call is redirected (no SDK
-// service casts a skill's area apply) and the context refilled from PD2's pick. The rows are found by PD2's names
-// through D2R's skills name map (DataTables +0x11c8, the map 0x49fba0 looks "FireGolem" up in), as the merge moved them.
+// (PD2 raw 424, 420, 585, 427 at 0x10450600), fills 1.13c's curse context from that row (auralencalc frames,
+// aurarangecalc radius, auratargetstate, aurastatcalc1-5 at the cast level; decrepify also sets the context's animation
+// rate flag), then runs the stock area curse callback (1.13c D2Game +0x50250).
+// D2R's srvdo 112 (93847 0x5794b0) picks from the player curses instead, with fixed values. D2R's own curse do, srvdo 30
+// (0x55c840), is PD2's fill for whichever row it is given: the same area call (0x434390, around the caster's target
+// point, callback 0x55a7e0) with the row's radius, length, state and stats, and the rate flag when one of the stats has
+// itemstatcost's UpdateAnimRate (velocitypercent and attackrate: decrepify alone). So the whole srvdo 112 is replaced by
+// one srvdo 30 of the picked row (BRODIABLO/Diablo#1574). SDK 0.6.0's castSkill is not used: it casts by the item path and
+// sends the cast to the clients, which already draw MonCurseCast's own.
+// The SDK registers the function and binds it to srvdofunc 112's rows (sdk_functions.cpp), finds the rows by PD2's names,
+// as the merge moved them, and rolls the caster's seed.
 #include "common.h"
 #include "registry.h"
 
-#include "../item_rules.h"
-#include "pd2_engine.h"
 #include "log.h"
 
-#include <atomic>
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/units.h>
+
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 
 namespace {
 
-using d2r::At;
 using d2r::Game;
 using d2r::Unit;
+namespace dt = D2RL::DataTables;
+namespace units = D2RL::Units;
 
-// D2R's srvdo 112 area call: lea rax,[rbp-0x59] (the context) ... lea rax,<callback> / mov edx,3 ... call 0x434390
-constexpr const char* AreaCall =
-    "48 8d 45 a7 44 8b ce 48 89 44 24 28 4d 8b c7 48 8d 05 ?? ?? ?? ?? ba 03 00 00 00 49 8b ce 48 89 44 24 20 e8 ?? ?? ?? ?? "
-    "eb 02 33 c0";
-constexpr uint32_t AreaCallAt = 35;
-constexpr int TablesSkillNames = 0x11c8;  // skills name map in DataTables (93847 0x49fc73), for TcIndexByName
+constexpr int MonsterCurseDo = 112;
+constexpr int CurseDo = 30;
 constexpr const char* Curses[] = {"MonAmplifyDamage", "MonWeaken", "MonLowerRes", "MonDecrepify"};
-constexpr int Decrepify = 3;
-// PD2's stat for each aurastatcalc, as the row's aurastat slot holding that stat: lower resist puts calc2 on coldresist
-// (aurastat3) and calc3 on lightresist (aurastat2); decrepify calc2 on item_fastercastrate (3), calc3 on attackrate (2)
-constexpr int StatSlot[4][5] = {{0, -1, -1, -1, -1}, {0, -1, -1, -1, -1}, {0, 2, 1, 3, -1}, {0, 2, 1, 3, 4}};
 
-using AreaFn = int64_t (*)(Game*, int32_t, Unit*, int32_t, void*, d2r::CurseParams*) noexcept;
-using NameIndexFn = int32_t (*)(void*, const char*, int32_t) noexcept;
-using TablesFn = const uint8_t* (*)(uint8_t) noexcept;
-AreaFn g_area = nullptr;
-std::atomic<bool> g_logged {false};
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+bool g_logged[std::size(Curses)] = {};  // host game thread only: one line per curse in a session
+bool g_failed = false;
 
-// The skills row of `name` in this bank, < 1 when missing (the map's answer, as 0x49fba0 reads it)
-auto SkillByName(const uint8_t* tables, const char* name) noexcept -> int32_t {
-	return d2r::Engine<NameIndexFn>(d2r::sig::TcIndexByName)(At<void*>(tables, TablesSkillNames), name, 0);
+// The picked curse's skills row and its name's place in Curses; false when the SDK can't say
+auto Pick(Unit* unit, uint32_t* pick, int32_t* skillId) noexcept -> bool {
+	D2RL::UnitHandle handle {};
+	dt::Bank bank {};
+	dt::RowView row {.structSize = dt::RowViewSize};
+	if (g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &handle) != units::Result::Success ||
+	    g_tables->getUnitBank(g_context, handle, &bank) != dt::Result::Success ||
+	    g_units->rollUnitRandom(g_context, handle, static_cast<uint32_t>(std::size(Curses)), pick) != units::Result::Success ||
+	    g_tables->findRowByName(g_context, bank, dt::TableId::Skills, Curses[*pick], &row) != dt::Result::Success) {
+		return false;
+	}
+	*skillId = static_cast<int32_t>(row.rowIndex);
+	return true;
 }
 
-// D2R's pick and fill ran first (its row checks pass: player curses have a target state); the cast is redone here.
-auto Area(Game* game, int32_t mode, Unit* unit, int32_t range, void* callback, d2r::CurseParams* c) noexcept -> int64_t {
-	using namespace d2r::rva;
-	if (game == nullptr || unit == nullptr || c == nullptr) {
-		return g_area(game, mode, unit, range, callback, c);
-	}
-	const uint32_t dataFlag = d2r::DataFlag(game);
-	const uint8_t* tables = d2r::Engine<TablesFn>(d2r::sig::DataTables)(static_cast<uint8_t>(dataFlag));
-	if (tables == nullptr) {
+auto SrvDoMonsterCurse(Game* game, Unit* unit, int32_t, int32_t level) noexcept -> int64_t {
+	if (game == nullptr || unit == nullptr) {
 		return 0;
 	}
-	if (!g_logged.exchange(true)) {
-		plog::Info("monster curse: skills %s %d, %s %d, %s %d, %s %d", Curses[0], SkillByName(tables, Curses[0]), Curses[1],
-		           SkillByName(tables, Curses[1]), Curses[2], SkillByName(tables, Curses[2]), Curses[3],
-		           SkillByName(tables, Curses[3]));
+	uint32_t pick = 0;
+	int32_t skillId = 0;
+	if (!Pick(unit, &pick, &skillId)) {
+		if (!g_failed) {
+			g_failed = true;
+			plog::Error("monster curse: no curse picked, so none is cast (no unit, table row or roll from the SDK)");
+		}
+		return 0;  // PD2's exit for a missing row: no cast
 	}
-	const int pick = static_cast<int>(d2r::RandomBelow(d2r::api.unitSeed(unit), 4));
-	const int32_t skillId = SkillByName(tables, Curses[pick]);
-	const uint8_t* skill = skillId >= 1 ? d2r::api.getSkillRecord(dataFlag, skillId) : nullptr;
-	const int16_t state = skill != nullptr ? At<int16_t>(skill, SkAuraTargetState) : -1;
-	if (state < 0 || static_cast<uint64_t>(state) >= At<uint64_t>(tables, TablesStateCount)) {
-		return 0;  // PD2's exit for a missing row or state: no cast
+	const auto curse = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, CurseDo);
+	const int64_t done = curse(game, unit, skillId, level);
+	if (!g_logged[pick]) {
+		g_logged[pick] = true;
+		plog::Info("monster curse: %s (skill %d) cast at level %d, result %d", Curses[pick], skillId, level, static_cast<int>(done));
 	}
-	const int32_t level = c->level;
-	c->skill = skillId;
-	c->pad10[1] = pick == Decrepify ? 1 : 0;
-	c->frames = d2r::EvalCalc(game, unit, skill, SkAuraLenCalc, skillId, level);
-	for (int i = 0; i < 6; ++i) {
-		const int slot = i < 5 ? StatSlot[pick][i] : -1;
-		const int16_t stat = slot < 0 ? -1 : At<int16_t>(skill, SkAuraStat1 + 2 * slot);
-		c->stats[i] = stat < 0 ? -1 : stat;
-		c->values[i] = stat < 0 ? 0 : d2r::EvalCalc(game, unit, skill, SkAuraStatCalc1 + 4 * i, skillId, level);
+	return done;
+}
+
+// Null when srvdo 112 is ours, else why not
+auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
+	g_context = context;
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceRollUnitRandomFieldEnd)) {
+		return "no unit service";
 	}
-	c->state = state;
-	std::memset(reinterpret_cast<uint8_t*>(c) + sizeof(d2r::CurseParams), 0, 0x10);  // Life Tap's events, 0 elsewhere
-	const int32_t radius = d2r::EvalCalc(game, unit, skill, SkAuraRangeCalc, skillId, level);
-	return g_area(game, mode, unit, radius, callback, c);
+	if (context->QueryService(&g_tables) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceFindRowByNameFieldEnd) ||
+	    !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceGetUnitBankFieldEnd)) {
+		return "no data table service";
+	}
+	if (d2r::sig::SrvDoTable.state != sigscan::State::Ok) {
+		return "no srvdo table";
+	}
+	const auto own = pd2r::skills::VanillaSlot<uint64_t>(d2r::sig::SrvDoTable.rva, MonsterCurseDo);
+	return pd2r::skills::SwapSlot(context, d2r::sig::SrvDoTable.rva + MonsterCurseDo * sizeof(own), own,
+	                              reinterpret_cast<const void*>(&SrvDoMonsterCurse))
+	           ? nullptr
+	           : "srvdo 112 refused";
 }
 
 }  // namespace
 
 auto InstallMonsterCurse(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	const bool on = d2r::api.unitSeed != nullptr && d2r::api.getSkillRecord != nullptr &&
-	                d2r::sig::DataTables.state == sigscan::State::Ok && d2r::sig::TcIndexByName.state == sigscan::State::Ok &&
-	                RedirectCall(context, AreaCall, AreaCallAt, reinterpret_cast<uint64_t>(&Area),
-	                             reinterpret_cast<uint64_t*>(&g_area));
-	plog::Info("monster curse: pd2 list %s", on ? "on (ids by name at the first cast)"
-	                                            : "FAILED (srvdo 112 area call signature, name map or unit seed)");
+	const char* why = Install(context);
+	if (why == nullptr) {
+		plog::Info("monster curse: pd2 list on (srvdo 112 casts the picked curse's own row)");
+	} else {
+		plog::Error("monster curse: pd2 list FAILED (%s)", why);
+	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; monster curse list%s", on ? "" : " FAILED");
+		std::snprintf(report + used, reportSize - used, "; monster curse list%s", why == nullptr ? "" : " FAILED");
 	}
-	return on;
+	return why == nullptr;
 }
 
 PD2R_RULE(InstallMonsterCurse, 10)
