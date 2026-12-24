@@ -1,0 +1,57 @@
+# --- BRODIABLO/Diablo#1335: a TCP/IP guest gets core-ui's stack-split fallback from the host.
+
+[[change]]
+id = "guest-stack-split-ui"
+kind = "file"
+file = "plugin/core-ui/stack_split.cpp"
+contains = ['#include "../core-rules/item/stack_split_back.h"', "SendToHost(pd2::directsplit::BackOp::Note,", "SendToHost(pd2::directsplit::BackOp::Split,", "pd2::splitback::Split(Sdk(), job, stored)"]
+why = "PD2R's fallback runs on the game thread, which a TCP/IP guest does not have. The game job moved to core-rules/item/stack_split_back.h, which core-rules also runs for a guest; merge PD2R changes to that job there."
+verify = "stack_split_network_check passes. Host + guest slot pair: the guest's Ctrl+left-click of a stack of maps leaves 1 and keeps N-1 on the cursor."
+
+[[change]]
+id = "guest-stack-split-channel"
+kind = "file"
+file = "plugin/core-rules/item/stack_split_network.cpp"
+contains = ['extern "C" __declspec(dllexport) bool Pd2rXSendSplitBack(', "void ApplyBack(const D2RL::PluginContext* ctx, void* data) noexcept {", "slot->session.Admit(peer, request,", "if (first || Tracing()) {"]
+why = "Carries the guest's note and split over core-rules' stack-split channel; the host takes the player from getPeerPlayer."
+verify = "stack_split_network_check passes, its forged requests and its log-line counts included."
+
+[[change]]
+id = "guest-stack-split-protocol"
+kind = "file"
+file = "plugin/core-rules/item/stack_split_guest.h"
+contains = ["struct Back {", "uint64_t Admit(uint64_t sender, const Back& back, Resolve resolve) noexcept {"]
+why = "The request a guest may send: a held stack's code, unit id and count, never a player or an amount."
+verify = "stack_split_network_check passes."
+
+[[change]]
+id = "guest-stack-split-host"
+kind = "file"
+file = "plugin/core-rules/item/stack_split.cpp"
+contains = ["BackResult GuestBack(D2RL::PlayerHandle player, const Back& request, bool& homeFailed) noexcept {", "InstallChannel(ctx, threads, GuestTransfer, GuestBack);", 'RegisterConsoleCommand("split-trace"']
+why = "The host runs the fallback's split on the sender's own stored items."
+verify = "Host + guest slot pair: the guest's split gives the counts the host gets; after `split-trace on` in the guest's console its core-rules.log has `split: host answered <n>: split`."
+
+[[change]]
+id = "guest-stack-split-channel-api"
+kind = "file"
+file = "plugin/core-rules/item/stack_split_network.h"
+contains = ["void InstallChannel(const D2RL::PluginContext*, const D2RL::ThreadService*, Transfer, SplitBack) noexcept;"]
+why = "The channel now takes the split-back handler beside the Ctrl+click one."
+verify = "plugin/build.ps1 -Tests builds."
+
+[[change]]
+id = "guest-stack-split-check"
+kind = "file"
+file = "plugin/tests/stack_split_network_check.cpp"
+contains = ["// core-ui's fallback (BRODIABLO/Diablo#1335): the note and the split of one stack are both in flight"]
+why = "Covers the split-back messages and forged requests."
+verify = "plugin/build.ps1 -Tests passes stack_split_network_check."
+
+[[change]]
+id = "guest-stack-split-doc"
+kind = "file"
+file = "docs/research/items/stack-split.md"
+contains = ["### TCP/IP guest (BRODIABLO/Diablo#1335)"]
+why = "PD2R's note says a guest gets no split; in pd2rX it does."
+verify = "Read the section."
