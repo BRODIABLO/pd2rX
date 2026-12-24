@@ -97,8 +97,9 @@ names the item under the mouse or the pad's focus. A tab cell has no item handle
 A click that is not a bind stays D2R's.
 
 Local moves, drops and identify are SDK item transactions (`executeExistingItemTransaction`) on the game thread. A drop is one
-`Place` to the ground, and a Gems, Materials or Runes deposit is one `Place` to the Advanced Stash, so a refusal moves nothing.
-When the tab has less room than the stack, a second transaction fills the tab and the rest stays in its cell.
+`Place` to the ground. A Gems, Materials or Runes deposit is one transaction: a `Place` to the Advanced Stash, which counts any stack as
+one item, and an `AdvancedStashChange` that adds the rest of the stack's count. A refusal moves nothing.
+When the tab has less room than the stack, it takes what fits and the rest stays in its cell.
 A local take from those tabs is one new stack of up to 50 (`withdrawAdvancedStashItem`), which then fills the carried stacks of
 that item. Potions, tokens and shards make no stack, so they come out one at a time until one does not fit.
 With the padlock on, a drop from rows 5-8 is refused for charms only. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own

@@ -296,8 +296,8 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	}
 	items::ExistingItemOperation ops[2] {};
 	uint32_t count = 1;
-	bool split = false;  // #2899: CubeSplit ran the move
-	items::Result splitStatus = items::Result::Success;
+	bool done = false;  // CubeSplit (#2899) or item_moves::Deposit ran the move, with this result
+	items::Result direct = items::Result::Success;
 	bool wasHomed = false;
 	bool almanac = false;
 	D2RL::ItemHandle spentScroll = D2RL::InvalidItemHandle;
@@ -354,7 +354,7 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		}
 		const items::ItemContainer to = job.act == Act::Cube ? (from == items::ItemContainer::Cube ? items::ItemContainer::Inventory : items::ItemContainer::Cube)
 		                                                     : (from == items::ItemContainer::Inventory ? items::ItemContainer::PersonalStash : items::ItemContainer::Inventory);
-		split = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &splitStatus);
+		done = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &direct);
 		ops[0].structSize = items::ExistingItemOperationSize;
 		ops[0].kind = items::ExistingItemOperationKind::Move;
 		ops[0].item = find.found;
@@ -368,10 +368,11 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 			// row it was home already, so the watch left it off the Maps view until a tier switch swapped it in
 			ops[0].move.destination.sharedStashPage = ToMapsPage(home.category, find.info.code, stash_affinity::WantedBase()) ? pd2::affinity::MapsPage : home.page;
 			wasHomed = true;
-		} else if (job.act == Act::Stash && from == items::ItemContainer::Inventory && item_moves::TabItem(job.player, find.found)) {
+		} else if (job.act == Act::Stash && from == items::ItemContainer::Inventory && item_moves::TabItem(find.found)) {
 			// #1774: a Gems, Materials or Runes item goes to its tab cell; a full cell refuses it and it stays put
-			ops[0].kind = items::ExistingItemOperationKind::Place;
-			if (!item_moves::TabPlace(job.player, &ops[0].place)) return;
+			const int32_t units = pd2::affinity::CubeCount(find.info.quantity, stash_affinity::StackCount(find.found), false);
+			direct = item_moves::Deposit(job.player, find.info, units > 1 ? units : 1);
+			done = direct != items::Result::Unavailable;  // no such tab: the personal stash
 		}
 	}
 	std::vector<items::ExistingItemOperation> all;
@@ -388,14 +389,12 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	const items::ExistingItemTransaction transaction {
 		.structSize = items::ExistingItemTransactionSize, .player = job.player, .operationCount = count, .operations = almanac ? all.data() : ops};
 	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	items::Result status = split ? splitStatus : g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+	items::Result status = done ? direct : g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	if (wasHomed && status != items::Result::Success) {  // its page is full or missing (add_shared_tabs): the personal stash; the watch then fails to route it there and sends it back to the inventory, as a quick-move ends
 		ops[0].move.destination.container = items::ItemContainer::PersonalStash;
 		ops[0].move.destination.sharedStashPage = 0;
 		status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	}
-	if (status == items::Result::NoSpace && ops[0].kind == items::ExistingItemOperationKind::Place &&
-	    ops[0].place.container == items::ItemContainer::AdvancedStash) status = item_moves::DepositPart(job.player, find.info);
 	if (status == items::Result::Success && spentScroll != D2RL::InvalidItemHandle &&
 	    g_items->destroyItem(g_context, job.player, spentScroll, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
 		plog::Warn("hotkeys: identify worked but the scroll was not spent");
@@ -513,7 +512,7 @@ void GuestStash(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept
 	auto to = items::ItemContainer::Inventory;
 	uint32_t page = 0;
 	if (item.container == items::ItemContainer::Inventory) {
-		if (item_moves::TabItem(player, item.handle)) to = items::ItemContainer::AdvancedStash;
+		if (item_moves::TabItem(item.handle)) to = items::ItemContainer::AdvancedStash;
 		else if (!guest_stash::Ordinary(item.container, item.code, stash_affinity::ViewPage()) || !ShownTab(&to, &page)) return;
 	} else if (!guest_stash::Ordinary(item.container, item.code, stash_affinity::ViewPage())) {
 		return;

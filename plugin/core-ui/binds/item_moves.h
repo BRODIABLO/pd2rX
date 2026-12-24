@@ -63,10 +63,10 @@ constexpr int32_t TopUp(int32_t have, int32_t left) noexcept {
 	return left < 1 ? 0 : left < room ? left : room;
 }
 
-// How much of a stack a tab with count of capacity still takes when the whole stack does not fit; 0 when it is full.
-constexpr int32_t TabPart(int32_t quantity, uint32_t count, uint32_t capacity) noexcept {
+// How much of a stack a tab with count of capacity takes: all of it, or what still fits.
+constexpr int32_t TabUnits(int32_t quantity, uint32_t count, uint32_t capacity) noexcept {
 	const int32_t room = count < capacity ? static_cast<int32_t>(capacity - count) : 0;
-	return room < quantity ? room : 0;
+	return room < quantity ? room : quantity;
 }
 
 // ---- UI thread unless noted ----
@@ -83,12 +83,11 @@ bool Drop(const items::ItemInfo& item) noexcept;
 // The item would fit in the player's container now, at cell.
 bool Fits(const items::ItemInfo& item, Container target, items::ItemPlace* cell = nullptr) noexcept;
 
-// Either thread. True when the Gems, Materials or Runes tab takes this item and the player has that tab.
-bool TabItem(D2RL::PlayerHandle player, D2RL::ItemHandle item) noexcept;
-// Game thread. The place of a deposit or a drop, for ExistingItemOperationKind::Place.
-bool TabPlace(D2RL::PlayerHandle player, items::ItemPlace* place) noexcept;
-// Game thread, after a deposit gave NoSpace: fills the tab from the stack and leaves the rest in its cell, as D2R's own deposit does.
-items::Result DepositPart(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept;
+// Either thread. True when the Gems, Materials or Runes tab takes this item. A cell that was never used has no entry yet.
+bool TabItem(D2RL::ItemHandle item) noexcept;
+// Game thread. Puts a TabItem of count units in its tab; what does not fit stays in its cell. D2R's own insert counts a stack as one
+// item, so a Place of 20 El runes alone added 1 and lost 19 (game check, BRODIABLO/Diablo#1423; core-rules/stash_stacks.cpp).
+items::Result Deposit(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t count) noexcept;
 // Either thread. The padlock lets a non-charm in rows 5-8 be dropped (#2181). False when the type cannot be read.
 bool MayDropLocked(const items::ItemInfo& item) noexcept;
 

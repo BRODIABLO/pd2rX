@@ -6,8 +6,10 @@
 
 #include "../controller_split.h"
 #include "../hotkeys.h"
+#include "../stash_affinity.h"
 #include "stock_take.h"
 #include "log.h"
+#include "map_slots.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/input.h>
@@ -17,7 +19,9 @@
 #include <D2RLPlugin/widgets.h>
 
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 
 namespace item_moves {
 namespace {
@@ -282,6 +286,36 @@ bool CellClass(const D2RL::Widgets::FocusEntry& entry, uint32_t* classId) noexce
 	return true;
 }
 
+// The Maps and Bossing pages lie under pd2rX's own buttons, "RXMapSlot<id>" (map_slots.h), so the pointer is on no grid cell there.
+// The button's stack on the page the stash shows, the first in the order its take button uses.
+bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info) noexcept {
+	constexpr char Prefix[] = "RXMapSlot";
+	const char* leaf = std::strrchr(entry.widgetName, '/');
+	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
+	if (std::strncmp(leaf, Prefix, sizeof Prefix - 1) != 0) return false;
+	struct Slot {
+		int id;
+		uint32_t page;
+		int order;
+		items::ItemInfo* info;
+	} slot {std::atoi(leaf + sizeof Prefix - 1), stash_affinity::ViewPage(), INT32_MAX, info};
+	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
+		auto& out = *static_cast<Slot*>(user);
+		if (item->sharedStashPage != out.page || map_slots::index(item->code) != out.id || !map_slots::belongs(out.id, out.page, item->x, item->y)) {
+			return inv::IterationAction::Continue;
+		}
+		if (const int order = map_slots::withdrawalOrder(out.page, item->x, item->y); order < out.order) {
+			out.order = order;
+			*out.info = *item;
+		}
+		return inv::IterationAction::Continue;
+	};
+	const inv::ItemFilter filter {.structSize = inv::ItemFilterSize, .containerMask = items::ContainerBit(Container::SharedStash)};
+	D2RL::PlayerHandle player {};
+	return g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success &&
+	       g_inventory->forEachInventoryItem(g_context, player, &filter, visit, &slot) == inv::Result::Success && slot.order != INT32_MAX;
+}
+
 constexpr uint32_t Modifiers(uint32_t held) noexcept {
 	return ((held & 0x03) != 0 ? ModifierBit(Modifier::Shift) : 0) | ((held & 0x0c) != 0 ? ModifierBit(Modifier::Control) : 0) |
 	       ((held & 0x30) != 0 ? ModifierBit(Modifier::Alt) : 0);
@@ -313,9 +347,10 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
 		ours = limit != 0 && TakeFromTab(classId, limit, cube);
+	} else if (items::ItemInfo info {}; right && MapSlotItem(entry, &info)) {
+		ours = hotkeys::RightClick(&info, mods);
 	} else if (right && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
 		D2RL::ItemHandle item {};
-		items::ItemInfo info {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
 		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
 	}
@@ -361,39 +396,57 @@ bool MayDropLocked(const items::ItemInfo& item) noexcept {
 	return g_items->isItemOfType(g_context, item.unit, inv::MakeItemTypeFourCC("char"), &charm) == items::Result::Success && !charm;
 }
 
-bool TabItem(D2RL::PlayerHandle player, D2RL::ItemHandle item) noexcept {
-	D2RL::UnitHandle unit {}, owner {};
+bool TabItem(D2RL::ItemHandle item) noexcept {
+	D2RL::UnitHandle unit {};
 	uint32_t classId = 0;
-	inv::AdvancedStashEntry entry {.structSize = inv::AdvancedStashEntrySize};
-	return PlayerUnit(player, &owner) && g_units->handleFromItem(g_context, item, &unit) == D2RL::Units::Result::Success &&
-	       g_inventory->getAdvancedStashClass(g_context, unit, &classId) == inv::Result::Success &&
-	       g_inventory->getAdvancedStashEntry(g_context, owner, classId, &entry) == inv::Result::Success;
+	return g_units->handleFromItem(g_context, item, &unit) == D2RL::Units::Result::Success &&
+	       g_inventory->getAdvancedStashClass(g_context, unit, &classId) == inv::Result::Success;
 }
 
-bool TabPlace(D2RL::PlayerHandle player, items::ItemPlace* place) noexcept {
-	*place = Automatic(Container::AdvancedStash);
-	return PlayerUnit(player, &place->owner);
-}
-
-items::Result DepositPart(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
+items::Result Deposit(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t count) noexcept {
 	D2RL::UnitHandle owner {};
 	uint32_t classId = 0;
-	inv::AdvancedStashEntry entry {.structSize = inv::AdvancedStashEntrySize};
-	if (!PlayerUnit(player, &owner) || g_inventory->getAdvancedStashClass(g_context, item.unit, &classId) != inv::Result::Success ||
-	    g_inventory->getAdvancedStashEntry(g_context, owner, classId, &entry) != inv::Result::Success) return items::Result::NoSpace;
-	const int32_t part = TabPart(item.quantity, entry.count, entry.capacity);
-	if (part == 0 || (entry.flags & inv::AdvancedStashRemoveOnly) != 0) return items::Result::NoSpace;
-	items::ExistingItemOperation ops[2] {};
-	ops[0].structSize = ops[1].structSize = items::ExistingItemOperationSize;
-	ops[0].kind = items::ExistingItemOperationKind::Debit;
-	ops[0].item = item.handle;
-	ops[0].debit.quantity = static_cast<uint32_t>(part);
-	ops[1].kind = items::ExistingItemOperationKind::AdvancedStashChange;
-	ops[1].stashChange = {.classId = classId, .delta = part};
-	const items::ExistingItemTransaction transaction {
-	    .structSize = items::ExistingItemTransactionSize, .player = player, .operationCount = 2, .operations = ops};
-	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	return g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+	if (!PlayerUnit(player, &owner) || g_inventory->getAdvancedStashClass(g_context, item.unit, &classId) != inv::Result::Success) {
+		return items::Result::Unavailable;
+	}
+	const auto run = [&](std::initializer_list<items::ExistingItemOperation> ops) {
+		const items::ExistingItemTransaction transaction {.structSize = items::ExistingItemTransactionSize, .player = player,
+		                                                  .operationCount = static_cast<uint32_t>(ops.size()), .operations = ops.begin()};
+		items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
+		return g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+	};
+	const auto change = [&](int32_t delta) {
+		items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::AdvancedStashChange};
+		op.stashChange = {.classId = classId, .delta = delta};
+		return op;
+	};
+	const auto read = [&](inv::AdvancedStashEntry* entry) {
+		*entry = {.structSize = inv::AdvancedStashEntrySize};
+		return g_inventory->getAdvancedStashEntry(g_context, owner, classId, entry) == inv::Result::Success;
+	};
+	inv::AdvancedStashEntry entry {}, after {};
+	const bool known = read(&entry);  // a cell that was never used has no entry yet: the Place makes it
+	const int32_t units = known ? TabUnits(count, entry.count, entry.capacity) : count;
+	if (units == 0 || (entry.flags & inv::AdvancedStashRemoveOnly) != 0) return items::Result::NoSpace;
+	if (units < count) {
+		if (item.quantity != count) return items::Result::Unsupported;  // the debit would work on another count (#1628)
+		items::ExistingItemOperation debit {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Debit,
+		                                    .item = item.handle};
+		debit.debit.quantity = static_cast<uint32_t>(units);
+		return run({change(units), debit});
+	}
+	items::ExistingItemOperation place {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Place,
+	                                    .item = item.handle};
+	place.place = Automatic(Container::AdvancedStash);
+	place.place.owner = owner;
+	const auto status = units > 1 ? run({place, change(units - 1)}) : run({place});
+	// a later SDK whose Place counts the stack itself must not double it
+	if (const int32_t want = static_cast<int32_t>(entry.count) + units;
+	    status == items::Result::Success && read(&after) && static_cast<int32_t>(after.count) != want) {
+		const auto fixed = run({change(want - static_cast<int32_t>(after.count))});
+		if (MayLog()) plog::Warn("item move: a stash tab read %u after a deposit, set to %d: result %u", after.count, want, static_cast<unsigned>(fixed));
+	}
+	return status;
 }
 
 bool Install(const D2RL::PluginContext* context) noexcept {

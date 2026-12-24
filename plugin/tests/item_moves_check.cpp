@@ -15,6 +15,7 @@ inv::Result g_accept = inv::Result::Success;
 unsigned g_sounds {}, g_cancels {}, g_arrived {};
 std::vector<items::ItemInfo> g_bag;
 bool g_failDebit = false;
+uint32_t g_view {};
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return false; }
@@ -24,10 +25,11 @@ bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t
 bool hotkeys::StashBindIsShiftRight() noexcept { return true; }
 bool hotkeys::RightClick(const items::ItemInfo*, uint32_t) noexcept { return false; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
+auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
 
 namespace {
 static_assert(TabTake(255, 50) == 50 && TabTake(255, 200) == 50 && TabTake(7, 50) == 7 && TabTake(80, 5) == 5 && TabTake(0, 50) == 0);
-static_assert(TabPart(20, 240, 250) == 10 && TabPart(20, 250, 250) == 0 && TabPart(20, 200, 250) == 0 && TabPart(1, 250, 250) == 0);
+static_assert(TabUnits(20, 240, 250) == 10 && TabUnits(20, 250, 250) == 0 && TabUnits(20, 200, 250) == 20 && TabUnits(1, 250, 250) == 0);
 static_assert(TopUp(20, 50) == 30 && TopUp(49, 5) == 1 && TopUp(50, 5) == 0 && TopUp(255, 5) == 0 && TopUp(3, 0) == 0);
 static_assert(After(Step::Drop, Outcome::TimedOut, Where::Cursor) == Next::Stop);
 static_assert(After(Step::PickUp, Outcome::Cancelled, Where::Cursor) == Next::Stop);
@@ -139,6 +141,32 @@ int Fills() {
 	return g_bag.size() == 2 && g_bag[0].quantity == 20 ? 0 : 43;
 }
 
+// Orbs on the Maps page lie under the button RXMapSlot41 + index: the stack on the shown page answers, no other page's.
+int MapSlots(D2RL::InventoryService& inventory) {
+	inventory.forEachInventoryItem = [](const PluginContext* context, D2RL::PlayerHandle, const inv::ItemFilter*, inv::ItemCallback visit, void* user) noexcept {
+		for (const auto& item : g_bag) visit(context, &item, user);
+		return inv::Result::Success;
+	};
+	const uint32_t code = pd2::affinity::Code("imma");
+	const auto home = pd2::affinity::HomeOf(code);
+	const auto at = [&](uint32_t id, uint32_t page) {
+		return items::ItemInfo {.code = code, .runtimeId = id, .container = Container::SharedStash, .sharedStashPage = page, .x = home.column, .y = home.row, .quantity = 60};
+	};
+	D2RL::Widgets::FocusEntry entry {};
+	std::snprintf(entry.widgetName, sizeof entry.widgetName, "RXMapSlot%d", map_slots::index(code));
+	items::ItemInfo info {};
+	g_view = home.page;
+	g_bag = {at(3, home.page + 1), at(4, home.page)};
+	if (!MapSlotItem(entry, &info) || info.runtimeId != 4) return 80;
+	g_bag = {at(3, home.page + 1)};
+	if (MapSlotItem(entry, &info)) return 81;
+	g_bag = {at(4, home.page)};
+	std::snprintf(entry.widgetName, sizeof entry.widgetName, "RXMapSlot%d", map_slots::index(code) + 1);
+	if (MapSlotItem(entry, &info)) return 82;
+	std::strcpy(entry.widgetName, "basicstash_container/grid");
+	return MapSlotItem(entry, &info) ? 83 : 0;
+}
+
 // A tab of potions: they make no stack, so a take of 6 is six takes of one, and it stops at the first that does not fit.
 unsigned g_tab {}, g_room {}, g_calls {};
 int Singles(D2RL::ItemService& service) {
@@ -157,6 +185,58 @@ int Singles(D2RL::ItemService& service) {
 	g_room = 2;
 	TakeNow(nullptr, reinterpret_cast<void*>(Pack(515, 6, true)));
 	return g_tab == 12 ? 0 : 51;
+}
+
+// A deposit credits every unit of the stack. As measured in game: a Place alone adds 1, whatever the stack holds, and a cell that
+// was never used has no entry until then.
+inv::AdvancedStashEntry g_entry {};
+bool g_noEntry {};
+int g_placeCounts {};
+items::Result g_answer {};
+int Deposits(D2RL::InventoryService& inventory, D2RL::ItemService& service) {
+	inventory.getAdvancedStashClass = [](const PluginContext*, D2RL::UnitHandle, uint32_t* classId) noexcept { *classId = 640; return inv::Result::Success; };
+	inventory.getAdvancedStashEntry = [](const PluginContext*, D2RL::UnitHandle, uint32_t, inv::AdvancedStashEntry* out) noexcept {
+		if (g_noEntry) return inv::Result::Unavailable;
+		*out = g_entry;
+		return inv::Result::Success;
+	};
+	service.executeExistingItemTransaction = [](const PluginContext*, const items::ExistingItemTransaction* t, items::ExistingItemTransactionResult*) noexcept {
+		using Kind = items::ExistingItemOperationKind;
+		if (g_answer != items::Result::Success) return g_answer;
+		for (uint32_t i = 0; i < t->operationCount; ++i) {
+			const auto& op = t->operations[i];
+			if (op.kind == Kind::Place && op.place.container == Container::AdvancedStash) {
+				g_entry.count += g_placeCounts;
+				g_noEntry = false;
+				g_bag.clear();
+			} else if (op.kind == Kind::AdvancedStashChange && op.item == D2RL::InvalidItemHandle && !g_noEntry) {
+				g_entry.count += op.stashChange.delta;
+			} else if (op.kind == Kind::Debit) {
+				g_bag[0].quantity -= static_cast<int32_t>(op.debit.quantity);
+			} else {
+				return items::Result::InvalidArgument;
+			}
+		}
+		return items::Result::Success;
+	};
+	const auto put = [](uint32_t count, int32_t quantity, int32_t units) {
+		g_entry = {.structSize = inv::AdvancedStashEntrySize, .classId = 640, .count = count, .capacity = 250};
+		g_bag = {{.handle = 1, .classId = 640, .container = Container::Inventory, .quantity = quantity}};
+		return Deposit(1, g_bag[0], units);
+	};
+	g_answer = items::Result::Success;
+	g_placeCounts = 1;
+	if (put(5, 20, 20) != items::Result::Success || g_entry.count != 25 || !g_bag.empty()) return 70;
+	g_noEntry = true;
+	if (put(0, 20, 20) != items::Result::Success || g_entry.count != 20 || !g_bag.empty()) return 71;
+	if (put(3, 0, 1) != items::Result::Success || g_entry.count != 4 || !g_bag.empty()) return 72;  // a potion has no count
+	if (put(240, 20, 20) != items::Result::Success || g_entry.count != 250 || g_bag[0].quantity != 10) return 73;
+	if (put(250, 20, 20) != items::Result::NoSpace || g_entry.count != 250 || g_bag[0].quantity != 20) return 74;
+	if (put(240, 1, 20) != items::Result::Unsupported || g_entry.count != 240 || g_bag[0].quantity != 1) return 75;
+	g_placeCounts = 20;  // an SDK that counts the stack itself
+	if (put(5, 20, 20) != items::Result::Success || g_entry.count != 25) return 76;
+	g_answer = items::Result::Busy;
+	return put(5, 20, 20) == items::Result::Busy && g_entry.count == 5 && g_bag.size() == 1 ? 0 : 77;
 }
 
 // The loader refuses unknown mask bits, and a missing one drops the mouse or the pad without a word.
@@ -228,6 +308,8 @@ int main() {
 	inventory.getLocalPlayer = [](const PluginContext*, D2RL::PlayerHandle*) noexcept { return inv::Result::Success; };
 	g_units = &unitService;
 	if (failed == 0) failed = Singles(itemService);
+	if (failed == 0) failed = Deposits(inventory, itemService);
+	if (failed == 0) failed = MapSlots(inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);
 	return failed;
