@@ -770,7 +770,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	char chronicle[96] = "Chronicle rewards on";
-	chronicle::Resolve(context->exeBase, chronicle, sizeof(chronicle));
+	chronicle::Resolve(context, chronicle, sizeof(chronicle));
 	const char* pad = g_art ? RegisterPadTab(context) : "controller tab off: no art";
 	std::snprintf(report, size, "ok (%s; %s; %s; %s)",
 	              CosmeticCommandsAvailable() ? "saving on" : "saving OFF, tab hidden", chronicle, pad, looks);

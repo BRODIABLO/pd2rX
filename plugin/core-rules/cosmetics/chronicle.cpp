@@ -15,6 +15,10 @@
 #include "cosmetic_aura.h"
 #include "pd2_engine.h"
 
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
+
 #include <windows.h>
 
 #include <atomic>
@@ -31,6 +35,8 @@ using d2r::Unit;
 using persistence::AuraChoice;
 using persistence::FootstepsChoice;
 using persistence::PortalChoice;
+namespace dt = D2RL::DataTables;
+namespace units = D2RL::Units;
 
 // 1.4.0 (image 0x69a774a9) RVAs in comments. (name, int* out) -> found; (name, value) -> stored.
 sigscan::Entry SettingGet {"ChronicleSettingGet", "chronicle", sigscan::Kind::Code, 0, 0,
@@ -64,6 +70,11 @@ std::atomic<bool> g_wings {false};  // the three overlay calls resolved; without
 Mirror g_backlight, g_portal, g_footsteps;
 persistence::HomeIdentity g_bound {};
 Prints g_prints;
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+std::atomic<bool> g_looks {false};  // the three services are there; without them no client draws a look
 
 auto LocalPlayer() noexcept -> Unit* {
 	using namespace d2r::rva;
@@ -79,9 +90,10 @@ auto NameOf(Unit* player) noexcept -> std::string_view {
 
 // The host's marker says which look a player wears. Whether this client draws it is its own check (#3603): its own
 // account for its own player, a record it verified for anyone else.
-auto MayDraw(Unit* player, Unit* local, std::string_view look, int64_t now) noexcept -> bool {
-	return player == local ? appearance::Owns(look, now)
-	                       : presentation::link::PeerAllows(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), NameOf(player), look, now);
+auto MayDraw(const units::PlayerInfo& player, std::string_view look, int64_t now) noexcept -> bool {
+	return (player.flags & units::PlayerLocal) != 0
+	           ? appearance::Owns(look, now)
+	           : presentation::link::PeerAllows(player.unitId, std::string_view(player.name, strnlen(player.name, sizeof(player.name))), look, now);
 }
 
 // cdo 81: a print moves on as cdo 1 while it is one DrawLooks made. The host can send these rows as its own missiles, and
@@ -99,9 +111,9 @@ PD2R_SLOT(70, MissileCltDo, PrintDo, static_cast<MissileCltDoFn>(CltDoPrint), "a
 // Adds or removes the overlay so it matches: late proof, expiry, withdrawal, a rebuilt unit, and an overlay the host
 // put on by itself all settle within one sample. Never on a dying or dead player: the host marks the choice again after
 // death takes the state away.
-void DrawWings(Unit* player, bool on) noexcept {
+void DrawWings(Unit* player, bool on, bool dead) noexcept {
 	if (!d2r::At<void*>(player, UnitGraphics)) return;
-	on = on && !d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(player);
+	on = on && !dead;
 	if ((d2r::Engine<int (*)(Unit*, int) noexcept>(HasOverlay)(player, aura::WingsOverlay) != 0) == on) return;
 	if (on) d2r::Engine<void (*)(Unit*, int, int, int, int, int, int) noexcept>(AddOverlay)(player, aura::WingsOverlay, 3, 0, 0, 0, 0);
 	else d2r::Engine<void (*)(Unit*, int, int) noexcept>(RemoveOverlay)(player, 0, aura::WingsOverlay);
@@ -141,7 +153,14 @@ void Run(Mirror& m, const Reward& reward, Unit* player, Input in, Cosmetic categ
 
 }  // namespace
 
-auto Resolve(uintptr_t exeBase, char* report, size_t size) noexcept -> bool {
+auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const uintptr_t exeBase = context->exeBase;
+	g_context = context;
+	g_looks = context->QueryService(&g_tables) == Ok && D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceGetUnitBankFieldEnd) &&
+	          context->QueryService(&g_stats) == Ok && D2RL::HasStatServiceField(g_stats, D2RL::StatServiceHasStateFieldEnd) &&
+	          context->QueryService(&g_units) == Ok && D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd);
+	if (!g_looks) plog::Warn("account looks off: no unit, state or table service");
 	sigscan::Resolve(Own, std::size(Own), exeBase, nullptr, 0);
 	for (const auto* e : Own) {
 		if (e->state != sigscan::State::Ok) {
@@ -160,65 +179,97 @@ auto Resolve(uintptr_t exeBase, char* report, size_t size) noexcept -> bool {
 	return g_ready;
 }
 
-// The host replicates only the markers. Read them on each visible player, including a player already
-// wearing it when we join. SDK 0x65 cannot express another reward. Use the existing client missile
-// factory for a stationary visual, with no server missile, damage or traffic per step.
+namespace {
+
+// One visible player's looks, drawn inside withNativeUnit: the client missile and overlay calls take the native unit.
+struct Look {
+	int32_t missile;  // the print to leave now, or 0
+	int32_t x, y;
+	bool wings, wingsOn, dead;
+	uint64_t now;
+};
+void DrawLook(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* unit = reinterpret_cast<Unit*>(native);
+	const auto& look = *static_cast<const Look*>(user);
+	if (look.wings) DrawWings(unit, look.wingsOn, look.dead);
+	if (look.missile == 0) return;
+	d2r::MissileParams print {};
+	print.x = look.x;
+	print.y = look.y;
+	print.flags = d2r::rva::MissileAtXY;
+	print.owner = unit;
+	print.missile = look.missile;
+	if (const auto* made = d2r::api.clientCreateMissile(&print, 0))
+		g_prints.Add(made, d2r::At<uint32_t>(made, d2r::rva::UnitIdField), look.now);
+}
+
+struct Players {
+	units::PlayerInfo list[16];
+	unsigned count;
+};
+auto __cdecl AddPlayer(const D2RL::PluginContext*, const units::PlayerInfo* player, void* user) noexcept -> units::Visit {
+	auto& players = *static_cast<Players*>(user);
+	if ((player->flags & units::PlayerHasUnit) != 0 && players.count < std::size(players.list)) players.list[players.count++] = *player;
+	return units::Visit::Continue;
+}
+
+auto Rows(dt::Bank bank, dt::TableId table) noexcept -> int64_t {
+	dt::TableView view {.structSize = dt::TableViewSize};
+	return g_tables->getTable(g_context, bank, table, &view) == dt::Result::Success ? view.rowCount : 0;
+}
+
+auto HasState(D2RL::UnitHandle unit, int state) noexcept -> bool {
+	bool on = false;
+	return g_stats->hasState(g_context, unit, static_cast<uint32_t>(state), &on) == D2RL::Stats::Result::Success && on;
+}
+
+}  // namespace
+
+// The host replicates only the markers. Read them on each visible player, including a player already wearing one when we
+// join: PluginSDK 0.6.0 lists the players with their units, states and places. SDK 0x65 cannot express another reward, and no
+// service makes a missile on the client alone, so D2R's client missile factory draws the stationary visual, with no server
+// missile, damage or traffic per step.
 void DrawLooks() noexcept {
-	using namespace d2r::rva;
 	static Trails trails;
 	static uint64_t after = 0;
 	const auto now = GetTickCount64();
-	if (!g_ready || now < after) return;
+	if (!g_ready || !g_looks || now < after) return;
 	after = now + 60;
-	auto* local = LocalPlayer();
-	// 1.4.0 ClientFindUnit begins movsxd r9,edx / lea rax,[rip+disp32] (loader140_cache.inc).
-	// Resolve its player buckets from that verified instruction. The standalone ClientUnits signature
-	// has no paired cache entry. Never guess the address if the lookup changes.
-	const auto* find = d2r::Engine<const uint8_t*>(d2r::sig::ClientFindUnit);
-	constexpr uint8_t lookup[] = {0x4c, 0x63, 0xca, 0x48, 0x8d, 0x05};
-	if (!find || std::memcmp(find, lookup, sizeof(lookup))) return;
-	int32_t displacement;
-	std::memcpy(&displacement, find + sizeof(lookup), sizeof(displacement));
-	auto* buckets = reinterpret_cast<Unit* const*>(find + 10 + displacement);
-	const auto tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables);
-	if (!local || !tables || !d2r::api.clientCreateMissile || !d2r::api.missileCount ||
-	    !d2r::api.unitDataFlag) {
+	D2RL::UnitHandle local {};
+	dt::Bank bank {};
+	if (!d2r::api.clientCreateMissile || g_units->getLocalPlayer(g_context, &local) != units::Result::Success ||
+	    g_tables->getUnitBank(g_context, local, &bank) != dt::Result::Success) {
 		trails = {};
 		return;
 	}
-	const auto bank = d2r::api.unitDataFlag(local);
-	const auto* data = tables(bank);
-	if (!data) return;
 	// Each look needs its own state and missile row, so older tables keep whichever look they carry.
-	const auto states = d2r::At<uint64_t>(data, TablesStateCount);
+	const auto states = Rows(bank, dt::TableId::States), missiles = Rows(bank, dt::TableId::Missiles);
 	// else no slot to step one
 	const bool prints = sdk_functions::SlotFunction(d2r::sig::MissileCltDoTable, PrintDo) == reinterpret_cast<uint64_t>(&CltDoPrint);
-	const bool genesis = prints && states > aura::GenesisState && d2r::ValidMissile(bank, GenesisPrint);
-	const bool angelic = prints && states > aura::AngelicState && d2r::ValidMissile(bank, AngelicPrint);
-	const bool wings = g_wings && states > aura::WingsState && d2r::At<uint64_t>(data, TablesOverlayCount) > aura::WingsOverlay;
+	const bool genesis = prints && states > aura::GenesisState && missiles > GenesisPrint;
+	const bool angelic = prints && states > aura::AngelicState && missiles > AngelicPrint;
+	const bool wings = g_wings && states > aura::WingsState && Rows(bank, dt::TableId::Overlay) > aura::WingsOverlay;
 	if (!genesis && !angelic && !wings) return;
 	const int64_t time = std::time(nullptr);
-	const auto has = d2r::Engine<int (*)(Unit*, int) noexcept>(d2r::sig::UnitHasState);
+	static Players players;  // the UI thread alone draws
+	players.count = 0;
+	if (g_units->forEachPlayer(g_context, AddPlayer, &players, nullptr) != units::Result::Success) return;
 	Trails current;
-	for (int i = 0; i < 128; ++i) {
-		auto* unit = buckets[i];
-		for (int n = 0; unit && n < 16; ++n, unit = d2r::At<Unit*>(unit, UnitListNext)) {
-			if (d2r::At<int>(unit, UnitType) != 0) continue;
-			if (wings) DrawWings(unit, has(unit, aura::WingsState) && MayDraw(unit, local, appearance::AngelicWings, time));
-			if (has(unit, Footsteps.state)) continue;
-			const int missile = genesis && has(unit, aura::GenesisState) ? GenesisPrint
-			                  : angelic && has(unit, aura::AngelicState) ? AngelicPrint : 0;
-			if (!missile || !MayDraw(unit, local, missile == GenesisPrint ? appearance::GenesisFootsteps : appearance::AngelicFootprints, time)) continue;
-			d2r::MissileParams print {};
-			if (!d2r::UnitXY(unit, &print.x, &print.y) ||
-			    !current.Sample(trails, d2r::At<uint32_t>(unit, UnitIdField), d2r::At<int>(unit, UnitMode),
-			                    print.x, print.y, now)) continue;
-			print.flags = MissileAtXY;
-			print.owner = unit;
-			print.missile = missile;
-			if (const auto* made = d2r::api.clientCreateMissile(&print, 0))
-				g_prints.Add(made, d2r::At<uint32_t>(made, UnitIdField), now);
+	for (unsigned i = 0; i < players.count; ++i) {
+		const auto& player = players.list[i];
+		units::UnitInfo info {.structSize = units::UnitInfoSize};
+		if (g_units->getUnitInfo(g_context, player.unit, &info) != units::Result::Success) continue;
+		Look look {.x = static_cast<int32_t>(info.x), .y = static_cast<int32_t>(info.y), .wings = wings,
+		           .dead = (info.flags & units::UnitDeadOrDying) != 0, .now = now};
+		look.wingsOn = wings && HasState(player.unit, aura::WingsState) && MayDraw(player, appearance::AngelicWings, time);
+		if (!HasState(player.unit, Footsteps.state)) {
+			const int missile = genesis && HasState(player.unit, aura::GenesisState) ? GenesisPrint
+			                  : angelic && HasState(player.unit, aura::AngelicState) ? AngelicPrint : 0;
+			if (missile && MayDraw(player, missile == GenesisPrint ? appearance::GenesisFootsteps : appearance::AngelicFootprints, time) &&
+			    current.Sample(trails, player.unitId, static_cast<int>(info.mode), look.x, look.y, now))
+				look.missile = missile;
 		}
+		if (look.wings || look.missile) g_units->withNativeUnit(g_context, player.unit, DrawLook, &look);
 	}
 	trails = current;
 }

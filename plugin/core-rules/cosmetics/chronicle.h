@@ -9,6 +9,10 @@
 
 #include <cstdint>
 
+namespace D2RL {
+struct PluginContext;
+}
+
 namespace pd2::chronicle {
 
 // D2RCore 1.4.0's reward table (D2RCore.dll 0x795300): the Chronicle category, the state, the profile setting.
@@ -151,6 +155,6 @@ struct Progress {
 	bool footsteps = false;
 };
 auto ReadProgress() noexcept -> Progress;
-auto Resolve(uintptr_t exeBase, char* report, size_t size) noexcept -> bool;
+auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool;
 
 }  // namespace pd2::chronicle

@@ -2,18 +2,29 @@
 //
 // ProjectDiablo.dll 0x103afbb0 is 1.13c's srvdo 55 (the corpse-life damage, split by calc3) with two calls added before
 // the area hit, into the same damage block: the skill's elemental roll (D2Game 0x9f210) and its physical roll (D2Game
-// 0x9f1a0). D2R 95032's srvdo 55 (0x559dc0) hands the corpse to 0x55da50, which builds the block on its stack and
-// passes it to the area hit (the call at 0x55e1ef to 0x4327d0). The function is wrapped (sdk_functions.h) to name the cast, and that call is
-// redirected to add both rolls first: no SDK service reaches the block in between. Srvdo 153 (Sigil Death Explosion)
-// shares the body but not the slot, so it stays D2R's; NihlathakCorpseExplosion has no damage of its own, so both add 0.
-#include "../item_rules.h"  // RedirectCall
+// 0x9f1a0). D2R 95032's srvdo 55 (0x559dc0 -> 0x55da50) copies the block for each unit it hits (0x55a350), and each copy
+// goes through the loader's deal. So nothing inside the body is redirected: the function is wrapped (sdk_functions.h) to
+// name the cast, and CombatService's damage build listener (SDK 0.6.0) adds the cast's one roll to each of its hits before
+// resistance. As in the copy, a unit past half the radius (no corpse physical) gets no physical part.
+// The rolls are D2R's own functions: no SDK service rolls a skill's damage.
+// Srvdo 153 (Sigil Death Explosion) shares the body but not the slot, so it stays D2R's; NihlathakCorpseExplosion has no
+// damage of its own, so both add 0.
+#include "common.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "../sdk_functions/sdk_functions.h"
 #include "registry.h"
 
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/units.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
+#include <string_view>
 #include <utility>
 
 namespace {
@@ -21,75 +32,141 @@ namespace {
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
+namespace combat = D2RL::Combat;
 
 constexpr int CorpseBlastSlot = 55;
-// 0x55e1d7: the area call's last arguments, E8 at +24, then the block's cleanup test
-constexpr const char* AreaCall =
-    "48 89 44 24 30 49 8b cd 41 8b 47 70 89 44 24 28 8b 44 24 7c 89 44 24 20 e8 ?? ?? ?? ?? f6 85 48 01 00 00 01";
-constexpr uint32_t AreaCallAt = 24;
-
-// What the body passes to its per-unit callback (0x55a350)
-struct BlastArgs {
-	uint8_t* damage;  // the damage block
-	int32_t x, y;
-	int32_t fullRange;  // squared: the physical part ends there
-};
-using AreaFn = void (*)(Game*, Unit*, int32_t x, int32_t y, int32_t radius, uint32_t filter, void* each, BlastArgs*,
-                        int32_t, const char* file, int32_t line) noexcept;
+// The damage block's amounts in the order of combat::DamageType
+constexpr int BlockAmount[] = {d2r::rva::DmgPhys, d2r::rva::DmgFire, d2r::rva::DmgLight,
+                               d2r::rva::DmgCold, d2r::rva::DmgMagic, d2r::rva::DmgPoison};
+constexpr size_t Physical = static_cast<size_t>(combat::DamageType::Physical);
 
 SrvDoFn g_stock = nullptr;
-AreaFn g_area = nullptr;
+const D2RL::CombatService* g_combat = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::PluginContext* g_context = nullptr;
+std::atomic<bool> g_trace {false};  // `corpse-blast-trace on`, a test aid, off at start
 
 struct Cast {
+	Game* game;
+	Unit* unit;
 	int32_t skill, level;
+	D2RL::UnitHandle caster;
+	bool rolled;
+	int32_t added[std::size(BlockAmount)];
 };
-thread_local const Cast* t_cast = nullptr;  // the srvdo 55 cast whose area hit is still to come
+thread_local Cast* t_cast = nullptr;  // the srvdo 55 cast whose hits are running
 
-// PD2's order: elemental, then physical (1.13c +0x9f1a0: min + rand(max - min), added to the block's)
-void AddSkillDamage(Game* game, Unit* unit, uint8_t* damage, const Cast& cast) noexcept {
-	d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::ElementalDamage)(unit, damage, cast.skill,
+// PD2's order: elemental, then physical (1.13c +0x9f1a0: min + rand(max - min)). Once a cast, at its first hit.
+void Roll(Cast& cast) noexcept {
+	cast.rolled = true;
+	d2r::DamageBlock block;
+	d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::ElementalDamage)(cast.unit, &block, cast.skill,
 	                                                                                        cast.level);
+	for (size_t i = 0; i < std::size(BlockAmount); ++i) {
+		cast.added[i] = At<int32_t>(&block, BlockAmount[i]);
+	}
+	d2r::ReleaseDamage(block);
 	const auto physical = [&](const sigscan::Entry& bound) {
 		return d2r::Engine<int32_t (*)(uint32_t, Unit*, int32_t, int32_t, int32_t) noexcept>(bound)(
-			d2r::DataFlag(game), unit, cast.skill, cast.level, 0);
+			d2r::DataFlag(cast.game), cast.unit, cast.skill, cast.level, 0);
 	};
 	const int32_t min = physical(d2r::sig::SkillPhysMin), max = physical(d2r::sig::SkillPhysMax);
 	const uint32_t span = max > min ? static_cast<uint32_t>(max - min) : 0;
-	*reinterpret_cast<int32_t*>(damage + d2r::rva::DmgPhys) +=
-		min + static_cast<int32_t>(d2r::RandomBelow(d2r::api.unitSeed(unit), span));
+	cast.added[Physical] += min + static_cast<int32_t>(d2r::RandomBelow(d2r::api.unitSeed(cast.unit), span));
 }
 
-void BlastArea(Game* game, Unit* unit, int32_t x, int32_t y, int32_t radius, uint32_t filter, void* each, BlastArgs* args,
-               int32_t flag, const char* file, int32_t line) noexcept {
-	// Taken before the hits: a kill may set off another blast, which is not this cast's
-	if (const Cast* cast = std::exchange(t_cast, nullptr); cast != nullptr) {
-		AddSkillDamage(game, unit, args->damage, *cast);
+void DamageBuild(const D2RL::PluginContext*, combat::DamageBuildEvent* event, void*) noexcept {
+	Cast* const cast = t_cast;
+	if (cast == nullptr || event == nullptr || event->structSize < combat::DamageBuildEventAilmentsFieldEnd) {
+		return;
 	}
-	g_area(game, unit, x, y, radius, filter, each, args, flag, file, line);
+	// A kill can set off another blast or an effect inside these hits: those name another skill, unit or a missile
+	const combat::HitIdentity& hit = event->hit;
+	const bool own = hit.attacker == cast->caster && hit.skillId == static_cast<uint32_t>(cast->skill) &&
+	                 (hit.flags & combat::HitMissile) == 0;
+	if (own) {
+		if (!cast->rolled) {
+			Roll(*cast);
+		}
+		for (size_t i = 0; i < std::size(BlockAmount); ++i) {
+			if (i != Physical || event->nativeDamage[Physical] > 0) {
+				event->damage[i] += cast->added[i];
+			}
+		}
+	}
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info("corpse-blast: skill %d level %d, hit of skill %u%s: physical %d -> %d, fire %d -> %d in 1/256", cast->skill,
+		           cast->level, hit.skillId, own ? "" : " (not this blast's)", event->nativeDamage[Physical], event->damage[Physical],
+		           event->nativeDamage[1], event->damage[1]);
+	}
 }
 
 auto SrvDoCorpseBlast(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
-	const Cast cast {skillId, level};
-	const Cast* const outer = std::exchange(t_cast, &cast);
+	Cast cast {.game = game, .unit = unit, .skill = skillId, .level = level};
+	const bool known = game != nullptr && unit != nullptr &&
+	                   g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &cast.caster) ==
+	                       D2RL::Units::Result::Success;
+	Cast* const outer = std::exchange(t_cast, known ? &cast : nullptr);
 	const int64_t result = g_stock(game, unit, skillId, level);
 	t_cast = outer;
 	return result;
 }
 
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? command->args : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("corpse-blast-trace: usage `corpse-blast-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "corpse-blast-trace: on" : "corpse-blast-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when the damage is on, else why not
+auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
+	g_context = context;
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceHandleFromNativeFieldEnd)) {
+		return "no unit service";
+	}
+	if (context->QueryService(&g_combat) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceRegisterDamageBuildListenerFieldEnd)) {
+		return "no damage build service";
+	}
+	// The listener first: alone it changes nothing (no cast is ever named)
+	const combat::DamageBuildListener listener {.structSize = combat::DamageBuildListenerSize, .callback = DamageBuild};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	if (g_combat->registerDamageBuildListener(context, &listener, &handle) != combat::Result::Success) {
+		return "damage build listener refused";
+	}
+	return d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
+	               sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable, CorpseBlastSlot, g_stock, &SrvDoCorpseBlast)
+	           ? nullptr
+	           : "srvdo 55 refused";
+}
+
 }  // namespace
 
 auto InstallCorpseBlast(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	// The area call first: alone it changes nothing (no cast is ever named)
-	const bool on = d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
-	                RedirectCall(context, AreaCall, AreaCallAt, reinterpret_cast<uint64_t>(&BlastArea),
-	                             reinterpret_cast<uint64_t*>(&g_area)) &&
-	                sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable, CorpseBlastSlot, g_stock, &SrvDoCorpseBlast);
-	plog::Info("corpse-blast: the skill's own damage %s", on ? "on" : "FAILED (area call signature or slot)");
+	const char* why = Install(context);
+	if (why == nullptr) {
+		plog::Info("corpse-blast: the skill's own damage on (damage build listener)");
+		if (!context->RegisterConsoleCommand("corpse-blast-trace", TraceCommand,
+		                                     "`corpse-blast-trace on|off` (dev) logs the damage of each hit inside a corpse blast.")) {
+			plog::Warn("corpse-blast-trace: the console command is not registered");
+		}
+	} else {
+		plog::Error("corpse-blast: the skill's own damage FAILED (%s)", why);
+	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; corpse blast%s", on ? "" : " FAILED");
+		std::snprintf(report + used, reportSize - used, "; corpse blast%s", why == nullptr ? "" : " FAILED");
 	}
-	return on;
+	return why == nullptr;
 }
 
 PD2R_RULE(InstallCorpseBlast, 720)

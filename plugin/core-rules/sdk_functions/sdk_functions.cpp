@@ -114,6 +114,7 @@ bool g_closed = false;  // set once the functions are registered: Replace refuse
 std::deque<uint64_t> g_functions;  // the callbacks' userData; a deque keeps each address stable
 const D2RL::PluginContext* g_context = nullptr;
 thread_local const gf::MissileCall* t_clientStep = nullptr;  // the client missile step running on this thread
+thread_local const gf::MissileCall* t_hostHit = nullptr;     // the host missile hit running on this thread
 
 // The rules' functions of `table`, or null when that table has no service kind, is not checked or is shorter
 auto Ours(const sigscan::Entry& table, int slot) noexcept -> uint64_t* {
@@ -153,8 +154,13 @@ auto __cdecl RunMissile(const D2RL::PluginContext*, const gf::MissileCall* call,
 	switch (call->kind) {
 	case gf::FunctionKind::HostMissileDo:
 		return static_cast<gf::CallResult>(Function<MissileSrvDoFn>(userData)(game, missile));
-	case gf::FunctionKind::HostMissileHit:
-		return static_cast<gf::CallResult>(Function<MissileSrvHitFn>(userData)(game, missile, hit));
+	case gf::FunctionKind::HostMissileHit: {
+		const gf::MissileCall* outer = t_hostHit;
+		t_hostHit = call;
+		const auto result = static_cast<gf::CallResult>(Function<MissileSrvHitFn>(userData)(game, missile, hit));
+		t_hostHit = outer;
+		return result;
+	}
 	case gf::FunctionKind::ClientMissileHit:
 		return static_cast<gf::CallResult>(Function<MissileCltHitFn>(userData)(missile, hit));
 	case gf::FunctionKind::ClientMissileDo: {
@@ -480,6 +486,8 @@ auto SkillsTxtNumber(int32_t number) noexcept -> int32_t {
 	const bool ours = number > 0 && static_cast<size_t>(number) < g_srvDoNumbers.size() && g_srvDoNumbers[static_cast<size_t>(number)] != 0;
 	return ours ? g_srvDoNumbers[static_cast<size_t>(number)] : number;
 }
+
+auto HostMissileHitCall() noexcept -> const gf::MissileCall* { return t_hostHit; }
 
 void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept {
 	const gf::MissileCall* call = t_clientStep;
