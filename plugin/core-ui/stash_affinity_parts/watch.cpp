@@ -230,6 +230,10 @@ void SlotNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, cons
 		}
 	}
 	peer.slots.viewing = false;  // the next update sends all counts again
+	if (static uint32_t lines = 0; lines < 40) {  // game thread only; at most 40 a process
+		++lines;
+		plog::Info("affinity: guest slot action %d: result %u, item %u, count %d", request.action, static_cast<uint32_t>(reply.result), reply.item, reply.count);
+	}
 	if (!peer.reset && peer.handle == handle) g_network->sendToClient(g_context, g_channel, handle, MessageSlotReply, &reply, sizeof(reply));
 }
 #else
