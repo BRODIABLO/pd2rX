@@ -21,9 +21,14 @@ inline constexpr int32_t ModeBroken = 3;  // smashed, the reward drops
 
 inline constexpr int32_t StrikesBeforeLast = 2;  // the native operate breaks the forge on the third strike
 
-// While the soulstone is being laid (mode 1) the click is stock's; the next one breaks the forge.
 inline constexpr auto BreaksOnClick(bool questOpen, bool granted, bool pending, int32_t hephastoDeaths, int32_t mode) noexcept -> bool {
-	return questOpen && !granted && !pending && hephastoDeaths > 0 && (mode == ModeEmpty || mode == ModeStone);
+	return questOpen && !granted && !pending && hephastoDeaths > 0 && mode == ModeEmpty;
+}
+
+// The game client sends no click on a forge that holds the soulstone to a player without the hammer. So the forge takes no
+// soulstone while Hephasto lives: the player keeps it, and one click after his death breaks the forge.
+inline constexpr auto RefusesSoulstone(int32_t hephastoDeaths, int32_t mode) noexcept -> bool {
+	return hephastoDeaths <= 0 && mode == ModeEmpty;
 }
 
 }  // namespace pd2::hellforge

@@ -10,8 +10,10 @@
 // So a click that may break the forge puts it in mode 2 with two strikes counted, and the two item questions get the same
 // "yes". Everything after them is the native code: the gems and runes, the flags, and one reward per forge, since a broken
 // forge (mode 3) takes no click. No item is made, so a full backpack cannot stop it, and the native delete removes a
-// soulstone or hammer the player does carry. Every other click is stock's, so with Hephasto alive a player who holds both
-// items can still use them.
+// soulstone or hammer the player does carry.
+//
+// With Hephasto alive the forge answers "I can't", also to a player who carries the soulstone. Laid by stock, it would lock
+// the shortcut: the game client sends no click on a forge in mode 2 to a player without the hammer (seen 2026-12-24).
 //
 // Cain's line 679 asks 0x517530 to put a soulstone in the player's inventory and only tests the answer. It now gets "yes"
 // with no item made: he says his line once, and the quest moves on as it did.
@@ -81,8 +83,8 @@ CreateItemFn g_createItem = nullptr;
 // The click under way, from BeforeOperate to AfterOperate (the host's game thread).
 struct Click {
 	bool breaks = false;
-	int32_t mode = 0;     // the forge's own mode and strikes, for a stock refusal
-	int32_t strikes = 0;
+	bool refusesStone = false;
+	int32_t strikes = 0;  // the forge's own, for a stock refusal
 };
 Click g_click;
 
@@ -122,15 +124,15 @@ auto BeforeOperate(ObjectOperate* operation) noexcept -> int32_t {
 		return d2r::Engine<int32_t (*)(const void*, uint32_t, uint32_t) noexcept>(d2r::sig::QuestFlag)(record, hf::QuestRecord, flag) != 0;
 	};
 	const int32_t mode = At<int32_t>(operation->object, d2r::rva::UnitMode);
-	const int32_t* deaths = HephastoDeaths(operation->game);
-	if (!hf::BreaksOnClick(At<uint8_t>(quest, QuestOpen) != 0, hasFlag(hf::FlagGranted), hasFlag(hf::FlagPending),
-	                       deaths == nullptr ? 0 : *deaths, mode)) {
+	const int32_t* counter = HephastoDeaths(operation->game);
+	const int32_t deaths = counter == nullptr ? 0 : *counter;
+	if (!hf::BreaksOnClick(At<uint8_t>(quest, QuestOpen) != 0, hasFlag(hf::FlagGranted), hasFlag(hf::FlagPending), deaths,
+	                       mode)) {
+		g_click.refusesStone = hf::RefusesSoulstone(deaths, mode);
 		return 0;
 	}
-	g_click = {true, mode, At<int32_t>(quest, QuestStrikes)};
-	if (mode != hf::ModeStone) {
-		SetMode(operation->object, hf::ModeStone);
-	}
+	g_click = {.breaks = true, .strikes = At<int32_t>(quest, QuestStrikes)};
+	SetMode(operation->object, hf::ModeStone);
 	std::memcpy(quest + QuestStrikes, &hf::StrikesBeforeLast, sizeof(hf::StrikesBeforeLast));
 	return 0;
 }
@@ -143,9 +145,7 @@ void AfterOperate(ObjectOperate* operation, int32_t) noexcept {
 	}
 	const bool broken = At<int32_t>(operation->object, d2r::rva::UnitMode) == hf::ModeBroken;
 	if (!broken) {  // stock refused: the forge goes back to what it was
-		if (click.mode != hf::ModeStone) {
-			SetMode(operation->object, click.mode);
-		}
+		SetMode(operation->object, hf::ModeEmpty);
 		if (std::byte* quest = g_questData(operation->game, hf::Quest); quest != nullptr) {
 			std::memcpy(quest + QuestStrikes, &click.strikes, sizeof(click.strikes));
 		}
@@ -154,14 +154,17 @@ void AfterOperate(ObjectOperate* operation, int32_t) noexcept {
 	static pd2::LogOnce once;  // one line per difficulty and outcome in a session
 	if (once.First(1 + difficulty * 2ULL + (broken ? 1 : 0))) {
 		if (broken) {
-			plog::Info("hellforge: broken on click, difficulty %u, forge mode %d", difficulty, click.mode);
+			plog::Info("hellforge: broken on click, difficulty %u", difficulty);
 		} else {
-			plog::Error("hellforge: stock refused the click, difficulty %u, forge mode %d", difficulty, click.mode);
+			plog::Error("hellforge: stock refused the click, difficulty %u", difficulty);
 		}
 	}
 }
 
 auto FindForgeItem(void* game, void* player, uint32_t code) noexcept -> void* {
+	if (g_click.refusesStone) {
+		return nullptr;
+	}
 	return g_click.breaks ? g_item : g_findItem(game, player, code);
 }
 
