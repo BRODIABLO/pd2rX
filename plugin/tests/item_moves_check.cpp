@@ -21,7 +21,11 @@ uint32_t g_cubed {};
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
-void pad_binds::SlotToCube(D2RL::PlayerHandle, const D2RL::Items::ItemInfo& item) noexcept { g_cubed = item.runtimeId; }
+bool pad_binds::SlotToCube(D2RL::PlayerHandle, const D2RL::Items::ItemInfo& item) noexcept {
+	if (item.quantity < 2) return false;
+	g_cubed = item.runtimeId;
+	return true;
+}
 bool controller_split::RbAloneHeld() noexcept { return false; }
 void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
@@ -198,6 +202,24 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	press.code = static_cast<uint32_t>(D2RL::Input::ControllerButton::A);
 	g_chord = false;
 	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 84;
+	// a map stack is on its tier's storage page while the Maps page shows its button; a single map stays the button's
+	const uint32_t map = pd2::affinity::Code("m12");
+	const auto orbs = g_bag;
+	const auto store = pd2::affinity::HomeOf(map);
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = store.page, .x = 2, .y = store.row, .quantity = 8}};
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(map));
+	g_chord = true;
+	if (store.page == g_view || OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 7) return 86;
+	g_cubed = 0;
+	g_bag[0].quantity = 1;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 87;
+	g_view = pd2::affinity::BossingPage;
+	g_bag[0].quantity = 8;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 88;
+	g_view = home.page;
+	g_bag = orbs;
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	g_chord = false;
 	g_chord = true;
 	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
 	g_chord = false;

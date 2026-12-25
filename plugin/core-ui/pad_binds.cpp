@@ -234,9 +234,11 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 
 }  // namespace
 
-void SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
+bool SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
 	stash_tabs::CancelBaseStep();  // the chord's LB and RB do not also step the map base
-	if (g_threads != nullptr && Candidate(item, true)) SendToCube(player, items::ItemContainer::SharedStash, item);
+	if (g_threads == nullptr || !Candidate(item, true)) return false;
+	SendToCube(player, items::ItemContainer::SharedStash, item);
+	return true;
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {

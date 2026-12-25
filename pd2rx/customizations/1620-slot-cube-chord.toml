@@ -2,7 +2,7 @@
 id = "1620-slot-cube-chord"
 kind = "file"
 file = "plugin/core-ui/binds/item_moves.cpp"
-contains = ['pad_binds::SlotToCube(player, info);']
+contains = ['ours = pad_binds::SlotToCube(player, info);']
 why = "LB + RB + A on a Maps or Bossing slot button sends its stack to the Cube (BRODIABLO/Diablo#1620). D2R sends no item event there."
 verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 84 and 85) and it passes."
 
@@ -10,7 +10,7 @@ verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 84 and 85) and it
 id = "1620-slot-cube-chord-move"
 kind = "file"
 file = "plugin/core-ui/pad_binds.cpp"
-contains = ['void SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {']
+contains = ['bool SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {']
 why = "The slot button runs the same Cube move as the item event."
 verify = "plugin/build.ps1 builds core-ui."
 
@@ -18,6 +18,6 @@ verify = "plugin/build.ps1 builds core-ui."
 id = "1620-slot-cube-chord-declaration"
 kind = "file"
 file = "plugin/core-ui/pad_binds.h"
-contains = ['void SlotToCube(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item) noexcept;']
+contains = ['bool SlotToCube(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item) noexcept;']
 why = "What the input listener calls."
 verify = "plugin/build.ps1 builds core-ui."
