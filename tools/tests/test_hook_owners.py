@@ -132,6 +132,15 @@ class HookOwners(unittest.TestCase):
         shrines = (PLUGIN / "core-rules" / "shrine_rules.cpp").read_text(encoding="utf-8")
         self.assertIn("registerObjectOperateListener(", shrines)
 
+    def test_quest_and_seal_drops_run_from_the_sdk(self):
+        # BRODIABLO/Diablo#1593: a treasure roll listener and a monster drop listener
+        quest = (PLUGIN / "core-rules" / "skill" / "quest_drop_game.cpp").read_text(encoding="utf-8")
+        self.assertIn("world->registerTreasureRollListener(context, &listener, &handle)", quest)
+        self.assertNotRegex(quest, r"RedirectCall\(|VirtualAlloc\(|InstallInlineHook\(|TreasureRollAction::Skip")
+        loot = (PLUGIN / "core-rules" / "loot_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("lifecycle->registerMonsterDropListener(context, &listener, &handle)", loot)
+        self.assertNotRegex(loot, r"ModeCmdInit|SealSweepKillReturn")
+
     def test_almanac_use_slot_matches_entry_18_and_stays_in_inventory_only(self):
         engine = (PLUGIN / "common" / "pd2_engine.h").read_text(encoding="utf-8")
         self.assertIn("AlmanacUseSlot = 14", engine)

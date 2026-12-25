@@ -25,9 +25,10 @@
 //   generation, so D2R's staffmods step (0x58a050) is wrapped: an item of the seven classes gets PD2's roll; a
 //   Warlock item (PD2 has no list) keeps D2R's.
 // - seal kills (#664): the monsters Chaos Sanctuary's sweep kills when the fifth seal opens drop nothing. PD2 sets
-//   their no-treasure-class flag before 1.13c's kill (0x10372e10 over +0xbb4b8). No SDK service runs before a drop
-//   (the monster-death event comes after it and only observes), so D2R's mode command (0x4471e0) is wrapped: called
-//   from the sweep (its return address), it sets the flag on the monster first.
+//   their no-treasure-class flag before 1.13c's kill (0x10372e10 over +0xbb4b8). A PluginSDK monster drop listener
+//   skips the drop (BRODIABLO/Diablo#1593). The event names no cause, so the seal quest's own state tells a sweep kill
+//   (SealSweepRuns): the sweep runs inside one call, with no killer. The flag is set too, because D2R also reads it
+//   after the drop, when a terrorized kill can bring a Herald.
 // - Armageddon Blade (#1843): an imbued Phase Blade (`7cr `) becomes the unique 2H Phase Blade (`7cr2`, the uniqueitems
 //   row on it) 1 time in 280 / 140 / 70 (Normal / Nightmare / Hell). PD2 (ProjectDiablo.dll 0x10374c30, 0x10374ca0
 //   installed) replaces Charsi's item-maker call (1.13c D2Game +0xc0422 in the NPC service +0xc00c0, NPC class 0x9a,
@@ -47,6 +48,7 @@
 #include "part_registry.h"
 
 #include "item_rules.h"
+#include "kick_base.h"
 #include "pd2_engine.h"
 #include "log.h"
 #include "sig.h"
@@ -54,8 +56,10 @@
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/mutations.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
 #include <intrin.h>
 
@@ -79,18 +83,6 @@ std::atomic<uint32_t> g_ethereal {0};
 std::atomic<uint32_t> g_rareBlocked {0};
 std::atomic<uint32_t> g_staffMods {0};
 std::atomic<uint32_t> g_sealKills {0};
-
-using ModeCmdInitFn = uint64_t (*)(Unit*, int32_t, void*) noexcept;
-ModeCmdInitFn g_modeCmdInitOriginal = nullptr;
-
-auto SealSweepModeCmd(Unit* unit, int32_t mode, void* cmd) noexcept -> uint64_t {
-	using namespace d2r::rva;
-	if (unit != nullptr && reinterpret_cast<uint64_t>(_ReturnAddress()) == d2r::imageBase + SealSweepKillReturn) {
-		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlags)(unit, UnitNoDrop, 1);
-		++g_sealKills;
-	}
-	return g_modeCmdInitOriginal(unit, mode, cmd);
-}
 
 constexpr int32_t QualityRare = 6, QualityCrafted = 8, QualityTempered = 9;
 
@@ -577,6 +569,66 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 	return service != nullptr;
 }
 
+// --- Seal kills ---
+const D2RL::UnitService* g_units = nullptr;
+using QuestDataFn = const uint8_t* (*)(D2RL::Native::Game*, int32_t) noexcept;
+QuestDataFn g_questData = nullptr;
+
+// 0x5e50dd, one of the sweep's callers: QuestData(game, 23), then its `diablo out` byte
+constexpr const char* SealQuestPattern =
+    "ba 17 00 00 00 48 8b 09 e8 ?? ?? ?? ?? 48 8b f8 48 85 c0 0f 84 ?? ?? ?? ?? 80 78 31 00";
+constexpr uint32_t QuestDataCallAt = 8;
+// 0x5e5136, the same caller: Sweep(game, quest data + 0x20), then the `sweep done` byte
+constexpr const char* SealSweepCallPattern = "48 8b 0e 48 8d 57 20 e8 ?? ?? ?? ?? 80 7f 21 00 75 27";
+// 0x5e5996, the sweep's head: it runs once, by quest data + 0x20 + 0x13
+constexpr const char* SealSweepHeadPattern = "80 7a 13 00 48 8b e9 0f 85 ?? ?? ?? ?? c6 42 13 01";
+constexpr int32_t SealQuest = 23;
+constexpr uint32_t ChaosSanctuary = 108;
+
+// Sets the no-drop flag on a monster that the sweep kills; `swept` gets whether it is one
+void SweepVictim(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* unit, void* swept) noexcept {
+	if (game == nullptr || !SealSweepRuns(g_questData(game, SealQuest))) {
+		return;
+	}
+	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::rva::SetUnitFlags)(reinterpret_cast<Unit*>(unit),
+	                                                                                d2r::rva::UnitNoDrop, 1);
+	*static_cast<bool*>(swept) = true;
+}
+
+void OnMonsterDrop(const D2RL::PluginContext* context, D2RL::Lifecycle::MonsterDropEvent* event, void*) noexcept {
+	if (event == nullptr || event->source != D2RL::Lifecycle::MonsterDropSource::Normal ||
+	    event->killer != D2RL::InvalidUnitHandle) {
+		return;
+	}
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	bool swept = false;
+	if (g_units->getUnitInfo(context, event->monster, &info) != D2RL::Units::Result::Success || info.levelId != ChaosSanctuary ||
+	    g_units->withNativeUnit(context, event->monster, SweepVictim, &swept) != D2RL::Units::Result::Success || !swept) {
+		return;
+	}
+	event->action = D2RL::Lifecycle::MonsterDropAction::Skip;
+	if (g_sealKills.fetch_add(1, std::memory_order_relaxed) == 0) {
+		plog::Info("loot: the seal sweep's kills drop nothing (first: monster %u); logged once", info.identity.classId);
+	}
+}
+
+auto InstallSealKills(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRegisterMonsterDropListenerFieldEnd);
+	Query(context, g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceWithNativeUnitFieldEnd);
+	g_questData = reinterpret_cast<QuestDataFn>(kick_base::CallTarget(context->exeBase, SealQuestPattern, QuestDataCallAt));
+	uint64_t match = 0;
+	if (lifecycle == nullptr || g_units == nullptr || g_questData == nullptr ||
+	    sigscan::ScanUnique(context->exeBase, SealSweepCallPattern, 0, &match) != 1 ||
+	    sigscan::ScanUnique(context->exeBase, SealSweepHeadPattern, 0, &match) != 1) {
+		return false;
+	}
+	const D2RL::Lifecycle::MonsterDropListener listener {.structSize = D2RL::Lifecycle::MonsterDropListenerSize,
+	                                                     .callback = OnMonsterDrop};
+	D2RL::Lifecycle::ListenerHandle handle {};
+	return lifecycle->registerMonsterDropListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
+}
+
 auto InstallArmageddon(const D2RL::PluginContext* context) noexcept -> bool {
 	g_context = context;
 	Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize);
@@ -634,15 +686,14 @@ auto InstallLootRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool etherealDurability = PatchEtherealDurability(context);
 	const bool staffMods = context->InstallInlineHook(ItemStaffMods, ItemStaffModsEntry, sizeof(ItemStaffModsEntry),
 	                                                  &StaffMods, &g_staffModsOriginal);
-	const bool seals = context->InstallInlineHook(ModeCmdInit, ModeCmdInitEntry, sizeof(ModeCmdInitEntry),
-	                                              &SealSweepModeCmd, &g_modeCmdInitOriginal);
+	const bool seals = InstallSealKills(context);
 	const bool armageddon = InstallArmageddon(context);
 	std::snprintf(report, reportSize,
 	              "ethereal bonus%s; affix rare%s; ethereal durability%s; staffmods%s; seal kills drop nothing%s; armageddon imbue%s%s%s",
 	              !decoder ? " FAILED (decoder bytes differ)" : ethereal ? "" : " FAILED (bytes differ)",
 	              rare ? "" : " FAILED (bytes differ)",
 	              etherealDurability ? "" : " FAILED (signature or bytes differ)",
-	              staffMods ? "" : " FAILED (bytes differ)", seals ? "" : " FAILED (bytes differ)",
+	              staffMods ? "" : " FAILED (bytes differ)", seals ? "" : " FAILED (service or signature)",
 	              armageddon ? "" : " FAILED (", armageddon ? "" : g_armageddonOff, armageddon ? "" : ")");
 	return (ethereal ? 1 : 0) + (rare ? 1 : 0) + (etherealDurability ? 1 : 0) + (staffMods ? 1 : 0) + (seals ? 1 : 0) + (armageddon ? 1 : 0);
 }
