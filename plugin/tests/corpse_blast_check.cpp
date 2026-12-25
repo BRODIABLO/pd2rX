@@ -16,7 +16,7 @@ bool corpse = true, handleKnown = true;
 constexpr D2RL::UnitHandle Caster = 7, Other = 8;
 constexpr uint32_t Blast = 74;
 combat::DamageBuildListener listener {};
-combat::DamageBuildEvent hits[5];
+combat::DamageBuildEvent hits[7];
 
 void Check(bool ok, const char* name) {
 	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
@@ -38,11 +38,11 @@ auto Max(uint32_t, Unit*, int32_t, int32_t, int32_t) noexcept -> int32_t { retur
 auto Seed(Unit*) noexcept -> uint32_t* { return seed; }
 
 // One hit as the loader reports it: the corpse's physical and fire
-auto Hit(D2RL::UnitHandle attacker, uint32_t skill, uint32_t flags, int32_t physical) -> combat::DamageBuildEvent {
+auto Hit(D2RL::UnitHandle attacker, uint32_t skill, uint32_t flags, int32_t physical, int32_t fire = 2000) -> combat::DamageBuildEvent {
 	combat::DamageBuildEvent event {.structSize = combat::DamageBuildEventSize};
 	event.hit = {.attacker = attacker, .skillId = skill, .flags = flags};
 	event.nativeDamage[0] = event.damage[0] = physical;
-	event.nativeDamage[1] = event.damage[1] = 2000;
+	event.nativeDamage[1] = event.damage[1] = fire;
 	listener.callback(nullptr, &event, listener.userData);
 	return event;
 }
@@ -51,11 +51,13 @@ auto Stock(Game*, Unit*, int32_t, int32_t) noexcept -> int64_t {
 	if (!corpse) {
 		return 0;
 	}
-	hits[0] = Hit(Caster, Blast, 0, 1000);
+	hits[0] = Hit(Caster, 0, 0, 1000);  // as D2RLoader 1.4.2 reports the area hit: no skill
 	hits[1] = Hit(Caster, 350, 0, 1000);
 	hits[2] = Hit(Other, Blast, 0, 1000);
 	hits[3] = Hit(Caster, Blast, combat::HitMissile, 1000);
-	hits[4] = Hit(Caster, Blast, 0, 0);
+	hits[4] = Hit(Caster, 0, 0, 0);
+	hits[5] = Hit(Caster, 0, 0, 1000, 0);
+	hits[6] = Hit(Caster, Blast, 0, 1000);
 	return 1;
 }
 auto Same(const combat::DamageBuildEvent& event) -> bool { return std::memcmp(event.damage, event.nativeDamage, sizeof(event.damage)) == 0; }
@@ -94,12 +96,14 @@ int main() {
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && elementals == 1 && hits[0].damage[1] == 2300, "the fire roll adds to the corpse's fire");
 	Check(hits[0].damage[0] >= 1512 && hits[0].damage[0] < 2024, "min + rand(max - min) adds to the corpse's physical");
 	Check(hits[4].damage[0] == 0 && hits[4].damage[1] == 2300, "a unit past half the radius gets the fire of the same roll and no physical");
-	Check(Same(hits[1]) && Same(hits[2]) && Same(hits[3]), "another skill, another unit or a missile inside the hits gets none of it");
+	Check(Same(hits[1]) && Same(hits[2]) && Same(hits[3]) && Same(hits[5]),
+	      "another skill, another unit, a missile or a plain hit inside the hits gets none of it");
+	Check(hits[6].damage[1] == 2300, "a loader that names the blast's skill works too");
 	physMax = physMin;
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && elementals == 2 && hits[0].damage[0] == 1512, "an empty range adds min; each cast rolls once");
 	corpse = false;
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 0 && elementals == 2, "a refused corpse rolls nothing");
-	Check(Same(Hit(Caster, Blast, 0, 1000)), "a later hit outside the cast (srvdo 153) stays D2R's");
+	Check(Same(Hit(Caster, 0, 0, 1000)), "a later hit outside the cast (srvdo 153) stays D2R's");
 	corpse = true;
 	handleKnown = false;
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && Same(hits[0]), "a caster the SDK does not know casts D2R's blast");

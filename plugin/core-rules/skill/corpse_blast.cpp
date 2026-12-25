@@ -38,7 +38,7 @@ constexpr int CorpseBlastSlot = 55;
 // The damage block's amounts in the order of combat::DamageType
 constexpr int BlockAmount[] = {d2r::rva::DmgPhys, d2r::rva::DmgFire, d2r::rva::DmgLight,
                                d2r::rva::DmgCold, d2r::rva::DmgMagic, d2r::rva::DmgPoison};
-constexpr size_t Physical = static_cast<size_t>(combat::DamageType::Physical);
+constexpr size_t Physical = static_cast<size_t>(combat::DamageType::Physical), Fire = static_cast<size_t>(combat::DamageType::Fire);
 
 SrvDoFn g_stock = nullptr;
 const D2RL::CombatService* g_combat = nullptr;
@@ -52,6 +52,7 @@ struct Cast {
 	int32_t skill, level;
 	D2RL::UnitHandle caster;
 	bool rolled;
+	int32_t corpseFire;  // the corpse's fire damage, the same on every unit of the blast
 	int32_t added[std::size(BlockAmount)];
 };
 thread_local Cast* t_cast = nullptr;  // the srvdo 55 cast whose hits are running
@@ -80,12 +81,15 @@ void DamageBuild(const D2RL::PluginContext*, combat::DamageBuildEvent* event, vo
 	if (cast == nullptr || event == nullptr || event->structSize < combat::DamageBuildEventAilmentsFieldEnd) {
 		return;
 	}
-	// A kill can set off another blast or an effect inside these hits: those name another skill, unit or a missile
+	// D2RLoader 1.4.2 names no skill (0) on a hit of D2R's area damage. A kill can set off another effect inside these hits:
+	// that one names its skill, another unit or a missile, or has other fire damage than the corpse's
 	const combat::HitIdentity& hit = event->hit;
-	const bool own = hit.attacker == cast->caster && hit.skillId == static_cast<uint32_t>(cast->skill) &&
-	                 (hit.flags & combat::HitMissile) == 0;
+	const int32_t fire = event->nativeDamage[Fire];
+	const bool own = hit.attacker == cast->caster && (hit.skillId == 0 || hit.skillId == static_cast<uint32_t>(cast->skill)) &&
+	                 (hit.flags & combat::HitMissile) == 0 && (!cast->rolled || fire == cast->corpseFire);
 	if (own) {
 		if (!cast->rolled) {
+			cast->corpseFire = fire;
 			Roll(*cast);
 		}
 		for (size_t i = 0; i < std::size(BlockAmount); ++i) {
@@ -97,7 +101,7 @@ void DamageBuild(const D2RL::PluginContext*, combat::DamageBuildEvent* event, vo
 	if (g_trace.load(std::memory_order_relaxed)) {
 		plog::Info("corpse-blast: skill %d level %d, hit of skill %u%s: physical %d -> %d, fire %d -> %d in 1/256", cast->skill,
 		           cast->level, hit.skillId, own ? "" : " (not this blast's)", event->nativeDamage[Physical], event->damage[Physical],
-		           event->nativeDamage[1], event->damage[1]);
+		           fire, event->damage[Fire]);
 	}
 }
 
