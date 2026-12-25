@@ -181,6 +181,18 @@ auto Active() noexcept -> bool {
 	return g_service != nullptr;
 }
 
+auto SwapThink(const D2RL::PluginContext* context, int row, AiFn think, AiFn* stock) noexcept -> bool {
+	if (d2r::sig::AiTable.state != sigscan::State::Ok || row < 0 || row >= Rows) {
+		return false;
+	}
+	const uint64_t before = ReadSlot(row, Think);
+	if (before == 0) {
+		return false;
+	}
+	*stock = reinterpret_cast<AiFn>(before);
+	return context->PatchWriteU64(SlotRva(row, Think), &before, sizeof(before), reinterpret_cast<uint64_t>(think));
+}
+
 void NoteTick(d2r::Game* game, d2r::Unit* unit, uint8_t* tick) noexcept {
 	t_noted = {game, unit, tick};
 }

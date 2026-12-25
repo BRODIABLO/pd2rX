@@ -83,8 +83,9 @@ auto SummonLeash(Game* game, Unit* pet, Unit* target, Unit* owner, int32_t flag,
 //   with PD2's rule (Pd2Leash); no chance (aip3 - 2 x level) to swing a plain attack; a skill passes its aitype test
 //   (rewritten, ShadowWarriorUsable) and then casts 3 in 4 once the cast delay ran out (D2R: a mana roll and the aip8
 //   counter); it walks to its target only for a melee skill.
-// The think is replaced whole (most of it differs); the init is wrapped (D2R's, then PD2's skill grant). No SDK service
-// runs an AI, so both are inline hooks; every engine function is the callee of a call in D2R's own row-105 code.
+// The think is replaced whole (most of it differs); the init is wrapped (D2R's, then PD2's skill grant). pd2rX: the think
+// runs through the SDK's AI wrapper; no SDK service runs an AI's init, so that is an inline hook. Every engine function is
+// the callee of a call in D2R's own row-105 code.
 // PD2's patch of a call at 1.13c D2Game +0xac550 (the leash in 1.13c's think) is dead code there: row 105 is the only
 // row with that think and PD2 replaced it.
 
@@ -603,8 +604,8 @@ auto PatchBranches(const D2RL::PluginContext* context, const Branch* branches, c
 	return true;
 }
 
-// D2R's row-105 code: the think's and the init's entries, and the call sites their engine functions are read from
-constexpr uint8_t SwThinkEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57};
+constexpr int ShadowWarriorRow = 105;  // monai.txt
+// D2R's row-105 code: the init's entry, and the call sites their engine functions are read from
 constexpr uint8_t SwInitEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74, 0x24, 0x10, 0x57, 0x48, 0x83, 0xec, 0x20};
 struct SwSite {
 	const char* name;
@@ -725,9 +726,12 @@ auto InstallSummonAi(const D2RL::PluginContext* context, char* report, size_t re
 	const bool swFound = found && FindShadowWarrior(context, &swThink, &swInit);
 	bool swHooked = false;
 	if (swFound && context->InstallInlineHook(swInit, SwInitEntry, sizeof(SwInitEntry), &ShadowWarriorInit, &g_swInitOriginal)) {
-		swHooked = context->InstallInlineHook(swThink, SwThinkEntry, sizeof(SwThinkEntry), &ShadowWarriorThink);
+		// pd2rX: the think goes in as row 105's and runs through the SDK's AI wrapper (BRODIABLO/Diablo#1595). It replaces
+		// D2R's, which only runs when the wrapper has no tick block.
+		monster_ai::AiFn stock = nullptr;
+		swHooked = monster_ai::SwapThink(context, ShadowWarriorRow, &ShadowWarriorThink, &stock);
 		plog::Info("summon ai: Shadow Warrior init 0x%llx, think 0x%llx%s", static_cast<unsigned long long>(swInit),
-		           static_cast<unsigned long long>(swThink), swHooked ? "" : " (think not hooked)");
+		           static_cast<unsigned long long>(swThink), swHooked ? "" : " (think not set)");
 	}
 	// The ShadowMaster init uses g_sw's engine functions
 	uint64_t smInit = 0, smSetters = 0, smCalc = 0;

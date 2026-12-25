@@ -94,6 +94,14 @@ class HookOwners(unittest.TestCase):
     def test_cube_executor_is_core_rules(self):
         self.assertEqual(installs()["CubeExecutor"], ["core-rules/cube_rules.cpp"])
 
+    def test_mercenary_and_shadow_warrior_thinks_are_not_hooks(self):
+        # Both go through the SDK's AI wrapper (core-rules/sdk_functions/monster_ai.cpp, BRODIABLO/Diablo#1595)
+        for name, row in (("merc_ai.cpp", "HireableRow, &MercThink"), ("summon_ai.cpp", "ShadowWarriorRow, &ShadowWarriorThink")):
+            text = (PLUGIN / "core-rules" / name).read_text(encoding="utf-8")
+            self.assertIn(f"monster_ai::SwapThink(context, {row}, ", text, name)
+        for site in ("MercThink", "SwThinkEntry", "swThink"):
+            self.assertNotIn(site, installs(), site)
+
     def test_cube_search_has_no_desecration_trigger(self):
         self.assertEqual(installs()["CubeRecipeSearch"], ["core-events/cube_ops.cpp"])
         self.assertNotIn("Desecrate", (PLUGIN / "core-events" / "cube_ops.cpp").read_text(encoding="utf-8"))
