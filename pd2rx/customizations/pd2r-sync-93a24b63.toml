@@ -1,0 +1,52 @@
+# --- PD2R sync to 93a24b63 (0.10.0-alpha): PD2R's new rules on D2RLoader 1.4.2, which reads its own copy of the skill and
+# missile function tables, so a rule goes through sdk_functions instead of writing D2R's table (BRODIABLO/Diablo#1416).
+
+[[change]]
+id = "sync-93a24b63-target-debuff"
+kind = "file"
+file = "plugin/core-rules/missile/target_debuff.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>"]
+excludes = ["PatchWriteU64"]
+why = "PD2R wraps missile hit function 50 by writing D2R's table, which D2RLoader 1.4.2 no longer reads."
+verify = "target_debuff_check passes. In game, a missile of hit function 50 puts its skill's state on the monster it hits."
+
+[[change]]
+id = "sync-93a24b63-corpse-blast"
+kind = "file"
+file = "plugin/core-rules/skill/corpse_blast.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>"]
+excludes = ["PatchWriteU64"]
+why = "PD2R wraps skill do function 55 by writing D2R's table, which D2RLoader 1.4.2 no longer reads."
+verify = "corpse_blast_check passes. In game, Corpse Explosion hits harder than the corpse's life share alone."
+
+[[change]]
+id = "sync-93a24b63-account-prints"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle.cpp"
+contains = ["sdk_functions::SlotFunction(d2r::sig::MissileCltDoTable, PrintDo)", "sdk_functions::ClientMissileStep(missile, partFrame)"]
+why = "On D2RLoader 1.4.2 the table never holds our print function, so PD2R's test would turn the account footprints off, and the loader passes the function no frame fraction."
+verify = "In game, an account with Genesis Footsteps or Angelic Footprints leaves prints that fade."
+
+[[change]]
+id = "sync-93a24b63-unique-icons-test"
+kind = "file"
+file = "tools/tests/test_unique_icons.py"
+contains = ['replace("/unique_", "/pd2rx_")']
+why = "pd2rX keeps its own pictures of the 53 uniques PD2R now ships icons for (unique-hd-icons.toml)."
+verify = "python -m unittest discover -s tools/tests -p test_unique_icons.py passes."
+
+[[change]]
+id = "sync-93a24b63-corpse-blast-check"
+kind = "file"
+file = "plugin/tests/corpse_blast_check.cpp"
+contains = ['#include "sdk_functions_double.h"']
+why = "The rule links the SDK layer, which this host check replaces."
+verify = "plugin/build.ps1 -Tests runs corpse_blast_check."
+
+[[change]]
+id = "sync-93a24b63-target-debuff-check"
+kind = "file"
+file = "plugin/tests/target_debuff_check.cpp"
+contains = ['#include "sdk_functions_double.h"']
+why = "The rule links the SDK layer, which this host check replaces."
+verify = "plugin/build.ps1 -Tests runs target_debuff_check."

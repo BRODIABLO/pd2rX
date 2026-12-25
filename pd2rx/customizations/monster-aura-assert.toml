@@ -5,7 +5,7 @@
 id = "monster-aura-rule"
 kind = "file"
 file = "plugin/core-rules/skill/monster_aura.cpp"
-contains = ["pd2r::monster_aura::ScalesByRange(skillId)", "return pd2r::monster_aura::HydraEndClass(g_classId(unit, file, line));", "PD2R_RULE_N(InstallMonsterAura, 690, 3)"]
+contains = ["pd2r::monster_aura::ScalesByRange(skillId)", "return pd2r::monster_aura::HydraEndClass(g_classId(unit, file, line));", "PD2R_RULE_N(InstallMonsterAura, 10130, 3)"]
 why = "D2R's range scaling of area aura damage knows only D2R's skill ids and asserts on Mon Holy Shock and Mon Holy Fire, which Aura Enchanted bosses get; the damage now stays unscaled, as in PD2. D2R's Hydra end overlay is the monster class minus 173, out of range for monhydra1 to 3; they now play the end of D2R's own heads."
 verify = "Core-rules logs 'monster-aura: fire and lightning auras on, cold auras on, monster Hydra end overlay on' at load. Bremm Sparkfist (`cheat monster super:28`) spawns, burns or shocks the player, casts Hydras and dies without SkilPal.cpp:675 or CmnAccess.h:1107."
 

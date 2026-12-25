@@ -219,7 +219,7 @@ What the workflow does:
   the previous release is always found through the catalog feed, never through Latest.
 - Never delete a published release or pack: a pack's URL may be on any earlier release.
 
-`release-auto` is inert until the repository variable `PD2R_AUTO_PUBLISH` is set; pd2rX leaves it unset and releases by
+`release-auto` is inert until the repository variable `AUTO_PUBLISH` is set; pd2rX leaves it unset and releases by
 manual dispatch ([Automatic publication](#automatic-publication) is PD2R's mechanism, kept as it is).
 
 ### Launcher self-update release
@@ -249,7 +249,8 @@ release.
 
 - **A failed `build`** tags and publishes nothing: "Re-run all jobs".
 - **A failed `publish` before the release is public** leaves a draft and no tag, and the old catalog in place: "Re-run
-  failed jobs" reuses the draft.
+  failed jobs" reuses the draft. When a fix is needed, land it, prepare again if it brought a fragment (the version stays)
+  and promote again; a draft left by the earlier commit stops that publication, so delete it.
 - **The feed merge failed after the release is public.** The tag exists, so a rerun refuses it, and the content is
   already published. Finish only the feed step, from a checkout of the release commit, with the same `dist/` that was
   published (download the `release` artifact of that run, kept 14 days, into `dist/`) and `GH_TOKEN` set to the release
@@ -357,7 +358,8 @@ default branch, so `next` as default cannot release) its `detect` job (GitHub-ho
 - the pushed commit is a two-parent merge (a ticket squash merge or direct push is green and publishes nothing),
 - `prepare_release.py --detect HEAD^1` accepts it (Release PR shape above; a merge into `main` that is not a release fails red),
 - its tree equals its second parent's (exactly the validated `next` commit, nothing added by the merge),
-- the version is newer than `HEAD^1`'s (a higher `MAJOR.MINOR.PATCH`, or the same one dropping its `-suffix`),
+- the version is newer than `HEAD^1`'s (a higher `MAJOR.MINOR.PATCH`, or the same one dropping its `-suffix`), or the same one
+  when its release failed before the tag existed,
 - tag `v<version>` does not exist on origin (a failed lookup refuses too), and
 - `hosted-table-diff` and `hosted-unit` (GitHub Actions app 15368) both concluded `success` on the second parent, the
   promotion PR's exact head. Verify both jobs on its push to `next` before promoting the updated workflow. Until this
@@ -371,7 +373,7 @@ Both workflows share the `release` concurrency group, so one release runs at a t
 *pending* run per group: if two promotions land while a release runs, the older pending one is cancelled. Promotions
 are owner-merged one at a time, so this should not happen; if it does, publish the cancelled version by hand.
 
-**Switch** (repository variable `PD2R_AUTO_PUBLISH`, Settings > Secrets and variables > Actions > Variables):
+**Switch** (repository variable `AUTO_PUBLISH`, Settings > Secrets and variables > Actions > Variables):
 unset or any other value, nothing runs (as shipped); `dry-run`, detect, build, package and validate a real promotion
 but never publish; `1`, publish. **Off:** delete the variable (or set it to `dry-run`), or
 `gh workflow disable release-auto.yml`. Either leaves `release.yml`'s manual dispatch as the recovery path.
@@ -383,8 +385,8 @@ but never publish; `1`, publish. **Off:** delete the variable (or set it to `dry
    the owner, with "prevent self-review" off (one account runs and approves). It holds the `PD2RX_RELEASE_TOKEN` secret (Owner setup).
 2. Dispatch `release` by hand from `main` with `dry_run` on: build and package pass, `publish` is skipped. Dispatch it
    from `next`: `build` is skipped.
-3. Set `PD2R_AUTO_PUBLISH=dry-run`; on the next promotion merge the run detects the version and builds, `publish` is
+3. Set `AUTO_PUBLISH=dry-run`; on the next promotion merge the run detects the version and builds, `publish` is
    skipped. A squash merge into `main` (before the `main release` ruleset) shows `detect` green with "nothing to publish".
-4. Set `PD2R_AUTO_PUBLISH=1` for the first real promotion (#2450).
+4. Set `AUTO_PUBLISH=1` for the first real promotion (#2450).
 
 **Retry and partial publication.** See [Retry and recovery](#retry-and-recovery).
