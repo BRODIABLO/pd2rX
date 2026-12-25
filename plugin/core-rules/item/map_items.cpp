@@ -17,7 +17,7 @@ auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 	const uint64_t made = g_itemMakerOriginal(game, item, request);
 	if (made != 0 && item != nullptr && IsMapUnit(*item)) {
 		const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(*item);
-		const uint32_t n = ++g_mapMade[quality >= 0 && quality < 10 ? quality : 0];
+		++g_mapMade[quality >= 0 && quality < 10 ? quality : 0];
 	}
 	return made;
 }
