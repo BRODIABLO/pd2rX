@@ -20,6 +20,9 @@
 #include "pd2_engine.h"
 #include "log.h"
 #include "sig_hook.h"
+#include "stash_stack.h"
+#include "stash_toml.h"
+#include "stock_counts.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -171,17 +174,34 @@ auto InTabCell(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& 
 	       (IsCellOf(focus.hovered.widgetName, info.code) || IsCellOf(focus.focused.widgetName, info.code));
 }
 
+// The class's entry on the tab the stash shows, the current season's or the last one's; count 0 when there is none
+auto ShownEntry(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint32_t classId) noexcept -> D2RL::Inventory::AdvancedStashEntry {
+	namespace inv = D2RL::Inventory;
+	inv::AdvancedStashEntry found {.classId = classId};
+	g_inventory->forEachAdvancedStashEntry(context, player, [](const D2RL::PluginContext*, const inv::AdvancedStashEntry* entry, void* user) noexcept {
+		auto& out = *static_cast<inv::AdvancedStashEntry*>(user);
+		if (entry->classId != out.classId || !stock_counts::shown(entry->flags & inv::AdvancedStashPreviousSeason, stock_counts::previousSeason)) {
+			return inv::IterationAction::Continue;
+		}
+		out = *entry;
+		return inv::IterationAction::Stop;
+	}, &found, nullptr);
+	return found;
+}
+
 void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::ItemTooltipEditEvent* event, void*) noexcept {
 	if (event == nullptr || event->part != D2RL::SharedEvents::ItemTooltipEditPart::Quantity) {
 		return;
 	}
 	D2RL::Items::ItemInfo info {.structSize = D2RL::Items::ItemInfoSize};
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
-	D2RL::Inventory::AdvancedStashEntry entry {.structSize = D2RL::Inventory::AdvancedStashEntrySize};
 	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
 	    !InTabCell(context, info) ||
-	    g_units->getLocalPlayer(context, &player) != D2RL::Units::Result::Success ||
-	    g_inventory->getAdvancedStashEntry(context, player, info.classId, &entry) != D2RL::Inventory::Result::Success) {
+	    g_units->getLocalPlayer(context, &player) != D2RL::Units::Result::Success) {
+		return;
+	}
+	const D2RL::Inventory::AdvancedStashEntry entry = ShownEntry(context, player, info.classId);
+	if (entry.count == 0) {
 		return;
 	}
 	const uint32_t length = CellLine({event->text, event->length}, event->value, event->secondValue, entry.count, entry.capacity,
@@ -196,6 +216,9 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::I
 
 void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	namespace shared = D2RL::SharedEvents;
+	int32_t limit = -1;
+	pd2::stash_toml::Resolve(context->pluginConfigPath, "set_materials_limit", &limit);
+	stock_counts::capacity = pd2::stashstack::LimitOf(limit);
 	const D2RL::SharedEventService* events = nullptr;
 	const shared::ItemTooltipEditListener listener {.structSize = shared::ItemTooltipEditListenerSize,
 	                                                .flags = shared::ItemTooltipEditIncludeNamedParts,

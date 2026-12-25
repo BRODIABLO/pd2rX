@@ -49,7 +49,7 @@ void MovePreview(int& shown,int id,const POINT& point,const D2RL::Widgets::Scree
     shown=id;
 }
 
-// UI thread. The count of every cell and their limit, from the SDK's Advanced Stash entries (BRODIABLO/Diablo#1596).
+// UI thread. The count of every cell of the season the stash shows, from the SDK's Advanced Stash entries (BRODIABLO/Diablo#1596).
 void ReadStock(int (&stock)[stock_counts::size]) noexcept {
     namespace inv=D2RL::Inventory;
     static const D2RL::InventoryService* inventory{};
@@ -71,15 +71,17 @@ void ReadStock(int (&stock)[stock_counts::size]) noexcept {
     }
     D2RL::UnitHandle player=D2RL::InvalidUnitHandle;
     if(!ready || units->getLocalPlayer(g_context,&player)!=D2RL::Units::Result::Success) return;
+    static Named season{"ShowPreviousLadderSeasonToggle"};
+    bool previous=false;
+    stock_counts::previousSeason=D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceGetToggleStateFieldEnd) && Find(season) &&
+        g_widgets->getToggleState(g_context,Find(season),&previous)==Result::Success && previous;
     struct Out { int* stock; const uint32_t* classes; } out{stock,classes};
     inventory->forEachAdvancedStashEntry(g_context,player,[](const D2RL::PluginContext*,const inv::AdvancedStashEntry* entry,void* data) noexcept {
         auto& to=*static_cast<Out*>(data);
-        if(entry->flags & inv::AdvancedStashPreviousSeason) return inv::IterationAction::Continue;  // the current tab only
+        if(!stock_counts::shown(entry->flags & inv::AdvancedStashPreviousSeason,stock_counts::previousSeason)) return inv::IterationAction::Continue;
         for(int i=0;i<stock_counts::size;++i) if(to.classes[i]==entry->classId) to.stock[i]=static_cast<int>(entry->count);
         return inv::IterationAction::Continue;
     },&out,nullptr);
-    inv::AdvancedStashEntry entry{.structSize=inv::AdvancedStashEntrySize};
-    if(inventory->getAdvancedStashEntry(g_context,player,classes[0],&entry)==inv::Result::Success) stock_counts::capacity=static_cast<int>(entry.capacity);
 }
 
 // Color layers sit below the native widget. The temporary shade and cursor sit above.

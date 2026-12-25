@@ -23,8 +23,8 @@ verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
 id = "tooltip-pad-sdk-counts"
 kind = "file"
 file = "plugin/core-ui/item_quantity.cpp"
-contains = ["g_inventory->getAdvancedStashEntry(context, player, info.classId, &entry)", "ItemTooltipEditPart::Quantity"]
-excludes = ["AdvancedStashSlotDraw", "GetMaxStack", "stock_counts"]
+contains = ["g_inventory->forEachAdvancedStashEntry(context, player, ", "ItemTooltipEditPart::Quantity"]
+excludes = ["AdvancedStashSlotDraw", "GetMaxStack", "stock_counts::publish"]
 why = "A tab cell's Quantity line takes its count and limit from the Advanced Stash entry, so the slot draw and max stack hooks go."
 verify = "In game, a Runes cell of 100 shows 'Quantity: 100 of' the stash limit."
 
@@ -40,7 +40,7 @@ verify = "plugin/build.ps1 -Tests runs quantity_line_check."
 id = "tooltip-pad-sdk-stock-counts"
 kind = "file"
 file = "plugin/common/stock_counts.h"
-contains = ["inline int capacity=0;"]
+contains = ["inline int capacity=0;", "inline bool previousSeason=false;"]
 excludes = ["publish("]
 why = "The Compendium cell colours' counts are read from the Advanced Stash, so nothing publishes them any more."
 verify = "In game, a filled gem, rune or material cell has its blue layer and an empty one has none."
