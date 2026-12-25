@@ -212,6 +212,17 @@ struct Line {
 	char text[256];
 };
 
+// The caller holds g_mineLock.
+auto AskLocked(int act) noexcept -> const char* {
+	char text[16];
+	const int size = std::snprintf(text, sizeof(text), "set-home %d", act) + 1;
+	g_mine.home.Ask(act, g_mine.asked);
+	g_mine.homeUntil = GetTickCount64() + HomeAnswerMs;
+	if (QueueChatCommandToHost(g_context, text, static_cast<uint32_t>(size))) return nullptr;
+	g_mine.home = {};
+	return "Could not save the home town: the host did not get the request.";
+}
+
 void ShowLine(const D2RL::PluginContext* context, void* data) noexcept {
 	auto* line = static_cast<Line*>(data);
 	if (g_chat->postLocalLine(context, line->text) != D2RL::ChatCommands::Result::Success)
@@ -402,22 +413,24 @@ auto WhyNot() noexcept -> const char* {
 	return text[0] != '\0' ? text : nullptr;
 }
 
-auto AskHome(int act) noexcept -> const char* {
-	if (act == sethome::Invalid) return sethome::BadArgument;
-	char text[16];
-	const int size = std::snprintf(text, sizeof(text), "set-home %d", act) + 1;
+auto SetHome(int act, const char*& line) noexcept -> HomeRoute {
+	// Read first: a key that BindOwnCharacter set comes with a session of this game, seen under the lock
+	const bool verified = playtime::ReadReplicaCharacter().identity.key[0] != '\0';
 	const std::lock_guard lock(g_mineLock);
-	g_mine.home.Ask(act, g_mine.asked);
-	g_mine.homeUntil = GetTickCount64() + HomeAnswerMs;
-	if (QueueChatCommandToHost(g_context, text, static_cast<uint32_t>(size))) return nullptr;
-	g_mine.home = {};
-	return "Could not save the home town: the host did not get the request.";
-}
-
-void HoldHome(int act) noexcept {
-	if (act == sethome::Invalid) return;
-	const std::lock_guard lock(g_mineLock);
-	g_heldHome = act;
+	line = nullptr;
+	const bool reported = !g_mine.over && g_mine.session != ProgressSession {};
+	if (verified && !reported) return HomeRoute::Relay;
+	static thread_local char why[sizeof(Mine::why)];
+	std::memcpy(why, g_mine.why, sizeof(why));
+	if (!g_mine.bound && g_off != nullptr) line = g_off;
+	else if (!g_mine.bound && why[0] != '\0') line = why;
+	else if (act == sethome::Invalid) line = sethome::BadArgument;
+	else if (g_mine.bound) line = AskLocked(act);
+	else {
+		g_heldHome = act;
+		return HomeRoute::Held;
+	}
+	return HomeRoute::Done;
 }
 
 void HomeWritten(int act, bool committed) noexcept {
@@ -456,16 +469,15 @@ void Tick() noexcept {
 	}
 	if (late) Tell("Could not save the home town: the host did not answer.");
 	if (!bind || !playtime::BindOwnCharacter(character.identity, character.mode, character.created)) return;
-	int held = NoAct;
+	const char* line = nullptr;
 	{
 		const std::lock_guard lock(g_mineLock);
 		g_mine.bound = true;
 		g_mine.why[0] = '\0';
-		held = std::exchange(g_heldHome, NoAct);
+		// Sent under the lock, so a /set-home typed now comes after the held one
+		if (const int held = std::exchange(g_heldHome, NoAct); held != NoAct) line = AskLocked(held);
 	}
-	if (held != NoAct) {
-		if (const char* line = AskHome(held)) Tell(line);
-	}
+	if (line) Tell(line);
 	const auto key = character.identity.View();
 	const auto aura = persistence::ReadAura(key);
 	const auto portal = persistence::ReadPortal(key);

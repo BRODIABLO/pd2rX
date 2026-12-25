@@ -116,7 +116,7 @@ verify = "Core-rules builds."
 id = "guest-progress-commands"
 kind = "file"
 file = "plugin/core-rules/chat_commands.cpp"
-contains = ["pd2::guest_progress::AskHome(home::ParseAct(args))", "pd2::guest_progress::Start(context, writable);"]
+contains = ["pd2::guest_progress::SetHome(home::ParseAct(args), line)", "pd2::guest_progress::Start(context, writable);"]
 why = "/set-home and the statistics commands on a guest without the relay (BRODIABLO/Diablo#1674)."
 verify = "On a guest, /set-home 2 answers 'Set Act 2 as home town.'"
 

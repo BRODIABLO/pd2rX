@@ -29,11 +29,13 @@ auto Bound() noexcept -> bool;
 // Why nothing is saved on this machine or in this game, for the player; null while it is, or while the host has not
 // answered yet.
 auto WhyNot() noexcept -> const char*;
-// /set-home, UI thread. The line to say now, or null: the answer comes when the choice is saved or refused.
-auto AskHome(int act) noexcept -> const char*;
-// /set-home before the host's first report: a host without the relay drops one that comes before its join record, so it
-// is sent again when the report has bound this character. With the relay it never is.
-void HoldHome(int act) noexcept;
+// Done: taken here; `line` is what to say now, or null when the answer comes once the choice is saved or refused.
+// Held: the host has not reported yet. A host without the relay drops a /set-home that comes before its join record, so
+// this one is sent again when the report has bound the character; the caller sends it too, for a host with the relay.
+// Relay: the relay verified this guest; the caller's path alone.
+enum class HomeRoute { Done, Held, Relay };
+// /set-home on a guest, UI thread.
+auto SetHome(int act, const char*& line) noexcept -> HomeRoute;
 void HomeWritten(int act, bool committed) noexcept;
 void CosmeticNotSaved() noexcept;
 void ProgressNotSaved() noexcept;
