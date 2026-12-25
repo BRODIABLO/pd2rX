@@ -134,6 +134,10 @@ static auto CheckLoaderSettings() -> void {
 	CHECK("a comment inside a value is no place for the line",
 	      WithKey(inArray, "d2rcore.game_rules", "baal_wave_delay_frames", "125") ==
 	          "[d2rcore.game_rules]\nbaal_wave_delay_frames = 125\nmine = [\n# baal_wave_delay_frames = 250\n1,\n]\n");
+	CHECK("an escaped key is left to the player",
+	      WithKey("[d2rcore.game_rules]\n\"baal_wave_delay_frame\\u0073\" = 250\n", "d2rcore.game_rules", "baal_wave_delay_frames", "125").empty());
+	CHECK("an escaped header is left to the player",
+	      WithKey("[\"d2rcor\\u0065\".gold]\nenabled = false\n", "d2rcore.gold", "enabled", "true").empty());
 	fs::remove(mod);
 	CHECK("no file, none is made", ls::Restore(mod.wstring(), game.wstring()).state == ls::State::Unchanged && !fs::exists(mod));
 	fs::remove_all(dir);

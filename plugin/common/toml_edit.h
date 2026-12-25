@@ -121,7 +121,7 @@ inline auto IsSet(const std::string& text, const std::string& section, const std
 // `text` with `key = value` (a TOML literal) live in `[section]`: a live key line there gets the value and keeps its trailing
 // comment, else the line goes after the first commented `# key = ...` line there (which stays), else under the header, else the
 // section is appended. The result ends in a newline. Empty when the text is to be fixed by hand: the table or the key is written
-// another way (a spaced or quoted header, dotted keys, an inline table, a multi-line string), where a new line could make the
+// another way (a spaced or quoted header, dotted keys, an inline table, a multi-line string, a key with a backslash), where a new line could make the
 // file invalid TOML.
 inline auto WithKey(const std::string& whole, const std::string& section, const std::string& key, const std::string& value) -> std::string {
 	const std::string text = WithoutBom(whole);
@@ -135,6 +135,10 @@ inline auto WithKey(const std::string& whole, const std::string& section, const 
 	for (size_t i = 0; i < lines.size(); ++i) {
 		const Line& line = lines[i];
 		const size_t first = SkipBlank(line.text, 0);
+		// an escaped key is not decoded here, so it could be the very key to add
+		if (line.table.find('\\') != std::string::npos || line.path.find('\\') != std::string::npos) {
+			return {};
+		}
 		if (line.header) {
 			inSection = line.table == section && line.text.compare(first, plain.size(), plain) == 0;
 			header = inSection && header == SIZE_MAX ? i : header;
