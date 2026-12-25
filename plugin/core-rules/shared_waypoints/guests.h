@@ -68,6 +68,38 @@ inline auto StorePool(const std::filesystem::path& folder, const void* data, uin
 	                      .has_value();
 }
 
+// Guest: guest_record asks for a record again every 2 s until the store callback answers true, without limit. This answers
+// false only while the ledger write may still succeed (a file in use, a full disk). Bytes that are no pool, or
+// StoreTries failures in a row, are dropped with true and *dropped set; the ledger then stays as it was. The host's pool
+// only grows, so a later record still brings what a dropped one held. Calls come one at a time (guest_record's lock).
+class GuestStore {
+public:
+	static constexpr uint32_t StoreTries = 30;  // about a minute
+
+	auto Store(const std::filesystem::path& folder, const void* data, uint32_t size, const char** dropped) -> bool {
+		*dropped = nullptr;
+		if (!ParsePoolMessage(data, size)) {
+			*dropped = "not a waypoint pool";
+			return true;
+		}
+		if (StorePool(folder, data, size)) {
+			failures_ = 0;
+			return true;
+		}
+		if (failures_ < StoreTries) {
+			++failures_;
+		}
+		if (failures_ < StoreTries) {
+			return false;
+		}
+		*dropped = "the ledger could not be written";
+		return true;
+	}
+
+private:
+	uint32_t failures_ = 0;
+};
+
 // Host, game thread only: the pools the guests of this game offered, by the guest's player unit.
 class GuestPools {
 public:

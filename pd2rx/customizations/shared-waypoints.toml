@@ -29,8 +29,8 @@ verify = "plugin/tests/shared_waypoints_check.cpp passes, including its read of 
 id = "shared-waypoints-guests"
 kind = "file"
 file = "plugin/core-rules/shared_waypoints/guests.h"
-contains = ["inline auto ShareOperate(GuestPools& guests, const std::filesystem::path& folder, uint32_t unit, uint32_t localUnit, CharacterMode mode,", "inline auto ParsePoolMessage(const void* data, uint32_t size) noexcept -> std::optional<PoolMessage> {"]
-why = "A TCP/IP guest's pool on the host (BRODIABLO/Diablo#1340): the record both ways, its checks, and the rule that only the local player touches the ledger file."
+contains = ["class GuestStore {", "inline auto ShareOperate(GuestPools& guests, const std::filesystem::path& folder, uint32_t unit, uint32_t localUnit, CharacterMode mode,", "inline auto ParsePoolMessage(const void* data, uint32_t size) noexcept -> std::optional<PoolMessage> {"]
+why = "A TCP/IP guest's pool on the host (BRODIABLO/Diablo#1340): the record both ways, its checks, the rule that only the local player touches the ledger file, and the end of the guest's retries when its ledger takes no pool."
 verify = "plugin/tests/shared_waypoints_check.cpp passes."
 
 [[change]]

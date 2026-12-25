@@ -327,6 +327,28 @@ check("a d2rloader.toml not read reliably refuses",
 		check("a malformed pool from the host changes nothing",
 		      !StorePool(guestFolder, &bad[3], sizeof(bad[3])) && !StorePool(guestFolder, nullptr, 0) &&
 		          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4)));
+		// guest_record retries a refused store for ever: the store has to end it
+		{
+			GuestStore store;
+			const char* dropped = nullptr;
+			const PoolMessage grown = MakePoolMessage(Soft, Normal, Bit(5));
+			check("a malformed pool is dropped at once, not asked for again",
+			      store.Store(guestFolder, &bad[3], sizeof(bad[3]), &dropped) && dropped != nullptr);
+			const HANDLE lock = CreateFileW((guestFolder / (std::wstring(LedgerName) + L".lock")).c_str(), GENERIC_WRITE, 0, nullptr,
+			                                OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			bool later = lock != INVALID_HANDLE_VALUE;
+			for (uint32_t i = 1; i < GuestStore::StoreTries; ++i) {
+				later = later && !store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr;
+			}
+			check("a ledger in use is tried again", later);
+			check("a ledger that never takes the pool ends the retries",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr &&
+			          store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr);
+			CloseHandle(lock);
+			check("the next pool is kept once the ledger is free",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr &&
+			          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4) | Bit(5)));
+		}
 		{
 			std::ofstream corrupt(guestFolder / LedgerFile, std::ios::binary | std::ios::trunc);
 			corrupt << "not a ledger";

@@ -93,6 +93,7 @@ std::atomic<uint64_t> g_lastBefore {0}, g_lastAfter {0};
 const D2RL::UnitService* g_units = nullptr;
 std::atomic<uint32_t> g_localUnit {D2RL::Lifecycle::InvalidUnitId};  // the player whose ledger file is in g_folder
 GuestPools g_guests;                                                 // host, game thread only
+GuestStore g_guestStore;                                             // guest
 
 struct Interaction {
 	uint8_t* record = nullptr;
@@ -270,11 +271,17 @@ uint32_t LoadGuestPool(const char*, void* out, uint32_t capacity) noexcept {
 
 bool StoreGuestPool(const char*, const void* data, uint32_t size) noexcept {
 	try {
-		if (!StorePool(g_folder, data, size)) {
+		const char* dropped = nullptr;
+		if (!g_guestStore.Store(g_folder, data, size, &dropped)) {
 			return false;
 		}
 		static pd2::LogOnce once;
-		if (once.First(1)) {
+		if (dropped != nullptr) {
+			if (once.First(2)) {
+				plog::Warn("shared waypoints: guest, the host's discoveries were dropped (%s); this machine's ledger is unchanged",
+				           dropped);
+			}
+		} else if (once.First(1)) {
 			plog::Info("shared waypoints: guest, the host's discoveries are in this machine's ledger, pool 0x%llX",
 			           static_cast<unsigned long long>(ParsePoolMessage(data, size)->pool));
 		}
