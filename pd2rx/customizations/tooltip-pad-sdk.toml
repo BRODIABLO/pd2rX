@@ -1,0 +1,121 @@
+# --- BRODIABLO/Diablo#1596: the red Sockets line, the stash tab counts and three panels' pad buttons use PluginSDK 0.6.0
+# listeners instead of two inline hooks, one tooltip hook and three panel vtable copies. Offer upstream; drop this file
+# once PD2R carries it.
+
+[[change]]
+id = "tooltip-pad-sdk-sockets"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["events->registerItemTooltipEditListener(context, &listener, &handle)", "ItemTooltipEditPart::Sockets"]
+excludes = ["ItemSocketLine"]
+why = "D2RLoader's tooltip edit event carries the Sockets line and its item, so a + sockets corruption reddens it without a hook."
+verify = "In game, an item with a + sockets corruption shows a red Socketed line, also when ethereal; an uncorrupted one does not."
+
+[[change]]
+id = "tooltip-pad-sdk-sockets-text"
+kind = "file"
+file = "plugin/common/corruption_lines.h"
+contains = ["MarkSockets("]
+why = "Reddens the Socketed part of the line the event carries, not the Ethereal part before it."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
+
+[[change]]
+id = "tooltip-pad-sdk-counts"
+kind = "file"
+file = "plugin/core-ui/item_quantity.cpp"
+contains = ["g_inventory->getAdvancedStashEntry(context, player, info.classId, &entry)", "ItemTooltipEditPart::Quantity"]
+excludes = ["AdvancedStashSlotDraw", "GetMaxStack", "stock_counts"]
+why = "A tab cell's Quantity line takes its count and limit from the Advanced Stash entry, so the slot draw and max stack hooks go."
+verify = "In game, a Runes cell of 100 shows 'Quantity: 100 of' the stash limit."
+
+[[change]]
+id = "tooltip-pad-sdk-counts-line"
+kind = "file"
+file = "plugin/core-ui/item_quantity.h"
+contains = ["inline auto CellLine("]
+why = "The Quantity line's two numbers replaced by the cell's, without engine types."
+verify = "plugin/build.ps1 -Tests runs quantity_line_check."
+
+[[change]]
+id = "tooltip-pad-sdk-stock-counts"
+kind = "file"
+file = "plugin/common/stock_counts.h"
+contains = ["inline int capacity=0;"]
+excludes = ["publish("]
+why = "The Compendium cell colours' counts are read from the Advanced Stash, so nothing publishes them any more."
+verify = "In game, a filled gem, rune or material cell has its blue layer and an empty one has none."
+
+[[change]]
+id = "tooltip-pad-sdk-stock-ui"
+kind = "file"
+file = "plugin/common/stock_ui.inc"
+contains = ["inventory->forEachAdvancedStashEntry(g_context,player,"]
+why = "Reads the cell counts for the colours from the SDK once per frame while a Gems, Runes or Materials tab shows."
+verify = "In game, a filled gem, rune or material cell has its blue layer and an empty one has none."
+
+[[change]]
+id = "tooltip-pad-sdk-back"
+kind = "file"
+file = "plugin/common/pad_back.h"
+contains = ["input->registerInputListener(context, &listener, &handle)"]
+why = "B on the pad for a plugin panel, through a First-stage input listener that takes B only while the panel is open."
+verify = "plugin/build.ps1 -Tests runs pad_back_check."
+
+[[change]]
+id = "tooltip-pad-sdk-altar"
+kind = "file"
+file = "plugin/core-events/altar_panel.cpp"
+contains = ["pad_back::Listen(context, OnBack)"]
+excludes = ["MessageHandled", "VirtualQuery"]
+why = "B closes the altar panel through the input listener, not a copy of the panel's vtable."
+verify = "In game with a pad, B closes the altar panel, and B keeps its usual job when it is closed."
+
+[[change]]
+id = "tooltip-pad-sdk-season"
+kind = "file"
+file = "plugin/core-rules/alpha/season_challenges.cpp"
+contains = ["pad_back::Listen(context, OnBack)"]
+excludes = ["MessageHandled", "VirtualQuery"]
+why = "B closes the Season Challenges panel through the input listener, not a copy of the panel's vtable."
+verify = "In game with a pad, B closes the Season Challenges panel, and B keeps its usual job when it is closed."
+
+[[change]]
+id = "tooltip-pad-sdk-stash"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["auto __cdecl OnPadInput(", "input->registerInputListener(context, &pad, &padHandle)"]
+excludes = ["StashOnMessage", "MessageHandled", "VirtualQuery"]
+why = "The stash's pad tab, page, base and tier buttons come from the input listener, not a copy of the stash panel's vtable."
+verify = "In game with a pad, RT and LT walk every tab, LB and RB step the base on Maps and the left stick click steps the tier."
+
+[[change]]
+id = "tooltip-pad-sdk-back-check"
+kind = "file"
+file = "plugin/tests/pad_back_check.cpp"
+contains = ["pad_back::OnInput(nullptr, &event"]
+why = "Host check that only B's press reaches the panel and only a press it took is kept from D2R."
+verify = "plugin/build.ps1 -Tests runs pad_back_check."
+
+[[change]]
+id = "tooltip-pad-sdk-line-check"
+kind = "file"
+file = "plugin/tests/quantity_line_check.cpp"
+contains = ["Quantity: 132 of 255"]
+why = "Host check of the Quantity line's replacement."
+verify = "plugin/build.ps1 -Tests runs quantity_line_check."
+
+[[change]]
+id = "tooltip-pad-sdk-lines-check"
+kind = "file"
+file = "plugin/tests/corruption_lines_check.cpp"
+contains = ["MarkSockets: the whole Socketed line is red"]
+why = "Host check of the red Sockets line."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
+
+[[change]]
+id = "tooltip-pad-sdk-season-test"
+kind = "file"
+file = "tools/tests/test_season_challenges_panel.py"
+contains = ["pad_back::Listen(context, OnBack)"]
+why = "The panel's pad test expects the input listener instead of the vtable copy's two signatures."
+verify = "py -3 tools/tests/test_season_challenges_panel.py passes."

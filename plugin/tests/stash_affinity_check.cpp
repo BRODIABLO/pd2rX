@@ -169,16 +169,16 @@ int main() {
 	stash_tabs::g_page = 1;
 	stash_tabs::g_head = stash_tabs::g_tail = 0;
 	stack_split::g_claimed = true;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabRight) && stash_tabs::g_page == 2 && stash_tabs::g_tail == 1 &&
+	Check(stash_tabs::OnPadPress(D2RL::Input::ControllerButton::RightTrigger) && stash_tabs::g_page == 2 && stash_tabs::g_tail == 1 &&
 	          std::strcmp(stash_tabs::g_queue[0], "SharedStashRight") == 0,
 	      "RT queues one page right");
 	stash_tabs::g_head = stash_tabs::g_tail = 0;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 1 && stash_tabs::g_tail == 1 &&
+	Check(stash_tabs::OnPadPress(D2RL::Input::ControllerButton::LeftTrigger) && stash_tabs::g_page == 1 && stash_tabs::g_tail == 1 &&
 	          std::strcmp(stash_tabs::g_queue[0], "SharedStashLeft") == 0,
 	      "LT queues one page left");
 	stash_tabs::g_page = 0;
 	stash_tabs::g_head = stash_tabs::g_tail = 0;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 0 && stash_tabs::g_tail == 0,
+	Check(stash_tabs::OnPadPress(D2RL::Input::ControllerButton::LeftTrigger) && stash_tabs::g_page == 0 && stash_tabs::g_tail == 0,
 	      "LT on the first page stays there");
 	std::printf(g_failures == 0 ? "all passed\n" : "%d failed\n", g_failures);
 	return g_failures == 0 ? 0 : 1;

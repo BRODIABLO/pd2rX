@@ -20,7 +20,7 @@
 // loader's widget service has no getText for its label, so the page is counted from the arrows (ours and the player's),
 // and a player's Right arrow that would reach a reserved page is consumed; leaving our tab pages the stash back to page 1.
 // On the Maps tab the pad's LB/RB step the base and its left stick click the tier (#1669), as the buttons' clicks do.
-// The pad (#1661, #1671) does the same, caught as its actions in the stash's OnMessage (any binding, pad or pad type): its
+// The pad (#1661, #1671) does the same, through a First-stage SDK input listener (BRODIABLO/Diablo#1596): its
 // page right (LB+RT) is counted and consumed at page 15, and its tab switch past Runes or Personal opens our tabs (the
 // controller layout's pd2rPadTabs bar shows them lit; BankTabs stays on Shared, drawn unlit).
 #include "stash_tabs.h"
@@ -29,19 +29,23 @@
 #include "log.h"
 #include "sig.h"
 #include "stash_affinity.h"
+#include "stock_counts.h"
 #include "stash_home.h"
 #include "road_feedback.h"
 #include "map_slots.h"
-#include "stock_counts.h"
 #include "shared_pages.h"
 #include "stack_split.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
 
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/input.h>
+#include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/units.h>
 #include <D2RLPlugin/widgets.h>
 
 #define WIN32_LEAN_AND_MEAN
@@ -108,13 +112,7 @@ sigscan::Entry FindChild {"WidgetFind", "stash", sigscan::Kind::Code, 0, 0,
 // index; read from its call in the bar's set-tab-enabled (0x8790d0), as another plugin may detour its entry
 sigscan::Entry SelectTab {"TabBarSelect", "stash", sigscan::Kind::Rip, 15, 19,
                           "eb 03 45 8b ca 45 33 c0 41 8b d1 48 8b cb e8 ?? ?? ?? ?? 48 8b 5c 24 40 48 83 c4 20 5f c3"};
-// 93847: 0x8460d0, bool (): the message being dispatched is already handled (as altar_panel.cpp)
-sigscan::Entry MessageHandled {"MessageHandled", "stash", sigscan::Kind::Code, 0, 0,
-                               "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 08 0f b6 80 b8 00 00 00 c3 c3"};
-// 93847: 0x843fc0, void (): marks the message being dispatched handled (as altar_panel.cpp)
-sigscan::Entry MarkHandled {"MessageMarkHandled", "stash", sigscan::Kind::Code, 0, 0,
-                            "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 07 c6 80 b8 00 00 00 01 c3"};
-sigscan::Entry* const Sigs[] = {&FetchPanel, &FindChild, &SelectTab, &MessageHandled, &MarkHandled};
+sigscan::Entry* const Sigs[] = {&FetchPanel, &FindChild, &SelectTab};
 bool g_select = false;
 // BankTabs' native selected-index reader (93847/95032). The SDK does not
 // expose this index and mouse SelectTab messages do not name the tab.
@@ -771,51 +769,38 @@ auto PadTab(bool right) noexcept -> bool {
 	return true;
 }
 
-// The pad's actions reach the stash as InputMessage/ControllerActionBegin in its OnMessage, whatever the binding, pad
-// index or pad type (XInput, DS4, Steam Input): field 0x22 points to an action struct whose id at +0x10 is the bound
-// action. No SDK event carries it, so, as altar_panel.cpp does for B, the stash panel object alone gets a copy of its
-// vtable with OnMessage (slot 4) wrapped; no game code is patched and every other panel keeps D2R's.
-constexpr uint64_t InputMessageHash = 0x4ae067c6248b6042;           // "InputMessage", the message's first field
-constexpr uint64_t ControllerActionBeginHash = 0x1e439768f7dd4594;  // "ControllerActionBegin", field 0x11
-constexpr uint64_t ControllerActionEndHash = 0x4d833cc71f08b3c0;    // "ControllerActionEnd"
-enum PadAction : int { TabLeft = 7, TabRight = 8, CycleLeft = 0x13, CycleRight = 0x14, Option3 = 3 };
-constexpr size_t VtableMax = 256;
-void* g_vtable[VtableMax + 1] = {};  // [0] the RTTI slot before the table
-void** g_panelVtable = nullptr;      // the panel's own vtable, copied into g_vtable
-using OnMessageFn = void (*)(void*, const uint64_t*) noexcept;
-OnMessageFn g_onMessage = nullptr;
+using D2RL::Input::ControllerButton;
 
-// UI thread: cycleLeft (LB) is held. D2R sends the LB+LT/RT chord as plain tabLeft/tabRight (the modifier is in the pad
-// state, not the message), so the held cycleLeft is what tells a Shared page step from a tab step.
+// UI thread: LB is held, which tells a Shared page step (LB+LT/RT) from a tab step
 bool g_cycleHeld = false;
 
-// One switch on the action id; true: done here, the press is consumed. A new pad action of the stash is a new case.
-auto OnPadAction(int32_t id) noexcept -> bool {
-	switch (id) {
-	case TabLeft:
-	case TabRight:
+// One switch on the pressed button; true: done here, the press is consumed. A new pad button of the stash is a new case.
+auto OnPadPress(ControllerButton button) noexcept -> bool {
+	switch (button) {
+	case ControllerButton::LeftTrigger:
+	case ControllerButton::RightTrigger:
 		if (stack_split::LbClaimed() && g_view == View::None && g_tab == 1) {
 			// The split owns LB, so neither we nor D2R see it held: queue the page arrow ourselves (OnFrame sends it)
-			const bool right = id == TabRight;
+			const bool right = button == ControllerButton::RightTrigger;
 			if (PlayerPage(right, right ? "pad page right" : "pad page left")) {
 				g_queue[g_tail++] = right ? "SharedStashRight" : "SharedStashLeft";
 			}
 			return true;
 		}
 		if (g_cycleHeld) {  // LB + LT/RT: a Shared page step
-			return g_view != View::None || (g_tab == 1 && !PlayerPage(id == TabRight, "pad page right"));
+			return g_view != View::None || (g_tab == 1 && !PlayerPage(button == ControllerButton::RightTrigger, "pad page right"));
 		}
-		return PadTab(id == TabRight);
-	case CycleLeft:
-	case CycleRight:
+		return PadTab(button == ControllerButton::RightTrigger);
+	case ControllerButton::LeftBumper:
+	case ControllerButton::RightBumper:
 		if (g_view == View::Maps) {
-			g_basePress.Begin(id == CycleRight ? 1 : -1);
+			g_basePress.Begin(button == ControllerButton::RightBumper ? 1 : -1);
 		}
 		if (g_view != View::None) {
 			return true;  // our tab's page stays ours (the mouse's arrows are hidden there)
 		}
-		return g_tab == 1 && !PlayerPage(id == CycleRight, "pad page right");
-	case Option3:  // the left stick's click: nothing in the stash uses it (the right stick's is Hold to Sort, option4)
+		return g_tab == 1 && !PlayerPage(button == ControllerButton::RightBumper, "pad page right");
+	case ControllerButton::LeftStick:  // its click: nothing in the stash uses it (the right stick's is Hold to Sort)
 		if (g_view != View::Maps && map_slots::activeTier.load()!=g_tier) {
         return false;
 		}
@@ -866,75 +851,27 @@ void SyncStashOpen() noexcept {
 	g_syncClosed = true;
 }
 
-void StashOnMessage(void* panel, const uint64_t* message) noexcept {
-	if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionEndHash) {
-		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
-		if (action != nullptr) {
-			const int32_t id = *reinterpret_cast<const int32_t*>(action + 0x10);
-			if (id == CycleLeft) g_cycleHeld = false;
-			if (id == CycleLeft || id == CycleRight) {
-				const int step = g_basePress.End(id == CycleRight ? 1 : -1);
-				if (step && g_stashOpen && g_view == View::Maps) StepBase(step);
-			}
+// UI thread, before D2R: the presses our tabs own are consumed, so neither the stash nor its tab bar sees them
+auto __cdecl OnPadInput(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void*) noexcept -> D2RL::Input::InputEventResult {
+	using D2RL::Input::InputEventKind;
+	using D2RL::Input::InputEventResult;
+	const auto button = static_cast<ControllerButton>(event->code);
+	const bool bumper = button == ControllerButton::LeftBumper || button == ControllerButton::RightBumper;
+	if (event->kind == InputEventKind::Down) {
+		g_cycleHeld = g_cycleHeld || button == ControllerButton::LeftBumper;
+		SyncStashOpen();
+		return g_select && g_stashOpen && OnPadPress(button) ? InputEventResult::Consume : InputEventResult::Native;
+	}
+	if ((event->kind == InputEventKind::Up || event->kind == InputEventKind::Cancel) && bumper) {
+		g_cycleHeld = g_cycleHeld && button != ControllerButton::LeftBumper;
+		if (event->kind == InputEventKind::Cancel) {
+			g_basePress = {};  // the press ended without a release: no step
+			return InputEventResult::Native;
 		}
-	} else if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionBeginHash) {
-		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
-		if (action != nullptr && action[0x18] == 0 && !reinterpret_cast<bool (*)() noexcept>(MessageHandled.address)()) {
-			const int32_t id = *reinterpret_cast<const int32_t*>(action + 0x10);
-			g_cycleHeld = id == CycleLeft ? true : g_cycleHeld;
-			SyncStashOpen();
-			if (g_stashOpen && OnPadAction(id)) {
-				reinterpret_cast<void (*)() noexcept>(MarkHandled.address)();
-				return;
-			}
-		}
+		const int step = g_basePress.End(button == ControllerButton::RightBumper ? 1 : -1);
+		if (step && g_stashOpen && g_view == View::Maps) StepBase(step);
 	}
-	g_onMessage(panel, message);
-}
-
-auto Executable(void* p) noexcept -> bool {
-	MEMORY_BASIC_INFORMATION info {};
-	return p != nullptr && VirtualQuery(p, &info, sizeof info) == sizeof info && info.State == MEM_COMMIT &&
-	       (info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
-}
-
-// UI thread: gives the stash panel object the vtable copy (once per panel object)
-void WrapOnMessage() noexcept {
-	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
-	if (panel == nullptr) {
-		return;
-	}
-	void**& vtable = *static_cast<void***>(panel);
-	if (vtable == g_vtable + 1) {
-		return;
-	}
-	if (g_panelVtable != nullptr && g_panelVtable != vtable) {
-		static bool logged = false;
-		if (!std::exchange(logged, true)) {
-			plog::Info("stash tabs: panel vtable changed, pad tabs not handled");
-		}
-		return;
-	}
-	size_t n = 0;
-	while (n < VtableMax && Executable(vtable[n])) {
-		++n;
-	}
-	if (n <= 4) {
-		static bool logged = false;
-		if (!std::exchange(logged, true)) {  // every UI frame while the check fails
-			plog::Info("stash tabs: panel vtable has %zu methods, pad tabs not handled", n);
-		}
-		return;
-	}
-	if (g_panelVtable == nullptr) {
-		plog::Info("stash tabs: panel vtable[4] %p wrapped (%zu methods)", vtable[4], n);
-	}
-	g_panelVtable = vtable;
-	g_vtable[0] = vtable[-1];
-	std::memcpy(g_vtable + 1, vtable, n * sizeof(void*));
-	g_onMessage = reinterpret_cast<OnMessageFn>(vtable[4]);
-	g_vtable[1 + 4] = reinterpret_cast<void*>(&StashOnMessage);
-	vtable = g_vtable + 1;
+	return InputEventResult::Native;
 }
 
 std::atomic<int32_t> g_request {0};
@@ -1078,6 +1015,9 @@ void RunRequest() noexcept {
 	plog::Info("stash tabs: console opened %s (page %u)", what == 1 ? "Personal" : what == 2 ? "Materials" : what == 3 ? "Maps" : what == 4 ? "Bossing" : "Shared", g_page + 1);
 }
 
+template <class Service>
+auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint32_t required) noexcept -> bool;
+
 // UI thread
 #include "cursor_sample.inc"
 #include "stock_ui.inc"
@@ -1130,7 +1070,6 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	SyncStashOpen();
 	if (g_select && g_stashOpen) {
 		SyncLayout();
-		WrapOnMessage();
 	}
 	RunRequest();
 	if (g_wantShared && g_stashOpen) {
@@ -1350,9 +1289,17 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused)");
 		return;
 	}
-	std::snprintf(report, size, "Maps and Bossing stash tabs in HD and Legacy; Shared tab select %s; stash shown by %s",
+	namespace in = D2RL::Input;
+	const D2RL::InputService* input = nullptr;
+	const in::InputListenerRegistration pad {.structSize = in::InputListenerRegistrationSize, .stage = in::InputStage::First,
+	                                         .devices = static_cast<uint32_t>(in::InputDeviceMask::Controller),
+	                                         .events = static_cast<uint32_t>(in::InputEventMask::ControllerButton), .callback = OnPadInput};
+	in::ListenerHandle padHandle {};
+	const bool padded = Query(input, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) &&
+	                    input->registerInputListener(context, &pad, &padHandle) == in::Result::Success;
+	std::snprintf(report, size, "Maps and Bossing stash tabs in HD and Legacy; Shared tab select %s; stash shown by %s; pad buttons %s",
 	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)",
-	              g_hasWidgetState ? "getWidgetState" : "panel messages");
+	              g_hasWidgetState ? "getWidgetState" : "panel messages", padded ? "by input listener" : "off (no input listener)");
 }
 
 auto Console(const char* args, char* reply, size_t size) noexcept -> bool {

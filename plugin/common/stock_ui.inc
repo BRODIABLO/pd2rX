@@ -49,7 +49,39 @@ void MovePreview(int& shown,int id,const POINT& point,const D2RL::Widgets::Scree
     shown=id;
 }
 
-// UI thread. Read the count published by the existing native quantity pass.
+// UI thread. The count of every cell and their limit, from the SDK's Advanced Stash entries (BRODIABLO/Diablo#1596).
+void ReadStock(int (&stock)[stock_counts::size]) noexcept {
+    namespace inv=D2RL::Inventory;
+    static const D2RL::InventoryService* inventory{};
+    static const D2RL::UnitService* units{};
+    static uint32_t classes[stock_counts::size]{};
+    static int ready=-1;
+    if(ready<0) {
+        namespace dt=D2RL::DataTables;
+        const D2RL::DataTableService* tables{};
+        ready=Query(inventory,D2RL::HasInventoryServiceField,D2RL::InventoryServiceAdvancedStashFieldEnd) &&
+              Query(units,D2RL::HasUnitServiceField,D2RL::UnitServiceGetLocalPlayerFieldEnd) &&
+              Query(tables,D2RL::HasDataTableServiceField,D2RL::DataTableServiceRequiredSize);
+        for(int i=0;ready && i<stock_counts::size;++i) {
+            dt::RowView row{.structSize=dt::RowViewSize};
+            ready=tables->findRowByCode(g_context,dt::Bank::Rotw,dt::TableId::Items,pd2::affinity::Code(stock_counts::cells[i].code),&row)==dt::Result::Success;
+            classes[i]=row.rowIndex;
+        }
+        plog::Info("stash tabs: gem, rune and material cell colours %s",ready?"read the Advanced Stash":"off (a service or item row is missing)");
+    }
+    D2RL::UnitHandle player=D2RL::InvalidUnitHandle;
+    if(!ready || units->getLocalPlayer(g_context,&player)!=D2RL::Units::Result::Success) return;
+    struct Out { int* stock; const uint32_t* classes; } out{stock,classes};
+    inventory->forEachAdvancedStashEntry(g_context,player,[](const D2RL::PluginContext*,const inv::AdvancedStashEntry* entry,void* data) noexcept {
+        auto& to=*static_cast<Out*>(data);
+        if(entry->flags & inv::AdvancedStashPreviousSeason) return inv::IterationAction::Continue;  // the current tab only
+        for(int i=0;i<stock_counts::size;++i) if(to.classes[i]==entry->classId) to.stock[i]=static_cast<int>(entry->count);
+        return inv::IterationAction::Continue;
+    },&out,nullptr);
+    inv::AdvancedStashEntry entry{.structSize=inv::AdvancedStashEntrySize};
+    if(inventory->getAdvancedStashEntry(g_context,player,classes[0],&entry)==inv::Result::Success) stock_counts::capacity=static_cast<int>(entry.capacity);
+}
+
 // Color layers sit below the native widget. The temporary shade and cursor sit above.
 // Native widgets own the click. Only acknowledge an unchanged pre-press
 // cursor and count. A native move may already have finished at either sample.
@@ -107,11 +139,13 @@ void StockColors(bool gems,bool materials,bool early=false) noexcept {
     priorHeld=held;
     int preview=0;
     D2RL::Widgets::ScreenRect cell{};
+    int stock[stock_counts::size]{};
+    if(!early && (gems || materials)) ReadStock(stock);
     for(int i=0;i<stock_counts::size;++i) {
         const auto& c=cells[i];
         const int group=!std::strcmp(c.group,groups[2].name)?2:!std::strcmp(c.group,groups[1].name)?1:0;
         const bool visible=group==2?materials:gems;
-        const int n=early ? before[i] : take(i);
+        const int n=early ? before[i] : stock[i];
         const bool same=n==before[i];
         before[i]=n;
         if(early && !press && pending!=i) continue;

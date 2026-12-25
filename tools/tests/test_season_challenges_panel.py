@@ -187,13 +187,16 @@ class SeasonChallengesPanel(unittest.TestCase):
         altar = (ROOT / "plugin/core-events/altar_panel.cpp").read_text("utf-8")
         mine = dict(re.findall(r'sigscan::Entry (\w+) \{"\w+", "season-pad", sigscan::Kind::Code, 0, 0,\s*"([^"]+)"\}', SOURCE))
         self.assertEqual(set(mine), {"FocusPanel", "FetchPanel", "ResetInput", "PadMode", "ClearFocus", "FocusManager", "OverlayB",
-                                     "OverlayC", "FocusWidget", "FindChild", "MessageHandled", "MarkHandled"})
+                                     "OverlayC", "FocusWidget", "FindChild"})
         for name, pattern in mine.items():
             self.assertIn(f'"{pattern}"', altar, name)
         self.assertNotIn("OverlayA", SOURCE, "the overlay's two-panel frame would draw over this panel's own")
         self.assertNotRegex(SOURCE, r"exeBase \+ 0x|rva::")  # signatures only
         self.assertIn("pad::Cleanup();", SOURCE)
-        self.assertIn("g_panels->closePanel(g_context, g_handle);", SOURCE)  # B, through the panel's own vtable copy
+        for source in (SOURCE, altar):  # BRODIABLO/Diablo#1596
+            self.assertIn("pad_back::Listen(context, OnBack)", source)
+            self.assertNotIn("vtable", source.lower())
+        self.assertIn("g_panels->closePanel(g_context, g_handle);", SOURCE)  # B, through common/pad_back.h's SDK input listener
 
     def test_owner_spec_no_mark_no_tooltip_green_targets_and_a_close_count(self):
         found = {w["name"]: w for w in widgets(load(LAYOUTS / "core-rules/SeasonChallengeshd.json"))}
