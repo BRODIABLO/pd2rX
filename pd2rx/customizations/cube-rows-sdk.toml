@@ -1,0 +1,59 @@
+# --- BRODIABLO/Diablo#1594: the Demonic Cube and splash upgrade rows are switched on from PluginSDK 0.6.0's table edit
+# callback. PD2R writes the loaded rows. Skill-on-equip auras, charge replenish and the quiver tiers keep their code: the
+# SDK does not cover them. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "cube-rows-sdk-listener"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["g_tables->registerTableEditListener(context, &editor, &editing)", "writeColumn covers no items column"]
+excludes = ["row[CubeEnabled] = 1"]
+why = "D2RLoader writes the rows before it publishes the tables and counts the edit in its multiplayer check. Only the quiver tiers still write loaded records."
+verify = "The loader log shows `reroll: 48 demonic cube rows switched on` and `splash-cube: 24 upgrade rows switched on`."
+
+[[change]]
+id = "cube-rows-sdk-switch"
+kind = "file"
+file = "plugin/core-rules/splash_cube/row_switch.h"
+why = "The row switch without engine types, so a host check covers it."
+verify = "plugin/tests/cube_row_switch_check.cpp."
+
+[[change]]
+id = "cube-rows-sdk-check"
+kind = "file"
+file = "plugin/tests/cube_row_switch_check.cpp"
+why = "As cube-rows-sdk-switch."
+verify = "plugin/build.ps1 -Tests runs cube_row_switch_check."
+
+[[change]]
+id = "cube-rows-sdk-aura-gap"
+kind = "file"
+file = "plugin/core-rules/item/equip.cpp"
+contains = ["A hook, not CombatService::startAura (PluginSDK 0.6.0)"]
+why = "Names the service that does not cover the aura tick, as PD2R's plugin rules ask at a hook."
+verify = "Read the comment at EquipAuraTick."
+
+[[change]]
+id = "cube-rows-sdk-replenish-gap"
+kind = "file"
+file = "plugin/core-rules/item/replenish.cpp"
+contains = ["PluginSDK 0.6.0 covers neither half"]
+excludes = ["which every equip calls"]
+why = "Names what the SDK does not cover, and when D2R really schedules the event."
+verify = "Read the comment at the top of the file."
+
+[[change]]
+id = "cube-rows-sdk-doc"
+kind = "file"
+file = "docs/features/core-rules/cube-ops.md"
+contains = ["a PluginSDK table edit listener switches them on as the tables load"]
+why = "Names the listener in place of the write after the load."
+verify = "Read the Demonic Cube rerolls section."
+
+[[change]]
+id = "cube-rows-sdk-owners"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["def test_cube_rows_are_switched_on_from_the_sdk(self):"]
+why = "No plugin writes a loaded cube row."
+verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
