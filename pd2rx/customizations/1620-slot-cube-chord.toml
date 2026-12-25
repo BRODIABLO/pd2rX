@@ -10,9 +10,9 @@ verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 84 and 85) and it
 id = "1620-slot-cube-chord-move"
 kind = "file"
 file = "plugin/core-ui/pad_binds.cpp"
-contains = ['bool SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {']
-why = "The slot button runs the same Cube move as the item event."
-verify = "plugin/build.ps1 builds core-ui."
+contains = ['bool SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {', 'count > stack.quantity) stack.quantity = count;']
+why = "The slot button runs the same Cube move as the item event. The SDK reads quantity 0 for a stack of maps (#1628), so stat 70 gives the count."
+verify = "plugin/build.ps1 -Tests runs pad_transfer_check (cases 40 to 43) and it passes."
 
 [[change]]
 id = "1620-slot-cube-chord-declaration"

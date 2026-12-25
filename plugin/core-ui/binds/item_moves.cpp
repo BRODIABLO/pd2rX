@@ -276,18 +276,23 @@ bool CellClass(const D2RL::Widgets::FocusEntry& entry, uint32_t* classId) noexce
 // The Maps and Bossing pages lie under pd2rX's own buttons, "RXMapSlot<id>" (map_slots.h), so the pointer is on no grid cell there.
 // The button's stack on the page the stash shows, the first in the order its take button uses. A map stays on its tier's storage
 // page while the Maps page shows its button: storage finds it there too.
-bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
+int MapSlotId(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	constexpr char Prefix[] = "RXMapSlot";
 	const char* leaf = std::strrchr(entry.widgetName, '/');
 	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
-	if (std::strncmp(leaf, Prefix, sizeof Prefix - 1) != 0) return false;
+	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
+}
+
+bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
+	const int id = MapSlotId(entry);
+	if (id == 0) return false;
 	struct Slot {
 		int id;
 		uint32_t page;
 		int order;
 		items::ItemInfo* info;
 		bool storage;
-	} slot {std::atoi(leaf + sizeof Prefix - 1), stash_affinity::ViewPage(), INT32_MAX, info, false};
+	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false};
 	slot.storage = storage && slot.id <= 40 && slot.page == map_slots::viewPage(0);
 	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
 		auto& out = *static_cast<Slot*>(user);
@@ -351,6 +356,11 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
 		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
+	} else if (const int id = pad && controller_split::ModifierAndRbHeld() ? MapSlotId(entry) : 0; id != 0) {
+		if (static bool logged = false; !logged) {  // UI thread
+			logged = true;
+			plog::Info("item move: the chord on slot %d is left to its button: no item found for it on page %u", id, stash_affinity::ViewPage());
+		}
 	}
 	return ours ? InputEventResult::Consume : InputEventResult::Native;
 }

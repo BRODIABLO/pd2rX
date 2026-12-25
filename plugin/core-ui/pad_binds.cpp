@@ -13,6 +13,7 @@
 #include "controller_split.h"
 #include "hotkeys.h"
 #include "log.h"
+#include "stash_affinity.h"
 #include "stash_home.h"
 #include "stash_tabs.h"
 
@@ -236,8 +237,23 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 
 bool SlotToCube(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept {
 	stash_tabs::CancelBaseStep();  // the chord's LB and RB do not also step the map base
-	if (g_threads == nullptr || !Candidate(item, true)) return false;
-	SendToCube(player, items::ItemContainer::SharedStash, item);
+	items::ItemInfo stack = item;
+	// The SDK reads quantity 0 or 1 for a whole stack of maps (#1628); stat 70 has the count the game draws
+	const int32_t count = stash_affinity::StackCount(item.handle);
+	if (pd2::affinity::HomeOf(item.code).category == pd2::affinity::Category::Maps && count > stack.quantity) stack.quantity = count;
+	if (g_threads == nullptr || !Candidate(stack, true)) {
+		if (static bool logged = false; !logged) {
+			logged = true;
+			plog::Info("item move: the chord on a slot is left to its button: %.4s is no plain stack (SDK quantity %d, stat %d, quality %u)",
+			           reinterpret_cast<const char*>(&item.code), item.quantity, count, static_cast<uint32_t>(item.quality));
+		}
+		return false;
+	}
+	if (item_moves::MayLog()) {
+		plog::Info("item move: slot chord, %.4s id %u to the Cube (SDK quantity %d, stat %d)", reinterpret_cast<const char*>(&item.code),
+		           item.runtimeId, item.quantity, count);
+	}
+	SendToCube(player, items::ItemContainer::SharedStash, stack);
 	return true;
 }
 
