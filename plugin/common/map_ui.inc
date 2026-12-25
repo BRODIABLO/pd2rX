@@ -33,13 +33,13 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
     }
     // The bank can re-show children on first open and after a tab switch.
     // Enforce visibility even if Maps has never been selected.
-    static bool initialized=false,opened=false;
+    static bool opened=false;
     static int lastTab=-1;
-    const bool reset=!initialized || opened!=g_stashOpen || lastTab!=int(g_tab) || previous!=tier ||
+    const bool reset=!mapSlotsDrawn || opened!=g_stashOpen || lastTab!=int(g_tab) || previous!=tier ||
         !g_hasWidgetState || g_widgets->getWidgetState(g_context,Find(marker),&state)!=Result::Success ||
         state.visible!=(active && maps);
     if(inputOnly && reset) return;
-    initialized=true;
+    mapSlotsDrawn=true;
     opened=g_stashOpen;
     lastTab=int(g_tab);
     if(reset) {

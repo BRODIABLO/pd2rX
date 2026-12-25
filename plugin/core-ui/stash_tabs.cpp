@@ -385,6 +385,7 @@ void SyncLayout() noexcept {
 void SelectMap(int id) noexcept;
 void GridPage(int by) noexcept;
 bool GridClick(int cell, bool press) noexcept;
+void ForgetMapGrid() noexcept;
 
 void Click(const char* what) noexcept {
 	++g_clicks;
@@ -1071,6 +1072,12 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 			}
 		}
 		stash_affinity::TakeGlow();  // drops a glow routed as the last game ended
+		ForgetMapGrid();
+		for (int t = 0; t < aff::Tiers; ++t) {  // nor a tier's or base's fade
+			stash_affinity::TakeMapGlow(t);
+			g_tierFade[t].left = 0.0f;
+			for (auto& base : g_bases[t]) base.fade.left = 0.0f;
+		}
 		g_stashOpen = false;
 		g_syncClosed = false;
 		g_cycleHeld = false;

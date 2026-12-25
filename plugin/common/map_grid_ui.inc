@@ -17,6 +17,17 @@ struct GridCell {
     int framed{-1};                // the kind whose frame the frame widget holds
 };
 GridCell gridCells[map_grid::Cells];
+bool mapSlotsDrawn=false;   // false: DrawMapSlots draws everything again
+
+// A new game (#1709): its widgets hold the layout's own pictures and its items have other runtime IDs. Each tier keeps
+// its selected map.
+void ForgetMapGrid() noexcept {
+    mapSlotsDrawn=false;
+    map_grid::view.close();
+    map_grid::view.reset();
+    map_grid::pressed={};
+    map_slots::gesture={};
+}
 
 const char* MapName(int id) noexcept {
     static char names[41][96]{};
@@ -96,6 +107,7 @@ bool Picture(Named& image,Named& at,const char* file) noexcept {
 
 void DrawCell(GridCell& g,const map_grid::Entry* entry,int id,bool enabled,bool reset) noexcept {
     static constexpr const char* frames[]{"white","red","yellow","blue","gold"};
+    if(reset) g.drawn=g.framed=g.units=-1;  // the widgets may be new: what they hold is not known
     if(entry) {
         if(g.drawn!=id && Picture(g.art,g.cell,mapArt[id])) g.drawn=id;
         const int kind=static_cast<int>(entry->kind);
