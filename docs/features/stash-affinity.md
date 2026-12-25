@@ -187,6 +187,10 @@ fits, when the page opens and whenever they change.
   3 seconds, after the stash closes, or when the cursor item changed. A disconnect drops the click.
 - A click may name its stored item by runtime ID (`SlotRequest.item`, 0 for the slot's first one). The host and single
   player take exactly that item; when it is gone, nothing moves (BRODIABLO/Diablo#1709).
+- In HD the map row selects a map and the 15 x 3 grid shows its stored copies, one stored item a cell
+  (`plugin/common/map_grid_ui.inc`). The grid is a view of the tier's storage page: it moves nothing, and a click names the
+  item ID in the cell. The Compendium DLL reads the hovered cell through `plugin/common/map_tab_view.h`.
+- `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 

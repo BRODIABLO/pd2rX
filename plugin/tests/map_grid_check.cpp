@@ -1,5 +1,6 @@
 // The Maps tab grid's order, pages and cells (plugin/common/map_grid.h, BRODIABLO/Diablo#1709).
 #include "map_grid.h"
+#include "map_tab_view.h"
 
 #include <cstdio>
 
@@ -46,5 +47,30 @@ int main() {
 	int added = 0;
 	for (uint32_t i = 0; i < 200; ++i) added += full.add({.item = i + 1, .units = 1, .place = static_cast<int32_t>(i)});
 	Check(added == MaxEntries && full.pages() == 3, "a full storage page and Legacy view are all listed");
+
+	Check(act(true, 0, 13, false) == Act::Take && act(false, 0, 13, false) == Act::None, "an empty hand takes from a filled cell only");
+	Check(act(true, 13, 13, true) == Act::Put && act(false, 13, 13, true) == Act::Put, "the grid's own map is put from any cell");
+	Check(act(true, 6, 13, true) == Act::None && act(true, -1, 13, true) == Act::None && act(false, 13, 13, false) == Act::None,
+	      "another item, or a map the stash refuses, does nothing");
+	View shown;
+	for (int t = 0; t < pd2::affinity::Tiers; ++t)
+		Check(pd2::affinity::BaseOf(map_slots::code(shown.selected[t])).tier == t, "each tier starts on a map of its own");
+
+	// The Compendium's contract (map_tab_view.h)
+	RXMapHover hover {.size = sizeof(RXMapHover), .item = 99};
+	shown.list.add({.item = 7, .units = 4, .place = 1});
+	shown.hover = 0;
+	Check(!map_tab_view::hover(shown, 0, &hover) && hover.item == 0, "a grid off show has no hovered map");
+	shown.open = true;
+	shown.x = 10; shown.y = 20; shown.width = shown.height = 49;
+	Check(map_tab_view::hover(shown, 0, &hover) && hover.item == 7 && hover.units == 4 && hover.code == map_slots::code(13) &&
+	      hover.cell == 0 && hover.x == 10 && hover.y == 20 && hover.width == 49 && hover.height == 49, "the hovered cell's map and rect");
+	shown.hover = 1;
+	Check(!map_tab_view::hover(shown, 0, &hover) && hover.item == 0, "an empty cell has no map");
+	hover.size = 8;
+	Check(!map_tab_view::hover(shown, 0, &hover) && !map_tab_view::hover(shown, 0, nullptr), "an older or missing struct is refused");
+	Check(map_tab_view::selectId("Map_m13") == 13 && map_tab_view::selectId("Map_m40") == 40 && !map_tab_view::selectId("Map_m41") &&
+	      !map_tab_view::selectId("Map_imma") && !map_tab_view::selectId("Map_m1") && !map_tab_view::selectId("Tier1") &&
+	      !map_tab_view::selectId(nullptr), "only a map's code selects");
 	return failures != 0;
 }

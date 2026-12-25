@@ -2,6 +2,7 @@
 // survives a failed stash read, and a closed stash defers it until the stash shows the tab again.
 #include "../core-ui/stash_tabs.cpp"
 #include "../core-ui/stash_affinity.cpp"
+#include "../core-ui/stash_affinity_parts/stored_maps.cpp"
 #include "../core-ui/stash_affinity_parts/watch.cpp"
 
 #include <cstdio>

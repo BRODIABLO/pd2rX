@@ -56,4 +56,28 @@ struct List {
         return i<count ? entry+i : nullptr;
     }
 };
+
+// What the Maps tab shows, UI thread only. Each tier remembers its selected map (a map_slots id): the first of its row
+// until the player picks one.
+struct View {
+    int selected[pd2::affinity::Tiers]{13,8,18,30,33};
+    List list{};     // the selected map's copies as last drawn: a click acts on these IDs, checked again when the item moves
+    int page{};
+    bool open{};     // the grid is on show
+    int hover{-1};   // the cell under the pointer
+    float x{},y{},width{},height{};  // that cell in screen pixels
+
+    void close() noexcept { open=false; hover=-1; list.count=0; }
+    // cell: 0 to Cells-1 on the page on show
+    const Entry* at(int cell) const noexcept { return open ? list.at(list.page(page),cell) : nullptr; }
+    const Entry* hovered() const noexcept { return at(hover); }
+};
+inline View view;
+
+// A click on a cell. Put: the held map goes into its own grid, wherever it is dropped.
+enum class Act : uint8_t { None, Take, Put };
+constexpr Act act(bool filled,int held,int selected,bool accepts) noexcept {
+    if(held) return held==selected && accepts ? Act::Put : Act::None;
+    return filled ? Act::Take : Act::None;
+}
 }

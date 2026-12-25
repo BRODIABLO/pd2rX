@@ -10,6 +10,7 @@
 #include "../stash_affinity.h"
 #include "stock_take.h"
 #include "log.h"
+#include "map_grid.h"
 #include "map_slots.h"
 
 #include <D2RLPlugin/data_tables.h>
@@ -283,19 +284,38 @@ int MapSlotId(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
 }
 
+// The runtime ID in the Maps tab's grid cell "RXGridCell<n>" (1 to 45) as last drawn, 0 for none
+uint32_t MapGridItem(const D2RL::Widgets::FocusEntry& entry) noexcept {
+	constexpr char Prefix[] = "RXGridCell";
+	const char* leaf = std::strrchr(entry.widgetName, '/');
+	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
+	if (std::strncmp(leaf, Prefix, sizeof Prefix - 1) != 0) return 0;
+	const auto* map = map_grid::view.at(std::atoi(leaf + sizeof Prefix - 1) - 1);
+	return map != nullptr ? map->item : 0;
+}
+
 bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
 	const int id = MapSlotId(entry);
-	if (id == 0) return false;
+	const uint32_t cell = MapGridItem(entry);
+	if (id == 0 && cell == 0) return false;
+	if (id != 0 && id <= 40 && !storage) return false;  // the map row only selects (BRODIABLO/Diablo#1709)
 	struct Slot {
 		int id;
 		uint32_t page;
 		int order;
 		items::ItemInfo* info;
 		bool storage;
-	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false};
+		uint32_t item;
+	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false, cell};
 	slot.storage = storage && slot.id <= 40 && slot.page == map_slots::viewPage(0);
 	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
 		auto& out = *static_cast<Slot*>(user);
+		if (out.item != 0) {
+			if (item->runtimeId != out.item) return inv::IterationAction::Continue;
+			out.order = 0;
+			*out.info = *item;
+			return inv::IterationAction::Stop;
+		}
 		if ((item->sharedStashPage != out.page && !out.storage) || map_slots::index(item->code) != out.id ||
 		    !map_slots::belongs(out.id, item->sharedStashPage, item->x, item->y)) {
 			return inv::IterationAction::Continue;
