@@ -6,6 +6,7 @@
 #include "../core-ui/stash_affinity_parts/stacking.cpp"
 #include "../core-ui/stash_affinity_parts/routing.cpp"
 #include "../core-ui/stash_affinity_parts/watch.cpp"
+#include "../core-ui/stash_affinity_parts/deposit_all.cpp"
 #include "../core-ui/stash_affinity_parts/withdrawal.cpp"
 #include "../core-ui/stash_affinity_parts/guest_slots.cpp"
 

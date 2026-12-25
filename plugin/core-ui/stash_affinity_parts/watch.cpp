@@ -251,6 +251,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 		if (handle == net::InvalidPeerHandle) continue;
 		DepositRequest request {};
 		SlotRequest slot {};
+		bool all = false;
 		{
 			std::lock_guard lock(g_peerLock);
 			if (peer.handle != handle) continue;
@@ -266,6 +267,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 			}
 			request = std::exchange(peer.pending, DepositRequest {});
 			slot = std::exchange(peer.slot, SlotRequest {});
+			all = std::exchange(peer.all, false);
 		}
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		if (g_network->getPeerPlayer(g_context, g_channel, handle, &player) != net::Result::Success ||
@@ -285,6 +287,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 				// A different player cannot inherit requests or a backpack snapshot.
 				request = {};
 				slot = {};
+				all = false;
 				peer.slots = {};
 				peer.noted.count = peer.kept.count = 0;
 				peer.shown = 0;
@@ -295,6 +298,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 		if (drop.cursor) ApplyGuestDrop(peer, player, drop);
 		WatchPlayer(player, peer.noted, peer.kept, peer.shown, g_updates.load(), &peer, handle);
 		DepositNow(peer, handle, player, request);
+		if (all) DepositPeer(peer, handle, player);
 		SlotNow(peer, handle, player, slot);
 	}
 }
@@ -339,6 +343,13 @@ void Update(const D2RL::PluginContext*, void* user) noexcept {
 void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept {
 	if (!data || peer == net::InvalidPeerHandle) return;
+	if (id == MessageDepositAll && size == sizeof(uint32_t)) {
+		std::lock_guard lock(g_peerLock);
+		for (Peer& p : g_peers) {
+			if (p.handle == peer) p.all = true;
+		}
+		return;
+	}
 	if (id == MessageDeposit && size == sizeof(DepositRequest)) {
 		++g_received;
 		DepositRequest request;
@@ -449,6 +460,7 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 		for (Peer& p : g_peers) {
 			if (p.handle.load() == event->peer) {
 				p.pending = {};
+				p.all = false;
 				p.drop = {};
 				p.slot = {};
 				p.lastSlot = 0;
@@ -477,6 +489,7 @@ void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycl
 		std::lock_guard<std::mutex> lock(g_peerLock);  // a new game: the host makes it before any client joins
 		for (Peer& p : g_peers) {
 			p.pending = {};
+			p.all = false;
 			p.drop = {};
 			p.slot = {};
 			p.lastSlot = 0;

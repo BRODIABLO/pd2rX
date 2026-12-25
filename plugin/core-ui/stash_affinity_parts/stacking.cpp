@@ -66,7 +66,8 @@ auto HandStackAllowed(const items::ItemInfo& item, const items::ItemInfo& on, ui
 // cursor item, as D2R's own stack message does (0x4c1940). The counts are checked before anything moves: a full stack
 // refuses with no change (D2R refuses that message silently too), since the stack's round trip with nothing sent for the
 // cursor item left it invisible on the client (#1758).
-auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp) noexcept -> items::Result {
+// fullBag (deposit all): with no free inventory cell for the stack, the personal stash holds it for the edit instead.
+auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp, bool fullBag) noexcept -> items::Result {
 	const items::ItemDestination bag {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 	                                  .placement = items::Placement::Automatic};
 	const uint32_t page = stack.sharedStashPage;
@@ -79,10 +80,17 @@ auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& st
 	if (was > 0 && more > 0 && (topUp ? aff::ToppedUp(was, more, MaxStack).stack : aff::MergedCount(was, more, MaxStack)) == 0) {
 		return items::Result::Conflict;
 	}
-	if (const auto out = Move(player, stack.handle, bag); out != items::Result::Success) {
+	C held = C::Inventory;
+	auto out = Move(player, stack.handle, bag);
+	if (out != items::Result::Success && fullBag) {
+		items::ItemDestination own = bag;
+		own.container = held = C::PersonalStash;
+		out = Move(player, stack.handle, own);
+	}
+	if (out != items::Result::Success) {
 		return out;
 	}
-	stack.container = C::Inventory;  // so the move back keeps the cell noted as this stack's
+	stack.container = held;  // so the move back keeps the cell noted as this stack's
 	// The incoming item out first: with a full inventory the take fails before any quantity changed
 	auto result = items::Result::Success;
 	if (item.container == C::SharedStash) {

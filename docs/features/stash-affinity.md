@@ -188,6 +188,15 @@ fits, when the page opens and whenever they change.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 
+One press ([BRODIABLO/Diablo#1705](https://github.com/BRODIABLO/Diablo/issues/1705)): Stash Page Grid's Deposit Materials
+button and its Shift+D key call core-ui's `Pd2rXDepositMapItems` export after their own Gems, Materials and Runes batch.
+`DepositAll` (`stash_affinity_parts/deposit_all.cpp`) then puts every map material and boss item (`aff::DepositsWithAll`) of
+the inventory, and of a Horadric Cube that is in it, on its fixed cell. No map moves, the four boss maps included, and
+neither does the legacy Bone Fragment. Free cells are filled first, then stacks top up to 255 and the rest stays where it
+was. With no free inventory cell the stored stack waits in the personal stash during its merge. The guest sends an empty
+`MessageDepositAll` and the host finds that guest's items itself. No tab has to be open. The padlock is not asked, since it
+locks charms only.
+
 Guest tidy runs on a confirmed reserved tab with an empty cursor and uses that guest's selected base. An item
 without an affinity home stays in storage if its native count is unreadable or exceeds 50. The backpack watch
 cannot split it later because it only tracks items with homes.

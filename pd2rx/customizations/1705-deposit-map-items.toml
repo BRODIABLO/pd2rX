@@ -1,0 +1,79 @@
+[[change]]
+id = "1705-deposit-map-items-deposit-all"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/deposit_all.cpp"
+contains = ['auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, uint32_t max) noexcept -> uint32_t {']
+why = "One press puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its fixed cell; no maps. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-items"
+kind = "file"
+file = "plugin/common/stash_home.h"
+contains = ['constexpr auto DepositsWithAll(uint32_t raw) noexcept -> bool {']
+why = "Which items one press puts away: map materials and boss items, no maps. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-merge"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/stacking.cpp"
+contains = ['own.container = held = C::PersonalStash;']
+why = "With a full inventory the stored stack waits in the personal stash during its merge. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-message"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/shared.h"
+contains = ['constexpr uint16_t MessageDepositAll = 7;']
+why = "A TCP/IP guest asks the host for its one-press deposit. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-host"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/watch.cpp"
+contains = ['if (all) DepositPeer(peer, handle, player);']
+why = "The host runs a guest's one-press deposit on that guest's own items. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-export"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.cpp"
+contains = ['extern "C" __declspec(dllexport) uint32_t Pd2rXDepositMapItems() noexcept {']
+why = "Stash Page Grid's button and key reach core-ui through this export. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-header"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.h"
+contains = ['auto DepositEverything() noexcept -> bool;']
+why = "Declares the one-press deposit. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ['"one press fills the empty cell, also from the charm rows"']
+why = "Covers the one-press deposit: empty, partial and full cells, a full inventory, the Cube, and maps that stay. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-docs"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ['`MessageDepositAll` and the host finds']
+why = "Describes the one-press deposit. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-map-items-log-check"
+kind = "file"
+file = "plugin/tests/affinity_log_check.cpp"
+contains = ['auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool) noexcept']
+why = "Its Merge stand-in takes the new full-inventory argument. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs affinity_log_check and it passes."

@@ -76,6 +76,7 @@ inline Pass g_pass;
 // stacks last seen. handle and open are set by network callbacks; the lists are the game thread's.
 namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
+constexpr uint16_t MessageDepositAll = 7;  // a guest's one-press deposit; the host finds the items itself
 constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;  // a guest's Maps and Bossing slots (pd2rX #114)
 constexpr uint64_t ChannelToken = 0x5044325232313933ull;  // channel 1 revision with confirmed pages, Ctrl deposits and slot actions
 constexpr int MaxPeers = 16;
@@ -122,6 +123,7 @@ struct Peer {
 	std::atomic<uint32_t> want {0};
 	uint32_t page = 0;  // under g_peerLock, as is pending
 	DepositRequest pending {};
+	bool all = false;  // MessageDepositAll waits for the next update, under g_peerLock
 	uint64_t view = 0;  // changes even on a switch away and back, under g_peerLock
 	HandDrop drop {};
 	SlotRequest slot {};     // one at a time, under g_peerLock
@@ -180,7 +182,8 @@ auto TryQuantity(D2RL::ItemHandle item, int32_t& count) noexcept -> bool;
 auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t;
 auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result;
 auto MapRefusal(const items::ItemInfo& a, const items::ItemInfo& b, uint32_t stackPage, bool inView, bool shown) noexcept -> const char*;
-auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp = false) noexcept -> items::Result;
+auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp = false,
+           bool fullBag = false) noexcept -> items::Result;
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction;
 void PublishHeld(D2RL::PlayerHandle player) noexcept;
 void ApplyGuestDrop(Peer& peer, D2RL::PlayerHandle player, const HandDrop& drop) noexcept;
@@ -188,6 +191,11 @@ void ResendCursor(D2RL::PlayerHandle player, uint32_t cursorId) noexcept;
 bool StackAllowed(const items::ItemInfo&, const items::ItemInfo&) noexcept;
 void StackNow(const D2RL::PluginContext*, void* user) noexcept;
 void SyncReserved(const items::ItemInfo& item) noexcept;
+void ResetPass() noexcept;
+void Glow(uint32_t code) noexcept;
+auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, uint32_t max) noexcept -> uint32_t;
+void DepositLocal(const D2RL::PluginContext*, void*) noexcept;
+void DepositPeer(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player) noexcept;
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown) noexcept -> bool;
 auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base = g_shown) noexcept -> bool;
 auto SplitHeld(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, bool& sums) noexcept -> items::Result;

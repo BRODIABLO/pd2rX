@@ -101,6 +101,18 @@ void SetStashOpen(bool open) noexcept {
 	ApplyOpen();
 }
 
+auto DepositEverything() noexcept -> bool {
+	if (!g_stashShown.load() || g_threads == nullptr || g_inventory == nullptr || g_items == nullptr) {
+		return false;
+	}
+	if (g_remoteGuest) {
+		const uint32_t unused = 0;
+		return g_network != nullptr && g_connected.load() &&
+		       g_network->sendToHost(g_context, g_channel, MessageDepositAll, &unused, sizeof(unused)) == net::Result::Success;
+	}
+	return g_threads->runOnGameThread(g_context, DepositLocal, nullptr) == D2RL::Threads::Result::Success;
+}
+
 auto ViewPage() noexcept -> uint32_t {
 	return g_viewPage.load();
 }
@@ -247,6 +259,11 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace stash_affinity
+
+// Stash Page Grid's Deposit Materials button and key: it finds this export by name, and works without it
+extern "C" __declspec(dllexport) uint32_t Pd2rXDepositMapItems() noexcept {
+	return stash_affinity::DepositEverything() ? 1 : 0;
+}
 
 namespace {
 
