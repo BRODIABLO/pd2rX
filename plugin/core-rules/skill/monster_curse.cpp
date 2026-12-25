@@ -69,7 +69,7 @@ auto SrvDoMonsterCurse(Game* game, Unit* unit, int32_t, int32_t level) noexcept 
 		}
 		return 0;  // PD2's exit for a missing row: no cast
 	}
-	const auto curse = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, CurseDo);
+	const auto curse = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable, CurseDo);
 	const int64_t done = curse(game, unit, skillId, level);
 	if (!g_logged[pick]) {
 		g_logged[pick] = true;
@@ -93,8 +93,8 @@ auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	if (d2r::sig::SrvDoTable.state != sigscan::State::Ok) {
 		return "no srvdo table";
 	}
-	const auto own = sdk_functions::SlotFunction(d2r::sig::SrvDoTable.rva, MonsterCurseDo);
-	return sdk_functions::Replace(d2r::sig::SrvDoTable.rva, MonsterCurseDo, own,
+	const auto own = sdk_functions::SlotFunction(d2r::sig::SrvDoTable, MonsterCurseDo);
+	return sdk_functions::Replace(d2r::sig::SrvDoTable, MonsterCurseDo, own,
 	                              reinterpret_cast<const void*>(&SrvDoMonsterCurse))
 	           ? nullptr
 	           : "srvdo 112 refused";

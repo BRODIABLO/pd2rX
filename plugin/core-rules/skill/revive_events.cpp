@@ -94,8 +94,8 @@ PD2R_RULE(InstallReviveAuraEvent, -120)
 auto InstallReviveDo(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	// Revive's do is D2R's: the expected value is D2R's function, which the wrapper calls first.
-	const uint64_t d2rRevive = d2r::imageBase + d2r::rva::SrvDoReviveD2R;
-	const bool reviveDo = sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoRevive, d2rRevive,
+	const uint64_t d2rRevive = d2r::sig::SrvDoReviveD2R.address;
+	const bool reviveDo = sdk_functions::Replace(d2r::sig::SrvDoTable, d2r::rva::SrvDoRevive, d2rRevive,
 	                                             reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRevive)));
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d revive events%s",

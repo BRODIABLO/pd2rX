@@ -78,6 +78,13 @@ int main() {
 	check("a revive stepping now is out", StillOut(1000, 1000) && StillOut(1000 - StaleFrames, 1000));
 	check("a revive that stopped stepping is not kept", !StillOut(1000 - StaleFrames - 1, 1000));
 	check("a frame after the newest is not trusted", !StillOut(1001, 1000));
+
+	// A TCP/IP guest, asked while it plays (BRODIABLO/Diablo#1336)
+	check("a stepping guest revive is out", OutNow(1000, NotDead, 1000, 1005));
+	check("a guest's revives wait with it", OutNow(1000, NotDead, 1000, 9000));
+	check("the teardown of a leaving guest keeps them", OutNow(1000, 1004, 1000, 1004) && OutNow(1000, 1004, 1000, 1004 + GoneAfter));
+	check("a guest still there after it: the revive is gone", !OutNow(1000, 1004, 1000, 1005 + GoneAfter));
+	check("a killerless death before the others' next step is gone at once", !OutNow(1000, 1004, 1010, 1010));
 	check("a revive killed by the leave's teardown is kept", KeptAtLeave(1000, 1000, 1000) && KeptAtLeave(998, 1003, 1000));
 	check("a killerless death before the newest step is not kept", !KeptAtLeave(990, 995, 1000));
 	check("a living revive stepping now is kept", KeptAtLeave(1000, NotDead, 1000));

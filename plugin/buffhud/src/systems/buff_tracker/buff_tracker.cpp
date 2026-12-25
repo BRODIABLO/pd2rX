@@ -6,6 +6,7 @@
 #include "core/services.hpp"
 #include "core/stat_list_post_bus.hpp"
 #include "native/native_contract.hpp"
+#include "native/signatures.hpp"
 
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
@@ -970,8 +971,8 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
         return false;
     }
 
-    if (!Context->CheckExpectedBytes(
-            Native::Contract::GenericCurseStateLookupCallRva,
+    if (d2r::sig::UnitStateList.state != sigscan::State::Ok || !Context->CheckExpectedBytes(
+            Native::Sig::CurseStateLookupCall.rva,
             Native::Contract::GenericCurseStateLookupCallExpected.data(),
             static_cast<std::uint32_t>(Native::Contract::GenericCurseStateLookupCallExpected.size()))) {
         Context->LogError("Buff HUD: exact-state StatList lookup native fingerprint mismatch; refusing premature timer-removal tracking.");
@@ -979,10 +980,10 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
         return false;
     }
     GetStatListFromUnitAndState = reinterpret_cast<GetStatListFromUnitAndStateFn>(
-        context->exeBase + Native::Contract::GetStatListFromUnitAndStateRva);
+        d2r::sig::UnitStateList.address);
 
     if (!Core::StatListPosts().EnsureInstalled(
-            Native::Contract::PostStatListRva,
+            d2r::sig::AttachStatList.rva,
             Native::Contract::PostStatListExpected,
             Native::Contract::PostStatListBridgeSlotRva)
         || !Core::StatListPosts().Register({

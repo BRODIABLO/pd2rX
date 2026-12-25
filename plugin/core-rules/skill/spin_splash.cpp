@@ -74,7 +74,7 @@ bool g_castOnHit = false;  // both signatures found at install
 
 
 auto Spinning(Unit* unit) noexcept -> bool {
-	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(unit, Uninterruptable) != 0;
+	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(unit, Uninterruptable) != 0;
 }
 
 // 0x5896e0 without its state 54 refusal (PD2's patch of 1.13c 0x6fd117e0): 1 when the skill was cast at the struck unit
@@ -133,7 +133,7 @@ auto OnSpinHit(const item_effects::Call& call) noexcept -> bool {
 	    (call.damage != nullptr && (At<uint8_t>(call.damage, 0) & 0x20) == 0) || !Spinning(call.unit)) {
 		return false;
 	}
-	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(DataTables)(d2r::DataFlag(call.game));
+	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables)(d2r::DataFlag(call.game));
 	const auto layer = static_cast<uint32_t>(call.Layer());
 	const auto skillId = static_cast<int32_t>(layer >> (At<uint32_t>(tables, TablesSkillLayerShift) & 0x1f));
 	const auto level = static_cast<int32_t>(layer & At<uint32_t>(tables, TablesSkillLayerMask));
@@ -141,9 +141,9 @@ auto OnSpinHit(const item_effects::Call& call) noexcept -> bool {
 	if (!splash && (skill == nullptr || !g_castOnHit || (At<uint8_t>(skill, SkItemTgtDo) & ItemTgtDoBit) != 0)) {
 		return false;  // D2R casts it from the struck unit, or the cast was not found
 	}
-	const int32_t chance = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(call.unit, stat, layer);
+	const int32_t chance = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(call.unit, stat, layer);
 	const auto roll = static_cast<int32_t>(
-		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(call.unit), 100));
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(call.unit), 100));
 	if (chance < 1 || roll >= chance) {
 		return true;
 	}

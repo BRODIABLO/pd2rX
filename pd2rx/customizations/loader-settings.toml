@@ -1,0 +1,56 @@
+# --- BRODIABLO/Diablo#1470: a player's kept d2rloader.toml gets the loader settings pd2rX depends on at game start
+
+[[change]]
+id = "loader-settings-list"
+kind = "file"
+file = "plugin/common/loader_settings.h"
+contains = ['{"d2rcore.game_rules", "carried_gold_limit", "50505", 0}']
+why = "BRODIABLO/Diablo#1470: the launcher keeps an edited d2rloader.toml whole, so a setting pd2rX adds later never reached that player. Core UI adds the missing ones with one backup; a value already set stays, except the two stash minimums of #1808 and #2182."
+verify = "In game, with the settings removed from the mod's d2rloader.toml, the loader log has one 'loader settings: wrote' line, d2rloader.toml.bak holds the old file and a second start writes nothing."
+
+[[change]]
+id = "loader-settings-toml-edit"
+kind = "file"
+file = "plugin/common/toml_edit.h"
+why = "BRODIABLO/Diablo#1470: sets one key and keeps every line of the player's file, a commented key included; a form it cannot edit safely is left to the player."
+verify = "plugin/build.ps1 -Tests runs stash_toml_check."
+
+[[change]]
+id = "loader-settings-stash-writer"
+kind = "file"
+file = "plugin/common/stash_toml.h"
+contains = ['return toml_edit::WithKey(whole, "d2rcore.stash", key, std::to_string(value));']
+why = "BRODIABLO/Diablo#1470: one writer for every setting. A commented key now stays and a live line follows it."
+verify = "plugin/build.ps1 -Tests runs stash_toml_check."
+
+[[change]]
+id = "loader-settings-core-ui"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["RestoreLoaderSettings(modToml, gameToml);"]
+excludes = ["RestoreStashKey"]
+why = "BRODIABLO/Diablo#1470: the stash's own restore of its two settings became the restore of all of them, with one notice."
+verify = "In game, a file that lacks the settings shows the restart notice."
+
+[[change]]
+id = "loader-settings-check"
+kind = "file"
+file = "plugin/tests/stash_toml_check.cpp"
+contains = ["CheckLoaderSettings();"]
+why = "BRODIABLO/Diablo#1470: host check of the restore over a player's file, and of a commented key that stays."
+verify = "plugin/build.ps1 -Tests runs stash_toml_check."
+
+[[change]]
+id = "loader-settings-manifest-check"
+kind = "file"
+file = "pd2rx/tests/test_loader_settings.py"
+why = "BRODIABLO/Diablo#1470: a setting added to companions/manifest.json or release.toml is restored too, or named as a preference."
+verify = "The test passes."
+
+[[change]]
+id = "loader-settings-docs"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ["plugin/common/loader_settings.h"]
+why = "BRODIABLO/Diablo#1470: the stash doc names the restore of the other settings."
+verify = "The paragraph on add_shared_tabs names loader_settings.h."

@@ -24,6 +24,7 @@
 
 #include "event_portals.h"
 #include "level_fx.h"
+#include "host_game.h"
 #include "log.h"
 #include "log_once.h"
 #include "placements.h"
@@ -158,7 +159,7 @@ auto NotifyKeyText(Game* game, int32_t event, const char* key) noexcept -> void 
 	using namespace d2r::rva;
 	for (auto* client = At<uint8_t*>(game, GameClients); client != nullptr; client = At<uint8_t*>(client, ClientNext)) {
 		if (At<int32_t>(client, ClientState) == ClientInGame) {
-			d2r::Engine<void (*)(void*, uint8_t*) noexcept>(SendChat)(client, packet);
+			d2r::Engine<void (*)(void*, uint8_t*) noexcept>(d2r::sig::SendChat)(client, packet);
 		}
 	}
 	++g_notified;
@@ -169,7 +170,7 @@ auto Notify(Game* game, int32_t event) noexcept -> void {
 }
 
 auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
-	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::rva::GameCounter)(
+	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 
@@ -225,7 +226,7 @@ auto FindSpot(void*& room, int32_t xy[2], int32_t size) noexcept -> bool {
 
 auto SpawnMonsterAt(Game* game, void* room, const int32_t (&xy)[2], int32_t monster) noexcept -> Unit* {
 	return d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
-		d2r::rva::SpawnMonster)(game, room, xy[0], xy[1], monster, ModeNeutral, -1, 0x42);
+		d2r::sig::SpawnMonster)(game, room, xy[0], xy[1], monster, ModeNeutral, -1, 0x42);
 }
 
 // PD2's 0x1038a060 with unit type 2: an object at x/y, in mode 0 (PD2 passes `type != 2` as the mode: an altar in mode 1
@@ -236,8 +237,8 @@ auto SpawnObjectAt(Game* game, void* room, int32_t x, int32_t y, int32_t row) no
 	using namespace d2r::rva;
 	using SpawnFn = Unit* (*)(int32_t, int32_t, int32_t, int32_t, Game*, void*, int32_t, int32_t, int32_t,
 	                          int32_t) noexcept;
-	room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(room, x, y);
-	return room != nullptr ? d2r::Engine<SpawnFn>(SpawnUnit)(UnitObject, row, x, y, game, room, 1, 0, 0, 0) : nullptr;
+	room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, x, y);
+	return room != nullptr ? d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, row, x, y, game, room, 1, 0, 0, 0) : nullptr;
 }
 
 // PD2's 0x1038a170: its spot search from `xy` with `size`, then the monster there
@@ -261,7 +262,7 @@ auto EndSpire(Game* game, int32_t level) noexcept -> void {
 		     unit = At<Unit*>(unit, UnitListNext)) {
 			const int32_t classId = At<int32_t>(unit, UnitClassId);
 			if (std::find(std::begin(Shadows), std::end(Shadows), classId) != std::end(Shadows) &&
-			    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) == 0) {
+			    d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) == 0) {
 				found[n++] = unit;
 			}
 		}
@@ -309,7 +310,7 @@ auto SpawnSpire(Game* game, void* room, int32_t (&xy)[2], int32_t level, int32_t
 	}
 	if (const int pick = Rand() % 6; pick >= 1 && pick <= 3) {
 		// PD2 reads the group size from the class's monstats record (MinGrp, MaxGrp)
-		const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(
+		const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(
 			d2r::DataFlag(game), Shadows[pick - 1]);
 		const int32_t minGrp = rec != nullptr ? At<uint8_t>(rec, MonMinGrp) : 0;
 		const int32_t maxGrp = rec != nullptr ? At<uint8_t>(rec, MonMaxGrp) : 0;
@@ -406,10 +407,10 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	}
 	const int32_t event = Get(game, EventKey);
 	const int32_t spawns = Get(game, SpawnsKey);
-	const auto mode = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetObjectMode);
+	const auto mode = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetObjectMode);
 	// PD2 reads the user's level (0x1030aa50 of its room); a level of -1 plays to no one
-	void* userRoom = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(args->player != nullptr ? args->player : altar);
-	const int32_t level = userRoom != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(userRoom) : -1;
+	void* userRoom = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(args->player != nullptr ? args->player : altar);
+	const int32_t level = userRoom != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(userRoom) : -1;
 	if (event == Spire && spawns == 1) {
 		mode(altar, 1);
 		SetDarkness(game, altar, true);
@@ -421,17 +422,17 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	}
 	if (event == Altar && spawns == 1) {
 		mode(altar, 1);
-		if (const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(ObjectRecord)(
+		if (const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ObjectRecord)(
 				d2r::DataFlag(game), args->classId);
 		    record != nullptr) {
 			const int32_t open = At<int32_t>(game, GameFrame) + 1 + static_cast<int32_t>(At<uint32_t>(record, ObjOpenFrames) >> 8);
-			d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(AddUnitEvent)(
+			d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(d2r::sig::AddUnitEvent)(
 				game, altar, UnitEventOpen, open, 0, 0, 0);
 		}
-		void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(altar);
+		void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(altar);
 		for (int i = 0; room != nullptr && i < 40; ++i) {
 			int32_t xy[2] = {};
-			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(altar, xy);
+			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(altar, xy);
 			xy[0] += 10 + Rand() % 20;
 			xy[1] += 10 + Rand() % 20;
 			if (SpawnMonsterNear(game, room, xy, AltarGuardian, 2) != nullptr) {
@@ -448,10 +449,10 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	if (event == Altar && spawns == 3 && args->player != nullptr) {
 		mode(altar, 3);
 		const uint8_t dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-		const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(dataFlag, ShardCode);
-		const uint32_t count = 2 + d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(altar), 2);
+		const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, ShardCode);
+		const uint32_t count = 2 + d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(altar), 2);
 		for (uint32_t i = 0; row >= 0 && i < count; ++i) {
-			d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(DropItemAt)(
+			d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 				game, args->player, row, QualityNormal, 0, 0);
 		}
 		PlayLevelSound(game, level, ShardSound);
@@ -536,7 +537,7 @@ auto FindById(const D2RL::PluginContext*, const items::ItemInfo* item, void* use
 // chain (#2373), so a t3m map is also of type t1m
 auto MapItemTier(Unit* item) noexcept -> int32_t {
 	for (int32_t t = 5; t >= 1; --t) {
-		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType)(item, TierMapTypes[t - 1]) != 0) {
+		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, TierMapTypes[t - 1]) != 0) {
 			return t;
 		}
 	}
@@ -556,18 +557,18 @@ void ReadMap(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit
 	using namespace d2r::rva;
 	auto& use = *static_cast<MapUse*>(user);
 	auto* item = reinterpret_cast<Unit*>(unit);
-	use.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType)(item, MapItemType) != 0;
+	use.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, MapItemType) != 0;
 	if (!use.map) {
 		return;
 	}
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
-	use.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	use.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item);
 	// The isolated forcing marker is stat 553 on layer 1 only. Layer 0 is a player buff.
 	use.forced = stat(item, StatForceEvent, pd2::event_link::MarkerLayer) > 0;
 	use.tier = MapItemTier(item);
 	if (stat(item, StatQuantity, 0) > 1) {
 		pd2::mapstack::Collect(item, ItemStatCostRows, StatQuantity,
-		                       d2r::Engine<int32_t (*)(Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(UnitStatEntries), use.stats);
+		                       d2r::Engine<int32_t (*)(Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries), use.stats);
 	}
 }
 
@@ -577,7 +578,7 @@ void CopyStats(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Un
 	pd2::mapstack::Apply(reinterpret_cast<Unit*>(unit), static_cast<const MapUse*>(user)->stats,
 	                     [](Unit* u, int32_t stat, int32_t value, int32_t layer) noexcept {
 		                     if (stat != d2r::rva::StatMapLevel) {
-			                     d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::rva::SetUnitStat)(u, stat, value, layer);
+			                     d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(u, stat, value, layer);
 		                     }
 	                     });
 }
@@ -747,7 +748,7 @@ auto AfterRoom(Game* game, int32_t level, const Tiered*) noexcept -> void {
 
 auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	const int32_t level = game != nullptr && room != nullptr
-		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room)
+		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room)
 		: -1;
 	const Tiered* tier = Tier(level);
 	BeforeRoom(game, room, level, tier);
@@ -775,8 +776,8 @@ auto FindEventSpot(void*& room, int32_t xy[2], int32_t size, uint16_t mask, int3
 	using namespace d2r::rva;
 	constexpr int Grid = 20, Centre = 10, Step = 4, MaxSteps = 400;
 	const int Reach = reach < 10 ? reach : 10;
-	const auto roomAt = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY);
-	const auto at = d2r::Engine<uint64_t (*)(void*, int32_t, int32_t, uint16_t) noexcept>(CollisionAt);
+	const auto roomAt = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY);
+	const auto at = d2r::Engine<uint64_t (*)(void*, int32_t, int32_t, uint16_t) noexcept>(d2r::sig::CollisionAt);
 	bool seen[Grid][Grid] {};
 	int8_t queue[Grid * Grid][2];
 	int head = 0, tail = 0;
@@ -856,13 +857,13 @@ auto SpireShadowDied(Game* game, Unit* monster, int32_t level, uint32_t* seed) n
 	}
 	constexpr char Keys[3] = {'2', '1', '3'};
 	const uint8_t dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-	const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(dataFlag, classId);
+	const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(dataFlag, classId);
 	const uint32_t group = rec != nullptr ? At<uint8_t>(rec, MonMinGrp) + At<uint8_t>(rec, MonMaxGrp) : 0;
 	const char key[4] = {'p', 'k', Keys[shadow - std::begin(Shadows)], 0};
 	if (d2r::RandomBelow(seed, 0x960) >= 1000 / (group != 0 ? group : 1)) {
 		return;
 	}
-	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(
 		dataFlag, D2RL::Items::MakeItemCode(key[0], key[1], key[2], ' '));
 	if (row < 0) {
 		static pd2::LogOnce once;  // game thread only: one per call site
@@ -873,7 +874,7 @@ auto SpireShadowDied(Game* game, Unit* monster, int32_t level, uint32_t* seed) n
 	}
 	// shortcut: the roll uses the monster's seed and the key drops at the monster, not through PD2's spot search
 	// (0x1036ebc0); only a drop that worked counts, as in PD2
-	if (d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(DropItemAt)(
+	if (d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 			game, monster, row, QualityNormal, 0, 0) == nullptr) {
 		static pd2::LogOnce once;  // game thread only: one per call site
 		if (once.First(pd2::Key(Spire, classId + 0x30000))) {
@@ -902,7 +903,7 @@ auto AltarGuardianDied(Game* game, Unit* guardian) noexcept -> void {
 		plog::Warn("map events: event %d guardian dead, its unit not found: no clone killed", Altar);
 		return;
 	}
-	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(guardian);
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(guardian);
 	if (room == nullptr) {
 		plog::Warn("map events: event %d guardian dead outside a room, state kept", Altar);
 		return;
@@ -911,15 +912,15 @@ auto AltarGuardianDied(Game* game, Unit* guardian) noexcept -> void {
 	Set(game, SpawnsKey, 3);
 	void** rooms = nullptr;
 	int32_t count = 0;
-	d2r::Engine<void (*)(void*, void***, int32_t*) noexcept>(NearRooms)(room, &rooms, &count);
+	d2r::Engine<void (*)(void*, void***, int32_t*) noexcept>(d2r::sig::NearRooms)(room, &rooms, &count);
 	constexpr int Max = 64;
 	Unit* clones[Max] = {};
 	int n = 0;
 	for (int32_t i = 0; rooms != nullptr && i < count; ++i) {
-		for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(RoomFirstUnit)(rooms[i]); unit != nullptr && n < Max;
-		     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(NextUnitInRoom)(unit)) {
+		for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::RoomFirstUnit)(rooms[i]); unit != nullptr && n < Max;
+		     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::NextUnitInRoom)(unit)) {
 			if (At<int32_t>(unit, UnitType) == UnitMonster && At<int32_t>(unit, UnitClassId) == GuardianClone &&
-			    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) == 0) {
+			    d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) == 0) {
 				clones[n++] = unit;
 			}
 		}
@@ -944,7 +945,7 @@ auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t r
 	    !D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize)) {
 		g_strings = nullptr;  // the events still spawn, without their chat line
 	}
-	const bool rooms = context->InstallInlineHook(RoomPopulate, RoomPopulateEntry, sizeof(RoomPopulateEntry),
+	const bool rooms = context->InstallInlineHook(d2r::sig::RoomPopulate.rva, RoomPopulateEntry, sizeof(RoomPopulateEntry),
 	                                              OnRoomPopulate, &g_populateOriginal);
 	const char* unused = WrapUse(context);
 	const D2RL::ThreadService* threads = nullptr;

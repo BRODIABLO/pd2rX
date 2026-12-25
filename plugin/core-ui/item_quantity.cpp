@@ -55,12 +55,9 @@ constexpr uint32_t GridItemDrawEntrySize = 15;
 GridCallees g_callees {};
 constexpr uint32_t ItemInfoSlot = 0xc0 / 8;   // grid vtable: (widget, out, item) -> first qword: the item's cell
 constexpr uint32_t PlacementSlot = 0xf8 / 8;  // (widget, int32 rect[4] out, height << 32 | width, cell) -> rect
-// D2R's text draw (TextBoxWidget::Draw 0x86d410 calls it): (text, int32 rect[4] screen px, D2WinFont*, scale)
-constexpr uint64_t DrawText = 0x902e20;
 // Numbers only on InventoryGridWidget (inventory, cube, stash pages, trade and vendor grids, HD and legacy layouts):
 // the stash's Gems/Materials/Runes tabs (AdvancedStashSlotWidget, vtable 0x1cf4678) draw D2R's own count, and the
 // equipment slots, belt and others are not grids.
-constexpr uint64_t InventoryGridVtable = 0x1cf3800;
 constexpr int32_t StatQuantity = 70;
 constexpr uint32_t RecordStackable = 0x142;  // items record: the save writer 0x37d140 writes quantity only when set
 constexpr uint32_t RecordCode = 0x80;        // items record: the item code (pd2_engine.h ItemRecord)
@@ -98,9 +95,9 @@ auto Quantity(Unit* item) noexcept -> int32_t {
 	if (d2r::At<int32_t>(item, UnitType) != 4) {
 		return 0;
 	}
-	const int32_t row = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitClassOf)(item, __FILE__, __LINE__);
-	const uint8_t flag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
-	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(ItemRecord)(flag, row);
+	const int32_t row = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(item, __FILE__, __LINE__);
+	const uint8_t flag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
+	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(flag, row);
 	if (record == nullptr || record[RecordStackable] == 0) {
 		return 0;
 	}
@@ -109,7 +106,7 @@ auto Quantity(Unit* item) noexcept -> int32_t {
 	if (code == D2RL::Items::MakeItemCode("tbk") || code == D2RL::Items::MakeItemCode("ibk")) {
 		return 0;
 	}
-	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatQuantity, 0);
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatQuantity, 0);
 }
 
 void DrawNumber(Unit* item, const int32_t* picture, uint8_t height, float scale) noexcept {
@@ -123,7 +120,7 @@ void DrawNumber(Unit* item, const int32_t* picture, uint8_t height, float scale)
 		const int32_t pad = height != 0 ? picture[3] / height * 6 / 100 : 0;
 		const Rect r = TextRect({picture[0], picture[1], picture[2], picture[3]}, pad);
 		const int32_t rect[4] = {r.x, r.y, r.width, r.height};
-		d2r::Engine<DrawTextFn>(DrawText)(text, rect, &QuantityFont, scale);
+		d2r::Engine<DrawTextFn>(d2r::sig::TextDraw)(text, rect, &QuantityFont, scale);
 		g_numbers.fetch_add(1, std::memory_order_relaxed);
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		g_on = false;
@@ -149,7 +146,7 @@ void Draw(void* widget, Unit* item) noexcept {
 	uint8_t out[8] {};
 	d2r::Engine<PictureFn>(g_callees.itemPicture)(item, static_cast<uint64_t>(static_cast<uint32_t>(picture[1])) << 32 | static_cast<uint32_t>(picture[0]), scale, out);
 	g_drawn.fetch_add(1, std::memory_order_relaxed);
-	if (g_on.load(std::memory_order_relaxed) && d2r::At<uint64_t>(widget, 0) == d2r::imageBase + InventoryGridVtable) {
+	if (g_on.load(std::memory_order_relaxed) && d2r::At<uint64_t>(widget, 0) == d2r::sig::InventoryGridVtable.address) {
 		DrawNumber(item, picture, height, scale);
 	}
 }

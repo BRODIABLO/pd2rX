@@ -142,7 +142,7 @@ auto RunRavens(Game* game, Unit* unit, int32_t skillId, int32_t level, const uin
 	using namespace d2r::rva;
 	const int32_t count = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
 	cast.hits = level < 1 ? 0 : At<int32_t>(skill, SkParam5) + (level - 1) * At<int32_t>(skill, SkParam6);
-	cast.seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
+	cast.seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit);
 	int64_t result = 1;
 	t_raven = &cast;
 	for (; cast.index < count; ++cast.index) {
@@ -160,7 +160,7 @@ auto SrvDoRaven(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept
 	const uint8_t* skill = game != nullptr && unit != nullptr ? d2r::api.getSkillRecord(d2r::DataFlag(game), skillId)
 	                                                          : nullptr;
 	RavenCast cast {};
-	Unit* target = skill != nullptr ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(SkillTargetUnit)(game, unit) : nullptr;
+	Unit* target = skill != nullptr ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::SkillTargetUnit)(game, unit) : nullptr;
 	if (skill == nullptr || !d2r::UnitXY(target != nullptr && target != unit ? target : unit, &cast.x, &cast.y)) {
 		return g_srvDoRaven(game, unit, skillId, level);  // D2R's refusals and one raven
 	}
@@ -188,7 +188,7 @@ auto PatchRavenCount(const D2RL::PluginContext* context) noexcept -> bool {
 	plog::Info("raven: blank Skill1 skip %s", blankSkill1 ? "on" : "FAILED (srvdo 114 Skill1 call signature)");
 	return RedirectCall(context, RavenSummonCall, RavenSummonCallAt, reinterpret_cast<uint64_t>(&RavenSummon),
 	                    reinterpret_cast<uint64_t*>(&g_ravenSummon)) &&
-	       sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SrvDoRavenSlot, d2rDo,
+	       sdk_functions::Replace(d2r::sig::SrvDoTable, SrvDoRavenSlot, d2rDo,
 	                              reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRaven)));
 }
 

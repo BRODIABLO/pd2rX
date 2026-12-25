@@ -7,8 +7,12 @@
 // with its owner; a revive of the local player is stamped with the game frame (game +0x170). The SDK's monster death
 // event drops a revive something killed; leaving kills every pet with no killer before GameLeft, so a killerless death
 // is only stamped (KeptAtLeave). At GameLeft (UI thread) the revives still out are written to
-// "<character>.pd2rx-revives", or any old record is removed when none is out. Only the local player's revives are kept:
-// a guest leaving a hosted game keeps none (shortcut: the host writes no record for another machine's character).
+// "<character>.pd2rx-revives", or any old record is removed when none is out.
+//
+// TCP/IP guests (BRODIABLO/Diablo#1336): the same file, on the guest's machine. The host tracks each guest's revives as the
+// local player's and guest_record.cpp carries them: the guest sends its file at join, the host refuses it whole unless
+// Revive could have made every line (WhyNotRaisable), raises it as Restore does, and sends back what is out, at most once a
+// second, so a dropped connection keeps them too.
 //
 // Restore: LocalPlayerReady (UI thread) queues one game-thread job. It finds the player (FindUnit), reads its name
 // (player data +0, 16 bytes), reads and removes the record, and caps the kept list with Revive's petmax at the player's
@@ -39,6 +43,7 @@
 #include "spawn_near.h"
 
 #include "../item_rules.h"
+#include "../sdk_functions/guest_record.h"
 #include "host_game.h"
 #include "log.h"
 #include "part_registry.h"
@@ -68,6 +73,7 @@ constexpr int32_t UnitPlayer = 0, UnitMonster = 1;
 constexpr int32_t ReviveSkill = 95, StatLevel = 12, StateRevive = 96;
 constexpr uint32_t NoPlayer = 0xffffffffu;
 constexpr size_t MaxTracked = 64;
+constexpr size_t MaxOwners = 9;  // the local player and up to 8 guests
 constexpr size_t NameSize = 16;  // player data +0: the character name
 
 // D2R's Revive do (0x55e7e0): its target call (E8 at +15, 0x55e8d2 -> SkillTargetUnit 0x48fe20), then `mov rbp,rax /
@@ -103,10 +109,14 @@ std::atomic<bool> g_on {false};
 
 // Written by the game thread (step, restore), the server thread (death) and the UI thread (leave)
 std::mutex g_lock;
-std::array<Tracked, MaxTracked> g_tracked {};
-size_t g_trackedCount = 0;
-int32_t g_newestFrame = 0;
-uint32_t g_localId = NoPlayer;
+struct Owner {
+	uint32_t id = NoPlayer;
+	std::array<Tracked, MaxTracked> tracked {};
+	size_t count = 0;
+	int32_t newestFrame = 0;
+};
+std::array<Owner, MaxOwners> g_owners {};
+Owner& g_local = g_owners[0];  // the others are guests, from their record's verdict until they leave
 char g_localName[NameSize] {};
 
 std::atomic<uint32_t> g_kept {0}, g_restored {0}, g_failed {0}, g_damaged {0};
@@ -120,14 +130,25 @@ auto RedirectedTarget(Game* game, Unit* unit) noexcept -> Unit* {
 constexpr uint32_t MaxLogs = 16;
 std::atomic<uint32_t> g_logs {0};
 
-auto Forget(uint32_t monsterId) noexcept -> bool {
-	for (size_t i = 0; i < g_trackedCount; ++i) {
-		if (g_tracked[i].monsterId == monsterId) {
-			g_tracked[i] = g_tracked[--g_trackedCount];
-			return true;
+void Reset(Owner& owner, uint32_t id) noexcept {
+	owner.id = id;
+	owner.count = 0;
+	owner.newestFrame = 0;
+}
+
+auto FindOwner(uint32_t id) noexcept -> Owner* {
+	for (Owner& owner : g_owners) {
+		if (id != NoPlayer && owner.id == id) {
+			return &owner;
 		}
 	}
-	return false;
+	return nullptr;
+}
+
+void ForgetGuests() noexcept {
+	for (size_t i = 1; i < g_owners.size(); ++i) {
+		Reset(g_owners[i], NoPlayer);
+	}
 }
 
 // Server thread. A death with a killer drops the revive; a killerless one is stamped with the frame: the leave's
@@ -140,21 +161,20 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	Game* game = killerless ? d2r::FindHostGame().game : nullptr;
 	const int32_t frame = game != nullptr ? At<int32_t>(game, d2r::rva::GameFrame) : persist::NotDead;
 	std::lock_guard lock(g_lock);
-	if (frame == persist::NotDead) {
-		if (Forget(event->monster.id) && ++g_logs <= MaxLogs) {
-			plog::Info("revive persist: revive %u killed, not kept", event->monster.id);
-		}
-		return;
-	}
-	for (size_t i = 0; i < g_trackedCount; ++i) {
-		if (g_tracked[i].monsterId == event->monster.id) {
-			if (persist::Expired(g_tracked[i].bornFrame, frame, g_tracked[i].lifetime)) {
-				g_tracked[i] = g_tracked[--g_trackedCount];
+	for (Owner& owner : g_owners) {
+		for (size_t i = 0; i < owner.count; ++i) {
+			Tracked& revive = owner.tracked[i];
+			if (revive.monsterId != event->monster.id) {
+				continue;
+			}
+			const bool killed = frame == persist::NotDead;
+			if (killed || persist::Expired(revive.bornFrame, frame, revive.lifetime)) {
+				revive = owner.tracked[--owner.count];
 				if (++g_logs <= MaxLogs) {
-					plog::Info("revive persist: revive %u expired, not kept", event->monster.id);
+					plog::Info("revive persist: revive %u %s, not kept", event->monster.id, killed ? "killed" : "expired");
 				}
 			} else {
-				g_tracked[i].diedFrame = frame;
+				revive.diedFrame = frame;
 			}
 			return;
 		}
@@ -186,6 +206,39 @@ auto RecordPath(const char* name) -> std::filesystem::path {
 	return g_folder / file;
 }
 
+// The character's record becomes `text`, through a temporary file; no text removes it
+auto WriteRecord(const char* name, const char* text, size_t length) noexcept -> bool {
+	try {
+		const auto path = RecordPath(name);
+		if (path.empty()) {
+			return false;
+		}
+		std::error_code error;
+		if (length == 0) {
+			std::filesystem::remove(path, error);
+			return !error;
+		}
+		auto temp = path;
+		temp += L".tmp";
+		{
+			std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+			out.write(text, static_cast<std::streamsize>(length));
+			out.close();
+			if (!out) {
+				return false;
+			}
+		}
+		std::filesystem::rename(temp, path, error);
+		if (error) {
+			std::error_code ignored;
+			std::filesystem::remove(temp, ignored);
+		}
+		return !error;
+	} catch (...) {
+		return false;
+	}
+}
+
 // UI thread: the local player's revives still out go to the record; none out removes any old record
 void Leave() noexcept {
 	persist::Kept kept[persist::MaxKept] {};
@@ -194,82 +247,67 @@ void Leave() noexcept {
 	size_t tracked = 0;
 	{
 		std::lock_guard lock(g_lock);
-		tracked = g_trackedCount;
-		if (g_localId == NoPlayer) {
-			g_trackedCount = 0;
-			return;  // no local authoritative game this session (a guest): its record stays for the next one
+		ForgetGuests();
+		tracked = g_local.count;
+		if (g_local.id == NoPlayer) {
+			return;  // no local authoritative game this session: a guest's record is Store's
 		}
-		for (size_t i = 0; i < g_trackedCount && count < persist::MaxKept; ++i) {
-			if (persist::KeptAtLeave(g_tracked[i].frame, g_tracked[i].diedFrame, g_newestFrame)) {
-				kept[count++] = {g_tracked[i].classId, g_tracked[i].level, g_tracked[i].elite};
+		for (size_t i = 0; i < g_local.count && count < persist::MaxKept; ++i) {
+			const Tracked& revive = g_local.tracked[i];
+			if (persist::KeptAtLeave(revive.frame, revive.diedFrame, g_local.newestFrame)) {
+				kept[count++] = {revive.classId, revive.level, revive.elite};
 			}
 		}
 		std::memcpy(name, g_localName, sizeof(name));
-		g_trackedCount = 0;
-		g_newestFrame = 0;
-		g_localId = NoPlayer;
+		Reset(g_local, NoPlayer);
 		std::memset(g_localName, 0, sizeof(g_localName));
 	}
-	try {
-		const auto path = RecordPath(name);
-		if (path.empty()) {
-			return;
-		}
-		char text[persist::MaxRecordBytes] {};
-		const size_t length = persist::Serialize(kept, count, text, sizeof(text));
-		std::error_code error;
-		if (length == 0) {
-			std::filesystem::remove(path, error);
-			plog::Info("revive persist: kept 0 revives at leave (%zu tracked, %zu still out)", tracked, count);
-			return;
-		}
-		auto temp = path;
-		temp += L".tmp";
-		{
-			std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-			out.write(text, static_cast<std::streamsize>(length));
-			if (!out) {
-				plog::Warn("revive persist: could not write the record; %zu revives not kept", count);
-				return;
-			}
-		}
-		std::filesystem::rename(temp, path, error);
-		if (error) {
-			std::filesystem::remove(temp, error);
-			plog::Warn("revive persist: could not write the record; %zu revives not kept", count);
-			return;
-		}
-		g_kept += static_cast<uint32_t>(count);
-		plog::Info("revive persist: kept %zu revives at leave (%zu tracked)", count, tracked);
-		for (size_t i = 0; i < count; ++i) {
-			LogElite("kept", kept[i].classId, kept[i].elite);
-		}
-	} catch (...) {
-		plog::Warn("revive persist: could not write the record");
+	if (!persist::ValidCharacterName(name)) {
+		return;
+	}
+	char text[persist::MaxRecordBytes] {};
+	const size_t length = persist::Serialize(kept, count, text, sizeof(text));
+	if (!WriteRecord(name, text, length)) {
+		plog::Warn("revive persist: could not write the record; %zu revives not kept", count);
+		return;
+	}
+	if (length == 0) {
+		plog::Info("revive persist: kept 0 revives at leave (%zu tracked, %zu still out)", tracked, count);
+		return;
+	}
+	g_kept += static_cast<uint32_t>(count);
+	plog::Info("revive persist: kept %zu revives at leave (%zu tracked)", count, tracked);
+	for (size_t i = 0; i < count; ++i) {
+		LogElite("kept", kept[i].classId, kept[i].elite);
 	}
 }
 
-// Reads and removes the record; 0 when there is none, -1 when it is damaged
-auto TakeRecord(const char* name, persist::Kept* out) noexcept -> int {
+// The record's bytes, 0 when there is none; one byte more than MaxRecordBytes for a file that is too long
+auto ReadRecord(const char* name, char (&text)[persist::MaxRecordBytes + 1]) noexcept -> size_t {
 	try {
 		const auto path = RecordPath(name);
 		std::error_code error;
 		if (path.empty() || !std::filesystem::exists(path, error)) {
 			return 0;
 		}
-		char text[persist::MaxRecordBytes + 1] {};
-		size_t length = 0;
-		{
-			std::ifstream in(path, std::ios::binary);
-			in.read(text, sizeof(text));
-			length = static_cast<size_t>(in.gcount());
-		}
-		std::filesystem::remove(path, error);
-		const size_t count = persist::Parse(text, length, out);
-		return count != 0 ? static_cast<int>(count) : -1;
+		std::ifstream in(path, std::ios::binary);
+		in.read(text, sizeof(text));
+		return static_cast<size_t>(in.gcount());
 	} catch (...) {
-		return -1;
+		return 0;
 	}
+}
+
+// Reads and removes the record; 0 when there is none, -1 when it is damaged
+auto TakeRecord(const char* name, persist::Kept* out) noexcept -> int {
+	char text[persist::MaxRecordBytes + 1] {};
+	const size_t length = ReadRecord(name, text);
+	if (length == 0) {
+		return 0;
+	}
+	WriteRecord(name, nullptr, 0);
+	const size_t count = persist::Parse(text, length, out);
+	return count != 0 ? static_cast<int>(count) : -1;
 }
 
 // The spot search starts from the player and, when that fails, from points around them: in game the second and third
@@ -313,12 +351,22 @@ namespace {
 using pd2rx::revive::RemoveMonster;
 using pd2rx::revive::SpawnNear;
 
+auto ReviveLevel(Unit* player) noexcept -> int32_t {
+	void* skill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, ReviveSkill, 0);
+	return skill != nullptr ? d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(player, skill, 1) : 0;
+}
+
+auto FindPlayer(Game* game, uint32_t id) noexcept -> Unit* {
+	return game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitPlayer, id) : nullptr;
+}
+
+void RaiseKept(Game* game, Unit* player, const uint8_t* playerData, const persist::Kept* kept, int taken) noexcept;
+
 // Game thread, after LocalPlayerReady: the local player's name, then the kept revives back
 void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	const auto playerId = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data));
 	Game* game = d2r::FindHostGame().game;
-	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitPlayer, playerId)
-	                               : nullptr;
+	Unit* player = FindPlayer(game, playerId);
 	const uint8_t* playerData = player != nullptr ? d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitPlayerData)(player) : nullptr;
 	if (playerData == nullptr) {
 		plog::Warn("revive persist: local player %u not found on the game thread; revives are not kept this game", playerId);
@@ -328,10 +376,8 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	std::memcpy(name, playerData, NameSize - 1);
 	{
 		std::lock_guard lock(g_lock);
-		g_localId = playerId;
+		Reset(g_local, playerId);
 		std::memcpy(g_localName, name, sizeof(g_localName));
-		g_trackedCount = 0;
-		g_newestFrame = 0;
 	}
 	persist::Kept kept[persist::MaxKept] {};
 	const int taken = TakeRecord(name, kept);
@@ -340,12 +386,15 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		plog::Warn("revive persist: damaged record ignored and removed");
 		return;
 	}
-	if (taken == 0) {
-		return;
+	if (taken != 0) {
+		RaiseKept(game, player, playerData, kept, taken);
 	}
+}
+
+// Game thread: the first `taken` of `kept` next to the player as their revives, within Revive's pet cap
+void RaiseKept(Game* game, Unit* player, const uint8_t* playerData, const persist::Kept* kept, int taken) noexcept {
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	void* skill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, ReviveSkill, 0);
-	const int32_t level = skill != nullptr ? d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(player, skill, 1) : 0;
+	const int32_t level = ReviveLevel(player);
 	const uint8_t* record = d2r::api.getSkillRecord(dataFlag, ReviveSkill);
 	if (level <= 0 || record == nullptr) {
 		plog::Info("revive persist: %d kept revives not restored (no Revive level)", taken);
@@ -400,6 +449,7 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 				           static_cast<unsigned>(kept[i].elite.typeFlags), want, kept[i].elite.auraSkill);
 			}
 		}
+		pd2rx::revive::TrackRevive(monster, player);  // out from now on, not from its first step
 		++restored;
 	}
 	g_restored += restored;
@@ -407,6 +457,102 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	plog::Info("revive persist: restored %u of %d kept revives (Revive level %d, petmax %d, out %d, failed %u)", restored, taken, level,
 	           petMax, out, failed);
 }
+
+// --- TCP/IP guests (guest_record.h) ---
+
+namespace guests = pd2rx::guest_record;
+
+auto GuestLoad(const char* character, void* out, uint32_t capacity) noexcept -> uint32_t {
+	char text[persist::MaxRecordBytes + 1] {};
+	const size_t length = ReadRecord(character, text);
+	persist::Kept kept[persist::MaxKept] {};
+	if (length == 0 || length > capacity || persist::Parse(text, length, kept) == 0) {
+		return 0;  // a damaged record is none; the host's first one replaces it
+	}
+	std::memcpy(out, text, length);
+	return static_cast<uint32_t>(length);
+}
+
+auto GuestStore(const char* character, const void* data, uint32_t size) noexcept -> bool {
+	persist::Kept kept[persist::MaxKept] {};
+	const auto* text = static_cast<const char*>(data);
+	return (size == 0 || persist::Parse(text, size, kept) != 0) && WriteRecord(character, text, size);
+}
+
+auto GuestJoined(uint32_t id, const void* data, uint32_t size, char (&why)[guests::WhySize]) noexcept -> guests::Answer {
+	Game* game = d2r::FindHostGame().game;
+	Unit* player = FindPlayer(game, id);
+	const uint8_t* playerData = player != nullptr ? d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitPlayerData)(player) : nullptr;
+	if (playerData == nullptr || d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(player) == nullptr) {
+		return guests::Answer::NotYet;
+	}
+	{
+		std::lock_guard lock(g_lock);
+		Owner* owner = FindOwner(id);
+		for (size_t i = 1; owner == nullptr && i < g_owners.size(); ++i) {
+			owner = g_owners[i].id == NoPlayer ? &g_owners[i] : nullptr;
+		}
+		if (owner == nullptr || owner == &g_local) {
+			std::snprintf(why, sizeof(why), "no room for another guest");
+			return guests::Answer::Refused;
+		}
+		Reset(*owner, id);
+	}
+	if (size == 0) {
+		return guests::Answer::Taken;
+	}
+	persist::Kept kept[persist::MaxKept] {};
+	const size_t count = persist::Parse(static_cast<const char*>(data), size, kept);
+	if (count == 0) {
+		std::snprintf(why, sizeof(why), "the record is damaged");
+		return guests::Answer::Refused;
+	}
+	if (ReviveLevel(player) <= 0) {
+		std::snprintf(why, sizeof(why), "the character has no Revive level");
+		return guests::Answer::Refused;
+	}
+	for (size_t i = 0; i < count; ++i) {  // all of them before the first is raised
+		if (const char* problem = pd2rx::revive::WhyNotRaisable(game, kept[i])) {
+			std::snprintf(why, sizeof(why), "revive %zu, monster %d: %s", i + 1, kept[i].classId, problem);
+			return guests::Answer::Refused;
+		}
+	}
+	RaiseKept(game, player, playerData, kept, static_cast<int>(count));
+	return guests::Answer::Taken;
+}
+
+auto GuestCurrent(uint32_t id, void* out, uint32_t capacity, uint32_t* size) noexcept -> bool {
+	Game* game = d2r::FindHostGame().game;
+	persist::Kept kept[persist::MaxKept] {};
+	size_t count = 0;
+	{
+		std::lock_guard lock(g_lock);
+		const Owner* owner = FindOwner(id);
+		if (owner == nullptr || game == nullptr) {
+			return false;
+		}
+		const int32_t now = At<int32_t>(game, d2r::rva::GameFrame);
+		for (size_t i = 0; i < owner->count && count < persist::MaxKept; ++i) {
+			const Tracked& revive = owner->tracked[i];
+			if (persist::OutNow(revive.frame, revive.diedFrame, owner->newestFrame, now)) {
+				kept[count++] = {revive.classId, revive.level, revive.elite};
+			}
+		}
+	}
+	*size = static_cast<uint32_t>(persist::Serialize(kept, count, static_cast<char*>(out), capacity));
+	return true;
+}
+
+void GuestLeft(uint32_t id) noexcept {
+	std::lock_guard lock(g_lock);
+	Owner* owner = FindOwner(id);
+	if (owner != nullptr && owner != &g_local) {
+		Reset(*owner, NoPlayer);
+	}
+}
+
+constexpr guests::Feature GuestRevives {.kind = guests::Kind::Revives, .version = 2, .name = "revive", .load = GuestLoad,
+                                        .store = GuestStore, .joined = GuestJoined, .current = GuestCurrent, .left = GuestLeft};
 
 void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
 	if (event == nullptr || !g_on.load(std::memory_order_acquire)) {
@@ -418,10 +564,9 @@ void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle
 	}
 	{
 		std::lock_guard lock(g_lock);
-		g_localId = NoPlayer;
-		g_trackedCount = 0;
+		Reset(g_local, NoPlayer);
 	}
-	// A guest has no local authoritative game: the queue refuses and nothing is kept or restored
+	// A guest has no local authoritative game: the queue refuses, and the host raises its revives (GuestJoined)
 	(void)g_threads->runOnGameThread(context, Restore, reinterpret_cast<void*>(static_cast<uintptr_t>(event->playerId)));
 }
 
@@ -441,8 +586,7 @@ auto ReviveLifetime(Game* game, Unit* player) noexcept -> int32_t {
 	if (game == nullptr) {
 		return 0;
 	}
-	void* skill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, ReviveSkill, 0);
-	const int32_t level = skill != nullptr ? d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(player, skill, 1) : 0;
+	const int32_t level = ReviveLevel(player);
 	const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), ReviveSkill);
 	return level > 0 && record != nullptr ? d2r::EvalCalc(game, player, record, d2r::rva::SkCalc2, ReviveSkill, level) : 0;
 }
@@ -462,28 +606,26 @@ void TrackRevive(void* monster, void* owner) noexcept {
 	const uint32_t ownerId = At<uint32_t>(player, d2r::rva::UnitIdField);
 	const uint32_t id = At<uint32_t>(unit, d2r::rva::UnitIdField);
 	std::lock_guard lock(g_lock);
-	if (ownerId != g_localId) {
-		if (++g_logs <= MaxLogs) {
-			plog::Info("revive persist: revive %u of player %u, not the local player %u", id, ownerId, g_localId);
-		}
-		return;
+	Owner* tracking = FindOwner(ownerId);
+	if (tracking == nullptr) {
+		return;  // a guest whose record has no verdict yet: its next step counts
 	}
-	if (frame > g_newestFrame) {
-		g_newestFrame = frame;
+	if (frame > tracking->newestFrame) {
+		tracking->newestFrame = frame;
 	}
 	Tracked* slot = nullptr;
-	for (size_t i = 0; i < g_trackedCount; ++i) {
-		if (g_tracked[i].monsterId == id) {
-			slot = &g_tracked[i];
+	for (size_t i = 0; i < tracking->count; ++i) {
+		if (tracking->tracked[i].monsterId == id) {
+			slot = &tracking->tracked[i];
 			break;
 		}
 	}
 	if (slot == nullptr) {
-		g_trackedCount = persist::Prune(g_tracked.data(), g_trackedCount, g_newestFrame);
-		if (g_trackedCount == g_tracked.size()) {
+		tracking->count = persist::Prune(tracking->tracked.data(), tracking->count, tracking->newestFrame);
+		if (tracking->count == tracking->tracked.size()) {
 			return;
 		}
-		slot = &g_tracked[g_trackedCount++];
+		slot = &tracking->tracked[tracking->count++];
 		slot->monsterId = id;
 		slot->diedFrame = persist::NotDead;
 		slot->bornFrame = frame;
@@ -492,7 +634,8 @@ void TrackRevive(void* monster, void* owner) noexcept {
 		slot->level = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, StatLevel, 0);
 		pd2rx::revive::ReadElite(unit, &slot->elite);  // cleared for a plain revive
 		if (++g_logs <= MaxLogs) {
-			plog::Info("revive persist: tracking revive %u classId=%d level=%d lifetime=%d", id, slot->classId, slot->level, slot->lifetime);
+			plog::Info("revive persist: tracking revive %u of player %u classId=%d level=%d lifetime=%d", id, ownerId, slot->classId,
+			           slot->level, slot->lifetime);
 		}
 	}
 	slot->frame = frame;
@@ -562,7 +705,11 @@ auto InstallRevivePersist(const D2RL::PluginContext* context, char* report, size
 		std::snprintf(report, reportSize, "revive persist FAILED (%s)", why);
 		return false;
 	}
-	plog::Info("revive persist: on, records in the mod's save folder");
+	const char* guestWhy = guests::Register(context, GuestRevives);
+	if (guestWhy != nullptr) {
+		plog::Warn("revive persist: TCP/IP guests keep no revives (%s)", guestWhy);
+	}
+	plog::Info("revive persist: on, records in the mod's save folder, guests %s", guestWhy == nullptr ? "on" : "off");
 	std::snprintf(report, reportSize, "revive persist");
 	return true;
 }

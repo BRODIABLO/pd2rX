@@ -1,9 +1,9 @@
 # pd2-resurrected: agent rules
 
-Stable rules only; details live in the linked files. Toolkit paths are relative to the toolkit checkout: `D2R_TOOLKIT`
-(lanes set it to the latest toolkit main; their worktrees sit outside the repo tree), else the first `d2rAI-toolkit` folder up the tree.
-`py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it. The parity gate and the tests CI runs use a worktree at the
-`toolkit.version` pin, to match CI.
+Stable rules only; details live in the linked files. Toolkit paths are relative to `D2R_TOOLKIT`: always a
+worktree at the `toolkit.version` pin. Toolkit main is only for pin bumps.
+`py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it.
+`rg` skips huge data files (`.ignore`). Git: `git grep <text> -- ':!files/data/hd/texture_desc_cache.json' ':!files/data/hd/env/preset/pd2r25d'`
 
 ## Issues and PRs
 
@@ -51,7 +51,8 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
 
 - `files/data/` tables are the source (ADR 0007). Edit the table or JSON there; never add a JSON patch.
 - `install.ps1 -Data .` installs it. No `generated/` folder in a worktree.
-- Fix generated output at its source (generator, `merge/` rule or table) and regenerate in the same PR.
+- Fix generated output at its source (generator or table) and regenerate in the same PR. `merge/` is only for a PD2 re-import,
+  except the id lists: a new row in a table with a `merge/ids-*.tsv` gets its line there in the same edit (`merge/README.md`).
 - Say whether an id is PD2's or PD2R's (levels: `docs/features/map-system.md`). A PR that adds or moves ids gets a test
   that reads the committed tables and fails on a collision.
 - **D2R JSON keys are case-sensitive.** Key `monsters.json` by the exact monstats `Id` (`hellbovineMap`); lower-case only
@@ -68,7 +69,9 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
   `grep -n` the function, then read only that range.
 - Use a public PluginSDK service (the version `plugin/CMakeLists.txt` pins) when one covers the rule. When none does,
   name the missing service in a comment at the hook or patch. Byte patches go through MutationService.
-- New hooks resolve by unique byte signature (toolkit `shared/plugin-common` scanner), never a fixed RVA. Reviewers block fixed RVAs.
+- D2R addresses resolve by unique byte signature (toolkit `shared/plugin-common` scanner), never a fixed RVA:
+  `d2r::sig::<Name>`, ours in `plugin/common/pd2r_signatures.inc`. `test_layout.py` fails on a fixed one.
+- When an install reaches a new entry, the build's `entry_uses_check` fails: run `tools/entry_uses.py` as it says.
 - Plugins keep the ADR 0004 image check: on an unknown PE stamp they load, log it, and leave every part off.
 - PD2 DLL row ids: look them up by name in `pd2-data/s14-alliance` raw tables, never in merged `files/data` or `pd2-import`.
 - Odd or harsh ports read from static code need live PD2 evidence or the owner's OK before merge (#1914).

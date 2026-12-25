@@ -53,13 +53,11 @@ auto Apply(Game*, Unit*, Unit*, d2r::CrushingBlowArgs* args) noexcept -> int32_t
 	return 1;
 }
 
-// D2R's functions are called at the image base plus an address: put a jump to each fake there
+// D2R's functions are called through their signature entries: point each at its fake
 template <typename Fn>
-void Fake(uint8_t* image, uint64_t at, Fn* fake) {
-	const uint8_t jump[6] = {0xff, 0x25, 0, 0, 0, 0};
-	const auto target = reinterpret_cast<uint64_t>(fake);
-	std::memcpy(image + at, jump, sizeof(jump));
-	std::memcpy(image + at + sizeof(jump), &target, sizeof(target));
+void Fake(sigscan::Entry& entry, Fn* fake) {
+	entry.address = reinterpret_cast<uint64_t>(fake);
+	entry.state = sigscan::State::Ok;
 }
 
 void Nodes(uint16_t event, std::initializer_list<std::pair<uint32_t, uint16_t>> list) {
@@ -122,15 +120,10 @@ auto RedirectCall(const D2RL::PluginContext*, const char*, uint32_t, uint64_t, u
 
 int main() {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);  // a crash keeps the lines before it
-	auto* image = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x1000000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE));
-	if (image == nullptr) {
-		return EXIT_FAILURE;
-	}
-	d2r::imageBase = reinterpret_cast<uint64_t>(image);
-	Fake(image, rva::UnitDead, Dead);
-	Fake(image, rva::CurrentSkill, NoSkill);
-	Fake(image, rva::UnitSeed, Seed);
-	Fake(image, rva::CrushingBlowApply, Apply);
+	Fake(d2r::sig::UnitDead, Dead);
+	Fake(d2r::sig::CurrentSkill, NoSkill);
+	Fake(d2r::sig::UnitSeed, Seed);
+	Fake(d2r::sig::CrushingBlowApply, Apply);
 	Put(Target(), rva::UnitType, int32_t {1});
 	g_combatService.registerItemEffectListener = [](const D2RL::PluginContext*, const combat::ItemEffectListener* listener, combat::ListenerHandle*) noexcept {
 		g_listener = *listener;

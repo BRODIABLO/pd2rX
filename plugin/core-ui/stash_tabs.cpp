@@ -37,6 +37,7 @@
 #include "stack_split.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
+#include "loader_settings.h"
 #include "ui_dialog.h"
 
 #include <D2RLPlugin/data_tables.h>
@@ -202,40 +203,18 @@ constexpr const char* TabNames[] = {"Personal", "Shared", "Gems", "Materials", "
 
 auto PlayerPage(bool right, const char* how) noexcept -> bool;
 
-// #1808: the mod's d2rloader.toml lost its live add_shared_tabs (a rewritten template, a kept old file): put 19 back in it (#1854: 3 stock pages + 19 reach tier 5's maps for Classic/LoD), the
-// loader reads it at game start. A .bak of the file is kept once; the write is a temp file moved over it. Never the game-wide file.
-auto RestoreStashKey(const std::wstring& path, const char* key, int32_t value) noexcept -> bool {
-	std::string text;
-	{
-		FILE* in = nullptr;
-		if (_wfopen_s(&in, path.c_str(), L"rb") != 0 || in == nullptr) {
-			return false;
-		}
-		char buf[4096];
-		for (size_t n; (n = std::fread(buf, 1, sizeof buf, in)) > 0;) {
-			text.append(buf, n);
-		}
-		std::fclose(in);
+// #1808, #2182, BRODIABLO/Diablo#1470: a kept d2rloader.toml lacks settings pd2rX depends on (loader_settings.h); the
+// loader reads them at game start, so the player restarts once. Never the game-wide file.
+auto RestoreLoaderSettings(const std::wstring& modToml, const std::wstring& gameToml) noexcept -> void {
+	const auto result = pd2::loader_settings::Restore(modToml, gameToml);
+	if (result.state == pd2::loader_settings::State::Written) {
+		g_notice = "pd2rX added missing settings to d2rloader.toml (backup .bak). Restart Diablo II: Resurrected once.";
+		plog::Warn("loader settings: wrote %s to the mod's d2rloader.toml (backup .bak); restart D2R once", result.changed.c_str());
 	}
-	const std::string fixed = pd2::stash_toml::WithStashKey(text, key, value);
-	if (fixed.empty()) {
-		return false;  // a stash section we cannot place a key in safely: the player fixes it by hand
+	if (!result.byHand.empty()) {
+		g_notice = "pd2rX could not add settings to mods/pd2rX/d2rloader/config/d2rloader.toml: see the loader log, then restart.";
+		plog::Warn("loader settings: not written to the mod's d2rloader.toml, set by hand and restart D2R: %s", result.byHand.c_str());
 	}
-	// fails when a .bak is already there: the first one stays; any other failure leaves the file untouched (#2618)
-	if (!CopyFileW(path.c_str(), (path + L".bak").c_str(), TRUE) && GetLastError() != ERROR_FILE_EXISTS) {
-		return false;
-	}
-	const std::wstring temp = path + L".tmp";
-	FILE* out = nullptr;
-	if (_wfopen_s(&out, temp.c_str(), L"wb") != 0 || out == nullptr) {
-		return false;
-	}
-	const bool wrote = std::fwrite(fixed.data(), 1, fixed.size(), out) == fixed.size();
-	if (std::fclose(out) != 0 || !wrote || !MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
-		DeleteFileW(temp.c_str());
-		return false;
-	}
-	return true;
 }
 
 // The stash's shared pages: 3 + add_shared_tabs (Classic/LoD stock, the fewest of any mode; RotW has 5) of the mod's d2rloader.toml (beside the plugin's own config), else of the game-wide
@@ -263,26 +242,7 @@ auto ReadPages(const wchar_t* configPath) noexcept -> uint32_t {
 		return UINT32_MAX;
 	}
 	const int32_t extra = mod >= 0 ? mod : all >= 0 ? all : 0;
-	if (mod != -2 && extra < static_cast<int32_t>(aff::RequiredExtraTabs)) {
-		if (RestoreStashKey(modToml, "add_shared_tabs", static_cast<int32_t>(aff::RequiredExtraTabs))) {
-			g_notice = "Stash tabs restored: Maps and Bossing need add_shared_tabs = 19. Restart Diablo II: Resurrected once to see them.";
-			plog::Warn("stash tabs: add_shared_tabs was %d (%s): wrote add_shared_tabs = %u to the mod's d2rloader.toml (backup .bak); restart D2R once", extra,
-			           mod >= 0 ? "the mod's file" : all >= 0 ? "the game-wide file" : "no live key", aff::RequiredExtraTabs);
-		} else {
-			g_notice = "Maps and Bossing stash tabs are hidden: set add_shared_tabs = 19 in mods/pd2rX/d2rloader/config/d2rloader.toml, then restart.";
-			plog::Warn("stash tabs: could not write add_shared_tabs = %u to the mod's d2rloader.toml (read-only?): set it under [d2rcore.stash] by hand and restart D2R", aff::RequiredExtraTabs);
-		}
-	}
-	// #2182: the Gems, Materials and Runes tabs hold 255 only with set_materials_limit = 255 (#1767); a kept old file has no live key, so they stop at 99
-	const int32_t limitMod = pd2::stash_toml::ReadKey(modToml, "set_materials_limit");
-	const int32_t limitRaw = limitMod >= 0 ? limitMod : pd2::stash_toml::ReadKey(gameToml, "set_materials_limit");
-	if (limitMod != -2 && pd2::stashstack::LimitOf(limitRaw) < pd2::stashstack::TabMax) {
-		const bool fixed = RestoreStashKey(modToml, "set_materials_limit", pd2::stashstack::TabMax);
-		plog::Warn(fixed ? "stash tabs: set_materials_limit was %d: wrote set_materials_limit = 255 to the mod's d2rloader.toml (backup .bak); restart D2R once"
-		                 : "stash tabs: could not write set_materials_limit = 255 to the mod's d2rloader.toml (read-only?): set it under [d2rcore.stash] by hand and restart D2R",
-		           pd2::stashstack::LimitOf(limitRaw));
-		g_notice = g_notice != nullptr ? g_notice : fixed ? "Stash stacks restored: Gems, Materials and Runes hold 255. Restart Diablo II: Resurrected once." : "Gems, Materials and Runes stop at 99: set set_materials_limit = 255 in mods/pd2rX/d2rloader/config/d2rloader.toml, then restart.";
-	}
+	RestoreLoaderSettings(modToml, gameToml);
 	plog::Info("stash tabs: add_shared_tabs = %d from %s", extra, mod >= 0 ? "the mod's d2rloader.toml" : all >= 0 ? "the game-wide d2rloader.toml" : "the loader default (no live key)");
 	return aff::MinStockSharedPages + static_cast<uint32_t>(extra);  // the fewest stock pages (Classic/LoD): below 19 a reserved page could be missing there
 }

@@ -22,11 +22,11 @@ Both graphics modes use the same shared pages, tier and base selection, and item
 - While Maps or Bossing is up, the stock page arrows are hidden, so the page stays put; a stock tab returns to D2R's tabs.
 
 core-ui's `tabs` part (`stash_tabs.cpp`) runs the buttons in `bankexpansionlayouthd.json` and `bankexpansionlayout.json`.
-`tools/make_legacy_stash.py` regenerates the Legacy layout and art from the stash page plan. A tab click switches the stash to Shared through D2R's tab-bar select (found by signature; no SDK service does
+A tab click switches the stash to Shared through D2R's tab-bar select (found by signature; no SDK service does
 it), then the stash's page arrows open the page.
 The tab's page is published to the drop filter (`ViewPage`) only once every arrow was sent (proof: the filter follows the open page);
 an arrow that fails is retried for 30 frames, then the page stays unknown (no filter) and a warning is logged. The stash's page count
-is read from `add_shared_tabs` in `[d2rcore.stash]` of the mod's `d2rloader.toml`, else of the game-wide `<game>/d2rloader/config/d2rloader.toml`, else the loader default 0 (pages = n + 3, the fewest stock pages of any mode: Classic/LoD have 3, RotW 5; only when no file can be read is there no limit): with fewer than 20 pages (n below 17) the Bossing tab is hidden (fewer than 16 pages: Maps too) and the log says so; below 19 core-ui writes 19 to the mod's file and asks for a restart.
+is read from `add_shared_tabs` in `[d2rcore.stash]` of the mod's `d2rloader.toml`, else of the game-wide `<game>/d2rloader/config/d2rloader.toml`, else the loader default 0 (pages = n + 3, the fewest stock pages of any mode: Classic/LoD have 3, RotW 5; only when no file can be read is there no limit): with fewer than 20 pages (n below 17) the Bossing tab is hidden (fewer than 16 pages: Maps too) and the log says so; below 19 core-ui writes 19 to the mod's file and asks for a restart. The same write adds every other setting pd2rX depends on that the file lacks (`plugin/common/loader_settings.h`).
 The SDK has no read of the shown page, so a page change that sends no arrow is still not seen.
 
 ## Pages
