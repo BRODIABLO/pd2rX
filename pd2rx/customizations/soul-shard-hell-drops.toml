@@ -346,6 +346,6 @@ verify = "cmake --build plugin/build --config Release --target soul_shard_drop_c
 id = "soul-shard-key-drops-call"
 kind = "file"
 file = "plugin/core-events/key_drops.cpp"
-contains = ['#include "ubers/soul_shard.h"', "SoulShardDrop(death);  // pd2rX: the shard", "SoulShardDrop(death);  // last"]
+contains = ['#include "ubers/soul_shard.h"', "SoulShardDrop(death);  // pd2rX: the shard rule drops nothing", "SoulShardDrop(death);  // last"]
 why = "The death listener calls the Soul Shard dispatcher last, after the uber steps, Item Quantity, native map drops and the key rolls (#914)."
 verify = "A Hell kill moves the 'soul shards:' counters in the core-events status."

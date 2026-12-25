@@ -9,14 +9,14 @@ namespace {
 std::array<uint8_t, 0x400> gameBytes {}, unitBytes {};
 Game* game = reinterpret_cast<Game*>(gameBytes.data());
 Unit* unit = reinterpret_cast<Unit*>(unitBytes.data());
-uint32_t seed[2] = {1, 0};
 int elementals = 0;
 int32_t physMin = 512, physMax = 1024;
-bool corpse = true, handleKnown = true;
+bool corpse = true, handleKnown = true, nested = false;
+uint32_t spreadRange = 0;
 constexpr D2RL::UnitHandle Caster = 7, Other = 8;
 constexpr uint32_t Blast = 74;
 combat::DamageBuildListener listener {};
-combat::DamageBuildEvent hits[7];
+combat::DamageBuildEvent hits[7], inner, after;
 
 void Check(bool ok, const char* name) {
 	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
@@ -35,7 +35,6 @@ auto Min(uint32_t, Unit*, int32_t skill, int32_t level, int32_t weapon) noexcept
 	return physMin;
 }
 auto Max(uint32_t, Unit*, int32_t, int32_t, int32_t) noexcept -> int32_t { return physMax; }
-auto Seed(Unit*) noexcept -> uint32_t* { return seed; }
 
 // One hit as the loader reports it: the corpse's physical and fire
 auto Hit(D2RL::UnitHandle attacker, uint32_t skill, uint32_t flags, int32_t physical, int32_t fire = 2000) -> combat::DamageBuildEvent {
@@ -58,6 +57,15 @@ auto Stock(Game*, Unit*, int32_t, int32_t) noexcept -> int64_t {
 	hits[4] = Hit(Caster, 0, 0, 0);
 	hits[5] = Hit(Caster, 0, 0, 1000, 0);
 	hits[6] = Hit(Caster, Blast, 0, 1000);
+	if (std::exchange(nested, false)) {  // a kill sets off another blast: a corpse with other fire damage, its own roll
+		g_stock = [](Game*, Unit*, int32_t, int32_t) noexcept -> int64_t {
+			inner = Hit(Caster, 0, 0, 1000, 5000);
+			return 1;
+		};
+		SrvDoCorpseBlast(game, unit, 74, 12);
+		g_stock = Stock;
+		after = Hit(Caster, 0, 0, 1000);
+	}
 	return 1;
 }
 auto Same(const combat::DamageBuildEvent& event) -> bool { return std::memcmp(event.damage, event.nativeDamage, sizeof(event.damage)) == 0; }
@@ -77,6 +85,12 @@ auto Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void*
 		*handle = Caster;
 		return handleKnown && native == reinterpret_cast<const D2RL::Native::Unit*>(unit) ? D2RL::Units::Result::Success : D2RL::Units::Result::NotFound;
 	};
+	units.rollUnitRandom = [](const D2RL::PluginContext*, D2RL::UnitHandle roller, uint32_t range, uint32_t* value) noexcept {
+		Check(roller == Caster && range > 0, "the caster's seed rolls the physical part");
+		spreadRange = range;
+		*value = range - 1;
+		return D2RL::Units::Result::Success;
+	};
 	*service = id == D2RL::ServiceId::Combat ? static_cast<const void*>(&fight) : &units;
 	return D2RL::ServiceQueryResult::Success;
 }
@@ -88,17 +102,21 @@ int main() {
 	Bind(d2r::sig::ElementalDamage, Elemental);
 	Bind(d2r::sig::SkillPhysMin, Min);
 	Bind(d2r::sig::SkillPhysMax, Max);
-	d2r::api.unitSeed = Seed;
 	const char* why = Install(&context);
 	Check(why != nullptr && std::strcmp(why, "srvdo 55 refused") == 0 && listener.structSize == combat::DamageBuildListenerSize,
 	      "the listener goes in first; a refused slot is reported");
 	g_stock = Stock;
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && elementals == 1 && hits[0].damage[1] == 2300, "the fire roll adds to the corpse's fire");
-	Check(hits[0].damage[0] >= 1512 && hits[0].damage[0] < 2024, "min + rand(max - min) adds to the corpse's physical");
+	Check(spreadRange == 512 && hits[0].damage[0] == 2023, "min + rand(max - min) adds to the corpse's physical");
 	Check(hits[4].damage[0] == 0 && hits[4].damage[1] == 2300, "a unit past half the radius gets the fire of the same roll and no physical");
 	Check(Same(hits[1]) && Same(hits[2]) && Same(hits[3]) && Same(hits[5]),
 	      "another skill, another unit, a missile or a plain hit inside the hits gets none of it");
 	Check(hits[6].damage[1] == 2300, "a loader that names the blast's skill works too");
+	nested = true;
+	elementals = 0;
+	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && elementals == 2 && inner.damage[1] == 5300, "a blast inside a blast rolls its own damage");
+	Check(after.damage[1] == 2300 && after.damage[0] == 2023, "the outer blast goes on with its own roll");
+	elementals = 1;
 	physMax = physMin;
 	Check(SrvDoCorpseBlast(game, unit, 74, 12) == 1 && elementals == 2 && hits[0].damage[0] == 1512, "an empty range adds min; each cast rolls once");
 	corpse = false;

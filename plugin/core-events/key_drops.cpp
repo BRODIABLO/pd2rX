@@ -122,6 +122,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	const int32_t players = d2r::Engine<int32_t (*)(Game*) noexcept>(d2r::sig::PlayerCount)(game);
 	auto* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(monster);
 	const DeathContext death {game, monster, event, players, seed};
+	QuantityDrops(death);  // pd2rX: before every extra roll at the monster, whose class could replace the noted class of its own drop
 	if (At<int32_t>(monster, UnitClassId) == Mephisto && difficulty == 2 && d2r::RandomBelow(seed, SoulOdds) == 0) {
 		DropUniqueAt(game, monster, D2RL::Items::MakeItemCode("dcso"), -1, SoulItemLevel, QualityNormal);
 	}
@@ -131,12 +132,11 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	native_area::MapBossShower(death);  // the dungeon, Djinn and Bitter Depths bosses' extra items (#3622)
 	native_area::FortifiedXp(death);  // PD2 awards before its key and map rolls (#3623)
 	UberDeathLate(death);
-	QuantityDrops(death);
 	native_area::MapDeathDrops(death);  // a native map's extra drops and drop stats (#2363)
 	SpireShadowDied(game, monster, event->levelId, seed);
 	// PD2 0x1037a44d: a monster marked as dropping nothing, such as one a shaman raised, rolls no key drops
 	if ((At<uint32_t>(monster, UnitMainFlags) & UnitNoTreasure) != 0) {
-		SoulShardDrop(death);  // pd2rX: the shard and its map and pinnacle progress have their own rules (#914)
+		SoulShardDrop(death);  // pd2rX: the shard rule drops nothing for it, but a required pinnacle boss still counts (#914)
 		return;
 	}
 	// PD2's mult: 2 on a fortified monster (stat 493, ported as 546) that is no map boss, else 1 (#3176, #3609)

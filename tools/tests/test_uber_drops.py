@@ -60,6 +60,7 @@ class OuterVoidRewards(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         listener = (root / "plugin/core-events/key_drops.cpp").read_text(encoding="utf-8")
         calls = [listener.index(call) for call in (
+            "QuantityDrops(death)",  # pd2rX: before any extra roll can replace the noted class
             "native_unique::UniqueMapDeath(game, monster)",
             "native_area::MapBossEssenceDrop(death)",
             "native_area::MapBossShower(death)",

@@ -26,6 +26,7 @@
 #include <cstring>
 #include <ctime>
 #include <string_view>
+#include <utility>
 
 namespace pd2::chronicle {
 
@@ -223,6 +224,17 @@ auto HasState(D2RL::UnitHandle unit, int state) noexcept -> bool {
 	return g_stats->hasState(g_context, unit, static_cast<uint32_t>(state), &on) == D2RL::Stats::Result::Success && on;
 }
 
+// Once each: that the frame callback may read units, or why not (the SDK documents the callback for the render thread and the
+// unit reads for the UI thread). No game yet is neither.
+void NoteLocalPlayer(units::Result result) noexcept {
+	static bool read = false, refused = false;
+	if (result == units::Result::Success) {
+		if (!std::exchange(read, true)) plog::Info("account looks: the frame callback reads the players");
+	} else if (result != units::Result::Unavailable && result != units::Result::NotFound && !std::exchange(refused, true)) {
+		plog::Warn("account looks: the local player was refused (result %u), so no look is drawn", static_cast<unsigned>(result));
+	}
+}
+
 }  // namespace
 
 // The host replicates only the markers. Read them on each visible player, including a player already wearing one when we
@@ -237,7 +249,9 @@ void DrawLooks() noexcept {
 	after = now + 60;
 	D2RL::UnitHandle local {};
 	dt::Bank bank {};
-	if (!d2r::api.clientCreateMissile || g_units->getLocalPlayer(g_context, &local) != units::Result::Success ||
+	const auto found = g_units->getLocalPlayer(g_context, &local);
+	NoteLocalPlayer(found);
+	if (!d2r::api.clientCreateMissile || found != units::Result::Success ||
 	    g_tables->getUnitBank(g_context, local, &bank) != dt::Result::Success) {
 		trails = {};
 		return;

@@ -6,7 +6,7 @@
 // goes through the loader's deal. So nothing inside the body is redirected: the function is wrapped (sdk_functions.h) to
 // name the cast, and CombatService's damage build listener (SDK 0.6.0) adds the cast's one roll to each of its hits before
 // resistance. As in the copy, a unit past half the radius (no corpse physical) gets no physical part.
-// The rolls are D2R's own functions: no SDK service rolls a skill's damage.
+// The skill's elemental roll and its physical range are D2R's own functions: no SDK service gives them.
 // Srvdo 153 (Sigil Death Explosion) shares the body but not the slot, so it stays D2R's; NihlathakCorpseExplosion has no
 // damage of its own, so both add 0.
 #include "common.h"
@@ -72,8 +72,12 @@ void Roll(Cast& cast) noexcept {
 			d2r::DataFlag(cast.game), cast.unit, cast.skill, cast.level, 0);
 	};
 	const int32_t min = physical(d2r::sig::SkillPhysMin), max = physical(d2r::sig::SkillPhysMax);
-	const uint32_t span = max > min ? static_cast<uint32_t>(max - min) : 0;
-	cast.added[Physical] += min + static_cast<int32_t>(d2r::RandomBelow(d2r::api.unitSeed(cast.unit), span));
+	uint32_t spread = 0;
+	if (max > min && g_units->rollUnitRandom(g_context, cast.caster, static_cast<uint32_t>(max - min), &spread) !=
+	                     D2RL::Units::Result::Success) {
+		spread = 0;  // refused: the minimum
+	}
+	cast.added[Physical] += min + static_cast<int32_t>(spread);
 }
 
 void DamageBuild(const D2RL::PluginContext*, combat::DamageBuildEvent* event, void*) noexcept {
@@ -81,8 +85,8 @@ void DamageBuild(const D2RL::PluginContext*, combat::DamageBuildEvent* event, vo
 	if (cast == nullptr || event == nullptr || event->structSize < combat::DamageBuildEventAilmentsFieldEnd) {
 		return;
 	}
-	// D2RLoader 1.4.2 names no skill (0) on a hit of D2R's area damage. A kill can set off another effect inside these hits:
-	// that one names its skill, another unit or a missile, or has other fire damage than the corpse's
+	// D2RLoader 1.4.2 names no skill (0) on a hit of D2R's area damage. A kill can set off another effect inside these hits.
+	// Another skill, unit or missile tells it apart; an area effect of the same caster names none, so only its fire damage does
 	const combat::HitIdentity& hit = event->hit;
 	const int32_t fire = event->nativeDamage[Fire];
 	const bool own = hit.attacker == cast->caster && (hit.skillId == 0 || hit.skillId == static_cast<uint32_t>(cast->skill)) &&
@@ -134,7 +138,7 @@ auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command
 auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	g_context = context;
 	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceHandleFromNativeFieldEnd)) {
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceRollUnitRandomFieldEnd)) {
 		return "no unit service";
 	}
 	if (context->QueryService(&g_combat) != D2RL::ServiceQueryResult::Success ||
