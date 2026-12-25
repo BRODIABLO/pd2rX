@@ -10,6 +10,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <optional>
 #include <type_traits>
@@ -64,6 +65,30 @@ inline auto OffReason(bool profileOpen, bool started) noexcept -> const char* {
 	if (!profileOpen) return "Progress is not saved in this game: this machine's profile could not be opened.";
 	return started ? nullptr : "Progress is not saved in this game: this part of the mod could not start on this machine.";
 }
+
+// Guest: the character that the join record named. The game rewrites an enrolled save soon after, and its digest then no
+// longer matches the profile, so the save is not read again for this game.
+template <typename Character>
+class JoinName {
+public:
+	void Keep(const char* name, const Character& character) noexcept {
+		std::snprintf(name_, sizeof(name_), "%s", name);
+		character_ = character;
+		current_ = true;
+	}
+	// Named in this game: a join record sent again uses it
+	auto ThisGame(const char* name) const noexcept -> const Character* { return current_ ? Named(name) : nullptr; }
+	// Also after the game: the first report can come then
+	auto Named(const char* name) const noexcept -> const Character* {
+		return name_[0] != '\0' && std::strcmp(name_, name) == 0 ? &character_ : nullptr;
+	}
+	void GameLeft() noexcept { current_ = false; }
+
+private:
+	char name_[64] {};
+	Character character_ {};
+	bool current_ = false;
+};
 
 // The looks a guest asked for, from its "aura-display" message; -1: nothing asked yet.
 struct Look {

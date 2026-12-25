@@ -88,6 +88,15 @@ int main() {
 	report.asked = 3;
 	check("an answer about another act does not", !ask.Settles(report));
 
+	JoinName<int> named;
+	check("no character before a join record", !named.Named("Ada") && !named.ThisGame("Ada"));
+	named.Keep("Ada", 7);
+	check("the join record's character is used again without reading the save",
+	      named.ThisGame("Ada") && *named.ThisGame("Ada") == 7 && named.Named("Ada") && !named.Named("Bea"));
+	named.GameLeft();
+	check("after the game its report still has it, and the next join reads the save again",
+	      named.Named("Ada") && !named.ThisGame("Ada"));
+
 	Look look;
 	check("a backlight alone leaves the portal", Shown("aura-display 4", look) && look.aura == 4 && look.portal == -1);
 	check("the full display sets both", Shown("aura-display 1 3 0", look) && look.aura == 1 && look.portal == 3);

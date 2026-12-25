@@ -203,6 +203,7 @@ struct Mine {
 };
 std::mutex g_mineLock;
 Mine g_mine;
+JoinName<Character> g_joinName;  // under g_mineLock
 
 struct Line {
 	char text[256];
@@ -238,14 +239,21 @@ void NotKept(const char* reason) noexcept {
 
 auto Load(const char* name, void* out, uint32_t capacity) noexcept -> uint32_t {
 	Character character {};
-	if (const char* why = NameCharacter(name, character)) {
+	bool named = false;
+	{
+		const std::lock_guard lock(g_mineLock);
+		if (const auto* known = g_joinName.ThisGame(name)) character = *known, named = true;
+	}
+	if (!named) {
+		const char* why = NameCharacter(name, character);
 		bool tell = false;
 		{
 			const std::lock_guard lock(g_mineLock);
-			tell = ++g_mine.unnamed == NamesBeforeTold;
+			if (why == nullptr) g_joinName.Keep(name, character);
+			else tell = ++g_mine.unnamed == NamesBeforeTold;
 		}
 		if (tell) NotKept(why);
-		return record::NotNow;
+		if (why != nullptr) return record::NotNow;
 	}
 	const Claim claim {.home = static_cast<uint8_t>(persistence::ReadHome(character.identity))};
 	if (capacity < sizeof(claim)) return 0;
@@ -261,9 +269,9 @@ auto Store(const char* name, const void* data, uint32_t size) noexcept -> bool {
 	{
 		const std::lock_guard lock(g_mineLock);
 		if (report->session != g_mine.session) {
-			Character character {};
-			if (NameCharacter(name, character) != nullptr) return false;  // tried again
-			g_mine = {.character = character, .session = report->session};
+			const auto* character = g_joinName.Named(name);
+			if (character == nullptr) return false;  // another character has joined since
+			g_mine = {.character = *character, .session = report->session};
 		}
 		g_mine.asked = report->asked;
 		if (g_mine.home.Settles(*report)) (report->granted ? granted : refused) = true;
@@ -460,6 +468,7 @@ void GameLeft() noexcept {
 	g_mine.home = {};
 	g_mine.why[0] = '\0';
 	g_mine.unnamed = 0;
+	g_joinName.GameLeft();
 }
 
 }  // namespace pd2::guest_progress
