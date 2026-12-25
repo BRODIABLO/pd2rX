@@ -44,5 +44,9 @@ the mercenary's body slots. Click it again to unlock. Weapon swap (W) still work
 
 ## Differences
 
-TCP/IP guest enforcement is enabled on the verified D2RLoader 1.4.0-beta build.
+TCP/IP guest enforcement runs on any accepted D2RLoader. The host finds a guest's player twice: from the connection
+(`getPeerPlayer`) and from each item command (`request->player`). The SDK does not promise that both handles are equal, so
+the host compares them with the unit that sent the command. On the first match the host logs `its commands match its
+connection, sync on`. If they differ, it logs `sync off for it`: that guest gets no lock and no joining of stash tab singles, its
+padlock shows unlocked, and other guests keep theirs.
 See [deviations](../deviations.md) for the other differences from PD2.
