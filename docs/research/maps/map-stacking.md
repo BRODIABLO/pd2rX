@@ -37,3 +37,7 @@ since the client's line comes first in the same second.
 ## #1504: using one map of a stack opened it at double the Area Level
 
 `UseOneOfStack` made the piece with `executeTransaction`, then set the stack's stats on it with `SetUnitStat`. Slot3 log: the new piece read Area Level (564) 87 before the write and 174 after (the stack saved only that one entry). Same cause as #1499. Fix: the use skips 564 and sets the rest (a fresh piece lacks them, as it lacks 553).
+
+## #1707: a rolled Tier 4 map dropped on its stored slot was lost
+
+`pd2::mapstack::IsMapCode` (`plugin/common/map_stack.h`) stopped at m29. For m30 and up, the stash's `StackAllowed` agreed without comparing quality or stats, so a rare m30 clicked onto a white m30 on the Maps tab was merged into it (reproduced in game on `05d90d32`). The test is now m01 to m40; no m00 item exists. The same function also decides two other things for m30 to m40: a split now keeps the forced event, and Ctrl placement on the inventory grid leaves a map to the game, as for m01 to m29.

@@ -82,10 +82,14 @@ auto Apply(Unit* dst, const Saved& saved, SetStat set) noexcept -> int32_t {
 	return saved.count;
 }
 
-// A map's item code (m01..m25, little-endian "m01 ")
+// A map's item code: m01..m40 of misc.txt (little-endian "m01 "). There is no m00 item (#1707)
 constexpr auto IsMapCode(uint32_t code) noexcept -> bool {
 	const auto ch = [code](int i) { return static_cast<char>((code >> (8 * i)) & 0xff); };
-	return ch(0) == 'm' && ch(1) >= '0' && ch(1) <= '2' && ch(2) >= '0' && ch(2) <= '9' && (ch(3) == ' ' || ch(3) == 0);
+	if (ch(0) != 'm' || ch(1) < '0' || ch(1) > '9' || ch(2) < '0' || ch(2) > '9' || (ch(3) != ' ' && ch(3) != 0)) {
+		return false;
+	}
+	const int n = (ch(1) - '0') * 10 + (ch(2) - '0');
+	return n >= 1 && n <= 40;
 }
 
 }  // namespace pd2::mapstack
