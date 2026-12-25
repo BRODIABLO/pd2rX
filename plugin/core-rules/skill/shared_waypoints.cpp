@@ -322,7 +322,7 @@ void ForgetGuestPools(const D2RL::PluginContext*, const D2RL::Lifecycle::HostGam
 }
 
 // Null, or why sharing cannot tell the host's own player and the guests apart.
-auto InstallPlayers(const D2RL::PluginContext* context) noexcept -> const char* {
+auto WatchPlayers(const D2RL::PluginContext* context) noexcept -> const char* {
 	using namespace D2RL::Lifecycle;
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	if (context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
@@ -454,7 +454,7 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 			}
 		}
 		if (why == nullptr) {
-			why = InstallPlayers(context);
+			why = WatchPlayers(context);
 		}
 		if (why == nullptr) {
 			g_tables = tables;
