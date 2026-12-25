@@ -802,8 +802,8 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	switch (id) {
 	case TabLeft:
 	case TabRight:
+		g_basePress = {};  // a chord or a tab switch used the held LB or RB: its release steps nothing
 		if (g_cycleHeld || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared page step
-			g_basePress = {};  // the chord used LB: its release steps nothing
 			if (g_view == View::None && g_tab == 1) {
 				PadPage(id == TabRight);
 				return true;
@@ -978,6 +978,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 			SyncLayout();
 		}
 		g_tab = -1;  // the pad's bar names the tab; the mouse's names none
+		g_basePress = {};  // another tab: an LB or RB held since the last one turns nothing on its release
 		for (int32_t i = 0; i < 5; ++i) {
 			g_tab = std::strcmp(text, TabNames[i]) == 0 ? i : g_tab;
 		}
