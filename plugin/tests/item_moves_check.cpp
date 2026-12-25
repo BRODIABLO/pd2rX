@@ -89,6 +89,16 @@ int Moves() {
 			if (Busy() || g_asked.size() != 1 || g_arrived) return 7;
 		}
 	}
+	// pd2rX #114: one named move to or from the cursor. Whatever the answer and wherever the item is, no second move follows
+	for (const auto at : {Container::Inventory, Container::Cursor, Container::SharedStash}) {
+		for (const auto outcome : {Outcome::Applied, Outcome::Refused, Outcome::TimedOut, Outcome::Cancelled}) {
+			Begin(Cap());
+			if (!Place(Cap(), {.structSize = items::ItemPlaceSize, .container = Container::Cursor}, [](const items::ItemInfo&) noexcept { ++g_arrived; }) ||
+			    Place(Cap(), {}, nullptr)) return 9;
+			Answer(outcome, at);
+			if (Busy() || g_asked.size() != 1 || g_sounds || g_arrived != (outcome == Outcome::Applied ? 1U : 0U)) return 10;
+		}
+	}
 	Begin(Cap());
 	g_accept = inv::Result::NoSpace;  // full: refused before anything is sent
 	if (Start(Cap(), Container::PersonalStash) || Busy() || g_asked.size() != 1) return 8;

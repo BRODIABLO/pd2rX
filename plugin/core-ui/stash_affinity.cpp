@@ -18,7 +18,7 @@
 // A TCP/IP client has no game thread, so routing and the base swap run in single player and on the host only. Guest commands are handled in
 // inventory_lock.cpp (#2191). Keep the tab-open channel and inventory watcher
 // as a backstop for alternate withdrawals (#2186).
-// Channel 1 carries each guest's selected base and the host's successful deposit feedback.
+// Channel 1 carries each guest's selected base, the host's successful deposit feedback, and the guest's slot clicks and counts (guest_slots.cpp).
 // shortcut: no chat line when a page is full (the item just comes back to the inventory, and the log says why); add
 // one with a string if players miss it.
 #include "stash_affinity_parts/shared.h"
@@ -43,7 +43,8 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 
 namespace detail { void OnMapClick(const D2RL::PluginContext*,void*) noexcept; }
 bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified) noexcept {
-    if(!g_threads || g_remoteGuest || map_slots::busy.exchange(true)) return false;
+    if(g_remoteGuest) return AskSlot(action,runtime,press,modified);  // the host runs it (pd2rX #114)
+    if(!g_threads || map_slots::busy.exchange(true)) return false;
     road_feedback::action=action;
     map_slots::pressPath.store(press);
     map_slots::modifiedPickup.store(modified);

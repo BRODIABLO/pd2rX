@@ -17,7 +17,7 @@ using Container = items::ItemContainer;
 using Outcome = D2RL::Inventory::ItemMoveOutcome;
 
 // A guest's drop is PickUp then Drop. Every other move is Single. Return puts a stranded item back in its old cell.
-enum class Step : uint8_t { Single, PickUp, Drop, Return };
+enum class Step : uint8_t { Single, PickUp, Drop, Return, Place };
 enum class Where : uint8_t { Source, Cursor, Target, Elsewhere, Lost };
 enum class Next : uint8_t { Done, Drop, Return, Stop };
 
@@ -52,7 +52,8 @@ constexpr Next After(Step step, Outcome outcome, Where where) noexcept {
 		if (step != Step::PickUp) return Next::Done;
 		return where == Where::Cursor ? Next::Drop : Next::Stop;
 	}
-	if (outcome != Outcome::Refused) return Next::Stop;
+	// one named move to or from the cursor: wherever the item is after it, it stays
+	if (outcome != Outcome::Refused || step == Step::Place) return Next::Stop;
 	if (where == Where::Cursor) return step == Step::Return ? Next::Stop : Next::Return;
 	// a drop that worked can be reported as Refused
 	return where == Where::Target && step != Step::PickUp ? Next::Done : Next::Stop;
@@ -87,6 +88,8 @@ using Arrived = void (*)(const items::ItemInfo& now) noexcept;
 // Asks for one move to an automatic cell. arrived (optional) runs once when the item is seen at the target.
 bool Start(const items::ItemInfo& item, Container target, uint32_t page = 0, Arrived arrived = nullptr) noexcept;
 bool Drop(const items::ItemInfo& item) noexcept;
+// Asks once for this exact move and never sends a second one. arrived runs when the host applied it (pd2rX #114).
+bool Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived arrived) noexcept;
 // The item would fit in the player's container now, at cell.
 bool Fits(const items::ItemInfo& item, Container target, items::ItemPlace* cell = nullptr) noexcept;
 

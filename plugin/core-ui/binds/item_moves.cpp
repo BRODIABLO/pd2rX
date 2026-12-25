@@ -129,6 +129,8 @@ void OnResult(const D2RL::PluginContext*, const inv::ItemMoveResult* result, voi
 	if (next == Next::Done && done.step == Step::Single && !done.withdrawal) {
 		hotkeys::DropSound(done.from.runtimeId);
 		if (done.arrived != nullptr && known) done.arrived(now);
+	} else if (next == Next::Done && done.step == Step::Place && done.arrived != nullptr && known) {
+		done.arrived(now);
 	}
 }
 
@@ -372,6 +374,12 @@ bool Drop(const items::ItemInfo& item) noexcept {
 	if (g_inventory == nullptr || g_move.open) return false;
 	g_move = {.step = Step::PickUp, .item = item.handle, .from = item, .target = Container::Ground};
 	return Ask(Automatic(Container::Cursor)) == inv::Result::Success;
+}
+
+bool Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived arrived) noexcept {
+	if (g_inventory == nullptr || g_move.open) return false;
+	g_move = {.step = Step::Place, .item = item.handle, .from = item, .target = to.container, .arrived = arrived};
+	return Ask(to) == inv::Result::Success;
 }
 
 bool Fits(const items::ItemInfo& item, Container target, items::ItemPlace* cell) noexcept {

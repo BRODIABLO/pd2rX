@@ -19,7 +19,7 @@ bool RunMapClick(uintptr_t generation) noexcept {
             .structSize=D2RL::Inventory::ItemFilterSize,.containerMask=items::ContainerBit(C::SharedStash)};
         if(g_inventory->forEachInventoryItem(g_context,player,&sharedOnly,ReadStash,&g_pass)==D2RL::Inventory::Result::Success) {
             scannedAt.store(micros());
-            RefreshSlots(player,action);
+            RefreshSlots(player,action,LocalSlots());
             // The affected count was published at commit. Reconcile the rest
             // on the next watch, including the new cursor's placement rules.
             reconcile.store(true);

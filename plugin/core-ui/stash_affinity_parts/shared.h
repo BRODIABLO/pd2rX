@@ -7,6 +7,7 @@
 
 #include "log.h"
 #include "log_once.h"
+#include "map_slots.h"
 #include "map_stack.h"
 #include "pd2_engine.h"
 #include "stash_home.h"
@@ -75,13 +76,42 @@ inline Pass g_pass;
 // stacks last seen. handle and open are set by network callbacks; the lists are the game thread's.
 namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
-constexpr uint64_t ChannelToken = 0x5044325232313932ull;  // channel 1 revision with confirmed pages and Ctrl deposits
+constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;  // a guest's Maps and Bossing slots (pd2rX #114)
+constexpr uint64_t ChannelToken = 0x5044325232313933ull;  // channel 1 revision with confirmed pages, Ctrl deposits and slot actions
 constexpr int MaxPeers = 16;
 struct DepositRequest {
 	uint32_t id, code, page, base;
 	int32_t x, y;
 };
 static_assert(sizeof(DepositRequest) == 24);
+// A guest's click on a Maps or Bossing slot. The host looks everything up again on the sender: cursor and page only refuse a stale click.
+struct SlotRequest {
+	uint32_t sequence, cursor, page;
+	int32_t action;  // QueueMapClick's
+	uint8_t tier, modified, zero[2];
+};
+static_assert(sizeof(SlotRequest) == 20);
+// Done: the host moved it. Take and Put: the host cannot move a remote cursor item, so the guest makes this one native move itself.
+enum class SlotResult : uint32_t { Refused, Done, Take, Put };
+struct SlotReply {
+	uint32_t sequence;
+	SlotResult result;
+	uint32_t item;
+	int32_t slot, count;
+	uint32_t page;
+	int32_t x, y;
+};
+static_assert(sizeof(SlotReply) == 32);
+struct SlotCounts {
+	uint32_t page, accepted;  // accepted: the held item's runtime ID when its slot takes it, else 0
+	int32_t total[map_slots::last + 1];
+};
+static_assert(sizeof(SlotCounts) == 8 + 4 * (map_slots::last + 1) && sizeof(SlotCounts) <= net::MaxPayloadSize);
+// What the last pass saw of one player's slot view (game thread only)
+struct SlotWatch {
+	bool viewing = false;
+	uint32_t cursor = 0;
+};
 struct HandDrop {
 	uint32_t cursor, target, cell;
 	uint64_t view;
@@ -94,12 +124,16 @@ struct Peer {
 	DepositRequest pending {};
 	uint64_t view = 0;  // changes even on a switch away and back, under g_peerLock
 	HandDrop drop {};
+	SlotRequest slot {};     // one at a time, under g_peerLock
+	uint32_t lastSlot = 0;  // the highest sequence taken: a repeat is never run again
 	// Compare only. The scheduled watch supplies a fresh SDK handle for every operation.
 	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
 	uint32_t shown = 0;  // game thread only
 	std::atomic<bool> reset {false};  // disconnect and reconnect may reuse the same numeric handle between passes
 	net::PeerHandle seen = net::InvalidPeerHandle;  // the handle the lists belong to (game thread only)
 	NotedList noted, kept;
+	SlotWatch slots {};  // game thread only, as is sent
+	SlotCounts sent {};
 };
 inline Peer g_peers[MaxPeers];
 inline std::mutex g_peerLock;  // slot claims and releases
@@ -166,6 +200,10 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
                    uint32_t size, void*) noexcept;
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, const void*, uint32_t, void*) noexcept;
 void SendTabOpen(bool open) noexcept;
+// guest_slots.cpp. AskSlot: UI thread. OnGuestSlot: any thread. ResetGuestSlots: a new game.
+bool AskSlot(int action, uint32_t runtime, bool press, bool modified) noexcept;
+void OnGuestSlot(uint16_t id, const void* data, uint32_t size) noexcept;
+void ResetGuestSlots() noexcept;
 void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent* event, void*) noexcept;
 void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept;
 

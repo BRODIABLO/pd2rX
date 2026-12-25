@@ -1,0 +1,473 @@
+// BRODIABLO/pd2rX#114. A TCP/IP guest's click on a Maps or Bossing slot, from its request to the move, against the real watch,
+// slot rules and merge. One process plays both sides: messages wait in two queues until the test delivers them. Every case
+// also counts all units in the world: none may be lost or made.
+#define PD2RX_COMPENDIUM_MAP_UI 1
+#include "../core-ui/stash_affinity_parts/cells.cpp"
+#include "../core-ui/stash_affinity_parts/stacking.cpp"
+#include "../core-ui/stash_affinity_parts/routing.cpp"
+#include "../core-ui/stash_affinity_parts/watch.cpp"
+#include "../core-ui/stash_affinity_parts/withdrawal.cpp"
+#include "../core-ui/stash_affinity_parts/guest_slots.cpp"
+
+#include <deque>
+#include <map>
+#include <vector>
+
+namespace {
+using namespace stash_affinity;
+using namespace D2RL;
+using Result = Items::Result;
+constexpr PlayerHandle Guest = 21, Host = 1;
+constexpr net::PeerHandle PeerId = 11;
+
+struct Item {
+	items::ItemInfo info;
+	int32_t units;
+};
+std::map<ItemHandle, Item> world;
+ItemHandle nextItem = 1;
+bool bagFull = false, wrongPlayer = false, moveBusy = false;
+int failures = 0, sounds = 0;
+struct Packet {
+	uint16_t id;
+	std::vector<uint8_t> data;
+};
+std::deque<Packet> toHost, toGuest;
+struct Native {
+	items::ItemInfo item;
+	items::ItemPlace to;
+};
+std::vector<Native> asked;
+item_moves::Arrived arrived = nullptr;
+
+void Check(bool ok, const char* name) {
+	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
+	if (!ok) ++failures;
+}
+
+auto Add(uint32_t code, int32_t units, C where, uint32_t page = UINT32_MAX, int32_t x = 0, int32_t y = 0) -> ItemHandle {
+	const auto handle = nextItem++;
+	world[handle] = {{.structSize = items::ItemInfoSize, .handle = handle, .code = code, .runtimeId = static_cast<uint32_t>(handle),
+	                  .container = where, .sharedStashPage = page, .x = x, .y = y, .quality = items::Quality::Normal, .quantity = 1}, units};
+	return handle;
+}
+auto Home(uint32_t code, int32_t units) -> ItemHandle {
+	const auto cell = aff::HomeOf(code);
+	return Add(code, units, C::SharedStash, cell.page, cell.column < 0 ? 0 : cell.column, cell.row);
+}
+int32_t Total() {
+	int32_t sum = 0;
+	for (const auto& [handle, item] : world) sum += item.units;
+	return sum;
+}
+auto Cursor() -> ItemHandle {
+	for (const auto& [handle, item] : world) if (item.info.container == C::Cursor) return handle;
+	return 0;
+}
+int32_t UnitsIn(ItemHandle handle) { return world.count(handle) ? world[handle].units : 0; }
+C At(ItemHandle handle) { return world.count(handle) ? world[handle].info.container : C::Unknown; }
+
+void DeliverHost() {
+	while (!toHost.empty()) {
+		const auto packet = toHost.front();
+		toHost.pop_front();
+		OnHostMessage(nullptr, 1, PeerId, packet.id, packet.data.data(), static_cast<uint32_t>(packet.data.size()), nullptr);
+	}
+}
+void DeliverGuest() {
+	while (!toGuest.empty()) {
+		const auto packet = toGuest.front();
+		toGuest.pop_front();
+		OnClientMessage(nullptr, 1, packet.id, packet.data.data(), static_cast<uint32_t>(packet.data.size()), nullptr);
+	}
+}
+void Tick() {
+	DeliverHost();
+	++g_updates;
+	if (g_updates % TidyEvery == 0) ++g_updates;
+	UpdatePeers(Host);
+}
+void Settle() {
+	Tick();
+	Tick();
+	DeliverGuest();
+}
+
+// The server's half of the native move, with the command wrapper's refusal in front (inventory_lock.cpp, GuestDrop).
+bool RunNative() {
+	if (asked.size() != 1) return false;
+	const auto move = asked[0];
+	asked.clear();
+	auto it = world.find(move.item.handle);
+	if (it == world.end() || it->second.info.container != move.item.container) return false;
+	auto& info = it->second.info;
+	if (move.to.container == C::Cursor) {
+		if (Cursor()) return false;
+		info.container = C::Cursor;
+		info.sharedStashPage = UINT32_MAX;
+	} else {
+		if ((move.to.page == aff::MapsPage || move.to.page == aff::BossingPage) &&
+		    RefuseGuestPut(Guest, info.runtimeId, move.to.page, move.to.y << 16 | move.to.x)) return false;
+		for (const auto& [handle, other] : world) {
+			if (other.info.container == C::SharedStash && other.info.sharedStashPage == move.to.page &&
+			    other.info.x == static_cast<int32_t>(move.to.x) && other.info.y == static_cast<int32_t>(move.to.y)) return false;
+		}
+		info.container = C::SharedStash;
+		info.sharedStashPage = move.to.page;
+		info.x = static_cast<int32_t>(move.to.x);
+		info.y = static_cast<int32_t>(move.to.y);
+	}
+	arrived(info);
+	return true;
+}
+
+// The guest opens the slot page of tier with these items in the world, and has its counts.
+void Open(int tier) {
+	g_viewPage = map_slots::viewPage(tier);
+	map_slots::activeTier = tier;
+	SendTabOpen(true);
+	Settle();
+}
+void Fresh() {
+	world.clear();
+	asked.clear();
+	toHost.clear();
+	toGuest.clear();
+	bagFull = moveBusy = false;
+	sounds = 0;
+	g_asked = {};
+	map_slots::busy = false;
+}
+void Rejoin() {
+	net::ConnectionEvent gone {};
+	gone.state = net::ConnectionState::Disconnected;
+	gone.peer = PeerId;
+	OnConnection(nullptr, &gone, nullptr);
+	ResetGuestSlots();
+	g_connected = true;
+}
+bool Click(int action, bool modified = false) {
+	uint32_t held = Cursor() ? world[Cursor()].info.runtimeId : 0;
+	return AskSlot(action, held, false, modified);
+}
+}  // namespace
+
+namespace stash_tabs {
+auto HasPage(uint32_t) noexcept -> bool { return true; }
+void PresentMapMove() noexcept {}
+}
+void hotkeys::MapSound(int) noexcept { ++sounds; }
+namespace inventory_lock {
+auto GuestRowAllowed(D2RL::PlayerHandle, int32_t) noexcept -> bool { return true; }
+}
+bool item_moves::Busy() noexcept { return moveBusy; }
+bool item_moves::Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived done) noexcept {
+	asked.push_back({item, to});
+	arrived = done;
+	return true;
+}
+int stash_affinity::MapCursorSlot(uint32_t*, uint32_t*) noexcept { return 0; }
+
+namespace {
+void Services() {
+	static UnitService units {.serviceSize = sizeof(UnitService), .serviceVersion = UnitService::AbiVersion};
+	units.handleFromItem = [](const PluginContext*, ItemHandle item, UnitHandle* unit) noexcept {
+		*unit = item;
+		return D2RL::Units::Result::Success;
+	};
+	static StatService stats {.serviceSize = sizeof(StatService), .serviceVersion = StatService::AbiVersion};
+	stats.readStat = [](const PluginContext*, UnitHandle unit, uint32_t, uint32_t, D2RL::Stats::ValueKind, int32_t* value) noexcept {
+		*value = UnitsIn(unit);
+		return world.count(unit) ? D2RL::Stats::Result::Success : D2RL::Stats::Result::NotFound;
+	};
+	stats.setStat = [](const PluginContext*, UnitHandle unit, uint32_t, uint32_t, int32_t value) noexcept {
+		if (!world.count(unit)) return D2RL::Stats::Result::NotFound;
+		world[unit].units = value;
+		return D2RL::Stats::Result::Success;
+	};
+	static PluginApi api {.apiSize = PluginApiSize};
+	api.queryService = [](const PluginContext*, ServiceId id, uint32_t, const void** found) noexcept {
+		*found = id == UnitService::Id ? static_cast<const void*>(&units) : id == StatService::Id ? &stats : nullptr;
+		return *found != nullptr ? ServiceQueryResult::Success : ServiceQueryResult::Unavailable;
+	};
+	static const PluginContext context {.contextSize = PluginContextSize, .api = &api};
+	g_context = &context;
+	static InventoryService inventory {};
+	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFilter* filter,
+	                                    Inventory::ItemCallback callback, void* user) noexcept {
+		if (player != Guest) return Inventory::Result::Success;
+		const auto now = world;
+		for (const auto& [handle, item] : now) {
+			if ((filter->containerMask & items::ContainerBit(item.info.container)) &&
+			    callback(ctx, &item.info, user) == Inventory::IterationAction::Stop) break;
+		}
+		return Inventory::Result::Success;
+	};
+	inventory.getCursorItem = [](const PluginContext*, PlayerHandle player, ItemHandle* item) noexcept {
+		if (player != Guest || !Cursor()) return Inventory::Result::NotFound;
+		*item = Cursor();
+		return Inventory::Result::Success;
+	};
+	inventory.getLocalPlayer = [](const PluginContext*, PlayerHandle* player) noexcept {
+		*player = Guest;  // the guest's own side
+		return Inventory::Result::Success;
+	};
+	g_inventory = &inventory;
+	static ItemService service {};
+	service.getItemInfo = [](const PluginContext*, ItemHandle id, items::ItemInfo* info) noexcept {
+		if (!world.count(id)) return Result::Conflict;
+		*info = world[id].info;
+		return Result::Success;
+	};
+	service.executeExistingItemTransaction = [](const PluginContext*, const items::ExistingItemTransaction* tx,
+	                                            items::ExistingItemTransactionResult*) noexcept {
+		wrongPlayer |= tx->player != Guest;
+		auto& info = world[tx->operations[0].item].info;
+		const auto& to = tx->operations[0].move.destination;
+		if (info.container == C::Cursor) return Result::Unsupported;  // as the loader does
+		if (to.container == C::Inventory && bagFull) return Result::NoSpace;
+		info.container = to.container;
+		info.sharedStashPage = to.sharedStashPage;
+		info.x = static_cast<int32_t>(to.x);
+		info.y = static_cast<int32_t>(to.y);
+		return Result::Success;
+	};
+	service.editNativeItem = [](const PluginContext* ctx, ItemHandle, items::NativeItemEditCallback, void*) noexcept {
+		(void)ctx;
+		return Result::Success;  // no map has a stat of its own here
+	};
+	service.editItem = [](const PluginContext*, PlayerHandle player, ItemHandle id, const items::ItemEdit* edit) noexcept {
+		wrongPlayer |= player != Guest;
+		if (!world.count(id) || edit->quantity > 50) return Result::Unsupported;
+		if (edit->fields & items::EditFieldBit(items::EditField::Quantity)) world[id].units = static_cast<int32_t>(edit->quantity);
+		return Result::Success;
+	};
+	service.destroyItem = [](const PluginContext*, PlayerHandle, ItemHandle id, items::SocketedItemPolicy) noexcept {
+		return world.erase(id) ? Result::Success : Result::Conflict;
+	};
+	service.createItem = [](const PluginContext*, PlayerHandle, const items::ItemCreateSpec* spec, ItemHandle* made) noexcept {
+		if (bagFull) return Result::NoSpace;
+		*made = Add(spec->code, static_cast<int32_t>(spec->quantity), spec->destination.container);
+		return Result::Success;
+	};
+	service.splitStack = [](const PluginContext*, const items::SplitStackRequest* request, items::SplitStackResult* result) noexcept {
+		auto& source = world[request->sourceItem];
+		if (Cursor() || source.info.container != C::Inventory || source.units > 50 || source.units <= static_cast<int32_t>(request->quantity)) {
+			return Result::Unsupported;
+		}
+		source.units -= static_cast<int32_t>(request->quantity);
+		result->cursorItem = Add(source.info.code, static_cast<int32_t>(request->quantity), C::Cursor);
+		return Result::Success;
+	};
+	g_items = &service;
+	static NetworkService network {};
+	network.sendToHost = [](const PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size) noexcept {
+		const auto* bytes = static_cast<const uint8_t*>(data);
+		toHost.push_back({id, {bytes, bytes + size}});
+		return net::Result::Success;
+	};
+	network.sendToClient = [](const PluginContext*, net::ChannelHandle, net::PeerHandle, uint16_t id, const void* data, uint32_t size) noexcept {
+		const auto* bytes = static_cast<const uint8_t*>(data);
+		toGuest.push_back({id, {bytes, bytes + size}});
+		return net::Result::Success;
+	};
+	network.getPeerPlayer = [](const PluginContext*, net::ChannelHandle, net::PeerHandle peer, PlayerHandle* player) noexcept {
+		*player = Guest;
+		return peer == PeerId ? net::Result::Success : net::Result::Unavailable;
+	};
+	g_network = &network;
+	static ThreadService threads {};
+	threads.runOnUiThread = [](const PluginContext* ctx, Threads::Callback callback, void* user) noexcept {
+		callback(ctx, user);
+		return Threads::Result::Success;
+	};
+	threads.runOnGameThread = [](const PluginContext*, Threads::Callback, void*) noexcept { return Threads::Result::Unavailable; };
+	g_threads = &threads;
+	d2r::sig::SetUnitStat.rva = 1;  // enable the split path; the fake stat service sets the counts
+	g_connected = g_remoteGuest = true;
+}
+}  // namespace
+
+int main() {
+	Services();
+	const uint32_t orb = aff::Code("irra"), essence = aff::Code("dcbl"), map = aff::Code("m12");
+	const int orbSlot = map_slots::index(orb), essenceSlot = map_slots::index(essence), mapSlot = map_slots::index(map);
+	const int mapTier = aff::BaseOf(map).tier;
+
+	// takes and puts, 60 and 30 units, on a Maps and on a Bossing slot
+	for (const auto& [code, slot, tier] : {std::tuple {orb, orbSlot, 0}, std::tuple {essence, essenceSlot, map_slots::materialsView}}) {
+		Fresh();
+		const auto home = Home(code, 60);
+		Open(tier);
+		Check(map_slots::total[slot] == 60 && map_slots::selectable(slot, map_slots::total[slot], 0), "counts reach the guest: the slot can be clicked");
+		Check(Click(-slot), "quick take is asked");
+		Settle();
+		Check(UnitsIn(home) == 10 && At(home) == C::SharedStash && Total() == 60 && asked.empty() && map_slots::total[slot] == 10 && !map_slots::busy,
+		      "quick take: 50 to the backpack, 10 stay");
+		Fresh();
+		const auto small = Home(code, 30);
+		Settle();
+		Click(slot, true);
+		Settle();
+		Check(At(small) == C::SharedStash && asked.size() == 1, "30 to the hand: the host names the stack, the guest moves it");
+		Check(RunNative() && Cursor() == small && Total() == 30, "30 on the cursor");
+		Settle();
+		Check(map_slots::total[slot] == 0 && map_slots::acceptedCursor == small, "the slot is empty and takes the held stack");
+		Check(Click(slot + map_slots::putOffset), "put is asked");
+		Settle();
+		Check(Cursor() == small && RunNative() && At(small) == C::SharedStash && Total() == 30, "30 back in the empty slot");
+		Settle();
+		Check(map_slots::total[slot] == 30 && world[small].info.x == aff::HomeOf(code).column && world[small].info.y == aff::HomeOf(code).row, "in its own cell");
+		const auto held = Add(code, 20, C::Cursor);
+		Settle();
+		Check(map_slots::acceptedCursor == held, "a held stack is accepted on a stored one");
+		Click(slot + map_slots::putOffset);
+		Settle();
+		Check(asked.empty() && !Cursor() && UnitsIn(small) == 50 && Total() == 50 && map_slots::total[slot] == 50, "merged by the host");
+	}
+
+	// one unit, with and without room
+	Fresh();
+	auto home = Home(orb, 60);
+	Open(0);
+	Click(orbSlot);
+	Settle();
+	Check(Cursor() && UnitsIn(Cursor()) == 1 && UnitsIn(home) == 59 && At(home) == C::SharedStash && Total() == 60 && map_slots::total[orbSlot] == 59, "plain take: one unit");
+	Fresh();
+	home = Home(orb, 60);
+	bagFull = true;
+	Settle();
+	Check(Click(orbSlot), "asked with a full bag");
+	Settle();
+	Check(!Cursor() && UnitsIn(home) == 60 && At(home) == C::SharedStash && !map_slots::busy, "full bag: the stack stays and the slot answers again");
+	Click(-orbSlot);
+	Settle();
+	Check(UnitsIn(home) == 60 && At(home) == C::SharedStash && Total() == 60, "full bag: quick take refused");
+
+	// a map goes to and from its storage page
+	Fresh();
+	const auto stored = Add(map, 1, C::Cursor);
+	Open(mapTier);
+	Click(mapSlot + map_slots::putOffset);
+	Settle();
+	Check(asked.size() == 1 && asked[0].to.page == aff::HomeOf(map).page && RunNative() && At(stored) == C::SharedStash, "map stored");
+	Settle();
+	Check(map_slots::total[mapSlot] == 1, "map counted");
+	Click(mapSlot);
+	Settle();
+	Check(RunNative() && Cursor() == stored && Total() == 1, "map taken");
+
+	// a repeated request runs once
+	Fresh();
+	home = Home(orb, 200);
+	Open(0);
+	Click(-orbSlot);
+	const auto once = toHost.front();
+	Tick();
+	toHost.push_back(once);
+	Settle();
+	Check(UnitsIn(home) == 150 && Total() == 200, "a repeated request is not run again");
+	// a second click while one is open
+	Click(-orbSlot);
+	Check(!Click(-orbSlot), "one question at a time");
+	Settle();
+	Check(UnitsIn(home) == 100, "one take");
+	moveBusy = true;
+	Check(!Click(-orbSlot), "no question while a native move is open");
+
+	// a late reply, a lost one, and a reply for an old question
+	Fresh();
+	home = Home(orb, 30);
+	Settle();
+	Click(orbSlot, true);
+	g_asked.deadline = 0;
+	Settle();
+	Check(asked.empty() && At(home) == C::SharedStash && !map_slots::busy, "late reply moves nothing");
+	Click(orbSlot, true);
+	Tick();
+	toGuest.clear();  // lost
+	g_asked.deadline = 0;
+	Check(Click(orbSlot, true), "a lost reply does not block the slots");
+	const SlotReply old {.sequence = g_asked.sequence - 1, .result = SlotResult::Take, .item = static_cast<uint32_t>(home), .slot = orbSlot,
+	                     .page = aff::MapsPage, .x = world[home].info.x, .y = world[home].info.y};
+	OnClientMessage(nullptr, 1, MessageSlotReply, &old, sizeof(old), nullptr);
+	Check(asked.empty() && map_slots::busy, "an old reply answers nothing");
+	Settle();
+	Check(asked.size() == 1, "the open question is still answered");
+	const auto reply = SlotReply {.sequence = g_sequence, .result = SlotResult::Take, .item = static_cast<uint32_t>(home), .slot = orbSlot, .page = aff::MapsPage,
+	                              .x = world[home].info.x, .y = world[home].info.y};
+	OnClientMessage(nullptr, 1, MessageSlotReply, &reply, sizeof(reply), nullptr);
+	Check(asked.size() == 1, "a repeated reply asks for no second move");
+
+	// a changed cursor, page or item
+	Fresh();
+	auto held = Add(orb, 5, C::Cursor);
+	Settle();
+	Click(orbSlot + map_slots::putOffset);
+	world[held].info.runtimeId = 900;
+	Settle();
+	Check(asked.empty() && At(held) == C::Cursor, "another item on the cursor is not put down");
+	home = Home(orb, 30);
+	Settle();
+	Click(orbSlot + map_slots::putOffset);
+	world[held].info.runtimeId = 901;
+	Settle();
+	Check(UnitsIn(home) == 30 && UnitsIn(held) == 5, "another item on the cursor is not merged");
+	world.erase(home);
+	Settle();
+	Click(orbSlot + map_slots::putOffset);
+	Tick();
+	g_viewPage = 0;  // the stash was closed
+	DeliverGuest();
+	Check(asked.empty() && At(held) == C::Cursor && !map_slots::busy, "a closed stash drops the reply");
+	Fresh();
+	home = Home(orb, 30);
+	Open(0);
+	Click(-orbSlot);
+	DeliverHost();
+	const uint8_t moved[] = {static_cast<uint8_t>(aff::BossingPage), 0, 0};
+	OnHostMessage(nullptr, 1, PeerId, MessageTabOpen, moved, sizeof(moved), nullptr);
+	Settle();
+	Check(At(home) == C::SharedStash && !map_slots::busy, "a tab change on the host's side refuses the question");
+
+	// disconnect with a question open, then the same peer number again
+	Fresh();
+	home = Home(orb, 200);
+	Open(0);
+	Click(-orbSlot);
+	DeliverHost();
+	Rejoin();
+	Check(map_slots::total[orbSlot] == 0 && !map_slots::busy, "a new game starts without counts");
+	Open(0);
+	Check(UnitsIn(home) == 200 && map_slots::total[orbSlot] == 200, "a disconnect drops the question; the counts come back");
+	Click(-orbSlot);
+	Settle();
+	Check(UnitsIn(home) == 150 && Total() == 200, "the next question runs");
+
+	// hostile requests
+	const auto send = [&](SlotRequest request, uint32_t size = sizeof(SlotRequest)) {
+		OnHostMessage(nullptr, 1, PeerId, MessageSlot, &request, size, nullptr);
+		const bool taken = g_peers[0].slot.sequence != 0;
+		g_peers[0].slot = {};
+		return taken;
+	};
+	const SlotRequest good {.sequence = 5000, .page = aff::MapsPage, .action = -orbSlot};
+	auto bad = good;
+	bool any = send(good, sizeof(good) - 1);
+	bad.page = aff::BossingPage;
+	any |= send(bad);
+	for (const int32_t action : {0, map_slots::last + 1, map_slots::putOffset, map_slots::putOffset + map_slots::last + 1, -map_slots::last - 1, INT32_MIN, INT32_MAX}) {
+		bad = good;
+		bad.action = action;
+		any |= send(bad);
+	}
+	bad = good;
+	bad.tier = map_slots::materialsView + 1;
+	any |= send(bad);
+	bad = good;
+	bad.sequence = 0;
+	any |= send(bad);
+	Check(!any && send(good), "a malformed request is not taken");
+	Check(!wrongPlayer, "only the sender's items moved");
+	return failures ? 1 : 0;
+}
