@@ -271,7 +271,7 @@ constexpr void WearLook(uint8_t* own, const uint8_t (&look)[16], const uint8_t* 
 // A guest's kept pet that did not come back stays in its record, so the next join tries again
 struct Held {
 	Pet pet {};
-	bool off = false;  // this host's settings or the player's skill list have no place for it: not a matter of room
+	bool off = false;  // this host's settings keep it out: not a matter of room
 };
 
 // Whether a held pet stays: until the player's own pets of that type take its place under the cap (`out` and those held
@@ -283,6 +283,11 @@ constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noex
 // What a guest's saved pet does at the join, with `out` of its type out: a cap of 0 now (a Denmother's wolves) or this host's
 // one-demon setting keeps it in the record; only one over the player's own cap is dropped, as the local player's.
 enum class Place { Return, Hold, HoldOff, Over };
+
+// Before that: a skill the player does not have now (on the other weapon) has no cap, so its pet waits as with a cap of 0
+constexpr auto PlaceAtJoin(bool settingsKeep, int level) noexcept -> Place {
+	return !settingsKeep ? Place::HoldOff : level <= 0 ? Place::Hold : Place::Return;
+}
 
 constexpr auto PlaceFor(int out, int petMax, bool oneOnly) noexcept -> Place {
 	return petMax <= 0 ? Place::Hold : out >= petMax ? Place::Over : oneOnly && out > 0 ? Place::HoldOff : Place::Return;

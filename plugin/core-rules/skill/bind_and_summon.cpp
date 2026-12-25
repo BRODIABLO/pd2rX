@@ -627,15 +627,18 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 		}
 	};
 	const auto recordOf = [&](const Pet& pet) noexcept { return d2r::api.getSkillRecord(dataFlag, pet.skill); };
+	Pet all[summons::MaxPets] {};  // the record as it came
+	std::memcpy(all, pets, static_cast<size_t>(taken) * sizeof(Pet));
 	size_t count = 0;  // the pets the settings still keep
 	for (int i = 0; i < taken; ++i) {
 		const uint8_t* record = recordOf(pets[i]);
-		if ((record == nullptr ||
-		     summons::Keeps(g_settings, pets[i].demon != 0, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId))) &&
-		    (guest == nullptr || ListedLevel(player, pets[i].skill) > 0)) {
+		const bool keeps = record == nullptr ||
+		                   summons::Keeps(g_settings, pets[i].demon != 0, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId));
+		const summons::Place place = summons::PlaceAtJoin(keeps, guest != nullptr ? ListedLevel(player, pets[i].skill) : 1);
+		if (place == summons::Place::Return) {
 			pets[count++] = pets[i];
 		} else {
-			hold(pets[i], true);
+			hold(pets[i], place == summons::Place::HoldOff);
 		}
 	}
 	const auto levelOf = [&](const Pet& pet) noexcept {
@@ -750,8 +753,8 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 		TrimHeld(game, player, *guest, [&](const Pet& pet) noexcept {
 			const uint8_t* record = recordOf(pet);
 			int kept = 0;
-			for (size_t i = 0; i < count; ++i) {
-				const uint8_t* other = recordOf(pets[i]);
+			for (int i = 0; i < taken; ++i) {
+				const uint8_t* other = recordOf(all[i]);
 				kept += record != nullptr && other != nullptr && PetType(other) == PetType(record) ? 1 : 0;
 			}
 			return kept;
