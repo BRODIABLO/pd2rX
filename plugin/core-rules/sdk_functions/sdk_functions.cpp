@@ -51,17 +51,18 @@ enum Column : uint8_t { srvstfunc, srvdofunc, cltstfunc, cltdofunc, pSrvDoFunc, 
 struct TableInfo {
 	const pd2r::skills::Table* table;
 	sigscan::Entry* entry;
+	uint64_t rva;  // D2R's own table. Fixed on purpose: the loader took it out of the code, so `entry` finds the loader's copy
 	gf::FunctionKind kind;
 };
 const TableInfo Tables[ColumnCount] = {
-	{&pd2r::skills::SrvSt, &d2r::sig::SrvStTable, gf::FunctionKind::HostSkillStart},
-	{&pd2r::skills::SrvDo, &d2r::sig::SrvDoTable, gf::FunctionKind::HostSkillDo},
-	{&pd2r::skills::CltSt, &d2r::sig::CltStTable, gf::FunctionKind::ClientSkillStart},
-	{&pd2r::skills::CltDo, &d2r::sig::CltDoTable, gf::FunctionKind::ClientSkillDo},
-	{&pd2r::skills::MissileSrvDo, &d2r::sig::MissileSrvDoTable, gf::FunctionKind::HostMissileDo},
-	{&pd2r::skills::MissileSrvHit, &d2r::sig::MissileSrvHitTable, gf::FunctionKind::HostMissileHit},
-	{&pd2r::skills::MissileCltDo, &d2r::sig::MissileCltDoTable, gf::FunctionKind::ClientMissileDo},
-	{&pd2r::skills::MissileCltHit, &d2r::sig::MissileCltHitTable, gf::FunctionKind::ClientMissileHit},
+	{&pd2r::skills::SrvSt, &d2r::sig::SrvStTable, d2r::rva::SrvStTable, gf::FunctionKind::HostSkillStart},
+	{&pd2r::skills::SrvDo, &d2r::sig::SrvDoTable, d2r::rva::SrvDoTable, gf::FunctionKind::HostSkillDo},
+	{&pd2r::skills::CltSt, &d2r::sig::CltStTable, d2r::rva::CltStTable, gf::FunctionKind::ClientSkillStart},
+	{&pd2r::skills::CltDo, &d2r::sig::CltDoTable, d2r::rva::CltDoTable, gf::FunctionKind::ClientSkillDo},
+	{&pd2r::skills::MissileSrvDo, &d2r::sig::MissileSrvDoTable, d2r::rva::MissileSrvDoTable, gf::FunctionKind::HostMissileDo},
+	{&pd2r::skills::MissileSrvHit, &d2r::sig::MissileSrvHitTable, d2r::rva::MissileSrvHitTable, gf::FunctionKind::HostMissileHit},
+	{&pd2r::skills::MissileCltDo, &d2r::sig::MissileCltDoTable, d2r::rva::MissileCltDoTable, gf::FunctionKind::ClientMissileDo},
+	{&pd2r::skills::MissileCltHit, &d2r::sig::MissileCltHitTable, d2r::rva::MissileCltHitTable, gf::FunctionKind::ClientMissileHit},
 };
 
 struct Row {
@@ -114,10 +115,10 @@ std::deque<uint64_t> g_functions;  // the callbacks' userData; a deque keeps eac
 const D2RL::PluginContext* g_context = nullptr;
 thread_local const gf::MissileCall* t_clientStep = nullptr;  // the client missile step running on this thread
 
-// The rules' functions of the table at `table`, or null when that table has no service kind, is not checked or is shorter
-auto Ours(uint64_t table, int slot) noexcept -> uint64_t* {
+// The rules' functions of `table`, or null when that table has no service kind, is not checked or is shorter
+auto Ours(const sigscan::Entry& table, int slot) noexcept -> uint64_t* {
 	for (int c = 0; c < ColumnCount; ++c) {
-		if (Tables[c].table->rva == table) {
+		if (Tables[c].entry == &table) {
 			return slot >= 0 && static_cast<size_t>(slot) < g_ours[c].size() ? &g_ours[c][static_cast<size_t>(slot)] : nullptr;
 		}
 	}
@@ -301,7 +302,7 @@ auto ListenForTables(const D2RL::PluginContext* context) noexcept -> bool {
 // that plugin/common/loader140_cache.inc lists for it. That list leaves out every slot a plugin or the loader patches.
 auto HoldsStockSlots(const TableInfo& info) noexcept -> bool {
 	for (const sigscan::CacheRow& row : image_gate::Rows) {
-		if (row.entry != info.entry || row.rva != info.table->rva || row.expectedBytes == nullptr) {
+		if (row.entry != info.entry || row.rva != info.rva || row.expectedBytes == nullptr) {
 			continue;
 		}
 		uint8_t bytes[sigscan::MaxPattern];
@@ -339,13 +340,13 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 		if (!HoldsStockSlots(info)) {
 			++refused;
 			plog::Error("sdktables: %s table mismatch at RVA 0x%llX: D2R's stock functions are not there, so its functions stay off",
-			            info.table->name, static_cast<unsigned long long>(info.table->rva));
+			            info.table->name, static_cast<unsigned long long>(info.rva));
 			continue;
 		}
 		g_ours[c].assign(static_cast<size_t>(info.table->slots), 0);
 		info.entry->state = sigscan::State::Ok;
-		info.entry->rva = info.table->rva;
-		info.entry->address = d2r::imageBase + info.table->rva;
+		info.entry->rva = info.rva;
+		info.entry->address = d2r::imageBase + info.rva;
 	}
 	g_service = service;
 	g_context = context;
@@ -458,13 +459,15 @@ parts::PartReg g_bind(1000, "sdkfunctions", parts::Reported<BindFunctions>);
 
 }  // namespace
 
-auto SlotFunction(uint64_t table, int slot) noexcept -> uint64_t {
+auto SlotFunction(const sigscan::Entry& table, int slot) noexcept -> uint64_t {
 	const uint64_t* ours = Ours(table, slot);
-	return ours != nullptr && *ours != 0 ? *ours
-	                                     : *reinterpret_cast<const uint64_t*>(d2r::imageBase + table + static_cast<uint64_t>(slot) * 8);
+	if (ours != nullptr && *ours != 0) {
+		return *ours;
+	}
+	return table.state == sigscan::State::Ok ? *reinterpret_cast<const uint64_t*>(table.address + static_cast<uint64_t>(slot) * 8) : 0;
 }
 
-auto Replace(uint64_t table, int slot, uint64_t expected, const void* function) noexcept -> bool {
+auto Replace(const sigscan::Entry& table, int slot, uint64_t expected, const void* function) noexcept -> bool {
 	uint64_t* ours = Ours(table, slot);
 	if (g_closed || slot == 0 || ours == nullptr || function == nullptr || SlotFunction(table, slot) != expected) {
 		return false;
@@ -481,7 +484,7 @@ auto SkillsTxtNumber(int32_t number) noexcept -> int32_t {
 void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept {
 	const gf::MissileCall* call = t_clientStep;
 	if (call == nullptr) {
-		d2r::Engine<MissileCltDoFn>(d2r::rva::MissileCltDoDefault)(missile, partFrame);
+		d2r::Engine<MissileCltDoFn>(d2r::sig::MissileCltDoDefault)(missile, partFrame);
 		return;
 	}
 	constexpr uint32_t StockStep = 1;  // pCltDoFunc 1 is MissileCltDoDefault

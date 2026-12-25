@@ -81,9 +81,9 @@ auto CltDo(Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
 
 auto InstallVoidKnightMissile(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	const bool server = d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
-	                    sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SlotSrvDo, g_srvDo, &SrvDo);
+	                    sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable, SlotSrvDo, g_srvDo, &SrvDo);
 	const bool client = d2r::sig::CltDoTable.state == sigscan::State::Ok &&
-	                    sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable.rva, SlotCltDo, g_cltDo, &CltDo);
+	                    sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable, SlotCltDo, g_cltDo, &CltDo);
 	const char* state = server && client ? "on" : server ? "server only" : client ? "client only" : "FAILED";
 	plog::Info("void-knight-missile: variant by class %s", state);
 	const size_t used = std::strlen(report);

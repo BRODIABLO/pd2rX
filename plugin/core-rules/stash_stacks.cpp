@@ -119,7 +119,7 @@ auto AskLimit() noexcept -> int32_t {
 	std::memcpy(blank + 0x10, static_cast<const void*>(&dataAt), sizeof(dataAt));
 	auto* const item = reinterpret_cast<Unit*>(blank);
 	__try {
-		if (g_count == nullptr || d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::rva::UnitItemData)(item) != data) {
+		if (g_count == nullptr || d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitItemData)(item) != data) {
 			return 0;
 		}
 		return ProbeLimit([&](int32_t count) {
@@ -142,12 +142,12 @@ auto Limit() noexcept -> int32_t {
 }
 
 auto Quantity(Unit* item) noexcept -> int32_t {
-	return item == nullptr ? 0 : d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
+	return item == nullptr ? 0 : d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
 	                               item, d2r::rva::StatQuantity, 0);
 }
 
 auto CountField(Unit* slot) noexcept -> uint8_t* {
-	auto* data = slot != nullptr ? d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::rva::UnitItemData)(slot) : nullptr;
+	auto* data = slot != nullptr ? d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitItemData)(slot) : nullptr;
 	return data != nullptr ? data + CountByte : nullptr;
 }
 
