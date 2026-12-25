@@ -1,0 +1,33 @@
+# --- BRODIABLO/Diablo#1336: a small record on a TCP/IP guest's machine, guest to host at join and host to guest on change
+
+[[change]]
+id = "guest-record-interface"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/guest_record.h"
+contains = ["namespace pd2rx::guest_record {", "auto Register(const D2RL::PluginContext* context, const Feature& feature) noexcept -> const char*;"]
+why = "The callbacks a core-rules feature gives to keep a record on a TCP/IP guest's own machine: revives first, then other features (BRODIABLO/Diablo#1336)."
+verify = "Core-rules and guest_record_check build."
+
+[[change]]
+id = "guest-record-transport"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/guest_record.cpp"
+contains = ["constexpr uint16_t ChannelId = 3;", "g_network->getPeerPlayer(g_context, g_channel, peer, &player)", "known.feature == link.feature && known.player == player"]
+why = "Core-rules' private channel 3. The guest sends its record until the host answers; the host names the sender from its connection, gives each player one verdict per kind while it is in the game, and sends the current record back at most once a second and a last time while the player leaves. A malformed message changes nothing (BRODIABLO/Diablo#1336)."
+verify = "guest_record_check passes. On a host and guest pair both core-rules logs have one 'guest record:' line for the join."
+
+[[change]]
+id = "guest-record-check"
+kind = "file"
+file = "plugin/tests/guest_record_check.cpp"
+contains = ["a repeated record is answered, not used", "a new connection of the player is no new join", "a size that wraps", "a connection without a player"]
+why = "Host check of the transport against fake SDK services: malformed, oversized, repeated and wrong-sender messages, the rate limit and a hostile host (BRODIABLO/Diablo#1336)."
+verify = "guest_record_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "guest-record-check-build"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["set(PD2R_CHECK_EXTRA_guest_record_check core-rules/sdk_functions/guest_record.cpp)"]
+why = "guest_record_check compiles the transport (BRODIABLO/Diablo#1336)."
+verify = "guest_record_check builds."
