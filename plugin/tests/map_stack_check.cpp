@@ -42,6 +42,12 @@ int main() {
 	event.stats[553] = {1, 553, 63, 0};
 	check("a forced event differs", diff(single, event) == 553 && diff(event, single) == 553);
 	check("m01 and m25 are map codes", pd2::mapstack::IsMapCode(0x2031306D) && pd2::mapstack::IsMapCode(0x2035326D));
+	// #1707: Tier 4 and the unique maps are maps too, so a rolled one is never merged into a stored one
+	check("m29 is a map code", pd2::mapstack::IsMapCode(0x2039326D));
+	check("m30 is a map code", pd2::mapstack::IsMapCode(0x2030336D));
+	check("m32 is a map code", pd2::mapstack::IsMapCode(0x2032336D));
+	check("m40 is a map code", pd2::mapstack::IsMapCode(0x2030346D));
+	check("m00 and m41 are not", !pd2::mapstack::IsMapCode(0x2030306D) && !pd2::mapstack::IsMapCode(0x2031346D));
 	check("a rune is not", !pd2::mapstack::IsMapCode(0x20373272 /* r27 */ + 0) && !pd2::mapstack::IsMapCode(0x20657a67 /* gze */));
 	// The split's copy: a piece with no stats, and one that kept the Area Level, both end equal to the source
 	Fake src = Map(3, 87), bare, kept = Map(1, 87);
