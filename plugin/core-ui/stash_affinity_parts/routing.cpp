@@ -235,7 +235,9 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 
 // While a reserved tab is up: an item on a reserved page off its place (one put straight onto the page on show, left under
 // the buttons or the cube, or a save's map whose tier or row #2383 changed) goes where Route sends it; an item no rule
-// takes (a save's general item on a page that became a storage page) goes back to the inventory
+// takes (a save's general item on a page that became a storage page) goes back to the inventory. A map anywhere on its
+// tier's storage page stays, for the host and a guest: the Maps grid shows the whole page, a base may run past its row, and
+// a full page would send it to the inventory. So does one in the Maps page's map cells while no base is shown there (HD)
 void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 	for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 		const items::ItemInfo& item = g_pass.reserved[i];
@@ -243,9 +245,12 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);
-		if (!guest && !base && home.category==aff::Category::Maps &&
-            map_slots::belongs(map_slots::index(item.code),item.sharedStashPage,item.x,item.y)) continue;
-        if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
+		if (home.category == aff::Category::Maps &&
+		    (item.sharedStashPage == home.page ||
+		     (!base && map_slots::belongs(map_slots::index(item.code), item.sharedStashPage, item.x, item.y)))) {
+			continue;
+		}
+		if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
 			continue;
 		}
 		bool found = false;  // Route has it already, from its own copy

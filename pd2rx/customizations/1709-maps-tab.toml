@@ -33,6 +33,38 @@ why = "Draws the selected map, its 15 x 3 grid, pages, quality frames, unidentif
 verify = "plugin/build.ps1 -Tests builds core-ui and every check passes."
 
 [[change]]
+id = "1709-maps-tab-press"
+kind = "file"
+file = "plugin/common/map_grid.h"
+contains = ["struct Press {", "void settle() noexcept"]
+why = "A click names the map drawn in the cell when the button went down, also for a Ctrl+click, which arrives at release."
+verify = "plugin/build.ps1 -Tests runs map_grid_check ('a release names the map pressed, once') and it passes."
+
+[[change]]
+id = "1709-maps-tab-tidy"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
+contains = ["(item.sharedStashPage == home.page ||"]
+why = "The tidy pass leaves a map anywhere on its tier's storage page, for the host and a guest: looking at the stash moves no stored map, also past its base's row and on a full page."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check ('guest tidy leaves a full storage page where it is') and it passes."
+
+[[change]]
+id = "1709-maps-tab-tidy-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ["guest tidy leaves 12 rare maps of one base where they are", "guest tidy leaves a full storage page where it is"]
+why = "Host check that the tidy pass moves no stored map."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1709-split-forced-event"
+kind = "file"
+file = "plugin/common/map_stack.h"
+contains = ["auto RestoreMissing(const Saved& source, Read read, Write write) noexcept -> Restored {"]
+why = "A split map gets the forced event (stat 553) only when the loader's splitStack did not copy it: SetUnitStat adds, and a doubled event would keep the piece from stacking again."
+verify = "plugin/build.ps1 -Tests runs map_stack_check ('a piece that has the event is not written') and it passes."
+
+[[change]]
 id = "1709-maps-tab-art"
 kind = "file"
 file = "plugin/common/map_art.inc"
