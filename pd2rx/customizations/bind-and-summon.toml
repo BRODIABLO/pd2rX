@@ -99,6 +99,14 @@ why = "The loader guide lists the shipped companions and the files to delete by 
 verify = "The guide has no Bind And Summon row."
 
 [[change]]
+id = "guest-bind-and-summon-docs"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["## Bind and Summon for TCP/IP guests"]
+why = "BRODIABLO/Diablo#1339: where a guest's pets are kept, whose settings count, and what happens to the old plugin's files."
+verify = "Read the section."
+
+[[change]]
 id = "bind-and-summon-notice"
 kind = "file"
 file = "NOTICE.md"

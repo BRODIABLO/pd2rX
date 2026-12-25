@@ -36,8 +36,6 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   weights and any lower magic limits from its config. The launcher and a manual unpack do not touch that folder, so delete
   `d2rl-ruffneckk-progressive-affixes.dll` from it yourself.
 - **Built into core-rules:** Bind and Summon. pd2rX no longer ships `bind-and-summon.dll`.
-  In a TCP/IP game a guest's pets stay in the guest's own save folder, and the host's settings decide which are kept
-  (BRODIABLO/Diablo#1339). A file the old plugin left in a host's config folder for a guest is neither read nor removed.
 - **New builds for 1.4:** Left Click Auras, the project loot filter and Pyre Stash Search.
 
 The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file
