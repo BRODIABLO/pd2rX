@@ -28,6 +28,7 @@
 #include "pd2_engine.h"
 #include "sig_hook.h"
 #include "socket_rules.h"
+#include "stash_owners.h"
 #include "stash_stack.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -373,24 +374,17 @@ std::atomic<uint32_t> g_tabPuts {0}, g_tabKept {0};
 constexpr int32_t AdvancedStashState = 0xd1;  // states.txt advancedstash (209)
 constexpr uint8_t TabPage = 4;                // a tab cell's item page, set by D2R's deposit
 
-// The player's RotW stash owner id, 0 for none. The player's inventory (magic 0x1020304) lists its page owners at +0x68:
-// {owner id +0, remove-only +8, the RotW advanced stash +0xa, next +0x10} (inventory_lock.cpp SharedPageOf). The client's
-// Ctrl+click takes the first node with +0xa set and +8 clear (0x46da50), then looks that id up in the client's unit table
-// (0x9a5d0, ClientFindUnit): here the same node is read from the server's player and its id found in the server's game.
+// The player's RotW stash owner id, 0 for none (the list: common/stash_owners.h). The client's Ctrl+click looks that id up
+// in the client's unit table (0x9a5d0, ClientFindUnit): here the same node is read from the server's player and its id
+// found in the server's game.
 auto TabOwnerId(Unit* player) noexcept -> uint32_t {
 	const auto* inventory =
 	    d2r::Engine<const uint8_t* (*)(Unit*, const char*, int) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
 	if (inventory == nullptr || d2r::At<uint32_t>(inventory, 0) != 0x1020304) {
 		return 0;
 	}
-	uint32_t nodes = 0;
-	for (const auto* node = d2r::At<const uint8_t*>(inventory, 0x68); node != nullptr && nodes < 256;
-	     node = d2r::At<const uint8_t*>(node, 0x10), ++nodes) {
-		if (d2r::At<uint8_t>(node, 0x0a) == 1 && d2r::At<uint8_t>(node, 0x08) == 0) {
-			return d2r::At<uint32_t>(node, 0);
-		}
-	}
-	return 0;
+	const auto* node = pd2rx_shared::advancedStash(d2r::At<const uint8_t*>(inventory, 0x68));
+	return node != nullptr ? pd2rx_shared::ownerId(node) : 0;
 }
 
 }  // namespace

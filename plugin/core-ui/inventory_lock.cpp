@@ -26,6 +26,7 @@
 #include "host_game.h"
 #include "stash_affinity.h"
 #include "stash_home.h"
+#include "stash_owners.h"
 #include "sig_hook.h"
 
 #include <D2RLPlugin/lifecycle.h>
@@ -497,18 +498,11 @@ auto SharedPageOf(void* player, uint32_t owner) noexcept -> uint32_t {
 	if (inventory == nullptr || d2r::At<uint32_t>(inventory, 0) != 0x1020304) {
 		return UINT32_MAX;
 	}
-	uint32_t page = 0, nodes = 0;
-	for (const auto* node = d2r::At<const uint8_t*>(inventory, 0x68); node != nullptr && nodes < 256;
-	     node = d2r::At<const uint8_t*>(node, 0x10), ++nodes) {
-		if (d2r::At<uint8_t>(node, 0x0a) != 0) {
-			continue;  // the advanced stash is not a normal tab
-		}
-		if (d2r::At<uint32_t>(node, 0) == owner) {
-			return page == aff::MapsPage || page == aff::BossingPage ? page : 0;
-		}
-		++page;
+	uint32_t page = 0;
+	if (pd2rx_shared::sharedPage(d2r::At<const uint8_t*>(inventory, 0x68), owner, page) == nullptr) {
+		return UINT32_MAX;
 	}
-	return UINT32_MAX;
+	return page == aff::MapsPage || page == aff::BossingPage ? page : 0;
 }
 
 // the item a refused message left pending on the client: the cursor item (+1; a 0x1f names it at +1 or +5), or 0x55's

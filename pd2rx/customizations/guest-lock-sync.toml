@@ -29,7 +29,8 @@ verify = "A guest that carries a stack takes singles of it from a stash tab: the
 id = "guest-lock-sync-tab-node"
 kind = "file"
 file = "plugin/core-ui/binds/stock_take.h"
-contains = ["constexpr unsigned MaxTabNodes = pd2rx_shared::maxNativePages + 8;"]
+contains = ["return pd2rx_shared::findOwner(first, [owner](const uint8_t* node) noexcept { return pd2rx_shared::ownerId(node) == owner; });"]
+excludes = ["unsigned left = 256;"]
 why = "The host finds the tab a guest takes from in the player's list of stash owners. PD2R stops after 256 of them; pd2rX has 1000 Shared pages before that tab, so the singles never joined."
 verify = "plugin/build.ps1 -Tests runs stock_peer_check and it passes."
 

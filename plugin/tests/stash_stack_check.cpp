@@ -1,15 +1,50 @@
 // Host self-check of common/stash_stack.h (#1537, #2616, #2656).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target stash_stack_check
 #include "socket_stack.h"
+#include "stash_owners.h"
 #include "stash_stack.h"
 
+#include <array>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
+
+namespace {
+struct Owner {
+	uint32_t id;
+	uint8_t pad[4], removeOnly, active, advanced, pad2[5];
+	const Owner* next;
+};
+static_assert(offsetof(Owner, removeOnly) == 8 && offsetof(Owner, advanced) == 0x0a && offsetof(Owner, next) == 0x10);
+
+// pd2rX's stash as read in game: 1000 Shared pages, then the RotW advanced stash (BRODIABLO/Diablo#1671)
+template <class Check>
+void Owners(const Check& check) {
+	using namespace pd2rx_shared;
+	static std::array<Owner, maxNativePages + 1> list {};
+	for (uint32_t i = 0; i < list.size(); ++i) list[i] = {.id = 1004 + i, .active = 1, .next = i + 1 < list.size() ? &list[i + 1] : nullptr};
+	list.back().advanced = 1;
+	const auto at = [](size_t i) { return reinterpret_cast<const uint8_t*>(&list[i]); };
+	uint32_t page = 0;
+	check("the advanced stash is found after 1000 Shared pages", advancedStash(at(0)) == at(1000) && ownerId(at(1000)) == 2004);
+	check("the last Shared page is page 999", sharedPage(at(0), 2003, page) == at(999) && page == 999);
+	check("the first Shared page is page 0", sharedPage(at(0), 1004, page) == at(0) && page == 0);
+	check("the advanced stash is no Shared page", sharedPage(at(0), 2004, page) == nullptr);
+	check("no list, no owner", advancedStash(nullptr) == nullptr && sharedPage(nullptr, 1004, page) == nullptr);
+	list[3].advanced = list[3].removeOnly = 1;
+	check("a remove-only advanced stash is passed over", advancedStash(at(0)) == at(1000));
+	check("an advanced stash between Shared pages takes no page number", sharedPage(at(0), 1008, page) == at(4) && page == 3);
+	list[3].advanced = list[3].removeOnly = 0;
+	list.back() = {.id = 2004, .next = list.data()};
+	check("a list that loops still ends", advancedStash(at(0)) == nullptr && sharedPage(at(0), 5, page) == nullptr);
+}
+}  // namespace
 
 int main() {
 	using namespace pd2::stashstack;
 	int fail = 0;
 	const auto check = [&](const char* name, bool ok) { std::printf("%s  %s\n", ok ? "PASS" : "FAIL", name); fail += ok ? 0 : 1; };
+	Owners(check);
 	check("a single with no quantity stat is one item", Units(0) == 1);
 	check("a stack of 12 is 12 items", Units(12) == 12);
 	const auto is = [](TopUp t, int32_t added, int32_t left) { return t.added == added && t.left == left; };
