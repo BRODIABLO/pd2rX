@@ -277,10 +277,15 @@ void KeepTotals(const GuestTotals& totals) noexcept {
 
 auto CommitGuestTotals(const GuestTotals& totals) noexcept -> bool {
 	auto result = LanWriteResult::Retry;
-	for (int tries = 0; result == LanWriteResult::Retry && tries < 40; ++tries) {  // two seconds
+	// A try can wait the writer's busy timeout (a second). The unload joins this thread, so it gets two tries.
+	for (int tries = 0; result == LanWriteResult::Retry && tries < 40; ++tries) {
 		if (tries) std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		result = g_writer->WriteSessionTotals(totals.identity.View(), totals.session, totals.counts,
 		                                       totals.playedSeconds, totals.mode);
+		if (result == LanWriteResult::Retry && tries >= 1) {
+			std::lock_guard lock(g_lock);
+			if (g_stopping) break;
+		}
 	}
 	return result == LanWriteResult::Committed;
 }
