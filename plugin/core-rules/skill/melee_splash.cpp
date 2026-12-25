@@ -117,7 +117,7 @@ void DealSplash(Game* game, Unit* attacker, Unit* victim, d2r::LeapKnockback& da
 		return;
 	}
 	const uint32_t avoided =
-		d2r::Engine<uint32_t (*)(Game*, Unit*, Unit*, int32_t, int32_t) noexcept>(AvoidRoll)(game, attacker, victim, 1, 0);
+		d2r::Engine<uint32_t (*)(Game*, Unit*, Unit*, int32_t, int32_t) noexcept>(d2r::sig::AvoidRoll)(game, attacker, victim, 1, 0);
 	if ((avoided & 2) != 0) {
 		damage.resultFlags |= 0x100;
 	}
@@ -134,15 +134,15 @@ void DealSplash(Game* game, Unit* attacker, Unit* victim, d2r::LeapKnockback& da
 		damage.resultFlags &= ~uint32_t {ResultHit};
 	}
 	if ((damage.resultFlags & ResultHit) != 0 &&
-	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(victim, 0x36) == 0) {
+	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(victim, 0x36) == 0) {
 		damage.resultFlags |= 4;
 	}
-	d2r::Engine<void (*)(Unit*, Unit*, void*) noexcept>(DamageStep)(attacker, victim, &damage);
+	d2r::Engine<void (*)(Unit*, Unit*, void*) noexcept>(d2r::sig::DamageStep)(attacker, victim, &damage);
 	if ((damage.resultFlags & ResultHit) != 0) {
-		d2r::Engine<HitFn>(DamageEffects)(game, attacker, victim, &damage);  // what HitEvents runs for an area hit
-		d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept>(HitEvents)(game, attacker, victim, 0, &damage);
+		d2r::Engine<HitFn>(d2r::sig::DamageEffects)(game, attacker, victim, &damage);  // what HitEvents runs for an area hit
+		d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept>(d2r::sig::HitEvents)(game, attacker, victim, 0, &damage);
 	}
-	d2r::Engine<HitFn>(DealDamage)(game, attacker, victim, &damage);
+	d2r::Engine<HitFn>(d2r::sig::DealDamage)(game, attacker, victim, &damage);
 }
 
 // The queued kick's damage (PD2 copies the attacker's cached hit, 1.13c's 0x70 bytes): the block's plain fields, not its
@@ -163,9 +163,9 @@ void AddSkillPhys(Game* game, Unit* unit, uint8_t* damage, int32_t skillId, int3
 	using namespace d2r::rva;
 	using PhysFn = int32_t (*)(uint32_t, Unit*, int32_t, int32_t, int32_t) noexcept;
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const int32_t min = d2r::Engine<PhysFn>(SkillPhysMin)(dataFlag, unit, skillId, level, 0);
-	const int32_t max = d2r::Engine<PhysFn>(SkillPhysMax)(dataFlag, unit, skillId, level, 0);
-	uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
+	const int32_t min = d2r::Engine<PhysFn>(d2r::sig::SkillPhysMin)(dataFlag, unit, skillId, level, 0);
+	const int32_t max = d2r::Engine<PhysFn>(d2r::sig::SkillPhysMax)(dataFlag, unit, skillId, level, 0);
+	uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit);
 	const int32_t roll = max > min ? static_cast<int32_t>(d2r::RandomBelow(seed, static_cast<uint32_t>(max - min))) : 0;
 	*reinterpret_cast<int32_t*>(damage + DmgPhys) += min + roll;
 }
@@ -200,7 +200,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	uint16_t rolled = ResultHit;
 	if (hit->roll) {  // PD2's callback: roll(attacker, victim, attacker's item_tohit_percent + the block's to-hit, 0)
 		const int32_t bonus =
-			d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(attacker, StatToHitPercentRoll, 0) + hit->toHit;
+			d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(attacker, StatToHitPercentRoll, 0) + hit->toHit;
 		rolled = g_toHitRoll(attacker, victim, bonus, 0) != 0 ? ResultHit : 0;
 	}
 	++hit->inRange;
@@ -209,7 +209,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	*reinterpret_cast<int32_t*>(block + DmgPercent) = hit->percent;
 	*reinterpret_cast<int32_t*>(block + DmgHitClass) = hit->hitClass;
 	const auto* kick = Among(hit->skillId, SplashKicks)
-	                       ? d2r::Engine<const uint8_t* (*)(Unit*, Unit*) noexcept>(QueuedHit)(attacker, hit->struck)
+	                       ? d2r::Engine<const uint8_t* (*)(Unit*, Unit*) noexcept>(d2r::sig::QueuedHit)(attacker, hit->struck)
 	                       : nullptr;
 	if (kick != nullptr) {
 		CopyKick(damage, kick);
@@ -222,10 +222,10 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 		*reinterpret_cast<int32_t*>(block + DmgConvPct) =
 			d2r::EvalCalc(game, attacker, skill, SkCalc4, hit->skillId, hit->level);
 	}
-	d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(ElementalDamage)(attacker, &damage, hit->skillId,
+	d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::ElementalDamage)(attacker, &damage, hit->skillId,
 	                                                                               hit->level);
 	AddSkillPhys(game, attacker, block, hit->skillId, hit->level);
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*, int32_t, uint8_t) noexcept>(WeaponDamage)(game, attacker, victim,
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*, int32_t, uint8_t) noexcept>(d2r::sig::WeaponDamage)(game, attacker, victim,
 	                                                                                          &damage, 0, hit->srcDam);
 	const int32_t physBefore = *reinterpret_cast<int32_t*>(block + DmgPhys);
 	if (hit->damagePercent != 100) {  // PD2's 12-type table: the 9 types D2R's DamageEffects flags (TypeMirrored)
@@ -240,7 +240,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 		leech = std::max(leech / hit->leechDivisor, 1u);
 	}
 	const bool trace = g_splashTrace.load(std::memory_order_relaxed);
-	const auto life = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto life = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	const int32_t lifeBefore = trace ? life(victim, StatHitpoints, 0) : 0;
 	DealSplash(game, attacker, victim, damage);
 	if (trace) {
@@ -265,12 +265,12 @@ namespace {
 // stats sit on their passiveitype's layer (One Hand Mastery 1han, Two Hand Mastery 2han)
 auto WeaponTypeSplash(Unit* unit, Unit* weapon) noexcept -> int32_t {
 	using namespace d2r::rva;
-	const auto* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(DataTables)(d2r::api.unitDataFlag(unit));
+	const auto* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(d2r::sig::DataTables)(d2r::api.unitDataFlag(unit));
 	if (weapon == nullptr || tables == nullptr) {
 		return 0;
 	}
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	const int64_t types = At<int64_t>(tables, TablesItemTypesCount);
 	int32_t sum = 0;
 	for (int32_t type = 1; type < types; ++type) {  // layer 0 is the stat's own, which calc3 already counts
@@ -288,7 +288,7 @@ auto NormalBase(Game* game, Unit* weapon) noexcept -> bool {
 	if (weapon == nullptr) {
 		return false;
 	}
-	const auto* item = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::ItemRecord)(
+	const auto* item = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(
 		d2r::DataFlag(game), At<int32_t>(weapon, d2r::rva::UnitClassId));
 	return item != nullptr && At<uint32_t>(item, d2r::rva::ItCode) == At<uint32_t>(item, d2r::rva::ItNormCode);
 }
@@ -329,13 +329,13 @@ auto SplashSkill(Game* game, Unit* unit, Unit* struck, int32_t splashId) noexcep
 	using namespace d2r::rva;
 	SplashHit hit {.struck = struck, .srcDam = 0x80, .skillId = 0, .level = 1, .percent = 0, .hitFlags = 0,
 	               .resultFlags = 0, .hitClass = 0, .victims = 0};
-	void* current = At<int32_t>(unit, UnitType) == 0 ? d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(unit) : nullptr;
+	void* current = At<int32_t>(unit, UnitType) == 0 ? d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit) : nullptr;
 	const int32_t id = current != nullptr ? UnitSkillIdOf(current) : 0;
 	if (current == nullptr || id == splashId) {
 		return hit;
 	}
 	hit.skillId = id;
-	hit.level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(UnitSkillLevel)(unit, current, 0);
+	hit.level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, current, 0);
 	const uint8_t* skill = d2r::api.getSkillRecord(d2r::DataFlag(game), id);
 	if (skill == nullptr) {
 		return hit;
@@ -365,8 +365,8 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 		return 0;
 	}
 	namespace ladder = pd2rx::splash;
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
-	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(UnitWeapon)(unit);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit);
 	const int32_t typeSplash = WeaponTypeSplash(unit, weapon);
 	SplashHit hit = SplashSkill(game, unit, struck, skillId);
 	// pd2rX (BRODIABLO/Diablo#1358): a player's or hireling's splash takes the owner's tier: its base radius replaces
@@ -384,9 +384,9 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 	}
 	int32_t x = 0, y = 0;
 	if (radius > 0 && d2r::UnitXY(struck, &x, &y)) {
-		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(struck), x, y};
+		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(struck), x, y};
 		t_splashing = true;
-		d2r::Engine<AreaFn>(AreaUnits)(game, unit, &center, radius, AreaUnitMask, SplashOne, &hit, 0);
+		d2r::Engine<AreaFn>(d2r::sig::AreaUnits)(game, unit, &center, radius, AreaUnitMask, SplashOne, &hit, 0);
 		t_splashing = false;
 	}
 	if (g_splashTrace.load(std::memory_order_relaxed)) {
@@ -411,7 +411,7 @@ namespace {
 // PD2 srvdofunc 163. PD2 splashes around its path's target; D2R's event cast (item_splashonhit) names the struck unit as
 // the skill's target, so that comes first.
 auto SrvDoSplash(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t {
-	Unit* struck = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::rva::SkillTargetUnit)(game, unit);
+	Unit* struck = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::SkillTargetUnit)(game, unit);
 	void* path = At<void*>(unit, d2r::rva::UnitPath);
 	if (struck == nullptr && path != nullptr && At<int32_t>(unit, d2r::rva::UnitType) <= d2r::rva::UnitMonster) {
 		struck = At<Unit*>(path, d2r::rva::PathTargetUnit);

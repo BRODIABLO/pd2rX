@@ -9,7 +9,7 @@
 #include "systems/blood_aura/blood_aura.hpp"
 #include "systems/buff_hud/buff_hud.hpp"
 #include "systems/buff_tracker/buff_tracker.hpp"
-
+#include "native/signatures.hpp"
 
 namespace BuffPanel {
 namespace {
@@ -58,6 +58,7 @@ D2RL_PLUGIN_EXPORT bool __cdecl D2RLoaderLoadPlugin(
         context->LogWarn("Buff HUD: unsupported image or loader, disabled.");
         return true;
     }
+    sigscan::Resolve(Native::Sig::All, std::size(Native::Sig::All), context->exeBase, nullptr, 0);
     if (!Core::InitializeServices(context)) return false;
     if (!Systems::BuffHud::Initialize(context)) {
         ShutdownRuntime();

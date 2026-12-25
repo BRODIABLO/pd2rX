@@ -48,7 +48,7 @@ auto KeyOf(const Unit* unit) noexcept -> Key {
 }
 
 void ReadSkill(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* missile, void* out) noexcept {
-	*static_cast<int32_t*>(out) = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::MissileSkill)(reinterpret_cast<Unit*>(missile));
+	*static_cast<int32_t*>(out) = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::MissileSkill)(reinterpret_cast<Unit*>(missile));
 }
 
 void ReadKey(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* out) noexcept {

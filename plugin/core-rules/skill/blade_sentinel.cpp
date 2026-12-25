@@ -326,7 +326,7 @@ auto PatchSentinelOwner(const D2RL::PluginContext* context) noexcept -> bool {
 	                      ? context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)
 	                      : SwapSlot(context, initSlot, AiInitBladeCreeper.address, reinterpret_cast<const void*>(&SentinelInit));
 	return init &&
-	       sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SentinelSrvDo, SrvDoBladeSentinelD2R.address,
+	       sdk_functions::Replace(d2r::sig::SrvDoTable, SentinelSrvDo, SrvDoBladeSentinelD2R.address,
 	                              reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoBladeSentinel)));
 }
 

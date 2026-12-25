@@ -80,7 +80,8 @@ int main() {
 	*Fake(GuidedArrow) = {3, 2, 91, 22};
 
 	plog::Init(&Context, "core-rules");
-	d2r::imageBase = reinterpret_cast<uint64_t>(&FakeMissileSkill) - d2r::rva::MissileSkill;
+	d2r::sig::MissileSkill.address = reinterpret_cast<uint64_t>(&FakeMissileSkill);
+	d2r::sig::MissileSkill.state = sigscan::State::Ok;
 	g_combatService.serviceSize = D2RL::CombatServiceSize;
 	g_combatService.serviceVersion = D2RL::CombatService::AbiVersion;
 	g_combatService.registerMissileCollisionListener = [](const D2RL::PluginContext*, const combat::MissileCollisionListener* listener, combat::ListenerHandle* handle) noexcept {

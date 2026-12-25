@@ -75,9 +75,9 @@ constexpr auto IsShard(uint32_t code) noexcept -> bool { return code == Worldsto
 auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow) -> std::vector<odds::Row> {
 	using namespace d2r::rva;
 	std::vector<odds::Row> rows;
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(dataFlag);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
+	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
+	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
 	for (int32_t i = 0; i < count; ++i) {
 		const uint8_t* r = record(dataFlag, i);
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || At<int32_t>(r + CubeInputs + CubeInputSize, 2) != shardClass) {
@@ -126,7 +126,7 @@ struct Judged {
 
 void Judge(Unit* item, const items::ItemInfo& info, int32_t shardClass, Judged* out) {
 	using namespace d2r::rva;
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1);
 	out->plan = odds::MakePlan(out->rows, stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0,
 	                           stat(item, pd2::cuberefuse::StatMirrored, 0) != 0);
@@ -186,7 +186,7 @@ struct ApplyJob {
 
 void Put(Unit* item, const uint8_t* mod, int32_t min, int32_t max) noexcept {
 	int32_t property[4] = {At<int32_t>(mod, 0), At<int16_t>(mod, 4), min, max};
-	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::rva::ApplyCubeMod)(item, property);
+	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::ApplyCubeMod)(item, property);
 }
 
 // The roll and then the outcome's mods, as the Cube's two rows leave them, and the item sent to its player again
@@ -202,15 +202,15 @@ void Apply(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) n
 		}
 		Put(item, mod, At<int16_t>(mod, 6), At<int16_t>(mod, 8));
 	}
-	job->applied = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatCorrupted, 0) != 0;
+	job->applied = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatCorrupted, 0) != 0;
 	Game* game = At<Game*>(item, UnitGame);
-	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(game, 0, job->playerId) : nullptr;
+	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, job->playerId) : nullptr;
 	if (player == nullptr) {
 		return;
 	}
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(SendItem)(
-		game, player, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item),
-		d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemStorePage)(item), d2r::Engine<uint32_t (*)(Unit*) noexcept>(UnitPackedXY)(item));
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(d2r::sig::SendItem)(
+		game, player, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item),
+		d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemStorePage)(item), d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::UnitPackedXY)(item));
 	job->shown = true;
 }
 
@@ -234,7 +234,7 @@ auto Spend(D2RL::PlayerHandle player, const items::ItemInfo& shard, const items:
 auto NativeCount(D2RL::ItemHandle item) noexcept -> int32_t {
 	int32_t count = -1;
 	const auto read = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-		*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
+		*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
 			reinterpret_cast<Unit*>(native), d2r::rva::StatQuantity, 0);
 	};
 	return g_items->editNativeItem(g_context, item, read, &count) == items::Result::Success ? count : -1;
@@ -246,7 +246,7 @@ struct CodeJob {
 };
 void ReadCode(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto* job = static_cast<CodeJob*>(user);
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::rva::UnitDataFlag)(reinterpret_cast<Unit*>(native));
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(reinterpret_cast<Unit*>(native));
 	const uint8_t* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(dataFlag, job->classId);
 	job->code = rec != nullptr ? At<uint32_t>(rec, d2r::rva::ItCode) : 0;
 }
