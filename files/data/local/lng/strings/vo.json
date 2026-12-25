@@ -11341,7 +11341,7 @@
   {
     "id": 668,
     "Key": "HellsAngelGossip1",
-    "enUS": "72Halt! Before venturing into Diablo's lair, go to the Hellforge with Mephisto's Soulstone.\n\nPlace the stone on the Hellforge and use the Hellforge Hammer to destroy it.",
+    "enUS": "72Halt! Before venturing into Diablo's lair, go to the Hellforge.\n\nSlay Hephasto, its keeper, then break the forge to destroy Mephisto's Soulstone.",
     "zhTW": "等等！踏入迪亞布羅的巢穴之前，先將墨菲斯托的靈魂石帶去地獄熔爐。\n\n把靈魂石放在熔爐上，用地獄熔爐之鎚毀掉它。",
     "deDE": "58Halt! Bevor Ihr Euch in Diablos Lager wagt, geht mit Mephistos Seelenstein zur Höllenschmiede.\n\nLegt den Stein auf die Höllenschmiede und zerstört ihn mit dem Hammer.",
     "esES": "72¡Alto! Antes de aventurarte en la guarida de Diablo, dirígete a la Fragua del Infierno con la piedra de alma de Mefisto.\n\nColócala allí y destrúyela con el martillo.",
@@ -11511,7 +11511,7 @@
   {
     "id": 678,
     "Key": "A4Q3InitHasStoneCain",
-    "enUS": "53The time has come for you to destroy Mephisto's Soulstone!\n\nTake the Stone to the Hellforge. Place it upon the forge and strike it soundly with the Hammer.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again.",
+    "enUS": "53The time has come for you to destroy Mephisto's Soulstone!\n\nTake the Stone to the Hellforge. Slay Hephasto, its keeper, then break the forge.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again.",
     "zhTW": "現在就是你摧毀墨菲斯托靈魂石的時候！\n\n帶著靈魂石前往地獄熔爐，把它放在熔爐上面，用鎚子大力擊碎它。\n\n只有這樣做，你才能阻止墨菲斯托再度出現在這個世界。",
     "deDE": "43Es ist an der Zeit, dass Ihr den Seelenstein Mephistos zerstört!\n\nBringt den Stein zur Höllenschmiede. Legt ihn dort auf den Amboss, schlagt so fest wie ihr könnt mit dem Hammer darauf.\n\nNur wenn ihr das tut, könnt ihr Mephisto daran hindern, sich jemals in dieser Welt zu manifestieren.",
     "esES": "53¡Ha llegado el momento de que destruyas la piedra de alma de Mefisto! Aunque la recogí yo antes de cruzar las puertas del infierno, creo que tú deberías llevar a cabo esta importante misión.\n\nLleva la piedra a la Fragua del Infierno, colócala sobre la forja y golpéala fuertemente con el martillo.\n\nSolo haciendo esto podrás prevenir que Mefisto se vuelva a manifestar en este mundo.",
@@ -11528,7 +11528,7 @@
   {
     "id": 679,
     "Key": "A4Q3InitNoStoneCain",
-    "enUS": "50The time has come to destroy Mephisto's Soulstone! \n\nAlthough I picked it up before entering the Infernal Gate, I believe you should carry out this crucial mission.\n\nTake the Stone to the Hellforge.  Place it upon the forge and strike it soundly with the Hammer.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again.",
+    "enUS": "50The time has come to destroy Mephisto's Soulstone!\n\nIt lies upon the Hellforge already, guarded by Hephasto the Armorer. Slay him, then break the forge.\n\nOnly by doing this can you prevent Mephisto from manifesting in this world ever again.",
     "zhTW": "現在就是摧毀墨菲斯托靈魂石的時候！\n\n雖然在走進煉獄之門前是我把它撿起來的，但我認為這個重要的任務應該要交給你。\n\n帶著靈魂石前往地獄熔爐，把它放在熔爐上面，用鎚子大力擊碎它。\n\n只有這樣做，你才能阻止墨菲斯托再度出現在這個世界。",
     "deDE": "36Es ist an der Zeit, dass der Seelenstein Mephistos zerstört wird.\n\nAber auch wenn ich es war, der den Stein aufnahm, bevor das Tor des Infernos durchschritten wurde, so glaube ich doch dass ihr diese so überaus wichtige Mission ausführen solltet.\n\nBringt den Stein zur Höllenschmiede. Legt ihn dort auf den Amboss, und schlagt so fest wie ihr könnt mit dem Hammer darauf.\n\nNur wenn ihr das tut, könnt ihr Mephisto daran hindern, sich jemals wieder in dieser Welt zu manifestieren.",
     "esES": "50Ha llegado la hora de destruir la piedra de alma de Mefisto.\n\nOtro valeroso héroe me la confió, pero creo que eres tú quien debería realizar esta misión crucial.\n\nLleva la piedra a la Forja del Infierno, sitúala sobre el yunque que encontrarás allí y golpéala con fuerza con el martillo.\n\nEso debería evitar cualquier otra manifestación de Mefisto.",
