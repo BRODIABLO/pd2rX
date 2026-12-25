@@ -4,6 +4,7 @@
 // one game image and one D2RCore identity (both observed on loader 1.4.0-beta); any other loads, logs and stays off.
 #pragma once
 
+#include "address_rows.h"
 #include "build_guard.h"
 #include "pd2_engine.h"
 #include "log.h"
@@ -92,14 +93,23 @@ inline void Unbind() noexcept {
 inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy,
                  const char* loaderVersion = LoaderVersion()) noexcept -> bool {
 	std::snprintf(g_refusal, sizeof(g_refusal), "%s", DefaultRefusal);
-	d2r::Bind(exeBase, policy, Caches);
+	// pd2rX: loader 1.4.2's addresses from their known places (address_rows.h); any other D2RCore gets no row from it.
+	const uint32_t core = address_rows::LoadedCoreStamp();
+	const address_rows::Rows shared(d2r::sig::Shared, exeBase, core);
+	const sigscan::Cache caches[] = {Caches[0], shared.Cache()};
+	d2r::Bind(exeBase, policy, caches);
 	if (d2r::ImageGuardFailure() == nullptr) {
 		const std::vector<sigscan::CacheRow> rows = UnchangedRows();
-		if (rows.size() != std::size(Rows)) {
+		if (rows.size() != std::size(Rows) || shared.Stale()) {
 			const sigscan::Cache unchanged[] = {{GameStamp, rows.data(), rows.size(), CacheCoreStamp}};
 			d2r::Bind(exeBase, policy, unchanged);
 		}
-		sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), exeBase, nullptr, 0);
+		const address_rows::Rows own(d2r::sig::Pd2r, exeBase, core);
+		const sigscan::Cache ownCache = own.Cache();
+		sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), exeBase, &ownCache, 1, core);
+		if (own.Stale()) {
+			sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), exeBase, nullptr, 0);
+		}
 	}
 	g_accepted = d2r::ImageGuardFailure() == nullptr;
 	if (g_accepted) {

@@ -29,6 +29,14 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `mirror_base_bank.py`: copies the RotW tables into the Classic/LoD bank, `excel/base/` (#1853).
 - `model_lod_records.py`: the loader's saved model records for the mod's models (#2732).
 - `loader140_cache.py`: generates `plugin/common/loader140_cache.inc`, the loader 1.4.0 image build cache (#2680). No test: run once per loader image; its output is committed.
+- `address_rows.py`: generates `plugin/common/address_rows.inc`, the places of the engine signatures on one D2RLoader build, so a start
+  does not search the whole game image for them (BRODIABLO/Diablo#1548). A place that no longer fits is searched as before, so an old file
+  costs time and nothing else. Regenerate it for the next loader build, and after a toolkit pin or PD2R sync that changes signatures:
+  1. Start the game with no plugin and dump it: `python docs/research/loader-1.4.0/scripts/memdump.py --pid <pid> --out <dump>`.
+     After a signature change alone, the old dump still serves.
+  2. `python tools/address_rows.py --dump <dump> --core <stamp>`; the stamp is the `D2RCore image 0x...` value of the loader log.
+  3. Build with `plugin/build.ps1 -Tests`, then run `plugin/build/Release/address_rows_check.exe <dump> clean`. It resolves every
+     entry by search and by row and fails on any difference.
 
 ## Multiplayer
 
