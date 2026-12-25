@@ -25,6 +25,7 @@
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/units.h>
+#include <D2RLPlugin/widgets.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -150,12 +151,25 @@ void Draw(void* widget, Unit* item) noexcept {
 }
 
 // The Gems/Materials/Runes tab tooltip (#1827). A tab cell holds one item with a count; its tooltip's Quantity line prints the
-// first stack's own quantity of the item's max stack, 20 of 50 on a cell of 32. The SDK's tooltip edit event names the item
-// and its place, and the Advanced Stash entry has the cell's count and limit (BRODIABLO/Diablo#1596).
+// first stack's own quantity of the item's max stack, 20 of 50 on a cell of 32. The SDK's tooltip edit event names the item,
+// and the Advanced Stash entry has the cell's count and limit (BRODIABLO/Diablo#1596). D2RLoader 1.4.2 reports a cell's item in
+// the belt, not the Advanced Stash, so the cell under the pointer or the pad focus tells it from a carried stack.
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::UnitService* g_units = nullptr;
+const D2RL::WidgetService* g_widgets = nullptr;
 std::atomic<uint32_t> g_tabTips {0};
+
+// Whether the tooltip's item is a tab cell's. UI thread.
+auto InTabCell(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info) noexcept -> bool {
+	using D2RL::Items::ItemContainer;
+	if (info.container != ItemContainer::AdvancedStash && info.container != ItemContainer::Belt) {
+		return false;
+	}
+	D2RL::Widgets::UiFocus focus {.structSize = D2RL::Widgets::UiFocusSize};
+	return g_widgets->getUiFocus(context, &focus) == D2RL::Widgets::Result::Success &&
+	       (IsCellOf(focus.hovered.widgetName, info.code) || IsCellOf(focus.focused.widgetName, info.code));
+}
 
 void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::ItemTooltipEditEvent* event, void*) noexcept {
 	if (event == nullptr || event->part != D2RL::SharedEvents::ItemTooltipEditPart::Quantity) {
@@ -165,7 +179,7 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::I
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
 	D2RL::Inventory::AdvancedStashEntry entry {.structSize = D2RL::Inventory::AdvancedStashEntrySize};
 	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
-	    info.container != D2RL::Items::ItemContainer::AdvancedStash ||
+	    !InTabCell(context, info) ||
 	    g_units->getLocalPlayer(context, &player) != D2RL::Units::Result::Success ||
 	    g_inventory->getAdvancedStashEntry(context, player, info.classId, &entry) != D2RL::Inventory::Result::Success) {
 		return;
@@ -193,10 +207,12 @@ void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t 
 	                D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequiredSize) &&
 	                context->QueryService(&g_units) == D2RL::ServiceQueryResult::Success &&
 	                D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetLocalPlayerFieldEnd) &&
+	                context->QueryService(&g_widgets) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetUiFocusFieldEnd) &&
 	                context->QueryService(&events) == D2RL::ServiceQueryResult::Success &&
 	                D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd) &&
 	                events->registerItemTooltipEditListener(context, &listener, &handle) == shared::Result::Success;
-	std::snprintf(report, size, ok ? "tab tooltips show the cell count (tooltip listener)" : "FAILED (no tooltip listener or Advanced Stash service)");
+	std::snprintf(report, size, ok ? "tab tooltips show the cell count (tooltip listener)" : "FAILED (no tooltip listener, Advanced Stash or focus service)");
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {

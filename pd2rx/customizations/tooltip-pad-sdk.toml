@@ -32,8 +32,8 @@ verify = "In game, a Runes cell of 100 shows 'Quantity: 100 of' the stash limit.
 id = "tooltip-pad-sdk-counts-line"
 kind = "file"
 file = "plugin/core-ui/item_quantity.h"
-contains = ["inline auto CellLine("]
-why = "The Quantity line's two numbers replaced by the cell's, without engine types."
+contains = ["inline auto CellLine(", "inline auto IsCellOf("]
+why = "The Quantity line's two numbers replaced by the cell's, and the test for a cell's own item, without engine types."
 verify = "plugin/build.ps1 -Tests runs quantity_line_check."
 
 [[change]]

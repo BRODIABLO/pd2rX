@@ -77,6 +77,22 @@ inline auto CellLine(std::string_view line, int32_t was, int32_t wasMax, uint32_
 	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
 }
 
+// Whether `widget` (a UiFocus widget path) is the Gems/Materials/Runes tab cell of the item code `code`: such a cell is named
+// "advancedstash<tab>/<item code>".
+inline auto IsCellOf(std::string_view widget, uint32_t code) noexcept -> bool {
+	const size_t slash = widget.rfind('/');
+	if (!widget.starts_with("advancedstash") || slash == std::string_view::npos) {
+		return false;
+	}
+	const std::string_view leaf = widget.substr(slash + 1);
+	if (leaf.size() < 3 || leaf.size() > 4) {
+		return false;
+	}
+	char text[4] = {' ', ' ', ' ', ' '};
+	std::memcpy(text, leaf.data(), leaf.size());
+	return std::memcmp(text, &code, sizeof(text)) == 0;
+}
+
 // Listens for tooltips so a Gems/Materials/Runes tab cell shows its count of the tab's limit (#1827). Returns the report
 // for the log.
 void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t size) noexcept;

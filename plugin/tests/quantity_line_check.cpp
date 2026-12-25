@@ -20,5 +20,13 @@ int main() {
 	CHECK("a colour code's digit stays", Line("\xEE\x81\xBE" "1Quantity: 1 of 50\n", 1, 50, 7, 50) == "\xEE\x81\xBE" "1Quantity: 7 of 50\n");
 	CHECK("a line without the numbers is left alone", Line("Quantity: many", 20, 50, 32, 50).empty());
 	CHECK("no room: left alone", Line("Quantity: 20 of 50", 20, 50, 32, 50, 18).empty());
+	uint32_t ist = 0, scroll = 0;
+	std::memcpy(&ist, "r24 ", 4);
+	std::memcpy(&scroll, "rtp5", 4);
+	CHECK("the cell of the item", item_quantity::IsCellOf("advancedstash_runes/r24", ist));
+	CHECK("a four-letter code", item_quantity::IsCellOf("advancedstash_materials/rtp5", scroll));
+	CHECK("another item's cell", !item_quantity::IsCellOf("advancedstash_runes/r25", ist));
+	CHECK("not a tab cell", !item_quantity::IsCellOf("grid/r24", ist) && !item_quantity::IsCellOf("", ist));
+	CHECK("no code in the name", !item_quantity::IsCellOf("advancedstash_runes", ist) && !item_quantity::IsCellOf("advancedstash_runes/", ist));
 	return g_fail != 0;
 }
