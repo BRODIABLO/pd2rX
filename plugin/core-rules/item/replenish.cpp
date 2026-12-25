@@ -6,9 +6,11 @@ namespace itemrules {
 
 // --- Replenish charges (IR5) ---------------------------------------------------------------------------------------
 // PD2 (ProjectDiablo.dll 0x10345130, 0x103450b0, 0x103451a0) runs item_replenish_charges on the replenish event (3):
-// equipping an item with the stat schedules it 2500 / stat + 1 frames on, and each run adds one charge to the item's
-// first charged skill below its max (sent to the owner's client) and schedules the next. No SDK service covers unit
-// events or charged skills, so both D2R functions are hooked: the scheduler, which every equip calls, and the handler.
+// it is scheduled 2500 / stat + 1 frames on, and each run adds one charge to the item's first charged skill below its max
+// (sent to the owner's client) and schedules the next. D2R's scheduler runs as an item is made or loaded, in any container.
+// PluginSDK 0.6.0 covers neither half, so both D2R functions are hooked (BRODIABLO/Diablo#1594): setStat and addStat change
+// an item's base value, but the charges are in an affix list and the owner's client is not told, and a loaded item raises
+// no item change event.
 // PD2's handler (0x10345320) runs the durability step, else the quantity step, and only when neither added anything
 // the charge step, which schedules the next run whatever is pending (D2R frees the firing event only after its handler
 // returns, so a pending check there always sees it). The port matches: D2R's step first, then the charges only when

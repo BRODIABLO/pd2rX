@@ -17,8 +17,8 @@
 // because the SDK has no cube event. The SDK refuses item changes inside it (Busy) and names the local player only on
 // the UI thread, so we keep that handle at LocalPlayerReady and resolve guest handles on the next game update.
 //
-// The merge ships the op-31 rows switched off, so D2R never runs them itself; this file switches them on after each
-// table load, and only when its hook and the SDK services are in.
+// The merge ships the op-31 rows switched off, so D2R never runs them itself; a table edit listener switches them on as
+// the tables load, and only when its hook and the SDK services are in.
 //
 // pd2rX (BRODIABLO/Diablo#1360): op 32 is a splash ladder upgrade, `param` the tier it gives. The hook never runs D2R's
 // own row. At the tier below and the tier's level (plugin/common/splash_ladder.h) a game-thread job writes the tier and
@@ -29,6 +29,7 @@
 #include "cube_stacks.h"
 #include "cube_leftover.h"
 #include "cube_reroll.h"
+#include "splash_cube/row_switch.h"
 #include "splash_cube/splash_cube.h"
 #include "splash_ladder.h"
 
@@ -81,6 +82,7 @@ std::atomic<uint32_t> g_rollRows {0};
 std::atomic<uint32_t> g_onePress {0};
 std::atomic<uint32_t> g_rerolls {0};
 const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
@@ -682,23 +684,18 @@ auto Upgrade(Game* game, Unit* player, const uint8_t* record) noexcept -> uint64
 // PD2's quiver tiers (#1438): D2R's misc table has no normcode/ubercode/ultracode columns, so the cube's bas/exc/eli tests and
 // "useitem,mod,exc|eli" see no tier for a quiver. The items record holds them for every item (normcode +0x84, ubercode +0x88,
 // ultracode +0x8c, as weapons and armor); misc rows leave them 0, so this writes PD2's links after each table load.
-// Native: the SDK's table views are read-only.
+// Native, after the load: PluginSDK 0.6.0's writeColumn covers no items column (getColumnInfo: Unsupported,
+// BRODIABLO/Diablo#1594).
 constexpr int ItUberCode = 0x88, ItUltraCode = 0x8c;
 constexpr const char* QuiverTiers[2][3] = {{"aqv", "aqv2", "aqv3"}, {"cqv", "cqv2", "cqv3"}};
 
 void LinkQuiverTiers() noexcept {
 	using namespace d2r::rva;
-	const D2RL::DataTableService* tables = nullptr;
-	if (g_context->QueryService(&tables) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasDataTableServiceField(tables, D2RL::DataTableServiceRequiredSize)) {
-		plog::Warn("quiver tiers: no data table service");
-		return;
-	}
 	int linked = 0;
 	for (uint32_t flag = 0; flag < DataFlags; ++flag) {
 		D2RL::DataTables::TableView view {.structSize = D2RL::DataTables::TableViewSize};
 		if (d2r::Engine<void* (*)(uint32_t) noexcept>(DataTables)(flag) == nullptr ||
-		    tables->getTable(g_context, static_cast<D2RL::DataTables::Bank>(flag), D2RL::DataTables::TableId::Items, &view) !=
+		    g_tables->getTable(g_context, static_cast<D2RL::DataTables::Bank>(flag), D2RL::DataTables::TableId::Items, &view) !=
 		        D2RL::DataTables::Result::Success) {
 			continue;
 		}
@@ -726,29 +723,14 @@ void LinkQuiverTiers() noexcept {
 	}
 }
 
-// Switches the op-31 rows on after each table load (top of file). Native: the SDK's table views are read-only.
-void __cdecl EnableRerollRows(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
-	using namespace d2r::rva;
-	int enabled = 0, upgrades = 0;
-	for (uint32_t flag = 0; flag < DataFlags; ++flag) {
-		if (d2r::Engine<void* (*)(uint32_t) noexcept>(DataTables)(flag) == nullptr) {
-			continue;
-		}
-		const int32_t rows = d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(flag);
-		for (int32_t i = 0; i < rows; ++i) {
-			auto* row = const_cast<uint8_t*>(d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe)(flag, i));
-			if (row != nullptr && row[CubeOp] == OpReroll) {
-				row[CubeEnabled] = 1;
-				++enabled;
-			}
-			if (row != nullptr && row[CubeOp] == pd2rx::splashcube::Op && g_upgradeReady) {
-				row[CubeEnabled] = 1;
-				++upgrades;
-			}
-		}
-	}
-	plog::Info("reroll: %d demonic cube rows switched on", enabled);
-	plog::Info("splash-cube: %d upgrade rows switched on", upgrades);
+// Switches the op-31 and op-32 rows on as the tables load (top of file)
+void __cdecl EnableCubeRows(const D2RL::PluginContext* context, const D2RL::DataTables::TableEditEvent*, void*) noexcept {
+	plog::Info("reroll: %d demonic cube rows switched on", pd2rx::rowswitch::SwitchOn(context, g_tables, OpReroll));
+	plog::Info("splash-cube: %d upgrade rows switched on",
+	           g_upgradeReady ? pd2rx::rowswitch::SwitchOn(context, g_tables, pd2rx::splashcube::Op) : 0);
+}
+
+void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
 	LinkQuiverTiers();
 }
 
@@ -827,12 +809,16 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool services = Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize) &
 	                      Query(context, g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &
 	                      Query(context, g_inventory, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize) &
+	                      Query(context, g_tables, D2RL::HasDataTableServiceField, pd2rx::rowswitch::TableEditServiceEnd) &
 	                      Query(context, g_rules, D2RL::HasGameRuleServiceField, D2RL::GameRuleServiceRequiredSize) &
 	                      Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRequiredSize);
 	const bool hook = context->InstallInlineHook(CubeExecutor, CubeExecutorEntry, sizeof(CubeExecutorEntry),
 	                                             CubeExecute, &g_executorOriginal);
 	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
-	                                                          .callback = EnableRerollRows};
+	                                                          .callback = OnTablesLoaded};
+	const D2RL::DataTables::TableEditListener editor {.structSize = D2RL::DataTables::TableEditListenerSize,
+	                                                  .callback = EnableCubeRows};
+	D2RL::DataTables::TableEditListenerHandle editing = 0;
 	D2RL::Lifecycle::ListenerHandle listening = D2RL::Lifecycle::InvalidHandle;
 	bool session = hook && services;
 	for (const auto kind : {D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady, D2RL::Lifecycle::GameplayEventKind::GameLeft}) {
@@ -843,8 +829,10 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 	}
 	// Set before the table listener, which switches the rows on
 	g_upgradeReady = Query(context, g_stats, D2RL::HasStatServiceField, D2RL::StatServiceRequiredSize) && session;
+	// The table edit listener last: it switches the rows on
 	g_rerollReady = session &&
-	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success;
+	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success &&
+	                g_tables->registerTableEditListener(context, &editor, &editing) == D2RL::DataTables::Result::Success;
 	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s",
 	              hook ? "" : " FAILED (bytes differ)",
 	              g_rerollReady ? "" : " (reroll off: its rows stay off; a service or the table listener is missing)",

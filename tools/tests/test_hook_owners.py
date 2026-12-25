@@ -94,6 +94,13 @@ class HookOwners(unittest.TestCase):
     def test_cube_executor_is_core_rules(self):
         self.assertEqual(installs()["CubeExecutor"], ["core-rules/cube_rules.cpp"])
 
+    def test_cube_rows_are_switched_on_from_the_sdk(self):
+        # A table edit listener switches the op-31 and op-32 rows on; nothing writes a loaded row (BRODIABLO/Diablo#1594)
+        text = (PLUGIN / "core-rules" / "cube_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("g_tables->registerTableEditListener(context, &editor, &editing)", text)
+        for path, source in sources().items():
+            self.assertNotRegex(source, r"\[(?:d2r::rva::)?CubeEnabled\]\s*=[^=]", path.name)
+
     def test_mercenary_and_shadow_warrior_thinks_are_not_hooks(self):
         # Both go through the SDK's AI wrapper (core-rules/sdk_functions/monster_ai.cpp, BRODIABLO/Diablo#1595)
         for name, row in (("merc_ai.cpp", "HireableRow, &MercThink"), ("summon_ai.cpp", "ShadowWarriorRow, &ShadowWarriorThink")):
