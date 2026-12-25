@@ -37,6 +37,7 @@
 #include "stack_split.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
+#include "ui_dialog.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/input.h>
@@ -855,8 +856,9 @@ void SyncStashOpen() noexcept {
 	g_syncClosed = true;
 }
 
-// UI thread, before D2R: the presses our tabs own are consumed, so neither the stash nor its tab bar sees them
-auto __cdecl OnPadInput(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void*) noexcept -> D2RL::Input::InputEventResult {
+// UI thread, before D2R: the presses our tabs own are consumed, so neither the stash nor its tab bar sees them. While a
+// dialog is above the stash every press stays D2R's.
+auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEvent* event, void*) noexcept -> D2RL::Input::InputEventResult {
 	using D2RL::Input::InputEventKind;
 	using D2RL::Input::InputEventResult;
 	const auto button = static_cast<ControllerButton>(event->code);
@@ -864,7 +866,8 @@ auto __cdecl OnPadInput(const D2RL::PluginContext*, D2RL::Input::InputEvent* eve
 	if (event->kind == InputEventKind::Down) {
 		g_cycleHeld = g_cycleHeld || button == ControllerButton::LeftBumper;
 		SyncStashOpen();
-		return g_select && g_stashOpen && OnPadPress(button) ? InputEventResult::Consume : InputEventResult::Native;
+		return g_select && g_stashOpen && !ui_dialog::Above(context, g_widgets) && OnPadPress(button) ? InputEventResult::Consume
+		                                                                                             : InputEventResult::Native;
 	}
 	if ((event->kind == InputEventKind::Up || event->kind == InputEventKind::Cancel) && bumper) {
 		g_cycleHeld = g_cycleHeld && button != ControllerButton::LeftBumper;

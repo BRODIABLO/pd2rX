@@ -77,6 +77,38 @@ inline auto CellLine(std::string_view line, int32_t was, int32_t wasMax, uint32_
 	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
 }
 
+// The tab items whose tooltip has no Quantity line of its own to edit, because D2R does not stack them, but whose cell shows
+// the count: the Materials rows of misc.txt with stackable 0 and a `spelldesc` other than 1 (1 replaces the item's text, so
+// those cells show no count). tools/tests/test_tab_count_lines.py holds the list to the table.
+inline constexpr std::string_view UnstackedCells[] = {"rvs ", "ua1 ", "ua2 ", "ua3 ", "ua4 ", "ua5 "};
+inline auto IsUnstackedCell(uint32_t code) noexcept -> bool {
+	for (const std::string_view cell : UnstackedCells) {
+		if (std::memcmp(cell.data(), &code, sizeof(code)) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// `body` (a whole tooltip, its lowest line first) with a Quantity line as its lowest, into `out`; `format` is D2R's
+// "Quantity: %d of %d". The line goes after the colour code that opens the body. Returns the length, 0 when the format has
+// not its two numbers or the text does not fit.
+inline auto AddCountLine(std::string_view body, std::string_view format, uint32_t count, uint32_t limit, char* out, uint32_t size) noexcept
+    -> uint32_t {
+	const size_t first = format.find("%d");
+	const size_t second = first == std::string_view::npos ? first : format.find("%d", first + 2);
+	if (second == std::string_view::npos) {
+		return 0;
+	}
+	constexpr std::string_view Colour = "\xEE\x81\xBE" "0";
+	const std::string_view rest = body.starts_with(Colour) ? body.substr(Colour.size()) : body;
+	const int length = std::snprintf(out, size, "%s%.*s%u%.*s%u%.*s\n%.*s", Colour.data(), static_cast<int>(first), format.data(), count,
+	                                 static_cast<int>(second - first - 2), format.data() + first + 2, limit,
+	                                 static_cast<int>(format.size() - second - 2), format.data() + second + 2, static_cast<int>(rest.size()),
+	                                 rest.data());
+	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
+}
+
 // Whether `widget` (a UiFocus widget path) is the Gems/Materials/Runes tab cell of the item code `code`: such a cell is named
 // "advancedstash<tab>/<item code>".
 inline auto IsCellOf(std::string_view widget, uint32_t code) noexcept -> bool {

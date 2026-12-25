@@ -58,6 +58,7 @@ D2RL::Threads::Result Queue(const D2RL::PluginContext*, D2RL::Threads::Callback,
 
 constexpr auto TabLeft = D2RL::Input::ControllerButton::LeftTrigger, TabRight = D2RL::Input::ControllerButton::RightTrigger;
 constexpr auto CycleLeft = D2RL::Input::ControllerButton::LeftBumper, CycleRight = D2RL::Input::ControllerButton::RightBumper;
+const char* g_focused = "";  // the panel with the focus
 int g_native = 0;  // presses the listener left to D2R
 
 // One controller button (its press or its release) as the SDK's input listener gets it
@@ -272,6 +273,23 @@ int main() {
 	Pad(true, TabLeft);
 	Check(g_tail == 0 && g_page == 0, "LT on the first page stays there");
 	stack_split::g_claimed = false;
+	std::printf("a dialog above the stash\n");
+	D2RL::WidgetService widgets {};
+	widgets.serviceSize = D2RL::WidgetServiceSize;
+	widgets.serviceVersion = D2RL::WidgetService::AbiVersion;
+	widgets.getUiFocus = [](const D2RL::PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->focused.panelName, sizeof(focus->focused.panelName), "%s", g_focused);
+		return Result::Success;
+	};
+	const auto* noWidgets = std::exchange(g_widgets, &widgets);
+	g_focused = "DropGoldModal";
+	Shared(1);
+	Pad(true, CycleRight), Pad(false, CycleRight), Pad(true, TabRight);
+	Check(g_tail == 0 && g_page == 1 && g_tab == 1 && g_native == 2, "RB and RT stay the dialog's");
+	g_focused = "BankExpansionLayout";
+	Pad(true, CycleRight), Pad(false, CycleRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2 && g_native == 2, "RB turns the page once it is gone");
+	g_widgets = noWidgets;
 	std::printf("the Legacy layout's Maps view\n");
 	g_legacyLayout = true;
 	Check(!OwnView(), "Shared is not our view");

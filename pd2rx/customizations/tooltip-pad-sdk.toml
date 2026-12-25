@@ -23,7 +23,7 @@ verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
 id = "tooltip-pad-sdk-counts"
 kind = "file"
 file = "plugin/core-ui/item_quantity.cpp"
-contains = ["g_inventory->forEachAdvancedStashEntry(context, player, ", "ItemTooltipEditPart::Quantity"]
+contains = ["g_inventory->forEachAdvancedStashEntry(context, player, ", "ItemTooltipEditPart::Quantity", "ItemTooltipEditPart::Body"]
 excludes = ["AdvancedStashSlotDraw", "GetMaxStack", "stock_counts::publish"]
 why = "A tab cell's Quantity line takes its count and limit from the Advanced Stash entry, so the slot draw and max stack hooks go."
 verify = "In game, a Runes cell of 100 shows 'Quantity: 100 of' the stash limit."
@@ -32,8 +32,8 @@ verify = "In game, a Runes cell of 100 shows 'Quantity: 100 of' the stash limit.
 id = "tooltip-pad-sdk-counts-line"
 kind = "file"
 file = "plugin/core-ui/item_quantity.h"
-contains = ["inline auto CellLine(", "inline auto IsCellOf("]
-why = "The Quantity line's two numbers replaced by the cell's, and the test for a cell's own item, without engine types."
+contains = ["inline auto CellLine(", "inline auto IsCellOf(", "inline auto AddCountLine("]
+why = "The Quantity line's two numbers replaced by the cell's, the line added for a cell D2R does not stack, and the test for a cell's own item, without engine types."
 verify = "plugin/build.ps1 -Tests runs quantity_line_check."
 
 [[change]]
@@ -57,7 +57,7 @@ verify = "In game, a filled gem, rune or material cell has its blue layer and an
 id = "tooltip-pad-sdk-back"
 kind = "file"
 file = "plugin/common/pad_back.h"
-contains = ["input->registerInputListener(context, &listener, &handle)"]
+contains = ["input->registerInputListener(context, &listener, &handle)", "!ui_dialog::Above(context, g_widgets)"]
 why = "B on the pad for a plugin panel, through a First-stage input listener that takes B only while the panel is open."
 verify = "plugin/build.ps1 -Tests runs pad_back_check."
 
@@ -83,7 +83,7 @@ verify = "In game with a pad, B closes the Season Challenges panel, and B keeps 
 id = "tooltip-pad-sdk-stash"
 kind = "file"
 file = "plugin/core-ui/stash_tabs.cpp"
-contains = ["auto __cdecl OnPadInput(", "input->registerInputListener(context, &pad, &padHandle)"]
+contains = ["auto __cdecl OnPadInput(", "input->registerInputListener(context, &pad, &padHandle)", "!ui_dialog::Above(context, g_widgets)"]
 excludes = ["StashOnMessage", "MessageHandled", "VirtualQuery"]
 why = "The stash's pad tab, page, base and tier buttons come from the input listener, not a copy of the stash panel's vtable."
 verify = "In game with a pad, RT and LT walk every tab, LB and RB step the base on Maps and the left stick click steps the tier."
@@ -119,3 +119,27 @@ file = "tools/tests/test_season_challenges_panel.py"
 contains = ["pad_back::Listen(context, OnBack)"]
 why = "The panel's pad test expects the input listener instead of the vtable copy's two signatures."
 verify = "py -3 tools/tests/test_season_challenges_panel.py passes."
+
+[[change]]
+id = "tooltip-pad-sdk-dialog"
+kind = "file"
+file = "plugin/common/ui_dialog.h"
+contains = ["panel.ends_with(\"Modal\")"]
+why = "While a D2R dialog such as Drop Gold is above a plugin panel, the pad's presses stay the dialog's."
+verify = "In game with a pad, B with the Drop Gold dialog over the altar cancels the dialog and leaves the altar open."
+
+[[change]]
+id = "tooltip-pad-sdk-stash-check"
+kind = "file"
+file = "plugin/tests/stash_affinity_check.cpp"
+contains = ["RB and RT stay the dialog's"]
+why = "Host check that the stash leaves the pad to a dialog above it."
+verify = "plugin/build.ps1 -Tests runs stash_affinity_check."
+
+[[change]]
+id = "tooltip-pad-sdk-tab-count-test"
+kind = "file"
+file = "tools/tests/test_tab_count_lines.py"
+contains = ["UnstackedCells"]
+why = "Holds the plugin's list of unstacked tab items to misc.txt."
+verify = "py -3 tools/tests/test_tab_count_lines.py passes."
