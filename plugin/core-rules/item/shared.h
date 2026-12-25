@@ -151,8 +151,10 @@ extern std::atomic<uint32_t> g_strikeRolls;
 // Defined at global scope, as they were in item_rules.cpp.
 using namespace itemrules;
 
-using MagicMakerFn = uint64_t (*)(Unit**, void*) noexcept;
 using ItemMakerFn = uint64_t (*)(void*, Unit**, void*) noexcept;
+// itemtypes row "map" (PD2's 105): every map tier, unlike cmap (ItemTypeMap), which holds only T1 to T3.
+inline constexpr int32_t ItemTypeAllMaps = 111;
+inline constexpr int32_t ItemQualityMagic = 4;  // D2R item quality: magic
 using StackEqualFn = int32_t (*)(Unit*, Unit*) noexcept;
 using PierceRollFn = void (*)(Game*, Unit*, Unit*) noexcept;
 using ClientPierceRollFn = void (*)(Unit*, Unit*) noexcept;

@@ -1,0 +1,34 @@
+# --- BRODIABLO/Diablo#1708: maps may be magic again, as in PD2. affix-counts.toml holds the plugin entries.
+
+[[change]]
+id = "magic-maps-tables-test"
+kind = "file"
+file = "tools/tests/test_magic_maps.py"
+contains = ["def test_pd2s_orb_rows_make_and_reroll_magic_maps(self):"]
+why = "Pins the two map type ids the rules use and PD2's magic map rows and affixes."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "magic-maps-affix-doc"
+kind = "file"
+file = "docs/features/map-affixes.md"
+contains = ["the `rare` rows serve magic and rare maps, the others magic maps only"]
+why = "Maps can be magic."
+verify = "Read the first paragraph."
+
+[[change]]
+id = "magic-maps-recipe-doc"
+kind = "file"
+file = "docs/features/map-recipes.md"
+contains = ["a map they make stays magic."]
+excludes = ["No recipe outputs a magic map"]
+why = "The page said PD2's magic rows were not ported; they are in cubemain.txt and now make magic maps."
+verify = "The Orbs section names Arcane and Angelic for magic maps."
+
+[[change]]
+id = "magic-maps-tier-test-docstring"
+kind = "file"
+file = "tools/tests/test_cartographer_catalogue_rows.py"
+contains = ["none is always magic (#2373)"]
+why = "The docstring said no map rolls magic."
+verify = "Read the docstring."

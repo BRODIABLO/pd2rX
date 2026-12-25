@@ -1,9 +1,9 @@
 // PD2's affix counts on magic and rare items (BRODIABLO/Diablo#1484; #189, #243, #1829, #1882).
 //
 // Magic: ProjectDiablo.dll 0x103855d0 replaces both affix picks of 1.13c D2Game's magic roll (+0x103c0). It sets the
-// pick's "force" argument, which skips the roll for no affix, from item level 90 for a charm, 85 for a ring, amulet or
-// jewel and 65 for the rest (its map type is always forced; no map is magic here, map_items.cpp). So these items get a
-// prefix and a suffix. A cube recipe that asks for no prefix still gets none, as in PD2.
+// pick's "force" argument, which skips the roll for no affix, always for a map (its type 105, checked first) and else
+// from item level 90 for a charm, 85 for a ring, amulet or jewel and 65 for the rest. So these items get a prefix and a
+// suffix. A cube recipe that asks for no prefix still gets none, as in PD2.
 // Rare: ProjectDiablo.dll 0x10384080 replaces the count in +0x15240: a jewel 4, the rest a minimum of 3, 4 from item
 // level 45, 5 from 65 and 6 from 85, plus rand % (7 - minimum).
 // Crafted: no rule. PD2's patch table leaves the count in +0x14bf0 alone (its bytes +0x14c60..+0x14cb8), and D2R's
@@ -34,6 +34,7 @@ namespace mut = D2RL::Mutations;
 using d2r::Unit;
 
 constexpr int32_t TypeRing = 10, TypeAmulet = 12, TypeCharm = 13, TypeJewel = 58;  // itemtypes rows, PD2's too
+constexpr int32_t TypeMap = 111;  // itemtypes row "map" (PD2's 105), every map tier
 constexpr int RequestItemLevel = 0x18;
 
 constexpr auto MagicForceLevel(bool charm, bool jewelry) noexcept -> int32_t {
@@ -67,6 +68,9 @@ auto ItemLevel(uint64_t request) noexcept -> int32_t {
 // Both picks: rdi = Unit** (the item), rsi = the item request.
 auto MagicForced(const mut::SiteContext* site) noexcept -> bool {
 	Unit* item = *reinterpret_cast<Unit**>(site->rdi);
+	if (IsType(item, TypeMap)) {
+		return true;
+	}
 	const bool charm = IsType(item, TypeCharm);
 	const bool jewelry = !charm && (IsType(item, TypeRing) || IsType(item, TypeAmulet) || IsType(item, TypeJewel));
 	return ItemLevel(site->rsi) >= MagicForceLevel(charm, jewelry);
