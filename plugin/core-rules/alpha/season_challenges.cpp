@@ -15,6 +15,7 @@
 
 #include "../character_time.h"
 #include "log.h"
+#include "pad_back.h"
 #include "part_registry.h"
 #include "sig.h"
 #include "../player_persistence.h"
@@ -296,7 +297,7 @@ void FocusFirst(WidgetHandle panel) noexcept {
 // is Cosmetics'. The altar has the same gap and its fix is checked in game (#1456, core-events/altar_panel.cpp,
 // docs/research/controller/altar-world-focus.md); this repeats it for a panel without an inventory beside it: once the
 // panel is active in pad mode, the stash's pad open (93847 0x23cc40): input reset, the ControllerOverlay opened, then
-// its help bar refreshed and the panel focused on its first chevron; B through the panel object's own vtable copy. The
+// its help bar refreshed and the panel focused on its first chevron; B through an SDK input listener. The
 // overlay's two-panel frame (0x1f6e50) is left out: this panel keeps its own frame. Signatures are the altar's; any
 // miss leaves the panel as before (mouse and keyboard; B and Esc close it).
 namespace pad {
@@ -317,12 +318,8 @@ sigscan::Entry FocusWidget {"WidgetFocus", "season-pad", sigscan::Kind::Code, 0,
                             "48 89 5c 24 18 56 48 83 ec 20 48 8b da 48 8b f1 48 85 d2 75 1e 48 8d 4c 24 38 88 54 24 38 e8 ?? ?? ?? ?? 84 c0 74 43 cc"};
 sigscan::Entry FindChild {"WidgetFind", "season-pad", sigscan::Kind::Code, 0, 0,
                           "40 53 55 56 57 41 54 48 83 ec 20 4c 89 7c 24 68 48 8b f2 48 8b f9 e8 ?? ?? ?? ?? 44 0f b6 80 18 01 00 00"};
-sigscan::Entry MessageHandled {"MessageHandled", "season-pad", sigscan::Kind::Code, 0, 0,
-                               "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 08 0f b6 80 b8 00 00 00 c3 c3"};
-sigscan::Entry MarkHandled {"MessageMarkHandled", "season-pad", sigscan::Kind::Code, 0, 0,
-                            "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 07 c6 80 b8 00 00 00 01 c3"};
-sigscan::Entry* const Sigs[] = {&FocusPanel, &FetchPanel, &ResetInput, &PadMode,   &ClearFocus,     &FocusManager,
-                                &OverlayB,   &OverlayC,   &FocusWidget, &FindChild, &MessageHandled, &MarkHandled};
+sigscan::Entry* const Sigs[] = {&FocusPanel, &FetchPanel, &ResetInput, &PadMode,     &ClearFocus, &FocusManager,
+                                &OverlayB,   &OverlayC,   &FocusWidget, &FindChild};
 
 template <class Fn>
 auto Call(const sigscan::Entry& e) noexcept -> Fn* {
@@ -339,64 +336,12 @@ auto InPad() noexcept -> bool { return Call<bool() noexcept>(PadMode)(); }
 bool g_sigs = false;
 int g_step = -1;        // frames into a pad open; -1: none waiting
 bool g_open = false;    // a pad open asked for the ControllerOverlay, so the close undoes it
-bool g_close = false;   // B pressed: closed on the next frame, not inside the panel's own message
+bool g_close = false;   // B pressed: closed on the next frame, not inside the input event
 
 void Dispatch(const char* command, const char* text) noexcept {
 	const D2RL::Widgets::UiAction action {.structSize = D2RL::Widgets::UiActionSize, .target = "PanelManager", .command = command,
 	                                      .text = text};
 	g_widgets->dispatchUiAction(g_context, &action);
-}
-
-// B: D2R's own panels close on the controller action "back" (0x17) in their OnMessage; the SDK's plain Panel only passes
-// messages to its children. The panel object alone gets a copy of its vtable with OnMessage (slot 4) wrapped, as the
-// altar's; no game code is patched.
-constexpr uint64_t InputMessageHash = 0x4ae067c6248b6042;           // "InputMessage", the message's first field
-constexpr uint64_t ControllerActionBeginHash = 0x1e439768f7dd4594;  // "ControllerActionBegin", field 0x11
-constexpr int BackAction = 0x17;
-constexpr size_t VtableMax = 256;
-void* g_vtable[VtableMax + 1] = {};  // [0] the RTTI slot before the table
-void** g_panelVtable = nullptr;
-using OnMessageFn = void (*)(void*, const uint64_t*) noexcept;
-OnMessageFn g_onMessage = nullptr;
-
-void OnPanelMessage(void* panel, const uint64_t* message) noexcept {
-	g_onMessage(panel, message);
-	if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionBeginHash) {
-		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
-		if (action != nullptr && At<int>(action, 0x10) == BackAction && action[0x18] == 0 &&
-		    !Call<bool() noexcept>(MessageHandled)() && InPad()) {
-			g_close = true;
-			Call<void() noexcept>(MarkHandled)();
-		}
-	}
-}
-
-auto Executable(void* p) noexcept -> bool {
-	MEMORY_BASIC_INFORMATION info {};
-	return p != nullptr && VirtualQuery(p, &info, sizeof info) == sizeof info && info.State == MEM_COMMIT &&
-	       (info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
-}
-
-void Wrap(void* panel) noexcept {
-	void**& vtable = *static_cast<void***>(panel);
-	if (vtable == g_vtable + 1) return;
-	if (g_panelVtable != nullptr && g_panelVtable != vtable) {
-		plog::Info("Season Challenges: panel vtable changed (%p, was %p), B not handled", static_cast<void*>(vtable),
-		           static_cast<void*>(g_panelVtable));
-		return;
-	}
-	size_t n = 0;
-	while (n < VtableMax && Executable(vtable[n])) ++n;
-	if (n <= 4) {
-		plog::Info("Season Challenges: panel vtable has %zu methods, B not handled", n);
-		return;
-	}
-	g_panelVtable = vtable;
-	g_vtable[0] = vtable[-1];
-	std::memcpy(g_vtable + 1, vtable, n * sizeof(void*));
-	g_onMessage = reinterpret_cast<OnMessageFn>(vtable[4]);
-	g_vtable[1 + 4] = reinterpret_cast<void*>(&OnPanelMessage);
-	vtable = g_vtable + 1;
 }
 
 // UI thread, each frame of a pad open (on an open, and on a switch to the pad, which builds the panel again)
@@ -422,7 +367,6 @@ void Step() noexcept {
 	}
 	*reinterpret_cast<void**>(static_cast<char*>(panel) + 0x160) = nullptr;  // the remembered widget: start on the first row
 	Call<void(void*) noexcept>(FocusPanel)(panel);
-	Wrap(panel);
 	void* manager = Call<void*() noexcept>(FocusManager)();
 	void* chevron = Call<void*(void*, const char*) noexcept>(FindChild)(panel, g_firstChevron.c_str());
 	if (manager != nullptr && chevron != nullptr && At<void*>(chevron, 0x550) == panel &&  // +0x550: a widget's panel
@@ -445,6 +389,15 @@ auto PanelOpen(WidgetHandle& panel) noexcept -> bool {
 	D2RL::Widgets::State state {};
 	return g_widgets->findPanel(g_context, Panel, &panel) == Result::Success &&
 	       g_widgets->getWidgetState(g_context, panel, &state) == Result::Success && state.visible;
+}
+
+// B on the pad (pad_back.h, BRODIABLO/Diablo#1596): D2R's own panels close on it, the SDK's plain Panel does nothing with
+// it. Ours only while the panel is open in pad mode: any other B stays D2R's.
+auto OnBack() noexcept -> bool {
+	WidgetHandle panel {};
+	if (!pad::g_sigs || !pad::InPad() || !PanelOpen(panel)) return false;
+	pad::g_close = true;
+	return true;
 }
 
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void*) noexcept {
@@ -551,6 +504,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 			pad::g_sigs = false;
 			plog::Info("Season Challenges: signature %s %s, no pad focus", e->name, sigscan::StateText(e->state));
 		}
+	}
+	if (pad::g_sigs && !pad_back::Listen(context, OnBack)) {
+		pad::g_sigs = false;
+		plog::Info("Season Challenges: no input listener, no pad focus");
 	}
 	const D2RL::Panels::PanelRegistration panel {.structSize = D2RL::Panels::PanelRegistrationSize,
 	                                             .flags = D2RL::Panels::PanelFlags::CloseOnEscape,
