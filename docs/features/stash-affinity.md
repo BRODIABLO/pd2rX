@@ -58,8 +58,10 @@ merge runs in the inventory: the loader refuses to edit or destroy a shared-stas
 PD2's stacks, so the counts are stat 70 read off the native items, #1744); a bossing item to its cell, merged the same way. A
 sum past 255 tops the stack up to 255 and the rest comes back to the inventory ([#1771](https://github.com/synpoox/pd2-resurrected/issues/1771)); a map sum past 50 goes back whole. A hand drop onto the cell's stack is merged the same way; see Hand drops. While
 Maps or Bossing is up, a tidy pass (every 25 updates) also routes items put onto those two pages by hand, and moves an item
-no rule takes off them to the inventory. A map on its tier's storage page stays in its cell, also past its base's row and on
-a full page, for the host and a guest, in HD and Legacy (BRODIABLO/Diablo#1709): opening Maps or Bossing moves no stored map.
+no rule takes off them to the inventory. A map on its tier's storage page stays stored, also past its base's row and on
+a full page, for the host and a guest (BRODIABLO/Diablo#1709): in HD, opening Maps or Bossing moves no stored map. Legacy shows
+only the Maps page's map cells, so there a map of the shown base stored past its row moves into a free one of them; with
+none free, or when the move is refused, it stays stored.
 In HD a map in the Maps page's map cells (rows 2-3) stays too; in Legacy only the shown base's do. A full cell or page, or a missing page (fewer extra tabs), moves it back to the inventory; the log
 says why. Status: `core-ui` console command, `affinity:` and `stash tabs:` counters.
 

@@ -463,19 +463,29 @@ int main() {
 	// maps of one base run past its own row. `base` is 0 in HD, the shown base in Legacy.
 	bag = home = {};
 	const uint32_t rare = aff::Code("m12");
-	const auto still = [&](int count, uint32_t at, int32_t firstRow, uint32_t base, bool guest, const char* name) {
+	// `view` copies also fill the first cells of the Maps page's map view
+	const auto lay = [&](int count, uint32_t at, int32_t firstRow, int view) {
 		page.clear();
 		for (int i = 0; i < count; ++i) {
 			const auto id = static_cast<uint32_t>(100 + i);
 			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
 			                .sharedStashPage = at, .x = i % 10, .y = (firstRow + i / 10) % 10, .quality = items::Quality::Rare});
 		}
+		for (int i = 0; i < view; ++i) {
+			const auto id = static_cast<uint32_t>(300 + i);
+			const aff::Cell cell = aff::MapView(i);
+			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
+			                .sharedStashPage = aff::MapsPage, .x = cell.x, .y = cell.y, .quality = items::Quality::Rare});
+		}
 		g_pass.gone.count = 0;
 		ResetPass();
 		Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
 		moves = 0;
+	};
+	const auto still = [&](int count, uint32_t at, int32_t firstRow, uint32_t base, bool guest, const char* name, int view = 0) {
+		lay(count, at, firstRow, view);
 		Tidy(Guest, base, guest);
-		Check(static_cast<int>(g_pass.reservedCount) == count && moves == 0, name);
+		Check(static_cast<int>(g_pass.reservedCount) == count + view && moves == 0, name);
 	};
 	const auto row = aff::HomeOf(rare);
 	still(12, row.page, row.row, 0, true, "guest tidy leaves 12 rare maps of one base where they are");
@@ -483,8 +493,16 @@ int main() {
 	still(12, row.page, row.row, 0, false, "host tidy leaves 12 rare maps of one base where they are");
 	still(4, aff::MapsPage, 2, 0, true, "guest tidy leaves maps on the Maps page's map cells in HD");
 	still(12, row.page, row.row, aff::Code("m02"), true, "Legacy guest tidy leaves maps past their row");
-	still(100, row.page, 0, rare, true, "Legacy guest tidy leaves a full page of the shown base");
-	still(100, row.page, 0, rare, false, "Legacy host tidy leaves a full page of the shown base");
+	still(100, row.page, 0, rare, true, "Legacy guest tidy leaves a full page of the shown base", aff::MapViewCells);
+	still(100, row.page, 0, rare, false, "Legacy host tidy leaves a full page of the shown base", aff::MapViewCells);
+	// Legacy shows only the Maps page's map cells: a map stored past its base's row refills a free one
+	for (const bool guest : {false, true}) {
+		lay(12, row.page, (row.row + 1) % 10, aff::MapViewCells - 1);
+		Tidy(Guest, rare, guest);
+		int shown = 0;
+		for (const auto& item : page) shown += item.sharedStashPage == aff::MapsPage && aff::InMapView(item.x, item.y);
+		Check(moves == 1 && shown == aff::MapViewCells, "Legacy tidy brings one map past its row into a free view cell");
+	}
 	// Off its place still goes home: another tier's page, and in Legacy another base's map on the Maps page
 	const auto routed = [&](uint32_t at, int32_t y, uint32_t base, bool guest, const char* name) {
 		page.assign(1, {.structSize = items::ItemInfoSize, .handle = 100, .code = rare, .runtimeId = 100, .container = C::SharedStash,

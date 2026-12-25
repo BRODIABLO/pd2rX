@@ -44,16 +44,16 @@ verify = "plugin/build.ps1 -Tests runs map_grid_check ('a release names the map 
 id = "1709-maps-tab-tidy"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
-contains = ["(item.sharedStashPage == home.page ||"]
-why = "The tidy pass leaves a map anywhere on its tier's storage page, for the host and a guest: looking at the stash moves no stored map, also past its base's row and on a full page."
+contains = ["const bool stored = home.category == aff::Category::Maps && item.sharedStashPage == home.page;", "const bool pull = stored && base"]
+why = "The tidy pass leaves a map anywhere on its tier's storage page stored, for the host and a guest, also past its base's row and on a full page: in HD looking at the stash moves no stored map. In Legacy a map of the shown base stored past its row refills a free view cell."
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check ('guest tidy leaves a full storage page where it is') and it passes."
 
 [[change]]
 id = "1709-maps-tab-tidy-check"
 kind = "file"
 file = "plugin/tests/guest_deposit_check.cpp"
-contains = ["guest tidy leaves 12 rare maps of one base where they are", "guest tidy leaves a full storage page where it is"]
-why = "Host check that the tidy pass moves no stored map."
+contains = ["guest tidy leaves 12 rare maps of one base where they are", "guest tidy leaves a full storage page where it is", "Legacy tidy brings one map past its row into a free view cell"]
+why = "Host check that the tidy pass moves no stored map in HD, and in Legacy only into a free view cell."
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
