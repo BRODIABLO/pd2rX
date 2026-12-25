@@ -31,7 +31,7 @@ auto LoadedCosmetics() noexcept -> std::optional<std::pair<persistence::HomeIden
 void RefreshCosmetics() noexcept;
 auto IsReplicaSession() noexcept -> bool;
 // A guest whose own machine names its character (guest_progress/character.h): its rows are used from now on, as after a
-// relay's binding. False outside such a game.
+// relay's binding. True too when they already are; false outside such a game.
 auto BindOwnCharacter(const persistence::HomeIdentity& identity, persistence::ProgressMode mode, int64_t created) noexcept -> bool;
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
 void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;

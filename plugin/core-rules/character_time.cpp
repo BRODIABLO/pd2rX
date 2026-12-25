@@ -507,7 +507,10 @@ auto IsReplicaSession() noexcept -> bool {
 
 auto BindOwnCharacter(const store::HomeIdentity& identity, store::ProgressMode mode, int64_t created) noexcept -> bool {
 	std::lock_guard lock(g_lock);
-	if (!g_ready || g_local.game || g_replica.key[0] || !identity.key[0]) return false;
+	if (!g_ready || g_local.game || !identity.key[0]) return false;
+	// Bound already: a late report of an earlier session can bind this character first
+	if (g_replica.key[0])
+		return std::strcmp(g_replica.key, identity.key) == 0 && std::strcmp(g_replica.account, identity.account) == 0;
 	g_replica = identity;
 	g_replicaMode = mode;
 	g_replicaCreated = created;
