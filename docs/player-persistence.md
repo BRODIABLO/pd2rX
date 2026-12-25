@@ -71,8 +71,8 @@ The game resolves an enrolled local character from its native selection and the 
 
 ## TCP/IP guests without the relay
 
-A friend who simply joins a TCP/IP game keeps `/set-home`, the cosmetic choice and the credited kill and death counts
-(BRODIABLO/Diablo#1674). No certificate, key, enrollment or command-line tool is needed. Both machines run the same build.
+A friend who simply joins a TCP/IP game keeps `/set-home`, the cosmetic choice, the credited kill and death counts and the
+time played (BRODIABLO/Diablo#1674). No certificate, key, enrollment or command-line tool is needed. Both machines run the same build.
 
 - **The guest's machine keeps the records**, in its own `pd2r-player.sqlite3`, in the same rows the character uses in single
   player. The host writes nothing for a guest. It holds the counts of the current visit in memory and forgets them when the
@@ -89,7 +89,9 @@ A friend who simply joins a TCP/IP game keeps `/set-home`, the cosmetic choice a
   counts nothing twice. `/kills`, `/deaths`, `/allstats` and `/accountstats` answer from the guest's own profile.
 - **Cosmetics.** The choice is saved on the guest's machine and shown by the host. Account looks (Genesis, Angelic, Wake,
   Wings) still need the relay's verified presentation.
-- **Time played** as a guest is counted only through the relay.
+- **Time played** travels in the same report as the kills, as the seconds since the join on the host's clock, under the
+  same session. `/played`, `/allstats` and `/accountstats` include it. The guest's clock is not used, so one report and
+  one write keep both, and a disconnect loses about a second.
 - **When nothing can be saved** the guest is told why in chat: the host did not answer within a minute (an older build), it
   refused, the character's save could not be identified, or the profile could not be opened or written. An enrolled character is known
   by its save's digest: run **reconcile** when its save is not the one the profile knows.
@@ -151,7 +153,7 @@ Schema 5 recovers modes for managed characters, including retired ones, from the
 
 ## Character playtime and age
 
-Use **/played** for the character's playtime and **/age** for its age. Playtime starts at zero on existing characters because PD2R has no historical timer to import. The authoritative game records elapsed whole seconds while the character is in game, including idle time. Single-player and the local TCP/IP host record directly. An authenticated guest's host records playtime and the relay copies cumulative session totals to the guest's verified character. The guest verifies its native session by moving after the SDK channel connects, using the same host correlation as **/set-home**. It then reads its own profile, which includes offline play and time already synced from other hosts. The guest sends the requested time value to the current host only for that guest's chat reply. The display request changes no account or character progress. The host checkpoints elapsed time every 15 seconds and on departure. The guest display follows the next committed relay update. The writer retries an accepted time batch during SQLite contention in the same order with the same event IDs. A full queue delays progress. Up to 64 pending departures are retained across game changes while the writer catches up. A forced exit, an exhausted departure buffer, or an unavailable database at shutdown can leave recent time uncommitted.
+Use **/played** for the character's playtime and **/age** for its age. Playtime starts at zero on existing characters because PD2R has no historical timer to import. The authoritative game records elapsed whole seconds while the character is in game, including idle time. Single-player and the local TCP/IP host record directly. A guest without the relay keeps the time in its own profile ([above](#tcpip-guests-without-the-relay)). An authenticated guest's host records playtime and the relay copies cumulative session totals to the guest's verified character. The guest verifies its native session by moving after the SDK channel connects, using the same host correlation as **/set-home**. It then reads its own profile, which includes offline play and time already synced from other hosts. The guest sends the requested time value to the current host only for that guest's chat reply. The display request changes no account or character progress. The host checkpoints elapsed time every 15 seconds and on departure. The guest display follows the next committed relay update. The writer retries an accepted time batch during SQLite contention in the same order with the same event IDs. A full queue delays progress. Up to 64 pending departures are retained across game changes while the writer catches up. A forced exit, an exhausted departure buffer, or an unavailable database at shutdown can leave recent time uncommitted.
 
 PD2R persists the first available Windows creation timestamp of the save as the age estimate. A copied or imported save may carry the date of the copy. When no usable date is available, the command says **ancient**, as in PD2. Enrollment preserves time recorded under the same verified Windows file identity. A separately managed copy starts a new character history.
 

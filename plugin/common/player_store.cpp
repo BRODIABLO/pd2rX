@@ -288,7 +288,7 @@ public:
 	}
 
 	auto WriteSessionTotals(CharacterKey key, const ProgressSession& session, const CombatTotals& totals,
-	                        ProgressMode mode) noexcept -> LanWriteResult override {
+	                        int64_t playedSeconds, ProgressMode mode) noexcept -> LanWriteResult override {
 		const auto failure = [&]() noexcept {
 			const auto error = sqlite3_errcode(db_.get());
 			return error == SQLITE_BUSY || error == SQLITE_LOCKED ? LanWriteResult::Retry : LanWriteResult::Failed;
@@ -308,16 +308,19 @@ public:
 		     sqlite3_bind_int(known.get(), 3, static_cast<int>(mode)) != SQLITE_OK || sqlite3_step(known.get()) != SQLITE_DONE)) {
 			return failure();
 		}
+		const auto keep = [&](LanCounter counter, int64_t amount) noexcept {
+			if (amount <= 0) return true;
+			const bool kept = Bind(total.get(), 1, key.account) && Bind(total.get(), 2, key.character) &&
+			    sqlite3_bind_blob(total.get(), 3, session.data(), static_cast<int>(session.size()), SQLITE_TRANSIENT) == SQLITE_OK &&
+			    sqlite3_bind_int(total.get(), 4, static_cast<int>(counter)) == SQLITE_OK &&
+			    sqlite3_bind_int64(total.get(), 5, amount) == SQLITE_OK && sqlite3_step(total.get()) == SQLITE_DONE;
+			if (kept) sqlite3_reset(total.get());
+			return kept;
+		};
 		for (size_t counter = 1; counter < totals.size(); ++counter) {
-			if (totals[counter] <= 0) continue;
-			if (!Bind(total.get(), 1, key.account) || !Bind(total.get(), 2, key.character) ||
-			    sqlite3_bind_blob(total.get(), 3, session.data(), static_cast<int>(session.size()), SQLITE_TRANSIENT) != SQLITE_OK ||
-			    sqlite3_bind_int(total.get(), 4, static_cast<int>(counter)) != SQLITE_OK ||
-			    sqlite3_bind_int64(total.get(), 5, totals[counter]) != SQLITE_OK || sqlite3_step(total.get()) != SQLITE_DONE) {
-				return failure();
-			}
-			sqlite3_reset(total.get());
+			if (!keep(static_cast<LanCounter>(counter), totals[counter])) return failure();
 		}
+		if (!keep(LanCounter::PlaytimeSeconds, playedSeconds)) return failure();
 		return transaction.Commit() ? LanWriteResult::Committed : failure();
 	}
 

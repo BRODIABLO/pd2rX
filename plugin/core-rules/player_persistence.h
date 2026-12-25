@@ -51,6 +51,7 @@ struct GuestTotals {
 	HomeIdentity identity;
 	ProgressSession session;
 	CombatTotals counts;
+	int64_t playedSeconds;
 	ProgressMode mode;
 };
 

@@ -39,8 +39,8 @@ inline auto ParseClaim(const void* data, uint32_t size) noexcept -> std::optiona
 	return claim.home <= 5 ? std::optional(claim) : std::nullopt;
 }
 
-// Host to guest, whenever it changes. The counts are the totals of this one join, so a report can come twice, late or
-// not at all: the guest keeps the largest count of each session.
+// Host to guest, whenever it changes. The counts and the time are the totals of this one join, so a report can come
+// twice, late or not at all: the guest keeps the largest of each session.
 struct Report {
 	ProgressSession session;  // random, one per join
 	uint32_t asked;           // /set-home requests answered; act and granted are the last one's
@@ -48,8 +48,9 @@ struct Report {
 	uint8_t granted;
 	uint8_t reserved[2];
 	std::array<uint32_t, std::tuple_size_v<persistence::CombatTotals>> counts;  // by LanCounter; 0 is unused
+	uint32_t seconds;        // in the game since the join: the guest's time played
 };
-static_assert(sizeof(Report) == 100 && std::is_trivially_copyable_v<Report>);
+static_assert(sizeof(Report) == 104 && std::is_trivially_copyable_v<Report>);
 
 inline auto ParseReport(const void* data, uint32_t size) noexcept -> std::optional<Report> {
 	Report report {};
@@ -125,11 +126,12 @@ public:
 		uint64_t game = 0;
 		uint32_t unit = 0;
 		Report report {};
+		uint64_t joinedMs = 0;
 		Look look;
 	};
 
 	// A join; the guests of an earlier game are forgotten. Null when there is no room.
-	auto Join(uint64_t game, uint32_t unit, const ProgressSession& session) noexcept -> Entry* {
+	auto Join(uint64_t game, uint32_t unit, const ProgressSession& session, uint64_t nowMs) noexcept -> Entry* {
 		Entry* free = nullptr;
 		for (auto& entry : entries_) {
 			if (entry.used && (entry.game != game || entry.unit == unit)) entry = {};
@@ -138,6 +140,7 @@ public:
 		if (free != nullptr) {
 			*free = {.used = true, .game = game, .unit = unit};
 			free->report.session = session;
+			free->joinedMs = nowMs;
 		}
 		return free;
 	}
@@ -153,6 +156,10 @@ public:
 		auto& count = entry->report.counts[index];
 		count = amount > UINT32_MAX - count ? UINT32_MAX : count + amount;
 		return true;
+	}
+	static void Time(Entry& entry, uint64_t nowMs) noexcept {
+		const uint64_t seconds = (nowMs - entry.joinedMs) / 1000;
+		entry.report.seconds = seconds > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(seconds);
 	}
 	void AnswerHome(Entry& entry, int act, bool granted) noexcept {
 		++entry.report.asked;

@@ -1,5 +1,5 @@
 // Host: at a guest's join (sdk_functions/guest_record.h, which ties the message to the player its connection plays) it moves
-// the guest to its home act's town and opens an entry in memory. Deaths count into the entry (lan_progress.cpp), and
+// the guest to its home act's town and opens an entry in memory. Kills and deaths count into the entry (lan_progress.cpp), and
 // guest_record sends the entry's report back at most once a second and a last time while the player leaves.
 //
 // Guest: the first report binds the session to this machine's own character (character.h). Reports go to the profile's
@@ -133,7 +133,7 @@ auto Joined(uint32_t unit, const void* data, uint32_t size, char (&why)[record::
 	g_placing = 0xffffffffu;
 	ProgressSession session {};
 	if (BCryptGenRandom(nullptr, session.data(), static_cast<ULONG>(session.size()), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0 ||
-	    g_guests.Join(host.key, unit, session) == nullptr) {
+	    g_guests.Join(host.key, unit, session, GetTickCount64()) == nullptr) {
 		std::snprintf(why, sizeof(why), "no room for another guest");
 		return record::Answer::Refused;
 	}
@@ -142,8 +142,9 @@ auto Joined(uint32_t unit, const void* data, uint32_t size, char (&why)[record::
 }
 
 auto Current(uint32_t unit, void* out, uint32_t capacity, uint32_t* size) noexcept -> bool {
-	const auto* entry = g_guests.Find(d2r::FindHostGame().key, unit);
+	auto* entry = g_guests.Find(d2r::FindHostGame().key, unit);
 	if (entry == nullptr || capacity < sizeof(Report)) return false;
+	Guests::Time(*entry, GetTickCount64());
 	std::memcpy(out, &entry->report, sizeof(Report));
 	*size = sizeof(Report);
 	return true;
@@ -289,6 +290,7 @@ auto Store(const char* name, const void* data, uint32_t size) noexcept -> bool {
 	}
 	totals.session = report->session;
 	for (size_t i = 0; i < report->counts.size(); ++i) totals.counts[i] = report->counts[i];
+	totals.playedSeconds = report->seconds;
 	return persistence::QueueGuestTotals(totals);
 }
 
@@ -437,7 +439,7 @@ void ProgressNotSaved() noexcept {
 		if (g_mine.failureTold) return;
 		g_mine.failureTold = true;
 	}
-	Tell("Could not save your kill statistics: this machine's profile was not written.");
+	Tell("Could not save your kill statistics and time played: this machine's profile was not written.");
 }
 
 void Tick() noexcept {

@@ -139,7 +139,7 @@ public:
 	// A TCP/IP guest's own profile (BRODIABLO/Diablo#1674): the host's totals of one session. A repeated, late or smaller
 	// total changes nothing, as with the relay's snapshots; the rows have no revision, so no relay sends them on.
 	virtual auto WriteSessionTotals(CharacterKey key, const ProgressSession& session, const CombatTotals& totals,
-	                                ProgressMode mode) noexcept -> LanWriteResult = 0;
+	                                int64_t playedSeconds, ProgressMode mode) noexcept -> LanWriteResult = 0;
 	virtual auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult = 0;
 	// Zero is the PD2 fallback for a missing creation date.
 	virtual auto ReadTimes(CharacterKey key, const ProgressSession& session = {}) noexcept -> std::optional<StoredTimes> = 0;

@@ -279,7 +279,8 @@ auto CommitGuestTotals(const GuestTotals& totals) noexcept -> bool {
 	auto result = LanWriteResult::Retry;
 	for (int tries = 0; result == LanWriteResult::Retry && tries < 40; ++tries) {  // two seconds
 		if (tries) std::this_thread::sleep_for(std::chrono::milliseconds(50));
-		result = g_writer->WriteSessionTotals(totals.identity.View(), totals.session, totals.counts, totals.mode);
+		result = g_writer->WriteSessionTotals(totals.identity.View(), totals.session, totals.counts,
+		                                       totals.playedSeconds, totals.mode);
 	}
 	return result == LanWriteResult::Committed;
 }

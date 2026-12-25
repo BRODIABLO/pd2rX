@@ -38,8 +38,8 @@ int main() {
 	      !ParseClaim((claim = {.home = 1, .reserved = {1}}, &claim), sizeof(claim)));
 
 	Guests guests;
-	auto* a = guests.Join(Game, 7, one);
-	auto* b = guests.Join(Game, 8, two);
+	auto* a = guests.Join(Game, 7, one, 1000);
+	auto* b = guests.Join(Game, 8, two, 1000);
 	check("two guests have an entry each, whatever their characters are called", a && b && a != b);
 	check("a count goes to its own player only",
 	      guests.Count(Game, 7, LanCounter::MonsterKills, 2) && a->report.counts[1] == 2 && b->report.counts[1] == 0);
@@ -54,14 +54,16 @@ int main() {
 	guests.AnswerHome(*a, 2, true);
 	check("a home answer changes that guest's report only", a->report.asked == 1 && a->report.act == 2 && b->report.asked == 0);
 
+	Guests::Time(*a, 4500);
+	check("time played counts whole seconds since that guest's join", a->report.seconds == 3 && b->report.seconds == 0);
 	guests.Forget(7);
 	check("after a leave a late count or message finds nobody", !guests.Find(Game, 7) && !guests.Count(Game, 7, LanCounter::Deaths, 1));
-	a = guests.Join(Game, 7, three);
+	a = guests.Join(Game, 7, three, 1000);
 	check("a rejoin starts a new session at zero", a && a->report.session == three && a->report.counts[1] == 0 && guests.Find(Game, 8));
-	guests.Join(Game + 1, 7, one);
+	guests.Join(Game + 1, 7, one, 1000);
 	check("a new game forgets the last one's guests", !guests.Find(Game, 7) && !guests.Find(Game, 8));
-	for (uint32_t unit = 20; unit < 27; ++unit) guests.Join(Game + 1, unit, two);
-	check("a ninth guest has no room", !guests.Join(Game + 1, 40, two));
+	for (uint32_t unit = 20; unit < 27; ++unit) guests.Join(Game + 1, unit, two, 1000);
+	check("a ninth guest has no room", !guests.Join(Game + 1, 40, two, 1000));
 
 	Report report {.session = one, .asked = 1, .act = 2, .granted = 1};
 	report.counts[1] = 12;

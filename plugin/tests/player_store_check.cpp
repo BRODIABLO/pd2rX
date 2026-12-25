@@ -155,22 +155,26 @@ int main() {
 	seen[1] = 5;
 	seen[2] = 1;
 	check("a session total is kept with the character's mode",
-	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, visit, seen, 40, ProgressMode::Softcore) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(own, counter) == 5 && writer->ReadLanTotal(own, LanCounter::Deaths) == 1);
 	auto late = seen;
 	late[1] = 3;
 	check("a repeated or late total counts nothing twice",
-	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
-	      writer->WriteSessionTotals(own, visit, late, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, visit, seen, 40, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, visit, late, 30, ProgressMode::Softcore) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(own, counter) == 5);
 	seen[1] = 9;
 	check("a newer total replaces the session's, and a rejoin adds to it",
-	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, visit, seen, 40, ProgressMode::Softcore) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(own, counter) == 9 &&
-	      writer->WriteSessionTotals(own, rejoin, late, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, rejoin, late, 25, ProgressMode::Softcore) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(own, counter) == 12 && writer->ReadLanTotal(host, counter) == 1);
+	const auto time = writer->ReadTimes(own);
+	const auto account = writer->ReadAccountTotals(ProgressMode::Softcore);
+	check("time played adds once per session, for /played and /accountstats",
+	      time && time->playedSeconds == 65 && account && account->playedSeconds >= 65);
 	check("a total without a session is refused",
-	      writer->WriteSessionTotals(own, {}, seen, ProgressMode::Softcore) == LanWriteResult::Failed);
+	      writer->WriteSessionTotals(own, {}, seen, 40, ProgressMode::Softcore) == LanWriteResult::Failed);
 	check("the relay is never offered these rows",
 	      execute("CREATE TEMP TABLE t(n INTEGER CHECK(n=0)); INSERT INTO t SELECT count(*) FROM lan_progress "
 	              "WHERE character_id='own-guest' AND revision IS NOT NULL;"));
