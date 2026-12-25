@@ -595,7 +595,9 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 		if (const char* why = noExp || characterTime::IsReplicaSession() ? nullptr : pd2::guest_progress::WhyNot()) {
 			g_chat->reply(context, why);
 		} else if (SendChatCommandToHost(context, text, size)) {
-			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
+			g_chat->reply(context, route == pd2::guest_progress::HomeRoute::Held
+			    ? "The home town will be sent once the host answers. Move, and retry if nothing is said."
+			    : "Request sent. Move within eight seconds and retry if the host does not reply.");
 		} else {
 			g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
 		}
