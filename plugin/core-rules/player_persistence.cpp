@@ -51,6 +51,8 @@ size_t g_progressStart = 0;
 size_t g_progressCount = 0;
 bool g_progressOverflow = false;
 std::array<GuestTotals, 4> g_guestTotals {};  // by session; free without one
+std::chrono::steady_clock::time_point g_guestRetryAt {};  // after a failed commit
+constexpr std::chrono::seconds GuestRetryEvery {5};
 bool g_stopping = false;
 bool g_checkpoint = false;
 // Alpha League session hint (#3472): latest state only. Empty path = off (Standard, no opt-in or bad opt-in).
@@ -254,6 +256,25 @@ auto WaitingTotals() noexcept -> GuestTotals* {
 	return nullptr;
 }
 
+// The caller holds g_lock. At unload they are tried once more, without the wait.
+auto DueTotals() noexcept -> GuestTotals* {
+	return g_stopping || std::chrono::steady_clock::now() >= g_guestRetryAt ? WaitingTotals() : nullptr;
+}
+
+// Puts totals that were not committed back, unless newer ones of their session wait. Without this the last totals of a
+// visit would be lost: no new count brings them again.
+void KeepTotals(const GuestTotals& totals) noexcept {
+	std::lock_guard lock(g_lock);
+	if (g_stopping) return;
+	g_guestRetryAt = std::chrono::steady_clock::now() + GuestRetryEvery;
+	GuestTotals* free = nullptr;
+	for (auto& waiting : g_guestTotals) {
+		if (waiting.session == totals.session) return;
+		if (!free && waiting.session == ProgressSession{}) free = &waiting;
+	}
+	if (free) *free = totals;
+}
+
 auto CommitGuestTotals(const GuestTotals& totals) noexcept -> bool {
 	auto result = LanWriteResult::Retry;
 	for (int tries = 0; result == LanWriteResult::Retry && tries < 40; ++tries) {  // two seconds
@@ -276,7 +297,9 @@ void RunWriter() noexcept {
 		bool stopping = false;
 		{
 			std::unique_lock lock(g_lock);
-			g_ready.wait(lock, [] { return g_count || g_progressCount || WaitingTotals() || g_stopping || g_checkpoint || g_hint.pending; });
+			const auto work = [] { return g_count || g_progressCount || DueTotals() || g_stopping || g_checkpoint || g_hint.pending; };
+			if (WaitingTotals()) g_ready.wait_until(lock, g_guestRetryAt, work);
+			else g_ready.wait(lock, work);
 			overflow = g_progressOverflow;
 			g_progressOverflow = false;
 			haveWrite = g_count != 0;
@@ -293,7 +316,7 @@ void RunWriter() noexcept {
 					}
 					g_progressCount -= group;
 				}
-			} else if (auto* waiting = WaitingTotals()) {
+			} else if (auto* waiting = DueTotals()) {
 				guestTotals = *waiting;
 				*waiting = {};
 			} else {
@@ -350,6 +373,7 @@ void RunWriter() noexcept {
 				changed = true;
 			} else {
 				guest_progress::ProgressNotSaved();
+				KeepTotals(*guestTotals);
 			}
 		} else {
 			changed = changed && !Backup();
@@ -531,6 +555,7 @@ auto QueueGuestTotals(const GuestTotals& totals) noexcept -> bool {
 		}
 		if (!slot) return false;
 		*slot = totals;
+		g_guestRetryAt = {};  // newer totals are tried at once
 	}
 	g_ready.notify_one();
 	return true;
