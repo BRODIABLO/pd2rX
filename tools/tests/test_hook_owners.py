@@ -102,6 +102,18 @@ class HookOwners(unittest.TestCase):
         for site in ("MercThink", "SwThinkEntry", "swThink"):
             self.assertNotIn(site, installs(), site)
 
+    def test_item_event_functions_are_not_hooks(self):
+        # All of them go through the SDK's item effect listener (core-rules/sdk_functions/item_effects.cpp,
+        # BRODIABLO/Diablo#1591)
+        owners = {}
+        for path in sorted((PLUGIN / "core-rules").rglob("*.cpp")):
+            for handler in re.findall(r"item_effects::Add\(context, ([^,]+),", path.read_text(encoding="utf-8")):
+                owners.setdefault(handler, []).append(path.name)
+        self.assertEqual(owners, {"1": ["chilling_armor.cpp"], "6": ["thorns.cpp"], "15": ["crushing_blow.cpp"],
+                                  "16": ["crushing_blow.cpp"], "20": ["spin_splash.cpp"], "23": ["blood_golem.cpp"],
+                                  "d2r::rva::AuraEventUnused": ["revive_events.cpp"]})
+        self.assertNotIn("ThornsUnitEvent", installs())
+
     def test_cube_search_has_no_desecration_trigger(self):
         self.assertEqual(installs()["CubeRecipeSearch"], ["core-events/cube_ops.cpp"])
         self.assertNotIn("Desecrate", (PLUGIN / "core-events" / "cube_ops.cpp").read_text(encoding="utf-8"))

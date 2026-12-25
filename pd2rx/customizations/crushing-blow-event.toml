@@ -5,7 +5,7 @@
 id = "crushing-blow-event-hit"
 kind = "file"
 file = "plugin/core-rules/item/crushing_blow.cpp"
-contains = ["d2r::rva::CrushingBlowApply)(", "event->damage = BlowLifeTaken(event->life, blow);", "HitCrushingBlow(game, unit, target, damage, event == EventMissileDamage);"]
+contains = ["d2r::rva::CrushingBlowApply)(", "event->damage = BlowLifeTaken(event->life, blow);", "HitCrushingBlow(call.game, call.unit, call.target, call.damage, call.event == EventMissileDamage);"]
 excludes = ["OverlayCrushingBlow", "auto CrushingBlow("]
 why = "PD2R wrote the life of a hit's blow itself, so the loader sent no Crushing Blow event and Floating Damage showed no number. The hit now calls D2R's blow function as Smite does. The roll, PD2's amount, the life left and the DPS credit are unchanged."
 verify = "With `item_crushingblow` 100 and Floating Damage 1.5.7+v142.1 or later, a melee hit and an arrow on a high-life monster each log 'crushing blow HP loss captured', and the popup equals the life the blow took. On a zombie with 50 physical resistance a melee blow takes a sixteenth of its life and an arrow's a twenty-fourth."
