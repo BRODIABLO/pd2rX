@@ -34,6 +34,7 @@
 #include "map_slots.h"
 #include "stock_counts.h"
 #include "shared_pages.h"
+#include "stack_split.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
 
@@ -793,6 +794,14 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	switch (id) {
 	case TabLeft:
 	case TabRight:
+		if (stack_split::LbClaimed() && g_view == View::None && g_tab == 1) {
+			// The split owns LB, so neither we nor D2R see it held: queue the page arrow ourselves (OnFrame sends it)
+			const bool right = id == TabRight;
+			if (PlayerPage(right, right ? "pad page right" : "pad page left")) {
+				g_queue[g_tail++] = right ? "SharedStashRight" : "SharedStashLeft";
+			}
+			return true;
+		}
 		if (g_cycleHeld) {  // LB + LT/RT: a Shared page step
 			return g_view != View::None || (g_tab == 1 && !PlayerPage(id == TabRight, "pad page right"));
 		}

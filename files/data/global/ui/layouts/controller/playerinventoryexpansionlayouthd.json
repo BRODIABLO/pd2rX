@@ -189,7 +189,7 @@
             "type": "ButtonLegendWidget", "name": "pd2rSplitLegend",
             "fields": {
                 "visible": false,
-                "rect": { "x": 1320, "y": 890, "width": 300, "height": 48 },
+                "rect": { "x": 1320, "y": 890, "width": 420, "height": 48 },
                 "text": { "style": "$StyleButtonLegend" },
                 "presets": [
                     { "action": "select", "description": "@InvPadSplitStack" },
