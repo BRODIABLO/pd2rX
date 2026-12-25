@@ -11,6 +11,7 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
     static Named marker{"RXMapTitle"};
     static Named catalogue{"CollectionBody"};
 
+    if(!inputOnly) stash_affinity::TickGuestSlot();
     const bool down=(GetKeyState(VK_LBUTTON)&0x8000)!=0;
     const bool edge=inputOnly ? road_feedback::leading(down,gesture) : !early && gesture.sample(down);
     if(g_legacyLayout || !Find(marker)) {

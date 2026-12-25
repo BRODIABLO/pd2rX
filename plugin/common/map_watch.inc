@@ -145,7 +145,8 @@ void DepositSlot(D2RL::PlayerHandle player,const SlotUser& who,int id,int count,
 // Loader rejects splitStack directly on shared storage (#1820). Keep the
 // source identity and exact cell. A full bag can use the private page.
 // A guest has no private page here: with a full bag its stack stays put.
-void TakeOne(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo& item,int id,int units,int count) noexcept {
+// quick: the one map goes on to the backpack (Ctrl+click, Shift+right click on a grid cell), so a full bag takes nothing.
+void TakeOne(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo& item,int id,int units,int count,bool quick) noexcept {
     const bool over=units>aff::WithdrawMax;
     if(!g_items->splitStack || (over && !CanSetMapCount()) ||
        (id<=40 && item.quality!=items::Quality::Normal)) return;
@@ -158,7 +159,7 @@ void TakeOne(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo
         .container=C::CustomPage,.placement=items::Placement::Exact,.customPageHandle=map_transfer::page};
     map_transfer::Scope scope;
     const bool staged=Move(player,item.handle,bag)!=items::Result::Success;
-    if(staged && (who.guest || map_transfer::page==D2RL::Inventory::InvalidHandle ||
+    if(staged && (quick || who.guest || map_transfer::page==D2RL::Inventory::InvalidHandle ||
        Move(player,item.handle,cell)!=items::Result::Success)) return;
 
     MapEvent event;
@@ -193,14 +194,29 @@ void TakeOne(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo
         plog::Warn("Maps: single pickup count mismatch");
         return;
     }
-    if(!who.guest) map_slots::acceptedCursor.store(home ? piece.runtimeId : 0);
-    ConfirmSlot(who,id,count-(home ? 1 : units),true);
+    // The stack is home, so the one map fits the bag cell the stack just left. The SDK moves no cursor item: the local
+    // player's goes by way of the private page, and a guest's client asks D2R for that move itself.
+    bool bagged=false;
+    if(quick && home) {
+        if(who.guest) {
+            *who.guest={.sequence=who.guest->sequence,.result=SlotResult::Bag,.item=piece.runtimeId,.slot=id,.count=count-1};
+            return;
+        }
+        if(map_transfer::cursor(g_context,CursorMove::CursorToPage)) {
+            bagged=Move(player,result.cursorItem,bag)==items::Result::Success;
+            if(!bagged) RecoverHand();
+        }
+        if(!bagged) plog::Warn("Maps: the one map stays on the cursor, the transfer to the inventory was refused");
+    }
+    if(!who.guest) map_slots::acceptedCursor.store(home && !bagged ? piece.runtimeId : 0);
+    ConfirmSlot(who,id,count-(home ? 1 : units),!quick);
 }
 
 void PickupSlot(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo& item,bool quick,int units,int count) noexcept {
     const int id=map_slots::index(item.code);
-    if(!quick && !who.modified && id<=map_slots::lastMap && units>1) {
-        TakeOne(player,who,item,id,units,count);
+    // One map of a stack of maps whichever click took it (#1709); a quick take of map materials takes the stack.
+    if(!who.modified && id<=(quick ? 40 : map_slots::lastMap) && units>1) {
+        TakeOne(player,who,item,id,units,count,quick);
         return;
     }
     if(who.guest && units>aff::WithdrawMax) {

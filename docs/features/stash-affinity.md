@@ -184,6 +184,9 @@ rules as for its own slots (`plugin/common/map_watch.inc`). It sends the counts 
 fits, when the page opens and whenever they change.
 
 - The host does a take of one unit, a quick take and a merge into a stored stack itself.
+- A quick take from a stack of maps (Ctrl+click, or Shift+right click on a grid cell) gives one map in the backpack, and
+  nothing when the backpack is full (BRODIABLO/Diablo#1709). The host splits the map onto the guest's cursor and the
+  guest sends D2R's own move to the backpack once the map is there.
 - The host cannot move a remote player's cursor item. For a whole stack of up to 50 to the hand, and for a held item into
   an empty slot, its reply names the item and cell, and the guest sends D2R's own move once. The server checks that
   command as any other hand move.

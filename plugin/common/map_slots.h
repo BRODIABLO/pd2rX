@@ -7,6 +7,8 @@ namespace stash_affinity {
 int MapCursorSlot(uint32_t* runtime=nullptr,uint32_t* code=nullptr) noexcept;
 // item: the stored map to take, by runtime ID; 0 takes the slot's first one.
 bool QueueMapClick(int action,uint32_t runtime,bool press=false,bool modified=false,uint32_t item=0) noexcept;
+// UI thread, once a frame: a TCP/IP guest's quick take of one map waits here for that map to reach the cursor.
+void TickGuestSlot() noexcept;
 }
 namespace stash_tabs { void PresentMapMove() noexcept; }
 namespace hotkeys { void MapSound(int id) noexcept; }

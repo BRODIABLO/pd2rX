@@ -92,8 +92,9 @@ struct SlotRequest {
 	uint8_t tier, modified, zero[2];
 };
 static_assert(sizeof(SlotRequest) == 24);
-// Done: the host moved it. Take and Put: the host cannot move a remote cursor item, so the guest makes this one native move itself.
-enum class SlotResult : uint32_t { Refused, Done, Take, Put };
+// Done: the host moved it. Take, Put and Bag: the host cannot move a remote cursor item, so the guest makes this one native move
+// itself. Bag: item is the single map the host split onto the guest's cursor for a quick take, for the guest's backpack.
+enum class SlotResult : uint32_t { Refused, Done, Take, Put, Bag };
 struct SlotReply {
 	uint32_t sequence;
 	SlotResult result;

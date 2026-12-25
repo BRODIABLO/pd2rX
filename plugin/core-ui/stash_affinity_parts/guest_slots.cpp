@@ -4,7 +4,8 @@
 // One question at a time, with a sequence number that never repeats. A question is dropped after WaitMs: its reply, if it still
 // comes, does nothing. What the host did itself (Done) needs nothing here but the count. For a move to or from the cursor (Take,
 // Put) the reply names the item and cell, and this client asks D2R for that one move; the server checks it as any other hand move,
-// so a stale reply can only be refused. Nothing is ever sent twice.
+// so a stale reply can only be refused. Bag is the same for the one map of a quick take, which the host split onto this cursor:
+// the split item can come after the reply, so the move to the backpack waits for it. Nothing is ever sent twice.
 #include "shared.h"
 #include "road_feedback.h"
 #include "../binds/item_moves.h"
@@ -30,6 +31,12 @@ struct Asked {
 Asked g_asked {};         // UI thread only
 uint32_t g_sequence = 0;  // UI thread only; never starts over, so a reply from another game matches nothing
 int g_moving = 0;         // the action of the native move under way (UI thread only)
+struct Bagging {
+	uint32_t item = 0;  // the split map on its way to this cursor, 0 for none
+	int action = 0;
+	int64_t deadline = 0;
+};
+Bagging g_bag {};  // UI thread only
 std::mutex g_replyLock;
 SlotReply g_reply {};
 
@@ -68,6 +75,23 @@ void Put(const Asked& asked, const SlotReply& reply) noexcept {
 	                         .x = static_cast<uint32_t>(reply.x), .y = static_cast<uint32_t>(reply.y), .page = reply.page}, Moved);
 }
 
+// UI thread, until the split map is on the cursor
+void ToBag() noexcept {
+	D2RL::PlayerHandle player {};
+	D2RL::ItemHandle held {};
+	items::ItemInfo item {.structSize = items::ItemInfoSize};
+	if (!g_bag.item) return;
+	if (NowMs() > g_bag.deadline) {
+		g_bag = {};  // the map stays where the host put it
+		return;
+	}
+	if (item_moves::Busy() || g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success ||
+	    g_inventory->getCursorItem(g_context, player, &held) != D2RL::Inventory::Result::Success ||
+	    g_items->getItemInfo(g_context, held, &item) != items::Result::Success || item.runtimeId != g_bag.item) return;
+	g_moving = std::exchange(g_bag, Bagging {}).action;
+	item_moves::Place(item, {.structSize = items::ItemPlaceSize, .container = C::Inventory, .placement = items::Placement::Automatic}, Moved);
+}
+
 // UI thread
 void Answered(const D2RL::PluginContext*, void* token) noexcept {
 	SlotReply reply;
@@ -88,6 +112,10 @@ void Answered(const D2RL::PluginContext*, void* token) noexcept {
 		Take(asked, reply);
 	} else if (reply.result == SlotResult::Put) {
 		Put(asked, reply);
+	} else if (reply.result == SlotResult::Bag) {
+		map_slots::total[slot].store(reply.count);
+		g_bag = {reply.item, asked.action, NowMs() + WaitMs};
+		ToBag();
 	}
 }
 
@@ -132,9 +160,12 @@ void OnGuestSlot(uint16_t id, const void* data, uint32_t size) noexcept {
 
 void ResetGuestSlots() noexcept {
 	g_asked = {};
+	g_bag = {};
 	map_slots::clear();
 }
 
 }  // namespace detail
+
+void TickGuestSlot() noexcept { ToBag(); }
 
 }  // namespace stash_affinity
