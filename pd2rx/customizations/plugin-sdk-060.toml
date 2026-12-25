@@ -59,7 +59,7 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-cube-rules"
 kind = "file"
 file = "plugin/core-rules/cube_rules.cpp"
-contains = ["void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* item = reinterpret_cast<Unit*>(native);", "void CountSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {", "void PutSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* parent = reinterpret_cast<Unit*>(native);", "const auto set = g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, target);", "g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, at.tier);"]
+contains = ["void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* item = reinterpret_cast<Unit*>(native);", "void CountSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {", "void PutSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {", "auto* parent = reinterpret_cast<Unit*>(native);", "const auto set = g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, target);", "g_stats->setUnitStat(g_context, reinterpret_cast<D2RL::Native::Unit*>(unit), ladder::TierStat, 0, at.tier);"]
 why = "SDK 0.6.0 types the native unit pointer (Native::Unit*) where 0.4.0 used void*. Type change only."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
@@ -115,7 +115,7 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-skill-decoy-strafe-hd"
 kind = "file"
 file = "plugin/core-rules/skill/decoy_strafe_hd.cpp"
-contains = ["sdk_functions::Replace(d2r::sig::CltDoTable.rva, StrafeClientSlot, VanillaStrafe.address,"]
+contains = ["sdk_functions::Replace(d2r::sig::CltDoTable, StrafeClientSlot, VanillaStrafe.address,"]
 why = "On D2RLoader 1.4.2 the client do table signature points into the loader; so the rule wraps the slot through sdk_functions.h (BRODIABLO/Diablo#1416, #1578)."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
@@ -139,7 +139,7 @@ verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 id = "plugin-sdk-060-types-core-rules-skill-void-knight-missile"
 kind = "file"
 file = "plugin/core-rules/skill/void_knight_missile.cpp"
-contains = ["sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable.rva, SlotCltDo, g_cltDo, &CltDo)"]
+contains = ["sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable, SlotCltDo, g_cltDo, &CltDo)"]
 why = "On D2RLoader 1.4.2 the client do table signature points into the loader; so the rule wraps the slot through sdk_functions.h (BRODIABLO/Diablo#1416, #1578)."
 verify = "plugin/build.ps1 -Tests builds and passes against SDK 0.6.0."
 
