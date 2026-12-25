@@ -154,7 +154,7 @@ auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& st
 	}
 	stack.quantity = sum;
 	++g_merged;
-	return items::Result::Success;  // a failed move back leaves the whole stack in the inventory: nothing lost
+	return items::Result::Success;  // a failed move back leaves the whole stack in the inventory or, when that was full, the personal stash: nothing lost
 }
 
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {

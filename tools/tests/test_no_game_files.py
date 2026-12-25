@@ -25,7 +25,7 @@ COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/c
 REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
             COMPENDIUM: "673f106ed8b374ba52f8ab8af51ccb0a34698e8c7694d4a170b7c4a28dfd3046",
             "plugin/stash-page-grid/stash-page-grid.dll":  # plugin/stash-page-grid/README.md
-                "88252cefaa0e65007d645f2e86ed569896a4b421b3b0e11556b4c8c81713098f",
+                "be4940d2447d172eba4b9c82831342c0de707ddf5092f9a00aed3793349261b6",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
                 "e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb",
             "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
