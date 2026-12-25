@@ -100,9 +100,9 @@ verify = "Open Maps in game, click a map button with an empty hand: it is framed
 id = "1709-maps-tab-right-click"
 kind = "file"
 file = "plugin/core-ui/binds/item_moves.cpp"
-contains = ['uint32_t MapGridItem(']
-why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing."
-verify = "plugin/build.ps1 -Tests runs item_moves_check and it passes."
+contains = ['const map_grid::Entry* MapGridEntry(', 'shown->units > 1 && hotkeys::IsStashRight(mods)']
+why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a stack's cell takes one map, as Ctrl + click does."
+verify = "In game, Shift + right click a stacked cell of the Maps grid: one map reaches the backpack and core-ui stash count drops by one."
 
 [[change]]
 id = "1709-maps-tab-layout-test"
@@ -208,3 +208,19 @@ kind = "file"
 file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_selected.lowend.sprite"
 why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
 verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-one-map-of-a-stack"
+kind = "file"
+file = "plugin/tests/map_take_check.cpp"
+contains = ["a quick take from a white stack puts one map in the backpack", "a full backpack takes nothing"]
+why = "Host check that a white map stack gives one map a click, to the cursor or the backpack, for the host and a TCP/IP guest."
+verify = "plugin/build.ps1 -Tests runs map_take_check and it passes."
+
+[[change]]
+id = "1709-grid-new-game"
+kind = "file"
+file = "plugin/tests/map_grid_draw_check.cpp"
+contains = ["a new game's cell gets the same picture, frame and count again", "a new game keeps no item ID of the last one"]
+why = "Host check that a second game in one process draws the grid's pictures, frames and counts again and keeps no item ID."
+verify = "plugin/build.ps1 -Tests runs map_grid_draw_check and it passes."
