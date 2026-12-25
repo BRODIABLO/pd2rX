@@ -4,9 +4,17 @@
 id = "pad-stack-split-claim"
 kind = "file"
 file = "plugin/core-ui/stack_split.cpp"
-contains = ["auto __cdecl OnPadButton(", "g_lb.On(event->kind, splittable)", "input->registerInputListener(context, &pad, &padHandle)", "UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);"]
+contains = ["auto __cdecl OnPadButton(", "g_lb.On(event->kind, splittable)", "g_input->registerInputListener(context, &pad, &padHandle)", "UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);"]
 why = "PD2R relies on Controller QOL Updates moving the menu tabs off LB; pd2rX does not ship it (#1160), so an SDK input listener keeps LB from the game while a splittable stack is held."
 verify = "Pad in a slot: LB + A on an empty inventory, stash or Cube cell leaves 1 and keeps the rest on the cursor. LB with an empty cursor or a single item switches the tab; RB always does."
+
+[[change]]
+id = "pad-stack-split-mouse-mode"
+kind = "file"
+file = "plugin/core-ui/stack_split.cpp"
+contains = ["auto PadMode() noexcept -> bool {", "controller_split::ModifierIsLb() && PadMode();"]
+why = "A stack picked up by mouse stays held with the inventory closed, and a kept LB then did nothing in the world (BRODIABLO/Diablo#1659)."
+verify = "Pick a stack up by mouse, close the inventory, press LB on the pad: D2R opens the inventory with the stack held, as it does for RB."
 
 [[change]]
 id = "pad-stack-split-rule"
@@ -36,9 +44,9 @@ verify = "plugin/build.ps1 builds."
 id = "pad-stack-split-shared-pages"
 kind = "file"
 file = "plugin/core-ui/stash_tabs.cpp"
-contains = ["if (stack_split::LbClaimed() && g_view == View::None && g_tab == 1) {"]
-why = "The split keeps LB from the game, so LB + LT/RT would switch the stash tab instead of the Shared page."
-verify = "Pad in a slot, Shared stash, a splittable stack held: LB + RT and LB + LT turn the page and the stack stays on the cursor."
+contains = ["if (g_cycleHeld || stack_split::LbClaimed()) {", "void PadPage(bool right) noexcept {"]
+why = "D2RLoader 1.4.2's D2R switches the stash tab on LB + LT/RT, with or without a held stack (BRODIABLO/Diablo#1659)."
+verify = "Pad in a slot, Shared stash, with an empty cursor, a splittable stack and a single item: LB + RT and LB + LT turn one page per press."
 
 [[change]]
 id = "pad-stack-split-shared-pages-test"
@@ -46,6 +54,14 @@ kind = "file"
 file = "plugin/tests/stash_affinity_check.cpp"
 contains = ["RT queues one page right", "LT on the first page stays there"]
 why = "Checks the Shared page step above without a game."
+verify = "plugin/build.ps1 -Tests passes stash_affinity_check."
+
+[[change]]
+id = "pad-stack-split-own-view"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.h"
+contains = ["OwnView()"]
+why = "LB steps the map base on the Legacy layout's Maps view, so the split must not keep it there (BRODIABLO/Diablo#1659)."
 verify = "plugin/build.ps1 -Tests passes stash_affinity_check."
 
 [[change]]

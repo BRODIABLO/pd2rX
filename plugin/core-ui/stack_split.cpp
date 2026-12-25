@@ -32,6 +32,7 @@
 #include "map_stack.h"
 #include "pd2_engine.h"
 #include "sig_hook.h"
+#include "stash_tabs.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -76,6 +77,7 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::InputService* g_input = nullptr;  // null: no LB claim
 const D2RL::WidgetService* g_widgets = nullptr;  // optional: without it the pad legend stays hidden
 
 // The cursor stack as last seen (UI thread only); quantity 0 when there is none
@@ -93,12 +95,21 @@ auto HeldRefused(const items::ItemInfo& held) noexcept -> bool {
 	});
 }
 
+// The pad drives the menus. In mouse mode a stack can be held with the inventory closed (its panel is still found, hidden),
+// and D2R opens the inventory on the first pad button: that LB stays D2R's. A failed read counts as the pad.
+auto PadMode() noexcept -> bool {
+	D2RL::Input::InputModeInfo mode {.structSize = D2RL::Input::InputModeInfoSize};
+	return g_input->getInputMode(g_context, &mode) != D2RL::Input::Result::Success || mode.mode == D2RL::Input::InputMode::Controller;
+}
+
 auto __cdecl OnPadButton(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void*) noexcept -> D2RL::Input::InputEventResult {
 	using D2RL::Input::InputEventResult;
 	if (event->code != static_cast<uint32_t>(D2RL::Input::ControllerButton::LeftBumper)) {
 		return InputEventResult::Native;
 	}
-	const bool splittable = event->kind == Kind::Down && g_splitOffered && controller_split::ModifierIsLb();
+	// Our Maps view steps its base on LB, and no menu tab is under it: that press stays the stash's (BRODIABLO/Diablo#1659)
+	const bool splittable = event->kind == Kind::Down && g_splitOffered && !stash_tabs::OwnView() &&
+	                        controller_split::ModifierIsLb() && PadMode();
 	return g_lb.On(event->kind, splittable) ? InputEventResult::Consume : InputEventResult::Native;
 }
 
@@ -268,6 +279,9 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 		++g_putDowns;
 		g_ctrlPutDowns += ctrl ? 1 : 0;
 	}
+	if (ctrl) {
+		stash_tabs::CancelBaseStep();  // LB was the split's
+	}
 	if (ctrl && !g_busy.exchange(true)) {
 		g_job = {player, g_held.code, g_held.runtimeId, g_held.quantity};
 		if (const auto queued = g_threads->runOnGameThread(g_context, SplitNow, nullptr); queued != D2RL::Threads::Result::Success) {
@@ -325,13 +339,12 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	namespace in = D2RL::Input;
-	const D2RL::InputService* input = nullptr;
 	const in::InputListenerRegistration pad {.structSize = in::InputListenerRegistrationSize, .priority = 60, .stage = in::InputStage::First,
 	                                         .devices = static_cast<uint32_t>(in::InputDeviceMask::Controller),
 	                                         .events = static_cast<uint32_t>(in::InputEventMask::ControllerButton), .callback = OnPadButton};
 	in::ListenerHandle padHandle {};
-	const bool lbKept = Query(input, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) &&
-	                    input->registerInputListener(context, &pad, &padHandle) == in::Result::Success;
+	const bool lbKept = Query(g_input, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) &&
+	                    g_input->registerInputListener(context, &pad, &padHandle) == in::Result::Success;
 	std::snprintf(report, size, "Ctrl+left-click (or Controller QoL's modifier, LB by default, and A on a pad) puts one item of a held stack down%s",
 	              lbKept ? "" : "; LB still switches the menu tab (no input listener)");
 }
