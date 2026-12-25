@@ -64,7 +64,7 @@ auto InputsMatch(Game* game, void* inventory, const uint8_t* row) noexcept -> bo
 	// Own buffers, as the search zeroes its own per row: the row the search found keeps its out untouched
 	MatchOut out {};
 	int32_t used[d2r::rva::CubeMatchUsedSlots] = {};
-	const auto match = d2r::Engine<MatchFn>(d2r::rva::CubeInputMatch);
+	const auto match = d2r::Engine<MatchFn>(d2r::sig::CubeInputMatch);
 	for (int input = 0; input < Inputs; ++input) {
 		if (match(game, inventory, row, input, &out, used) == 0) {
 			return false;
@@ -78,12 +78,12 @@ auto InputsMatch(Game* game, void* inventory, const uint8_t* row) noexcept -> bo
 auto BlockingRow(Game* game, Unit* player, int32_t last) noexcept -> int32_t {
 	using namespace d2r::rva;
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(
 		player, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return -1;
 	}
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
+	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
 	for (int32_t i = 0; i <= last; ++i) {
 		const uint8_t* row = record(dataFlag, i);
 		if (row == nullptr) {
@@ -100,14 +100,14 @@ auto BlockingRow(Game* game, Unit* player, int32_t last) noexcept -> int32_t {
 // The Beacon of Hope in the player's cube, or null
 auto CubeBeacon(Unit* player) noexcept -> Unit* {
 	using namespace d2r::rva;
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return nullptr;
 	}
-	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
-	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); item != nullptr; item = next(item)) {
-		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item) == CubePageCube &&
-		    d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item) == pd2rx::soul::BeaconCode) {
+	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
+	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory); item != nullptr; item = next(item)) {
+		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item) == CubePageCube &&
+		    d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item) == pd2rx::soul::BeaconCode) {
 			return item;
 		}
 	}
@@ -127,7 +127,7 @@ auto SoulAllows(Unit* player, int32_t grants) noexcept -> bool {
 	if (beacon == nullptr) {
 		return false;
 	}
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	return pd2rx::soul::Allows(grants, [&](int32_t skill) { return stat(beacon, pd2rx::soul::StatOskill, skill); });
 }
 
@@ -135,23 +135,23 @@ auto SoulAllows(Unit* player, int32_t grants) noexcept -> bool {
 auto RefusedContents(Unit* player, bool crafts) noexcept -> pd2::cuberefuse::Refusal {
 	using namespace d2r::rva;
 	namespace refuse = pd2::cuberefuse;
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return refuse::Refusal::None;
 	}
-	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
+	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	std::array<refuse::Item, 256> items;  // more than the cube has cells
 	size_t count = 0;
-	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); item != nullptr && count < items.size();
+	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory); item != nullptr && count < items.size();
 	     item = next(item)) {
-		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item) != CubePageCube) {
+		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item) != CubePageCube) {
 			continue;
 		}
 		items[count++] = {
-			.code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item),
-			.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item),
+			.code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item),
+			.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item),
 			.mirrored = stat(item, refuse::StatMirrored, 0) != 0,
 			.corrupted = stat(item, refuse::StatCorrupted, 0) != 0,
 			.fortified = stat(item, refuse::StatFortified, 0) != 0,
@@ -173,7 +173,7 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 	++g_searches;
 	if (result->found != 0) {
 		const uint8_t* row =
-			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result->row);
+			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(d2r::DataFlag(game), result->row);
 		const auto refusal = RefusedContents(player, row != nullptr && row[d2r::rva::CubeOutQuality] == QualityCrafted);
 		if (refusal != pd2::cuberefuse::Refusal::None) {
 			++g_refusals;
@@ -191,7 +191,7 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 			++g_soulRuns;
 		}
 	}
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::rva::CubeRecipeCount)(d2r::DataFlag(game));
+	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(d2r::DataFlag(game));
 	const int32_t last = result->found != 0 ? result->row : count - 1;
 	const int32_t block = BlockingRow(game, player, last);
 	if (block < 0) {
@@ -205,7 +205,7 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 
 auto InstallCubeOps(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
-	const bool hook = context->InstallInlineHook(CubeRecipeSearch, CubeRecipeSearchEntry, sizeof(CubeRecipeSearchEntry),
+	const bool hook = context->InstallInlineHook(d2r::sig::CubeRecipeSearch.rva, CubeRecipeSearchEntry, sizeof(CubeRecipeSearchEntry),
 	                                             RecipeSearch, &g_searchOriginal);
 	std::snprintf(report, reportSize, "op 30 block, Soul gate, PD2 refusals%s", hook ? "" : " FAILED (bytes differ)");
 	return hook ? 1 : 0;

@@ -210,7 +210,7 @@ verify = "Run tools/tests/test_deviation_tables.py and tools/tests/test_upstream
 [[change]]
 id = "rmd-pair-deviation-gates"
 kind = "file"
-file = "docs/deviations/10-gate-patterns.md"
+file = "docs/deviations/10-gate-skills.md"
 contains = ["`skills.Teleport.castoverlay`", "`skills.Cloak of Shadows.cltstfunc`"]
 why = "PD2R's parity gate needs both approved skills cells on its deviation list."
 verify = "Run tools/tests/test_deviation_tables.py and tools/tests/test_upstream_reference.py."

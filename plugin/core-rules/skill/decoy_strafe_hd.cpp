@@ -85,7 +85,7 @@ auto InstallDecoyStrafeHD(const D2RL::PluginContext* context, char* report, size
 		}
 	}
 	original = reinterpret_cast<ClientSkill>(VanillaStrafe.address);
-	if (!sdk_functions::Replace(d2r::sig::CltDoTable.rva, StrafeClientSlot, VanillaStrafe.address, reinterpret_cast<const void*>(&Strafe))) {
+	if (!sdk_functions::Replace(d2r::sig::CltDoTable, StrafeClientSlot, VanillaStrafe.address, reinterpret_cast<const void*>(&Strafe))) {
 		std::snprintf(report, reportSize, "Strafe client slot mismatch");
 		return false;
 	}

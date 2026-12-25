@@ -34,7 +34,7 @@ auto SrvHitExplode(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 
 auto InstallHydraFireball(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	const bool ok = d2r::sig::MissileRecord.state == sigscan::State::Ok &&
-	                sdk_functions::Wrap<MissileSrvHitFn>(d2r::rva::MissileSrvHitTable, StockSlot, g_stock, &SrvHitExplode);
+	                sdk_functions::Wrap<MissileSrvHitFn>(d2r::sig::MissileSrvHitTable, StockSlot, g_stock, &SrvHitExplode);
 	plog::Info("hydra fireball pierce%s", ok ? "" : " FAILED");  // own line: the skills report is full (#2286)
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {

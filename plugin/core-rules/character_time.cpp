@@ -1,8 +1,10 @@
 #include "character_time.h"
 
 #include "host_game.h"
+#include "chat_line.h"
 #include "account_appearance.h"
 #include "cosmetic_aura.h"
+#include "cosmetics/chat_rows.h"
 #include "cosmetics/choices.h"
 #include "cosmetics/tab.h"
 #include "cosmetics/portal.h"
@@ -335,6 +337,18 @@ void RepeatReplicaBinding(const D2RL::PluginContext* context) noexcept {
 	RequestReplicaBinding(context);
 }
 
+// chat_line.h. A guest reads its own save's header: the host's binding can come later or never.
+auto CharacterMode() noexcept -> store::ProgressMode {
+	char name[16] {};
+	{
+		std::lock_guard lock(g_lock);
+		if (!g_ready) return store::ProgressMode::Unknown;
+		if (g_local.game) return g_local.mode;
+		std::memcpy(name, g_replicaName, sizeof(name));
+	}
+	return store::ReadSaveMode(name);
+}
+
 }  // namespace
 
 auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads, RunReads read) noexcept -> bool {
@@ -359,9 +373,15 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 		const D2RL::PluginCommunication::PublishServiceRequest request {
 		    .structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
 		    .name = portal::WakeServiceName, .serviceVersion = 1, .tableSize = sizeof(wake), .table = &wake};
+		static constexpr chat::LineService line {CharacterMode, chat::Badged};
+		const D2RL::PluginCommunication::PublishServiceRequest lineRequest {
+		    .structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
+		    .name = chat::LineServiceName, .serviceVersion = 1, .tableSize = sizeof(line), .table = &line};
 		if (context->QueryService(&comms) == D2RL::ServiceQueryResult::Success &&
-		    D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize))
+		    D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize)) {
 			comms->publishService(context, &request);
+			comms->publishService(context, &lineRequest);
+		}
 		std::lock_guard lock(g_lock);
 		g_enabled = true;
 		return true;
@@ -439,7 +459,7 @@ void LocalReady(uint32_t unitId) noexcept {
 	using namespace d2r::rva;
 	if (d2r::sig::UnitPlayerData.state != sigscan::State::Ok || !d2r::BoundCoreStamp()) return;
 	// PlayerData starts with the character name (D2R 93847, Wrong count log at 0x4b3ee0).
-	auto* unit = d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	auto* unit = d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 	if (!unit || d2r::At<uint32_t>(unit, 0) != 0 || d2r::At<uint32_t>(unit, UnitIdField) != unitId) return;
 	const auto* data = d2r::Engine<const char* (*)(d2r::Unit*) noexcept>(d2r::sig::UnitPlayerData)(unit);
 	if (!data) return;
