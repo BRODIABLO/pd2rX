@@ -1,0 +1,1 @@
+- TCP/IP guests now see set, unique and rare item names in the stash Search, as in single player.
