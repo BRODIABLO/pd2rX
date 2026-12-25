@@ -74,3 +74,11 @@ kind = "file"
 file = "tools/tests/test_install_target.py"
 why = "A game-wide copy of a shipped companion is now stash-page-grid.dll; pyre-stashsearch.dll is no longer in the manifest."
 verify = "Run py -3 -m unittest tools.tests.test_install_target."
+
+[[change]]
+id = "stash-page-grid-settings-kept"
+kind = "file"
+file = "release.toml"
+contains = ["\"d2rloader/config/stash-page-grid.toml\","]
+why = "The launcher keeps a player's edited Stash Page Grid settings (deposit button, page notes) on Update and Repair (BRODIABLO/Diablo#1703)."
+verify = "In a packaged release, the manifest lists d2rloader/config/stash-page-grid.toml as shipped_default."
