@@ -212,6 +212,23 @@ bool Declined() {
 	g_declined = false;
 	return ok;
 }
+
+// Read in game: the stash tab's node is the 1001st of a guest's stash list, after pd2rX's 1000 Shared pages.
+bool Tabs() {
+	struct Node {
+		uint32_t id;
+		uint8_t pad[12];
+		const Node* next;
+	};
+	static_assert(offsetof(Node, next) == 0x10);
+	static std::array<Node, 1001> list {};
+	for (uint32_t i = 0; i < list.size(); ++i) list[i] = {.id = 1004 + i, .next = i + 1 < list.size() ? &list[i + 1] : nullptr};
+	const auto* first = reinterpret_cast<const uint8_t*>(list.data());
+	if (TabNode(first, 1004) != first || TabNode(first, 2004) != reinterpret_cast<const uint8_t*>(&list.back()) ||
+	    TabNode(first, 5) || TabNode(nullptr, 5)) return false;
+	list.back().next = list.data();  // a broken list ends too
+	return !TabNode(first, 5);
+}
 }
 
 int main() {
@@ -259,5 +276,6 @@ int main() {
 	if (!Disconnect()) return 4;
 	if (!Handles()) return 5;
 	if (!Declined()) return 6;
+	if (!Tabs()) return 7;
 	return 0;
 }

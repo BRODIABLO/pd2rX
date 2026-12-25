@@ -26,6 +26,23 @@ why = "A tab withdrawal can be a guest's first command, so it runs the same chec
 verify = "A guest that carries a stack takes singles of it from a stash tab: the host logs 'joined into carried stacks'."
 
 [[change]]
+id = "guest-lock-sync-tab-node"
+kind = "file"
+file = "plugin/core-ui/binds/stock_take.h"
+contains = ["constexpr unsigned MaxTabNodes = pd2rx_shared::maxNativePages + 8;"]
+why = "The host finds the tab a guest takes from in the player's list of stash owners. PD2R stops after 256 of them; pd2rX has 1000 Shared pages before that tab, so the singles never joined."
+verify = "plugin/build.ps1 -Tests runs stock_peer_check and it passes."
+
+[[change]]
+id = "guest-lock-sync-tab-balance"
+kind = "file"
+file = "plugin/core-ui/binds/stock_native.inl"
+contains = ["TabNode(d2r::At<const uint8_t*>(inventory, 0x68), r.proxy)"]
+excludes = ["unsigned left = 256;"]
+why = "As guest-lock-sync-tab-node."
+verify = "A guest that carries a stack takes singles of it from a stash tab: the host logs 'joined into carried stacks'."
+
+[[change]]
 id = "guest-lock-sync-lan-comments"
 kind = "file"
 file = "plugin/core-rules/lan_identity.cpp"
@@ -37,8 +54,8 @@ verify = "Read both comments."
 id = "guest-lock-sync-check"
 kind = "file"
 file = "plugin/tests/stock_peer_check.cpp"
-contains = ["bool Handles() {", "bool Declined() {"]
-why = "Two guests at once with equal, different and swapped handles, and the guest side of a declined sync."
+contains = ["bool Handles() {", "bool Declined() {", "bool Tabs() {"]
+why = "Two guests at once with equal, different and swapped handles, the guest side of a declined sync, and a stash tab behind 1000 Shared pages."
 verify = "plugin/build.ps1 -Tests runs stock_peer_check and it passes."
 
 [[change]]
