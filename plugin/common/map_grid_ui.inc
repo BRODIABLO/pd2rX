@@ -185,6 +185,7 @@ bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
     }
     // The click comes before the list is read again: it names the map the player saw in the cell.
     const auto* under=view.at(over);
+    if(!in.tracking) pressed={};  // Alt+Tab while holding can lose the release: its ID must not serve a later click
     pressed.sample(in.down,in.frame,over,under ? under->item : 0);
     if(in.press && over>=0 && !map_slots::gesture.owner && GridClick(over,true)) {
         map_slots::gesture.owner=gridOwner+over+1;
