@@ -174,9 +174,9 @@
     {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "b3bfc9ae4b3a692c96af98d4eb9b7280fe0bbae0",
+      "commit": "de36649bab553c021697a86638d5e18233b8ae01",
       "asset": "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll",
-      "sha256": "0470100579322684d4c4eadf378c68d3726cce872b8f35d44175157fc015c815",
+      "sha256": "a1ca46a6017acea721e60fbebb782d685c1778cef37c0086d8e71be176bca96b",
       "files": {
         "pd2rx/mapsense/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }
@@ -184,9 +184,9 @@
     {
       "name": "MapSense Mapgen",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "commit": "c9566ab6979410f492a5162c0d0e161bea39a757",
+      "commit": "de36649bab553c021697a86638d5e18233b8ae01",
       "asset": "pd2rx/mapsense/RuffnecKkMapSenseMapgen.exe",
-      "sha256": "045d3edf6b8c3bf0da65c93815f711bb7ca2db973836bbaa949ee50e630bc0b4",
+      "sha256": "a53f240cb9752ddfefabf45d0795440f12e61970314f93b79c3791a346da16c6",
       "files": {
         "pd2rx/mapsense/RuffnecKkMapSenseMapgen.exe": "d2rloader/plugins/RuffnecKkMapSenseMapgen.exe"
       }
