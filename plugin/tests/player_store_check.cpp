@@ -148,6 +148,34 @@ int main() {
 	      writer->ReadLanTotal(host, counter) == 1 &&
 	      writer->ReadLanTotal({firstGuest.account, {}}, counter) == 2 &&
 	      writer->ReadLanTotal(nextGuest, counter) == 1);
+	// BRODIABLO/Diablo#1674: a guest's own profile keeps the host's totals of each session.
+	const CharacterKey own {"local", "own-guest"};
+	const ProgressSession visit {71}, rejoin {72};
+	CombatTotals seen {};
+	seen[1] = 5;
+	seen[2] = 1;
+	check("a session total is kept with the character's mode",
+	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(own, counter) == 5 && writer->ReadLanTotal(own, LanCounter::Deaths) == 1);
+	auto late = seen;
+	late[1] = 3;
+	check("a repeated or late total counts nothing twice",
+	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->WriteSessionTotals(own, visit, late, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(own, counter) == 5);
+	seen[1] = 9;
+	check("a newer total replaces the session's, and a rejoin adds to it",
+	      writer->WriteSessionTotals(own, visit, seen, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(own, counter) == 9 &&
+	      writer->WriteSessionTotals(own, rejoin, late, ProgressMode::Softcore) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(own, counter) == 12 && writer->ReadLanTotal(host, counter) == 1);
+	check("a total without a session is refused",
+	      writer->WriteSessionTotals(own, {}, seen, ProgressMode::Softcore) == LanWriteResult::Failed);
+	check("the relay is never offered these rows",
+	      execute("CREATE TEMP TABLE t(n INTEGER CHECK(n=0)); INSERT INTO t SELECT count(*) FROM lan_progress "
+	              "WHERE character_id='own-guest' AND revision IS NOT NULL;"));
+	check("the fixture row is removed again",
+	      execute("DELETE FROM lan_progress WHERE character_id='own-guest'; DELETE FROM progress_mode WHERE character_id='own-guest'"));
 	const LanEvent rollback[] = {{firstGuest, nextSession, counter, 31, 1, true},
 	                             {nextGuest, nextSession, counter, 32, 1, true}};
 	check("failed batch rolls back the dedup ledger and all totals",

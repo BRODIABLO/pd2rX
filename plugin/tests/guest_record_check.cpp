@@ -43,6 +43,7 @@ bool g_connected = false, g_deliver = true, g_limited = false;
 auto g_role = units::SessionRole::MultiplayerClient;
 int g_connects = 0, g_joins = 0, g_verdicts = 0, g_updates = 0, g_left = 0;
 std::vector<uint8_t> g_lastJoin;
+std::string g_unanswered;  // what `unanswered` was told; "-" for no answer
 std::string g_file, g_storedFor;  // the guest's record, and the character it was stored for
 bool g_full = false;               // the guest cannot write its file
 bool g_locked = false;             // nor read it
@@ -78,6 +79,7 @@ const gr::Feature Revives {
 		return !g_nothing;
 	},
 	.left = [](uint32_t) noexcept { ++g_left; },
+	.unanswered = [](const char* why) noexcept { g_unanswered += why != nullptr ? why : "-"; },
 };
 
 void HostFrames(int count) {
@@ -325,6 +327,7 @@ void Refused() {
 	GuestUpdate(2);
 	HostFrames(10);
 	CHECK(g_asked.size() == asked + 3 && g_verdicts == verdicts + 1 && g_file == "mine", "a refused record stays on the guest's machine");
+	CHECK(g_unanswered == "no such monster", "the feature is told why, once");
 	GuestUpdate(2);
 	CHECK(g_asked.size() == asked + 3, "a refusal is an answer");
 	g_now = "own";
@@ -390,6 +393,7 @@ void NotAGuest() {
 	g_deliver = false;
 	for (int i = 0; i < 300; ++i) GuestUpdate(9);
 	CHECK(g_joins < joins + 125, "a silent host is asked for a minute only");
+	CHECK(g_unanswered == "no such monster-", "and the feature is told once that no answer came");
 }
 
 // A new game keeps no verdict of the last one

@@ -8,6 +8,7 @@
 #include "character_time.h"
 #include "character_time_reply.h"
 
+#include "guest_progress/guest_progress.h"
 #include "host_game.h"
 #include "log.h"
 #include "lan_identity.h"
@@ -478,7 +479,13 @@ void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
 }
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
-	if (write.aura >= 0 || write.portal >= 0 || write.footsteps >= 0 || write.back >= 0) {
+	const bool look = write.aura >= 0 || write.portal >= 0 || write.footsteps >= 0 || write.back >= 0;
+	if (!look && !write.gameKey) {
+		pd2::guest_progress::HomeWritten(write.act, committed);
+		return;
+	}
+	if (look && !committed && pd2::guest_progress::Bound()) pd2::guest_progress::CosmeticNotSaved();
+	if (look) {
 		if (committed) characterTime::RefreshCosmetics();
 		else plog::Warn("Could not save cosmetic choice");
 		if (!write.gameKey) return;  // replica, no local server
@@ -529,6 +536,7 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 	} else {
 		characterTime::GameLeft();
 		lan::GameLeft();
+		pd2::guest_progress::GameLeft();
 		store::CheckpointPlayerPersistence();
 		store::QueueSessionHint(false);  // after the checkpoint request; the late Recreate Game leave returned above
 	}
@@ -564,6 +572,11 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 		g_chat->reply(context, "Use /noexp without arguments.");
 		return;
 	}
+	if (!noExp && characterTime::IsReplicaSession()) {
+		const char* line = pd2::guest_progress::Bound() ? pd2::guest_progress::AskHome(home::ParseAct(args)) : pd2::guest_progress::WhyNot();
+		if (line) g_chat->reply(context, line);
+		if (line || pd2::guest_progress::Bound()) return;
+	}
 	char text[MaxText];
 	const int n = noExp ? std::snprintf(text, sizeof(text), "noexp") :
 	                      std::snprintf(text, sizeof(text), "set-home %s", args ? args : "");
@@ -594,6 +607,10 @@ void OnCombatCommand(const D2RL::PluginContext* context, const char* args, void*
 	}
 	if (characterTime::IsReplicaSession()) {
 		const auto replica = characterTime::ReadReplicaCharacter();
+		if (const char* why = replica.identity.key[0] ? nullptr : pd2::guest_progress::WhyNot()) {
+			g_chat->reply(context, why);
+			return;
+		}
 		if (std::string_view(verb) == "aura" || std::string_view(verb) == "portal") {
 			if (!replica.identity.key[0]) {
 				characterTime::RequestReplicaBinding(context);
@@ -609,7 +626,9 @@ void OnCombatCommand(const D2RL::PluginContext* context, const char* args, void*
 		}
 		pd2::combat::Display report;
 		QueryCombat(text, replica.identity, replica.mode, report);
-		if (verb == AccountStats) {
+		if (pd2::guest_progress::Bound()) {
+			RenderCombat(report, replica.name, [&](const char* line) { g_chat->reply(context, line); });
+		} else if (verb == AccountStats) {
 			if (report.view == pd2::combat::View::AccountUnavailable && !replica.identity.key[0] &&
 			    characterTime::RequestReplicaBinding(context)) {
 				g_chat->reply(context, "Move to verify your LAN character, then retry /accountstats.");
@@ -630,6 +649,15 @@ void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* c
 	const bool played = command != nullptr;
 	const bool usage = args && *args;
 	if (characterTime::IsReplicaSession()) {
+		if (pd2::guest_progress::Bound()) {  // answered from this machine's own profile
+			char line[96];
+			const auto times = usage ? std::nullopt : characterTime::ReadReplicaTimes();
+			if (times && played) characterTime::FormatPlayed(times->playedSeconds, line, sizeof(line));
+			else if (times) characterTime::FormatAge(times->createdUnixSeconds, line, sizeof(line));
+			else std::snprintf(line, sizeof(line), "%s", usage ? (played ? PlayedUsage : AgeUsage) : TimeUnavailable);
+			g_chat->reply(context, line);
+			return;
+		}
 		if (usage) {
 			SendGuestTimeReply(context, played ? GuestTimeReply::PlayedUsage : GuestTimeReply::AgeUsage);
 		} else if (const auto times = characterTime::ReadReplicaTimes()) {
@@ -709,6 +737,7 @@ void RememberLocalHome(Game* game, Unit* player, const store::HomeIdentity* iden
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
+	if (writable) pd2::guest_progress::Start(context);
 	g_writable = writable;
 	const bool chatAvailable = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
 	                           D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);

@@ -30,6 +30,7 @@
 
 #include "../character_time.h"
 #include "../chat_commands.h"
+#include "../guest_progress/guest_progress.h"
 #include "log.h"
 #include "mod_resources.h"
 #include "part_registry.h"
@@ -238,7 +239,10 @@ void Tile(WidgetHandle panel, const char* tile, const TileState& t) noexcept {
 }
 
 // Draw everything that depends on the options, the snapshot and the open picker.
-constexpr char Unverified[] = "Cosmetics save once the host verifies this character. Move to verify it.";
+auto Unverified() noexcept -> const char* {
+	const char* why = guest_progress::WhyNot();
+	return why ? why : "Cosmetics save once the host verifies this character. Move to verify it.";
+}
 
 void Draw(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) noexcept {
 	const bool on = g_cosmetics;
@@ -254,7 +258,7 @@ void Draw(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) noex
 	for (size_t c = 0; c < std::size(EquipTiles); ++c) {
 		const auto box = Box(rows, s, c);
 		Tile(panel, EquipTiles[c], {.shown = on && !picking && *box.art, .art = box.art,
-		                            .tooltip = unverified ? Unverified : box.tooltip, .enabled = s.valid || unverified,
+		                            .tooltip = unverified ? Unverified() : box.tooltip, .enabled = s.valid || unverified,
 		                            .width = z.equipWidth, .height = z.equipHeight, .inset = z.equipInset});
 		Tile(panel, SideTiles[c], {.shown = picking && *box.art, .art = box.art, .tooltip = box.tooltip,
 		                           .gold = g_open == static_cast<int>(c), .enabled = s.valid,
@@ -539,9 +543,9 @@ void DrawPad(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) n
 	}
 	SetText(panel, "PadName", o ? o->name : "");
 	SetText(panel, "PadNote", cell.note);
-	char rule[96] = "";
+	char rule[128] = "";
 	if (!s.valid && playtime::IsReplicaSession())
-		std::snprintf(rule, sizeof(rule), "%s", Unverified);
+		std::snprintf(rule, sizeof(rule), "%s", Unverified());
 	else if (o && (s.valid || PreviewOnly(s, *o)) && !cell.unlocked)
 		std::snprintf(rule, sizeof(rule), "Locked: %s", o->requirement);
 	SetText(panel, "PadRule", rule);
