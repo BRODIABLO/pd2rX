@@ -13,8 +13,8 @@
 // register in each: the force argument of both picks in the magic maker (0x442c60) and the count in the rare maker
 // (0x58bba0), after D2R rolled its own. The three places are the ones RuffnecKk's Progressive Affixes (MIT) patched;
 // pd2rX shipped that plugin until this file replaced it.
-// A copy of that plugin left in the mod folder loads after core-rules, finds map_items.cpp's hook on the magic maker's
-// first bytes and refuses to start, so it changes nothing.
+// Delete any copy of that plugin left in the mod folder: it would start and change crafted affix counts. The installer
+// removes it.
 #include "registry.h"
 
 #include "log.h"
