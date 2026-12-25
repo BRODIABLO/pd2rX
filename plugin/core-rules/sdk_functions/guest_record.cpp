@@ -405,7 +405,7 @@ void OnClientUpdate(const D2RL::PluginContext*, const th::ClientUpdateEvent* eve
 		waited = g_guest.waited += event->elapsedMs;
 	}
 	if (waited >= GiveUpMs) {
-		plog::Warn("guest record: the host did not answer; this machine's records stay as they are");
+		plog::Warn("guest record: a record got no answer from the host or could not be read; it stays as it is");
 		return;
 	}
 	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
@@ -421,7 +421,11 @@ void OnClientUpdate(const D2RL::PluginContext*, const th::ClientUpdateEvent* eve
 	for (size_t i = 0; i < g_count; ++i) {
 		if (!answered[i]) {
 			const Feature& feature = g_features[i];
-			const uint32_t size = std::min(feature.load(g_guest.character, g_mine.bytes, MaxSize), MaxSize);
+			const uint32_t loaded = feature.load(g_guest.character, g_mine.bytes, MaxSize);
+			if (loaded == NotNow) {
+				continue;
+			}
+			const uint32_t size = std::min(loaded, MaxSize);
 			g_mine.header = {static_cast<uint16_t>(feature.kind), feature.version, size};
 			(void)g_network->sendToHost(g_context, g_channel, Join, &g_mine, static_cast<uint32_t>(sizeof(Header) + size));
 		}

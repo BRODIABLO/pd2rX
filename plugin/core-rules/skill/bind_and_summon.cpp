@@ -14,7 +14,13 @@
 //     number for a function of ours is turned back with SkillsTxtNumber. While that do runs, the summon (0x4350e0) puts
 //     the pet at the player when the do would use the cast's target;
 //   - a bound demon by the steps Bind Demon's do (srvdo 158, 0x520cf0) takes once its roll succeeds.
-// Iron Golem and revives are not touched here (WayBack). Only the local player's pets are kept (guests: #1339).
+// Iron Golem and revives are not touched here (WayBack).
+//
+// TCP/IP guests (BRODIABLO/Diablo#1339): the same file, on the guest's machine; guest_record.cpp carries it. The guest sends it
+// at join. The host refuses it whole unless every pet's skill makes that pet (WhyNotMade), brings the pets back as it does the
+// local player's but at the guest's own skill level and cap, and sends back what is out, at most once a second. A pet that found
+// no room, or that this host's settings keep out, stays in the record (Held). The host writes no file for a guest; what the old
+// plugin left in a host's config folder for one is neither read nor removed.
 #include "common.h"
 #include "registry.h"
 
@@ -23,15 +29,18 @@
 #include "save_folder.h"
 #include "spawn_near.h"
 
+#include "../sdk_functions/guest_record.h"
 #include "../sdk_functions/sdk_functions.h"
 #include "host_game.h"
 #include "log.h"
 #include "part_registry.h"
 #include "sig.h"
 
+#include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/threads.h>
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -65,6 +74,9 @@ constexpr int NodeFlags = 0x00, NodeUnitId = 0x04, NodeNext = 0x18;
 constexpr int MonsterLook = 0x08;
 constexpr int SkillNodeX = 0x24, SkillNodeY = 0x28;  // where the client do draws the raise
 constexpr int PathTargetX = 0x10, PathTargetY = 0x12;
+constexpr uint32_t MonStatsPet = 0x60, MonStatsLooks = 0x4c;  // monstats: rows of monpet and monstats2 (word)
+constexpr uint32_t LooksVariations = 0x15, LooksModes = 0xf0;  // monstats2: 16 variation counts (0x1403a8db0), modes
+constexpr uint32_t MonPetBindChance = 0x74;
 constexpr uint32_t SkillDone = 0x40;  // unit +0x124: a do function ran; left set outside a cast, D2R skips the next do (#3360)
 
 // Pet table free (game, player), 14 bytes in
@@ -130,6 +142,8 @@ struct BindSteps {  // in the order Bind Demon's do takes them
 } g_bind;
 
 const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
 summons::Settings g_settings;
 std::filesystem::path g_folder, g_oldFolder;  // the mod's saves; where the old plugin kept a character without a .d2s
 PetFreeFn g_petFree = nullptr;
@@ -146,6 +160,32 @@ struct Spot {
 	int32_t x, y;
 	int32_t due = 0;  // pets the do may still make: one Raven cast makes several
 };
+// A guest between its record's verdict and its leave. Game thread.
+struct Guest {
+	uint32_t id = NoPlayer;
+	std::array<summons::Held, summons::MaxPets> held {};
+	size_t heldCount = 0;
+	bool freed = false;  // D2R freed its pet table: `last` is the record of just before
+	uint32_t lastSize = 0;
+	uint8_t last[summons::MaxFileBytes] {};
+};
+std::array<Guest, 8> g_guests {};
+std::atomic<bool> g_forgetGuests {false};  // the game was left
+
+auto FindGuest(uint32_t id) noexcept -> Guest* {
+	if (g_forgetGuests.exchange(false)) {
+		for (Guest& guest : g_guests) {
+			guest.id = NoPlayer;
+		}
+	}
+	for (Guest& guest : g_guests) {
+		if (guest.id == id) {
+			return &guest;
+		}
+	}
+	return nullptr;
+}
+
 thread_local Spot* t_spot = nullptr;  // set while a kept pet's own do runs
 
 auto SummonHook(Game* game, d2r::SummonParams* params) noexcept -> Unit* {
@@ -232,9 +272,57 @@ auto SkillLevel(Unit* player, void* skill) noexcept -> int32_t {
 	return skill != nullptr ? d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(player, skill, 1) : 0;
 }
 
+// The level of `skillId` as the player's skills list has it, items' own included
+auto ListedLevel(Unit* player, int32_t skillId) noexcept -> int32_t {
+	const uint8_t* list = At<const uint8_t*>(player, UnitSkillList);
+	int32_t level = 0;
+	for (uint8_t* skill = list != nullptr ? At<uint8_t*>(list, SkillListFirst) : nullptr; skill != nullptr; skill = At<uint8_t*>(skill, SkillNodeNext)) {
+		const uint8_t* record = At<const uint8_t*>(skill, SkillNodeRecord);
+		if (record != nullptr && At<int16_t>(record, SkId) == skillId) {
+			const int32_t now = SkillLevel(player, skill);
+			level = now > level ? now : level;
+		}
+	}
+	return level;
+}
+
 auto PartOn(summons::Way way) noexcept -> bool {
 	return (way == summons::Way::Skeleton && g_skeletonsOn) || (way == summons::Way::Cast && g_castsOn) ||
 	       (way == summons::Way::Demon && g_demonsOn);
+}
+
+namespace dt = D2RL::DataTables;
+
+// A table of the host's game with rows of at least `bytes`
+auto Table(uint32_t dataFlag, dt::TableId id, uint32_t bytes, dt::TableView* view) noexcept -> bool {
+	*view = {.structSize = dt::TableViewSize};
+	return g_tables->getTable(g_context, static_cast<dt::Bank>(dataFlag), id, view) == dt::Result::Success && view->rows != nullptr &&
+	       view->rowSize >= bytes;
+}
+
+auto Row(const dt::TableView& table, int32_t row) noexcept -> const uint8_t* {
+	return row >= 0 && static_cast<uint32_t>(row) < table.rowCount ? static_cast<const uint8_t*>(table.rows) + static_cast<size_t>(row) * table.rowSize : nullptr;
+}
+
+// The monster's monstats2 row
+auto Looks(uint32_t dataFlag, int32_t monster) noexcept -> const uint8_t* {
+	dt::TableView monsters, looks;
+	if (!Table(dataFlag, dt::TableId::MonStats, MonStatsLooks + 2, &monsters) || !Table(dataFlag, dt::TableId::MonStats2, LooksModes + 1, &looks)) {
+		return nullptr;
+	}
+	const uint8_t* record = Row(monsters, monster);
+	return record != nullptr ? Row(looks, At<uint16_t>(record, MonStatsLooks)) : nullptr;
+}
+
+auto LookVariations(uint32_t dataFlag, int32_t monster) noexcept -> const uint8_t* {
+	const uint8_t* looks = Looks(dataFlag, monster);
+	return looks != nullptr ? looks + LooksVariations : nullptr;
+}
+
+// Lines about guests: 32 per process, as a guest can join again and again
+auto GuestLine() noexcept -> bool {
+	static std::atomic<uint32_t> lines {0};
+	return lines.fetch_add(1, std::memory_order_relaxed) < 32;
 }
 
 // The record fields read here, checked on Raise Skeleton: a moved layout keeps nothing instead of the wrong pets
@@ -249,13 +337,18 @@ auto LayoutHolds(uint32_t dataFlag) noexcept -> bool {
 	return holds;
 }
 
+auto Readable(Game* game, Unit* player) noexcept -> bool {
+	int64_t types = 0;
+	return PetTypes(d2r::DataFlag(game), &types) != nullptr && PetTable(player) != nullptr && LayoutHolds(d2r::DataFlag(game));
+}
+
 auto Collect(Game* game, Unit* player, Pet* out) noexcept -> size_t {
+	if (!Readable(game, player)) {
+		return 0;
+	}
 	const uint32_t dataFlag = d2r::DataFlag(game);
 	int64_t types = 0;
 	const uint8_t* petTypes = PetTypes(dataFlag, &types);
-	if (petTypes == nullptr || PetTable(player) == nullptr || !LayoutHolds(dataFlag)) {
-		return 0;
-	}
 	size_t count = 0;
 	for (int type = 1; type < types; ++type) {
 		if (!summons::Follows(At<uint8_t>(petTypes, type * PetTypeBytes + PetTypeFlags))) {
@@ -299,6 +392,28 @@ void PlayerName(Unit* player, char (&name)[16]) noexcept {
 	}
 }
 
+// `size` bytes become the file at `path`, through a temporary one
+auto WriteBytes(const std::filesystem::path& path, const void* bytes, size_t size) -> bool {
+	auto temp = path;
+	temp += L".tmp";
+	bool written = false;
+	{
+		std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+		out.write(static_cast<const char*>(bytes), static_cast<std::streamsize>(size));
+		out.close();
+		written = !out.fail();
+	}
+	std::error_code error;
+	if (written) {
+		std::filesystem::rename(temp, path, error);
+	}
+	if (!written || error) {
+		std::filesystem::remove(temp, error);
+		return false;
+	}
+	return true;
+}
+
 void Keep(Game* game, Unit* player) noexcept {
 	Pet pets[summons::MaxPets] {};
 	const size_t count = Collect(game, player, pets);
@@ -313,22 +428,7 @@ void Keep(Game* game, Unit* player) noexcept {
 			return;
 		}
 		uint8_t bytes[summons::MaxFileBytes];
-		const size_t size = summons::Encode(pets, count, bytes);
-		auto temp = path;
-		temp += L".tmp";
-		bool written = false;
-		{
-			std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-			out.write(reinterpret_cast<const char*>(bytes), static_cast<std::streamsize>(size));
-			out.close();
-			written = !out.fail();
-		}
-		std::error_code error;
-		if (written) {
-			std::filesystem::rename(temp, path, error);
-		}
-		if (!written || error) {
-			std::filesystem::remove(temp, error);
+		if (!WriteBytes(path, bytes, summons::Encode(pets, count, bytes))) {
 			plog::Warn("bind and summon: could not write the pets file; %zu pets not kept", count);
 			return;
 		}
@@ -344,11 +444,15 @@ void Keep(Game* game, Unit* player) noexcept {
 	plog::Info("bind and summon: kept %zu summons and %zu bound demons at leave", count - demons, demons);
 }
 
+void GuestPetsFreed(Game* game, Unit* player) noexcept;
+auto Resolved(std::initializer_list<const sigscan::Entry*> entries, const char** why) noexcept -> bool;
+
 void PetFreeHook(Game* game, Unit* player) noexcept {
 	if (g_keepOn.load(std::memory_order_acquire) && game != nullptr && player != nullptr && At<int32_t>(player, d2r::rva::UnitType) == UnitPlayer &&
 	    At<uint32_t>(player, d2r::rva::UnitIdField) == g_localId.load()) {
 		Keep(game, player);
 	}
+	GuestPetsFreed(game, player);
 	g_petFree(game, player);
 }
 
@@ -451,12 +555,39 @@ auto BindAgain(Game* game, Unit* player, const Pet& pet, int32_t level) noexcept
 	return true;
 }
 
+auto FindPlayer(Game* game, uint32_t id) noexcept -> Unit* {
+	return game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitPlayer, id) : nullptr;
+}
+
+void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Guest* guest) noexcept;
+
+// Drops the held pets that no longer have a place (summons::Stays); capOf(pet) is the cap of its type
+template <typename Fn>
+void TrimHeld(Game* game, Unit* player, Guest& guest, Fn capOf) noexcept {
+	const auto typeOf = [&](const Pet& pet) noexcept {
+		const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), pet.skill);
+		return record != nullptr ? PetType(record) : 0;
+	};
+	size_t stay = 0;
+	for (size_t i = 0; i < guest.heldCount; ++i) {
+		const summons::Held held = guest.held[i];
+		const int type = typeOf(held.pet);
+		int before = 0;
+		for (size_t k = 0; k < stay; ++k) {
+			before += typeOf(guest.held[k].pet) == type ? 1 : 0;
+		}
+		if (summons::Stays(held, type > 0 ? CountPets(game, player, type) : 0, before, capOf(held.pet))) {
+			guest.held[stay++] = held;
+		}
+	}
+	guest.heldCount = stay;
+}
+
 // Game thread, after LocalPlayerReady
 void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 	const auto playerId = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data));
 	Game* game = d2r::FindHostGame().game;
-	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitPlayer, playerId)
-	                               : nullptr;
+	Unit* player = FindPlayer(game, playerId);
 	Spot spot {player, 0, 0, 0};
 	if (player == nullptr || !d2r::UnitXY(player, &spot.x, &spot.y)) {
 		plog::Warn("bind and summon: local player %u not found on the game thread; summons are not kept this game", playerId);
@@ -480,26 +611,46 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		++g_damaged;
 		plog::Warn("bind and summon: damaged pets file ignored and removed");
 	}
-	if (taken <= 0) {
-		return;
+	if (taken > 0) {
+		ReturnPets(game, player, spot, pets, taken, nullptr);
 	}
+}
+
+// Game thread: the first `taken` of `pets` back at `spot`, within each skill's cap. A guest's that do not come back are held.
+void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Guest* guest) noexcept {
+	const uint32_t dataFlag = d2r::DataFlag(game);
+	int64_t types = 0;
+	(void)PetTypes(dataFlag, &types);
+	const auto hold = [&](const Pet& pet, bool off) noexcept {
+		if (guest != nullptr && guest->heldCount < guest->held.size()) {
+			guest->held[guest->heldCount++] = {pet, off};
+		}
+	};
 	const auto recordOf = [&](const Pet& pet) noexcept { return d2r::api.getSkillRecord(dataFlag, pet.skill); };
 	size_t count = 0;  // the pets the settings still keep
 	for (int i = 0; i < taken; ++i) {
 		const uint8_t* record = recordOf(pets[i]);
-		if (record == nullptr ||
-		    summons::Keeps(g_settings, pets[i].demon != 0, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId))) {
+		if ((record == nullptr ||
+		     summons::Keeps(g_settings, pets[i].demon != 0, At<int8_t>(record, SkClass), At<int32_t>(player, d2r::rva::UnitClassId))) &&
+		    (guest == nullptr || ListedLevel(player, pets[i].skill) > 0)) {
 			pets[count++] = pets[i];
+		} else {
+			hold(pets[i], true);
 		}
 	}
 	const auto levelOf = [&](const Pet& pet) noexcept {
+		if (guest != nullptr) {
+			return ListedLevel(player, pet.skill);  // never the record's own claim
+		}
 		const int32_t now = SkillLevel(player, d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(player, pet.skill, 0));
 		return now > 0 ? now : pet.level;
 	};
 	uint32_t back = 0, demonsBack = 0, over = 0, failed = 0;
 	const auto fail = [&](const Pet& pet, const char* why) noexcept {
 		++failed;
-		plog::Warn("bind and summon: monster %d of skill %d not returned (%s)", pet.monster, pet.skill, why);
+		if (guest == nullptr || GuestLine()) {
+			plog::Warn("bind and summon: monster %d of skill %d not returned (%s)%s", pet.monster, pet.skill, why, guest != nullptr ? "; the guest keeps it" : "");
+		}
 	};
 	int demonType = 0;
 	for (size_t i = 0; i < count; ++i) {
@@ -510,6 +661,7 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		const summons::Way way = summons::WayBack(number);
 		if (type <= 0 || type >= types || (way == summons::Way::Demon) != (pet.demon != 0) || !PartOn(way)) {
 			fail(pet, "its skill does not summon it, or that part is off");
+			hold(pet, true);
 			pets[i].demon = 0;
 			continue;
 		}
@@ -534,7 +686,11 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 		if (way == summons::Way::Skeleton) {
 			Unit* unit = RaiseWithoutCorpse(game, player, pet.skill, level, pet.monster, &spot);
 			if (auto* monsterData = unit != nullptr ? At<uint8_t*>(unit, d2r::rva::UnitData) : nullptr; monsterData != nullptr) {
-				std::memcpy(monsterData + MonsterLook, pet.look, sizeof(pet.look));
+				if (guest == nullptr) {
+					std::memcpy(monsterData + MonsterLook, pet.look, sizeof(pet.look));
+				} else if (const uint8_t* variations = LookVariations(dataFlag, At<int32_t>(unit, d2r::rva::UnitClassId)); variations != nullptr) {
+					summons::WearLook(monsterData + MonsterLook, pet.look, variations);
+				}
 			}
 		} else {
 			(void)RunOwnDo(game, spot, pet.skill, level, number);
@@ -544,6 +700,7 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 			back += static_cast<uint32_t>(made);
 		} else {
 			fail(pet, "no pet was made");
+			hold(pet, false);
 		}
 	}
 	if (demonType > 0) {
@@ -561,18 +718,231 @@ void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {
 				continue;
 			}
 			const int32_t level = levelOf(pets[i]);
+			if (guest != nullptr) {
+				const uint8_t* record = recordOf(pets[i]);
+				if (level > 0 && CountPets(game, player, demonType) >= d2r::EvalCalc(game, player, record, d2r::rva::SkPetMaxCalc, pets[i].skill, level)) {
+					++over;
+					continue;
+				}
+			}
 			if (level > 0 && BindAgain(game, player, pets[i], level)) {
 				++demonsBack;
 			} else {
 				fail(pets[i], "not bound again");
+				hold(pets[i], false);
 			}
 		}
 	}
 	const int demonsOut = demonType > 0 ? CountPets(game, player, demonType) : 0;
 	g_restored += back + demonsBack;
 	g_failed += failed;
+	if (guest != nullptr) {
+		// One Raven cast can have made the pet of a line that failed before it: never more than the record had
+		TrimHeld(game, player, *guest, [&](const Pet& pet) noexcept {
+			const uint8_t* record = recordOf(pet);
+			int kept = 0;
+			for (size_t i = 0; i < count; ++i) {
+				const uint8_t* other = recordOf(pets[i]);
+				kept += record != nullptr && other != nullptr && PetType(other) == PetType(record) ? 1 : 0;
+			}
+			return kept;
+		});
+		if (GuestLine()) {
+			plog::Info("bind and summon: guest %u: returned %u summons and %u bound demons (%d in its record, %d demons out, %u over the pet cap, %zu still in the "
+			           "record)", guest->id, back, demonsBack, taken, demonsOut, over, guest->heldCount);
+		}
+		return;
+	}
 	plog::Info("bind and summon: returned %u summons and %u bound demons (%d kept, %d demons out, %u over the pet cap, %u failed, %u off in the settings)", back,
 	           demonsBack, taken, demonsOut, over, failed, static_cast<uint32_t>(taken - count));
+}
+
+// --- TCP/IP guests (guest_record.h) ---
+
+namespace guests = pd2rx::guest_record;
+static_assert(summons::MaxFileBytes <= guests::MaxSize);
+
+// The record is there but cannot be read (locked by another program): NotNow, so no host's record replaces it
+auto GuestLoad(const char* character, void* out, uint32_t capacity) noexcept -> uint32_t {
+	try {
+		const auto path = PetsPath(g_folder, character);
+		std::error_code error;
+		if (path.empty() || (!std::filesystem::exists(path, error) && !error)) {
+			return 0;
+		}
+		uint8_t bytes[summons::MaxFileBytes + 1];
+		size_t size = 0;
+		if (error || !summons::ReadBytes(path, bytes, &size)) {
+			return guests::NotNow;
+		}
+		Pet pets[summons::MaxPets] {};
+		if (size > capacity || summons::Decode(bytes, size, pets) <= 0) {
+			return 0;  // a damaged file is none; the host's first record replaces it
+		}
+		std::memcpy(out, bytes, size);
+		return static_cast<uint32_t>(size);
+	} catch (...) {
+		return guests::NotNow;
+	}
+}
+
+auto GuestStore(const char* character, const void* data, uint32_t size) noexcept -> bool {
+	try {
+		const auto path = PetsPath(g_folder, character);
+		Pet pets[summons::MaxPets] {};
+		if (path.empty() || (size != 0 && summons::Decode(static_cast<const uint8_t*>(data), size, pets) <= 0)) {
+			return false;
+		}
+		if (size == 0) {
+			std::error_code error;
+			std::filesystem::remove(path, error);
+			return !error;
+		}
+		return WriteBytes(path, data, size);
+	} catch (...) {
+		return false;
+	}
+}
+
+// Null, or why the host does not take `pet` from a guest. Every number is checked against its table before a lookup.
+auto WhyNotTaken(uint32_t dataFlag, Unit* player, const Pet& pet) noexcept -> const char* {
+	dt::TableView skills;
+	if (!Table(dataFlag, dt::TableId::Skills, SkClass + 1, &skills)) {
+		return "the host cannot check it";
+	}
+	const uint8_t* record = static_cast<uint32_t>(pet.skill) < skills.rowCount ? d2r::api.getSkillRecord(dataFlag, pet.skill) : nullptr;
+	if (record == nullptr) {
+		return "there is no such skill";
+	}
+	summons::GuestFacts facts {.way = summons::WayBack(DoFunction(record)), .summon = At<int16_t>(record, d2r::rva::SkSummon)};
+	int64_t types = 0;
+	const uint8_t* petTypes = PetTypes(dataFlag, &types);
+	const int type = PetType(record);
+	facts.petType = petTypes != nullptr && type > 0 && type < types && summons::Follows(At<uint8_t>(petTypes, type * PetTypeBytes + PetTypeFlags));
+	if (facts.way == summons::Way::Skeleton && g_skeletonsOn) {
+		int32_t mode = 0;
+		facts.raised = g_skeleton.summonClass(player, 0, pet.skill, 1, &mode, nullptr, nullptr);
+	} else if (facts.way == summons::Way::Demon) {
+		dt::TableView monsters, rows;
+		if (!Table(dataFlag, dt::TableId::MonStats, MonStatsPet + 2, &monsters) || !Table(dataFlag, dt::TableId::MonPet, MonPetBindChance + 4, &rows)) {
+			return "the host cannot check it";
+		}
+		const uint8_t* monster = Row(monsters, pet.monster);
+		const uint8_t* looks = Looks(dataFlag, pet.monster);
+		facts.monster = monster != nullptr && looks != nullptr;
+		facts.modes = looks != nullptr ? looks[LooksModes] : uint8_t {0};
+		const uint8_t* row = monster != nullptr ? Row(rows, At<uint16_t>(monster, MonStatsPet)) : nullptr;  // as D2R finds it; 0x7fff is none
+		facts.bindChance = row != nullptr ? At<int32_t>(row, MonPetBindChance) : summons::NoCalc;
+	}
+	return summons::WhyNotMade(pet, facts);
+}
+
+auto GuestJoined(uint32_t id, const void* data, uint32_t size, char (&why)[guests::WhySize]) noexcept -> guests::Answer {
+	Game* game = d2r::FindHostGame().game;
+	Unit* player = FindPlayer(game, id);
+	Spot spot {player, 0, 0, 0};
+	if (player == nullptr || !d2r::UnitXY(player, &spot.x, &spot.y) || d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(player) == nullptr ||
+	    !Readable(game, player)) {
+		return guests::Answer::NotYet;
+	}
+	Guest* guest = FindGuest(id);
+	guest = guest != nullptr ? guest : FindGuest(NoPlayer);
+	if (guest == nullptr) {
+		std::snprintf(why, sizeof(why), "no room for another guest");
+		return guests::Answer::Refused;
+	}
+	guest->id = id;
+	guest->heldCount = 0;
+	guest->freed = false;
+	if (size == 0) {
+		return guests::Answer::Taken;
+	}
+	Pet pets[summons::MaxPets] {};
+	const int count = summons::Decode(static_cast<const uint8_t*>(data), size, pets);
+	if (count <= 0) {
+		std::snprintf(why, sizeof(why), "the record is damaged");
+		return guests::Answer::Refused;
+	}
+	for (int i = 0; i < count; ++i) {  // all of them before the first comes back
+		if (const char* problem = WhyNotTaken(d2r::DataFlag(game), player, pets[i])) {
+			std::snprintf(why, sizeof(why), "pet %d, monster %d of skill %d: %s", i + 1, pets[i].monster, pets[i].skill, problem);
+			return guests::Answer::Refused;
+		}
+	}
+	ReturnPets(game, player, spot, pets, count, guest);
+	return guests::Answer::Taken;
+}
+
+// The guest's pets out now, then the held ones that still have a place, as the file's bytes; 0 for none
+auto GuestRecord(Game* game, Unit* player, Guest& guest, size_t* out, uint8_t* bytes) noexcept -> uint32_t {
+	Pet pets[summons::MaxPets] {};
+	size_t count = *out = Collect(game, player, pets);
+	TrimHeld(game, player, guest, [&](const Pet& pet) noexcept {
+		const int32_t level = ListedLevel(player, pet.skill);
+		const uint8_t* record = level > 0 ? d2r::api.getSkillRecord(d2r::DataFlag(game), pet.skill) : nullptr;
+		return record != nullptr ? d2r::EvalCalc(game, player, record, d2r::rva::SkPetMaxCalc, pet.skill, level) : 0;
+	});
+	for (size_t i = 0; i < guest.heldCount && count < summons::MaxPets; ++i) {
+		pets[count++] = guest.held[i].pet;
+	}
+	return count != 0 ? static_cast<uint32_t>(summons::Encode(pets, count, bytes)) : 0;
+}
+
+auto GuestCurrent(uint32_t id, void* out, uint32_t capacity, uint32_t* size) noexcept -> bool {
+	Game* game = d2r::FindHostGame().game;
+	Guest* guest = id != NoPlayer ? FindGuest(id) : nullptr;
+	if (guest == nullptr || game == nullptr || capacity < summons::MaxFileBytes) {
+		return false;
+	}
+	Unit* player = FindPlayer(game, id);
+	const bool readable = player != nullptr && Readable(game, player);
+	size_t live = 0;
+	if (readable) {
+		*size = GuestRecord(game, player, *guest, &live, static_cast<uint8_t*>(out));
+	}
+	if (guest->freed && live == 0) {  // no pet table any more: its pets are not gone, the player is leaving
+		std::memcpy(out, guest->last, guest->lastSize);
+		*size = guest->lastSize;
+		return true;
+	}
+	guest->freed = false;
+	return readable;
+}
+
+void GuestLeft(uint32_t id) noexcept {
+	Guest* guest = id != NoPlayer ? FindGuest(id) : nullptr;
+	if (guest != nullptr) {
+		guest->id = NoPlayer;
+	}
+}
+
+// D2R is about to free this player's pet table: a guest's record is taken now
+void GuestPetsFreed(Game* game, Unit* player) noexcept {
+	if (!g_keepOn.load(std::memory_order_acquire) || game == nullptr || player == nullptr || At<int32_t>(player, d2r::rva::UnitType) != UnitPlayer) {
+		return;
+	}
+	Guest* guest = FindGuest(At<uint32_t>(player, d2r::rva::UnitIdField));
+	if (guest != nullptr && !guest->freed && Readable(game, player)) {
+		size_t live = 0;
+		guest->lastSize = GuestRecord(game, player, *guest, &live, guest->last);
+		guest->freed = true;
+	}
+}
+
+constexpr guests::Feature GuestPets {.kind = guests::Kind::BoundPets, .version = 1, .name = "summon", .load = GuestLoad,
+                                     .store = GuestStore, .joined = GuestJoined, .current = GuestCurrent, .left = GuestLeft};
+
+auto StartGuests(const D2RL::PluginContext* context) noexcept -> const char* {
+	const char* why = nullptr;
+	if (!Resolved({&d2r::sig::UnitCoords, &d2r::sig::UnitRoom}, &why)) {
+		return why;
+	}
+	if (context->QueryService(&g_tables) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceRequiredSize)) {
+		return "data table service";
+	}
+	g_context = context;
+	return guests::Register(context, GuestPets);
 }
 
 void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
@@ -581,8 +951,10 @@ void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle
 	}
 	g_localId = NoPlayer;  // until Restore finds the new game's player; a leave before that keeps the old file
 	if (event->kind == D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady) {
-		// A guest has no local authoritative game: the queue refuses, and nothing is kept or returned
+		// A guest has no local authoritative game: the queue refuses, and the host returns its pets (GuestJoined)
 		(void)g_threads->runOnGameThread(context, Restore, reinterpret_cast<void*>(static_cast<uintptr_t>(event->playerId)));
+	} else {
+		g_forgetGuests = true;
 	}
 }
 
@@ -846,8 +1218,12 @@ auto InstallBindAndSummon(const D2RL::PluginContext* context, char* report, size
 	if (!keep) {
 		Off("keeping", why, failed, sizeof(failed));
 	}
-	plog::Info("bind and summon: keeping %s (skeletons %s, other summons %s, bound demons %s), corpse-free skeletons %s", keep ? "on" : "off",
-	           g_skeletonsOn ? "on" : "off", g_castsOn ? "on" : "off", g_demonsOn ? "on" : "off",
+	const char* guestWhy = keep ? StartGuests(context) : "keeping is off";
+	if (guestWhy != nullptr) {
+		plog::Warn("bind and summon: TCP/IP guests keep no summons (%s)", guestWhy);
+	}
+	plog::Info("bind and summon: keeping %s (skeletons %s, other summons %s, bound demons %s, guests %s), corpse-free skeletons %s", keep ? "on" : "off",
+	           g_skeletonsOn ? "on" : "off", g_castsOn ? "on" : "off", g_demonsOn ? "on" : "off", guestWhy == nullptr ? "on" : "off",
 	           g_corpseFreeOn.load() ? "on" : g_settings.corpseFree ? "off" : "off in the settings");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {

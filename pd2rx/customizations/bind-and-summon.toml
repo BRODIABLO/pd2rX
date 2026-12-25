@@ -17,6 +17,38 @@ why = "The pure rules: settings, the old plugin's .pets file, which skill owns w
 verify = "bind_and_summon_check passes."
 
 [[change]]
+id = "guest-bind-and-summon"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.cpp"
+contains = ["guests::Register(context, GuestPets)", "WhyNotTaken(d2r::DataFlag(game), player, pets[i])", "guest->lastSize = GuestRecord(game, player, *guest, &live, guest->last);"]
+why = "BRODIABLO/Diablo#1339: a TCP/IP guest's summons and bound demons come back too. The record is the same .pets file, on the guest's machine, carried by guest_record.cpp; the host stores nothing for a guest. The host refuses a record whole unless every pet's skill makes that pet, brings an accepted one back at the guest's own skill level and pet cap, and sends back what is out at most once a second, so a dropped connection keeps them. A pet that found no room stays in the record."
+verify = "On a host and guest pair: the guest summons, leaves by Save and Exit and joins again; the host logs 'bind and summon: guest <id>: returned N summons'. The same after the guest's process ends without leaving. A record with a boss as a bound demon is refused: both logs name the reason and the guest's file is unchanged."
+
+[[change]]
+id = "guest-bind-and-summon-rules"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.h"
+contains = ["constexpr auto WhyNotMade(const Pet& pet, const GuestFacts& facts) noexcept -> const char* {", "constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noexcept -> bool {"]
+why = "BRODIABLO/Diablo#1339: the checks of a guest's pet (a bound demon needs D2R's own condition, a monpet row with a bind chance), the look a skeleton may wear, and how long a pet with no room stays in the record."
+verify = "bind_and_summon_check passes."
+
+[[change]]
+id = "guest-bind-and-summon-check"
+kind = "file"
+file = "plugin/tests/bind_and_summon_check.cpp"
+contains = ["a boss: no monpet formula, no demon", "a pet with no room stays while there is a place for it"]
+why = "BRODIABLO/Diablo#1339: host check of those rules."
+verify = "bind_and_summon_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "guest-record-locked-file"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/guest_record.cpp"
+contains = ["if (loaded == NotNow) {"]
+why = "BRODIABLO/Diablo#1339: a guest's file that another program holds is not sent as an empty record, so the host's first update cannot replace the pets in it."
+verify = "guest_record_check passes."
+
+[[change]]
 id = "bind-and-summon-spawn"
 kind = "file"
 file = "plugin/core-rules/skill/spawn_near.h"

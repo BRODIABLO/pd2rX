@@ -168,22 +168,26 @@ inline auto Decode(const uint8_t* data, size_t size, Pet* out) noexcept -> int {
 
 inline constexpr int Damaged = -1, Unreadable = -2;
 
+// The bytes of the file at `path`; false when it cannot be opened or read (locked by another program). A file longer than any
+// we write gives MaxFileBytes + 1.
+inline auto ReadBytes(const std::filesystem::path& path, uint8_t (&bytes)[MaxFileBytes + 1], size_t* size) -> bool {
+	std::ifstream in(path, std::ios::binary);
+	if (!in) {
+		return false;
+	}
+	in.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
+	*size = static_cast<size_t>(in.gcount());
+	return !in.bad();
+}
+
 // Reads the pets in the file at `path` and removes it: how many, or Damaged. One that cannot be opened or read (locked by
 // another program) is Unreadable and stays: nothing says it is damaged. One that cannot be removed (held open by another) counts the
 // same, or its pets would come back at every join.
 inline auto TakeFile(const std::filesystem::path& path, Pet* out) -> int {
 	uint8_t bytes[MaxFileBytes + 1];
 	size_t size = 0;
-	{
-		std::ifstream in(path, std::ios::binary);
-		if (!in) {
-			return Unreadable;
-		}
-		in.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
-		if (in.bad()) {
-			return Unreadable;
-		}
-		size = static_cast<size_t>(in.gcount());
+	if (!ReadBytes(path, bytes, &size)) {
+		return Unreadable;
 	}
 	std::error_code error;
 	std::filesystem::remove(path, error);
@@ -226,6 +230,54 @@ inline auto MissingDemons(const Pet* pets, size_t count, const int32_t* out, siz
 		found += missing[i] ? 1 : 0;
 	}
 	return found;
+}
+
+// --- A TCP/IP guest's record (BRODIABLO/Diablo#1339) ---
+// The record is the guest's own claim: the file's bytes, from another machine. The host takes it only when the skill of
+// every pet makes that pet; how many and at what level is then the player's own skill, never the record.
+inline constexpr uint8_t ModeWalkBit = 0x04;  // monstats2 modes: D2R's Bind Demon refuses a monster that cannot walk
+inline constexpr int32_t NoCalc = -1;         // a blank formula as D2R compiles it
+
+struct GuestFacts {
+	Way way = Way::None;        // of the pet's skill, None for no such skill
+	bool petType = false;       // the skill's pet type exists and follows its owner
+	int32_t summon = -1;        // the monster in the skill's row
+	int32_t raised = -1;        // the one its raise would make now
+	bool monster = false;       // the class has a row
+	uint8_t modes = 0;          // of that class
+	int32_t bindChance = NoCalc;  // its monpet row's bindchancecalc, NoCalc with no row: what makes a monster bindable
+};
+
+// Null, or why the skill of `pet` could not have made it
+constexpr auto WhyNotMade(const Pet& pet, const GuestFacts& facts) noexcept -> const char* {
+	if (facts.way == Way::None || !facts.petType || (facts.way == Way::Demon) != (pet.demon != 0)) {
+		return "its skill does not summon it";
+	}
+	if (facts.way == Way::Demon) {
+		return !facts.monster                                                      ? "there is no such monster"
+		       : facts.bindChance == NoCalc || (facts.modes & ModeWalkBit) == 0 ? "Bind Demon cannot bind this monster"
+		                                                                          : nullptr;
+	}
+	return facts.way == Way::Skeleton && pet.monster != facts.summon && pet.monster != facts.raised ? "its skill summons another monster" : nullptr;
+}
+
+// Puts the record's look on a guest's skeleton: only the bytes that name a variation the monster has
+constexpr void WearLook(uint8_t* own, const uint8_t (&look)[16], const uint8_t* variations) noexcept {
+	for (size_t i = 0; i < sizeof(look); ++i) {
+		own[i] = look[i] < variations[i] ? look[i] : own[i];
+	}
+}
+
+// A guest's kept pet that did not come back stays in its record, so the next join tries again
+struct Held {
+	Pet pet {};
+	bool off = false;  // this host's settings or the player's skill list have no place for it: not a matter of room
+};
+
+// Whether a held pet stays: until the player's own pets of that type take its place under the cap (`out` and those held
+// before it). A cap of 0 says nothing: the skill can be on the other weapon.
+constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noexcept -> bool {
+	return held.off || petMax <= 0 || out + heldBefore < petMax;
 }
 
 }  // namespace pd2rx::summons

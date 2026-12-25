@@ -106,6 +106,41 @@ int main() {
 	check("one demon only, by the setting", MissingDemons(demons, 4, present, 1, false, missing) == 0 &&
 	                                            MissingDemons(demons, 4, nullptr, 0, false, missing) == 1 && missing[0]);
 
+	// A guest's record (BRODIABLO/Diablo#1339): the skill of every pet must make that pet
+	const auto refused = [](const Pet& pet, const GuestFacts& facts) { return WhyNotMade(pet, facts) != nullptr; };
+	const Pet skeleton {363, 70, 99, 0, {}}, demon {612, 382, 5, 1, {}}, bear {441, 247, 5, 0, {}};
+	const GuestFacts raise {.way = Way::Skeleton, .petType = true, .summon = 363, .raised = 363};
+	const GuestFacts bind {.way = Way::Demon, .petType = true, .monster = true, .modes = 0xff, .bindChance = 40};
+	const GuestFacts cast {.way = Way::Cast, .petType = true, .summon = 441};
+	check("a guest's own pets are taken", !refused(skeleton, raise) && !refused(demon, bind) && !refused(bear, cast));
+	const auto with = [](GuestFacts facts, auto change) { change(facts); return facts; };
+	check("a skill that summons nothing we keep", refused(skeleton, GuestFacts {}) &&
+	                                                  refused(skeleton, with(raise, [](GuestFacts& f) { f.petType = false; })));
+	check("a demon said to be a summon, and a summon said to be a demon", refused({612, 382, 5, 0, {}}, bind) && refused({363, 70, 5, 1, {}}, raise));
+	check("another monster than the raise makes", refused({156, 70, 5, 0, {}}, raise) &&
+	                                                  !refused({364, 70, 5, 0, {}}, with(raise, [](GuestFacts& f) { f.raised = 364; })));
+	check("a boss: no monpet formula, no demon", refused({156, 382, 5, 1, {}}, with(bind, [](GuestFacts& f) { f.bindChance = NoCalc; })));
+	check("no such monster, or one that cannot walk", refused(demon, with(bind, [](GuestFacts& f) { f.monster = false; })) &&
+	                                                      refused(demon, with(bind, [](GuestFacts& f) { f.modes = 0xfb; })));
+
+	uint8_t own[16] = {1, 1, 1, 1};
+	const uint8_t variations[16] = {3, 3, 3, 0};
+	WearLook(own, {2, 3, 0xff, 0}, variations);
+	check("a look the monster does not have is not worn", own[0] == 2 && own[1] == 1 && own[2] == 1 && own[3] == 1);
+
+	const Held noRoom {skeleton, false}, barred {skeleton, true};
+	check("a pet with no room stays while there is a place for it", Stays(noRoom, 6, 1, 8) && !Stays(noRoom, 6, 2, 8) && !Stays(noRoom, 8, 0, 8));
+	check("a skill not listed now drops nothing", Stays(noRoom, 0, 0, 0));
+	check("what this host's settings keep out always stays", Stays(barred, 8, 0, 8));
+
+	put(sizeof(old));
+	uint8_t raw[MaxFileBytes + 1];
+	size_t rawSize = 0;
+	check("reading a guest's file leaves it there", ReadBytes(file, raw, &rawSize) && rawSize == sizeof(old) && std::memcmp(raw, old, rawSize) == 0 &&
+	                                                    std::filesystem::exists(file));
+	std::filesystem::remove(file);
+	check("no file to read", !ReadBytes(file, raw, &rawSize));
+
 	std::printf("%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

@@ -45,6 +45,7 @@ int g_connects = 0, g_joins = 0, g_verdicts = 0, g_updates = 0, g_left = 0;
 std::vector<uint8_t> g_lastJoin;
 std::string g_file, g_storedFor;  // the guest's record, and the character it was stored for
 bool g_full = false;               // the guest cannot write its file
+bool g_locked = false;             // nor read it
 std::string g_now;                // the host's current record
 bool g_nothing = false;           // `current` has nothing to say
 gr::Answer g_answer = gr::Answer::Taken;
@@ -56,6 +57,7 @@ const gr::Feature Revives {
 	.kind = gr::Kind::Revives, .version = 2, .name = "revive",
 	.load = [](const char* character, void* out, uint32_t capacity) noexcept -> uint32_t {
 		CHECK(std::strcmp(character, "Guesty") == 0 && capacity == gr::MaxSize, "the guest's own character is loaded");
+		if (g_locked) return gr::NotNow;
 		std::memcpy(out, g_file.data(), g_file.size());
 		return static_cast<uint32_t>(g_file.size());
 	},
@@ -353,6 +355,24 @@ void FailedWrite() {
 	CHECK(g_file == "later", "and only once");
 }
 
+// A file in use is not an empty one: the host hears nothing of it, and nothing of the host's replaces it
+void LockedFile() {
+	g_unitA = 105;
+	g_file = "pets";
+	g_now = "none";
+	g_locked = true;
+	const auto asked = g_asked.size();
+	const auto joins = g_joins;
+	for (int i = 0; i < 4; ++i) GuestUpdate(30);
+	HostFrames(10);
+	CHECK(g_joins == joins && g_asked.size() == asked && g_file == "pets", "a record that cannot be read is not sent as none");
+	g_locked = false;
+	GuestUpdate(30);
+	HostFrames(1);
+	CHECK(g_asked.size() == asked + 1 && g_asked.back().record == "pets", "and is sent once it can");
+	Leave(105);
+}
+
 void NotAGuest() {
 	const auto joins = g_joins, connects = g_connects;
 	for (const auto role : {units::SessionRole::SinglePlayer, units::SessionRole::MultiplayerHost}) {
@@ -396,6 +416,7 @@ int main() {
 	HostileHost();
 	Refused();
 	FailedWrite();
+	LockedFile();
 	NotAGuest();
 	NewGame();
 	std::puts("guest_record_check passed");
