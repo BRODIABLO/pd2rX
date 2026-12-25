@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- A rolled Tier 4 map dropped on a stored one is no longer merged into it and lost.
 - Controller: LB + A splits the held stack again instead of switching the menu tab.
 - Controller: LB + LT / RT in the Shared stash turns the page again instead of switching the stash tab.
 - Socketing one rune or gem from a held stack sends the rest to its stash tab again.
@@ -140,6 +141,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Chests in terrorized Hell zones can now drop every rune, up to Zod.
 - Uniques and set items that you buy or gamble now count for the Holy Grail.
 - Right-click a Worldstone Shard, then click an item or map to corrupt it. The tooltip shows the odds.
 - Progressive Affixes is no longer a separate plugin: pd2rX itself now sets PD2's affix counts.
