@@ -289,10 +289,6 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 		});
 	}
 	const int32_t result = g_hitEventOriginal(game, event, unit, target, damage);
-	// Inside the hidden-node window, so the splashed units get open wounds as a plain splash's do
-	if (event == EventMeleeDamage) {
-		SpinSplashes(game, event, unit, target, static_cast<const uint8_t*>(damage));
-	}
 	for (const auto& node : disallowed) {
 		d2r::RestoreEventNode(unit, node, NoEvent, static_cast<uint16_t>(event));
 	}
