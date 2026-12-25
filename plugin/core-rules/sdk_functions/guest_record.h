@@ -18,6 +18,7 @@ namespace pd2rx::guest_record {
 
 inline constexpr uint32_t MaxSize = 4088;  // bytes of one record: one SDK message less the header
 inline constexpr size_t WhySize = 96;
+inline constexpr uint32_t NotNow = 0xffffffffu;  // from `load`: there is a record, but it cannot be read at the moment
 
 // Sent in every message: never renumber
 enum class Kind : uint16_t { Revives = 1, Waypoints = 2, BoundPets = 3 };
@@ -33,7 +34,8 @@ struct Feature {
 	uint16_t version;  // of the record's bytes: a record of another version is refused
 	const char* name;  // in log lines
 
-	// Guest. Copies this machine's record for the character (its file) to `out` and returns its size, 0 for none. UI thread.
+	// Guest. Copies this machine's record for the character (its file) to `out` and returns its size, 0 for none. After
+	// NotNow it is asked again; while it says so the host hears nothing and no host's record replaces the file. UI thread.
 	uint32_t (*load)(const char* character, void* out, uint32_t capacity) noexcept;
 	// Guest. The host's newer record replaces this machine's one; size 0 removes it. Check the bytes: the host is another
 	// machine. False when it could not be kept: it is tried again until a newer one comes. UI or game thread; a last one can
