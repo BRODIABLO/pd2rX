@@ -151,8 +151,8 @@ class UpstreamReferenceTests(unittest.TestCase):
             self.assertFalse(report.ok)
             self.assertGreaterEqual(len(report.tables), 79)
             self.assertIn("base/inventory", report.tables)
-            self.assertEqual(len(report.plugin), 333)  # 333: pd2rX adds the eight op-32 splash ladder rows (BRODIABLO/Diablo#1360)
-            self.assertEqual(len(report.warnings), 208)  # The explicit base monstats override adds four warnings.
+            self.assertEqual(len(report.plugin), 335)  # 335: PD2R's 327 (#3603); pd2rX adds the eight op-32 splash ladder rows (BRODIABLO/Diablo#1360)
+            self.assertEqual(len(report.warnings), 207)  # The base monstats override adds four; #3611 removed one (an unclosed calc).
             self.assertTrue(any(f.table == "base/monstats" and f.column == "NameStr"
                                 and "CHECKOUT_MISSING_STRING_3244" in f.message for f in report.errors))
             for missing in ("bank", "table"):

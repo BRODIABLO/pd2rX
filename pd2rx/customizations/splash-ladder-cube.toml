@@ -117,6 +117,6 @@ verify = "The section names op 32 and BRODIABLO/Diablo#1360."
 id = "splash-cube-plugin-needs-count"
 kind = "file"
 file = "tools/tests/test_upstream_reference.py"
-contains = ["self.assertEqual(len(report.plugin), 333)"]
+contains = ["self.assertEqual(len(report.plugin), 335)"]
 why = "The validator counts each op-32 row as needing a plugin (#1360), eight more than PD2R's own count."
 verify = "python -m unittest discover -s tools/tests -p test_upstream_reference.py passes; after a PD2R count change, add 8 to PD2R's number."

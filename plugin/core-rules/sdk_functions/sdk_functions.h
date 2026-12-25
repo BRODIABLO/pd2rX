@@ -3,6 +3,8 @@
 
 #include "d2r.h"
 
+#include <D2RLPlugin/game_functions.h>
+
 #include <cstdint>
 
 namespace sdk_functions {
@@ -28,6 +30,10 @@ auto Wrap(const sigscan::Entry& table, int slot, Fn& own, Fn function) noexcept 
 // function no frame fraction, so there the loader runs the stock step with the game's own arguments; outside such a
 // call it runs directly with `partFrame`.
 void ClientMissileStep(d2r::Unit* missile, float partFrame) noexcept;
+
+// The loader's record of the missile hit whose srvhit function is running on this thread (its owner, level and target as
+// handles), or null outside one. Valid until that function returns.
+auto HostMissileHitCall() noexcept -> const D2RL::GameFunctions::MissileCall*;
 
 // The skills.txt number behind a compiled srvdofunc, ItemEffect or srvprgfunc cell. The cell holds the loader's number for a
 // function of ours; everywhere else `number` comes back unchanged.

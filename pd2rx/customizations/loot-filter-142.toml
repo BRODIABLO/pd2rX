@@ -4,15 +4,15 @@
 id = "loot-filter-142-dll"
 kind = "file"
 file = "plugin/loot-filter/loot-filter.dll"
-why = "BRODIABLO/Diablo#1284: PD2R's build (SHA-256 b0208fe6...) refuses to start on D2RLoader 1.4.2, because the loader now calls the ground label function through D2RCore. pd2rX ships the same DLL with nine bytes changed. Drop this change when PD2R ships a loot filter that starts on D2RLoader 1.4.2."
+why = "BRODIABLO/Diablo#1284: PD2R's build (SHA-256 09271c08...) refuses to start on D2RLoader 1.4.2, because the loader now calls the ground label function through D2RCore. pd2rX ships the same DLL with nine bytes changed. Drop this change when PD2R ships a loot filter that starts on D2RLoader 1.4.2."
 verify = "loot-filter.log says 'Ready.' with no 'refusing to arm'. In game a filter rule colors a ground label and hides another."
 
 [[change]]
 id = "loot-filter-142-pin"
 kind = "file"
 file = "companions/manifest.json"
-contains = ['"loot_filter_sha256": "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"']
-excludes = ["b0208fe69084a9c4754620413737b2f0e85d76b65d0c72af05575b7c5aba838b"]
+contains = ['"loot_filter_sha256": "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9"']
+excludes = ["09271c0827567a0f5aa2318c02fb7fa408c76f96fb67dd210ec0aef93ffd2dbe"]
 why = "BRODIABLO/Diablo#1284: the installer and release tools refuse a filter DLL whose hash differs from this pin."
 verify = "The pin equals the SHA-256 of plugin/loot-filter/loot-filter.dll."
 
@@ -20,7 +20,7 @@ verify = "The pin equals the SHA-256 of plugin/loot-filter/loot-filter.dll."
 id = "loot-filter-142-reviewed-pin"
 kind = "file"
 file = "tools/tests/test_no_game_files.py"
-contains = ['FILTER_SHA256 = "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"']
+contains = ['FILTER_SHA256 = "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9"']
 why = "BRODIABLO/Diablo#1284: the public check admits only reviewed DLL builds, named by hash: the patched filter."
 verify = "python -m unittest tools.tests.test_no_game_files passes."
 
@@ -28,7 +28,7 @@ verify = "python -m unittest tools.tests.test_no_game_files passes."
 id = "loot-filter-142-release-test-pin"
 kind = "file"
 file = "tools/tests/test_prepare_release.py"
-contains = ["dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"]
+contains = ["1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9"]
 why = "BRODIABLO/Diablo#1284: the release test names the shipped filter's hash."
 verify = "python -m unittest tools.tests.test_prepare_release passes."
 
