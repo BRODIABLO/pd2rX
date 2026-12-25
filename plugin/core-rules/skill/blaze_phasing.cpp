@@ -42,7 +42,7 @@ std::mutex g_blazeWatchLock;
 std::map<uintptr_t, Watch> g_blazeWatches;  // ph::UnitKey -> its watch
 
 auto HasState(Unit* unit, int32_t state) noexcept -> bool {
-	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(unit, state) != 0;
+	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(unit, state) != 0;
 }
 
 void WatchBlaze(const D2RL::PluginContext*, void* user) noexcept {
@@ -117,7 +117,7 @@ auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 // rubber-banding.
 void ClientPhasingFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
 	using namespace d2r::rva;
-	Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 	if (player != nullptr) {
 		ph::SetPhasing(player, ph::Wanted(HasState(player, ph::StateBlaze), HasState(player, ph::StatePhasing)));
 	}
@@ -134,7 +134,7 @@ auto InstallBlazePhasing(const D2RL::PluginContext* context, char* report, size_
 	// srvdo 23's slot keeps its current function and calls it; the watch needs the game thread and the keyed lookup
 	const bool blaze = d2r::sig::SrvDoTable.state == sigscan::State::Ok && g_threads != nullptr &&
 	                   d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok &&
-	                   sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoPhasingSlot, g_srvDo23, &SrvDoPhasing);
+	                   sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable, SrvDoPhasingSlot, g_srvDo23, &SrvDoPhasing);
 	// The client player's mask follows its phasing states each frame (Blaze and Spectral Plate)
 	const D2RL::OverlayService* overlay = nullptr;
 	const D2RL::Overlay::CallbackRegistration frame {.structSize = D2RL::Overlay::CallbackRegistrationSize,

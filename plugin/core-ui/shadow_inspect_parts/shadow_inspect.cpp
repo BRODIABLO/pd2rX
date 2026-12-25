@@ -58,17 +58,14 @@ using d2r::Unit;
 // --- Engine ---------------------------------------------------------------------------------------------------------
 // The toolkit's names for the rest (rvas_93847): ClientPlayer, LocalPlayerSlot, ClientUnits, UnitClassOf, UnitStat, FindUnit,
 // UnitInventory, InventoryBodyItem, ItemCode, ItemQuality, ItemLevel, UnitListByFlags, UnitListNext, and pd2_engine.h's
-// UnitItemData and ItemDataFlags.
+// UnitItemData, ItemDataFlags, ServerGame, UnitStatListEx (its own array is the base list), UnitDefense (the panel's
+// ArmorClass value) and ItemUniqueRow, which gives a set item's row too.
 constexpr size_t UnitBuckets = 128, UnitTypeStride = 0x400;  // ClientUnits: per unit type 128 bucket heads
 constexpr uint32_t ScanCap = 4096;                  // units walked per press, against a corrupt chain
-constexpr uint64_t ServerGame = 0x405790;           // () -> the in-process server game, or null
-constexpr uint64_t ItemFileIndex = 0x36ce70;        // (item) -> SetItems/UniqueItems row
-constexpr uint64_t StatListEx = 0x34b870;           // (unit) -> its StatListEx, whose own array is the base list
 // The stat block (WireStats), read as the native mercenary panel reads a hireling (image 0x69a774a9, its fill at RVA
 // 0x14f3940-0x14f4700): life from UnitMaxLife and stat 6, defense from the engine's defense total below. Resistances
 // differ from the panel's: it adds the difficulty penalty and caps, as for a hireling; a Shadow takes neither
 // (MonsterResist).
-constexpr uint64_t UnitDefense = 0x347b10;  // (unit) -> defense with its bonuses; the panel's ArmorClass value
 constexpr int32_t StatLife = 6, StatFireResist = 39, StatLightResist = 41, StatColdResist = 43, StatPoisonResist = 45;
 constexpr int UnitIdField = 0x08;
 constexpr uint32_t FlagEthereal = 0x400000, FlagRuneword = 0x4000000;
@@ -157,13 +154,13 @@ auto UnitTile(Unit* unit, int32_t& x, int32_t& y) noexcept -> bool {
 constexpr uint32_t InvalidUnit = UINT32_MAX;
 auto NearestShadow() noexcept -> uint32_t {
 	__try {
-		Unit* player = Engine<Unit* (*)(uint32_t) noexcept>(d2r::rva::ClientPlayer)(
-			Engine<uint32_t (*)() noexcept>(d2r::rva::LocalPlayerSlot)());
+		Unit* player = Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(
+			Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 		int32_t px = 0, py = 0;
 		if (!UnitTile(player, px, py)) {
 			return InvalidUnit;
 		}
-		auto* const buckets = reinterpret_cast<Unit* const*>(d2r::imageBase + d2r::rva::ClientUnits + UnitTypeStride * UnitMonster);
+		auto* const buckets = reinterpret_cast<Unit* const*>(d2r::sig::ClientUnits.address + UnitTypeStride * UnitMonster);
 		uint32_t best = InvalidUnit, walked = 0;
 		int64_t bestDistance = -1;
 		for (size_t i = 0; i < UnitBuckets; ++i) {
@@ -172,7 +169,7 @@ auto NearestShadow() noexcept -> uint32_t {
 				int32_t x = 0, y = 0;
 				if (UnitTile(unit, x, y)) {
 					const int32_t monsterClass =
-					    Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitClassOf)(unit, __FILE__, __LINE__);
+					    Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(unit, __FILE__, __LINE__);
 					const int64_t distance = ShadowDistance2(monsterClass, x, y, px, py);
 					if (distance >= 0 && (bestDistance < 0 || distance < bestDistance)) {
 						best = At<uint32_t>(unit, UnitIdField);
@@ -212,10 +209,10 @@ auto AddList(void* list, WireStat* stats, uint32_t& count, uint32_t capacity) no
 auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 	auto* wire = reinterpret_cast<WireItem*>(out);
 	auto* stats = reinterpret_cast<WireStat*>(out + sizeof(WireItem));
-	const auto statList = Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(d2r::rva::UnitListByFlags);
-	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
-	const int32_t quality = Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::ItemQuality)(item);
-	const void* data = Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitItemData)(item);
+	const auto statList = Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(d2r::sig::UnitListByFlags);
+	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	const int32_t quality = Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item);
+	const void* data = Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitItemData)(item);
 	const uint32_t flags = data != nullptr ? At<uint32_t>(data, d2r::rva::ItemDataFlags) : 0;
 	uint32_t count = 0;
 	void* magic = statList(item, 0, ListMagicAll);
@@ -231,7 +228,7 @@ auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 		}
 	}
 	uint32_t baseCount = 0;
-	void* base = Engine<void* (*)(Unit*) noexcept>(StatListEx)(item);
+	void* base = Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitStatListEx)(item);
 	complete &= AddList(base, stats + count, baseCount, MaxBaseStatsPerItem);
 	if (!complete) {
 		plog::Info("core-ui: inspect cut the stat list of the %s item (caps %u affix, %u base).", SlotName(loc),
@@ -241,9 +238,9 @@ auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 	         static_cast<uint8_t>(quality),
 	         static_cast<uint8_t>(WireStateIdentified | ((flags & FlagEthereal) != 0 ? WireStateEthereal : 0)),
 	         static_cast<uint8_t>(count),
-	         Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(item),
-	         QualityRecord(PreviewQuality(quality), Engine<uint32_t (*)(Unit*) noexcept>(ItemFileIndex)(item)),
-	         Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemLevel)(item),
+	         Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item),
+	         QualityRecord(PreviewQuality(quality), Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemUniqueRow)(item)),
+	         Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemLevel)(item),
 	         static_cast<uint32_t>(std::max(0, stat(item, StatSockets, 0))),
 	         static_cast<uint8_t>(baseCount),
 	         static_cast<uint8_t>((complete ? 0 : WireStatsCut) | (runeword ? WireRuneword : 0))};
@@ -252,11 +249,11 @@ auto ReadItem(Unit* item, uint8_t loc, uint8_t* out) noexcept -> uint32_t {
 
 // Writes the Shadow's WireStats at `out` and returns its size.
 auto ReadStats(Unit* unit, uint8_t* out) noexcept -> uint32_t {
-	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	const auto resist = [&](int32_t id) { return MonsterResist(stat(unit, id, 0)); };
 	const WireStats stats{stat(unit, StatLife, 0) >> 8,
-	                      Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit) >> 8,
-	                      Engine<int32_t (*)(Unit*) noexcept>(UnitDefense)(unit),
+	                      Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitMaxLife)(unit) >> 8,
+	                      Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDefense)(unit),
 	                      resist(StatFireResist),
 	                      resist(StatColdResist),
 	                      resist(StatLightResist),
@@ -270,30 +267,30 @@ auto ReadShadow(uint32_t id, uint8_t* out) noexcept -> uint32_t {
 	auto* header = reinterpret_cast<WireHeader*>(out);
 	*header = {WireVersion, ReadStatus::Ok, 0, 0, -1, 0, id};
 	uint32_t size = sizeof(WireHeader);
-	void* game = Engine<void* (*)() noexcept>(ServerGame)();
+	void* game = Engine<void* (*)() noexcept>(d2r::sig::ServerGame)();
 	if (game == nullptr) {
 		header->status = ReadStatus::NoGame;
 		return size;
 	}
-	Unit* unit = Engine<Unit* (*)(void*, uint32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(game, UnitMonster, id);
+	Unit* unit = Engine<Unit* (*)(void*, uint32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitMonster, id);
 	if (unit == nullptr) {
 		header->status = ReadStatus::NoUnit;
 		return size;
 	}
-	header->monsterClass = Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitClassOf)(unit, __FILE__, __LINE__);
+	header->monsterClass = Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitClassOf)(unit, __FILE__, __LINE__);
 	if (!IsShadow(header->monsterClass)) {
 		header->status = ReadStatus::NotShadow;
 		return size;
 	}
-	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	const auto stat = Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	header->level = stat(unit, StatLevel, 0);
 	size += ReadStats(unit, out + size);
-	void* inventory = Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitInventory)(unit, __FILE__, __LINE__);
+	void* inventory = Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return size;
 	}
 	for (const uint8_t loc : SlotOrder) {
-		Unit* item = Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::rva::InventoryBodyItem)(inventory, loc);
+		Unit* item = Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem)(inventory, loc);
 		if (item != nullptr) {
 			size += ReadItem(item, loc, out + size);
 			++header->itemCount;

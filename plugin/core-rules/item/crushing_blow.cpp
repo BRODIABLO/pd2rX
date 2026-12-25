@@ -41,7 +41,7 @@ auto DpsCredit() noexcept -> const pd2r::dps::CreditServiceV1* {
 auto CreditPlayer(Unit* player, int32_t life) noexcept -> void {
 	const pd2r::dps::CreditServiceV1* service = life > 0 ? DpsCredit() : nullptr;
 	if (service != nullptr && service->credit != nullptr) {
-		const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitId)(player, __FILE__, __LINE__);
+		const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(player, __FILE__, __LINE__);
 		service->credit(static_cast<uint32_t>(id), life);
 	}
 }
@@ -55,7 +55,7 @@ auto CreditBlow(Game* game, Unit* unit, Unit* target, double blow, int32_t lifeA
 	if (credit <= 0 || At<int32_t>(target, UnitType) != 1) {
 		return;
 	}
-	const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(unit, __FILE__, __LINE__);
+	const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__);
 	const D2RL::Lifecycle::UnitIdentity attacker {static_cast<D2RL::Lifecycle::UnitType>(At<int32_t>(unit, UnitType)),
 	                                              static_cast<uint32_t>(id), 0, 0};
 	if (Unit* player = pd2::lan::PlayerOwner(game, attacker)) {
@@ -82,7 +82,7 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 		}
 	}
 	double divisor = 8.0;
-	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(d2r::DataFlag(game), classId);
+	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(d2r::DataFlag(game), classId);
 	if (record != nullptr && (At<uint32_t>(record, MonFlags) & MonPrimeEvil) != 0) {
 		if (native_area::IsMapBoss(classId)) {
 			divisor = 30.0;
@@ -102,14 +102,14 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 // points (1.13c's skill +0x28)
 auto BlowEffectiveness(Game* game, Unit* unit) noexcept -> double {
 	using namespace d2r::rva;
-	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(unit);
+	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit);
 	if (current == nullptr ||
-	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(UnitSkillId)(current, __FILE__, __LINE__) !=
+	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(current, __FILE__, __LINE__) !=
 	        SkillSmite) {
 		return 1.0;
 	}
 	const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), SkillSmite);
-	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(UnitSkillLevel)(unit, current, 0);
+	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, current, 0);
 	return record != nullptr ? 1.0 + d2r::EvalCalc(game, unit, record, SkCalc4, SkillSmite, level) / 100.0 : 1.0;
 }
 
@@ -178,7 +178,7 @@ void HitCrushingBlow(Game* game, Unit* unit, Unit* target, void* damage, bool mi
 	d2r::CrushingBlowArgs args {damage, {4, 10, 10}, static_cast<uint8_t>(missile ? 1 : 0)};
 	const HitBlow outer = t_hitBlow;
 	t_hitBlow = {true, 0, 0.0};
-	d2r::Engine<int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept>(d2r::rva::CrushingBlowApply)(
+	d2r::Engine<int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept>(d2r::sig::CrushingBlowApply)(
 		game, unit, target, &args);
 	t_hitBlow = outer;
 }
@@ -250,7 +250,7 @@ auto OnWoundHit(const item_effects::Call& call) noexcept -> bool {
 	if (own && item_effects::FirstLayer(call.unit, call.event, StatOpenWounds) >= 0) {
 		return true;
 	}
-	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitDead)(call.target) == 0) {
+	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(call.target) == 0) {
 		OpenWounds(call.game, call.unit, call.target, stat);
 	}
 	return true;
@@ -266,17 +266,17 @@ auto OnBlowHit(const item_effects::Call& call) noexcept -> bool {
 		return true;  // one roll per hit: the chance is the unit's total
 	}
 	const int32_t chance = Stat(call.unit, StatCrushingBlow) + HandStatSum(call.unit, StatCrushingBlow);
-	if (chance <= 0 || d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(call.target) != 0) {
+	if (chance <= 0 || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(call.target) != 0) {
 		return true;
 	}
-	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(call.unit);
+	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(call.unit);
 	if (current != nullptr &&
-	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(UnitSkillId)(current, __FILE__, __LINE__) ==
+	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(current, __FILE__, __LINE__) ==
 	        SkillSmite) {
 		return true;
 	}
 	const auto roll = static_cast<int32_t>(
-		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(call.unit), 100));
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(call.unit), 100));
 	++g_blowRolls;
 	if (roll < chance) {
 		HitCrushingBlow(call.game, call.unit, call.target, call.damage, call.event == EventMissileDamage);
@@ -363,7 +363,7 @@ auto OwnedByPlayer(Game* game, Unit* unit) noexcept -> bool {
 		if (type == 0) {
 			return true;
 		}
-		unit = type == 1 ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(game, 1, id) : nullptr;
+		unit = type == 1 ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 1, id) : nullptr;
 	}
 	return false;
 }
@@ -418,7 +418,7 @@ void WoundsEnded(uintptr_t dataFlag, Unit* unit, int32_t state, void* list) noex
 	});
 	if (g_woundsTrace.load(std::memory_order_relaxed)) {
 		plog::Info("wounds trace: a list ended on unit id %d, state %s",
-		           d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitId)(unit, __FILE__, __LINE__),
+		           d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__),
 		           other ? "kept (another attacker's list runs)" : "ended");
 	}
 	if (!other) {
@@ -435,7 +435,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 	-> void* {
 	using namespace d2r::rva;
 	const int32_t type = At<int32_t>(unit, UnitType);
-	const int32_t id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(unit, __FILE__, __LINE__);
+	const int32_t id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__);
 	uint8_t* hidden[MaxWoundLists];
 	int hiddenCount = 0;
 	ForEachStateList(target, StateOpenWounds, [&](uint8_t* list) {
@@ -453,7 +453,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 	}
 	if (g_woundsTrace.load(std::memory_order_relaxed)) {
 		const uint32_t dataFlag = d2r::DataFlag(game);
-		const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
+		const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
 		int32_t lists = 0, total = 0;
 		ForEachStateList(target, StateOpenWounds, [&](uint8_t* l) {
 			++lists;
@@ -461,7 +461,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 			return true;
 		});
 		const int32_t targetId =
-			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(target, __FILE__, __LINE__);
+			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(target, __FILE__, __LINE__);
 		plog::Info("wounds trace: frame %d, unit type %d id %d on unit id %d: stack %d, own %d/256 per frame, ends frame %d; "
 		           "target: %d lists, %d/256 per frame",
 		           At<int32_t>(game, GameFrame), type, id, targetId, *stacks,
@@ -475,9 +475,9 @@ auto ApplyOwnWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_
 	-> void* {
 	using namespace d2r::rva;
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
-	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(target, StateOpenWounds);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat);
+	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList)(target, StateOpenWounds);
 	*stacks = 1;
 	*refreshLeft = NoRefresh;
 	if (old != nullptr) {
@@ -495,7 +495,7 @@ auto ApplyOwnWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_
 	                               StateOpenWounds,
 	                               WoundsEndDefault.state == sigscan::State::Ok ? reinterpret_cast<void (*)()>(&WoundsEnded)
 	                                                                            : nullptr};
-	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(NewStateList)(&request);
+	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(d2r::sig::NewStateList)(&request);
 	if (list != nullptr) {
 		setStat(dataFlag, list, StatOpenWoundsStack, *stacks, 0);
 	}
@@ -534,13 +534,13 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 	if (chance <= 0) {
 		return;
 	}
-	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit), 100));
+	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit), 100));
 	if (roll >= chance) {
 		return;
 	}
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto stateList = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto stateList = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList);
 	const bool player = At<int32_t>(target, UnitType) == 0;
 	int32_t base = WoundsByLevel(std::max(Stat(unit, StatLevel), 1));
 	int32_t deep = Stat(unit, StatDeepWounds);
@@ -576,7 +576,7 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 	if (other != nullptr) {
 		const int32_t mode = At<int32_t>(other, UnitMode);
 		const bool otherList = mode != 0 && mode != 12 &&
-			d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(other, StateResistAll) == 0;
+			d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(other, StateResistAll) == 0;
 		int32_t otherStacks = 0;
 		uint32_t otherLeft = NoRefresh;
 		if (otherList) {
