@@ -31,6 +31,9 @@ auto Bound() noexcept -> bool;
 auto WhyNot() noexcept -> const char*;
 // /set-home, UI thread. The line to say now, or null: the answer comes when the choice is saved or refused.
 auto AskHome(int act) noexcept -> const char*;
+// /set-home before the host's first report: a host without the relay drops one that comes before its join record, so it
+// is sent again when the report has bound this character. With the relay it never is.
+void HoldHome(int act) noexcept;
 void HomeWritten(int act, bool committed) noexcept;
 void CosmeticNotSaved() noexcept;
 void ProgressNotSaved() noexcept;

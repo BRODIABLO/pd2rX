@@ -576,6 +576,7 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 		const char* line = pd2::guest_progress::Bound() ? pd2::guest_progress::AskHome(home::ParseAct(args)) : pd2::guest_progress::WhyNot();
 		if (line) g_chat->reply(context, line);
 		if (line || pd2::guest_progress::Bound()) return;
+		pd2::guest_progress::HoldHome(home::ParseAct(args));  // no report yet
 	}
 	char text[MaxText];
 	const int n = noExp ? std::snprintf(text, sizeof(text), "noexp") :

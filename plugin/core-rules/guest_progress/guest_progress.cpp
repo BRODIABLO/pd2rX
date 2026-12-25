@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <mutex>
 #include <new>
+#include <utility>
 
 namespace pd2::guest_progress {
 namespace {
@@ -204,6 +205,7 @@ struct Mine {
 std::mutex g_mineLock;
 Mine g_mine;
 JoinName<Character> g_joinName;  // under g_mineLock
+int g_heldHome = NoAct;          // under g_mineLock; a new session's reset of g_mine keeps it
 
 struct Line {
 	char text[256];
@@ -405,9 +407,15 @@ auto AskHome(int act) noexcept -> const char* {
 	const std::lock_guard lock(g_mineLock);
 	g_mine.home.Ask(act, g_mine.asked);
 	g_mine.homeUntil = GetTickCount64() + HomeAnswerMs;
-	if (SendChatCommandToHost(g_context, text, static_cast<uint32_t>(size))) return nullptr;
+	if (QueueChatCommandToHost(g_context, text, static_cast<uint32_t>(size))) return nullptr;
 	g_mine.home = {};
 	return "Could not save the home town: the host did not get the request.";
+}
+
+void HoldHome(int act) noexcept {
+	if (act == sethome::Invalid) return;
+	const std::lock_guard lock(g_mineLock);
+	g_heldHome = act;
 }
 
 void HomeWritten(int act, bool committed) noexcept {
@@ -446,10 +454,15 @@ void Tick() noexcept {
 	}
 	if (late) Tell("Could not save the home town: the host did not answer.");
 	if (!bind || !playtime::BindOwnCharacter(character.identity, character.mode, character.created)) return;
+	int held = NoAct;
 	{
 		const std::lock_guard lock(g_mineLock);
 		g_mine.bound = true;
 		g_mine.why[0] = '\0';
+		held = std::exchange(g_heldHome, NoAct);
+	}
+	if (held != NoAct) {
+		if (const char* line = AskHome(held)) Tell(line);
 	}
 	const auto key = character.identity.View();
 	const auto aura = persistence::ReadAura(key);
@@ -469,6 +482,7 @@ void GameLeft() noexcept {
 	g_mine.why[0] = '\0';
 	g_mine.unnamed = 0;
 	g_joinName.GameLeft();
+	g_heldHome = NoAct;
 }
 
 }  // namespace pd2::guest_progress
