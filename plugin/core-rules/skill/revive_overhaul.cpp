@@ -577,7 +577,7 @@ auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {
 auto WhyNotRaisable(void* game, const persist::Kept& kept) noexcept -> const char* {
 	namespace dt = D2RL::DataTables;
 	auto* host = static_cast<Game*>(game);
-	if (host == nullptr || g_monStats2 == nullptr || !g_eliteOn.load(std::memory_order_acquire)) {
+	if (host == nullptr || d2r::sig::MonStatsRecord.state != sigscan::State::Ok || !g_eliteOn.load(std::memory_order_acquire)) {
 		return "the host cannot check it";
 	}
 	const uint32_t flag = d2r::DataFlag(host);
@@ -593,7 +593,7 @@ auto WhyNotRaisable(void* game, const persist::Kept& kept) noexcept -> const cha
 	RaiseFacts facts {.umodRows = umods.rowCount, .levelRows = levels.rowCount};
 	// D2R's row lookups assert on a class past the table's end
 	if (kept.classId >= 0 && static_cast<uint32_t>(kept.classId) < monsters.rowCount) {
-		const auto* mon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::MonStatsRecord)(flag, kept.classId);
+		const auto* mon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(flag, kept.classId);
 		const uint8_t* mon2 = g_monStats2(static_cast<uint8_t>(flag), kept.classId);
 		if (mon != nullptr && mon2 != nullptr) {
 			facts.known = true;
