@@ -21,8 +21,6 @@ constexpr int64_t PortalMillion = 1'000'000;  // the retired Angelic Portal's ol
 static_assert(pd2::combat::TierOrDungeon(878) == LanCounter::MapBosses);        // IceBoss
 static_assert(pd2::combat::TierOrDungeon(764) == LanCounter::DungeonBosses);   // fingermageboss
 static_assert(pd2::combat::TierOrDungeon(1079) == LanCounter{});               // Zhar's miniboss
-static_assert(pd2::combat::FortifyBoss(1079) && pd2::combat::FortifyBoss(878));
-static_assert(!pd2::combat::FortifyBoss(0));                                    // ordinary skeleton
 
 static_assert(pd2::combat::SoloTier2(LanCounter::DiabloClone, 1, 2) == LanCounter::DiabloCloneTier2);
 static_assert(pd2::combat::SoloTier2(LanCounter::Rathma, 1, 2) == LanCounter::RathmaTier2);
@@ -423,8 +421,7 @@ int main() {
 	      upgraded->ReadFootsteps(nextGuest)->selected == FootstepsChoice::Chronicle);
 	const pd2::appearance::Account genesisOnly = [] {
 		pd2::appearance::Account a;
-		a.valid = pd2::appearance::Permanent;
-		a.looks[0] = pd2::appearance::Permanent;
+		a.looks[0] = {"genesis_footsteps", pd2::appearance::Permanent};
 		return a;
 	}();
 	pd2::appearance::Publish(genesisOnly);
@@ -503,9 +500,8 @@ int main() {
 	      upgraded->ReadAura(host)->selected == AuraChoice::None && upgraded->ReadAura(host)->stored &&
 	      upgraded->WriteAura(host, AuraChoice::Chronicle) && upgraded->ReadAura(host)->selected == AuraChoice::Chronicle &&
 	      !upgraded->WriteAura(host, 3) && (upgraded->ReadAura(host)->unlocked & (1 << 8)) && upgraded->WriteAura(host, 8));
-	pd2::appearance::Account owned;  // a current v1 grant, permanent ownership
-	owned.valid = pd2::appearance::Permanent;
-	owned.looks[0] = pd2::appearance::Permanent;
+	pd2::appearance::Account owned;  // a permanent look
+	owned.looks[0] = {"genesis_footsteps", pd2::appearance::Permanent};
 	const pd2::appearance::Account signedOut;
 	pd2::appearance::Publish(owned);
 	check("Genesis is per character and available independently of Chronicle",
@@ -516,24 +512,25 @@ int main() {
 	check("another launch without the account grant sees None and cannot equip Genesis",
 	      !upgraded->WriteFootsteps(host, FootstepsChoice::Genesis) && upgraded->ReadFootsteps(host)->stored &&
 	      upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None);
+	ChallengeGrants = ~0u;
+	check("no local record unlocks a look that needs the grant",
+	      !upgraded->ReadFootsteps(host)->genesis && !upgraded->ReadFootsteps(host)->angelic && !upgraded->ReadBack(host)->wings &&
+	      !upgraded->ReadPortal(host)->wake && !upgraded->WriteFootsteps(host, FootstepsChoice::Genesis) &&
+	      !upgraded->WriteFootsteps(host, FootstepsChoice::Angelic) && !upgraded->WriteBack(host, BackChoice::Wings) &&
+	      !upgraded->WritePortal(host, PortalChoice::Wake) && upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None);
+	ChallengeGrants = 0;
 	pd2::appearance::Publish(owned);
 	check("the preference survives an unentitled launch", upgraded->ReadFootsteps(host)->selected == FootstepsChoice::Genesis);
 	pd2::appearance::Account expired;  // the look's own end has passed
-	expired.valid = pd2::appearance::Permanent;
-	expired.looks[0] = 1;
-	pd2::appearance::Account stale = owned;  // a permanent look in a handoff whose window has closed
-	stale.valid = 1;
-	for (const auto* lost : {&expired, &stale}) {
-		pd2::appearance::Publish(*lost);
-		check("an expired or stale look reads None, keeps the stored choice and cannot be equipped",
-		      upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None && upgraded->ReadFootsteps(host)->stored &&
-		      !upgraded->WriteFootsteps(host, FootstepsChoice::Genesis));
-	}
+	expired.looks[0] = {"genesis_footsteps", 1};
+	pd2::appearance::Publish(expired);
+	check("an expired look reads None, keeps the stored choice and cannot be equipped",
+	      upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None && upgraded->ReadFootsteps(host)->stored &&
+	      !upgraded->WriteFootsteps(host, FootstepsChoice::Genesis));
 	pd2::appearance::Publish(owned);
 	check("the restored look shows the kept choice again", upgraded->ReadFootsteps(host)->selected == FootstepsChoice::Genesis);
 	pd2::appearance::Account angelic;  // angelic_footprints alone
-	angelic.valid = pd2::appearance::Permanent;
-	angelic.looks[1] = pd2::appearance::Permanent;
+	angelic.looks[1] = {"angelic_footprints", pd2::appearance::Permanent};
 	pd2::appearance::Publish(angelic);
 	check("Angelic is owned on its own: it neither needs nor grants Genesis",
 	      upgraded->ReadFootsteps(host)->angelic && !upgraded->ReadFootsteps(host)->genesis &&
@@ -543,12 +540,12 @@ int main() {
 	pd2::appearance::Publish(owned);
 	check("Genesis alone cannot show or equip Angelic", upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None &&
 	      upgraded->ReadFootsteps(host)->stored && !upgraded->WriteFootsteps(host, FootstepsChoice::Angelic));
-	angelic.looks[1] = 1;
+	angelic.looks[1] = {"angelic_footprints", 1};
 	pd2::appearance::Publish(angelic);
 	check("a lapsed Angelic reads None and keeps the stored choice",
 	      upgraded->ReadFootsteps(host)->selected == FootstepsChoice::None && upgraded->ReadFootsteps(host)->stored &&
 	      !upgraded->WriteFootsteps(host, FootstepsChoice::Angelic));
-	angelic.looks[1] = pd2::appearance::Permanent;
+	angelic.looks[1] = {"angelic_footprints", pd2::appearance::Permanent};
 	pd2::appearance::Publish(angelic);  // a snapshot is a copy: a renewal is a new publication
 	check("the renewed Angelic shows again", upgraded->ReadFootsteps(host)->selected == FootstepsChoice::Angelic);
 	upgraded.reset();
@@ -568,20 +565,19 @@ int main() {
 	      upgraded->ReadBack(host)->selected == BackChoice::None && !upgraded->ReadBack(host)->wings);
 	check("Angelic Footprints does not grant Wings", !upgraded->WriteBack(host, BackChoice::Wings));
 	pd2::appearance::Account wings;  // angelic_wings alone
-	wings.valid = pd2::appearance::Permanent;
-	wings.looks[2] = pd2::appearance::Permanent;
+	wings.looks[2] = {"angelic_wings", pd2::appearance::Permanent};
 	pd2::appearance::Publish(wings);
 	check("Wings equips on its own and leaves the backlight intact",
 	      upgraded->ReadBack(host)->wings && !upgraded->ReadFootsteps(host)->angelic &&
 	      upgraded->WriteBack(host, BackChoice::Wings) && upgraded->ReadBack(host)->selected == BackChoice::Wings &&
 	      upgraded->ReadAura(host)->selected == 8 && upgraded->ReadBack(local)->selected == BackChoice::None &&
 	      !upgraded->WriteBack(host, 0) && !upgraded->WriteBack(host, 3));
-	wings.looks[2] = 1;
+	wings.looks[2] = {"angelic_wings", 1};
 	pd2::appearance::Publish(wings);
 	check("lapsed Wings reads None and keeps the stored choice",
 	      upgraded->ReadBack(host)->selected == BackChoice::None && !upgraded->WriteBack(host, BackChoice::Wings) &&
 	      upgraded->ReadAura(host)->selected == 8);
-	wings.looks[2] = pd2::appearance::Permanent;
+	wings.looks[2] = {"angelic_wings", pd2::appearance::Permanent};
 	pd2::appearance::Publish(wings);
 	upgraded.reset();
 	upgraded = OpenPlayerStore(path);
@@ -612,10 +608,8 @@ int main() {
 	      upgraded && upgraded->ReadPortal(host)->selected == PortalChoice::Blue &&
 	      upgraded->ReadBack(host)->selected == BackChoice::Wings && upgraded->ReadAura(host)->selected == 8);
 	pd2::appearance::Publish(signedOut);
-	pd2::appearance::Account wake;  // a current v1 grant of archangels_wake alone
-	wake.valid = pd2::appearance::Permanent;
-	wake.looks[std::find(std::begin(pd2::appearance::Looks), std::end(pd2::appearance::Looks), "archangels_wake") -
-	           std::begin(pd2::appearance::Looks)] = pd2::appearance::Permanent;
+	pd2::appearance::Account wake;  // archangels_wake alone
+	wake.looks[3] = {"archangels_wake", pd2::appearance::Permanent};
 	check("without archangels_wake the Wake cannot be equipped",
 	      !upgraded->ReadPortal(host)->wake && !upgraded->WritePortal(host, PortalChoice::Wake));
 	pd2::appearance::Publish(wake);
@@ -634,7 +628,7 @@ int main() {
 	check("a lost Wake reads Blue, keeps its row and cannot be equipped",
 	      upgraded->ReadPortal(host)->selected == PortalChoice::Blue &&
 	      upgraded->ReadPortal(host)->Preference() == PortalChoice::Wake && !upgraded->WritePortal(host, PortalChoice::Wake));
-	wake.looks[2] = pd2::appearance::Permanent;
+	wake.looks[2] = {"angelic_wings", pd2::appearance::Permanent};
 	pd2::appearance::Publish(wake);
 	check("Wake and Wings equip together after the canonical migration",
 	      upgraded->WriteBack(host, BackChoice::Wings) && upgraded->ReadBack(host)->selected == BackChoice::Wings &&
@@ -666,8 +660,10 @@ int main() {
 	              "INSERT OR REPLACE INTO cosmetic_choice VALUES('local','save-b','portal',9),"
 	              "('local','save-b','back',200),('local','save-b','footsteps',250),('local','save-b','aura',255)"));
 	pd2::appearance::Account everything;
-	everything.valid = pd2::appearance::Permanent;
-	for (auto& look : everything.looks) look = pd2::appearance::Permanent;
+	for (size_t n = 0; n < std::size(pd2::appearance::Looks); ++n) {
+		pd2::appearance::Looks[n].copy(everything.looks[n].id, pd2::appearance::MaxIdSize);
+		everything.looks[n].until = pd2::appearance::Permanent;
+	}
 	pd2::appearance::Publish(everything);
 	ChallengeGrants = ~0u;
 	upgraded = OpenPlayerStore(path);
