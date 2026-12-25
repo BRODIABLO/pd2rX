@@ -56,22 +56,19 @@ D2RL::Threads::Result Queue(const D2RL::PluginContext*, D2RL::Threads::Callback,
 	return D2RL::Threads::Result::Success;  // the next update is run by the test
 }
 
-auto NotHandled() noexcept -> bool { return false; }
-void Marked() noexcept {}
-int g_native = 0;  // button-down messages the stash's own OnMessage got
-void Native(void*, const uint64_t* message) noexcept {
-	g_native += message[0x11] == stash_tabs::ControllerActionBeginHash ? 1 : 0;
-}
+constexpr auto TabLeft = D2RL::Input::ControllerButton::LeftTrigger, TabRight = D2RL::Input::ControllerButton::RightTrigger;
+constexpr auto CycleLeft = D2RL::Input::ControllerButton::LeftBumper, CycleRight = D2RL::Input::ControllerButton::RightBumper;
+const char* g_focused = "";  // the panel with the focus
+int g_native = 0;  // presses the listener left to D2R
 
-// One controller action (its press or its release) as D2R sends it to the stash panel
-void Pad(bool down, int32_t id) {
-	uint8_t action[0x20] {};
-	std::memcpy(action + 0x10, &id, sizeof id);
-	uint64_t message[0x24] {};
-	message[0] = stash_tabs::InputMessageHash;
-	message[0x11] = down ? stash_tabs::ControllerActionBeginHash : stash_tabs::ControllerActionEndHash;
-	message[0x22] = reinterpret_cast<uint64_t>(action);
-	stash_tabs::StashOnMessage(nullptr, message);
+// One controller button (its press or its release) as the SDK's input listener gets it
+void Pad(bool down, D2RL::Input::ControllerButton button) {
+	D2RL::Input::InputEvent event {};
+	event.kind = down ? D2RL::Input::InputEventKind::Down : D2RL::Input::InputEventKind::Up;
+	event.device = D2RL::Input::InputDevice::Controller;
+	event.code = static_cast<uint32_t>(button);
+	const bool native = stash_tabs::OnPadInput(nullptr, &event, nullptr) == D2RL::Input::InputEventResult::Native;
+	g_native += down && native ? 1 : 0;
 }
 
 void Sent() { stash_tabs::g_head = stash_tabs::g_tail = 0; }
@@ -194,11 +191,9 @@ int main() {
 		Pass();
 		Check(g_withdrawn == 1, "the stack is withdrawn once the tab shows");
 	}
-	// #1659: whole presses through the panel's OnMessage; what reaches D2R is counted in g_native
+	// #1659: whole presses through the input listener; what reaches D2R is counted in g_native
 	using namespace stash_tabs;
-	MessageHandled.address = reinterpret_cast<decltype(MessageHandled.address)>(&NotHandled);
-	MarkHandled.address = reinterpret_cast<decltype(MarkHandled.address)>(&Marked);
-	g_onMessage = &Native;
+	g_select = true;
 	SetOpen(true);
 	g_view = View::None;
 	g_tab = 1;
@@ -278,6 +273,23 @@ int main() {
 	Pad(true, TabLeft);
 	Check(g_tail == 0 && g_page == 0, "LT on the first page stays there");
 	stack_split::g_claimed = false;
+	std::printf("a dialog above the stash\n");
+	D2RL::WidgetService widgets {};
+	widgets.serviceSize = D2RL::WidgetServiceSize;
+	widgets.serviceVersion = D2RL::WidgetService::AbiVersion;
+	widgets.getUiFocus = [](const D2RL::PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->focused.panelName, sizeof(focus->focused.panelName), "%s", g_focused);
+		return Result::Success;
+	};
+	const auto* noWidgets = std::exchange(g_widgets, &widgets);
+	g_focused = "DropGoldModal";
+	Shared(1);
+	Pad(true, CycleRight), Pad(false, CycleRight), Pad(true, TabRight);
+	Check(g_tail == 0 && g_page == 1 && g_tab == 1 && g_native == 2, "RB and RT stay the dialog's");
+	g_focused = "BankExpansionLayout";
+	Pad(true, CycleRight), Pad(false, CycleRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2 && g_native == 2, "RB turns the page once it is gone");
+	g_widgets = noWidgets;
 	std::printf("the Legacy layout's Maps view\n");
 	g_legacyLayout = true;
 	Check(!OwnView(), "Shared is not our view");

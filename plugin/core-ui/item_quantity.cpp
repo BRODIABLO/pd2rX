@@ -22,8 +22,14 @@
 #include "sig_hook.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
+#include "stock_counts.h"
 
+#include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/localization.h>
+#include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/units.h>
+#include <D2RLPlugin/widgets.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -32,7 +38,6 @@
 #include <cstdio>
 #include <cstring>
 
-#include "stock_counts.h"
 namespace item_quantity {
 
 namespace {
@@ -149,78 +154,101 @@ void Draw(void* widget, Unit* item) noexcept {
 	}
 }
 
-// The Gems/Materials/Runes tab tooltip (#1827). A tab slot is one item with a count byte (item data +0x9c, the cell's
-// number); core-rules' deposit (stash_stacks.cpp) raises that count, but the slot item keeps the first stack's quantity
-// stat, and the tooltip's "Quantity: %d of %d" (D2R's ItemStats1i line, and D2RCore's own copy of it, which replaces D2R's
-// tooltip) prints stat 70 of GetMaxStack: 20 of 50 on a cell of 32. So the slot widget's draw (AdvancedStashSlotWidget,
-// 0x2ce4d0, which builds the hovered cell's tooltip) first sets the client copy's stat 70 to the count, and while it runs
-// GetMaxStack (0x3719e0) answers set_materials_limit for that one item on this thread. Client copy only: the server's
-// slot item, the save, and the deposit and withdraw are untouched. Why hooks: no SDK service reaches the tab slots, and
-// the SDK's tooltip listener only adds lines.
-constexpr uint8_t SlotDrawEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x57, 0x48, 0x8d, 0xac, 0x24, 0xc0, 0xfd, 0xff, 0xff};
-constexpr const char* SlotDrawPattern =
-    "48 89 5c 24 18 55 56 57 41 54 41 57 48 8d ac 24 c0 fd ff ff 48 81 ec 40 03 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 85 "
-    "20 02 00 00 48 8b b1 08 06 00 00 48 8b f9 48 8b ce e8";
-constexpr uint8_t MaxStackEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x57, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b, 0xf9};
-constexpr const char* MaxStackPattern =
-    "48 89 5c 24 10 57 48 83 ec 20 48 8b f9 48 85 c9 75 ?? 88 4c 24 30 48 8d 4c 24 30 e8 ?? ?? ?? ?? 84 c0 74 01 cc 48 8b cf "
-    "e8 ?? ?? ?? ?? 83 f8 04 74 ?? 48 8d 4c 24 30 c6 44 24 30 00 e8 ?? ?? ?? ?? 84 c0 74 01 cc 41 b8 e1 0e 00 00";
-constexpr int32_t SlotItem = 0x608;     // the slot widget's item (0x2ce4d0 reads it first)
-constexpr int32_t TabCountByte = 0x9c;  // item data (unit +0x10), as D2R's own count read (0x46d9a0)
-using SlotDrawFn = void (*)(void* widget) noexcept;
-using MaxStackFn = uint64_t (*)(Unit* item) noexcept;
-SlotDrawFn g_slotDraw = nullptr;
-MaxStackFn g_maxStack = nullptr;
-int32_t g_limit = pd2::stashstack::DefaultLimit;
-thread_local Unit* t_tabItem = nullptr;  // the slot item whose widget is drawing on this thread
-std::atomic<uint32_t> g_synced {0};
+// The Gems/Materials/Runes tab tooltip (#1827). A tab cell holds one item with a count; its tooltip's Quantity line prints the
+// first stack's own quantity of the item's max stack, 20 of 50 on a cell of 32. The SDK's tooltip edit event names the item,
+// and the Advanced Stash entry has the cell's count and limit (BRODIABLO/Diablo#1596). D2RLoader 1.4.2 reports a cell's item in
+// the belt, not the Advanced Stash, so the cell under the pointer or the pad focus tells it from a carried stack. An item D2R
+// does not stack has no such line to edit: its cell's line is added to the whole text (IsUnstackedCell).
+const D2RL::InventoryService* g_inventory = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::WidgetService* g_widgets = nullptr;
+const D2RL::LocalizationService* g_strings = nullptr;
+std::atomic<uint32_t> g_tabTips {0};
 
-auto TabCount(Unit* item) noexcept -> uint8_t {
-	if (item == nullptr || d2r::At<int32_t>(item, d2r::rva::UnitType) != 4) {
-		return 0;
+// Whether the tooltip's item is a tab cell's. UI thread.
+auto InTabCell(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info) noexcept -> bool {
+	using D2RL::Items::ItemContainer;
+	if (info.container != ItemContainer::AdvancedStash && info.container != ItemContainer::Belt) {
+		return false;
 	}
-	void* data = d2r::At<void*>(item, 0x10);
-	return data != nullptr ? d2r::At<uint8_t>(data, TabCountByte) : 0;
+	D2RL::Widgets::UiFocus focus {.structSize = D2RL::Widgets::UiFocusSize};
+	return g_widgets->getUiFocus(context, &focus) == D2RL::Widgets::Result::Success &&
+	       (IsCellOf(focus.hovered.widgetName, info.code) || IsCellOf(focus.focused.widgetName, info.code));
 }
 
-void SlotDraw(void* widget) noexcept {
-	Unit* item = widget != nullptr ? d2r::At<Unit*>(widget, SlotItem) : nullptr;
-	const uint8_t count = TabCount(item);
-    if(item && d2r::At<int32_t>(item,d2r::rva::UnitType)==4) {
-        using namespace d2r::rva;
-        const auto row=d2r::Engine<int32_t (*)(Unit*,const char*,int32_t) noexcept>(UnitClassOf)(item,__FILE__,__LINE__);
-        const auto flag=d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
-        const auto* record=d2r::Engine<const uint8_t* (*)(uint32_t,int32_t) noexcept>(ItemRecord)(flag,row);
-        if(record) stock_counts::publish(*reinterpret_cast<const uint32_t*>(record+RecordCode),count);
-    }
-	if (count > 0) {
-		using StatFn = int32_t (*)(Unit*, int32_t, int32_t) noexcept;
-		if (d2r::Engine<StatFn>(d2r::sig::UnitStat.rva)(item, StatQuantity, 0) != count) {
-			d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat.rva)(item, StatQuantity, count, 0);
-			g_synced.fetch_add(1, std::memory_order_relaxed);
+// The class's entry on the tab the stash shows, the current season's or the last one's; count 0 when there is none
+auto ShownEntry(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint32_t classId) noexcept -> D2RL::Inventory::AdvancedStashEntry {
+	namespace inv = D2RL::Inventory;
+	inv::AdvancedStashEntry found {.classId = classId};
+	g_inventory->forEachAdvancedStashEntry(context, player, [](const D2RL::PluginContext*, const inv::AdvancedStashEntry* entry, void* user) noexcept {
+		auto& out = *static_cast<inv::AdvancedStashEntry*>(user);
+		if (entry->classId != out.classId || !stock_counts::shown(entry->flags & inv::AdvancedStashPreviousSeason, stock_counts::previousSeason)) {
+			return inv::IterationAction::Continue;
 		}
-		t_tabItem = item;
-	}
-	g_slotDraw(widget);
-	t_tabItem = nullptr;
+		out = *entry;
+		return inv::IterationAction::Stop;
+	}, &found, nullptr);
+	return found;
 }
 
-auto MaxStack(Unit* item) noexcept -> uint64_t {
-	return item != nullptr && item == t_tabItem ? static_cast<uint64_t>(g_limit) : g_maxStack(item);
+void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::ItemTooltipEditEvent* event, void*) noexcept {
+	using D2RL::SharedEvents::ItemTooltipEditPart;
+	if (event == nullptr || (event->part != ItemTooltipEditPart::Quantity && event->part != ItemTooltipEditPart::Body)) {
+		return;
+	}
+	const bool body = event->part == ItemTooltipEditPart::Body;
+	D2RL::Items::ItemInfo info {.structSize = D2RL::Items::ItemInfoSize};
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
+	    (body && !IsUnstackedCell(info.code)) || !InTabCell(context, info) ||
+	    g_units->getLocalPlayer(context, &player) != D2RL::Units::Result::Success) {
+		return;
+	}
+	const D2RL::Inventory::AdvancedStashEntry entry = ShownEntry(context, player, info.classId);
+	if (entry.count == 0) {
+		return;
+	}
+	char format[128] {};
+	if (body && g_strings->getStringByKey(context, "d2r:ItemStats1i", format, sizeof(format), nullptr) != D2RL::Localization::Result::Success) {
+		return;
+	}
+	const std::string_view text {event->text, event->length};
+	const uint32_t length = body ? AddCountLine(text, format, entry.count, entry.capacity, event->replacement, event->replacementCapacity)
+	                             : CellLine(text, event->value, event->secondValue, entry.count, entry.capacity, event->replacement,
+	                                        event->replacementCapacity);
+	if (length != 0) {
+		event->replacementLength = length;
+		g_tabTips.fetch_add(1, std::memory_order_relaxed);
+	}
 }
 
 }  // namespace
 
 void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	int32_t raw = -1;
-	pd2::stash_toml::Resolve(context->pluginConfigPath, "set_materials_limit", &raw);
-	g_limit = pd2::stashstack::LimitOf(raw);
-    stock_counts::capacity.store(g_limit);
-	// GetMaxStack first: a slot draw hook without it would still show the count
-	const bool ok = d2r::sig::UnitStat.rva != 0 && d2r::sig::SetUnitStat.rva != 0 &&
-	                sigscan::HookBySignature(context, "GetMaxStack", MaxStackPattern, 0, MaxStackEntry, sizeof(MaxStackEntry), MaxStack, &g_maxStack) &&
-	                sigscan::HookBySignature(context, "AdvancedStashSlotDraw", SlotDrawPattern, 0, SlotDrawEntry, sizeof(SlotDrawEntry), SlotDraw, &g_slotDraw);
-	std::snprintf(report, size, ok ? "tab tooltips show the cell count of %d" : "FAILED (a stat function or hook signature is missing)", g_limit);
+	namespace shared = D2RL::SharedEvents;
+	int32_t limit = -1;
+	pd2::stash_toml::Resolve(context->pluginConfigPath, "set_materials_limit", &limit);
+	stock_counts::capacity = pd2::stashstack::LimitOf(limit);
+	const D2RL::SharedEventService* events = nullptr;
+	const shared::ItemTooltipEditListener listener {.structSize = shared::ItemTooltipEditListenerSize,
+	                                                .flags = shared::ItemTooltipEditIncludeNamedParts,
+	                                                .callback = OnTooltip};
+	shared::ListenerHandle handle {};
+	const bool ok = context->QueryService(&g_inventory) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceAdvancedStashFieldEnd) &&
+	                context->QueryService(&g_items) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequiredSize) &&
+	                context->QueryService(&g_units) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetLocalPlayerFieldEnd) &&
+	                context->QueryService(&g_widgets) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetUiFocusFieldEnd) &&
+	                context->QueryService(&g_strings) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize) &&
+	                context->QueryService(&events) == D2RL::ServiceQueryResult::Success &&
+	                D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd) &&
+	                events->registerItemTooltipEditListener(context, &listener, &handle) == shared::Result::Success;
+	std::snprintf(report, size, ok ? "tab tooltips show the cell count (tooltip listener)" : "FAILED (no tooltip listener, Advanced Stash, focus or text service)");
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
@@ -242,8 +270,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 }
 
 void Counters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "quantity: %u items drawn, %u numbers, %u faults%s, %u tab counts synced", g_drawn.load(), g_numbers.load(),
-	              g_faults.load(), g_on.load() ? "" : " (numbers off)", g_synced.load());
+	std::snprintf(out, size, "quantity: %u items drawn, %u numbers, %u faults%s, %u tab tooltips", g_drawn.load(), g_numbers.load(),
+	              g_faults.load(), g_on.load() ? "" : " (numbers off)", g_tabTips.load());
 }
 
 }  // namespace item_quantity
