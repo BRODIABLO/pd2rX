@@ -1,0 +1,23 @@
+[[change]]
+id = "1707-tier4-map-codes"
+kind = "file"
+file = "plugin/common/map_stack.h"
+contains = ['return n >= 1 && n <= 40;']
+why = "IsMapCode covers m01 to m40, so a rolled Tier 4 or unique map is never merged into a stored one. (BRODIABLO/Diablo#1707)"
+verify = "plugin/build.ps1 -Tests runs map_stack_check and it passes."
+
+[[change]]
+id = "1707-tier4-map-codes-test"
+kind = "file"
+file = "plugin/tests/map_stack_check.cpp"
+contains = ['check("m32 is a map code", pd2::mapstack::IsMapCode(0x2032336D));']
+why = "Host checks for the map codes at the tier edges: m29, m30, m32, m40, and not m00 or m41. (BRODIABLO/Diablo#1707)"
+verify = "plugin/build.ps1 -Tests runs map_stack_check and it passes."
+
+[[change]]
+id = "1707-tier4-map-codes-note"
+kind = "file"
+file = "docs/research/maps/map-stacking.md"
+contains = ['## #1707: a rolled Tier 4 map dropped on its stored slot was lost']
+why = "Records the cause of the lost map and what else the map code test decides. (BRODIABLO/Diablo#1707)"
+verify = "python pd2rx/tools/check_customizations.py"
