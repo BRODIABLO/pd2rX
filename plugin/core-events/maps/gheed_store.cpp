@@ -18,8 +18,10 @@
 // Bought identified (#1962): D2R's server buy handler (0x53d850) is wrapped; once it returns, a buy of his stock whose
 // item now sits in the buyer's inventory is identified by D2R's own identify (0x46e8c0, the one its gamble buy calls).
 //
+// Price: PluginSDK's vendor price listener gives his stock PD2's price on both sides (OnVendorPrice below).
+//
 // No PluginSDK service fills an NPC's store (createItem only reaches the player's containers) or runs a monster's AI,
-// so these are native hooks; every address is found by signature at load, and nothing changes when one is not found.
+// so the rest are native hooks; every address is found by signature at load, and nothing changes when one is not found.
 #include "gheed_store.h"
 
 #include "ai_registry.h"
@@ -30,7 +32,9 @@
 #include "sig_hook.h"
 
 #include <D2RLPlugin/data_tables.h>
-#include <D2RLPlugin/mutations.h>
+#include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
 
 #include <atomic>
 #include <cstdio>
@@ -38,8 +42,6 @@
 #include <cstring>
 #include <intrin.h>
 #include <iterator>
-
-#include <windows.h>
 
 // The Holy Grail (discovery.inc): an item this store made for sale, and an item it identified itself
 void GrailVendorStock(d2r::Game* game, d2r::Unit* item) noexcept;
@@ -98,20 +100,6 @@ constexpr char MakerPattern[] = "48 8b c4 44 89 48 20 53 55 56 57 41 54 41 55 41
 // request and calls ItemSpawn, then marks the item identified
 constexpr char CreatePattern[] = "40 55 53 56 57 48 8d 6c 24 f8 48 81 ec 08 01 00 00 48";
 constexpr uint8_t CreateEntry[] = {0x40, 0x55, 0x53, 0x56, 0x57, 0x48, 0x8d, 0x6c, 0x24, 0xf8, 0x48, 0x81, 0xec, 0x08, 0x01, 0x00, 0x00};
-// The calls to D2R's item price thunk (0x36f0b0, a jmp to 0x36f0c0, which core-rules hooks for its repair cap) that
-// price a store buy: the server's buy handler 0x53d850 (0x53d9c9, 0x53df48) and the client's store UI 0x10cad0 (0x10cd5f,
-// 0x10cde4, 0x10ce69) and 0x10d160 (0x10d523, 0x10d5e7, 0x10d691). Each pattern has one match; the e8 is at +6.
-constexpr const char* PriceCalls[] = {
-	"8b d7 89 5c 24 20 e8 ?? ?? ?? ?? 8b 8d d8 00 00 00",
-	"40 48 8b 4c 24 58 e8 ?? ?? ?? ?? 48 8b 4c 24 78 45",
-	"48 8b d5 48 8b c8 e8 ?? ?? ?? ?? 41 89 04 24 b8 02",
-	"48 8b d5 48 8b c8 e8 ?? ?? ?? ?? 41 89 04 24 b8 03",
-	"48 8b d5 48 8b c8 e8 ?? ?? ?? ?? 41 89 04 24 b8 01",
-	"48 8b d6 48 8b c8 e8 ?? ?? ?? ?? 48 8b ce 89 05 a7",
-	"48 8b d6 48 8b c8 e8 ?? ?? ?? ?? 48 8b ce 89 05 e3",
-	"48 8b d6 48 8b c8 e8 ?? ?? ?? ?? 89 05 3c b1 93 02",
-};
-constexpr int PriceCallAt = 6;
 // D2R's Npc think, monai row 32's slot in the AI table
 constexpr char NpcThinkPattern[] = "48 89 5c 24 10 48 89 74 24 18 57 48 83 ec 40 49 8b f0";
 // Calls read from those bodies (checked bytes around each call): the fill's prologue gets the NPC's store record
@@ -136,7 +124,6 @@ using MakerFn = Unit* (*)(Unit* npc, uint32_t code, Game* game, int32_t send, in
 using RecordFn = uint8_t* (*)(Game* game, Unit* npc, uint64_t* out) noexcept;
 using NowFn = uint64_t (*)() noexcept;
 using FreeFn = void (*)(Game* game, Unit* item) noexcept;
-using PriceFn = uint64_t (*)(Unit* player, Unit* item, int32_t difficulty, void* table, int32_t npc, int32_t mode) noexcept;
 using CreateFn = Unit* (*)(Unit* unit, int32_t row, Game* game, int32_t mode, int32_t quality, int32_t f6, int32_t f7, int32_t ilvl,
                            int32_t a9, int32_t a10, int32_t a11) noexcept;
 
@@ -147,7 +134,9 @@ CreateFn g_create = nullptr;
 RecordFn g_record = nullptr;
 NowFn g_now = nullptr;
 FreeFn g_free = nullptr;
-PriceFn g_price = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
 thread_local int32_t g_forceUnique = -1;  // the unique row 0x43d530 makes, only during MakeUnique
 thread_local bool g_forceExact = false;    // the Heirloom: that row as a loaded item's, with no unique roll
 std::atomic<uint32_t> g_stocks {0}, g_uniques {0}, g_idles {0}, g_identified {0};
@@ -213,21 +202,16 @@ auto CreateItem(Unit* unit, int32_t row, Game* game, int32_t mode, int32_t quali
 	return item;
 }
 
-constexpr int ItemDataFlags = 0x18;  // u32 in the item's UnitData (SetItemFlag's word)
-constexpr int32_t ModeBuy = 0;       // the price function's modes: 0 buy, 1 sell, 2 gamble, 3 repair
-
-// A buy of his stock, from what both sides see (#1924): a buy (not gamble) from NPC class 147 (the price call's vendor
-// argument) by a player in a map level, of an unidentified item. Every store item D2R makes is identified, the Act I
-// Gheed is not in a map level, and the test reads no server-only state, so the server, a local client and a remote
-// client all price the same items (a listen host runs both sides, each call once). Not ItemQuality: the client's copy
-// of an unidentified unique read quality 1 in game. An unidentified item a player sells him and buys back is priced
-// as his stock too, on both sides alike.
-auto IsStock(Unit* player, Unit* item, int32_t npc, int32_t mode) noexcept -> bool {
-	if (mode != ModeBuy || npc != GheedClass || player == nullptr || item == nullptr) {
-		return false;
-	}
-	const auto* data = At<const uint8_t*>(item, d2r::rva::UnitData);
-	return data != nullptr && (At<uint32_t>(data, ItemDataFlags) & ItemFlagIdentified) == 0 && IsMapLevel(LevelOf(player));
+// His stock, from what both sides see (#1924): an unidentified item in the store of a player in a map level. Every store
+// item D2R makes is identified, the Act I Gheed is not in a map level, and the test reads no server-only state, so the
+// host and every client price the same items. Not the item's quality: the client's copy of an unidentified unique read
+// quality 1 in game. Not the vendor: the event has him on the host, and no vendor when the store window asks for the
+// price it shows. An unidentified item a player sells him and buys back is priced as his stock too, on both sides alike.
+auto IsStock(D2RL::UnitHandle player, const D2RL::Items::ItemInfo& item) noexcept -> bool {
+	D2RL::Units::UnitInfo buyer {.structSize = D2RL::Units::UnitInfoSize};
+	return item.container == D2RL::Items::ItemContainer::Vendor && (item.stateFlags & D2RL::Items::ItemStateIdentified) == 0 &&
+	       g_units->getUnitInfo(g_context, player, &buyer) == D2RL::Units::Result::Success &&
+	       IsMapLevel(static_cast<int32_t>(buyer.levelId));
 }
 
 // PD2 0x103841d0 (item level 99, mode 4, unique row forced) and 0x10314290 (into the store), unidentified (1.13c #10977
@@ -307,22 +291,42 @@ auto MakeHeirloom(Game* game, Unit* npc, const D2RL::DataTables::TableView& view
 }
 
 // The buy (0x53d850) refuses an item whose server price differs from the price the client sent (result 7, "That item
-// has just been traded."), so his stock's buy is repriced at the same calls on both sides. PD2's price (PD2.gpr
+// has just been traded."), so his stock's buy is repriced on both sides, by the one listener. PD2's price (PD2.gpr
 // 0x10385020: a map level 0x1037c510, NPC 0x93, its gamble mode 2) is 0x1037c4c0(1000000, 100, 100.0 - stat 0x57):
 // 1,000,000 gold less the buyer's reduced-prices percent (0x10385076 mov ecx,0xf4240; 0x10385071 mov edx,0x64).
 constexpr int64_t StockPrice = 1000000;
 constexpr int32_t StatReducedPrices = 0x57;
-constexpr auto StockPriceFor(int32_t reduced) noexcept -> uint64_t {
+constexpr auto StockPriceFor(int32_t reduced) noexcept -> int32_t {
 	const int64_t percent = reduced > 99 ? 99 : reduced;  // D2R's gamble path clamps it to 99; PD2 does not
-	return static_cast<uint64_t>(StockPrice * (100 - percent) / 100);
+	return static_cast<int32_t>(StockPrice * (100 - percent) / 100);
 }
 static_assert(StockPriceFor(0) == 1000000 && StockPriceFor(10) == 900000 && StockPriceFor(200) == 10000);
 
-auto Price(Unit* player, Unit* item, int32_t difficulty, void* table, int32_t npc, int32_t mode) noexcept -> uint64_t {
-	if (!IsStock(player, item, npc, mode)) {
-		return g_price(player, item, difficulty, table, npc, mode);
+void __cdecl OnVendorPrice(const D2RL::PluginContext* context, D2RL::ItemInteractions::VendorPriceEvent* event, void*) noexcept {
+	D2RL::Items::ItemInfo item {.structSize = D2RL::Items::ItemInfoSize};
+	int32_t reduced = 0;
+	if (event->kind == D2RL::ItemInteractions::VendorPriceKind::Buy &&
+	    g_items->getItemInfoForUnit(context, event->item, &item) == D2RL::Items::Result::Success &&
+	    IsStock(event->player, item) &&
+	    g_stats->readStat(context, event->player, StatReducedPrices, 0, D2RL::Stats::ValueKind::Effective, &reduced) == D2RL::Stats::Result::Success) {
+		event->price = StockPriceFor(reduced);
 	}
-	return StockPriceFor(d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(player, StatReducedPrices, 0));
+}
+
+auto ListenForPrices(const D2RL::PluginContext* context) noexcept -> bool {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const D2RL::ItemInteractionService* interactions = nullptr;
+	if (context->QueryService(&interactions) != Ok ||
+	    !D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceVendorPriceFieldEnd) ||
+	    context->QueryService(&g_items) != Ok || !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd) ||
+	    context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd) ||
+	    context->QueryService(&g_stats) != Ok || !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadStatFieldEnd)) {
+		return false;
+	}
+	const D2RL::ItemInteractions::VendorPriceListener listener {.structSize = D2RL::ItemInteractions::VendorPriceListenerSize,
+	                                                            .callback = OnVendorPrice};
+	D2RL::ItemInteractions::ListenerHandle handle {};
+	return interactions->registerVendorPriceListener(context, &listener, &handle) == D2RL::ItemInteractions::Result::Success;
 }
 
 // D2R's server buy handler 0x53d850 (game, player, npc, item id, x, y, slot, the client's price, gamble, a10, a11), which
@@ -349,6 +353,7 @@ auto Keep(uint8_t difficulty, uint8_t gameFlag, uint32_t npcClass, Unit* item) n
 	return t_mapGheedBuy ? 0 : g_keep(difficulty, gameFlag, npcClass, item);
 }
 constexpr int32_t UnitItem = 4;
+constexpr int ItemDataFlags = 0x18;       // u32 in the item's UnitData (SetItemFlag's word)
 constexpr int ItemOwnerInventory = 0xa0;  // the inventory holding the item, in its UnitData (0x389820 reads it)
 
 // After the buy: the price was agreed and the gold charged, so his stock's item, now the buyer's (its inventory is his,
@@ -365,11 +370,12 @@ auto Buy(Game* game, Unit* player, Unit* npc, uint32_t itemId, uint32_t x, uint3
 		return result;
 	}
 	Unit* item = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitItem, itemId);
-	if (item == nullptr || !IsStock(player, item, GheedClass, ModeBuy)) {
+	const auto* data = item != nullptr ? At<const uint8_t*>(item, d2r::rva::UnitData) : nullptr;
+	if (data == nullptr || (At<uint32_t>(data, ItemDataFlags) & ItemFlagIdentified) != 0 || !IsMapLevel(LevelOf(player))) {
 		return result;
 	}
 	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
-	if (inventory == nullptr || At<void*>(At<const uint8_t*>(item, d2r::rva::UnitData), ItemOwnerInventory) != inventory) {
+	if (inventory == nullptr || At<void*>(data, ItemOwnerInventory) != inventory) {
 		return result;  // the buy failed: it is still in his store
 	}
 	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, player, item, 0);
@@ -377,89 +383,6 @@ auto Buy(Game* game, Unit* player, Unit* npc, uint32_t itemId, uint32_t x, uint3
 	// D2RLoader sends no notice for this direct call, so the Holy Grail hears of it here (BRODIABLO/Diablo#1419)
 	Pd2rXSeason14ItemIdentified(game, player, item);
 	return result;
-}
-
-// A page within rel32 reach below the image (as core-rules' AllocateRelay), for `jmp [rip+0]; entry`
-auto AllocateRelay(uint64_t image) noexcept -> uint8_t* {
-	SYSTEM_INFO info;
-	GetSystemInfo(&info);
-	const uint64_t step = info.dwAllocationGranularity;
-	const uint64_t reach = 0x70000000ull;
-	const uint64_t low = image > reach ? image - reach : step;
-	for (uint64_t at = (low + step - 1) & ~(step - 1); at < image; at += step) {
-		if (void* p = VirtualAlloc(reinterpret_cast<void*>(at), 0x1000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)) {
-			return static_cast<uint8_t*>(p);
-		}
-	}
-	return nullptr;
-}
-
-// All the price calls or none: each must be an e8 to the same thunk, and one MutationService transaction checks and
-// writes them all (the stock bytes are the expected bytes), so the two sides never price his stock differently.
-auto RedirectPrices(const D2RL::PluginContext* context) noexcept -> bool {
-	constexpr size_t Count = std::size(PriceCalls);
-	uint64_t sites[Count] {};
-	uint8_t stock[Count][5] {};
-	uint64_t thunk = 0;
-	for (size_t i = 0; i < Count; ++i) {
-		uint64_t match = 0;
-		if (sigscan::ScanUnique(context->exeBase, PriceCalls[i], 0, &match) != 1) {
-			return false;
-		}
-		sites[i] = context->exeBase + match + PriceCallAt;
-		std::memcpy(stock[i], reinterpret_cast<const void*>(sites[i]), 5);
-		int32_t rel = 0;
-		std::memcpy(&rel, stock[i] + 1, 4);
-		const uint64_t target = sites[i] + 5 + static_cast<int64_t>(rel);
-		if (stock[i][0] != 0xe8 || (thunk != 0 && target != thunk)) {
-			return false;
-		}
-		thunk = target;
-	}
-	const D2RL::MutationService* mutations = nullptr;
-	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRequiredSize)) {
-		return false;
-	}
-	uint8_t* relay = AllocateRelay(context->exeBase);
-	if (relay == nullptr) {
-		return false;
-	}
-	const uint64_t entry = reinterpret_cast<uint64_t>(&Price);
-	const uint8_t jump[6] = {0xff, 0x25, 0, 0, 0, 0};
-	std::memcpy(relay, jump, sizeof(jump));
-	std::memcpy(relay + sizeof(jump), &entry, 8);
-	DWORD old;
-	D2RL::Mutations::TransactionHandle transaction = 0;
-	if (VirtualProtect(relay, 0x1000, PAGE_EXECUTE_READ, &old) == 0 ||
-	    mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
-		VirtualFree(relay, 0, MEM_RELEASE);
-		return false;
-	}
-	g_price = reinterpret_cast<PriceFn>(thunk);  // before a call can land
-	uint8_t calls[Count][5] {};
-	bool staged = true;
-	for (size_t i = 0; i < Count && staged; ++i) {
-		const int64_t reach = static_cast<int64_t>(reinterpret_cast<uint64_t>(relay)) - static_cast<int64_t>(sites[i] + 5);
-		const int32_t rel32 = static_cast<int32_t>(reach);
-		calls[i][0] = 0xe8;
-		std::memcpy(calls[i] + 1, &rel32, 4);
-		const D2RL::Mutations::BytePatchRequest patch {.structSize = D2RL::Mutations::BytePatchRequestSize,
-		                                               .rva = sites[i] - context->exeBase,
-		                                               .expected = stock[i],
-		                                               .expectedSize = 5,
-		                                               .bytes = calls[i],
-		                                               .size = 5};
-		D2RL::Mutations::OperationHandle operation = 0;
-		staged = reach == rel32 && mutations->stageBytePatch(context, transaction, &patch, &operation) == D2RL::Mutations::Result::Success;
-	}
-	D2RL::Mutations::CommitResult result {.structSize = D2RL::Mutations::CommitResultSize};
-	if (!staged || mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
-		mutations->cancelTransaction(context, transaction);
-		VirtualFree(relay, 0, MEM_RELEASE);
-		return false;
-	}
-	return true;
 }
 
 // PD2's pick: up to 10 draws of rand() % rows, the first that passes wins; -1 when none does
@@ -560,7 +483,6 @@ auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t 
 	const bool found = d2r::sig::UnitRoom.state == sigscan::State::Ok && d2r::sig::RoomLevelId.state == sigscan::State::Ok &&
 	                   d2r::sig::ItemSpawn.state == sigscan::State::Ok && d2r::sig::SetItemFlag.state == sigscan::State::Ok &&
 	                   d2r::sig::ItemQuality.state == sigscan::State::Ok && d2r::sig::AiIdle.state == sigscan::State::Ok &&
-		                   d2r::sig::UnitStat.state == sigscan::State::Ok &&
 	                   sigscan::ScanUnique(context->exeBase, MakerPattern, 0, &maker) == 1 &&
 	                   sigscan::ScanUnique(context->exeBase, NpcThinkPattern, 0, &think) == 1 &&
 	                   sigscan::ScanUnique(context->exeBase, FillPattern, 0, &fill) == 1;
@@ -579,7 +501,7 @@ auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t 
 	// the item creation hook first: the fill hook is what calls into it
 	const bool store = sigscan::HookBySignature(context, "StoreItemCreate", CreatePattern, 0, CreateEntry, sizeof(CreateEntry),
 	                                            &CreateItem, &g_create) &&
-	                   RedirectPrices(context) &&
+	                   ListenForPrices(context) &&
 	                   sigscan::HookBySignature(context, "TradeFill", FillPattern, 0, FillEntry, sizeof(FillEntry), &Fill, &g_fill);
 	const bool still = ai_registry::RegisterAt(context, NpcAiRow, context->exeBase + think, GheedClass, &ThinkNpc);
 	// off on a miss: his stock is then bought unidentified, as before #1962

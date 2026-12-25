@@ -1,19 +1,19 @@
-// pd2rX (BRODIABLO/Diablo#1416): runs PD2's skill and missile functions on D2RLoader 1.4.2 and later.
+// pd2rX (BRODIABLO/Diablo#1416, #1578): runs PD2's skill and missile functions through PluginSDK's GameFunction service.
 //
-// From 1.4.2 the game reads the loader's own copy of eight function tables (srvst, srvdo, cltst, cltdo and missiles'
-// srvdo, srvhit, cltdo, clthit), so a pointer written into D2R's tables never runs. The rule files still write D2R's
-// tables. Two parts around them carry the result over:
-//   "sdktables" (before every rule)    copies the eight tables and points their signatures back at D2R's tables;
-//   "sdkfunctions" (after every rule)  registers each slot a rule changed with the SDK's GameFunction service and binds
-//                                      it to every row of the mod's txt that names that number.
+// From D2RLoader 1.4.2 the game reads the loader's own copy of eight function tables (srvst, srvdo, cltst, cltdo and
+// missiles' srvdo, srvhit, cltdo, clthit), so nothing here writes D2R's tables. The rules hand their functions over in memory
+// (Replace), between two parts:
+//   "sdktables" (before every rule)    checks that D2R's stock functions are where the rules read them, and points the eight
+//                                      signatures there;
+//   "sdkfunctions" (after every rule)  registers each function with the service and binds it to every row of the mod's txt
+//                                      that names its number.
 // Skills.txt ItemEffect / ItemCltEffect and srvprgfunc1-3 / cltprgfunc1-3 index the do tables too, and no binding reaches
 // them. A function those cells name is also bound to a passive skill's empty do cell (a carrier). The loader writes its
 // numbers into the bound cells after the table edit listeners, so OnTablesLoaded works on the finished tables: it learns
 // each bound function's number, writes it into the cells that name the function, and empties the carriers.
 // ItemEffect 188 and ItemCltEffect 117 name empty slots on purpose: the dispatcher then makes the skill's own missile. The
 // loader zeroes such a cell, and D2R asserts on ItemEffect 0 when an item casts the skill, so the number is put back.
-// On a loader that leaves the tables in place, the signatures resolve and both parts do nothing.
-// Missiles' srvdmg has no service kind; 1.4.2 still reads D2R's own table for it, so its slots work as written.
+// Missiles' srvdmg has no service kind; 1.4.2 still reads D2R's own table for it, so skill_functions.cpp writes its slots.
 #include "sdk_functions.h"
 
 #include <D2RLPlugin/api.h>
@@ -105,20 +105,23 @@ std::vector<Bound> g_bound;  // filled while the plugin loads
 std::vector<int16_t> g_srvDoNumbers;
 const D2RL::DataTableService* g_dataTables = nullptr;
 
-const D2RL::GameFunctionService* g_service = nullptr;  // null: the game reads D2R's tables, nothing to carry over
-std::vector<uint64_t> g_before[ColumnCount];
+const D2RL::GameFunctionService* g_service = nullptr;
+// The rules' functions by slot, 0 where the slot is D2R's; empty while the column's table is not checked. Written while the
+// plugin loads, read-only after.
+std::vector<uint64_t> g_ours[ColumnCount];
+bool g_closed = false;  // set once the functions are registered: Replace refuses after that
 std::deque<uint64_t> g_functions;  // the callbacks' userData; a deque keeps each address stable
 const D2RL::PluginContext* g_context = nullptr;
 thread_local const gf::MissileCall* t_clientStep = nullptr;  // the client missile step running on this thread
 
-auto SlotRva(const pd2r::skills::Table& table, int slot) noexcept -> uint64_t {
-	return table.rva + static_cast<uint64_t>(slot) * 8;
-}
-
-auto ReadTable(const pd2r::skills::Table& table) noexcept -> std::vector<uint64_t> {
-	std::vector<uint64_t> slots(static_cast<size_t>(table.slots));
-	std::memcpy(slots.data(), reinterpret_cast<const void*>(d2r::imageBase + table.rva), slots.size() * 8);
-	return slots;
+// The rules' functions of the table at `table`, or null when that table has no service kind, is not checked or is shorter
+auto Ours(uint64_t table, int slot) noexcept -> uint64_t* {
+	for (int c = 0; c < ColumnCount; ++c) {
+		if (Tables[c].table->rva == table) {
+			return slot >= 0 && static_cast<size_t>(slot) < g_ours[c].size() ? &g_ours[c][static_cast<size_t>(slot)] : nullptr;
+		}
+	}
+	return nullptr;
 }
 
 template <typename Fn>
@@ -324,29 +327,22 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 	for (const TableInfo& info : Tables) {
 		relocated += info.entry->state == sigscan::State::OutOfImage ? 1 : 0;
 	}
-	if (relocated == 0) {
-		std::snprintf(report, size, "the game reads its own tables; not needed");
-		return;
-	}
 	const D2RL::GameFunctionService* service = nullptr;
 	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success || service == nullptr) {
-		std::snprintf(report, size, "FAILED: %d table(s) moved and the loader has no GameFunction service", relocated);
+		std::snprintf(report, size, "FAILED: the loader has no GameFunction service, so every skill and missile function stays off");
 		plog::Error("sdktables %s", report);
 		return;
 	}
 	int refused = 0;
 	for (int c = 0; c < ColumnCount; ++c) {
 		const TableInfo& info = Tables[c];
-		if (info.entry->state != sigscan::State::OutOfImage) {
-			continue;
-		}
 		if (!HoldsStockSlots(info)) {
 			++refused;
 			plog::Error("sdktables: %s table mismatch at RVA 0x%llX: D2R's stock functions are not there, so its functions stay off",
 			            info.table->name, static_cast<unsigned long long>(info.table->rva));
 			continue;
 		}
-		g_before[c] = ReadTable(*info.table);
+		g_ours[c].assign(static_cast<size_t>(info.table->slots), 0);
 		info.entry->state = sigscan::State::Ok;
 		info.entry->rva = info.table->rva;
 		info.entry->address = d2r::imageBase + info.table->rva;
@@ -359,7 +355,7 @@ void PrepareTables(const D2RL::PluginContext* context, char* report, size_t size
 		            "crash when an item casts Fire Ball or another skill with ItemEffect 187 or 188 (assert on ItemEffect 0)");
 	}
 	std::snprintf(report, size, "%d of %d tables moved by the loader, %d checked%s%s", relocated, static_cast<int>(ColumnCount),
-	              relocated - refused, refused == 0 ? "" : " (FAILED: table mismatch)", listening ? "" : " (FAILED: no listener)");
+	              static_cast<int>(ColumnCount) - refused, refused == 0 ? "" : " (FAILED: table mismatch)", listening ? "" : " (FAILED: no listener)");
 }
 
 auto NamedByOverride(int column, int number) noexcept -> bool {
@@ -408,19 +404,16 @@ void Carry(const D2RL::PluginContext* context, Column column, int number, gf::Fu
 
 void BindFunctions(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	if (g_service == nullptr) {
-		std::snprintf(report, size, "off: the game reads its own tables");
+		std::snprintf(report, size, "FAILED: no GameFunction service");
 		return;
 	}
+	g_closed = true;
 	int changed = 0, registered = 0, rows = 0, bound = 0;
 	for (int c = 0; c < ColumnCount; ++c) {
 		const TableInfo& info = Tables[c];
-		if (g_before[c].empty()) {
-			continue;
-		}
-		const std::vector<uint64_t> after = ReadTable(*info.table);
-		for (int slot = 1; slot < info.table->slots; ++slot) {
-			const uint64_t function = after[static_cast<size_t>(slot)];
-			if (function == g_before[c][static_cast<size_t>(slot)] || function == 0) {
+		for (int slot = 1; slot < static_cast<int>(g_ours[c].size()); ++slot) {
+			const uint64_t function = g_ours[c][static_cast<size_t>(slot)];
+			if (function == 0) {
 				continue;
 			}
 			++changed;
@@ -464,6 +457,21 @@ parts::PartReg g_tables(15, "sdktables", parts::Reported<PrepareTables>);
 parts::PartReg g_bind(1000, "sdkfunctions", parts::Reported<BindFunctions>);
 
 }  // namespace
+
+auto SlotFunction(uint64_t table, int slot) noexcept -> uint64_t {
+	const uint64_t* ours = Ours(table, slot);
+	return ours != nullptr && *ours != 0 ? *ours
+	                                     : *reinterpret_cast<const uint64_t*>(d2r::imageBase + table + static_cast<uint64_t>(slot) * 8);
+}
+
+auto Replace(uint64_t table, int slot, uint64_t expected, const void* function) noexcept -> bool {
+	uint64_t* ours = Ours(table, slot);
+	if (g_closed || slot == 0 || ours == nullptr || function == nullptr || SlotFunction(table, slot) != expected) {
+		return false;
+	}
+	*ours = reinterpret_cast<uint64_t>(function);
+	return true;
+}
 
 auto SkillsTxtNumber(int32_t number) noexcept -> int32_t {
 	const bool ours = number > 0 && static_cast<size_t>(number) < g_srvDoNumbers.size() && g_srvDoNumbers[static_cast<size_t>(number)] != 0;

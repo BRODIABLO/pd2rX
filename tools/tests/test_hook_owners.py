@@ -18,7 +18,6 @@ PLUGIN = ROOT / "plugin"
 OWNERS = {
     "ItemSpellCheck": "core-events/maps/native_open.cpp",  # B1
     "ItemSpellUse": "core-events/maps/native_open.cpp",  # B1
-    "UseItem": "core-events/map_events.cpp",  # B1 ports UseConsume as a patch, never a second hook
     "SpawnCore": "core-events/map_open.cpp",  # B2 extends OnSpawnCore with the monster map stats
     "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
     "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, the toolkit's AreaMonsterLevelFn signature
@@ -27,11 +26,12 @@ OWNERS = {
     "AutoMapTileLookup": "core-ui/level_automap.cpp",  # #2346: level 170's wall rows
 }
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
-TODAY = ("UseItem", "SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
+TODAY = ("SpawnCore", "PresetSpawn", "RoomPopulate", "AreaMonsterLevel", "DropItemAt")
 # Never hooked by a PD2 plugin: D2RCore's (ItemSpawn); MonsterSpawned and its MonsterSetup stay off (the spawn core
 # serves the map stats); the PluginSDK's host frame callback serves PlayerTick's rule (BRODIABLO/Diablo#1576);
-# RoomActivate was hooked only beside Cartographer (#2367)
-NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate")
+# RoomActivate was hooked only beside Cartographer (#2367); a map use is a client command 0x26 wrapper
+# (BRODIABLO/Diablo#1592)
+NEVER = ("ItemSpawn", "PlayerRegenEvent", "PlayerTick", "MonsterSpawned", "MonsterSetup", "RoomActivate", "UseItem")
 # Called only, never hooked
 CALLS_ONLY = ("OpenRedPortal", "GameCounter")
 
@@ -94,6 +94,33 @@ class HookOwners(unittest.TestCase):
     def test_cube_executor_is_core_rules(self):
         self.assertEqual(installs()["CubeExecutor"], ["core-rules/cube_rules.cpp"])
 
+    def test_cube_rows_are_switched_on_from_the_sdk(self):
+        # A table edit listener switches the op-31 and op-32 rows on; nothing writes a loaded row (BRODIABLO/Diablo#1594)
+        text = (PLUGIN / "core-rules" / "cube_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("g_tables->registerTableEditListener(context, &editor, &editing)", text)
+        for path, source in sources().items():
+            self.assertNotRegex(source, r"\[(?:d2r::rva::)?CubeEnabled\]\s*=[^=]", path.name)
+
+    def test_mercenary_and_shadow_warrior_thinks_are_not_hooks(self):
+        # Both go through the SDK's AI wrapper (core-rules/sdk_functions/monster_ai.cpp, BRODIABLO/Diablo#1595)
+        for name, row in (("merc_ai.cpp", "HireableRow, &MercThink"), ("summon_ai.cpp", "ShadowWarriorRow, &ShadowWarriorThink")):
+            text = (PLUGIN / "core-rules" / name).read_text(encoding="utf-8")
+            self.assertIn(f"monster_ai::SwapThink(context, {row}, ", text, name)
+        for site in ("MercThink", "SwThinkEntry", "swThink"):
+            self.assertNotIn(site, installs(), site)
+
+    def test_item_event_functions_are_not_hooks(self):
+        # All of them go through the SDK's item effect listener (core-rules/sdk_functions/item_effects.cpp,
+        # BRODIABLO/Diablo#1591)
+        owners = {}
+        for path in sorted((PLUGIN / "core-rules").rglob("*.cpp")):
+            for handler in re.findall(r"item_effects::Add\(context, ([^,]+),", path.read_text(encoding="utf-8")):
+                owners.setdefault(handler, []).append(path.name)
+        self.assertEqual(owners, {"1": ["chilling_armor.cpp"], "6": ["thorns.cpp"], "15": ["crushing_blow.cpp"],
+                                  "16": ["crushing_blow.cpp"], "20": ["spin_splash.cpp"], "23": ["blood_golem.cpp"],
+                                  "d2r::rva::AuraEventUnused": ["revive_events.cpp"]})
+        self.assertNotIn("ThornsUnitEvent", installs())
+
     def test_cube_search_has_no_desecration_trigger(self):
         self.assertEqual(installs()["CubeRecipeSearch"], ["core-events/cube_ops.cpp"])
         self.assertNotIn("Desecrate", (PLUGIN / "core-events" / "cube_ops.cpp").read_text(encoding="utf-8"))
@@ -119,6 +146,27 @@ class HookOwners(unittest.TestCase):
         self.assertNotIn("registerListener", text)
         self.assertNotIn("almanac-diag", text)
         self.assertNotIn("UnlimitedIdentifySpell", (PLUGIN / "core-events" / "map_open.cpp").read_text(encoding="utf-8"))
+
+    def test_map_use_map_gheed_prices_and_shared_shrines_run_from_the_sdk(self):
+        # BRODIABLO/Diablo#1592: a command wrapper, a vendor price listener and an object operate listener
+        events = (PLUGIN / "core-events" / "map_events.cpp").read_text(encoding="utf-8")
+        self.assertRegex(events, r"\.opcode = D2RL::ClientCommands::UseItemOpcode, \.callback = OnUseItem\b")
+        gheed = (PLUGIN / "core-events" / "maps" / "gheed_store.cpp").read_text(encoding="utf-8")
+        self.assertIn("interactions->registerVendorPriceListener(context, &listener, &handle)", gheed)
+        price = gheed[gheed.index("auto IsStock("):]
+        # The store window's price comes without the vendor, so a rule that needs him shows another price than is charged
+        self.assertNotIn("event->vendor", price)
+        shrines = (PLUGIN / "core-rules" / "shrine_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("registerObjectOperateListener(", shrines)
+
+    def test_quest_and_seal_drops_run_from_the_sdk(self):
+        # BRODIABLO/Diablo#1593: a treasure roll listener and a monster drop listener
+        quest = (PLUGIN / "core-rules" / "skill" / "quest_drop_game.cpp").read_text(encoding="utf-8")
+        self.assertIn("world->registerTreasureRollListener(context, &listener, &handle)", quest)
+        self.assertNotRegex(quest, r"RedirectCall\(|VirtualAlloc\(|InstallInlineHook\(|TreasureRollAction::Skip")
+        loot = (PLUGIN / "core-rules" / "loot_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("lifecycle->registerMonsterDropListener(context, &listener, &handle)", loot)
+        self.assertNotRegex(loot, r"ModeCmdInit|SealSweepKillReturn")
 
     def test_almanac_use_slot_matches_entry_18_and_stays_in_inventory_only(self):
         engine = (PLUGIN / "common" / "pd2_engine.h").read_text(encoding="utf-8")

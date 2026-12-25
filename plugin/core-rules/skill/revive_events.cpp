@@ -4,6 +4,7 @@
 
 #include "ai_registry.h"
 #include "../item_rules.h"
+#include "../sdk_functions/item_effects.h"
 #include "line_spread.h"
 #include "log.h"
 #include "../missile_functions.h"
@@ -36,6 +37,7 @@ namespace pd2r::skills {
 // Revive's row has auraevent1 domeleedamage: each melee hit of a revived monster runs proc_SplashDamage's do function
 // (PD2 358, merged 430) at level 1 from it, called directly as PD2 does. PD2's splash finds the struck unit on the
 // revive's path; this passes the unit the hit landed on.
+// pd2rX: runs on the SDK's item effect listener for event function 32, which no other row uses (BRODIABLO/Diablo#1591).
 std::atomic<uint32_t> g_reviveEvents {0};
 
 std::atomic<uint32_t> g_reviveSplashes {0};
@@ -45,21 +47,16 @@ std::atomic<uint32_t> g_reviveSplashes {0};
 
 namespace {
 
-using AuraEventFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*, int32_t, int32_t) noexcept;
-
-auto AuraEventReviveSplash(Game* game, int32_t, Unit* unit, Unit* target, void* damage, int32_t,
-                           int32_t) noexcept -> int32_t {
-	(void)damage;
+auto OnReviveHit(const item_effects::Call& call) noexcept -> bool {
 	if (t_splashing) {
-		return 0;  // PD2 skips this handler for a splash's own hits
+		return true;  // PD2 skips this handler for a splash's own hits
 	}
 	++g_reviveEvents;
-	if (game == nullptr || unit == nullptr || target == nullptr) {
-		return 0;
+	if (call.game != nullptr && call.unit != nullptr && call.target != nullptr &&
+	    static_cast<int32_t>(Splash(call.game, call.unit, call.target, ProcSplashDamage, 1)) != 0) {
+		++g_reviveSplashes;
 	}
-	const auto cast = static_cast<int32_t>(Splash(game, unit, target, ProcSplashDamage, 1));
-	g_reviveSplashes.fetch_add(cast != 0 ? 1 : 0);
-	return cast != 0 ? 1 : 0;
+	return true;
 }
 
 // --- Splash on Whirlwind and Blade Dance hits (#1812) ---------------------------------------------------------------
@@ -83,16 +80,10 @@ auto AuraEventReviveSplash(Game* game, int32_t, Unit* unit, Unit* target, void* 
 
 auto InstallReviveAuraEvent(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
-	// Aura event 32 is filled by D2R but no D2R row uses it, so the expected value is D2R's own function, not null.
-	const uint64_t d2rEvent = d2r::imageBase + d2r::rva::AuraEvent32D2R;
-	uint8_t expected[8];
-	std::memcpy(expected, &d2rEvent, sizeof(expected));
-	const bool revive = context->PatchWriteU64(
-		d2r::rva::AuraEventTable + static_cast<uint64_t>(d2r::rva::AuraEventUnused) * 8, expected, sizeof(expected),
-		reinterpret_cast<uint64_t>(static_cast<AuraEventFn>(AuraEventReviveSplash)));
+	const bool revive = item_effects::Add(context, d2r::rva::AuraEventUnused, OnReviveHit);
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; auraeventfunc %d revive splash%s",
-		                            d2r::rva::AuraEventUnused, revive ? "" : " FAILED (slot is not D2R's event 32)");
+		                            d2r::rva::AuraEventUnused, revive ? "" : " FAILED (combat service)");
 		used += n > 0 ? static_cast<size_t>(n) : 0;
 	}
 	return revive;
@@ -100,15 +91,12 @@ auto InstallReviveAuraEvent(const D2RL::PluginContext* context, char* report, si
 
 PD2R_RULE(InstallReviveAuraEvent, -120)
 
-auto InstallReviveDo(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+auto InstallReviveDo(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
-	uint8_t expected[8];
 	// Revive's do is D2R's: the expected value is D2R's function, which the wrapper calls first.
 	const uint64_t d2rRevive = d2r::imageBase + d2r::rva::SrvDoReviveD2R;
-	std::memcpy(expected, &d2rRevive, sizeof(expected));
-	const bool reviveDo = context->PatchWriteU64(
-		d2r::rva::SrvDoTable + static_cast<uint64_t>(d2r::rva::SrvDoRevive) * 8, expected, sizeof(expected),
-		reinterpret_cast<uint64_t>(static_cast<SrvDoFn>(SrvDoRevive)));
+	const bool reviveDo = sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoRevive, d2rRevive,
+	                                             reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRevive)));
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d revive events%s",
 		                            d2r::rva::SrvDoRevive, reviveDo ? "" : " FAILED (slot is not D2R's Revive)");

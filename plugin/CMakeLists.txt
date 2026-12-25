@@ -293,6 +293,8 @@ target_compile_definitions(mod_resources_check PRIVATE UNICODE _UNICODE)
 target_link_libraries(mod_resources_check PRIVATE StormLib::storm)
 add_dependencies(object_functions_check pd2rx_function_rows)
 target_include_directories(object_functions_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
+add_dependencies(sdk_functions_check pd2rx_function_rows)
+target_include_directories(sdk_functions_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)

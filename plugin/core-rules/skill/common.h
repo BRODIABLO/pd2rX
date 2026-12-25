@@ -225,6 +225,7 @@ inline constexpr const char* CorpseSelPattern =
 // The definitions live in the rule file that owns them (functions and counters) or here (constants and types).
 #include "skill_router.h"
 #include "../missile_functions.h"
+#include "../sdk_functions/sdk_functions.h"
 
 #include <algorithm>
 #include <bit>
@@ -281,10 +282,10 @@ extern std::atomic<uint32_t> g_bashKnockbacks;
 
 extern std::atomic<uint32_t> g_splashStarts;
 
-// D2R's own function in table `table` slot `slot`.
+// The function in table `table` slot `slot`: D2R's own, or the rule's that fills or replaced the slot (pd2rX: sdk_functions.h).
 template <typename Fn>
 auto VanillaSlot(uint64_t table, int slot) noexcept -> Fn {
-	return *reinterpret_cast<Fn*>(d2r::imageBase + table + static_cast<uint64_t>(slot) * 8);
+	return reinterpret_cast<Fn>(sdk_functions::SlotFunction(table, slot));
 }
 
 // PD2's Find guard: a corpse whose owner is a player (a summon or minion) can't be searched. D2R's unowned units

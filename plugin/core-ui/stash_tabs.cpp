@@ -34,6 +34,7 @@
 #include "map_slots.h"
 #include "stock_counts.h"
 #include "shared_pages.h"
+#include "stack_split.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
 
@@ -637,7 +638,7 @@ auto PlayerPage(bool right,const char* how) noexcept -> bool {
     const auto page=live ? counter.page : g_page+1;
     const auto total=live ? counter.total : g_pages;
     if(!SharedAllowed(page,total,right)) {
-        plog::Info("stash tabs: Shared boundary %s at %u of %u",how,page,SharedLimit(total));
+        plog::Info("stash tabs: Shared boundary %s %s at %u of %u",how,right ? "right" : "left",page,SharedLimit(total));
         return false;
     }
     // The native arrow moves one page; over the reserved gap, queue the rest in the same direction (OnFrame sends them)
@@ -788,24 +789,36 @@ OnMessageFn g_onMessage = nullptr;
 // state, not the message), so the held cycleLeft is what tells a Shared page step from a tab step.
 bool g_cycleHeld = false;
 
+// One Shared page from the pad: the page arrow, sent by OnFrame. D2R does not page on the LB + LT/RT chord itself, it
+// switches the tab (BRODIABLO/Diablo#1659).
+void PadPage(bool right) noexcept {
+	if (PlayerPage(right, "pad page")) {
+		g_queue[g_tail++] = right ? "SharedStashRight" : "SharedStashLeft";
+	}
+}
+
 // One switch on the action id; true: done here, the press is consumed. A new pad action of the stash is a new case.
 auto OnPadAction(int32_t id) noexcept -> bool {
 	switch (id) {
 	case TabLeft:
 	case TabRight:
-		if (g_cycleHeld) {  // LB + LT/RT: a Shared page step
-			return g_view != View::None || (g_tab == 1 && !PlayerPage(id == TabRight, "pad page right"));
+		g_basePress = {};  // a chord or a tab switch used the held LB or RB: its release steps nothing
+		if (g_cycleHeld || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared page step
+			if (g_view == View::None && g_tab == 1) {
+				PadPage(id == TabRight);
+				return true;
+			}
+			return g_view != View::None;
 		}
 		return PadTab(id == TabRight);
 	case CycleLeft:
 	case CycleRight:
-		if (g_view == View::Maps) {
+		// A base step on Maps, a page on Shared: on the release, so a chord with LB or RB steps nothing by itself
+		if (g_view == View::Maps || (g_view == View::None && g_tab == 1)) {
 			g_basePress.Begin(id == CycleRight ? 1 : -1);
+			return true;
 		}
-		if (g_view != View::None) {
-			return true;  // our tab's page stays ours (the mouse's arrows are hidden there)
-		}
-		return g_tab == 1 && !PlayerPage(id == CycleRight, "pad page right");
+		return g_view != View::None;  // our tab's page stays ours (the mouse's arrows are hidden there)
 	case Option3:  // the left stick's click: nothing in the stash uses it (the right stick's is Hold to Sort, option4)
 		if (g_view != View::Maps && map_slots::activeTier.load()!=g_tier) {
         return false;
@@ -866,6 +879,7 @@ void StashOnMessage(void* panel, const uint64_t* message) noexcept {
 			if (id == CycleLeft || id == CycleRight) {
 				const int step = g_basePress.End(id == CycleRight ? 1 : -1);
 				if (step && g_stashOpen && g_view == View::Maps) StepBase(step);
+				if (step && g_stashOpen && g_view == View::None && g_tab == 1) PadPage(step > 0);
 			}
 		}
 	} else if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionBeginHash) {
@@ -952,7 +966,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 				return Action::Consume;  // Legacy can still send an arrow through a hidden parent.
 			}
 			g_tab = 1;  // the arrows are the Shared tab's
-			return PlayerPage(right, "right arrow") ? Action::Continue : Action::Consume;
+			return PlayerPage(right, "arrow") ? Action::Continue : Action::Consume;
 		}
 		if (g_legacyLayout && g_view != View::None && std::strcmp(event->command, "TogglePreviousSeasonTabs") == 0) {
 			return Action::Consume;
@@ -964,6 +978,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 			SyncLayout();
 		}
 		g_tab = -1;  // the pad's bar names the tab; the mouse's names none
+		g_basePress = {};  // another tab: an LB or RB held since the last one turns nothing on its release
 		for (int32_t i = 0; i < 5; ++i) {
 			g_tab = std::strcmp(text, TabNames[i]) == 0 ? i : g_tab;
 		}
@@ -1257,6 +1272,8 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 }  // namespace
 
 void CancelBaseStep() noexcept { g_basePress = {}; }
+
+auto OwnView() noexcept -> bool { return g_stashOpen && g_view != View::None; }
 
 uint64_t StockView() noexcept {
 	return g_stashOpen && g_view == View::None && !g_pending && !g_wantShared && !g_act && !g_request ? g_viewRevision : 0;

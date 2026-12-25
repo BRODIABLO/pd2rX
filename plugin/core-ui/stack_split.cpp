@@ -15,7 +15,8 @@
 // held the watch notes the stored stacks with its code, and the job splits N-1 back off the one that rose by N.
 // shortcut: a merge that stops at the stack cap leaves the rest on the cursor, and that is kept as D2R does it (PD2
 // would add one); upgrade if players miss it.
-// Pad: Controller QoL's item modifier (LB by default) held with A is the Ctrl of a pad (controller_split.cpp).
+// Pad: Controller QoL's item modifier (LB by default) held with A is the Ctrl of a pad (controller_split.cpp). LB is also D2R's
+// previous-tab button, so an SDK input listener keeps it from the game while a splittable stack is held (BRODIABLO/Diablo#1598).
 // shortcut: the job runs on the next game update and looks once; a server that has not placed the item by then skips
 // the split (logged), fine on a local game, upgrade with a retry if hosted games miss splits.
 // Shared stash (#1820): Loader 1.3.1 reads its stacks' quantity as 0 and refuses splitStack there (Unsupported), so the
@@ -31,6 +32,7 @@
 #include "map_stack.h"
 #include "pd2_engine.h"
 #include "sig_hook.h"
+#include "stash_tabs.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -66,15 +68,50 @@ static_assert(SplitOff(El, 5, true, 2, 6, C::Inventory) == 0);    // rose by les
 static_assert(RefusedByType([](int32_t t) { return t == TypeThrown; }));   // javelins, throwing knives and potions
 static_assert(RefusedByType([](int32_t t) { return t == TypeMissile; }));  // arrows, bolts
 static_assert(!RefusedByType([](int32_t t) { return t == 75; }));          // a rune still splits
+using Kind = D2RL::Input::InputEventKind;
+static_assert([] { LbClaim lb; return lb.On(Kind::Down, true) && lb.held && lb.On(Kind::Up, false) && !lb.held; }());  // press and release kept
+static_assert([] { LbClaim lb; return !lb.On(Kind::Down, false) && !lb.On(Kind::Up, true) && !lb.held; }());  // D2R's press keeps its release
+static_assert([] { LbClaim lb; lb.On(Kind::Down, true); return lb.On(Kind::Cancel, true) && !lb.held; }());
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::InputService* g_input = nullptr;  // null: no LB claim
 const D2RL::WidgetService* g_widgets = nullptr;  // optional: without it the pad legend stays hidden
 
 // The cursor stack as last seen (UI thread only); quantity 0 when there is none
 items::ItemInfo g_held {};
+bool g_heldRefused = false;  // UI thread: RefusedByType of g_held, read when the held stack changes
+bool g_splitOffered = false;  // UI thread: a splittable stack is held and the inventory panel is open
+LbClaim g_lb {};  // UI thread
+
+// RefusedByType for the client's item (the SDK's type test runs on the UI thread too)
+auto HeldRefused(const items::ItemInfo& held) noexcept -> bool {
+	return RefusedByType([&](int32_t type) noexcept {
+		bool is = false;
+		const auto code = D2RL::Inventory::MakeItemTypeFourCC(type == TypeThrown ? "thro" : "misl");
+		return g_items->isItemOfType(g_context, held.unit, code, &is) == items::Result::Success && is;
+	});
+}
+
+// The pad drives the menus. In mouse mode a stack can be held with the inventory closed (its panel is still found, hidden),
+// and D2R opens the inventory on the first pad button: that LB stays D2R's. A failed read counts as the pad.
+auto PadMode() noexcept -> bool {
+	D2RL::Input::InputModeInfo mode {.structSize = D2RL::Input::InputModeInfoSize};
+	return g_input->getInputMode(g_context, &mode) != D2RL::Input::Result::Success || mode.mode == D2RL::Input::InputMode::Controller;
+}
+
+auto __cdecl OnPadButton(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void*) noexcept -> D2RL::Input::InputEventResult {
+	using D2RL::Input::InputEventResult;
+	if (event->code != static_cast<uint32_t>(D2RL::Input::ControllerButton::LeftBumper)) {
+		return InputEventResult::Native;
+	}
+	// Our Maps view steps its base on LB, and no menu tab is under it: that press stays the stash's (BRODIABLO/Diablo#1659)
+	const bool splittable = event->kind == Kind::Down && g_splitOffered && !stash_tabs::OwnView() &&
+	                        controller_split::ModifierIsLb() && PadMode();
+	return g_lb.On(event->kind, splittable) ? InputEventResult::Consume : InputEventResult::Native;
+}
 
 using pd2::splitback::Job;
 using pd2::splitback::Listed;
@@ -173,6 +210,7 @@ void SendToHost(pd2::directsplit::BackOp op, uint32_t code, uint32_t runtimeId, 
 void UpdateLegend(bool want) noexcept {
 	static bool applied = false;
 	static D2RL::Widgets::WidgetHandle appliedWidgets[2] = {D2RL::Widgets::InvalidHandle, D2RL::Widgets::InvalidHandle};
+	g_splitOffered = false;
 	if (g_widgets == nullptr) {
 		return;
 	}
@@ -187,6 +225,7 @@ void UpdateLegend(bool want) noexcept {
 		appliedWidgets[0] = appliedWidgets[1] = D2RL::Widgets::InvalidHandle;  // closed: the next open has new widgets
 		return;
 	}
+	g_splitOffered = want;
 	const char* const names[2] = {"pd2rSplitLegendLB", "pd2rSplitLegend"};
 	for (int i = 0; i < 2; ++i) {
 		D2RL::Widgets::WidgetHandle widget = D2RL::Widgets::InvalidHandle;
@@ -229,15 +268,19 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 			} else if (queued != D2RL::Threads::Result::Success) {
 				plog::Info("split: could not queue the note (%u)", static_cast<uint32_t>(queued));
 			}
+			g_heldRefused = HeldRefused(g_held);
 		}
-		UpdateLegend(Splittable(g_held.code, g_held.quantity));
+		UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);
 		return;
 	}
 	UpdateLegend(false);
-	const bool ctrl = g_held.quantity > 1 && ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 || controller_split::ModifierHeld());
+	const bool ctrl = g_held.quantity > 1 && ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 || g_lb.held || controller_split::ModifierHeld());
 	if (g_held.quantity > 1) {
 		++g_putDowns;
 		g_ctrlPutDowns += ctrl ? 1 : 0;
+	}
+	if (ctrl) {
+		stash_tabs::CancelBaseStep();  // LB was the split's
 	}
 	if (ctrl && !g_busy.exchange(true)) {
 		g_job = {player, g_held.code, g_held.runtimeId, g_held.quantity};
@@ -280,7 +323,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	}
 	Query(g_widgets, D2RL::HasWidgetServiceField, D2RL::WidgetServiceRequiredSize);  // optional, see g_widgets
 	// `&`, not `&&`: every service is queried, so the report never blames a missing one by mistake
-	if (!(Query(g_items, D2RL::HasItemServiceField, D2RL::ItemServiceSplitStackFieldEnd) &
+	if (!(Query(g_items, D2RL::HasItemServiceField, D2RL::ItemServiceSize) &
 	      Query(g_inventory, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize) &
 	      Query(g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &
 	      Query(lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRequiredSize))) {
@@ -295,7 +338,19 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (no player-ready listener)");
 		return;
 	}
-	std::snprintf(report, size, "Ctrl+left-click (or Controller QoL's modifier, LB by default, and A on a pad) puts one item of a held stack down");
+	namespace in = D2RL::Input;
+	const in::InputListenerRegistration pad {.structSize = in::InputListenerRegistrationSize, .priority = 60, .stage = in::InputStage::First,
+	                                         .devices = static_cast<uint32_t>(in::InputDeviceMask::Controller),
+	                                         .events = static_cast<uint32_t>(in::InputEventMask::ControllerButton), .callback = OnPadButton};
+	in::ListenerHandle padHandle {};
+	const bool lbKept = Query(g_input, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) &&
+	                    g_input->registerInputListener(context, &pad, &padHandle) == in::Result::Success;
+	std::snprintf(report, size, "Ctrl+left-click (or Controller QoL's modifier, LB by default, and A on a pad) puts one item of a held stack down%s",
+	              lbKept ? "" : "; LB still switches the menu tab (no input listener)");
+}
+
+auto LbClaimed() noexcept -> bool {
+	return g_lb.held;
 }
 
 void Counters(char* out, size_t size) noexcept {

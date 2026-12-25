@@ -1,0 +1,83 @@
+# --- The mercenary's and the Shadow Warrior's thinks run through the PluginSDK's monster AI wrapper (BRODIABLO/Diablo#1595).
+
+[[change]]
+id = "merc-ai-sdk-think"
+kind = "file"
+file = "plugin/core-rules/merc_ai.cpp"
+contains = ["#include \"sdk_functions/monster_ai.h\"", "monster_ai::SwapThink(context, HireableRow, &MercThink, &g_thinkOriginal)"]
+excludes = ["HookBySignature("]
+why = "The mercenary's Battle Orders and aura restart run from the SDK's AI wrapper on monai record 61, then D2R's think, instead of an inline hook on that think (BRODIABLO/Diablo#1595)."
+verify = "Slot on D2RLoader 1.4.2: core-rules logs 'monsterai: monai 61 runs our think for class 561'; `core-rules` counts battle orders with a Battle Orders barbarian and aura restarts with a Might barbarian, at game entry and after a revive, with 'without tick 0'."
+
+[[change]]
+id = "merc-ai-sdk-think-header"
+kind = "file"
+file = "plugin/core-rules/merc_ai.h"
+contains = ["// Installs the think (Battle Orders, party Battle Orders, aura restart)"]
+why = "The install comment no longer names a think hook (BRODIABLO/Diablo#1595)."
+verify = "plugin/build.ps1 builds core-rules.dll."
+
+[[change]]
+id = "shadow-warrior-sdk-think"
+kind = "file"
+file = "plugin/core-rules/summon_ai.cpp"
+contains = ["monster_ai::SwapThink(context, ShadowWarriorRow, &ShadowWarriorThink, &stock)"]
+excludes = ["SwThinkEntry"]
+why = "The Shadow Warrior's think runs from the SDK's AI wrapper on monai record 105 in place of D2R's, instead of an inline hook on that think (BRODIABLO/Diablo#1595)."
+verify = "Slot on D2RLoader 1.4.2: core-rules logs 'monsterai: monai 105 runs our think for class 417'; with a Shadow Warrior fighting, `core-rules` counts its casts, with 'without tick 0'."
+
+[[change]]
+id = "shadow-warrior-sdk-think-header"
+kind = "file"
+file = "plugin/core-rules/summon_ai.h"
+contains = ["the Shadow Warrior init hook and think, the"]
+why = "The install comment no longer names a Shadow Warrior think hook (BRODIABLO/Diablo#1595)."
+verify = "plugin/build.ps1 builds core-rules.dll."
+
+[[change]]
+id = "monster-ai-swap-think"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/monster_ai.cpp"
+contains = ["auto SwapThink(const D2RL::PluginContext* context, int row, AiFn think, AiFn* stock) noexcept -> bool {"]
+why = "One call gives a whole monai row our think before part 'monsterai' wraps it; the mercenary and the Shadow Warrior use it (BRODIABLO/Diablo#1595)."
+verify = "plugin/build.ps1 -Tests runs monster_ai_check."
+
+[[change]]
+id = "monster-ai-check"
+kind = "file"
+file = "plugin/tests/monster_ai_check.cpp"
+contains = ["a mercenary runs our think with its tick block, then D2R's", "another unit's tick block is not used"]
+why = "Runs the monster AI bridge on doubles of the loader's services: rows 61 and 105 are wrapped, the table is put back, and a think without its own tick block goes to D2R (BRODIABLO/Diablo#1595)."
+verify = "plugin/build.ps1 -Tests runs monster_ai_check."
+
+[[change]]
+id = "merc-shadow-think-no-hook-test"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["def test_mercenary_and_shadow_warrior_thinks_are_not_hooks(self):"]
+why = "Fails when either think goes back to a hook (BRODIABLO/Diablo#1595)."
+verify = "py -3 -m unittest tools.tests.test_hook_owners"
+
+[[change]]
+id = "merc-think-sdk-doc"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["our think runs before it through the PluginSDK's `wrapMonsterAi` on record 61"]
+why = "The mercenary think row names the SDK wrapper instead of the hook (BRODIABLO/Diablo#1595)."
+verify = "Read the row."
+
+[[change]]
+id = "shadow-warrior-think-sdk-doc"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-assassin.md"
+contains = ["through the PluginSDK's `wrapMonsterAi` on record 105"]
+why = "The Shadow Warrior AI row names the SDK wrapper instead of the think hook (BRODIABLO/Diablo#1595)."
+verify = "Read the row."
+
+[[change]]
+id = "merc-think-sdk-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ["docs/features/core-rules/skill-functions-shared.md: 387986fe635f"]
+why = "The baseline names a long table row by its hash; the mercenary think row's text changed (BRODIABLO/Diablo#1595)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"

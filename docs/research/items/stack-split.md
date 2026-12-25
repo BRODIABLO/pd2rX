@@ -56,6 +56,29 @@ from PD2: the item left down is the original
 one; a TCP/IP client has no game thread, so
 it sends the split to the host (below).
 
+### Pad: LB + A (BRODIABLO/Diablo#1598)
+
+D2R switches the menu tab on LB, so the pad's LB + A opened the Character tab before A could put the stack down. An SDK
+input listener (`InputService::registerInputListener`, first stage) now keeps an LB press from the game while the pad
+legend is offered: a splittable stack is held and the inventory panel is open. The press stays ours until its release and
+counts as Ctrl. Splittable is the rule the legend uses, with the `thro` and `misl` type test read on the UI thread through
+`ItemService::isItemOfType`, so the legend no longer shows for a throwable or ammo. RB is never kept.
+
+The stash's Shared pages also turn on LB, and D2R cannot see a kept LB. `stash_tabs.cpp` queues the page arrow for
+LB + LT / RT on Shared itself, whether LB is kept or not, so a held stack can still be carried to another page
+(BRODIABLO/Diablo#1659).
+
+LB is not kept on core-ui's own Maps and Bossing views, where it steps the map base. Those views belong to the Legacy
+stash layout. With a pad D2R shows the controller stash even in the Legacy (G) view, so only the unit check covers them.
+
+LB is kept only while D2R is in controller mode (`InputService::getInputMode`). A stack picked up with the mouse stays held
+when the inventory closes, and the closed panel is still found, hidden. LB was then kept and did nothing in the world. D2R
+now gets that press and opens the inventory with the stack held, as it does for any first pad button. With the pad, D2R puts
+a held stack back when the menu closes, so in controller mode a held stack means an open menu.
+
+Known gap: a TCP/IP guest that releases LB and presses it again before the host has returned the rest has an empty cursor
+for that moment, so the second LB switches the tab.
+
 ### TCP/IP guest (BRODIABLO/Diablo#1335)
 
 core-ui calls `Pd2rXSendSplitBack`, an export of core-rules, which owns the private stack-split channel (SDK handles do

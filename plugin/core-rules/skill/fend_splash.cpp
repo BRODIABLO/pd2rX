@@ -106,24 +106,14 @@ auto SrvDoMeleeSplash(Game* game, Unit* unit, int32_t skillId, int32_t level) no
 
 }  // namespace
 
-auto InstallFendSplash(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+auto InstallFendSplash(const D2RL::PluginContext*, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	// srvst 37 and srvdo 13 (Fend, Zeal, Fury): the tables by signature, each slot's current function kept and called.
 	// The start first: alone it only sets the stat to 1 each start, which is inert without the hits' 20.
-	const auto wrapSlot = [context](const sigscan::Entry& table, int slot, SrvDoFn& own, SrvDoFn function) {
-		if (table.state != sigscan::State::Ok) {
-			return false;
-		}
-		const uint64_t slotRva = table.rva + static_cast<uint64_t>(slot) * 8;
-		uint64_t current = 0;
-		std::memcpy(&current, reinterpret_cast<const void*>(context->exeBase + slotRva), sizeof(current));
-		own = reinterpret_cast<SrvDoFn>(current);
-		return current != 0 &&
-		       context->PatchWriteU64(slotRva, &current, sizeof(current), reinterpret_cast<uint64_t>(function));
-	};
 	const bool meleeSplash =
-		wrapSlot(d2r::sig::SrvStTable, SrvStMeleeSplashSlot, g_srvSt37, SrvStMeleeSplash) &&
-		wrapSlot(d2r::sig::SrvDoTable, SrvDoMeleeSplashSlot, g_srvDo13, SrvDoMeleeSplash);
+		d2r::sig::SrvStTable.state == sigscan::State::Ok && d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
+		sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable.rva, SrvStMeleeSplashSlot, g_srvSt37, SrvStMeleeSplash) &&
+		sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoMeleeSplashSlot, g_srvDo13, SrvDoMeleeSplash);
 	plog::Info("fend/zeal/fury: PD2 splash radius 1 per start, +20 per hit %s",
 	           meleeSplash ? "on" : "FAILED (table signature or slot)");
 	return meleeSplash;

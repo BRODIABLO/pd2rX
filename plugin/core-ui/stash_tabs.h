@@ -15,6 +15,9 @@ uint64_t StockView() noexcept;
 // UI thread: the bumpers were used for an item chord, including a remapped modifier.
 void CancelBaseStep() noexcept;
 
+// UI thread: the open stash shows our own Maps or Bossing view (Legacy stash layout), where LB steps the map base.
+auto OwnView() noexcept -> bool;
+
 // Registers the click listener and the frame watch. Returns the report for the log.
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 

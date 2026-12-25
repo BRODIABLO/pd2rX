@@ -4,6 +4,7 @@
 
 #include "ai_registry.h"
 #include "../item_rules.h"
+#include "../sdk_functions/item_effects.h"
 #include "line_spread.h"
 #include "log.h"
 #include "../missile_functions.h"
@@ -39,7 +40,7 @@ namespace {
 // a hook on 0x583b30 never ran (D2RCore does not call it). 1.13c has the same refusal (D2Game 0x6fd117e0), and PD2
 // removes it: its patch list (0x1049c640: D2Game +0xf181d, 0x33) turns the TEST EAX,EAX after the state 54 check into
 // XOR EAX,EAX, for every attacker (player, merc, monster). Its skill-on-hit (0x103473a0) casts through 0x6fd117e0 for
-// skills whose ItemTarget is not 5 (splash's is 0). So on any melee hit (event 5, relayed by item_rules' HitEvent) of
+// skills whose ItemTarget is not 5 (splash's is 0). So on any melee hit (event 5, the SDK's item effect listener) of
 // an attacker in state 54 each splash node rolls its chance as 0x583b30 does and the splash is called on the struck
 // unit, as Revive's event does. The damage% is PD2's (0x10305eb0, players only: Whirlwind 151, Blade Dance PD2 380 =
 // merged 452 take calc1; mercs and monsters, MonWhirlwind 495 and UberTalicWhirlwind 579 included, 0 on Attack).
@@ -51,8 +52,6 @@ namespace {
 constexpr int32_t StatSplashOnHit = 412, StatMapMonSplash = 480;  // item_splashonhit, map_mon_splash (merged)
 
 constexpr int32_t StatSkillOnHit = 198;                            // item_skillonhit
-
-constexpr int EventNodeLayer = 0x10;                               // the node's stat layer (seen in game: 412, 0x6b81)
 
 constexpr int SkItemTgtDo = 0x27, SkItemTarget = 0x178;            // 93847 skill record: flag byte (bit 0x20), uint8
 
@@ -120,54 +119,57 @@ std::atomic<uint32_t> g_revives {0};
 
 }  // namespace pd2r::skills
 
-auto SpinSplashes(Game* game, int32_t event, Unit* unit, Unit* target, const uint8_t* damage) noexcept -> void {
+namespace {
+
+// Event function 20 on a spinning unit's melee hit, one call per node; false leaves the node to D2R
+auto OnSpinHit(const item_effects::Call& call) noexcept -> bool {
 	using namespace d2r::rva;
 	// The splash's own hits raise event 5 again while the spin lasts: they must not splash in turn
 	static thread_local bool t_spinSplashing = false;
-	if (t_spinSplashing || game == nullptr || unit == nullptr || target == nullptr ||
-	    (damage != nullptr && (damage[0] & 0x20) == 0) || !Spinning(unit)) {
-		return;
+	const int32_t stat = call.Stat();
+	const bool splash = stat == StatSplashOnHit || stat == StatMapMonSplash;
+	if (call.event != 5 || (!splash && stat != StatSkillOnHit) || t_spinSplashing || call.game == nullptr ||
+	    call.unit == nullptr || call.target == nullptr ||
+	    (call.damage != nullptr && (At<uint8_t>(call.damage, 0) & 0x20) == 0) || !Spinning(call.unit)) {
+		return false;
+	}
+	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(DataTables)(d2r::DataFlag(call.game));
+	const auto layer = static_cast<uint32_t>(call.Layer());
+	const auto skillId = static_cast<int32_t>(layer >> (At<uint32_t>(tables, TablesSkillLayerShift) & 0x1f));
+	const auto level = static_cast<int32_t>(layer & At<uint32_t>(tables, TablesSkillLayerMask));
+	const uint8_t* skill = splash ? nullptr : d2r::api.getSkillRecord(d2r::DataFlag(call.game), skillId);
+	if (!splash && (skill == nullptr || !g_castOnHit || (At<uint8_t>(skill, SkItemTgtDo) & ItemTgtDoBit) != 0)) {
+		return false;  // D2R casts it from the struck unit, or the cast was not found
+	}
+	const int32_t chance = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(call.unit, stat, layer);
+	const auto roll = static_cast<int32_t>(
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(call.unit), 100));
+	if (chance < 1 || roll >= chance) {
+		return true;
 	}
 	t_spinSplashing = true;
-	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint32_t) noexcept>(DataTables)(d2r::DataFlag(game));
-	for (auto* node = At<uint8_t*>(unit, UnitEventNodes); node != nullptr; node = At<uint8_t*>(node, EventNodeNext)) {
-		const int32_t stat = At<int32_t>(node, EventNodeStat);
-		const bool splash = stat == StatSplashOnHit || stat == StatMapMonSplash;
-		if (At<uint16_t>(node, EventNodeEvent) != event || (!splash && stat != StatSkillOnHit)) {
-			continue;
-		}
-		const uint32_t layer = At<uint16_t>(node, EventNodeLayer);
-		const auto skillId = static_cast<int32_t>(layer >> (At<uint32_t>(tables, TablesSkillLayerShift) & 0x1f));
-		const auto level = static_cast<int32_t>(layer & At<uint32_t>(tables, TablesSkillLayerMask));
-		const uint8_t* skill = splash ? nullptr : d2r::api.getSkillRecord(d2r::DataFlag(game), skillId);
-		if (!splash && (skill == nullptr || !g_castOnHit ||
-		                (At<uint8_t>(skill, SkItemTgtDo) & ItemTgtDoBit) != 0)) {
-			continue;  // D2R already cast it from the struck unit, or the cast was not found
-		}
-		const int32_t chance = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(unit, stat, layer);
-		const auto roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit), 100));
-		if (chance < 1 || roll >= chance) {
-			continue;
-		}
-		if (!splash) {
-			const uint8_t itemTarget = At<uint8_t>(skill, SkItemTarget);
-			const int64_t cast = itemTarget == ItemTargetAimPoint ? 0 : CastOnHit(game, unit, target, skillId, level);
-			continue;
-		}
-		const int64_t cast = Splash(game, unit, target, skillId, level);
+	if (splash) {
+		Splash(call.game, call.unit, call.target, skillId, level);
+	} else if (At<uint8_t>(skill, SkItemTarget) != ItemTargetAimPoint) {
+		CastOnHit(call.game, call.unit, call.target, skillId, level);
 	}
 	t_spinSplashing = false;
+	return true;
 }
+
+}  // namespace
 
 auto InstallSpinOnHit(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	size_t used = std::strlen(report);
 	sigscan::Resolve(SpinOwn, std::size(SpinOwn), context->exeBase, nullptr, 0);
 	g_castOnHit = ItemSkillTarget.state == sigscan::State::Ok && ItemSkillSend.state == sigscan::State::Ok;
+	const bool listens = item_effects::Add(context, 20, OnSpinHit);  // the splash needs no signature
 	used = std::strlen(report);
 	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; spin skill on hit%s", g_castOnHit ? "" : " FAILED (signature)");
+		std::snprintf(report + used, reportSize - used, "; spin skill on hit%s",
+		              !listens ? " FAILED (combat service)" : g_castOnHit ? "" : " FAILED (signature)");
 	}
-	return g_castOnHit;
+	return listens && g_castOnHit;
 }
 
 PD2R_RULE(InstallSpinOnHit, 330)

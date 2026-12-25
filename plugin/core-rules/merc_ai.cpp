@@ -3,8 +3,8 @@
 // which its patch table patches in eight places. D2R's live think (0x5beac0, AI table row 61) is the same code as
 // 1.13c's (melee vs ranged from monstats aip1), so each 1.13c site has one D2R site. Ported here:
 // - PD2's pre-think Battle Orders (0x10356bc0): a merc with Battle Orders (hireling ids 25/27/29) casts it whenever it or
-//   its owner lacks the BO state and the owner is within 30 subtiles, before the rest of the think. An inline hook on
-//   D2R's think entry: no SDK service runs inside an AI think.
+//   its owner lacks the BO state and the owner is within 30 subtiles, before the rest of the think. pd2rX: MercThink
+//   goes in as row 61's think and runs through the SDK's AI wrapper (sdk_functions/monster_ai.h, BRODIABLO/Diablo#1595).
 // - PD2's attack call (1.13c +0x1e05d -> 0x10360fd0): before the stock attack (D2R 0x5bf6e0), an act5hire2 merc with
 //   MonWhirlwind whirls at a target 6 to 19 subtiles away, and an act4hire merc with A4 AmpDmg curses a target without
 //   amplifydamage on 25% of attacks. The think's one call is redirected (RedirectCall).
@@ -30,8 +30,8 @@
 #include "log.h"
 #include "monster_count.h"
 #include "pd2_engine.h"
+#include "sdk_functions/monster_ai.h"
 #include "sig.h"
-#include "sig_hook.h"
 
 #include <atomic>
 #include <cstdint>
@@ -45,6 +45,7 @@ using d2r::Game;
 using d2r::Unit;
 
 // files/data: skills.txt ids, hireling.txt modes of those skills, monstats classes (PD2: skill 425, classes 0x231, 0x420)
+constexpr int HireableRow = 61;  // monai.txt
 constexpr int32_t SkillBattleOrders = 149, SkillMonWhirlwind = 495, SkillA4AmpDmg = 621;
 constexpr uint8_t ModeBattleOrders = 5, ModeWhirlwind = 14, ModeA4AmpDmg = 7;
 constexpr int32_t ClassAct5Hire2 = 561, ClassAct4Hire = 1073;
@@ -64,7 +65,6 @@ constexpr int TablesPetTypeCount = 0x12e0;           // int64 pettype.txt rows i
 constexpr int UnitTargetList = 0x130;                // int32 target list (0x34b8b0; 1.13c +0xd0), 11: in none
 constexpr int32_t NoTargetList = 11;
 
-using ThinkFn = void (*)(Game*, Unit* merc, uint8_t* tick) noexcept;
 using OwnerFn = Unit* (*)(Unit* merc) noexcept;
 // (game, merc, class, owner, target, seed, tick, aip block): D2R's attack, 0x5bf6e0
 using AttackFn = void (*)(Game*, Unit* merc, int32_t cls, Unit* owner, Unit* target, uint32_t* seed, uint8_t* tick,
@@ -80,7 +80,7 @@ using AuraStartFn = void (*)(Unit*, int32_t zero, int32_t skill, int32_t minusOn
 using SamePartyFn = int32_t (*)(Game*, Unit*, Unit*) noexcept;  // 0x48e4d0: owners resolved; same unit or same party
 using FindUnitFn = Unit* (*)(Game*, int32_t type, uint32_t id) noexcept;
 
-ThinkFn g_thinkOriginal = nullptr;
+monster_ai::AiFn g_thinkOriginal = nullptr;
 AttackFn g_attackOriginal = nullptr;
 OwnerFn g_owner = nullptr;
 PetRecordFn g_petRecord = nullptr;
@@ -279,10 +279,6 @@ auto MercAttack(Game* game, Unit* merc, int32_t cls, Unit* owner, Unit* target, 
 	}
 }
 
-// push rbp / push rdi / push r15 / sub rsp,0x80 / mov rdi,rdx
-constexpr uint8_t ThinkEntry[] = {0x40, 0x55, 0x57, 0x41, 0x57, 0x48, 0x81, 0xec, 0x80, 0x00, 0x00, 0x00, 0x48, 0x8b, 0xfa};
-constexpr const char* ThinkPattern =
-	"40 55 57 41 57 48 81 EC 80 00 00 00 48 8B FA 4D 8B F8 48 8B E9 48 8D 15 ?? ?? ?? ?? 48 8B CF 41 B8 EB 0D 00 00 E8";
 // The think's owner lookup (E8 at +11)
 constexpr const char* OwnerCallPattern = "66 44 89 74 24 50 66 89 44 24 56 E8 ?? ?? ?? ?? 48 8B F0 48 85 C0 74 0C 48 8B C8 E8";
 // The think's attack call (E8 at +13)
@@ -324,8 +320,8 @@ static int g_mercAiTotal = 0;
 auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const uint64_t base = context->exeBase;
 	uint64_t ownerSite = 0, roll = 0, auraStart = 0, rowSite = 0, petSite = 0, sameParty = 0;
-	bool hooked = false;
-	// set before the think hook goes live; any miss leaves g_auraStart null (no aura restart)
+	bool swapped = false;
+	// set before the think goes live; any miss leaves g_auraStart null (no aura restart)
 	const bool aura = sigscan::ScanUnique(base, AuraStartPattern, 0, &auraStart) == 1 &&
 	                  sigscan::ScanUnique(base, HirelingRowPattern, 22, &rowSite) == 1 &&
 	                  sigscan::ScanUnique(base, PetRecordPattern, 33, &petSite) == 1;
@@ -336,7 +332,7 @@ auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t repo
 		g_auraStart = reinterpret_cast<AuraStartFn>(base + auraStart);
 	}
 	using sigscan::State;
-	// set before the think hook goes live; any miss leaves g_sameParty null (no party and pet Battle Orders)
+	// set before the think goes live; any miss leaves g_sameParty null (no party and pet Battle Orders)
 	const bool party = d2r::sig::FindUnit.state == State::Ok && d2r::sig::UnitPlayerData.state == State::Ok &&
 	                   d2r::sig::PetEntry.state == State::Ok && d2r::sig::DataTables.state == State::Ok &&
 	                   sigscan::ScanUnique(base, SamePartyPattern, 0, &sameParty) == 1;
@@ -345,8 +341,7 @@ auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t repo
 	}
 	if (sigscan::ScanUnique(base, OwnerCallPattern, 11, &ownerSite) == 1) {
 		g_owner = reinterpret_cast<OwnerFn>(Callee(base, ownerSite));
-		hooked = sigscan::HookBySignature(context, "MercThink", ThinkPattern, 0, ThinkEntry, sizeof(ThinkEntry), &MercThink,
-		                                  &g_thinkOriginal);
+		swapped = monster_ai::SwapThink(context, HireableRow, &MercThink, &g_thinkOriginal);
 	} else {
 		plog::Warn("merc ai: skipped the owner call: not one match");
 	}
@@ -354,10 +349,10 @@ auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t repo
 	                                     reinterpret_cast<uint64_t*>(&g_attackOriginal));
 	const bool patched = sigscan::ScanUnique(base, SearchRollPattern, 10, &roll) == 1 &&
 	                     context->PatchBytes(roll, SearchRollStock, sizeof(SearchRollStock), SearchRollNop, sizeof(SearchRollNop));
-	const bool restart = hooked && aura;
-	const bool partyOn = hooked && party;
-	plog::Info("merc ai: think hook %s, aura start at 0x%llx %s, party test at 0x%llx %s, attack call %s, search roll at 0x%llx %s",
-	           hooked ? "on" : "off", static_cast<unsigned long long>(auraStart), restart ? "on" : "off",
+	const bool restart = swapped && aura;
+	const bool partyOn = swapped && party;
+	plog::Info("merc ai: think %s, aura start at 0x%llx %s, party test at 0x%llx %s, attack call %s, search roll at 0x%llx %s",
+	           swapped ? "on" : "off", static_cast<unsigned long long>(auraStart), restart ? "on" : "off",
 	           static_cast<unsigned long long>(sameParty), partyOn ? "on" : "off", redirected ? "on" : "off", static_cast<unsigned long long>(roll), patched ? "on" : "off");
 	int installed = 0;
 	int total = 0;  // every rule below: MercAiCount() reports it, so there is no literal to keep
@@ -373,7 +368,7 @@ auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t repo
 	if (reportSize > 0) {
 		report[0] = 0;
 	}
-	rule(hooked, "battle orders");
+	rule(swapped, "battle orders");
 	rule(restart, "aura restart");
 	rule(partyOn, "party battle orders");
 	rule(redirected, "whirlwind and amp");

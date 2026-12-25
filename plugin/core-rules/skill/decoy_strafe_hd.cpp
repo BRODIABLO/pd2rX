@@ -1,7 +1,8 @@
 // Decoy's SQ missile cadence can change mid-burst when it is chilled (#2156).
-// PluginSDK has no client missile or HD skill-step notification service. Its
-// mutation API wraps Strafe's resolved client slot and leaves missile creation
+// PluginSDK has no client missile or HD skill-step notification service, so
+// Strafe's client slot is wrapped (sdk_functions.h) and missile creation is left
 // to the original callback.
+#include "../sdk_functions/sdk_functions.h"
 #include "registry.h"
 
 #include <cstdio>
@@ -15,14 +16,12 @@ using ClientSkill = int32_t (*)(Unit*, int32_t, int32_t) noexcept;
 constexpr uint32_t MonsterUnit = 1;
 constexpr int32_t DecoyClass = 949;
 constexpr int32_t DecoyStrafe = 557;
-constexpr uint64_t StrafeClientSlot = 20;
+constexpr int StrafeClientSlot = 20;
 constexpr size_t SkillList = 0x100;
 constexpr size_t ActiveSkill = 0x18;
 constexpr size_t ArrowsRemaining = 0x24;
 constexpr size_t SkillStepListeners = 0x288;
 
-sigscan::Entry ClientDoTable {"DecoyClientDoTable", "skills", sigscan::Kind::Rip, 11, 15,
-	"48 0f bf 83 4c 01 00 00 4c 8d 0d ?? ?? ?? ?? 4d 8b 0c c1 4d 85 c9 0f 84"};
 sigscan::Entry VanillaStrafe {"DecoyVanillaClientStrafe", "skills", sigscan::Kind::Code, 0, 0,
 	"48 89 5c 24 20 55 56 57 41 54 41 55 41 56 41 57 48 8d 6c 24 e0 48 81 ec 20 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 10 41 8b f0"};
 // The stock Strafe step-1 call site identifies both functions. Several other
@@ -76,27 +75,21 @@ auto InstallDecoyStrafeHD(const D2RL::PluginContext* context, char* report, size
 	if (d2r::imageBase != context->exeBase) {
 		return false;
 	}
-	sigscan::Entry* entries[]{&ClientDoTable, &VanillaStrafe, &AnimationDispatcher, &ClientContext};
+	sigscan::Entry* entries[]{&VanillaStrafe, &AnimationDispatcher, &ClientContext};
 	sigscan::Resolve(entries, std::size(entries), context->exeBase, nullptr, 0);
-	if (d2r::sig::CltDoTable.state == sigscan::State::Ok) {  // also right on 1.4.2 (sdk_functions.cpp, Diablo#1416)
-		ClientDoTable.state = sigscan::State::Ok;
-		ClientDoTable.rva = d2r::sig::CltDoTable.rva;
-		ClientDoTable.address = d2r::sig::CltDoTable.address;
-	}
-	for (const auto* entry : entries) {
+	const sigscan::Entry* used[]{&d2r::sig::CltDoTable, &VanillaStrafe, &AnimationDispatcher, &ClientContext};
+	for (const auto* entry : used) {
 		if (entry->state != sigscan::State::Ok) {
 			std::snprintf(report, reportSize, "unresolved %s", entry->name);
 			return false;
 		}
 	}
-	const auto slot = ClientDoTable.rva + StrafeClientSlot * sizeof(uint64_t);
-	const auto pointer = At<uint64_t>(reinterpret_cast<const void*>(context->exeBase + slot), 0);
-	if (pointer != VanillaStrafe.address) {
+	original = reinterpret_cast<ClientSkill>(VanillaStrafe.address);
+	if (!sdk_functions::Replace(d2r::sig::CltDoTable.rva, StrafeClientSlot, VanillaStrafe.address, reinterpret_cast<const void*>(&Strafe))) {
 		std::snprintf(report, reportSize, "Strafe client slot mismatch");
 		return false;
 	}
-	original = reinterpret_cast<ClientSkill>(pointer);
-	return context->PatchWriteU64(slot, &pointer, sizeof(pointer), reinterpret_cast<uint64_t>(&Strafe));
+	return true;
 }
 
 PD2R_RULE(InstallDecoyStrafeHD, 510)

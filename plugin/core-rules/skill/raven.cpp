@@ -188,8 +188,8 @@ auto PatchRavenCount(const D2RL::PluginContext* context) noexcept -> bool {
 	plog::Info("raven: blank Skill1 skip %s", blankSkill1 ? "on" : "FAILED (srvdo 114 Skill1 call signature)");
 	return RedirectCall(context, RavenSummonCall, RavenSummonCallAt, reinterpret_cast<uint64_t>(&RavenSummon),
 	                    reinterpret_cast<uint64_t*>(&g_ravenSummon)) &&
-	       SwapSlot(context, d2r::sig::SrvDoTable.rva + static_cast<uint64_t>(SrvDoRavenSlot) * 8, d2rDo,
-	                reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRaven)));
+	       sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SrvDoRavenSlot, d2rDo,
+	                              reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoRaven)));
 }
 
 // --- Combustion and the boss novas (PD2 srvdofunc 159 -> router 190, cltdofunc 100 -> 120) ----------------------------

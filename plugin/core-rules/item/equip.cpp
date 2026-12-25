@@ -228,7 +228,9 @@ auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg
 ItemAuraTickFn g_itemAuraTickOriginal = nullptr;
 
 // D2R's item aura tick (0x437230) at item_skillonequip's level, as PD2's 0x10345cc0 runs it; item_aura's own ticks
-// and an aura whose stat is gone (the event is removed) stay D2R's
+// and an aura whose stat is gone (the event is removed) stay D2R's.
+// A hook, not CombatService::startAura (PluginSDK 0.6.0): with Skyfall worn, startAura pulsed Thunder Storm SelfAura but the
+// wearer never got the thunderstorm state, which this tick gives (BRODIABLO/Diablo#1594).
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void {
 	using namespace d2r::rva;
 	if (game == nullptr || unit == nullptr || skill < 0 || StatOf(unit, StatItemAura, skill) > 0) {
