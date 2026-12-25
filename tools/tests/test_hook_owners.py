@@ -94,6 +94,13 @@ class HookOwners(unittest.TestCase):
     def test_cube_executor_is_core_rules(self):
         self.assertEqual(installs()["CubeExecutor"], ["core-rules/cube_rules.cpp"])
 
+    def test_cube_rows_are_switched_on_from_the_sdk(self):
+        # A table edit listener switches the op-31 and op-32 rows on; nothing writes a loaded row (BRODIABLO/Diablo#1594)
+        text = (PLUGIN / "core-rules" / "cube_rules.cpp").read_text(encoding="utf-8")
+        self.assertIn("g_tables->registerTableEditListener(context, &editor, &editing)", text)
+        for path, source in sources().items():
+            self.assertNotRegex(source, r"\[(?:d2r::rva::)?CubeEnabled\]\s*=[^=]", path.name)
+
     def test_cube_search_has_no_desecration_trigger(self):
         self.assertEqual(installs()["CubeRecipeSearch"], ["core-events/cube_ops.cpp"])
         self.assertNotIn("Desecrate", (PLUGIN / "core-events" / "cube_ops.cpp").read_text(encoding="utf-8"))
