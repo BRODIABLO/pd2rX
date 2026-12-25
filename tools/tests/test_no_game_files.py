@@ -27,7 +27,7 @@ REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa
             "plugin/stash-page-grid/stash-page-grid.dll":  # plugin/stash-page-grid/README.md
                 "22e975776ec0c7cb1d54f69179a765c1bdc18638a237fb118f9680d0ad06636d",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
-                "30b8647cb22d5c74ece3d001334637023e53f0f7a029ee5c3eaf1a35d8c8b57f",
+                "e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb",
             "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
                 "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9",
             "pd2rx/companions/left-click-auras/left-click-auras.dll":  # pd2rx/companions/left-click-auras/README.md
