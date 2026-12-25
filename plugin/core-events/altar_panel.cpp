@@ -5,7 +5,7 @@
 //
 // Pad focus (#1456): a world open skips D2R's controller steps, so after the open the frame callback repeats what the
 // stash panel does when it opens in pad mode (BankPanel open handler, 93847 0x23cc40), by signature, and B closes the
-// panel through its own vtable copy (AltarOnMessage). docs/research/controller/altar-world-focus.md.
+// panel from an SDK input listener (OnBack). docs/research/controller/altar-world-focus.md.
 //
 // Flow: the altar's operate (lucion.cpp) opens the panel. Confirm moves the amulet from the page to the inventory, runs
 // Desecrate on it there (lucion.cpp; a failed roll makes the brick) and closes every panel. The X and Escape just
@@ -19,6 +19,7 @@
 
 #include "pd2_engine.h"
 #include "log.h"
+#include "pad_back.h"
 #include "lucion.h"
 #include "sig.h"
 #include "ubers/altar_cursor.h"
@@ -87,14 +88,8 @@ sigscan::Entry FocusWidget {"WidgetFocus", "altar", sigscan::Kind::Code, 0, 0,
 // 93847: 0x855c90, void* (widget, name): the named child widget, searched down the tree
 sigscan::Entry FindChild {"WidgetFind", "altar", sigscan::Kind::Code, 0, 0,
                           "40 53 55 56 57 41 54 48 83 ec 20 4c 89 7c 24 68 48 8b f2 48 8b f9 e8 ?? ?? ?? ?? 44 0f b6 80 18 01 00 00"};
-// 93847: 0x8460d0, bool (): the message being dispatched is already handled
-sigscan::Entry MessageHandled {"MessageHandled", "altar", sigscan::Kind::Code, 0, 0,
-                               "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 08 0f b6 80 b8 00 00 00 c3 c3"};
-// 93847: 0x843fc0, void (): marks the message being dispatched handled
-sigscan::Entry MarkHandled {"MessageMarkHandled", "altar", sigscan::Kind::Code, 0, 0,
-                            "48 8b 05 ?? ?? ?? ?? 48 85 c0 74 07 c6 80 b8 00 00 00 01 c3"};
-sigscan::Entry* const FocusSigs[] = {&FocusPanel, &FetchPanel,  &ResetInput,  &PadMode,        &ClearFocus,  &FocusManager, &OverlayA,
-                                     &OverlayB,   &OverlayC,    &FocusWidget, &FindChild,      &MessageHandled, &MarkHandled};
+sigscan::Entry* const FocusSigs[] = {&FocusPanel, &FetchPanel, &ResetInput, &PadMode,     &ClearFocus, &FocusManager,
+                                     &OverlayA,   &OverlayB,   &OverlayC,   &FocusWidget, &FindChild};
 bool g_focusSigs = false;
 bool g_focusPending = false;  // UI thread only
 uint32_t g_focusWait = 0;
@@ -529,69 +524,17 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	return Action::Consume;
 }
 
-// B on the pad. D2R's own panels close themselves on the controller action "back" (0x17) in their OnMessage (BankPanel
-// 0x23caa0, UISwitcher 0x27df80); the SDK's panel is a plain Panel whose OnMessage (Widget's, 0x856b00) only passes
-// messages to its children, so B did nothing. No SDK service sees pad buttons, so the altar panel object alone gets a
-// copy of its vtable with OnMessage (slot 4) wrapped; no game code is patched and every other panel keeps D2R's.
-constexpr uint64_t InputMessageHash = 0x4ae067c6248b6042;           // "InputMessage", the message's first field
-constexpr uint64_t ControllerActionBeginHash = 0x1e439768f7dd4594;  // "ControllerActionBegin", field 0x11
-constexpr int BackAction = 0x17;
-constexpr size_t VtableMax = 256;
-void* g_vtable[VtableMax + 1] = {};  // [0] the RTTI slot before the table
-void** g_panelVtable = nullptr;      // the panel's own vtable, copied into g_vtable
-using OnMessageFn = void (*)(void*, const uint64_t*) noexcept;
-OnMessageFn g_onMessage = nullptr;
+// B on the pad (pad_back.h, BRODIABLO/Diablo#1596). D2R's own panels close themselves on it; the SDK's panel is a plain
+// Panel that does nothing with it. Ours only while the panel is open in pad mode: any other B stays D2R's.
 std::atomic<bool> g_padClose {false};
 
-void AltarOnMessage(void* panel, const uint64_t* message) noexcept {
-	g_onMessage(panel, message);
-	if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionBeginHash) {
-		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
-		if (action != nullptr && At<int>(action, 0x10) == BackAction && action[0x18] == 0 &&
-		    !reinterpret_cast<bool (*)() noexcept>(MessageHandled.address)() &&
-		    reinterpret_cast<bool (*)() noexcept>(PadMode.address)()) {
-			InvalidateSelection();
-			g_padClose.store(true);  // closed on the next frame, not inside the panel's own message
-			reinterpret_cast<void (*)() noexcept>(MarkHandled.address)();  // as BankPanel does after its close
-		}
+auto OnBack() noexcept -> bool {
+	if (!g_focusSigs || PanelState() != panels::PresentationState::Open || !reinterpret_cast<bool (*)() noexcept>(PadMode.address)()) {
+		return false;
 	}
-}
-
-auto Executable(void* p) noexcept -> bool {
-	MEMORY_BASIC_INFORMATION info {};
-	return p != nullptr && VirtualQuery(p, &info, sizeof info) == sizeof info && info.State == MEM_COMMIT &&
-	       (info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
-}
-
-// UI thread: gives the open altar panel the vtable copy (once per panel object)
-void WrapOnMessage(void* panel) noexcept {
-	void**& vtable = *static_cast<void***>(panel);
-	if (vtable == g_vtable + 1) {
-		return;
-	}
-	if (g_panelVtable != nullptr && g_panelVtable != vtable) {
-		plog::Info("altar: panel vtable changed (%p, was %p), B not handled", static_cast<void*>(vtable), static_cast<void*>(g_panelVtable));
-		return;
-	}
-	size_t n = 0;
-	while (n < VtableMax && Executable(vtable[n])) {
-		++n;
-	}
-	if (n <= 4) {
-		plog::Info("altar: panel vtable has %zu methods, B not handled", n);
-		return;
-	}
-	g_panelVtable = vtable;
-	g_vtable[0] = vtable[-1];
-	std::memcpy(g_vtable + 1, vtable, n * sizeof(void*));
-	g_onMessage = reinterpret_cast<OnMessageFn>(vtable[4]);
-	g_vtable[1 + 4] = reinterpret_cast<void*>(&AltarOnMessage);
-	vtable = g_vtable + 1;
-}
-
-// UI thread: B pressed while the altar panel was open
-void PadClose() noexcept {
-	CloseAll();
+	InvalidateSelection();
+	g_padClose.store(true);  // closed on the next frame, not inside the input event
+	return true;
 }
 
 // UI thread, each frame while a pad open waits, in the stash's order (0x23cc40): the inventory is up, the input reset,
@@ -645,7 +588,6 @@ void FocusAltarPanel() noexcept {
 	reinterpret_cast<void (*)(void*) noexcept>(ClearFocus.address)(inventory);
 	*reinterpret_cast<void**>(static_cast<char*>(panel) + 0x160) = nullptr;  // the panel's remembered widget (0x858070): every open starts on the slot, so DOWN is the confirm
 	reinterpret_cast<void (*)(void*) noexcept>(FocusPanel.address)(panel);
-	WrapOnMessage(panel);
 	void* manager = reinterpret_cast<void* (*)() noexcept>(FocusManager.address)();
 	void* slot = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address)(panel, SlotName);
 	if (manager != nullptr && slot != nullptr && At<void*>(slot, 0x550) == panel &&  // +0x550: a widget's panel
@@ -658,7 +600,8 @@ void FocusAltarPanel() noexcept {
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
 	const auto state = PanelState();
 	if (g_padClose.exchange(false) && state == panels::PresentationState::Open) {
-		PadClose();
+		g_focusPending = false;
+		CloseAll();
 		return;
 	}
 	if (state == panels::PresentationState::Closed) {
@@ -818,6 +761,10 @@ auto InstallAltarPanel(const D2RL::PluginContext* context, char* report, size_t 
 			g_focusSigs = false;
 			plog::Info("altar: signature %s %s, no pad focus", e->name, sigscan::StateText(e->state));
 		}
+	}
+	if (g_focusSigs && !pad_back::Listen(context, OnBack)) {
+		g_focusSigs = false;
+		plog::Info("altar: no input listener, no pad focus");
 	}
 	const inv::PageRegistrationHandle page = AltarPage();
 	const D2RL::Panels::PanelRegistration panel {.structSize = D2RL::Panels::PanelRegistrationSize,

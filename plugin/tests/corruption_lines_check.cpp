@@ -56,6 +56,18 @@ int main() {
 		CHECK("MarkTail from mid-line: only the Socketed part of the ethereal line is red",
 		      MarkTail(eth, sizeof(eth), 33) && std::string(eth) == "a\nEthereal (Cannot be Repaired), " + r("Socketed (2)") + "\n");
 		CHECK("MarkTail: nothing appended, untouched", !MarkTail(buf, sizeof(buf), strlen(buf)));
+		// the SDK's Sockets line alone (BRODIABLO/Diablo#1596)
+		const auto sockets = [](const std::string& text, size_t size = 128) {
+			char line[128] = {};
+			std::snprintf(line, sizeof(line), "%s", text.c_str());
+			return MarkSockets(line, size) ? std::string(line) : "untouched: " + std::string(line);
+		};
+		CHECK("MarkSockets: the whole Socketed line is red", sockets("Socketed (2)") == r("Socketed (2)"));
+		CHECK("MarkSockets: only the Socketed part of the ethereal line is red",
+		      sockets("Ethereal (Cannot be Repaired), Socketed (2)\n") == "Ethereal (Cannot be Repaired), " + r("Socketed (2)") + "\n");
+		CHECK("MarkSockets: the line's own colour code does not undo the red, and holds after it",
+		      sockets(gold + "Socketed (2)") == gold + red + "Socketed (2)" + gold);
+		CHECK("MarkSockets: no room, untouched", sockets("Socketed (2)", 16) == "untouched: Socketed (2)");
 		char small[12] = "a\nSocketed\n";  // 11 bytes and its terminator: no room for the colour codes
 		CHECK("MarkTail: no room, untouched", !MarkTail(small, sizeof(small), 2) && std::string(small) == "a\nSocketed\n");
 	}

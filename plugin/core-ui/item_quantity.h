@@ -6,6 +6,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string_view>
 
 namespace item_quantity {
 
@@ -56,11 +59,29 @@ constexpr auto TextRect(Rect picture, int32_t pad) noexcept -> Rect {
 // only. Returns the report for the log.
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// Hooks the Gems/Materials/Runes slot draw and GetMaxStack (by signature) so a tab cell tooltip shows its count of
-// set_materials_limit (#1827). Returns the report for the log.
+// `line` (a tooltip's Quantity line) with its two numbers `was` and `wasMax` replaced by a tab cell's count and limit, into
+// `out`; returns its length, 0 when the numbers are not both there or it does not fit.
+inline auto CellLine(std::string_view line, int32_t was, int32_t wasMax, uint32_t count, uint32_t limit, char* out, uint32_t size) noexcept
+    -> uint32_t {
+	char first[12], second[12];
+	std::snprintf(first, sizeof(first), "%d", was);
+	std::snprintf(second, sizeof(second), "%d", wasMax);
+	const size_t max = line.rfind(second);
+	const size_t at = max == std::string_view::npos || max == 0 ? max : line.rfind(first, max - 1);
+	const size_t firstEnd = at + std::strlen(first), secondEnd = max + std::strlen(second);
+	if (max == std::string_view::npos || max == 0 || at == std::string_view::npos || firstEnd > max) {
+		return 0;
+	}
+	const int length = std::snprintf(out, size, "%.*s%u%.*s%u%.*s", static_cast<int>(at), line.data(), count, static_cast<int>(max - firstEnd),
+	                                 line.data() + firstEnd, limit, static_cast<int>(line.size() - secondEnd), line.data() + secondEnd);
+	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
+}
+
+// Listens for tooltips so a Gems/Materials/Runes tab cell shows its count of the tab's limit (#1827). Returns the report
+// for the log.
 void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// The hooks' counters, for the status command.
+// The counters, for the status command.
 void Counters(char* out, size_t size) noexcept;
 
 }  // namespace item_quantity
