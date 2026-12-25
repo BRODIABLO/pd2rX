@@ -958,10 +958,33 @@ auto DispatchPanel(const char* command, const char* text) noexcept -> Result {
 	return g_widgets->dispatchUiAction(g_context, &action);
 }
 
+// Reads the stash and nothing else: a stash the console opens is not open to the game, which then asserts at Save and Exit
+void CountStored() noexcept {
+	static stash_affinity::StoredTally tally;
+	if (!stash_affinity::TallyStored(tally)) {
+		plog::Warn("stash count: the shared stash could not be read");
+		return;
+	}
+	int32_t items = 0, units = 0;
+	for (int id = 1; id <= map_slots::last; ++id) {
+		if (tally.items[id] == 0) continue;
+		const uint32_t code = map_slots::code(id);
+		plog::Info("stash count: %.4s %d items, %d units", reinterpret_cast<const char*>(&code), tally.items[id], tally.units[id]);
+		items += tally.items[id];
+		units += tally.units[id];
+	}
+	plog::Info("stash count: total %d items, %d units", items, units);
+}
+
 void RunRequest() noexcept {
 	if (g_act == 0) {
 		g_act = g_request.exchange(0);
 		if (g_act == 0) {
+			return;
+		}
+		if (g_act == CountRequest) {
+			g_act = 0;
+			CountStored();
 			return;
 		}
 		if (!g_stashOpen) {
@@ -986,23 +1009,6 @@ void RunRequest() noexcept {
         return;
     }
     if (what == CombinedGemsRequest) return;
-    if (what == CountRequest) {
-        static stash_affinity::StoredTally tally;
-        if (!stash_affinity::TallyStored(tally)) {
-            plog::Warn("stash count: the shared stash could not be read");
-            return;
-        }
-        int32_t items = 0, units = 0;
-        for (int id = 1; id <= map_slots::last; ++id) {
-            if (tally.items[id] == 0) continue;
-            const uint32_t code = map_slots::code(id);
-            plog::Info("stash count: %.4s %d items, %d units", reinterpret_cast<const char*>(&code), tally.items[id], tally.units[id]);
-            items += tally.items[id];
-            units += tally.units[id];
-        }
-        plog::Info("stash count: total %d items, %d units", items, units);
-        return;
-    }
     if (what == 3 || what == 4) {
 		if (const Result r = DispatchPanel("OpenPanel", what == 3 ? "core-ui/StashTabMaps" : "core-ui/StashTabBossing"); r != Result::Success) {
 			plog::Warn("stash tabs: console open failed (%u)", static_cast<uint32_t>(r));
@@ -1334,6 +1340,10 @@ auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
 		return false;
 	}
 	g_request = what;
+	if (what == CountRequest) {
+		std::snprintf(reply, size, "core-ui stash: counting, see the log lines 'stash count'");
+		return true;
+	}
 	std::snprintf(reply, size, "core-ui stash: opening %s, see the log line 'stash tabs: console opened'", args);
 	return true;
 }

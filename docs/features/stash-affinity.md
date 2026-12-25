@@ -194,7 +194,8 @@ fits, when the page opens and whenever they change.
 - In HD the map row selects a map and the 15 x 3 grid shows its stored copies, one stored item a cell
   (`plugin/common/map_grid_ui.inc`). The grid is a view of the tier's storage page: it moves nothing, and a click names the
   item ID drawn in the cell when the button went down, also for Ctrl+click, which acts at release. The Compendium DLL reads the hovered cell through `plugin/common/map_tab_view.h`.
-- `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log.
+- `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log. It opens no
+  panel, unlike `core-ui stash <tab>`.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 

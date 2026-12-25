@@ -293,6 +293,23 @@ int main() {
 	g_focused = "BankExpansionLayout";
 	Pad(true, CycleRight), Pad(false, CycleRight);
 	Check(Queued(1, "SharedStashRight") && g_page == 2 && g_native == 2, "RB turns the page once it is gone");
+	std::printf("the console with the stash closed (BRODIABLO/Diablo#1709)\n");
+	static int opened = 0;
+	widgets.dispatchUiAction = [](const D2RL::PluginContext*, const D2RL::Widgets::UiAction*) noexcept {
+		++opened;
+		return Result::Success;
+	};
+	SetOpen(false);
+	char reply[160];
+	g_readFails = true;  // the next stash read clears it
+	Check(Console("count", reply, sizeof reply) && std::strstr(reply, "opening") == nullptr, "count is taken and does not claim to open a tab");
+	RunRequest();
+	Check(opened == 0 && !g_stashOpen && g_act == 0 && !g_readFails, "count reads the stash and opens no panel");
+	Check(Console("shared", reply, sizeof reply) == false && Console("personal", reply, sizeof reply), "a tab command is still taken");
+	RunRequest();
+	Check(opened == 1, "and still opens the stash");
+	g_act = 0;
+	SetOpen(true);
 	g_widgets = noWidgets;
 	std::printf("the Legacy layout's Maps view\n");
 	g_legacyLayout = true;
