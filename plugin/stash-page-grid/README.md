@@ -13,12 +13,14 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   secret entries only once found or owned) and the Materials, Gems/Runes and Maps items held. Clicking a card opens
   its Compendium tab and page with the filters reset and pulses it; clicking a held item opens its tab, and a map
   its tier. Without the Compendium, Search is unchanged.
+- Deposit Materials: a button in the inventory panel, left of the gold (keyboard and mouse only), moves gems, runes and
+  materials from the inventory to their stash tabs. `deposit_enabled = false` hides it.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,920,896 bytes.
-  SHA-256 `b89b787f6e3f4eea276ef9ff0249adc8314472927ffc7fa107fa81b665f74693`.
+  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,924,480 bytes.
+  SHA-256 `9297954b4aff494f92f84257625c5ae85cce88d28fc966aa1d185f690ad1a20b`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.

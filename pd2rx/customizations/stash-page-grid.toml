@@ -2,8 +2,8 @@
 id = "stash-page-grid-dll"
 kind = "file"
 file = "plugin/stash-page-grid/stash-page-grid.dll"
-why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages; with the Compendium loaded Search also lists every Compendium card and the Materials, Gems/Runes and Maps items held, and opens them on click. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission. The built-in default config carries no sample page notes (D2RLoader 1.4.2 copied them into the installed file), and the plugin removes each name or color still at its sample value from an installed file once. Without the D3D12 art, colored item names and tab names keep the stash's own font and size: passing D2R a bare color as a text style asserted D2WinTTFont.cpp:412 on the first Search result (BRODIABLO/Diablo#1679). A TCP/IP guest has no authoritative game thread, so the name tables are copied from the loader's data-table listener and the generated titles read from the guest's own units are kept (BRODIABLO/Diablo#1338)."
-verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items; 'arkaine' opens the Uniques card with a pulse, a held material opens Materials, and a held map opens its tier. On D2RLoader 1.4.2, after two starts no sample page name or color shows, an installed file holding the 15 samples loses each setting still equal to its sample, and the player's own names and colors stay. With several rings of different qualities in the stash, typing 'ring' in Search lists them in their item colors at normal size, the Preview tooltip opens, and no assertion appears. On a TCP/IP guest, Search lists the same set, unique, rare and runeword names as the same character in single player."
+why = "Stash Page Grid replaces Pyre Stash Search: a darkred-ultra page grid with page notes and colors, and Search in the Compendium footer box with Pyre's syntax (stat text, & | - !, shorthands, dupe), paging only public Shared pages; with the Compendium loaded Search also lists every Compendium card and the Materials, Gems/Runes and Maps items held, and opens them on click. Unique OC's plugin, pd2rX build from BRODIABLO/Diablo plugin-dev/stash-page-grid with the owner's permission. The built-in default config carries no sample page notes (D2RLoader 1.4.2 copied them into the installed file), and the plugin removes each name or color still at its sample value from an installed file once. Without the D3D12 art, colored item names and tab names keep the stash's own font and size: passing D2R a bare color as a text style asserted D2WinTTFont.cpp:412 on the first Search result (BRODIABLO/Diablo#1679). A TCP/IP guest has no authoritative game thread, so the name tables are copied from the loader's data-table listener and the generated titles read from the guest's own units are kept (BRODIABLO/Diablo#1338). The Deposit Materials button sits in the inventory panel, left of the gold (Vincent, 2026-12-25), and an installed file that still has the old default, deposit off in compatible mode, is switched on once (BRODIABLO/Diablo#1703)."
+verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid shows Shared pages without the reserved Maps and Bossing pages, Search sits in the footer box, and 'fcr', 'ring & allres' and 'dupe' find matching items; 'arkaine' opens the Uniques card with a pulse, a held material opens Materials, and a held map opens its tier. On D2RLoader 1.4.2, after two starts no sample page name or color shows, an installed file holding the 15 samples loses each setting still equal to its sample, and the player's own names and colors stay. With several rings of different qualities in the stash, typing 'ring' in Search lists them in their item colors at normal size, the Preview tooltip opens, and no assertion appears. On a TCP/IP guest, Search lists the same set, unique, rare and runeword names as the same character in single player. With keyboard and mouse the Deposit Materials button shows left of the gold in the inventory, and one click moves gems, runes and materials to their stash tabs."
 
 [[change]]
 id = "stash-page-grid-readme"
@@ -65,8 +65,8 @@ verify = "Install a slot and open the stash at 3840x2160: the darkred-ultra grid
 id = "stash-page-grid-settings"
 kind = "file"
 file = "companions/config/stash-page-grid.toml"
-contains = ["grid_skin = \"darkred-ultra\"", "deposit_enabled = false", "search_enabled = true", "note_font = \"exocet\""]
-why = "pd2rX look and roles for Stash Page Grid: darkred-ultra skin, Exocet page notes, numbers and search results (note_font = exocet), Search on, Deposit Materials off (Bulk Currency Deposit keeps that job), no sample page notes."
+contains = ["grid_skin = \"darkred-ultra\"", "deposit_enabled = true", "deposit_mode = \"builtin\"", "stash_deposit_default_updated = true", "search_enabled = true", "note_font = \"exocet\""]
+why = "pd2rX look and roles for Stash Page Grid: darkred-ultra skin, Exocet page notes, numbers and search results (note_font = exocet), Search on, Deposit Materials on with its own action (BRODIABLO/Diablo#1703), no sample page notes."
 verify = "Confirm that the installed d2rloader/config/stash-page-grid.toml matches the source and the grid uses the darkred-ultra skin."
 [[change]]
 id = "stash-page-grid-install-target-test"
@@ -74,3 +74,11 @@ kind = "file"
 file = "tools/tests/test_install_target.py"
 why = "A game-wide copy of a shipped companion is now stash-page-grid.dll; pyre-stashsearch.dll is no longer in the manifest."
 verify = "Run py -3 -m unittest tools.tests.test_install_target."
+
+[[change]]
+id = "stash-page-grid-settings-kept"
+kind = "file"
+file = "release.toml"
+contains = ["\"d2rloader/config/stash-page-grid.toml\","]
+why = "The launcher keeps a player's edited Stash Page Grid settings (deposit button, page notes) on Update and Repair (BRODIABLO/Diablo#1703)."
+verify = "In a packaged release, the manifest lists d2rloader/config/stash-page-grid.toml as shipped_default."

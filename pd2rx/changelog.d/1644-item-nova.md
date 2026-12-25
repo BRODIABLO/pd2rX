@@ -1,1 +1,0 @@
-- Nova, Frost Nova and Chain Lightning from items work as designed again.
