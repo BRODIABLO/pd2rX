@@ -130,6 +130,10 @@ static auto CheckLoaderSettings() -> void {
 	                                                              odd.byHand.find("baal_wave_delay_frames = 125") != std::string::npos);
 	CHECK("a spaced header is left to the player", WithKey("[ d2rcore.gold ]\n", "d2rcore.gold", "enabled", "true").empty());
 	CHECK("a multi-line string is left to the player", WithKey("[a]\nx = \"\"\"\n[d2rcore.gold]\n\"\"\"\n", "d2rcore.gold", "enabled", "true").empty());
+	const std::string inArray = "[d2rcore.game_rules]\nmine = [\n# baal_wave_delay_frames = 250\n1,\n]\n";
+	CHECK("a comment inside a value is no place for the line",
+	      WithKey(inArray, "d2rcore.game_rules", "baal_wave_delay_frames", "125") ==
+	          "[d2rcore.game_rules]\nbaal_wave_delay_frames = 125\nmine = [\n# baal_wave_delay_frames = 250\n1,\n]\n");
 	fs::remove(mod);
 	CHECK("no file, none is made", ls::Restore(mod.wstring(), game.wstring()).state == ls::State::Unchanged && !fs::exists(mod));
 	fs::remove_all(dir);

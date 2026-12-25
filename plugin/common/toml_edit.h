@@ -13,6 +13,7 @@ struct Line {
 	std::string table;  // the table a key line is in, or the one a header opens; dotted, without quotes or blanks
 	std::string path;  // the full dotted path of a live `key =` line, else empty
 	bool header = false;
+	bool inValue = false;  // continues a value that runs over several lines
 };
 
 inline auto SkipBlank(const std::string& s, size_t i) noexcept -> size_t {
@@ -87,6 +88,7 @@ inline auto Parse(const std::string& text) -> std::vector<Line> {
 		at = nl == std::string::npos ? text.size() : nl + 1;
 		size_t i = SkipBlank(line.text, 0);
 		if (depth > 0) {
+			line.inValue = true;
 			Brackets(line.text, i, depth);
 		} else if (i < line.text.size() && line.text[i] == '[') {
 			i += line.text.compare(i, 2, "[[") == 0 ? 2 : 1;
@@ -149,7 +151,7 @@ inline auto WithKey(const std::string& whole, const std::string& section, const 
 				return {};
 			}
 			otherForm = otherForm || (!inSection && line.path.compare(0, section.size() + 1, section + ".") == 0);
-		} else if (inSection && commentedAt == SIZE_MAX && first < line.text.size() && line.text[first] == '#') {
+		} else if (inSection && !line.inValue && commentedAt == SIZE_MAX && first < line.text.size() && line.text[first] == '#') {
 			size_t i2 = first;
 			while (i2 < line.text.size() && (line.text[i2] == '#' || line.text[i2] == ' ' || line.text[i2] == '\t')) {
 				++i2;
