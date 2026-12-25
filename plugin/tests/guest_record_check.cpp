@@ -44,6 +44,7 @@ auto g_role = units::SessionRole::MultiplayerClient;
 int g_connects = 0, g_joins = 0, g_verdicts = 0, g_updates = 0, g_left = 0;
 std::vector<uint8_t> g_lastJoin;
 std::string g_file, g_storedFor;  // the guest's record, and the character it was stored for
+bool g_full = false;               // the guest cannot write its file
 std::string g_now;                // the host's current record
 bool g_nothing = false;           // `current` has nothing to say
 gr::Answer g_answer = gr::Answer::Taken;
@@ -59,6 +60,7 @@ const gr::Feature Revives {
 		return static_cast<uint32_t>(g_file.size());
 	},
 	.store = [](const char* character, const void* data, uint32_t size) noexcept {
+		if (g_full) return false;
 		g_storedFor = character;
 		g_file.assign(static_cast<const char*>(data), size);
 		return true;
@@ -329,6 +331,28 @@ void Refused() {
 	g_answer = gr::Answer::Taken;
 }
 
+// The host counts a record it sent as kept: the guest tries a failed write again, in the menu too
+void FailedWrite() {
+	g_unitA = 104;
+	g_file = "old";
+	g_now = "old";
+	GuestUpdate(20);
+	HostFrames(1);
+	g_full = true;
+	g_now = "one";
+	HostFrames(5);
+	g_now = "two";
+	Leave(104);
+	for (int i = 0; i < 8; ++i) GuestUpdate(0, 0);
+	CHECK(g_file == "old", "the write fails");
+	g_full = false;
+	for (int i = 0; i < 4; ++i) GuestUpdate(0, 0);
+	CHECK(g_file == "two", "the newest record is kept once the file can be written");
+	g_file = "later";
+	for (int i = 0; i < 8; ++i) GuestUpdate(0, 0);
+	CHECK(g_file == "later", "and only once");
+}
+
 void NotAGuest() {
 	const auto joins = g_joins, connects = g_connects;
 	for (const auto role : {units::SessionRole::SinglePlayer, units::SessionRole::MultiplayerHost}) {
@@ -371,6 +395,7 @@ int main() {
 	Malformed();
 	HostileHost();
 	Refused();
+	FailedWrite();
 	NotAGuest();
 	NewGame();
 	std::puts("guest_record_check passed");

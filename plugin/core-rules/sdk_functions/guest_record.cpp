@@ -35,7 +35,7 @@ namespace th = D2RL::Threads;
 constexpr uint16_t ChannelId = 3;
 constexpr uint64_t Token = 0x5044325831333336ULL;  // PD2X1336
 constexpr uint16_t Join = 1, Verdict = 2, Update = 3;
-constexpr uint32_t GuestEveryMs = 500, GiveUpMs = 60'000;
+constexpr uint32_t GuestEveryMs = 500, GiveUpMs = 60'000, RetryEveryMs = 2'000;
 constexpr uint32_t HostEveryFrames = 5, CurrentEveryFrames = 25;
 constexpr uint32_t NoPlayer = life::InvalidUnitId;
 constexpr uint32_t MaxLines = 32;
@@ -319,6 +319,52 @@ struct Guest {
 Guest g_guest;
 Message g_mine {};  // UI thread
 
+// The host's records that this machine could not keep yet (a file in use, a full disk): the host counts a record it sent as
+// kept, so the guest itself tries again until one is kept or a newer one replaces it.
+struct Unkept {
+	bool on = false;
+	char character[D2RL::Units::MaxPlayerNameBytes] {};
+	uint32_t size = 0;
+	uint8_t bytes[MaxSize] {};
+};
+std::mutex g_storeLock;  // stores run one at a time, in the order the records came
+std::array<Unkept, 4> g_unkept {};
+std::atomic<bool> g_anyUnkept {false};
+uint32_t g_sinceRetry = 0;  // UI thread
+
+void Store(size_t index, const char (&character)[D2RL::Units::MaxPlayerNameBytes], const uint8_t* bytes, uint32_t size) noexcept {
+	const Feature& feature = g_features[index];
+	const std::lock_guard lock(g_storeLock);
+	Unkept& unkept = g_unkept[index];
+	unkept.on = !feature.store(character, bytes, size);
+	if (unkept.on) {
+		std::memcpy(unkept.character, character, sizeof(character));
+		std::memcpy(unkept.bytes, bytes, size);
+		unkept.size = size;
+		g_anyUnkept = true;
+		if (Line()) {
+			plog::Warn("guest record: the host's %s record (%u bytes) was not kept; trying again", feature.name, size);
+		}
+	}
+}
+
+// Also in the menu: the last record comes as the character leaves
+void RetryStores(uint32_t elapsedMs) noexcept {
+	g_sinceRetry += elapsedMs;
+	if (!g_anyUnkept || g_sinceRetry < RetryEveryMs) {
+		return;
+	}
+	g_sinceRetry = 0;
+	const std::lock_guard lock(g_storeLock);
+	bool any = false;
+	for (size_t i = 0; i < g_count; ++i) {
+		Unkept& unkept = g_unkept[i];
+		unkept.on = unkept.on && !g_features[i].store(unkept.character, unkept.bytes, unkept.size);
+		any = any || unkept.on;
+	}
+	g_anyUnkept = any;
+}
+
 void Ready(uint64_t generation) noexcept {
 	D2RL::Units::SessionInfo session {.structSize = D2RL::Units::SessionInfoSize};
 	D2RL::Units::PlayerInfo player {.structSize = D2RL::Units::PlayerInfoSize};
@@ -338,6 +384,7 @@ void Ready(uint64_t generation) noexcept {
 }
 
 void OnClientUpdate(const D2RL::PluginContext*, const th::ClientUpdateEvent* event, void*) noexcept {
+	RetryStores(event->elapsedMs);
 	if ((event->flags & th::ClientUpdateLocalPlayerReady) == 0) {
 		return;
 	}
@@ -426,8 +473,8 @@ void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle channel, uin
 	}
 	if (id == Verdict) {
 		OnVerdict(feature, index, Bytes(data), header.size);
-	} else if (answered && header.version == feature.version && !feature.store(character, Bytes(data), header.size) && Line()) {
-		plog::Warn("guest record: the host's %s record (%u bytes) was not kept", feature.name, header.size);
+	} else if (answered && header.version == feature.version) {
+		Store(index, character, Bytes(data), header.size);
 	}
 }
 

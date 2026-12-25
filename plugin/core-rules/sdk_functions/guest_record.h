@@ -36,7 +36,8 @@ struct Feature {
 	// Guest. Copies this machine's record for the character (its file) to `out` and returns its size, 0 for none. UI thread.
 	uint32_t (*load)(const char* character, void* out, uint32_t capacity) noexcept;
 	// Guest. The host's newer record replaces this machine's one; size 0 removes it. Check the bytes: the host is another
-	// machine. False when it could not be kept. UI or game thread; a last one can come just after the character left.
+	// machine. False when it could not be kept: it is tried again until a newer one comes. UI or game thread; a last one can
+	// come just after the character left.
 	bool (*store)(const char* character, const void* data, uint32_t size) noexcept;
 
 	// Host, game thread. The guest's record, once per join of a player (size 0: it has none). The bytes are the guest's own
