@@ -1,6 +1,8 @@
 // #2191. Native stock withdrawals always run. Only a local mouse click or
 // pad RB+A (#2131) can confirm consolidation of an observed, completed withdrawal.
 #pragma once
+#include "shared_pages.h"
+
 #include <D2RLPlugin/inventory.h>
 #include <array>
 #include <cstdint>
@@ -103,6 +105,20 @@ constexpr bool Delta(const Bag& before, const Bag& after, const Click& click, bo
 constexpr bool Paid(const Click& click, int remaining, const Arrivals& a) noexcept {
 	return click.Valid() && a.count && a.count <= click.wanted && remaining >= 0 &&
 	       static_cast<uint32_t>(remaining) == click.bank - a.count;
+}
+
+// The player's inventory lists its stash owners at +0x68: {owner id +0, remove-only +8, active +9, advanced stash +0xa,
+// next +0x10}. The advanced stash comes after every Shared page, and pd2rX has 1000 of those. 8 is room for the
+// advanced stashes and a bound for a broken list.
+constexpr unsigned MaxTabNodes = pd2rx_shared::maxNativePages + 8;
+inline const uint8_t* TabNode(const uint8_t* node, uint32_t owner) noexcept {
+	for (unsigned left = MaxTabNodes; node && left; --left) {
+		uint32_t id;
+		std::memcpy(&id, node, sizeof(id));
+		if (id == owner) return node;
+		std::memcpy(&node, node + 0x10, sizeof(node));
+	}
+	return nullptr;
 }
 
 enum class Progress { Wait, Reject, Ready };
