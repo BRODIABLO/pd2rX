@@ -96,6 +96,7 @@ PD2R_USES("rule", "InstallSpinOnHit", &sig::AreaUnits, &sig::AvoidRoll, &sig::Cu
 PD2R_USES("rule", "InstallStrikeForAll", &sig::CltDoStrikeLocalOnly)
 PD2R_USES("rule", "InstallTaunt", &sig::AddUnitEvent, &sig::ApplyCurse, &sig::AreaUnits, &sig::CltDoTable, &sig::CltStTable, &sig::DataTables, &sig::EvalSkillCalc, &sig::GetSkillRecord, &sig::MissileCltDoTable, &sig::MissileCltHitTable, &sig::MissileSrvDoTable, &sig::MissileSrvHitTable, &sig::RemoveUnitEvent, &sig::SrvDoTable, &sig::SrvStTable, &sig::UnitRoom, &sig::UnitStateKey)
 PD2R_USES("rule", "InstallTempBuff", &sig::AddAuraStats, &sig::AttachStatList, &sig::NewStatList, &sig::SetListState, &sig::SetStateBit, &sig::UnitId, &sig::UnitStateList)
+PD2R_USES("rule", "InstallTerrorZoneChests", &sig::InTerrorZone)
 PD2R_USES("rule", "InstallThorns", &sig::DealDamage, &sig::EngineAllocator, &sig::FindUnit, &sig::GameCounter, &sig::HitEvents, &sig::ListStatValue, &sig::MissileOwner, &sig::MissileRecord, &sig::NewStateList, &sig::SetListStat, &sig::SetUnitStateKey, &sig::UnitHasState, &sig::UnitId, &sig::UnitSeed, &sig::UnitStat, &sig::UnitStateKey, &sig::UnitStateList)
 PD2R_USES("rule", "InstallUberCloakRestriction", &sig::CltDoTable, &sig::CltStTable, &sig::MissileCltDoTable, &sig::MissileCltHitTable, &sig::MissileSrvDoTable, &sig::MissileSrvHitTable, &sig::SrvDoTable, &sig::SrvStTable)
 PD2R_USES("rule", "InstallUnlimitedBooks", &sig::ItemCode)
