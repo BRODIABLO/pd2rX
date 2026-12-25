@@ -63,16 +63,48 @@ struct View {
     int selected[pd2::affinity::Tiers]{13,8,18,30,33};
     List list{};     // the selected map's copies as last drawn: a click acts on these IDs, checked again when the item moves
     int page{};
+    int turned{};    // pages turned since the last drawing: `page` stays the drawn one until the next
     bool open{};     // the grid is on show
     int hover{-1};   // the cell under the pointer
     float x{},y{},width{},height{};  // that cell in screen pixels
 
-    void close() noexcept { open=false; hover=-1; list.count=0; }
+    void close() noexcept { open=false; hover=-1; turned=0; list.count=0; }
+    // Another map: no cell names one until it is drawn
+    void reset() noexcept { page=turned=0; list.count=0; }
+    void settle() noexcept { page=list.page(page+turned); turned=0; }
     // cell: 0 to Cells-1 on the page on show
     const Entry* at(int cell) const noexcept { return open ? list.at(list.page(page),cell) : nullptr; }
     const Entry* hovered() const noexcept { return at(hover); }
 };
 inline View view;
+
+// The map a mouse button went down on, with any modifier. Ctrl+click reaches the grid as a button message at release, when
+// the grid may have moved on: the message then names this map. One more frame after the release keeps it, as
+// map_slots::Gesture does for a message that comes late.
+struct Press {
+    int cell{-1};
+    uint32_t item{};
+    bool down{};
+
+    void sample(bool held,bool frame,int over,uint32_t drawn) noexcept {
+        if(held) {
+            if(down) return;
+            down=true;
+            cell=over;
+            item=drawn;
+        } else if(frame) {
+            if(!down) cell=-1;
+            down=false;
+        }
+    }
+    // The map a message for `at` names, once: the pressed one, else (a controller, a click between two samples) the drawn one
+    uint32_t take(int at,uint32_t drawn) noexcept {
+        if(at<0 || at!=cell) return drawn;
+        cell=-1;
+        return item;
+    }
+};
+inline Press pressed;
 
 // A click on a cell. Put: the held map goes into its own grid, wherever it is dropped.
 enum class Act : uint8_t { None, Take, Put };

@@ -166,7 +166,8 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         }
     }
     if(maps && active && DrawMapGrid(true,reset,&slots[map_grid::view.selected[g_tier]],
-           {.held=held,.runtime=runtime,.tracking=tracking,.press=press,.inputOnly=inputOnly,.mouse=mouse}) && !early) cursorCell="Maps";
+           {.held=held,.runtime=runtime,.tracking=tracking,.press=press,.inputOnly=inputOnly,
+            .down=down,.frame=!early,.mouse=mouse}) && !early) cursorCell="Maps";
     MovePreview(customShown,previewId,mouse,previewRect);
     if(!inputOnly && done && active && completedAt.compare_exchange_strong(done,0)) {
         const auto start=transferStart.load();

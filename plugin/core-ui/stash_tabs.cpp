@@ -325,7 +325,7 @@ auto Send() noexcept -> bool {
 }
 
 void ShowTier(int32_t tier) noexcept {
-	if (g_tier != tier) map_grid::view.page = 0;
+	if (g_tier != tier) map_grid::view.reset();
 	g_tier = tier;
 	stash_affinity::ShowBase(g_legacyLayout ? aff::BaseCode(tier, g_base[tier]) : 0);
 }

@@ -56,6 +56,30 @@ int main() {
 	for (int t = 0; t < pd2::affinity::Tiers; ++t)
 		Check(pd2::affinity::BaseOf(map_slots::code(shown.selected[t])).tier == t, "each tier starts on a map of its own");
 
+	// A click names the map that was drawn when the button went down
+	View turning;
+	turning.open = true;
+	for (uint32_t i = 0; i < 46; ++i) turning.list.add({.item = i + 1, .units = 1, .place = static_cast<int32_t>(i)});
+	++turning.turned;
+	Check(turning.at(0)->item == 1, "a turned page names the drawn maps until it is drawn");
+	turning.settle();
+	Check(turning.at(0)->item == 46 && turning.turned == 0, "then its own");
+	turning.reset();
+	Check(!turning.at(0) && turning.page == 0, "another map's grid names nothing until it is drawn");
+	Press press;
+	press.sample(true, true, 3, 70);
+	press.sample(true, true, 3, 71);  // the grid changed under the held button
+	press.sample(false, true, 3, 71);
+	Check(press.take(3, 71) == 70 && press.take(3, 71) == 71, "a release names the map pressed, once");
+	press.sample(true, true, 4, 0);
+	press.sample(false, true, 4, 72);
+	press.sample(false, false, 4, 72);
+	Check(press.take(5, 73) == 73 && press.take(4, 72) == 0, "a cell empty at the press takes nothing");
+	press.sample(true, true, 3, 70);
+	press.sample(false, true, 3, 70);
+	press.sample(false, true, 3, 71);
+	Check(press.take(3, 71) == 71, "an old press is forgotten");
+
 	// The Compendium's contract (map_tab_view.h)
 	RXMapHover hover {.size = sizeof(RXMapHover), .item = 99};
 	shown.list.add({.item = 7, .units = 4, .place = 1});
