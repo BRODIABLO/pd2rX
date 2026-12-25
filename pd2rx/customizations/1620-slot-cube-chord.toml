@@ -21,3 +21,11 @@ file = "plugin/core-ui/pad_binds.h"
 contains = ['bool SlotToCube(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item) noexcept;']
 why = "What the input listener calls."
 verify = "plugin/build.ps1 builds core-ui."
+
+[[change]]
+id = "1620-slot-cube-chord-count"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.h"
+contains = ["on the game thread, or on the UI thread for the"]
+why = "The chord reads StackCount on the UI thread, so its contract names that thread too."
+verify = "plugin/build.ps1 builds core-ui."
