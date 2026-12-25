@@ -6,6 +6,7 @@
 
 #include "../controller_split.h"
 #include "../hotkeys.h"
+#include "../pad_binds.h"
 #include "../stash_affinity.h"
 #include "stock_take.h"
 #include "log.h"
@@ -331,8 +332,15 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
 		ours = limit != 0 && TakeFromTab(classId, limit, cube);
-	} else if (items::ItemInfo info {}; right && MapSlotItem(entry, &info)) {
-		ours = hotkeys::RightClick(&info, mods);
+	} else if (items::ItemInfo info {}; (right || (pad && controller_split::ModifierAndRbHeld())) && MapSlotItem(entry, &info)) {
+		// #1620: consumed, so the button under the pad focus does not also take from the slot
+		D2RL::PlayerHandle player {};
+		if (right) {
+			ours = hotkeys::RightClick(&info, mods);
+		} else if (g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
+			pad_binds::SlotToCube(player, info);
+			ours = true;
+		}
 	} else if (right && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);

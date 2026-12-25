@@ -61,6 +61,9 @@ On a TCP/IP guest, the modifier + A stack split is done by the host (BRODIABLO/D
 
 Leaving a game cancels any queued LB + RB + A stash transfer. The next game can accept a new transfer immediately (#2131).
 
+On a cell of the Maps page or the Bossing block, LB + RB + A sends the slot's first stack to the Cube the same way, in
+single player, as the host and as a TCP/IP guest; A alone still takes from the slot (BRODIABLO/Diablo#1620).
+
 On a TCP/IP guest, LB + RB + A on a stash stack of up to 50 asks the host for one move straight to the Cube
 (BRODIABLO/Diablo#1423). A Maps or Bossing stack past 50 first gives 50 to the backpack, and that new stack goes to the Cube
 over the guest Cube channel; the rest stays home. Any other stack past 50 goes to the backpack whole, and the host sends 50 of

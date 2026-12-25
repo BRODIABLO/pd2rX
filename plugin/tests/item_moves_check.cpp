@@ -16,9 +16,12 @@ unsigned g_sounds {}, g_cancels {}, g_arrived {};
 std::vector<items::ItemInfo> g_bag;
 bool g_failDebit = false;
 uint32_t g_view {};
+bool g_chord = false;
+uint32_t g_cubed {};
 }  // namespace
 
-bool controller_split::ModifierAndRbHeld() noexcept { return false; }
+bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
+void pad_binds::SlotToCube(D2RL::PlayerHandle, const D2RL::Items::ItemInfo& item) noexcept { g_cubed = item.runtimeId; }
 bool controller_split::RbAloneHeld() noexcept { return false; }
 void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
@@ -164,7 +167,31 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	std::snprintf(entry.widgetName, sizeof entry.widgetName, "RXMapSlot%d", map_slots::index(code) + 1);
 	if (MapSlotItem(entry, &info)) return 82;
 	std::strcpy(entry.widgetName, "basicstash_container/grid");
-	return MapSlotItem(entry, &info) ? 83 : 0;
+	if (MapSlotItem(entry, &info)) return 83;
+	// #1620: LB + RB + A on the slot's button goes to the Cube and never reaches the button; A alone does
+	static D2RL::WidgetService widgets {};
+	static char focused[64];
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::memcpy(focus->focused.widgetName, focused, sizeof focused);
+		return D2RL::Widgets::Result::Success;
+	};
+	inventory.getLocalPlayer = [](const PluginContext*, D2RL::PlayerHandle* player) noexcept {
+		*player = 1;
+		return inv::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_inventory = &inventory;
+	D2RL::Input::InputEvent press {};
+	press.device = D2RL::Input::InputDevice::Controller;
+	press.kind = D2RL::Input::InputEventKind::Down;
+	press.code = static_cast<uint32_t>(D2RL::Input::ControllerButton::A);
+	g_chord = false;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 84;
+	g_chord = true;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
+	g_chord = false;
+	return 0;
 }
 
 // A joined client's take finds the tab's stack among all the items of its class. The places are as the SDK gave them on 1.4.2: a
