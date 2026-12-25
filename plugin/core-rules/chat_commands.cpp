@@ -572,7 +572,10 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 		g_chat->reply(context, "Use /noexp without arguments.");
 		return;
 	}
-	if (!noExp && characterTime::IsReplicaSession()) {
+	// A guest the relay has verified keeps the relay's path, whatever guest_progress says
+	const bool relay = !noExp && characterTime::IsReplicaSession() && !pd2::guest_progress::Bound() &&
+	                   characterTime::ReadReplicaCharacter().identity.key[0];
+	if (!noExp && !relay && characterTime::IsReplicaSession()) {
 		const char* line = pd2::guest_progress::Bound() ? pd2::guest_progress::AskHome(home::ParseAct(args)) : pd2::guest_progress::WhyNot();
 		if (line) g_chat->reply(context, line);
 		if (line || pd2::guest_progress::Bound()) return;
@@ -591,7 +594,7 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 		g_chat->reply(context, noExp ? "Experience toggle is busy." : "Could not save the home town.");
 	} else if (scheduled != D2RL::Threads::Result::Success) {
 		// A guest whose profile did not open has no clock and no replica session, so it arrives here
-		if (const char* why = noExp ? nullptr : pd2::guest_progress::WhyNot()) {
+		if (const char* why = noExp || relay ? nullptr : pd2::guest_progress::WhyNot()) {
 			g_chat->reply(context, why);
 		} else if (SendChatCommandToHost(context, text, size)) {
 			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
