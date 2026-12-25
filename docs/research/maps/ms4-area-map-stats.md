@@ -142,7 +142,7 @@ Until [#3609](https://github.com/Project-Resurrected/pd2-resurrected/issues/3609
 the uber levels 137, 161, 168 and 188. Neither has an extra drop in PD2, and the dungeons lacked theirs.
 
 The key rolls (`key_drops.cpp`) take their multiplier from the same rule (`DropRollMultiplier`, `plugin/common/boss_sets.h`), not from the area slot.
-Not ported here: the unique map roll (rows 1020/1021, then `0x10381510`), [MS4e](https://github.com/synpoox/pd2-resurrected/issues/494).
+The unique map roll (rows 1020/1021, then `0x10381510`) is in the MS4e section below.
 
 **Game check** (Slot2, Hell, the level 95 Paladin, level 139 by `cheat goto`): a `cheat mspawnwithstats` zombie with
 `map_mon_dropweapons`, `map_glob_dropbonus` and `map_glob_skirmish_mode` at 100, killed by `cheat fstorm`, logged
@@ -196,6 +196,15 @@ Sewer Bosses stood at the preset. The Library map can't show it: its DS1's boss 
 (monpreset act 1, row 49) that PD2's wrapper replaces with doomknight3LibraryBoss, which is MS7's preset rewrite (`0x1038b990`, ported by
 [#614](https://github.com/synpoox/pd2-resurrected/issues/614)).
 
+## Map stats at a monster's death
+
+PD2 replaces the death mode's start function (D2Game `+0xfa498`) with `0x1037a3a0`, which runs every death step and only then
+calls the original, so its steps read the monster's `map` stat list. D2R's death start (`0x444f50`) first runs the cleanup
+`0x448a30`, whose `0x2f7ad0` frees each stat list whose state has no `monstaydeath` (`map` has none, in PD2 too), then
+drops (`0x444fbe`), and D2RLoader calls the monster-death listener after that. A stat in the list therefore reads 0 there.
+The stats only a death step reads (`native_area.h`, `ReadAtDeath`: `map_glob_skirmish_mode`, `map_glob_dropbonus` and the
+drop stats) go on the monster itself instead ([#3623](https://github.com/Project-Resurrected/pd2-resurrected/issues/3623)).
+
 ## [MS4e](https://github.com/synpoox/pd2-resurrected/issues/494): the unique map drop (`0x10381510`)
 
 **The roll.** `0x103799d0`, PD2's odds-only TC rolls on a monster's death, calls `0x10381510(game, unit)` when the unit's
@@ -224,14 +233,14 @@ item level 131, by the unit. The eight (PD2 unique id, the port's runtime `uniqu
 
 Horazon's handler `0x10377ca0` also calls it, after the portal opens, when CRT `rand() % 10 < 1`.
 
-**The port.** `RollUniqueMap` (removed with the unique-map roll, which was cut) rolled the TC by name on every map-area death (levels
-138-201), with key drops' skirmish mult (1 for the TC 1021 bosses); `DropUniqueMap` draws one of the eight by the
+**The port.** `MapDeathDrops` (`native_area.cpp`, [#3623](https://github.com/Project-Resurrected/pd2-resurrected/issues/3623)) rolls the TC by name on every map-area death, minions
+included, with key drops' skirmish mult (1 for the TC 1021 bosses); `DropUniqueMap` draws one of the eight by the
 monster's seed and drops it through `DropUniqueAt` (`uber_drops.cpp`, D2R's monster drop with the unique row forced, at
-item level 131). Horazon's portal calls `DropUniqueMap` on a 1 in 10 of the monster's seed. D2R's unique roll `0x443910`
+item level 131). Horazon's death calls `DropUniqueMap` on `rand() % 10 < 1`. D2R's unique roll `0x443910`
 tests a forced row against the game's dropped-uniques mask too (`game+0x3638`, one bit per row, set on a drop): a second
 Ureh City in one game came out normal. So `DropUniqueMap` clears the row's bit first, as `0x1037ff30` does.
 
-**Game check** (Slot9, Hell, the level 95 Sorceress; a scratch build that forced the first 12 rolls and Horazon's 10%
+**Game check** of the first port ([#494](https://github.com/synpoox/pd2-resurrected/issues/494), on Cartographer's maps; Slot9, Hell, the level 95 Sorceress; a scratch build that forced the first 12 rolls and Horazon's 10%
 to hit, not committed): in a Sewers map a kill logged `unique maps: monster 0 in level 142 rolls TC "Unique Map
 Monsters" 1 in 42180 x1`, then `unique drop: t54 unique row 489 ... quality 7`. Before the mask fix a second Ureh City
 came out quality 2; after it a second Warlord of Blood in one game came out quality 7. In a fortified map the roll

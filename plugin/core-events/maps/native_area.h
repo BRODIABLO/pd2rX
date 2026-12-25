@@ -30,6 +30,7 @@ enum Slot : int32_t {
 	DropBonus = 12,   // monster stat 399 (native_stats.cpp)
 	EtherealDrop = 13,  // v% of the drops ethereal
 	Treacherous = 14,   // monster stats (native_stats.cpp)
+	NoResists = 100,    // v: Horazon's second map (native_stats.cpp). PD2 writes slot 10, which stat 561 also routes to
 };
 
 // PD2's 0x1038b4d0 scaling: (int)(x * by) through ftol, then the region's own width
@@ -226,6 +227,18 @@ constexpr auto ShowerOf(int32_t level, int32_t monsterClass) noexcept -> Shower 
 	return monsterClass == TombEventBoss ? Shower {"Map Boss T3", 60} : Shower {nullptr, 0};
 }
 
+// PD2 0x10379990: a fortified monster that is no map boss gives its kill experience once more, unless it gives none
+constexpr auto AwardsTwice(int32_t level, int32_t skirmish, int32_t monsterClass, bool noExperience) noexcept -> bool {
+	return IsMaterialDropLevel(level) && DropRollMultiplier(skirmish, monsterClass) == 2 && !noExperience;
+}
+
+// PD2 0x10379e3c: the odds-only TC of the unique map roll, for every kill in its map areas, minions included
+constexpr auto UniqueMapTc(int32_t level, int32_t monsterClass) noexcept -> const char* {
+	return !IsMaterialDropLevel(level)                               ? nullptr
+	       : IsTierBoss(monsterClass) || IsDungeonBoss(monsterClass) ? "Unique Map MapBoss"
+	                                                                 : "Unique Map Monsters";
+}
+
 // PD2 0x10378c80: Na-Krul drops three random uniques, each ethereal where its base can be
 inline constexpr int32_t NaKrul = 1211;  // NaKrulBoss
 constexpr auto EtherealUniques(int32_t monsterClass) noexcept -> int32_t {
@@ -264,6 +277,15 @@ inline constexpr StatDrop StatDrops[] = {
 inline constexpr int32_t SkirmishStat = 546;   // map_glob_skirmish_mode: fortify's mark on the monster
 inline constexpr int32_t DropBonusStat = 399;  // map_glob_dropbonus
 
+// The map stats only a death step reads. PD2 wraps the monster's death start (0x1037a3a0) and reads them before anything
+// else runs. D2R's death start (0x444f50) first frees every stat list whose state does not stay on death (0x448a30), state
+// `map` among them, then drops and only then calls the death listener. So native_stats.cpp keeps these on the monster
+// itself. Making the state stay on death would fortify a monster a Necromancer revives.
+constexpr auto ReadAtDeath(int32_t stat) noexcept -> bool {
+	return stat == SkirmishStat || stat == DropBonusStat ||
+	       std::ranges::any_of(StatDrops, [stat](const StatDrop& d) noexcept { return d.stat == stat; });
+}
+
 }  // namespace native_area
 
 namespace d2r {
@@ -288,5 +310,9 @@ void MapDeathDrops(const DeathContext& death) noexcept;
 void MapBossEssenceDrop(const DeathContext& death) noexcept;
 // The dungeon, Djinn and Bitter Depths bosses' loot showers
 void MapBossShower(const DeathContext& death) noexcept;
+// A fortified monster's second experience award
+void FortifiedXp(const DeathContext& death) noexcept;
+// One of the eight unique maps at the monster, picked by its seed: the kill roll's hit and Horazon's 10%
+void DropUniqueMap(d2r::Game* game, d2r::Unit* monster) noexcept;
 
 }  // namespace native_area
