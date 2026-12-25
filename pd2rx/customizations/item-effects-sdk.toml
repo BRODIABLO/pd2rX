@@ -1,0 +1,119 @@
+# --- PD2's item and aura event functions run on the PluginSDK's item effect listener (BRODIABLO/Diablo#1591): no hook on
+# D2R's unit-stat event function, no redirected call in its hit events and no write to its aura event table.
+
+[[change]]
+id = "item-effects-sdk-thorns"
+kind = "file"
+file = "plugin/core-rules/skill/thorns.cpp"
+contains = ["item_effects::Add(context, 6, OnThorns)", "item_effects::FirstLayer(call.unit, call.event, stat) == call.Layer()"]
+excludes = ["HookBySignature(", "RedirectCall(", "PatchWriteU64("]
+why = "Thorns stands in for event function 6 on the SDK's listener, for melee and missile hits, once per stat and hit (BRODIABLO/Diablo#1591)."
+verify = "Core-rules logs 'thorns: PD2 event 6 on' at load and 'item effects: event function 6 runs PD2's rule' on the first hit taken. With two thorns rings a melee attacker and an archer each lose the total once per hit."
+
+[[change]]
+id = "item-effects-sdk-blood-golem"
+kind = "file"
+file = "plugin/core-rules/skill/blood_golem.cpp"
+contains = ["item_effects::Add(context, 23, OnBloodGolemHit)"]
+excludes = ["RedirectCall("]
+why = "The golem's heal per hit stands in for event function 23 on the SDK's listener instead of a redirected call in it (BRODIABLO/Diablo#1591)."
+verify = "A hurt Blood Golem and its hurt owner each gain 8 + (level - 1) life when the golem lands a melee hit, and core-rules logs 'event function 23 runs PD2's rule' once."
+
+[[change]]
+id = "item-effects-sdk-chilling-armor"
+kind = "file"
+file = "plugin/core-rules/skill/chilling_armor.cpp"
+contains = ["item_effects::Add(context, 1, OnHitByMissile)", "params.origin = attacker;"]
+excludes = ["PatchBytes("]
+why = "Event function 1 makes the bolt on the SDK's listener with D2R's own checks and the attacker as its start, instead of a byte patch in D2R's function (BRODIABLO/Diablo#1591)."
+verify = "With Chilling Armor on, a skeleton archer's arrow drops the bolt on the archer, and core-rules logs 'event function 1 runs PD2's rule' once."
+
+[[change]]
+id = "item-effects-sdk-revive"
+kind = "file"
+file = "plugin/core-rules/skill/revive_events.cpp"
+contains = ["item_effects::Add(context, d2r::rva::AuraEventUnused, OnReviveHit)"]
+excludes = ["PatchWriteU64("]
+why = "A revived monster's splash stands in for event function 32 on the SDK's listener instead of a write to D2R's aura event table (BRODIABLO/Diablo#1591)."
+verify = "With `core-rules splash trace on`, a revived monster's melee hit logs a 'splash-tier: unit type 1' line for its class, and there is no assertion in Skills.cpp."
+
+[[change]]
+id = "item-effects-sdk-spin"
+kind = "file"
+file = "plugin/core-rules/skill/spin_splash.cpp"
+contains = ["item_effects::Add(context, 20, OnSpinHit)"]
+excludes = ["auto SpinSplashes("]
+why = "Splash and skills on striking on a Whirlwind or Blade Dance hit stand in for event function 20 on the SDK's listener (BRODIABLO/Diablo#1591)."
+verify = "With `core-rules splash trace on` and an item with 100% splash on hit, a Whirlwind hit logs a splash line."
+
+[[change]]
+id = "item-effects-sdk-hits"
+kind = "file"
+file = "plugin/core-rules/item/crushing_blow.cpp"
+contains = ["item_effects::Add(context, 16, itemrules::OnBlowHit)", "item_effects::Add(context, 15, itemrules::OnWoundHit)", "item_effects::SetFilter(context, itemrules::FilterMultipleShot)"]
+excludes = ["PatchHitEvents", "stageBytePatch", "HitEventMelee"]
+why = "Crushing blow, open wounds and Multiple Shot's allowed effects stand in for event functions 16 and 15 on the SDK's listener instead of a relay on D2R's two hit event calls (BRODIABLO/Diablo#1591)."
+verify = "A hit whose crushing blow comes from one weapon alone still blows, once per hit, with one Floating Damage number. A Multiple Shot arrow gives crushing blow and open wounds; a Split Throw axe without on-hit effects gives none."
+
+[[change]]
+id = "item-effects-sdk-skill-names"
+kind = "file"
+file = "plugin/core-rules/skill_functions.h"
+excludes = ["SpinSplashes("]
+why = "No other file calls the spin splash any more."
+verify = "The plugin builds."
+
+[[change]]
+id = "item-effects-sdk-thorns-check"
+kind = "file"
+file = "plugin/tests/thorns_check.cpp"
+contains = ["a second node of the stat adds no second hit"]
+why = "Runs thorns through the SDK listener instead of the removed hook (BRODIABLO/Diablo#1591)."
+verify = "plugin/build.ps1 -Tests runs thorns_check."
+
+[[change]]
+id = "item-effects-sdk-bridge"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/item_effects.cpp"
+contains = ["registerItemEffectListener", "item effects: event function"]
+why = "One listener on the loader's item effect service hands each event function to the one rule that stands in for it (BRODIABLO/Diablo#1591)."
+verify = "Core-rules logs 'item effects: listener on' at load. plugin/build.ps1 -Tests runs thorns_check and hit_effects_check."
+
+[[change]]
+id = "item-effects-sdk-bridge-header"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/item_effects.h"
+contains = ["FirstLayer(", "SetFilter("]
+why = "What the event function rules call: register a rule or the filter, and find a stat's first item layer (BRODIABLO/Diablo#1591)."
+verify = "plugin/build.ps1 builds core-rules.dll."
+
+[[change]]
+id = "item-effects-sdk-hit-check"
+kind = "file"
+file = "plugin/tests/hit_effects_check.cpp"
+why = "Runs the listener's dispatch, the crushing blow and golem rules and Multiple Shot's filter on doubles of the loader's service (BRODIABLO/Diablo#1591)."
+verify = "plugin/build.ps1 -Tests runs hit_effects_check."
+
+[[change]]
+id = "item-effects-sdk-no-hook-test"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["def test_item_event_functions_are_not_hooks(self):"]
+why = "Fails when one of the event functions goes back to a hook, a redirect or a table write (BRODIABLO/Diablo#1591)."
+verify = "py -3 -m unittest tools.tests.test_hook_owners"
+
+[[change]]
+id = "item-effects-sdk-table-doc"
+kind = "file"
+file = "docs/pd2/patch-table/installer-table-writes.md"
+contains = ["replaces event function 6 through the SDK's item effect listener"]
+why = "The thorns row names the SDK listener instead of the hook (BRODIABLO/Diablo#1591)."
+verify = "Read the row."
+
+[[change]]
+id = "item-effects-sdk-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ["docs/features/core-rules/server-rules-2.md: 460d6cc23bdc"]
+why = "The baseline names a long table row by its hash; the crushing blow row's text changed (BRODIABLO/Diablo#1591)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
