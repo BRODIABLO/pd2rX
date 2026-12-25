@@ -62,6 +62,13 @@ class MagicMapTests(unittest.TestCase):
                 else:
                     self.assertEqual(got, want, key)
 
+    def test_the_fortify_orb_names_the_extra_drop_chance(self):
+        for folder in ("strings", "strings-legacy"):
+            path = data_tables.DATA / f"local/lng/{folder}/item-modifiers.json"
+            shown = {e["Key"]: e["enUS"] for e in json.loads(path.read_text("utf-8-sig"))}
+            self.assertIn("\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n",
+                          shown["fortDesc"], folder)
+
 
 if __name__ == "__main__":
     unittest.main()
