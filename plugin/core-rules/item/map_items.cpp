@@ -6,8 +6,6 @@
 // Maps roll, drop and craft as magic, as in PD2 (BRODIABLO/Diablo#1708): no hook on the magic affix maker, and
 // affix_counts.cpp gives a magic map its prefix and suffix. The item maker is hooked only to count each map's final quality.
 ItemMakerFn g_itemMakerOriginal = nullptr;
-// shortcut: always 0 since maps may be magic; item_rules.cpp still prints it ("magic maps refused").
-std::atomic<uint32_t> g_mapMagicRefused {0};
 std::atomic<uint32_t> g_mapMade[10];
 
 auto IsMapUnit(Unit* item) noexcept -> bool {

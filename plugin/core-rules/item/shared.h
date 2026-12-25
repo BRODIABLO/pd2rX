@@ -185,7 +185,6 @@ auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutation
     -> bool;
 extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
-extern std::atomic<uint32_t> g_mapMagicRefused;
 extern std::atomic<uint32_t> g_mapStackRefused;
 extern PierceRollFn g_pierceRollOriginal;
 extern StackEqualFn g_stackEqualOriginal;

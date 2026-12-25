@@ -1,4 +1,5 @@
 """Magic maps as in PD2 (BRODIABLO/Diablo#1708): the table facts and the two type ids the rules rest on."""
+import json
 import re
 import unittest
 
@@ -41,6 +42,25 @@ class MagicMapTests(unittest.TestCase):
             for kind in ("map imbue magic", "map reroll magic"):
                 for name in (f"t{tier} {kind}", f"imbued t{tier} {kind}"):
                     self.assertIn((f"t{tier}me", name), made)
+
+    def test_the_orb_texts_are_pd2s(self):
+        magic, rare = "\u00ffc3Magic Map\u00ffc0", "\u00ffc9Rare Map\u00ffc0"
+        texts = {
+            "immaDesc": f"to upgrade it to a {magic}\nCube with a Normal Map and a jewel\nCube with a {magic} to reroll it or",
+            "scouDesc": f"to downgrade it to a Normal Map\nCube with a {magic} or {rare}",
+            "upmaDesc": f"Rune to upgrade it to a {rare}\nCube with a {magic}, a Perfect Gem, and a",
+        }
+        for folder in ("strings", "strings-legacy"):
+            path = data_tables.DATA / f"local/lng/{folder}/item-modifiers.json"
+            shown = {e["Key"]: e["enUS"] for e in json.loads(path.read_text("utf-8-sig"))}
+            for key, want in texts.items():
+                # HD greys each line and returns to grey (c5) where the legacy text returns to white (c0).
+                got = shown[key]
+                if folder == "strings":
+                    got = got.replace("\u00ffc0", "").replace("\u00ffc5", "")
+                    self.assertEqual(got, want.replace("\u00ffc0", ""), key)
+                else:
+                    self.assertEqual(got, want, key)
 
 
 if __name__ == "__main__":
