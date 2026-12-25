@@ -1,0 +1,63 @@
+[[change]]
+id = "114-guest-map-slots-guest-slots"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/guest_slots.cpp"
+contains = ['bool AskSlot(int action, uint32_t runtime, bool press, bool modified) noexcept {']
+why = "The guest half: one question at a time, late and repeated replies do nothing. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-host"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/watch.cpp"
+contains = ['void SlotNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, const SlotRequest& request) noexcept {']
+why = "The host half: runs the sending peer's click once and sends it the slot counts. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-messages"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/shared.h"
+contains = ['constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;']
+why = "Channel 1 messages of the slots, with a raised channel token. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-rules"
+kind = "file"
+file = "plugin/common/map_watch.inc"
+contains = ['struct SlotUser {']
+why = "The slot rules take the player they run for, so a guest uses the host's rules and no copy. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-dispatch"
+kind = "file"
+file = "plugin/common/map_dispatch.inc"
+contains = ['RefreshSlots(player,action,LocalSlots());']
+why = "The local click names the local player. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-click"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.cpp"
+contains = ['if(g_remoteGuest) return AskSlot(action,runtime,press,modified);']
+why = "A guest's click goes to the host instead of being refused. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-move"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.h"
+contains = ['bool Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived arrived) noexcept;']
+why = "One native move to or from the cursor that is never followed by a second one. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[change]]
+id = "114-guest-map-slots-check"
+kind = "file"
+file = "plugin/tests/guest_slots_check.cpp"
+contains = ['a repeated request is not run again']
+why = "Checks that refusals, repeats, late replies and disconnects lose and double nothing. (BRODIABLO/pd2rX#114)"
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."

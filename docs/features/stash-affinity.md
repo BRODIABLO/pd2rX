@@ -171,6 +171,23 @@ a missing target also triggers a refresh. A known ordinary target during the swi
 Shared puts (`0x45`) and swaps (`0x14`) name the page owner. On Maps and Bossing the host checks the sender's
 confirmed view and the held item's home cell before allowing native placement. Oversized swaps stay blocked.
 
+### A guest's Maps and Bossing slots
+
+The Compendium's Maps and Bossing slots work for a TCP/IP guest too (BRODIABLO/pd2rX#114). A guest has no game thread,
+so `QueueMapClick` sends the click to the host on channel 1 and the host answers it (`SlotNow` in `watch.cpp`,
+`guest_slots.cpp` on the guest). The host finds the sending peer's player, looks the item up again and applies the same
+rules as for its own slots (`plugin/common/map_watch.inc`). It sends the counts of all slots, and whether the held item
+fits, when the page opens and whenever they change.
+
+- The host does a take of one unit, a quick take and a merge into a stored stack itself.
+- The host cannot move a remote player's cursor item. For a whole stack of up to 50 to the hand, and for a held item into
+  an empty slot, its reply names the item and cell, and the guest sends D2R's own move once. The server checks that
+  command as any other hand move.
+- One click is open at a time, with a sequence number. The host runs each number once; the guest drops a reply after
+  3 seconds, after the stash closes, or when the cursor item changed. A disconnect drops the click.
+- With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
+  In single player and on the host a take of one unit still works then, through a private page.
+
 Guest tidy runs on a confirmed reserved tab with an empty cursor and uses that guest's selected base. An item
 without an affinity home stays in storage if its native count is unreadable or exceeds 50. The backpack watch
 cannot split it later because it only tracks items with homes.

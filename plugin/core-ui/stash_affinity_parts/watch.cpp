@@ -86,18 +86,21 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
 	const bool swap = want != shown, tidy = open && update % TidyEvery == 0;
 	bool refresh=false;
 #ifdef PD2RX_COMPENDIUM_MAP_UI
-    const int tier=map_slots::activeTier.load();
-    const bool viewing=!peer && tier>=0 && g_viewPage.load()==map_slots::viewPage(tier);
-    static bool wasViewing=false;
-    static uint32_t lastCursor=0;
-    if(!peer) {
-        uint32_t cursorId=0;
-        if(viewing) stash_affinity::MapCursorSlot(&cursorId);
-        refresh=viewing && (map_slots::reconcile.exchange(false) || cursorId!=lastCursor ||
-                            !wasViewing || update%5==0 || map_transfer::recover.load());
-        lastCursor=cursorId;
-        wasViewing=viewing;
+    uint32_t page=0;
+    if(peer) {
+        std::lock_guard lock(g_peerLock);
+        if(peer->page==aff::MapsPage || peer->page==aff::BossingPage) page=peer->page;
+    } else if(const int tier=map_slots::activeTier.load(); tier>=0 && g_viewPage.load()==map_slots::viewPage(tier)) {
+        page=g_viewPage.load();
     }
+    const bool viewing=page!=0;
+    static SlotWatch local;
+    SlotWatch& last=peer ? peer->slots : local;
+    const SlotWatch seen{viewing,viewing ? CursorId(player) : 0};
+    const bool opened=viewing && !last.viewing;
+    const bool asked=viewing && !peer && (map_slots::reconcile.exchange(false) || map_transfer::recover.load());
+    refresh=viewing && (asked || opened || seen.cursor!=last.cursor || update%5==0);
+    last=seen;
 #endif
     if (!refresh && g_pass.gone.count == 0 && !swap && !tidy && big.count == 0) {
 		saved = kept;
@@ -163,11 +166,15 @@ void WatchPlayer(D2RL::PlayerHandle player, NotedList& previous, NotedList& save
         g_pass.gone.count=0;
         if(!read()) return;
     }
+    if(peer) {
+        if(current()) SendCounts(*peer,handle,player,page,opened);
+        return;
+    }
     if(map_transfer::recover.load() && !stash_affinity::MapCursorSlot() && update%25==0) {
         RecoverHand();
         return;
     }
-    RefreshSlots(player,0);
+    RefreshSlots(player,0,LocalSlots());
 #endif
 }
 
@@ -204,6 +211,35 @@ void DepositNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, c
 	}
 }
 
+#ifdef PD2RX_COMPENDIUM_MAP_UI
+// The guest's slot click (pd2rX #114), through the same rules as the host's own. Every taken request gets one reply.
+void SlotNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, const SlotRequest& request) noexcept {
+	if (!request.sequence) return;
+	SlotReply reply {.sequence = request.sequence};
+	bool shown = false;
+	{
+		std::lock_guard lock(g_peerLock);
+		if (peer.reset || peer.handle != handle) return;
+		shown = peer.page == request.page;
+	}
+	if (shown) {
+		g_pass.gone.count = 0;
+		ResetPass();
+		if (g_inventory->forEachInventoryItem(g_context, player, &StashOnly, ReadStash, &g_pass) == D2RL::Inventory::Result::Success) {
+			RefreshSlots(player, request.action, {&reply, request.page, request.tier, request.cursor, request.modified != 0});
+		}
+	}
+	peer.slots.viewing = false;  // the next update sends all counts again
+	if (static uint32_t lines = 0; lines < 40) {  // game thread only; at most 40 a process
+		++lines;
+		plog::Info("affinity: guest slot action %d: result %u, item %u, count %d", request.action, static_cast<uint32_t>(reply.result), reply.item, reply.count);
+	}
+	if (!peer.reset && peer.handle == handle) g_network->sendToClient(g_context, g_channel, handle, MessageSlotReply, &reply, sizeof(reply));
+}
+#else
+void SlotNow(Peer&, net::PeerHandle, D2RL::PlayerHandle, const SlotRequest&) noexcept {}
+#endif
+
 // Keep the #2186 inventory backstop for alternate moves. Intercepted guest
 // takes finish on the game thread before this pass and leave at most 50.
 void UpdatePeers(D2RL::PlayerHandle local) noexcept {
@@ -214,6 +250,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 		const net::PeerHandle handle = peer.handle.load();
 		if (handle == net::InvalidPeerHandle) continue;
 		DepositRequest request {};
+		SlotRequest slot {};
 		{
 			std::lock_guard lock(g_peerLock);
 			if (peer.handle != handle) continue;
@@ -225,8 +262,10 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 				peer.drop = {};
 				peer.noted.count = peer.kept.count = 0;
 				peer.shown = 0;
+				peer.slots = {};
 			}
 			request = std::exchange(peer.pending, DepositRequest {});
+			slot = std::exchange(peer.slot, SlotRequest {});
 		}
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		if (g_network->getPeerPlayer(g_context, g_channel, handle, &player) != net::Result::Success ||
@@ -245,6 +284,8 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 			} else if (peer.owner != D2RL::InvalidPlayerHandle) {
 				// A different player cannot inherit requests or a backpack snapshot.
 				request = {};
+				slot = {};
+				peer.slots = {};
 				peer.noted.count = peer.kept.count = 0;
 				peer.shown = 0;
 			}
@@ -254,6 +295,7 @@ void UpdatePeers(D2RL::PlayerHandle local) noexcept {
 		if (drop.cursor) ApplyGuestDrop(peer, player, drop);
 		WatchPlayer(player, peer.noted, peer.kept, peer.shown, g_updates.load(), &peer, handle);
 		DepositNow(peer, handle, player, request);
+		SlotNow(peer, handle, player, slot);
 	}
 }
 
@@ -312,6 +354,24 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
 		}
 		return;
 	}
+	if (id == MessageSlot && size == sizeof(SlotRequest)) {
+		SlotRequest request;
+		std::memcpy(&request, data, size);
+		const int32_t action = request.action;
+		const int32_t slot = action > map_slots::putOffset ? action - map_slots::putOffset : action < 0 && action >= -map_slots::last ? -action : action;
+		if (!request.sequence || slot < 1 || slot > map_slots::last || request.tier > map_slots::materialsView || request.modified > 1 ||
+		    request.zero[0] || request.zero[1] || request.page != map_slots::viewPage(request.tier)) return;
+		std::lock_guard lock(g_peerLock);
+		for (Peer& p : g_peers) {
+			if (p.handle != peer) continue;
+			if (p.page == request.page && !p.slot.sequence && request.sequence > p.lastSlot) {
+				p.slot = request;
+				p.lastSlot = request.sequence;
+			}
+			break;
+		}
+		return;
+	}
 	if (id != MessageTabOpen || size != 3) return;
 	const auto* state = static_cast<const uint8_t*>(data);
 	const uint32_t want = aff::BaseCode(state[1] - 1, state[2]);
@@ -341,6 +401,10 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
 }
 
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+	if (id == MessageSlotReply || id == MessageCounts) {
+		OnGuestSlot(id, data, size);
+		return;
+	}
 	uint32_t code;
 	if (id != MessageGlow || !data || size != sizeof(code) || !g_connected.load()) return;
 	std::memcpy(&code, data, sizeof(code));
@@ -386,6 +450,8 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 			if (p.handle.load() == event->peer) {
 				p.pending = {};
 				p.drop = {};
+				p.slot = {};
+				p.lastSlot = 0;
 				p.page = 0;
 				p.want = 0;
 				p.open = false;
@@ -412,6 +478,8 @@ void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycl
 		for (Peer& p : g_peers) {
 			p.pending = {};
 			p.drop = {};
+			p.slot = {};
+			p.lastSlot = 0;
 			p.page = 0;
 			p.want = 0;
 			p.open = false;
@@ -427,6 +495,7 @@ void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycl
 	    queued != D2RL::Threads::Result::Success) {
 		// SP and listen hosts connect to themselves. Only a remote guest lacks a game thread.
 		g_remoteGuest = queued == D2RL::Threads::Result::Unavailable;
+		if (g_remoteGuest) ResetGuestSlots();  // the host's own slots are cleared by its first update
 		plog::Info("affinity: no game thread (%u): routing runs in single player and on the host only", static_cast<uint32_t>(queued));
 	}
 }

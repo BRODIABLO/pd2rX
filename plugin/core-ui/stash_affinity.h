@@ -40,7 +40,8 @@ auto StackOnto(uint32_t cursorId, uint32_t targetId) noexcept -> bool;
 // client: the cursor item, or a quick-moved item still in the inventory or Cube. False when nothing could be queued.
 auto Resend(uint32_t itemId) noexcept -> bool;
 
-// #2899, game thread: an item's count read off the native item (stat 70); the loader's ItemInfo.quantity misreads PD2's
+// #2899, #1620: an item's count read off the native item (stat 70), on the game thread, or on the UI thread for the
+// client's own copy; the loader's ItemInfo.quantity misreads PD2's
 // map currency and boss parts (#1628). 0 when it cannot be read.
 auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t;
 

@@ -16,9 +16,16 @@ unsigned g_sounds {}, g_cancels {}, g_arrived {};
 std::vector<items::ItemInfo> g_bag;
 bool g_failDebit = false;
 uint32_t g_view {};
+bool g_chord = false;
+uint32_t g_cubed {};
 }  // namespace
 
-bool controller_split::ModifierAndRbHeld() noexcept { return false; }
+bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
+bool pad_binds::SlotToCube(D2RL::PlayerHandle, const D2RL::Items::ItemInfo& item) noexcept {
+	if (item.quantity < 2) return false;
+	g_cubed = item.runtimeId;
+	return true;
+}
 bool controller_split::RbAloneHeld() noexcept { return false; }
 void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
@@ -84,6 +91,16 @@ int Moves() {
 			stash();
 			Answer(outcome, at);
 			if (Busy() || g_asked.size() != 1 || g_arrived) return 7;
+		}
+	}
+	// pd2rX #114: one named move to or from the cursor. Whatever the answer and wherever the item is, no second move follows
+	for (const auto at : {Container::Inventory, Container::Cursor, Container::SharedStash}) {
+		for (const auto outcome : {Outcome::Applied, Outcome::Refused, Outcome::TimedOut, Outcome::Cancelled}) {
+			Begin(Cap());
+			if (!Place(Cap(), {.structSize = items::ItemPlaceSize, .container = Container::Cursor}, [](const items::ItemInfo&) noexcept { ++g_arrived; }) ||
+			    Place(Cap(), {}, nullptr)) return 9;
+			Answer(outcome, at);
+			if (Busy() || g_asked.size() != 1 || g_sounds || g_arrived != (outcome == Outcome::Applied ? 1U : 0U)) return 10;
 		}
 	}
 	Begin(Cap());
@@ -164,7 +181,49 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	std::snprintf(entry.widgetName, sizeof entry.widgetName, "RXMapSlot%d", map_slots::index(code) + 1);
 	if (MapSlotItem(entry, &info)) return 82;
 	std::strcpy(entry.widgetName, "basicstash_container/grid");
-	return MapSlotItem(entry, &info) ? 83 : 0;
+	if (MapSlotItem(entry, &info)) return 83;
+	// #1620: LB + RB + A on the slot's button goes to the Cube and never reaches the button; A alone does
+	static D2RL::WidgetService widgets {};
+	static char focused[64];
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::memcpy(focus->focused.widgetName, focused, sizeof focused);
+		return D2RL::Widgets::Result::Success;
+	};
+	inventory.getLocalPlayer = [](const PluginContext*, D2RL::PlayerHandle* player) noexcept {
+		*player = 1;
+		return inv::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_inventory = &inventory;
+	D2RL::Input::InputEvent press {};
+	press.device = D2RL::Input::InputDevice::Controller;
+	press.kind = D2RL::Input::InputEventKind::Down;
+	press.code = static_cast<uint32_t>(D2RL::Input::ControllerButton::A);
+	g_chord = false;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 84;
+	// a map stack is on its tier's storage page while the Maps page shows its button; a single map stays the button's
+	const uint32_t map = pd2::affinity::Code("m12");
+	const auto orbs = g_bag;
+	const auto store = pd2::affinity::HomeOf(map);
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = store.page, .x = 2, .y = store.row, .quantity = 8}};
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(map));
+	g_chord = true;
+	if (store.page == g_view || OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 7) return 86;
+	g_cubed = 0;
+	g_bag[0].quantity = 1;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 87;
+	g_view = pd2::affinity::BossingPage;
+	g_bag[0].quantity = 8;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 88;
+	g_view = home.page;
+	g_bag = orbs;
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	g_chord = false;
+	g_chord = true;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
+	g_chord = false;
+	return 0;
 }
 
 // A joined client's take finds the tab's stack among all the items of its class. The places are as the SDK gave them on 1.4.2: a

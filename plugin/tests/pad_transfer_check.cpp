@@ -10,11 +10,13 @@ Items::ItemInfo source {};
 Threads::Callback callback {};
 void* queued {};
 bool busy {};
+int32_t stat70 {};
 unsigned scheduled {}, lookups {}, moves {};
 }
 
 bool controller_split::ModifierAndRbHeld() noexcept { return true; }
 void stash_tabs::CancelBaseStep() noexcept {}
+auto stash_affinity::StackCount(ItemHandle) noexcept -> int32_t { return stat70; }
 bool hotkeys::CubeSplit(PlayerHandle, const Items::ItemInfo&, Items::Result*, bool) noexcept { return false; }
 namespace {
 hotkeys::binds::ConnectionId guest {};
@@ -122,6 +124,26 @@ int Guest() {
 	return sent.runtimeId || g_stage.deadline ? 33 : 0;
 }
 
+// #1620: the chord on a Maps slot. The SDK reads quantity 1 for a stack of 3 maps; stat 70 reads 3.
+int Slots() {
+	using namespace pad_binds;
+	panels = cubeRoom = true;
+	source.code = pd2::affinity::Code("m12");
+	source.quality = Items::Quality::Normal;
+	source.quantity = 1;
+	source.sharedStashPage = pd2::affinity::HomeOf(source.code).page;
+	stat70 = 1;
+	const auto before = starts, sentCommands = commands, jobs = scheduled;
+	if (SlotToCube(21, source) || starts != before || scheduled != jobs) return 40;  // one map: its button takes it
+	stat70 = 3;
+	if (!SlotToCube(21, source) || starts != before + 1 || askedTo != C::Cube || asked.quantity != 3 || commands != sentCommands) return 41;
+	guest = {};
+	if (!SlotToCube(21, source) || scheduled != jobs + 1 || starts != before + 1) return 42;
+	source.quality = Items::Quality::Rare;
+	stat70 = 0;
+	return SlotToCube(21, source) ? 43 : 0;
+}
+
 int main() {
 	using namespace pad_binds;
 	source.handle = 17;
@@ -205,5 +227,6 @@ int main() {
 	};
 	g_network = &network;
 	g_units = &units;
-	return Guest();
+	const int failed = Guest();
+	return failed ? failed : Slots();
 }

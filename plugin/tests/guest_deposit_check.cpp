@@ -108,6 +108,10 @@ void Direct(uint32_t code, uint32_t page, int32_t x, int32_t was) {
 }
 }
 
+// guest_slots.cpp has its own check (guest_slots_check.cpp)
+void stash_affinity::detail::OnGuestSlot(uint16_t, const void*, uint32_t) noexcept {}
+void stash_affinity::detail::ResetGuestSlots() noexcept {}
+
 namespace inventory_lock {
 auto GuestRowAllowed(D2RL::PlayerHandle player, int32_t row) noexcept -> bool {
 	return player == Guest && row < d2r::CharmFirstRow;

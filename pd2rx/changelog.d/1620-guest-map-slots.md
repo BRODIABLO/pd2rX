@@ -1,0 +1,1 @@
+- In a TCP/IP game, a joined player can now take from and store in the Maps and Bossing slots, and sees their counts.

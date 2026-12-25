@@ -6,6 +6,7 @@
 
 #include "../controller_split.h"
 #include "../hotkeys.h"
+#include "../pad_binds.h"
 #include "../stash_affinity.h"
 #include "stock_take.h"
 #include "log.h"
@@ -128,6 +129,8 @@ void OnResult(const D2RL::PluginContext*, const inv::ItemMoveResult* result, voi
 	if (next == Next::Done && done.step == Step::Single && !done.withdrawal) {
 		hotkeys::DropSound(done.from.runtimeId);
 		if (done.arrived != nullptr && known) done.arrived(now);
+	} else if (next == Next::Done && done.step == Step::Place && done.arrived != nullptr && known) {
+		done.arrived(now);
 	}
 }
 
@@ -271,24 +274,33 @@ bool CellClass(const D2RL::Widgets::FocusEntry& entry, uint32_t* classId) noexce
 }
 
 // The Maps and Bossing pages lie under pd2rX's own buttons, "RXMapSlot<id>" (map_slots.h), so the pointer is on no grid cell there.
-// The button's stack on the page the stash shows, the first in the order its take button uses.
-bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info) noexcept {
+// The button's stack on the page the stash shows, the first in the order its take button uses. A map stays on its tier's storage
+// page while the Maps page shows its button: storage finds it there too.
+int MapSlotId(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	constexpr char Prefix[] = "RXMapSlot";
 	const char* leaf = std::strrchr(entry.widgetName, '/');
 	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
-	if (std::strncmp(leaf, Prefix, sizeof Prefix - 1) != 0) return false;
+	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
+}
+
+bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
+	const int id = MapSlotId(entry);
+	if (id == 0) return false;
 	struct Slot {
 		int id;
 		uint32_t page;
 		int order;
 		items::ItemInfo* info;
-	} slot {std::atoi(leaf + sizeof Prefix - 1), stash_affinity::ViewPage(), INT32_MAX, info};
+		bool storage;
+	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false};
+	slot.storage = storage && slot.id <= 40 && slot.page == map_slots::viewPage(0);
 	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
 		auto& out = *static_cast<Slot*>(user);
-		if (item->sharedStashPage != out.page || map_slots::index(item->code) != out.id || !map_slots::belongs(out.id, out.page, item->x, item->y)) {
+		if ((item->sharedStashPage != out.page && !out.storage) || map_slots::index(item->code) != out.id ||
+		    !map_slots::belongs(out.id, item->sharedStashPage, item->x, item->y)) {
 			return inv::IterationAction::Continue;
 		}
-		if (const int order = map_slots::withdrawalOrder(out.page, item->x, item->y); order < out.order) {
+		if (const int order = map_slots::withdrawalOrder(item->sharedStashPage, item->x, item->y); order < out.order) {
 			out.order = order;
 			*out.info = *item;
 		}
@@ -331,12 +343,24 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
 		ours = limit != 0 && TakeFromTab(classId, limit, cube);
-	} else if (items::ItemInfo info {}; right && MapSlotItem(entry, &info)) {
-		ours = hotkeys::RightClick(&info, mods);
+	} else if (items::ItemInfo info {}; (right || (pad && controller_split::ModifierAndRbHeld())) && MapSlotItem(entry, &info, pad)) {
+		// #1620: consumed, so the button under the pad focus does not also take from the slot. What the chord does not move
+		// (a single map) stays the button's, as on any stash cell
+		D2RL::PlayerHandle player {};
+		if (right) {
+			ours = hotkeys::RightClick(&info, mods);
+		} else if (g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
+			ours = pad_binds::SlotToCube(player, info);
+		}
 	} else if (right && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
 		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
+	} else if (const int id = pad && controller_split::ModifierAndRbHeld() ? MapSlotId(entry) : 0; id != 0) {
+		if (static bool logged = false; !logged) {  // UI thread
+			logged = true;
+			plog::Info("item move: the chord on slot %d is left to its button: no item found for it on page %u", id, stash_affinity::ViewPage());
+		}
 	}
 	return ours ? InputEventResult::Consume : InputEventResult::Native;
 }
@@ -364,6 +388,12 @@ bool Drop(const items::ItemInfo& item) noexcept {
 	if (g_inventory == nullptr || g_move.open) return false;
 	g_move = {.step = Step::PickUp, .item = item.handle, .from = item, .target = Container::Ground};
 	return Ask(Automatic(Container::Cursor)) == inv::Result::Success;
+}
+
+bool Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived arrived) noexcept {
+	if (g_inventory == nullptr || g_move.open) return false;
+	g_move = {.step = Step::Place, .item = item.handle, .from = item, .target = to.container, .arrived = arrived};
+	return Ask(to) == inv::Result::Success;
 }
 
 bool Fits(const items::ItemInfo& item, Container target, items::ItemPlace* cell) noexcept {
