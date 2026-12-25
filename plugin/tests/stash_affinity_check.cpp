@@ -125,7 +125,7 @@ uint32_t refreshed = 0;
 void ResendCursor(D2RL::PlayerHandle, uint32_t id) noexcept { refreshed = id; }
 void StackNow(const D2RL::PluginContext*, void*) noexcept {}
 void ApplyGuestDrop(Peer&, D2RL::PlayerHandle, const HandDrop&) noexcept {}
-bool AskSlot(int, uint32_t, bool, bool) noexcept { return false; }
+bool AskSlot(int, uint32_t, bool, bool, uint32_t) noexcept { return false; }
 void OnGuestSlot(uint16_t, const void*, uint32_t) noexcept {}
 void ResetGuestSlots() noexcept {}
 void Swap(D2RL::PlayerHandle, uint32_t) noexcept {}

@@ -8,21 +8,7 @@ namespace stash_affinity {
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-bool FitsMap(const items::ItemInfo&) noexcept;
-#endif
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexcept -> bool {
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-    D2RL::PlayerHandle local{};
-    const bool localOverlay=!base && g_inventory->getLocalPlayer(g_context,&local)==D2RL::Inventory::Result::Success &&
-        player==local;
-    if(localOverlay && aff::BaseOf(item.code).tier>=0 && !FitsMap(item)) {
-        const items::ItemDestination bag{.structSize=items::ItemDestinationSize,.container=C::Inventory,
-            .placement=items::Placement::Automatic};
-        if(item.container==C::SharedStash && Move(player,item.handle,bag)==items::Result::Success) ++g_returned;
-        return false;
-    }
-#endif
 	const aff::Home home = aff::HomeOf(item.code);
 	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {

@@ -185,6 +185,8 @@ fits, when the page opens and whenever they change.
   command as any other hand move.
 - One click is open at a time, with a sequence number. The host runs each number once; the guest drops a reply after
   3 seconds, after the stash closes, or when the cursor item changed. A disconnect drops the click.
+- A click may name its stored item by runtime ID (`SlotRequest.item`, 0 for the slot's first one). The host and single
+  player take exactly that item; when it is gone, nothing moves (BRODIABLO/Diablo#1709).
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 

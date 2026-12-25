@@ -93,12 +93,12 @@ void Answered(const D2RL::PluginContext*, void* token) noexcept {
 
 }  // namespace
 
-bool AskSlot(int action, uint32_t runtime, bool press, bool modified) noexcept {
+bool AskSlot(int action, uint32_t runtime, bool press, bool modified, uint32_t item) noexcept {
 	const int tier = map_slots::activeTier.load();
 	const uint32_t page = g_viewPage.load();
 	if (!g_network || !g_threads || !g_inventory || !g_items || !g_connected || tier < 0 || page != map_slots::viewPage(tier) ||
 	    item_moves::Busy() || (g_asked.sequence && NowMs() <= g_asked.deadline)) return false;
-	const SlotRequest request {.sequence = ++g_sequence, .cursor = runtime, .page = page, .action = action,
+	const SlotRequest request {.sequence = ++g_sequence, .cursor = runtime, .page = page, .action = action, .item = item,
 	                           .tier = static_cast<uint8_t>(tier), .modified = static_cast<uint8_t>(modified)};
 	g_asked = {request.sequence, runtime, page, action, NowMs() + WaitMs};
 	road_feedback::action = action;

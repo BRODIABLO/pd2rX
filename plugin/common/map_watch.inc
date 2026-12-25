@@ -7,22 +7,6 @@ int SlotUnits(int id,const items::ItemInfo& item) noexcept {
     return n>0 ? n : item.quantity;
 }
 
-bool FitsMap(const items::ItemInfo& item) noexcept {
-    const int id=map_slots::index(item.code);
-    if(id<1 || id>40) return true;
-    int count=0;
-    for(uint32_t i=0;i<g_pass.reservedCount;++i) {
-        const auto& other=g_pass.reserved[i];
-        if(other.runtimeId==item.runtimeId || other.container!=C::SharedStash ||
-           map_slots::index(other.code)!=id ||
-           !map_slots::belongs(id,other.sharedStashPage,other.x,other.y)) continue;
-        const int n=SlotUnits(id,other);
-        if(n<=0 || n>50-count) return false;
-        count+=n;
-    }
-    return map_slots::fits(id,count,SlotUnits(id,item));
-}
-
 // Whose slots. guest is null for the local player. For a guest's peer it takes the answer: the host can split, merge
 // and move stored items there, but not move that player's cursor item (executeLocalPlayerMove is local, and a
 // transaction refuses a cursor item), so those two moves are named in the reply and the guest asks D2R for them.
@@ -32,9 +16,10 @@ struct SlotUser {
     int tier{-1};
     uint32_t cursor{};
     bool modified{};
+    uint32_t item{};  // the stored map asked for, 0 for the slot's first
 };
 SlotUser LocalSlots() noexcept {
-    return {nullptr,g_viewPage.load(),map_slots::activeTier.load(),map_slots::clickCursor.load(),map_slots::modifiedPickup.load()};
+    return {nullptr,g_viewPage.load(),map_slots::activeTier.load(),map_slots::clickCursor.load(),map_slots::modifiedPickup.load(),map_slots::clickItem.load()};
 }
 uint32_t CursorId(D2RL::PlayerHandle player) noexcept {
     D2RL::ItemHandle held{};
@@ -61,14 +46,13 @@ int DepositPlan(int id,int count,const items::ItemInfo& item,bool guest) noexcep
     const int qty=SlotUnits(id,item);
     if(qty<=0) return Refused;
     // A rolled map is an individual item. Only identical normal maps merge.
-    // With multiple stacks, a partial merge may not exceed the aggregate cap.
+    // A full stack is passed over for the next one, or a new cell.
     if(!map_slots::individual(id)) {
         for(uint32_t i=0;i<g_pass.reservedCount;++i) {
             auto& stack=g_pass.reserved[i];
             if(stack.container!=C::SharedStash || map_slots::index(stack.code)!=id ||
                !map_slots::belongs(id,stack.sharedStashPage,stack.x,stack.y) ||
-               !StackAllowed(item,stack)) continue;
-            if(count!=SlotUnits(id,stack) && !map_slots::fits(id,count,qty)) return Refused;
+               SlotUnits(id,stack)>=map_slots::stackCap(id) || !StackAllowed(item,stack)) continue;
             return static_cast<int>(i);
         }
     }
@@ -285,10 +269,12 @@ void RefreshSlots(D2RL::PlayerHandle player,int action,const SlotUser& who,SlotC
         if(action && id!=take) continue;
         if(!id || !belongs(id,item.sharedStashPage,item.x,item.y)) continue;
         const int n=SlotUnits(id,item);
-        if(n<1 || n>cap(id) || counts[id]<0) { counts[id]=-1; continue; }
+        if(n<1 || n>stackCap(id) || counts[id]<0) { counts[id]=-1; continue; }
         counts[id]+=n;
         const int order=map_slots::withdrawalOrder(item.sharedStashPage,item.x,item.y);
-        if(take==id && order<first) { first=order; chosen=int(i); }
+        if(who.item) {
+            if(item.runtimeId==who.item) chosen=int(i);  // gone or moved elsewhere: nothing is taken
+        } else if(take==id && order<first) { first=order; chosen=int(i); }
     }
     if(!action) {
         const uint32_t allowed=PreviewSlot(player,counts,out!=nullptr);

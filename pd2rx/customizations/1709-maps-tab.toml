@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#1709: the Maps tab shows every stored map in its own cell
+
+[[change]]
+id = "1709-maps-tab-grid"
+kind = "file"
+file = "plugin/common/map_grid.h"
+contains = ["constexpr int Columns=15, Rows=3", "enum class Kind : uint8_t { White, Corrupted, Rare, Magic, Unique }"]
+why = "The order, pages and cells of the selected map's stored copies on the Maps tab: one stored item a cell, white, corrupted, rare, then magic, 45 a page. It holds item IDs and moves nothing."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1709-maps-tab-grid-check"
+kind = "file"
+file = "plugin/tests/map_grid_check.cpp"
+contains = ['#include "map_grid.h"', "the 46th opens page two"]
+why = "Host check of the grid's order, pages and bounds."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1709-take-by-item-rule"
+kind = "file"
+file = "plugin/common/map_watch.inc"
+contains = ["if(item.runtimeId==who.item) chosen=int(i);", "SlotUnits(id,stack)>=map_slots::stackCap(id)"]
+why = "A slot click can name the stored map it takes, by runtime ID, for the host and a TCP/IP guest; a map that is gone moves nothing. A full stack is passed over, so a base holds more than 50."
+verify = "plugin/build.ps1 -Tests runs guest_slots_check ('the named map is taken, not the first', 'a map gone in between moves nothing', 'a full storage page leaves the map in hand') and it passes."

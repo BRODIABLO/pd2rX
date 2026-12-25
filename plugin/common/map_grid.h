@@ -1,0 +1,59 @@
+// core-ui: the Maps tab's grid (BRODIABLO/Diablo#1709): the stored copies of the selected map, one stored item a cell, in
+// the order and pages the player sees. A view only: it holds item IDs, never handles, and moves nothing. No engine types,
+// so tests/map_grid_check.cpp builds it on the host.
+#pragma once
+#include "stash_home.h"
+#include <algorithm>
+#include <cstdint>
+
+namespace map_grid {
+constexpr int Columns=15, Rows=3, Cells=Columns*Rows;
+// A tier's storage page, and the Maps page cells Legacy graphics shows its selected base in
+constexpr int MaxEntries=pd2::affinity::PageWidth*pd2::affinity::PageWidth+pd2::affinity::MapViewCells;
+
+// In grid order. Corrupted wins over the quality, as its frame does.
+enum class Kind : uint8_t { White, Corrupted, Rare, Magic, Unique };
+
+// quality: D2RL::Items::Quality's values (D2R's own: 4 magic, 5 set, 6 rare, 7 unique, 8 crafted)
+constexpr Kind kindOf(uint32_t quality,bool corrupted) noexcept {
+    if(corrupted) return Kind::Corrupted;
+    switch(quality) {
+    case 4: return Kind::Magic;
+    case 5: case 7: return Kind::Unique;
+    case 6: case 8: return Kind::Rare;
+    default: return Kind::White;
+    }
+}
+
+struct Entry {
+    uint32_t item{};  // runtime ID
+    int32_t units{};
+    int32_t place{};  // map_slots::withdrawalOrder: a stored item's own cell, so the order never ties
+    Kind kind{};
+    bool identified{};
+};
+
+struct List {
+    Entry entry[MaxEntries]{};
+    int count{};
+
+    bool add(const Entry& e) noexcept {
+        if(!e.item || count>=MaxEntries) return false;
+        entry[count++]=e;
+        return true;
+    }
+    void sort() noexcept {
+        std::sort(entry,entry+count,[](const Entry& a,const Entry& b) {
+            return a.kind!=b.kind ? a.kind<b.kind : a.place<b.place;
+        });
+    }
+    int pages() const noexcept { return count<=Cells ? 1 : (count+Cells-1)/Cells; }
+    // The page to show when the one on show is gone (its last map was taken)
+    int page(int wanted) const noexcept { return std::clamp(wanted,0,pages()-1); }
+    const Entry* at(int page,int cell) const noexcept {
+        if(page<0 || cell<0 || cell>=Cells) return nullptr;
+        const int i=page*Cells+cell;
+        return i<count ? entry+i : nullptr;
+    }
+};
+}
