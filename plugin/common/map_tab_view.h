@@ -1,4 +1,4 @@
-// The Maps tab's contract with the Compendium DLL (BRODIABLO/Diablo#1709), which draws the stash tooltips. Read-only but
+// core-ui: the Maps tab's contract with the Compendium DLL (BRODIABLO/Diablo#1709), which draws the stash tooltips. Read-only but
 // for the selection. Every call and message is the UI thread's. No engine types, so tests/map_grid_check.cpp builds it.
 //
 // Hover: core-ui.dll exports RXCoreMapHover. It fills the map under the pointer in the Maps tab's grid, as last drawn, and
