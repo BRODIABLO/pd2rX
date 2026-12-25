@@ -41,7 +41,7 @@ class PrepareRelease(unittest.TestCase):
     def test_filter_must_be_the_single_reviewed_project_file(self):
         repo = Path(__file__).resolve().parents[2]
         manifest = json.loads((repo / "companions/manifest.json").read_text("utf-8"))
-        self.assertEqual(manifest["loot_filter_sha256"], "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b")
+        self.assertEqual(manifest["loot_filter_sha256"], "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9")
         self.assertEqual(prepare_release.FILTER_PARTICLES, {
             "data/hd/vfx/particles/pd2r_private/beam.particles":
                 "8d1652818037d38dc10aa023b48d882a4464ec3cc427391bf8ac9306a9db2f9e",
@@ -273,6 +273,11 @@ class ReleasePr(unittest.TestCase):
         self.git("commit", "-qm", "late ticket")
         with self.assertRaisesRegex(ValueError, "unreleased fragments"):   # stale: prepare again
             detect("HEAD~2")
+        self.bump()   # main has v but its release failed: the fix keeps the version and is a release again
+        shutil.rmtree(self.root / "dist")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "prepare again")
+        self.assertEqual(detect("main"), v)
 
     def test_drafted_notes_describe_launcher_only_installation(self):
         self.fragment("1-fix.md", "- Fixed it (#1).\n")

@@ -98,6 +98,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `link_maps.py`: links an install to 2.5D maps already built, no key and no build (#3054).
 - `check_clean_rebuild.py`: a clean rebuild of the 2.5D maps equals the cached installed tree, by sha256 (#2938).
 - `pd2_25d_art.py`: puts stored per-tile repaint art on the 4x atlases between the upscale and the stage 4x (#2920).
+- `moved_25d_keys.py`: pairs new 2.5D cache keys with the entries they already have, so a key edit builds nothing (#3629).
 - `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506); `install.ps1` runs it
   in the background under 150 GB free. With the pinned toolkit as `--toolkit`, set `MODKIT_CASCLIB` (#3032).
 
@@ -105,6 +106,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 
 - `ascendant_assets.py`: verifies the optional Ascendant assets and merges their model registrations.
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
+- `make_unique_icons.py`: the uniques' HD inventory icons and their ground models (#3579).
 - `genesis_footsteps.py` builds the Silver Smoke effect from the installed Chronicle graph and verifies its output before the Cosmetics previews render.
 - `angelic_footsteps.py` builds the white-gold Angelic Footprints effect the same way.
 - `angelic_wings.py` builds the white-gold Angelic Wings ribbons, which take their facing from the way the unit walks.

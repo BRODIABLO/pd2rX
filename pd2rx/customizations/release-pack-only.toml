@@ -85,6 +85,14 @@ why = "The 0.9.0-alpha player notes name the launcher download."
 verify = "Run tools/tests/test_prepare_release.py."
 
 [[change]]
+id = "release-pack-only-notes-0100"
+kind = "file"
+file = "release/notes/0.10.0-alpha.md"
+contains = ["## Install or update", "pd2rX launcher"]
+why = "The 0.10.0-alpha player notes name the launcher download."
+verify = "Run tools/tests/test_prepare_release.py."
+
+[[change]]
 id = "release-pack-only-loader-tests"
 kind = "file"
 file = "tools/tests/test_alpha_stage.py"

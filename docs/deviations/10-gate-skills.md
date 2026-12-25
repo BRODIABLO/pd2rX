@@ -4,6 +4,7 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 
 | Deviation | Gate |
 |---|---|
+| Physical resistance pierce is D2R's `passive_dmg_pierce` | `skills.Penetrate.passivestat2` `skills.Berserk.aurastat3` `skills.Summon Fenris.passivestat4` `skills.Blade Sentinel.passivestat2` `skills.Blade Sentinel.passivecalc2` `skills.Delirium Form.aurastat1` |
 | PD2 skill columns auratgtevent, auratgteventfunc, passiveevent, passiveeventfunc | `skills.*.auratgtevent` `skills.*.auratgteventfunc` `skills.*.passiveevent` `skills.*.passiveeventfunc` |
 | PD2 skill columns checkfunc, nocostinstate | `skills.*.checkfunc` `skills.*.nocostinstate` |
 | PD2 skill column general | `skills.*.general` |
@@ -33,3 +34,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | pd2rX Souls: Amazon skills the Soul casts carry an `aitype` | `skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype` |
 | pd2rX Teleport cast flash | `skills.Teleport.castoverlay` |
 | pd2rX Cloak of Shadows leaves the screen lit | `skills.Cloak of Shadows.cltstfunc` |
+| Raise Skeleton warrior shield chance is read from `calc2` | `skills.Raise Skeleton.calc2` |
