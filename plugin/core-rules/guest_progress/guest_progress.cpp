@@ -56,6 +56,7 @@ const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::WorldService* g_world = nullptr;
 const D2RL::ChatCommandService* g_chat = nullptr;
+const char* g_off = nullptr;  // written while the plugin loads only
 
 // --- Host ---
 
@@ -215,6 +216,7 @@ void ShowLine(const D2RL::PluginContext* context, void* data) noexcept {
 }
 
 void Tell(const char* text) noexcept {
+	if (g_chat == nullptr || g_threads == nullptr) return;
 	auto* line = new (std::nothrow) Line {};
 	if (line == nullptr) return;
 	std::snprintf(line->text, sizeof(line->text), "%s", text);
@@ -287,26 +289,51 @@ void Unanswered(const char* why) noexcept {
 	NotKept(reason);
 }
 
+// Off only: says why once in each game this machine joins as a guest. The host hears nothing from it.
+void TellOff(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent* event, void*) noexcept {
+	static uint64_t told = 0;  // the generation
+	if ((event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) == 0 || event->generation == told) return;
+	units::SessionInfo session {.structSize = units::SessionInfoSize};
+	if (g_units->getSessionInfo(g_context, &session) != units::Result::Success) return;  // asked again
+	told = event->generation;
+	if (session.role == units::SessionRole::MultiplayerClient) Tell(g_off);
+}
+
 }  // namespace
 
-void Start(const D2RL::PluginContext* context) noexcept {
+void Start(const D2RL::PluginContext* context, bool profileOpen) noexcept {
 	using D2RL::ServiceQueryResult;
 	g_context = context;
 	const auto has = [context](const auto** service, auto test, uint32_t end) {
-		return context->QueryService(service) == ServiceQueryResult::Success && test(*service, end);
+		if (context->QueryService(service) == ServiceQueryResult::Success && test(*service, end)) return true;
+		*service = nullptr;
+		return false;
 	};
+	// First, whatever else fails: telling the player why needs these
+	const bool chat = has(&g_chat, D2RL::HasChatCommandServiceField, D2RL::ChatCommandServicePostLocalLineFieldEnd);
+	const bool threads = has(&g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize);
+	const bool units = has(&g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceGetSessionInfoFieldEnd);
 	const char* why = nullptr;
-	if (!has(&g_network, D2RL::HasNetworkServiceField, D2RL::NetworkServiceRequiredSize)) why = "network service";
-	else if (!has(&g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize)) why = "thread service";
-	else if (!has(&g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceGetSessionInfoFieldEnd)) why = "unit service";
+	if (!profileOpen) why = "no profile";
+	else if (!chat) why = "chat service";
+	else if (!threads) why = "thread service";
+	else if (!units) why = "unit service";
+	else if (!has(&g_network, D2RL::HasNetworkServiceField, D2RL::NetworkServiceRequiredSize)) why = "network service";
 	else if (!has(&g_world, D2RL::HasWorldServiceField, D2RL::WorldServiceMovePlayerToLevelFieldEnd)) why = "world service";
-	else if (!has(&g_chat, D2RL::HasChatCommandServiceField, D2RL::ChatCommandServicePostLocalLineFieldEnd)) why = "chat service";
 	else why = record::Register(context, {.kind = record::Kind::Progress, .version = Version, .name = "progress", .load = Load,
 	                                      .store = Store, .joined = Joined, .current = Current, .left = Left,
 	                                      .unanswered = Unanswered});
-	if (why != nullptr) {
-		g_network = nullptr;
-		plog::Warn("guest progress: off (%s)", why);
+	if (why == nullptr) return;
+	g_network = nullptr;
+	g_off = OffReason(profileOpen, false);
+	plog::Warn("guest progress: off (%s)", why);
+	const D2RL::Threads::ClientUpdateCallbackRegistration update {
+	    .structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize, .minIntervalMs = 500, .callback = TellOff};
+	D2RL::Threads::CallbackHandle handle = D2RL::Threads::InvalidCallbackHandle;
+	if (!chat || !units ||
+	    !has(&g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd) ||
+	    g_threads->registerClientUpdateCallback(context, &update, &handle) != D2RL::Threads::Result::Success) {
+		plog::Warn("guest progress: a guest cannot be told why in chat");
 	}
 }
 
@@ -356,6 +383,7 @@ auto Bound() noexcept -> bool {
 }
 
 auto WhyNot() noexcept -> const char* {
+	if (g_off != nullptr) return g_off;
 	static thread_local char text[sizeof(Mine::why)];
 	const std::lock_guard lock(g_mineLock);
 	std::memcpy(text, g_mine.why, sizeof(text));

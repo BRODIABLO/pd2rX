@@ -91,7 +91,7 @@ A friend who simply joins a TCP/IP game keeps `/set-home`, the cosmetic choice a
   Wings) still need the relay's verified presentation.
 - **Time played** as a guest is counted only through the relay.
 - **When nothing can be saved** the guest is told why in chat: the host did not answer within a minute (an older build), it
-  refused, the character's save could not be identified, or the profile could not be written. An enrolled character is known
+  refused, the character's save could not be identified, or the profile could not be opened or written. An enrolled character is known
   by its save's digest: run **reconcile** when its save is not the one the profile knows.
 
 These records are the guest's own word and stay unranked. A changed guest build could invent its own counts or unlocks, but

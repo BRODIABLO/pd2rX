@@ -59,6 +59,12 @@ inline auto ParseReport(const void* data, uint32_t size) noexcept -> std::option
 	return report;
 }
 
+// Why this machine can keep no guest's progress in any game, or null. Set once, while the plugin loads.
+inline auto OffReason(bool profileOpen, bool started) noexcept -> const char* {
+	if (!profileOpen) return "Progress is not saved in this game: this machine's profile could not be opened.";
+	return started ? nullptr : "Progress is not saved in this game: this part of the mod could not start on this machine.";
+}
+
 // The looks a guest asked for, from its "aura-display" message; -1: nothing asked yet.
 struct Look {
 	int aura = -1;

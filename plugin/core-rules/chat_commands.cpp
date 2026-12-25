@@ -589,7 +589,10 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 	if (scheduled == D2RL::Threads::Result::Busy) {
 		g_chat->reply(context, noExp ? "Experience toggle is busy." : "Could not save the home town.");
 	} else if (scheduled != D2RL::Threads::Result::Success) {
-		if (SendChatCommandToHost(context, text, size)) {
+		// A guest whose profile did not open has no clock and no replica session, so it arrives here
+		if (const char* why = noExp ? nullptr : pd2::guest_progress::WhyNot()) {
+			g_chat->reply(context, why);
+		} else if (SendChatCommandToHost(context, text, size)) {
 			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
 		} else {
 			g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
@@ -737,7 +740,7 @@ void RememberLocalHome(Game* game, Unit* player, const store::HomeIdentity* iden
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
-	if (writable) pd2::guest_progress::Start(context);
+	if (host) pd2::guest_progress::Start(context, writable);
 	g_writable = writable;
 	const bool chatAvailable = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
 	                           D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);

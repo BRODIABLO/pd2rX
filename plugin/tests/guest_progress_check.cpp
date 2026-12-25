@@ -25,6 +25,11 @@ int main() {
 	constexpr uint64_t Game = 5;
 	const ProgressSession one {1}, two {2}, three {3};
 
+	check("a profile that does not open gives a reason, whatever else started",
+	      OffReason(false, false) && OffReason(false, true) && std::strstr(OffReason(false, true), "profile could not be opened"));
+	check("a part that did not start gives another, and a working one none",
+	      OffReason(true, false) && std::strcmp(OffReason(true, false), OffReason(false, false)) != 0 && !OffReason(true, true));
+
 	Claim claim {.home = 5};
 	check("a home act 0 to 5 is a claim", ParseClaim(&claim, sizeof(claim))->home == 5);
 	claim.home = 6;

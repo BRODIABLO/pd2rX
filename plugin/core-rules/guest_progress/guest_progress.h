@@ -12,8 +12,8 @@ namespace D2RL { struct PluginContext; }
 
 namespace pd2::guest_progress {
 
-// Only while the plugin loads.
-void Start(const D2RL::PluginContext* context) noexcept;
+// Only while the plugin loads. Without the profile nothing is kept, and a guest is told so.
+void Start(const D2RL::PluginContext* context, bool profileOpen) noexcept;
 
 // --- Host ---
 // A chat or display message of a guest, any thread. False: this host uses the relay, which takes the message.
@@ -26,7 +26,8 @@ void ApplyLook(d2r::Game* game, d2r::Unit* player, uint32_t unit) noexcept;
 // --- Guest ---
 // The host counts for this character and its records are in use.
 auto Bound() noexcept -> bool;
-// Why nothing is saved in this game, for the player; null while it is, or while the host has not answered yet.
+// Why nothing is saved on this machine or in this game, for the player; null while it is, or while the host has not
+// answered yet.
 auto WhyNot() noexcept -> const char*;
 // /set-home, UI thread. The line to say now, or null: the answer comes when the choice is saved or refused.
 auto AskHome(int act) noexcept -> const char*;
