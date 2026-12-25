@@ -41,7 +41,7 @@ id = "revive-persist"
 kind = "file"
 file = "plugin/core-rules/skill/revive_persist.cpp"
 contains = ["PD2R_RULE(InstallRevivePersist, 10060)", "constexpr uint32_t TargetCallAt = 15;", "void __cdecl Restore(const D2RL::PluginContext*, void* data) noexcept {", "revive persist: restored %u of %d kept revives"]
-why = "When the local player leaves a game, each of their revives' monster class and level is kept in '<character>.pd2rx-revives' in the mod's save folder; on the next join each comes back next to the player as their revive (state 96, owner, Revive's summon stats at the current Revive level, the overhaul's follow), within Revive's petmax less the revives already out, and the record is removed (a damaged one is ignored and removed). Capture: the overhaul's minion step stamps each local revive with the game frame, the SDK's monster death event drops one something killed (the killerless deaths of leaving's pet teardown are kept), and GameLeft writes those still stepping. A spawn tries spots around the player when the player's own cell is taken. Restore, on the game thread after LocalPlayerReady: the monster is spawned next to the player with the kept level and PD2R's Revive do (srvdo 58) raises it; D2R's do reads its target from one SkillTargetUnit call (redirected while a restore runs, found by signature) and the overhaul's validator hook admits that one live monster. A monster the do does not raise is removed. Only the local player's revives are kept."
+why = "When the local player leaves a game, each of their revives' monster class and level is kept in '<character>.pd2rx-revives' in the mod's save folder; on the next join each comes back next to the player as their revive (state 96, owner, Revive's summon stats at the current Revive level, the overhaul's follow), within Revive's petmax less the revives already out, and the record is removed (a damaged one is ignored and removed). Capture: the overhaul's minion step stamps each local revive with the game frame, the SDK's monster death event drops one something killed (the killerless deaths of leaving's pet teardown are kept), and GameLeft writes those still stepping. A spawn tries spots around the player when the player's own cell is taken. Restore, on the game thread after LocalPlayerReady: the monster is spawned next to the player with the kept level and PD2R's Revive do (srvdo 58) raises it; D2R's do reads its target from one SkillTargetUnit call (redirected while a restore runs, found by signature) and the overhaul's validator hook admits that one live monster. A monster the do does not raise is removed. A TCP/IP guest's revives: the guest-revives entry."
 verify = "Core-rules logs 'revive persist: on'. With 3 revives out, Save and Exit logs 'revive persist: kept 3 revives at leave'; rejoining logs 'revive persist: restored 3 of 3 kept revives' and the 3 follow the player."
 
 [[change]]
@@ -154,4 +154,36 @@ kind = "file"
 file = "plugin/tests/revive_overhaul_check.cpp"
 contains = ["a superunique also drops the switchai check (Lord De Seis)"]
 why = "BRODIABLO/Diablo#1116: host check of the superunique switch-AI rule."
+verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "guest-revives"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.cpp"
+contains = ["guests::Register(context, GuestRevives)", "pd2rx::revive::WhyNotRaisable(game, kept[i])", "persist::OutNow(revive.frame, revive.diedFrame, owner->newestFrame, now)"]
+why = "BRODIABLO/Diablo#1336: a TCP/IP guest's revives come back too. The record stays on the guest's machine in the same file as in single player and travels over guest_record.cpp. The host tracks each guest's revives as the local player's, refuses a record whole unless Revive could have made every line of it, raises an accepted one within the guest's own pet cap, and sends back what is out at most once a second, so a dropped connection keeps them."
+verify = "On a host and guest pair: the guest raises revives, leaves by Save and Exit and joins again; the host logs 'revive persist: restored N of N kept revives'. The same after the guest's process ends without leaving. A record with a boss's class is refused: both logs name the reason and the guest's file is unchanged."
+
+[[change]]
+id = "guest-revives-rules"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.h"
+contains = ["constexpr auto WhyNotRaisable(const persist::Kept& kept, const RaiseFacts& facts) noexcept -> const char* {"]
+why = "BRODIABLO/Diablo#1336: the checks of a guest's record line: a class Revive accepts (monstats2 corpsesel, revive and a walk mode; no boss or prime evil; switchai unless it is that superunique's own class), a monlvl level, monumod modifiers and an aura an elite can have."
+verify = "revive_overhaul_check builds and passes."
+
+[[change]]
+id = "guest-revives-facts"
+kind = "file"
+file = "plugin/core-rules/skill/revive_overhaul.cpp"
+contains = ["auto WhyNotRaisable(void* game, const persist::Kept& kept) noexcept -> const char* {"]
+why = "BRODIABLO/Diablo#1336: reads the rows those checks need from the host game's tables."
+verify = "Covered by the guest-revives entry's check."
+
+[[change]]
+id = "guest-revives-rules-check"
+kind = "file"
+file = "plugin/tests/revive_overhaul_check.cpp"
+contains = ["another class under that name is not", "a skill no elite runs as its aura"]
+why = "BRODIABLO/Diablo#1336: host check of a guest's record line."
 verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."

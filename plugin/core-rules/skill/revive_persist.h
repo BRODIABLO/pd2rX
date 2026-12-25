@@ -326,6 +326,14 @@ constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestF
 	return StillOut(seenFrame, newestFrame);
 }
 
+// A TCP/IP guest's revives are asked for while it plays (BRODIABLO/Diablo#1336), so a killerless death is the leave's
+// teardown only while it is fresh: a player still in the game GoneAfter frames later did not leave, and the revive is gone.
+inline constexpr int32_t GoneAfter = 50;  // 2 seconds
+
+constexpr auto OutNow(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame, int32_t gameFrame) noexcept -> bool {
+	return KeptAtLeave(seenFrame, diedFrame, newestFrame) && (diedFrame == NotDead || gameFrame - diedFrame <= GoneAfter);
+}
+
 // How many kept revives come back: Revive's pet cap less the revives the character already has, never below 0
 constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {
 	if (petMax <= 0 || current >= petMax) {

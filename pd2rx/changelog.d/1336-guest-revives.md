@@ -1,0 +1,1 @@
+- TCP/IP guests now get their revives back when they join a game again.
