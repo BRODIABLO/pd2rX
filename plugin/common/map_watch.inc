@@ -177,7 +177,7 @@ void TakeOne(D2RL::PlayerHandle player,const SlotUser& who,const items::ItemInfo
            SetQuantity(player,item.handle,remaining)!=items::Result::Success)
             plog::Warn("Maps: failed to restore source count after oversized split");
     }
-    if(split) event.restore(result.cursorItem);
+    if(split) event.restore(item.handle,result.cursorItem);
     const bool home=Move(player,item.handle,original)==items::Result::Success;
     if(!home) {
         if(staged) map_transfer::recover.store(true);
