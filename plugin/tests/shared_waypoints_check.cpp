@@ -1,6 +1,7 @@
 // Host self-check of core-rules/shared_waypoints/ (BRODIABLO/Diablo#853): the sharing policy, the compiled layout check,
 // the ledger file and the save-folder text rules, plus the layout against pd2rX's own levels.txt.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target shared_waypoints_check
+#include "shared_waypoints/guests.h"
 #include "shared_waypoints/layout.h"
 #include "shared_waypoints/policy.h"
 #include "shared_waypoints/profile.h"
@@ -265,6 +266,98 @@ check("a d2rloader.toml not read reliably refuses",
 		      !MergeLedger(folder, CharacterMode::Softcore, Difficulty::Normal, Bit(2), ActOne) &&
 		          std::filesystem::file_size(folder / LedgerFile) == 12);
 		std::filesystem::remove_all(folder);
+	}
+
+	// TCP/IP guests (BRODIABLO/Diablo#1340): the host and the guest each have their own save folder
+	{
+		constexpr auto Soft = CharacterMode::Softcore;
+		constexpr auto Normal = Difficulty::Normal;
+		constexpr uint32_t Host = 1, Guest = 2;
+		const auto root = std::filesystem::temp_directory_path() / ("pd2rx-shared-waypoints-guest-" + std::to_string(GetCurrentProcessId()));
+		std::filesystem::remove_all(root);
+		const auto hostFolder = root / "host", guestFolder = root / "guest";
+		std::filesystem::create_directories(hostFolder);
+		std::filesystem::create_directories(guestFolder);
+		const auto poolOf = [](const std::filesystem::path& folder) {
+			WaypointMask pool = 0;
+			MergeLedger(folder, CharacterMode::Softcore, Difficulty::Normal, 0, 0, &pool);
+			return pool;
+		};
+		MergeLedger(hostFolder, Soft, Normal, Bit(1), 0);
+		MergeLedger(guestFolder, Soft, Normal, Bit(3), 0);
+
+		PoolMessage offer {};
+		check("the guest offers its own pool", LoadPool(guestFolder, Soft, Normal, &offer, sizeof(offer)) == sizeof(offer) &&
+		                                           offer.pool == Bit(3) && offer.mode == 0 && offer.difficulty == 0);
+
+		GuestPools guests;
+		const auto operate = [&](uint32_t unit, WaypointMask own) {
+			return ShareOperate(guests, hostFolder, unit, Host, Soft, Normal, own, Eligible(own));
+		};
+		check("a player that offered nothing gets no sharing and writes nothing",
+		      !operate(Guest, Bit(0) | Bit(4)) && poolOf(hostFolder) == Bit(1));
+
+		const char* why = "";
+		PoolMessage bad[5] {offer, offer, offer, offer, offer};
+		bad[0].mode = 2;
+		bad[1].difficulty = 3;
+		bad[2].reserved[5] = 1;
+		bad[3].pool = Bit(39);
+		bad[4].difficulty = 2;  // well formed, another difficulty
+		bool refused = !guests.Join(Guest, &offer, sizeof(offer) - 1, Soft, Normal, &why) &&
+		               !guests.Join(Guest, &offer, sizeof(offer) + 1, Soft, Normal, &why) &&
+		               !guests.Join(Guest, &offer, sizeof(offer), CharacterMode::Hardcore, Normal, &why);
+		for (const auto& entry : bad) {
+			refused = refused && !guests.Join(Guest, &entry, sizeof(entry), Soft, Normal, &why);
+		}
+		check("a malformed or refused pool changes nothing", refused && why[0] != '\0' && guests.Find(Guest) == nullptr);
+		check("an empty record is taken and gives no pool", guests.Join(Guest, nullptr, 0, Soft, Normal, &why) && !guests.Find(Guest));
+
+		check("the guest's pool is taken", guests.Join(Guest, &offer, sizeof(offer), Soft, Normal, &why));
+		check("a guest gets the waypoints of its own pool and none of the host's",
+		      operate(Guest, Bit(0) | Bit(4)) == (Bit(0) | Bit(3) | Bit(4)));
+		check("a guest's discovery never reaches the host's ledger", poolOf(hostFolder) == Bit(1));
+		const PoolMessage* held = guests.Find(Guest);
+		check("a guest's discovery reaches the guest's ledger", held && held->pool == (Bit(0) | Bit(3) | Bit(4)) &&
+		                                                            StorePool(guestFolder, held, sizeof(*held)) &&
+		                                                            poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4)));
+		check("the host still gets its own pool and nothing of the guest's", operate(Host, Bit(0)) == (Bit(0) | Bit(1)));
+		check("a guest's pool is not used in another difficulty",
+		      !ShareOperate(guests, hostFolder, Guest, Host, Soft, Difficulty::Hell, Bit(0), ActOne));
+		check("a malformed pool from the host changes nothing",
+		      !StorePool(guestFolder, &bad[3], sizeof(bad[3])) && !StorePool(guestFolder, nullptr, 0) &&
+		          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4)));
+		// guest_record retries a refused store for ever: the store has to end it
+		{
+			GuestStore store;
+			const char* dropped = nullptr;
+			const PoolMessage grown = MakePoolMessage(Soft, Normal, Bit(5));
+			check("a malformed pool is dropped at once, not asked for again",
+			      store.Store(guestFolder, &bad[3], sizeof(bad[3]), &dropped) && dropped != nullptr);
+			const HANDLE lock = CreateFileW((guestFolder / (std::wstring(LedgerName) + L".lock")).c_str(), GENERIC_WRITE, 0, nullptr,
+			                                OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			bool later = lock != INVALID_HANDLE_VALUE;
+			for (uint32_t i = 1; i < GuestStore::StoreTries; ++i) {
+				later = later && !store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr;
+			}
+			check("a ledger in use is tried again", later);
+			check("a ledger that never takes the pool ends the retries",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr &&
+			          store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr);
+			CloseHandle(lock);
+			check("the next pool is kept once the ledger is free",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr &&
+			          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4) | Bit(5)));
+		}
+		{
+			std::ofstream corrupt(guestFolder / LedgerFile, std::ios::binary | std::ios::trunc);
+			corrupt << "not a ledger";
+		}
+		check("a corrupt guest ledger offers nothing and is kept",
+		      LoadPool(guestFolder, Soft, Normal, &offer, sizeof(offer)) == 0 && std::filesystem::file_size(guestFolder / LedgerFile) == 12);
+		guests.Forget(Guest);
+		check("a guest that left has no pool", !operate(Guest, Bit(0)));
+		std::filesystem::remove_all(root);
 	}
 
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);

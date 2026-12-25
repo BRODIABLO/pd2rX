@@ -7,9 +7,13 @@
 // operate: the recipient's own slots go into the pool, and the pool's slots it may use (shared_waypoints/policy.h: acts it
 // reached through its own town waypoints, no quest-gated slot) are set in its record, so D2R's menu, travel check and save
 // see them as found. After D2R's operate a slot that operate just set (a new discovery) goes into the pool too.
-// Sharing runs only in an offline game (game +0x101 is 3), for a character that is not a dead Hardcore one, when the
+// Sharing runs only in an offline or hosted TCP/IP game (game +0x101 is 3 or 2), for a character that is not a dead Hardcore one, when the
 // active bank's compiled ActInfo, Levels and LevelDefs hold the layout of shared_waypoints/layout.h and the game's
 // slot-to-bit table is the one the record uses; anything else leaves the operate to D2R untouched.
+//
+// In a TCP/IP game the ledger file is the host's own player's alone (BRODIABLO/Diablo#1340): a guest's machine offers the
+// pool of its own ledger at join (guest_record), the host uses it for that player only, and each discovery goes back into
+// the guest's file (shared_waypoints/guests.h). A player that is neither gets no sharing.
 //
 // The rule wraps the stock operate of every objects.txt row with OperateFn 23 (sdk_functions/object_functions.h). The uber
 // areas' missing waypoints do not collide with it: uber_entry.cpp refuses those objects when their room spawns.
@@ -17,7 +21,9 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include "../sdk_functions/guest_record.h"
 #include "../sdk_functions/object_functions.h"
+#include "../shared_waypoints/guests.h"
 #include "../shared_waypoints/layout.h"
 #include "../shared_waypoints/policy.h"
 #include "../shared_waypoints/profile.h"
@@ -35,6 +41,8 @@
 #include "sig.h"
 
 #include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/lifecycle.h>
+#include <D2RLPlugin/units.h>
 
 #include <windows.h>
 #include <knownfolders.h>
@@ -58,6 +66,7 @@ using namespace pd2::waypoints;
 
 constexpr int GameMode = 0x101;  // uint8: 3 for an offline game (the save decoder's single-player branch tests it)
 constexpr uint8_t OfflineGame = 3;
+constexpr uint8_t TcpIpGame = 2;  // a hosted TCP/IP game on 1.4.2, seen in a live pair (BRODIABLO/Diablo#1340)
 constexpr int PlayerWaypoints = 0x58;  // player data: one record pointer per difficulty
 constexpr uint16_t RecordVersion = 0x102;
 constexpr int RecordMask = 2;          // the slot mask: 48 bits after the version word
@@ -81,8 +90,14 @@ std::atomic<uint32_t> g_inherited {0}, g_discovered {0}, g_refused {0};
 // The last merge's recipient mask before and after, for the status line.
 std::atomic<uint64_t> g_lastBefore {0}, g_lastAfter {0};
 
+const D2RL::UnitService* g_units = nullptr;
+std::atomic<uint32_t> g_localUnit {D2RL::Lifecycle::InvalidUnitId};  // the player whose ledger file is in g_folder
+GuestPools g_guests;                                                 // host, game thread only
+GuestStore g_guestStore;                                             // guest
+
 struct Interaction {
 	uint8_t* record = nullptr;
+	uint32_t unit = 0;
 	CharacterMode mode {};
 	Difficulty difficulty {};
 };
@@ -119,7 +134,7 @@ auto Resolve(const ObjectOperate* operation) noexcept -> Interaction {
 	auto* game = reinterpret_cast<uint8_t*>(operation->game);
 	auto* player = reinterpret_cast<uint8_t*>(operation->player);
 	if (game == nullptr || player == nullptr || d2r::At<uint32_t>(player, d2r::rva::UnitType) != UnitPlayer ||
-	    d2r::At<uint8_t>(game, GameMode) != OfflineGame) {
+	    (d2r::At<uint8_t>(game, GameMode) != OfflineGame && d2r::At<uint8_t>(game, GameMode) != TcpIpGame)) {
 		return {};
 	}
 	const uint8_t difficulty = d2r::At<uint8_t>(game, d2r::rva::GameDifficulty);
@@ -141,7 +156,8 @@ auto Resolve(const ObjectOperate* operation) noexcept -> Interaction {
 	if (record == nullptr || d2r::At<uint16_t>(record, 0) != RecordVersion || !LayoutVerified(bank)) {
 		return {};
 	}
-	return {record, (status & HardcoreStatus) != 0 ? CharacterMode::Hardcore : CharacterMode::Softcore,
+	return {record, d2r::At<uint32_t>(player, d2r::rva::UnitIdField),
+	        (status & HardcoreStatus) != 0 ? CharacterMode::Hardcore : CharacterMode::Softcore,
 	        static_cast<Difficulty>(difficulty)};
 }
 
@@ -167,8 +183,8 @@ int32_t BeforeWaypoint(ObjectOperate* operation) noexcept {
 	const WaypointMask own = ReadMask(interaction.record);
 	WaypointMask applied = own;
 	try {
-		WaypointMask pool = 0;
-		if (const auto merged = MergeLedger(g_folder, interaction.mode, interaction.difficulty, own, Eligible(own), &pool)) {
+		if (const auto merged = ShareOperate(g_guests, g_folder, interaction.unit, g_localUnit.load(), interaction.mode,
+		                                     interaction.difficulty, own, Eligible(own))) {
 			applied = *merged;
 			if (applied != own) {
 				std::memcpy(interaction.record + RecordMask, &applied, 6);
@@ -176,12 +192,15 @@ int32_t BeforeWaypoint(ObjectOperate* operation) noexcept {
 				g_lastBefore.store(own, std::memory_order_relaxed);
 				g_lastAfter.store(applied, std::memory_order_relaxed);
 				g_inherited.fetch_add(count, std::memory_order_relaxed);
-				static pd2::LogOnce once;  // the first of a session; the counters carry the rest
-				if (once.First(1)) {
-					plog::Info("shared waypoints: %u inherited, 0x%llX -> 0x%llX", count, static_cast<unsigned long long>(own),
-					           static_cast<unsigned long long>(applied));
+				static pd2::LogOnce once;  // the first of a session, for the host and for a guest; the counters carry the rest
+				const bool guest = g_guests.Find(interaction.unit) != nullptr;
+				if (once.First(guest ? 2 : 1)) {
+					plog::Info("shared waypoints: %s%u inherited, 0x%llX -> 0x%llX", guest ? "guest, " : "", count,
+					           static_cast<unsigned long long>(own), static_cast<unsigned long long>(applied));
 				}
 			}
+		} else {
+			return 0;
 		}
 	} catch (...) {
 		static pd2::LogOnce once;
@@ -205,13 +224,13 @@ void AfterWaypoint(ObjectOperate* operation, int32_t result) noexcept {
 		return;
 	}
 	try {
-		WaypointMask pool = 0;
-		if (MergeLedger(g_folder, interaction.mode, interaction.difficulty, now, 0, &pool)) {
+		if (ShareOperate(g_guests, g_folder, interaction.unit, g_localUnit.load(), interaction.mode, interaction.difficulty, now, 0)) {
 			g_discovered.fetch_add(1, std::memory_order_relaxed);
-			static pd2::LogOnce once;  // the first of a session; the counters carry the rest
-			if (once.First(1)) {
-				plog::Info("shared waypoints: discovery shared, 0x%llX -> 0x%llX", static_cast<unsigned long long>(pending.applied),
-				           static_cast<unsigned long long>(now));
+			static pd2::LogOnce once;  // the first of a session, for the host and for a guest; the counters carry the rest
+			const bool guest = g_guests.Find(interaction.unit) != nullptr;
+			if (once.First(guest ? 2 : 1)) {
+				plog::Info("shared waypoints: %sdiscovery shared, 0x%llX -> 0x%llX", guest ? "guest, " : "",
+				           static_cast<unsigned long long>(pending.applied), static_cast<unsigned long long>(now));
 			}
 		}
 	} catch (...) {
@@ -220,6 +239,117 @@ void AfterWaypoint(ObjectOperate* operation, int32_t result) noexcept {
 			plog::Warn("shared waypoints: could not record the discovery");
 		}
 	}
+}
+
+// --- TCP/IP guests: guest_record carries the pool ---
+
+// The character mode and difficulty of the game this process is in. A TCP/IP game's mode is its characters' mode.
+auto SessionPool(CharacterMode* mode, Difficulty* difficulty) noexcept -> bool {
+	D2RL::Units::SessionInfo session {.structSize = D2RL::Units::SessionInfoSize};
+	if (g_units->getSessionInfo(g_context, &session) != D2RL::Units::Result::Success || session.difficulty > 2) {
+		return false;
+	}
+	*mode = (session.flags & D2RL::Units::SessionHardcore) != 0 ? CharacterMode::Hardcore : CharacterMode::Softcore;
+	*difficulty = static_cast<Difficulty>(session.difficulty);
+	return true;
+}
+
+uint32_t LoadGuestPool(const char*, void* out, uint32_t capacity) noexcept {
+	CharacterMode mode {};
+	Difficulty difficulty {};
+	try {
+		const uint32_t size = SessionPool(&mode, &difficulty) ? LoadPool(g_folder, mode, difficulty, out, capacity) : 0;
+		static pd2::LogOnce once;
+		if (size == 0 && once.First(1)) {
+			plog::Warn("shared waypoints: this machine's ledger was not read; no waypoints are shared with the host's game");
+		}
+		return size;
+	} catch (...) {
+		return 0;
+	}
+}
+
+bool StoreGuestPool(const char*, const void* data, uint32_t size) noexcept {
+	try {
+		const char* dropped = nullptr;
+		if (!g_guestStore.Store(g_folder, data, size, &dropped)) {
+			return false;
+		}
+		static pd2::LogOnce once;
+		if (dropped != nullptr) {
+			if (once.First(2)) {
+				plog::Warn("shared waypoints: guest, the host's discoveries were dropped (%s); this machine's ledger is unchanged",
+				           dropped);
+			}
+		} else if (once.First(1)) {
+			plog::Info("shared waypoints: guest, the host's discoveries are in this machine's ledger, pool 0x%llX",
+			           static_cast<unsigned long long>(ParsePoolMessage(data, size)->pool));
+		}
+		return true;
+	} catch (...) {
+		return false;
+	}
+}
+
+auto GuestPoolJoined(uint32_t player, const void* data, uint32_t size, char (&why)[pd2rx::guest_record::WhySize]) noexcept
+    -> pd2rx::guest_record::Answer {
+	CharacterMode mode {};
+	Difficulty difficulty {};
+	if (!SessionPool(&mode, &difficulty)) {
+		return pd2rx::guest_record::Answer::NotYet;
+	}
+	const char* reason = "";
+	if (!g_guests.Join(player, data, size, mode, difficulty, &reason)) {
+		std::snprintf(why, sizeof(why), "%s", reason);
+		return pd2rx::guest_record::Answer::Refused;
+	}
+	return pd2rx::guest_record::Answer::Taken;
+}
+
+bool CurrentGuestPool(uint32_t player, void* out, uint32_t capacity, uint32_t* size) noexcept {
+	const PoolMessage* held = g_guests.Find(player);
+	if (held == nullptr || capacity < sizeof(*held)) {
+		return false;
+	}
+	std::memcpy(out, held, sizeof(*held));
+	*size = sizeof(*held);
+	return true;
+}
+
+void GuestPoolLeft(uint32_t player) noexcept {
+	g_guests.Forget(player);
+}
+
+void KeepLocalUnit(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
+	g_localUnit.store(event->playerId);
+}
+
+void ForgetGuestPools(const D2RL::PluginContext*, const D2RL::Lifecycle::HostGameEvent*, void*) noexcept {
+	g_guests.Clear();
+}
+
+// Null, or why sharing cannot tell the host's own player and the guests apart.
+auto WatchPlayers(const D2RL::PluginContext* context) noexcept -> const char* {
+	using namespace D2RL::Lifecycle;
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	if (context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRegisterHostPlayerListenerFieldEnd)) {
+		return "lifecycle service";
+	}
+	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetSessionInfoFieldEnd)) {
+		return "unit service";
+	}
+	const GameplayEventListener ready {.structSize = GameplayEventListenerSize, .kind = GameplayEventKind::LocalPlayerReady,
+	                                   .callback = KeepLocalUnit};
+	const HostGameListener started {.structSize = HostGameListenerSize, .events = HostEventBit(HostEventKind::HostGameStarted),
+	                                .callback = ForgetGuestPools};
+	ListenerHandle handle = InvalidHandle;
+	if (lifecycle->registerGameplayEventListener(context, &ready, &handle) != Result::Success ||
+	    lifecycle->registerHostGameListener(context, &started, &handle) != Result::Success) {
+		return "player listeners";
+	}
+	return nullptr;
 }
 
 }  // namespace
@@ -331,6 +461,9 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 			}
 		}
 		if (why == nullptr) {
+			why = WatchPlayers(context);
+		}
+		if (why == nullptr) {
 			g_tables = tables;
 			if (!object_functions::Wrap(context, "sharedWaypoints", d2r::rva::OperateWaypoint, BeforeWaypoint, AfterWaypoint)) {
 				why = "operate function, see the objects lines";
@@ -343,6 +476,17 @@ auto InstallSharedWaypoints(const D2RL::PluginContext* context, char* report, si
 		plog::Warn("shared waypoints: off (%s)", why);
 		std::snprintf(report, reportSize, "shared waypoints FAILED (%s)", why);
 		return false;
+	}
+	const char* guests = pd2rx::guest_record::Register(context, {.kind = pd2rx::guest_record::Kind::Waypoints,
+	                                                             .version = PoolVersion,
+	                                                             .name = "waypoint",
+	                                                             .load = LoadGuestPool,
+	                                                             .store = StoreGuestPool,
+	                                                             .joined = GuestPoolJoined,
+	                                                             .current = CurrentGuestPool,
+	                                                             .left = GuestPoolLeft});
+	if (guests != nullptr) {
+		plog::Warn("shared waypoints: TCP/IP guests get no sharing (%s)", guests);
 	}
 	plog::Info("shared waypoints: on, ledger %s in the mod's save folder", LedgerFile);
 	std::snprintf(report, reportSize, "shared waypoints, operate %d", d2r::rva::OperateWaypoint);
