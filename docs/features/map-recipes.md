@@ -4,7 +4,7 @@ Table edits only: `cubemain.txt` (65 rows appended under the existing Catalyst r
 
 Shared choices:
 - Maps are Cartographer items (`t1m`, `t2m`, `t3m`). A recipe that changes a map's quality (orbs) uses `usetype,<quality>`, which makes a new random map of the same type and tier. Heroic, corrupt and fortify use `usetype,rar,mod`, which keeps the map and adds the mods, so the affixes and the stats of earlier recipes stay and stack (d2r-tools `docs/cartographer/tables.md`, "Map level on the item"). Never `useitem` with a mod on a map (it breaks misc items).
-- Magic maps: PD2's magic rows (upgrade magic to rare, imbue magic, scour magic, reroll magic, `irma`, three magic maps to one) are in `cubemain.txt` on the `t1me`-`t3me` codes, and since [BRODIABLO/Diablo#1708](https://github.com/BRODIABLO/Diablo/issues/1708) a map they make stays magic.
+- Magic maps: PD2's magic rows (upgrade magic to rare, imbue magic, scour magic, reroll magic, `irma`, three magic maps to one, which only T2 and T3 maps reach: see 3 to 1) are in `cubemain.txt` on the `t1me`-`t3me` codes, and since [BRODIABLO/Diablo#1708](https://github.com/BRODIABLO/Diablo/issues/1708) a map they make stays magic.
 - PD2's stat ids are +53 here: `corruptor` 361 is 414, heroic 458 is 511.
 - Refusal rows (op 30) stand directly before the first real row of their group and stop a normal map from taking a heroic or corrupt ingredient, as the Catalyst row does. core-events runs them (`cube_ops.cpp`): the first enabled op-30 row whose inputs all match ends the transmute with nothing made. Fortify is the exception: PD2's three fortify refusal rows are left out, so a normal map takes an Orb of Fortification (#1400).
 - Normal maps with equal stats stack to 50 (#1328); magic and rare maps never stack. A recipe takes several maps of one kind with one line and `qty=N` (for example `t1m,nor,qty=3`), and `numinputs` is the summed qty, as in the rune and gem recipes. core-rules counts a stack as its quantity, so one stack of 3 or more, or separate maps, match; the unused leftover is remade by `cube_stacks` and keeps its Area Level. Separate `qty=1` lines of the same type do not match.
@@ -19,10 +19,10 @@ Per tier, each plain orb row is followed by its imbued row (`urma`, `rrra`, `irr
 Changed: every orb row refuses a corrupted map (op 18, `corruptor` 414 equal to 0), as in PD2.
 
 ## Tier upgrade (PD2 rows 21-34)
-Three same-tier normal maps plus `upmp` give one next-tier normal map, for T1 to T2 and T2 to T3. PD2 lists seven input shapes per tier for its stack layouts; one row per tier with `qty=3` covers them, because a stack of 3 or more matches (#1324).
+Three same-tier maps of any quality plus `upmp` give one next-tier normal map, for T1 to T2 and T2 to T3: the input lines name no quality, as PD2's rows 21-34. The table has PD2's seven input shapes per tier for its stack layouts (#1324).
 
 ## 3 to 1 (PD2 rows 2125-2139)
-Three normal maps of a tier (one stack of 3 or more works) give one normal map; three magic (separate items) give one magic; three rare give one rare. Changed: PD2's T1 normal row has an input with no `nor` quality (a bug); the port's rows name `nor` for all three tiers. PD2's disabled duplicate rows are not ported.
+Three T2 or T3 normal maps (one stack of 3 or more works) give one normal map; three magic (separate items) give one magic; three rare give one rare. T1 differs: its normal rows (PD2 2125 and 2127, `t1me` with no quality) stand before its magic and rare rows, so any three T1 maps, magic and rare ones too, give one normal T1 map. PD2's table does the same. PD2's disabled duplicate rows are not ported.
 
 ## Heroic (PD2 rows 202, 204)
 Magic or rare map plus `std`: gated on `heroic` 511 equal to 0 (op 18), so a second `std` is refused; adds the `heroed` flag, +20% magic find, +20% gold, +20% density, +10% experience (PD2's values). Refusal row for normal maps first.
