@@ -99,7 +99,7 @@ static auto PatchThinkDelay(const D2RL::PluginContext* context, const char* patt
 static void CapReviveSize(Unit* pet) noexcept {
 	auto* path = At<uint8_t*>(pet, d2r::rva::UnitPath);
 	if (g_collisionRefresh == 0 || path == nullptr ||
-	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(pet, StateRevive) == 0) {
+	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(pet, StateRevive) == 0) {
 		return;
 	}
 	auto* size = reinterpret_cast<uint32_t*>(path + PathUnitSize);
@@ -121,10 +121,10 @@ auto SrvDoRevive(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 	auto* restoring = static_cast<Unit*>(pd2rx::revive::RestoringRevive());
 	Unit* target = restoring != nullptr ? restoring
 	               : game != nullptr && unit != nullptr
-	                   ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::rva::SkillTargetUnit)(game, unit)
+	                   ? d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::SkillTargetUnit)(game, unit)
 	                   : nullptr;
 	const pd2rx::revive::AuraSnapshot aura = pd2rx::revive::CaptureAura(target);  // pd2rX Revive Overhaul (BRODIABLO/Diablo#849)
-	const int64_t result = d2r::Engine<SrvDoFn>(d2r::rva::SrvDoReviveD2R)(game, unit, skillId, level);
+	const int64_t result = d2r::Engine<SrvDoFn>(d2r::sig::SrvDoReviveD2R)(game, unit, skillId, level);
 	if (result == 0 || target == nullptr || At<int32_t>(target, d2r::rva::UnitType) != d2r::rva::UnitMonster) {
 		return result;
 	}
@@ -132,7 +132,7 @@ auto SrvDoRevive(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 	if (mode == d2r::rva::MonModeDeath || mode == d2r::rva::MonModeDead) {
 		return result;
 	}
-	d2r::Engine<SrvDoFn>(d2r::rva::RegisterSkillEvents)(game, target, skillId, level);
+	d2r::Engine<SrvDoFn>(d2r::sig::RegisterSkillEvents)(game, target, skillId, level);
 	CapReviveSize(target);
 	pd2rx::revive::RestoreAura(target, aura);  // pd2rX: an Aura Enchanted elite keeps its aura (BRODIABLO/Diablo#849)
 	++g_revives;

@@ -28,7 +28,7 @@ namespace {
 
 // PD2's portal operate (77), as OperateFn 60 (the uber entry's, uber_entry.cpp)
 auto OperatePortal(ObjectOperate* args) noexcept -> int32_t {
-	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::rva::PortalLevel)(args->object);
+	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::sig::PortalLevel)(args->object);
 	if (native_unique::OuterVoidWarp(args->game, args->player, args->object)) {
 		return 1;  // an Outer Void portal's link (#2364)
 	}
@@ -84,7 +84,7 @@ auto TristramPrime(d2r::Game* game, int32_t id) noexcept -> int32_t {
 		return 0;
 	}
 	uint32_t key = PrimesKey;
-	int32_t* placed = d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::rva::GameCounter)(
+	int32_t* placed = d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 	if (placed == nullptr) {
 		return -1;
@@ -110,7 +110,7 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 		return;
 	}
 	if (d2r::At<int32_t>(preset, PresetType) == UnitMonster) {
-		const int32_t level = d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(room);
+		const int32_t level = d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room);
 		const int32_t id = d2r::At<int32_t>(preset, PresetId);
 		auto* mutablePreset = const_cast<uint8_t*>(preset);
 		if (level == placements::LevelOf("lucion") && id == PlaceholderA) {
@@ -150,7 +150,7 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 // (0x494a60): Cartographer hooks it first and the loader cannot hook one address twice (#1032). Its only caller, the
 // spawn core 0x493cc0 (params), is free and returns the monster it made (null when it made none, 1 on the 0x49427c path), so the scaling runs
 // as the core returns: after the whole spawn, where PD2's hook ran it right after the class setup.
-constexpr uint64_t SpawnCore = 0x493cc0;  // mov [rsp+0x10],rbx / mov [rsp+0x18],rsi
+// mov [rsp+0x10],rbx / mov [rsp+0x18],rsi
 constexpr uint8_t SpawnCoreEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18};
 using SpawnCoreFn = d2r::Unit* (*)(void* params) noexcept;
 SpawnCoreFn g_coreOriginal = nullptr;
@@ -189,7 +189,7 @@ auto TempleRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void {
 		const int32_t x = d2r::At<int32_t>(drlgLevel, LevelTileX) * SubtilesPerTile + spot.x;
 		const int32_t y = d2r::At<int32_t>(drlgLevel, LevelTileY) * SubtilesPerTile + spot.y;
 		if (x < x0 || y < y0 || x >= x0 + d2r::At<int32_t>(room, RoomWidth) || y >= y0 + d2r::At<int32_t>(room, RoomHeight) ||
-		    d2r::Engine<SpawnFn>(SpawnUnit)(UnitObject, spot.object, x, y, game, room, 1, 0, 0, 0) == nullptr) {
+		    d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, spot.object, x, y, game, room, 1, 0, 0, 0) == nullptr) {
 			continue;
 		}
 		(spot.object == LucionChest ? g_templeChests : g_templeAltars).fetch_add(1, std::memory_order_relaxed);
@@ -200,9 +200,9 @@ auto InstallMapOpen(const D2RL::PluginContext* context, char* report, size_t rep
 	using namespace d2r::rva;
 	const bool portal = object_functions::Replace(context, "mapPortal", ObjectOperateFree60, OperatePortal);
 	const bool rooms = InstallBossRoomKeep(context);
-	const bool presets = context->InstallInlineHook(PresetSpawn, PresetSpawnEntry, sizeof(PresetSpawnEntry),
+	const bool presets = context->InstallInlineHook(d2r::sig::PresetSpawn.rva, PresetSpawnEntry, sizeof(PresetSpawnEntry),
 	                                                OnPresetSpawn, &g_presetSpawnOriginal);
-	const bool spawns = context->InstallInlineHook(SpawnCore, SpawnCoreEntry, sizeof(SpawnCoreEntry), OnSpawnCore,
+	const bool spawns = context->InstallInlineHook(d2r::sig::SpawnCore.rva, SpawnCoreEntry, sizeof(SpawnCoreEntry), OnSpawnCore,
 	                                               &g_coreOriginal);
 	std::snprintf(report, reportSize, "portal operate %d%s, boss rooms kept%s, uber waypoints%s, uber scaling%s", ObjectOperateFree60,
 	              portal ? "" : " FAILED (see the objects lines)", rooms ? "" : " FAILED (bytes differ)",

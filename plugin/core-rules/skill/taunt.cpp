@@ -113,8 +113,8 @@ auto InstallTaunt(const D2RL::PluginContext* context, char* report, size_t repor
 	bool on = d2r::imageBase == context->exeBase && d2r::api.getSkillRecord && d2r::api.evalSkillCalc &&
 	    std::all_of(std::begin(uses), std::end(uses), [](const auto* e) { return e->state == sigscan::State::Ok; });
 	if (on) {
-		const uint64_t own = sdk_functions::SlotFunction(d2r::sig::SrvDoTable.rva, 71);
-		on = own != 0 && sdk_functions::Replace(d2r::sig::SrvDoTable.rva, 71, own, reinterpret_cast<const void*>(&SrvDoTaunt));
+		const uint64_t own = sdk_functions::SlotFunction(d2r::sig::SrvDoTable, 71);
+		on = own != 0 && sdk_functions::Replace(d2r::sig::SrvDoTable, 71, own, reinterpret_cast<const void*>(&SrvDoTaunt));
 	}
 	plog::Info("taunt: PD2 area cast %s", on ? "on" : "FAILED (image, signatures or slot)");
 	const size_t used = std::strlen(report);

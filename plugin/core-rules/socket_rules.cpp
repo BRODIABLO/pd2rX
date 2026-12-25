@@ -276,7 +276,7 @@ void KeepLocalPlayer(const D2RL::PluginContext* context, const D2RL::Lifecycle::
 // server and client unit ids match, in a local or a hosted game
 auto LocalPlayerId() noexcept -> uint32_t {
 	using namespace d2r::rva;
-	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 	return local != nullptr ? At<uint32_t>(local, UnitIdField) : 0xffffffffu;
 }
 
@@ -686,13 +686,12 @@ auto Defer(const Pending& p) noexcept -> bool {
 }
 
 auto Quantity(Unit* item) noexcept -> int32_t {
-	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, d2r::rva::StatQuantity, 0);
 }
 
 // The quantity write that also tells the player's client (D2GAME_SetItemStatAndNotifyClient; (item, client, u8 send, stat,
 // value, u16 layer), 17 native callers). On the D2RLoader 1.4.x image its first 10 bytes are D2RCore's `jmp [rip+x]`
 // detour, so only the bytes after them are checked; they match 93847.
-constexpr uint64_t SetItemStatNotify = 0x43eb30;
 constexpr uint32_t SetItemStatNotifyTailAt = 10;
 constexpr uint8_t SetItemStatNotifyTail[] = {0x56, 0x57, 0x41, 0x56, 0x48, 0x83, 0xec, 0x30, 0x41, 0x8b, 0xf1,
                                              0x45, 0x0f, 0xb6, 0xf0, 0x48, 0x8b, 0xea, 0x48, 0x8b, 0xd9, 0xe8};
@@ -724,7 +723,7 @@ auto RestToTab(const D2RL::PluginContext* context, D2RL::ItemHandle rest, uint32
 	    g_items->editNativeItem(context, rest, ReadGame, &game) != items::Result::Success || game == nullptr) {
 		return TabDeposit::NoItem;
 	}
-	Unit* player = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(game, 0, owner);
+	Unit* player = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, owner);
 	return player != nullptr ? DepositToTab(game, player, info.runtimeId) : TabDeposit::NoTab;
 }
 
@@ -838,8 +837,8 @@ struct Ports {
 		return InsertAndNotify(game, player, fillerId, parentId, flag, true);
 	}
 	void Queue(int32_t rest) noexcept {
-		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(filler),
-		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemLevel)(filler), parentId, rest, local};
+		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(filler),
+		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemLevel)(filler), parentId, rest, local};
 		std::lock_guard<std::mutex> lock(g_restLock);
 		if (g_restCount < MaxPending) {  // Prepare saw room, and only the game thread queues
 			g_rests[g_restCount++] = r;
@@ -849,7 +848,7 @@ struct Ports {
 
 auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint8_t flag) noexcept -> int32_t {
 	using namespace d2r::rva;
-	Unit* filler = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(FindUnit)(game, 4, fillerId);
+	Unit* filler = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 4, fillerId);
 	// only a filler held on the cursor (mode 4): the save loaders (PlrSave.cpp) call the insert for socketed children too
 	const bool onCursor = player != nullptr && IsItem(filler) && At<int32_t>(filler, UnitMode) == ItemModeCursor;
 	const int32_t quantity = onCursor ? Quantity(filler) : 0;
@@ -857,7 +856,7 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 		return InsertAndNotify(game, player, fillerId, parentId, flag, onCursor);
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
-	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(PlayerClient)(player), fillerId, parentId, flag, owner,
+	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::PlayerClient)(player), fillerId, parentId, flag, owner,
 	             owner == LocalPlayerId()};
 	const pd2::socketstack::Decision decision = pd2::socketstack::SocketOne(quantity, onCursor, ports);
 	switch (decision.path) {
@@ -885,12 +884,13 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 }
 
 auto BindSetItemStat() noexcept -> bool {
-	if (d2r::imageBase == 0 ||
-	    std::memcmp(reinterpret_cast<const void*>(d2r::imageBase + SetItemStatNotify + SetItemStatNotifyTailAt), SetItemStatNotifyTail,
+	const sigscan::Entry& entry = d2r::sig::SetItemStatNotify;
+	if (entry.state != sigscan::State::Ok ||
+	    std::memcmp(reinterpret_cast<const void*>(entry.address + SetItemStatNotifyTailAt), SetItemStatNotifyTail,
 	                sizeof(SetItemStatNotifyTail)) != 0) {
 		return false;
 	}
-	g_setItemStat = reinterpret_cast<SetItemStatNotifyFn>(d2r::imageBase + SetItemStatNotify);
+	g_setItemStat = d2r::Engine<SetItemStatNotifyFn>(entry);
 	return true;
 }
 
@@ -1044,11 +1044,11 @@ auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 	if (!IsItem(filler)) {
 		return false;
 	}
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	if (isType(filler, ItemTypeGem) == 0 && isType(filler, ItemTypeRune) == 0) {
 		return false;
 	}
-	auto* data = d2r::Engine<uint8_t* (*)(Unit*) noexcept>(UnitItemData)(filler);
+	auto* data = d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitItemData)(filler);
 	if (data == nullptr) {
 		return false;
 	}
@@ -1063,7 +1063,7 @@ auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 
 auto InstallSocketRules(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
-	const bool hook = context->InstallInlineHook(SocketFillerMods, SocketFillerModsEntry, sizeof(SocketFillerModsEntry),
+	const bool hook = context->InstallInlineHook(d2r::sig::SocketFillerMods.rva, SocketFillerModsEntry, sizeof(SocketFillerModsEntry),
 	                                             SocketMods, &g_original);
 	const bool stackable = InstallStackableSockets(context);
 	const bool insert = InstallStackInsert(context);

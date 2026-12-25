@@ -169,7 +169,7 @@ auto InstallWhirlwindStart(const D2RL::PluginContext* context, char* report, siz
 		// No SDK service sets a skill's target point: the client's target-point function is hooked (only cltst 31's
 		// call acts) and srvst 38's slot is wrapped, keeping the slot's current function. The slot is written first, so
 		// a failed client hook leaves the server stepping alone (no shown attack) while the line says FAILED.
-		on = g_clientReturn != 0 && sdk_functions::Wrap<SrvStFn>(d2r::sig::SrvStTable.rva, SrvStSpinSlot, g_srvSt38, SrvStSpin) &&
+		on = g_clientReturn != 0 && sdk_functions::Wrap<SrvStFn>(d2r::sig::SrvStTable, SrvStSpinSlot, g_srvSt38, SrvStSpin) &&
 		     context->InstallInlineHook(d2r::sig::ClientSkillTargetXY.rva, ClientTargetEntry, sizeof(ClientTargetEntry),
 		                                &ClientTarget, &g_clientTarget);
 	}

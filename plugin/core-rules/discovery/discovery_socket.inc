@@ -9,7 +9,7 @@ static bool HasRuneword(Unit* item) noexcept {
 static int32_t InsertAndNotify(void* game,Unit* player,uint32_t fillerId,uint32_t parentId,
                                uint8_t flag,bool onCursor) noexcept {
     if(!player || !onCursor) return g_insert(game,player,fillerId,parentId,flag);
-    const auto find=d2r::Engine<Unit* (*)(void*,int32_t,uint32_t) noexcept>(d2r::rva::FindUnit);
+    const auto find=d2r::Engine<Unit* (*)(void*,int32_t,uint32_t) noexcept>(d2r::sig::FindUnit);
     auto* before=find(game,4,parentId);
     const bool hadRuneword=HasRuneword(before);
     const auto result=g_insert(game,player,fillerId,parentId,flag);

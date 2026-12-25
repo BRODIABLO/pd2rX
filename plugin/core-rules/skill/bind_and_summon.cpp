@@ -408,7 +408,7 @@ auto RunOwnDo(Game* game, Spot& spot, int32_t skillId, int32_t level, int32_t nu
 	if (number <= 0 || number >= d2r::rva::SrvDoSlots) {
 		return false;
 	}
-	const auto function = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, number);
+	const auto function = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable, number);
 	auto* path = At<uint8_t*>(spot.owner, d2r::rva::UnitPath);
 	if (function == nullptr || path == nullptr) {
 		return false;
@@ -757,13 +757,13 @@ auto WrapCorpseSlots(uint64_t skeletonDo, const char** why) noexcept -> bool {
 	if (!Resolved({&d2r::sig::SrvStTable, &d2r::sig::SrvDoTable, &d2r::sig::CltStTable, &d2r::sig::CurrentSkill, &d2r::sig::UnitCoords}, why)) {
 		return false;
 	}
-	const uint64_t start = sdk_functions::SlotFunction(d2r::sig::SrvStTable.rva, StartNeedsCorpse);
+	const uint64_t start = sdk_functions::SlotFunction(d2r::sig::SrvStTable, StartNeedsCorpse);
 	const uint64_t own = d2r::imageBase + skeletonDo;
 	*why = "start slot 15 is not D2R's";
 	if (start == 0 || std::memcmp(reinterpret_cast<const void*>(start), StartEntry, sizeof(StartEntry)) != 0) {
 		return false;
 	}
-	const uint64_t clientStart = sdk_functions::SlotFunction(d2r::sig::CltStTable.rva, ClientStartNeedsCorpse);
+	const uint64_t clientStart = sdk_functions::SlotFunction(d2r::sig::CltStTable, ClientStartNeedsCorpse);
 	*why = "client start slot 20 is not D2R's";
 	if (clientStart == 0 || std::memcmp(reinterpret_cast<const void*>(clientStart), ClientStartEntry, sizeof(ClientStartEntry)) != 0) {
 		return false;
@@ -772,15 +772,15 @@ auto WrapCorpseSlots(uint64_t skeletonDo, const char** why) noexcept -> bool {
 	g_start15 = reinterpret_cast<SrvDoFn>(start);
 	g_do31 = reinterpret_cast<SrvDoFn>(own);
 	*why = "do slot 31 is not D2R's";
-	if (!sdk_functions::Replace(d2r::sig::SrvDoTable.rva, DoRaiseSkeleton, own, reinterpret_cast<const void*>(&DoWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::SrvDoTable, DoRaiseSkeleton, own, reinterpret_cast<const void*>(&DoWithoutCorpse))) {
 		return false;
 	}
 	*why = "start slot 15 refused";
-	if (!sdk_functions::Replace(d2r::sig::SrvStTable.rva, StartNeedsCorpse, start, reinterpret_cast<const void*>(&StartWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::SrvStTable, StartNeedsCorpse, start, reinterpret_cast<const void*>(&StartWithoutCorpse))) {
 		return false;
 	}
 	*why = "client start slot 20 refused";
-	if (!sdk_functions::Replace(d2r::sig::CltStTable.rva, ClientStartNeedsCorpse, clientStart, reinterpret_cast<const void*>(&ClientStartWithoutCorpse))) {
+	if (!sdk_functions::Replace(d2r::sig::CltStTable, ClientStartNeedsCorpse, clientStart, reinterpret_cast<const void*>(&ClientStartWithoutCorpse))) {
 		return false;
 	}
 	*why = nullptr;
