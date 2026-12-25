@@ -280,4 +280,12 @@ constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noex
 	return held.off || petMax <= 0 || out + heldBefore < petMax;
 }
 
+// What a guest's saved pet does at the join, with `out` of its type out: a cap of 0 now (a Denmother's wolves) or this host's
+// one-demon setting keeps it in the record; only one over the player's own cap is dropped, as the local player's.
+enum class Place { Return, Hold, HoldOff, Over };
+
+constexpr auto PlaceFor(int out, int petMax, bool oneOnly) noexcept -> Place {
+	return petMax <= 0 ? Place::Hold : out >= petMax ? Place::Over : oneOnly && out > 0 ? Place::HoldOff : Place::Return;
+}
+
 }  // namespace pd2rx::summons

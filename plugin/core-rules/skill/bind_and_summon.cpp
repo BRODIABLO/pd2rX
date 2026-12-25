@@ -679,6 +679,10 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 		}
 		const int before = CountPets(game, player, type);
 		spot.due = summons::Due(before, kept, petMax);
+		if (guest != nullptr && summons::PlaceFor(before, petMax, false) == summons::Place::Hold) {
+			hold(pet, false);
+			continue;
+		}
 		if (spot.due == 0) {
 			over += before < kept ? 1 : 0;
 			continue;
@@ -712,16 +716,21 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 			}
 		});
 		bool missing[summons::MaxPets] {};
-		(void)summons::MissingDemons(pets, count, out, outCount, g_settings.severalDemons, missing);
+		(void)summons::MissingDemons(pets, count, out, outCount, g_settings.severalDemons || guest != nullptr, missing);
 		for (size_t i = 0; i < count; ++i) {
 			if (!missing[i]) {
 				continue;
 			}
 			const int32_t level = levelOf(pets[i]);
 			if (guest != nullptr) {
-				const uint8_t* record = recordOf(pets[i]);
-				if (level > 0 && CountPets(game, player, demonType) >= d2r::EvalCalc(game, player, record, d2r::rva::SkPetMaxCalc, pets[i].skill, level)) {
+				const int32_t petMax = level > 0 ? d2r::EvalCalc(game, player, recordOf(pets[i]), d2r::rva::SkPetMaxCalc, pets[i].skill, level) : 0;
+				const summons::Place place = summons::PlaceFor(CountPets(game, player, demonType), petMax, !g_settings.severalDemons);
+				if (place == summons::Place::Over) {
 					++over;
+					continue;
+				}
+				if (place != summons::Place::Return) {
+					hold(pets[i], place == summons::Place::HoldOff);
 					continue;
 				}
 			}

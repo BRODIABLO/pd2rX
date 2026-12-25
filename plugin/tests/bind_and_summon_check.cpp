@@ -133,6 +133,11 @@ int main() {
 	check("a skill not listed now drops nothing", Stays(noRoom, 0, 0, 0));
 	check("what this host's settings keep out always stays", Stays(barred, 8, 0, 8));
 
+	check("a cap of 0 now keeps a guest's pet in the record", PlaceFor(0, 0, false) == Place::Hold && PlaceFor(2, 0, true) == Place::Hold);
+	check("the host's one-demon setting keeps the others in the record", PlaceFor(0, 3, true) == Place::Return && PlaceFor(1, 3, true) == Place::HoldOff &&
+	                                                                         PlaceFor(1, 3, false) == Place::Return);
+	check("over the player's own cap", PlaceFor(1, 1, true) == Place::Over && PlaceFor(3, 3, false) == Place::Over);
+
 	put(sizeof(old));
 	uint8_t raw[MaxFileBytes + 1];
 	size_t rawSize = 0;
