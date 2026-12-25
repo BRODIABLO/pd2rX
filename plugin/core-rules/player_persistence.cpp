@@ -51,8 +51,8 @@ size_t g_progressStart = 0;
 size_t g_progressCount = 0;
 bool g_progressOverflow = false;
 std::array<GuestTotals, 4> g_guestTotals {};  // by session; free without one
-std::chrono::steady_clock::time_point g_guestRetryAt {};  // after a failed commit
-constexpr std::chrono::seconds GuestRetryEvery {5};
+std::chrono::steady_clock::time_point g_guestRetryAt {};  // the next write of totals, after a commit or a failure
+constexpr std::chrono::seconds GuestWriteEvery {5};
 bool g_stopping = false;
 bool g_checkpoint = false;
 // Alpha League session hint (#3472): latest state only. Empty path = off (Standard, no opt-in or bad opt-in).
@@ -266,7 +266,7 @@ auto DueTotals() noexcept -> GuestTotals* {
 void KeepTotals(const GuestTotals& totals) noexcept {
 	std::lock_guard lock(g_lock);
 	if (g_stopping) return;
-	g_guestRetryAt = std::chrono::steady_clock::now() + GuestRetryEvery;
+	g_guestRetryAt = std::chrono::steady_clock::now() + GuestWriteEvery;
 	GuestTotals* free = nullptr;
 	for (auto& waiting : g_guestTotals) {
 		if (waiting.session == totals.session) return;
@@ -304,8 +304,9 @@ void RunWriter() noexcept {
 		{
 			std::unique_lock lock(g_lock);
 			const auto work = [] { return g_count || g_progressCount || DueTotals() || g_stopping || g_checkpoint || g_hint.pending; };
+			// Totals that arrive before they are due must end the open wait, for the timed one.
+			if (!WaitingTotals()) g_ready.wait(lock, [&work] { return work() || WaitingTotals(); });
 			if (WaitingTotals()) g_ready.wait_until(lock, g_guestRetryAt, work);
-			else g_ready.wait(lock, work);
 			overflow = g_progressOverflow;
 			g_progressOverflow = false;
 			haveWrite = g_count != 0;
@@ -377,6 +378,8 @@ void RunWriter() noexcept {
 		} else if (guestTotals) {
 			if (CommitGuestTotals(*guestTotals)) {
 				changed = true;
+				std::lock_guard lock(g_lock);
+				g_guestRetryAt = std::chrono::steady_clock::now() + GuestWriteEvery;
 			} else {
 				guest_progress::ProgressNotSaved();
 				KeepTotals(*guestTotals);
@@ -561,7 +564,6 @@ auto QueueGuestTotals(const GuestTotals& totals) noexcept -> bool {
 		}
 		if (!slot) return false;
 		*slot = totals;
-		g_guestRetryAt = {};  // newer totals are tried at once
 	}
 	g_ready.notify_one();
 	return true;

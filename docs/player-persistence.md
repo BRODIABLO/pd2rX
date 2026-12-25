@@ -86,12 +86,14 @@ time played (BRODIABLO/Diablo#1674). No certificate, key, enrollment or command-
   the host whether the act is reached, then saves on the guest's machine and says so.
 - **Kill statistics.** The host counts a visit under a random session ID and sends the visit's totals at most once a second,
   and a last time while the guest leaves. The guest keeps the largest total of each session, so a repeated or late message
-  counts nothing twice. `/kills`, `/deaths`, `/allstats` and `/accountstats` answer from the guest's own profile.
+  counts nothing twice. The guest writes them at most every 5 seconds and once more on exit, so `/kills` may lag 5 seconds
+  and a killed process loses up to 5 seconds. `/kills`, `/deaths`, `/allstats` and `/accountstats` answer from the guest's
+  own profile.
 - **Cosmetics.** The choice is saved on the guest's machine and shown by the host. Account looks (Genesis, Angelic, Wake,
   Wings) still need the relay's verified presentation.
 - **Time played** travels in the same report as the kills, as the seconds since the join on the host's clock, under the
   same session. `/played`, `/allstats` and `/accountstats` include it. The guest's clock is not used, so one report and
-  one write keep both, and a disconnect loses about a second.
+  one write keep both, and a disconnect loses about a second of play.
 - **When nothing can be saved** the guest is told why in chat: the host did not answer within a minute (an older build), it
   refused, the character's save could not be identified, or the profile could not be opened or written. An enrolled character is known
   by its save's digest: run **reconcile** when its save is not the one the profile knows.
