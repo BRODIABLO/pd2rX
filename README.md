@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/readme-banner.svg" alt="Project Diablo II: Resurrected" width="100%">
+  <img src="docs/images/readme-banner.png" alt="Project Diablo II: Resurrected" width="100%">
 </p>
 
 <h3 align="center">The Project Diablo II experience, rebuilt for Resurrected.</h3>
