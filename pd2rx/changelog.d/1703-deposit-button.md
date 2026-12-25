@@ -1,1 +1,0 @@
-- A Deposit Materials button left of your gold moves gems, runes and materials to the stash.

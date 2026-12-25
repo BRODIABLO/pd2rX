@@ -1,1 +1,0 @@
-- If you edited `d2rloader.toml`, pd2rX now adds the settings it needs at game start, keeps your values and a backup, and asks you to restart once.

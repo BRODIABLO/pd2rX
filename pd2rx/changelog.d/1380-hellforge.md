@@ -1,1 +1,0 @@
-- The Hellforge breaks in one click once Hephasto is dead: no soulstone or hammer needed.

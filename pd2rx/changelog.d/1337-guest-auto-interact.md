@@ -1,1 +1,0 @@
-- As a TCP/IP guest, chests, rocks and weapon and armor racks now open as you walk near them, as they do for the host.

@@ -1,1 +1,0 @@
-- In a TCP/IP game on D2RLoader 1.4.2, the host respects a guest's inventory lock again, and gems or runes a guest takes from a stash tab join the stacks they carry.

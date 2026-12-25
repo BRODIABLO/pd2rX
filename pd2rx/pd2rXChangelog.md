@@ -8,6 +8,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Controller: LB + A splits the held stack again instead of switching the menu tab.
+- Controller: LB + LT / RT in the Shared stash turns the page again instead of switching the stash tab.
+- Socketing one rune or gem from a held stack sends the rest to its stash tab again.
+- Typing an item's name in the stash Search no longer stops the game with an assertion.
 - Beacons of Hope drop from Hell Baal again when the shared stash has many pages.
 - With a controller, the Compendium stash no longer covers the inventory's first column and part of the equipment.
 - The optional LAN relay that verifies who a TCP/IP guest is works again on D2RLoader 1.4.2.
@@ -85,6 +89,18 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- TCP/IP guests now get their revives back when they join a game again.
+- As a TCP/IP guest, chests, rocks and weapon and armor racks now open as you walk near them, as they do for the host.
+- TCP/IP guests now see set, unique and rare item names in the stash Search, as in single player.
+- TCP/IP guests now get their summons and bound demons back when they join a game again, on any host.
+- The Hellforge breaks in one click once Hephasto is dead: no soulstone or hammer needed.
+- If you edited `d2rloader.toml`, pd2rX now adds the settings it needs at game start, keeps your values and a backup, and asks you to restart once.
+- In a TCP/IP game on D2RLoader 1.4.2, the host respects a guest's inventory lock again, and gems or runes a guest takes from a stash tab join the stacks they carry.
+- In a TCP/IP game, a joined player can now take from and store in the Maps and Bossing slots, and sees their counts.
+- LB + RB + A on a stack on the Maps page or in the Bossing block now sends it to the Cube.
+- Map labels now show in Act 5 and on every endgame map with exits.
+- Nova, Frost Nova and Chain Lightning from items work as designed again.
+- A Deposit Materials button left of your gold moves gems, runes and materials to the stash.
 - Controller LB + RB + A on a stack tab puts one stack of up to 50 in the Cube, not single items.
 - TCP/IP guests: stash to Cube moves need no free backpack space or open padlock.
 - Shift + right click on a stack fills a nearly full stack tab; what does not fit stays with you.
@@ -213,6 +229,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too.
+- Poison, bleed and burning show one running total beside the monster.
+- In TCP/IP games, Shared Waypoints works, and each guest gets only their own discoveries.
 - Stash Page Grid replaces Pyre Stash Search: page grid, notes and search with item previews.
 - 4Spartah's D2R Ragdoll Physics now comes with pd2rX, so Ragdoll Launch works without a separate download. If you installed it from Nexus before, delete d2r-ragdoll.dll from the game's d2rloader\plugins folder, and move your d2r-ragdoll.toml from the game's d2rloader\config folder to mods\pd2rX\d2rloader\config to keep your settings.
 - MapSense now marks drops with light beams and pop-up text on the map.
