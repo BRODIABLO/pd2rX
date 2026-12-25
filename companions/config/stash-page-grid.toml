@@ -85,12 +85,14 @@ note_bold = true
 # 4. Deposit Materials
 # ============================================================================
 
-# Enable the grid's Deposit Materials button with true.
-deposit_enabled = false
+# The Deposit Materials button, left of the gold in the inventory (keyboard and mouse only). false hides it.
+deposit_enabled = true
+# Keep this line: without it the plugin turns the old default (deposit off) on once.
+stash_deposit_default_updated = true
 
-# "compatible" uses Bulk Currency Deposit. Turn off that plugin's own inventory button.
 # "builtin" uses Grid's deposit action. Disable other deposit DLLs before using it.
-deposit_mode = "compatible"
+# "compatible" uses Bulk Currency Deposit. Turn off that plugin's own inventory button.
+deposit_mode = "builtin"
 
 # Optional button position. At layout_measured_at, measure from the top-left of
 # the game client to the top-left of the button frame. Open inventory once at that
