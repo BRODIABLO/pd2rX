@@ -56,6 +56,37 @@ D2RL::Threads::Result Queue(const D2RL::PluginContext*, D2RL::Threads::Callback,
 	return D2RL::Threads::Result::Success;  // the next update is run by the test
 }
 
+auto NotHandled() noexcept -> bool { return false; }
+void Marked() noexcept {}
+int g_native = 0;  // button-down messages the stash's own OnMessage got
+void Native(void*, const uint64_t* message) noexcept {
+	g_native += message[0x11] == stash_tabs::ControllerActionBeginHash ? 1 : 0;
+}
+
+// One controller action (its press or its release) as D2R sends it to the stash panel
+void Pad(bool down, int32_t id) {
+	uint8_t action[0x20] {};
+	std::memcpy(action + 0x10, &id, sizeof id);
+	uint64_t message[0x24] {};
+	message[0] = stash_tabs::InputMessageHash;
+	message[0x11] = down ? stash_tabs::ControllerActionBeginHash : stash_tabs::ControllerActionEndHash;
+	message[0x22] = reinterpret_cast<uint64_t>(action);
+	stash_tabs::StashOnMessage(nullptr, message);
+}
+
+void Sent() { stash_tabs::g_head = stash_tabs::g_tail = 0; }
+
+void Shared(uint32_t page) {
+	Sent();
+	stash_tabs::g_page = page;
+	stash_tabs::g_basePress = {};
+	g_native = 0;
+}
+
+auto Queued(uint32_t count, const char* arrow) -> bool {
+	return stash_tabs::g_tail - stash_tabs::g_head == count && std::strcmp(stash_tabs::g_queue[stash_tabs::g_head], arrow) == 0;
+}
+
 void Pass() {
 	stash_affinity::detail::Update(nullptr, reinterpret_cast<void*>(stash_affinity::detail::g_generation.load()));
 }
@@ -163,23 +194,80 @@ int main() {
 		Pass();
 		Check(g_withdrawn == 1, "the stack is withdrawn once the tab shows");
 	}
+	// #1659: whole presses through the panel's OnMessage; what reaches D2R is counted in g_native
+	using namespace stash_tabs;
+	MessageHandled.address = reinterpret_cast<decltype(MessageHandled.address)>(&NotHandled);
+	MarkHandled.address = reinterpret_cast<decltype(MarkHandled.address)>(&Marked);
+	g_onMessage = &Native;
+	SetOpen(true);
+	g_view = View::None;
+	g_tab = 1;
+	std::printf("LB + LT/RT on Shared, empty cursor\n");
+	Shared(1);
+	Pad(true, CycleLeft);
+	Check(g_tail == 0 && g_native == 0, "the LB press alone turns nothing yet");
+	Pad(true, TabRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2 && g_native == 0, "RT turns one page right, D2R gets no tab switch");
+	Sent();
+	Pad(true, TabRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 3, "RT again turns one more");
+	Sent();
+	Pad(true, TabLeft);
+	Check(Queued(1, "SharedStashLeft") && g_page == 2, "LT turns one page left");
+	Sent();
+	Pad(false, CycleLeft);
+	Check(g_tail == 0 && g_page == 2, "the LB release after a chord turns nothing");
+	std::printf("LB or RB alone on Shared\n");
+	Shared(1);
+	Pad(true, CycleLeft), Pad(false, CycleLeft);
+	Check(Queued(1, "SharedStashLeft") && g_page == 0, "LB alone turns one page left on its release");
+	Sent();
+	Pad(true, CycleRight), Pad(false, CycleRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 1, "RB alone turns one page right on its release");
+	Shared(1);
+	Pad(true, CycleLeft), Pad(true, CycleRight), Pad(false, CycleRight), Pad(false, CycleLeft);
+	Check(g_tail == 0 && g_page == 1, "LB with RB (the Cube chord) turns nothing");
+	std::printf("the limits\n");
+	Shared(0);
+	Pad(true, CycleLeft), Pad(true, TabLeft);
+	Check(g_tail == 0 && g_page == 0 && g_native == 0, "LB + LT on the first page stays there");
+	Shared(pd2rx_shared::publicPages - 1);  // the test stash ends inside the reserved pages
+	Pad(true, TabRight), Pad(false, CycleLeft);
+	Check(g_tail == 0 && g_page == pd2rx_shared::publicPages - 1 && g_native == 0, "LB + RT on the last page stays there");
+	std::printf("LT/RT alone and the stock tabs\n");
+	Shared(1);
+	g_legacyLayout = false;
+	Pad(true, TabRight);
+	Check(g_tail == 0 && g_page == 1 && g_native == 1, "RT alone on Shared is D2R's tab switch");
+	g_tab = 3;
+	Pad(true, CycleLeft), Pad(false, CycleLeft);
+	Check(g_native == 2 && g_tail == 0, "LB on another stock tab stays D2R's");
+	g_tab = 1;
 	std::printf("LB + LT/RT on Shared while the split keeps LB\n");
-	stash_tabs::g_view = stash_tabs::View::None;
-	stash_tabs::g_tab = 1;
-	stash_tabs::g_page = 1;
-	stash_tabs::g_head = stash_tabs::g_tail = 0;
-	stack_split::g_claimed = true;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabRight) && stash_tabs::g_page == 2 && stash_tabs::g_tail == 1 &&
-	          std::strcmp(stash_tabs::g_queue[0], "SharedStashRight") == 0,
-	      "RT queues one page right");
-	stash_tabs::g_head = stash_tabs::g_tail = 0;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 1 && stash_tabs::g_tail == 1 &&
-	          std::strcmp(stash_tabs::g_queue[0], "SharedStashLeft") == 0,
-	      "LT queues one page left");
-	stash_tabs::g_page = 0;
-	stash_tabs::g_head = stash_tabs::g_tail = 0;
-	Check(stash_tabs::OnPadAction(stash_tabs::TabLeft) && stash_tabs::g_page == 0 && stash_tabs::g_tail == 0,
-	      "LT on the first page stays there");
+	stack_split::g_claimed = true;  // D2R and the stash get no cycleLeft then
+	Shared(1);
+	Pad(true, TabRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2 && g_native == 0, "RT queues one page right");
+	Sent();
+	Pad(true, TabLeft);
+	Check(Queued(1, "SharedStashLeft") && g_page == 1 && g_native == 0, "LT queues one page left");
+	Shared(0);
+	Pad(true, TabLeft);
+	Check(g_tail == 0 && g_page == 0, "LT on the first page stays there");
+	stack_split::g_claimed = false;
+	std::printf("the Legacy layout's Maps view\n");
+	g_legacyLayout = true;
+	Check(!OwnView(), "Shared is not our view");
+	g_view = View::Maps;
+	Check(OwnView(), "Maps is: the split leaves LB to the stash there");
+	Shared(1);
+	Pad(true, CycleLeft), Pad(true, TabRight);
+	Check(g_view == View::Maps && g_tail == 0 && g_native == 0, "LB + RT keeps the tab");
+	Check(g_basePress.pending == 0, "and its LB release steps no base");
+	Pad(true, CycleLeft);
+	Check(g_basePress.pending == -1, "LB alone steps the base back on its release");
+	SetOpen(false);
+	Check(!OwnView(), "a closed stash shows no view");
 	std::printf(g_failures == 0 ? "all passed\n" : "%d failed\n", g_failures);
 	return g_failures == 0 ? 0 : 1;
 }

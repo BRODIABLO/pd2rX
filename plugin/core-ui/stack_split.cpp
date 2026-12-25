@@ -32,6 +32,7 @@
 #include "map_stack.h"
 #include "pd2_engine.h"
 #include "sig_hook.h"
+#include "stash_tabs.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -98,7 +99,8 @@ auto __cdecl OnPadButton(const D2RL::PluginContext*, D2RL::Input::InputEvent* ev
 	if (event->code != static_cast<uint32_t>(D2RL::Input::ControllerButton::LeftBumper)) {
 		return InputEventResult::Native;
 	}
-	const bool splittable = event->kind == Kind::Down && g_splitOffered && controller_split::ModifierIsLb();
+	// Our Maps view steps its base on LB, and no menu tab is under it: that press stays the stash's (BRODIABLO/Diablo#1659)
+	const bool splittable = event->kind == Kind::Down && g_splitOffered && !stash_tabs::OwnView() && controller_split::ModifierIsLb();
 	return g_lb.On(event->kind, splittable) ? InputEventResult::Consume : InputEventResult::Native;
 }
 
@@ -267,6 +269,9 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 	if (g_held.quantity > 1) {
 		++g_putDowns;
 		g_ctrlPutDowns += ctrl ? 1 : 0;
+	}
+	if (ctrl) {
+		stash_tabs::CancelBaseStep();  // LB was the split's
 	}
 	if (ctrl && !g_busy.exchange(true)) {
 		g_job = {player, g_held.code, g_held.runtimeId, g_held.quantity};
