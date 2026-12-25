@@ -1,0 +1,1 @@
+- Map labels now show in Act 5 and on every endgame map with exits.
