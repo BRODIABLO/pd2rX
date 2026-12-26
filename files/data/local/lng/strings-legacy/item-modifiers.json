@@ -7640,7 +7640,7 @@
   {
     "id": 50957,
     "Key": "cm2fDesc",
-    "enUS": "but can still be used for crafting.\nNo longer holds magical properties",
+    "enUS": "ÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties",
     "zhTW": "but can still be used for crafting.\nNo longer holds magical properties",
     "deDE": "but can still be used for crafting.\nNo longer holds magical properties",
     "esES": "but can still be used for crafting.\nNo longer holds magical properties",
@@ -7810,7 +7810,7 @@
   {
     "id": 50986,
     "Key": "dcxxDesc",
-    "enUS": "One of the three souls of Terror",
+    "enUS": "ÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "One of the three souls of Terror",
     "deDE": "One of the three souls of Terror",
     "esES": "One of the three souls of Terror",
@@ -8303,7 +8303,7 @@
   {
     "id": 51059,
     "Key": "lucxDesc",
-    "enUS": "One of the three marks of sinful devotion",
+    "enUS": "ÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "One of the three marks of sinful devotion",
     "deDE": "One of the three marks of sinful devotion",
     "esES": "One of the three marks of sinful devotion",
@@ -8405,7 +8405,7 @@
   {
     "id": 51195,
     "Key": "rtmxDesc",
-    "enUS": "One of the three fragments of the Void",
+    "enUS": "ÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "zhTW": "One of the three fragments of the Void",
     "deDE": "One of the three fragments of the Void",
     "esES": "One of the three fragments of the Void",
@@ -8507,7 +8507,7 @@
   {
     "id": 51339,
     "Key": "toaDesc",
-    "enUS": "Right-click to reset Stat/Skill Points",
+    "enUS": "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points",
     "zhTW": "Right-click to reset Stat/Skill Points",
     "deDE": "Right-click to reset Stat/Skill Points",
     "esES": "Right-click to reset Stat/Skill Points",
@@ -8609,7 +8609,7 @@
   {
     "id": 51357,
     "Key": "wssDesc",
-    "enUS": "to corrupt it unpredictably\nCube with a map or an item",
+    "enUS": "ÿc5Cannot gain sockets: 25% new rare, 75% bonus\nÿc5Can gain sockets: 25% new rare, 25% sockets, 50% bonus\nÿc5White items: 50% new rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item",
     "zhTW": "to corrupt it unpredictably\nCube with a map or an item",
     "deDE": "to corrupt it unpredictably\nCube with a map or an item",
     "esES": "to corrupt it unpredictably\nCube with a map or an item",
