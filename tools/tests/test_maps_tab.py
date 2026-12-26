@@ -86,7 +86,7 @@ class MapsTab(unittest.TestCase):
         hints = [(preset["action"], text[preset["description"][1:]])
                  for name in ("pd2rMapsLegend", "pd2rMapsPageLegend") for preset in w[name]["fields"]["presets"]]
         self.assertEqual(hints, [("cycleLeft", "Previous Map"), ("cycleRight", "Next Map"), ("option3", "Next Tier"),
-                                 ("cycleLeft", "+ LT/RT Turn Page")])
+                                 ("cycleLeft", "+ LT/RT Page")])
         # Children paint in order: under the opaque footer the hints would not show
         order = list(w)
         for name in ("pd2rMapsLegend", "pd2rMapsPageLegend"):
