@@ -200,17 +200,23 @@ constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	return {};
 }
 
-// What the one-press deposit puts away: map materials and boss items. No map, so the four boss maps stay too, and the
-// legacy Bone Fragment (rtmf) stays where a quick-move leaves it. Maps can join here once their tab's redesign settles.
+// A map: a tiered map (m01-m40) or one of the four boss maps. The Uber Ancients map (uba) has no cell (#1776).
+constexpr auto IsMap(uint32_t raw) noexcept -> bool {
+	const uint32_t code = Normal(raw);
+	return BaseOf(code).tier >= 0 || IndexIn(BossingMaps, code) >= 0;
+}
+
+// What the one-press deposit puts away: every map, map material and boss item with a home (BRODIABLO/Diablo#1711). The
+// legacy Bone Fragment (rtmf) stays where a quick-move leaves it.
 constexpr auto DepositsWithAll(uint32_t raw) noexcept -> bool {
 	const uint32_t code = Normal(raw);
-	const Category category = HomeOf(code).category;
-	return category == Category::MapMaterials ||
-	       (category == Category::Bossing && IndexIn(BossingMaps, code) < 0 && code != Code("rtmf"));
+	return HomeOf(code).category != Category::None && code != Code("rtmf");
 }
 static_assert(DepositsWithAll(Code("imma")) && DepositsWithAll(Code("ivea")) && DepositsWithAll(Code("dcbl")) &&
-              DepositsWithAll(Code("cm2f")) && DepositsWithAll(Code("lsvl")) && !DepositsWithAll(Code("m01")) &&
-              !DepositsWithAll(Code("ubtm")) && !DepositsWithAll(Code("rtmf")) && !DepositsWithAll(Code("box")));
+              DepositsWithAll(Code("cm2f")) && DepositsWithAll(Code("lsvl")) && DepositsWithAll(Code("m01")) &&
+              DepositsWithAll(Code("m40")) && DepositsWithAll(Code("ubtm")) && DepositsWithAll(Code("luca")) &&
+              !DepositsWithAll(Code("rtmf")) && !DepositsWithAll(Code("uba")) && !DepositsWithAll(Code("box")));
+static_assert(IsMap(Code("m01")) && IsMap(Code("m40")) && IsMap(Code("dcma")) && !IsMap(Code("dcbl")) && !IsMap(Code("imma")));
 
 // Whether an item already sits where it belongs: on its page, in a map's row, on a currency's cell; a map of the
 // shown base (shown: its code, 0 for none) also belongs in the Maps tab's map cells

@@ -11,8 +11,10 @@ namespace stash_affinity {
 namespace {
 
 constexpr uint32_t StatCorrupted = 413;  // as corruption_marks.cpp
+constexpr uint32_t StatUberTier = 370;   // uber_difficulty, as core-events/uber_entry.cpp
 
-bool Corrupted(D2RL::ItemHandle item) noexcept {
+// An item's stat; 0 when it has none or it cannot be read
+auto Stat(D2RL::ItemHandle item, uint32_t stat) noexcept -> int32_t {
 	struct Services {
 		const D2RL::UnitService* units = nullptr;
 		const D2RL::StatService* stats = nullptr;
@@ -28,12 +30,27 @@ bool Corrupted(D2RL::ItemHandle item) noexcept {
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 	int32_t value = 0;
 	return services.stats != nullptr && services.units->handleFromItem(g_context, item, &unit) == D2RL::Units::Result::Success &&
-	       services.stats->readStat(g_context, unit, StatCorrupted, 0, D2RL::Stats::ValueKind::Effective, &value) == D2RL::Stats::Result::Success &&
-	       value != 0;
+	               services.stats->readStat(g_context, unit, stat, 0, D2RL::Stats::ValueKind::Effective, &value) ==
+	                   D2RL::Stats::Result::Success
+	           ? value
+	           : 0;
 }
 
 constexpr D2RL::Inventory::ItemFilter SharedOnly {.structSize = D2RL::Inventory::ItemFilterSize,
                                                   .containerMask = items::ContainerBit(C::SharedStash)};
+
+struct TierReading {
+	int slot;
+	int32_t tier = -1;
+};
+
+auto ReadTier(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
+	auto& reading = *static_cast<TierReading*>(user);
+	if (map_slots::index(item->code) != reading.slot ||
+	    !map_slots::belongs(reading.slot, item->sharedStashPage, item->x, item->y)) return D2RL::Inventory::IterationAction::Continue;
+	reading.tier = Stat(item->handle, StatUberTier);
+	return D2RL::Inventory::IterationAction::Stop;
+}
 
 struct Reading {
 	int slot;
@@ -48,7 +65,7 @@ auto Read(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) n
 	reading.out->add({.item = item->runtimeId,
 	                  .units = count > 0 ? count : 1,
 	                  .place = map_slots::withdrawalOrder(item->sharedStashPage, item->x, item->y),
-	                  .kind = map_grid::kindOf(static_cast<uint32_t>(item->quality), Corrupted(item->handle)),
+	                  .kind = map_grid::kindOf(static_cast<uint32_t>(item->quality), Stat(item->handle, StatCorrupted) != 0),
 	                  .identified = (item->stateFlags & items::ItemStateIdentified) != 0});
 	return D2RL::Inventory::IterationAction::Continue;
 }
@@ -74,6 +91,14 @@ bool ReadStoredMaps(int slot, map_grid::List& out) noexcept {
 	    g_inventory->forEachInventoryItem(g_context, player, &SharedOnly, Read, &reading) != D2RL::Inventory::Result::Success) return false;
 	out.sort();
 	return true;
+}
+
+int32_t StoredTier(int slot) noexcept {
+	D2RL::PlayerHandle player {};
+	TierReading reading {slot};
+	if (g_inventory == nullptr || g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success ||
+	    g_inventory->forEachInventoryItem(g_context, player, &SharedOnly, ReadTier, &reading) != D2RL::Inventory::Result::Success) return -1;
+	return reading.tier;
 }
 
 bool TallyStored(StoredTally& out) noexcept {

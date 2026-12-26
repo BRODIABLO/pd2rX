@@ -1,5 +1,5 @@
-// One press puts away every map material and boss item in the inventory and the Horadric Cube (BRODIABLO/Diablo#1703's
-// follow-up). Stash Page Grid's Deposit Materials button and key call it through Pd2rXDepositMapItems.
+// One press puts away every map, map material and boss item in the inventory, and the materials and boss items of the
+// Horadric Cube (BRODIABLO/Diablo#1705, #1711). Maps in the Cube stay. Stash Page Grid's Deposit Materials button and key call it through Pd2rXDepositMapItems.
 #include "shared.h"
 
 namespace stash_affinity {
@@ -22,7 +22,8 @@ auto NoteCarried(const D2RL::PluginContext*, const items::ItemInfo* item, void* 
 	auto* carry = static_cast<Carry*>(user);
 	if (item->container == C::Inventory && aff::Normal(item->code) == aff::Code("box")) {
 		carry->cube = true;
-	} else if (aff::DepositsWithAll(item->code) && carry->count < MaxNoted) {
+	} else if (aff::DepositsWithAll(item->code) && !(item->container == C::Cube && aff::IsMap(item->code)) &&
+	           carry->count < MaxNoted) {
 		carry->item[carry->count++] = *item;
 	}
 	return D2RL::Inventory::IterationAction::Continue;
@@ -62,8 +63,10 @@ auto ToStack(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> bool 
 }  // namespace
 
 // Game thread. Free cells first: that makes room in a full inventory for the merges, and a second stack of the same item
-// then finds the first one. No map is ever taken (aff::DepositsWithAll). The padlock is not asked: it locks charms only (#2181).
-auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, uint32_t max) noexcept -> uint32_t {
+// then finds the first one. A tiered map goes by the quick-move's own Route (a white map joins its stack, any other takes
+// its own cell, a full tier leaves it where it is); a boss map takes its free Bossing cell. The padlock is not asked: it
+// locks charms only (#2181). `base` is the depositor's shown Maps base, as in Route.
+auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t base, uint32_t* codes, uint32_t max) noexcept -> uint32_t {
 	D2RL::ItemHandle held {};
 	if (g_inventory->getCursorItem(g_context, player, &held) != D2RL::Inventory::Result::NotFound) {
 		return 0;
@@ -74,37 +77,55 @@ auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, ui
 		return 0;
 	}
 	uint32_t done = 0, found = 0;
+	const auto put = [&](uint32_t id, uint32_t code) noexcept {
+		if (done < max) {
+			codes[done] = code;
+		}
+		++done;
+		// the watch sampled this inventory: it must not route the same item again next update
+		for (uint32_t j = 0; j < noted.count; ++j) {
+			if (noted.item[j].runtimeId == id) {
+				noted.item[j] = noted.item[--noted.count];
+				break;
+			}
+		}
+	};
+	// Maps first, so the cells they free help the stack merges. The pages are read before each one: Route does not note a
+	// map it put anywhere on a full row's page, and the next white map must find the stack just stored.
+	for (uint32_t i = 0; i < g_carry.count; ++i) {
+		const items::ItemInfo& item = g_carry.item[i];
+		if (aff::HomeOf(item.code).category != aff::Category::Maps || item.container != C::Inventory) {
+			continue;
+		}
+		++found;
+		if (!ReadPages(player)) {
+			break;
+		}
+		if (Route(player, item, base, true)) {
+			put(item.runtimeId, item.code);
+		}
+	}
 	for (const bool merge : {false, true}) {
 		if (g_carry.count == 0 || !ReadPages(player)) {
 			break;
 		}
 		for (uint32_t i = 0; i < g_carry.count; ++i) {
 			items::ItemInfo& item = g_carry.item[i];
-			if (item.code == 0 || item.container == C::SharedStash || (item.container == C::Cube && !g_carry.cube)) {
-				continue;  // gone, home already, or in a Cube that is not in the inventory
+			if (item.code == 0 || aff::HomeOf(item.code).category == aff::Category::Maps || item.container == C::SharedStash ||
+			    (item.container == C::Cube && !g_carry.cube)) {
+				continue;  // gone, a tiered map (above), home already, or in a Cube that is not in the inventory
 			}
 			found += merge ? 0 : 1;
 			const uint32_t id = item.runtimeId, code = item.code;
-			if (!(merge ? ToStack(player, item) : ToFreeCell(player, item))) {
-				continue;
-			}
-			++g_routed;
-			if (done < max) {
-				codes[done] = code;
-			}
-			++done;
-			// the watch sampled this inventory: it must not route the same item again next update
-			for (uint32_t j = 0; j < noted.count; ++j) {
-				if (noted.item[j].runtimeId == id) {
-					noted.item[j] = noted.item[--noted.count];
-					break;
-				}
+			if (merge ? ToStack(player, item) : ToFreeCell(player, item)) {
+				++g_routed;
+				put(id, code);
 			}
 		}
 	}
 	if (static uint32_t lines = 0; found != 0 && lines < 40) {  // at most 40 a process
 		++lines;
-		plog::Info("affinity: deposit all: %u map material and boss item stacks found, %u put away", found, done);
+		plog::Info("affinity: deposit all: %u map, map material and boss item stacks found, %u put away", found, done);
 	}
 	return done < max ? done : max;
 }
@@ -115,7 +136,7 @@ void DepositLocal(const D2RL::PluginContext*, void*) noexcept {
 		return;
 	}
 	uint32_t codes[MaxNoted];
-	const uint32_t done = DepositAll(player, g_noted, codes, MaxNoted);
+	const uint32_t done = DepositAll(player, g_noted, g_shown, codes, MaxNoted);
 	for (uint32_t i = 0; i < done; ++i) {
 		Glow(codes[i]);
 	}
@@ -128,7 +149,7 @@ void DepositLocal(const D2RL::PluginContext*, void*) noexcept {
 
 void DepositPeer(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player) noexcept {
 	uint32_t codes[MaxNoted];
-	const uint32_t done = DepositAll(player, peer.noted, codes, MaxNoted);
+	const uint32_t done = DepositAll(player, peer.noted, peer.shown, codes, MaxNoted);
 	for (uint32_t i = 0; i < done && !peer.reset && peer.handle == handle; ++i) {
 		g_network->sendToClient(g_context, g_channel, handle, MessageGlow, &codes[i], sizeof(codes[i]));
 	}

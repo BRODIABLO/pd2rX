@@ -6,6 +6,22 @@ bool slotQueued=false;
 int customShown=0;
 #include "map_grid_ui.inc"
 
+// A boss entry item's slot names it and its difficulty tier, which the slot's art does not show (BRODIABLO/Diablo#1711).
+// False: the stored item or a string is not readable yet
+bool BossTip(int id,WidgetHandle slot) noexcept {
+    static const D2RL::LocalizationService* strings{};
+    const int tier=stash_affinity::StoredTier(id);
+    const uint32_t code=map_slots::code(id);
+    char key[16]{},name[160]{},label[64]{},text[240]{};
+    std::snprintf(key,sizeof key,"d2r:%.4s",reinterpret_cast<const char*>(&code));
+    if(tier<0 || (!strings && g_context->QueryService(&strings)!=D2RL::ServiceQueryResult::Success) ||
+       !D2RL::HasLocalizationServiceField(strings,D2RL::LocalizationServiceRequiredSize) ||
+       strings->getStringByKey(g_context,key,name,sizeof name,nullptr)!=D2RL::Localization::Result::Success ||
+       strings->getStringByKey(g_context,"d2r:MapTier",label,sizeof label,nullptr)!=D2RL::Localization::Result::Success) return false;
+    std::snprintf(text,sizeof text,"%s - %s %d",name,label,tier);
+    return g_widgets->setTooltipText(g_context,slot,text)==Result::Success;
+}
+
 void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false) noexcept {
     using namespace map_slots;
     static Named marker{"RXMapTitle"};
@@ -78,6 +94,7 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
     auto done=completedAt.load();
     static int lastFlags[last+1]{},lastColor[last+1]{};
     static int printed[last+1]{};
+    static bool tipped[last+1]{};
     int previewId=0;
     D2RL::Widgets::ScreenRect previewRect{};
     for(int id=1;id<=last;++id) {
@@ -118,7 +135,11 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
             Show(labels[id],visible && n!=0);
             if(row && visible && reset && D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceSetTooltipTextFieldEnd) &&
                g_widgets->setTooltipText && Find(slots[id])) g_widgets->setTooltipText(g_context,Find(slots[id]),MapName(id));
+            tipped[id]=false;
         }
+        if(bossEntry(id) && visible && n>0 && !tipped[id] && g_hasWidgetState &&
+           D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceSetTooltipTextFieldEnd) && g_widgets->setTooltipText &&
+           Find(slots[id])) tipped[id]=BossTip(id,Find(slots[id]));
         D2RL::Widgets::ScreenRect rect{};
         const bool measured=tracking && visible && (held || n>0 || row) &&
             g_widgets->getWidgetScreenRect(g_context,Find(drop?drops[id]:slots[id]),&rect)==Result::Success;

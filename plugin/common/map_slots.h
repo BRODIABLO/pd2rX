@@ -54,6 +54,10 @@ constexpr bool belongs(int id,uint32_t page,int x,int y) {
 constexpr int withdrawalOrder(uint32_t page,int x,int y) {
     return int(page)*100+y*10+x;
 }
+// The four boss entry items (BRODIABLO/Diablo#1711): each carries a difficulty tier, so its slot names it on hover
+constexpr bool bossEntry(int id) { return a::IndexIn(a::BossingMaps,code(id))>=0; }
+static_assert(bossEntry(index(a::Code("ubtm"))) && bossEntry(index(a::Code("luca"))) &&
+              !bossEntry(index(a::Code("dcbl"))) && !bossEntry(index(a::Code("lsvl"))) && !bossEntry(1));
 constexpr bool individual(int id) {
     return (id>=33 && id<=40) || (id>lastMap && !a::Stacks(code(id)));
 }
