@@ -1,6 +1,10 @@
 {
   "dependencies": {
-    "particles": [],
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/env/common/weather/Rain.particles"
+      }
+    ],
     "models": [],
     "skeletons": [],
     "animations": [],
@@ -27,8 +31,8 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.04000000000000001,
-          "screenspaceVfx": "",
+          "iblIntensity": 0.08,
+          "screenspaceVfx": "data/hd/vfx/particles/env/common/weather/Rain.particles",
           "keyLightShadowPitchDeg": 40,
           "unitLightSpecOrientation": {
             "x": 0.3826834,
@@ -52,7 +56,7 @@
           },
           "playerUnitLightPower": 2125,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.22636,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -104,17 +108,17 @@
             "y": 0.19,
             "z": 0.25
           },
-          "depthFogDensity": 0.675,
+          "depthFogDensity": 0.45,
           "depthFogPlane": 870,
           "heightFogColor": {
             "x": 0.16,
             "y": 0.19,
             "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.5,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -134,7 +138,7 @@
             "y": 0.4509804,
             "z": 1
           },
-          "power": 1.8,
+          "power": 3.6,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -177,7 +181,7 @@
             "y": 0.8784314,
             "z": 0.7294118
           },
-          "power": 0.4,
+          "power": 0.8,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 1,
@@ -392,7 +396,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 60,
+          "power": 20,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -435,7 +439,7 @@
             "y": 0.7803922,
             "z": 1
           },
-          "power": 15,
+          "power": 5,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

@@ -39,6 +39,12 @@ It does **not** cover, and grants no rights to:
   (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
   are ported from its `plugins/weapon-swap-queue` (v1.1.0 at commit `924072545985e0d1bef58c3362c1c1572531aa2e`) and keep its
   MIT notice in the header. That code is CelestialRayOne's work under his license, not ours.
+- **A Darker Atmosphere** ([latedozer/Horror-mod](https://github.com/latedozer/Horror-mod), MIT, Copyright (c) 2026 Latedozer),
+  version 1.6.1 at commit `561dedc06be9db245239646550aa9fc9d9a81454`, with **Heart of Darkness** from Castalia
+  ([grant0711/d2r-castalia](https://github.com/grant0711/d2r-castalia), MIT, Copyright (c) 2026 Grant (grant0711) and Castalia
+  Contributors) at commit `696b86fde69bb35f2e3595732677d29dfb6f8919`: each zone's darkness, storm strength and sound level.
+  `plugin/horror-night/` and `pd2rx/tools/horror-night/` hold both, changed for pd2rX. Their MIT notices are in
+  [`plugin/horror-night/LICENSE`](plugin/horror-night/LICENSE).
 - **D2RR Item Database** ([falendar85/d2rr-item-database](https://github.com/falendar85/d2rr-item-database), MIT, Copyright (c) 2026
   Falendar), the in-game item database: `pd2rx/tools/build_item_database.py` builds it from the source at commit
   `cc3818f8fb7d3126effd91413891d0cbc0473223` (v0.5.3 plus its merge) with its Reimagined branding replaced. Its MIT notice:
