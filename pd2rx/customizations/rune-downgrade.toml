@@ -1,0 +1,302 @@
+# --- BRODIABLO/Diablo#1553: one rune and one key in the Cube give the rune below (from PD2 Single Player Plus).
+
+[[change]]
+id = "rune-downgrade-r02"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 02 -> 3 rune 01 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r02,qty=1\"", "output" = "\"r01,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r02 and one key: the result is 3 r01, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r03"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 03 -> 3 rune 02 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r03,qty=1\"", "output" = "\"r02,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r03 and one key: the result is 3 r02, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r04"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 04 -> 3 rune 03 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r04,qty=1\"", "output" = "\"r03,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r04 and one key: the result is 3 r03, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r05"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 05 -> 3 rune 04 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r05,qty=1\"", "output" = "\"r04,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r05 and one key: the result is 3 r04, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r06"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 06 -> 3 rune 05 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r06,qty=1\"", "output" = "\"r05,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r06 and one key: the result is 3 r05, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r07"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 07 -> 3 rune 06 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r07,qty=1\"", "output" = "\"r06,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r07 and one key: the result is 3 r06, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r08"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 08 -> 3 rune 07 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r08,qty=1\"", "output" = "\"r07,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r08 and one key: the result is 3 r07, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r09"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 09 -> 3 rune 08 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r09,qty=1\"", "output" = "\"r08,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r09 and one key: the result is 3 r08, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r10"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 10 -> 3 rune 09 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r10,qty=1\"", "output" = "\"r09,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r10 and one key: the result is 3 r09, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r11"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 11 -> 3 rune 10 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r11,qty=1\"", "output" = "\"r10,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r11 and one key: the result is 3 r10, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r12"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 12 -> 3 rune 11 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r12,qty=1\"", "output" = "\"r11,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r12 and one key: the result is 3 r11, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r13"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 13 -> 3 rune 12 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r13,qty=1\"", "output" = "\"r12,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r13 and one key: the result is 3 r12, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r14"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 14 -> 3 rune 13 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r14,qty=1\"", "output" = "\"r13,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r14 and one key: the result is 3 r13, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r15"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 15 -> 3 rune 14 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r15,qty=1\"", "output" = "\"r14,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r15 and one key: the result is 3 r14, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r16"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 16 -> 3 rune 15 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r16,qty=1\"", "output" = "\"r15,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r16 and one key: the result is 3 r15, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r17"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 17 -> 3 rune 16 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r17,qty=1\"", "output" = "\"r16,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r17 and one key: the result is 3 r16, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r18"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 18 -> 3 rune 17 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r18,qty=1\"", "output" = "\"r17,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r18 and one key: the result is 3 r17, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r19"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 19 -> 3 rune 18 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r19,qty=1\"", "output" = "\"r18,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r19 and one key: the result is 3 r18, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r20"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 20 -> 3 rune 19 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r20,qty=1\"", "output" = "\"r19,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r20 and one key: the result is 3 r19, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r21"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 21 -> 3 rune 20 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r21,qty=1\"", "output" = "\"r20,qty=3\"", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r21 and one key: the result is 3 r20, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r22"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 22 -> 1 rune 21 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r22,qty=1\"", "output" = "r21", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r22 and one key: the result is 1 r21, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r23"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 23 -> 1 rune 22 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r23,qty=1\"", "output" = "r22", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r23 and one key: the result is 1 r22, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r24"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 24 -> 1 rune 23 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r24,qty=1\"", "output" = "r23", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r24 and one key: the result is 1 r23, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r25"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 25 -> 1 rune 24 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r25,qty=1\"", "output" = "r24", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r25 and one key: the result is 1 r24, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r26"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 26 -> 1 rune 25 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r26,qty=1\"", "output" = "r25", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r26 and one key: the result is 1 r25, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r27"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 27 -> 1 rune 26 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r27,qty=1\"", "output" = "r26", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r27 and one key: the result is 1 r26, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r28"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 28 -> 1 rune 27 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r28,qty=1\"", "output" = "r27", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r28 and one key: the result is 1 r27, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r29"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 29 -> 1 rune 28 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r29,qty=1\"", "output" = "r28", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r29 and one key: the result is 1 r28, and one key is used."
+
+[[change]]
+id = "rune-downgrade-r30"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "rune 30 -> 1 rune 29 (key)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "\"key,qty=1\"", "input 2" = "\"r30,qty=1\"", "output" = "r29", "ilvl" = "100", "*eol" = "0" }
+why = "PD2 Single Player Plus's rune downgrade (#1553), on pd2rX's own rune codes. It sits after the upgrades, so a stack big enough to upgrade still upgrades."
+verify = "Transmute one r30 and one key: the result is 1 r29, and one key is used."
+
+[[change]]
+id = "rune-downgrade-table-check"
+kind = "file"
+file = "tools/tests/test_rune_downgrade_cube.py"
+contains = ["class RuneDowngradeCube"]
+why = "Pins the 29 rows' outputs, their place after the upgrades and that Jah, Cham and Zod have no downgrade (#1553)."
+verify = "python -m unittest discover -s tools/tests -p test_rune_downgrade_cube.py passes."
+
+[[change]]
+id = "rune-downgrade-hook-list"
+kind = "file"
+file = "docs/features/core-rules/cube-ops.md"
+contains = ["## Rune downgrades"]
+why = "The Cube ops page says which recipe runs with a key and a stack of runes (#1553)."
+verify = "The section names BRODIABLO/Diablo#1553."
+
+[[change]]
+id = "rune-downgrade-deviation"
+kind = "file"
+file = "docs/deviations/03-features-approximated-1.md"
+contains = ["| Rune downgrades with a key |"]
+why = "PD2 has no rune downgrade (#1553)."
+verify = "test_deviation_tables passes."
+
+[[change]]
+id = "rune-downgrade-gate"
+kind = "file"
+file = "docs/deviations/10-gate-cubemain.md"
+contains = ["`cubemain.rune * (key).*`"]
+why = "Covers the 29 new rows in the table-diff gate (#1553)."
+verify = "test_upstream_reference passes."
+
+[[change]]
+id = "rune-downgrade-map-block"
+kind = "file"
+file = "tools/tests/test_map_recipes.py"
+contains = ["if not r[\"description\"].endswith(\"(key)\")"]
+why = "PD2R's map recipe block test reads to the end of cubemain; the rune downgrades (#1553) are appended after it."
+verify = "python -m unittest discover -s tools/tests -p test_map_recipes.py passes."

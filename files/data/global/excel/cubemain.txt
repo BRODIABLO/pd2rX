@@ -2512,3 +2512,32 @@ map + ear paladin	1				100	18	402	0		2	cmap	"ivep,qty=1"						useitem			100	pala
 map norm + ear warlock	1				2	30				2	"cmap,nor"	"ivew,qty=1"						useitem			100																																																																																				0
 map unique + ear warlock	1				2	30				2	"cmap,uni"	"ivew,qty=1"						useitem			100																																																																																				0
 map + ear warlock	1				100	18	402	0		2	cmap	"ivew,qty=1"						useitem			100	map-glob-monsterrarity	100		10	10	map-glob-dropbonus	100		50	50	treacherous	100		7	7	map-mon-phys-as-extra-mag	100		8	8	map-play-swing-cast	100		-10	-10																																																											0
+rune 02 -> 3 rune 01 (key)	1				100					2	"key,qty=1"	"r02,qty=1"						"r01,qty=3"			100																																																																																				0
+rune 03 -> 3 rune 02 (key)	1				100					2	"key,qty=1"	"r03,qty=1"						"r02,qty=3"			100																																																																																				0
+rune 04 -> 3 rune 03 (key)	1				100					2	"key,qty=1"	"r04,qty=1"						"r03,qty=3"			100																																																																																				0
+rune 05 -> 3 rune 04 (key)	1				100					2	"key,qty=1"	"r05,qty=1"						"r04,qty=3"			100																																																																																				0
+rune 06 -> 3 rune 05 (key)	1				100					2	"key,qty=1"	"r06,qty=1"						"r05,qty=3"			100																																																																																				0
+rune 07 -> 3 rune 06 (key)	1				100					2	"key,qty=1"	"r07,qty=1"						"r06,qty=3"			100																																																																																				0
+rune 08 -> 3 rune 07 (key)	1				100					2	"key,qty=1"	"r08,qty=1"						"r07,qty=3"			100																																																																																				0
+rune 09 -> 3 rune 08 (key)	1				100					2	"key,qty=1"	"r09,qty=1"						"r08,qty=3"			100																																																																																				0
+rune 10 -> 3 rune 09 (key)	1				100					2	"key,qty=1"	"r10,qty=1"						"r09,qty=3"			100																																																																																				0
+rune 11 -> 3 rune 10 (key)	1				100					2	"key,qty=1"	"r11,qty=1"						"r10,qty=3"			100																																																																																				0
+rune 12 -> 3 rune 11 (key)	1				100					2	"key,qty=1"	"r12,qty=1"						"r11,qty=3"			100																																																																																				0
+rune 13 -> 3 rune 12 (key)	1				100					2	"key,qty=1"	"r13,qty=1"						"r12,qty=3"			100																																																																																				0
+rune 14 -> 3 rune 13 (key)	1				100					2	"key,qty=1"	"r14,qty=1"						"r13,qty=3"			100																																																																																				0
+rune 15 -> 3 rune 14 (key)	1				100					2	"key,qty=1"	"r15,qty=1"						"r14,qty=3"			100																																																																																				0
+rune 16 -> 3 rune 15 (key)	1				100					2	"key,qty=1"	"r16,qty=1"						"r15,qty=3"			100																																																																																				0
+rune 17 -> 3 rune 16 (key)	1				100					2	"key,qty=1"	"r17,qty=1"						"r16,qty=3"			100																																																																																				0
+rune 18 -> 3 rune 17 (key)	1				100					2	"key,qty=1"	"r18,qty=1"						"r17,qty=3"			100																																																																																				0
+rune 19 -> 3 rune 18 (key)	1				100					2	"key,qty=1"	"r19,qty=1"						"r18,qty=3"			100																																																																																				0
+rune 20 -> 3 rune 19 (key)	1				100					2	"key,qty=1"	"r20,qty=1"						"r19,qty=3"			100																																																																																				0
+rune 21 -> 3 rune 20 (key)	1				100					2	"key,qty=1"	"r21,qty=1"						"r20,qty=3"			100																																																																																				0
+rune 22 -> 1 rune 21 (key)	1				100					2	"key,qty=1"	"r22,qty=1"						r21			100																																																																																				0
+rune 23 -> 1 rune 22 (key)	1				100					2	"key,qty=1"	"r23,qty=1"						r22			100																																																																																				0
+rune 24 -> 1 rune 23 (key)	1				100					2	"key,qty=1"	"r24,qty=1"						r23			100																																																																																				0
+rune 25 -> 1 rune 24 (key)	1				100					2	"key,qty=1"	"r25,qty=1"						r24			100																																																																																				0
+rune 26 -> 1 rune 25 (key)	1				100					2	"key,qty=1"	"r26,qty=1"						r25			100																																																																																				0
+rune 27 -> 1 rune 26 (key)	1				100					2	"key,qty=1"	"r27,qty=1"						r26			100																																																																																				0
+rune 28 -> 1 rune 27 (key)	1				100					2	"key,qty=1"	"r28,qty=1"						r27			100																																																																																				0
+rune 29 -> 1 rune 28 (key)	1				100					2	"key,qty=1"	"r29,qty=1"						r28			100																																																																																				0
+rune 30 -> 1 rune 29 (key)	1				100					2	"key,qty=1"	"r30,qty=1"						r29			100																																																																																				0
