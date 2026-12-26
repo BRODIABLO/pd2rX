@@ -1,0 +1,58 @@
+# Map notes (BRODIABLO/Diablo#1538), stage 1: the rules and calculation of the map danger colours, boss damage line and
+# experience lines. Nothing calls them yet.
+
+[[change]]
+id = "map-notes-stats"
+kind = "file"
+file = "plugin/common/item_notes/map_stats.h"
+contains = ['inline auto ParseMapTables(']
+why = "A map item's rolls by meaning and what the map notes read of the maps from the mod tables."
+verify = "plugin/tests/map_notes_check.cpp passes."
+
+[[change]]
+id = "map-notes-danger"
+kind = "file"
+file = "plugin/common/item_notes/map_danger.h"
+contains = ['inline auto DangerColours(', 'Erazure']
+why = "Which map rolls are red or purple (Erazure's numbers, used with permission)."
+verify = "plugin/tests/map_notes_check.cpp passes."
+
+[[change]]
+id = "map-notes-boss"
+kind = "file"
+file = "plugin/common/item_notes/map_boss.h"
+contains = ['inline auto BossLine(']
+why = "The damage types of each map's bosses."
+verify = "plugin/tests/map_notes_check.cpp passes."
+
+[[change]]
+id = "map-notes-value"
+kind = "file"
+file = "plugin/common/item_notes/map_value.h"
+contains = ['inline auto RollsValue(']
+why = "The two experience lines of a map."
+verify = "plugin/tests/map_notes_check.cpp passes."
+
+[[change]]
+id = "map-notes-check"
+kind = "file"
+file = "plugin/tests/map_notes_check.cpp"
+contains = ['no other line changes']
+why = "Host check of every danger limit on both sides, the boss lines and both values for each map tier."
+verify = "The check passes, compiled with plugin/common as its include folder."
+
+[[change]]
+id = "map-notes-docs"
+kind = "file"
+file = "docs/features/map-notes.md"
+contains = ['## Danger limits']
+why = "The map notes' limits, boss list, calculation and errors."
+verify = "The page names every map."
+
+[[change]]
+id = "map-notes-docs-index"
+kind = "file"
+file = "docs/README.md"
+contains = ['features/map-notes.md']
+why = "Indexes the map notes page."
+verify = "docs/README.md links it."
