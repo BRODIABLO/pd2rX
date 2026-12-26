@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORDER = ROOT / "tools" / "skill_preview_recorder"
 sys.path.insert(0, str(RECORDER))
 import preview_catalog as catalog  # noqa: E402
+import preview_sprite as sprite  # noqa: E402
 
 FIRE_BALL, FROZEN_ORB, BLIZZARD = "47", "64", "59"
 
@@ -39,6 +40,22 @@ class Recorder(unittest.TestCase):
     def test_fire_ball_is_one_cast_on_three_zombies(self):
         scene = self.scene(FIRE_BALL)
         self.assertEqual((len(scene["monsters"]), scene["cast"]["times"], scene["kills"]), (3, 1, 3))
+
+    def test_writer_refuses_a_wrong_size_or_twin(self):
+        def header(width, height, frames):
+            return sprite.HEADER.pack(b"SpA1", 61, width, width * frames, height, 0, frames, 0, 0, 0, 4)
+
+        sprite.check(header(400, 224, 22), header(200, 112, 22))
+        for clip, twin in ((header(400, 200, 22), header(200, 112, 22)),
+                           (header(400, 224, 22), header(400, 224, 22)),
+                           (header(400, 224, 22), header(200, 112, 21))):
+            with self.assertRaises(ValueError):
+                sprite.check(clip, twin)
+
+    def test_every_recorded_clip_passes_the_writers_check(self):
+        for skill_id in (FIRE_BALL, FROZEN_ORB, BLIZZARD):
+            clip = ROOT / catalog.CLIPS / f"{skill_id}.sprite"
+            sprite.check(clip.read_bytes(), clip.with_name(f"{skill_id}.lowend.sprite").read_bytes())
 
     def test_missiles_follow_sub_missiles(self):
         found = self.tables.missiles_of(self.tables.skill("Frozen Orb"))
