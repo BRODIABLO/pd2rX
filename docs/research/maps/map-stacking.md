@@ -34,6 +34,15 @@ check (+0x4f2b3a) refused it (`stat differs 564`: a 87, b 174), in both directio
 Fix: the split never sets Area Level again; it copies only the forced event (553), which `splitStack` drops (Slot4: the piece lost 553/1=3 without it). Note the server refusal was hidden by the one-line-a-second log cap,
 since the client's line comes first in the same second.
 
+BRODIABLO/Diablo#1709: with D2RLoader 1.4.2 a forced-event stack split 2 + 2 did not merge again. Likely cause, not proven in
+game: its `splitStack` copies 553 itself, and `SetUnitStat` then adds the same value to it. Both splits (`map_piece.inc`,
+`stack_split_back.h`) now read the piece first and write 553 only when it is missing (`RestoreMissing` in `map_stack.h`), and
+log only when that fails.
+
 ## #1504: using one map of a stack opened it at double the Area Level
 
 `UseOneOfStack` made the piece with `executeTransaction`, then set the stack's stats on it with `SetUnitStat`. Slot3 log: the new piece read Area Level (564) 87 before the write and 174 after (the stack saved only that one entry). Same cause as #1499. Fix: the use skips 564 and sets the rest (a fresh piece lacks them, as it lacks 553).
+
+## #1707: a rolled Tier 4 map dropped on its stored slot was lost
+
+`pd2::mapstack::IsMapCode` (`plugin/common/map_stack.h`) stopped at m29. For m30 and up, the stash's `StackAllowed` agreed without comparing quality or stats, so a rare m30 clicked onto a white m30 on the Maps tab was merged into it (reproduced in game on `05d90d32`). The test is now m01 to m40; no m00 item exists. The same function also decides two other things for m30 to m40: a split now keeps the forced event, and Ctrl placement on the inventory grid leaves a map to the game, as for m01 to m29.

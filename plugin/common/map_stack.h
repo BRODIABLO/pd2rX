@@ -82,10 +82,48 @@ auto Apply(Unit* dst, const Saved& saved, SetStat set) noexcept -> int32_t {
 	return saved.count;
 }
 
-// A map's item code (m01..m25, little-endian "m01 ")
+// The first entry's value, 0 for none: a forced event (stat 553) is one entry on layer 1
+constexpr auto FirstValue(const Saved& saved) noexcept -> int32_t {
+	return saved.count > 0 ? saved.entry[0].value : 0;
+}
+
+// Gives a split's new piece the source's saved stats (the forced event, 553), but only the ones it lacks: SetUnitStat adds to
+// a value that is there, and D2RLoader 1.4.2's splitStack may copy 553 itself (BRODIABLO/Diablo#1709). `read(Saved&)` reads
+// the same stats off the piece and `write(const Saved&)` sets some on it; false when either failed.
+struct Restored {
+	bool ok = false;
+	int32_t before = 0, after = 0;  // the piece's FirstValue
+};
+template <class Read, class Write>
+auto RestoreMissing(const Saved& source, Read read, Write write) noexcept -> Restored {
+	Saved piece, missing;
+	if (!read(piece)) {
+		return {};
+	}
+	const int32_t before = FirstValue(piece);
+	for (int32_t i = 0; i < source.count; ++i) {
+		bool has = false;
+		for (int32_t j = 0; j < piece.count && !has; ++j) {
+			has = piece.entry[j].stat == source.entry[i].stat && piece.entry[j].layer == source.entry[i].layer;
+		}
+		if (!has) {
+			missing.entry[missing.count++] = source.entry[i];
+		}
+	}
+	if (missing.count > 0 && (!write(missing) || !read(piece))) {
+		return {false, before, before};
+	}
+	return {true, before, FirstValue(piece)};
+}
+
+// A map's item code: m01..m40 of misc.txt (little-endian "m01 "). There is no m00 item (#1707)
 constexpr auto IsMapCode(uint32_t code) noexcept -> bool {
 	const auto ch = [code](int i) { return static_cast<char>((code >> (8 * i)) & 0xff); };
-	return ch(0) == 'm' && ch(1) >= '0' && ch(1) <= '2' && ch(2) >= '0' && ch(2) <= '9' && (ch(3) == ' ' || ch(3) == 0);
+	if (ch(0) != 'm' || ch(1) < '0' || ch(1) > '9' || ch(2) < '0' || ch(2) > '9' || (ch(3) != ' ' && ch(3) != 0)) {
+		return false;
+	}
+	const int n = (ch(1) - '0') * 10 + (ch(2) - '0');
+	return n >= 1 && n <= 40;
 }
 
 }  // namespace pd2::mapstack

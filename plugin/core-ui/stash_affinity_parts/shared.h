@@ -78,7 +78,7 @@ namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
 constexpr uint16_t MessageDepositAll = 7;  // a guest's one-press deposit; the host finds the items itself
 constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;  // a guest's Maps and Bossing slots (pd2rX #114)
-constexpr uint64_t ChannelToken = 0x5044325232313933ull;  // channel 1 revision with confirmed pages, Ctrl deposits and slot actions
+constexpr uint64_t ChannelToken = 0x5044325232313934ull;  // channel 1 revision with confirmed pages, Ctrl deposits, slot actions and the item they name
 constexpr int MaxPeers = 16;
 struct DepositRequest {
 	uint32_t id, code, page, base;
@@ -88,12 +88,14 @@ static_assert(sizeof(DepositRequest) == 24);
 // A guest's click on a Maps or Bossing slot. The host looks everything up again on the sender: cursor and page only refuse a stale click.
 struct SlotRequest {
 	uint32_t sequence, cursor, page;
-	int32_t action;  // QueueMapClick's
+	int32_t action;  // QueueMapClick's, as is item
+	uint32_t item;
 	uint8_t tier, modified, zero[2];
 };
-static_assert(sizeof(SlotRequest) == 20);
-// Done: the host moved it. Take and Put: the host cannot move a remote cursor item, so the guest makes this one native move itself.
-enum class SlotResult : uint32_t { Refused, Done, Take, Put };
+static_assert(sizeof(SlotRequest) == 24);
+// Done: the host moved it. Take, Put and Bag: the host cannot move a remote cursor item, so the guest makes this one native move
+// itself. Bag: item is the single map the host split onto the guest's cursor for a quick take, for the guest's backpack.
+enum class SlotResult : uint32_t { Refused, Done, Take, Put, Bag };
 struct SlotReply {
 	uint32_t sequence;
 	SlotResult result;
@@ -209,7 +211,7 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, const void*, uint32_t, void*) noexcept;
 void SendTabOpen(bool open) noexcept;
 // guest_slots.cpp. AskSlot: UI thread. OnGuestSlot: any thread. ResetGuestSlots: a new game.
-bool AskSlot(int action, uint32_t runtime, bool press, bool modified) noexcept;
+bool AskSlot(int action, uint32_t runtime, bool press, bool modified, uint32_t item) noexcept;
 void OnGuestSlot(uint16_t id, const void* data, uint32_t size) noexcept;
 void ResetGuestSlots() noexcept;
 void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent* event, void*) noexcept;

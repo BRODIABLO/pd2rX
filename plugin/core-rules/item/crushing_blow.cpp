@@ -1,10 +1,10 @@
 // Crushing blow, open wounds and deep wounds (IR3): PD2's hit events in place of D2R's.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
-#include "../../core-events/maps/native_area.h"
 #include "blow_life.h"
 #include "dps_credit_v1.h"
 #include "kill_owner.h"
+#include "boss_sets.h"
 #include "../sdk_functions/item_effects.h"
 
 namespace itemrules {
@@ -64,7 +64,7 @@ auto CreditBlow(Game* game, Unit* unit, Unit* target, double blow, int32_t lifeA
 }
 
 // PD2's divisor: 10 on a player or hireling; on a prime evil (monstats flag) 30 when it is a map boss (installed
-// 0x10371300, PD2.gpr 0x10371290: PD2's six boss sets, native_area::IsMapBoss), else 70 + 10 per missing life percent
+// 0x10371300, PD2.gpr 0x10371290: common/boss_sets.h), else 70 + 10 per missing life percent
 // (1.13c's D2Common #11027 is the life percent); 8 on others; a monster then adds its player count's life bonus / 50.
 auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 	using namespace d2r::rva;
@@ -84,13 +84,9 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 	double divisor = 8.0;
 	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(d2r::DataFlag(game), classId);
 	if (record != nullptr && (At<uint32_t>(record, MonFlags) & MonPrimeEvil) != 0) {
-		if (native_area::IsMapBoss(classId)) {
-			divisor = 30.0;
-		} else {
-			const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
-			const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
-			divisor = (100.0 - lifePercent) * 10.0 + 70.0;
-		}
+		const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
+		const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
+		divisor = native_area::PrimeEvilBlowDivisor(classId, lifePercent);
 	}
 	const int32_t players = std::max(Stat(target, StatPlayerCount), 1);
 	const int32_t bonus = players < 9 ? (players > 1 ? (players - 1) * 70 : 0) : (players - 2) * 50;  // D2Game 0xaf5f0 as PD2 patches it (#2025)
@@ -311,7 +307,7 @@ constexpr uint32_t StatLevel = 12;
 constexpr uint32_t StatHpRegen = 74;
 constexpr uint32_t StatOpenWoundsStack = 373;  // openwounds_stack (PD2 189)
 constexpr uint32_t StatDeepWounds = 554;       // deep_wounds (PD2 501)
-constexpr uint32_t StatPhysPierce = 478;       // passive_phys_pierce (PD2 425)
+constexpr uint32_t StatPhysPierce = 366;       // passive_dmg_pierce, the stat D2R's hits read (PD2 425; #3610)
 constexpr int32_t StateOpenWounds = 62;
 constexpr int32_t StateDeepWounds = 271;  // the Barbarian's Deep Wounds passive (PD2 225)
 constexpr int32_t BloodGolem = 290;
@@ -517,7 +513,7 @@ auto CreditWounds(Unit* unit, Unit* target, int32_t damage, uint32_t refreshLeft
 // - damage per frame (1/256 life): the level table + 5 x deep_wounds. On a player, the level part times 8 / 6 / 4%
 //   by difficulty; deep_wounds the same (half again from a Blood Golem), the Deep Wounds passive's part a third of
 //   that;
-// - less the target's damageresist after the attacker's passive_phys_pierce (a negative result counts half; 100 or
+// - less the target's damageresist after the attacker's passive_dmg_pierce (a negative result counts half; 100 or
 //   more ignores the pierce): a player loses at most 50%. A monster a player owns takes a quarter;
 // - on one of Rathma's clones with both boss slots set, the damage is halved and the other clone,
 //   unless it is dying or dead or has resistall (state 8), gets the same half on its own list (#645; the lookup is common/rathma_pair.h,

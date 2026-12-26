@@ -42,14 +42,15 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 }  // namespace
 
 namespace detail { void OnMapClick(const D2RL::PluginContext*,void*) noexcept; }
-bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified) noexcept {
-    if(g_remoteGuest) return AskSlot(action,runtime,press,modified);  // the host runs it (pd2rX #114)
+bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified,uint32_t item) noexcept {
+    if(g_remoteGuest) return AskSlot(action,runtime,press,modified,item);  // the host runs it (pd2rX #114)
     if(!g_threads || map_slots::busy.exchange(true)) return false;
     road_feedback::action=action;
     map_slots::pressPath.store(press);
     map_slots::modifiedPickup.store(modified);
     map_slots::clickedAt.store(map_slots::micros());
     map_slots::clickCursor.store(runtime);
+    map_slots::clickItem.store(item);
     map_slots::request.store(action);
     // The already scheduled watch is a fallback if the immediate queue is full.
     g_threads->runOnGameThread(g_context,OnMapClick,reinterpret_cast<void*>(g_generation.load()));

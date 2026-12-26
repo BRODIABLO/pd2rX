@@ -42,6 +42,12 @@ int main() {
 	event.stats[553] = {1, 553, 63, 0};
 	check("a forced event differs", diff(single, event) == 553 && diff(event, single) == 553);
 	check("m01 and m25 are map codes", pd2::mapstack::IsMapCode(0x2031306D) && pd2::mapstack::IsMapCode(0x2035326D));
+	// #1707: Tier 4 and the unique maps are maps too, so a rolled one is never merged into a stored one
+	check("m29 is a map code", pd2::mapstack::IsMapCode(0x2039326D));
+	check("m30 is a map code", pd2::mapstack::IsMapCode(0x2030336D));
+	check("m32 is a map code", pd2::mapstack::IsMapCode(0x2032336D));
+	check("m40 is a map code", pd2::mapstack::IsMapCode(0x2030346D));
+	check("m00 and m41 are not", !pd2::mapstack::IsMapCode(0x2030306D) && !pd2::mapstack::IsMapCode(0x2031346D));
 	check("a rune is not", !pd2::mapstack::IsMapCode(0x20373272 /* r27 */ + 0) && !pd2::mapstack::IsMapCode(0x20657a67 /* gze */));
 	// The split's copy: a piece with no stats, and one that kept the Area Level, both end equal to the source
 	Fake src = Map(3, 87), bare, kept = Map(1, 87);
@@ -64,6 +70,33 @@ int main() {
 	pd2::mapstack::Apply(&kept, saved, set);
 	pd2::mapstack::Apply(&kept, saved, set);
 	check("apply twice, or over kept stats, is the same", diff(src, kept) == -1);
+	// BRODIABLO/Diablo#1709: SetUnitStat adds, so a piece whose split already copied the forced event is left alone
+	pd2::mapstack::Saved event553;
+	event553.entry[event553.count++] = {1, 553, 63, 0};
+	const auto restore = [&](Fake& piece, int* writes) {
+		return pd2::mapstack::RestoreMissing(
+		    event553,
+		    [&](pd2::mapstack::Saved& out) {
+			    out.count = Read(&piece, 553, out.entry, 64);
+			    return true;
+		    },
+		    [&](const pd2::mapstack::Saved& missing) {
+			    ++*writes;
+			    pd2::mapstack::Apply(&piece, missing, [](Fake* u, int32_t stat, int32_t value, int32_t layer) {
+				    u->stats[stat] = {layer, stat, u->stats[stat].value + value, 0};
+			    });
+			    return true;
+		    });
+	};
+	Fake without = Map(1, 87), with = event;
+	int writes = 0;
+	const auto given = restore(without, &writes);
+	check("a piece without the event gets it", given.ok && writes == 1 && given.before == 0 && given.after == 63 && diff(event, without) == -1);
+	const auto left = restore(with, &writes);
+	check("a piece that has the event is not written", left.ok && writes == 1 && left.before == 63 && left.after == 63 && diff(event, with) == -1);
+	check("a piece that cannot be read is not written",
+	      !pd2::mapstack::RestoreMissing(event553, [](pd2::mapstack::Saved&) { return false; },
+	                                     [&](const pd2::mapstack::Saved&) { return ++writes > 0; }).ok && writes == 1);
 	// The 16-byte layout: the unknown fourth dword is ignored, and entries past the 12-byte stride are compared
 	Fake a = Map(1, 87), b = Map(1, 87);
 	a.stats[564].unknown = 7;

@@ -135,8 +135,8 @@ inline auto BackTo(const items::ItemInfo& at) noexcept -> items::ItemDestination
 	        .x = static_cast<uint32_t>(at.x), .y = static_cast<uint32_t>(at.y), .sharedStashPage = at.sharedStashPage};
 }
 
-// splitStack copies no stats; the piece is made with its own Area Level, so only the forced event (stat 553) is set again:
-// read off the source before the split, set on the piece after (two callbacks, never both units at once)
+// The piece is made with its own Area Level, so only the forced event (stat 553) is set again, and only when the split did not
+// copy it (map_stack.h, RestoreMissing): read off the source before the split, set on the piece after (never both units at once)
 inline void CollectForcedEvent(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto& saved = *static_cast<pd2::mapstack::Saved*>(user);
 	pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
@@ -243,12 +243,17 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 		}
 	}
 	if (isMap && saved.count > 0 && status == items::Result::Success) {
-		const auto applied = sdk.items->editNativeItem(sdk.context, result.cursorItem, ApplyNative, &saved);
-		if (applied != items::Result::Success) {
-			if (!sdk.quiet) {
-				plog::Warn("split: the forced event (%d entries) was not set on the new map piece (%u)", saved.count,
-				           static_cast<uint32_t>(applied));
-			}
+		const auto read = [&](D2RL::ItemHandle item, pd2::mapstack::Saved& out) noexcept {
+			return sdk.items->editNativeItem(sdk.context, item, CollectForcedEvent, &out) == items::Result::Success;
+		};
+		const auto restored = pd2::mapstack::RestoreMissing(
+		    saved, [&](pd2::mapstack::Saved& out) noexcept { return read(result.cursorItem, out); },
+		    [&](const pd2::mapstack::Saved& missing) noexcept {
+			    auto some = missing;
+			    return sdk.items->editNativeItem(sdk.context, result.cursorItem, ApplyNative, &some) == items::Result::Success;
+		    });
+		if (!restored.ok && !sdk.quiet) {
+			plog::Warn("split: the forced event (%d entries) was not set on the new map piece", saved.count);
 		}
 	}
 	// #2097: on a shared stash page the move back home takes over the client's cursor (as a merge's move does, #1762), so

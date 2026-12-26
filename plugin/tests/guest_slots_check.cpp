@@ -27,7 +27,7 @@ struct Item {
 };
 std::map<ItemHandle, Item> world;
 ItemHandle nextItem = 1;
-bool bagFull = false, wrongPlayer = false, moveBusy = false;
+bool bagFull = false, wrongPlayer = false, moveBusy = false, cursorLate = false;
 int failures = 0, sounds = 0;
 struct Packet {
 	uint16_t id;
@@ -102,7 +102,10 @@ bool RunNative() {
 	auto it = world.find(move.item.handle);
 	if (it == world.end() || it->second.info.container != move.item.container) return false;
 	auto& info = it->second.info;
-	if (move.to.container == C::Cursor) {
+	if (move.to.container == C::Inventory) {
+		if (bagFull) return false;
+		info.container = C::Inventory;
+	} else if (move.to.container == C::Cursor) {
 		if (Cursor()) return false;
 		info.container = C::Cursor;
 		info.sharedStashPage = UINT32_MAX;
@@ -134,7 +137,7 @@ void Fresh() {
 	asked.clear();
 	toHost.clear();
 	toGuest.clear();
-	bagFull = moveBusy = false;
+	bagFull = moveBusy = cursorLate = false;
 	sounds = 0;
 	g_asked = {};
 	map_slots::busy = false;
@@ -147,9 +150,9 @@ void Rejoin() {
 	ResetGuestSlots();
 	g_connected = true;
 }
-bool Click(int action, bool modified = false) {
+bool Click(int action, bool modified = false, ItemHandle item = 0) {
 	uint32_t held = Cursor() ? world[Cursor()].info.runtimeId : 0;
-	return AskSlot(action, held, false, modified);
+	return AskSlot(action, held, false, modified, static_cast<uint32_t>(item));
 }
 }  // namespace
 
@@ -205,7 +208,7 @@ void Services() {
 		return Inventory::Result::Success;
 	};
 	inventory.getCursorItem = [](const PluginContext*, PlayerHandle player, ItemHandle* item) noexcept {
-		if (player != Guest || !Cursor()) return Inventory::Result::NotFound;
+		if (player != Guest || cursorLate || !Cursor()) return Inventory::Result::NotFound;
 		*item = Cursor();
 		return Inventory::Result::Success;
 	};
@@ -357,6 +360,64 @@ int main() {
 	Click(mapSlot);
 	Settle();
 	Check(RunNative() && Cursor() == stored && Total() == 1, "map taken");
+
+	// a take that names its map (BRODIABLO/Diablo#1709): that one, not the first in storage order
+	Fresh();
+	const uint32_t mapPage = aff::HomeOf(map).page;
+	const int32_t mapRow = aff::HomeOf(map).row;
+	const auto firstMap = Add(map, 1, C::SharedStash, mapPage, 0, mapRow), named = Add(map, 1, C::SharedStash, mapPage, 3, mapRow);
+	world[named].info.quality = items::Quality::Rare;
+	Open(mapTier);
+	Check(Click(-mapSlot, false, named), "a named quick take is asked");
+	Settle();
+	Check(At(named) == C::Inventory && At(firstMap) == C::SharedStash, "the named map is taken, not the first");
+	Click(mapSlot, false, firstMap);
+	world[firstMap].info.container = C::PersonalStash;  // someone else took it before the host ran the request
+	const auto left = Add(map, 1, C::SharedStash, mapPage, 5, mapRow);
+	Settle();
+	Check(asked.empty() && At(left) == C::SharedStash && !map_slots::busy, "a map gone in between moves nothing");
+
+	// a quick take of a white stack is one map in the backpack: the host splits it, the guest's client puts it there (#1709)
+	for (const bool late : {false, true}) {
+		Fresh();
+		const auto white = Add(map, 10, C::SharedStash, mapPage, 0, mapRow);
+		Open(mapTier);
+		Check(Click(-mapSlot, false, white), "a quick take of a white stack is asked");
+		Tick();
+		Tick();
+		const auto one = Cursor();
+		cursorLate = late;  // the host's reply can reach the client before the split map does
+		DeliverGuest();
+		if (late) {
+			Check(asked.empty() && map_slots::total[mapSlot] == 9, "nothing is asked before the map is on the cursor");
+			cursorLate = false;
+			TickGuestSlot();
+		}
+		Check(one && asked.size() == 1 && asked[0].to.container == C::Inventory && RunNative() && At(one) == C::Inventory &&
+		          UnitsIn(one) == 1 && UnitsIn(white) == 9 && At(white) == C::SharedStash && Total() == 10,
+		      late ? "a late map still goes to the backpack" : "one map in the backpack, 9 stay");
+		TickGuestSlot();
+		Check(asked.empty() && !map_slots::busy, "the move is asked once");
+	}
+
+	// no limit of 50 per base: the storage page is the only one
+	Fresh();
+	for (int32_t x = 0; x < 2; ++x) Add(map, 50, C::SharedStash, mapPage, x, mapRow);
+	const auto extra = Add(map, 1, C::Cursor);
+	Open(mapTier);
+	Check(map_slots::total[mapSlot] == 100, "two full stacks are counted");
+	Click(mapSlot + map_slots::putOffset);
+	Settle();
+	Check(RunNative() && At(extra) == C::SharedStash && Total() == 101, "a map past 50 is stored in a new cell");
+	Fresh();
+	for (int32_t i = 0; i < 100; ++i) {
+		world[Add(map, 1, C::SharedStash, mapPage, i % 10, i / 10)].info.quality = items::Quality::Magic;
+	}
+	const auto refused = Add(map, 1, C::Cursor);
+	Open(mapTier);
+	Click(mapSlot + map_slots::putOffset);
+	Settle();
+	Check(asked.empty() && At(refused) == C::Cursor && Total() == 101, "a full storage page leaves the map in hand");
 
 	// a repeated request runs once
 	Fresh();

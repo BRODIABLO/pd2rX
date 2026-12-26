@@ -226,7 +226,7 @@ void SlotNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, cons
 		g_pass.gone.count = 0;
 		ResetPass();
 		if (g_inventory->forEachInventoryItem(g_context, player, &StashOnly, ReadStash, &g_pass) == D2RL::Inventory::Result::Success) {
-			RefreshSlots(player, request.action, {&reply, request.page, request.tier, request.cursor, request.modified != 0});
+			RefreshSlots(player, request.action, {&reply, request.page, request.tier, request.cursor, request.modified != 0, request.item});
 		}
 	}
 	peer.slots.viewing = false;  // the next update sends all counts again

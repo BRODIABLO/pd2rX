@@ -42,7 +42,7 @@ them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 19 gives 
 | 15 | the Maps tab: rows 0-1 under the buttons stay empty; the shown base's maps in rows 2-3; the map currency in columns 0-1 of rows 4-9 and 8-9 of rows 4-8, a fixed cell per item, stacked to 255 (#1763) |
 | 16, 17, 18 | stored maps of tier 1, 2, 3: one row per base (the order in `plugin/common/stash_home.h`) |
 | 19 | Bossing: PD2's uber maps, keys and ingredients the RotW Materials tab does not take (but the Uber Ancients ones), the Torch Fragment; a fixed cell each (`BossingCell` in `stash_home.h`), stackables merged; a second uber map goes back to the inventory |
-| 20, 21 | stored maps of tier 4, 5 (#2383: after Bossing, so a save's Bossing items stay put; while a reserved tab is up, a save's general item there goes back to the inventory and a save's map off its tier or row moves to its own row). m34, m39 and m40 cannot open yet (#2370) and stash on tier 5 like the rest |
+| 20, 21 | stored maps of tier 4, 5 (#2383: after Bossing, so a save's Bossing items stay put; while a reserved tab is up, a save's general item there goes back to the inventory and a save's map on another tier's page moves to its own row; one anywhere on its own tier's page stays, BRODIABLO/Diablo#1709). m34, m39 and m40 cannot open yet (#2370) and stash on tier 5 like the rest |
 
 Map currency: map orbs and ready orbs, Fortify, Dungeon Scarab, Force Mapevent Shard, invader ears. Precedence: Maps, map
 currency, Bossing; items the RotW Materials tab takes (Pandemonium keys, organs, essences, Jewel Fragments) stay there.
@@ -58,7 +58,11 @@ merge runs in the inventory: the loader refuses to edit or destroy a shared-stas
 PD2's stacks, so the counts are stat 70 read off the native items, #1744); a bossing item to its cell, merged the same way. A
 sum past 255 tops the stack up to 255 and the rest comes back to the inventory ([#1771](https://github.com/synpoox/pd2-resurrected/issues/1771)); a map sum past 50 goes back whole. A hand drop onto the cell's stack is merged the same way; see Hand drops. While
 Maps or Bossing is up, a tidy pass (every 25 updates) also routes items put onto those two pages by hand, and moves an item
-no rule takes off them to the inventory. A full cell or page, or a missing page (fewer extra tabs), moves it back to the inventory; the log
+no rule takes off them to the inventory. A map on its tier's storage page stays stored, also past its base's row and on
+a full page, for the host and a guest (BRODIABLO/Diablo#1709): in HD, opening Maps or Bossing moves no stored map. Legacy shows
+only the Maps page's map cells, so there a map of the shown base stored past its row moves into a free one of them; with
+none free, or when the move is refused, it stays stored.
+In HD a map in the Maps page's map cells (rows 2-3) stays too; in Legacy only the shown base's do. A full cell or page, or a missing page (fewer extra tabs), moves it back to the inventory; the log
 says why. Status: `core-ui` console command, `affinity:` and `stash tabs:` counters.
 
 Hand drops ([#1726](https://github.com/synpoox/pd2-resurrected/issues/1726)): while the Maps or Bossing tab is open, the
@@ -180,11 +184,22 @@ rules as for its own slots (`plugin/common/map_watch.inc`). It sends the counts 
 fits, when the page opens and whenever they change.
 
 - The host does a take of one unit, a quick take and a merge into a stored stack itself.
+- A quick take from a stack of maps (Ctrl+click, or Shift+right click on a grid cell) gives one map in the backpack, and
+  nothing when the backpack is full (BRODIABLO/Diablo#1709). The host splits the map onto the guest's cursor and the
+  guest sends D2R's own move to the backpack once the map is there. A single map of any quality goes to the backpack itself,
+  with either click.
 - The host cannot move a remote player's cursor item. For a whole stack of up to 50 to the hand, and for a held item into
   an empty slot, its reply names the item and cell, and the guest sends D2R's own move once. The server checks that
   command as any other hand move.
 - One click is open at a time, with a sequence number. The host runs each number once; the guest drops a reply after
   3 seconds, after the stash closes, or when the cursor item changed. A disconnect drops the click.
+- A click may name its stored item by runtime ID (`SlotRequest.item`, 0 for the slot's first one). The host and single
+  player take exactly that item; when it is gone, nothing moves (BRODIABLO/Diablo#1709).
+- In HD the map row selects a map and the 15 x 3 grid shows its stored copies, one stored item a cell
+  (`plugin/common/map_grid_ui.inc`). The grid is a view of the tier's storage page: it moves nothing, and a click names the
+  item ID drawn in the cell when the button went down, also for Ctrl+click, which acts at release. The Compendium DLL reads the hovered cell through `plugin/common/map_tab_view.h`.
+- `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log. It opens no
+  panel, unlike `core-ui stash <tab>`.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 
