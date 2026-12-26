@@ -1,0 +1,29 @@
+{
+ "template": "barrier",
+ "skill": "Bone Prison",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6402,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "cast": {
+  "at": "centre"
+ },
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   9,
+   -8
+  ],
+  [
+   8,
+   -10
+  ]
+ ]
+}

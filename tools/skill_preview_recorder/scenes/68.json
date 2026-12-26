@@ -1,0 +1,30 @@
+{
+ "template": "buff",
+ "skill": "Bone Armor",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6402,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [
+  [
+   2,
+   -3
+  ],
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -5
+  ]
+ ],
+ "monster": 53,
+ "clip": {
+  "frames": 36
+ }
+}

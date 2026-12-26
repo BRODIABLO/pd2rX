@@ -1,0 +1,44 @@
+{
+ "template": "group",
+ "skill": "Poison Explosion",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.7105,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_pois_mastery,500"
+ ],
+ "monsters": [
+  [
+   5,
+   -6
+  ],
+  [
+   6,
+   -5
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   5,
+   -5
+  ],
+  [
+   7,
+   -7
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 2,
+  "gap": 1.0
+ },
+ "clip": {
+  "frames": 40
+ },
+ "kills": 0
+}

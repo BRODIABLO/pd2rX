@@ -1,0 +1,12 @@
+{
+ "template": "curse",
+ "skill": "Iron Maiden",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.7449,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "template": "curse",
+ "skill": "Dim Vision",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.8152,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "description": "Skill preview caster with every Necromancer skill: plain gear, no procs, no mercenary",
+ "class": "Necromancer",
+ "name": "Previewnec",
+ "level": 90,
+ "progress": "all",
+ "stats": {
+  "strength": 156,
+  "dexterity": 45,
+  "vitality": 134,
+  "energy": 200
+ },
+ "skills": {
+  "Amplify Damage": 3, "Teeth": 3, "Bone Armor": 3, "Skeleton Mastery": 3, "Raise Skeleton": 3, "Dim Vision": 3,
+  "Weaken": 3, "Poison Dagger": 3, "Corpse Explosion": 3, "Clay Golem": 3, "Iron Maiden": 3, "Terror": 3,
+  "Bone Wall": 3, "Golem Mastery": 3, "Raise Skeletal Mage": 3, "Confuse": 3, "Life Tap": 3, "Poison Explosion": 3,
+  "Bone Spear": 3, "BloodGolem": 3, "Attract": 3, "Decrepify": 3, "Bone Prison": 3, "Summon Resist": 3,
+  "IronGolem": 3, "Lower Resist": 3, "Poison Nova": 3, "Bone Spirit": 3, "FireGolem": 3, "Revive": 3,
+  "Blood Warp": 3, "CurMas": 3, "Dark Pact": 3
+ },
+ "items": [
+  {
+   "normal": "Dirk",
+   "slot": "right_hand"
+  },
+  {
+   "normal": "Dusk Shroud",
+   "slot": "torso"
+  },
+  {
+   "normal": "War Hat",
+   "slot": "head"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "template": "curse",
+ "skill": "Dark Pact",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5355,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": [
+   16.56,
+   18.9
+  ],
+  "button": "left"
+ },
+ "then": [
+  {
+   "after": 0.8,
+   "at": [
+    -0.66,
+    22.78
+   ],
+   "button": "left"
+  },
+  {
+   "after": 1.6,
+   "at": "centre",
+   "button": "left"
+  },
+  {
+   "after": 3.2,
+   "at": "centre"
+  }
+ ],
+ "clip": {
+  "start": 1.7,
+  "frames": 40
+ },
+ "kills": 2
+}

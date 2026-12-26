@@ -1,0 +1,12 @@
+{
+ "template": "curse",
+ "skill": "Attract",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6051,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

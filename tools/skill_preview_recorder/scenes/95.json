@@ -1,0 +1,17 @@
+{
+ "template": "corpse",
+ "skill": "Revive",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5707,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "cheat monster dead zombie1,1 @ 5053,4941",
+  "cheat monster dead zombie1,1 @ 5055,4943",
+  "cheat monster dead zombie1,1 @ 5052,4939",
+  "cheat monster dead zombie1,1 @ 5056,4941"
+ ]
+}

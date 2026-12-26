@@ -1,0 +1,12 @@
+{
+ "template": "curse",
+ "skill": "Lower Resist",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5355,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}
