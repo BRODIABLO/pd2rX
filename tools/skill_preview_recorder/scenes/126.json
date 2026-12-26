@@ -1,0 +1,13 @@
+{
+ "template": "melee",
+ "skill": "Bash",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.6748,
+  0.7569
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ]
+}
