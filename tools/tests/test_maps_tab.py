@@ -11,6 +11,20 @@ LAYOUTS = [ROOT / "files/data/global/ui/layouts" / name
 COMMON = ROOT / "plugin/common"
 FRAMES = ROOT / "files/data/hd/global/ui/panel/pd2rx/collection/unified"
 
+EARS = {"ivez": "amazon", "ivea": "assassin", "iveb": "barbarian", "ived": "druid", "iven": "necromancer",
+        "ivep": "paladin", "ives": "sorceress", "ivew": "warlock"}
+# Materials in MapMaterials order, then bosses: the HD screen cell of each before #1712
+BEFORE = {
+    "imma": (309, 1096), "irma": (113, 900), "imrn": (997, 900), "irrn": (211, 998), "imra": (1095, 802),
+    "irra": (309, 900), "rera": (1193, 802), "rrra": (113, 998), "upma": (997, 802), "urma": (211, 900),
+    "scou": (211, 1096), "upmp": (309, 802), "fort": (113, 1096), "scrb": (309, 998), "iwss": (211, 802),
+    "ivea": (1095, 900), "ivez": (1193, 900), "iveb": (997, 998), "ived": (1095, 998), "iven": (1193, 998),
+    "ivep": (997, 1096), "ives": (1095, 1096), "std": (113, 802), "ubtm": (849, 370), "dcma": (506, 272),
+    "dcbl": (604, 272), "dcho": (702, 272), "dcso": (800, 272), "rtma": (457, 370), "rtmo": (555, 370),
+    "rtmv": (653, 370), "rtmf": (126, 646), "luca": (506, 468), "lucb": (604, 468), "lucc": (702, 468),
+    "lucd": (800, 468), "cm2f": (751, 370), "lsvl": (261, 594), "llmr": (1045, 594),
+}
+
 
 def widgets(path):
     return {node["name"]: node for node in json.loads(path.read_text("utf-8"))["children"]}
@@ -39,12 +53,12 @@ class MapsTab(unittest.TestCase):
         for path in LAYOUTS:
             w = widgets(path)
             grid = [spot(w[f"RXGridCell{c}"]) for c in range(1, 46)]
-            shared = grid + [spot(w[f"RXMapSlot{i}"]) for i in range(41, 64)]
+            shared = grid + [spot(w[f"RXMapSlot{i}"]) for i in range(41, 65)]
             self.assertEqual(len(shared), len(set(shared)))
             for a in shared:
                 for b in shared:
                     self.assertFalse(a != b and abs(a[0] - b[0]) < 98 and abs(a[1] - b[1]) < 98, (path.name, a, b))
-            for i in range(41, 64):  # clear of the cube
+            for i in range(41, 65):  # clear of the cube
                 x, _ = spot(w[f"RXMapSlot{i}"])
                 self.assertTrue(x + 98 <= 506 or x >= 898, i)
 
@@ -63,11 +77,37 @@ class MapsTab(unittest.TestCase):
                if line.startswith("    ")]
         self.assertEqual(art, [w[f"RXMapArt{i}"]["fields"]["filename"] for i in range(1, 41)])
         rows = re.findall(r'"RXCursor(\d+)"\},(-?\d+),(-?\d+),', (COMMON / "cursor_rows.inc").read_text("utf-8"))
-        self.assertEqual(len(rows), 79)
+        self.assertEqual(len(rows), 80)
         for i, x, y in rows:
             self.assertEqual((int(x), int(y)), spot(w[f"RXCursor{i}"]))
-            if int(i) < 64:
+            if int(i) < 65:
                 self.assertEqual((int(x), int(y)), spot(w[f"RXMapSlot{i}"]))
+
+    def test_adding_the_warlock_ear_moved_no_cell_and_every_slot_still_opens_its_item(self):
+        # #1712: each item's screen cell before the eighth ear, by item code. Its slot id comes from the lists
+        # map_slots.h counts, so a shifted id has to take its widgets along.
+        home = (COMMON / "stash_home.h").read_text("utf-8")
+
+        def listed(name):
+            return re.findall(r'"(\w+)"', re.search(name + r"\[\] = \{([^}]*)\}", home)[1])
+
+        materials, bosses = listed("MapMaterials"), listed("Bossing")
+        self.assertEqual(materials, [c for c in BEFORE if c in materials] + ["ivew"], "materials are only appended")
+        singles = re.findall(r'"(\w+)"', re.search(r"miscSingles\[\]\{([^}]*)\}", (COMMON / "map_slots.h").read_text("utf-8"))[1])
+        ids = {code: i for i, code in enumerate(materials + bosses + singles, 41)}
+        self.assertEqual(sorted(ids), sorted([*BEFORE, "ivew"]))
+        for path in LAYOUTS:
+            w = widgets(path)
+            for code, i in ids.items():
+                slot = w[f"RXMapSlot{i}"]
+                self.assertEqual(spot(slot), BEFORE.get(code, (1193, 1096)), (path.name, code))
+                for name, message in (("Slot", "Take"), ("Drop", "Put")):
+                    self.assertTrue(w[f"RXMap{name}{i}"]["fields"]["onClickMessage"].endswith(f"core-ui/Stash{message}{i}"))
+                for name in ("Drop", "Stored", "Valid", "Invalid", "Art", "Preview", "InvalidPreview", "Ghost"):
+                    self.assertEqual(spot(w[f"RXMap{name}{i}"]), spot(slot), (path.name, code, name))
+                if code.startswith("ive"):  # an ear's cell shows that ear
+                    self.assertEqual(w[f"RXMapArt{i}"]["fields"]["filename"],
+                                     "items\\misc\\pd2\\inv_ear_" + EARS[code], (path.name, code))
 
     def test_the_pad_steps_the_row_as_the_layout_shows_it(self):
         view = (COMMON / "map_tab_view.h").read_text("utf-8")
