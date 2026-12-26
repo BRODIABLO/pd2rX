@@ -46,6 +46,50 @@ int main() {
 	CHECK("then once per 25 frames", !spin.ChargeDue(126) && !spin.ChargeDue(149) && spin.ChargeDue(150));
 	spin.Start(&unit, 0xFFFFFFF0U);
 	CHECK("the frame counter may wrap", spin.Held(0xFFFFFFF0U + 3) && !spin.ChargeDue(0xFFFFFFFFU) && spin.ChargeDue(9));
+
+	// A spin nobody watches is the game's: the host may end one by silence only after a mark or an aim
+	HostSpin plain;
+	plain.Start(&unit, 100);
+	CHECK("a spin without a mark is not watched", !plain.watched);
+	plain.Mark(&unit, 101, true);
+	CHECK("a mark during the spin watches it", plain.watched && plain.Held(105) && !plain.Held(106));
+	HostSpin early;
+	early.Mark(&unit, 100, false);
+	CHECK("a waiting mark is no spin", !early.Continues(&unit, 100) && !early.watched);
+	early.Start(&unit, 103);
+	CHECK("a mark that came first watches its spin", early.watched && early.Continues(&unit, 104));
+	early.Start(&unit, 120);
+	CHECK("and only that one", !early.watched);
+	early.Mark(&unit, 200, false);
+	early.Start(&unit, 201 + MarkFrames);
+	CHECK("an old mark is void", !early.watched);
+	early.Mark(&unit, 300, false);
+	early.Start(&other, 301);
+	CHECK("a mark is its sender's", !early.watched);
+	CHECK("no aim is the mark", Sendable(WatchedMark) && !HostAccepts(from, WatchedMark));
+
+	constexpr uint32_t F1 = 0x70, F2 = 0x71;
+	CastSource source;
+	CHECK("a cast nothing explains has no source", source.Cast(false, 1000) == Source::None);
+	source.ButtonDown(1000);
+	CHECK("a button that has Whirlwind casts it", source.Cast(false, 1010) == Source::Button);
+	CHECK("not long after", source.Cast(false, 1500) == Source::None);
+	source.KeyDown(F1, 2000);
+	source.Selected(true, 2000);
+	CHECK("a key whose event selects Whirlwind casts it", source.Cast(false, 2000) == Source::Key && source.key == F1);
+	CHECK("again while it is held", source.Cast(true, 9000) == Source::Key);
+	CHECK("a released key casts nothing", source.Cast(false, 9100) == Source::None);
+	source.KeyDown(F2, 9200);
+	source.Selected(false, 9200);
+	CHECK("another key keeps Whirlwind's", source.key == F1 && source.Cast(true, 9300) == Source::Key);
+	source.KeyDown(F1, 9400);
+	source.Selected(false, 9400);
+	CHECK("a key bound to another skill is forgotten", source.key == 0);
+	source.KeyDown(F2, 9500);
+	CHECK("a key that casts at once needs no select", source.Cast(false, 9500) == Source::Key && source.key == F2);
+	CastSource wheel;
+	wheel.KeyDown(F2, 100);
+	CHECK("a key pressed earlier does not explain a wheel cast", wheel.Cast(false, 200) == Source::None && wheel.key == 0);
 	static_assert(HostGraceFrames == 5);
 	return g_fail == 0 ? 0 : 1;
 }

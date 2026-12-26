@@ -3,8 +3,12 @@
 // notice is in whirlwind_follow.h and NOTICE.md), on PluginSDK 0.6.0.
 //
 // Client (UI thread): InputService's world actions report the held button and the cursor each frame, also during the spin; on
-// a controller, the held buttons and the stick are read each client update. Each aim turns the local player's path and goes
-// to the host as the game's own skill-at-point command (0x05 left, 0x0C right).
+// a controller, the held buttons and the stick are read each client update. A quick-cast key sends no world action: the key
+// events and the outgoing select and cast commands tell which key casts Whirlwind, and that key and the pointer are read
+// each client update. Each aim turns the local player's path and goes to the host as the game's own skill-at-point command
+// (0x05 left, 0x0C right).
+// A Whirlwind whose hold nothing reports (a wheel step, a plugin's cast, a client without this rule) runs its whole line: the
+// client leaves it alone, and the host ends a spin only for a client that marked it (WatchedMark) or aimed it.
 // Host (game thread): a wrapper of those two commands takes the aim when its sender is spinning. The path commands (0x08,
 // 0x0F), which the game sends to start a new spin, pass through.
 //
@@ -27,6 +31,7 @@
 #include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/input.h>
 #include <D2RLPlugin/network.h>
+#include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/skills.h>
 #include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/units.h>
@@ -100,6 +105,7 @@ auto Call(NativeId id) noexcept -> Fn {
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::InputService* g_input = nullptr;
 const D2RL::NetworkService* g_network = nullptr;
+const D2RL::OverlayService* g_overlay = nullptr;
 const D2RL::SkillService* g_skills = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 std::atomic<bool> g_on {false};
@@ -187,23 +193,27 @@ void Retarget(Unit* unit, void* skill, Point aim, bool client) noexcept {
 
 std::array<HostSpin, 16> g_spins {};
 
-auto SpinOf(const Unit* unit, uint32_t frame) noexcept -> HostSpin& {
+// The unit's entry, else one to reuse
+auto EntryOf(const Unit* unit, uint32_t frame) noexcept -> HostSpin& {
 	HostSpin* oldest = g_spins.data();
 	for (HostSpin& spin : g_spins) {
-		if (spin.Continues(unit, frame)) {
-			return spin;
-		}
 		if (spin.unit == unit) {
-			oldest = &spin;
-			break;
+			return spin;
 		}
 		if (oldest->unit != nullptr && (spin.unit == nullptr || frame - spin.seen > frame - oldest->seen)) {
 			oldest = &spin;
 		}
 	}
-	oldest->Start(unit, frame);
-	Trace("whirl-trace: host spin starts, frame %u", frame);
 	return *oldest;
+}
+
+auto SpinOf(const Unit* unit, uint32_t frame) noexcept -> HostSpin& {
+	HostSpin& spin = EntryOf(unit, frame);
+	if (!spin.Continues(unit, frame)) {
+		spin.Start(unit, frame);
+		Trace("whirl-trace: host spin starts, frame %u%s", frame, spin.watched ? "" : ", not watched yet");
+	}
+	return spin;
 }
 
 // Pays Whirlwind's cost once more, or false when a cast would be refused
@@ -235,6 +245,9 @@ auto SrvDoSpin(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 		const auto frame = At<uint32_t>(game, d2r::rva::GameFrame);
 		HostSpin& spin = SpinOf(unit, frame);
 		spin.seen = frame;
+		if (!spin.watched) {
+			return g_srvDo(game, unit, skillId, level);  // the game's own line, cost and end
+		}
 		if (const char* reason = EndReason(game, unit, skillId, level, spin, frame); reason != nullptr) {
 			SetFinishing(skill, true);
 			spin = {};
@@ -264,6 +277,7 @@ void TakeAim(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::N
 	const auto frame = At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame);
 	HostSpin& spin = SpinOf(unit, frame);
 	spin.aimed = frame;
+	spin.watched = true;
 	const Point from = Position(unit);
 	if (HostAccepts(from, request.aim)) {
 		Retarget(unit, skill, request.aim, false);
@@ -273,6 +287,15 @@ void TakeAim(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::N
 	Trace("whirl-trace: host aim, frame %u: %d,%d to %d,%d", frame, from.x, from.y, request.aim.x, request.aim.y);
 }
 
+void TakeMark(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* player, void*) noexcept {
+	auto* unit = reinterpret_cast<Unit*>(player);
+	if (nativeGame != nullptr && unit != nullptr) {
+		const auto frame = At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame);
+		EntryOf(unit, frame).Mark(unit, frame, Spinning(unit) != nullptr);
+		Trace("whirl-trace: host mark, frame %u", frame);
+	}
+}
+
 auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept
     -> net::ClientCommandOutcome {
 	cc::SkillAtPointCommand command {};
@@ -280,8 +303,15 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	D2RL::Skills::ActiveSkills active {.structSize = D2RL::Skills::ActiveSkillsSize};
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 	if (!g_on.load(std::memory_order_relaxed) || request->size < cc::SkillAtPointCommandSize ||
-	    request->player == D2RL::InvalidPlayerHandle ||
-	    g_units->handleFromPlayer(context, request->player, &unit) != units::Result::Success ||
+	    request->player == D2RL::InvalidPlayerHandle) {
+		return net::ClientCommandOutcome::PassThrough;
+	}
+	std::memcpy(&command, request->bytes, cc::SkillAtPointCommandSize);
+	if (Point {command.x, command.y} == WatchedMark) {
+		g_units->withNativePlayer(context, request->player, TakeMark, nullptr);
+		return net::ClientCommandOutcome::Done;
+	}
+	if (g_units->handleFromPlayer(context, request->player, &unit) != units::Result::Success ||
 	    g_skills->getActiveSkills(context, unit, &active) != units::Result::Success) {
 		return net::ClientCommandOutcome::PassThrough;
 	}
@@ -289,7 +319,6 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	if (button.skillId != static_cast<uint32_t>(WhirlwindSkill) || active.inUse.skillId != button.skillId) {
 		return net::ClientCommandOutcome::PassThrough;
 	}
-	std::memcpy(&command, request->bytes, cc::SkillAtPointCommandSize);
 	HostAim aim {.aim = {command.x, command.y}, .taken = false};
 	const auto result = g_units->withNativePlayer(context, request->player, TakeAim, &aim);
 	return result == units::Result::Success && aim.taken ? net::ClientCommandOutcome::Done : net::ClientCommandOutcome::PassThrough;
@@ -300,16 +329,31 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 struct ClientSpin {
 	Unit* unit = nullptr;  // null when the local player does not spin
 	void* skill = nullptr;
+	Source source = Source::None;  // None: nothing reports a hold, so the spin is the game's
 	uint64_t held = 0;
 	uint64_t sent = 0;
 	Point last;
 	Heading heading;
 };
 ClientSpin g_client {};
+CastSource g_casts {};
+Source g_cast = Source::None;  // what cast the last Whirlwind
+bool g_sending = false;        // an aim or a mark of this rule goes out
 
 auto LocalPlayer() noexcept -> Unit* {
 	return d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(
 	    d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
+}
+
+auto Send(uint8_t opcode, Point point) noexcept -> net::Result {
+	cc::SkillAtPointCommand command {};
+	command.opcode = opcode;
+	command.x = static_cast<uint16_t>(point.x);
+	command.y = static_cast<uint16_t>(point.y);
+	g_sending = true;
+	const auto result = g_network->sendClientCommand(g_context, reinterpret_cast<const uint8_t*>(&command), cc::SkillAtPointCommandSize);
+	g_sending = false;
+	return result;
 }
 
 // Ends the spin on the client as the game does when the path ends (0xffd06): the Finishing bit, then the skill's client do
@@ -328,25 +372,29 @@ auto LocalSpin(void*& skill, uint64_t now) noexcept -> ClientSpin& {
 	if (skill == nullptr) {
 		// The host ended a held spin (no mana, a killing blow) and took the skill off the player. The client's skill is still
 		// active, and the game refuses every later Whirlwind until its do has run.
-		if (unit != nullptr && g_client.unit == unit && (At<uint32_t>(g_client.skill, SkillFlags) & FlagActive) != 0) {
+		if (unit != nullptr && g_client.unit == unit && g_client.source != Source::None &&
+		    (At<uint32_t>(g_client.skill, SkillFlags) & FlagActive) != 0) {
 			EndClientSpin("the host ended it", now);
 		}
 		g_client = {};
 	} else if (g_client.unit != unit) {
-		g_client = {.unit = unit, .skill = skill, .held = now};
+		g_client = {.unit = unit, .skill = skill, .source = g_cast, .held = now};
 		// Until an aim comes, the heading is the cast's
 		const Point from = Position(unit);
 		const int32_t x = At<int32_t>(skill, SkillDestX), y = At<int32_t>(skill, SkillDestY);
 		if (x != 0 && y != 0) {
 			g_client.heading.Set(static_cast<float>(x - from.x), static_cast<float>(y - from.y));
 		}
-		Trace("whirl-trace: client spin starts at %d,%d to %d,%d", from.x, from.y, x, y);
+		Trace("whirl-trace: client spin starts at %d,%d to %d,%d, source %u", from.x, from.y, x, y, static_cast<unsigned>(g_cast));
+		if (g_client.source != Source::None) {
+			Send(cc::RightSkillXYOpcode, WatchedMark);
+		}
 	}
 	return g_client;
 }
 
 auto HoldLapsed(const ClientSpin& spin, uint64_t now) noexcept -> bool {
-	return now - spin.held > HoldGraceMs;
+	return spin.source != Source::None && now - spin.held > HoldGraceMs;
 }
 
 void Aim(ClientSpin& spin, void* skill, Point aim, bool left, uint64_t now) noexcept {
@@ -356,18 +404,14 @@ void Aim(ClientSpin& spin, void* skill, Point aim, bool left, uint64_t now) noex
 	}
 	const Point from = Position(spin.unit);
 	Retarget(spin.unit, skill, aim, true);
-	cc::SkillAtPointCommand command {};
-	command.opcode = left ? cc::LeftSkillXYOpcode : cc::RightSkillXYOpcode;
-	command.x = static_cast<uint16_t>(aim.x);
-	command.y = static_cast<uint16_t>(aim.y);
-	const auto result =
-	    g_network->sendClientCommand(g_context, reinterpret_cast<const uint8_t*>(&command), cc::SkillAtPointCommandSize);
+	const uint8_t opcode = left ? cc::LeftSkillXYOpcode : cc::RightSkillXYOpcode;
+	const auto result = Send(opcode, aim);
 	spin.sent = now;
 	spin.last = aim;
 	static std::atomic<bool> seen {false};
 	LogFirst(seen, "whirlwind-follow: client turned a spin at %d,%d to %d,%d (command 0x%02x, result %u)", from.x, from.y, aim.x, aim.y,
-	         command.opcode, static_cast<unsigned>(result));
-	Trace("whirl-trace: client aim 0x%02x at %d,%d to %d,%d, result %u", command.opcode, from.x, from.y, aim.x, aim.y,
+	         opcode, static_cast<unsigned>(result));
+	Trace("whirl-trace: client aim 0x%02x at %d,%d to %d,%d, result %u", opcode, from.x, from.y, aim.x, aim.y,
 	      static_cast<unsigned>(result));
 }
 
@@ -376,24 +420,32 @@ auto PadMode(const D2RL::PluginContext* context) noexcept -> bool {
 	return g_input->getInputMode(context, &mode) == in::Result::Success && mode.mode == in::InputMode::Controller;
 }
 
-void __cdecl OnWorldAction(const D2RL::PluginContext* context, in::WorldActionEvent* event, void*) noexcept {
-	if (event->phase != in::WorldActionPhase::Held || !g_on.load(std::memory_order_relaxed)) {
-		return;
-	}
-	const uint64_t now = GetTickCount64();
-	void* skill = nullptr;
-	ClientSpin& spin = LocalSpin(skill, now);
-	if (skill == nullptr || HoldLapsed(spin, now) || PadMode(context)) {
-		return;
-	}
-	const bool left = event->button == in::WorldActionButton::Left;
+// Whether a mouse button's skill is Whirlwind
+auto Selected(const D2RL::PluginContext* context, bool left) noexcept -> bool {
 	D2RL::Skills::ActiveSkills active {.structSize = D2RL::Skills::ActiveSkillsSize};
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
-	if (g_units->getLocalPlayer(context, &player) != units::Result::Success ||
-	    g_skills->getActiveSkills(context, player, &active) != units::Result::Success ||
-	    (left ? active.left : active.right).skillId != static_cast<uint32_t>(WhirlwindSkill)) {
+	return g_units->getLocalPlayer(context, &player) == units::Result::Success &&
+	       g_skills->getActiveSkills(context, player, &active) == units::Result::Success &&
+	       (left ? active.left : active.right).skillId == static_cast<uint32_t>(WhirlwindSkill);
+}
+
+void __cdecl OnWorldAction(const D2RL::PluginContext* context, in::WorldActionEvent* event, void*) noexcept {
+	const bool left = event->button == in::WorldActionButton::Left;
+	if (event->phase == in::WorldActionPhase::Release || !g_on.load(std::memory_order_relaxed) || PadMode(context) ||
+	    !Selected(context, left)) {
 		return;  // the other button is held, not Whirlwind's
 	}
+	const uint64_t now = GetTickCount64();
+	g_casts.ButtonDown(now);
+	if (event->phase != in::WorldActionPhase::Held) {
+		return;
+	}
+	void* skill = nullptr;
+	ClientSpin& spin = LocalSpin(skill, now);
+	if (skill == nullptr || HoldLapsed(spin, now)) {
+		return;
+	}
+	spin.source = Source::Button;
 	spin.held = now;
 	if (now - spin.sent >= AimIntervalMs) {
 		Aim(spin, skill, CursorAim(Position(spin.unit), {event->worldX, event->worldY}, spin.heading), left, now);
@@ -422,10 +474,84 @@ void SteerByStick(const D2RL::PluginContext* context, ClientSpin& spin, void* sk
 	    !HeldOnPad(context, pad.held, left)) {
 		return;
 	}
+	g_casts.ButtonDown(now);
+	spin.source = Source::Button;
 	spin.held = now;
 	if (now - spin.sent >= AimIntervalMs) {
 		Aim(spin, skill, StickAim(Position(spin.unit), pad.leftX, pad.leftY, spin.heading), left, now);
 	}
+}
+
+// A mouse button that has no world action, as a key code of its own
+constexpr uint32_t MouseCode = 0x100;
+
+auto KeyHeld(const in::InputState& state, uint32_t code) noexcept -> bool {
+	return code >= MouseCode ? (state.mouseButtons >> (code - MouseCode - 1) & 1) != 0 : code != 0 && in::IsKeyHeld(state, code);
+}
+
+// A controller button is known by its skill, any other key by what the game does with it
+auto __cdecl OnInput(const D2RL::PluginContext* context, in::InputEvent* event, void*) noexcept -> in::InputEventResult {
+	if (event->kind == in::InputEventKind::Down && g_on.load(std::memory_order_relaxed)) {
+		const uint64_t now = GetTickCount64();
+		if (event->device == in::InputDevice::Keyboard) {
+			g_casts.KeyDown(event->code, now);
+		} else if (event->device == in::InputDevice::Mouse) {
+			if (event->code > static_cast<uint32_t>(in::MouseButton::Right)) {
+				g_casts.KeyDown(MouseCode + event->code, now);
+			}
+		} else if (bool left = false; HeldOnPad(context, event->code, left)) {
+			g_casts.ButtonDown(now);
+		}
+	}
+	return in::InputEventResult::Native;
+}
+
+// The select (0x3C) and cast commands on their way out
+auto __cdecl OnOutgoing(const D2RL::PluginContext* context, const net::OutgoingClientCommandRequest* request, void*) noexcept
+    -> net::OutgoingClientCommandOutcome {
+	if (g_sending || !g_on.load(std::memory_order_relaxed)) {
+		return net::OutgoingClientCommandOutcome::PassThrough;
+	}
+	const uint64_t now = GetTickCount64();
+	if (request->opcode == cc::SetSkillOpcode) {
+		uint16_t skill = 0;
+		if (request->size >= 1 + sizeof(skill)) {
+			std::memcpy(&skill, request->bytes + 1, sizeof(skill));
+			g_casts.Selected(skill == WhirlwindSkill, now);
+		}
+	} else if (Selected(context, request->opcode < cc::AttackSkillXYOpcode)) {
+		in::ControllerState pad {.structSize = in::ControllerStateSize};
+		if (bool left = false; PadMode(context) &&
+		                       g_input->getControllerState(context, in::ControllerView::Effective, &pad) == in::Result::Success &&
+		                       HeldOnPad(context, pad.held, left)) {
+			g_casts.ButtonDown(now);
+		}
+		in::InputState state {.structSize = in::InputStateSize};
+		const bool held = g_input->getInputState(context, &state) == in::Result::Success && KeyHeld(state, g_casts.key);
+		g_cast = g_casts.Cast(held, now);
+	}
+	return net::OutgoingClientCommandOutcome::PassThrough;
+}
+
+void SteerByKey(const D2RL::PluginContext* context, ClientSpin& spin, void* skill, uint64_t now) noexcept {
+	in::InputState state {.structSize = in::InputStateSize};
+	const bool left = !Selected(context, false);
+	if (g_input->getInputState(context, &state) != in::Result::Success || !KeyHeld(state, g_casts.key) ||
+	    (left && !Selected(context, true))) {
+		return;
+	}
+	spin.held = now;
+	if (now - spin.sent < AimIntervalMs) {
+		return;
+	}
+	const D2RL::Overlay::Point pointer {static_cast<float>(state.pointerX), static_cast<float>(state.pointerY)};
+	D2RL::Overlay::WorldPosition ground {};
+	bool found = false;
+	const Point from = Position(spin.unit);
+	const bool hit = g_overlay->screenToWorld(context, &pointer, &ground, &found) == D2RL::Overlay::Result::Success && found;
+	// No ground under the pointer: the last heading
+	Aim(spin, skill, CursorAim(from, hit ? Point {static_cast<int32_t>(ground.x), static_cast<int32_t>(ground.y)} : from, spin.heading),
+	    left, now);
 }
 
 void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Threads::ClientUpdateEvent*, void*) noexcept {
@@ -438,8 +564,12 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 	if (skill == nullptr) {
 		return;
 	}
-	if (!HoldLapsed(spin, now) && PadMode(context)) {
-		SteerByStick(context, spin, skill, now);
+	if (!HoldLapsed(spin, now)) {
+		if (PadMode(context)) {
+			SteerByStick(context, spin, skill, now);
+		} else if (spin.source == Source::Key) {
+			SteerByKey(context, spin, skill, now);
+		}
 	}
 	if (HoldLapsed(spin, now)) {
 		EndClientSpin("released", now);
@@ -448,7 +578,8 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 
 // The local player's path ended while the button is held: the spin goes on in place until the next aim
 auto CltDoSpin(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t {
-	if (g_on.load(std::memory_order_relaxed) && skillId == WhirlwindSkill && g_client.unit == unit && unit != nullptr) {
+	if (g_on.load(std::memory_order_relaxed) && skillId == WhirlwindSkill && g_client.unit == unit && unit != nullptr &&
+	    g_client.source != Source::None) {
 		void* skill = Spinning(unit);
 		if (skill != nullptr && !HoldLapsed(g_client, GetTickCount64())) {
 			SetFinishing(skill, false);
@@ -511,8 +642,11 @@ auto Register(const D2RL::PluginContext* context) noexcept -> const char* {
 	if (context->QueryService(&g_input) != Ok || !D2RL::HasInputServiceField(g_input, D2RL::InputServiceRegisterWorldActionListenerFieldEnd)) {
 		return "input service";
 	}
-	if (context->QueryService(&g_network) != Ok || !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceSendClientCommandFieldEnd)) {
+	if (context->QueryService(&g_network) != Ok || !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceWrapOutgoingClientCommandSetFieldEnd)) {
 		return "network service";
+	}
+	if (context->QueryService(&g_overlay) != Ok || !D2RL::HasOverlayServiceField(g_overlay, D2RL::OverlayServiceScreenToWorldFieldEnd)) {
+		return "overlay service";
 	}
 	if (context->QueryService(&g_skills) != Ok || !D2RL::HasSkillServiceField(g_skills, D2RL::SkillServiceGetActiveSkillsFieldEnd)) {
 		return "skill service";
@@ -530,6 +664,28 @@ auto Register(const D2RL::PluginContext* context) noexcept -> const char* {
 	in::ListenerHandle listener {};
 	if (g_input->registerWorldActionListener(context, &action, &listener) != in::Result::Success) {
 		return "world action listener";
+	}
+	using Device = in::InputDeviceMask;
+	using Event = in::InputEventMask;
+	const in::InputListenerRegistration input {
+	    .structSize = in::InputListenerRegistrationSize,
+	    .stage = in::InputStage::First,
+	    .devices = static_cast<uint32_t>(Device::Keyboard) | static_cast<uint32_t>(Device::Mouse) | static_cast<uint32_t>(Device::Controller),
+	    .events = static_cast<uint32_t>(Event::Key) | static_cast<uint32_t>(Event::MouseButton) | static_cast<uint32_t>(Event::ControllerButton),
+	    .callback = OnInput};
+	if (g_input->registerInputListener(context, &input, &listener) != in::Result::Success) {
+		return "input listener";
+	}
+	const net::OutgoingClientCommandWrapperSetRegistration outgoing {
+	    .structSize = net::OutgoingClientCommandWrapperSetRegistrationSize,
+	    .opcodes = cc::MakeOpcodeMask(cc::LeftSkillXYOpcode, cc::LeftStartSkillIdOpcode, cc::LeftStartSkillIdShiftOpcode, cc::LeftPathSkillXYOpcode,
+	                                  cc::LeftPathSkillIdOpcode, cc::LeftPathSkillIdShiftOpcode, cc::RightSkillXYOpcode, cc::RightStartSkillIdOpcode,
+	                                  cc::RightStartSkillIdShiftOpcode, cc::RightPathSkillXYOpcode, cc::RightPathSkillIdOpcode,
+	                                  cc::RightPathSkillIdShiftOpcode, cc::SetSkillOpcode),
+	    .callback = OnOutgoing};
+	net::OutgoingClientCommandWrapperHandle outgoingHandle {};
+	if (g_network->wrapOutgoingClientCommandSet(context, &outgoing, &outgoingHandle) != net::Result::Success) {
+		return "outgoing command wrapper";
 	}
 	const D2RL::Threads::ClientUpdateCallbackRegistration update {.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize,
 	                                                              .callback = OnClientUpdate};

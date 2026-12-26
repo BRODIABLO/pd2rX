@@ -36,6 +36,8 @@ inline constexpr uint64_t AimIntervalMs = 40;   // one game frame between two ai
 // The client's grace in game frames, one for rounding and one for the way to the host
 inline constexpr uint32_t HostGraceFrames = static_cast<uint32_t>((HoldGraceMs + 39) / 40 + 2);
 inline constexpr uint32_t ManaIntervalFrames = 25;
+inline constexpr uint64_t KeyCastMs = 50;       // a quick-cast key selects and casts in its own key event
+inline constexpr uint32_t MarkFrames = 12;      // how long a mark waits on the host for the cast sent just before it
 inline constexpr int32_t NearRadius = 3;       // subtiles: a cursor this close keeps the last heading
 inline constexpr int32_t NearRunway = 8;       // how far ahead that heading aims
 inline constexpr int32_t StickRunway = 10;
@@ -104,19 +106,71 @@ inline auto HostAccepts(Point from, Point aim) noexcept -> bool {
 	return Sendable(aim) && dx * dx + dy * dy <= HostAimDistance * HostAimDistance;
 }
 
+// "This spin's hold is watched": an aim at a point no player can reach, sent when a watched spin starts
+inline constexpr Point WatchedMark {1, 1};
+
+// What the client saw cast Whirlwind. Only a hold it can watch may steer a spin and end it; any other spin runs its line.
+enum class Source : uint8_t { None, Button, Key };
+
+// Follows the client's input up to a cast. A mouse or controller button names its skill. No service names a quick-cast key's
+// skill, but the game selects or casts it inside the key's own event, so a key that Whirlwind follows at once is its key.
+struct CastSource {
+	uint64_t buttonAt = 0;  // when a button that has Whirlwind was last down
+	uint64_t keyAt = 0;     // the last key press
+	uint32_t lastKey = 0;
+	uint32_t key = 0;       // Whirlwind's key, 0 when unknown
+
+	void ButtonDown(uint64_t now) noexcept { buttonAt = now; }
+	void KeyDown(uint32_t code, uint64_t now) noexcept {
+		lastKey = code;
+		keyAt = now;
+	}
+	// The game selected a skill for a mouse button
+	void Selected(bool whirlwind, uint64_t now) noexcept {
+		if (lastKey == 0 || now - keyAt > KeyCastMs) {
+			return;
+		}
+		if (whirlwind) {
+			key = lastKey;
+		} else if (key == lastKey) {
+			key = 0;
+		}
+	}
+	// The game casts Whirlwind. `keyHeld`: whether `key` is down
+	auto Cast(bool keyHeld, uint64_t now) noexcept -> Source {
+		if (now - buttonAt <= HoldGraceMs) {
+			return Source::Button;
+		}
+		Selected(true, now);
+		return key != 0 && (keyHeld || (key == lastKey && now - keyAt <= KeyCastMs)) ? Source::Key : Source::None;
+	}
+};
+
 // One player's spin on the host, in game frames. The first frame counts as an aim, so a click spins for the grace.
 struct HostSpin {
 	const void* unit = nullptr;
 	uint32_t seen = 0;
 	uint32_t aimed = 0;
 	uint32_t charge = 0;
+	uint32_t marked = 0;
+	bool running = false;
+	bool waiting = false;  // a mark came before its spin
+	bool watched = false;  // the sender watches the hold: only then may silence end the spin
 
 	void Start(const void* who, uint32_t frame) noexcept {
-		*this = {who, frame, frame, frame + ManaIntervalFrames};
+		const bool mark = unit == who && waiting && frame - marked <= MarkFrames;
+		*this = {.unit = who, .seen = frame, .aimed = frame, .charge = frame + ManaIntervalFrames, .running = true, .watched = mark};
+	}
+	void Mark(const void* who, uint32_t frame, bool spinning) noexcept {
+		if (spinning && Continues(who, frame)) {
+			watched = true;
+		} else {
+			*this = {.unit = who, .marked = frame, .waiting = true};
+		}
 	}
 	// Whirlwind's do function runs every frame of a spin: a longer gap is a new spin
 	[[nodiscard]] auto Continues(const void* who, uint32_t frame) const noexcept -> bool {
-		return unit == who && frame - seen <= HostGraceFrames;
+		return running && unit == who && frame - seen <= HostGraceFrames;
 	}
 	[[nodiscard]] auto Held(uint32_t frame) const noexcept -> bool { return frame - aimed <= HostGraceFrames; }
 	auto ChargeDue(uint32_t frame) noexcept -> bool {
