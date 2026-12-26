@@ -14,9 +14,14 @@ It writes `<skill id>.sprite` and `.lowend.sprite` into the mod's `skillpreviews
 and `scenes/<skill id>.fingerprint`. `--dest DIR` writes both there instead. The run folder (`--out`) keeps a GIF of each
 clip and `receipt.json`. A recorder that is killed (not one that fails) cannot close its slot: run
 `live_slot.py close --owner <the owner it printed>`, and give a run no shorter time limit than the slot wait.
+The same holds for Ctrl+C while the slot is still opening, which the recorder cannot close: release it with
+`py -3.12 -B <Diablo checkout>/tools/agent-workflow/live_slot.py close --owner skill-preview-<pid>-<n>`, the name in the
+`slot <N> locked by ...` line. With no such line, no slot was taken.
+`--ref` is refused when its skill, missile or skill description table differs from this checkout's, which the
+fingerprint is read from.
 
 The recorder pins one map seed through MapSense's seed picker, so a scene meets the same ground every time.
-A clip is written only when at least `kills` monsters die inside it; a shortfall prints `FAIL` and exits 1.
+A clip is written only when at least `kills` monsters die inside its time window; a shortfall prints `FAIL` and exits 1.
 
 ## Scene record (`scenes/<skill id>.json`)
 
@@ -46,7 +51,7 @@ one of them makes `list` print `WARN stale clip`. It never fails a build.
 - The crop leaves out the HUD, the loader's debug text and the plugin buttons. Damage numbers are off for the run.
 - Measured 2026-12-26 on the pinned seed: the Dry Hills waypoint is at 5058,4938 and the caster warps to 5050,4946. The
   window point of an offset `(dx, dy)` is `0.5 + 0.015 * (dx - dy), 0.42 + 0.0153 * (dx + dy)`; a click there hits the
-  monster. `state` reads monster positions but its `at=` stays `unreadable(not-ready)` for spawned monsters.
+  monster. In the 400x224 frame that monster's feet are at `85 + 12 * (dx - dy), 114 + 6.9 * (dx + dy)`. `state` reads monster positions but its `at=` stays `unreadable(not-ready)` for spawned monsters.
 - `mspawn` moves a zombie a few subtiles from the asked point, the same way on every run. Fire Ball's splash reached a
   zombie 5 subtiles from the hit and missed one 6 away.
 - Melee, aura, curse, summon, shapeshift, trap and movement scenes may need new record keys.

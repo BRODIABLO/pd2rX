@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"no scene record {path}")
         diablo = args.diablo.resolve()
         live.record(tables, scenes, diablo, (args.out or live.default_out(diablo)).resolve(),
-                    args.ref or live.head(), args.slot, args.dest and args.dest.resolve())
+                    live.built_ref(args.ref), args.slot, args.dest and args.dest.resolve())
     except (ValueError, live.RecordError) as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

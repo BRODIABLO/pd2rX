@@ -3,15 +3,20 @@ import contextlib
 import copy
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORDER = ROOT / "tools" / "skill_preview_recorder"
 sys.path.insert(0, str(RECORDER))
 import preview_catalog as catalog  # noqa: E402
+import preview_live as live  # noqa: E402
 import preview_sprite as sprite  # noqa: E402
 
 FIRE_BALL, FROZEN_ORB, BLIZZARD = "47", "64", "59"
@@ -56,6 +61,59 @@ class Recorder(unittest.TestCase):
         for skill_id in (FIRE_BALL, FROZEN_ORB, BLIZZARD):
             clip = ROOT / catalog.CLIPS / f"{skill_id}.sprite"
             sprite.check(clip.read_bytes(), clip.with_name(f"{skill_id}.lowend.sprite").read_bytes())
+
+    def test_only_deaths_inside_the_clip_count(self):
+        def line(second, unit):
+            return (f"[2026-12-26 09:37:{second}] [INFO] [Plugin:test-harness] test-harness: event: seq=2 type=death "
+                    f"unit=monster:{unit} unit_class=941 killer=player:1\n")
+
+        begin = time.mktime((2026, 12, 26, 9, 37, 48, 0, 0, -1))
+        log = line("47.900", 1) + line("48.100", 2) + line("49.900", 3) + line("50.100", 4) + line("49.000", 9)
+        self.assertEqual(live.deaths(log, {1, 2, 3, 4}, begin, begin + 2.0), 2)
+
+    def test_ref_is_refused_when_its_tables_are_not_the_checkouts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            def git(*arguments):
+                identity = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+                return subprocess.run(["git", "-C", folder, *identity, *arguments], capture_output=True, text=True,
+                                      check=True).stdout.strip()
+
+            (root / catalog.EXCEL).mkdir(parents=True)
+            skills = root / catalog.EXCEL / "skills.txt"
+            git("init", "-q")
+            commits = []
+            for text in ("old", "new"):
+                skills.write_text(text, encoding="ascii")
+                git("add", "-A")
+                git("commit", "-q", "-m", text)
+                commits.append(git("rev-parse", "HEAD"))
+            self.assertEqual(live.built_ref("HEAD", root), commits[1])
+            with self.assertRaises(live.RecordError):
+                live.built_ref(commits[0], root)
+            skills.write_text("edited", encoding="ascii")
+            with self.assertRaises(live.RecordError):
+                live.built_ref("HEAD", root)
+
+    def test_a_failed_write_keeps_the_old_pair(self):
+        with tempfile.TemporaryDirectory() as folder:
+            targets = (Path(folder) / "47.sprite", Path(folder) / "47.lowend.sprite")
+            for target in targets:
+                target.write_bytes(b"old")
+            write_bytes = Path.write_bytes
+
+            def fail_on_the_twin(path, data):
+                if "lowend" in path.name:
+                    raise OSError("disk full")
+                return write_bytes(path, data)
+
+            with mock.patch.object(Path, "write_bytes", fail_on_the_twin), self.assertRaises(OSError):
+                sprite.replace_both(targets, [b"new", b"new"])
+            self.assertEqual([target.read_bytes() for target in targets], [b"old", b"old"])
+            self.assertEqual(sorted(os.listdir(folder)), ["47.lowend.sprite", "47.sprite"])
+            sprite.replace_both(targets, [b"new", b"new"])
+            self.assertEqual([target.read_bytes() for target in targets], [b"new", b"new"])
 
     def test_missiles_follow_sub_missiles(self):
         found = self.tables.missiles_of(self.tables.skill("Frozen Orb"))

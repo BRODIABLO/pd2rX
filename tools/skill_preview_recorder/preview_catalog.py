@@ -13,6 +13,7 @@ SCENES = HERE / "scenes"
 EXCEL = "files/data/global/excel"
 CLIPS = "files/data/hd/global/ui" + "/panel/pd2rx/skillpreviews"  # made by the first recorded clip
 MAX_FRAMES = 40
+TABLES = ("skills.txt", "missiles.txt", "skilldesc.txt")  # what `Tables` reads
 # Columns of missiles.txt that name another missile: ExplosionMissile, SubMissile1, CltHitSubMissile4 and so on.
 SUB_MISSILE = re.compile(r"(ExplosionMissile|(Clt)?(Hit)?SubMissile\d)$")
 
@@ -24,9 +25,9 @@ def table(root: Path, name: str) -> list[dict]:
 
 class Tables:
     def __init__(self, root: Path = ROOT):
-        self.skills = table(root, "skills.txt")
-        self.missiles = {row["Missile"]: row for row in table(root, "missiles.txt") if row["Missile"]}
-        pages = {row["skilldesc"] for row in table(root, "skilldesc.txt") if row.get("SkillPage") not in (None, "", "0")}
+        self.skills, missiles, descriptions = (table(root, name) for name in TABLES)
+        self.missiles = {row["Missile"]: row for row in missiles if row["Missile"]}
+        pages = {row["skilldesc"] for row in descriptions if row.get("SkillPage") not in (None, "", "0")}
         # A tree skill: a class skill that the skill tree shows.
         self.tree = [row for row in self.skills if row["charclass"] and row["skilldesc"] in pages]
 

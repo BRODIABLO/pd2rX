@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import os
 import struct
 from pathlib import Path
 
@@ -53,6 +54,18 @@ def write(path: Path, frames: list) -> int:
     check(*encoded)
     path.parent.mkdir(parents=True, exist_ok=True)
     targets = (path, path.with_name(path.stem + ".lowend.sprite"))
-    for target, data in zip(targets, encoded):
-        target.write_bytes(data)
+    replace_both(targets, encoded)
     return sum(map(len, encoded))
+
+
+def replace_both(targets: tuple, encoded: list[bytes]) -> None:
+    """Write every file beside its target first, so a failed write leaves the old pair as it was."""
+    temporaries = [target.with_name(target.name + ".tmp") for target in targets]
+    try:
+        for temporary, data in zip(temporaries, encoded):
+            temporary.write_bytes(data)
+        for temporary, target in zip(temporaries, targets):
+            os.replace(temporary, target)
+    finally:
+        for temporary in temporaries:
+            temporary.unlink(missing_ok=True)

@@ -21,7 +21,7 @@ import preview_sprite as sprite
 ZOMBIE = 941  # monstats row: a zombie that drops no loot
 AREA = 42  # Dry Hills
 TOWNS = (1, 40, 75, 103, 109)
-CROP = (520, 120, 1160, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
+CROP = (504, 120, 1144, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
 MAP_SEED = 1807  # one map for every recording, so a scene meets the same ground again
 # Laid for the run and removed by `live_slot.py close`: no damage numbers, and MapSense's seed picker on MAP_SEED.
 CONFIGS = {
@@ -142,15 +142,23 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     clip = scene["clip"]
     last_cast = 0.3 + (scene["cast"].get("times", 1) - 1) * scene["cast"].get("gap", 1.0)
     seconds = max(last_cast + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
-    begin = time.perf_counter()
+    wall, begin = time.time(), time.perf_counter()
     thread = threading.Thread(target=cast, args=(begin,))
     thread.start()
     frames, times = preview_capture.record(game.window, seconds)
     thread.join()
-    killed = set(re.findall(r"type=death unit=monster:(\d+)", game.new_lines(offset)))
+    log = game.new_lines(offset)
     game.console("events off")
-    died = len(killed & {str(monster["unit"]) for monster in monsters})
-    return cut(frames, times, casts[0] + clip["start"], clip["frames"]), died
+    start = casts[0] + clip["start"]
+    died = deaths(log, {monster["unit"] for monster in monsters}, wall + start, wall + start + clip["frames"] / sprite.FPS)
+    return cut(frames, times, start, clip["frames"]), died
+
+
+def deaths(log: str, units: set[int], begin: float, end: float) -> int:
+    """How many of `units` the harness log has dying between `begin` and `end`, both in seconds since the epoch."""
+    found = re.findall(r"^\[([\d-]+ [\d:]+)\.(\d+)\].* type=death unit=monster:(\d+) ", log, re.MULTILINE)
+    return len(units & {int(unit) for stamp, millis, unit in found
+                        if begin <= time.mktime(time.strptime(stamp, "%Y-%m-%d %H:%M:%S")) + int(millis) / 1000 <= end})
 
 
 def cut(frames: list, times: list[float], start: float, count: int) -> list:
@@ -244,12 +252,24 @@ def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, 
         raise RecordError("; ".join(failures))
 
 
-def head(root: Path = catalog.ROOT) -> str:
+def built_ref(ref: str | None = None, root: Path = catalog.ROOT) -> str:
     """The commit the slot builds: the clip must show the data the fingerprint is taken from."""
-    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
-    if git("status", "--porcelain", "--", "files/data", "plugin").strip():
-        raise RecordError("files/data or plugin has uncommitted changes: commit them, or name a commit with --ref")
-    return git("rev-parse", "HEAD").strip()
+    def git(*arguments: str) -> str:
+        done = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, text=True)
+        if done.returncode:
+            raise RecordError(f"git {' '.join(arguments)}: {done.stderr.strip()}")
+        return done.stdout.strip()
+
+    if ref is None:
+        if git("status", "--porcelain", "--", "files/data", "plugin"):
+            raise RecordError("files/data or plugin has uncommitted changes: commit them, or name a commit with --ref")
+        return git("rev-parse", "HEAD")
+    commit = git("rev-parse", "--verify", f"{ref}^{{commit}}")
+    # The fingerprint reads these tables from this checkout, so they must be the ones the slot builds.
+    tables = [f"{catalog.EXCEL}/{name}" for name in catalog.TABLES]
+    if git("diff", "--name-only", commit, "--", *tables):
+        raise RecordError(f"--ref {ref}: its skill tables differ from this checkout's; record from a checkout of it")
+    return commit
 
 
 def default_out(diablo: Path) -> Path:
