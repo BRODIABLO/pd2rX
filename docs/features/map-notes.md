@@ -74,7 +74,9 @@ list is built as recorded, with Physical, and `ListPhysicalWithOthers` in `map_b
 - `skills.txt`: `MinDam` and `SrcDam` (physical), `EType` where the skill has `EMin`, its server missiles;
 - `missiles.txt`: the same columns and sub-missiles.
 
-A curse or buff with an element type and no damage is not counted, nor stun or mana burn.
+A curse or buff with an element type and no damage is not counted, nor stun or mana burn. `SrcDam` and `SrcDamage`
+are shares of the monster's base damage: they count as physical only where the monster has base physical damage.
+`BastionBoss` and `lernaeanhydra2` have none, and no skill or missile with physical damage of its own.
 
 | Map | Boss rows | Types |
 | --- | --- | --- |
@@ -95,10 +97,10 @@ A curse or buff with an element type and no damage is not counted, nor stun or m
 | m15 Pandemonium Citadel | `archerBoss` | Physical, Fire, Lightning |
 | m16 Shadows of Westmarch | `westmarchMapBoss` | Physical, Fire |
 | m17 Sewers of Harrogath | `SewerBoss` | Physical, Lightning |
-| m18 Bastion Keep | `BastionBoss` | Physical, Cold |
+| m18 Bastion Keep | `BastionBoss` | Cold |
 | m19 Kyovashad | `KyovoshadBoss` | Physical |
 | m20 Sanatorium | `doomknight3LibraryBoss` | Physical, Magic |
-| m21 Ruined Cistern | `lernaeanhydra2` | Physical, Fire |
+| m21 Ruined Cistern | `lernaeanhydra2` | Fire |
 | m22 Royal Crypts | `leoricMapBoss` | Physical, Magic |
 | m23 Tomb of Zoltun Kulle | `TombBoss` | Physical, Fire, Poison |
 | m24 Lost Temple | `spiderboss` | Physical, Poison |
@@ -136,6 +138,7 @@ BRODIABLO/Diablo#1798.
 ### First line: against the same map without its rolls
 
 On identified tier maps and dungeons that are not corrupted, with at least one roll of the table below. Not on unique maps.
+No line when the value rounds to `1.00x`.
 
 ```
 value = mix x fortify x (0.6 x (1 + density) + 0.4 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)

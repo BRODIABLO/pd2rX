@@ -5,10 +5,14 @@
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <initializer_list>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -233,8 +237,8 @@ static void Boss() {
 	    {"m07", "Physical / Fire / Poison"}, {"m08", "Physical / Magic"}, {"m09", "Physical / Fire / Magic"},
 	    {"m10", "Physical / Fire / Lightning"}, {"m11", P}, {"m12", "Physical / Cold / Lightning"},
 	    {"m13", "Physical / Poison"}, {"m14", ""}, {"m15", "Physical / Fire / Lightning"}, {"m16", "Physical / Fire"},
-	    {"m17", "Physical / Lightning"}, {"m18", "Physical / Cold"}, {"m19", P}, {"m20", "Physical / Magic"},
-	    {"m21", "Physical / Fire"}, {"m22", "Physical / Magic"}, {"m23", "Physical / Fire / Poison"},
+	    {"m17", "Physical / Lightning"}, {"m18", "Cold"}, {"m19", P}, {"m20", "Physical / Magic"},
+	    {"m21", "Fire"}, {"m22", "Physical / Magic"}, {"m23", "Physical / Fire / Poison"},
 	    {"m24", "Physical / Poison"}, {"m25", "Physical / Fire"}, {"m26", "Physical / Poison"}, {"m27", P},
 	    {"m28", "Physical / Lightning"}, {"m29", "Physical / Fire"}, {"m30", "Physical / Fire / Cold / Magic"},
 	    {"m31", "Physical / Fire / Cold / Lightning"}, {"m32", "Physical / Cold / Lightning"},
@@ -249,6 +253,94 @@ static void Boss() {
 	}
 	check("Physical switched off", maps::BossLine("m02", false) == "Boss damage: Fire / Cold");
 	check("Physical alone stays", maps::BossLine("m11", false) == "Boss damage: Physical");
+}
+
+// Physical damage of its own or from base damage, read from the committed tables: monstats base damage, the MinDam of
+// its skills, its missiles and their sub-missiles, and the same for what it spawns. SrcDam adds nothing to no base damage.
+struct MonsterTables {
+	std::string text[3];
+	std::map<std::string, std::map<std::string, std::string>> rows[3];  // monstats, skills, missiles by lower-case name
+
+	MonsterTables() {
+		const std::pair<const char*, const char*> files[] = {
+		    {"monstats.txt", "Id"}, {"skills.txt", "skill"}, {"missiles.txt", "Missile"}};
+		for (int i = 0; i < 3; ++i) {
+			text[i] = Read(files[i].first);
+			const lines::Table t = lines::ParseTable(text[i]);
+			const int key = t.Column(files[i].second);
+			check(std::string("rows of ") + files[i].first, key >= 0 && !t.rows.empty());
+			for (const auto& row : t.rows) {
+				auto& out = rows[i][Lower(lines::Table::Cell(row, key))];
+				for (size_t c = 0; c < t.header.size(); ++c) {
+					out[std::string(t.header[c])] = lines::Table::Cell(row, static_cast<int>(c));
+				}
+			}
+		}
+	}
+	static auto Lower(std::string_view text) -> std::string {
+		std::string out(text);
+		std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+		return out;
+	}
+	static auto Positive(std::map<std::string, std::string>& row, const char* column) -> bool {
+		return std::atoi(row[column].c_str()) > 0;
+	}
+	auto Missile(const std::string& name, std::set<std::string>& seen) -> bool {
+		const auto it = rows[2].find(Lower(name));
+		if (it == rows[2].end() || !seen.insert("missile " + it->first).second) {
+			return false;
+		}
+		auto& row = it->second;
+		bool found = Positive(row, "MinDamage") || Positive(row, "MaxDamage");
+		for (const char* column : {"SubMissile1", "SubMissile2", "SubMissile3", "HitSubMissile1", "HitSubMissile2",
+		                           "HitSubMissile3", "HitSubMissile4", "ExplosionMissile"}) {
+			found = found || Missile(row[column], seen);
+		}
+		return found;
+	}
+	auto Physical(const std::string& id, std::set<std::string>& seen) -> bool {
+		const auto it = rows[0].find(Lower(id));
+		if (it == rows[0].end() || !seen.insert("monster " + it->first).second) {
+			return false;
+		}
+		auto& row = it->second;
+		bool found = Positive(row, "A1MaxD(H)") || Positive(row, "A2MaxD(H)") || Positive(row, "S1MaxD(H)");
+		for (const char* column : {"MissA1", "MissA2", "MissS1", "MissS2", "MissS3", "MissS4", "MissC", "MissSQ"}) {
+			found = found || Missile(row[column], seen);
+		}
+		for (int i = 1; i <= 8; ++i) {
+			const auto skill = rows[1].find(Lower(row["Skill" + std::to_string(i)]));
+			if (skill == rows[1].end()) {
+				continue;
+			}
+			found = found || Positive(skill->second, "MinDam") || Positive(skill->second, "MaxDam");
+			for (const char* column : {"srvmissile", "srvmissilea", "srvmissileb", "srvmissilec"}) {
+				found = found || Missile(skill->second[column], seen);
+			}
+		}
+		return found || Physical(row["spawn"], seen);
+	}
+};
+
+// A map with one boss lists Physical only where the tables give that boss physical damage
+static void BossPhysical() {
+	const std::pair<const char*, const char*> single[] = {
+	    {"m01", "act2hireTraitorBoss"}, {"m02", "ThroneBoss"}, {"m03", "IceBoss"}, {"m04", "torajanBoss"},
+	    {"m05", "CanyonBoss"}, {"m06", "megademonboss"}, {"m08", "ArcaneBoss"}, {"m09", "SiegeBoss"}, {"m10", "AshenBoss"},
+	    {"m11", "MarketBoss"}, {"m12", "CowBoss"}, {"m13", "unravelerboss"}, {"m15", "archerBoss"},
+	    {"m16", "westmarchMapBoss"}, {"m17", "SewerBoss"}, {"m18", "BastionBoss"}, {"m19", "KyovoshadBoss"},
+	    {"m20", "doomknight3LibraryBoss"}, {"m21", "lernaeanhydra2"}, {"m22", "leoricMapBoss"}, {"m23", "TombBoss"},
+	    {"m24", "spiderboss"}, {"m25", "TortureHallsBoss"}, {"m26", "PoisonedWellBoss"}, {"m27", "DemonRoadBoss"},
+	    {"m28", "DarkTempleBoss"}, {"m29", "DescentBoss"}, {"m30", "fingermageboss"}, {"m31", "siegebeastMapBoss"},
+	    {"m32", "KanemithBoss"}, {"m40", "NaKrulBoss"}};
+	MonsterTables tables;
+	for (const auto& [code, boss] : single) {
+		check(std::string("row ") + boss, tables.rows[0].count(MonsterTables::Lower(boss)) == 1);
+		std::set<std::string> seen;
+		if (!tables.Physical(boss, seen)) {
+			check(std::string("no physical damage ") + code, maps::BossLine(code).find("Physical") == std::string::npos);
+		}
+	}
 }
 
 static void Experience() {
@@ -272,6 +364,10 @@ static void Experience() {
 			      !any(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}, {"corrupted", 80}}))));
 		}
 	}
+	// fortify 50 alone changes nothing, one experience point on top is the smallest value shown
+	check("1.00x hidden", !any(NotesOf(Item("m01", Rare, {{"map_glob_skirmish_mode", 50}}))));
+	check("1.01x shown", has(NotesOf(Item("m01", Rare, {{"map_glob_skirmish_mode", 50}, {"map_play_addexperience", 1}})),
+	                         "1.01x Experience"));
 	const std::string unique = CodeOf(maps::Kind::Unique);
 	check("unique map type", !any(NotesOf(Item(unique.c_str(), Unique, {{"map_glob_density", 100}}))));
 	check("unique quality", !any(NotesOf(Item("m01", Unique, {{"map_glob_density", 100}}))));
@@ -306,6 +402,7 @@ int main() {
 	Limits();
 	Text_();
 	Boss();
+	BossPhysical();
 	Experience();
 	Setting();
 	std::printf(g_fail == 0 ? "map notes wiring: ok\n" : "map notes wiring: %d failed\n", g_fail);
