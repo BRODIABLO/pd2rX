@@ -146,6 +146,22 @@ why = "Logs for each registered row whether D2R shows its layout row, since D2R 
 verify = "After Options > Gameplay opens, aa-settings-host.log has: row core-ui/item_notes: shown."
 
 [[change]]
+id = "settings-host-dropdown-message"
+kind = "file"
+file = "plugin/settings-host/plugin.cpp"
+contains = ['void BindDropdowns(', 'setDropdownUpdateMessage']
+why = "A dropdown pick carries a state index, which stopped the game in D2R's PanelManager:OpenPanel when the current choice was picked again (BRODIABLO/Diablo#1801). The host now has each dropdown send its own message, through the SDK."
+verify = "plugin/tests/settings_panel_check.cpp passes; in game, picking the current Item Notes choice again changes nothing."
+
+[[change]]
+id = "settings-host-dropdown-message-test"
+kind = "file"
+file = "plugin/tests/settings_panel_check.cpp"
+contains = ['auto CheckPicks(']
+why = "Sends each host dropdown's picks, repeated ones too, and fails when one reaches D2R."
+verify = "cmake --build plugin/build --config Release --target settings_panel_check exits 0."
+
+[[change]]
 id = "item-notes-layout-row-test"
 kind = "file"
 file = "tools/tests/test_settings_host_rows.py"
