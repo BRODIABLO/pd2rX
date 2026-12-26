@@ -5,7 +5,7 @@
 // monster defense) are not here.
 #pragma once
 
-#include "map_stats.h"
+#include "map_rolls.h"
 
 #include <algorithm>
 #include <array>

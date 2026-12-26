@@ -2,7 +2,7 @@
 // and its error are in docs/features/map-notes.md.
 #pragma once
 
-#include "map_stats.h"
+#include "map_rolls.h"
 
 #include <algorithm>
 #include <cmath>

@@ -2,9 +2,9 @@
 # experience lines. Nothing calls them yet.
 
 [[change]]
-id = "map-notes-stats"
+id = "map-notes-rolls"
 kind = "file"
-file = "plugin/common/item_notes/map_stats.h"
+file = "plugin/common/item_notes/map_rolls.h"
 contains = ['inline auto ParseMapTables(']
 why = "A map item's rolls by meaning and what the map notes read of the maps from the mod tables."
 verify = "plugin/tests/map_notes_check.cpp passes."
