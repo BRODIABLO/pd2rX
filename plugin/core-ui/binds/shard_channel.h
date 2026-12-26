@@ -1,5 +1,5 @@
-// pd2rX: right-click corruption's guest -> host message (channel 5). The guest names the shard and the item; the host
-// resolves the sender, checks both and rolls. There is no epoch or serial: a repeated request names an item that is by
+// pd2rX: right-click corruption's guest -> host message (channel 5), map orbs too (their code goes in `shardCode`). The
+// guest names the shard and the item; the host resolves the sender, checks both and rolls. There is no epoch or serial: a repeated request names an item that is by
 // then corrupted or gone, so the host refuses it.
 #pragma once
 
