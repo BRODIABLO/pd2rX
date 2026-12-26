@@ -7,7 +7,8 @@ working and stay the only source of the odds and the outcomes.
 2. Hover an inventory item. Its tooltip shows what the shard can do and how likely each result is, or why it refuses.
 3. Left-click the item. One shard is used, and the result stays in the item's cell.
 
-A Tainted Worldstone Shard works the same way, on Annihilus only. A Catalyst Shard still needs the Cube.
+A Tainted Worldstone Shard works the same way, on Annihilus only. A Catalyst Shard still needs the Cube. The map orbs share
+this part: [right-click map orbs](right-click-map-orbs.md).
 
 These put the shard away and use nothing:
 
