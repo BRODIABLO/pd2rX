@@ -288,6 +288,8 @@ foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	target_compile_features(${_check} PRIVATE cxx_std_20)
 	core_options(${_check})
 endforeach()
+# The item notes against the committed tables (BRODIABLO/Diablo#1536).
+target_compile_definitions(item_notes_tables_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")
 target_include_directories(plugin_core_ui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The one check that needs SQLite links the store library instead of a source.

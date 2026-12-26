@@ -145,9 +145,9 @@ static auto Matches(const Row& row, void*) -> bool {
 	return ok;
 }
 
-static auto Run(const Data& data, const Facts& f, int classId = 4) -> Lines {
+static auto Run(const Data& data, const Facts& f, int classId = 4, const Namer& namer = {}) -> Lines {
 	g_item = &f;
-	Context c {data, f, {classId, 90, 0}, {Matches, nullptr}, {}};
+	Context c {data, f, {classId, 90, 0}, {Matches, nullptr}, namer};
 	return Collect(c);
 }
 
@@ -203,8 +203,7 @@ static void Fitting() {
 	      !Starts(all, "Disabled") && !Starts(all, "Barred") && !Starts(all, "Excluded") && !Starts(all, "Hammers") &&
 	          !Starts(all, "SameRunes") && !Starts(all, "Three"));
 	const Lines three = Run(data, Item(data, "crs", 3));
-	check("the socket count exactly", three == Lines({"Runewords that fit:", "Three (19): " + Runes("Eth Eth Eth")}) ||
-	                                      (three.size() == 2 && three[1].starts_with("Three (")));
+	check("the socket count exactly", three == Lines({"Runewords that fit:", "Three (15): " + Runes("Eth Eth Eth")}));
 	check("none for another count", Run(data, Item(data, "crs", 2)).empty());
 	const Data higher = Make(SixSwordWords(), 66);
 	const Data second = Make(Word("Oath", "hamm", "r13\tr21\tr23\tr17") + "Oath\t\t1\t\t\tswor\t\t\tr13\tr21\tr23\tr17\t\t\n");
@@ -230,6 +229,18 @@ static void Fitting() {
 	check("a runeword lists nothing", Run(data, other).empty());
 	for (const int quality : {Magic, Set, Rare, Unique, Crafted}) {
 		check("only non-magic items list", !Starts(Run(data, Item(data, "crs", 4, quality)), "Runewords"));
+	}
+}
+
+static void SameLevel() {
+	// Both level 11. runes.txt's "Hustle (weapon)" reads "Mania" in game, which sorts after "Leaf"
+	const Data data = Make(Word("Hustle (weapon)", "swor", "r01\tr02\t\t") + Word("Leaf", "swor", "r02\tr01\t\t"));
+	const Namer mania {[](const Runeword& word, void*) { return word.key == "Leaf" ? word.fallback : std::string("Mania"); }};
+	const Lines out = Run(data, Item(data, "crs", 2), 4, mania);
+	const bool ok = out.size() == 3 && out[1].starts_with("Leaf (11)") && out[2].starts_with("Mania (11)");
+	check("equal levels sort by the name the player sees", ok);
+	if (!ok) {
+		Print(out);
 	}
 }
 
@@ -351,6 +362,7 @@ static void Brick() {
 
 int main() {
 	Fitting();
+	SameLevel();
 	Required();
 	Sockets_();
 	Brick();

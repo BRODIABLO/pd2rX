@@ -190,7 +190,7 @@ inline auto RunewordBase(const Facts& facts) -> bool {
 	return facts.quality >= LowQuality && facts.quality <= Superior && facts.sockets > 0 && !facts.filled && !facts.runeword;
 }
 
-// Highest level first, then by English name
+// In runes.txt order: the note sorts them, by the names it shows
 inline auto RunewordsFor(const Tables& tables, const Runewords& data, const Facts& facts, int classId) -> std::vector<Fit> {
 	std::vector<Fit> out;
 	if (!RunewordBase(facts)) {
@@ -206,9 +206,6 @@ inline auto RunewordsFor(const Tables& tables, const Runewords& data, const Fact
 		}
 		out.push_back({&word, RunewordLevel(tables, data, word, facts, classId)});
 	}
-	std::stable_sort(out.begin(), out.end(), [](const Fit& a, const Fit& b) {
-		return a.level != b.level ? a.level > b.level : a.word->fallback < b.word->fallback;
-	});
 	return out;
 }
 

@@ -31,7 +31,7 @@ list is ordered by level, highest first, then by name. The level is the game's r
 the base's level, each rune's, and each granted skill's (a classless skill takes 6 more for a character of another
 class), plus the item's added levels.
 
-Brick bases: Barbarian glaives, mauls, war clubs, ogre mauls, pikes, lances, war pikes, short spears, simbilans and
+Brick bases: Barbarian glaives, spiculums, ghost glaives, mauls, war clubs, ogre mauls, pikes, lances, war pikes, short spears, simbilans and
 balrog spears; Paladin flails, knouts, scourges, war hammers, battle hammers and legendary mallets; Amazon maiden,
 ceremonial and matriarchal javelins; Assassin hatchet hands, fascias and war fists; Druid great, gothic and champion
 axes. Source and credit: `NOTICE.md`.

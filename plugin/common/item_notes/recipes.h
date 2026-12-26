@@ -77,7 +77,7 @@ struct Matcher {
 };
 
 inline auto QualityOf(std::string_view token) -> int {
-	// low, normal and superior are qualities too: no note is for them, so a row of theirs takes no noted item
+	// low, normal and superior are qualities too: their items take the non-magic notes, and a row of theirs takes no other
 	return token == "low" ? 1 : token == "nor" ? 2 : token == "hiq" ? 3 : token == "mag" ? Magic : token == "rar" ? Rare : token == "set" ? Set : token == "uni" ? Unique
 	       : token == "crf" ? Crafted : 0;
 }

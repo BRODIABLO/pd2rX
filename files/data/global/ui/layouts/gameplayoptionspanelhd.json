@@ -425,7 +425,7 @@
                                         "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
                                         "textColor": "$FontColorLightGold",
-                                        "tooltipString": "Extra lines on magic, rare and crafted items. Hold key shows them while Ctrl is held.",
+                                        "tooltipString": "Extra lines on items. Hold key shows them while Ctrl is held.",
                                         "tooltipStyle": { "showAfterDelay": true }
                                     }
                                 }

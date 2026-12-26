@@ -182,21 +182,29 @@ inline void SocketRecipeNote(const Context& c, Lines& out) {
 	}
 }
 
-// "Phoenix (65): Vex Vex Lo Jah", highest level first; 5 outside the Cube, then how many more
+// "Phoenix (65): Vex Vex Lo Jah", highest level first, then by the name shown; 5 outside the Cube, then how many more
 inline void RunewordNote(const Context& c, Lines& out) {
 	const auto fits = RunewordsFor(c.data.tables, c.data.runewords, c.facts, c.wearer.classId);
 	if (fits.empty()) {
 		return;
 	}
+	std::vector<std::pair<std::string, Fit>> named;
+	for (const Fit& fit : fits) {
+		named.emplace_back(c.namer(*fit.word), fit);
+	}
+	std::stable_sort(named.begin(), named.end(), [](const auto& a, const auto& b) {
+		return a.second.level != b.second.level ? a.second.level > b.second.level : a.first < b.first;
+	});
 	out.emplace_back("Runewords that fit:");
 	const size_t shown = c.facts.inCube ? fits.size() : std::min(fits.size(), RunewordsOutsideCube);
 	for (size_t i = 0; i < shown; ++i) {
+		const auto& [name, fit] = named[i];
 		std::string runes;
-		for (const std::string& code : fits[i].word->runes) {
+		for (const std::string& code : fit.word->runes) {
 			const auto rune = c.data.runewords.runes.find(code);
 			runes += (runes.empty() ? "" : " ") + (rune != c.data.runewords.runes.end() ? rune->second.label : code);
 		}
-		out.push_back(c.namer(*fits[i].word) + " (" + std::to_string(fits[i].level) + "): " +
+		out.push_back(name + " (" + std::to_string(fit.level) + "): " +
 		              pd2rx::shard::Coloured(pd2rx::upgrade_note::OrangeCode, runes));
 	}
 	if (shown < fits.size()) {

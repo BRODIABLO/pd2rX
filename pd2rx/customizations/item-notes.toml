@@ -200,3 +200,11 @@ file = "plugin/tests/item_notes_base_check.cpp"
 contains = ['exactly five: all of them and no more line', 'a changed corruption row changes the chance']
 why = "Host check of the runeword list, the socket recipe and the brick bases."
 verify = "cmake --build plugin/build --config Release --target item_notes_base_check exits 0."
+
+[[change]]
+id = "item-notes-tables-check"
+kind = "file"
+file = "plugin/tests/item_notes_tables_check.cpp"
+contains = ['the socket recipe rows', 'an expected pick']
+why = "Reads the committed tables: the brick bases' codes and names, the shard chance their note prints and the socket recipe rows."
+verify = "cmake --build plugin/build --config Release --target item_notes_tables_check, then item_notes_tables_check exits 0."
