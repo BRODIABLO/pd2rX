@@ -1,0 +1,2677 @@
+# --- BRODIABLO/Diablo#1567: strong affixes roll more often, weak ones less often. No maximum value rises.
+# Weights only, plus: Godly splits into an armor row and a belt and boot row, Mechanist's is switched off,
+# eight affix levels move by 5 and 14 lowest rolls rise. Inspired by PD2-S13-Crafters; Vincent settled the numbers.
+# Cells: BRODIABLO/Diablo docs/mods-comparisons/pd2-s13-crafters-vs-pd2rx/pd2rx-changes.csv.
+
+[[change]]
+id = "affix-weights-prefix-145-sturdy"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sturdy", version = "1", mod1max = "20" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sturdy drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-146-sturdy"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sturdy", version = "1", mod1max = "30" }
+cells = { frequency = "90" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sturdy drop odds."
+verify = "The row reads frequency = '90'."
+
+[[change]]
+id = "affix-weights-prefix-147-strong"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Strong", version = "1", mod1code = "ac%" }
+cells = { frequency = "110" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Strong drop odds."
+verify = "The row reads frequency = '110'."
+
+[[change]]
+id = "affix-weights-prefix-148-glorious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Glorious", version = "1" }
+cells = { frequency = "110" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Glorious drop odds."
+verify = "The row reads frequency = '110'."
+
+[[change]]
+id = "affix-weights-prefix-149-blessed"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Blessed", version = "1" }
+cells = { frequency = "120" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Blessed drop odds."
+verify = "The row reads frequency = '120'."
+
+[[change]]
+id = "affix-weights-prefix-150-saintly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Saintly", version = "1" }
+cells = { frequency = "120" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Saintly drop odds."
+verify = "The row reads frequency = '120'."
+
+[[change]]
+id = "affix-weights-prefix-151-holy"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Holy", version = "1" }
+cells = { frequency = "140" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Holy drop odds."
+verify = "The row reads frequency = '140'."
+
+[[change]]
+id = "affix-weights-prefix-152-godly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Godly", level = "45", itype1 = "armo" }
+cells = { frequency = "140", etype1 = "belt", etype2 = "boot" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Godly drop odds."
+verify = "The row reads frequency = '140', etype1 = 'belt', etype2 = 'boot'."
+
+[[change]]
+id = "affix-weights-prefix-189-deadly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Deadly", version = "1", level = "5", itype1 = "weap" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Deadly drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-190-vicious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Vicious", version = "1", itype1 = "weap" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Vicious drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-191-brutal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Brutal", version = "1" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Brutal drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-192-massive"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Massive", version = "1" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Massive drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-193-savage"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Savage", version = "1", rare = "1" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Savage drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-194-merciless"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Merciless", version = "1" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Merciless drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-196-cruel"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cruel", version = "102" }
+cells = { frequency = "70" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cruel drop odds."
+verify = "The row reads frequency = '70'."
+
+[[change]]
+id = "affix-weights-prefix-198-rusty"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Rusty" }
+cells = { frequency = "25" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Rusty drop odds."
+verify = "The row reads frequency = '25'."
+
+[[change]]
+id = "affix-weights-prefix-200-ruby"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Ruby", version = "101", mod1code = "dmg%" }
+cells = { frequency = "80" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Ruby drop odds."
+verify = "The row reads frequency = '80'."
+
+[[change]]
+id = "affix-weights-prefix-312-dragon-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Dragon's", version = "1", level = "52" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Dragon's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-314-great-wyrm-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Great Wyrm's" }
+cells = { frequency = "25" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Great Wyrm's drop odds."
+verify = "The row reads frequency = '25'."
+
+[[change]]
+id = "affix-weights-prefix-315-bahamut-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Bahamut's" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Bahamut's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-422-mechanist-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Mechanist's" }
+cells = { spawnable = "0" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Mechanist's drop odds."
+verify = "The row reads spawnable = '0'."
+
+[[change]]
+id = "affix-weights-prefix-432-fletcher-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Fletcher's", version = "100", rare = "" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Fletcher's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-433-acrobat-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Acrobat's", rare = "" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Acrobat's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-434-harpoonist-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Harpoonist's", rare = "" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Harpoonist's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-437-archer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Archer's", version = "100", rare = "" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Archer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-440-athlete-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Athlete's" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Athlete's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-443-lancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Lancer's", version = "100", rare = "1" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Lancer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-444-burning"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Burning", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Burning drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-445-sparking"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sparking", version = "100", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sparking drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-446-chilling"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Chilling", version = "100", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Chilling drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-449-volcanic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Volcanic", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Volcanic drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-452-powered"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Powered", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Powered drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-455-glacial"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Glacial", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Glacial drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-456-hexing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Hexing", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Hexing drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-457-fungal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Fungal", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Fungal drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-458-graverobber-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Graverobber's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Graverobber's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-461-accursed"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Accursed", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Accursed drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-464-venomous"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Venomous", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Venomous drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-467-golemlord-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Golemlord's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Golemlord's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-468-lion-branded"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Lion Branded", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Lion Branded drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-469-captain-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Captain's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Captain's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-470-preserver-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Preserver's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Preserver's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-473-rose-branded"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Rose Branded", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Rose Branded drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-476-marshal-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Marshal's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Marshal's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-479-guardian-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Guardian's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Guardian's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-480-expert-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Expert's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Expert's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-481-fanatic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Fanatic", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Fanatic drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-482-sounding"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sounding", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sounding drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-485-master-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Master's", version = "100", mod1code = "skilltab" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Master's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-488-furious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Furious", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Furious drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-491-echoing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Echoing", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Echoing drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-492-trainer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Trainer's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Trainer's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-493-spiritual"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Spiritual", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Spiritual drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-494-nature-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Nature's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Nature's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-497-keeper-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Keeper's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Keeper's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-500-communal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Communal", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Communal drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-503-gaea-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Gaea's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Gaea's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-504-entrapping"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Entrapping", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Entrapping drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-505-mentalist-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Mentalist's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Mentalist's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-506-shogukusha-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Shogukusha's", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Shogukusha's drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-509-cunning"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cunning", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cunning drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-512-shadow"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Shadow", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Shadow drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-515-kenshi-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Kenshi's", version = "100" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Kenshi's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-563-valkyrie-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Valkyrie's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Valkyrie's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-565-valkyrie-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Valkyrie's", version = "1" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Valkyrie's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-567-priest-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Priest's", version = "102", level = "90" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Priest's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-569-priest-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Priest's", version = "1" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Priest's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-573-necromancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Necromancer's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Necromancer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-575-necromancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Necromancer's", version = "1" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Necromancer's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-577-arch-angel-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Angel's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Angel's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-579-arch-angel-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Angel's", version = "104", mod1max = "4" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Angel's drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-581-berserker-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Berserker's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Berserker's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-585-berserker-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Berserker's", version = "100" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Berserker's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-587-hierophant-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Hierophant's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Hierophant's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-589-hierophant-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Hierophant's", version = "100" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Hierophant's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-591-witch-hunter-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Witch-hunter's", version = "102" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Witch-hunter's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-593-witch-hunter-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Witch-hunter's", version = "100" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Witch-hunter's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-624-snowflake"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Snowflake", version = "100", level = "9" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Snowflake drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-626-boreal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Boreal", version = "100", mod1max = "25", level = "30" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Boreal drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-627-hibernal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Hibernal", version = "100", mod1max = "25", level = "45" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Hibernal drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-636-ember"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Ember", version = "100", mod1max = "1", level = "5" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Ember drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-638-smoking"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Smoking", version = "100", mod1max = "9" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Smoking drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-639-flaming"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Flaming", version = "100", mod1max = "19" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Flaming drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-648-static"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Static", version = "100", level = "7" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Static drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-650-arcing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arcing", version = "100", level = "29" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arcing drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-651-shocking"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Shocking", version = "100", level = "44" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Shocking drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-662-toxic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Toxic", version = "100", mod1max = "128" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Toxic drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-663-pestilent"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Pestilent", version = "100", mod1max = "335" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Pestilent drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-670-godly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Godly", itype1 = "belt" }
+cells = { spawnable = "1", level = "45", levelreq = "38", frequency = "90", itype1 = "belt", itype2 = "boot" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Godly drop odds."
+verify = "The row reads spawnable = '1', level = '45', levelreq = '38', frequency = '90', itype1 = 'belt', itype2 = 'boot'."
+
+[[change]]
+id = "affix-weights-prefix-702-chaotic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Chaotic", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Chaotic drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-703-sullied"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sullied", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sullied drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-704-fiendish"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Fiendish", level = "50" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Fiendish drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-707-torrid"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Torrid", rare = "" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Torrid drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-710-forbidden"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Forbidden", rare = "" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Forbidden drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-713-malevolent"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Malevolent", rare = "" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Malevolent drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-715-arch-devil-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Devil's", rare = "1", level = "90" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Devil's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-717-arch-devil-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Devil's", rare = "1", level = "50" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Devil's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-792-channeling"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Channeling" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Channeling drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-793-cold"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cold" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cold drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-794-cinder"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cinder" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cinder drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-795-morbid"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Morbid" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Morbid drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-796-sparkling"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sparkling" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sparkling drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-797-discharging"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Discharging", version = "100" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Discharging drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-798-frigid"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Frigid", version = "100", mod1code = "extra-cold" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Frigid drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-799-wildfire"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Wildfire", version = "100" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Wildfire drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-800-malicious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Malicious", version = "100" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Malicious drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-801-effervescent"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Effervescent", version = "100" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Effervescent drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-802-conduit"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Conduit", version = "100" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Conduit drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-803-numbing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Numbing", version = "100" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Numbing drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-804-inferno"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Inferno", version = "100" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Inferno drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-805-infectious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Infectious", version = "100", mod1code = "extra-pois" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Infectious drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-806-scintillating"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Scintillating", version = "100", mod1code = "extra-magi", mod1max = "3" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Scintillating drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-807-visceral"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Visceral" }
+cells = { frequency = "15" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Visceral drop odds."
+verify = "The row reads frequency = '15'."
+
+[[change]]
+id = "affix-weights-prefix-810-grandmaster-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Grandmaster's", version = "101" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Grandmaster's drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-811-supporting"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Supporting" }
+cells = { level = "20", frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Supporting drop odds."
+verify = "The row reads level = '20', frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-812-reinforcing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Reinforcing", version = "1" }
+cells = { level = "30", frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Reinforcing drop odds."
+verify = "The row reads level = '30', frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-813-empowering"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Empowering", version = "1" }
+cells = { level = "40", frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Empowering drop odds."
+verify = "The row reads level = '40', frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-814-bolstering"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Bolstering", version = "1" }
+cells = { level = "50", frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Bolstering drop odds."
+verify = "The row reads level = '50', frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-815-fortifying"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Fortifying" }
+cells = { level = "60", frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Fortifying drop odds."
+verify = "The row reads level = '60', frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-816-embattled"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Embattled" }
+cells = { level = "70" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Embattled drop odds."
+verify = "The row reads level = '70'."
+
+[[change]]
+id = "affix-weights-prefix-817-rampaging"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Rampaging" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Rampaging drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-819-archer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Archer's", version = "100", rare = "1" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Archer's drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-822-lancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Lancer's", version = "100", rare = "", itype1 = "circ" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Lancer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-823-maiden-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Maiden's", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Maiden's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-824-monk-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Monk's", version = "1", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Monk's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-825-summoner-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Summoner's", version = "1", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Summoner's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-826-angel-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Angel's", version = "1", mod1max = "1", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Angel's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-827-slayer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Slayer's", version = "1", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Slayer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-828-shaman-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Shaman's", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Shaman's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-829-magekiller-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Magekiller's", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Magekiller's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-831-lancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Lancer's", version = "100", rare = "", itype1 = "amul" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Lancer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-839-penetrating"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Penetrating" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Penetrating drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-840-puncturing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Puncturing" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Puncturing drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-841-piercing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Piercing" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Piercing drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-843-devout"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Devout" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Devout drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-844-consecrated"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Consecrated", level = "15" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Consecrated drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-845-pure"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Pure", version = "100", rare = "" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Pure drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-853-jagged"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Jagged", version = "1", level = "1", itype1 = "misl" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Jagged drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-prefix-854-deadly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Deadly", version = "1", level = "5", itype1 = "misl" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Deadly drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-855-vicious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Vicious", version = "1", itype1 = "misl" }
+cells = { frequency = "70" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Vicious drop odds."
+verify = "The row reads frequency = '70'."
+
+[[change]]
+id = "affix-weights-prefix-857-massive"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Massive", version = "102" }
+cells = { frequency = "90" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Massive drop odds."
+verify = "The row reads frequency = '90'."
+
+[[change]]
+id = "affix-weights-prefix-860-cultist-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cultist's", mod1max = "20" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cultist's drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-861-bloodthirster-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Bloodthirster's", mod1max = "20" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Bloodthirster's drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-prefix-862-gorelust-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Gorelust's", mod1max = "20" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Gorelust's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-878-infernal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Infernal", version = "103" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Infernal drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-881-subzero"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Subzero", version = "103" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Subzero drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-884-surging"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Surging", version = "103" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Surging drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-887-necrotic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Necrotic" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Necrotic drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-888-sizzling"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Sizzling", mod1max = "6" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Sizzling drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-890-infernal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Infernal", version = "104" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Infernal drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-891-frigid"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Frigid", version = "100", mod1code = "pierce-cold", mod1max = "6" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Frigid drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-893-subzero"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Subzero", version = "104" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Subzero drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-894-crackling"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Crackling", mod1max = "6" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Crackling drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-prefix-896-surging"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Surging", version = "104" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Surging drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-prefix-977-arch-angel-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Angel's", version = "104", mod1max = "2", rare = "1" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Angel's drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-prefix-978-triumphant"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Triumphant", version = "1", itype1 = "ring" }
+cells = { frequency = "20", mod1min = "2" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Triumphant drop odds."
+verify = "The row reads frequency = '20', mod1min = '2'."
+
+[[change]]
+id = "affix-weights-prefix-979-victorious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Victorious", version = "102" }
+cells = { mod1min = "4" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Victorious drop odds."
+verify = "The row reads mod1min = '4'."
+
+[[change]]
+id = "affix-weights-prefix-980-aureolin"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Aureolin", itype1 = "ring" }
+cells = { frequency = "20", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Aureolin drop odds."
+verify = "The row reads frequency = '20', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-981-blood-letting"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Blood Letting", itype1 = "ring" }
+cells = { frequency = "10", mod1min = "2" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Blood Letting drop odds."
+verify = "The row reads frequency = '10', mod1min = '2'."
+
+[[change]]
+id = "affix-weights-prefix-982-murderous"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Murderous", version = "102" }
+cells = { frequency = "30", mod1min = "4" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Murderous drop odds."
+verify = "The row reads frequency = '30', mod1min = '4'."
+
+[[change]]
+id = "affix-weights-prefix-983-blood-sucking"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Blood Sucking", itype1 = "ring" }
+cells = { mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Blood Sucking drop odds."
+verify = "The row reads mod1min = '3'."
+
+[[change]]
+id = "affix-weights-prefix-986-jagged"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Jagged", version = "1", level = "21" }
+cells = { frequency = "13" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Jagged drop odds."
+verify = "The row reads frequency = '13'."
+
+[[change]]
+id = "affix-weights-prefix-987-deadly"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Deadly", version = "1", level = "41" }
+cells = { frequency = "13" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Deadly drop odds."
+verify = "The row reads frequency = '13'."
+
+[[change]]
+id = "affix-weights-prefix-997-valkyrie-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Valkyrie's", version = "104" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Valkyrie's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-998-witch-hunter-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Witch-hunter's", version = "104" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Witch-hunter's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-999-berserker-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Berserker's", version = "104", rare = "3" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Berserker's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1000-hierophant-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Hierophant's", version = "104" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Hierophant's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1001-necromancer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Necromancer's", version = "104" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Necromancer's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1002-priest-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Priest's", version = "104" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Priest's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1003-arch-angel-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Angel's", version = "104", mod1max = "2", rare = "3" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Angel's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1005-immortal-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Immortal's" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Immortal's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1017-marshal-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Marshal's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Marshal's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1018-rose-branded"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Rose Branded", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Rose Branded drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1019-golemlord-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Golemlord's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Golemlord's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1020-accursed"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Accursed", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Accursed drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1021-venomous"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Venomous", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Venomous drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1022-powered"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Powered", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Powered drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1023-volcanic"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Volcanic", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Volcanic drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1024-glacial"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Glacial", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Glacial drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1025-guardian-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Guardian's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Guardian's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1026-archer-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Archer's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Archer's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1027-communal"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Communal", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Communal drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1028-gaea-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Gaea's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Gaea's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1029-keeper-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Keeper's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Keeper's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1030-cunning"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Cunning", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Cunning drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1031-kenshi-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Kenshi's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Kenshi's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1032-shadow"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Shadow", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Shadow drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1033-master-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Master's", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Master's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1034-echoing"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Echoing", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Echoing drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1035-furious"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Furious", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Furious drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1045-devil-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Devil's", level = "36", itype1 = "tors" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Devil's drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1046-arch-devil-s"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Arch-Devil's", rare = "3" }
+cells = { frequency = "9" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Arch-Devil's drop odds."
+verify = "The row reads frequency = '9'."
+
+[[change]]
+id = "affix-weights-prefix-1047-torrid"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Torrid", rare = "3" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Torrid drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1048-forbidden"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Forbidden", rare = "3" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Forbidden drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-prefix-1049-malevolent"
+kind = "row"
+file = "files/data/global/excel/magicprefix.txt"
+key = { Name = "Malevolent", rare = "3" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): Malevolent drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-168-of-readiness"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Readiness", version = "1", level = "5" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Readiness drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-169-of-alacrity"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Alacrity", version = "1" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Alacrity drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-170-of-swiftness"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Swiftness", version = "1", mod1code = "swing2" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Swiftness drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-171-of-quickness"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Quickness", version = "104" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Quickness drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-172-of-alacrity"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Alacrity", version = "100" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Alacrity drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-173-of-fervor"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Fervor" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Fervor drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-174-of-blocking"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Blocking", version = "1" }
+cells = { frequency = "90" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Blocking drop odds."
+verify = "The row reads frequency = '90'."
+
+[[change]]
+id = "affix-weights-suffix-175-of-deflecting"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Deflecting", version = "102" }
+cells = { frequency = "140" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Deflecting drop odds."
+verify = "The row reads frequency = '140'."
+
+[[change]]
+id = "affix-weights-suffix-176-of-the-apprentice"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Apprentice", version = "1", level = "5", itype1 = "ring" }
+cells = { frequency = "90" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Apprentice drop odds."
+verify = "The row reads frequency = '90'."
+
+[[change]]
+id = "affix-weights-suffix-197-of-craftsmanship"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Craftsmanship", version = "1" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Craftsmanship drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-198-of-quality"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Quality", version = "1" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Quality drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-199-of-maiming"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Maiming", version = "1", level = "7" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Maiming drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-200-of-slaying"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Slaying", version = "1" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Slaying drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-203-of-slaughter"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Slaughter", version = "1" }
+cells = { frequency = "70" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Slaughter drop odds."
+verify = "The row reads frequency = '70'."
+
+[[change]]
+id = "affix-weights-suffix-204-of-butchery"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Butchery" }
+cells = { frequency = "70" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Butchery drop odds."
+verify = "The row reads frequency = '70'."
+
+[[change]]
+id = "affix-weights-suffix-205-of-evisceration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Evisceration", version = "100" }
+cells = { frequency = "80" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Evisceration drop odds."
+verify = "The row reads frequency = '80'."
+
+[[change]]
+id = "affix-weights-suffix-207-of-craftsmanship"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Craftsmanship", version = "100", mod1max = "2", level = "1" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Craftsmanship drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-208-of-craftsmanship"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Craftsmanship", version = "100", mod1max = "3" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Craftsmanship drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-209-of-craftsmanship"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Craftsmanship", version = "100", mod1max = "5" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Craftsmanship drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-210-of-quality"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Quality", version = "100", mod1max = "7" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Quality drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-211-of-quality"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Quality", version = "100", mod1max = "8" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Quality drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-212-of-maiming"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Maiming", version = "100", mod1max = "10" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Maiming drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-213-of-maiming"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Maiming", version = "100", mod1max = "12" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Maiming drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-321-of-the-squid"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Squid", version = "100", rare = "" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Squid drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-322-of-the-whale"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Whale", version = "100" }
+cells = { frequency = "45" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Whale drop odds."
+verify = "The row reads frequency = '45'."
+
+[[change]]
+id = "affix-weights-suffix-328-of-the-colosuss"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Colosuss", version = "102" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Colosuss drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-333-of-the-mammoth"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Mammoth", version = "102" }
+cells = { frequency = "45" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Mammoth drop odds."
+verify = "The row reads frequency = '45'."
+
+[[change]]
+id = "affix-weights-suffix-340-of-vita"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Vita", version = "103" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Vita drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-341-of-vita"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Vita", version = "104" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Vita drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-348-of-vita"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Vita", version = "102" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Vita drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-351-of-vita"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Vita", version = "100", mod1max = "20" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Vita drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-396-of-pacing"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Pacing", version = "1", itype1 = "boot" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Pacing drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-397-of-haste"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Haste", version = "1", itype1 = "boot" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Haste drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-398-of-speed"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Speed", version = "1", itype1 = "boot" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Speed drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-399-of-traveling"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Traveling" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Traveling drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-400-of-acceleration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Acceleration", version = "100" }
+cells = { frequency = "80" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Acceleration drop odds."
+verify = "The row reads frequency = '80'."
+
+[[change]]
+id = "affix-weights-suffix-401-of-inertia"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Inertia", mod1code = "move3" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Inertia drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-402-of-inertia"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Inertia", mod1code = "move2" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Inertia drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-403-of-inertia"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Inertia", mod1code = "move1" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Inertia drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-404-of-self-repair"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Self-Repair" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Self-Repair drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-405-of-fast-repair"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Fast Repair" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Fast Repair drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-664-of-damage-amplification"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Damage Amplification", version = "100", mod1code = "hit-skill", mod1max = "11" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Damage Amplification drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-694-of-pestilence"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Pestilence", version = "100", mod1max = "65" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Pestilence drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-695-of-anthrax"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Anthrax", mod1param = "50", mod1max = "105" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Anthrax drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-706-of-the-glacier"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Glacier", version = "100", mod1max = "4" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Glacier drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-707-of-winter"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Winter", mod1max = "7" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Winter drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-718-of-burning"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Burning", version = "100", mod1max = "5" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Burning drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-719-of-incineration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Incineration", mod1max = "8" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Incineration drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-730-of-thunder"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Thunder", version = "100", level = "15" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Thunder drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-731-of-storms"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Storms", mod1max = "1", level = "22" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Storms drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-837-of-defending"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Defending", version = "100" }
+cells = { level = "50", frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Defending drop odds."
+verify = "The row reads level = '50', frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-839-of-protecting"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Protecting", mod1max = "20" }
+cells = { level = "70", frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Protecting drop odds."
+verify = "The row reads level = '70', frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-840-of-guardianship"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Guardianship" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Guardianship drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-841-of-savagery"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Savagery" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Savagery drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-842-of-devastation"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Devastation" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Devastation drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-844-of-destruction"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Destruction" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Destruction drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-845-of-desolation"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Desolation" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Desolation drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-851-of-chipping"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Chipping" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Chipping drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-852-of-crumbling"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Crumbling", version = "100" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Crumbling drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-855-of-pulverizing"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Pulverizing" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Pulverizing drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-856-of-the-apprentice"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Apprentice", version = "1", level = "17" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Apprentice drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-857-of-the-apprentice"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Apprentice", version = "1", level = "25" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Apprentice drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-858-of-the-magus"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Magus", version = "1", level = "25" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Magus drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-859-of-the-squid"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Squid", version = "100", rare = "1" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Squid drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-860-of-the-whale"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Whale", version = "103" }
+cells = { frequency = "45" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Whale drop odds."
+verify = "The row reads frequency = '45'."
+
+[[change]]
+id = "affix-weights-suffix-866-of-haste"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Haste", version = "1", itype1 = "amaz" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Haste drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-867-of-evisceration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Evisceration", version = "103" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Evisceration drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-886-of-the-crafter"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Crafter", mod1max = "3" }
+cells = { frequency = "100", mod1min = "3" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Crafter drop odds."
+verify = "The row reads frequency = '100', mod1min = '3'."
+
+[[change]]
+id = "affix-weights-suffix-887-of-the-crafter"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Crafter", mod1max = "4", rare = "1" }
+cells = { frequency = "100", mod1min = "4" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Crafter drop odds."
+verify = "The row reads frequency = '100', mod1min = '4'."
+
+[[change]]
+id = "affix-weights-suffix-888-of-the-crafter"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Crafter", mod1max = "5", rare = "1" }
+cells = { frequency = "100", mod1min = "5" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Crafter drop odds."
+verify = "The row reads frequency = '100', mod1min = '5'."
+
+[[change]]
+id = "affix-weights-suffix-938-of-damage-amplification"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Damage Amplification", version = "100", mod1code = "hit-skill", mod1max = "19" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Damage Amplification drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-939-of-damage-amplification"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Damage Amplification", version = "101" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Damage Amplification drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1018-of-the-archmage"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Archmage", version = "101" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Archmage drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-1021-of-the-archmage"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Archmage", version = "103" }
+cells = { frequency = "90" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Archmage drop odds."
+verify = "The row reads frequency = '90'."
+
+[[change]]
+id = "affix-weights-suffix-1030-of-overcharge"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Overcharge", mod1max = "6" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Overcharge drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1031-of-conductivity"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Conductivity", mod1code = "extra-ltng", mod1max = "12" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Conductivity drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1032-of-the-maelstrom"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Maelstrom", mod1max = "20" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Maelstrom drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1033-of-icewind"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Icewind", mod1max = "6" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Icewind drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1034-of-deepfreeze"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Deepfreeze", mod1max = "12" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Deepfreeze drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1035-of-hoarfrost"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Hoarfrost", mod1max = "20" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Hoarfrost drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1036-of-ashes"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Ashes", version = "100", mod1max = "6" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Ashes drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1037-of-searing"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Searing", mod1max = "12" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Searing drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1038-of-hellfire"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Hellfire", mod1max = "20" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Hellfire drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1039-of-overcharge"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Overcharge", mod1max = "12" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Overcharge drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1041-of-the-maelstrom"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Maelstrom", mod1max = "30" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Maelstrom drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-1042-of-icewind"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Icewind", mod1max = "12" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Icewind drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1044-of-hoarfrost"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Hoarfrost", mod1max = "30" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Hoarfrost drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-1045-of-ashes"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Ashes", version = "100", mod1max = "12" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Ashes drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1047-of-hellfire"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Hellfire", mod1max = "30" }
+cells = { frequency = "60" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Hellfire drop odds."
+verify = "The row reads frequency = '60'."
+
+[[change]]
+id = "affix-weights-suffix-1048-of-disease"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Disease" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Disease drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1050-of-pox"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Pox" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Pox drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1051-of-the-oracle"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Oracle" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Oracle drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1053-of-the-eldritch"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Eldritch" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Eldritch drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1055-of-pacing"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Pacing", version = "1", itype1 = "circ" }
+cells = { frequency = "10" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Pacing drop odds."
+verify = "The row reads frequency = '10'."
+
+[[change]]
+id = "affix-weights-suffix-1056-of-haste"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Haste", version = "1", itype1 = "circ" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Haste drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1057-of-speed"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Speed", version = "1", itype1 = "circ" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Speed drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1077-of-protecting"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Protecting", mod1max = "15" }
+cells = { frequency = "40" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Protecting drop odds."
+verify = "The row reads frequency = '40'."
+
+[[change]]
+id = "affix-weights-suffix-1078-of-evisceration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Evisceration", version = "104" }
+cells = { frequency = "50" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Evisceration drop odds."
+verify = "The row reads frequency = '50'."
+
+[[change]]
+id = "affix-weights-suffix-1079-of-the-squid"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Squid", version = "104" }
+cells = { frequency = "30" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Squid drop odds."
+verify = "The row reads frequency = '30'."
+
+[[change]]
+id = "affix-weights-suffix-1080-of-acceleration"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of Acceleration", version = "104" }
+cells = { frequency = "20" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of Acceleration drop odds."
+verify = "The row reads frequency = '20'."
+
+[[change]]
+id = "affix-weights-suffix-1081-of-the-archmage"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Archmage", version = "104" }
+cells = { frequency = "25" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Archmage drop odds."
+verify = "The row reads frequency = '25'."
+
+[[change]]
+id = "affix-weights-suffix-1083-of-the-magus"
+kind = "row"
+file = "files/data/global/excel/magicsuffix.txt"
+key = { Name = "of the Magus", version = "104" }
+cells = { frequency = "38" }
+why = "Affix weights (BRODIABLO/Diablo#1567): of the Magus drop odds."
+verify = "The row reads frequency = '38'."
