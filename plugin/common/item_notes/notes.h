@@ -192,7 +192,8 @@ inline void RunewordNote(const Context& c, Lines& out) {
 	}
 	std::vector<std::pair<std::string, Fit>> named;
 	for (const Fit& fit : fits) {
-		named.emplace_back(c.namer(*fit.word), fit);
+		// the name is the line's label: a string's own colour codes would split it (BRODIABLO/Diablo#1832)
+		named.emplace_back(maps::Plain(c.namer(*fit.word)), fit);
 	}
 	std::stable_sort(named.begin(), named.end(), [](const auto& a, const auto& b) {
 		return a.second.level != b.second.level ? a.second.level > b.second.level : a.first < b.first;

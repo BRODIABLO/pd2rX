@@ -63,7 +63,7 @@ its own that needs a check against the game.
 
 ## Boss damage
 
-`Boss damage: Fire / Cold`, in the order Physical, Fire, Cold, Lightning, Poison, Magic. The list is every boss the map
+Each element shows in the colour of the Immunities line ([item notes colours](item-notes.md#colours-brodiablodiablo1832)). `Boss damage: Fire / Cold`, in the order Physical, Fire, Cold, Lightning, Poison, Magic. The list is every boss the map
 names (all of them on maps with several). The line lists Physical only when it is the only type: River of Blood shows
 `Fire / Poison`, Kyovashad `Physical`. The table below records every type, Physical included. Read from:
 

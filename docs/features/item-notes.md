@@ -10,6 +10,18 @@ log says whether D2R shows it when Options > Gameplay opens, and names each pick
 in the layout: `aa-settings-host` sets it through the SDK, because a pick carries an index, which D2R's own `OpenPanel`
 cannot read (BRODIABLO/Diablo#1801).
 
+## Colours (BRODIABLO/Diablo#1832)
+
+One rule for every note line, map notes included, written once in `Styled` (`plugin/common/item_notes/mode.h`):
+a label, up to and including its colon, is gold and its value white, `(crafted:` being a second label; a line that
+starts with a number has it white and its words gold (`1.48x Experience`); any other line is a how-to or a hint and is
+grey. A later note writes plain text. Only names carry their own codes: runes orange, gems their glyph's colour, "Rare"
+yellow, and boss damage elements the colours of the map's Immunities line (`MapTier<code>` strings; Fire is the same red
+and Magic the same purple as the danger colours of map rolls). A runeword's name and level are its label, so codes in
+its name string are dropped. Every line ends on white, as before.
+
+## Lines
+
 | Line | When |
 | --- | --- |
 | Affix Level: N (crafted: M) | every such item whose level the client knows; `crafted` where a craft row takes it, `rerolled` where a general reroll does (uncorrupted items) |
