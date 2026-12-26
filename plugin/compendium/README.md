@@ -12,7 +12,11 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
   pins no D2RCore version or address (BRODIABLO/Diablo#1404). Only the Compendium is rebuilt, from its own
   `CMakeLists.txt` with `COMPENDIUM_NATIVE_HOVER=ON`, `core_common` set to this `plugin/common` and `stash_data` to
   `files/data`; `NATIVE-PREVIEW.md` in the source folder has the details.
-  SHA-256 `673f106ed8b374ba52f8ab8af51ccb0a34698e8c7694d4a170b7c4a28dfd3046`.
+- 0.3.7: on the Maps tab (BRODIABLO/Diablo#1709) a grid cell shows the native tooltip of that exact stored map, which
+  core-ui names through `RXCoreMapHover` (`plugin/common/map_tab_view.h`); the map row shows only the map's name, set by
+  core-ui; the 23 materials show theirs at their new cells. The first `RXCompendiumMapSlot` request after a clicked
+  search result selects that map with `core-ui/StashMap_<code>`. Built as 0.3.6 was, on the current toolkit pin.
+  SHA-256 `fc3c7a88932cfab9b53c8a1dedded5f8992ae11208c1b133feb7411136e9e9d1`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.

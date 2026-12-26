@@ -1,0 +1,226 @@
+# --- BRODIABLO/Diablo#1709: the Maps tab shows every stored map in its own cell
+
+[[change]]
+id = "1709-maps-tab-grid"
+kind = "file"
+file = "plugin/common/map_grid.h"
+contains = ["constexpr int Columns=15, Rows=3", "enum class Kind : uint8_t { White, Corrupted, Rare, Magic, Unique }"]
+why = "The order, pages and cells of the selected map's stored copies on the Maps tab: one stored item a cell, white, corrupted, rare, then magic, 45 a page. It holds item IDs and moves nothing."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1709-maps-tab-grid-check"
+kind = "file"
+file = "plugin/tests/map_grid_check.cpp"
+contains = ['#include "map_grid.h"', "the 46th opens page two"]
+why = "Host check of the grid's order, pages and bounds."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1709-take-by-item-rule"
+kind = "file"
+file = "plugin/common/map_watch.inc"
+contains = ["if(item.runtimeId==who.item) chosen=int(i);", "SlotUnits(id,stack)>=map_slots::stackCap(id)"]
+why = "A slot click can name the stored map it takes, by runtime ID, for the host and a TCP/IP guest; a map that is gone moves nothing. A full stack is passed over, so a base holds more than 50."
+verify = "plugin/build.ps1 -Tests runs guest_slots_check ('the named map is taken, not the first', 'a map gone in between moves nothing', 'a full storage page leaves the map in hand') and it passes."
+
+[[change]]
+id = "1709-maps-tab-ui"
+kind = "file"
+file = "plugin/common/map_grid_ui.inc"
+contains = ['bool GridClick(int cell,bool press)', 'void SelectMap(int id)']
+why = "Draws the selected map, its 15 x 3 grid, pages, quality frames, unidentified mark and counts. A click names the item ID drawn in the cell."
+verify = "plugin/build.ps1 -Tests builds core-ui and every check passes."
+
+[[change]]
+id = "1709-maps-tab-press"
+kind = "file"
+file = "plugin/common/map_grid.h"
+contains = ["struct Press {", "void settle() noexcept"]
+why = "A click names the map drawn in the cell when the button went down, also for a Ctrl+click, which arrives at release."
+verify = "plugin/build.ps1 -Tests runs map_grid_check ('a release names the map pressed, once') and it passes."
+
+[[change]]
+id = "1709-maps-tab-tidy"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
+contains = ["const bool stored = home.category == aff::Category::Maps && item.sharedStashPage == home.page;", "const bool pull = stored && base"]
+why = "The tidy pass leaves a map anywhere on its tier's storage page stored, for the host and a guest, also past its base's row and on a full page: in HD looking at the stash moves no stored map. In Legacy a map of the shown base stored past its row refills a free view cell."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check ('guest tidy leaves a full storage page where it is') and it passes."
+
+[[change]]
+id = "1709-maps-tab-tidy-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ["guest tidy leaves 12 rare maps of one base where they are", "guest tidy leaves a full storage page where it is", "Legacy tidy brings one map past its row into a free view cell"]
+why = "Host check that the tidy pass moves no stored map in HD, and in Legacy only into a free view cell."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1709-split-forced-event"
+kind = "file"
+file = "plugin/common/map_stack.h"
+contains = ["auto RestoreMissing(const Saved& source, Read read, Write write) noexcept -> Restored {"]
+why = "A split map gets the forced event (stat 553) only when the loader's splitStack did not copy it: SetUnitStat adds, and a doubled event would keep the piece from stacking again."
+verify = "plugin/build.ps1 -Tests runs map_stack_check ('a piece that has the event is not written') and it passes."
+
+[[change]]
+id = "1709-maps-tab-art"
+kind = "file"
+file = "plugin/common/map_art.inc"
+contains = ['cartoicon_white_09']
+why = "The maps' pictures for the grid, from the stash layout."
+verify = "tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1709-maps-tab-contract"
+kind = "file"
+file = "plugin/common/map_tab_view.h"
+contains = ['struct RXMapHover', 'RXCoreMapHover']
+why = "What the Compendium DLL reads to draw the tooltip of the hovered grid cell, and the message that selects a map."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1709-maps-tab-read"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/stored_maps.cpp"
+contains = ['bool ReadStoredMaps(int slot']
+why = "Reads the selected map's stored copies for the grid, and the stash totals for the console command core-ui stash count. It moves nothing."
+verify = "plugin/build.ps1 -Tests builds core-ui and every check passes."
+
+[[change]]
+id = "1709-maps-tab-row"
+kind = "file"
+file = "plugin/common/map_ui.inc"
+contains = ['row && !held ? (SelectMap(id),true)']
+why = "The map row selects a map and never takes one out; a held map dropped on its button is stored."
+verify = "Open Maps in game, click a map button with an empty hand: it is framed and the stash count is unchanged."
+
+[[change]]
+id = "1709-maps-tab-right-click"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.cpp"
+contains = ['const map_grid::Entry* MapGridEntry(', 'shown != nullptr && hotkeys::IsStashRight(mods)', 'hotkeys::shard::PutAway();']
+why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a cell takes one map, stack or single, as Ctrl + click does, for the host and a TCP/IP guest. A right click on the grid or the map row puts an armed Worldstone Shard away."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map; cases 100 to 107: a single map of each kind, host and guest; 93 and 94: an armed shard is put away) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
+
+[[change]]
+id = "1709-maps-tab-layout-test"
+kind = "file"
+file = "tools/tests/test_maps_tab.py"
+why = "Keeps the grid, the map flashes, the material blocks and the compiled tables in step with both HD layouts."
+verify = "python -m unittest tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1709-maps-tab-frame-white"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_white.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-white-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_white.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-red"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_red.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-red-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_red.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-yellow"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_yellow.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-yellow-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_yellow.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-blue"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_blue.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-blue-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_blue.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-gold"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_gold.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-gold-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_gold.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-green"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_green.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-green-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_green.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-selected"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_selected.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-maps-tab-frame-selected-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/collection/unified/mapframe_selected.lowend.sprite"
+why = "A frame of the Maps tab: the quality of a stored map, the hovered cell or the selected map."
+verify = "Open Maps in game with stored maps: each cell has its frame."
+
+[[change]]
+id = "1709-one-map-of-a-stack"
+kind = "file"
+file = "plugin/tests/map_take_check.cpp"
+contains = ["a quick take from a white stack puts one map in the backpack", "a full backpack takes nothing"]
+why = "Host check that a white map stack gives one map a click, to the cursor or the backpack, for the host and a TCP/IP guest."
+verify = "plugin/build.ps1 -Tests runs map_take_check and it passes."
+
+[[change]]
+id = "1709-grid-new-game"
+kind = "file"
+file = "plugin/tests/map_grid_draw_check.cpp"
+contains = ["a new game's cell gets the same picture, frame and count again", "a new game keeps no item ID of the last one", "a held map of the grid's own keeps its cells enabled, accepted or not"]
+why = "Host check that a second game in one process draws the grid's pictures, frames and counts again and keeps no item ID, and that a guest's quick take disables no cell on its way."
+verify = "plugin/build.ps1 -Tests runs map_grid_draw_check and it passes."

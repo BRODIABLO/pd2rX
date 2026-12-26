@@ -18,6 +18,9 @@ bool g_failDebit = false;
 uint32_t g_view {};
 bool g_chord = false;
 uint32_t g_cubed {};
+int g_mapAction {};
+uint32_t g_mapItem {};
+int g_putAway {};
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
@@ -31,8 +34,15 @@ void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
 bool hotkeys::StashBindIsShiftRight() noexcept { return true; }
 bool hotkeys::RightClick(const items::ItemInfo*, uint32_t) noexcept { return false; }
+void hotkeys::shard::PutAway() noexcept { ++g_putAway; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
+auto hotkeys::IsStashRight(uint32_t mods) noexcept -> bool { return mods == D2RL::ItemInteractions::ModifierBit(D2RL::ItemInteractions::Modifier::Shift); }
+bool stash_affinity::QueueMapClick(int action, uint32_t, bool, bool modified, uint32_t item) noexcept {
+	g_mapAction = modified ? 0 : action;
+	g_mapItem = item;
+	return true;
+}
 
 namespace {
 static_assert(TabTake(255, 50) == 50 && TabTake(255, 200) == 50 && TabTake(7, 50) == 7 && TabTake(80, 5) == 5 && TabTake(0, 50) == 0);
@@ -223,6 +233,88 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	g_chord = true;
 	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
 	g_chord = false;
+	return 0;
+}
+
+// #1709: the stash bind on a cell of the Maps grid takes one map, as Ctrl + click there does, whatever the map is: the bind's own
+// path moves no map out of the stash for a guest. Each puts an armed Worldstone Shard away, or the next left click on the map
+// corrupts it. Uses MapSlots' services.
+int GridStashBind() {
+	const uint32_t map = pd2::affinity::Code("m13");
+	const auto home = pd2::affinity::HomeOf(map);
+	static D2RL::WidgetService widgets {};
+	static const char* hovered;
+	hovered = "RXGridCell1";
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "%s", hovered);
+		return D2RL::Widgets::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = home.page, .x = 2, .y = home.row, .quantity = 1}};
+	map_grid::view.open = true;
+	map_grid::view.list.count = 0;
+	map_grid::view.list.add({.item = 7, .units = 10});
+	D2RL::Input::InputEvent click {};
+	click.device = D2RL::Input::InputDevice::Mouse;
+	click.kind = D2RL::Input::InputEventKind::Down;
+	click.code = static_cast<uint32_t>(D2RL::Input::MouseButton::Right);
+	click.modifiers = 0x01;  // Shift
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -13 || g_mapItem != 7) return 90;
+	int failed = g_putAway == 1 ? 0 : 93, at = 100;
+	g_mapAction = 0;
+	click.modifiers = 0x04;  // Ctrl: the drop bind keeps its own path
+	OnInput(nullptr, &click, nullptr);
+	if (g_mapAction != 0) return 91;
+	click.modifiers = 0x01;
+	// a single map of any kind, on the host and on a guest (no game thread); m33 is a tier 5 map
+	static D2RL::ThreadService threads {};
+	g_threads = &threads;
+	struct Single {
+		const char* code;
+		int slot;
+		items::Quality quality;
+		map_grid::Kind kind;
+	};
+	for (const bool guest : {false, true}) {
+		if (guest) threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Unavailable; };
+		else threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Success; };
+		for (const Single& one : {Single {"m13", 13, items::Quality::Normal, map_grid::Kind::White}, Single {"m13", 13, items::Quality::Rare, map_grid::Kind::Rare},
+		                          Single {"m13", 13, items::Quality::Magic, map_grid::Kind::Magic}, Single {"m33", 33, items::Quality::Unique, map_grid::Kind::Unique}}) {
+			const uint32_t code = pd2::affinity::Code(one.code);
+			const auto row = pd2::affinity::HomeOf(code);
+			g_bag = {{.code = code, .runtimeId = 9, .container = Container::SharedStash, .sharedStashPage = row.page, .x = 2, .y = row.row,
+			          .quality = one.quality, .quantity = 1}};
+			map_grid::view.list.count = 0;
+			map_grid::view.list.add({.item = 9, .units = 1, .kind = one.kind});
+			g_mapAction = 0;
+			g_mapItem = 0;
+			g_putAway = 0;
+			if (Guest() != guest || OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -one.slot || g_mapItem != 9 || g_putAway != 1) {
+				std::printf("item_moves_check: single map case %d failed (shard put away %d times)\n", at, g_putAway);
+				failed = failed ? failed : at;
+			}
+			++at;
+		}
+	}
+	g_threads = nullptr;
+	if (failed) return failed;
+	map_grid::view.list.count = 0;  // an empty cell takes nothing
+	g_mapAction = 0;
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0) return 92;
+	// a right click that takes nothing: the empty cell above, and the map row, which only selects
+	for (const char* name : {"RXGridCell1", "RXMapSlot13"}) {
+		for (const uint32_t held : {0x00u, 0x01u}) {
+			hovered = name;
+			click.modifiers = held;
+			g_putAway = 0;
+			if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0 || g_putAway != 1) {
+				std::printf("item_moves_check: right click on %s with modifiers %u: shard put away %d times\n", name, held, g_putAway);
+				failed = 94;
+			}
+		}
+	}
+	if (failed) return failed;
+	map_grid::view.close();
 	return 0;
 }
 
@@ -418,6 +510,7 @@ int main() {
 	if (failed == 0) failed = Singles(itemService);
 	if (failed == 0) failed = Deposits(inventory, itemService);
 	if (failed == 0) failed = MapSlots(inventory);
+	if (failed == 0) failed = GridStashBind();
 	if (failed == 0) failed = TabStacks(unitService, inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);

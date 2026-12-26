@@ -8,21 +8,7 @@ namespace stash_affinity {
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-bool FitsMap(const items::ItemInfo&) noexcept;
-#endif
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexcept -> bool {
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-    D2RL::PlayerHandle local{};
-    const bool localOverlay=!base && g_inventory->getLocalPlayer(g_context,&local)==D2RL::Inventory::Result::Success &&
-        player==local;
-    if(localOverlay && aff::BaseOf(item.code).tier>=0 && !FitsMap(item)) {
-        const items::ItemDestination bag{.structSize=items::ItemDestinationSize,.container=C::Inventory,
-            .placement=items::Placement::Automatic};
-        if(item.container==C::SharedStash && Move(player,item.handle,bag)==items::Result::Success) ++g_returned;
-        return false;
-    }
-#endif
 	const aff::Home home = aff::HomeOf(item.code);
 	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {
@@ -249,7 +235,10 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 
 // While a reserved tab is up: an item on a reserved page off its place (one put straight onto the page on show, left under
 // the buttons or the cube, or a save's map whose tier or row #2383 changed) goes where Route sends it; an item no rule
-// takes (a save's general item on a page that became a storage page) goes back to the inventory
+// takes (a save's general item on a page that became a storage page) goes back to the inventory. A map anywhere on its
+// tier's storage page stays stored, for the host and a guest: the HD Maps grid shows the whole page, a base may run past its
+// row, and a full page would send it to the inventory. Legacy shows only the Maps page's map cells, so there a map of the
+// shown base stored past its row moves into a free one. A map in those cells stays while no base is shown there (HD)
 void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 	for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 		const items::ItemInfo& item = g_pass.reserved[i];
@@ -257,9 +246,11 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);
-		if (!guest && !base && home.category==aff::Category::Maps &&
-            map_slots::belongs(map_slots::index(item.code),item.sharedStashPage,item.x,item.y)) continue;
-        if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
+		const bool stored = home.category == aff::Category::Maps && item.sharedStashPage == home.page;
+		const bool pull = stored && base && aff::Normal(item.code) == aff::Normal(base) && item.y != home.row && FreeMapCell().x >= 0;
+		if (!pull && home.category == aff::Category::Maps &&
+		    (stored || (!base && map_slots::belongs(map_slots::index(item.code), item.sharedStashPage, item.x, item.y)))) continue;
+		if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
 			continue;
 		}
 		bool found = false;  // Route has it already, from its own copy
@@ -267,6 +258,12 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			found = g_pass.found[j].runtimeId == item.runtimeId;
 		}
 		if (found) {
+			continue;
+		}
+		if (pull) {  // a refused move leaves the map stored
+			items::ItemInfo next = item;
+			const aff::Cell cell = FreeMapCell();
+			MoveTo(player, next, aff::MapsPage, cell.x, cell.y);
 			continue;
 		}
 		if (home.category != aff::Category::None) {
