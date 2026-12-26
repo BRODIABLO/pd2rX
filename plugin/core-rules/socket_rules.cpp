@@ -24,6 +24,7 @@
 #include "part_registry.h"
 #include "combat_stats.h"
 
+#include "guest_progress/guest_progress.h"
 #include "lan_identity.h"
 #include "character_time.h"
 #include "player_persistence.h"
@@ -464,7 +465,8 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 	if (id == MessageChatCommand && peer != net::InvalidPeerHandle) {
 		if (data && size >= sizeof(pd2::combat::DisplayPrefix) - 1 &&
 		    std::memcmp(data, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0) return;
-		pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
+		if (!pd2::guest_progress::TakeMessage(context, channel, peer, static_cast<const char*>(data), size))
+			pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
 		return;
 	}
 	if (id == MessagePresentation && peer != net::InvalidPeerHandle) {

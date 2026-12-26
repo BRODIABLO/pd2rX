@@ -422,10 +422,9 @@
                                         "hoveredFrame": 3,
                                         "focusIndicatorFilename": "$OptionsDropDownFocusIndicatorFilename",
                                         "states": [ "Off", "Hold key", "Always" ],
-                                        "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
                                         "textColor": "$FontColorLightGold",
-                                        "tooltipString": "Extra lines on magic, rare and crafted items. Hold key shows them while Ctrl is held.",
+                                        "tooltipString": "Extra lines on items. Hold key shows them while Ctrl is held.",
                                         "tooltipStyle": { "showAfterDelay": true }
                                     }
                                 }

@@ -13,6 +13,7 @@
 #include "log.h"
 #include "socket_rules.h"
 #include "chat_commands.h"
+#include "guest_progress/guest_progress.h"
 
 #include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/plugin_communication.h>
@@ -162,6 +163,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		if (d2r::At<uint32_t>(client, 0) == 0) {
 			if (!ResolveLocalProgress(game, unitId, write)) continue;
 		} else if (!lan::ResolveProgressActor(game, unitId, write)) {
+			if (d2r::At<int>(client, d2r::rva::ClientState) == d2r::rva::ClientInGame) guest_progress::ApplyLook(game, unit, unitId);
 			continue;
 		}
 		int selected = -1;
@@ -361,6 +363,7 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 				DrainFinalTime();
 				RepeatReplicaBinding(context);
 				VerifyReplicaBinding();
+				guest_progress::Tick();
 				LoadCosmetics(context);
 				pd2::cosmetics::PollTab();
 				read(context);
@@ -501,6 +504,18 @@ void RefreshCosmetics() noexcept {
 auto IsReplicaSession() noexcept -> bool {
 	std::lock_guard lock(g_lock);
 	return g_ready && !g_local.game;
+}
+
+auto BindOwnCharacter(const store::HomeIdentity& identity, store::ProgressMode mode, int64_t created) noexcept -> bool {
+	std::lock_guard lock(g_lock);
+	if (!g_ready || g_local.game || !identity.key[0]) return false;
+	// Bound already: a late report of an earlier session can bind this character first
+	if (g_replica.key[0])
+		return std::strcmp(g_replica.key, identity.key) == 0 && std::strcmp(g_replica.account, identity.account) == 0;
+	g_replica = identity;
+	g_replicaMode = mode;
+	g_replicaCreated = created;
+	return true;
 }
 
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool {

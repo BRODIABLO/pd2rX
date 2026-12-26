@@ -169,7 +169,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
+file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/guest_progress/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
 # pd2rX (BRODIABLO/Diablo#1416): the rows sdk_functions.cpp binds, read from the mod's own tables.
 set(_function_excel "${CMAKE_CURRENT_SOURCE_DIR}/../files/data/global/excel")
@@ -288,6 +288,8 @@ foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	target_compile_features(${_check} PRIVATE cxx_std_20)
 	core_options(${_check})
 endforeach()
+# The item notes against the committed tables (BRODIABLO/Diablo#1536).
+target_compile_definitions(item_notes_tables_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")
 target_include_directories(plugin_core_ui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The one check that needs SQLite links the store library instead of a source.

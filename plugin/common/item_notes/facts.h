@@ -6,11 +6,12 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace pd2rx::item_notes {
 
 // The game's quality numbers (D2RL::Items::Quality)
-enum Quality : int { Magic = 4, Set = 5, Rare = 6, Unique = 7, Crafted = 8 };
+enum Quality : int { LowQuality = 1, Normal = 2, Superior = 3, Magic = 4, Set = 5, Rare = 6, Unique = 7, Crafted = 8 };
 
 inline constexpr int Classes = 7;       // the classes the skill requirements count
 inline constexpr int BlockClasses = 8;  // and charstats.txt's: the Warlock has a block factor too
@@ -25,6 +26,7 @@ struct Stats {
 	int maxFireRes = 0, maxLightRes = 0, maxColdRes = 0, maxPoisonRes = 0;
 	int physicalReduction = 0, poisonLengthReduction = 0, cannotBeFrozen = 0, halfFreeze = 0;
 	int toBlock = 0, sockets = 0, lifePercent = 0, lifePerLevel = 0, ignoreDefense = 0, crushingBlow = 0, deadlyStrike = 0;
+	int levelReq = 0;  // item_levelreq: levels added to the requirement
 };
 
 struct Facts {
@@ -37,7 +39,11 @@ struct Facts {
 	bool mirrored = false;  // the mirrored stat: the Cube takes it in no recipe
 	bool inCube = false;
 	int sockets = 0;
+	bool filled = false;    // something is in a socket
+	bool runeword = false;  // a completed runeword
 	int corruption = 0;  // the corruption outcome code, 0 for an uncorrupted item
+	int corruptor = 0;   // the roll the Cube's first corruption row leaves
+	std::vector<int> skills, classlessSkills;  // skill ids of its item_singleskill and item_nonclassskill entries
 	Stats stats;
 
 	auto Is(std::string_view type) const -> bool { return types.find(type) != types.end(); }
