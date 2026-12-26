@@ -1,4 +1,5 @@
 // Host self-check of common/item_notes/ (BRODIABLO/Diablo#1535): the notes' rules on fixture tables and items.
+#include "item_note_colours.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -131,7 +132,13 @@ static void SetInputs() {
 static auto Run(const Data& data, const Facts& f, Wearer wearer = {3, 90, 0}) -> Lines {
 	g_item = &f;
 	const Context c {data, f, wearer, {Matches, nullptr}};
-	return Collect(c);
+	const Lines lines = Collect(c);
+	for (const std::string& line : lines) {
+		if (!note_colours::Keeps(line)) {
+			check("the colour rule: " + line, false);
+		}
+	}
+	return lines;
 }
 
 static auto Has(const Lines& lines, const std::string& line) -> bool {
@@ -433,7 +440,8 @@ static void Modes() {
 	const std::vector<std::string> notes = {"a", "b"};
 	const std::string lead(pd2::corruption_lines::Lead);
 	check("off shows nothing", Compose(Mode::Off, true, notes).empty());
-	check("always shows all", Compose(Mode::Always, false, notes) == "a" + lead + "0\nb" + lead + "0");
+	// every line ends on white, as before the rule: no note's colour reaches the next line or the item's own text
+	check("always shows all", Compose(Mode::Always, false, notes) == lead + "5a" + lead + "0\n" + lead + "5b" + lead + "0");
 	check("hold without the key shows the grey hint", Compose(Mode::Hold, false, notes) == lead + "5Hold Ctrl for item notes");
 	check("hold with the key shows all", Compose(Mode::Hold, true, notes) == Compose(Mode::Always, false, notes));
 	check("no notes, no hint", Compose(Mode::Hold, false, {}).empty() && Compose(Mode::Always, true, {}).empty());
@@ -443,6 +451,35 @@ static void Modes() {
 	}
 	check("a commented value is not read", ParseMode("# item_notes = \"off\"\n") == Mode::Hold);
 	check("labels follow the modes", ModeOf(0) == Mode::Off && ModeOf(1) == Mode::Hold && ModeOf(2) == Mode::Always && ModeOf(9) == Mode::Hold);
+}
+
+// BRODIABLO/Diablo#1832: each line of the ticket's table as shown
+static void Colours() {
+	const std::string lead(pd2::corruption_lines::Lead);
+	const auto c = [&](char code, const char* text) { return lead + code + text; };
+	const auto gold = [&](const char* text) { return c('4', text); };
+	const auto white = [&](const char* text) { return c('0', text); };
+	const auto is = [](const std::string& note, const std::string& shown) {
+		check("colours: " + note, Styled(note) == shown && note_colours::Keeps(note));
+	};
+	is("Affix Level: 85", gold("Affix Level:") + white(" 85"));
+	is("Affix Level: 85 (crafted: 91)", gold("Affix Level:") + white(" 85 (") + gold("crafted:") + white(" 91)"));
+	is("Affix Level: 38 (rerolled: 47)", gold("Affix Level:") + white(" 38 (") + gold("rerolled:") + white(" 47)"));
+	is("Upgrade before corrupting: more sockets possible", gold("Upgrade before corrupting:") + white(" more sockets possible"));
+	is("Good for: D.Clone / Lucion", gold("Good for:") + white(" D.Clone / Lucion"));
+	is("Max block: 90 dexterity", gold("Max block:") + white(" 90 dexterity"));
+	is("Runewords that fit:", gold("Runewords that fit:") + white(""));
+	is("Enigma (65): " + c('8', "Jah Ith Ber"), gold("Enigma (65):") + white(" ") + c('8', "Jah Ith Ber"));
+	is("Blood: " + c('8', "Ith"), gold("Blood:") + white(" ") + c('8', "Ith"));
+	is("1.48x Experience", white("1.48x ") + gold("Experience"));
+	for (const char* hint : {"Cube for crafting recipes", "+3 more in the Cube"}) {
+		is(hint, c('5', hint));
+	}
+	check("the hint is grey", note_colours::FollowsRule(Compose(Mode::Hold, false, {"a"})));
+	for (const std::string& broken : {c('1', "Good for: Lucion"), "Good for: " + gold("Lucion"), "Good for" + white(": Lucion"),
+	                                  c('0', "Cube for crafting recipes")}) {
+		check("a note that breaks the rule fails: " + broken, !note_colours::Keeps(broken));
+	}
 }
 
 static void StatReading() {
@@ -470,6 +507,7 @@ int main() {
 	Block();
 	Bosses();
 	Lines_();
+	Colours();
 	Modes();
 	StatReading();
 	std::printf(g_fail == 0 ? "all passed\n" : "%d failed\n", g_fail);

@@ -77,8 +77,16 @@ verify = "plugin/tests/item_notes_check.cpp passes."
 id = "item-notes-mode"
 kind = "file"
 file = "plugin/common/item_notes/mode.h"
-contains = ['inline auto Compose(']
-why = "The Item Notes setting, its saved form and the hint line."
+contains = ['inline auto Compose(', 'inline auto Styled(']
+why = "The Item Notes setting, its saved form, the hint line and the colour rule of the note lines (BRODIABLO/Diablo#1832)."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-colour-check"
+kind = "file"
+file = "plugin/tests/item_note_colours.h"
+contains = ['inline auto FollowsRule(']
+why = "The checks read the colour rule back from each note line as shown (BRODIABLO/Diablo#1832)."
 verify = "plugin/tests/item_notes_check.cpp passes."
 
 [[change]]

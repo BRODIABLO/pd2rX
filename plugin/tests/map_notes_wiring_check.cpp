@@ -1,6 +1,7 @@
 // Host check of the wired map notes (BRODIABLO/Diablo#1538): stat entries as the game stores them, through
 // stats_read.h, notes.h and map_notes.h, against pd2rX's committed tables and English strings. Every danger limit at
 // and one point below, the recoloured text, all 40 boss lines and the Experience line.
+#include "item_note_colours.h"
 #include "item_notes/mode.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
@@ -249,7 +250,13 @@ static void Boss() {
 	for (const auto& [code, types] : expected) {
 		const Lines out = NotesOf(Item(code, Normal, {}));
 		const Lines want = types[0] == '\0' ? Lines {} : Lines {std::string("Boss damage: ") + types};
-		check(std::string("boss ") + code, out == want);
+		// the text without the element colours (BRODIABLO/Diablo#1832), and the line as shown keeps the colour rule
+		Lines plain;
+		for (const std::string& line : out) {
+			plain.push_back(note_colours::ReadLine(line).text);
+			check(std::string("boss colours ") + code, note_colours::Keeps(line));
+		}
+		check(std::string("boss ") + code, plain == want);
 	}
 }
 
