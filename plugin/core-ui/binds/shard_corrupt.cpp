@@ -121,7 +121,7 @@ auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow) -> std::vector<
 }
 
 // The orb's rows whose first input takes `item`'s type, whatever quality they ask for (map_orb.h picks by quality)
-auto ReadOrbRows(Unit* item, int32_t orbClass) -> std::vector<orb::Row> {
+auto ReadOrbRows(Unit* item, Unit* orbUnit) -> std::vector<orb::Row> {
 	using namespace d2r::rva;
 	std::vector<orb::Row> rows;
 	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
@@ -129,8 +129,9 @@ auto ReadOrbRows(Unit* item, int32_t orbClass) -> std::vector<orb::Row> {
 	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
 	for (int32_t i = 0; i < count; ++i) {
 		const uint8_t* r = record(dataFlag, i);
-		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || At<int32_t>(r + CubeInputs + CubeInputSize, 2) != orbClass ||
-		    r[CubeOutType] != 0xff) {
+		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || r[CubeOutType] != 0xff ||
+		    // an orb's code is also an item type, so its recipes name the type: ask the Cube's matcher, not the class id
+		    !pd2::CubeInputMatches(r + CubeInputs + CubeInputSize, orbUnit)) {
 			continue;
 		}
 		uint8_t in[CubeInputSize];
@@ -162,12 +163,12 @@ struct Judged {
 	auto Refused() const noexcept -> bool { return orb ? orbPlan.refusal != orb::Refusal::None : plan.refusal != odds::Refusal::None; }
 };
 
-void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32_t shardClass, Judged* out) {
+void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32_t shardClass, Unit* material, Judged* out) {
 	using namespace d2r::rva;
 	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	if (orb::IsOrb(materialCode)) {
 		out->orb = true;
-		out->orbRows = ReadOrbRows(item, shardClass);
+		out->orbRows = material != nullptr ? ReadOrbRows(item, material) : std::vector<orb::Row> {};
 		out->facts = {.orbCode = materialCode,
 		              .code = info.code,
 		              .quality = static_cast<int>(info.quality),
@@ -235,6 +236,7 @@ struct ReadJob {
 	const items::ItemInfo* info;
 	uint32_t materialCode;
 	int32_t shardClass;
+	Unit* material = nullptr;  // an orb's unit, read on the same game-thread call
 	Judged judged;
 };
 
@@ -414,9 +416,13 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 	ReadJob read {.info = &target, .materialCode = shard.code, .shardClass = static_cast<int32_t>(shard.classId)};
 	const auto judge = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 		auto* job = static_cast<ReadJob*>(user);
-		Judge(reinterpret_cast<Unit*>(native), *job->info, job->materialCode, job->shardClass, &job->judged);
+		Judge(reinterpret_cast<Unit*>(native), *job->info, job->materialCode, job->shardClass, job->material, &job->judged);
 	};
-	if (g_items->editNativeItem(g_context, target.handle, judge, &read) != items::Result::Success) {
+	const auto unit = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+		*static_cast<Unit**>(user) = reinterpret_cast<Unit*>(native);
+	};
+	if ((orb::IsOrb(shard.code) && g_items->editNativeItem(g_context, shard.handle, unit, &read.material) != items::Result::Success) ||
+	    g_items->editNativeItem(g_context, target.handle, judge, &read) != items::Result::Success) {
 		return "the item could not be read";
 	}
 	if (read.judged.orb) {
@@ -514,7 +520,7 @@ auto JudgeClient(const items::ItemInfo& info, Judged* out) -> bool {
 	if (unit == nullptr) {
 		return false;
 	}
-	Judge(unit, info, g_arm.code, g_arm.classId, out);
+	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), out);
 	if (out->Refused()) {
 		return true;
 	}
