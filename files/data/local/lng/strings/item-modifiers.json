@@ -6377,7 +6377,7 @@
   {
     "id": 50092,
     "Key": "DCloneDesc",
-    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
+    "enUS": "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Annihilus\nÿc4Opens:ÿc0 Diablo Cloneÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -9879,7 +9879,7 @@
   {
     "id": 50957,
     "Key": "cm2fDesc",
-    "enUS": "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties",
+    "enUS": "ÿc4Made from:ÿc0 a Hellfire Torch cubed alone\nÿc4Combine:ÿc0 Jawbone + Splinter + Ashes = Voidstoneÿc5\nbut can still be used for crafting.\nNo longer holds magical properties",
     "zhTW": "but can still be used for crafting.\nNo longer holds magical properties",
     "deDE": "but can still be used for crafting.\nNo longer holds magical properties",
     "esES": "but can still be used for crafting.\nNo longer holds magical properties",
@@ -10032,7 +10032,7 @@
   {
     "id": 50981,
     "Key": "cwssDesc",
-    "enUS": "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it",
+    "enUS": "ÿc5(the Small Charm replaces the Annihilus)\nÿc0+20-25 Vit and +10-15 Energy, or a ÿc3magic Small Charmÿc0\nÿc420% each:ÿc0 +1 All Skills, 3-5% Experience, +5-10 All Resists,ÿc5\nÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it",
     "zhTW": "to corrupt it unpredictably\nCube with Annihilus",
     "deDE": "to corrupt it unpredictably\nCube with Annihilus",
     "esES": "to corrupt it unpredictably\nCube with Annihilus",
@@ -10440,7 +10440,7 @@
   {
     "id": 51041,
     "Key": "lboxDesc",
-    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc5Cube with an item to add sockets",
+    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nÿc5Cube with an item to add sockets",
     "zhTW": "Cube with an item to add sockets",
     "deDE": "Cube with an item to add sockets",
     "esES": "Cube with an item to add sockets",
@@ -10457,7 +10457,7 @@
   {
     "id": 51044,
     "Key": "llmrDesc",
-    "enUS": "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nÿc5Cube with an item to permanently mirror it",
+    "enUS": "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc4ÿc3Magicÿc4, ÿc9rareÿc4, ÿc8craftedÿc4:ÿc0 weapon, armor, ring, amulet, quiverÿc5\nÿc5Cube with an item to permanently mirror it",
     "zhTW": "Cube with an item to permanently mirror it",
     "deDE": "Cube with an item to permanently mirror it",
     "esES": "Cube with an item to permanently mirror it",
@@ -10491,7 +10491,7 @@
   {
     "id": 51050,
     "Key": "lppDesc",
-    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets",
+    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets",
     "zhTW": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
     "deDE": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
     "esES": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
@@ -10525,7 +10525,7 @@
   {
     "id": 51055,
     "Key": "lucaDesc",
-    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
+    "enUS": "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Success:ÿc0 50% (tier 0), 60% (tiers 1-2), else a new ÿc9rare amuletÿc0\nÿc4Reward:ÿc0 1 try to desecrate a corrupted amulet\nÿc4Opens:ÿc0 Lucionÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -10627,7 +10627,7 @@
   {
     "id": 51191,
     "Key": "rtmaDesc",
-    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
+    "enUS": "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Tainted Worldstone Shard\nÿc4Opens:ÿc0 Rathma and Mendelnÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -10746,7 +10746,7 @@
   {
     "id": 51339,
     "Key": "toaDesc",
-    "enUS": "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points",
+    "enUS": "ÿc4Made from:ÿc0 all 4 Essencesÿc5\nRight-click to reset Stat/Skill Points",
     "zhTW": "Right-click to reset Stat/Skill Points",
     "deDE": "Right-click to reset Stat/Skill Points",
     "esES": "Right-click to reset Stat/Skill Points",
@@ -10848,7 +10848,7 @@
   {
     "id": 51357,
     "Key": "wssDesc",
-    "enUS": "ÿc5The item's maximum sockets still apply\nÿc5Not white, cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Helm, armor, shield: 1-3. Quiver: 1-2\nÿc5Two-handed, bow, crossbow: 3-6. Other weapons: 2-4\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White, can gain sockets: 50% turns into a random rare, 50% 1-6 sockets\nÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it",
+    "enUS": "ÿc5The item's maximum sockets still apply\nÿc4Not white, cannot gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 75% bonus\nÿc4Helm, armor, shield:ÿc0 1-3. ÿc4Quiver:ÿc0 1-2\nÿc4Two-handed, bow, crossbow:ÿc0 3-6. ÿc4Other weapons:ÿc0 2-4\nÿc4Can gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 25% sockets, 50% bonus\nÿc4White, can gain sockets:ÿc0 50% turns into a random ÿc9rareÿc0, 50% 1-6 socketsÿc5\nÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it",
     "zhTW": "to corrupt it unpredictably\nCube with a map or an item",
     "deDE": "to corrupt it unpredictably\nCube with a map or an item",
     "esES": "to corrupt it unpredictably\nCube with a map or an item",
@@ -13789,7 +13789,7 @@
   {
     "id": 60083,
     "Key": "pd2rxNote_pk1",
-    "enUS": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
+    "enUS": "ÿc4Drops from:ÿc0 The Countess, Blood Raven (Hell)\nÿc4Opens:ÿc0 Matron's Den, Forgotten Sands or Furnace of Pain\nÿc4Combine:ÿc0 Key of Terror + Key of Hate + Key of Destructionÿc5",
     "zhTW": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "deDE": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "esES": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13806,7 +13806,7 @@
   {
     "id": 60084,
     "Key": "pd2rxNote_pk2",
-    "enUS": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
+    "enUS": "ÿc4Drops from:ÿc0 The Summoner, Bloodwitch the Wild (Hell)\nÿc4Opens:ÿc0 Matron's Den, Forgotten Sands or Furnace of Pain\nÿc4Combine:ÿc0 Key of Terror + Key of Hate + Key of Destructionÿc5",
     "zhTW": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "deDE": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "esES": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13823,7 +13823,7 @@
   {
     "id": 60085,
     "Key": "pd2rxNote_pk3",
-    "enUS": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
+    "enUS": "ÿc4Drops from:ÿc0 Nihlathak, Izual (Hell)\nÿc4Opens:ÿc0 Matron's Den, Forgotten Sands or Furnace of Pain\nÿc4Combine:ÿc0 Key of Terror + Key of Hate + Key of Destructionÿc5",
     "zhTW": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "deDE": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "esES": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13840,7 +13840,7 @@
   {
     "id": 60086,
     "Key": "pd2rxNote_dhn",
-    "enUS": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
+    "enUS": "ÿc4Drops from:ÿc0 Lilith (Matron's Den)\nÿc4Reward:ÿc0 Hellfire Torch, Black Soulstone\nÿc4Opens:ÿc0 Uber Tristram - Mephisto, Diablo and Baal at once\nÿc4Combine:ÿc0 Diablo's Horn + Baal's Eye + Mephisto's Brainÿc5",
     "zhTW": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "deDE": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "esES": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13857,7 +13857,7 @@
   {
     "id": 60087,
     "Key": "pd2rxNote_bey",
-    "enUS": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
+    "enUS": "ÿc4Drops from:ÿc0 Uber Duriel (Forgotten Sands)\nÿc4Reward:ÿc0 Hellfire Torch, Black Soulstone\nÿc4Opens:ÿc0 Uber Tristram - Mephisto, Diablo and Baal at once\nÿc4Combine:ÿc0 Diablo's Horn + Baal's Eye + Mephisto's Brainÿc5",
     "zhTW": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "deDE": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "esES": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13874,7 +13874,7 @@
   {
     "id": 60088,
     "Key": "pd2rxNote_mbr",
-    "enUS": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
+    "enUS": "ÿc4Drops from:ÿc0 Uber Izual (Furnace of Pain)\nÿc4Reward:ÿc0 Hellfire Torch, Black Soulstone\nÿc4Opens:ÿc0 Uber Tristram - Mephisto, Diablo and Baal at once\nÿc4Combine:ÿc0 Diablo's Horn + Baal's Eye + Mephisto's Brainÿc5",
     "zhTW": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "deDE": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "esES": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13891,7 +13891,7 @@
   {
     "id": 60089,
     "Key": "pd2rxNote_tes",
-    "enUS": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
+    "enUS": "ÿc4Drops from:ÿc0 Andariel, Duriel (Nightmare, Hell)\nÿc4Token:ÿc0 resets your skill and stat points\nÿc4Combine:ÿc0 all 4 Essences = Token of Absolutionÿc5",
     "zhTW": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "deDE": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "esES": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13908,7 +13908,7 @@
   {
     "id": 60090,
     "Key": "pd2rxNote_ceh",
-    "enUS": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
+    "enUS": "ÿc4Drops from:ÿc0 Mephisto (Nightmare, Hell)\nÿc4Token:ÿc0 resets your skill and stat points\nÿc4Combine:ÿc0 all 4 Essences = Token of Absolutionÿc5",
     "zhTW": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "deDE": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "esES": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13925,7 +13925,7 @@
   {
     "id": 60091,
     "Key": "pd2rxNote_bet",
-    "enUS": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
+    "enUS": "ÿc4Drops from:ÿc0 Diablo (Nightmare, Hell)\nÿc4Token:ÿc0 resets your skill and stat points\nÿc4Combine:ÿc0 all 4 Essences = Token of Absolutionÿc5",
     "zhTW": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "deDE": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "esES": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13942,7 +13942,7 @@
   {
     "id": 60092,
     "Key": "pd2rxNote_fed",
-    "enUS": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
+    "enUS": "ÿc4Drops from:ÿc0 Baal (Nightmare, Hell)\nÿc4Token:ÿc0 resets your skill and stat points\nÿc4Combine:ÿc0 all 4 Essences = Token of Absolutionÿc5",
     "zhTW": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "deDE": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "esES": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13959,7 +13959,7 @@
   {
     "id": 60093,
     "Key": "pd2rxNote_r01",
-    "enUS": "ÿc5Upgrade: 3x El = Eld",
+    "enUS": "ÿc4Upgrade:ÿc0 3x El = Eldÿc5",
     "zhTW": "ÿc5Upgrade: 3x El = Eld",
     "deDE": "ÿc5Upgrade: 3x El = Eld",
     "esES": "ÿc5Upgrade: 3x El = Eld",
@@ -13976,7 +13976,7 @@
   {
     "id": 60094,
     "Key": "pd2rxNote_r02",
-    "enUS": "ÿc5Upgrade: 3x Eld = Tir",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Eld = Tirÿc5",
     "zhTW": "ÿc5Upgrade: 3x Eld = Tir",
     "deDE": "ÿc5Upgrade: 3x Eld = Tir",
     "esES": "ÿc5Upgrade: 3x Eld = Tir",
@@ -13993,7 +13993,7 @@
   {
     "id": 60095,
     "Key": "pd2rxNote_r03",
-    "enUS": "ÿc5Upgrade: 3x Tir = Nef",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Tir = Nefÿc5",
     "zhTW": "ÿc5Upgrade: 3x Tir = Nef",
     "deDE": "ÿc5Upgrade: 3x Tir = Nef",
     "esES": "ÿc5Upgrade: 3x Tir = Nef",
@@ -14010,7 +14010,7 @@
   {
     "id": 60096,
     "Key": "pd2rxNote_r04",
-    "enUS": "ÿc5Upgrade: 3x Nef = Eth",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Nef = Ethÿc5",
     "zhTW": "ÿc5Upgrade: 3x Nef = Eth",
     "deDE": "ÿc5Upgrade: 3x Nef = Eth",
     "esES": "ÿc5Upgrade: 3x Nef = Eth",
@@ -14027,7 +14027,7 @@
   {
     "id": 60097,
     "Key": "pd2rxNote_r05",
-    "enUS": "ÿc5Upgrade: 3x Eth = Ith",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Eth = Ithÿc5",
     "zhTW": "ÿc5Upgrade: 3x Eth = Ith",
     "deDE": "ÿc5Upgrade: 3x Eth = Ith",
     "esES": "ÿc5Upgrade: 3x Eth = Ith",
@@ -14044,7 +14044,7 @@
   {
     "id": 60098,
     "Key": "pd2rxNote_r06",
-    "enUS": "ÿc5Upgrade: 3x Ith = Tal",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Ith = Talÿc5",
     "zhTW": "ÿc5Upgrade: 3x Ith = Tal",
     "deDE": "ÿc5Upgrade: 3x Ith = Tal",
     "esES": "ÿc5Upgrade: 3x Ith = Tal",
@@ -14061,7 +14061,7 @@
   {
     "id": 60099,
     "Key": "pd2rxNote_r07",
-    "enUS": "ÿc5Upgrade: 3x Tal = Ral",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Tal = Ralÿc5",
     "zhTW": "ÿc5Upgrade: 3x Tal = Ral",
     "deDE": "ÿc5Upgrade: 3x Tal = Ral",
     "esES": "ÿc5Upgrade: 3x Tal = Ral",
@@ -14078,7 +14078,7 @@
   {
     "id": 60100,
     "Key": "pd2rxNote_r08",
-    "enUS": "ÿc5Upgrade: 3x Ral = Ort",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Ral = Ortÿc5",
     "zhTW": "ÿc5Upgrade: 3x Ral = Ort",
     "deDE": "ÿc5Upgrade: 3x Ral = Ort",
     "esES": "ÿc5Upgrade: 3x Ral = Ort",
@@ -14095,7 +14095,7 @@
   {
     "id": 60101,
     "Key": "pd2rxNote_r09",
-    "enUS": "ÿc5Upgrade: 3x Ort = Thul",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Ort = Thulÿc5",
     "zhTW": "ÿc5Upgrade: 3x Ort = Thul",
     "deDE": "ÿc5Upgrade: 3x Ort = Thul",
     "esES": "ÿc5Upgrade: 3x Ort = Thul",
@@ -14112,7 +14112,7 @@
   {
     "id": 60102,
     "Key": "pd2rxNote_r10",
-    "enUS": "ÿc5Upgrade: 3x Thul = Amn",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Thul = Amnÿc5",
     "zhTW": "ÿc5Upgrade: 3x Thul = Amn",
     "deDE": "ÿc5Upgrade: 3x Thul = Amn",
     "esES": "ÿc5Upgrade: 3x Thul = Amn",
@@ -14129,7 +14129,7 @@
   {
     "id": 60103,
     "Key": "pd2rxNote_r11",
-    "enUS": "ÿc5Upgrade: 3x Amn = Sol",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Amn = Solÿc5",
     "zhTW": "ÿc5Upgrade: 3x Amn = Sol",
     "deDE": "ÿc5Upgrade: 3x Amn = Sol",
     "esES": "ÿc5Upgrade: 3x Amn = Sol",
@@ -14146,7 +14146,7 @@
   {
     "id": 60104,
     "Key": "pd2rxNote_r12",
-    "enUS": "ÿc5Upgrade: 3x Sol = Shael",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Sol = Shaelÿc5",
     "zhTW": "ÿc5Upgrade: 3x Sol = Shael",
     "deDE": "ÿc5Upgrade: 3x Sol = Shael",
     "esES": "ÿc5Upgrade: 3x Sol = Shael",
@@ -14163,7 +14163,7 @@
   {
     "id": 60105,
     "Key": "pd2rxNote_r13",
-    "enUS": "ÿc5Upgrade: 3x Shael = Dol",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Shael = Dolÿc5",
     "zhTW": "ÿc5Upgrade: 3x Shael = Dol",
     "deDE": "ÿc5Upgrade: 3x Shael = Dol",
     "esES": "ÿc5Upgrade: 3x Shael = Dol",
@@ -14180,7 +14180,7 @@
   {
     "id": 60106,
     "Key": "pd2rxNote_r14",
-    "enUS": "ÿc5Upgrade: 3x Dol = Hel",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Dol = Helÿc5",
     "zhTW": "ÿc5Upgrade: 3x Dol = Hel",
     "deDE": "ÿc5Upgrade: 3x Dol = Hel",
     "esES": "ÿc5Upgrade: 3x Dol = Hel",
@@ -14197,7 +14197,7 @@
   {
     "id": 60107,
     "Key": "pd2rxNote_r15",
-    "enUS": "ÿc5Upgrade: 3x Hel = Io",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Hel = Ioÿc5",
     "zhTW": "ÿc5Upgrade: 3x Hel = Io",
     "deDE": "ÿc5Upgrade: 3x Hel = Io",
     "esES": "ÿc5Upgrade: 3x Hel = Io",
@@ -14214,7 +14214,7 @@
   {
     "id": 60108,
     "Key": "pd2rxNote_r16",
-    "enUS": "ÿc5Upgrade: 3x Io = Lum",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Io = Lumÿc5",
     "zhTW": "ÿc5Upgrade: 3x Io = Lum",
     "deDE": "ÿc5Upgrade: 3x Io = Lum",
     "esES": "ÿc5Upgrade: 3x Io = Lum",
@@ -14231,7 +14231,7 @@
   {
     "id": 60109,
     "Key": "pd2rxNote_r17",
-    "enUS": "ÿc5Upgrade: 3x Lum = Ko",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Lum = Koÿc5",
     "zhTW": "ÿc5Upgrade: 3x Lum = Ko",
     "deDE": "ÿc5Upgrade: 3x Lum = Ko",
     "esES": "ÿc5Upgrade: 3x Lum = Ko",
@@ -14248,7 +14248,7 @@
   {
     "id": 60110,
     "Key": "pd2rxNote_r18",
-    "enUS": "ÿc5Upgrade: 3x Ko = Fal",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Ko = Falÿc5",
     "zhTW": "ÿc5Upgrade: 3x Ko = Fal",
     "deDE": "ÿc5Upgrade: 3x Ko = Fal",
     "esES": "ÿc5Upgrade: 3x Ko = Fal",
@@ -14265,7 +14265,7 @@
   {
     "id": 60111,
     "Key": "pd2rxNote_r19",
-    "enUS": "ÿc5Upgrade: 3x Fal = Lem",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Fal = Lemÿc5",
     "zhTW": "ÿc5Upgrade: 3x Fal = Lem",
     "deDE": "ÿc5Upgrade: 3x Fal = Lem",
     "esES": "ÿc5Upgrade: 3x Fal = Lem",
@@ -14282,7 +14282,7 @@
   {
     "id": 60112,
     "Key": "pd2rxNote_r20",
-    "enUS": "ÿc5Upgrade: 3x Lem = Pul",
+    "enUS": "ÿc4Upgrade:ÿc0 3x Lem = Pulÿc5",
     "zhTW": "ÿc5Upgrade: 3x Lem = Pul",
     "deDE": "ÿc5Upgrade: 3x Lem = Pul",
     "esES": "ÿc5Upgrade: 3x Lem = Pul",
@@ -14299,7 +14299,7 @@
   {
     "id": 60113,
     "Key": "pd2rxNote_r21",
-    "enUS": "ÿc5Upgrade: 2x Pul = Um",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Pul = Umÿc5",
     "zhTW": "ÿc5Upgrade: 2x Pul = Um",
     "deDE": "ÿc5Upgrade: 2x Pul = Um",
     "esES": "ÿc5Upgrade: 2x Pul = Um",
@@ -14316,7 +14316,7 @@
   {
     "id": 60114,
     "Key": "pd2rxNote_r22",
-    "enUS": "ÿc5Upgrade: 2x Um = Mal",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Um = Malÿc5",
     "zhTW": "ÿc5Upgrade: 2x Um = Mal",
     "deDE": "ÿc5Upgrade: 2x Um = Mal",
     "esES": "ÿc5Upgrade: 2x Um = Mal",
@@ -14333,7 +14333,7 @@
   {
     "id": 60115,
     "Key": "pd2rxNote_r23",
-    "enUS": "ÿc5Upgrade: 2x Mal = Ist",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Mal = Istÿc5",
     "zhTW": "ÿc5Upgrade: 2x Mal = Ist",
     "deDE": "ÿc5Upgrade: 2x Mal = Ist",
     "esES": "ÿc5Upgrade: 2x Mal = Ist",
@@ -14350,7 +14350,7 @@
   {
     "id": 60116,
     "Key": "pd2rxNote_r24",
-    "enUS": "ÿc5Upgrade: 2x Ist = Gul",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Ist = Gulÿc5",
     "zhTW": "ÿc5Upgrade: 2x Ist = Gul",
     "deDE": "ÿc5Upgrade: 2x Ist = Gul",
     "esES": "ÿc5Upgrade: 2x Ist = Gul",
@@ -14367,7 +14367,7 @@
   {
     "id": 60117,
     "Key": "pd2rxNote_r25",
-    "enUS": "ÿc5Upgrade: 2x Gul = Vex",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Gul = Vexÿc5",
     "zhTW": "ÿc5Upgrade: 2x Gul = Vex",
     "deDE": "ÿc5Upgrade: 2x Gul = Vex",
     "esES": "ÿc5Upgrade: 2x Gul = Vex",
@@ -14384,7 +14384,7 @@
   {
     "id": 60118,
     "Key": "pd2rxNote_r26",
-    "enUS": "ÿc5Upgrade: 2x Vex = Ohm",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Vex = Ohmÿc5",
     "zhTW": "ÿc5Upgrade: 2x Vex = Ohm",
     "deDE": "ÿc5Upgrade: 2x Vex = Ohm",
     "esES": "ÿc5Upgrade: 2x Vex = Ohm",
@@ -14401,7 +14401,7 @@
   {
     "id": 60119,
     "Key": "pd2rxNote_r27",
-    "enUS": "ÿc5Upgrade: 2x Ohm = Lo",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Ohm = Loÿc5",
     "zhTW": "ÿc5Upgrade: 2x Ohm = Lo",
     "deDE": "ÿc5Upgrade: 2x Ohm = Lo",
     "esES": "ÿc5Upgrade: 2x Ohm = Lo",
@@ -14418,7 +14418,7 @@
   {
     "id": 60120,
     "Key": "pd2rxNote_r28",
-    "enUS": "ÿc5Upgrade: 2x Lo = Sur",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Lo = Surÿc5",
     "zhTW": "ÿc5Upgrade: 2x Lo = Sur",
     "deDE": "ÿc5Upgrade: 2x Lo = Sur",
     "esES": "ÿc5Upgrade: 2x Lo = Sur",
@@ -14435,7 +14435,7 @@
   {
     "id": 60121,
     "Key": "pd2rxNote_r29",
-    "enUS": "ÿc5Upgrade: 2x Sur = Ber",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Sur = Berÿc5",
     "zhTW": "ÿc5Upgrade: 2x Sur = Ber",
     "deDE": "ÿc5Upgrade: 2x Sur = Ber",
     "esES": "ÿc5Upgrade: 2x Sur = Ber",
@@ -14452,7 +14452,7 @@
   {
     "id": 60122,
     "Key": "pd2rxNote_r30",
-    "enUS": "ÿc5Upgrade: 2x Ber = Jah",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Ber = Jahÿc5",
     "zhTW": "ÿc5Upgrade: 2x Ber = Jah",
     "deDE": "ÿc5Upgrade: 2x Ber = Jah",
     "esES": "ÿc5Upgrade: 2x Ber = Jah",
@@ -14469,7 +14469,7 @@
   {
     "id": 60123,
     "Key": "pd2rxNote_r31",
-    "enUS": "ÿc5Upgrade: 2x Jah = Cham",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Jah = Chamÿc5",
     "zhTW": "ÿc5Upgrade: 2x Jah = Cham",
     "deDE": "ÿc5Upgrade: 2x Jah = Cham",
     "esES": "ÿc5Upgrade: 2x Jah = Cham",
@@ -14486,7 +14486,7 @@
   {
     "id": 60124,
     "Key": "pd2rxNote_r32",
-    "enUS": "ÿc5Upgrade: 2x Cham = Zod",
+    "enUS": "ÿc4Upgrade:ÿc0 2x Cham = Zodÿc5",
     "zhTW": "ÿc5Upgrade: 2x Cham = Zod",
     "deDE": "ÿc5Upgrade: 2x Cham = Zod",
     "esES": "ÿc5Upgrade: 2x Cham = Zod",
@@ -14503,7 +14503,7 @@
   {
     "id": 60125,
     "Key": "pd2rxNote_dcbl",
-    "enUS": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
+    "enUS": "ÿc4Drops from:ÿc0 map bosses, Outer Void Map (Hell)\nÿc4Combine:ÿc0 all 3 souls = Vision of Terrorÿc5\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "deDE": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "esES": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14520,7 +14520,7 @@
   {
     "id": 60126,
     "Key": "pd2rxNote_dcho",
-    "enUS": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
+    "enUS": "ÿc4Drops from:ÿc0 Uber Tristram, Outer Void Map\nÿc4Combine:ÿc0 all 3 souls = Vision of Terrorÿc5\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "deDE": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "esES": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14537,7 +14537,7 @@
   {
     "id": 60127,
     "Key": "pd2rxNote_dcso",
-    "enUS": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
+    "enUS": "ÿc4Drops from:ÿc0 Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc4Combine:ÿc0 all 3 souls = Vision of Terrorÿc5\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "deDE": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "esES": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14554,7 +14554,7 @@
   {
     "id": 60128,
     "Key": "pd2rxNote_lucb",
-    "enUS": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
+    "enUS": "ÿc4Drops from:ÿc0 Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc4Combine:ÿc0 all 3 marks = Shadow of Hatredÿc5\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "deDE": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "esES": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14571,7 +14571,7 @@
   {
     "id": 60129,
     "Key": "pd2rxNote_lucc",
-    "enUS": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
+    "enUS": "ÿc4Drops from:ÿc0 Terror Zone monsters, Outer Void Map\nÿc4Combine:ÿc0 all 3 marks = Shadow of Hatredÿc5\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "deDE": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "esES": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14588,7 +14588,7 @@
   {
     "id": 60130,
     "Key": "pd2rxNote_lucd",
-    "enUS": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
+    "enUS": "ÿc4Drops from:ÿc0 demons, Outer Void Map (Hell)\nÿc4Combine:ÿc0 all 3 marks = Shadow of Hatredÿc5\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "deDE": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "esES": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14605,7 +14605,7 @@
   {
     "id": 60131,
     "Key": "pd2rxNote_rtmo",
-    "enUS": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
+    "enUS": "ÿc4Drops from:ÿc0 undead, Outer Void Map (Hell)\nÿc4Makes:ÿc0 Voidstone\nÿc4Combine:ÿc0 Jawbone + Splinter + Hellfire Torch or Ashesÿc5\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "deDE": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "esES": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
@@ -14622,7 +14622,7 @@
   {
     "id": 60132,
     "Key": "pd2rxNote_rtmv",
-    "enUS": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
+    "enUS": "ÿc4Drops from:ÿc0 Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc4Makes:ÿc0 Voidstone\nÿc4Combine:ÿc0 Jawbone + Splinter + Hellfire Torch or Ashesÿc5\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "deDE": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "esES": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
