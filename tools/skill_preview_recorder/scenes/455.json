@@ -3,10 +3,11 @@
  "skill": "Lesser Hydra",
  "caster": "caster-sorceress-all.json",
  "skill_icon": [
-  0,
-  0
+  0.5352,
+  0.6944
  ],
  "setup": [
+  "cheat stat item_allskills,17",
   "cheat stat passive_fire_mastery,300"
  ],
  "cast": {

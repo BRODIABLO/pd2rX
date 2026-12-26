@@ -3,10 +3,11 @@
  "skill": "Frozen Armor",
  "caster": "caster-sorceress-all.json",
  "skill_icon": [
-  0,
-  0
+  0.6399,
+  0.7583
  ],
  "setup": [
+  "cheat stat item_allskills,17",
   "cheat stat passive_cold_mastery,300",
   "cheat easykill 1"
  ],

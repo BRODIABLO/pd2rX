@@ -3,10 +3,11 @@
  "skill": "Inferno",
  "caster": "caster-sorceress-all.json",
  "skill_icon": [
-  0,
-  0
+  0.605,
+  0.7583
  ],
  "setup": [
+  "cheat stat item_allskills,17",
   "cheat stat passive_fire_mastery,300"
  ],
  "monsters": [

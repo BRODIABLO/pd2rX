@@ -3,8 +3,10 @@
  "skill": "Energy Shield",
  "caster": "caster-sorceress-all.json",
  "skill_icon": [
-  0,
-  0
+  0.5352,
+  0.6333
  ],
- "setup": []
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
 }

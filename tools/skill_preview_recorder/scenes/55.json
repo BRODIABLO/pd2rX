@@ -3,10 +3,11 @@
  "skill": "Glacial Spike",
  "caster": "caster-sorceress-all.json",
  "skill_icon": [
-  0,
-  0
+  0.6748,
+  0.5694
  ],
  "setup": [
+  "cheat stat item_allskills,17",
   "cheat stat passive_cold_mastery,300"
  ]
 }
