@@ -1,5 +1,5 @@
-// Host check of common/map_orb.h (BRODIABLO/Diablo#1493): the refusals, the tooltip lines, and every orb on every map of
-// the committed misc.txt and cubemain.txt.
+// Host check of common/map_orb.h (BRODIABLO/Diablo#1493, #1494): the refusals, the tooltip lines, and every orb and map
+// material on every map of the committed misc.txt and cubemain.txt.
 #include "corruption_lines.h"
 #include "map_orb.h"
 
@@ -58,6 +58,7 @@ static auto Quality(const std::string& name) -> int { return name == "nor" ? Nor
 
 // The rows of `orbCode` whose first input is one of `types`, as the plugin reads them off the compiled records
 static auto RowsFor(const lines::Table& cube, const std::set<std::string>& types, const std::string& orbCode) -> std::vector<Row> {
+	const bool bonus = IsBonus(CodeOf(orbCode));
 	std::vector<Row> rows;
 	for (const auto& r : cube.rows) {
 		const auto cell = [&](const char* name) { return lines::Table::Cell(r, cube.Column(name)); };
@@ -66,10 +67,11 @@ static auto RowsFor(const lines::Table& cube, const std::set<std::string>& types
 		}
 		const auto in = Split(cell("input 1"));
 		const auto out = Split(cell("output"));
-		if (types.count(in[0]) == 0 || out[0] != "usetype") {
+		const bool refuses = bonus && lines::Number(cell("op")) == pd2rx::shard::OpRefuse;
+		if (types.count(in[0]) == 0 || (!refuses && (out[0] != (bonus ? "useitem" : "usetype") || (bonus && lines::Number(cell("op")) != 0)))) {
 			continue;
 		}
-		Row row;
+		Row row {.refuses = refuses};
 		for (const auto& part : in) {
 			row.in = Quality(part) != 0 ? Quality(part) : row.in;
 		}
@@ -139,6 +141,38 @@ int main(int argc, char** argv) {
 	Check(refused(facts) == Refusal::WrongMap, "a unique map");
 	Check(MakePlan({}, map).refusal == Refusal::WrongMap, "a map no row takes");
 
+	// Fortification and the Catalyst Shard (#1494)
+	const Row any {}, noNormal {.in = Normal, .refuses = true};
+	const Facts fortMap {.orbCode = Fortification, .code = Code("m01 "), .quality = Normal};
+	const Facts eventMap {.orbCode = Catalyst, .code = Code("m01 "), .quality = Magic};
+	const auto bonusText = [&](Facts f) { return TargetText({Refusal::None, &any}, f); };
+	Check(bonusText(fortMap) == Line(Gold, "Click to fortify this map") + "\n" + Line(White, "Fortified; Players have +30% velocity"), "Fortification's lines");
+	Check(bonusText(eventMap) == Line(Gold, "Click to add a random event") + "\n" + Line(White, "Map contains a random event"), "the Catalyst Shard's lines");
+	Facts piece = fortMap;
+	piece.stacked = true;
+	Check(bonusText(piece) == bonusText(fortMap) + stack, "a material's stack line, no red line");
+	Check(TargetText({Refusal::AlreadyFortified}, {}) == Line(Red, "Already fortified"), "Already fortified");
+	Check(TargetText({Refusal::AlreadyHasEvent}, {}) == Line(Red, "Already has a random event"), "Already has a random event");
+	Check(TargetText({Refusal::NormalNoEvent}, {}) == Line(Red, "Normal maps cannot have a random event"), "Normal maps cannot have a random event");
+	const auto bonus = [](const std::vector<Row>& rows, Facts f) { return MakePlan(rows, f).refusal; };
+	Facts f = fortMap;
+	f.corrupted = true;
+	Check(bonus({any}, f) == Refusal::None, "a corrupted map takes Fortification");
+	f.fortified = true;
+	Check(bonus({any}, f) == Refusal::AlreadyFortified, "a second Fortification");
+	f = fortMap, f.mirrored = true;
+	Check(bonus({any}, f) == Refusal::Mirrored, "a mirrored map takes no material");
+	f = eventMap, f.corrupted = true;
+	Check(bonus({noNormal, any}, f) == Refusal::None, "a corrupted magic map takes the shard");
+	f.forcedEvent = 63;
+	Check(bonus({noNormal, any}, f) == Refusal::AlreadyHasEvent, "a second Catalyst Shard");
+	f = eventMap, f.quality = Normal;
+	Check(bonus({noNormal, any}, f) == Refusal::NormalNoEvent, "a normal map takes no event");
+	f = piece, f.otherStats = true;
+	Check(bonus({any}, f) == Refusal::WrongMap, "a stack with a stat a split would lose");
+	f = piece, f.forcedEvent = 63;
+	Check(bonus({any}, f) == Refusal::None, "a stack with a forced event can be fortified");
+
 	const std::string cubeText = Read("cubemain.txt"), miscText = Read("misc.txt");  // the tables point into these
 	const lines::Table cube = lines::ParseTable(cubeText), misc = lines::ParseTable(miscText);
 	const int codeAt = misc.Column("code"), type = misc.Column("type"), type2 = misc.Column("type2");
@@ -147,7 +181,7 @@ int main(int argc, char** argv) {
 	                        {"urma", {{Magic, Rare}}, Refusal::NeedsMagic},
 	                        {"rrra", {{Rare, Rare}}, Refusal::NeedsRare},
 	                        {"scou", {{Magic, Normal}, {Rare, Normal}}, Refusal::NeedsMagicOrRare}};
-	int maps = 0, taken = 0;
+	int maps = 0, taken = 0, bonusWrong = 0, fortMaps = 0, eventMaps = 0;
 	std::set<std::string> wrong;
 	for (const auto& r : misc.rows) {
 		const std::string code(lines::Table::Cell(r, codeAt));
@@ -173,7 +207,27 @@ int main(int argc, char** argv) {
 				}
 			}
 		}
+		// Fortification: tiers 1 to 3 and the unique maps, any quality. Catalyst Shard: tiers 1 to 3, not normal ones
+		const bool unique = types.count("t5me") != 0;
+		fortMaps += tiered || unique ? 1 : 0;
+		eventMaps += tiered ? 1 : 0;
+		for (const char* material : {"fort", "iwss"}) {
+			const bool fort = CodeOf(material) == Fortification;
+			const auto rows = RowsFor(cube, types, material);
+			for (const int quality : {Normal, Magic, Rare, 7}) {
+				Facts f {.orbCode = CodeOf(material), .code = CodeOf(code), .quality = quality};
+				const Refusal want = !(tiered || (fort && unique)) ? Refusal::WrongMap
+				                     : !fort && quality == Normal ? Refusal::NormalNoEvent
+				                                                  : Refusal::None;
+				if (MakePlan(rows, f).refusal != want) {
+					++bonusWrong;
+					std::printf("      wrong: %s %s %d\n", code.c_str(), material, quality);
+				}
+			}
+		}
 	}
+	Check(bonusWrong == 0 && fortMaps > eventMaps && eventMaps > 0,
+	      "every material on every map gives its recipe or its refusal (" + std::to_string(fortMaps) + " maps fortify, " + std::to_string(eventMaps) + " take an event)");
 	for (const auto& w : wrong) {
 		std::printf("      wrong: %s\n", w.c_str());
 	}
