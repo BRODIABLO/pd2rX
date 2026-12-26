@@ -1,0 +1,48 @@
+# Skill preview recorder
+
+One command records a skill's preview clip from its scene record on a test slot; another lists the clips that are missing
+or old (BRODIABLO/Diablo#1807, parent BRODIABLO/Diablo#1805).
+
+```
+python tools/skill_preview_recorder list
+python tools/skill_preview_recorder record "Fire Ball" "Frozen Orb" Blizzard --diablo <Diablo checkout>
+```
+
+`record` needs Windows, numpy, Pillow and a Diablo checkout for the slot tools. It builds pd2rX at `HEAD` (commit the data
+first) or at `--ref`, takes the first free slot (`--slot N` picks one), and always closes the slot, also after a failure.
+It writes `<skill id>.sprite` and `.lowend.sprite` into the mod's `skillpreviews` panel folder (`CLIPS` in `preview_catalog.py`)
+and `scenes/<skill id>.fingerprint`. `--dest DIR` writes both there instead. The run folder (`--out`) keeps a GIF of each
+clip and `receipt.json`. A recorder that is killed (not one that fails) cannot close its slot: run
+`live_slot.py close --owner <the owner it printed>`, and give a run no shorter time limit than the slot wait.
+
+The recorder pins one map seed through MapSense's seed picker, so a scene meets the same ground every time.
+A clip is written only when at least `kills` monsters die inside it; a shortfall prints `FAIL` and exits 1.
+
+## Scene record (`scenes/<skill id>.json`)
+
+| Key | Meaning |
+| --- | --- |
+| `skill` | The `skill` name in `skills.txt`. |
+| `caster` | A save-writer loadout beside this file. Plain gear: no procs, no mercenary. |
+| `skill_icon` | Where the skill sits in the right-skill picker, as fractions of the window. |
+| `warp` | The caster's step from the Dry Hills waypoint, in subtiles. |
+| `setup` | Console lines run before the monsters appear, such as a damage boost. |
+| `monsters` | One offset from the caster per zombie (`monstats` row 941, which drops no loot). |
+| `cast` | `at`: an offset from the caster, or `nearest` for a direct hit on the nearest monster. `times` and `gap` (seconds). |
+| `clip` | `start`: seconds after the first cast. `frames`: at most 40, at 12 a second. |
+| `kills` | How many monsters have to die inside the clip. |
+
+The fingerprint covers the skill row, every missile row it reaches, the scene record and the caster loadout. A change to
+one of them makes `list` print `WARN stale clip`. It never fails a build.
+
+## Notes for the class tickets
+
+- A new class needs its own caster loadout. One slot run holds one caster; scenes of several casters open one run each.
+- Find `skill_icon` by opening the picker on a slot with that loadout and hovering the icons. It changes when the loadout's
+  skill list changes.
+- A console stat set by one scene stays on the character for the rest of the run, so each scene states every boost it needs.
+- To tune a scene, run `record --scene <file> --dest <scratch dir>` and read the GIF. The run prints where each monster
+  stood: the game moves a spawn that would overlap another one.
+- The crop leaves out the HUD, the loader's debug text and the plugin buttons. Damage numbers are off for the run.
+- Not yet proven in game: no run has produced a clip. Prove the three scenes, the map seed and the monster positions
+  first. Melee, aura, curse, summon, shapeshift, trap and movement scenes may need new record keys.

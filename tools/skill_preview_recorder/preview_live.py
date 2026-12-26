@@ -1,0 +1,256 @@
+"""The live half of the recorder: open a test slot, play each scene, capture it and always give the slot back.
+
+The slot tools are Diablo's `live_slot.py` and its pinned toolkit's `game_ctl.py`; they are called
+from the Diablo checkout the caller names, never copied here.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import preview_capture
+import preview_catalog as catalog
+import preview_sprite as sprite
+
+ZOMBIE = 941  # monstats row: a zombie that drops no loot
+AREA = 42  # Dry Hills
+TOWNS = (1, 40, 75, 103, 109)
+CROP = (500, 120, 1140, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
+MAP_SEED = 1807  # one map for every recording, so a scene meets the same ground again
+# Laid for the run and removed by `live_slot.py close`: no damage numbers, and MapSense's seed picker on MAP_SEED.
+CONFIGS = {
+    "d2rloader/config/ruffneckk-floating-damage.toml": "[general]\nenabled = false\n",
+    "d2rloader/config/map-seed-selector.toml":
+        f'config_version = 1\nselected_seed = "preview"\n\n[[seeds]]\nname = "preview"\nseed = {MAP_SEED}\n',
+}
+
+
+class RecordError(Exception):
+    pass
+
+
+class Game:
+    """The game of one open slot, through the toolkit's game_ctl."""
+
+    def __init__(self, game_ctl, config, slot: int, owner: str):
+        self.ctl = game_ctl.Game(config, slot, owner, log=lambda *_: None)
+        self.window = self.ctl.need_window()
+        self.log = Path(config.mod_dir(slot)) / "d2rloader" / "logs" / "test-harness.log"
+
+    def console(self, command: str) -> None:
+        self.ctl.console(command)
+        time.sleep(0.25)
+
+    def new_lines(self, offset: int) -> str:
+        with open(self.log, "rb") as handle:
+            handle.seek(offset)
+            return handle.read().decode("utf-8", "replace")
+
+    def ask(self, command: str, done: str, timeout: float = 30.0) -> str:
+        """Send `command` until the harness logs a line matching `done`; the new log text."""
+        end = time.monotonic() + timeout
+        while True:
+            offset = self.log.stat().st_size
+            self.console(command)
+            time.sleep(0.4)
+            text = self.new_lines(offset)
+            if re.search(done, text):
+                return text
+            if time.monotonic() > end:
+                raise RecordError(f"{command!r} never logged {done!r}")
+            time.sleep(1)
+
+    def position(self, command: str = "state 0") -> tuple[int, int]:
+        text = self.ask(command, r"state: game=running.* position=\d")
+        return tuple(map(int, re.search(r" position=(\d+),(\d+)", text).groups()))
+
+    def monsters(self) -> list[dict]:
+        text = self.ask("state 60 50", r"targets: listed=")
+        found = re.findall(rf"target: kind=monster class={ZOMBIE} unit=(\d+) position=(\d+),(\d+) ", text)
+        return [{"unit": int(unit), "position": (int(x), int(y))} for unit, x, y in found]
+
+
+def screen(offset: tuple[int, int]) -> tuple[float, float]:
+    """Window fractions of the ground `offset` subtiles from the caster, who stays at the middle of the picture."""
+    dx, dy = offset
+    return 0.5 + 0.015 * (dx - dy), 0.42 + 0.0153 * (dx + dy)
+
+
+def enter(game: Game, first: bool) -> None:
+    """A clean game: from the character screen for the first scene, else by Recreate Game in the pause menu."""
+    if first:
+        game.ctl.key("enter")  # Play, with the one staged character
+        time.sleep(3)
+        game.ctl.click(0.5, 0.42)  # Normal
+    else:
+        game.ctl.key("esc")
+        time.sleep(1)
+        game.ctl.click(0.5, 0.504)  # Recreate Game
+    time.sleep(8)
+    game.ask("state 0", rf" level=({'|'.join(map(str, TOWNS))}) ", timeout=90)
+    time.sleep(3)
+
+
+def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
+    """Set the scene, cast and capture: (the clip's frames, how many monsters died inside them)."""
+    enter(game, first)
+    game.ctl.click(0.537, 0.963)  # the right skill button opens the skill picker
+    time.sleep(1)
+    game.ctl.click(*scene["skill_icon"])
+    time.sleep(0.5)
+    for command in ("cheat savecheatitems 1", "god 1", "cheat easykill 0", "cheat monfreeze 1", f"goto {AREA}"):
+        game.console(command)
+    game.ask("state 0", rf" level={AREA} ")
+    time.sleep(2)
+    arrival = game.position()
+    dx, dy = scene.get("warp", (0, 0))
+    game.console(f"warp {arrival[0] + dx} {arrival[1] + dy}")
+    time.sleep(3)
+    caster = game.position()
+    for command in scene["setup"]:
+        game.console(command)
+    for mx, my in scene["monsters"]:
+        game.console(f"cheat mspawn {ZOMBIE},1 @ {caster[0] + mx},{caster[1] + my}")
+        time.sleep(0.3)
+    time.sleep(2)
+    monsters = game.monsters()
+    if len(monsters) != len(scene["monsters"]):
+        raise RecordError(f"{len(monsters)} of {len(scene['monsters'])} monsters spawned")
+    print("caster", caster, "monsters", [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters])
+    offsets = [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters]
+    aim = scene["cast"]["at"]
+    if aim == "nearest":
+        aim = min(offsets, key=lambda offset: offset[0] ** 2 + offset[1] ** 2)
+    aim = screen(aim)
+    game.console("events deaths on")
+    offset = game.log.stat().st_size
+    game.console("cheat monfreeze 0")
+    casts: list[float] = []
+
+    def cast(begin: float) -> None:
+        for index in range(scene["cast"].get("times", 1)):
+            time.sleep(max(0.0, begin + 0.3 + index * scene["cast"].get("gap", 1.0) - time.perf_counter()))
+            casts.append(time.perf_counter() - begin)
+            game.ctl.click(*aim, "right", hold=0.1)
+
+    clip = scene["clip"]
+    last_cast = 0.3 + (scene["cast"].get("times", 1) - 1) * scene["cast"].get("gap", 1.0)
+    seconds = max(last_cast + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
+    begin = time.perf_counter()
+    thread = threading.Thread(target=cast, args=(begin,))
+    thread.start()
+    frames, times = preview_capture.record(game.window, seconds)
+    thread.join()
+    killed = set(re.findall(r"type=death unit=monster:(\d+)", game.new_lines(offset)))
+    game.console("events off")
+    died = len(killed & {str(monster["unit"]) for monster in monsters})
+    return cut(frames, times, casts[0] + clip["start"], clip["frames"]), died
+
+
+def cut(frames: list, times: list[float], start: float, count: int) -> list:
+    """`count` frames at 12 a second from `start` seconds, cropped and scaled to the clip's size."""
+    from PIL import Image
+
+    left, top, right, bottom = CROP
+    picked = []
+    for index in range(count):
+        wanted = start + index / sprite.FPS
+        nearest = min(range(len(times)), key=lambda i: abs(times[i] - wanted))
+        picked.append(Image.fromarray(frames[nearest][top:bottom, left:right]).resize(sprite.SIZE, Image.LANCZOS))
+    return picked
+
+
+def live_slot(diablo: Path, *arguments: str) -> tuple[int, str]:
+    """Run Diablo's live_slot.py, showing its lines as they come (an open can wait ten minutes for a slot)."""
+    command = ["py", "-3.12", "-B", "-u", str(diablo / "tools" / "agent-workflow" / "live_slot.py"), *arguments]
+    lines = []
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                          errors="replace", cwd=diablo) as process:
+        for line in process.stdout:
+            lines.append(line)
+            print(line, end="", flush=True)
+    return process.returncode, "".join(lines)
+
+
+def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, caster: str) -> tuple:
+    """`live_slot.py open`; (game_ctl module, testing config, slot). A refused open leaves nothing to close."""
+    arguments = ["open", "--owner", owner, "--out", str(out), "--ref", ref,
+                 "--character", str(catalog.HERE / caster)]
+    arguments += ["--slot", str(slot)] if slot else ["--first-free"]
+    overlays = out.parent / f"{out.name}-configs"
+    overlays.mkdir(parents=True, exist_ok=True)
+    for target, text in CONFIGS.items():
+        source = overlays / Path(target).name
+        source.write_bytes(text.encode("utf-8"))
+        arguments += ["--candidate", f"{target}={source}@{hashlib.sha256(text.encode('utf-8')).hexdigest()}"]
+    code, output = live_slot(diablo, *arguments)
+    if code:
+        raise RecordError(f"live_slot.py open refused (exit {code})")
+    values = dict(re.findall(r"^(MODKIT_\w+)=(.+?)\s*$", output, re.MULTILINE))
+    try:
+        os.environ.update(values)
+        toolkit = subprocess.run(["py", "-3.12", "-B", str(diablo / "tools" / "agent-workflow" / "toolkit_harness.py")],
+                                 capture_output=True, text=True, check=True, cwd=diablo).stdout.strip()
+        sys.path[:0] = [toolkit]
+        import game_ctl
+        import testing_config
+
+        return game_ctl, testing_config.load(), int(values["MODKIT_SLOT"])
+    except BaseException:
+        live_slot(diablo, "close", "--owner", owner)
+        raise
+
+
+def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, ref: str, slot: int | None = None,
+           dest: Path | None = None) -> None:
+    """Record every scene file in `scenes` on one slot per caster, and give each slot back however the run ends."""
+    by_caster: dict[str, list[Path]] = {}
+    for path in scenes:
+        by_caster.setdefault(catalog.load_scene(path)["caster"], []).append(path)
+    failures = []
+    for index, (caster, paths) in enumerate(by_caster.items()):
+        run = out if len(by_caster) == 1 else out / str(index)
+        owner = f"skill-preview-{os.getpid()}-{index}"
+        game_ctl, config, taken = open_slot(diablo, run, owner, slot, ref, caster)
+        try:
+            game = Game(game_ctl, config, taken, owner)
+            for number, path in enumerate(paths):
+                scene = catalog.load_scene(path)
+                skill = tables.skill(scene["skill"])
+                frames, died = play(game, scene, first=number == 0)
+                gif = run / f"{skill['*Id']}.gif"
+                frames[0].save(gif, save_all=True, append_images=frames[1:], duration=1000 // sprite.FPS, loop=0)
+                if died < scene["kills"]:
+                    failures.append(f"{scene['skill']}: {died} of {scene['kills']} monsters died in the clip ({gif})")
+                    print("FAIL", failures[-1], flush=True)
+                    continue
+                folder = dest or catalog.ROOT / catalog.CLIPS
+                size = sprite.write(folder / f"{skill['*Id']}.sprite", frames)
+                recorded = (dest / f"{skill['*Id']}.fingerprint") if dest else path.with_suffix(".fingerprint")
+                recorded.write_text(catalog.scene_fingerprint(tables, path) + "\n", encoding="ascii", newline="\n")
+                print(f"recorded {scene['skill']}: {len(frames)} frames, {died} monsters died, "
+                      f"{size / 1e6:.2f} MB in {folder}; preview {gif}", flush=True)
+        finally:
+            code, _ = live_slot(diablo, "close", "--owner", owner)
+            if code:
+                failures.append(f"live_slot.py close exit {code}: see {run / 'receipt.json'}")
+    if failures:
+        raise RecordError("; ".join(failures))
+
+
+def head(root: Path = catalog.ROOT) -> str:
+    """The commit the slot builds: the clip must show the data the fingerprint is taken from."""
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    if git("status", "--porcelain", "--", "files/data", "plugin").strip():
+        raise RecordError("files/data or plugin has uncommitted changes: commit them, or name a commit with --ref")
+    return git("rev-parse", "HEAD").strip()
+
+
+def default_out(diablo: Path) -> Path:
+    return diablo / "analysis-cache" / "skill-previews" / time.strftime("%Y%m%d-%H%M%S")

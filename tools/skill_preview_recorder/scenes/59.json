@@ -1,0 +1,65 @@
+{
+ "skill": "Blizzard",
+ "caster": "caster-sorceress.json",
+ "warp": [
+  -8,
+  8
+ ],
+ "skill_icon": [
+  0.5703,
+  0.694
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300"
+ ],
+ "monsters": [
+  [
+   8,
+   -12
+  ],
+  [
+   10,
+   -10
+  ],
+  [
+   7,
+   -9
+  ],
+  [
+   10,
+   -13
+  ],
+  [
+   12,
+   -11
+  ],
+  [
+   9,
+   -8
+  ],
+  [
+   6,
+   -12
+  ],
+  [
+   11,
+   -8
+  ],
+  [
+   7,
+   -14
+  ]
+ ],
+ "cast": {
+  "at": [
+   10,
+   -10
+  ],
+  "times": 1
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 39
+ },
+ "kills": 9
+}
