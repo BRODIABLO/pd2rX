@@ -69,7 +69,9 @@ inline void AffixNote(const Context& c, Lines& out) {
 			// the reroll rows' condition (op 18 on `corruptor`) takes no corrupted item
 			for (const Reroll& reroll : c.data.recipes.rerolls) {
 				if (reroll.quality == c.facts.quality && c.match(reroll.row)) {
-					next(reroll.row, "rerolled");
+					if (std::none_of(reroll.blocks.begin(), reroll.blocks.end(), c.match)) {
+						next(reroll.row, "rerolled");
+					}
 					break;
 				}
 			}

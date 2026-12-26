@@ -41,18 +41,18 @@ inline auto ParseMode(std::string_view text) -> Mode {
 }
 
 inline auto FileText(Mode mode) -> std::string {
-	return "# Item Notes, also in Options > Gameplay: \"off\", \"hold\" (Ctrl or RT) or \"always\"\nitem_notes = \"" +
+	return "# Item Notes, also in Options > Gameplay: \"off\", \"hold\" (Ctrl) or \"always\"\nitem_notes = \"" +
 	       std::string(ModeNames[static_cast<int>(mode)]) + "\"\n";
 }
 
-// The tooltip's addition, top to bottom; empty for none. `held` is Ctrl or RT, `controller` names the hint's key.
-inline auto Compose(Mode mode, bool held, bool controller, const std::vector<std::string>& notes) -> std::string {
+// The tooltip's addition, top to bottom; empty for none. `held` is Ctrl.
+inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes) -> std::string {
 	std::string out;
 	if (mode == Mode::Off || notes.empty()) {
 		return out;
 	}
 	if (mode == Mode::Hold && !held) {
-		return std::string(pd2::corruption_lines::Lead) + GreyCode + "Hold " + (controller ? "RT" : "Ctrl") + " for item notes";
+		return std::string(pd2::corruption_lines::Lead) + GreyCode + "Hold Ctrl for item notes";
 	}
 	for (const std::string& note : notes) {
 		out += out.empty() ? "" : "\n";

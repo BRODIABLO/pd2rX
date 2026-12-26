@@ -52,12 +52,12 @@ static const char* const CharText = "class\tBlockFactor\nAmazon\t25\nSorceress\t
                                     "Expansion\t\nDruid\t20\nAssassin\t25\nWarlock\t20\n";
 
 #define M "\t"
-static const std::string CubeHead = "description" M "enabled" M "numinputs" M "input 1" M "input 2" M "input 3" M "input 4" M "output" M
+static const std::string CubeHead = "description" M "enabled" M "op" M "numinputs" M "input 1" M "input 2" M "input 3" M "input 4" M "output" M
     "lvl" M "plvl" M "ilvl" M "mod 1" M "mod 1 min" M "mod 1 max" M "mod 1 param" M "mod 2" M "mod 2 min" M "mod 2 max" M "mod 2 param\n";
 
 static auto CubeRow(const char* what, const char* inputs4, const char* output, const char* levels, const char* mods = "",
-                    int numInputs = 4) -> std::string {
-	return std::string(what) + "\t1\t" + std::to_string(numInputs) + "\t" + inputs4 + "\t" + output + "\t" + levels + "\t" + mods + "\n";
+                    int numInputs = 4, const char* op = "") -> std::string {
+	return std::string(what) + "\t1\t" + op + "\t" + std::to_string(numInputs) + "\t" + inputs4 + "\t" + output + "\t" + levels + "\t" + mods + "\n";
 }
 
 static auto Fixture(const std::string& rune, const char* plvl) -> Data {
@@ -66,8 +66,12 @@ static auto Fixture(const std::string& rune, const char* plvl) -> Data {
 	cube += CubeRow("magic helm -> eth hitpower helm", "\"helm,mag\"\tjewg\tr06g\tgg4s", "\"usetype,crf\"", levels.c_str());
 	cube += CubeRow("1 Magic Helm -> Blood Helm", ("\"helm,mag\"\tjewg\t" + rune + "\tgg4r").c_str(), "\"usetype,crf\"", levels.c_str());
 	cube += CubeRow("magic helm + craft ingredient -> blood helm", "\"helm,mag\"\tcrfb\t\t", "\"usetype,crf\"", levels.c_str());
+	// op 30 rows refuse what their inputs match; the rare map's block takes more gems than the rare reroll
+	cube += CubeRow("BLOCK 1 magic map", "\"cmap\"\tgg4s\t\t", "\"usetype,mag\"", "\t\t100", "", 2, "30");
+	cube += CubeRow("BLOCK pvp charms", "chap\tgg4s\t\t", "\"usetype,mag\"", "\t\t100", "", 2, "30");
+	cube += CubeRow("BLOCK 1 rare map", "\"cmap\"\t\"gg4z,qty=6\"\t\t", "\"usetype,rar\"", "\t40\t40", "", 2, "30");
 	cube += CubeRow("3 perfect gems + 1 magic item", "\"any,mag\"\tgg4s\t\t", "\"usetype,mag\"", "\t\t100");
-	cube += CubeRow("3 perfect skulls + 1 rare item", "\"any,rar\"\tgg4s\t\t", "\"usetype,rar\"", "\t40\t40");
+	cube += CubeRow("3 perfect skulls + 1 rare item", "\"any,rar\"\tgg4z\t\t", "\"usetype,rar\"", "\t40\t40");
 	cube += CubeRow("kite to dragon", "\"kit,uni\"\t\t\t", "\"useitem,mod,exc\"", "\t\t", "", 3);
 	// kit -> utk -> uit: the upgrade rows the note follows
 	cube += CubeRow("rare exceptional", "\"armo,rar,bas\"\t\t\t", "\"useitem,mod,exc\"", "\t\t", "", 3);
@@ -120,7 +124,8 @@ static auto Matches(const Row& row, void*) -> bool {
 }
 
 static void SetInputs() {
-	g_inputs = {{0, "helm,mag"}, {1, "helm,mag"}, {2, "helm,mag"}, {3, "any,mag"}, {4, "any,rar"}, {5, "kit,uni"}, {6, "armo,rar,bas"}};
+	g_inputs = {{0, "helm,mag"}, {1, "helm,mag"},  {2, "helm,mag"}, {3, "cmap"},    {4, "chap"},
+	            {5, "cmap"},     {6, "any,mag"},   {7, "any,rar"},  {8, "kit,uni"}, {9, "armo,rar,bas"}};
 }
 
 static auto Run(const Data& data, const Facts& f, Wearer wearer = {3, 90, 0}) -> Lines {
@@ -194,6 +199,14 @@ static void Recipes_() {
 	Facts corrupted = rare;
 	corrupted.corruption = 7;
 	check("a corrupted item has no reroll", Run(data, corrupted) == Lines {"Affix Level: 77"});
+	for (const char* type : {"cmap", "chap"}) {
+		Facts blocked = Item(data, "rin", Magic);
+		blocked.types.insert(type);
+		check(std::string("an op 30 row refuses the magic reroll: ") + type, Run(data, blocked) == Lines {"Affix Level: 77"});
+	}
+	Facts rareMap = rare;
+	rareMap.types.insert("cmap");
+	check("a block of other ingredients keeps the reroll", Has(Run(data, rareMap), "Affix Level: 77 (rerolled: 66)"));
 	check("craft families", CraftFamily("1 Magic Amulet -> Caster Amulet") == "Caster" &&
 	                            CraftFamily("rare mask -> eth hitpower helm") == "Hitpower" &&
 	                            CraftFamily("magic helm -> safety helm") == "Safety");
@@ -409,12 +422,11 @@ static void Lines_() {
 static void Modes() {
 	const std::vector<std::string> notes = {"a", "b"};
 	const std::string lead(pd2::corruption_lines::Lead);
-	check("off shows nothing", Compose(Mode::Off, true, false, notes).empty());
-	check("always shows all", Compose(Mode::Always, false, false, notes) == "a" + lead + "0\nb" + lead + "0");
-	check("hold without the key shows the grey hint", Compose(Mode::Hold, false, false, notes) == lead + "5Hold Ctrl for item notes");
-	check("a controller names RT", Compose(Mode::Hold, false, true, notes) == lead + "5Hold RT for item notes");
-	check("hold with the key shows all", Compose(Mode::Hold, true, false, notes) == Compose(Mode::Always, false, false, notes));
-	check("no notes, no hint", Compose(Mode::Hold, false, false, {}).empty() && Compose(Mode::Always, true, false, {}).empty());
+	check("off shows nothing", Compose(Mode::Off, true, notes).empty());
+	check("always shows all", Compose(Mode::Always, false, notes) == "a" + lead + "0\nb" + lead + "0");
+	check("hold without the key shows the grey hint", Compose(Mode::Hold, false, notes) == lead + "5Hold Ctrl for item notes");
+	check("hold with the key shows all", Compose(Mode::Hold, true, notes) == Compose(Mode::Always, false, notes));
+	check("no notes, no hint", Compose(Mode::Hold, false, {}).empty() && Compose(Mode::Always, true, {}).empty());
 	check("a new install holds", ParseMode("") == Mode::Hold && DefaultMode == Mode::Hold);
 	for (const Mode mode : {Mode::Off, Mode::Hold, Mode::Always}) {
 		check("the saved mode reads back", ParseMode(FileText(mode)) == mode);

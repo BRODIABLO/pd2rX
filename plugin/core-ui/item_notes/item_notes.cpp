@@ -6,7 +6,7 @@
 // (common/cube_input_match.h), so the notes and the cube cannot disagree. No hook, no patch.
 //
 // The setting is a dropdown of the settings host (aa-settings-host, Options > Gameplay), saved in
-// config\core-ui-item-notes.toml. Held keys are read, never consumed, so Ctrl and RT keep doing what they do.
+// config\core-ui-item-notes.toml. Held keys are read, never consumed, so Ctrl keeps doing what it does.
 #include "part_registry.h"
 
 #include "cube_input_match.h"
@@ -150,20 +150,10 @@ void AddRow() noexcept {
 
 void __cdecl OnHostReady(const D2RL::PluginContext*, const comm::EventView*, void*) noexcept { AddRow(); }
 
-// Ctrl on the keyboard or RT on a pad; `pad` is which one the hint names
-auto KeyHeld(bool* pad) noexcept -> bool {
+auto CtrlHeld() noexcept -> bool {
 	D2RL::Input::InputState keys {};
 	keys.structSize = D2RL::Input::InputStateSize;
-	const bool ctrl = g_input->getInputState(g_context, &keys) == D2RL::Input::Result::Success && D2RL::Input::IsKeyHeld(keys, 0x11);
-	D2RL::Input::InputModeInfo mode {};
-	mode.structSize = D2RL::Input::InputModeInfoSize;
-	*pad = g_input->getInputMode(g_context, &mode) == D2RL::Input::Result::Success && mode.mode == D2RL::Input::InputMode::Controller;
-	D2RL::Input::ControllerState state {};
-	state.structSize = D2RL::Input::ControllerStateSize;
-	const bool trigger = g_input->getControllerState(g_context, D2RL::Input::ControllerView::Device, &state) ==
-	                         D2RL::Input::Result::Success &&
-	                     state.rightTrigger > 0.5F;
-	return ctrl || trigger;
+	return g_input->getInputState(g_context, &keys) == D2RL::Input::Result::Success && D2RL::Input::IsKeyHeld(keys, 0x11);
 }
 
 struct Entries {
@@ -294,9 +284,7 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
-		bool pad = false;
-		const bool held = KeyHeld(&pad);
-		const std::string text = notes::Compose(mode, held, pad, build.lines);
+		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
 		}
@@ -343,7 +331,7 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
 	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputModeFieldEnd) ||
+	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd) ||
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize)) {
 		return "an SDK service is missing";

@@ -1,5 +1,5 @@
 // core-ui: item notes: the cubemain rows the notes follow - craft rows (output `crf`), the general magic and rare rerolls (first
-// input `any`), the base upgrades and the corruption outcomes. The item is matched against a row by the game's own cube
+// input `any`), the op 30 rows that refuse those, the base upgrades and the corruption outcomes. The item is matched against a row by the game's own cube
 // check (the reader's `match`), so these only name the rows and what they say.
 #pragma once
 
@@ -30,6 +30,7 @@ struct Craft {
 struct Reroll {
 	Row row;
 	int quality = 0;
+	std::vector<Row> blocks;  // the op 30 rows ahead of it with its ingredients: it is refused where one takes the item
 };
 
 struct Upgrade {
@@ -95,7 +96,7 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 	Recipes out;
 	const lines::Table cube = lines::ParseTable(cubemain);
 	const int description = cube.Column("description"), enabled = cube.Column("enabled"), numInputs = cube.Column("numinputs"),
-	          output = cube.Column("output"), lvl = cube.Column("lvl"), plvl = cube.Column("plvl"), ilvl = cube.Column("ilvl");
+	          op = cube.Column("op"), output = cube.Column("output"), lvl = cube.Column("lvl"), plvl = cube.Column("plvl"), ilvl = cube.Column("ilvl");
 	int inputs[7], mods[5], mins[5], maxes[5], params[5];
 	for (int i = 0; i < 7; ++i) {
 		inputs[i] = cube.Column("input " + std::to_string(i + 1));
@@ -107,6 +108,12 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 		maxes[i] = cube.Column(mod + " max");
 		params[i] = cube.Column(mod + " param");
 	}
+	// core-events' cube op 30 (cube_ops.cpp): a row whose inputs all match ends the transmute with nothing made
+	struct Block {
+		Row row;
+		std::vector<std::vector<std::string_view>> ingredients;  // inputs 2 to 7
+	};
+	std::vector<Block> blocks;
 	for (size_t r = 0; r < cube.rows.size(); ++r) {
 		const auto& row = cube.rows[r];
 		const auto cell = [&](int column) { return lines::Table::Cell(row, column); };
@@ -120,6 +127,14 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 		}
 		const Row at {r, lines::Number(cell(numInputs)), lines::Number(cell(lvl)), lines::Number(cell(plvl)),
 		              lines::Number(cell(ilvl))};
+		std::vector<std::vector<std::string_view>> ingredients;
+		for (int i = 1; i < 7; ++i) {
+			ingredients.push_back(Tokens(cell(inputs[i])));
+		}
+		if (lines::Number(cell(op)) == 30) {
+			blocks.push_back({at, std::move(ingredients)});
+			continue;
+		}
 		// a corruption outcome: a `corrupt` mod names its code, the other mods are what it puts on
 		int code = 0;
 		for (int i = 0; i < 5; ++i) {
@@ -178,7 +193,13 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 			}
 			out.crafts.push_back(std::move(c));
 		} else if (out1.front() == "usetype" && (quality == Magic || quality == Rare) && in1.front() == "any") {
-			out.rerolls.push_back({at, quality});
+			Reroll reroll {at, quality, {}};
+			for (const Block& block : blocks) {
+				if (block.ingredients == ingredients) {
+					reroll.blocks.push_back(block.row);
+				}
+			}
+			out.rerolls.push_back(std::move(reroll));
 		} else if (out1.front() == "useitem" && to != upgrade::Tier::None && from != upgrade::Tier::None &&
 		           static_cast<int>(to) == static_cast<int>(from) + 1) {
 			out.upgrades.push_back({at, from, to});
