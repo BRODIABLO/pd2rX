@@ -278,7 +278,10 @@ auto RefuseGuestPut(D2RL::PlayerHandle player, uint32_t cursor, uint32_t page, u
 	{
 		std::lock_guard lock(g_peerLock);
 		const Peer* peer = GuestPeer(player);
-		if (cursor && item.runtimeId == cursor && peer && peer->page == page && peer->shown == peer->want &&
+		// A tall item's slot is on the Bossing view and its cell on the Maps page (BRODIABLO/Diablo#1797).
+		const bool tab = peer && (peer->page == page ||
+		                          (peer->page == aff::BossingPage && map_slots::tall(map_slots::index(item.code))));
+		if (cursor && item.runtimeId == cursor && tab && peer->shown == peer->want &&
 		    aff::AtHome(aff::HomeOf(item.code), item.code, peer->shown, true, page, cell & 0xffff, cell >> 16)) return false;
 	}
 	PublishHeld(player);

@@ -27,7 +27,8 @@ struct Item {
 };
 std::map<ItemHandle, Item> world;
 ItemHandle nextItem = 1;
-bool bagFull = false, wrongPlayer = false, moveBusy = false, cursorLate = false;
+bool bagFull = false, wrongPlayer = false, moveBusy = false, cursorLate = false, uiHeld = false, uiGone = false;
+std::vector<std::pair<D2RL::Threads::Callback, void*>> uiQueue;
 int failures = 0, sounds = 0;
 struct Packet {
 	uint16_t id;
@@ -110,7 +111,8 @@ bool RunNative() {
 		info.container = C::Cursor;
 		info.sharedStashPage = UINT32_MAX;
 	} else {
-		if ((move.to.page == aff::MapsPage || move.to.page == aff::BossingPage) &&
+		// The wrapper skips the local player (inventory_lock.cpp, `!local`).
+		if (g_remoteGuest && (move.to.page == aff::MapsPage || move.to.page == aff::BossingPage) &&
 		    RefuseGuestPut(Guest, info.runtimeId, move.to.page, move.to.y << 16 | move.to.x)) return false;
 		for (const auto& [handle, other] : world) {
 			if (other.info.container == C::SharedStash && other.info.sharedStashPage == move.to.page &&
@@ -153,6 +155,26 @@ void Rejoin() {
 bool Click(int action, bool modified = false, ItemHandle item = 0) {
 	uint32_t held = Cursor() ? world[Cursor()].info.runtimeId : 0;
 	return AskSlot(action, held, false, modified, static_cast<uint32_t>(item));
+}
+// The local player's click on a tall slot, up to the game thread's run: what QueueMapClick does, then RunMapClick. The UI
+// thread's answer waits in uiQueue.
+bool LocalClick(int action) {
+	if (map_slots::busy.exchange(true)) return false;
+	if (!AskLocalSlot(action, Cursor() ? world[Cursor()].info.runtimeId : 0)) {
+		map_slots::busy = false;
+		return false;
+	}
+	map_slots::clickCursor = Cursor() ? world[Cursor()].info.runtimeId : 0;
+	map_slots::request = action;
+	uiHeld = true;
+	g_seen = g_generation;
+	const bool ran = RunMapClick(g_generation);
+	uiHeld = false;
+	return ran;
+}
+void DeliverUi() {
+	const auto waiting = std::exchange(uiQueue, {});
+	for (const auto& [callback, user] : waiting) callback(nullptr, user);
 }
 }  // namespace
 
@@ -282,7 +304,9 @@ void Services() {
 	g_network = &network;
 	static ThreadService threads {};
 	threads.runOnUiThread = [](const PluginContext* ctx, Threads::Callback callback, void* user) noexcept {
-		callback(ctx, user);
+		if (uiGone) return Threads::Result::Unavailable;
+		if (uiHeld) uiQueue.push_back({callback, user});
+		else callback(ctx, user);
 		return Threads::Result::Success;
 	};
 	threads.runOnGameThread = [](const PluginContext*, Threads::Callback, void*) noexcept { return Threads::Result::Unavailable; };
@@ -530,6 +554,72 @@ int main() {
 	bad.sequence = 0;
 	any |= send(bad);
 	Check(!any && send(good), "a malformed request is not taken");
+	// A guest takes and puts a tall item by its own native moves. The item's page is the Maps page while its slot is on the
+	// Bossing view, which the host's put rule allows (BRODIABLO/Diablo#1797).
+	for (const char* code : {"lsvl", "llmr"}) {
+		const int slot = map_slots::index(aff::Code(code));
+		Fresh();
+		Rejoin();  // the malformed requests above left a sequence behind
+		const auto item = Home(aff::Code(code), 1);
+		Open(map_slots::materialsView);
+		Check(Click(slot), "a guest's take of a tall item is asked");
+		Settle();
+		Check(RunNative() && Cursor() == item && Total() == 1, "the guest takes it to the cursor");
+		Settle();
+		Click(slot + map_slots::putOffset);
+		Settle();
+		Check(RunNative() && At(item) == C::SharedStash && world[item].info.sharedStashPage == aff::HomeOf(aff::Code(code)).page &&
+		          Total() == 1,
+		      "the guest puts it back in its own cell");
+	}
+
+	// The local player, single player or host: a tall item's hand moves are native ones too (BRODIABLO/Diablo#1797). The
+	// game thread runs the click and the UI thread makes the move; busy holds in between.
+	g_remoteGuest = false;
+	for (const char* code : {"lsvl", "llmr"}) {
+		const int slot = map_slots::index(aff::Code(code)), take = slot, put = slot + map_slots::putOffset;
+		Fresh();
+		Rejoin();  // the malformed requests above left a sequence behind
+		const auto item = Home(aff::Code(code), 1);
+		g_viewPage = aff::BossingPage;
+		map_slots::activeTier = map_slots::materialsView;
+		const auto whole = [&](C where) { return At(item) == where && UnitsIn(item) == 1 && Total() == 1; };
+
+		Check(LocalClick(take) && whole(C::SharedStash) && map_slots::busy, "local take: the game thread moves nothing, busy holds");
+		Check(!LocalClick(take), "a click before the answer is not queued");
+		DeliverUi();
+		Check(asked.size() == 1 && asked[0].to.container == C::Cursor && !map_slots::busy && RunNative() && whole(C::Cursor),
+		      "the UI thread asks one native move to the cursor");
+		Check(LocalClick(put) && map_slots::busy, "local put is queued");
+		DeliverUi();
+		Check(asked.size() == 1 && RunNative() && whole(C::SharedStash) && world[item].info.sharedStashPage == aff::HomeOf(aff::Code(code)).page &&
+		          world[item].info.x == aff::HomeOf(aff::Code(code)).column && world[item].info.y == aff::HomeOf(aff::Code(code)).row,
+		      "put back in its own cell");
+
+		LocalClick(take);
+		moveBusy = true;
+		Check(!LocalClick(take), "no click while the last answer is pending");
+		DeliverUi();
+		Check(!map_slots::busy && !LocalClick(take) && !map_slots::busy, "no click while a native move is open");
+		moveBusy = false;
+		asked.clear();  // the move the server refused
+		Check(whole(C::SharedStash) && !map_slots::busy && LocalClick(take), "after a refused move the item is in its cell and the slot answers");
+		g_asked.deadline = 0;
+		DeliverUi();
+		Check(asked.empty() && whole(C::SharedStash) && !map_slots::busy, "a late answer moves nothing and frees the slot");
+
+		uiGone = true;
+		Check(LocalClick(take) && !map_slots::busy && whole(C::SharedStash), "an answer the UI thread refuses frees the slot");
+		uiGone = false;
+
+		LocalClick(take);
+		map_slots::clear();  // a new game
+		Check(!map_slots::busy && !map_slots::nativeAsk, "leaving the game clears the pending click");
+		g_viewPage = 0;
+		DeliverUi();
+		Check(asked.empty() && whole(C::SharedStash), "its answer moves nothing");
+	}
+
 	Check(!wrongPlayer, "only the sender's items moved");
 	return failures ? 1 : 0;
 }
