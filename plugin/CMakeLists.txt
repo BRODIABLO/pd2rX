@@ -169,7 +169,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
+file(GLOB PD2R_CORE_RULES_OWN CONFIGURE_DEPENDS core-rules/*.cpp core-rules/alpha/*.cpp core-rules/cosmetics/*.cpp core-rules/guest_progress/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${PD2R_CORE_RULES_OWN})
 # pd2rX (BRODIABLO/Diablo#1416): the rows sdk_functions.cpp binds, read from the mod's own tables.
 set(_function_excel "${CMAKE_CURRENT_SOURCE_DIR}/../files/data/global/excel")

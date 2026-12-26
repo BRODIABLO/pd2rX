@@ -46,6 +46,15 @@ struct LanWrite {
 	ProgressMode mode = ProgressMode::Unknown;
 };
 
+// A TCP/IP guest's totals of one session (guest_progress/), for its own profile. Only the newest of a session is written.
+struct GuestTotals {
+	HomeIdentity identity;
+	ProgressSession session;
+	CombatTotals counts;
+	int64_t playedSeconds;
+	ProgressMode mode;
+};
+
 using HomeWriteComplete = void (*)(const HomeWrite&, bool committed) noexcept;
 
 auto StartPlayerPersistence(const D2RL::PluginContext* context, HomeWriteComplete complete) noexcept -> bool;
@@ -66,6 +75,8 @@ void StopPlayerPersistence() noexcept;
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity, int64_t* fileCreatedUnixSeconds = nullptr,
                          ProgressMode* mode = nullptr) noexcept -> bool;
 auto ReadSaveMode(const char* name) noexcept -> ProgressMode;  // from the header of this character's save file
+auto ReadSaveDigest(const char* name, std::array<uint8_t, 32>& digest) noexcept -> bool;  // SHA-256 of the save file
+auto QueueGuestTotals(const GuestTotals& totals) noexcept -> bool;
 auto ReadHome(const HomeIdentity& identity) noexcept -> int;
 auto QueueLanWrite(const LanWrite& write, bool finalTime = false) noexcept -> bool;
 auto QueueLanWrites(std::span<const LanWrite> writes, bool finalTime = false) noexcept -> bool;

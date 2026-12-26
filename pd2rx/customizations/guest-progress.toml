@@ -1,0 +1,169 @@
+# --- BRODIABLO/Diablo#1674: TCP/IP guests keep /set-home, cosmetics and kill statistics on their own machine, without the relay
+
+[[change]]
+id = "guest-progress-protocol"
+kind = "file"
+file = "plugin/core-rules/guest_progress/progress.h"
+contains = ["struct Claim {", "struct Report {", "class Guests {"]
+why = "What a guest and its host send each other, the host's in-memory table by player unit, and the checks on both. No engine types (BRODIABLO/Diablo#1674)."
+verify = "guest_progress_check passes."
+
+[[change]]
+id = "guest-progress-character"
+kind = "file"
+file = "plugin/core-rules/guest_progress/character.cpp"
+contains = ["auto NameCharacter("]
+why = "The one place that says which character a guest's records belong to; an ID checked by the loader can replace it (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-character-interface"
+kind = "file"
+file = "plugin/core-rules/guest_progress/character.h"
+contains = ["D2RLoader/PluginSDK#101"]
+why = "Interface of the naming code (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-feature"
+kind = "file"
+file = "plugin/core-rules/guest_progress/guest_progress.cpp"
+contains = ["if (lan::ProgressAvailable()) return record::Answer::Taken;", "g_world->movePlayerToLevel(", "g_network->getPeerPlayer(g_context, channel, peer, &player)"]
+why = "Host: moves a joining guest to its home act, counts for it and shows its cosmetic choice. Guest: keeps the host's reports in its own profile and says why when it cannot. Off on a host with the relay (BRODIABLO/Diablo#1674)."
+verify = "On a host and guest pair the host logs 'guest progress: player N joined, home act N' and the guest 'this character's own records are in use'."
+
+[[change]]
+id = "guest-progress-feature-interface"
+kind = "file"
+file = "plugin/core-rules/guest_progress/guest_progress.h"
+contains = ["auto TakeMessage("]
+why = "What the other core-rules parts call (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-check"
+kind = "file"
+file = "plugin/tests/guest_progress_check.cpp"
+contains = ["a count goes to its own player only"]
+why = "Host check of the messages, the table and the /set-home answer (BRODIABLO/Diablo#1674)."
+verify = "guest_progress_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "guest-progress-transport-unanswered"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/guest_record.cpp"
+contains = ["feature.unanswered(why);", "g_features[i].unanswered(nullptr);"]
+why = "A feature can learn that its record was refused or got no answer, so the player is told (BRODIABLO/Diablo#1674)."
+verify = "guest_record_check passes."
+
+[[change]]
+id = "guest-progress-store"
+kind = "file"
+file = "plugin/common/player_store.cpp"
+contains = ["auto WriteSessionTotals("]
+why = "Keeps the largest total of each session, as tools/lan_progress.py does for the relay (BRODIABLO/Diablo#1674)."
+verify = "player_store_check passes."
+
+[[change]]
+id = "guest-progress-store-interface"
+kind = "file"
+file = "plugin/common/player_store.h"
+contains = ["virtual auto WriteSessionTotals("]
+why = "Interface of the store's session totals (BRODIABLO/Diablo#1674)."
+verify = "player_store_check builds."
+
+[[change]]
+id = "guest-progress-store-check"
+kind = "file"
+file = "plugin/tests/player_store_check.cpp"
+contains = ["a repeated or late total counts nothing twice"]
+why = "Repeated, late, newer and second-session totals (BRODIABLO/Diablo#1674)."
+verify = "player_store_check passes."
+
+[[change]]
+id = "guest-progress-writer"
+kind = "file"
+file = "plugin/core-rules/player_persistence.cpp"
+contains = ["auto QueueGuestTotals(", "auto ReadSaveDigest("]
+why = "The profile's writer thread also commits a guest's totals; the save's digest identifies an enrolled character (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-writer-interface"
+kind = "file"
+file = "plugin/core-rules/player_persistence.h"
+contains = ["struct GuestTotals {"]
+why = "Interface of the guest totals (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-binding"
+kind = "file"
+file = "plugin/core-rules/character_time.cpp"
+contains = ["guest_progress::ApplyLook(game, unit, unitId);", "auto BindOwnCharacter("]
+why = "A guest without the relay uses its own rows; the host's sample shows its cosmetic choice (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-binding-interface"
+kind = "file"
+file = "plugin/core-rules/character_time.h"
+contains = ["auto BindOwnCharacter("]
+why = "Interface of the binding (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-commands"
+kind = "file"
+file = "plugin/core-rules/chat_commands.cpp"
+contains = ["pd2::guest_progress::SetHome(home::ParseAct(args), line)", "pd2::guest_progress::Start(context, writable);"]
+why = "/set-home and the statistics commands on a guest without the relay (BRODIABLO/Diablo#1674)."
+verify = "On a guest, /set-home 2 answers 'Set Act 2 as home town.'"
+
+[[change]]
+id = "guest-progress-messages"
+kind = "file"
+file = "plugin/core-rules/socket_rules.cpp"
+contains = ["pd2::guest_progress::TakeMessage("]
+why = "A guest's chat message goes to guest_progress when the host has no relay (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-counts"
+kind = "file"
+file = "plugin/core-rules/lan_progress.cpp"
+contains = ["guest_progress::Count(host.game, unitId, writes[i].counter, writes[i].amount)"]
+why = "Credits a guest without the relay in memory instead of the host's profile (BRODIABLO/Diablo#1674)."
+verify = "On a pair, the guest's /kills all grows and the host's profile has no row for it."
+
+[[change]]
+id = "guest-progress-tab"
+kind = "file"
+file = "plugin/core-rules/cosmetics/tab.cpp"
+contains = ["auto Unverified() noexcept -> const char*"]
+why = "The Cosmetics tab says why a guest's choice cannot be saved (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-build"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["core-rules/guest_progress/*.cpp"]
+why = "Builds the feature folder (BRODIABLO/Diablo#1674)."
+verify = "Core-rules builds."
+
+[[change]]
+id = "guest-progress-doc"
+kind = "file"
+file = "docs/player-persistence.md"
+contains = ["## TCP/IP guests without the relay"]
+why = "How it works, what is not covered and what stays unranked (BRODIABLO/Diablo#1674)."
+verify = "Read the section."
+
+[[change]]
+id = "guest-progress-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["it is moved to the town just after it appears"]
+why = "The /set-home row no longer asks for an authenticated connection (BRODIABLO/Diablo#1674)."
+verify = "Read the row."
