@@ -9,5 +9,19 @@
  "setup": [
   "cheat stat item_allskills,17"
  ],
- "kills": 1
+ "kills": 1,
+ "monsters": [
+  [
+   7,
+   -5
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   5,
+   -6
+  ]
+ ]
 }
