@@ -83,6 +83,13 @@ public:
 	auto Named(const char* name) const noexcept -> const Character* {
 		return name_[0] != '\0' && std::strcmp(name_, name) == 0 ? &character_ : nullptr;
 	}
+	struct First {
+		const Character* character;  // null: another character has joined since
+		bool over;
+	};
+	// A session first heard of now is live only while its join is current. One that comes after the game still has its
+	// totals saved, and must not bind its character in the next game.
+	auto FirstReport(const char* name) const noexcept -> First { return {Named(name), !current_}; }
 	void GameLeft() noexcept { current_ = false; }
 
 private:

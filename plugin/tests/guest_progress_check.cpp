@@ -99,6 +99,21 @@ int main() {
 	check("after the game its report still has it, and the next join reads the save again",
 	      named.Named("Ada") && !named.ThisGame("Ada"));
 
+	JoinName<int> joins;
+	joins.Keep("Ada", 7);
+	const auto live = joins.FirstReport("Ada");
+	check("a first report in the current game starts a live session", live.character && *live.character == 7 && !live.over);
+	joins.GameLeft();
+	const auto late = joins.FirstReport("Ada");
+	check("a first report after the game left keeps its character and is not live", late.character && *late.character == 7 && late.over);
+	joins.Keep("Bea", 8);
+	const auto next = joins.FirstReport("Bea");
+	check("the next join with another character is live for that character only",
+	      next.character && *next.character == 8 && !next.over && !joins.FirstReport("Ada").character);
+	joins.GameLeft();
+	joins.Keep("Bea", 8);
+	check("a rejoin with the same character is live again", joins.FirstReport("Bea").character && !joins.FirstReport("Bea").over);
+
 	Look look;
 	check("a backlight alone leaves the portal", Shown("aura-display 4", look) && look.aura == 4 && look.portal == -1);
 	check("the full display sets both", Shown("aura-display 1 3 0", look) && look.aura == 1 && look.portal == 3);

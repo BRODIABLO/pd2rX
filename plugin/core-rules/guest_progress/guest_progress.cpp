@@ -198,7 +198,7 @@ struct Mine {
 	HomeAsk home;
 	uint64_t homeUntil = 0;
 	bool bound = false;
-	bool over = false;  // the game ended; only a new session binds again
+	bool over = false;  // its game ended; only the session of a current join binds again
 	bool failureTold = false;
 	uint32_t unnamed = 0;  // tries to name the character that failed
 	char why[128] {};
@@ -283,9 +283,9 @@ auto Store(const char* name, const void* data, uint32_t size) noexcept -> bool {
 	{
 		const std::lock_guard lock(g_mineLock);
 		if (report->session != g_mine.session) {
-			const auto* character = g_joinName.Named(name);
-			if (character == nullptr) return false;  // another character has joined since
-			g_mine = {.character = *character, .session = report->session};
+			const auto first = g_joinName.FirstReport(name);
+			if (first.character == nullptr) return false;  // another character has joined since
+			g_mine = {.character = *first.character, .session = report->session, .over = first.over};
 		}
 		g_mine.asked = report->asked;
 		if (g_mine.home.Settles(*report)) (report->granted ? granted : refused) = true;
