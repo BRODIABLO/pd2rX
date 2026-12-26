@@ -1,0 +1,1 @@
+- One rune from Eld to Ber and a key in the Horadric Cube now give the rune below (3 of it from Eld to Pul), though a stack big enough to upgrade still upgrades.
