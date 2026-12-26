@@ -8,6 +8,7 @@
 #include "../hotkeys.h"
 #include "../pad_binds.h"
 #include "../stash_affinity.h"
+#include "shard_corrupt.h"
 #include "stock_take.h"
 #include "log.h"
 #include "map_grid.h"
@@ -284,13 +285,17 @@ int MapSlotId(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
 }
 
-// What the Maps tab's grid cell "RXGridCell<n>" (1 to 45) shows as last drawn, null for nothing
-const map_grid::Entry* MapGridEntry(const D2RL::Widgets::FocusEntry& entry) noexcept {
+// The Maps tab's grid cell "RXGridCell<n>" (1 to 45), or 0
+int MapGridCell(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	constexpr char Prefix[] = "RXGridCell";
 	const char* leaf = std::strrchr(entry.widgetName, '/');
 	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
-	if (std::strncmp(leaf, Prefix, sizeof Prefix - 1) != 0) return nullptr;
-	return map_grid::view.at(std::atoi(leaf + sizeof Prefix - 1) - 1);
+	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
+}
+
+// What that cell shows as last drawn, null for nothing
+const map_grid::Entry* MapGridEntry(const D2RL::Widgets::FocusEntry& entry) noexcept {
+	return map_grid::view.at(MapGridCell(entry) - 1);
 }
 
 bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
@@ -377,6 +382,7 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		const auto* shown = right ? MapGridEntry(entry) : nullptr;
 		if (shown != nullptr && hotkeys::IsStashRight(mods)) {
 			// #1709: one map a click, as the cell's Ctrl + click. The bind would move a whole stack, and on a guest no map at all.
+			hotkeys::shard::PutAway();  // as any other right click: the next left click on the map must not corrupt it
 			stash_affinity::QueueMapClick(-map_slots::index(info.code), 0, false, false, info.runtimeId);
 			ours = true;  // also while the last take is still running: the stack never goes whole
 		} else if (right) {
@@ -388,6 +394,8 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
 		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
+	} else if (right && (MapSlotId(entry) != 0 || MapGridCell(entry) != 0)) {
+		hotkeys::shard::PutAway();  // the map row, an empty cell or an empty slot: nothing to take, still a right click
 	} else if (const int id = pad && controller_split::ModifierAndRbHeld() ? MapSlotId(entry) : 0; id != 0) {
 		if (static bool logged = false; !logged) {  // UI thread
 			logged = true;

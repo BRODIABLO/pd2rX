@@ -20,6 +20,7 @@ bool g_chord = false;
 uint32_t g_cubed {};
 int g_mapAction {};
 uint32_t g_mapItem {};
+int g_putAway {};
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
@@ -33,6 +34,7 @@ void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
 bool hotkeys::StashBindIsShiftRight() noexcept { return true; }
 bool hotkeys::RightClick(const items::ItemInfo*, uint32_t) noexcept { return false; }
+void hotkeys::shard::PutAway() noexcept { ++g_putAway; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
 auto hotkeys::IsStashRight(uint32_t mods) noexcept -> bool { return mods == D2RL::ItemInteractions::ModifierBit(D2RL::ItemInteractions::Modifier::Shift); }
@@ -235,13 +237,16 @@ int MapSlots(D2RL::InventoryService& inventory) {
 }
 
 // #1709: the stash bind on a cell of the Maps grid takes one map, as Ctrl + click there does, whatever the map is: the bind's own
-// path moves no map out of the stash for a guest. Uses MapSlots' services.
+// path moves no map out of the stash for a guest. Each puts an armed Worldstone Shard away, or the next left click on the map
+// corrupts it. Uses MapSlots' services.
 int GridStashBind() {
 	const uint32_t map = pd2::affinity::Code("m13");
 	const auto home = pd2::affinity::HomeOf(map);
 	static D2RL::WidgetService widgets {};
+	static const char* hovered;
+	hovered = "RXGridCell1";
 	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
-		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "RXGridCell1");
+		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "%s", hovered);
 		return D2RL::Widgets::Result::Success;
 	};
 	g_widgets = &widgets;
@@ -255,6 +260,7 @@ int GridStashBind() {
 	click.code = static_cast<uint32_t>(D2RL::Input::MouseButton::Right);
 	click.modifiers = 0x01;  // Shift
 	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -13 || g_mapItem != 7) return 90;
+	int failed = g_putAway == 1 ? 0 : 93, at = 100;
 	g_mapAction = 0;
 	click.modifiers = 0x04;  // Ctrl: the drop bind keeps its own path
 	OnInput(nullptr, &click, nullptr);
@@ -269,7 +275,6 @@ int GridStashBind() {
 		items::Quality quality;
 		map_grid::Kind kind;
 	};
-	int failed = 0, at = 100;
 	for (const bool guest : {false, true}) {
 		if (guest) threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Unavailable; };
 		else threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Success; };
@@ -283,8 +288,9 @@ int GridStashBind() {
 			map_grid::view.list.add({.item = 9, .units = 1, .kind = one.kind});
 			g_mapAction = 0;
 			g_mapItem = 0;
-			if (Guest() != guest || OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -one.slot || g_mapItem != 9) {
-				std::printf("item_moves_check: single map case %d failed\n", at);
+			g_putAway = 0;
+			if (Guest() != guest || OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -one.slot || g_mapItem != 9 || g_putAway != 1) {
+				std::printf("item_moves_check: single map case %d failed (shard put away %d times)\n", at, g_putAway);
 				failed = failed ? failed : at;
 			}
 			++at;
@@ -295,6 +301,19 @@ int GridStashBind() {
 	map_grid::view.list.count = 0;  // an empty cell takes nothing
 	g_mapAction = 0;
 	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0) return 92;
+	// a right click that takes nothing: the empty cell above, and the map row, which only selects
+	for (const char* name : {"RXGridCell1", "RXMapSlot13"}) {
+		for (const uint32_t held : {0x00u, 0x01u}) {
+			hovered = name;
+			click.modifiers = held;
+			g_putAway = 0;
+			if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0 || g_putAway != 1) {
+				std::printf("item_moves_check: right click on %s with modifiers %u: shard put away %d times\n", name, held, g_putAway);
+				failed = 94;
+			}
+		}
+	}
+	if (failed) return failed;
 	map_grid::view.close();
 	return 0;
 }

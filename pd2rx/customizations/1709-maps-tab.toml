@@ -100,9 +100,9 @@ verify = "Open Maps in game, click a map button with an empty hand: it is framed
 id = "1709-maps-tab-right-click"
 kind = "file"
 file = "plugin/core-ui/binds/item_moves.cpp"
-contains = ['const map_grid::Entry* MapGridEntry(', 'shown != nullptr && hotkeys::IsStashRight(mods)']
-why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a cell takes one map, stack or single, as Ctrl + click does, for the host and a TCP/IP guest."
-verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map; cases 100 to 107: a single map of each kind, host and guest) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
+contains = ['const map_grid::Entry* MapGridEntry(', 'shown != nullptr && hotkeys::IsStashRight(mods)', 'hotkeys::shard::PutAway();']
+why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a cell takes one map, stack or single, as Ctrl + click does, for the host and a TCP/IP guest. A right click on the grid or the map row puts an armed Worldstone Shard away."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map; cases 100 to 107: a single map of each kind, host and guest; 93 and 94: an armed shard is put away) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
 
 [[change]]
 id = "1709-maps-tab-layout-test"
