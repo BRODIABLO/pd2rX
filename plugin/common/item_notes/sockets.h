@@ -24,12 +24,12 @@ inline auto MaxSockets(const Tables& tables, std::string_view code, int itemLeve
 	return std::min({base->second.gemSockets, limit, base->second.width * base->second.height});
 }
 
-// The most the corruption's + sockets rows give an item of these types
+// The most the corruption's + sockets rows give an item of these types and this quality
 inline auto CorruptionSockets(const Recipes& recipes, const Facts& facts) -> int {
 	int most = 0;
-	for (const auto& [type, count] : recipes.corruptSockets) {
-		if (type == facts.code || facts.Is(type)) {
-			most = std::max(most, count);
+	for (const SocketRow& row : recipes.corruptSockets) {
+		if ((row.quality == 0 || row.quality == facts.quality) && (row.type == facts.code || facts.Is(row.type))) {
+			most = std::max(most, row.most);
 		}
 	}
 	return most;

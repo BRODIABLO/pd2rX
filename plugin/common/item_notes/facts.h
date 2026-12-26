@@ -34,6 +34,7 @@ struct Facts {
 	int itemLevel = 0;
 	bool identified = false;
 	bool ethereal = false;
+	bool mirrored = false;  // the mirrored stat: the Cube takes it in no recipe
 	bool inCube = false;
 	int sockets = 0;
 	int corruption = 0;  // the corruption outcome code, 0 for an uncorrupted item

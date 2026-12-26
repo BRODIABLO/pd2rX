@@ -12,7 +12,7 @@ namespace pd2rx::item_notes {
 struct StatIds {
 	std::map<int, int Stats::*> fields;  // the stats that are one value
 	std::map<int, int> shift;            // ValShift by stat id
-	int classSkills = -1, tabSkills = -1, corrupted = -1, toBlock = -1, dexterity = -1;
+	int classSkills = -1, tabSkills = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
 };
 
 inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
@@ -74,6 +74,8 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 			out.toBlock = number;
 		} else if (stat == "dexterity") {
 			out.dexterity = number;
+		} else if (stat == "mirrored") {
+			out.mirrored = number;
 		}
 	}
 	return out;
@@ -92,6 +94,8 @@ inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int v
 		facts.stats.tabSkills[layer] += value;
 	} else if (stat == ids.corrupted) {
 		facts.corruption = value;
+	} else if (stat == ids.mirrored) {
+		facts.mirrored = value != 0;
 	} else if (const auto it = ids.fields.find(stat); it != ids.fields.end()) {
 		facts.stats.*it->second += value;
 	}

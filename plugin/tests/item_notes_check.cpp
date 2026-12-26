@@ -42,7 +42,9 @@ static const char* const ArmorText =
     "Monarch\tuit\tshld\t\t72\t\t15\t4\t2\t3\tkit\tutk\tuit\t0\n"
     "Cap\tcap\thelm\t\t1\t\t\t2\t2\t2\tcap\txap\tuap\t0\n"
     "War Hat\txap\thelm\t\t34\t\t\t2\t2\t2\tcap\txap\tuap\t0\n"
-    "Circlet\tci0\tcirc\t\t24\t3\t\t2\t2\t2\t\t\t\t0\n";
+    "Circlet\tci0\tcirc\t\t24\t3\t\t2\t2\t2\t\t\t\t0\n"
+    "Light Plate\tltp\ttors\t\t35\t\t\t3\t2\t3\tltp\txtp\t\t0\n"
+    "Mage Plate\txtp\ttors\t\t60\t\t\t4\t2\t3\tltp\txtp\t\t0\n";
 
 static const char* const WeaponsText = "name\tcode\ttype\tlevel\tmagic lvl\tgemsockets\tinvwidth\tinvheight\n";
 static const char* const MiscText = "name\tcode\ttype\tlevel\tmagic lvl\tlevelreq\nRing\trin\tring\t1\t\t\nAmulet\tamu\tamul\t1\t\t\n";
@@ -74,6 +76,9 @@ static auto Fixture(const std::string& rune, const char* plvl) -> Data {
 	cube += CubeRow("corrupt all skills", "\"shld\"\twss\t\t", "\"useitem\"", "\t\t", "corrupt\t50\t\t\tallskills\t1\t1\t", 2);
 	cube += CubeRow("corrupt pdr", "\"belt\"\twss\t\t", "\"useitem\"", "\t\t", "corrupt\t52\t\t\tred-dmg%\t3\t4\t", 2);
 	cube += CubeRow("corrupt str", "\"belt\"\twss\t\t", "\"useitem\"", "\t\t", "corrupt\t68\t\t\tstr\t7\t10\t", 2);
+	// pd2rX's two kinds of + sockets rows: white items get up to six, the rows without a quality give the lower limit
+	cube += CubeRow("armour white + sockets", "\"armo,nos,nor\"\twss\t\t", "\"useitem\"", "\t\t", "corrupt\t32\t\t\tsock\t1\t6\t", 2);
+	cube += CubeRow("armor + 3 sockets", "\"tors,nos\"\twss\t\t", "\"useitem\"", "\t\t", "corrupt\t32\t\t\tsock\t3\t\t", 2);
 	Data data;
 	data.tables = ParseTables(ItemTypesText, ArmorText, WeaponsText, MiscText, CharText);
 	data.recipes = ParseRecipes(cube, data.tables);
@@ -172,6 +177,23 @@ static void Recipes_() {
 	const Facts crafted = Item(data, "rin", Crafted);
 	check("a crafted item has only its affix level", Run(data, crafted) == Lines {"Affix Level: 77"});
 	check("a unique item has no note", Run(data, Item(data, "rin", Unique)).empty());
+	for (const int quality : {Magic, Rare}) {
+		Facts circlet = Item(data, "ci0", quality);
+		circlet.inCube = quality == Magic;
+		const Lines got = Run(data, circlet);
+		check("a circlet takes no craft: only its reroll's level",
+		      got.size() >= 1 && got[0].find("(rerolled: ") != std::string::npos && !Has(got, "Cube for crafting recipes") &&
+		          std::none_of(got.begin(), got.end(), [](const std::string& l) { return l.starts_with("Blood: "); }));
+	}
+	Facts mirrored = helm;
+	mirrored.mirrored = true;
+	check("a mirrored item has no craft and no reroll", Run(data, mirrored) == Lines {"Affix Level: 77"});
+	Facts mirroredRare = rare;
+	mirroredRare.mirrored = true;
+	check("nor a reroll where no craft takes it", Run(data, mirroredRare) == Lines {"Affix Level: 77"});
+	Facts corrupted = rare;
+	corrupted.corruption = 7;
+	check("a corrupted item has no reroll", Run(data, corrupted) == Lines {"Affix Level: 77"});
 	check("craft families", CraftFamily("1 Magic Amulet -> Caster Amulet") == "Caster" &&
 	                            CraftFamily("rare mask -> eth hitpower helm") == "Hitpower" &&
 	                            CraftFamily("magic helm -> safety helm") == "Safety");
@@ -196,6 +218,10 @@ static void Sockets() {
 	check("not when the upgrade allows no more", !Has(Run(data, hat), say));
 	Facts elite = Item(data, "uit", Rare, 45);
 	check("not on a top tier base", !Has(Run(data, elite), say));
+	check("a white item's row does not raise a rare's limit", !Has(Run(data, Item(data, "ltp", Rare, 85)), say));
+	Facts mirrored = shield;
+	mirrored.mirrored = true;
+	check("not on a mirrored item, which the cube refuses", !Has(Run(data, mirrored), say));
 	check("max sockets: base, type by level, inventory", MaxSockets(data.tables, "kit", 20) == 2 &&
 	                                                        MaxSockets(data.tables, "kit", 45) == 3 &&
 	                                                        MaxSockets(data.tables, "uit", 45) == 4 &&
@@ -213,12 +239,15 @@ static void Block() {
 	const Data data = Fixture("r06g", "50");
 	SetInputs();
 	Facts shield = Item(data, "kit", Rare, 45);
+	shield.stats.toBlock = 8;  // the game stores armor.txt's block in the item's toblock
 	// paladin 30, kite 8, level 90: 150 * 90 / 38 = 355.3
 	check("shield line", Has(Run(data, shield, {3, 90, 0}), "Max block: 371 dexterity"));
 	check("another class", Has(Run(data, shield, {1, 90, 0}), "Max block: " + std::to_string(MaxBlockDexterity(28, 90)) + " dexterity"));
 	shield.stats.toBlock = 20;
 	check("the shield's and the character's block count",
-	      Has(Run(data, shield, {3, 90, 12}), "Max block: " + std::to_string(MaxBlockDexterity(70, 90)) + " dexterity"));
+	      Has(Run(data, shield, {3, 90, 12}), "Max block: " + std::to_string(MaxBlockDexterity(62, 90)) + " dexterity"));
+	// a Gothic Shield's 20 counts once: total 50
+	check("the base block counts once", Has(Run(data, shield, {3, 90, 0}), "Max block: 285 dexterity"));
 	check("not on a helm", !Has(Run(data, Item(data, "cap", Rare)), "Max block: 371 dexterity"));
 }
 
@@ -363,6 +392,7 @@ static void Lines_() {
 	SetInputs();
 	Facts shield = Item(data, "kit", Rare, 45);
 	shield.stats = {.life = 50, .strength = 30, .fhr = 24, .damagePercent = 100, .physicalReduction = 15};
+	shield.stats.toBlock = 8;
 	shield.corruption = 0;
 	const Lines lines = Run(data, shield);
 	check("the lines and their order",
@@ -394,7 +424,7 @@ static void Modes() {
 }
 
 static void StatReading() {
-	const StatIds ids = ParseStatIds("Stat\tValShift\nstrength\t\nmaxhp\t8\nitem_addclassskills\t\nitem_addskill_tab\t\ncorrupted\t\ntoblock\t\n");
+	const StatIds ids = ParseStatIds("Stat\tValShift\nstrength\t\nmaxhp\t8\nitem_addclassskills\t\nitem_addskill_tab\t\ncorrupted\t\ntoblock\t\nmirrored\t\n");
 	Facts f;
 	AddStat(ids, f, 0, 0, 12);
 	AddStat(ids, f, 1, 0, 40 << 8);
@@ -404,6 +434,9 @@ static void StatReading() {
 	AddStat(ids, f, 4, 0, 50);
 	AddStat(ids, f, 5, 0, 10);
 	AddStat(ids, f, 99, 0, 5);
+	check("not mirrored without the stat", !f.mirrored);
+	AddStat(ids, f, 6, 0, 1);
+	check("mirrored", f.mirrored);
 	check("stats by name, life in points", f.stats.strength == 12 && f.stats.life == 40 && f.stats.toBlock == 10);
 	check("skill layers and corruption", f.stats.classSkills[3] == 2 && f.stats.tabSkills[25] == 1 && f.corruption == 50);
 }

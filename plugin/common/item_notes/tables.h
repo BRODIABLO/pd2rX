@@ -17,7 +17,7 @@ namespace lines = pd2::corruption_lines;
 
 struct Base {
 	std::string type, type2;
-	int level = 0, magicLevel = 0, block = 0, gemSockets = 0, width = 0, height = 0;
+	int level = 0, magicLevel = 0, gemSockets = 0, width = 0, height = 0;
 };
 
 struct ItemType {
@@ -104,8 +104,7 @@ inline auto ParseTables(std::string_view itemtypes, std::string_view armor, std:
 	for (const std::string_view text : {armor, weapons, misc}) {
 		const lines::Table t = lines::ParseTable(text);
 		const int code = t.Column("code"), name = t.Column("name"), type = t.Column("type"), type2 = t.Column("type2"),
-		          level = t.Column("level"), magic = t.Column("magic lvl"), block = t.Column("block"),
-		          sockets = t.Column("gemsockets"), width = t.Column("invwidth"), height = t.Column("invheight");
+		          level = t.Column("level"), magic = t.Column("magic lvl"), sockets = t.Column("gemsockets"), width = t.Column("invwidth"), height = t.Column("invheight");
 		for (const auto& row : t.rows) {
 			const std::string c(lines::Table::Cell(row, code));
 			if (c.empty()) {
@@ -114,7 +113,7 @@ inline auto ParseTables(std::string_view itemtypes, std::string_view armor, std:
 			const auto number = [&](int column) { return lines::Number(lines::Table::Cell(row, column)); };
 			out.names.emplace(c, std::string(lines::Table::Cell(row, name)));
 			out.bases.emplace(c, Base {std::string(lines::Table::Cell(row, type)), std::string(lines::Table::Cell(row, type2)),
-			                           number(level), number(magic), number(block), number(sockets), number(width),
+			                           number(level), number(magic), number(sockets), number(width),
 			                           number(height)});
 		}
 	}

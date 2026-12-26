@@ -37,13 +37,20 @@ struct Upgrade {
 	upgrade::Tier from = upgrade::Tier::None, to = upgrade::Tier::None;
 };
 
+// A corruption + sockets row: its first input's type and quality (0: any), and the most sockets it gives
+struct SocketRow {
+	std::string type;
+	int quality = 0;
+	int most = 0;
+};
+
 struct Recipes {
 	std::vector<Craft> crafts;
 	std::vector<Reroll> rerolls;
 	std::vector<Upgrade> upgrades;
-	// Corruption: the properties each outcome code puts on an item, and the most sockets a + sockets row of a type gives
+	// Corruption: the properties each outcome code puts on an item, and the + sockets rows
 	std::map<int, std::set<std::string, std::less<>>> outcomes;
-	std::map<std::string, int, std::less<>> corruptSockets;  // by the row's first input type
+	std::vector<SocketRow> corruptSockets;
 };
 
 // Whether the reader says the item is that row's first input. `numInputs` guards a row the engine does not have as read.
@@ -54,7 +61,8 @@ struct Matcher {
 };
 
 inline auto QualityOf(std::string_view token) -> int {
-	return token == "mag" ? Magic : token == "rar" ? Rare : token == "set" ? Set : token == "uni" ? Unique
+	// low, normal and superior are qualities too: no note is for them, so a row of theirs takes no noted item
+	return token == "low" ? 1 : token == "nor" ? 2 : token == "hiq" ? 3 : token == "mag" ? Magic : token == "rar" ? Rare : token == "set" ? Set : token == "uni" ? Unique
 	       : token == "crf" ? Crafted : 0;
 }
 
@@ -127,9 +135,12 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 				}
 				out.outcomes[code].emplace(prop);
 				if (prop == "sock") {
-					int& most = out.corruptSockets[std::string(in1.front())];
-					most = std::max({most, lines::Number(cell(params[i])), lines::Number(cell(mins[i])),
-					                 lines::Number(cell(maxes[i]))});
+					SocketRow sock {std::string(in1.front())};
+					for (const auto t : in1) {
+						sock.quality = QualityOf(t) != 0 ? QualityOf(t) : sock.quality;
+					}
+					sock.most = std::max({lines::Number(cell(params[i])), lines::Number(cell(mins[i])), lines::Number(cell(maxes[i]))});
+					out.corruptSockets.push_back(std::move(sock));
 				}
 			}
 			continue;
