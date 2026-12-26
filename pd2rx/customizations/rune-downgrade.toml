@@ -292,3 +292,11 @@ file = "docs/deviations/10-gate-cubemain.md"
 contains = ["`cubemain.rune * (key).*`"]
 why = "Covers the 29 new rows in the table-diff gate (#1553)."
 verify = "test_upstream_reference passes."
+
+[[change]]
+id = "rune-downgrade-map-block"
+kind = "file"
+file = "tools/tests/test_map_recipes.py"
+contains = ["if not r[\"description\"].endswith(\"(key)\")"]
+why = "PD2R's map recipe block test reads to the end of cubemain; the rune downgrades (#1553) are appended after it."
+verify = "python -m unittest discover -s tools/tests -p test_map_recipes.py passes."
