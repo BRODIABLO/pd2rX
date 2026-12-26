@@ -12,24 +12,24 @@
  ],
  "monsters": [
   [
-   2,
-   0
+   4,
+   1
   ],
   [
-   2,
-   -2
+   6,
+   -1
   ],
   [
-   0,
-   2
+   5,
+   3
   ]
  ],
  "cast": {
-  "at": "centre",
-  "times": 2,
-  "gap": 1.0
+  "at": "each",
+  "times": 3,
+  "gap": 0.8
  },
  "clip": {
-  "frames": 30
+  "frames": 32
  }
 }
