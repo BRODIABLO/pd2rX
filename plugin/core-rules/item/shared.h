@@ -187,5 +187,6 @@ extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
 extern std::atomic<uint32_t> g_mapStackRefused;
 extern std::atomic<uint32_t> g_mapMade[10];  // T1 to T3 maps made, by item quality
+extern std::atomic<uint32_t> g_mapAffixed;    // magic ones among them with one prefix and one suffix
 extern PierceRollFn g_pierceRollOriginal;
 extern StackEqualFn g_stackEqualOriginal;

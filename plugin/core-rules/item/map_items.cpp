@@ -4,9 +4,23 @@
 
 
 // Maps roll, drop and craft as magic, as in PD2 (BRODIABLO/Diablo#1708): no hook on the magic affix maker, and
-// affix_counts.cpp gives a magic map its prefix and suffix. The item maker is hooked only to count each map's final quality.
+// affix_counts.cpp gives a magic map its prefix and suffix. The item maker is hooked only to count each map's final quality,
+// and the magic maps that came out with exactly one prefix and one suffix (the counters line, for game checks).
 ItemMakerFn g_itemMakerOriginal = nullptr;
 std::atomic<uint32_t> g_mapMade[10];
+std::atomic<uint32_t> g_mapAffixed;
+
+// Item data - 0x18 holds three prefix then three suffix IDs, as crafted_level_read.h reads them; zero is none.
+auto HasOnePrefixAndSuffix(const Unit* item) noexcept -> bool {
+	const uint8_t* data = d2r::At<const uint8_t*>(reinterpret_cast<const uint8_t*>(item), 0x10);
+	if (data == nullptr) {
+		return false;
+	}
+	uint32_t six[6];
+	std::memcpy(six, data - 0x18, sizeof(six));
+	const auto held = [&six](int from) { return (six[from] != 0) + (six[from + 1] != 0) + (six[from + 2] != 0); };
+	return held(0) == 1 && held(3) == 1;
+}
 
 auto IsMapUnit(Unit* item) noexcept -> bool {
 	return item != nullptr &&
@@ -18,6 +32,9 @@ auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 	if (made != 0 && item != nullptr && IsMapUnit(*item)) {
 		const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(*item);
 		++g_mapMade[quality >= 0 && quality < 10 ? quality : 0];
+		if (quality == ItemQualityMagic && HasOnePrefixAndSuffix(*item)) {
+			++g_mapAffixed;
+		}
 	}
 	return made;
 }
