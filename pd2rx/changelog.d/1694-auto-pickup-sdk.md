@@ -1,0 +1,1 @@
+- Auto Pickup, which stays off until you turn it on, now picks up items, potions and gold through D2RLoader itself. For now, a stack that fits only in part becomes a second stack instead of filling the first one.
