@@ -1,0 +1,57 @@
+# The Demonic Cube reroll keeps the stats PD2 keeps, for a cube press or any other use (BRODIABLO/Diablo#1492).
+
+[[change]]
+id = "demonic-cube-reroll-keeps"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old)", "auto RerollItem(Game* game, Unit* presser, D2RL::PlayerHandle player, D2RL::ItemHandle item, D2RL::ItemHandle cubes)", "RerollItem(game, unit, player, old.handle, scan.cubes.handle);"]
+excludes = ["void RerollSocketed("]
+why = "PD2 (ProjectDiablo.dll 0x10366a20) copies base defense, maximum durability, indestructible, requirement and shiny stats to the new item; PD2R rolls them fresh. The new item is finished before anything is paid, so a failed step leaves the old item, its socketed items and the Demonic Cube as they were. RerollItem needs no cube press (#1497)."
+verify = "Reroll a unique and a set armor in the Cube: core-rules.log shows `reroll: kept defense ...` with the old values and `reroll: done`."
+
+[[change]]
+id = "demonic-cube-reroll-stats"
+kind = "file"
+file = "plugin/common/cube_reroll.h"
+contains = ["constexpr auto KeptBase(const BaseStats& old, const BaseStats& fresh)", "constexpr auto Missing(const OwnStats& old, const OwnStats& fresh)"]
+why = "Which stats are kept, without engine types, so a host check covers it. The row's own requirement and indestructible bonuses are not added twice."
+verify = "plugin/tests/cube_reroll_check.cpp."
+
+[[change]]
+id = "demonic-cube-reroll-header"
+kind = "file"
+file = "plugin/core-rules/item/reroll.h"
+why = "Declares RerollItem for a caller outside the cube executor."
+verify = "plugin/build.ps1 -Tests."
+
+[[change]]
+id = "demonic-cube-reroll-check"
+kind = "file"
+file = "plugin/tests/cube_reroll_check.cpp"
+contains = ["static_assert(After({-90, 0, 0}, {-50, 0, 0}) == OwnStats {-90, 0, 0});"]
+why = "Host check of the kept stats."
+verify = "plugin/build.ps1 -Tests."
+
+[[change]]
+id = "demonic-cube-reroll-rows"
+kind = "file"
+file = "tools/tests/test_reroll_rows.py"
+contains = ["def test_no_unique_or_set_row_rolls_a_kept_stat(self):"]
+why = "The kept bonuses are found by difference with a fresh item, which is exact only while no row rolls them."
+verify = "python -m unittest discover -s tools/tests -p test_reroll_rows.py"
+
+[[change]]
+id = "demonic-cube-reroll-deviation"
+kind = "file"
+file = "docs/deviations/07-engine-approximated-1.md"
+contains = ["PD2 writes a kept requirement bonus beside the row's own"]
+why = "The entry named the stats that rolled fresh."
+verify = "Read the Demonic cube reroll row."
+
+[[change]]
+id = "demonic-cube-reroll-docs"
+kind = "file"
+file = "docs/features/core-rules/cube-ops.md"
+contains = ["Nothing is paid until the new item is complete"]
+why = "Describes the kept stats and the new order of steps."
+verify = "Read the Demonic Cube rerolls section."

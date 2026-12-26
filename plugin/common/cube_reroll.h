@@ -1,4 +1,5 @@
-// core-rules: bind a Demonic Cube press to its two inputs (#2134).
+// core-rules: bind a Demonic Cube press to its two inputs (#2134), and which of the old item's stats a reroll keeps
+// (BRODIABLO/Diablo#1492).
 #pragma once
 
 #include <cstdint>
@@ -30,5 +31,47 @@ struct Inputs {
 		return Valid() && other.count == count && other.target == target && other.material == material;
 	}
 };
+
+// The stats PD2's reroll (ProjectDiablo.dll 0x10366a20) copies to the new item, beside durability, quantity and sockets.
+// pd2rX's itemstatcost ids; only the shiny one differs: PD2 reads its stat 270 and writes it back through its property
+// 437, `shiny-appearance`. Both are item_shiny_appearance, 396 here.
+constexpr uint32_t StatDefense = 31, StatDurability = 72, StatMaxDurability = 73, StatRequirements = 91,
+                   StatIndestructible = 152, StatShiny = 396;
+
+// The item's base values. The save keeps them, and a bonus the row gives (enhanced defense, `dur`) is not in them.
+struct BaseStats {
+	int32_t defense = 0, maxDurability = 0, durability = 0;
+	bool operator==(const BaseStats&) const = default;
+};
+
+// The base values the new item gets in place of its own. An item without defense keeps the fresh one, as in PD2.
+constexpr auto KeptBase(const BaseStats& old, const BaseStats& fresh) noexcept -> BaseStats {
+	return {old.defense > 0 ? old.defense : fresh.defense, old.maxDurability, old.durability};
+}
+
+// Totals over the item's own saved stat lists: what its row gives plus what a recipe added, never its socketed items.
+struct OwnStats {
+	int32_t requirements = 0, indestructible = 0, shiny = 0;
+
+	constexpr void Add(uint32_t stat, int32_t value) noexcept {
+		if (stat == StatRequirements) {
+			requirements += value;
+		} else if (stat == StatIndestructible) {
+			indestructible += value;
+		} else if (stat == StatShiny) {
+			shiny += value;
+		}
+	}
+	bool operator==(const OwnStats&) const = default;
+};
+
+// What the new item needs on top of its row's own bonuses to match the old one. PD2 writes the old total beside them, so
+// a row with its own requirement bonus gets it twice there; here it does not. No row rolls these stats (they are fixed:
+// tools/tests/test_reroll_rows.py), so the difference is exactly what a recipe added.
+constexpr auto Missing(const OwnStats& old, const OwnStats& fresh) noexcept -> OwnStats {
+	return {old.requirements != 0 ? old.requirements - fresh.requirements : 0,
+	        old.indestructible > 0 && fresh.indestructible <= 0 ? 1 : 0,
+	        old.shiny > 0 && fresh.shiny <= 0 ? old.shiny : 0};
+}
 
 }  // namespace pd2::reroll
