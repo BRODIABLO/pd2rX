@@ -1239,12 +1239,16 @@ constexpr ShippedValue kShippedValues[] = {
 bool FindCycleSection(char* text, char** from, char** to) {
 	*from = nullptr;
 	for (char* line = text; *line != '\0';) {
-		if (*line == '[') {
+		const char* header = line;
+		while (*header == ' ' || *header == '\t' || static_cast<unsigned char>(*header) >= 0x80) {
+			++header; // as ParseConfig reads it: a header can be indented, or follow a byte-order mark
+		}
+		if (*header == '[') {
 			if (*from != nullptr) {
 				*to = line;
 				return true;
 			}
-			if (strncmp(line, "[cycle]", 7) == 0) {
+			if (strncmp(header, "[cycle]", 7) == 0) {
 				*from = line;
 			}
 		}
