@@ -72,7 +72,7 @@ jobs:
         run: |
           $venv = Join-Path $env:PD2RX_CACHE "venv"
           if (-not (Test-Path "$venv\Scripts\python.exe")) { py -3 -m venv $venv; if ($LASTEXITCODE) { throw "venv failed" } }
-          & "$venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5
+          & "$venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 scipy==1.18.1 ruff==0.17.5
           if ($LASTEXITCODE) { throw "pip install failed" }
           "$venv\Scripts" >> $env:GITHUB_PATH
 

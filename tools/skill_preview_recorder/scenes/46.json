@@ -1,0 +1,64 @@
+{
+ "template": "wall",
+ "skill": "Blaze",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.5701,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -4
+  ],
+  [
+   4,
+   -4
+  ],
+  [
+   5,
+   -2
+  ],
+  [
+   3,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": [
+   0,
+   0
+  ]
+ },
+ "then": [
+  {
+   "after": 0.6,
+   "at": [
+    [
+     4,
+     -4
+    ],
+    [
+     -4,
+     4
+    ]
+   ],
+   "button": "left",
+   "times": 2,
+   "gap": 1.0
+  }
+ ],
+ "kills": 2,
+ "clip": {
+  "frames": 34
+ }
+}

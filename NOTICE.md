@@ -76,6 +76,14 @@ It does **not** cover, and grants no rights to:
 | Left Click Auras | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools/tree/3184b935d9946dcde2a0cb51d9ddc2cdcf7b5acf/plugins/left-click-auras) 0.1.1, pd2rX build for D2RLoader 1.4.2 in [pd2rx/companions/left-click-auras](pd2rx/companions/left-click-auras/README.md) | Synpoo (clean-room of CelestialRayOne's plugin) | [MIT](pd2rx/companions/left-click-auras/LICENSE), with its [notice](pd2rx/companions/left-click-auras/NOTICE.txt) |
 | Potion Counter | [Project-Resurrected/d2r-tools](https://github.com/Project-Resurrected/d2r-tools) | synpoox | MIT (our own plugin) |
 
+## Rune downgrade recipes
+
+The Horadric Cube's rune downgrades follow the "RUNE DOWNGRADING" recipes of PD2 Single Player Plus
+([Lukaszpg/PD2-Single-Player-Plus-mod](https://github.com/Lukaszpg/PD2-Single-Player-Plus-mod), MIT, Copyright (c) 2023
+Łukasz), commit `c097dbcbd5bfeaa8a1eecdc4472ba40a16a7fcb7`, rewritten for pd2rX's rune codes. Only the recipes are taken.
+MIT permission: the above copyright notice and the [license text](https://github.com/Lukaszpg/PD2-Single-Player-Plus-mod/blob/c097dbcbd5bfeaa8a1eecdc4472ba40a16a7fcb7/LICENSE)
+apply to copies or substantial portions.
+
 ## No affiliation
 
 We are not affiliated with, endorsed or sponsored by the Project Diablo 2 team, Blizzard Entertainment, or the authors of

@@ -1,0 +1,24 @@
+{
+ "template": "buff",
+ "skill": "Frozen Armor",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.6399,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_cold_mastery,300",
+  "cheat easykill 1"
+ ],
+ "then": [
+  {
+   "after": 0.9,
+   "at": "each",
+   "button": "left",
+   "times": 2,
+   "gap": 0.8
+  }
+ ],
+ "kills": 2
+}

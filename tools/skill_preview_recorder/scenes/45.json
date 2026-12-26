@@ -1,0 +1,13 @@
+{
+ "template": "single",
+ "skill": "Ice Blast",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.7447,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_cold_mastery,300"
+ ]
+}
