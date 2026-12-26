@@ -11,7 +11,25 @@
   "cheat easykill 1"
  ],
  "warp": [
-  -13,
-  13
- ]
+  -11,
+  11
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ]
+ ],
+ "cast": {
+  "times": 2
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 30
+ },
+ "kills": 2
 }
