@@ -4,7 +4,7 @@
 id = "compendium-tooltips-readme"
 kind = "file"
 file = "plugin/compendium/README.md"
-contains = ["fc3c7a88932cfab9b53c8a1dedded5f8992ae11208c1b133feb7411136e9e9d1"]
+contains = ["6e4990a55a8f2d1e8f2413f0661d9b0776b0333b8dba0beb283cc2f6eeb24f75"]
 why = "The README names the shipped Compendium build: 0.3.6 follows D2RLoader's own relays and wraps the tooltip builder through the SDK, so hover tooltips on empty stash cells and on Maps and Bossing cells work on D2RLoader 1.4.2."
 verify = "Open the stash on D2RLoader 1.4.2 and hover an empty rune, an empty map and an empty Bossing cell: each shows the item's tooltip, and ruffneckk-pd2rx-compendium.log says 'Native storage: advanced=1 reserved=1'."
 
@@ -12,6 +12,6 @@ verify = "Open the stash on D2RLoader 1.4.2 and hover an empty rune, an empty ma
 id = "compendium-tooltips-reviewed-pin"
 kind = "file"
 file = "tools/tests/test_no_game_files.py"
-contains = ['COMPENDIUM: "fc3c7a88932cfab9b53c8a1dedded5f8992ae11208c1b133feb7411136e9e9d1"']
+contains = ['COMPENDIUM: "6e4990a55a8f2d1e8f2413f0661d9b0776b0333b8dba0beb283cc2f6eeb24f75"']
 why = "BRODIABLO/Diablo#1404: the public check admits only reviewed DLL builds, named by hash."
 verify = "python -m unittest tools.tests.test_no_game_files passes."

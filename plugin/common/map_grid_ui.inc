@@ -152,9 +152,13 @@ struct GridInput {
     bool tracking{},press{},inputOnly{};
     bool down{},frame{};  // the left button; the normal frame, not a pass inside the root's update
     POINT mouse{};
+    bool pad{};           // the game is in controller mode (#1710)
+    int focus{-1};        // the grid cell the pad's focus is on
 };
 
 // on: the Maps tab is on show with no other panel over it. slot: the selected map's button. True: the pointer is on a cell.
+// In controller mode the highlighted cell is the pad's, wherever the pointer is, and every cell and arrow is enabled: D2R's
+// focus cannot rest on a disabled widget, and a take or a page turn must not leave it on one (#1710).
 bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
     using namespace map_grid;
     static Named title{"RXMapTitle"},selected{"RXMapSelected"},hover{"RXGridHover"},refuse{"RXGridRefuse"};
@@ -182,18 +186,24 @@ bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
     // The cells are a regular grid: the first and the last give every rect.
     D2RL::Widgets::ScreenRect first{},end{};
     int over=-1;
-    if(in.tracking && g_widgets->getWidgetScreenRect(g_context,Find(gridCells[0].cell),&first)==Result::Success &&
-       g_widgets->getWidgetScreenRect(g_context,Find(gridCells[Cells-1].cell),&end)==Result::Success &&
-       in.mouse.x>=first.x && in.mouse.y>=first.y && in.mouse.x<end.x+end.width && in.mouse.y<end.y+end.height) {
-        const float stepX=(end.x-first.x)/(Columns-1), stepY=(end.y-first.y)/(Rows-1);
-        if(stepX>0 && stepY>0) {
-            const int column=std::min(Columns-1,int((in.mouse.x-first.x)/stepX)), row=std::min(Rows-1,int((in.mouse.y-first.y)/stepY));
-            over=row*Columns+column;
-            view.x=first.x+stepX*column;
-            view.y=first.y+stepY*row;
-            view.width=first.width;
-            view.height=first.height;
-        }
+    float stepX=0,stepY=0;
+    if((in.tracking || in.pad) && D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceGetWidgetScreenRectFieldEnd) &&
+       g_widgets->getWidgetScreenRect && g_widgets->getWidgetScreenRect(g_context,Find(gridCells[0].cell),&first)==Result::Success &&
+       g_widgets->getWidgetScreenRect(g_context,Find(gridCells[Cells-1].cell),&end)==Result::Success) {
+        stepX=(end.x-first.x)/(Columns-1);
+        stepY=(end.y-first.y)/(Rows-1);
+    }
+    const bool measured=stepX>0 && stepY>0;
+    if(measured && in.tracking && in.mouse.x>=first.x && in.mouse.y>=first.y && in.mouse.x<end.x+end.width && in.mouse.y<end.y+end.height) {
+        over=std::min(Rows-1,int((in.mouse.y-first.y)/stepY))*Columns+std::min(Columns-1,int((in.mouse.x-first.x)/stepX));
+    }
+    // The highlighted cell, and its screen rect for the tooltip
+    const int lit=!measured ? -1 : in.pad ? in.focus : over;
+    if(lit>=0) {
+        view.x=first.x+stepX*(lit%Columns);
+        view.y=first.y+stepY*(lit/Columns);
+        view.width=first.width;
+        view.height=first.height;
     }
     // The click comes before the list is read again: it names the map the player saw in the cell.
     const auto* under=view.at(over);
@@ -223,12 +233,12 @@ bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
             if(Find(title)) g_widgets->setText(g_context,Find(title),MapName(id));
             Mark(selected,slot);
         }
-        const int pages=view.list.pages(), state=view.page*8+pages;
+        const int pages=view.list.pages(), state=view.page*16+pages*2+int(in.pad);
         if(reset || state!=drawnPage) {
             drawnPage=state;
             for(Named* arrow:{&previous,&next}) {
                 Show(*arrow,pages>1);
-                if(const auto h=Find(*arrow)) g_widgets->setWidgetEnabled(g_context,h,arrow==&next ? view.page+1<pages : view.page>0);
+                if(const auto h=Find(*arrow)) g_widgets->setWidgetEnabled(g_context,h,in.pad || (arrow==&next ? view.page+1<pages : view.page>0));
             }
             char text[16]{};
             std::snprintf(text,sizeof text,"%d/%d",view.page+1,pages);
@@ -239,18 +249,18 @@ bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
         // for some frames, and a right click soon after a disabled cell found no cell under a still pointer. GridClick checks.
         for(int c=0;c<Cells;++c) {
             const auto* entry=view.at(c);
-            DrawCell(gridCells[c],entry,id,act(entry!=nullptr,in.held,id,true)!=Act::None,reset);
+            DrawCell(gridCells[c],entry,id,in.pad || act(entry!=nullptr,in.held,id,true)!=Act::None,reset);
         }
     }
     if(!in.inputOnly) {
-        view.hover=in.held ? -1 : over;
+        view.hover=in.held ? -1 : lit;
         const bool accepts=in.runtime && map_slots::acceptedCursor.load()==in.runtime;
-        const auto what=over<0 ? Act::None : act(view.at(over)!=nullptr,in.held,id,accepts);
-        const int face=over<0 || (what==Act::None && !in.held) ? -1 : over*2+(what==Act::None);
+        const auto what=lit<0 ? Act::None : act(view.at(lit)!=nullptr,in.held,id,accepts);
+        const int face=lit<0 || (what==Act::None && !in.held) ? -1 : lit*2+(what==Act::None);
         if(reset || face!=marked) {
             marked=face;
-            Mark(hover,face>=0 && !(face&1) ? &gridCells[over].cell : nullptr);
-            Mark(refuse,face>=0 && (face&1) ? &gridCells[over].cell : nullptr);
+            Mark(hover,face>=0 && !(face&1) ? &gridCells[lit].cell : nullptr);
+            Mark(refuse,face>=0 && (face&1) ? &gridCells[lit].cell : nullptr);
         }
     }
     return over>=0;

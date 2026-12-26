@@ -428,3 +428,10 @@ namespace = "strings"
 key = "pd2rxSplashUpgradeT9"
 id = 60030
 file = "ui.json"
+
+# BRODIABLO/Diablo#1710: the Maps tab's pad legend, page turn.
+[[identity]]
+namespace = "strings"
+key = "StashPadGridPage"
+id = 60031
+file = "ui.json"
