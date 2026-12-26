@@ -22266,6 +22266,27 @@
     },
     {
       "type": "ButtonWidget",
+      "name": "RXMapSlot64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\slot-98",
+        "visible": false,
+        "enabled": false,
+        "sound": "",
+        "normalFrame": 0,
+        "hoveredFrame": 0,
+        "pressedFrame": 0,
+        "disabledFrame": 0,
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake64"
+      }
+    },
+    {
+      "type": "ButtonWidget",
       "name": "RXMapDrop63",
       "fields": {
         "rect": {
@@ -22286,12 +22307,48 @@
       }
     },
     {
+      "type": "ButtonWidget",
+      "name": "RXMapDrop64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\slot-98",
+        "visible": false,
+        "enabled": false,
+        "sound": "",
+        "normalFrame": 0,
+        "hoveredFrame": 0,
+        "pressedFrame": 0,
+        "disabledFrame": 0,
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut64"
+      }
+    },
+    {
       "type": "ImageWidget",
       "name": "RXMapStored63",
       "fields": {
         "rect": {
           "x": 113,
           "y": 802,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapstate",
+        "frame": 0,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "RXMapStored64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
           "width": 98,
           "height": 98
         },
@@ -22317,11 +22374,41 @@
     },
     {
       "type": "ImageWidget",
+      "name": "RXMapValid64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapstate",
+        "frame": 2,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
       "name": "RXMapInvalid63",
       "fields": {
         "rect": {
           "x": 113,
           "y": 802,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapstate",
+        "frame": 3,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "RXMapInvalid64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
           "width": 98,
           "height": 98
         },
@@ -22347,11 +22434,41 @@
     },
     {
       "type": "ImageWidget",
+      "name": "RXMapArt64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "items\\misc\\pd2\\inv_ear_warlock",
+        "frame": 0,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
       "name": "RXMapPreview63",
       "fields": {
         "rect": {
           "x": 113,
           "y": 802,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapstate",
+        "frame": 1,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "RXMapPreview64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
           "width": 98,
           "height": 98
         },
@@ -22377,11 +22494,41 @@
     },
     {
       "type": "ImageWidget",
+      "name": "RXMapInvalidPreview64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapstate",
+        "frame": 4,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
       "name": "RXMapGhost63",
       "fields": {
         "rect": {
           "x": 113,
           "y": 802,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "PANEL\\pd2rx\\collection\\unified\\mapshade",
+        "frame": 0,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "RXMapGhost64",
+      "fields": {
+        "rect": {
+          "x": 1193,
+          "y": 1096,
           "width": 98,
           "height": 98
         },
@@ -22398,6 +22545,34 @@
         "rect": {
           "x": 116,
           "y": 867,
+          "width": 88,
+          "height": 30
+        },
+        "style": {
+          "fontFace": "Exocet",
+          "pointSize": 23,
+          "fontColor": {
+            "r": 255,
+            "g": 243,
+            "b": 190,
+            "a": 255
+          },
+          "alignment": {
+            "h": "right",
+            "v": "center"
+          }
+        },
+        "visible": false
+      }
+    },
+    {
+      "type": "TextBoxWidget",
+      "name": "RXMapCount64",
+      "fields": {
+        "text": "",
+        "rect": {
+          "x": 1196,
+          "y": 1161,
           "width": 88,
           "height": 30
         },
@@ -26285,7 +26460,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot64",
+      "name": "RXMapSlot65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26301,12 +26476,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake64"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake65"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop64",
+      "name": "RXMapDrop65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26322,12 +26497,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut64"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut65"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored64",
+      "name": "RXMapStored65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26342,7 +26517,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid64",
+      "name": "RXMapValid65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26357,7 +26532,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid64",
+      "name": "RXMapInvalid65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26372,7 +26547,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt64",
+      "name": "RXMapArt65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26387,7 +26562,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview64",
+      "name": "RXMapPreview65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26402,7 +26577,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview64",
+      "name": "RXMapInvalidPreview65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26417,7 +26592,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost64",
+      "name": "RXMapGhost65",
       "fields": {
         "rect": {
           "x": 849,
@@ -26432,7 +26607,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount64",
+      "name": "RXMapCount65",
       "fields": {
         "text": "",
         "rect": {
@@ -26460,7 +26635,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot65",
+      "name": "RXMapSlot66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26476,12 +26651,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake65"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake66"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop65",
+      "name": "RXMapDrop66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26497,12 +26672,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut65"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut66"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored65",
+      "name": "RXMapStored66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26517,7 +26692,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid65",
+      "name": "RXMapValid66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26532,7 +26707,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid65",
+      "name": "RXMapInvalid66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26547,7 +26722,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt65",
+      "name": "RXMapArt66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26562,7 +26737,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview65",
+      "name": "RXMapPreview66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26577,7 +26752,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview65",
+      "name": "RXMapInvalidPreview66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26592,7 +26767,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost65",
+      "name": "RXMapGhost66",
       "fields": {
         "rect": {
           "x": 506,
@@ -26607,7 +26782,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount65",
+      "name": "RXMapCount66",
       "fields": {
         "text": "",
         "rect": {
@@ -26635,7 +26810,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot66",
+      "name": "RXMapSlot67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26651,12 +26826,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake66"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake67"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop66",
+      "name": "RXMapDrop67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26672,12 +26847,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut66"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut67"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored66",
+      "name": "RXMapStored67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26692,7 +26867,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid66",
+      "name": "RXMapValid67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26707,7 +26882,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid66",
+      "name": "RXMapInvalid67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26722,7 +26897,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt66",
+      "name": "RXMapArt67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26737,7 +26912,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview66",
+      "name": "RXMapPreview67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26752,7 +26927,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview66",
+      "name": "RXMapInvalidPreview67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26767,7 +26942,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost66",
+      "name": "RXMapGhost67",
       "fields": {
         "rect": {
           "x": 604,
@@ -26782,7 +26957,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount66",
+      "name": "RXMapCount67",
       "fields": {
         "text": "",
         "rect": {
@@ -26810,7 +26985,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot67",
+      "name": "RXMapSlot68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26826,12 +27001,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake67"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake68"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop67",
+      "name": "RXMapDrop68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26847,12 +27022,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut67"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut68"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored67",
+      "name": "RXMapStored68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26867,7 +27042,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid67",
+      "name": "RXMapValid68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26882,7 +27057,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid67",
+      "name": "RXMapInvalid68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26897,7 +27072,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt67",
+      "name": "RXMapArt68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26912,7 +27087,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview67",
+      "name": "RXMapPreview68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26927,7 +27102,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview67",
+      "name": "RXMapInvalidPreview68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26942,7 +27117,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost67",
+      "name": "RXMapGhost68",
       "fields": {
         "rect": {
           "x": 702,
@@ -26957,7 +27132,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount67",
+      "name": "RXMapCount68",
       "fields": {
         "text": "",
         "rect": {
@@ -26985,7 +27160,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot68",
+      "name": "RXMapSlot69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27001,12 +27176,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake68"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake69"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop68",
+      "name": "RXMapDrop69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27022,12 +27197,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut68"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut69"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored68",
+      "name": "RXMapStored69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27042,7 +27217,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid68",
+      "name": "RXMapValid69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27057,7 +27232,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid68",
+      "name": "RXMapInvalid69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27072,7 +27247,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt68",
+      "name": "RXMapArt69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27087,7 +27262,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview68",
+      "name": "RXMapPreview69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27102,7 +27277,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview68",
+      "name": "RXMapInvalidPreview69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27117,7 +27292,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost68",
+      "name": "RXMapGhost69",
       "fields": {
         "rect": {
           "x": 800,
@@ -27132,7 +27307,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount68",
+      "name": "RXMapCount69",
       "fields": {
         "text": "",
         "rect": {
@@ -27160,7 +27335,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot69",
+      "name": "RXMapSlot70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27176,12 +27351,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake69"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake70"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop69",
+      "name": "RXMapDrop70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27197,12 +27372,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut69"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut70"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored69",
+      "name": "RXMapStored70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27217,7 +27392,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid69",
+      "name": "RXMapValid70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27232,7 +27407,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid69",
+      "name": "RXMapInvalid70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27247,7 +27422,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt69",
+      "name": "RXMapArt70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27262,7 +27437,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview69",
+      "name": "RXMapPreview70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27277,7 +27452,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview69",
+      "name": "RXMapInvalidPreview70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27292,7 +27467,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost69",
+      "name": "RXMapGhost70",
       "fields": {
         "rect": {
           "x": 457,
@@ -27307,7 +27482,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount69",
+      "name": "RXMapCount70",
       "fields": {
         "text": "",
         "rect": {
@@ -27335,7 +27510,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot70",
+      "name": "RXMapSlot71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27351,12 +27526,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake70"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake71"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop70",
+      "name": "RXMapDrop71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27372,12 +27547,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut70"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut71"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored70",
+      "name": "RXMapStored71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27392,7 +27567,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid70",
+      "name": "RXMapValid71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27407,7 +27582,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid70",
+      "name": "RXMapInvalid71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27422,7 +27597,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt70",
+      "name": "RXMapArt71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27437,7 +27612,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview70",
+      "name": "RXMapPreview71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27452,7 +27627,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview70",
+      "name": "RXMapInvalidPreview71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27467,7 +27642,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost70",
+      "name": "RXMapGhost71",
       "fields": {
         "rect": {
           "x": 555,
@@ -27482,7 +27657,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount70",
+      "name": "RXMapCount71",
       "fields": {
         "text": "",
         "rect": {
@@ -27510,7 +27685,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot71",
+      "name": "RXMapSlot72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27526,12 +27701,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake71"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake72"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop71",
+      "name": "RXMapDrop72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27547,12 +27722,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut71"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut72"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored71",
+      "name": "RXMapStored72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27567,7 +27742,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid71",
+      "name": "RXMapValid72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27582,7 +27757,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid71",
+      "name": "RXMapInvalid72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27597,7 +27772,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt71",
+      "name": "RXMapArt72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27612,7 +27787,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview71",
+      "name": "RXMapPreview72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27627,7 +27802,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview71",
+      "name": "RXMapInvalidPreview72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27642,7 +27817,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost71",
+      "name": "RXMapGhost72",
       "fields": {
         "rect": {
           "x": 653,
@@ -27657,7 +27832,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount71",
+      "name": "RXMapCount72",
       "fields": {
         "text": "",
         "rect": {
@@ -27685,7 +27860,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot72",
+      "name": "RXMapSlot73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27701,12 +27876,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake72"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake73"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop72",
+      "name": "RXMapDrop73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27722,12 +27897,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut72"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut73"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored72",
+      "name": "RXMapStored73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27742,7 +27917,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid72",
+      "name": "RXMapValid73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27757,7 +27932,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid72",
+      "name": "RXMapInvalid73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27772,7 +27947,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt72",
+      "name": "RXMapArt73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27787,7 +27962,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview72",
+      "name": "RXMapPreview73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27802,7 +27977,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview72",
+      "name": "RXMapInvalidPreview73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27817,7 +27992,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost72",
+      "name": "RXMapGhost73",
       "fields": {
         "rect": {
           "x": 126,
@@ -27832,7 +28007,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount72",
+      "name": "RXMapCount73",
       "fields": {
         "text": "",
         "rect": {
@@ -27860,7 +28035,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot73",
+      "name": "RXMapSlot74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27876,12 +28051,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake73"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake74"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop73",
+      "name": "RXMapDrop74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27897,12 +28072,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut73"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut74"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored73",
+      "name": "RXMapStored74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27917,7 +28092,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid73",
+      "name": "RXMapValid74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27932,7 +28107,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid73",
+      "name": "RXMapInvalid74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27947,7 +28122,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt73",
+      "name": "RXMapArt74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27962,7 +28137,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview73",
+      "name": "RXMapPreview74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27977,7 +28152,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview73",
+      "name": "RXMapInvalidPreview74",
       "fields": {
         "rect": {
           "x": 506,
@@ -27992,7 +28167,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost73",
+      "name": "RXMapGhost74",
       "fields": {
         "rect": {
           "x": 506,
@@ -28007,7 +28182,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount73",
+      "name": "RXMapCount74",
       "fields": {
         "text": "",
         "rect": {
@@ -28035,7 +28210,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot74",
+      "name": "RXMapSlot75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28051,12 +28226,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake74"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake75"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop74",
+      "name": "RXMapDrop75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28072,12 +28247,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut74"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut75"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored74",
+      "name": "RXMapStored75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28092,7 +28267,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid74",
+      "name": "RXMapValid75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28107,7 +28282,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid74",
+      "name": "RXMapInvalid75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28122,7 +28297,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt74",
+      "name": "RXMapArt75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28137,7 +28312,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview74",
+      "name": "RXMapPreview75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28152,7 +28327,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview74",
+      "name": "RXMapInvalidPreview75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28167,7 +28342,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost74",
+      "name": "RXMapGhost75",
       "fields": {
         "rect": {
           "x": 604,
@@ -28182,7 +28357,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount74",
+      "name": "RXMapCount75",
       "fields": {
         "text": "",
         "rect": {
@@ -28210,7 +28385,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot75",
+      "name": "RXMapSlot76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28226,12 +28401,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake75"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake76"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop75",
+      "name": "RXMapDrop76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28247,12 +28422,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut75"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut76"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored75",
+      "name": "RXMapStored76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28267,7 +28442,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid75",
+      "name": "RXMapValid76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28282,7 +28457,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid75",
+      "name": "RXMapInvalid76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28297,7 +28472,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt75",
+      "name": "RXMapArt76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28312,7 +28487,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview75",
+      "name": "RXMapPreview76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28327,7 +28502,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview75",
+      "name": "RXMapInvalidPreview76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28342,7 +28517,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost75",
+      "name": "RXMapGhost76",
       "fields": {
         "rect": {
           "x": 702,
@@ -28357,7 +28532,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount75",
+      "name": "RXMapCount76",
       "fields": {
         "text": "",
         "rect": {
@@ -28385,7 +28560,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot76",
+      "name": "RXMapSlot77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28401,12 +28576,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake76"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake77"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop76",
+      "name": "RXMapDrop77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28422,12 +28597,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut76"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut77"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored76",
+      "name": "RXMapStored77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28442,7 +28617,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid76",
+      "name": "RXMapValid77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28457,7 +28632,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid76",
+      "name": "RXMapInvalid77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28472,7 +28647,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt76",
+      "name": "RXMapArt77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28487,7 +28662,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview76",
+      "name": "RXMapPreview77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28502,7 +28677,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview76",
+      "name": "RXMapInvalidPreview77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28517,7 +28692,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost76",
+      "name": "RXMapGhost77",
       "fields": {
         "rect": {
           "x": 800,
@@ -28532,7 +28707,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount76",
+      "name": "RXMapCount77",
       "fields": {
         "text": "",
         "rect": {
@@ -28560,7 +28735,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot77",
+      "name": "RXMapSlot78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28576,12 +28751,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake77"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake78"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop77",
+      "name": "RXMapDrop78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28597,12 +28772,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut77"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut78"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored77",
+      "name": "RXMapStored78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28617,7 +28792,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid77",
+      "name": "RXMapValid78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28632,7 +28807,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid77",
+      "name": "RXMapInvalid78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28647,7 +28822,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt77",
+      "name": "RXMapArt78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28662,7 +28837,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview77",
+      "name": "RXMapPreview78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28677,7 +28852,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview77",
+      "name": "RXMapInvalidPreview78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28692,7 +28867,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost77",
+      "name": "RXMapGhost78",
       "fields": {
         "rect": {
           "x": 751,
@@ -28707,7 +28882,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount77",
+      "name": "RXMapCount78",
       "fields": {
         "text": "",
         "rect": {
@@ -28735,7 +28910,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot78",
+      "name": "RXMapSlot79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28751,12 +28926,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake78"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake79"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop78",
+      "name": "RXMapDrop79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28772,12 +28947,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut78"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut79"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored78",
+      "name": "RXMapStored79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28792,7 +28967,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid78",
+      "name": "RXMapValid79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28807,7 +28982,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid78",
+      "name": "RXMapInvalid79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28822,7 +28997,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt78",
+      "name": "RXMapArt79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28837,7 +29012,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview78",
+      "name": "RXMapPreview79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28852,7 +29027,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview78",
+      "name": "RXMapInvalidPreview79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28867,7 +29042,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost78",
+      "name": "RXMapGhost79",
       "fields": {
         "rect": {
           "x": 261,
@@ -28882,7 +29057,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount78",
+      "name": "RXMapCount79",
       "fields": {
         "text": "",
         "rect": {
@@ -28910,7 +29085,7 @@
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapSlot79",
+      "name": "RXMapSlot80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -28926,12 +29101,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake79"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTake80"
       }
     },
     {
       "type": "ButtonWidget",
-      "name": "RXMapDrop79",
+      "name": "RXMapDrop80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -28947,12 +29122,12 @@
         "hoveredFrame": 0,
         "pressedFrame": 0,
         "disabledFrame": 0,
-        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut79"
+        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashPut80"
       }
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapStored79",
+      "name": "RXMapStored80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -28967,7 +29142,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapValid79",
+      "name": "RXMapValid80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -28982,7 +29157,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalid79",
+      "name": "RXMapInvalid80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -28997,7 +29172,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapArt79",
+      "name": "RXMapArt80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -29012,7 +29187,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapPreview79",
+      "name": "RXMapPreview80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -29027,7 +29202,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapInvalidPreview79",
+      "name": "RXMapInvalidPreview80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -29042,7 +29217,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXMapGhost79",
+      "name": "RXMapGhost80",
       "fields": {
         "rect": {
           "x": 1045,
@@ -29057,7 +29232,7 @@
     },
     {
       "type": "TextBoxWidget",
-      "name": "RXMapCount79",
+      "name": "RXMapCount80",
       "fields": {
         "text": "",
         "rect": {
@@ -36356,6 +36531,21 @@
       "name": "RXCursor64",
       "fields": {
         "rect": {
+          "x": 1193,
+          "y": 1096,
+          "width": 98,
+          "height": 98
+        },
+        "filename": "items\\misc\\pd2\\inv_ear_warlock",
+        "frame": 0,
+        "visible": false
+      }
+    },
+    {
+      "type": "ImageWidget",
+      "name": "RXCursor65",
+      "fields": {
+        "rect": {
           "x": 849,
           "y": 370,
           "width": 98,
@@ -36368,7 +36558,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor65",
+      "name": "RXCursor66",
       "fields": {
         "rect": {
           "x": 506,
@@ -36383,7 +36573,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor66",
+      "name": "RXCursor67",
       "fields": {
         "rect": {
           "x": 604,
@@ -36398,7 +36588,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor67",
+      "name": "RXCursor68",
       "fields": {
         "rect": {
           "x": 702,
@@ -36413,7 +36603,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor68",
+      "name": "RXCursor69",
       "fields": {
         "rect": {
           "x": 800,
@@ -36428,7 +36618,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor69",
+      "name": "RXCursor70",
       "fields": {
         "rect": {
           "x": 457,
@@ -36443,7 +36633,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor70",
+      "name": "RXCursor71",
       "fields": {
         "rect": {
           "x": 555,
@@ -36458,7 +36648,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor71",
+      "name": "RXCursor72",
       "fields": {
         "rect": {
           "x": 653,
@@ -36473,7 +36663,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor72",
+      "name": "RXCursor73",
       "fields": {
         "rect": {
           "x": 126,
@@ -36488,7 +36678,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor73",
+      "name": "RXCursor74",
       "fields": {
         "rect": {
           "x": 506,
@@ -36503,7 +36693,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor74",
+      "name": "RXCursor75",
       "fields": {
         "rect": {
           "x": 604,
@@ -36518,7 +36708,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor75",
+      "name": "RXCursor76",
       "fields": {
         "rect": {
           "x": 702,
@@ -36533,7 +36723,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor76",
+      "name": "RXCursor77",
       "fields": {
         "rect": {
           "x": 800,
@@ -36548,7 +36738,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor77",
+      "name": "RXCursor78",
       "fields": {
         "rect": {
           "x": 751,
@@ -36563,7 +36753,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor78",
+      "name": "RXCursor79",
       "fields": {
         "rect": {
           "x": 261,
@@ -36578,7 +36768,7 @@
     },
     {
       "type": "ImageWidget",
-      "name": "RXCursor79",
+      "name": "RXCursor80",
       "fields": {
         "rect": {
           "x": 1045,

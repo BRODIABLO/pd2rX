@@ -28,6 +28,7 @@
 #include "ai_hooks.h"
 #include "corruption_roll.h"
 #include "invader_dress.h"
+#include "invader_ear.h"
 #include "host_game.h"
 #include "log.h"
 #include "log_once.h"
@@ -69,16 +70,12 @@ const char* const NotifyKeys[InvaderCount] = {
 	"d2r:MapEventNotifyInvadersAmazon", "d2r:MapEventNotifyInvadersAssassin", "d2r:MapEventNotifyInvadersBarbarian",
 	"d2r:MapEventNotifyInvadersDruid", "d2r:MapEventNotifyInvadersNecromancer", "d2r:MapEventNotifyInvadersPaladin",
 	"d2r:MapEventNotifyInvadersSorceress"};
-// The ears: ivez Amazon, ivea Assassin, iveb Barbarian, ived Druid, iven Necromancer, ivep Paladin, ives Sorceress
-constexpr uint32_t Ears[InvaderCount] = {
-	D2RL::Items::MakeItemCode("ivez"), D2RL::Items::MakeItemCode("ivea"), D2RL::Items::MakeItemCode("iveb"),
-	D2RL::Items::MakeItemCode("ived"), D2RL::Items::MakeItemCode("iven"), D2RL::Items::MakeItemCode("ivep"),
-	D2RL::Items::MakeItemCode("ives")};
 
 std::atomic<uint32_t> g_spawned {0};
 std::atomic<uint32_t> g_closed {0};
 std::atomic<uint32_t> g_deaths {0};
 std::atomic<uint32_t> g_drops {0};
+std::atomic<uint32_t> g_warlockEars {0};
 std::atomic<uint32_t> g_noTc {0};
 std::atomic<uint32_t> g_held {0};      // items rolled at spawn and held
 std::atomic<uint32_t> g_released {0};  // held items put on the floor at death
@@ -538,14 +535,16 @@ void OnInvaderDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 			(DropTc(game, monster, source, name) ? tcs : missing) += 1;
 		});
 	}
-	// the ear: a normal item of the class's code
+	// the ear: one normal item, the class's or (1 in 8) the Warlock's
+	const uint32_t code = pd2::invader_ear::EarOf(which, static_cast<uint32_t>(RollRand()));
 	const auto dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, Ears[which]);
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, code);
 	bool ear = false;
 	if (row >= 0) {
 		ear = d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 			game, monster, row, QualityNormal, 0, 0) != nullptr;
 	}
+	g_warlockEars.fetch_add(ear && code == pd2::invader_ear::WarlockEar ? 1 : 0);
 	g_drops.fetch_add(static_cast<uint32_t>(tcs));
 	char hex[3 * pd2::invader_dress::PartBytes + 1] = "";
 	for (int i = 0; parts != nullptr && i < pd2::invader_dress::PartBytes; ++i) {
@@ -607,7 +606,7 @@ auto InstallInvaders(const D2RL::PluginContext* context, char* report, size_t re
 
 auto InvadersCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size,
-	              "invaders: %u spawned, %u portals closed, %u deaths, %u TC drops, %u TCs missing, %u items held, %u dropped, %u lost",
+	              "invaders: %u spawned, %u portals closed, %u deaths, %u TC drops, %u TCs missing, %u items held, %u dropped, %u lost, %u Warlock ears",
 	              g_spawned.load(), g_closed.load(), g_deaths.load(), g_drops.load(), g_noTc.load(), g_held.load(),
-	              g_released.load(), g_lost.load());
+	              g_released.load(), g_lost.load(), g_warlockEars.load());
 }

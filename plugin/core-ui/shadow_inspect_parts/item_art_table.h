@@ -1506,6 +1506,7 @@ inline constexpr CodeArt BaseArt[] = {
 	{0x756f6373, 0, "misc", "pd2/invscou"},  // scou
 	{0x76667263, 0, "misc", "pd2/invcrfv"},  // crfv
 	{0x766d7472, 0, "misc", "pd2/invvoidsplinter"},  // rtmv
+	{0x77657669, 0, "misc", "pd2/inv_ear_warlock"},  // ivew
 	{0x786f626c, 0, "misc", "pd2/invlbox"},  // lbox
 	{0x79656b72, 0, "misc", "pd2/invskelkey"},  // rkey
 	{0x7a657669, 0, "misc", "pd2/inv_ear_amazon"},  // ivez

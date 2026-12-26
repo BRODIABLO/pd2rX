@@ -57,7 +57,7 @@ inline constexpr const char* Tier5[] = {"m33", "m34", "m35", "m36", "m37", "m38"
 // invader ears the map + ear recipes take. Each plain orb is followed by its ready orb, so the two share a row (#1776)
 inline constexpr const char* MapMaterials[] = {"imma", "irma", "imrn", "irrn", "imra", "irra", "rera", "rrra",
                                                "upma", "urma", "scou", "upmp", "fort", "scrb", "iwss", "ivea",
-                                               "ivez", "iveb", "ived", "iven", "ivep", "ives", "std"};
+                                               "ivez", "iveb", "ived", "iven", "ivep", "ives", "std", "ivew"};
 
 // PD2's uber encounter items (misc.txt type ubr) the RotW Materials tab does not take, and the Torch Fragment. PD2's
 // Uber Ancients map and keys (uba, ubaa-ubac) have no cell since #1776: they go anywhere, like any other item
@@ -338,7 +338,9 @@ static_assert(HomeOf(Code("dcma")).category == Category::Bossing && HomeOf(Code(
 static_assert(HomeOf(Code("pk1")).category == Category::None);  // the RotW Materials tab keeps the keys
 static_assert(HomeOf(Code("r01")).category == Category::None);
 static_assert(CurrencyCell(11).x == 1 && CurrencyCell(11).y == 9 && CurrencyCell(12).x == 8 && CurrencyCell(12).y == 4);
-static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == 8 && CurrencyCell(22).y == 9 && CurrencyCell(23).x == -1);
+static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == 8 && CurrencyCell(22).y == 9);
+static_assert(CurrencyCell(23).x == 9 && CurrencyCell(23).y == 9 && CurrencyCell(24).x == -1);
+static_assert(HomeOf(Code("ivew")).category == Category::MapMaterials && HomeOf(Code("ivew")).column == 9 && HomeOf(Code("ivew")).row == 9);
 static_assert(MapView(0).y == 2 && MapView(19).x == 9 && MapView(19).y == 3 && MapView(20).x == -1);
 static_assert(InMapView(5, 3) && !InMapView(5, 4) && !InMapView(1, 4) && !InMapView(4, 5));
 static_assert([] {  // no map cell is a currency cell
