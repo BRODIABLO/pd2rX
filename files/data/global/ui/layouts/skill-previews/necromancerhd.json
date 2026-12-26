@@ -83,7 +83,7 @@
          "x": 1880,
          "y": 190,
          "width": 26,
-         "height": 1520
+         "height": 1380
         },
         "upArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollUpBtn",
         "downArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollDownBtn",
@@ -101,7 +101,7 @@
          "x": 60,
          "y": 180,
          "width": 1790,
-         "height": 1540
+         "height": 1400
         },
         "scrollControllerName": "Scroll",
         "clipChildrenDraw": true
@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 5940
+           "height": 7260
           }
          },
          "children": [
@@ -127,7 +127,7 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -175,7 +175,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - better skeletons",
               "style": {
@@ -199,9 +199,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 180,
+             "y": 220,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -249,7 +249,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Reanimate skeletal warrior from target corpse",
               "style": {
@@ -273,9 +273,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 360,
+             "y": 440,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -323,7 +323,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a golem to fight for you",
               "style": {
@@ -347,9 +347,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 540,
+             "y": 660,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -397,7 +397,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Enhances Speed, Life, and Number of Golems",
               "style": {
@@ -421,9 +421,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 720,
+             "y": 880,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -471,7 +471,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Reanimate skeletal mage from target corpse",
               "style": {
@@ -495,9 +495,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 900,
+             "y": 1100,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -545,7 +545,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "A golem that shares life",
               "style": {
@@ -569,9 +569,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1080,
+             "y": 1320,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -619,7 +619,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Instantly moves to a destination and drains life",
               "style": {
@@ -643,9 +643,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1260,
+             "y": 1540,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -693,7 +693,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a golem from an item",
               "style": {
@@ -717,9 +717,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1440,
+             "y": 1760,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -767,7 +767,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Reanimate skeleton archer from target corpse",
               "style": {
@@ -791,9 +791,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1620,
+             "y": 1980,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -841,7 +841,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a golem of fire",
               "style": {
@@ -865,9 +865,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1800,
+             "y": 2200,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -915,7 +915,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Raises a monster to fight for you",
               "style": {
@@ -939,9 +939,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 2420,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -989,7 +989,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Next dagger or scythe attack poisons target",
               "style": {
@@ -1013,9 +1013,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2160,
+             "y": 2640,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1063,7 +1063,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Fires barbed teeth",
               "style": {
@@ -1087,9 +1087,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2340,
+             "y": 2860,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1137,7 +1137,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Turns a corpse into a bomb",
               "style": {
@@ -1161,9 +1161,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2520,
+             "y": 3080,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1211,7 +1211,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a damage absorbing bone shell",
               "style": {
@@ -1235,9 +1235,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2700,
+             "y": 3300,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1285,7 +1285,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons 5 corpses and releases a deadly cloud of poison",
               "style": {
@@ -1309,9 +1309,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2880,
+             "y": 3520,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1359,7 +1359,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates an impassable barrier",
               "style": {
@@ -1383,9 +1383,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3060,
+             "y": 3740,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1433,7 +1433,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons deadly spikes of bone",
               "style": {
@@ -1457,9 +1457,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3240,
+             "y": 3960,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1507,7 +1507,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a barrier of bone around target",
               "style": {
@@ -1531,9 +1531,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3420,
+             "y": 4180,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1581,7 +1581,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Emits an expanding ring of poison",
               "style": {
@@ -1605,9 +1605,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3600,
+             "y": 4400,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1655,7 +1655,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Releases an undead specter",
               "style": {
@@ -1679,9 +1679,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3780,
+             "y": 4620,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1729,7 +1729,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - amplifies damage taken by enemies",
               "style": {
@@ -1753,9 +1753,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 4840,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1803,7 +1803,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Increases the max number of curses",
               "style": {
@@ -1827,9 +1827,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4140,
+             "y": 5060,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1877,7 +1877,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Consumes curses to deal magic damage around the enemy",
               "style": {
@@ -1901,9 +1901,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4320,
+             "y": 5280,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1951,7 +1951,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - reduces vision of monsters",
               "style": {
@@ -1975,9 +1975,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4500,
+             "y": 5500,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2025,7 +2025,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - enemies damage themselves",
               "style": {
@@ -2049,9 +2049,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4680,
+             "y": 5720,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2099,7 +2099,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - enemies return life to attacker",
               "style": {
@@ -2123,9 +2123,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4860,
+             "y": 5940,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2173,7 +2173,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - monsters run away in fear",
               "style": {
@@ -2197,9 +2197,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5040,
+             "y": 6160,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2247,7 +2247,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - reduces damage done by enemies",
               "style": {
@@ -2271,9 +2271,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5220,
+             "y": 6380,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2321,7 +2321,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - monster attacks random targets with increased attack speed",
               "style": {
@@ -2345,9 +2345,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5400,
+             "y": 6600,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2395,7 +2395,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - greatly slows and weakens enemies",
               "style": {
@@ -2419,9 +2419,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5580,
+             "y": 6820,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2469,7 +2469,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - monster becomes universal target",
               "style": {
@@ -2493,9 +2493,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5760,
+             "y": 7040,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2543,7 +2543,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Curse - lowers enemies resistance to magic",
               "style": {

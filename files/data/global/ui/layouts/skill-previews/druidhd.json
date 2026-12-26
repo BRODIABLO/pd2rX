@@ -83,7 +83,7 @@
          "x": 1880,
          "y": 190,
          "width": 26,
-         "height": 1520
+         "height": 1380
         },
         "upArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollUpBtn",
         "downArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollDownBtn",
@@ -101,7 +101,7 @@
          "x": 60,
          "y": 180,
          "width": 1790,
-         "height": 1540
+         "height": 1400
         },
         "scrollControllerName": "Scroll",
         "clipChildrenDraw": true
@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 5580
+           "height": 6820
           }
          },
          "children": [
@@ -127,7 +127,7 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -175,7 +175,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Unleash fiery chaos",
               "style": {
@@ -199,9 +199,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 180,
+             "y": 220,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -249,7 +249,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Shoot a jet of ice",
               "style": {
@@ -273,9 +273,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 360,
+             "y": 440,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -323,7 +323,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Launch a molten boulder",
               "style": {
@@ -347,9 +347,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 540,
+             "y": 660,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -397,7 +397,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Shield from elemental damage",
               "style": {
@@ -421,9 +421,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 720,
+             "y": 880,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -471,7 +471,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Open the earth to burn enemies",
               "style": {
@@ -495,9 +495,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 900,
+             "y": 1100,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -545,7 +545,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Release several small whirlwinds",
               "style": {
@@ -569,9 +569,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1080,
+             "y": 1320,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -619,7 +619,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Instantly moves to a destination and chills enemies",
               "style": {
@@ -643,9 +643,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1260,
+             "y": 1540,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -693,7 +693,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create a volcano",
               "style": {
@@ -717,9 +717,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1440,
+             "y": 1760,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -767,7 +767,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create a tornado",
               "style": {
@@ -791,9 +791,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1620,
+             "y": 1980,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -841,7 +841,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Rain fire on your enemies",
               "style": {
@@ -865,9 +865,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1800,
+             "y": 2200,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -915,7 +915,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create a massive wind storm",
               "style": {
@@ -939,9 +939,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 2420,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -989,7 +989,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Transform into a werewolf",
               "style": {
@@ -1013,9 +1013,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2160,
+             "y": 2640,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1063,7 +1063,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - improves shape-shifting ability",
               "style": {
@@ -1087,9 +1087,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2340,
+             "y": 2860,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1137,7 +1137,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Transform into a werebear",
               "style": {
@@ -1161,9 +1161,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2520,
+             "y": 3080,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1211,7 +1211,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Life-stealing rage attack - werewolf form",
               "style": {
@@ -1235,9 +1235,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2700,
+             "y": 3300,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1285,7 +1285,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Maul your enemies - werebear form",
               "style": {
@@ -1309,9 +1309,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2880,
+             "y": 3520,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1359,7 +1359,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Consume a corpse to gain temporary bonuses",
               "style": {
@@ -1383,9 +1383,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3060,
+             "y": 3740,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1433,7 +1433,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Bite causes disease - werewolf form",
               "style": {
@@ -1457,9 +1457,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3240,
+             "y": 3960,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1507,7 +1507,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create shock waves - werebear form",
               "style": {
@@ -1531,9 +1531,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3420,
+             "y": 4180,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1581,7 +1581,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Fiery, mauling attack",
               "style": {
@@ -1605,9 +1605,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3600,
+             "y": 4400,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1655,7 +1655,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Multiple attacks - werewolf Form",
               "style": {
@@ -1679,9 +1679,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3780,
+             "y": 4620,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1729,7 +1729,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon ravens",
               "style": {
@@ -1753,9 +1753,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 4840,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1803,7 +1803,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon disease spreading vine",
               "style": {
@@ -1827,9 +1827,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4140,
+             "y": 5060,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1877,7 +1877,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon a wolverine spirit",
               "style": {
@@ -1901,9 +1901,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4320,
+             "y": 5280,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1951,7 +1951,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon a wolf",
               "style": {
@@ -1975,9 +1975,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4500,
+             "y": 5500,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2025,7 +2025,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon corpse eating vine",
               "style": {
@@ -2049,9 +2049,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4680,
+             "y": 5720,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2099,7 +2099,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon a spirit pet of thorns",
               "style": {
@@ -2123,9 +2123,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4860,
+             "y": 5940,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2173,7 +2173,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon an enraged wolf",
               "style": {
@@ -2197,9 +2197,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5040,
+             "y": 6160,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2247,7 +2247,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon corpse eating vine",
               "style": {
@@ -2271,9 +2271,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5220,
+             "y": 6380,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2321,7 +2321,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon the spirit of the oak",
               "style": {
@@ -2345,9 +2345,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5400,
+             "y": 6600,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2395,7 +2395,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon a grizzly bear",
               "style": {

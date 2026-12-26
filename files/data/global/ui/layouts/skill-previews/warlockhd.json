@@ -83,7 +83,7 @@
          "x": 1880,
          "y": 190,
          "width": 26,
-         "height": 1520
+         "height": 1380
         },
         "upArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollUpBtn",
         "downArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollDownBtn",
@@ -101,7 +101,7 @@
          "x": 60,
          "y": 180,
          "width": 1790,
-         "height": 1540
+         "height": 1400
         },
         "scrollControllerName": "Scroll",
         "clipChildrenDraw": true
@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 5580
+           "height": 6820
           }
          },
          "children": [
@@ -127,7 +127,7 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -175,7 +175,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Fires a bolt of darkness that releases a cloud of entropy",
               "style": {
@@ -199,9 +199,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 180,
+             "y": 220,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -249,7 +249,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Releases a volley of expanding hellfire in all directions that pushes enemies away",
               "style": {
@@ -273,9 +273,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 360,
+             "y": 440,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -323,7 +323,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Lay a sigil on the ground that slows and weakens enemies",
               "style": {
@@ -347,9 +347,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 540,
+             "y": 660,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -397,7 +397,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Lay a sigil on the ground that enrages those who enter and has a chance for enemies to attack one another",
               "style": {
@@ -421,9 +421,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 720,
+             "y": 880,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -471,7 +471,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summon shadowy chains that emit a suffocating miasma between you and the target",
               "style": {
@@ -495,9 +495,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 900,
+             "y": 1100,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -545,7 +545,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Unleashes a rolling wall of fire that burns the ground in its wake",
               "style": {
@@ -569,9 +569,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1080,
+             "y": 1320,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -619,7 +619,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Lay a sigil on the ground that hastens the death of injured enemies in a violent explosion",
               "style": {
@@ -643,9 +643,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1260,
+             "y": 1540,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -693,7 +693,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - Improve your mastery over the entropic forces of shadow magic",
               "style": {
@@ -717,9 +717,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1440,
+             "y": 1760,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -767,7 +767,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create a pentagram that engulfs all enemies in hellfire Reduces enemy fire resistance for apocalypse\u2019s damage",
               "style": {
@@ -791,9 +791,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1620,
+             "y": 1980,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -841,7 +841,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create a tear in the fabric of reality which pulls enemies close before violently collapsing",
               "style": {
@@ -865,9 +865,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1800,
+             "y": 2200,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -915,7 +915,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - Improve your ability to levitate your equipped weapon with your mind",
               "style": {
@@ -939,9 +939,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 2420,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -989,7 +989,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Hexes your weapon to impair enemies and add magic damage",
               "style": {
@@ -1013,9 +1013,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2160,
+             "y": 2640,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1063,7 +1063,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Attack all enemies in an expanding arc",
               "style": {
@@ -1087,9 +1087,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2340,
+             "y": 2860,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1137,7 +1137,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Create echoes of your melee weapon that pierce through enemies",
               "style": {
@@ -1161,9 +1161,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2520,
+             "y": 3080,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1211,7 +1211,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Hexes your weapon to warp enemies creating a chance they will erupt when hit",
               "style": {
@@ -1235,9 +1235,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2700,
+             "y": 3300,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1285,7 +1285,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Hurl an astral weapon that teleports you to its impact",
               "style": {
@@ -1309,9 +1309,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2880,
+             "y": 3520,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1359,7 +1359,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a mental shield that absorbs damage from attacks and can stun melee attackers",
               "style": {
@@ -1383,9 +1383,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3060,
+             "y": 3740,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1433,7 +1433,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Blast hexed enemies with draining magical damage and refresh the duration of their active hex",
               "style": {
@@ -1457,9 +1457,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3240,
+             "y": 3960,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1507,7 +1507,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Hexes your weapon to extract the lifeforce of slain enemies",
               "style": {
@@ -1531,9 +1531,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3420,
+             "y": 4180,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1581,7 +1581,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Attack with mirror duplicates of your weapon",
               "style": {
@@ -1605,9 +1605,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3600,
+             "y": 4400,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1655,7 +1655,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - Enhances your summoned and bound demons",
               "style": {
@@ -1679,9 +1679,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3780,
+             "y": 4620,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1729,7 +1729,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons a Goatman to fight by your side",
               "style": {
@@ -1753,9 +1753,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 4840,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1803,7 +1803,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - Bind the lifeforce of your demon to protect from enemy attacks",
               "style": {
@@ -1827,9 +1827,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4140,
+             "y": 5060,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1877,7 +1877,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Forces your demon to teleport to and attack an enemy",
               "style": {
@@ -1901,9 +1901,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4320,
+             "y": 5280,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1951,7 +1951,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons a Tainted to fight by your side",
               "style": {
@@ -1975,9 +1975,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4500,
+             "y": 5500,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2025,7 +2025,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Erupt your demon's blood to damage nearby enemies",
               "style": {
@@ -2049,9 +2049,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4680,
+             "y": 5720,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2099,7 +2099,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons a defiler that binds enemy souls together to take shared damage",
               "style": {
@@ -2123,9 +2123,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4860,
+             "y": 5940,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2173,7 +2173,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Heal and empower your demon by feeding it a corpse",
               "style": {
@@ -2197,9 +2197,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5040,
+             "y": 6160,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2247,7 +2247,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Call down a meteor that releases Demon Imps",
               "style": {
@@ -2271,9 +2271,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5220,
+             "y": 6380,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2321,7 +2321,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Sacrifice your demon in exchange for power",
               "style": {
@@ -2345,9 +2345,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5400,
+             "y": 6600,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2395,7 +2395,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Force an injured demon to do your bidding",
               "style": {

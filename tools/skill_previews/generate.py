@@ -36,9 +36,9 @@ CLASSES = (
 
 # Layout units (1080p shows half). The frame is the options screen's, 1950 wide (the approved prototype).
 WIDTH = 1950
-LIST_X, LIST_Y, LIST_W, LIST_H = 60, 180, 1790, 1540
+LIST_X, LIST_Y, LIST_W, LIST_H = 60, 180, 1790, 1400
 CLIP_W, CLIP_H, CLIP_SCALE, FPS = 400, 224, 1.8, 12
-CLIP_ROW, ICON_ROW = 424, 180
+CLIP_ROW, ICON_ROW = 424, 220
 ICON_SIZE = 130
 MEDIA_X = 40
 TEXT_X = MEDIA_X + round(CLIP_W * CLIP_SCALE) + 50

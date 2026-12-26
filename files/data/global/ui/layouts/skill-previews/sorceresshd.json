@@ -83,7 +83,7 @@
          "x": 1880,
          "y": 190,
          "width": 26,
-         "height": 1520
+         "height": 1380
         },
         "upArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollUpBtn",
         "downArrowFilepath": "FrontEnd\\HD\\Final\\FrontEnd_ScrollDownBtn",
@@ -101,7 +101,7 @@
          "x": 60,
          "y": 180,
          "width": 1790,
-         "height": 1540
+         "height": 1400
         },
         "scrollControllerName": "Scroll",
         "clipChildrenDraw": true
@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 6672
+           "height": 7872
           }
          },
          "children": [
@@ -127,7 +127,7 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -175,7 +175,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a shard of ice that slows enemies",
               "style": {
@@ -199,9 +199,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 180,
+             "y": 220,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -249,7 +249,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Enchants melee or ranged weapons with cold",
               "style": {
@@ -273,9 +273,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 360,
+             "y": 440,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -323,7 +323,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a freezing ring",
               "style": {
@@ -347,9 +347,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 540,
+             "y": 660,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -397,7 +397,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates an ice bolt that freezes enemies",
               "style": {
@@ -421,9 +421,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 720,
+             "y": 880,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -471,7 +471,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Freezes and damages attackers",
               "style": {
@@ -495,9 +495,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 900,
+             "y": 1100,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -545,7 +545,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a freezing comet of ice",
               "style": {
@@ -569,7 +569,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1080,
+             "y": 1320,
              "width": 1790,
              "height": 424
             }
@@ -644,9 +644,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1504,
+             "y": 1744,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -694,7 +694,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a barrage of ice lances that slow enemies",
               "style": {
@@ -718,9 +718,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1684,
+             "y": 1964,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -768,7 +768,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Retaliates against ranged and melee attackers",
               "style": {
@@ -792,7 +792,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1864,
+             "y": 2184,
              "width": 1790,
              "height": 424
             }
@@ -867,9 +867,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2288,
+             "y": 2608,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -917,7 +917,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - cold attacks become piercing",
               "style": {
@@ -941,9 +941,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2468,
+             "y": 2828,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -991,7 +991,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a field of deadly sparks",
               "style": {
@@ -1015,9 +1015,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2648,
+             "y": 3048,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1065,7 +1065,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates multiple deadly sparks",
               "style": {
@@ -1089,9 +1089,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2828,
+             "y": 3268,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1139,7 +1139,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Moves objects with your mind",
               "style": {
@@ -1163,9 +1163,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3008,
+             "y": 3488,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1213,7 +1213,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates an electrically charged ring",
               "style": {
@@ -1237,9 +1237,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3188,
+             "y": 3708,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1287,7 +1287,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a bolt of lightning",
               "style": {
@@ -1311,9 +1311,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3368,
+             "y": 3928,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1361,7 +1361,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Instantly moves to destination temporarily reducing damage dealt",
               "style": {
@@ -1385,9 +1385,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3548,
+             "y": 4148,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1435,7 +1435,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons a powerful tempest",
               "style": {
@@ -1459,9 +1459,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3728,
+             "y": 4368,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1509,7 +1509,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a bolt of lightning that arcs",
               "style": {
@@ -1533,9 +1533,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3908,
+             "y": 4588,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1583,7 +1583,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - increases lightning damage",
               "style": {
@@ -1607,9 +1607,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4088,
+             "y": 4808,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1657,7 +1657,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Uses your mana as a shield",
               "style": {
@@ -1681,9 +1681,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4268,
+             "y": 5028,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1731,7 +1731,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a jet of flame",
               "style": {
@@ -1755,9 +1755,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4448,
+             "y": 5248,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1805,7 +1805,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a missile of flame",
               "style": {
@@ -1829,9 +1829,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4628,
+             "y": 5468,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1879,7 +1879,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - increases mana recovery rate",
               "style": {
@@ -1903,9 +1903,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4808,
+             "y": 5688,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -1953,7 +1953,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Explode and ignite the ground in your wake",
               "style": {
@@ -1977,9 +1977,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4988,
+             "y": 5908,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2027,7 +2027,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates a wall of flame",
               "style": {
@@ -2051,7 +2051,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5168,
+             "y": 6128,
              "width": 1790,
              "height": 424
             }
@@ -2126,9 +2126,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5592,
+             "y": 6552,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2176,7 +2176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons multi-headed fire beast",
               "style": {
@@ -2200,9 +2200,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5772,
+             "y": 6772,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2250,7 +2250,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Enchants melee or ranged weapons with fire",
               "style": {
@@ -2274,9 +2274,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5952,
+             "y": 6992,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2324,7 +2324,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons a meteor from the heavens",
               "style": {
@@ -2348,9 +2348,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6132,
+             "y": 7212,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2398,7 +2398,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Creates an expanding ring of fire balls to engulf your enemies",
               "style": {
@@ -2422,9 +2422,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6312,
+             "y": 7432,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2472,7 +2472,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Passive - increases fire damage",
               "style": {
@@ -2496,9 +2496,9 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6492,
+             "y": 7652,
              "width": 1790,
-             "height": 180
+             "height": 220
             }
            },
            "children": [
@@ -2546,7 +2546,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 80
+               "height": 120
               },
               "text": "Summons multi-headed fire beast",
               "style": {
