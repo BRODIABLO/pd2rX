@@ -1,0 +1,618 @@
+"""Material, rune and Worldstone Shard descriptions match the tables (BRODIABLO/Diablo#1537).
+
+Every recipe, drop source and chance in those texts is derived here from the tables (and, for the drops the plugins
+make, from their source), then compared with the strings. A changed recipe or chance fails until the text follows.
+Where no table holds a fact, the plugin line that makes it true is pinned exactly in PINS.
+"""
+import copy
+import csv
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EXCEL = ROOT / "files/data/global/excel"
+LNG = ROOT / "files/data/local/lng"
+GREY = "ÿc5"
+
+# The act and quest bosses a treasure class can name, in the order a line lists them
+BOSSES = {
+    "SU:The Countess": "The Countess", "bloodraven": "Blood Raven", "summoner": "The Summoner",
+    "SU:The Summoner": "The Summoner", "SU:Bloodwitch the Wild": "Bloodwitch the Wild", "nihlathakboss": "Nihlathak",
+    "SU:Nihlathak Boss": "Nihlathak", "izual": "Izual", "andariel": "Andariel", "duriel": "Duriel",
+    "mephisto": "Mephisto", "diablo": "Diablo", "baalcrab": "Baal",
+}
+# Rows that name the same treasure class but are no second place to farm: the Countess's extra-drop helper and the
+# Wisp Boss superunique (BRODIABLO/Diablo#1537 pull request lists it as unsettled)
+NOT_A_SOURCE = {"tcextradrop", "SU:Wisp Boss"}
+# The mini-ubers' areas. The engine spawns them, no table does (docs/pd2/pandemonium-uber-tristram.md, section 3)
+ORGAN_AREAS = {707: "Matron's Den", 708: "Forgotten Sands", 706: "Furnace of Pain"}
+
+KEYS = ("pk1", "pk2", "pk3")
+ORGANS = ("dhn", "bey", "mbr")
+ESSENCES = ("tes", "ceh", "bet", "fed")
+RUNES = tuple(f"r{n:02}" for n in range(1, 34))
+
+# Items that shared one description and now drop from different places: misc.txt code -> the shared string it started from
+SPLIT = {**dict.fromkeys(("dcbl", "dcho", "dcso"), "dcxxDesc"), **dict.fromkeys(("lucb", "lucc", "lucd"), "lucxDesc"),
+         **dict.fromkeys(("rtmo", "rtmv"), "rtmxDesc")}
+# misc.txt code -> the pinned string this change added for it
+NEW = {code: f"pd2rxNote_{code}" for code in KEYS + ORGANS + ESSENCES + RUNES[:-1] + tuple(SPLIT)}
+# The uber keys whose use the plugin refuses under its level. ubtm and uba are not usable items, so they keep their text
+UBER_KEYS = ("rtmaDesc", "DCloneDesc", "lucaDesc")
+
+PLUGIN_FILES = ("common/boss_sets.h", "common/cube_refusals.h", "core-events/cube_ops.cpp", "core-events/key_drops.cpp",
+                "core-events/lucion.cpp", "core-events/maps/native_area.h", "core-events/maps/native_open.h",
+                "core-events/maps/native_unique.cpp", "core-events/nihlathak_ai.cpp", "core-events/rathma.cpp",
+                "core-events/uber_drops.cpp", "core-events/uber_entry.cpp", "core-events/uber_tristram.cpp")
+# (file under plugin/, the source a text relies on, word for word; runs of white space count as one space)
+PINS = (
+    # map bosses drop the Pure Demonic Essence, in the map levels, and maps open in Hell only
+    ("core-events/maps/native_area.h", "return level >= 170 && level <= 231;"),
+    ("core-events/maps/native_area.h",
+     "} groups[] = {{MaterialBossesA, 11}, {MaterialBossesB, 25}, {MaterialBossesC, 15}, {MaterialBossesD, 20}};"),
+    ("core-events/maps/native_area.h",
+     "const uint32_t odds = IsMaterialDropLevel(level) ? EssenceDropOdds(monsterClass) : 0;"),
+    ("common/boss_sets.h", "inline constexpr int32_t MaterialBossesD[] = {764, 1017, 1120};"),
+    ("core-events/maps/native_open.h", "f.difficulty != Hell ? Refusal::NotHell"),
+    # the Outer Void's three steps drop one of StepDrops
+    ("core-events/maps/native_unique.cpp", "StepDrops[static_cast<size_t>(RollRand()) % std::size(StepDrops)]"),
+    # Uber Tristram, Mephisto and the key drop rolls
+    ("core-events/uber_tristram.cpp", 'constexpr uint32_t Soulstone = D2RL::Items::MakeItemCode("dcho");'),
+    ("core-events/uber_tristram.cpp", "Drop(game, monster, Soulstone, d2r::rva::QualityNormal, -1);"),
+    ("core-events/key_drops.cpp", "constexpr int32_t Mephisto = 242, SoulItemLevel = 130;"),
+    ("core-events/key_drops.cpp", "if (At<int32_t>(monster, UnitClassId) == Mephisto && difficulty == 2 &&"),
+    ("core-events/key_drops.cpp", 'DropUniqueAt(game, monster, D2RL::Items::MakeItemCode("dcso")'),
+    ("core-events/key_drops.cpp", "case Where::Undead: return (At<uint32_t>(monstats, MonFlags) & MonUndead) != 0;"),
+    ("core-events/key_drops.cpp", "case Where::Demon: return (At<uint32_t>(monstats, MonFlags) & MonDemon) != 0;"),
+    ("core-events/key_drops.cpp", "case Where::RedPortal: return level >= FirstRedPortal && level <= LastRedPortal;"),
+    ("core-events/key_drops.cpp",
+     "return level >= 0 && d2r::Engine<bool (*)(Game*, int32_t) noexcept>(d2r::sig::InTerrorZone)(game, level);"),
+    ("core-events/key_drops.cpp", "const int64_t odds = TcOdds(dataFlag, r.tc[difficulty], players);"),
+    # Shadow of Mendeln
+    ("core-events/nihlathak_ai.cpp", 'DropUniqueAt(game, unit, D2RL::Items::MakeItemCode("rtmv")'),
+    ("core-events/nihlathak_ai.cpp", "DropMendelnLoot(game, unit);"),
+    # uber keys: rewards, the level, the tier-0 portals
+    ("core-events/rathma.cpp", 'constexpr uint32_t Shard = D2RL::Items::MakeItemCode("cwss");'),
+    ("core-events/rathma.cpp", "Drop(game, monster, Shard, QualityNormal, -1);"),
+    ("core-events/uber_drops.cpp", "constexpr int32_t Dclone = 806;"),
+    ("core-events/uber_drops.cpp", 'constexpr Unique Annihilus {D2RL::Items::MakeItemCode("cm1"), 381, 130};'),
+    ("core-events/uber_drops.cpp", "Drop(game, monster, Annihilus);"),
+    ("core-events/uber_entry.cpp", "} else if (charLevel < MinCharLevel) {"),
+    ("core-events/uber_entry.cpp", "const int32_t made = tier == 0 ? OpenGreyPortals("),
+    # Lucion's desecration
+    ("core-events/lucion.cpp", "if (!altar::ClaimAttempt(*stage, LucionDeadStage, AttemptedStage)) {"),
+    ("core-events/lucion.cpp", 'const uint32_t AmuletCode = items::MakeItemCode("amu");'),
+    ("core-events/lucion.cpp", ".quality = items::Quality::Rare,"),
+    ("core-events/lucion.cpp", 'stat(item, StatCorrupted, 0) == 0 ? "not corrupted"'),
+    # Cube refusals
+    ("common/cube_refusals.h",
+     "if (any([](const Item& i) { return i.mirrored; })) { return Refusal::Mirrored; }"),
+    ("common/cube_refusals.h", 'if (has(Code("lsvl")) && any([](const Item& i) { return i.indestructible || i.bow || '
+                               'i.throwingPotion || i.code == Code("7cr "); })) { return Refusal::CannotBeEthereal; }'),
+    ("core-events/cube_ops.cpp",
+     ".bow = isType(item, refuse::TypeBow) != 0 || isType(item, refuse::TypeCrossbow) != 0,"),
+    ("core-events/cube_ops.cpp", ".indestructible = stat(item, refuse::StatIndestructible, 0) != 0,"),
+)
+
+
+def rows(name):
+    with open(EXCEL / f"{name}.txt", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def load_strings(folder="strings"):
+    out = {}
+    for name in ("item-names", "item-modifiers", "item-runes", "monsters", "levels"):
+        path = LNG / folder / f"{name}.json"
+        out.update((r["Key"], r["enUS"]) for r in json.loads(path.read_text("utf-8-sig")))
+    return out
+
+
+def string_record(folder, key):
+    records = json.loads((LNG / folder / "item-modifiers.json").read_text("utf-8-sig"))
+    return next((r for r in records if r["Key"] == key), None)
+
+
+def load():
+    tables = {n: rows(n) for n in ("misc", "cubemain", "treasureclassex", "monstats", "superuniques", "levels")}
+    tables["plugin"] = {f: " ".join((ROOT / "plugin" / f).read_text("utf-8").split()) for f in PLUGIN_FILES}
+    tables["strings"] = load_strings()
+    return tables
+
+
+def name_of(t, code):
+    row = next(r for r in t["misc"] if r["code"] == code)
+    text = re.sub("ÿc.", "", t["strings"][row["namestr"]])
+    return "".join(c for c in text if c.isascii()).strip()
+
+
+def recipes(t):
+    """Enabled cube rows as (inputs as (code, qty) pairs, output code, row)."""
+    for row in t["cubemain"]:
+        if row["enabled"] != "1":
+            continue
+        inputs = []
+        for n in range(1, 8):
+            cell = row[f"input {n}"].strip('"')
+            if cell:
+                code = cell.split(",")[0]
+                qty = re.search(r"qty=(\d+)", cell)
+                inputs.append((code, int(qty[1]) if qty else 1))
+        yield inputs, row["output"].strip('"').split(",")[0], row
+
+
+def combine_output(t, codes):
+    """The output of the recipe that takes exactly one of each of `codes`."""
+    outputs = {out for inputs, out, _ in recipes(t)
+               if sorted(c for c, _ in inputs) == sorted(codes) and all(q == 1 for _, q in inputs)}
+    if len(outputs) != 1:
+        raise AssertionError(f"recipe {'+'.join(codes)}: outputs {sorted(outputs)}")
+    return outputs.pop()
+
+
+def upgrade(t, code):
+    """The cheapest upgrade: the recipe that takes only this rune, as (quantity, result code), or None."""
+    found = {(inputs[0][1], out) for inputs, out, _ in recipes(t)
+             if len(inputs) == 1 and inputs[0][0] == code and out in RUNES and out != code}
+    if not found:
+        return None
+    return min(found)
+
+
+def drop_line(t, code):
+    """`Drops from: <bosses> (<difficulties>)`, from the treasure classes outside terror zones."""
+    classes = {r["Treasure Class"]: [r[f"Item{n}"].strip('"').split(",")[0] for n in range(1, 11)]
+               for r in t["treasureclassex"]}
+    cache = {}
+
+    def holds(tc):
+        if tc not in cache:
+            cache[tc] = False
+            cache[tc] = any(i == code or (i in classes and holds(i)) for i in classes.get(tc, ()))
+        return cache[tc]
+
+    found = {}
+    for table, key, prefixes in (("monstats", "Id", "TreasureClass"), ("superuniques", "Superunique", "TC")):
+        for row in t[table]:
+            source = row[key] if table == "monstats" else f"SU:{row[key]}"
+            for column, tc in row.items():
+                if not column or not column.startswith(prefixes) or "Desecrated" in column or not holds(tc):
+                    continue
+                source_id = source.removesuffix("Map")
+                if source_id in NOT_A_SOURCE:
+                    continue
+                if source_id not in BOSSES:
+                    raise AssertionError(f"{code} also drops from {source} ({column} = {tc}): name it in the text")
+                difficulty = "Hell" if "(H)" in column else "Nightmare" if "(N)" in column else "Normal"
+                found.setdefault(source_id, set()).add(difficulty)
+    difficulties = {frozenset(v) for v in found.values()}
+    if len(difficulties) != 1:
+        raise AssertionError(f"{code}: sources differ in difficulty: {found}")
+    names = dict.fromkeys(BOSSES[s] for s in BOSSES if s in found)
+    order = [d for d in ("Normal", "Nightmare", "Hell") if d in next(iter(difficulties))]
+    return f"Drops from: {', '.join(names)} ({', '.join(order)})"
+
+
+def level_name(t, level):
+    row = next(r for r in t["levels"] if r["Id"] == str(level))
+    return t["strings"][row["LevelName"]]
+
+
+def organ_source(t, code):
+    found = re.findall(r'\{(\d+), \{D2RL::Items::MakeItemCode\("(\w+)"\)', t["plugin"]["core-events/uber_drops.cpp"])
+    monster = next(int(m) for m, c in found if c == code)
+    row = next(r for r in t["monstats"] if r["*hcIdx"] == str(monster))
+    return f"Drops from: {re.sub('ÿc.', '', t['strings'][row['NameStr']])} ({ORGAN_AREAS[monster]})"
+
+
+def shard_roll(t, kinds, quality, socketed):
+    """Shares of 1000 per outcome when a Worldstone Shard corrupts an item with these cube types, and the lowest and
+    highest socket count it can roll (or None): the first enabled row in table order that matches the item and the roll
+    wins, as the cube does."""
+    matching = []
+    for inputs, _, row in recipes(t):
+        cells = [row[f"input {n}"].strip('"').split(",") for n in (1, 2)]
+        if row["op"] != "16" or cells[1][0] != "wss":
+            continue
+        code, quals = cells[0][0], set(cells[0][1:])
+        wanted = quals & {"nor", "hiq", "low", "mag", "rar", "set", "uni", "crf"}
+        if code not in kinds or (wanted and quality not in wanted):
+            continue
+        if ("nos" in quals and socketed) or ("sock" in quals and not socketed):
+            continue
+        matching.append(row)
+    shares, counts, done = {}, [], 0
+    for row in matching:
+        top = int(row["value"])
+        if top <= done:
+            continue
+        mods = [row[f"mod {n}"] for n in range(1, 6)]
+        outcome = "rare" if row["output"].startswith('"usetype,rar') or row["output"].startswith("usetype,rar") \
+            else "sockets" if "sock" in mods else "bonus"
+        if outcome == "sockets":
+            n = mods.index("sock") + 1
+            counts += [int(row[f"mod {n} min"]), int(row[f"mod {n} max"])]
+        shares[outcome] = shares.get(outcome, 0) + top - done
+        done = top
+    if done != 1000:
+        raise AssertionError(f"{sorted(kinds)} {quality}: the rolls stop at {done} of 1000")
+    return shares, (min(counts), max(counts)) if counts else None
+
+
+SOCKETABLE = ({"weap"}, {"weap", "2han"}, {"weap", "misl", "bow", "2han"}, {"weap", "misl", "xbow", "2han"},
+              {"armo", "helm"}, {"armo", "tors"}, {"armo", "shld"})
+NEVER_SOCKETED = ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}, {"ring", "rin"}, {"amul"})
+BETTER = ("mag", "rar", "set", "uni", "crf")
+QUIVERS = {"misl"}
+# What the "White, can gain sockets" line covers, as (cube types, quality). Quivers have a normal white row only. Boots, gloves and
+# belts are not covered: they cannot gain sockets (armor.txt hasinv 0), whatever their white rows roll
+WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + ((QUIVERS, "nor"),)
+
+
+def shard_lines(t):
+    labels = {"rare": "turns into a random rare", "sockets": "sockets", "bonus": "bonus"}
+
+    def same(items, part, what):
+        seen = {repr(part(*shard_roll(t, *item))) for item in items}
+        if len(seen) != 1:
+            raise AssertionError(f"one line, several {what}: {sorted(seen)}")
+        return part(*shard_roll(t, *items[0]))
+
+    def odds(items, names=labels):
+        shares = same(items, lambda shares, _: dict(sorted(shares.items())), "odds")
+        return ", ".join(f"{shares[k] / 10:g}% {names[k]}" for k in names if k in shares)
+
+    def sockets(*kinds, items=None):
+        low, high = same(items or [(k, q, False) for k in kinds for q in BETTER], lambda _, counts: counts, "ranges")
+        return f"{low}-{high}"
+
+    white = [(k, q, False) for k, q in WHITE_LINE]
+    open_ = [(k, q, False) for k in (*SOCKETABLE, QUIVERS) for q in BETTER]
+    closed = [(k, q, False) for k in NEVER_SOCKETED for q in BETTER] + [(k, q, True) for k in SOCKETABLE for q in BETTER]
+    other, two, bow, xbow, *worn = SOCKETABLE
+    return [f"White, can gain sockets: {odds(white, labels | {'sockets': sockets(items=white) + ' sockets'})}",
+            f"Can gain sockets: {odds(open_)}",
+            f"Two-handed, bow, crossbow: {sockets(two, bow, xbow)}. Other weapons: {sockets(other)}",
+            f"Helm, armor, shield: {sockets(*worn)}. Quiver: {sockets(QUIVERS)}",
+            f"Cannot gain sockets: {odds(closed)}",
+            "The item's maximum sockets still apply"]
+
+
+def source(t, file, pattern):
+    """The groups of the one match of `pattern` in a plugin file."""
+    found = re.findall(pattern, t["plugin"][file])
+    if len(found) != 1:
+        raise AssertionError(f"plugin/{file}: {len(found)} matches of {pattern}")
+    return found[0]
+
+
+def cube_rows(t, code):
+    """Enabled cube rows whose second ingredient is `code`, as (first ingredient's words, row)."""
+    return [(row["input 1"].strip('"').split(","), row) for _, _, row in recipes(t)
+            if row["input 2"].strip('"').split(",")[0] == code]
+
+
+def one(values, what):
+    if len(set(values)) != 1:
+        raise AssertionError(f"{what}: {sorted(set(values))}")
+    return values[0]
+
+
+def drop_places(t):
+    """`Drops from: ...` of the boss materials, from the plugin's rolls and the treasure classes."""
+    outer = re.findall(r'MakeItemCode\("(\w+)"\)', source(t, "core-events/maps/native_unique.cpp",
+                                                          r"StepDrops\[\] = \{(.*?)\};"))
+    if sorted(outer) != sorted([*SPLIT, "cm2f"]):
+        raise AssertionError(f"the Outer Void drops {outer}")
+    void = "Outer Void Map"
+    classes = {r["Treasure Class"]: r for r in t["treasureclassex"]}
+    rolls = dict(re.findall(r'MakeItemCode\("(\w+)"\), Where::(\w+),', t["plugin"]["core-events/key_drops.cpp"]))
+    first, last = map(int, source(t, "core-events/key_drops.cpp", r"FirstRedPortal = (\d+), LastRedPortal = (\d+);"))
+    places = {"Undead": "undead", "Demon": "demons", "TerrorZone": "Terror Zone monsters",
+              "RedPortal": ", ".join(level_name(t, n) for n in range(first, last + 1))}
+    found = {}
+    for code in ("lucb", "lucc", "lucd", "rtmo"):
+        tcs = source(t, "core-events/key_drops.cpp",
+                     rf'MakeItemCode\("{code}"\), Where::\w+, \{{"([^"]+)", "([^"]+)", "([^"]+)"\}}')
+        rolled = [int(classes[tc]["Unique"] or 0) > 0 for tc in tcs]
+        if rolled not in ([False, False, True], [True, True, True]):
+            raise AssertionError(f"{code}: rolls on difficulties {rolled}")
+        hell = "" if all(rolled) else " (Hell)"
+        found[code] = f"{places[rolls[code]]}, {void}{hell}"
+    bosses = drop_line(t, "dcso").removeprefix("Drops from: ")
+    if not bosses.endswith(" (Hell)"):
+        raise AssertionError(f"dcso: {bosses}")
+    mephisto = source(t, "core-events/key_drops.cpp", r"Mephisto = (\d+),")
+    row = next(r for r in t["monstats"] if r["*hcIdx"] == mephisto)
+    found["dcso"] = f"{t['strings'][row['NameStr']]}, {bosses.removesuffix(' (Hell)')}, {void} (Hell)"
+    found["dcbl"] = f"map bosses, {void} (Hell)"
+    found["dcho"] = f"Uber {level_name(t, 136)}, {void}"
+    found["rtmv"] = f"Shadow of Mendeln (map event), {void} (Hell)"
+    return {code: f"Drops from: {text}" for code, text in found.items()}
+
+
+def uber_key_lines(t):
+    level = source(t, "core-events/uber_entry.cpp", r"MinCharLevel = (\d+);")
+    portals = source(t, "core-events/uber_entry.cpp", r"GreyPortalIds\[\] = \{(.*?)\};").count('"') // 2
+    other, high = source(t, "core-events/lucion.cpp", r"chance = tier == 1 \|\| tier == 2 \? (\d+) : (\d+);")[::-1]
+    tiers = f"Tier 0: {portals} portals to return. Tiers 1-2: no return"
+    opens = {"rtmaDesc": ["Opens: Rathma and Mendeln", f"Reward: {name_of(t, 'cwss')}"],
+             "DCloneDesc": ["Opens: Diablo Clone", f"Reward: {t['strings']['Annihilus']}"],
+             "lucaDesc": ["Opens: Lucion", "Reward: 1 try to desecrate a corrupted amulet",
+                          f"Success: {other}% (tier 0), {high}% (tiers 1-2), else a new rare amulet"]}
+    return level, {key: lines + [tiers] for key, lines in opens.items()}
+
+
+def socket_lines(t, code):
+    found = {}
+    for words, row in cube_rows(t, code):
+        if "nos" not in words or row["mod 1"] != "sock":
+            raise AssertionError(f"{code}: {words} {row['mod 1']}")
+        found[words[0]] = f"{row['mod 1 min']}-{row['mod 1 max']}"
+    two = ("2han", "bow", "xbow")
+    others = ("weap", "helm", "tors", "shld", "misl")
+    if set(found) - {"thro"} != set(two + others):
+        raise AssertionError(f"{code}: takes {sorted(found)}")
+    return [f"Two-handed weapons, bows, crossbows: {one([found[k] for k in two], code)} sockets",
+            f"Other weapons, helms, armor, shields, quivers: {one([v for k, v in found.items() if k not in two], code)}",
+            "Item must have no sockets; its base maximum applies"]
+
+
+def tainted_lines(t):
+    """The Tainted Worldstone Shard's five outcomes on an Annihilus."""
+    done, outcomes = 0, {}
+    for _, row in cube_rows(t, "cwss"):
+        if row["op"] != "16":
+            continue
+        share, done = int(row["value"]) - done, int(row["value"])
+        mods = {row[f"mod {n}"]: (row[f"mod {n} min"], row[f"mod {n} max"]) for n in range(1, 6) if row[f"mod {n}"]}
+        for mod in ("corrupt", "corruptnum", "dye"):
+            mods.pop(mod, None)
+        outcomes[row["output"].strip('"') if not mods else "+".join(mods)] = (share, mods)
+    if done != 1000 or sorted(outcomes) != ["addxp", "allskills", "cm1,mag", "res-all", "vit+enr"]:
+        raise AssertionError(f"Tainted Worldstone Shard: {sorted(outcomes)} of {done}")
+    share = one([s for s, _ in outcomes.values()], "Tainted Worldstone Shard shares") // 10
+
+    def value(outcome, mod):
+        low, high = outcomes[outcome][1][mod]
+        return low if low == high else f"{low}-{high}"
+
+    return [f"{share}% each: +{value('allskills', 'allskills')} All Skills, {value('addxp', 'addxp')}% Experience, "
+            f"+{value('res-all', 'res-all')} All Resists,",
+            f"+{value('vit+enr', 'vit')} Vit and +{value('vit+enr', 'enr')} Energy, or a magic Small Charm",
+            "(the Small Charm replaces the Annihilus)"]
+
+
+def mirror_lines(t):
+    kinds = {"weap": "weapon", "armo": "armor", "ring": "ring", "amul": "amulet"}
+    kinds.update({f"{k}{n}": "quiver" for k in ("aqv", "cqv") for n in ("", "2", "3")})
+    qualities = {"mag": "Magic", "rar": "rare", "crf": "crafted"}
+    seen = set()
+    for words, row in cube_rows(t, "llmr"):
+        both = (row["output"], row["output b"], row["mod 2"], row["b mod 2"])
+        if both != ("useitem", "useitem", "mirrored", "mirrored"):
+            raise AssertionError(f"Lilith's Mirror on {words}: {both}")
+        seen.add((words[0], words[1]))
+    if seen != {(k, q) for k in kinds for q in qualities}:
+        raise AssertionError(f"Lilith's Mirror takes {sorted(seen)}")
+    return [f"{', '.join(qualities.values())}: {', '.join(dict.fromkeys(kinds.values()))}",
+            "You end up with 2 of the item, both mirrored", "Mirrored items cannot be used in the Cube again"]
+
+
+def vial_lines(t):
+    found = sorted((words[0], words[1], row["mod 1"]) for words, row in cube_rows(t, "lsvl"))
+    if found != [("armo", "noe", "ethereal"), ("weap", "noe", "ethereal")]:
+        raise AssertionError(f"Vial of Lightsong: {found}")
+    return ["Weapons and armor only", "Not bows, crossbows or indestructible items"]
+
+
+def ashes_lines(t):
+    alone = [row for inputs, _, row in recipes(t) if inputs == [("Hellfire Torch", 1)]]
+    if [row[c].strip('"').split(",")[0] for row in alone for c in ("output", "output c") if row[c]].count("cm2f") != 1:
+        raise AssertionError("a Hellfire Torch cubed alone no longer makes the Ashes")
+    return ["Made from: a Hellfire Torch cubed alone"]
+
+
+def stored(lines):
+    """D2R draws a description bottom line first, so the string holds the display lines in reverse order."""
+    return "\n".join(GREY + line for line in reversed(lines))
+
+
+def expected(t):
+    """Display lines per string Key, top line first. `new` strings are whole texts; `added` lines follow old ones."""
+    for file, snippet in PINS:
+        if snippet not in t["plugin"][file]:
+            raise AssertionError(f"plugin/{file} no longer says: {snippet}")
+    new, added = {}, {}
+    keys = " + ".join(name_of(t, c) for c in KEYS)
+    combine_output(t, KEYS)
+    areas = [level_name(t, n) for n in (133, 134, 135)]
+    for code in KEYS:
+        new[code] = [f"Combine: {keys}", f"Opens: {areas[0]}, {areas[1]} or {areas[2]}", drop_line(t, code)]
+    if combine_output(t, ORGANS) != "Pandemonium Finale Portal":
+        raise AssertionError("the organs no longer open the finale portal")
+    rewards = [name for var, name in (("Torch", "Hellfire Torch"), ("Soulstone", name_of(t, "dcho")))
+               if f"Drop(game, monster, {var}," in t["plugin"]["core-events/uber_tristram.cpp"]]
+    for code in ORGANS:
+        new[code] = [f"Combine: {' + '.join(name_of(t, c) for c in ORGANS)}",
+                     f"Opens: Uber {level_name(t, 136)} - Mephisto, Diablo and Baal at once",
+                     f"Reward: {', '.join(rewards)}", organ_source(t, code)]
+    token = combine_output(t, ESSENCES)
+    for code in ESSENCES:
+        new[code] = [f"Combine: all 4 Essences = {name_of(t, token)}", "Token: resets your skill and stat points",
+                     drop_line(t, code)]
+    for code in RUNES:
+        found = upgrade(t, code)
+        if found:
+            rune = name_of(t, code).removesuffix(" Rune")
+            new[code] = [f"Upgrade: {found[0]}x {rune} = {name_of(t, found[1]).removesuffix(' Rune')}"]
+    added["toaDesc"] = [f"Made from: all {len(ESSENCES)} Essences"]
+    combine = {"dcxxDesc": [f"Combine: all 3 souls = {name_of(t, combine_output(t, ('dcbl', 'dcho', 'dcso')))}"],
+               "lucxDesc": [f"Combine: all 3 marks = {name_of(t, combine_output(t, ('lucb', 'lucc', 'lucd')))}"]}
+    voidstone = name_of(t, combine_output(t, ("rtmv", "rtmo", "cm2f")))
+    if combine_output(t, ("rtmv", "rtmo", "Hellfire Torch")) != "rtma":
+        raise AssertionError("the Torch no longer makes the Voidstone")
+    combine["rtmxDesc"] = ["Combine: Jawbone + Splinter + Hellfire Torch or Ashes", f"Makes: {voidstone}"]
+    for code, drops in drop_places(t).items():
+        new[code] = (combine[SPLIT[code]] + [drops], SPLIT[code])
+    added["cm2fDesc"] = [f"Combine: Jawbone + Splinter + Ashes = {voidstone}"] + ashes_lines(t)
+    added.update(uber_key_lines(t)[1])
+    added["lboxDesc"] = socket_lines(t, "lbox")
+    added["lppDesc"] = socket_lines(t, "lpp")
+    added["cwssDesc"] = tainted_lines(t)
+    added["llmrDesc"] = mirror_lines(t)
+    added["lsvlDesc"] = vial_lines(t)
+    added["wssDesc"] = shard_lines(t)
+    return new, added
+
+
+def mismatches(t, strings):
+    new, added = expected(t)
+    wrong = []
+    for code, lines in new.items():
+        # a split item's lines sit below the text it shared, which keeps its own words
+        text = stored(lines) if code not in SPLIT else stored(lines[0]) + "\n" + strings[lines[1]]
+        if strings.get(NEW[code]) != text:
+            wrong.append(NEW[code])
+    # added lines sit below the text the item already had, which starts the stored string
+    for key, lines in added.items():
+        below = stored(lines) + "\n"
+        if key in UBER_KEYS:
+            below += f"ÿc1Requires level {uber_key_lines(t)[0]}\n"
+        if not strings.get(key, "").startswith(below):
+            wrong.append(key)
+    return wrong
+
+
+class MaterialTextTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tables = load()
+
+    def changed(self, table, match, **cells):
+        t = dict(self.tables)
+        t[table] = copy.deepcopy(t[table])
+        hits = [r for r in t[table] if match(r)]
+        self.assertTrue(hits)
+        for row in hits:
+            row.update(cells)
+        return t
+
+    def test_texts_match_the_tables(self):
+        self.assertEqual(mismatches(self.tables, self.tables["strings"]), [])
+
+    def test_legacy_copies_match(self):
+        legacy, modern = load_strings("strings-legacy"), self.tables["strings"]
+        for key, lines in expected(self.tables)[1].items():
+            added = stored(lines) + "\n"
+            self.assertTrue(legacy[key].startswith(added) and modern[key].startswith(added), key)
+        for key in UBER_KEYS:
+            self.assertIn("ÿc1Requires level 80\n", legacy[key])
+        # legacy graphics read strings-legacy: every new key must exist there, with the same id and text
+        for key in NEW.values():
+            self.assertEqual(string_record("strings-legacy", key), string_record("strings", key), key)
+
+    def test_every_described_item_points_at_its_text(self):
+        misc = {r["code"]: r for r in self.tables["misc"]}
+        for code, key in NEW.items():
+            self.assertEqual((misc[code]["spelldesc"], misc[code]["spelldescstr"]), ("1", key), code)
+
+    def test_runes_list_upgrades_only(self):
+        new, _ = expected(self.tables)
+        self.assertEqual([c for c in RUNES if c not in new], ["r33"])
+        for code in RUNES[:-1]:
+            self.assertRegex(self.tables["strings"][NEW[code]], r"\AÿGREYUpgrade: \dx \w+ = \w+\Z".replace("ÿGREY", GREY))
+
+    def test_catches_a_changed_recipe(self):
+        t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == "r20,qty=3" and not r["input 2"],
+                         **{"input 1": "r20,qty=2"})
+        self.assertEqual(mismatches(t, self.tables["strings"]), [NEW["r20"]])
+
+    def test_catches_a_changed_chance(self):
+        t = self.changed("cubemain", lambda r: r["input 2"].strip('"') == "wss,qty=1" and r["value"] == "250", value="300")
+        self.assertIn("wssDesc", mismatches(t, self.tables["strings"]))
+
+    def test_catches_a_changed_shard_socket_range(self):
+        # one changed table range per socket count the text names: (first ingredient of the rows, line, new range)
+        for first, line, text in (
+                (("weap,nos,nor", "weap,nos,hiq", "weap,nos,low", "armo,nos,nor", "armo,nos,hiq", "armo,nos,low",
+                  "misl,nos,nor"), 0, "1-7 sockets"),
+                (("bow,nos", "xbow,nos", "2han,nos"), 2, "Two-handed, bow, crossbow: 3-7."),
+                (("weap,nos",), 2, "Other weapons: 2-7"),
+                (("tors,nos", "helm,nos", "shld,nos"), 3, "Helm, armor, shield: 1-7."),
+                (("misl,nos",), 3, "Quiver: 1-7")):
+            t = dict(self.tables)
+            t["cubemain"] = copy.deepcopy(t["cubemain"])
+            hits = [r for r in t["cubemain"] if r["input 1"].strip('"') in first
+                    and r["input 2"].strip('"').startswith("wss") and r["mod 2"] == "sock"]
+            top = max(int(r["mod 2 max"]) for r in hits)
+            for row in hits:
+                if int(row["mod 2 max"]) == top:
+                    row["mod 2 max"] = "7"
+            self.assertIn(text, shard_lines(t)[line])
+            self.assertEqual(mismatches(t, self.tables["strings"]), ["wssDesc"], text)
+
+    def test_catches_one_shard_line_with_two_ranges(self):
+        for first in ("misl,nos,nor", "xbow,nos", "helm,nos"):
+            t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == first and r["mod 2"] == "sock"
+                             and r["input 2"].strip('"').startswith("wss"), **{"mod 2 max": "7"})
+            with self.assertRaisesRegex(AssertionError, "one line, several ranges"):
+                mismatches(t, self.tables["strings"])
+
+    def test_catches_changed_quiver_odds(self):
+        # the normal white row, the unsocketed any-quality row and the normal quiver's last bonus row
+        for quals, value in (("nor", "500"), ("", "250"), ("", "500")):
+            first = ",".join(filter(None, ("misl", "nos", quals)))
+            t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == first and r["op"] == "16"
+                             and r["input 2"].startswith(('wss', '"wss')) and r["value"] == value, value="300")
+            with self.assertRaisesRegex(AssertionError, "one line, several odds"):
+                mismatches(t, self.tables["strings"])
+
+    def test_catches_a_changed_reward_item(self):
+        for file, old, new in (("core-events/uber_tristram.cpp", 'MakeItemCode("dcho")', 'MakeItemCode("dcso")'),
+                               ("core-events/uber_drops.cpp", 'MakeItemCode("cm1"), 381', 'MakeItemCode("cm2"), 381'),
+                               ("core-events/uber_drops.cpp", '"cm1"), 381', '"cm1"), 382')):
+            with self.assertRaisesRegex(AssertionError, f"{file} no longer says"):
+                mismatches(self.plugin_changed(file, old, new), self.tables["strings"])
+
+    def test_catches_a_changed_drop(self):
+        t = self.changed("treasureclassex", lambda r: r["Treasure Class"] == "Izual (H)",
+                         **{f"Item{n}": "" for n in range(1, 11)})
+        self.assertEqual(mismatches(t, self.tables["strings"]), [NEW["pk3"]])
+
+    def plugin_changed(self, file, old, new):
+        t = dict(self.tables)
+        t["plugin"] = dict(t["plugin"])
+        self.assertIn(old, t["plugin"][file])
+        t["plugin"][file] = t["plugin"][file].replace(old, new)
+        return t
+
+    def test_usable_uber_keys_only_say_requires(self):
+        for key in ("UberTristDesc", "ubaDesc"):
+            self.assertIn("Recommended level 80", self.tables["strings"][key])
+        misc = {r["code"]: r for r in self.tables["misc"]}
+        self.assertEqual([misc[c]["useable"] for c in ("ubtm", "uba", "rtma", "dcma", "luca")], ["0", "0", "1", "1", "1"])
+
+    def test_catches_a_changed_mirror_row(self):
+        t = self.changed("cubemain", lambda r: r["input 2"].strip('"') == "llmr", **{"b mod 2": ""})
+        with self.assertRaisesRegex(AssertionError, "Lilith's Mirror"):
+            mismatches(t, self.tables["strings"])
+
+    def test_catches_a_changed_socket_count(self):
+        t = self.changed("cubemain", lambda r: r["input 2"].strip('"').startswith("lpp"), **{"mod 1 max": "3"})
+        self.assertEqual(mismatches(t, self.tables["strings"]), ["lppDesc"])
+
+    def test_catches_a_changed_level_in_the_plugin(self):
+        t = self.plugin_changed("core-events/uber_entry.cpp", "MinCharLevel = 80;", "MinCharLevel = 70;")
+        self.assertEqual(sorted(mismatches(t, self.tables["strings"])), sorted(UBER_KEYS))
+
+    def test_catches_a_removed_plugin_drop(self):
+        t = self.plugin_changed("core-events/uber_drops.cpp", "Drop(game, monster, Annihilus);", "")
+        with self.assertRaisesRegex(AssertionError, "uber_drops.cpp no longer says"):
+            mismatches(t, self.tables["strings"])
+
+
+if __name__ == "__main__":
+    unittest.main()

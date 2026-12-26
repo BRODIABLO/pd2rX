@@ -428,3 +428,305 @@ namespace = "strings"
 key = "pd2rxSplashUpgradeT9"
 id = 60030
 file = "ui.json"
+
+# BRODIABLO/Diablo#1537: the material and rune description notes.
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_pk1"
+id = 60031
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_pk2"
+id = 60032
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_pk3"
+id = 60033
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dhn"
+id = 60034
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_bey"
+id = 60035
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_mbr"
+id = 60036
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_tes"
+id = 60037
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_ceh"
+id = 60038
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_bet"
+id = 60039
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_fed"
+id = 60040
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r01"
+id = 60041
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r02"
+id = 60042
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r03"
+id = 60043
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r04"
+id = 60044
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r05"
+id = 60045
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r06"
+id = 60046
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r07"
+id = 60047
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r08"
+id = 60048
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r09"
+id = 60049
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r10"
+id = 60050
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r11"
+id = 60051
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r12"
+id = 60052
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r13"
+id = 60053
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r14"
+id = 60054
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r15"
+id = 60055
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r16"
+id = 60056
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r17"
+id = 60057
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r18"
+id = 60058
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r19"
+id = 60059
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r20"
+id = 60060
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r21"
+id = 60061
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r22"
+id = 60062
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r23"
+id = 60063
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r24"
+id = 60064
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r25"
+id = 60065
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r26"
+id = 60066
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r27"
+id = 60067
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r28"
+id = 60068
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r29"
+id = 60069
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r30"
+id = 60070
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r31"
+id = 60071
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_r32"
+id = 60072
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcbl"
+id = 60073
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcho"
+id = 60074
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcso"
+id = 60075
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucb"
+id = 60076
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucc"
+id = 60077
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucd"
+id = 60078
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_rtmo"
+id = 60079
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_rtmv"
+id = 60080
+file = "item-modifiers.json"

@@ -94,7 +94,7 @@ id = "remodded-tooltip-dclonedesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50092 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -166,7 +166,7 @@ id = "remodded-tooltip-cwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50981 }
-cells = { enUS = "ÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it" }
+cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it" }
 why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 
@@ -301,7 +301,7 @@ id = "remodded-tooltip-lboxdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51041 }
-cells = { enUS = "ÿc5Cube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc5Cube with an item to add sockets" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -310,7 +310,7 @@ id = "remodded-tooltip-llmrdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51044 }
-cells = { enUS = "ÿc5Cube with an item to permanently mirror it" }
+cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nÿc5Cube with an item to permanently mirror it" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -319,7 +319,7 @@ id = "remodded-tooltip-lppdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51050 }
-cells = { enUS = "ÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -328,7 +328,7 @@ id = "remodded-tooltip-lsvldesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51053 }
-cells = { enUS = "ÿc5Cube with an item to make it ethereal" }
+cells = { enUS = "ÿc5Not bows, crossbows or indestructible items\nÿc5Weapons and armor only\nÿc5Cube with an item to make it ethereal" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -337,7 +337,7 @@ id = "remodded-tooltip-lucadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51055 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -364,7 +364,7 @@ id = "remodded-tooltip-rtmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51191 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -427,7 +427,7 @@ id = "remodded-tooltip-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
+cells = { enUS = "ÿc5The item's maximum sockets still apply\nÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Helm, armor, shield: 1-3. Quiver: 1-2\nÿc5Two-handed, bow, crossbow: 3-6. Other weapons: 2-4\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White, can gain sockets: 50% turns into a random rare, 50% 1-6 sockets\nÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
 why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 

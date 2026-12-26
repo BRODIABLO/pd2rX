@@ -1,0 +1,569 @@
+# BRODIABLO/Diablo#1537: materials, runes and the Worldstone Shard explain themselves. New string ids are pinned
+# in identities.toml; pd2rx/tests/test_material_text.py derives every recipe, drop source and chance from the tables.
+
+[[change]]
+id = "material-note-row-pk1"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "pk1" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_pk1" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-pk2"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "pk2" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_pk2" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-pk3"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "pk3" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_pk3" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-dhn"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dhn" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dhn" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-bey"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "bey" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_bey" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-mbr"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "mbr" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_mbr" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-tes"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "tes" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_tes" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-ceh"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "ceh" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_ceh" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-bet"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "bet" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_bet" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-fed"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "fed" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_fed" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r01"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r01" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r01" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r02"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r02" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r02" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r03"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r03" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r03" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r04"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r04" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r04" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r05"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r05" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r05" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r06"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r06" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r06" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r07"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r07" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r07" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r08"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r08" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r08" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r09"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r09" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r09" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r10"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r10" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r10" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r11"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r11" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r11" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r12"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r12" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r12" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r13"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r13" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r13" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r14"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r14" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r14" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r15"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r15" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r15" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r16"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r16" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r16" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r17"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r17" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r17" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r18"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r18" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r18" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r19"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r19" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r19" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r20"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r20" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r20" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r21"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r21" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r21" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r22"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r22" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r22" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r23"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r23" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r23" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r24"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r24" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r24" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r25"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r25" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r25" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r26"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r26" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r26" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r27"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r27" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r27" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r28"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r28" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r28" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r29"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r29" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r29" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r30"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r30" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r30" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r31"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r31" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r31" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-r32"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "r32" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_r32" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-strings-toadesc"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 51339 }
+cells = { enUS = "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-cm2fdesc"
+kind = "string"
+file = "files/data/local/lng/strings/item-modifiers.json"
+key = { id = 50957 }
+cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-toadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51339 }
+cells = { enUS = "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-cm2fdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 50957 }
+cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-wssdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51357 }
+cells = { enUS = "ÿc5The item's maximum sockets still apply\nÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Helm, armor, shield: 1-3. Quiver: 1-2\nÿc5Two-handed, bow, crossbow: 3-6. Other weapons: 2-4\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White, can gain sockets: 50% turns into a random rare, 50% 1-6 sockets\nto corrupt it unpredictably\nCube with a map or an item" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-rtmadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51191 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-dclonedesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 50092 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lucadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51055 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lboxdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51041 }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nCube with an item to add sockets" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lppdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51050 }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-cwssdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 50981 }
+cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nto corrupt it unpredictably\nCube with Annihilus" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-llmrdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51044 }
+cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nCube with an item to permanently mirror it" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lsvldesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51053 }
+cells = { enUS = "ÿc5Not bows, crossbows or indestructible items\nÿc5Weapons and armor only\nCube with an item to make it ethereal" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-row-dcbl"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcbl" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcbl" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-dcho"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcho" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcho" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-dcso"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcso" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcso" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucb"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucb" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucb" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucc"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucc" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucc" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucd"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucd" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucd" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-rtmo"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "rtmo" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_rtmo" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-rtmv"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "rtmv" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_rtmv" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
