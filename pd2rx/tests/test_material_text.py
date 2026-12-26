@@ -208,8 +208,9 @@ def organ_source(t, code):
 
 
 def shard_roll(t, kinds, quality, socketed):
-    """Shares of 1000 per outcome when a Worldstone Shard corrupts an item with these cube types: the first enabled
-    row in table order that matches the item and the roll wins, as the cube does."""
+    """Shares of 1000 per outcome when a Worldstone Shard corrupts an item with these cube types, and the lowest and
+    highest socket count it can roll (or None): the first enabled row in table order that matches the item and the roll
+    wins, as the cube does."""
     matching = []
     for inputs, _, row in recipes(t):
         cells = [row[f"input {n}"].strip('"').split(",") for n in (1, 2)]
@@ -222,7 +223,7 @@ def shard_roll(t, kinds, quality, socketed):
         if ("nos" in quals and socketed) or ("sock" in quals and not socketed):
             continue
         matching.append(row)
-    shares, done = {}, 0
+    shares, counts, done = {}, [], 0
     for row in matching:
         top = int(row["value"])
         if top <= done:
@@ -230,11 +231,14 @@ def shard_roll(t, kinds, quality, socketed):
         mods = [row[f"mod {n}"] for n in range(1, 6)]
         outcome = "rare" if row["output"].startswith('"usetype,rar') or row["output"].startswith("usetype,rar") \
             else "sockets" if "sock" in mods else "bonus"
+        if outcome == "sockets":
+            n = mods.index("sock") + 1
+            counts += [int(row[f"mod {n} min"]), int(row[f"mod {n} max"])]
         shares[outcome] = shares.get(outcome, 0) + top - done
         done = top
     if done != 1000:
         raise AssertionError(f"{sorted(kinds)} {quality}: the rolls stop at {done} of 1000")
-    return shares
+    return shares, (min(counts), max(counts)) if counts else None
 
 
 SOCKETABLE = ({"weap"}, {"weap", "2han"}, {"weap", "misl", "bow", "2han"}, {"weap", "misl", "xbow", "2han"},
@@ -242,25 +246,38 @@ SOCKETABLE = ({"weap"}, {"weap", "2han"}, {"weap", "misl", "bow", "2han"}, {"wea
 NEVER_SOCKETED = ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}, {"ring", "rin"}, {"amul"})
 BETTER = ("mag", "rar", "set", "uni", "crf")
 QUIVERS = {"misl"}
-# What the "White items" line covers, as (cube types, quality). Quivers have a normal white row only. Boots, gloves and
-# belts are not covered: their white rows can roll sockets, but they have none (armor.txt hasinv 0)
+# What the "White, can gain sockets" line covers, as (cube types, quality). Quivers have a normal white row only. Boots, gloves and
+# belts are not covered: they cannot gain sockets (armor.txt hasinv 0), whatever their white rows roll
 WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + ((QUIVERS, "nor"),)
 
 
 def shard_lines(t):
     labels = {"rare": "turns into a random rare", "sockets": "sockets", "bonus": "bonus"}
 
-    def odds(items):
-        seen = {tuple(sorted(shard_roll(t, k, q, s).items())) for k, q, s in items}
+    def same(items, part, what):
+        seen = {repr(part(*shard_roll(t, *item))) for item in items}
         if len(seen) != 1:
-            raise AssertionError(f"one line, several odds: {seen}")
-        shares = dict(seen.pop())
-        return ", ".join(f"{shares[k] / 10:g}% {labels[k]}" for k in labels if k in shares)
+            raise AssertionError(f"one line, several {what}: {sorted(seen)}")
+        return part(*shard_roll(t, *items[0]))
+
+    def odds(items, names=labels):
+        shares = same(items, lambda shares, _: dict(sorted(shares.items())), "odds")
+        return ", ".join(f"{shares[k] / 10:g}% {names[k]}" for k in names if k in shares)
+
+    def sockets(*kinds, items=None):
+        low, high = same(items or [(k, q, False) for k in kinds for q in BETTER], lambda _, counts: counts, "ranges")
+        return f"{low}-{high}"
 
     white = [(k, q, False) for k, q in WHITE_LINE]
     open_ = [(k, q, False) for k in (*SOCKETABLE, QUIVERS) for q in BETTER]
     closed = [(k, q, False) for k in NEVER_SOCKETED for q in BETTER] + [(k, q, True) for k in SOCKETABLE for q in BETTER]
-    return [f"White items: {odds(white)}", f"Can gain sockets: {odds(open_)}", f"Cannot gain sockets: {odds(closed)}"]
+    other, two, bow, xbow, *worn = SOCKETABLE
+    return [f"White, can gain sockets: {odds(white, labels | {'sockets': sockets(items=white) + ' sockets'})}",
+            f"Can gain sockets: {odds(open_)}",
+            f"Two-handed, bow, crossbow: {sockets(two, bow, xbow)}. Other weapons: {sockets(other)}",
+            f"Helm, armor, shield: {sockets(*worn)}. Quiver: {sockets(QUIVERS)}",
+            f"Cannot gain sockets: {odds(closed)}",
+            "The item's maximum sockets still apply"]
 
 
 def source(t, file, pattern):
@@ -516,6 +533,33 @@ class MaterialTextTests(unittest.TestCase):
     def test_catches_a_changed_chance(self):
         t = self.changed("cubemain", lambda r: r["input 2"].strip('"') == "wss,qty=1" and r["value"] == "250", value="300")
         self.assertIn("wssDesc", mismatches(t, self.tables["strings"]))
+
+    def test_catches_a_changed_shard_socket_range(self):
+        # one changed table range per socket count the text names: (first ingredient of the rows, line, new range)
+        for first, line, text in (
+                (("weap,nos,nor", "weap,nos,hiq", "weap,nos,low", "armo,nos,nor", "armo,nos,hiq", "armo,nos,low",
+                  "misl,nos,nor"), 0, "1-7 sockets"),
+                (("bow,nos", "xbow,nos", "2han,nos"), 2, "Two-handed, bow, crossbow: 3-7."),
+                (("weap,nos",), 2, "Other weapons: 2-7"),
+                (("tors,nos", "helm,nos", "shld,nos"), 3, "Helm, armor, shield: 1-7."),
+                (("misl,nos",), 3, "Quiver: 1-7")):
+            t = dict(self.tables)
+            t["cubemain"] = copy.deepcopy(t["cubemain"])
+            hits = [r for r in t["cubemain"] if r["input 1"].strip('"') in first
+                    and r["input 2"].strip('"').startswith("wss") and r["mod 2"] == "sock"]
+            top = max(int(r["mod 2 max"]) for r in hits)
+            for row in hits:
+                if int(row["mod 2 max"]) == top:
+                    row["mod 2 max"] = "7"
+            self.assertIn(text, shard_lines(t)[line])
+            self.assertEqual(mismatches(t, self.tables["strings"]), ["wssDesc"], text)
+
+    def test_catches_one_shard_line_with_two_ranges(self):
+        for first in ("misl,nos,nor", "xbow,nos", "helm,nos"):
+            t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == first and r["mod 2"] == "sock"
+                             and r["input 2"].strip('"').startswith("wss"), **{"mod 2 max": "7"})
+            with self.assertRaisesRegex(AssertionError, "one line, several ranges"):
+                mismatches(t, self.tables["strings"])
 
     def test_catches_changed_quiver_odds(self):
         # the normal white row, the unsocketed any-quality row and the normal quiver's last bonus row
