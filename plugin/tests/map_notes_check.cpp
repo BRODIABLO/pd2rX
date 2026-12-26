@@ -111,7 +111,9 @@ static void Danger() {
 }
 
 static void Boss() {
-	check("boss line", BossLine("m02") == "Boss damage: Fire / Cold");
+	const std::string lead(pd2::corruption_lines::Lead);
+	check("boss line, each element in its Immunities colour",
+	      BossLine("m02") == "Boss damage: " + lead + "1Fire" + lead + "0 / " + lead + "3Cold");
 	check("no boss", BossLine("m14").empty() && BossLine("m37").empty() && BossLine("rin").empty());
 	int lines = 0;
 	for (int i = 1; i <= 40; ++i) {

@@ -1,0 +1,2321 @@
+diff --git a/plugins/auto-pickup/CMakeLists.txt b/plugins/auto-pickup/CMakeLists.txt
+index c8cc3ef015cc5c98b7f73b2b2bd6d081610b379e..0a57f673146c93f0d6e750a9131316583c414a41 100644
+--- a/plugins/auto-pickup/CMakeLists.txt
++++ b/plugins/auto-pickup/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+     cmake_minimum_required(VERSION 3.28)
+-    project(d2rl-ruffneckk-auto-pickup VERSION 3.0.2 LANGUAGES CXX RC)
++    project(d2rl-ruffneckk-auto-pickup VERSION 3.1.0 LANGUAGES CXX RC)
+     include(CTest)
+ else()
+     enable_language(RC)
+@@ -150,12 +150,13 @@ if(BUILD_TESTING)
+ endif()
+ 
+ if(BUILD_TESTING)
+-    add_executable(client_command_slots_tests tests/client_command_slots_tests.cpp)
+-    target_compile_features(client_command_slots_tests PRIVATE cxx_std_20)
+-    target_compile_definitions(client_command_slots_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+-    target_compile_options(client_command_slots_tests PRIVATE /W4 /WX /EHsc)
+-    target_include_directories(client_command_slots_tests PRIVATE src)
+-    add_test(NAME auto-pickup.client-command-slots COMMAND client_command_slots_tests)
++    add_executable(ground_pickup_tests tests/ground_pickup_tests.cpp)
++    target_compile_features(ground_pickup_tests PRIVATE cxx_std_20)
++    target_compile_definitions(ground_pickup_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
++    target_compile_options(ground_pickup_tests PRIVATE /W4 /WX /EHsc)
++    target_include_directories(ground_pickup_tests PRIVATE src)
++    target_link_libraries(ground_pickup_tests PRIVATE D2RLPlugin::D2RLPlugin)
++    add_test(NAME auto-pickup.ground-pickup COMMAND ground_pickup_tests)
+     add_executable(client_command_wrapper_tests tests/client_command_wrapper_tests.cpp)
+     target_compile_features(client_command_wrapper_tests PRIVATE cxx_std_20)
+     target_compile_definitions(client_command_wrapper_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+diff --git a/plugins/auto-pickup/UPSTREAM.md b/plugins/auto-pickup/UPSTREAM.md
+index c67474ba7748972819e32469b23f066fe737d11d..836daefa3a73c584acfc7f7fce61196d58c4e34f 100644
+--- a/plugins/auto-pickup/UPSTREAM.md
++++ b/plugins/auto-pickup/UPSTREAM.md
+@@ -117,3 +117,8 @@ normal consumption left to the native opener. D2MOO remains semantic research
+ only; none of its code, addresses or 32-bit layouts is incorporated.
+ See `inspection/auto-interact-native-research.md` and the accompanying contract
+ manifest for capture provenance and historical qualification boundaries.
++
++3.1.0+v142.3 (BRODIABLO/Diablo#1694) moves item, potion and gold pickup to PluginSDK 0.6.0's `pickUpGroundItem`
++(`src/ground_pickup.hpp`). The direct pickup call, the belt-slot hook, the client-command table fallback and the game's
++gold-cap routine are gone with their signatures. Without the Unit, Inventory, Item and Network services pickup stays
++off with one log line and Auto Interact still loads. `diagnostics_enabled` writes one `check pickup` line per request.
+diff --git a/plugins/auto-pickup/src/client_command_slots.hpp b/plugins/auto-pickup/src/client_command_slots.hpp
+deleted file mode 100644
+index 96bca9b00084e4437169d77788dcc9175f63afff..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/src/client_command_slots.hpp
++++ /dev/null
+@@ -1,77 +0,0 @@
+-#pragma once
+-// Client-command table admission for the two game images Auto Pickup supports.
+-//
+-// Reimagined 3.2/3.3 (loader 1.3.x): table slot N holds the game handler,
+-// Base + legacy handler RVA.
+-// pd2rX on D2RLoader 1.4.1 (D2R 3.4.0 build 95032): the game handlers for
+-// client commands 0x01-0x12 are int3 and slot N holds Base + 0x3E2C658 +
+-// 6 * (N - 1), a .maho stub `FF 25 disp32` that jumps through the relay slot
+-// at 0x3E2B620 into one D2RCore dispatcher. Captured in
+-// reverse-engineering/native-captures/d2rloader-1.4.1-20261206 (#1127).
+-// Calling the slot's original value keeps both paths unchanged.
+-#include <Windows.h>
+-#include <array>
+-#include <cstdint>
+-#include <cstring>
+-
+-namespace Reimagined::ClientCommandSlots {
+-inline constexpr std::uintptr_t Loader141StubRva = 0x3E2C658;
+-inline constexpr std::uintptr_t Loader141StubStride = 6;
+-inline constexpr std::uintptr_t Loader141RelaySlotRva = 0x3E2B620;
+-inline constexpr std::uint8_t Loader141FirstOpcode = 0x01;
+-inline constexpr std::uint8_t Loader141LastOpcode = 0x12;
+-
+-constexpr auto Loader141Stub(std::uint8_t opcode) noexcept -> std::uintptr_t {
+-    return Loader141StubRva + (opcode - Loader141FirstOpcode) * Loader141StubStride;
+-}
+-
+-// The stub is `jmp [rip + disp32]`; every stub targets the same relay slot.
+-constexpr auto Loader141StubBytes(std::uint8_t opcode) noexcept -> std::array<std::uint8_t, 6> {
+-    const auto disp = static_cast<std::uint32_t>(static_cast<std::int32_t>(
+-        static_cast<std::intptr_t>(Loader141RelaySlotRva) - static_cast<std::intptr_t>(Loader141Stub(opcode) + 6)));
+-    return {0xFF, 0x25, static_cast<std::uint8_t>(disp), static_cast<std::uint8_t>(disp >> 8),
+-        static_cast<std::uint8_t>(disp >> 16), static_cast<std::uint8_t>(disp >> 24)};
+-}
+-static_assert(Loader141Stub(0x01) == 0x3E2C658 && Loader141Stub(0x12) == 0x3E2C6BE);
+-static_assert(Loader141StubBytes(0x01) == std::array<std::uint8_t, 6>{0xFF, 0x25, 0xC2, 0xEF, 0xFF, 0xFF});
+-static_assert(Loader141StubBytes(0x12) == std::array<std::uint8_t, 6>{0xFF, 0x25, 0x5C, 0xEF, 0xFF, 0xFF});
+-
+-struct Expectation {
+-    std::uint64_t slot{};      // the value the table slot must hold
+-    bool loader141{};          // true: also admit the stub bytes at stubRva
+-    std::uintptr_t stubRva{};
+-};
+-
+-inline auto ImageSize(const std::uint8_t* base) noexcept -> std::uintptr_t {
+-    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+-    if (dos->e_magic != IMAGE_DOS_SIGNATURE) return 0;
+-    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
+-    return nt->Signature == IMAGE_NT_SIGNATURE ? nt->OptionalHeader.SizeOfImage : 0;
+-}
+-
+-// Selects the image profile from the slot's current value. Anything other than
+-// the legacy handler is checked against the 1.4.1 profile, so an unknown value
+-// still fails admission through the loader's own byte check.
+-inline auto Expect(const std::uint8_t* base, std::uintptr_t tableRva, std::uint8_t opcode, std::uintptr_t legacyRva) noexcept -> Expectation {
+-    const auto legacy = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(base + legacyRva));
+-    const auto slotRva = tableRva + opcode * sizeof(std::uint64_t);
+-    if (opcode < Loader141FirstOpcode || opcode > Loader141LastOpcode || slotRva + sizeof(std::uint64_t) > ImageSize(base))
+-        return {legacy, false, 0};
+-    std::uint64_t current{};
+-    std::memcpy(&current, base + slotRva, sizeof(current));
+-    if (current == legacy) return {legacy, false, 0};
+-    const auto stub = Loader141Stub(opcode);
+-    return {static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(base + stub)), true, stub};
+-}
+-
+-template<class Context>
+-auto Check(const Context* context, const std::uint8_t* base, std::uintptr_t tableRva, std::uint8_t opcode, std::uintptr_t legacyRva) noexcept -> bool {
+-    const auto expected = Expect(base, tableRva, opcode, legacyRva);
+-    bool valid = context->CheckExpectedBytes(tableRva + opcode * sizeof(std::uint64_t), &expected.slot, sizeof(expected.slot));
+-    if (expected.loader141) {
+-        const auto bytes = Loader141StubBytes(opcode);
+-        valid = context->CheckExpectedBytes(expected.stubRva, bytes.data(), static_cast<std::uint32_t>(bytes.size())) && valid;
+-    }
+-    return valid;
+-}
+-}
+diff --git a/plugins/auto-pickup/src/compatibility.hpp b/plugins/auto-pickup/src/compatibility.hpp
+deleted file mode 100644
+index d085a0197925cb2d79877a6cb18a005ba67d5cad..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/src/compatibility.hpp
++++ /dev/null
+@@ -1,10 +0,0 @@
+-#pragma once
+-#include <cstdint>
+-#include <string_view>
+-
+-namespace RuffnecKk::AutoPickup {
+-constexpr auto AcceptPickupEntry(bool unchanged, bool trackedInlineHook,
+-    std::uint32_t ownerCount, std::string_view owner) noexcept -> bool {
+-    return unchanged || (trackedInlineHook && ownerCount == 1 && owner == "d2rl-auto-deposit");
+-}
+-}
+diff --git a/plugins/auto-pickup/src/ground_pickup.hpp b/plugins/auto-pickup/src/ground_pickup.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..41e87b9c72541ec73dd1a11141a04cdbe9ac9b97
+--- /dev/null
++++ b/plugins/auto-pickup/src/ground_pickup.hpp
+@@ -0,0 +1,183 @@
++#pragma once
++// Item, potion and gold pickup through PluginSDK 0.6.0 (D2RLoader 1.4.2), #1694. The services are declared
++// with the exact layout of D2RLoader/PluginSDK v0.6.0 include/D2RLPlugin/{units,inventory,item}.h, as
++// loader_services.hpp does: the plugin keeps its vendored SDK. Bind() fails on a loader without them, and
++// the caller then leaves pickup off. Game thread only; no handle or pointer survives a call.
++#include "loader_services.hpp"
++#include <cstdio>
++
++namespace RuffnecKk::AutoPickup::GroundPickup {
++using LoaderServices::UnitHandle;
++using PlayerHandle = std::uint64_t;
++using ItemHandle = std::uint64_t;
++
++struct UnitService {
++    static constexpr auto Id = static_cast<D2RL::ServiceId>(25);
++    std::uint32_t serviceSize, serviceVersion;
++    std::uint32_t(__cdecl* handleFromIdentity)(const D2RL::PluginContext*, const LoaderServices::UnitIdentity*, UnitHandle*) noexcept;
++    void* unused[3];
++    std::uint32_t(__cdecl* toPlayerHandle)(const D2RL::PluginContext*, UnitHandle, PlayerHandle*) noexcept;
++    std::uint32_t(__cdecl* toItemHandle)(const D2RL::PluginContext*, UnitHandle, ItemHandle*) noexcept;
++};
++static_assert(std::is_standard_layout_v<UnitService> && offsetof(UnitService, handleFromIdentity) == 8
++    && offsetof(UnitService, toPlayerHandle) == 40 && offsetof(UnitService, toItemHandle) == 48);
++
++struct InventoryService {
++    static constexpr auto Id = static_cast<D2RL::ServiceId>(5);
++    std::uint32_t serviceSize, serviceVersion;
++    void* unused[10];
++    std::uint32_t(__cdecl* getCursorItem)(const D2RL::PluginContext*, PlayerHandle, ItemHandle*) noexcept;
++};
++static_assert(std::is_standard_layout_v<InventoryService> && offsetof(InventoryService, getCursorItem) == 88);
++
++enum class Container : std::uint32_t { Unknown = 0, Belt = 3, Inventory = 4 };
++enum class Position : std::uint32_t { Automatic = 0, Exact = 1 };
++struct Place {
++    std::uint32_t structSize, flags;
++    UnitHandle owner;
++    Container container;
++    Position position;
++    std::uint64_t customPage;
++    std::uint32_t x, y, page, reserved;
++};
++static_assert(sizeof(Place) == 48 && offsetof(Place, container) == 16 && offsetof(Place, x) == 32);
++enum class Placement : std::uint32_t { Automatic = 0, Place = 2 };
++struct Request {
++    std::uint32_t structSize, flags;
++    PlayerHandle player;
++    ItemHandle item;
++    Placement placement;
++    std::uint32_t maxDistance;
++    Place place;
++};
++static_assert(sizeof(Request) == 80 && offsetof(Request, placement) == 24 && offsetof(Request, place) == 32);
++enum class Refusal : std::uint32_t { None = 0, TooFar = 1, Blocked = 2, NoSpace = 3, CursorOccupied = 4, NotAllowed = 5, ItemGone = 6 };
++struct Reply {
++    std::uint32_t structSize, flags;
++    ItemHandle item;
++    Container container;
++    std::uint32_t reserved;
++    Refusal refusal;
++    std::uint32_t reserved2;
++};
++static_assert(sizeof(Reply) == 32 && offsetof(Reply, container) == 16 && offsetof(Reply, refusal) == 24);
++struct ItemService {
++    static constexpr auto Id = static_cast<D2RL::ServiceId>(15);
++    std::uint32_t serviceSize, serviceVersion;
++    void* unused[13];
++    std::uint32_t(__cdecl* pickUpGroundItem)(const D2RL::PluginContext*, const Request*, Reply*) noexcept;
++};
++static_assert(std::is_standard_layout_v<ItemService> && offsetof(ItemService, pickUpGroundItem) == 112);
++
++inline constexpr std::uint32_t Success = 0, Unavailable = 3, NotFound = 5, Busy = 6;
++inline constexpr std::uint32_t NoHandle = UINT32_MAX; // Attempt::result when a unit gave no handle: nothing was called.
++inline constexpr auto ItemKind = static_cast<LoaderServices::UnitKind>(4);
++
++struct Services {
++    const D2RL::PluginContext* context{};
++    const UnitService* units{};
++    const InventoryService* inventory{};
++    const ItemService* items{};
++    explicit constexpr operator bool() const noexcept { return context && units && inventory && items; }
++};
++inline auto Bind(const D2RL::PluginContext* context) noexcept -> Services {
++    const Services services{context, LoaderServices::Query<UnitService>(context),
++        LoaderServices::Query<InventoryService>(context), LoaderServices::Query<ItemService>(context)};
++    return services && services.units->handleFromIdentity && services.units->toPlayerHandle && services.units->toItemHandle
++        && services.inventory->getCursorItem && services.items->pickUpGroundItem ? services : Services{};
++}
++
++struct Attempt {
++    std::uint32_t result{NoHandle};
++    Refusal refusal{};
++    Container container{};
++    bool placed{}; // The last call was Place, not Automatic.
++    constexpr auto Picked() const noexcept -> bool { return result == Success; }
++    // The item is out of reach or behind an obstacle: the caller tries the next one and starts no retry delay.
++    constexpr auto OutOfReach() const noexcept -> bool {
++        return !Picked() && (refusal == Refusal::TooFar || refusal == Refusal::Blocked);
++    }
++    // Another item operation is running: the next scan can ask again at once.
++    constexpr auto Transient() const noexcept -> bool { return result == Busy; }
++};
++
++// True only when the loader says that the cursor is empty. Place would pick up with an item on the cursor,
++// where the game's own pickup does nothing.
++inline auto CursorEmpty(const Services& services, std::uint32_t playerId) noexcept -> bool {
++    LoaderServices::UnitIdentity identity{LoaderServices::UnitKind::Player, playerId, LoaderServices::InvalidUnitId, 0};
++    UnitHandle unit{}; PlayerHandle player{}; ItemHandle held{};
++    return services && services.units->handleFromIdentity(services.context, &identity, &unit) == Success
++        && services.units->toPlayerHandle(services.context, unit, &player) == Success
++        && services.inventory->getCursorItem(services.context, player, &held) == NotFound;
++}
++
++namespace Detail {
++struct Target { UnitHandle owner{}; Request request{}; };
++inline auto Prepare(const Services& services, std::uint32_t playerId, std::uint32_t itemId, std::uint32_t maxDistance, Target& target) noexcept -> bool {
++    if (!services) return false;
++    const LoaderServices::UnitIdentity player{LoaderServices::UnitKind::Player, playerId, LoaderServices::InvalidUnitId, 0};
++    const LoaderServices::UnitIdentity item{ItemKind, itemId, LoaderServices::InvalidUnitId, 0};
++    UnitHandle itemUnit{};
++    target = {};
++    target.request.structSize = sizeof(Request);
++    target.request.maxDistance = maxDistance;
++    return services.units->handleFromIdentity(services.context, &player, &target.owner) == Success
++        && services.units->handleFromIdentity(services.context, &item, &itemUnit) == Success
++        && services.units->toPlayerHandle(services.context, target.owner, &target.request.player) == Success
++        && services.units->toItemHandle(services.context, itemUnit, &target.request.item) == Success;
++}
++inline auto Call(const Services& services, const Request& request) noexcept -> Attempt {
++    Reply reply{}; reply.structSize = sizeof(Reply);
++    Attempt attempt;
++    attempt.placed = request.placement == Placement::Place;
++    attempt.result = services.items->pickUpGroundItem(services.context, &request, &reply);
++    attempt.refusal = reply.refusal; attempt.container = reply.container;
++    return attempt;
++}
++inline auto CallPlace(const Services& services, Target& target, Container container, Position position, std::uint32_t slot) noexcept -> Attempt {
++    target.request.placement = Placement::Place;
++    target.request.place = {sizeof(Place), 0, target.owner, container, position, 0, slot, 0, 0, 0};
++    return Call(services, target.request);
++}
++}
++
++// Gold follows the plugin's own range: GroundPickupHostGold would use the host's gold reach instead.
++inline auto TakeGold(const Services& services, std::uint32_t playerId, std::uint32_t itemId, std::uint32_t maxDistance) noexcept -> Attempt {
++    Detail::Target target;
++    return Detail::Prepare(services, playerId, itemId, maxDistance, target) ? Detail::Call(services, target.request) : Attempt{};
++}
++// Automatic fills stacks and tomes. With pd2rX's core-rules it returns Unavailable for an item that needs a new
++// cell and leaves it on the ground (BRODIABLO/Diablo#1828); Place then finds that cell. Place takes ground items
++// only, so it cannot act on an item that Automatic already moved.
++inline auto TakeItem(const Services& services, std::uint32_t playerId, std::uint32_t itemId, std::uint32_t maxDistance) noexcept -> Attempt {
++    Detail::Target target;
++    if (!Detail::Prepare(services, playerId, itemId, maxDistance, target)) return {};
++    const auto automatic = Detail::Call(services, target.request);
++    if (automatic.result != Unavailable || automatic.OutOfReach()) return automatic;
++    return Detail::CallPlace(services, target, Container::Inventory, Position::Automatic, 0);
++}
++// One belt slot (0 to 15), or the inventory for a negative slot. Never another belt column.
++inline auto TakePotion(const Services& services, std::uint32_t playerId, std::uint32_t itemId, std::uint32_t maxDistance, std::int32_t beltSlot) noexcept -> Attempt {
++    Detail::Target target;
++    if (!Detail::Prepare(services, playerId, itemId, maxDistance, target)) return {};
++    return beltSlot >= 0 ? Detail::CallPlace(services, target, Container::Belt, Position::Exact, static_cast<std::uint32_t>(beltSlot))
++        : Detail::CallPlace(services, target, Container::Inventory, Position::Automatic, 0);
++}
++
++constexpr auto PlaceName(const Attempt& attempt) noexcept -> const char* {
++    if (!attempt.Picked()) return "ground";
++    return attempt.container == Container::Belt ? "belt" : attempt.container == Container::Inventory ? "inventory" : "absorbed";
++}
++// The check line of one pickup request. A log check reads it, so keep the field names. The caller asks for it
++// only with diagnostics_enabled on.
++inline void LogCheck(const D2RL::PluginContext* context, const char* source, const char* kind, std::uint32_t code, std::uint32_t player,
++        std::uint32_t item, std::int32_t slot, std::int32_t distance, std::uint32_t limit, const Attempt& attempt) noexcept {
++    char message[320]{};
++    std::snprintf(message, sizeof(message),
++        "Auto Pickup: check pickup source=%s kind=%s code=%c%c%c player=%u item=%u call=%s belt-slot=%d place=%s picked=%s result=%d refusal=%u distance=%d limit=%u.",
++        source, kind, static_cast<char>(code & 0xFF), static_cast<char>(code >> 8 & 0xFF), static_cast<char>(code >> 16 & 0xFF), player, item,
++        attempt.placed ? "place" : "automatic", slot, PlaceName(attempt), attempt.Picked() ? "true" : "false",
++        static_cast<std::int32_t>(attempt.result), static_cast<std::uint32_t>(attempt.refusal), distance, limit);
++    context->LogInfo(message);
++}
++}
+diff --git a/plugins/auto-pickup/src/item_retry.hpp b/plugins/auto-pickup/src/item_retry.hpp
+index 5c7babbd450a7a19db7cb0670c56ef03da7c1cb4..0a26e1d1b6ee524f902b1912838483f7d91b990f 100644
+--- a/plugins/auto-pickup/src/item_retry.hpp
++++ b/plugins/auto-pickup/src/item_retry.hpp
+@@ -43,6 +43,10 @@ public:
+         *available = {true, key, now > maximum - DelayMs ? maximum : now + DelayMs};
+         return true;
+     }
++    // The request reached no item (out of reach, or the loader was busy): no delay for this one.
++    void Disarm(PickupIdentity key) noexcept {
++        for (auto& entry : entries_) if (entry.used && entry.key == key) entry = {};
++    }
+ private:
+     struct Entry { bool used{}; PickupIdentity key{}; std::uint64_t retryAt{}; };
+     void ObserveClock(std::uint64_t now) noexcept {
+diff --git a/plugins/auto-pickup/src/native.hpp b/plugins/auto-pickup/src/native.hpp
+index 8f042b0f095c25de882492de894ff5806d9270bd..abfabb2529f172c59e19a68a5c494612fe738104 100644
+--- a/plugins/auto-pickup/src/native.hpp
++++ b/plugins/auto-pickup/src/native.hpp
+@@ -10,20 +10,13 @@ constexpr std::uintptr_t UnitIdRva = 0x34A330;
+ constexpr std::uintptr_t UnitModeRva = 0x34AB60;
+ constexpr std::uintptr_t UnitDistanceRva = 0x325140;
+ constexpr std::uintptr_t UnitCollisionRva = 0x350550;
+-constexpr std::uintptr_t PickupRva = 0x471950;
+ constexpr std::uintptr_t GetItemCodeRva = 0x36EF50;
+-constexpr std::uintptr_t ServerPacketTableRva = 0x1D2A790;
+ constexpr std::uint32_t ItemType = 4;
+ constexpr std::uint32_t GroundMode = 3;
+ constexpr std::uint32_t PickupCollisionMask = 0x804;
+ constexpr std::uint8_t FirstTriggerOpcode = Reimagined::ActionHooks::MovementFirst;
+ constexpr std::uint8_t LastTriggerOpcode = Reimagined::ActionHooks::MovementLast;
+ 
+-constexpr std::array<std::uintptr_t, Reimagined::ActionHooks::CastLast + 1> TriggerHandlerRvas{
+-    0, 0x4AC050, 0x4ACE20, 0x4ACE40, 0x4ACE60, 0x4ACE80, 0x4ACF80,
+-    0x4AD030, 0x4AD0E0, 0x4AD100, 0x4AD120, 0x4AD140, 0x4AD230,
+-    0x4AD330, 0x4AD3E0, 0x4AD490, 0x4AD4B0, 0x4AD4D0, 0x4AD4F0,
+-};
+ constexpr std::array<std::uint8_t, 32> GetItemCodeExpected{
+     0x48, 0x89, 0x5C, 0x24, 0x10, 0x57, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x8B,
+     0xF9, 0x48, 0x85, 0xC9, 0x75, 0x13, 0x88, 0x4C, 0x24, 0x30, 0x48, 0x8D,
+@@ -80,19 +73,11 @@ constexpr std::array<std::uint8_t, 30> UnitCollisionExpected{
+     0x8B, 0xF2, 0x48, 0x8B, 0xF9, 0x48, 0x85, 0xC9,
+     0x0F, 0x84, 0xF0, 0x01, 0x00, 0x00,
+ };
+-constexpr std::array<std::uint8_t, 28> PickupExpected{
+-    0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57,
+-    0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57,
+-    0x48, 0x8D, 0x6C, 0x24, 0xE9, 0x48, 0x81, 0xEC,
+-    0xA0, 0x00, 0x00, 0x00,
+-};
+ 
+-using TriggerFn = std::int64_t(__fastcall*)(void*, void*, void*, std::int32_t);
+ using GetUnitRoomFn = void*(__fastcall*)(void*);
+ using GetRoomNeighboursFn = void(__fastcall*)(void*, void***, std::uint32_t*);
+ using UnitFn = void*(__fastcall*)(void*);
+ using UnitIntFn = std::uint32_t(__fastcall*)(void*);
+ using UnitPairFn = std::int32_t(__fastcall*)(void*, void*);
+ using CollisionFn = std::int32_t(__fastcall*)(void*, void*, std::uint32_t);
+-using PickupFn = bool(__fastcall*)(void*, std::uint32_t, bool, std::uint32_t, bool, bool);
+ using GetItemCodeFn = std::uint32_t(__fastcall*)(void*);
+diff --git a/plugins/auto-pickup/src/pickup_validation.inc b/plugins/auto-pickup/src/pickup_validation.inc
+deleted file mode 100644
+index b598fd5f6f4d975a7eed052538837f3368441327..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/src/pickup_validation.inc
++++ /dev/null
+@@ -1,21 +0,0 @@
+-auto ValidatePickupEntry() noexcept -> bool {
+-    const D2RL::DiagnosticsServiceV1* diagnostics{};
+-    if (Context->QueryService(D2RL::ServiceId::Diagnostics, D2RL::DiagnosticsServiceV1Version, &diagnostics) == D2RL::ServiceQueryResult::Success
+-        && D2RL::HasDiagnosticsServiceV1Field(diagnostics, D2RL::DiagnosticsServiceV1RequiredSize)
+-        && diagnostics->queryHookStatus) {
+-        const D2RL::Diagnostics::HookQuery query{D2RL::Diagnostics::HookQuerySize, 0, PickupRva, PickupExpected.data(), static_cast<std::uint32_t>(PickupExpected.size()), 0};
+-        D2RL::Diagnostics::HookStatus status{}; status.structSize = D2RL::Diagnostics::HookStatusSize;
+-        if (diagnostics->queryHookStatus(Context, &query, &status) == D2RL::Diagnostics::Result::Success) {
+-            const auto unchanged = status.state == D2RL::Diagnostics::ModificationState::Unchanged;
+-            const auto known = status.state == D2RL::Diagnostics::ModificationState::Tracked && status.kind == D2RL::Diagnostics::ModificationKind::InlineHook;
+-            status.ownerPluginId[sizeof(status.ownerPluginId)-1] = '\0';
+-            if (AcceptPickupEntry(unchanged, known, status.ownerCount, status.ownerPluginId)) {
+-                if (!unchanged) Context->LogInfo("AutoPickupAnything: using Auto Deposit's tracked pickup entry; its normal deposit processing remains in the call path.");
+-                return true;
+-            }
+-            Context->LogError("AutoPickupAnything: unexpected modification of the pickup entry; nothing was patched.");
+-            return false;
+-        }
+-    }
+-    return Context->CheckExpectedBytes(PickupRva, PickupExpected.data(), static_cast<std::uint32_t>(PickupExpected.size()));
+-}
+diff --git a/plugins/auto-pickup/src/plugin.cpp b/plugins/auto-pickup/src/plugin.cpp
+index 800d15735c2358693e09b496a46cecb81949197e..2efa57c692502eb7cd036e164975b9cacc66299b 100644
+--- a/plugins/auto-pickup/src/plugin.cpp
++++ b/plugins/auto-pickup/src/plugin.cpp
+@@ -3,7 +3,7 @@
+ #include <Windows.h>
+ #include "policy.hpp"
+ #include "potion_routing/module.hpp"
+-#include "compatibility.hpp"
++#include "ground_pickup.hpp"
+ #include "pickup_bridge.hpp"
+ #include "action_hooks.hpp"
+ #include "item_retry.hpp"
+@@ -11,7 +11,6 @@
+ #include "auto_interact/service.hpp"
+ #include "teleport_owner.hpp"
+ #include "post_cast/engine.hpp"
+-#include "client_command_slots.hpp"
+ #include "client_command_wrapper.hpp"
+ #include <array>
+ #include <atomic>
+@@ -57,7 +56,6 @@ void ApplyItemSelection(Config config) {
+     // Do not hold the scan-policy lock while taking the scheduler lock.
+     if (EmbeddedTeleportReady) Reimagined::EmbeddedTeleportPickup::Apply(PostCastConfig(SnapshotSettings()));
+ }
+-std::array<TriggerFn, LastTriggerOpcode + 1> OriginalTriggers{};
+ // D2RLoader 1.4.x: walking commands arrive through NetworkService wrappers (#1127).
+ const CommandWrap::NetworkService* Network{};
+ CommandWrap::HostRoutines HostRoutines{};
+@@ -68,8 +66,8 @@ UnitFn GetRoomFirstUnit{}, GetNextUnit{};
+ UnitIntFn UnitType{}, UnitId{}, UnitMode{};
+ UnitPairFn UnitDistance{};
+ CollisionFn UnitCollision{};
+-PickupFn Pickup{};
+ GetItemCodeFn GetItemCode{};
++GroundPickup::Services PickupServices{};
+ std::mutex ScanApiMutex;
+ bool ScanApiReady{};
+ ItemRetryCooldown ItemRetries;
+@@ -84,12 +82,12 @@ std::recursive_mutex WalkingMutex;
+ FollowUpWindow WalkingFollowUps;
+ constexpr std::uint32_t WalkingIntervalMs = 100, WalkingSettleMs = 500;
+ struct RuntimeMetrics {
+-    std::atomic<std::uint64_t> actions{}, scans{}, attempts{}, picked{}, refused{}, external{}, exceptions{}, retrySkips{};
++    std::atomic<std::uint64_t> actions{}, scans{}, attempts{}, picked{}, refused{}, external{}, exceptions{}, retrySkips{}, cursorSkips{};
+     std::atomic<std::uint64_t> walkingScans{}, walkingQueueFailures{};
+ } Metrics;
+ constexpr D2RL::PluginInfo Info{
+     .infoSize = D2RL::PluginInfoSize, .apiVersion = D2RL_PLUGIN_API_VERSION,
+-    .id = "ruffneckk-auto-pickup", .name = "Auto Pickup", .version = "3.0.2+v142.2",
++    .id = "ruffneckk-auto-pickup", .name = "Auto Pickup", .version = "3.1.0+v142.3",
+     .author = "RuffnecKk",
+     .description = "Walking and post-cast pickup with live item selection and radius settings.",
+     .flags = D2RL::PluginFlags::Shared | D2RL::PluginFlags::NativeHooks,
+@@ -119,6 +117,10 @@ auto BeginItemRequest(PickupIdentity key, std::uint64_t now, std::uint64_t epoch
+     std::lock_guard lock(ItemRetryMutex);
+     return epoch == RetryEpoch && ItemRetries.TryArm(key, now);
+ }
++void CancelItemRequest(PickupIdentity key, std::uint64_t epoch) noexcept {
++    std::lock_guard lock(ItemRetryMutex);
++    if (epoch == RetryEpoch) ItemRetries.Disarm(key);
++}
+ void ResetItemRetries() noexcept {
+     std::lock_guard lock(ItemRetryMutex);
+     ++RetryEpoch;
+@@ -164,7 +166,10 @@ auto PrepareRetryLifecycle(bool registerListeners) noexcept -> bool {
+     return true;
+ }
+ 
+-void ScanNative(void* player, std::uint32_t distanceLimit, std::uint64_t now) noexcept {
++// Items that the loader found out of reach or blocked in this scan, although the game's own checks passed.
++constexpr std::size_t MaximumReachMisses = 8;
++
++void ScanNative(void* player, std::uint32_t distanceLimit, std::uint64_t now, const char* source) noexcept {
+     if (!Settings.enabled || Settings.validateOnly || !player) return;
+     if (distanceLimit < 1 || distanceLimit > Reimagined::PickupBridge::MaximumPickupDistance) return;
+     const auto epoch = CurrentRetryEpoch();
+@@ -177,42 +182,57 @@ void ScanNative(void* player, std::uint32_t distanceLimit, std::uint64_t now) no
+         void** rooms{}; std::uint32_t count{};
+         GetRoomNeighbours(room, &rooms, &count);
+         if (!rooms || !count || count > 4096) return;
+-        void* selectedUnit{};
+-        PickupIdentity selected{}; bool found{}; std::int32_t nearest = INT_MAX; std::size_t visited{};
+-        for (std::uint32_t i = 0; i < count; ++i) for (void* unit = GetRoomFirstUnit(rooms[i]); unit; unit = GetNextUnit(unit)) {
+-            if (++visited > 262144) return;
+-            if (UnitType(unit) != ItemType || UnitMode(unit) != GroundMode) continue;
+-            const auto code = GetItemCode(unit);
+-            if (!Settings.Selects(code)) continue;
+-            const auto potion = PotionRouting::ClassifyPackedCode(code);
+-            if (potion.family != PotionRouting::Family::Unknown
+-                && !PotionRouting::CanRoute(player, unit, Settings.potionRouting.families[static_cast<std::size_t>(potion.family)])) continue;
+-            const auto distance = UnitDistance(player, unit);
+-            if (distance < 0 || static_cast<std::uint32_t>(distance) > distanceLimit
+-                || distance >= nearest || UnitCollision(player, unit, PickupCollisionMask) != 0) continue;
+-            const PickupIdentity candidate{playerId, UnitId(unit), code};
+-            if (!candidate.Valid()) continue;
+-            if (!ItemReady(candidate, now, epoch)) { Metrics.retrySkips.fetch_add(1, std::memory_order_relaxed); continue; }
+-            selected = candidate; selectedUnit = unit; found = true; nearest = distance;
+-        }
+-        if (!found) return;
+-        // Arm every request before native code: false, an exception, or a
+-        // reported success that leaves the item on the ground all need a delay.
+-        // Successful removals disappear from enumeration; other items stay ready.
+-        if (!BeginItemRequest(selected, now, epoch)) { Metrics.retrySkips.fetch_add(1, std::memory_order_relaxed); return; }
+-        const auto attempt = Metrics.attempts.fetch_add(1, std::memory_order_relaxed) + 1;
+-        // This is the ordinary native request. No belt hook, destination
+-        // override, inventory fallback, stack manipulation or deposit call.
+-        const auto potion = PotionRouting::ClassifyPackedCode(selected.code);
+-        const bool picked = potion.family == PotionRouting::Family::Unknown
+-            ? Pickup(player, selected.item, true, distanceLimit, true, false)
+-            : PotionRouting::Pickup(player, selectedUnit, selected.item, distanceLimit, Settings.potionRouting.families[static_cast<std::size_t>(potion.family)]);
+-        (picked ? Metrics.picked : Metrics.refused).fetch_add(1, std::memory_order_relaxed);
+-        if (Context && Settings.diagnosticsEnabled && (attempt <= 6 || attempt % 100 == 0)) {
+-            char message[192]{};
+-            std::snprintf(message, sizeof(message), "Auto Pickup: item request=%llu; item=%u; distance=%d; radius=%u; picked=%s.",
+-                static_cast<unsigned long long>(attempt), selected.item, nearest, distanceLimit, picked ? "true" : "false");
+-            Context->LogInfo(message);
++        std::uint32_t missed[MaximumReachMisses]{}; std::size_t misses{};
++        for (;;) {
++            void* selectedUnit{};
++            PickupIdentity selected{}; bool found{}; std::int32_t nearest = INT_MAX; std::size_t visited{};
++            for (std::uint32_t i = 0; i < count; ++i) for (void* unit = GetRoomFirstUnit(rooms[i]); unit; unit = GetNextUnit(unit)) {
++                if (++visited > 262144) return;
++                if (UnitType(unit) != ItemType || UnitMode(unit) != GroundMode) continue;
++                const auto code = GetItemCode(unit);
++                if (!Settings.Selects(code)) continue;
++                const auto potion = PotionRouting::ClassifyPackedCode(code);
++                if (potion.family != PotionRouting::Family::Unknown
++                    && !PotionRouting::CanRoute(player, unit, Settings.potionRouting.families[static_cast<std::size_t>(potion.family)])) continue;
++                const auto distance = UnitDistance(player, unit);
++                if (distance < 0 || static_cast<std::uint32_t>(distance) > distanceLimit
++                    || distance >= nearest || UnitCollision(player, unit, PickupCollisionMask) != 0) continue;
++                const PickupIdentity candidate{playerId, UnitId(unit), code};
++                if (!candidate.Valid()) continue;
++                bool skip{};
++                for (std::size_t miss = 0; miss < misses; ++miss) skip = skip || missed[miss] == candidate.item;
++                if (skip) continue;
++                if (!ItemReady(candidate, now, epoch)) { Metrics.retrySkips.fetch_add(1, std::memory_order_relaxed); continue; }
++                selected = candidate; selectedUnit = unit; found = true; nearest = distance;
++            }
++            if (!found) return;
++            // As the game does: no pickup, and no retry delay, while the player holds an item on the cursor.
++            if (!GroundPickup::CursorEmpty(PickupServices, playerId)) {
++                const auto skips = Metrics.cursorSkips.fetch_add(1, std::memory_order_relaxed) + 1;
++                if (Context && Settings.diagnosticsEnabled && (skips <= 6 || skips % 100 == 0)) {
++                    char message[160]{};
++                    std::snprintf(message, sizeof(message), "Auto Pickup: check cursor source=%s player=%u item=%u: cursor not empty, nothing called.", source, playerId, selected.item);
++                    Context->LogInfo(message);
++                }
++                return;
++            }
++            // Arm every request before the pickup call: a refusal, an exception, or a
++            // reported success that leaves the item on the ground all need a delay.
++            // Successful removals disappear from enumeration; other items stay ready.
++            if (!BeginItemRequest(selected, now, epoch)) { Metrics.retrySkips.fetch_add(1, std::memory_order_relaxed); return; }
++            Metrics.attempts.fetch_add(1, std::memory_order_relaxed);
++            const auto potion = PotionRouting::ClassifyPackedCode(selected.code);
++            const bool routed = potion.family != PotionRouting::Family::Unknown;
++            std::int32_t slot = -1;
++            const auto attempt = routed
++                ? PotionRouting::Pickup(player, selectedUnit, playerId, selected.item, distanceLimit, Settings.potionRouting.families[static_cast<std::size_t>(potion.family)], slot)
++                : GroundPickup::TakeItem(PickupServices, playerId, selected.item, distanceLimit);
++            (attempt.Picked() ? Metrics.picked : Metrics.refused).fetch_add(1, std::memory_order_relaxed);
++            if (Context && Settings.diagnosticsEnabled)
++                GroundPickup::LogCheck(Context, source, routed ? "potion" : "item", selected.code, playerId, selected.item, slot, nearest, distanceLimit, attempt);
++            if (attempt.OutOfReach() || attempt.Transient()) CancelItemRequest(selected, epoch);
++            if (!attempt.OutOfReach() || misses == MaximumReachMisses) return;
++            missed[misses++] = selected.item; // Try the next nearest item now.
+         }
+     } __except (EXCEPTION_EXECUTE_HANDLER) {
+         const auto n = Metrics.exceptions.fetch_add(1, std::memory_order_relaxed) + 1;
+@@ -223,11 +243,12 @@ void Scan(void* player, std::uint32_t distanceLimit = 0, std::uint64_t now = Get
+     // Keep the guard outside the SEH body; the native scan sees one complete
+     // policy even if Apply & Save runs on the UI thread during a movement scan.
+     std::shared_lock lock(SettingsMutex);
++    const char* source = distanceLimit ? "cast" : "walk";
+     if (!distanceLimit) {
+         if (!Settings.walkingEnabled) return;
+         distanceLimit = Settings.walkingRange;
+     }
+-    ScanNative(player, distanceLimit, now);
++    ScanNative(player, distanceLimit, now, source);
+ }
+ auto ExternalRangeScan(void* player, std::uint32_t distanceLimit) noexcept -> bool {
+     std::lock_guard lock(ScanApiMutex);
+@@ -242,16 +263,7 @@ constexpr Reimagined::PickupBridge::ApiV1 ScanApi{sizeof(Reimagined::PickupBridg
+ constexpr Reimagined::PickupBridge::ApiV2 RangeScanApi{sizeof(Reimagined::PickupBridge::ApiV2), Reimagined::PickupBridge::RangeVersion, ExternalRangeScan};
+ 
+ #include "walking_pickup.inc"
+-auto __fastcall HookTrigger(void* game, void* player, void* packet, std::int32_t size) noexcept -> std::int64_t {
+-    const auto opcode = packet && size > 0 ? *static_cast<const std::uint8_t*>(packet) : static_cast<std::uint8_t>(0);
+-    if (!Reimagined::ActionHooks::IsMovement(opcode) || !OriginalTriggers[opcode]) return 1;
+-    const auto result = OriginalTriggers[opcode](game, player, packet, size);
+-    Metrics.actions.fetch_add(1, std::memory_order_relaxed);
+-    Scan(player);
+-    ScheduleWalkingFollowUp(game, player);
+-    return result;
+-}
+-// The same trigger through the loader's wrapper chain: run the command first,
++// The walking trigger, through the loader's wrapper chain: run the command first,
+ // then scan for the sender, resolved from its client id on the host game.
+ auto __cdecl WalkingCommand(const D2RL::PluginContext* context, const CommandWrap::Request* request, void*) noexcept -> CommandWrap::Outcome {
+     if (!request || request->structSize < CommandWrap::RequestRequiredSize || !request->callNext) return CommandWrap::Outcome::PassThrough;
+@@ -266,13 +278,6 @@ auto __cdecl WalkingCommand(const D2RL::PluginContext* context, const CommandWra
+     return CommandWrap::Outcome::PassThrough;
+ }
+ auto ValidateCommandPath() noexcept -> bool {
+-    Network = CommandWrap::QueryNetwork(Context);
+-    if (!Network) {
+-        bool valid = true;
+-        for (std::uint8_t opcode = FirstTriggerOpcode; opcode <= LastTriggerOpcode; ++opcode)
+-            valid = Reimagined::ClientCommandSlots::Check(Context, Base, ServerPacketTableRva, opcode, TriggerHandlerRvas[opcode]) && valid;
+-        return valid;
+-    }
+     HostRoutines = CommandWrap::CachedHostRoutines(Base);
+     char message[256]{};
+     std::snprintf(message, sizeof(message), "Auto Pickup: walking trigger=client-command wrapper; host routines GameKey=0x%llX GameById=0x%llX ClientUnit=0x%llX.",
+@@ -283,7 +288,12 @@ auto ValidateCommandPath() noexcept -> bool {
+     Context->LogError("Auto Pickup: the host game or client routines were not found exactly once; walking pickup cannot resolve the sender.");
+     return false;
+ }
+-#include "pickup_validation.inc"
++// Pickup needs PluginSDK 0.6.0's Unit, Inventory and Item services and NetworkService's command wrappers.
++auto BindPickupServices() noexcept -> bool {
++    Network = CommandWrap::QueryNetwork(Context);
++    PickupServices = GroundPickup::Bind(Context);
++    return Network && PickupServices;
++}
+ auto ValidateRuntime() noexcept -> bool {
+     bool valid = ValidateCommandPath();
+     valid = Context->CheckExpectedBytes(GetUnitRoomRva, GetUnitRoomExpected.data(), static_cast<std::uint32_t>(GetUnitRoomExpected.size())) && valid;
+@@ -301,38 +311,31 @@ auto ValidateRuntime() noexcept -> bool {
+     valid = Context->CheckExpectedBytes(Reimagined::EmbeddedTeleportPickup::GetServerUnitRva,
+         Reimagined::EmbeddedTeleportPickup::GetServerUnitExpected.data(),
+         static_cast<std::uint32_t>(Reimagined::EmbeddedTeleportPickup::GetServerUnitExpected.size())) && valid;
+-    return ValidatePickupEntry() && valid;
++    return valid;
+ }
+ void ResolveRuntime() noexcept {
+     GetUnitRoom = At<GetUnitRoomFn>(GetUnitRoomRva); GetRoomNeighbours = At<GetRoomNeighboursFn>(GetRoomNeighboursRva);
+     GetRoomFirstUnit = At<UnitFn>(GetRoomFirstUnitRva); GetNextUnit = At<UnitFn>(GetNextUnitRva);
+     UnitType = At<UnitIntFn>(UnitTypeRva); UnitId = At<UnitIntFn>(UnitIdRva); UnitMode = At<UnitIntFn>(UnitModeRva);
+     UnitDistance = At<UnitPairFn>(UnitDistanceRva); UnitCollision = At<CollisionFn>(UnitCollisionRva);
+-    Pickup = At<PickupFn>(PickupRva); GetItemCode = At<GetItemCodeFn>(GetItemCodeRva);
++    GetItemCode = At<GetItemCodeFn>(GetItemCodeRva);
+     GetWalkingPlayer = At<GetWalkingPlayerFn>(Reimagined::EmbeddedTeleportPickup::GetServerUnitRva);
+ }
+ auto InstallMutations() noexcept -> bool {
+-    if (Network) return CommandWrap::WrapRange(Context, Network, FirstTriggerOpcode, LastTriggerOpcode, WalkingCommand, WalkingWrappers);
+-    const auto replacement = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&HookTrigger));
+-    for (std::uint8_t opcode = FirstTriggerOpcode; opcode <= LastTriggerOpcode; ++opcode) {
+-        const auto expected = Reimagined::ClientCommandSlots::Expect(Base, ServerPacketTableRva, opcode, TriggerHandlerRvas[opcode]).slot;
+-        OriginalTriggers[opcode] = reinterpret_cast<TriggerFn>(static_cast<std::uintptr_t>(expected));
+-        if (!Context->PatchWriteU64(ServerPacketTableRva + opcode * sizeof(std::uintptr_t), &expected, sizeof(expected), replacement)) return false;
+-    }
+-    return true;
++    return CommandWrap::WrapRange(Context, Network, FirstTriggerOpcode, LastTriggerOpcode, WalkingCommand, WalkingWrappers);
+ }
+ 
+ auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+     if (!command || !command->plugin) return D2RL::ConsoleCommandResult::Failed;
+     std::shared_lock lock(SettingsMutex);
+     char message[768]{};
+-    std::snprintf(message, sizeof(message), "Auto Pickup 3.0.2: enabled=%s; validation-only=%s; walking-range=%u; post-cast=%s; post-cast-range=%u; scans=%llu; attempts=%llu; picked=%llu; refused=%llu; external-scans=%llu; exceptions=%llu; retry-skips=%llu; walking-follow-up-scans=%llu; walking-queue-failures=%llu.",
++    std::snprintf(message, sizeof(message), "Auto Pickup 3.1.0: enabled=%s; validation-only=%s; walking-range=%u; post-cast=%s; post-cast-range=%u; scans=%llu; attempts=%llu; picked=%llu; refused=%llu; external-scans=%llu; exceptions=%llu; retry-skips=%llu; cursor-skips=%llu; walking-follow-up-scans=%llu; walking-queue-failures=%llu.",
+         Settings.enabled ? "true" : "false", Settings.validateOnly ? "true" : "false",
+         Settings.walkingRange, StandaloneTeleport ? "standalone-owned" : Settings.teleportEnabled ? "built-in" : "off", Settings.teleportRange,
+         static_cast<unsigned long long>(Metrics.scans.load()), static_cast<unsigned long long>(Metrics.attempts.load()),
+         static_cast<unsigned long long>(Metrics.picked.load()), static_cast<unsigned long long>(Metrics.refused.load()),
+         static_cast<unsigned long long>(Metrics.external.load()), static_cast<unsigned long long>(Metrics.exceptions.load()),
+-        static_cast<unsigned long long>(Metrics.retrySkips.load()), static_cast<unsigned long long>(Metrics.walkingScans.load()),
++        static_cast<unsigned long long>(Metrics.retrySkips.load()), static_cast<unsigned long long>(Metrics.cursorSkips.load()), static_cast<unsigned long long>(Metrics.walkingScans.load()),
+         static_cast<unsigned long long>(Metrics.walkingQueueFailures.load()));
+     command->plugin->WriteConsoleMessage(message); return D2RL::ConsoleCommandResult::Handled;
+ }
+@@ -344,13 +347,13 @@ void ResetRuntime() noexcept {
+     { std::lock_guard lock(ScanApiMutex); ScanApiReady = false; }
+     StopRetryLifecycle(); ResetItemRetries();
+     CommandWrap::UnwrapAll(Context, Network, WalkingWrappers); Network = nullptr; HostRoutines = {};
+-    OriginalTriggers.fill(nullptr);
++    PickupServices = {};
+     { std::unique_lock lock(SettingsMutex); Settings = {}; }
+     GetUnitRoom = nullptr; GetRoomNeighbours = nullptr; GetRoomFirstUnit = nullptr; GetNextUnit = nullptr;
+     UnitType = nullptr; UnitId = nullptr; UnitMode = nullptr; UnitDistance = nullptr;
+-    UnitCollision = nullptr; Pickup = nullptr; GetItemCode = nullptr;
++    UnitCollision = nullptr; GetItemCode = nullptr;
+     GetWalkingPlayer = nullptr;
+-    for (auto* n : {&Metrics.actions, &Metrics.scans, &Metrics.attempts, &Metrics.picked, &Metrics.refused, &Metrics.external, &Metrics.exceptions, &Metrics.retrySkips,
++    for (auto* n : {&Metrics.actions, &Metrics.scans, &Metrics.attempts, &Metrics.picked, &Metrics.refused, &Metrics.external, &Metrics.exceptions, &Metrics.retrySkips, &Metrics.cursorSkips,
+         &Metrics.walkingScans, &Metrics.walkingQueueFailures}) n->store(0);
+ }
+ }
+@@ -370,9 +373,10 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context)
+     context->LogInfo(buildDiagnostic);
+     if (!Base || !ReadConfiguration()) return false;
+     StandaloneTeleport = StandaloneTeleportPresent(context);
+-    {
++    if (!BindPickupServices()) context->LogWarn("Auto Pickup: item, potion and gold pickup are off: they need D2RLoader 1.4.2 or later (PluginSDK 0.6.0 Unit, Inventory, Item and Network services). Auto Interact is unchanged.");
++    else {
+         if (!ValidateRuntime()) { context->LogError("AutoPickupAnything: compatibility check failed; no hooks installed."); return false; }
+-        if (!PotionRouting::Prepare(context)) return false;
++        if (!PotionRouting::Prepare(context, PickupServices)) return false;
+         if (!PrepareRetryLifecycle(!Settings.validateOnly)) { PotionRouting::Stop(); return false; }
+         if (!StandaloneTeleport) {
+             if (!Reimagined::EmbeddedTeleportPickup::Start(context, PostCastConfig(Settings), ExternalRangeScan, !Reimagined::PickupCoexist::Inspect(context, L"d2rl-teleport-auto-pickup.dll", Reimagined::PickupCoexist::Role::YieldingTeleport).cooperative)) {
+@@ -383,9 +387,9 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context)
+         } else context->LogInfo("Auto Pickup: older Teleport DLL detected; legacy post-cast pickup remains active. Edit teleport-auto-pickup.toml and restart to change its settings. Optionally update Teleport to 0.3.5+ to manage them in Pickit.");
+         if (Settings.validateOnly) context->LogInfo("AutoPickupAnything: VALIDATION PASSED; diagnostic mode, no hooks installed.");
+         else {
+-            ResolveRuntime(); if (!PotionRouting::Activate() || !InstallMutations()) { Reimagined::EmbeddedTeleportPickup::Stop(); EmbeddedTeleportReady = false; StopRetryLifecycle(); PotionRouting::Stop(); return false; }
++            ResolveRuntime(); if (!InstallMutations()) { Reimagined::EmbeddedTeleportPickup::Stop(); EmbeddedTeleportReady = false; StopRetryLifecycle(); PotionRouting::Stop(); return false; }
+             { std::lock_guard lock(ScanApiMutex); ScanApiReady = true; }
+-            context->LogInfo("Auto Pickup 3.0.2+v142.2 active; normal stacking and placement, built-in post-cast or standalone delegation.");
++            context->LogInfo("Auto Pickup 3.1.0+v142.3 active; pickup through the loader's Item service, built-in post-cast or standalone delegation.");
+         }
+     }
+     if (!context->RegisterConsoleCommand("auto-pickup", Status, "Show item selection pickup counters.")) context->LogWarn("AutoPickupAnything: status command unavailable.");
+diff --git a/plugins/auto-pickup/src/plugin.rc b/plugins/auto-pickup/src/plugin.rc
+index ee80647eeca19399f712afdd80d65b776e2bcc26..9fde4c631f01f67e2da71d7fbc24863553c22d5f 100644
+--- a/plugins/auto-pickup/src/plugin.rc
++++ b/plugins/auto-pickup/src/plugin.rc
+@@ -5,8 +5,8 @@ D2RL_PLUGIN_MANIFEST_RESOURCE_ID RCDATA { D2RL_PLUGIN_RESOURCE_DWORD(D2RL_PLUGIN
+ D2R_PICKUP_COEXIST RCDATA { 0x5049434BL, 1L, 1L }
+ 
+ 1 VERSIONINFO
+-FILEVERSION 3,0,2,0
+-PRODUCTVERSION 3,0,2,0
++FILEVERSION 3,1,0,0
++PRODUCTVERSION 3,1,0,0
+ BEGIN
+   BLOCK "StringFileInfo"
+   BEGIN
+@@ -14,11 +14,11 @@ BEGIN
+     BEGIN
+       VALUE "CompanyName", "RuffnecKk"
+       VALUE "FileDescription", "Walking and post-cast item and gold pickup."
+-      VALUE "FileVersion", "3.0.2"
++      VALUE "FileVersion", "3.1.0"
+       VALUE "InternalName", "ruffneckk-auto-pickup"
+       VALUE "OriginalFilename", "d2rl-ruffneckk-auto-pickup.dll"
+       VALUE "ProductName", "Auto Pickup"
+-      VALUE "ProductVersion", "3.0.2"
++      VALUE "ProductVersion", "3.1.0"
+     END
+   END
+   BLOCK "VarFileInfo"
+diff --git a/plugins/auto-pickup/src/post_cast/compatibility.hpp b/plugins/auto-pickup/src/post_cast/compatibility.hpp
+deleted file mode 100644
+index cb96c65c185b80ddc1b295aa9165f996782331d9..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/src/post_cast/compatibility.hpp
++++ /dev/null
+@@ -1,2 +0,0 @@
+-#pragma once
+-#include "../compatibility.hpp"
+diff --git a/plugins/auto-pickup/src/post_cast/engine.hpp b/plugins/auto-pickup/src/post_cast/engine.hpp
+index 6b854091dd4a46328909f40236b212a45cc5d5fa..a65cd560fc66349ba410786dae09aa32f8bda05a 100644
+--- a/plugins/auto-pickup/src/post_cast/engine.hpp
++++ b/plugins/auto-pickup/src/post_cast/engine.hpp
+@@ -6,12 +6,11 @@
+ #include "policy.hpp"
+ #include "follow_up.hpp"
+ #include "gold_retry.hpp"
+-#include "compatibility.hpp"
+ #include "pickup_bridge.hpp"
+ #include "action_hooks.hpp"
+-#include "../client_command_slots.hpp"
+ #include "../stat_service.hpp"
+ #include "../loader_services.hpp"
++#include "../ground_pickup.hpp"
+ #include "../client_command_wrapper.hpp"
+ #include <array>
+ #include <atomic>
+@@ -26,14 +25,13 @@ namespace Reimagined::EmbeddedTeleportPickup {
+ namespace {
+ #include "native.hpp"
+ using RuffnecKk::AutoPickup::FollowUpWindow;
+-using RuffnecKk::AutoPickup::AcceptPickupEntry;
++namespace GroundPickup = RuffnecKk::AutoPickup::GroundPickup;
+ std::recursive_mutex SettingsMutex;
+ using ItemScanFn = bool(*)(void*, std::uint32_t) noexcept;
+ ItemScanFn ItemScan{};
+ const D2RL::PluginContext* Context{};
+ std::uint8_t* Base{};
+ Config Settings{};
+-std::array<TriggerFn, LastTriggerOpcode + 1> OriginalTriggers{};
+ namespace CommandWrap = RuffnecKk::AutoPickup::CommandWrap;
+ // D2RLoader 1.4.x: cast commands arrive through NetworkService wrappers (#1127).
+ const CommandWrap::NetworkService* Network{};
+@@ -46,11 +44,9 @@ UnitFn GetRoomFirstUnit{}, GetNextUnit{};
+ UnitIntFn UnitType{}, UnitId{}, UnitMode{};
+ UnitPairFn UnitDistance{};
+ CollisionFn UnitCollision{};
+-PickupFn Pickup{};
++GroundPickup::Services PickupServices{};
+ GetItemCodeFn GetItemCode{};
+-using GoldLimitFn = std::uint32_t(__fastcall*)(void*);
+ using ReadGoldWalletFn = bool(*)(void*, GoldWallet&) noexcept;
+-GoldLimitFn GetInventoryGoldLimit{};
+ ReadGoldWalletFn ReadGoldWallet{};
+ namespace LoaderServices = RuffnecKk::AutoPickup::LoaderServices;
+ // D2RLoader 1.4.2: the carried-gold limit comes from the loader (#1402).
+@@ -87,15 +83,11 @@ auto ReadNativeGoldWallet(void* player, GoldWallet& wallet) noexcept -> bool {
+     std::int32_t carried{};
+     if (StatReader->readUnitStat(Context, player, 14, 0, RuffnecKk::AutoPickup::Stats::ValueKind::Effective, &carried)
+             != RuffnecKk::AutoPickup::Stats::Result::Success) return false;
+-    std::uint32_t limit{};
+-    if (InventoryReader) {
+-        const auto handle = LoaderServices::HandleOf(Context, UnitHandles, LoaderServices::UnitKind::Player, UnitId(player));
+-        LoaderServices::GoldLimits limits{static_cast<std::uint32_t>(sizeof(LoaderServices::GoldLimits))};
+-        if (!handle || InventoryReader->getGoldLimits(Context, handle, &limits) != LoaderServices::Success) return false;
+-        limit = limits.carried;
+-    } else if (GetInventoryGoldLimit) limit = GetInventoryGoldLimit(player);
+-    else return false;
+-    wallet = {carried, limit};
++    if (!InventoryReader) return false;
++    const auto handle = LoaderServices::HandleOf(Context, UnitHandles, LoaderServices::UnitKind::Player, UnitId(player));
++    LoaderServices::GoldLimits limits{static_cast<std::uint32_t>(sizeof(LoaderServices::GoldLimits))};
++    if (!handle || InventoryReader->getGoldLimits(Context, handle, &limits) != LoaderServices::Success) return false;
++    wallet = {carried, limits.carried};
+     return wallet.Valid();
+ }
+ auto CheckGoldRetry(std::uint32_t player, GoldWallet wallet, std::uint64_t now) noexcept -> GoldRetryGuard::Decision {
+@@ -151,12 +143,15 @@ void ScanGold(void* player, std::uint64_t now = GetTickCount64()) noexcept {
+         if (best) {
+             const auto id = UnitId(best);
+             if (id != FollowUpWindow::InvalidId) {
+-                // Arm before calling native code. A refusal, zero-progress
++                // Arm before the pickup call. A refusal, zero-progress
+                 // success, or exception must not trigger another request next tick.
+                 // Observed wallet/cap changes clear this delay on the next scan.
+                 RememberGoldAttempt(playerId, wallet, now);
+                 Metrics.goldAttempts.fetch_add(1, std::memory_order_relaxed);
+-                picked = Pickup(player, id, true, Settings.pickupRange, true, false);
++                const auto attempt = GroundPickup::TakeGold(PickupServices, playerId, id, Settings.pickupRange);
++                picked = attempt.Picked();
++                if (Context && Settings.diagnosticsEnabled)
++                    GroundPickup::LogCheck(Context, "cast", "gold", GoldCode, playerId, id, -1, nearest, Settings.pickupRange, attempt);
+                 if (picked) Metrics.goldPicked.fetch_add(1, std::memory_order_relaxed);
+             }
+         }
+@@ -185,16 +180,7 @@ void Scan(void* player, bool = false) noexcept {
+ 
+ #include "scheduler.inc"
+ 
+-auto __fastcall HookTrigger(void* game, void* player, void* packet, std::int32_t size) noexcept -> std::int64_t {
+-    std::lock_guard settingsLock(SettingsMutex);
+-    const auto opcode = packet && size > 0 ? *static_cast<const std::uint8_t*>(packet) : static_cast<std::uint8_t>(0);
+-    if (!ActionHooks::IsCast(opcode) || !OriginalTriggers[opcode]) return 1;
+-    const auto result = OriginalTriggers[opcode](game, player, packet, size);
+-    TraceProgress("cast action received", Metrics.casts.fetch_add(1, std::memory_order_relaxed) + 1);
+-    if (Settings.enabled && !Settings.validateOnly) ScheduleFollowUp(game, player);
+-    return result;
+-}
+-// The same trigger through the loader's wrapper chain: run the command first,
++// The cast trigger, through the loader's wrapper chain: run the command first,
+ // then follow up for the sender, resolved from its client id on the host game.
+ auto __cdecl CastCommand(const D2RL::PluginContext* context, const CommandWrap::Request* request, void*) noexcept -> CommandWrap::Outcome {
+     if (!request || request->structSize < CommandWrap::RequestRequiredSize || !request->callNext) return CommandWrap::Outcome::PassThrough;
+@@ -216,11 +202,10 @@ auto __cdecl CastCommand(const D2RL::PluginContext* context, const CommandWrap::
+ }
+ auto ValidateCommandPath() noexcept -> bool {
+     Network = CommandWrap::QueryNetwork(Context);
+-    if (!Network) {
+-        bool valid = true;
+-        for (std::uint8_t opcode = FirstTriggerOpcode; opcode <= LastTriggerOpcode; ++opcode)
+-            valid = ClientCommandSlots::Check(Context, Base, ServerPacketTableRva, opcode, TriggerHandlerRvas[opcode]) && valid;
+-        return valid;
++    PickupServices = GroundPickup::Bind(Context);
++    if (!Network || !PickupServices) {
++        Context->LogError("TeleportPickup: the loader has no client-command wrappers or no PluginSDK 0.6.0 pickup services.");
++        return false;
+     }
+     HostRoutines = CommandWrap::CachedHostRoutines(Base);
+     if (HostRoutines.Ready()) { Context->LogInfo("TeleportPickup: cast trigger=client-command wrapper."); return true; }
+@@ -228,8 +213,6 @@ auto ValidateCommandPath() noexcept -> bool {
+     return false;
+ }
+ 
+-#include "pickup_validation.inc"
+-
+ // Bind carried gold and its limit once, even when gold is off, so the gold checkbox can
+ // enable it later. A missing reader turns gold pickup off alone; item pickup never needs it.
+ void BindGoldWalletReaders() noexcept {
+@@ -249,25 +232,7 @@ void BindGoldWalletReaders() noexcept {
+         Context->LogInfo("TeleportPickup: gold reader=StatService; gold limit=InventoryService.");
+         return;
+     }
+-    // D2RLoader 1.4.1: call the game's own cap routine. Admit all of it except its
+-    // multiplier immediate, so it supplies the active game/mod limit unchanged.
+-    // pd2rX core-rules rewrites the first 6 bytes to `mov eax, 5000000; ret`
+-    // (pd2rX plugin/core-rules/skill/gold_cap.cpp); the rest stays stock (#1127).
+-    auto prefix = GetInventoryGoldLimitPrefix;
+-    if (GetInventoryGoldLimitRva + prefix.size() <= ClientCommandSlots::ImageSize(Base)
+-        && std::memcmp(Base + GetInventoryGoldLimitRva, Pd2rxGoldCapEntry.data(), Pd2rxGoldCapEntry.size()) == 0) {
+-        std::memcpy(prefix.data(), Pd2rxGoldCapEntry.data(), Pd2rxGoldCapEntry.size());
+-        Context->LogInfo("TeleportPickup: gold-cap routine carries the pd2rX flat cap.");
+-    }
+-    if (!Context->CheckExpectedBytes(GetInventoryGoldLimitRva, prefix.data(),
+-            static_cast<std::uint32_t>(prefix.size()))
+-        || !Context->CheckExpectedBytes(GetInventoryGoldLimitRva + GoldLimitSuffixOffset, GetInventoryGoldLimitSuffix.data(),
+-            static_cast<std::uint32_t>(GetInventoryGoldLimitSuffix.size()))) {
+-        Context->LogWarn("TeleportPickup: gold pickup is off: the gold-cap routine changed and this loader has no gold-limit service. Item pickup stays active.");
+-        return;
+-    }
+-    StatReader = stats;
+-    Context->LogInfo("TeleportPickup: gold reader=StatService; gold limit=game routine.");
++    Context->LogWarn("TeleportPickup: gold pickup is off: this loader has no gold-limit service. Item pickup stays active.");
+ }
+ 
+ auto ValidateRuntime() noexcept -> bool {
+@@ -283,7 +248,7 @@ auto ValidateRuntime() noexcept -> bool {
+     valid = Context->CheckExpectedBytes(UnitDistanceRva, UnitDistanceExpected.data(), static_cast<std::uint32_t>(UnitDistanceExpected.size())) && valid;
+     valid = Context->CheckExpectedBytes(UnitCollisionRva, UnitCollisionExpected.data(), static_cast<std::uint32_t>(UnitCollisionExpected.size())) && valid;
+     valid = Context->CheckExpectedBytes(GetItemCodeRva, GetItemCodeExpected.data(), static_cast<std::uint32_t>(GetItemCodeExpected.size())) && valid;
+-    if (!ValidatePickupEntry() || !valid) return false;
++    if (!valid) return false;
+     BindGoldWalletReaders();
+     return true;
+ }
+@@ -293,21 +258,11 @@ void ResolveRuntime() noexcept {
+     GetRoomFirstUnit = At<UnitFn>(GetRoomFirstUnitRva); GetNextUnit = At<UnitFn>(GetNextUnitRva);
+     UnitType = At<UnitIntFn>(UnitTypeRva); UnitId = At<UnitIntFn>(UnitIdRva); UnitMode = At<UnitIntFn>(UnitModeRva);
+     UnitDistance = At<UnitPairFn>(UnitDistanceRva); UnitCollision = At<CollisionFn>(UnitCollisionRva);
+-    Pickup = At<PickupFn>(PickupRva); GetItemCode = At<GetItemCodeFn>(GetItemCodeRva);
+-    if (StatReader) {
+-        if (!InventoryReader) GetInventoryGoldLimit = At<GoldLimitFn>(GetInventoryGoldLimitRva);
+-        ReadGoldWallet = ReadNativeGoldWallet;
+-    }
++    GetItemCode = At<GetItemCodeFn>(GetItemCodeRva);
++    if (StatReader) ReadGoldWallet = ReadNativeGoldWallet;
+ }
+ auto InstallMutations() noexcept -> bool {
+-    if (Network) return CommandWrap::WrapRange(Context, Network, FirstTriggerOpcode, LastTriggerOpcode, CastCommand, CastWrappers);
+-    const auto replacement = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&HookTrigger));
+-    for (std::uint8_t opcode = FirstTriggerOpcode; opcode <= LastTriggerOpcode; ++opcode) {
+-        const auto expected = ClientCommandSlots::Expect(Base, ServerPacketTableRva, opcode, TriggerHandlerRvas[opcode]).slot;
+-        OriginalTriggers[opcode] = reinterpret_cast<TriggerFn>(static_cast<std::uintptr_t>(expected));
+-        if (!Context->PatchWriteU64(ServerPacketTableRva + opcode * sizeof(std::uintptr_t), &expected, sizeof(expected), replacement)) return false;
+-    }
+-    return true;
++    return CommandWrap::WrapRange(Context, Network, FirstTriggerOpcode, LastTriggerOpcode, CastCommand, CastWrappers);
+ }
+ auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+     std::lock_guard lock(SettingsMutex);
+@@ -328,11 +283,11 @@ auto Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void
+ }
+ void ResetRuntime() noexcept {
+     CommandWrap::UnwrapAll(Context, Network, CastWrappers); Network = nullptr; HostRoutines = {};
+-    StopFollowUps(); ResetGoldRetries(); StatReader = nullptr; InventoryReader = nullptr; UnitHandles = nullptr; OriginalTriggers.fill(nullptr);
++    StopFollowUps(); ResetGoldRetries(); StatReader = nullptr; InventoryReader = nullptr; UnitHandles = nullptr; PickupServices = {};
+     GetUnitRoom = nullptr; GetServerUnit = nullptr; GetRoomNeighbours = nullptr; GetRoomFirstUnit = nullptr; GetNextUnit = nullptr;
+     UnitType = nullptr; UnitId = nullptr; UnitMode = nullptr; UnitDistance = nullptr;
+-    UnitCollision = nullptr; Pickup = nullptr; GetItemCode = nullptr;
+-    ReadGoldWallet = nullptr; GetInventoryGoldLimit = nullptr;
++    UnitCollision = nullptr; GetItemCode = nullptr;
++    ReadGoldWallet = nullptr;
+     for (auto* n : {&Metrics.followUpScans, &Metrics.queueFailures, &Metrics.goldAttempts, &Metrics.goldPicked, &Metrics.bridgeScans,
+             &Metrics.casts, &Metrics.actorRejected, &Metrics.windows, &Metrics.ticks, &Metrics.lookupMisses, &Metrics.goldScans,
+             &Metrics.goldFullSkips, &Metrics.goldRetrySkips, &Metrics.goldWalletErrors}) n->store(0);
+diff --git a/plugins/auto-pickup/src/post_cast/native.hpp b/plugins/auto-pickup/src/post_cast/native.hpp
+index e41e25e70954dafab9932413ccacd7f1e7b36fa5..ec3cd1acdf2c331265661c841898ec3b640c894f 100644
+--- a/plugins/auto-pickup/src/post_cast/native.hpp
++++ b/plugins/auto-pickup/src/post_cast/native.hpp
+@@ -10,29 +10,12 @@ constexpr std::uintptr_t UnitIdRva = 0x34A330;
+ constexpr std::uintptr_t UnitModeRva = 0x34AB60;
+ constexpr std::uintptr_t UnitDistanceRva = 0x325140;
+ constexpr std::uintptr_t UnitCollisionRva = 0x350550;
+-constexpr std::uintptr_t PickupRva = 0x471950;
+ constexpr std::uintptr_t GetItemCodeRva = 0x36EF50;
+-// Live build 93847: GetUnitStat(player, level=12, layer=0) * configured factor.
+-// The immediate at +18 is game/mod data: read it through the original function,
+-// never replace it. All instructions surrounding it remain mandatory witnesses.
+-constexpr std::uintptr_t GetInventoryGoldLimitRva = 0x34B320;
+-constexpr auto GetInventoryGoldLimitPrefix = std::to_array<std::uint8_t>({
+-    0x48, 0x83, 0xEC, 0x28, 0x45, 0x33, 0xC0, 0x41, 0x8D,
+-    0x50, 0x0C, 0xE8, 0xF0, 0x9C, 0xFA, 0xFF, 0x69, 0xC0,
+-});
+-constexpr auto GetInventoryGoldLimitSuffix = std::to_array<std::uint8_t>({
+-    0x48, 0x83, 0xC4, 0x28, 0xC3,
+-});
+-constexpr std::uintptr_t GoldLimitSuffixOffset = 22;
+-// pd2rX core-rules: `mov eax, 5000000; ret` over `sub rsp,0x28; xor r8d,r8d`.
+-constexpr auto Pd2rxGoldCapEntry = std::to_array<std::uint8_t>({0xB8, 0x40, 0x4B, 0x4C, 0x00, 0xC3});
+ constexpr std::uintptr_t GetInventoryRva = 0x34A360;
+ constexpr std::uintptr_t ResolveOccupancyGridRva = 0x38B070;
+ constexpr std::uintptr_t GetBeltTypeRva = 0x349720;
+-constexpr std::uintptr_t GetFreeBeltSlotRva = 0x3862D0;
+ constexpr std::uintptr_t BodyGridInfoRva = 0x237B620;
+ constexpr std::uintptr_t BeltGridInfoRva = 0x237B638;
+-constexpr std::uintptr_t ServerPacketTableRva = 0x1D2A790;
+ constexpr std::uint32_t ItemType = 4;
+ constexpr std::uint32_t GroundMode = 3;
+ constexpr std::uint32_t PickupCollisionMask = 0x804;
+@@ -40,16 +23,6 @@ constexpr std::uint8_t FirstTriggerOpcode = Reimagined::ActionHooks::CastFirst;
+ constexpr std::uint8_t LastTriggerOpcode = Reimagined::ActionHooks::CastLast;
+ constexpr std::uint8_t BeltBodySlot = 8;
+ 
+-constexpr std::array<std::uintptr_t, LastTriggerOpcode + 1> TriggerHandlerRvas{
+-    0, 0x4AC050, 0x4ACE20, 0x4ACE40, 0x4ACE60, 0x4ACE80, 0x4ACF80,
+-    0x4AD030, 0x4AD0E0, 0x4AD100, 0x4AD120, 0x4AD140, 0x4AD230,
+-    0x4AD330, 0x4AD3E0, 0x4AD490, 0x4AD4B0, 0x4AD4D0, 0x4AD4F0,
+-};
+-constexpr std::array<std::uint8_t, 32> GetFreeBeltSlotExpected{
+-    0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48,
+-    0x81, 0xEC, 0x70, 0x01, 0x00, 0x00, 0x48, 0x8B, 0x05, 0xDF, 0x4F, 0x64,
+-    0x02, 0x48, 0x33, 0xC4, 0x48, 0x89, 0x84, 0x24,
+-};
+ constexpr std::array<std::uint8_t, 32> ResolveOccupancyGridExpected{
+     0x4C, 0x8B, 0xDC, 0x49, 0x89, 0x5B, 0x20, 0x57, 0x48, 0x83, 0xEC, 0x30,
+     0x49, 0x8B, 0xF8, 0x48, 0x39, 0x51, 0x28, 0x0F, 0x86, 0x01, 0x01, 0x00,
+@@ -121,12 +94,6 @@ constexpr std::array<std::uint8_t, 30> UnitCollisionExpected{
+     0x8B, 0xF2, 0x48, 0x8B, 0xF9, 0x48, 0x85, 0xC9,
+     0x0F, 0x84, 0xF0, 0x01, 0x00, 0x00,
+ };
+-constexpr std::array<std::uint8_t, 28> PickupExpected{
+-    0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57,
+-    0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57,
+-    0x48, 0x8D, 0x6C, 0x24, 0xE9, 0x48, 0x81, 0xEC,
+-    0xA0, 0x00, 0x00, 0x00,
+-};
+ constexpr std::array<std::uint8_t, 42> OccupancyLayoutExpected{
+     0x0F, 0xB6, 0x07, 0x88, 0x43, 0x10, 0x0F, 0xB6,
+     0x47, 0x01, 0x88, 0x43, 0x11, 0xE8, 0x96, 0x5A,
+@@ -151,19 +118,16 @@ constexpr std::array<std::uint8_t, 45> BeltGridLayoutExpected{
+     0x00, 0x49, 0x8B, 0x4E, 0x18,
+ };
+ 
+-using TriggerFn = std::int64_t(__fastcall*)(void*, void*, void*, std::int32_t);
+ using GetUnitRoomFn = void*(__fastcall*)(void*);
+ using GetRoomNeighboursFn = void(__fastcall*)(void*, void***, std::uint32_t*);
+ using UnitFn = void*(__fastcall*)(void*);
+ using UnitIntFn = std::uint32_t(__fastcall*)(void*);
+ using UnitPairFn = std::int32_t(__fastcall*)(void*, void*);
+ using CollisionFn = std::int32_t(__fastcall*)(void*, void*, std::uint32_t);
+-using PickupFn = bool(__fastcall*)(void*, std::uint32_t, bool, std::uint32_t, bool, bool);
+ using GetItemCodeFn = std::uint32_t(__fastcall*)(void*);
+ using GetInventoryFn = void*(__fastcall*)(void*);
+ using GetBeltTypeFn = std::int32_t(__fastcall*)(void*);
+ using ResolveOccupancyGridFn = void*(__fastcall*)(void*, std::uint64_t, const void*);
+-using GetFreeBeltSlotFn = std::int32_t(__fastcall*)(void*, void*, std::int32_t*, bool) noexcept;
+ 
+ 
+ // Authoritative game/type/GUID lookup; full body witness from Doll Explosion.
+diff --git a/plugins/auto-pickup/src/post_cast/pickup_validation.inc b/plugins/auto-pickup/src/post_cast/pickup_validation.inc
+deleted file mode 100644
+index ef1fe591fc16874a841925b48d71185981cce35c..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/src/post_cast/pickup_validation.inc
++++ /dev/null
+@@ -1,21 +0,0 @@
+-auto ValidatePickupEntry() noexcept -> bool {
+-    const D2RL::DiagnosticsServiceV1* diagnostics{};
+-    if (Context->QueryService(D2RL::ServiceId::Diagnostics, D2RL::DiagnosticsServiceV1Version, &diagnostics) == D2RL::ServiceQueryResult::Success
+-        && D2RL::HasDiagnosticsServiceV1Field(diagnostics, D2RL::DiagnosticsServiceV1RequiredSize)
+-        && diagnostics->queryHookStatus) {
+-        const D2RL::Diagnostics::HookQuery query{D2RL::Diagnostics::HookQuerySize, 0, PickupRva, PickupExpected.data(), static_cast<std::uint32_t>(PickupExpected.size()), 0};
+-        D2RL::Diagnostics::HookStatus status{}; status.structSize = D2RL::Diagnostics::HookStatusSize;
+-        if (diagnostics->queryHookStatus(Context, &query, &status) == D2RL::Diagnostics::Result::Success) {
+-            const auto unchanged = status.state == D2RL::Diagnostics::ModificationState::Unchanged;
+-            const auto known = status.state == D2RL::Diagnostics::ModificationState::Tracked && status.kind == D2RL::Diagnostics::ModificationKind::InlineHook;
+-            status.ownerPluginId[sizeof(status.ownerPluginId)-1] = '\0';
+-            if (AcceptPickupEntry(unchanged, known, status.ownerCount, status.ownerPluginId)) {
+-                if (!unchanged) Context->LogInfo("TeleportPickup: using Auto Deposit's tracked pickup entry; its normal deposit processing remains in the call path.");
+-                return true;
+-            }
+-            Context->LogError("TeleportPickup: unexpected modification of the pickup entry; nothing was patched.");
+-            return false;
+-        }
+-    }
+-    return Context->CheckExpectedBytes(PickupRva, PickupExpected.data(), static_cast<std::uint32_t>(PickupExpected.size()));
+-}
+diff --git a/plugins/auto-pickup/src/potion_routing/module.cpp b/plugins/auto-pickup/src/potion_routing/module.cpp
+index 3a600d89a1f89fa264d05ddded5f242688410635..04fcbad32b567b568e1854909b7bf75b4bfe5c2f 100644
+--- a/plugins/auto-pickup/src/potion_routing/module.cpp
++++ b/plugins/auto-pickup/src/potion_routing/module.cpp
+@@ -5,21 +5,14 @@
+ namespace RuffnecKk::PotionRouting {
+ namespace {
+ constexpr std::uintptr_t UnitIdRva = 0x34A330;
+-constexpr std::uintptr_t PickupRva = 0x471950;
+ constexpr std::uintptr_t GetItemCodeRva = 0x36EF50;
+ constexpr std::uintptr_t GetInventoryRva = 0x34A360;
+ constexpr std::uintptr_t ResolveOccupancyGridRva = 0x38B070;
+ constexpr std::uintptr_t GetBeltTypeRva = 0x349720;
+-constexpr std::uintptr_t GetFreeBeltSlotRva = 0x3862D0;
+ constexpr std::uintptr_t BodyGridInfoRva = 0x237B620;
+ constexpr std::uintptr_t BeltGridInfoRva = 0x237B638;
+ constexpr std::uint8_t BeltBodySlot = 8;
+ 
+-constexpr std::array<std::uint8_t, 32> GetFreeBeltSlotExpected{
+-    0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57,
+-    0x48, 0x81, 0xEC, 0x70, 0x01, 0x00, 0x00, 0x48, 0x8B, 0x05, 0xDF,
+-    0x4F, 0x64, 0x02, 0x48, 0x33, 0xC4, 0x48, 0x89, 0x84, 0x24,
+-};
+ constexpr std::array<std::uint8_t, 32> ResolveOccupancyGridExpected{
+     0x4C, 0x8B, 0xDC, 0x49, 0x89, 0x5B, 0x20, 0x57, 0x48, 0x83, 0xEC,
+     0x30, 0x49, 0x8B, 0xF8, 0x48, 0x39, 0x51, 0x28, 0x0F, 0x86, 0x01,
+@@ -54,46 +47,25 @@ constexpr std::array<std::uint8_t, 45> BeltGridLayoutExpected{
+ };
+ 
+ using UnitIntFn = std::uint32_t(__fastcall *)(void *);
+-using PickupFn = bool(__fastcall *)(void *, std::uint32_t, bool, std::uint32_t,
+-                                    bool, bool);
+ using GetItemCodeFn = std::uint32_t(__fastcall *)(void *);
+ using GetInventoryFn = void *(__fastcall *)(void *);
+ using GetBeltTypeFn = std::int32_t(__fastcall *)(void *);
+ using ResolveOccupancyGridFn = void *(__fastcall *)(void *, std::uint64_t,
+                                                     const void *);
+-using GetFreeBeltSlotFn = std::int32_t(__fastcall *)(void *, void *,
+-                                                     std::int32_t *,
+-                                                     bool) noexcept;
+ 
+ const D2RL::PluginContext *Context{};
+ std::uint8_t *Base{};
+-GetFreeBeltSlotFn OriginalGetFreeBeltSlot{};
+ GetInventoryFn GetInventory{};
+ GetBeltTypeFn GetBeltType{};
+ ResolveOccupancyGridFn ResolveOccupancyGrid{};
+ GetItemCodeFn GetItemCode{};
+ UnitIntFn UnitId{};
+-PickupFn NativePickup{};
+-struct {
+-  std::atomic<std::uint64_t> routeMatches{}, routeMismatches{};
+-} Metrics;
++AutoPickup::GroundPickup::Services Services{};
+ bool Ready{};
+-thread_local bool Inside{};
+-thread_local void *ForcedInventory{};
+-thread_local RoutingToken ForcedRoute{};
+-thread_local std::int32_t ForcedBeltSlot{-1};
+-thread_local bool ForceInventoryFallback{};
+ thread_local HMODULE RouteAdvisorModule{};
+ template <class F> auto At(std::uintptr_t rva) noexcept -> F {
+   return reinterpret_cast<F>(Base + rva);
+ }
+-void ResetRoutingScope() noexcept {
+-  Inside = false;
+-  ForcedInventory = nullptr;
+-  ForcedRoute.Reset();
+-  ForcedBeltSlot = -1;
+-  ForceInventoryFallback = false;
+-}
+ enum class RouteAdvisorStatus : std::uint8_t {
+   Absent,
+   Inactive,
+@@ -201,41 +173,13 @@ auto ReadBeltState(void *inventory, std::array<BeltSlot, 16> &slots,
+ }
+ auto ReadUnitId(void *unit) noexcept -> std::uint32_t {
+   __try {
+-    return unit && UnitId ? UnitId(unit) : RoutingToken::InvalidGuid;
++    return unit && UnitId ? UnitId(unit) : InvalidGuid;
+   } __except (EXCEPTION_EXECUTE_HANDLER) {
+-    return RoutingToken::InvalidGuid;
++    return InvalidGuid;
+   }
+ }
+-auto __fastcall HookGetFreeBeltSlot(void *inventory, void *item,
+-                                    std::int32_t *freeSlot,
+-                                    bool allowAnyBeltable) noexcept
+-    -> std::int32_t {
+-  if (Inside) {
+-    const auto itemGuid = ReadUnitId(item);
+-    if (inventory == ForcedInventory && ForcedRoute.Matches(itemGuid)) {
+-      Metrics.routeMatches.fetch_add(1, std::memory_order_relaxed);
+-      if (ForceInventoryFallback) {
+-        if (freeSlot)
+-          *freeSlot = -1;
+-        return 0;
+-      }
+-      if (freeSlot && ForcedBeltSlot >= 0 && ForcedBeltSlot < 16) {
+-        *freeSlot = ForcedBeltSlot;
+-        return 1;
+-      }
+-      return 0;
+-    }
+-    Metrics.routeMismatches.fetch_add(1, std::memory_order_relaxed);
+-  }
+-  return OriginalGetFreeBeltSlot(inventory, item, freeSlot, allowAnyBeltable);
+-}
+-
+ auto Validate() noexcept -> bool {
+   bool valid = true;
+-  valid = Context->CheckExpectedBytes(
+-              GetFreeBeltSlotRva, GetFreeBeltSlotExpected.data(),
+-              static_cast<std::uint32_t>(GetFreeBeltSlotExpected.size())) &&
+-          valid;
+   valid =
+       Context->CheckExpectedBytes(
+           ResolveOccupancyGridRva, ResolveOccupancyGridExpected.data(),
+@@ -279,7 +223,7 @@ auto Build(void *player, void *item, const Route &route, Plan &plan) -> bool {
+     return false;
+   plan.inventory = GetInventory(player);
+   plan.guid = ReadUnitId(item);
+-  if (!plan.inventory || plan.guid == RoutingToken::InvalidGuid)
++  if (!plan.inventory || plan.guid == InvalidGuid)
+     return false;
+   const auto resolution = ResolveRouteAdvisor();
+   if (resolution.status == RouteAdvisorStatus::Incompatible)
+@@ -315,7 +259,9 @@ auto Build(void *player, void *item, const Route &route, Plan &plan) -> bool {
+   return plan.slot >= 0 || plan.fallback;
+ }
+ } // namespace
+-auto Prepare(const D2RL::PluginContext *context) noexcept -> bool {
++auto Prepare(const D2RL::PluginContext *context,
++             const AutoPickup::GroundPickup::Services &services) noexcept
++    -> bool {
+   Stop();
+   Context = context;
+   Base = reinterpret_cast<std::uint8_t *>(context->exeBase);
+@@ -326,21 +272,13 @@ auto Prepare(const D2RL::PluginContext *context) noexcept -> bool {
+   ResolveOccupancyGrid = At<ResolveOccupancyGridFn>(ResolveOccupancyGridRva);
+   GetItemCode = At<GetItemCodeFn>(GetItemCodeRva);
+   UnitId = At<UnitIntFn>(UnitIdRva);
+-  NativePickup = At<PickupFn>(PickupRva);
+-  return true;
+-}
+-auto Activate() noexcept -> bool {
+-  Ready = Context->InstallInlineHook(
+-      GetFreeBeltSlotRva, GetFreeBeltSlotExpected.data(),
+-      static_cast<std::uint32_t>(GetFreeBeltSlotExpected.size()),
+-      HookGetFreeBeltSlot, &OriginalGetFreeBeltSlot);
++  Services = services;
++  Ready = static_cast<bool>(Services);
+   return Ready;
+ }
+ void Stop() noexcept {
+   Ready = false;
+-  ResetRoutingScope();
+   ReleaseRouteAdvisor();
+-  OriginalGetFreeBeltSlot = nullptr;
+   Context = nullptr;
+   Base = nullptr;
+   GetInventory = nullptr;
+@@ -348,7 +286,7 @@ void Stop() noexcept {
+   ResolveOccupancyGrid = nullptr;
+   GetItemCode = nullptr;
+   UnitId = nullptr;
+-  NativePickup = nullptr;
++  Services = {};
+ }
+ auto CanRoute(void *player, void *item, const Route &route) noexcept -> bool {
+   bool result{};
+@@ -364,9 +302,11 @@ auto CanRoute(void *player, void *item, const Route &route) noexcept -> bool {
+   }
+   return result;
+ }
+-auto Pickup(void *player, void *item, std::uint32_t guid,
+-            std::uint32_t distance, const Route &route) noexcept -> bool {
+-  bool result{}, begun{};
++auto Pickup(void *player, void *item, std::uint32_t playerId,
++            std::uint32_t guid, std::uint32_t distance, const Route &route,
++            std::int32_t &slot) noexcept -> AutoPickup::GroundPickup::Attempt {
++  AutoPickup::GroundPickup::Attempt result{};
++  bool begun{};
+   Plan p;
+   __try {
+     __try {
+@@ -387,19 +327,15 @@ auto Pickup(void *player, void *item, std::uint32_t guid,
+         if (!begun)
+           __leave;
+       }
+-      Inside = true;
+-      ForcedInventory = p.inventory;
+-      ForcedRoute.itemGuid = guid;
+-      ForcedBeltSlot = p.slot;
+-      ForceInventoryFallback = p.fallback;
+-      result = NativePickup(player, guid, true, distance, true, false);
++      slot = p.slot;
++      result = AutoPickup::GroundPickup::TakePotion(Services, playerId, guid,
++                                                    distance, p.slot);
+     } __finally {
+-      ResetRoutingScope();
+       if (begun)
+         p.advisor->end();
+     }
+   } __except (EXCEPTION_EXECUTE_HANDLER) {
+-    result = false;
++    result = {};
+   }
+   ReleaseRouteAdvisor();
+   return result;
+diff --git a/plugins/auto-pickup/src/potion_routing/module.hpp b/plugins/auto-pickup/src/potion_routing/module.hpp
+index d21b11bd720f64d7f69f9661b3e0f815a3f4ec79..4983df2e9a61533336d5591004b6c8c2a33f02cd 100644
+--- a/plugins/auto-pickup/src/potion_routing/module.hpp
++++ b/plugins/auto-pickup/src/potion_routing/module.hpp
+@@ -1,12 +1,15 @@
+ #pragma once
++#include "../ground_pickup.hpp"
+ #include "policy.hpp"
+ #include <D2RLPlugin/api.h>
+ namespace RuffnecKk::PotionRouting {
+-auto Prepare(const D2RL::PluginContext *) noexcept -> bool;
+-auto Activate() noexcept -> bool;
++auto Prepare(const D2RL::PluginContext *,
++             const AutoPickup::GroundPickup::Services &) noexcept -> bool;
+ void Stop() noexcept;
+ // Synchronous authoritative-thread calls. No unit/provider pointer is retained.
+ auto CanRoute(void *player, void *item, const Route &) noexcept -> bool;
+-auto Pickup(void *player, void *item, std::uint32_t guid,
+-            std::uint32_t distance, const Route &) noexcept -> bool;
++// slot receives the chosen belt slot, or -1 for the inventory.
++auto Pickup(void *player, void *item, std::uint32_t playerId,
++            std::uint32_t guid, std::uint32_t distance, const Route &,
++            std::int32_t &slot) noexcept -> AutoPickup::GroundPickup::Attempt;
+ } // namespace RuffnecKk::PotionRouting
+diff --git a/plugins/auto-pickup/src/potion_routing/policy.hpp b/plugins/auto-pickup/src/potion_routing/policy.hpp
+index 59621d62b6e059473b2bb536a2a377077f7edc1f..cd4e5d55856b5b6476b0a82b9bfdbd109b7b587d 100644
+--- a/plugins/auto-pickup/src/potion_routing/policy.hpp
++++ b/plugins/auto-pickup/src/potion_routing/policy.hpp
+@@ -70,15 +70,8 @@ struct BeltSlot {
+   Family family{Family::Unknown};
+ };
+ 
+-struct RoutingToken {
+-  static constexpr std::uint32_t InvalidGuid =
+-      std::numeric_limits<std::uint32_t>::max();
+-  std::uint32_t itemGuid{InvalidGuid};
+-  constexpr auto Matches(std::uint32_t actual) const noexcept -> bool {
+-    return itemGuid != InvalidGuid && itemGuid == actual;
+-  }
+-  constexpr void Reset() noexcept { itemGuid = InvalidGuid; }
+-};
++inline constexpr std::uint32_t InvalidGuid =
++    std::numeric_limits<std::uint32_t>::max();
+ 
+ constexpr auto ChooseBeltSlot(const Policy &policy, Item item,
+                               const std::array<BeltSlot, 16> &slots,
+diff --git a/plugins/auto-pickup/tests/activation_tests.cpp b/plugins/auto-pickup/tests/activation_tests.cpp
+index 281a599594c9caf93eed49a0f2d5df05ba923a1d..4f0a1c7b334b627527fca31f2d2d16c3b79e8ff3 100644
+--- a/plugins/auto-pickup/tests/activation_tests.cpp
++++ b/plugins/auto-pickup/tests/activation_tests.cpp
+@@ -17,29 +17,12 @@ auto __cdecl QueryWithStats(const D2RL::PluginContext* context, D2RL::ServiceId
+     *service = &StatServiceFixture; return D2RL::ServiceQueryResult::Success;
+ }
+ std::vector<std::uint8_t> Image;
+-// Independent live capture, build 93847: RVA 0x34B320..0x34B33B,
+-// unwind RVA 0x20E92A0. Keep separate from production admission constants.
+-constexpr auto CapturedGoldCap = std::to_array<std::uint8_t>({
+-    0x48, 0x83, 0xEC, 0x28, 0x45, 0x33, 0xC0, 0x41, 0x8D,
+-    0x50, 0x0C, 0xE8, 0xF0, 0x9C, 0xFA, 0xFF, 0x69, 0xC0,
+-    0x10, 0x27, 0x00, 0x00, 0x48, 0x83, 0xC4, 0x28, 0xC3,
+-});
+-void ResetImage(std::uint32_t multiplier = 10000) {
++void ResetImage() {
+     Image.assign(0x350000, 0);
+-    IMAGE_DOS_HEADER dos{}; dos.e_magic = IMAGE_DOS_SIGNATURE; dos.e_lfanew = 0x80;
+-    std::memcpy(Image.data(), &dos, sizeof(dos));
+-    IMAGE_NT_HEADERS64 nt{}; nt.Signature = IMAGE_NT_SIGNATURE;
+-    nt.OptionalHeader.Magic = IMAGE_NT_OPTIONAL_HDR64_MAGIC;
+-    nt.OptionalHeader.SizeOfImage = static_cast<DWORD>(Image.size());
+-    std::memcpy(Image.data() + dos.e_lfanew, &nt, sizeof(nt));
+-    std::memcpy(Image.data() + 0x34B320, CapturedGoldCap.data(), CapturedGoldCap.size());
+-    std::memcpy(Image.data() + 0x34B332, &multiplier, sizeof(multiplier));
++    PickupFixture::PutHostRoutines(Image.data(), Image.size(), 0x1000);
+ }
+ auto __cdecl CheckImage(const D2RL::PluginContext* context, std::uint64_t rva, const void* expected, std::uint32_t size) noexcept -> bool {
+-    if (!LoaderFixture::Check(context, rva, expected, size)) return false;
+-    if (rva == Reimagined::EmbeddedTeleportPickup::GetInventoryGoldLimitRva || rva == Reimagined::EmbeddedTeleportPickup::GetInventoryGoldLimitRva + Reimagined::EmbeddedTeleportPickup::GoldLimitSuffixOffset)
+-        return rva + size <= Image.size() && std::memcmp(Image.data() + rva, expected, size) == 0;
+-    return true;
++    return LoaderFixture::Check(context, rva, expected, size);
+ }
+ auto Setup(const std::string& text, bool compatible) -> const D2RL::PluginContext* {
+     ResetImage();
+@@ -52,6 +35,8 @@ std::uint64_t rejectedPotionWitness{};
+ bool __cdecl CheckPotionWitness(const D2RL::PluginContext* c,std::uint64_t rva,const void* bytes,std::uint32_t size) noexcept {
+     return rva!=rejectedPotionWitness && CheckImage(c,rva,bytes,size);
+ }
++// An older standalone Teleport still patches the game's client-command table; this plugin never does.
++constexpr std::uint64_t LegacyTableRva = 0x1D2A790;
+ std::map<std::uint64_t, std::uint64_t> slots;
+ std::map<std::uint64_t, std::string> owners;
+ bool __cdecl CheckOwned(const D2RL::PluginContext* context, std::uint64_t rva, const void* expected, std::uint32_t size) noexcept {
+@@ -91,7 +76,7 @@ void Coexist(const std::string& text, const char* legacyDll, const char* pickitD
+         LoaderFixture::Api.checkExpectedBytes = CheckOwned; LoaderFixture::Api.patchWrite = PatchOwned; LoaderFixture::Api.readConfig = ReadOwned;
+         slots.clear(); owners.clear();
+         for (unsigned opcode = 1; opcode <= 18; ++opcode)
+-            slots[ServerPacketTableRva + opcode * 8] = context->exeBase + Post::TriggerHandlerRvas[opcode];
++            slots[LegacyTableRva + opcode * 8] = context->exeBase + 0x4AC000 + opcode;
+         auto standalone = *context; standalone.pluginId = "teleport-auto-pickup";
+         HMODULE module{};
+         using Load = bool(__cdecl*)(const D2RL::PluginContext*) noexcept;
+@@ -104,8 +89,8 @@ void Coexist(const std::string& text, const char* legacyDll, const char* pickitD
+                 unload = module ? reinterpret_cast<Unload>(GetProcAddress(module, "D2RLoaderUnloadPlugin")) : nullptr;
+                 CHECK(load && unload); if (load) CHECK(load(&standalone));
+             } else for (unsigned opcode = 5; opcode <= 18; ++opcode) {
+-                const auto rva = ServerPacketTableRva + opcode * 8;
+-                const auto expected = context->exeBase + Post::TriggerHandlerRvas[opcode];
++                const auto rva = LegacyTableRva + opcode * 8;
++                const auto expected = context->exeBase + 0x4AC000 + opcode;
+                 CHECK(PatchOwned(&standalone, rva, &expected, 8, 0x12340000 + opcode, 8));
+             }
+         };
+@@ -113,14 +98,14 @@ void Coexist(const std::string& text, const char* legacyDll, const char* pickitD
+         CHECK(D2RLoaderLoadPlugin(context));
+         CHECK(StandaloneTeleport == !cooperative && EmbeddedTeleportReady == cooperative);
+         if (!standaloneFirst) startStandalone();
+-        CHECK(LoaderFixture::Patches == 18);
++        CHECK(PickupFixture::Wraps == (cooperative ? 18U : 4U) && LoaderFixture::Patches == (cooperative ? 0U : 14U));
+         if (cooperative) {
+             auto config = SnapshotSettings(); config.teleportRange = 9; config.teleportGold = false; ApplyItemSelection(config);
+             CHECK(Post::Settings.pickupRange == 9 && !Post::Settings.gold);
+             config.enabled = false; ApplyItemSelection(config); CHECK(!Post::Settings.enabled);
+         }
+         for (unsigned opcode = 1; opcode <= 18; ++opcode)
+-            CHECK(owners[ServerPacketTableRva + opcode * 8] == (cooperative || opcode <= 4 ? "auto-pickup-anything" : "teleport-auto-pickup"));
++            CHECK(owners[LegacyTableRva + opcode * 8] == (cooperative || opcode <= 4 ? "" : "teleport-auto-pickup"));
+         D2RLoaderUnloadPlugin(); if (unload) unload(); if (module) FreeLibrary(module);
+     }
+     if (pickitDll) CHECK(std::filesystem::remove(pickitSibling));
+@@ -135,8 +120,8 @@ int main(int argc, char** argv) {
+     auto* context = Setup(text, true);
+     CHECK(D2RLoaderLoadPlugin(context));
+     CHECK(!Settings.validateOnly && Settings.enabled);
+-    CHECK(LoaderFixture::Patches == 18 && LoaderFixture::Checks > 10);
+-    CHECK(LoaderFixture::InlineHooks == 1); // One scoped potion belt hook.
++    CHECK(PickupFixture::Wraps == 18 && LoaderFixture::Checks > 10);
++    CHECK(LoaderFixture::Patches == 0 && LoaderFixture::InlineHooks == 0); // No game-code change for pickup.
+     CHECK(LoaderFixture::Listeners == 6);
+     CHECK(!D2RL::HasFlag(D2RLoaderGetPluginInfo()->flags, D2RL::PluginFlags::ModScopedOnly));
+     D2RLoaderUnloadPlugin();
+@@ -146,7 +131,7 @@ int main(int argc, char** argv) {
+     CHECK(enabledAt != std::string::npos);
+     if (enabledAt != std::string::npos) disabled.replace(enabledAt, 14, "enabled = false");
+     context = Setup(disabled, true); CHECK(D2RLoaderLoadPlugin(context));
+-    CHECK(!Settings.enabled && EmbeddedTeleportReady && LoaderFixture::Patches == 18);
++    CHECK(!Settings.enabled && EmbeddedTeleportReady && PickupFixture::Wraps == 18);
+     auto enabledConfig = SnapshotSettings(); enabledConfig.enabled = true; ApplyItemSelection(enabledConfig);
+     CHECK(Settings.enabled && Reimagined::EmbeddedTeleportPickup::Settings.enabled);
+     enabledConfig.enabled = false; ApplyItemSelection(enabledConfig);
+@@ -162,12 +147,12 @@ int main(int argc, char** argv) {
+     context = Setup(custom, true);
+     CHECK(D2RLoaderLoadPlugin(context));
+     CHECK(Settings.Selects(PackItemCode("jew")) && !Settings.Selects(PackItemCode("r01")));
+-    CHECK(LoaderFixture::Patches == 18);
++    CHECK(PickupFixture::Wraps == 18);
+     D2RLoaderUnloadPlugin();
+     // Out-of-box activation must not bypass build/signature admission.
+     context = Setup(text, false);
+     CHECK(!D2RLoaderLoadPlugin(context));
+-    CHECK(LoaderFixture::Patches == 0 && LoaderFixture::InlineHooks == 0);
++    CHECK(PickupFixture::Wraps == 0 && LoaderFixture::InlineHooks == 0);
+     D2RLoaderUnloadPlugin();
+     auto diagnostic = text;
+     const auto p = diagnostic.find("validate_only = false");
+@@ -175,35 +160,37 @@ int main(int argc, char** argv) {
+     if (p != std::string::npos) diagnostic.replace(p, 21, "validate_only = true");
+     context = Setup(diagnostic, true);
+     CHECK(D2RLoaderLoadPlugin(context));
+-    CHECK(Settings.validateOnly && LoaderFixture::Patches == 0 && LoaderFixture::Checks > 10);
++    CHECK(Settings.validateOnly && PickupFixture::Wraps == 0 && LoaderFixture::Checks > 10);
+     CHECK(LoaderFixture::Listeners == 0 && !ScanApiReady);
+     D2RLoaderUnloadPlugin();
+     context = Setup(text, true); LoaderFixture::LifecycleAvailable = false;
+     CHECK(!D2RLoaderLoadPlugin(context));
+-    CHECK(LoaderFixture::Patches == 0 && !ScanApiReady);
++    CHECK(PickupFixture::Wraps == 0 && !ScanApiReady);
+     D2RLoaderUnloadPlugin();
+     context = Setup(text, true); LoaderFixture::FailListener = 2;
+     CHECK(!D2RLoaderLoadPlugin(context));
+-    CHECK(LoaderFixture::Patches == 0 && !ScanApiReady && LoaderFixture::Unsubscribed == 1);
++    CHECK(PickupFixture::Wraps == 0 && !ScanApiReady && LoaderFixture::Unsubscribed == 1);
+     D2RLoaderUnloadPlugin();
+-    // Gold turns off alone (#1402): a changed cap routine, or no StatService, keeps item pickup.
++    // Without one pickup service the plugin loads for Auto Interact, says so once and touches nothing (#1694).
++    for (const std::uint32_t missing : {5U, 6U, 15U, 25U}) {
++        context = Setup(text, true); LoaderFixture::MissingService = missing;
++        CHECK(D2RLoaderLoadPlugin(context) && !ScanApiReady && !EmbeddedTeleportReady && !ExternalScan(&Image));
++        CHECK(PickupFixture::Wraps == 0 && LoaderFixture::Patches == 0 && LoaderFixture::InlineHooks == 0);
++        D2RLoaderUnloadPlugin();
++    }
++    // Gold turns off alone (#1402): no StatService keeps item pickup.
+     namespace Post = Reimagined::EmbeddedTeleportPickup;
+     context = Setup(text, true); LoaderFixture::Api.queryService = QueryWithStats;
+-    CHECK(D2RLoaderLoadPlugin(context) && LoaderFixture::Patches == 18 && Post::ReadGoldWallet);
++    CHECK(D2RLoaderLoadPlugin(context) && PickupFixture::Wraps == 18 && Post::ReadGoldWallet);
+     D2RLoaderUnloadPlugin();
+     context = Setup(text, true);
+-    CHECK(D2RLoaderLoadPlugin(context) && LoaderFixture::Patches == 18 && !Post::ReadGoldWallet);
++    CHECK(D2RLoaderLoadPlugin(context) && PickupFixture::Wraps == 18 && !Post::ReadGoldWallet);
+     D2RLoaderUnloadPlugin();
+-    for (const auto offset : {std::uintptr_t{0x34B320}, std::uintptr_t{0x34B336}}) {
+-        context = Setup(text, true); LoaderFixture::Api.queryService = QueryWithStats; Image[offset] ^= 0x01;
+-        CHECK(D2RLoaderLoadPlugin(context) && LoaderFixture::Patches == 18 && !Post::ReadGoldWallet);
+-        D2RLoaderUnloadPlugin();
+-    }
+-    for(const auto rva:{std::uint64_t{0x3862D0},std::uint64_t{0x38B070},std::uint64_t{0x38B108},std::uint64_t{0x38643D},std::uint64_t{0x3864A7},std::uint64_t{0x34A360},std::uint64_t{0x349720}}) {
++    for(const auto rva:{std::uint64_t{0x38B070},std::uint64_t{0x38B108},std::uint64_t{0x38643D},std::uint64_t{0x3864A7},std::uint64_t{0x34A360},std::uint64_t{0x349720}}) {
+         context=Setup(text,true);rejectedPotionWitness=rva;
+         LoaderFixture::Api.checkExpectedBytes=CheckPotionWitness;
+         CHECK(!D2RLoaderLoadPlugin(context));
+-        CHECK(LoaderFixture::Patches==0 && LoaderFixture::InlineHooks==0);
++        CHECK(PickupFixture::Wraps==0 && LoaderFixture::InlineHooks==0);
+         D2RLoaderUnloadPlugin();
+     }
+     rejectedPotionWitness=0;
+diff --git a/plugins/auto-pickup/tests/client_command_slots_tests.cpp b/plugins/auto-pickup/tests/client_command_slots_tests.cpp
+deleted file mode 100644
+index d8d460c2909373232e3a810a3201a4f944a058fd..0000000000000000000000000000000000000000
+--- a/plugins/auto-pickup/tests/client_command_slots_tests.cpp
++++ /dev/null
+@@ -1,82 +0,0 @@
+-#include "client_command_slots.hpp"
+-#include <cstdio>
+-#include <cstdlib>
+-#include <cstring>
+-#include <map>
+-#include <vector>
+-
+-namespace {
+-int Failures{};
+-void Check(bool ok, const char* what) {
+-    if (!ok) { std::fprintf(stderr, "FAILED: %s\n", what); ++Failures; }
+-}
+-constexpr std::uintptr_t Table = 0x1D2A790;
+-constexpr std::uintptr_t LegacyMove = 0x4AC050;
+-constexpr std::uintptr_t LegacyCast = 0x4ACE80;
+-
+-struct Image {
+-    std::vector<std::uint8_t> bytes;
+-    explicit Image(std::size_t size) : bytes(size, 0) {
+-        IMAGE_DOS_HEADER dos{}; dos.e_magic = IMAGE_DOS_SIGNATURE; dos.e_lfanew = 0x80;
+-        std::memcpy(bytes.data(), &dos, sizeof(dos));
+-        IMAGE_NT_HEADERS64 nt{}; nt.Signature = IMAGE_NT_SIGNATURE;
+-        nt.OptionalHeader.Magic = IMAGE_NT_OPTIONAL_HDR64_MAGIC; nt.OptionalHeader.SizeOfImage = static_cast<DWORD>(size);
+-        std::memcpy(bytes.data() + 0x80, &nt, sizeof(nt));
+-    }
+-    auto base() noexcept -> std::uint8_t* { return bytes.data(); }
+-    void slot(std::uint8_t opcode, std::uintptr_t rva) {
+-        const auto value = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(base() + rva));
+-        std::memcpy(base() + Table + opcode * 8, &value, 8);
+-    }
+-};
+-
+-// Records every admission request and answers it from the image.
+-struct FakeContext {
+-    Image* image{};
+-    mutable std::map<std::uintptr_t, std::uint32_t> checked;
+-    auto CheckExpectedBytes(std::uintptr_t rva, const void* expected, std::uint32_t size) const noexcept -> bool {
+-        checked[rva] = size;
+-        return rva + size <= image->bytes.size() && std::memcmp(image->base() + rva, expected, size) == 0;
+-    }
+-};
+-}
+-
+-int main() {
+-    using namespace Reimagined::ClientCommandSlots;
+-    Image image(0x3E40000);
+-    FakeContext context{&image};
+-
+-    // Reimagined 3.2/3.3: the slot holds the game handler; only the slot is checked.
+-    image.slot(0x01, LegacyMove);
+-    auto legacy = Expect(image.base(), Table, 0x01, LegacyMove);
+-    Check(!legacy.loader141 && legacy.slot == reinterpret_cast<std::uintptr_t>(image.base() + LegacyMove), "legacy slot selects the game handler");
+-    Check(Reimagined::ClientCommandSlots::Check(&context, image.base(), Table, 0x01, LegacyMove), "legacy slot is admitted");
+-    Check(context.checked.size() == 1 && context.checked.count(Table + 8), "legacy admission checks the slot only");
+-
+-    // pd2rX on D2RLoader 1.4.1: the slot holds the .maho stub, whose bytes are checked too.
+-    image.slot(0x05, Loader141Stub(0x05));
+-    const auto stub = Loader141StubBytes(0x05);
+-    std::memcpy(image.base() + Loader141Stub(0x05), stub.data(), stub.size());
+-    context.checked.clear();
+-    auto relay = Expect(image.base(), Table, 0x05, LegacyCast);
+-    Check(relay.loader141 && relay.stubRva == 0x3E2C670, "1.4.1 slot selects the relay stub");
+-    Check(Reimagined::ClientCommandSlots::Check(&context, image.base(), Table, 0x05, LegacyCast), "1.4.1 slot and stub are admitted");
+-    Check(context.checked.size() == 2 && context.checked.count(0x3E2C670) && context.checked[0x3E2C670] == 6, "1.4.1 admission checks the stub");
+-
+-    // A changed stub refuses admission.
+-    image.base()[Loader141Stub(0x05) + 2] ^= 0x01;
+-    Check(!Reimagined::ClientCommandSlots::Check(&context, image.base(), Table, 0x05, LegacyCast), "a changed 1.4.1 stub is refused");
+-
+-    // An unknown slot value, such as another plugin's detour, is refused.
+-    image.slot(0x02, 0x123456);
+-    Check(!Reimagined::ClientCommandSlots::Check(&context, image.base(), Table, 0x02, 0x4ACE20), "an unknown slot value is refused");
+-
+-    // A fixture image smaller than the table never reads past its end.
+-    Image small(0x350000);
+-    const auto bounded = Expect(small.base(), Table, 0x01, LegacyMove);
+-    Check(!bounded.loader141, "a small image keeps the legacy expectation without reading the table");
+-
+-    if (Failures) return EXIT_FAILURE;
+-    std::puts("client command slot tests passed");
+-    return EXIT_SUCCESS;
+-}
+diff --git a/plugins/auto-pickup/tests/combined_activation_tests.cpp b/plugins/auto-pickup/tests/combined_activation_tests.cpp
+index c41d360ca8119803b235f9fa3f718c7b92d63d85..efd50a94ff7c539f88b2c17953a8a55be005b641 100644
+--- a/plugins/auto-pickup/tests/combined_activation_tests.cpp
++++ b/plugins/auto-pickup/tests/combined_activation_tests.cpp
+@@ -2,9 +2,7 @@
+ #include "native_contract.hpp"
+ #include "native.hpp"
+ #include "action_hooks.hpp"
+-namespace FixturePickup {
+-#include "../src/native.hpp"
+-}
++#include "pickup_services_fixture.hpp"
+ #include "../third_party/RuffnecKkObjectContract/native_object_interact_contract.hpp"
+ #include <Windows.h>
+ #include <filesystem>
+@@ -51,7 +49,6 @@ auto __fastcall Original(void* game, void* player, void* skill, std::uint32_t mo
+     return -123;
+ }
+ auto __cdecl Hook(const D2RL::PluginContext*, const D2RL::InlineHookRegistration* hook) noexcept -> bool {
+-    if(hook->rva==0x3862D0) { if(hook->original)*hook->original=reinterpret_cast<void*>(1);return true; }
+     CHECK(hook->rva == C::PlayerActionRva && hook->expectedSize == C::PlayerActionBytes.size());
+     CHECK(Check(nullptr, hook->rva, hook->expected, hook->expectedSize));
+     if (failHook) return false;
+@@ -74,23 +71,14 @@ auto __cdecl Subscribe(const D2RL::PluginContext*, const D2RL::Lifecycle::Gamepl
+ auto __cdecl Unsubscribe(const D2RL::PluginContext*, D2RL::Lifecycle::ListenerHandle) noexcept -> D2RL::Lifecycle::Result { ++removed; return D2RL::Lifecycle::Result::Success; }
+ D2RL::ThreadServiceV1 threads{D2RL::ThreadServiceV1Size, 1, nullptr, Queue};
+ D2RL::LifecycleServiceV1 lifecycle{D2RL::LifecycleServiceV1Size, 1, nullptr, nullptr, Subscribe, Unsubscribe};
+-auto __cdecl HookStatus(const D2RL::PluginContext*, const D2RL::Diagnostics::HookQuery* query, D2RL::Diagnostics::HookStatus* status) noexcept -> D2RL::Diagnostics::Result {
+-    if(!strict || query->rva!=FixturePickup::PickupRva) return D2RL::Diagnostics::Result::Unavailable;
+-    // The capture was taken with Auto Deposit active. Model its SDK ownership
+-    // report; retain the captured hooked entry rather than replacing its bytes.
+-    status->state=D2RL::Diagnostics::ModificationState::Tracked;status->kind=D2RL::Diagnostics::ModificationKind::InlineHook;status->ownerCount=1;
+-    std::memcpy(status->ownerPluginId,"d2rl-auto-deposit",17);return D2RL::Diagnostics::Result::Success;
+-}
+ namespace L = RuffnecKk::AutoPickup::LoaderServices;
+ bool loader142{};
+-const L::UnitService units{sizeof(L::UnitService), 1, nullptr};
+ const L::WorldService world{sizeof(L::WorldService), 1, {}, nullptr, nullptr};
+-D2RL::DiagnosticsServiceV1 diagnostics{D2RL::DiagnosticsServiceV1Size,1,HookStatus};
++bool pickupServices{true};
+ auto __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, std::uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+     *service = nullptr;
+-    if (loader142 && id == L::UnitService::Id) *service = &units;
++    if (pickupServices || id == L::UnitService::Id) *service = PickupFixture::Find(id);
+     if (loader142 && id == L::WorldService::Id) *service = &world;
+-    if (id == D2RL::ServiceId::Diagnostics && strict) *service = &diagnostics;
+     if (id == D2RL::ServiceId::Thread && !missingThread) *service = &threads;
+     if (id == D2RL::ServiceId::Lifecycle) *service = &lifecycle;
+     return *service ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::Unavailable;
+@@ -111,10 +99,7 @@ void Reset(bool foreignPickupHooks = false) {
+         const auto value = reinterpret_cast<std::uintptr_t>(image) + rva;
+         std::memcpy(image + 0x23A51C0 + slot * 8, &value, 8);
+     }
+-    IMAGE_DOS_HEADER dos{};dos.e_magic=IMAGE_DOS_SIGNATURE;dos.e_lfanew=0x80;std::memcpy(image,&dos,sizeof(dos));
+-    IMAGE_NT_HEADERS64 nt{};nt.Signature=IMAGE_NT_SIGNATURE;nt.OptionalHeader.Magic=IMAGE_NT_OPTIONAL_HDR64_MAGIC;nt.OptionalHeader.SizeOfImage=static_cast<DWORD>(ImageSize);std::memcpy(image+0x80,&nt,sizeof(nt));
+-    constexpr std::array<std::uint8_t,28> cap{0x48,0x83,0xEC,0x28,0x45,0x33,0xC0,0x41,0x8D,0x50,0x0C,0xE8,0xF0,0x9C,0xFA,0xFF,0x69,0xC0,0x10,0x27,0,0,0x48,0x83,0xC4,0x28,0xC3,0xCC};
+-    std::memcpy(image+0x34B320,cap.data(),cap.size());
++    PickupFixture::PutHostRoutines(image, ImageSize, 0x1000); PickupFixture::Wraps = 0; pickupServices = true;
+     // Simulate pre-existing movement/cast owners in either load order. Auto
+     // Interact must never validate, overwrite or restore these slots.
+     if (foreignPickupHooks) for (unsigned i = 1; i <= 18; ++i) {
+@@ -148,18 +133,21 @@ int main(int argc,char** argv) {
+     CHECK(!empty.enabled && !empty.walkingEnabled && !empty.teleportEnabled && !empty.teleportGold && !empty.teleportItems && !empty.interact.enabled);
+     for(const auto& row:RuffnecKk::AutoPickup::Catalog)CHECK(!empty.Selects(RuffnecKk::AutoPickup::PackItemCode(row.code)));
+     for(const auto& route:empty.potionRouting.families)CHECK(!route.count && !route.inventoryFallback);
+-    Reset();CHECK(load(&context) && patches==18 && hooks==1 && listeners.size()==9);unload();CHECK(removed==9);
+-    Reset();Set("validate_only = false","validate_only = true");CHECK(load(&context) && !patches && !hooks && listeners.empty());unload();
+-    Reset(); failHook=true;CHECK(load(&context) && patches==18 && !hooks);unload(); // opening failure preserves item pickup
++    Reset();CHECK(load(&context) && !patches && PickupFixture::Wraps==18 && hooks==1 && listeners.size()==9);unload();CHECK(removed==9);
++    Reset();Set("validate_only = false","validate_only = true");CHECK(load(&context) && !patches && !PickupFixture::Wraps && !hooks && listeners.empty());unload();
++    Reset(); failHook=true;CHECK(load(&context) && !patches && PickupFixture::Wraps==18 && !hooks);unload(); // opening failure preserves item pickup
+     // D2RLoader 1.4.2 (#1402) changes the dispatcher, the chest callback and the operation table. With the
+     // World service Auto Interact runs; without it, it turns off alone and item pickup still loads.
+     for(const bool services:{true,false}) {
+         Reset();loader142=services;
+         image[C::ObjectDispatcherRva+0x24B]^=1;image[C::Operation4Rva+0x85]^=1;std::memset(image+0x23A51C0,0,8*52);
+-        CHECK(load(&context) && patches==18 && hooks==(services?1U:0U));unload();
++        CHECK(load(&context) && !patches && PickupFixture::Wraps==18 && hooks==(services?1U:0U));unload();
+     }
++    // Without the pickup services, pickup stays off and Auto Interact still runs (#1694).
++    Reset();loader142=true;pickupServices=false;
++    CHECK(load(&context) && !patches && !PickupFixture::Wraps && hooks==1);unload();
+     loader142=false;
+-    Reset();image[C::GetUnitRoomRva]^=1;CHECK(load(&context) && patches==18 && !hooks);unload(); // any failed Auto Interact check
++    Reset();image[C::GetUnitRoomRva]^=1;CHECK(load(&context) && !patches && PickupFixture::Wraps==18 && !hooks);unload(); // any failed Auto Interact check
+     if(argc==4) {
+         Reset();std::ifstream captured(argv[3],std::ios::binary);captured.read(reinterpret_cast<char*>(image),ImageSize);CHECK(captured.gcount()==ImageSize);
+         IMAGE_DOS_HEADER dos{};dos.e_magic=IMAGE_DOS_SIGNATURE;dos.e_lfanew=0x80;std::memcpy(image,&dos,sizeof(dos));
+@@ -169,8 +157,7 @@ int main(int argc,char** argv) {
+         std::uint64_t first{};std::memcpy(&first,image+0x23A51C0+3*8,8);const auto oldBase=first-0x58F1D0;
+         for(auto [slot,rva]:C::Operations) {const auto value=reinterpret_cast<std::uintptr_t>(image)+rva;std::memcpy(image+0x23A51C0+slot*8,&value,8);}
+         (void)oldBase;
+-        for(unsigned op=1;op<=18;++op) {const auto value=reinterpret_cast<std::uintptr_t>(image)+FixturePickup::TriggerHandlerRvas[op];std::memcpy(image+FixturePickup::ServerPacketTableRva+op*8,&value,8);}
+-        strict=true;CHECK(load(&context) && patches==18 && hooks==1 && listeners.size()==9);unload();
++        strict=true;CHECK(load(&context) && !patches && PickupFixture::Wraps==18 && hooks==1 && listeners.size()==9);unload();
+         std::cout<<"Combined DLL capture admission passed (table relocations normalized; no gameplay calls).\n";
+     }
+     FreeLibrary(module);VirtualFree(image,0,MEM_RELEASE);std::cout<<"Single-DLL pickup plus opening lifecycle passed\n";
+diff --git a/plugins/auto-pickup/tests/ground_pickup_tests.cpp b/plugins/auto-pickup/tests/ground_pickup_tests.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ca6110b1b878719d35eef077004dbedc8b99bd8
+--- /dev/null
++++ b/plugins/auto-pickup/tests/ground_pickup_tests.cpp
+@@ -0,0 +1,65 @@
++#include "pickup_services_fixture.hpp"
++#include <iostream>
++#include <string>
++namespace {
++using namespace PickupFixture;
++int failures{};
++#define CHECK(x) do { if (!(x)) { std::cerr << "Failed line " << __LINE__ << ": " #x "\n"; ++failures; } } while (false)
++Answer Automatic{}, Placed{};
++auto Reply(const Call& call) -> Answer { return call.place ? Placed : Automatic; }
++void Reset(Answer automatic = {}, Answer placed = {}) { Calls.clear(); Automatic = automatic; Placed = placed; CursorResult = G::NotFound; HandleResult = 0; }
++std::string Line;
++void __cdecl Log(const D2RL::PluginContext*, const char* text) noexcept { Line = text; }
++}
++int main() {
++    D2RL::PluginContext context{};
++    const auto services = Services(&context);
++    Respond = Reply;
++    // Automatic alone when it works: stacks and tomes keep the game's own rules.
++    Reset({G::Success, {}, G::Container::Unknown});
++    auto got = G::TakeItem(services, 7, 42, 9);
++    CHECK(got.Picked() && !got.placed && Calls.size() == 1 && !Calls[0].place && Calls[0].wellFormed);
++    CHECK(Calls[0].player == 7 && Calls[0].item == 42 && Calls[0].limit == 9);
++    // Unavailable: Place into the first free inventory cell, with the same range.
++    Reset({G::Unavailable}, {G::Success, {}, G::Container::Inventory});
++    got = G::TakeItem(services, 7, 42, 9);
++    CHECK(got.Picked() && got.placed && Calls.size() == 2 && Calls[1].place && Calls[1].wellFormed && Calls[1].limit == 9);
++    CHECK(Calls[1].container == G::Container::Inventory && Calls[1].position == G::Position::Automatic);
++    // Place finds no item when Automatic already moved it, and no room when the inventory is full.
++    Reset({G::Unavailable}, {G::NotFound, G::Refusal::ItemGone});
++    got = G::TakeItem(services, 7, 42, 9); CHECK(!got.Picked() && !got.OutOfReach() && Calls.size() == 2);
++    // Every other answer is final: no second call.
++    for (const Answer answer : {Answer{G::NotFound, G::Refusal::TooFar}, Answer{G::NotFound, G::Refusal::Blocked}, Answer{G::NotFound, G::Refusal::ItemGone},
++            Answer{4, G::Refusal::NoSpace}, Answer{4, G::Refusal::CursorOccupied}, Answer{G::Busy}}) {
++        Reset(answer, {G::Success}); got = G::TakeItem(services, 7, 42, 9);
++        CHECK(!got.Picked() && Calls.size() == 1);
++        CHECK(got.OutOfReach() == (answer.refusal == G::Refusal::TooFar || answer.refusal == G::Refusal::Blocked));
++        CHECK(got.Transient() == (answer.result == G::Busy));
++    }
++    // Potions: the exact belt slot, and never a second place when it is refused.
++    Reset({G::Success}, {G::Success, {}, G::Container::Belt});
++    got = G::TakePotion(services, 7, 42, 5, 13);
++    CHECK(got.Picked() && Calls.size() == 1 && Calls[0].place && Calls[0].wellFormed && Calls[0].container == G::Container::Belt
++        && Calls[0].position == G::Position::Exact && Calls[0].slot == 13);
++    Reset({G::Success}, {15, G::Refusal::NoSpace}); got = G::TakePotion(services, 7, 42, 5, 0); CHECK(!got.Picked() && Calls.size() == 1);
++    Reset(); got = G::TakePotion(services, 7, 42, 5, -1);
++    CHECK(Calls.size() == 1 && Calls[0].container == G::Container::Inventory && Calls[0].position == G::Position::Automatic);
++    // Gold: Automatic with the plugin's range, no flag and no Place.
++    Reset({G::Unavailable}); got = G::TakeGold(services, 7, 42, 20);
++    CHECK(!got.Picked() && Calls.size() == 1 && !Calls[0].place && Calls[0].wellFormed && Calls[0].limit == 20);
++    // Cursor: only a proven empty cursor allows pickup.
++    Reset(); CHECK(G::CursorEmpty(services, 7));
++    for (const std::uint32_t result : {0U, 3U, 9U}) { CursorResult = result; CHECK(!G::CursorEmpty(services, 7)); }
++    // A unit without a handle, or no services: nothing is called.
++    Reset(); HandleResult = 5; got = G::TakeItem(services, 7, 42, 9);
++    CHECK(got.result == G::NoHandle && !got.Picked() && Calls.empty() && !G::CursorEmpty(services, 7));
++    HandleResult = 0; CHECK(!G::TakeItem({}, 7, 42, 9).Picked() && !G::CursorEmpty({}, 7) && Calls.empty());
++    // The check line names what happened.
++    D2RL::PluginApi api{}; api.apiSize = D2RL::PluginApiSize; api.logInfo = Log; context.contextSize = D2RL::PluginContextSize; context.api = &api;
++    G::LogCheck(&context, "walk", "potion", 0x20357068, 7, 42, 13, 3, 9, {G::Success, {}, G::Container::Belt, true});
++    CHECK(Line == "Auto Pickup: check pickup source=walk kind=potion code=hp5 player=7 item=42 call=place belt-slot=13 place=belt picked=true result=0 refusal=0 distance=3 limit=9.");
++    G::LogCheck(&context, "cast", "item", 0x20313072, 7, 42, -1, 3, 9, {4, G::Refusal::NoSpace, {}, false});
++    CHECK(Line.find("source=cast kind=item code=r01") != std::string::npos && Line.find("place=ground picked=false result=4 refusal=3") != std::string::npos);
++    std::cout << "Automatic then Place, exact belt slot, gold range, cursor and refusals; failures: " << failures << '\n';
++    return failures ? 1 : 0;
++}
+diff --git a/plugins/auto-pickup/tests/loader_fixture.hpp b/plugins/auto-pickup/tests/loader_fixture.hpp
+index 8ea27cc4718ae9afb99f1689ef9c7e2def4b5919..ecb414551e3297c03f141457a34d41c99901e20d 100644
+--- a/plugins/auto-pickup/tests/loader_fixture.hpp
++++ b/plugins/auto-pickup/tests/loader_fixture.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <D2RLPlugin/api.h>
++#include "pickup_services_fixture.hpp"
+ #include <cstring>
+ #include <string>
+ namespace LoaderFixture {
+@@ -8,6 +9,9 @@ inline bool Compatible{true};
+ inline unsigned Checks{}, Patches{}, InlineHooks{}, Listeners{};
+ inline bool LifecycleAvailable{true};
+ inline unsigned FailListener{}, Unsubscribed{};
++inline std::uint32_t MissingService{}; // One pickup service ID to leave out.
++inline std::string LastWarning;
++inline void __cdecl Warn(const D2RL::PluginContext*, const char* text) noexcept { LastWarning = text; }
+ inline void __cdecl Log(const D2RL::PluginContext*, const char*) noexcept {}
+ inline bool __cdecl Read(const D2RL::PluginContext*, char* out, std::uint32_t size, std::uint32_t* required) noexcept {
+     *required = static_cast<std::uint32_t>(ConfigText.size() + 1);
+@@ -16,7 +20,7 @@ inline bool __cdecl Read(const D2RL::PluginContext*, char* out, std::uint32_t si
+ }
+ inline bool __cdecl Check(const D2RL::PluginContext*, std::uint64_t, const void*, std::uint32_t) noexcept { ++Checks; return Compatible; }
+ inline bool __cdecl Patch(const D2RL::PluginContext*, std::uint64_t, const void*, std::uint32_t, std::uint64_t, std::uint32_t) noexcept { ++Patches; return true; }
+-inline bool __cdecl Hook(const D2RL::PluginContext*, const D2RL::InlineHookRegistration* hook) noexcept { ++InlineHooks; if(hook->rva != 0x3862D0)return false; if(hook->original)*hook->original=reinterpret_cast<void*>(1);return true; }
++inline bool __cdecl Hook(const D2RL::PluginContext*, const D2RL::InlineHookRegistration* hook) noexcept { ++InlineHooks; (void)hook; return false; }
+ inline bool __cdecl Command(const D2RL::PluginContext*, const D2RL::ConsoleCommandRegistration*) noexcept { return true; }
+ inline D2RL::Threads::Result __cdecl Queue(const D2RL::PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Success; }
+ inline D2RL::Lifecycle::Result __cdecl Subscribe(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEventListener*, D2RL::Lifecycle::ListenerHandle* handle) noexcept {
+@@ -30,15 +34,17 @@ inline const D2RL::LifecycleServiceV1 Lifecycle{D2RL::LifecycleServiceV1Size, D2
+ inline D2RL::ServiceQueryResult __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, std::uint32_t, const void** service) noexcept {
+     if (id == D2RL::ServiceId::Thread) { *service = &Threads; return D2RL::ServiceQueryResult::Success; }
+     if (id == D2RL::ServiceId::Lifecycle && LifecycleAvailable) { *service = &Lifecycle; return D2RL::ServiceQueryResult::Success; }
+-    *service = nullptr; return D2RL::ServiceQueryResult::Unavailable;
++    *service = PickupFixture::Find(id, MissingService);
++    return *service ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::Unavailable;
+ }
+ inline D2RL::PluginApi Api{};
+ inline D2RL::PluginContext Context{};
+ inline auto Setup(const std::string& text, bool compatible) -> const D2RL::PluginContext* {
+     ConfigText = text; Compatible = compatible; Checks = Patches = InlineHooks = Listeners = 0;
+     LifecycleAvailable = true; FailListener = Unsubscribed = 0;
++    MissingService = 0; LastWarning.clear(); PickupFixture::Wraps = PickupFixture::Unwraps = 0;
+     Api = {}; Api.apiSize = D2RL::PluginApiSize;
+-    Api.logInfo = Log; Api.logWarn = Log; Api.logError = Log;
++    Api.logInfo = Log; Api.logWarn = Warn; Api.logError = Log;
+     Api.readConfig = Read; Api.checkExpectedBytes = Check; Api.patchWrite = Patch;
+     Api.installInlineHook = Hook; Api.registerConsoleCommand = Command; Api.queryService = Query;
+     Context = {}; Context.contextSize = D2RL::PluginContextSize; Context.apiVersion = D2RL_PLUGIN_API_VERSION;
+diff --git a/plugins/auto-pickup/tests/pickup_services_fixture.hpp b/plugins/auto-pickup/tests/pickup_services_fixture.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2572aade0ca16e43a0c44de5132c0ddb4d7395f9
+--- /dev/null
++++ b/plugins/auto-pickup/tests/pickup_services_fixture.hpp
+@@ -0,0 +1,83 @@
++#pragma once
++// Doubles for the loader's Unit, Inventory, Item and Network services (#1694). A handle carries its kind and unit
++// ID, so a test sees which player and item a request names. Respond decides each pickup call.
++#include "../src/ground_pickup.hpp"
++#include "../src/client_command_wrapper.hpp"
++#include <vector>
++namespace PickupFixture {
++namespace G = RuffnecKk::AutoPickup::GroundPickup;
++namespace W = RuffnecKk::AutoPickup::CommandWrap;
++struct Call { std::uint32_t player{}, item{}, limit{}; bool place{}; G::Container container{}; G::Position position{}; std::uint32_t slot{}; bool wellFormed{}; };
++struct Answer { std::uint32_t result{}; G::Refusal refusal{}; G::Container container{G::Container::Inventory}; };
++inline Answer (*Respond)(const Call&){};
++inline std::vector<Call> Calls;
++inline std::uint32_t CursorResult{G::NotFound}, HandleResult{};
++inline unsigned Wraps{}, Unwraps{};
++constexpr std::uint64_t UnitTag = 1ULL << 40, PlayerTag = 2ULL << 40, ItemTag = 3ULL << 40;
++inline std::uint32_t __cdecl FromIdentity(const D2RL::PluginContext*, const RuffnecKk::AutoPickup::LoaderServices::UnitIdentity* identity, std::uint64_t* handle) noexcept {
++    *handle = UnitTag | static_cast<std::uint64_t>(identity->kind) << 32 | identity->id; return HandleResult;
++}
++inline std::uint32_t __cdecl ToPlayer(const D2RL::PluginContext*, std::uint64_t unit, std::uint64_t* handle) noexcept {
++    if (unit >> 32 != UnitTag >> 32) return 2;
++    *handle = PlayerTag | static_cast<std::uint32_t>(unit); return G::Success;
++}
++inline std::uint32_t __cdecl ToItem(const D2RL::PluginContext*, std::uint64_t unit, std::uint64_t* handle) noexcept {
++    if (unit >> 32 != (UnitTag >> 32 | 4)) return 2;
++    *handle = ItemTag | static_cast<std::uint32_t>(unit); return G::Success;
++}
++inline std::uint32_t __cdecl Cursor(const D2RL::PluginContext*, std::uint64_t, std::uint64_t* held) noexcept {
++    *held = CursorResult == G::Success ? ItemTag | 1 : 0; return CursorResult;
++}
++inline std::uint32_t __cdecl PickUp(const D2RL::PluginContext*, const G::Request* request, G::Reply* reply) noexcept {
++    Call call{static_cast<std::uint32_t>(request->player), static_cast<std::uint32_t>(request->item), request->maxDistance,
++        request->placement == G::Placement::Place, request->place.container, request->place.position, request->place.x};
++    call.wellFormed = request->structSize == 80 && request->flags == 0 && reply->structSize == 32 && request->player >> 40 == PlayerTag >> 40
++        && request->item >> 40 == ItemTag >> 40 && (!call.place || (request->place.structSize == 48 && request->place.owner == (UnitTag | call.player)));
++    Calls.push_back(call);
++    const auto answer = Respond ? Respond(call) : Answer{};
++    reply->refusal = answer.refusal; reply->container = answer.container;
++    return answer.result;
++}
++struct Inventory {
++    std::uint32_t serviceSize, serviceVersion;
++    void* unused0[10];
++    decltype(&Cursor) getCursorItem;
++    void* unused1[9];
++    std::uint32_t(__cdecl* getGoldLimits)(const D2RL::PluginContext*, std::uint64_t, RuffnecKk::AutoPickup::LoaderServices::GoldLimits*) noexcept;
++};
++static_assert(sizeof(Inventory) == sizeof(RuffnecKk::AutoPickup::LoaderServices::InventoryService));
++inline std::uint32_t __cdecl NoLimits(const D2RL::PluginContext*, std::uint64_t, RuffnecKk::AutoPickup::LoaderServices::GoldLimits*) noexcept { return 3; }
++inline W::Result __cdecl Wrap(const D2RL::PluginContext*, const W::Registration*, W::Handle* handle) noexcept { *handle = ++Wraps; return W::Result::Success; }
++inline W::Result __cdecl Unwrap(const D2RL::PluginContext*, W::Handle) noexcept { ++Unwraps; return W::Result::Success; }
++inline std::uint32_t __cdecl NoChannel(const D2RL::PluginContext*, const void*, void*) noexcept { return 3; }
++inline const G::UnitService Units{sizeof(G::UnitService), 1, FromIdentity, {}, ToPlayer, ToItem};
++inline const Inventory Bags{sizeof(Inventory), 1, {}, Cursor, {}, NoLimits};
++inline const G::ItemService Items{sizeof(G::ItemService), 1, {}, PickUp};
++inline W::NetworkService Network{};
++// Null for a service that this fixture does not offer. missing names one service ID to leave out.
++inline auto Find(D2RL::ServiceId id, std::uint32_t missing = 0) noexcept -> const void* {
++    const auto number = static_cast<std::uint32_t>(id);
++    if (number == missing) return nullptr;
++    Network.serviceSize = W::UnwrapClientCommandFieldEnd; Network.registerChannel = reinterpret_cast<void*>(NoChannel);
++    Network.serviceVersion = 1; Network.wrapClientCommand = Wrap; Network.unwrapClientCommand = Unwrap;
++    return number == 25 ? static_cast<const void*>(&Units) : number == 5 ? static_cast<const void*>(&Bags)
++        : number == 15 ? static_cast<const void*>(&Items) : number == 6 ? static_cast<const void*>(&Network) : nullptr;
++}
++inline D2RL::PluginContext AnyContext{};
++inline auto Services(const D2RL::PluginContext* context = &AnyContext) noexcept -> G::Services {
++    return {context, &Units, reinterpret_cast<const G::InventoryService*>(&Bags), &Items};
++}
++// Puts a DOS/NT header and a .text section with the three host routines into a zeroed image.
++inline void PutHostRoutines(std::uint8_t* image, std::size_t size, std::uint32_t textRva) {
++    IMAGE_DOS_HEADER dos{}; dos.e_magic = IMAGE_DOS_SIGNATURE; dos.e_lfanew = 0x80; std::memcpy(image, &dos, sizeof(dos));
++    IMAGE_NT_HEADERS64 nt{}; nt.Signature = IMAGE_NT_SIGNATURE; nt.FileHeader.NumberOfSections = 1;
++    nt.FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64); nt.OptionalHeader.Magic = IMAGE_NT_OPTIONAL_HDR64_MAGIC;
++    nt.OptionalHeader.SizeOfImage = static_cast<DWORD>(size); std::memcpy(image + 0x80, &nt, sizeof(nt));
++    IMAGE_SECTION_HEADER text{}; std::memcpy(text.Name, ".text", 5); text.VirtualAddress = textRva; text.Misc.VirtualSize = 0x400;
++    std::memcpy(image + 0x80 + sizeof(nt), &text, sizeof(text));
++    const auto put = [image](std::size_t at, const auto& pattern) {
++        for (std::size_t i = 0; i < std::size(pattern); ++i) image[at + i] = pattern[i] < 0 ? 0 : static_cast<std::uint8_t>(pattern[i]);
++    };
++    put(textRva, W::GameKeyPattern); put(textRva + 0x100, W::GameByIdPattern); put(textRva + 0x200, W::ClientUnitPattern);
++}
++}
+diff --git a/plugins/auto-pickup/tests/policy_tests.cpp b/plugins/auto-pickup/tests/policy_tests.cpp
+index 9988ba772b06bdd4be5e784e60db4240c845fcb6..7a647a5f2cd40d57c9bf86602e5e5024cec6cf13 100644
+--- a/plugins/auto-pickup/tests/policy_tests.cpp
++++ b/plugins/auto-pickup/tests/policy_tests.cpp
+@@ -1,5 +1,4 @@
+ #include "policy.hpp"
+-#include "compatibility.hpp"
+ #include <fstream>
+ #include <iostream>
+ #include <iterator>
+@@ -81,10 +80,6 @@ int main(int argc, char** argv) {
+         "[reimagined]\nungraded_gems = true", "[reimagined]\nchaos_onyx = true",
+         "pickup_range = 4",
+         "scan_every_player_actions = 2", "[health_potions]\nbelt_columns = [1]"}) CHECK(!ParseConfig(bad, c, error));
+-    CHECK(AcceptPickupEntry(true, false, 0, ""));
+-    CHECK(AcceptPickupEntry(false, true, 1, "d2rl-auto-deposit"));
+-    CHECK(!AcceptPickupEntry(false, true, 2, "d2rl-auto-deposit"));
+-    CHECK(!AcceptPickupEntry(false, true, 1, "unknown"));
+     CHECK(ParseConfig("[potion_routing.health]\nbelt_columns=[4, 2]\ninventory_fallback=false", c, error));
+     CHECK(c.potionRouting.families[0].count==2 && c.potionRouting.families[0].columns[0]==4 && !c.potionRouting.families[0].inventoryFallback);
+     for(const auto bad:{"[1,1]","[0]","[5]","[1,2,3,4,1]","1","[2,]","[1.0]","[\"1\"]"})
+diff --git a/plugins/auto-pickup/tests/post_cast_runtime_tests.cpp b/plugins/auto-pickup/tests/post_cast_runtime_tests.cpp
+index 15f2aad1dbdec01029353e1258417bd1a8472437..e0a3a3936316a9344c35814cbd8b65ccef0c36fb 100644
+--- a/plugins/auto-pickup/tests/post_cast_runtime_tests.cpp
++++ b/plugins/auto-pickup/tests/post_cast_runtime_tests.cpp
+@@ -1,5 +1,6 @@
+ // Compile the real hook/scheduler/collector with injected native functions.
+ // No game process is opened and no native game address is called.
++#include "pickup_services_fixture.hpp"
+ #include "../src/post_cast/engine.hpp"
+ #include <iostream>
+ 
+@@ -62,16 +63,13 @@ std::uint32_t __cdecl PlayerHandle(const D2RL::PluginContext*, const Loader::Uni
+ std::uint32_t __cdecl LoaderLimit(const D2RL::PluginContext*, Loader::UnitHandle player, Loader::GoldLimits* limits) noexcept {
+     CHECK(player == 77 && limits->structSize == 24); limits->carried = 5'000'000; return LimitResult;
+ }
+-std::uint32_t __fastcall CarryLimit(void* player) {
+-    CHECK(player == World.player); return WalletLimit;
+-}
+-bool __fastcall Pickup(void* player, std::uint32_t id, bool, std::uint32_t maxDistance, bool, bool) {
+-    CHECK(player == World.player && id == Gold.id);
+-    CHECK(maxDistance == Reimagined::EmbeddedTeleportPickup::Settings.pickupRange);
++auto Pickup(const PickupFixture::Call& call) -> PickupFixture::Answer {
++    CHECK(call.wellFormed && !call.place && call.player == static_cast<Unit*>(World.player)->id && call.item == Gold.id);
++    CHECK(call.limit == Reimagined::EmbeddedTeleportPickup::Settings.pickupRange);
+     ++PickupCalls;
+-    if (FaultPickup) RaiseException(EXCEPTION_ACCESS_VIOLATION, 0, 0, nullptr);
++    if (FaultPickup) return {10}; // CallbackFault: the loader caught it.
+     if (AcceptPickup && MakeGoldProgress) CarriedGold += PickupAmount;
+-    return AcceptPickup;
++    return AcceptPickup ? PickupFixture::Answer{0, {}, PickupFixture::G::Container::Unknown} : PickupFixture::Answer{4, PickupFixture::G::Refusal::NoSpace};
+ }
+ D2RL::Threads::Result __cdecl Queue(const D2RL::PluginContext*, D2RL::Threads::Callback callback, void* token) noexcept {
+     Queued = callback; QueueToken = token; ++QueueCalls;
+@@ -89,7 +87,8 @@ int main() {
+     GetServerUnit = Lookup; GetUnitRoom = RoomOf; UnitType = Type; UnitId = Id;
+     GetItemCode = Code; UnitMode = Mode; GetRoomNeighbours = Neighbours;
+     GetRoomFirstUnit = First; GetNextUnit = Next; UnitDistance = Distance;
+-    UnitCollision = Collision; Reimagined::EmbeddedTeleportPickup::Pickup = ::Pickup;
++    UnitCollision = Collision;
++    PickupFixture::Respond = ::Pickup; PickupServices = PickupFixture::Services(&FakeContext);
+     ReadGoldWallet = Wallet;
+     Settings.validateOnly = false; Settings.includeItemPlugin = false;
+     Settings.diagnosticsEnabled = false;
+@@ -105,11 +104,7 @@ int main() {
+     const Loader::InventoryService inventory{sizeof(Loader::InventoryService), 1, {}, LoaderLimit};
+     UnitHandles = &units; InventoryReader = &inventory;
+     CHECK(ReadNativeGoldWallet(&Player, wallet) && wallet.carried == CarriedGold && wallet.limit == 5'000'000);
+-    LimitResult = 3; CHECK(!ReadNativeGoldWallet(&Player, wallet));
+-    // D2RLoader 1.4.1: the game's own cap routine.
+-    UnitHandles = nullptr; InventoryReader = nullptr;
+-    GetInventoryGoldLimit = CarryLimit;
+-    CHECK(ReadNativeGoldWallet(&Player, wallet) && wallet.carried == CarriedGold && wallet.limit == WalletLimit);
++    LimitResult = 3; CHECK(!ReadNativeGoldWallet(&Player, wallet)); LimitResult = 0;
+     CarriedGold = -1; CHECK(!ReadNativeGoldWallet(&Player, wallet));
+     CarriedGold = 100;
+ 
+@@ -201,7 +196,7 @@ int main() {
+     CHECK(PickupCalls == beforeDisable && FollowUps.IsActive());
+     saved.enabled = true; Apply(saved); ScheduleFollowUp(&World, &Player);
+     CHECK(FollowUps.IsCurrent(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(QueueToken))));
+-    StatReader = nullptr; GetInventoryGoldLimit = nullptr;
++    StatReader = nullptr; UnitHandles = nullptr; InventoryReader = nullptr;
+     Context = nullptr;
+     std::cout << "Actual scheduler/collector, full/over-cap wallets, refused/zero-progress retries, changing pile IDs, spending/cap changes, item bridge and session/player isolation; failures: " << failures << '\n';
+     return failures ? 1 : 0;
+diff --git a/plugins/auto-pickup/tests/potion_routing_tests.cpp b/plugins/auto-pickup/tests/potion_routing_tests.cpp
+index 3b790f1b0ff3b6e940d7eb0e9f3d0dd7ecab42bd..6257c11cedfb4bcef056e1110bbae9a46c53d80c 100644
+--- a/plugins/auto-pickup/tests/potion_routing_tests.cpp
++++ b/plugins/auto-pickup/tests/potion_routing_tests.cpp
+@@ -1,9 +1,10 @@
+ // Actual routing adapter exercised with native-call doubles, no game process.
+ #include "../src/potion_routing/module.cpp"
++#include "pickup_services_fixture.hpp"
+ #include <iostream>
+ using namespace RuffnecKk::PotionRouting;
+ namespace {
+-int failures{}, manual{}, calls{}, expectedSlot{};
++int failures{}, calls{}, expectedSlot{}, chosen{};
+ bool expectFallback{}, fault{};
+ #define CHECK(x)                                                               \
+   do {                                                                         \
+@@ -29,27 +30,19 @@ void *__fastcall Grid(void *, std::uint64_t which, const void *) {
+ std::int32_t __fastcall BeltType(void *) { return beltType; }
+ std::uint32_t __fastcall Code(void *p) { return static_cast<Unit *>(p)->code; }
+ std::uint32_t __fastcall Guid(void *p) { return static_cast<Unit *>(p)->guid; }
+-std::int32_t __fastcall Manual(void *, void *, std::int32_t *out,
+-                               bool) noexcept {
+-  ++manual;
+-  *out = 14;
+-  return 1;
+-}
+-bool __fastcall Request(void *actor, std::uint32_t guid, bool normal,
+-                        std::uint32_t distance, bool b, bool c) {
++auto Request(const PickupFixture::Call &call) -> PickupFixture::Answer {
++  namespace G = PickupFixture::G;
+   ++calls;
+-  CHECK(actor == &player && normal && b && !c && distance == 9);
+-  Unit *item = guid == 100 ? &health : guid == 101 ? &mana : &rejuv;
+-  std::int32_t slot = -2;
+-  const auto result = HookGetFreeBeltSlot(&inventory, item, &slot, false);
+-  CHECK(slot == expectedSlot);
+-  CHECK(result == (expectFallback ? 0 : 1));
+-  std::int32_t unrelated = -1;
+-  CHECK(HookGetFreeBeltSlot(&inventory, &other, &unrelated, false) == 1 &&
+-        unrelated == 14);
++  CHECK(call.wellFormed && call.player == 7 && call.limit == 9 && call.place);
++  CHECK(call.item == 100);
++  CHECK(call.container ==
++        (expectFallback ? G::Container::Inventory : G::Container::Belt));
++  CHECK(call.position ==
++        (expectFallback ? G::Position::Automatic : G::Position::Exact));
++  CHECK(expectFallback || call.slot == static_cast<std::uint32_t>(expectedSlot));
+   if (fault)
+-    RaiseException(0xE0421111, 0, 0, nullptr);
+-  return true;
++    return {10}; // CallbackFault: the loader caught it.
++  return {0, {}, call.container};
+ }
+ void Setup() {
+   bodyGrid = {};
+@@ -71,8 +64,8 @@ void Setup() {
+   ResolveOccupancyGrid = Grid;
+   GetItemCode = Code;
+   UnitId = Guid;
+-  NativePickup = Request;
+-  OriginalGetFreeBeltSlot = Manual;
++  PickupFixture::Respond = Request;
++  Services = PickupFixture::Services();
+   Ready = true;
+ }
+ } // namespace
+@@ -83,42 +76,38 @@ int main() {
+   auto &route = settings.families[0];
+   expectedSlot = 0;
+   CHECK(CanRoute(&player, &health, route));
+-  CHECK(Pickup(&player, &health, 100, 9, route));
+-  CHECK(!Inside && !RouteAdvisorModule);
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
++  CHECK(!RouteAdvisorModule);
+   beltItems[0] = &health;
+   expectedSlot = 4;
+-  CHECK(Pickup(&player, &health, 100, 9, route));
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
+   beltType = 2;
+   expectedSlot = 1;
+-  CHECK(Pickup(&player, &health, 100, 9,
+-               route)); // one-row belt respects actual height
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked()); // one-row belt respects actual height
+   beltItems[1] = &mana;
+   expectFallback = true;
+   expectedSlot = -1;
+-  CHECK(Pickup(&player, &health, 100, 9, route));
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
+   route.inventoryFallback = false;
+   CHECK(!CanRoute(&player, &health, route));
+   const auto before = calls;
+-  CHECK(!Pickup(&player, &health, 100, 9, route));
++  CHECK(!Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
+   CHECK(calls == before);
+   CHECK(ParseColumns("[4,2]", route));
+   beltItems = {};
+   expectFallback = false;
+   expectedSlot = 3;
+-  CHECK(Pickup(&player, &health, 100, 9, route));
+-  CHECK(!Pickup(&player, &health, 999, 9, route));
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
++  CHECK(!Pickup(&player, &health, 7, 999, 9, route, chosen).Picked());
+   fault = true;
+-  CHECK(!Pickup(&player, &health, 100, 9, route));
+-  CHECK(!Inside && !RouteAdvisorModule);
++  CHECK(!Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
++  CHECK(!RouteAdvisorModule);
+   fault = false;
+-  std::int32_t slot = -1;
+-  CHECK(HookGetFreeBeltSlot(&inventory, &health, &slot, false) == 1 &&
+-        slot == 14); // manual pickup restored
+   route.count = 0;
+   route.inventoryFallback = true;
+   expectFallback = true;
+   expectedSlot = -1;
+-  CHECK(Pickup(&player, &health, 100, 9, route));
++  CHECK(Pickup(&player, &health, 7, 100, 9, route, chosen).Picked());
+   route.inventoryFallback = false;
+   CHECK(!CanRoute(&player, &health, route));
+   Stop();
+diff --git a/plugins/auto-pickup/tests/runtime_tests.cpp b/plugins/auto-pickup/tests/runtime_tests.cpp
+index d67cdb2fca09d9b0f4b71f902b0f86e79780b3e7..51bfb30dc18163f2b681d158c6357b5399c5034b 100644
+--- a/plugins/auto-pickup/tests/runtime_tests.cpp
++++ b/plugins/auto-pickup/tests/runtime_tests.cpp
+@@ -1,4 +1,5 @@
+ #include "explicit_preferences.hpp"
++#include "pickup_services_fixture.hpp"
+ #include "../src/plugin.cpp"
+ #include "../src/potion_routing/module.cpp"
+ #include <iostream>
+@@ -37,16 +38,19 @@ std::uint32_t __fastcall Code(void* unit) {
+ std::uint32_t __fastcall Mode(void* unit) { return static_cast<Unit*>(unit)->mode; }
+ std::int32_t __fastcall Distance(void*, void* item) { return static_cast<Unit*>(item)->distance; }
+ std::int32_t __fastcall Collision(void*, void* item, std::uint32_t) { return static_cast<Unit*>(item)->blocked ? 1 : 0; }
+-bool __fastcall Request(void* player, std::uint32_t id, bool ordinary, std::uint32_t distance, bool normal, bool extra) {
+-    CHECK(player == ExpectedPlayer && ordinary && normal && !extra && distance == ExpectedDistance);
+-    Requests.push_back(id);
++std::uint32_t RefusedResult = 4; // Conflict: the game refused, for example with no room.
++PickupFixture::G::Refusal RefusedReason{PickupFixture::G::Refusal::NoSpace};
++auto Request(const PickupFixture::Call& call) -> PickupFixture::Answer {
++    CHECK(call.wellFormed && call.player == static_cast<Unit*>(ExpectedPlayer)->id && call.limit == ExpectedDistance);
++    Requests.push_back(call.item);
+     auto* item = FirstItem;
+-    while (item && item->id != id) item = item->next;
++    while (item && item->id != call.item) item = item->next;
+     CHECK(item != nullptr);
+-    if (!item) return false;
+-    if (item->faults) RaiseException(EXCEPTION_ACCESS_VIOLATION, 0, 0, nullptr);
++    if (!item) return {5, PickupFixture::G::Refusal::ItemGone};
++    if (item->faults) return {10}; // CallbackFault: the loader caught it.
+     if (item->accepts && item->removes) item->mode = 1;
+-    return item->accepts;
++    if (!item->accepts) return {RefusedResult, RefusedReason};
++    return {0, {}, call.place && call.container == PickupFixture::G::Container::Belt ? PickupFixture::G::Container::Belt : PickupFixture::G::Container::Inventory};
+ }
+ void* __fastcall PotionInventory(void*) {return &Player;}
+ void* __fastcall PotionGrid(void*,std::uint64_t which,const void*) {
+@@ -56,7 +60,6 @@ void* __fastcall PotionGrid(void*,std::uint64_t which,const void*) {
+     grid[0x10]=16;grid[0x11]=1;std::memcpy(grid.data()+0x18,&items,sizeof(items));return grid.data();
+ }
+ std::int32_t __fastcall PotionBelt(void*) {return 2;}
+-auto __fastcall OriginalMovement(void*, void*, void*, std::int32_t) -> std::int64_t { return 17; }
+ void FreshItem(std::uint32_t id, std::uint32_t code, std::int32_t distance = 0) {
+     Item = {4, id, code, distance}; FirstItem = &Item;
+ }
+@@ -65,12 +68,13 @@ int main() {
+     using namespace RuffnecKk::AutoPickup;
+     GetUnitRoom = RoomOf; GetRoomNeighbours = Neighbours; GetRoomFirstUnit = First; GetNextUnit = Next;
+     UnitType = Type; UnitId = Id; UnitMode = Mode; GetItemCode = Code;
+-    UnitDistance = Distance; UnitCollision = Collision; Pickup = Request;
++    UnitDistance = Distance; UnitCollision = Collision;
++    PickupFixture::Respond = Request; PickupServices = PickupFixture::Services();
+     Player = {0, 1}; Settings = TestPreferences::Pickup(); ResetItemRetries();
+     namespace Routing=RuffnecKk::PotionRouting;
+     Routing::Ready=true;Routing::Base=reinterpret_cast<std::uint8_t*>(0x140000000ULL);
+     Routing::GetInventory=PotionInventory;Routing::GetBeltType=PotionBelt;Routing::ResolveOccupancyGrid=PotionGrid;
+-    Routing::GetItemCode=Code;Routing::UnitId=Id;Routing::NativePickup=Request;
++    Routing::GetItemCode=Code;Routing::UnitId=Id;Routing::Services=PickupServices;
+     FreshItem(10, PackItemCode("r01")); Scan(&Player, 4, 100);
+     CHECK(Requests.size() == 1 && Metrics.picked.load() == 1);
+     FreshItem(11, PackItemCode("ka3")); Scan(&Player, 4, 100); CHECK(Requests.size() == 1);
+@@ -113,13 +117,12 @@ int main() {
+     Item.code = PackItemCode("jew"); Scan(&Player, 4, 4300); CHECK(Requests.size() == 13);
+     FreshItem(41, PackItemCode("gld")); Scan(&Player, 4, 4300); CHECK(Requests.size() == 13);
+ 
+-    // Exercise the actual walking hook and both exported teleport scan paths.
++    // Exercise the walking scan and both exported teleport scan paths.
+     ResetItemRetries(); ScanApiReady = true; Settings = TestPreferences::Pickup();
+     FreshItem(50, PackItemCode("r01"), 1); Item.accepts = false;
+     Other = {4, 51, PackItemCode("r02"), 2}; Third = {4, 52, PackItemCode("r03"), 8};
+     Item.next = &Other; Other.next = &Third;
+-    OriginalTriggers[1] = OriginalMovement; std::uint8_t opcode = 1;
+-    CHECK(HookTrigger(nullptr, &Player, &opcode, 1) == 17);
++    Scan(&Player);
+     CHECK(Requests.size() == 14 && Requests.back() == 50);
+     CHECK(ExternalScan(&Player)); CHECK(Requests.size() == 15 && Requests.back() == 51);
+     CHECK(ExternalScan(&Player)); CHECK(Requests.size() == 15); // Same cooldown for walk and V1.
+@@ -140,7 +143,7 @@ int main() {
+     event.structSize = 0; OnRetrySessionEvent(nullptr, &event, nullptr);
+     Scan(&Player, 4, 5003); CHECK(Requests.size() == 19);
+     Settings.enabled = false; Scan(&Player, 4, 6002); CHECK(Requests.size() == 19);
+-    CHECK(Metrics.retrySkips.load() > 0 && Metrics.exceptions.load() == 1);
++    CHECK(Metrics.retrySkips.load() > 0 && Metrics.exceptions.load() == 0);
+     Settings.enabled = true; ResetSessionDuringScan = true;
+     FreshItem(70, PackItemCode("r01"));
+     Scan(&Player, 4, 7000); CHECK(Requests.size() == 19); // A stale scan must not re-arm state after a session reset.
+@@ -151,7 +154,7 @@ int main() {
+     ScanApiReady = true; ExpectedDistance = 8;
+     CHECK(ExternalRangeScan(&Player, 8)); CHECK(Requests.size() == 21);
+     Item.distance = 4; ExpectedDistance = 4;
+-    CHECK(HookTrigger(nullptr, &Player, &opcode, 1) == 17);
++    Scan(&Player);
+     CHECK(ExternalScan(&Player) && Requests.size() == 21); // Teleport failures also suppress walking/V1 retries.
+     Other = {4, 81, PackItemCode("r01"), 0}; Item.next = &Other;
+     CHECK(ExternalScan(&Player) && Requests.size() == 21); // Exclusions still apply through the bridge.
+@@ -169,7 +172,7 @@ int main() {
+     const auto snapshot = SnapshotSettings();
+     CHECK(!snapshot.enabled && !snapshot.validateOnly && !snapshot.vanilla[0]);
+     CHECK(!ExternalScan(&Player));
+-    CHECK(HookTrigger(nullptr, &Player, &opcode, 1) == 17 && Requests.size() == 22);
++    Scan(&Player); CHECK(Requests.size() == 22);
+     uiConfig.enabled = true; ApplyItemSelection(uiConfig);
+     CHECK(snapshot.Selects(PackItemCode("jew")) && !snapshot.Selects(PackItemCode("r01")));
+     ResetItemRetries(); FreshItem(90, PackItemCode("jew")); ExpectedDistance = 4;
+@@ -178,14 +181,40 @@ int main() {
+     Settings.enabled = false; CHECK(!ExternalScan(&Player));
+     auto ranges = SnapshotSettings(); ranges.enabled = true; ranges.walkingRange = 8; ApplyItemSelection(ranges);
+     ResetItemRetries(); FreshItem(92, PackItemCode("jew"), 8); ExpectedDistance = 8;
+-    CHECK(HookTrigger(nullptr, &Player, &opcode, 1) == 17 && Requests.size() == 24);
++    Scan(&Player); CHECK(Requests.size() == 24);
+     FreshItem(93, PackItemCode("jew"), 8); ExpectedDistance = 4;
+     CHECK(ExternalScan(&Player) && Requests.size() == 24); // Legacy V1 remains fixed at 4.
+     ExpectedDistance = 9;
+     CHECK(ExternalRangeScan(&Player, 9) && Requests.size() == 25); // Standalone V2 keeps the caller's own radius.
+     ranges.walkingEnabled = false; ApplyItemSelection(ranges); FreshItem(94, PackItemCode("jew"), 1);
+-    CHECK(HookTrigger(nullptr, &Player, &opcode, 1) == 17 && Requests.size() == 25);
++    Scan(&Player); CHECK(Requests.size() == 25);
+     CHECK(ExternalRangeScan(&Player, 9) && Requests.size() == 26);
++    // Out of reach or blocked for the loader: the next nearest item in the same scan, and no retry delay.
++    for (const auto reason : {PickupFixture::G::Refusal::TooFar, PickupFixture::G::Refusal::Blocked}) {
++        ResetItemRetries(); Settings = TestPreferences::Pickup(); ExpectedDistance = 4; RefusedResult = 5; RefusedReason = reason;
++        FreshItem(100, PackItemCode("r01"), 1); Item.accepts = false;
++        Other = {4, 101, PackItemCode("r02"), 2}; Item.next = &Other;
++        const auto before = Requests.size(); Scan(&Player, 4, 9000);
++        CHECK(Requests.size() == before + 2 && Requests[before] == 100 && Requests[before + 1] == 101 && Other.mode == 1);
++        Item.accepts = true; Scan(&Player, 4, 9001); CHECK(Requests.size() == before + 3 && Requests.back() == 100);
++    }
++    // Many unreachable items end the scan; none of them starts a delay.
++    {
++        ResetItemRetries(); std::array<Unit, 12> distant{}; const auto before = Requests.size();
++        for (std::size_t i = 0; i < distant.size(); ++i) distant[i] = {4, static_cast<std::uint32_t>(200 + i), PackItemCode("r01"), 1, false, 3, i + 1 < distant.size() ? &distant[i + 1] : nullptr, false};
++        FirstItem = distant.data(); Scan(&Player, 4, 9100); CHECK(Requests.size() == before + 9 && ItemReady({1, 200, PackItemCode("r01")}, 9100, CurrentRetryEpoch()));
++    }
++    // A busy loader ends the scan without a delay; the next scan asks again.
++    RefusedResult = 6; RefusedReason = {}; ResetItemRetries(); FreshItem(110, PackItemCode("r01")); Item.accepts = false;
++    { const auto before = Requests.size(); Scan(&Player, 4, 9200); Scan(&Player, 4, 9201); CHECK(Requests.size() == before + 2); }
++    // An item on the cursor: nothing is called and no delay starts. Potions follow the same rule.
++    for (const auto* code : {"r01", "hp5"}) {
++        ResetItemRetries(); CHECK(ParseConfig("enabled=true\n[walking]\nenabled=true\n[vanilla]\nrunes=true\nhealth_potions=true\n[potion_routing.health]\nbelt_columns=[1]", Settings, error));
++        FreshItem(120, PackItemCode(code)); const auto before = Requests.size();
++        PickupFixture::CursorResult = 0; Scan(&Player, 4, 9300); CHECK(Requests.size() == before && Metrics.cursorSkips.load() > 0);
++        PickupFixture::CursorResult = 5; Scan(&Player, 4, 9301); CHECK(Requests.size() == before + 1 && Item.mode == 1);
++    }
++    CHECK(PickupFixture::Calls.back().place && PickupFixture::Calls.back().container == PickupFixture::G::Container::Belt && PickupFixture::Calls.back().slot == 0);
+     ResetRuntime();
+     CHECK(!ScanApiReady && ItemRetries.Ready({1, 60, PackItemCode("r01")}, 6002));
+     std::cout << "Native selection and placement, failed/no-progress/exception retries, other-item fairness, walking/V1/V2 shared state, session/player isolation; failures: " << failures << '\n';
+diff --git a/plugins/auto-pickup/tests/walking_runtime_tests.cpp b/plugins/auto-pickup/tests/walking_runtime_tests.cpp
+index 2bd43eb8f1b48441bcf819e9ca33ffeec423a86b..b480a228abd106662adb984ff29ba024f00e0d84 100644
+--- a/plugins/auto-pickup/tests/walking_runtime_tests.cpp
++++ b/plugins/auto-pickup/tests/walking_runtime_tests.cpp
+@@ -1,4 +1,5 @@
+ #include "explicit_preferences.hpp"
++#include "pickup_services_fixture.hpp"
+ #include "../src/plugin.cpp"
+ #include <iostream>
+ #include <vector>
+@@ -31,17 +32,16 @@ std::int32_t __fastcall Collision(void*, void* item, std::uint32_t) { return sta
+ void* __fastcall Find(void* game, std::uint32_t type, std::uint32_t id) {
+     return ActorPresent && game == &Game && type == 0 && id == Player.id ? &Player : nullptr;
+ }
+-bool __fastcall Request(void* player, std::uint32_t id, bool ordinary, std::uint32_t range, bool normal, bool extra) {
+-    CHECK(player == &Player && ordinary && normal && !extra);
+-    Requests.push_back(id); Ranges.push_back(range);
+-    for (auto* item = &Item; item; item = item->next) if (item->id == id) {
+-        CHECK(Distance(player, item) <= static_cast<int>(range));
+-        if (item->accepts) item->mode = 1;
+-        return item->accepts;
++auto Request(const PickupFixture::Call& call) -> PickupFixture::Answer {
++    CHECK(call.wellFormed && call.player == Player.id);
++    Requests.push_back(call.item); Ranges.push_back(call.limit);
++    for (auto* item = &Item; item; item = item->next) if (item->id == call.item) {
++        CHECK(Distance(&Player, item) <= static_cast<int>(call.limit));
++        if (item->accepts) { item->mode = 1; return {}; }
++        return {4, PickupFixture::G::Refusal::NoSpace};
+     }
+-    CHECK(false); return false;
++    CHECK(false); return {5};
+ }
+-auto __fastcall Movement(void*, void*, void*, std::int32_t) -> std::int64_t { Player.mode = 2; return 17; }
+ auto __cdecl Queue(const D2RL::PluginContext* context, D2RL::Threads::Callback callback, void* data) noexcept -> D2RL::Threads::Result {
+     CHECK(context == &TestContext && callback == WalkingTick);
+     if (!QueueAllowed) return D2RL::Threads::Result::Unavailable;
+@@ -59,15 +59,16 @@ void Fresh(std::uint32_t range = 4) {
+     Player = {0, 1, 1, 0}; Item = {4, 10, 3, 20};
+     GetUnitRoom = RoomOf; GetRoomNeighbours = Neighbours; GetRoomFirstUnit = First; GetNextUnit = Next;
+     UnitType = Type; UnitId = Id; UnitMode = Mode; GetItemCode = Code;
+-    UnitDistance = Distance; UnitCollision = Collision; Pickup = Request;
+-    OriginalTriggers[1] = Movement; Requests.clear(); Ranges.clear(); Queued.clear();
++    UnitDistance = Distance; UnitCollision = Collision;
++    PickupFixture::Respond = Request; PickupServices = PickupFixture::Services(&TestContext);
++    Requests.clear(); Ranges.clear(); Queued.clear();
+     QueueAllowed = ActorPresent = true;
+     { std::lock_guard lock(WalkingMutex); WalkingFollowUps.Reset(0, false); }
+     Session(D2RL::Lifecycle::GameplayEventKind::GameJoined, 1);
+ }
+ auto Start() -> std::uint64_t {
+-    std::uint8_t opcode = 1;
+-    CHECK(HookTrigger(&Game, &Player, &opcode, 1) == 17);
++    // One movement command, as WalkingCommand handles it after the game ran it.
++    Player.mode = 2; Scan(&Player); ScheduleWalkingFollowUp(&Game, &Player);
+     CHECK(Queued.size() == 1);
+     return GetTickCount64();
+ }

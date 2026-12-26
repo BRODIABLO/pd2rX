@@ -1,6 +1,10 @@
 {
   "dependencies": {
-    "particles": [],
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/env/common/weather/Snow.particles"
+      }
+    ],
     "models": [],
     "skeletons": [],
     "animations": [],
@@ -27,9 +31,9 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.27999999999999997,
-          "screenspaceVfx": "",
-          "keyLightShadowPitchDeg": 45,
+          "iblIntensity": 0.16,
+          "screenspaceVfx": "data/hd/vfx/particles/env/common/weather/Snow.particles",
+          "keyLightShadowPitchDeg": 40,
           "unitLightSpecOrientation": {
             "x": 0.3826834,
             "y": 0,
@@ -37,12 +41,12 @@
             "w": 0.9238795
           },
           "characterShadowOrientation": {
-            "x": 0.42261827,
+            "x": 0.382683426,
             "y": 0,
             "z": 0,
-            "w": 0.9063078
+            "w": 0.9238795
           },
-          "characterShadowDarkness": 0.9,
+          "characterShadowDarkness": 0.7,
           "characterBrightnessFactor": 0.4,
           "characterContrastPoints": {
             "x": 0.25,
@@ -52,7 +56,7 @@
           },
           "playerUnitLightPower": 2000,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.25302,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -100,21 +104,21 @@
           "fogChurnRate": 0.25,
           "fogChurnGrain": 0.5,
           "depthFogColor": {
-            "x": 0.5294118,
-            "y": 0.3803922,
-            "z": 0.3411765
+            "x": 0.3529412,
+            "y": 0.4039216,
+            "z": 0.5764706
           },
-          "depthFogDensity": 0.9,
-          "depthFogPlane": 885,
+          "depthFogDensity": 0.432,
+          "depthFogPlane": 870,
           "heightFogColor": {
             "x": 0.16,
             "y": 0.19,
             "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.48,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -130,11 +134,11 @@
           "type": "DirectionalLightDefinitionComponent",
           "name": "component_directionallight1",
           "color": {
-            "x": 0.8784314,
-            "y": 0.6509804,
-            "z": 0.682353
+            "x": 0.1764706,
+            "y": 0.2784314,
+            "z": 0.8352941
           },
-          "power": 2,
+          "power": 5.6,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -150,10 +154,10 @@
             "z": 0
           },
           "orientation": {
-            "x": -0.372089416,
-            "y": 0.350274533,
-            "z": -0.154124483,
-            "w": -0.84563756
+            "x": -0.361212522,
+            "y": 0.404831916,
+            "z": -0.1781303,
+            "w": -0.8209179
           },
           "scale": {
             "x": 1,
@@ -392,7 +396,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 90,
+          "power": 30,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -435,7 +439,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 12,
+          "power": 4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

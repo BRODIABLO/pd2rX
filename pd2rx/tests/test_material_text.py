@@ -2,6 +2,7 @@
 
 Every recipe, drop source and chance in those texts is derived here from the tables (and, for the drops the plugins
 make, from their source), then compared with the strings. A changed recipe or chance fails until the text follows.
+The colour codes follow one rule, `coloured` (BRODIABLO/Diablo#1826).
 Where no table holds a fact, the plugin line that makes it true is pinned exactly in PINS.
 """
 import copy
@@ -14,7 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXCEL = ROOT / "files/data/global/excel"
 LNG = ROOT / "files/data/local/lng"
-GREY = "ÿc5"
+GOLD, WHITE, GREY = "ÿc4", "ÿc0", "ÿc5"
+# Quality names keep the game's colour: magic blue, rare yellow, crafted orange. Normal and white stay in the line's
+QUALITIES = {"magic Small Charm": "ÿc3", "Magic": "ÿc3", "rare amulet": "ÿc9", "rare": "ÿc9", "crafted": "ÿc8"}
+QUALITY = re.compile(rf"\b(?:{'|'.join(QUALITIES)})\b")
+# A label ends with its colon and starts a line, or follows a full stop on a line with two pairs
+LABEL = re.compile(r"(?:\A|(?<=\. ))[^.:]+:")
 
 # The act and quest bosses a treasure class can name, in the order a line lists them
 BOSSES = {
@@ -285,7 +291,7 @@ def bonus_claims_on_white_worn(text):
     """The lines of a stored shard text that promise a bonus and do not leave out white boots, gloves and belts. Those
     cannot gain sockets, so only a condition on sockets one can gain, or on the item not being white, leaves them out."""
     excluding = ("White, can gain sockets:", "Can gain sockets:", "Not white, ")
-    lines = [line.removeprefix(GREY) for line in text.split("\n")]
+    lines = plain(text).split("\n")
     return [line for line in lines if "bonus" in line and not line.startswith(excluding)]
 
 
@@ -424,9 +430,32 @@ def ashes_lines(t):
     return ["Made from: a Hellfire Torch cubed alone"]
 
 
+def coloured(line, above=""):
+    """The colour rule for one display line, `above` being the plain line over it (BRODIABLO/Diablo#1826): a label up
+    to its colon is gold and its value white, the value's continuation line (the line above ends with a comma) is white
+    too, and any other line is grey. A quality name takes the game's colour, then the line's colour comes back."""
+    def part(colour, text):
+        return colour + QUALITY.sub(lambda m: f"{QUALITIES[m[0]]}{m[0]}{colour}", text)
+
+    labels = list(LABEL.finditer(line))
+    if not labels:
+        return part(WHITE if LABEL.match(above) and above.endswith(",") else GREY, line)
+    ends = [label.start() for label in labels[1:]] + [len(line)]
+    return "".join(part(GOLD, label[0]) + part(WHITE, line[label.end():end]) for label, end in zip(labels, ends))
+
+
+def plain(text):
+    return re.sub("ÿc.", "", text)
+
+
 def stored(lines):
-    """D2R draws a description bottom line first, so the string holds the display lines in reverse order."""
-    return "\n".join(GREY + line for line in reversed(lines))
+    """D2R draws a description bottom line first, so the string holds the display lines in reverse order. A colour
+    carries into the lines stored after it, so a block whose last line is not grey ends by going back to grey: the older
+    uncoded lines behind it stay grey."""
+    text = [coloured(line, above) for above, line in zip(["", *lines], lines)]
+    if not text[0].startswith(GREY):
+        text[0] += GREY
+    return "\n".join(reversed(text))
 
 
 def expected(t):
@@ -512,6 +541,35 @@ class MaterialTextTests(unittest.TestCase):
     def test_texts_match_the_tables(self):
         self.assertEqual(mismatches(self.tables, self.tables["strings"]), [])
 
+    def test_wording_without_colour_codes_is_approved(self):
+        new, added = expected(self.tables)
+        for folder in ("strings", "strings-legacy"):
+            strings = load_strings(folder)
+            texts = [(NEW[code], lines[0] if code in SPLIT else lines) for code, lines in new.items()]
+            for key, lines in texts + list(added.items()):
+                self.assertEqual(plain(strings[key]).split("\n")[:len(lines)], lines[::-1], (folder, key))
+
+    def test_colour_rule(self):
+        self.assertEqual(coloured("Upgrade: 3x El = Eld"), "ÿc4Upgrade:ÿc0 3x El = Eld")
+        self.assertEqual(coloured("Quiver only"), "ÿc5Quiver only")
+        self.assertEqual(coloured("Helm: 1-3. Quiver: 1-2"), "ÿc4Helm:ÿc0 1-3. ÿc4Quiver:ÿc0 1-2")
+        self.assertEqual(coloured("+10 Vit, or a magic Small Charm", "20% each: +1 All Skills,"),
+                         "ÿc0+10 Vit, or a ÿc3magic Small Charmÿc0")
+        self.assertEqual(stored(["Makes: Voidstone", "Quiver only"]), "ÿc5Quiver only\nÿc4Makes:ÿc0 Voidstoneÿc5")
+        self.assertEqual(coloured("Magic, rare: ring"), "ÿc4ÿc3Magicÿc4, ÿc9rareÿc4:ÿc0 ring")
+
+    def test_catches_a_wrong_colour_or_wording(self):
+        for key, old, new in (("wssDesc", "ÿc4Quiver:", "ÿc5Quiver:"),
+                              (NEW["pk1"], "ÿc0 The Countess", "ÿc5 The Countess"),
+                              (NEW["r01"], "3x El", "4x El"),
+                              ("toaDesc", "Essencesÿc5", "Essences"),
+                              ("llmrDesc", "ÿc9rare", "rare"),
+                              ("cwssDesc", "ÿc0+20-25", "ÿc5+20-25")):
+            strings = dict(self.tables["strings"])
+            self.assertIn(old, strings[key])
+            strings[key] = strings[key].replace(old, new, 1)
+            self.assertEqual(mismatches(self.tables, strings), [key], new)
+
     def test_legacy_copies_match(self):
         legacy, modern = load_strings("strings-legacy"), self.tables["strings"]
         for key, lines in expected(self.tables)[1].items():
@@ -532,7 +590,7 @@ class MaterialTextTests(unittest.TestCase):
         new, _ = expected(self.tables)
         self.assertEqual([c for c in RUNES if c not in new], ["r33"])
         for code in RUNES[:-1]:
-            self.assertRegex(self.tables["strings"][NEW[code]], r"\AÿGREYUpgrade: \dx \w+ = \w+\Z".replace("ÿGREY", GREY))
+            self.assertRegex(self.tables["strings"][NEW[code]], rf"\A{GOLD}Upgrade:{WHITE} \dx \w+ = \w+{GREY}\Z")
 
     def test_no_shard_line_claims_a_bonus_for_white_boots_gloves_or_belts(self):
         for kinds in ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}):

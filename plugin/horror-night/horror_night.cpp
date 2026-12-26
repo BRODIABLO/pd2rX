@@ -33,7 +33,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "1.6.1-pd2rx.1"; // the D2RMM mod's 1.6.1, with pd2rX's changes (BRODIABLO/Diablo#1386)
+constexpr const char* kVersion = "1.6.1-pd2rx.2"; // the D2RMM mod's 1.6.1, with Castalia's zones and pd2rX's changes (BRODIABLO/Diablo#1386, #1472)
 
 // ---------------------------------------------------------------- basics
 
@@ -351,59 +351,59 @@ struct Config {
 
 	// the Act 2 sandstorm: on, calm 60-240 s, storms of 45-120 s, 8 s to roll in, full strength,
 	// never stopping, blowing sand on; thin sand, then huge clouds now and then, then steady haze
-	// (numbers into kSandEffects); an 11 x 11 field, 17 tiles apart, 30 patches a second,
-	// leaning half its reach ahead; wind at 70%, muffled in town and underground
-	StormConfig sand = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 6, 5, 3 }, 3, 17, 30, 50, 70, 1, 0 };
+	// (numbers into kSandEffects); an 11 x 11 field, 22 tiles apart, 30 patches a second,
+	// leaning half its reach ahead; wind at 25%, muffled in town and underground
+	StormConfig sand = { 1, 60, 240, 45, 120, 8, 95, 1, 100, { 6, 5, 3 }, 3, 22, 30, 50, 25, 1, 0, { 1, 1, 1, 1, 1, 1 }, 0 };
 	// its dust devils: 4-8 together every 20-50 s, 6-18 tiles away; the Druid's Tornado for 6 s,
 	// drifting 1.5 tiles a second and draining 5% of maximum life a second within 3.7 tiles of it;
 	// a gust of wind as they stand up
-	DevilConfig devil = { 1, 20, 50, 4, 8, 6, 18, 6, 5, 37, 1, 15, 100, 1 };
+	DevilConfig devil = { 0, 20, 50, 4, 8, 6, 18, 6, 5, 37, 1, 15, 100, 1 };
 	// the Act 4 ash storm: the same clock; wide ash and embers, fog, wide haze, lava glow and
 	// smoke columns (numbers into kAshEffects), one layer left empty; an 11 x 11 field, 20
 	// tiles apart
-	StormConfig ash = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 6, 9, 11, 17, 14, 0 }, 3, 17, 30, 50, 190, 1, 100 };
-	int fireVolume        = 70; // the fire under the storm: a low roar and crackling embers
-	int burstVolume       = 70; // now and then: steam, falling rock
+	StormConfig ash = { 1, 60, 240, 45, 120, 8, 90, 1, 100, { 6, 9, 11, 17, 14, 0 }, 3, 17, 30, 50, 35, 1, 100 };
+	int fireVolume        = 18; // the fire under the storm: a low roar and crackling embers
+	int burstVolume       = 18; // now and then: steam, falling rock
 	int burstMinInterval  = 10; // seconds between them
 	int burstMaxInterval  = 40;
 	// the ash storm's meteors: burning rocks from the sky while a storm shows; 50 a volley every
-	// 40-80 s, 40-240 ms apart, 3-22 tiles from you; 6% of volleys have one aimed at you, which
-	// burns 5-10% of maximum life if you are still there when it lands
-	ShowerConfig meteor = { 1, 40, 80, 50, 50, 40, 240, 3, 22, 1, 6, 5, 10 };
+	// 40-80 s, 40-240 ms apart, 3-22 tiles from you; as shipped none is aimed at you; with
+	// meteor_hits 6% of volleys have one that burns 5-10% of maximum life if you are still there when it lands
+	ShowerConfig meteor = { 1, 40, 80, 50, 50, 40, 240, 3, 22, 0, 6, 5, 10 };
 
 	// the Act 5 blizzard: the same clock; the snow on you, drifting snow along the ground, blowing
 	// fog, dense ground haze, the ice caves' fog and small drifting snow (numbers into
 	// kSnowEffects); an 11 x 11 field, 20 tiles apart; the whole wind, whistle and all
-	StormConfig blizzard = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 1, 10, 5, 9, 17, 11 }, 3, 20, 30, 50, 120, 1, 0 };
-	// the rain of Act 1 (and wherever else it only rains): the rain on you, the jungle's tree-top fog
-	// and Act 5's huge wind, three layers of the six (numbers into kRainstormEffects); a quiet wind,
+	StormConfig blizzard = { 1, 60, 240, 45, 120, 8, 90, 1, 100, { 1, 10, 5, 9, 17, 11 }, 3, 20, 30, 50, 22, 1, 0 };
+	// the rain of Act 1 (and wherever else it only rains): the rain on you, splashes,
+	// mist and the Monastery's leaves, four layers of the six (numbers into kRainstormEffects); a quiet wind,
 	// and none of it underground. It has no look of its own: strength is not used.
-	StormConfig rainstorm = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 1, 29, 24, 0, 0, 0 }, 3, 17, 30, 50, 40, 0, 0 };
+	StormConfig rainstorm = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 1, 14, 3, 10, 0, 0 }, 3, 17, 30, 50, 14, 0, 0, { 1, 1, 1, 1, 1, 1 }, 0 };
 	// the Act 3 monsoon: the same clock; the rain on you, Kurast's flat fog (twice), ground debris and
 	// Act 1's blowing leaves, plain and wide (numbers into kMonsoonEffects); an 11 x 11 field, 17
 	// tiles apart
-	StormConfig monsoon = { 1, 60, 240, 45, 120, 8, 100, 1, 100, { 1, 12, 7, 27, 12, 28 }, 3, 17, 30, 50, 80, 1, 0 };
+	StormConfig monsoon = { 1, 60, 240, 45, 120, 8, 90, 1, 100, { 1, 12, 7, 27, 12, 28 }, 3, 17, 30, 50, 20, 1, 0 };
 	int monsoonFlash      = 1;  // the lightning lights up the sky during a monsoon too
-	int rainVolume        = 90; // the downpour and the jungle at night, under the wind
-	int jungleVolume      = 70; // now and then: something calls out in the jungle
+	int rainVolume        = 22; // the downpour and the jungle at night, under the wind
+	int jungleVolume      = 18; // now and then: something calls out in the jungle
 	int jungleMinInterval = 8;  // seconds between calls
 	int jungleMaxInterval = 30;
-	int howlVolume        = 70; // the mountain wind howling under the gusts
-	int gustVolume        = 80; // now and then: a hard gust off the mountain
+	int howlVolume        = 18; // the mountain wind howling under the gusts
+	int gustVolume        = 20; // now and then: a hard gust off the mountain
 	int gustMinInterval   = 8;  // seconds between them
 	int gustMaxInterval   = 30;
 	// the blizzard's falling ice, in place of the lightning: 60 shards a volley every 20-60 s,
-	// 80-400 ms apart, 3-20 tiles from you; 8% of volleys have one aimed at you
-	ShowerConfig ice = { 1, 20, 60, 60, 60, 80, 400, 3, 20, 1, 8, 5, 10, 1, 0, 11, 200, 800, 500 };
+	// 80-400 ms apart, 3-20 tiles from you; with ice_hits 8% of volleys have one aimed at you
+	ShowerConfig ice = { 1, 20, 60, 60, 60, 80, 400, 3, 20, 0, 8, 5, 10, 1, 0, 11, 200, 800, 500 };
 
 	int ambientEnabled   = 1;
-	int ambientMin       = 70;
-	int ambientMax       = 200;
-	int ambientVolume    = 60;
+	int ambientMin       = 90;
+	int ambientMax       = 240;
+	int ambientVolume    = 15;
 
 	int stormEnabled     = 1;
-	int stormMinInterval = 15;
-	int stormMaxInterval = 70;
+	int stormMinInterval = 12;
+	int stormMaxInterval = 35;
 	int flashStrength    = 1;  // 1 = drop a lightning bolt near you on outdoor strikes
 	int screenFlash      = 0;
 	int boltRow          = -1; // -1 = the mod's own bolt row; otherwise this missiles row
@@ -412,17 +412,15 @@ struct Config {
 	int boltsPerHit      = 1;  // ...with this many bolts each time
 	int boltSpread       = 16; // farthest a bolt lands from you, in tiles
 	int boltMinDistance  = 7;  // nearest a normal bolt lands
-	int directHits       = 1;  // strikes can land on the player at all
+	int directHits       = 0;  // strikes can land on the player at all
 	int directHitChance  = 6;  // percent of strikes that land on the player
 	int directHitDamage  = 5;  // percent of MAXIMUM life a direct hit removes (never kills): lowest...
 	int directHitDamageMax = 10; // ...and highest
 	int skyFlash         = 1;  // light the whole scene through the renderer's time-of-day blend
 	int skyStrength      = 100;
-	int volume           = 100;
+	int volume           = 95;
 	int snowAreas        = 1;
 	int indoorThunder    = 1;
-	int cycleMinutes     = 40; // the mod's Night storms: one day and night, in real minutes
-	int nightPercent     = 40; // how much of it is night
 } g_config;
 
 int Clamp(int value, int low, int high) {
@@ -721,15 +719,11 @@ const Setting kSettings[] = {
 	{ "sounds", "volume", &g_config.ambientVolume, false, 0, 300, 5, "Volume (%)", "100 is as recorded." },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Weather", nullptr },
-	{ "weather", "enabled", &g_config.weatherEnabled, true, 0, 1, 0, "Always rain or snow outdoors", "Rain in Acts 1 and 3, snow in Act 5. With the mod's Night storms they fall at night instead, whatever this says." },
+	{ "weather", "enabled", &g_config.weatherEnabled, true, 0, 1, 0, "Always rain or snow outdoors", "Rain in Acts 1 and 3, snow in Act 5." },
 	{ "weather", "intensity", &g_config.weatherIntensity, false, 5, 100, 5, "How heavy (%)", nullptr },
 
-	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Day and night", nullptr },
-	{ "cycle", "minutes", &g_config.cycleMinutes, false, 4, 240, 2, "Day and night length (minutes)", "With the mod's Night storms: one whole day and night. Storms and the lightning sky come only at night." },
-	{ "cycle", "night_percent", &g_config.nightPercent, false, 10, 70, 5, "Night share (%)", "How much of the day and night is night. Dawn and dusk take a tenth each." },
-
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Lightning and thunder", nullptr },
-	{ "storm", "enabled", &g_config.stormEnabled, true, 0, 1, 0, "Lightning and thunder", "In the rainy outdoor areas of Acts 1 and 3 (and Act 5 when it has no blizzards). Needs the weather on, or night with the mod's Night storms." },
+	{ "storm", "enabled", &g_config.stormEnabled, true, 0, 1, 0, "Lightning and thunder", "In the rainy outdoor areas of Acts 1 and 3 (and Act 5 when it has no blizzards). Needs the weather on." },
 	{ "storm", "min_interval", &g_config.stormMinInterval, false, 3, 3600, 5, "Shortest wait (seconds)", "Time between strikes is random between the two." },
 	{ "storm", "max_interval", &g_config.stormMaxInterval, false, 3, 7200, 5, "Longest wait (seconds)", nullptr },
 	{ "storm", "volume", &g_config.volume, false, 0, 300, 5, "Thunder volume (%)", nullptr },
@@ -761,8 +755,9 @@ const Setting kSettings[] = {
 	{ "rainstorm", "always", &g_config.rainstorm.always, true, 0, 1, 0, "It never stops", nullptr },
 	{ "rainstorm", "dust", &g_config.rainstorm.dust, false, 0, 100, 100, "Blowing leaves and mist", "0 turns the blowing leaves and mist off, 100 on." },
 	{ "rainstorm", "effect1", &g_config.rainstorm.layerOn[0], true, 0, 1, 0, "Blowing leaves and mist: rain (on you)", "Switches this part of the blowing field off or on. As shipped it is: rain (on you). Fewer parts are lighter on the frame rate." },
-	{ "rainstorm", "effect2", &g_config.rainstorm.layerOn[1], true, 0, 1, 0, "Blowing leaves and mist: tree-top fog (the jungle's)", nullptr },
-	{ "rainstorm", "effect3", &g_config.rainstorm.layerOn[2], true, 0, 1, 0, "Blowing leaves and mist: wind, huge (Act 5's)", nullptr },
+	{ "rainstorm", "effect2", &g_config.rainstorm.layerOn[1], true, 0, 1, 0, "Blowing leaves and mist: splashes (the Rogue camp's)", nullptr },
+	{ "rainstorm", "effect3", &g_config.rainstorm.layerOn[2], true, 0, 1, 0, "Blowing leaves and mist: mist", nullptr },
+	{ "rainstorm", "effect4", &g_config.rainstorm.layerOn[3], true, 0, 1, 0, "Blowing leaves and mist: leaves (the Monastery's)", nullptr },
 	{ "rainstorm", "layer1", &g_config.rainstorm.layer[0], false, 0, kRainstormEffectCount - 1, 1, "Blowing leaves and mist: first effect", "Effect numbers: type horror stormfx in the console for the list. 0 is none. 1, the rain, only ever falls on you." },
 	{ "rainstorm", "layer2", &g_config.rainstorm.layer[1], false, 0, kRainstormEffectCount - 1, 1, "Blowing leaves and mist: second effect", "Comes in as it builds." },
 	{ "rainstorm", "layer3", &g_config.rainstorm.layer[2], false, 0, kRainstormEffectCount - 1, 1, "Blowing leaves and mist: third effect", "The effects come in one after another, the last at its height." },
@@ -779,7 +774,7 @@ const Setting kSettings[] = {
 	{ "rainstorm", "indoor_wind", &g_config.rainstorm.indoorWind, true, 0, 1, 0, "Muffled wind underground", nullptr },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Act 2: sandstorms", nullptr },
-	{ "sandstorm", "enabled", &g_config.sand.enabled, true, 0, 1, 0, "Sandstorms in the Act 2 desert", "Needs the mod's Sandstorms in Act 2 option, with Always night on." },
+	{ "sandstorm", "enabled", &g_config.sand.enabled, true, 0, 1, 0, "Sandstorms in the Act 2 desert", "Needs the mod's Sandstorms in Act 2 option." },
 	{ "sandstorm", "min_calm", &g_config.sand.calmMin, false, 5, 3600, 5, "Shortest calm (seconds)", "Time between storms is random between the two." },
 	{ "sandstorm", "max_calm", &g_config.sand.calmMax, false, 5, 7200, 5, "Longest calm (seconds)", nullptr },
 	{ "sandstorm", "min_length", &g_config.sand.lengthMin, false, 5, 3600, 5, "Shortest storm (seconds)", nullptr },
@@ -818,7 +813,7 @@ const Setting kSettings[] = {
 	{ "sandstorm", "devil_missile", &g_config.devil.missile, true, 0, 1, 0, "Dust devils are the game's own Tornado", "The game draws, moves and sounds them (the D2RMM mod's sandstorm rows). Off: the plugin puts up the effect devil_whirlwind names instead." },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Act 3: monsoons", nullptr },
-	{ "monsoon", "enabled", &g_config.monsoon.enabled, true, 0, 1, 0, "Monsoons in Act 3", "Needs the mod's Monsoons in Act 3 option, with Always night on. Rain, lightning and thunder carry on." },
+	{ "monsoon", "enabled", &g_config.monsoon.enabled, true, 0, 1, 0, "Monsoons in Act 3", "Needs the mod's Monsoons in Act 3 option. Rain, lightning and thunder carry on." },
 	{ "monsoon", "min_calm", &g_config.monsoon.calmMin, false, 5, 3600, 5, "Shortest calm (seconds)", "Time between monsoons is random between the two." },
 	{ "monsoon", "max_calm", &g_config.monsoon.calmMax, false, 5, 7200, 5, "Longest calm (seconds)", nullptr },
 	{ "monsoon", "min_length", &g_config.monsoon.lengthMin, false, 5, 3600, 5, "Shortest monsoon (seconds)", nullptr },
@@ -854,7 +849,7 @@ const Setting kSettings[] = {
 	{ "monsoon", "jungle_max_interval", &g_config.jungleMaxInterval, false, 2, 7200, 1, "Jungle calls: longest wait (seconds)", nullptr },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Act 4: ash storms", nullptr },
-	{ "ashstorm", "enabled", &g_config.ash.enabled, true, 0, 1, 0, "Ash storms in Act 4", "Needs the mod's Ash storms in Act 4 option, with Always night on." },
+	{ "ashstorm", "enabled", &g_config.ash.enabled, true, 0, 1, 0, "Ash storms in Act 4", "Needs the mod's Ash storms in Act 4 option." },
 	{ "ashstorm", "min_calm", &g_config.ash.calmMin, false, 5, 3600, 5, "Shortest calm (seconds)", "Time between storms is random between the two." },
 	{ "ashstorm", "max_calm", &g_config.ash.calmMax, false, 5, 7200, 5, "Longest calm (seconds)", nullptr },
 	{ "ashstorm", "min_length", &g_config.ash.lengthMin, false, 5, 3600, 5, "Shortest storm (seconds)", nullptr },
@@ -901,7 +896,7 @@ const Setting kSettings[] = {
 	{ "ashstorm", "meteor_hit_damage_max", &g_config.meteor.damageMax, false, 0, 100, 1, "Aimed meteor: most damage (% of max life)", nullptr },
 
 	{ nullptr, nullptr, nullptr, false, 0, 0, 0, "Act 5: blizzards", nullptr },
-	{ "blizzard", "enabled", &g_config.blizzard.enabled, true, 0, 1, 0, "Blizzards in Act 5", "Needs the mod's Blizzards in Act 5 option, with Always night on. In Act 5 they take the place of the lightning." },
+	{ "blizzard", "enabled", &g_config.blizzard.enabled, true, 0, 1, 0, "Blizzards in Act 5", "Needs the mod's Blizzards in Act 5 option. In Act 5 they take the place of the lightning." },
 	{ "blizzard", "min_calm", &g_config.blizzard.calmMin, false, 5, 3600, 5, "Shortest calm (seconds)", "Time between blizzards is random between the two." },
 	{ "blizzard", "max_calm", &g_config.blizzard.calmMax, false, 5, 7200, 5, "Longest calm (seconds)", nullptr },
 	{ "blizzard", "min_length", &g_config.blizzard.lengthMin, false, 5, 3600, 5, "Shortest blizzard (seconds)", nullptr },
@@ -1073,6 +1068,7 @@ void ParseConfig(char* text) {
 			}
 		}
 
+		*end = saved; // the text is read again, for a retired [cycle] section
 		if (saved == '\0') {
 			break;
 		}
@@ -1080,6 +1076,8 @@ void ParseConfig(char* text) {
 	}
 	NormalizeConfig();
 }
+
+void RetireCycleConfig(char (&text)[65536]); // after RewriteConfig, below
 
 void LoadConfig() {
 	static char text[65536];
@@ -1089,6 +1087,7 @@ void LoadConfig() {
 		return;
 	}
 	ParseConfig(text);
+	RetireCycleConfig(text);
 }
 
 // ---------------------------------------------------------------- I Hate TOMLs
@@ -1213,6 +1212,83 @@ size_t RewriteConfig(const char* text, const char* section, const char* key, con
 	}
 	result[used] = '\0';
 	return used;
+}
+
+// Up to 1.6.1-pd2rx.1 the plugin had a day and night clock, and the file it shipped had the clock's
+// [cycle] section, storms that came and went, and hazards that hurt. A file with that section is
+// brought up to date once: a setting still at the value shipped then takes the one shipped now, one
+// the player changed stays, and the section goes.
+struct ShippedValue {
+	const char* section;
+	const char* key;
+	int         before;
+	int         now;
+};
+constexpr ShippedValue kShippedValues[] = {
+	{ "sounds", "min_interval", 70, 90 }, { "sounds", "max_interval", 200, 240 }, { "sounds", "volume", 60, 15 },
+	{ "weather", "enabled", 0, 1 },
+	{ "storm", "min_interval", 15, 12 }, { "storm", "max_interval", 70, 35 }, { "storm", "volume", 100, 95 }, { "storm", "direct_hits", 1, 0 },
+	{ "rainstorm", "always", 0, 1 }, { "rainstorm", "wind_volume", 40, 14 },
+	{ "sandstorm", "always", 0, 1 }, { "sandstorm", "strength", 100, 95 }, { "sandstorm", "wind_volume", 70, 25 }, { "sandstorm", "devils", 1, 0 },
+	{ "monsoon", "always", 0, 1 }, { "monsoon", "strength", 100, 90 }, { "monsoon", "wind_volume", 80, 20 }, { "monsoon", "rain_volume", 90, 22 }, { "monsoon", "jungle_volume", 70, 18 },
+	{ "ashstorm", "always", 0, 1 }, { "ashstorm", "strength", 100, 90 }, { "ashstorm", "wind_volume", 190, 35 }, { "ashstorm", "fire_volume", 70, 18 }, { "ashstorm", "burst_volume", 70, 18 }, { "ashstorm", "meteor_hits", 1, 0 },
+	{ "blizzard", "always", 0, 1 }, { "blizzard", "strength", 100, 90 }, { "blizzard", "wind_volume", 120, 22 }, { "blizzard", "howl_volume", 70, 18 }, { "blizzard", "gust_volume", 80, 20 }, { "blizzard", "ice_hits", 1, 0 },
+};
+
+// The [cycle] section in the text, up to the next section or the end; false when there is none.
+bool FindCycleSection(char* text, char** from, char** to) {
+	*from = nullptr;
+	for (char* line = text; *line != '\0';) {
+		const char* header = line;
+		while (*header == ' ' || *header == '\t' || static_cast<unsigned char>(*header) >= 0x80) {
+			++header; // as ParseConfig reads it: a header can be indented, or follow a byte-order mark
+		}
+		if (*header == '[') {
+			if (*from != nullptr) {
+				*to = line;
+				return true;
+			}
+			if (strncmp(header, "[cycle]", 7) == 0) {
+				*from = line;
+			}
+		}
+		char* end = strchr(line, '\n');
+		if (end == nullptr) {
+			line += strlen(line);
+			*to = line;
+			break;
+		}
+		line = end + 1;
+		*to  = line;
+	}
+	return *from != nullptr;
+}
+
+void RetireCycleConfig(char (&text)[65536]) {
+	char* from = nullptr;
+	char* to   = nullptr;
+	if (!FindCycleSection(text, &from, &to)) {
+		return;
+	}
+	memmove(from, to, strlen(to) + 1);
+	static char result[65536];
+	int         moved = 0;
+	for (const ShippedValue& shipped : kShippedValues) {
+		const Setting* setting = FindSetting(shipped.section, strlen(shipped.section), shipped.key);
+		if (setting == nullptr || *setting->target != shipped.before) {
+			continue;
+		}
+		SetSetting(*setting, shipped.now);
+		char value[32];
+		SettingText(*setting, value, sizeof(value));
+		RewriteConfig(text, shipped.section, shipped.key, value, result, sizeof(result));
+		memcpy(text, result, sizeof(text));
+		++moved;
+	}
+	NormalizeConfig();
+	const bool written = g_ctx->WriteConfig(text);
+	Log("config: the day and night clock is gone: [cycle] removed, %d settings still at their old shipped values brought up to date%s", moved,
+		written ? "" : " (for this session: horror-night.toml could not be written)");
 }
 
 // Changed settings are written to horror-night.toml together, a moment after the last change
@@ -1535,9 +1611,12 @@ int               g_levelsLoaded = 0;
 enum : uint8_t { kFallNone = 0, kFallRain = 1, kFallSnow = 2, kFallSand = 3, kFallAsh = 4, kFallBlizzard = 5, kFallMonsoon = 6 };
 constexpr bool IsRain(int fall) { return fall == kFallRain || fall == kFallMonsoon; }
 struct LevelInfo {
-	uint8_t weather; // what falls in the level itself
-	uint8_t under;   // what falls outside, for a level that is indoors or sheltered
+	uint8_t weather;  // what falls in the level itself
+	uint8_t under;    // what falls outside, for a level that is indoors or sheltered
 	uint8_t town;
+	uint8_t darkPct;  // 0 = bright daylight .. 100 = full dark night
+	uint8_t stormPct; // 0 = calm .. 100 = full storm density
+	uint8_t audioPct; // 0 = silence .. 100 = baseline atmospheric audio
 };
 LevelInfo        g_levelInfo[kMaxLevels];
 bool             g_levelTableFromMod = false;
@@ -1547,7 +1626,7 @@ std::atomic<int> g_modSandstorm { 0 }; // the "day" lighting of the Act 2 desert
 std::atomic<int> g_modAshstorm { 0 };  // the "day" lighting of Act 4 is the ash storm look
 std::atomic<int> g_modMonsoon { 0 };   // Act 3's outdoor lighting carries the monsoon looks (and the flash in another place)
 std::atomic<int> g_modBlizzard { 0 };  // the "day" lighting of Act 5's snow is the blizzard look
-std::atomic<int> g_modCycle { 0 };     // Night storms: the cycle is in five stages and "night" holds the storm look (see CycleLook)
+std::atomic<int> g_modHeartOfDarkness { 0 }; // each zone has its own darkness and storm strength (UpdateSky)
 
 void DefaultLevelInfo() {
 	memset(g_levelInfo, 0, sizeof(g_levelInfo));
@@ -1579,6 +1658,7 @@ void DefaultLevelInfo() {
 		if (info.weather != kFallNone) {
 			info.under = kFallNone;
 		}
+		info.audioPct = 100;
 	}
 	g_levelTableFromMod = false;
 }
@@ -1589,6 +1669,30 @@ int LevelFall(int level) {
 
 int LevelUnder(int level) {
 	return level > 0 && level < kMaxLevels ? g_levelInfo[level].under : 0;
+}
+
+// The zone values of the level table: how dark, how strong the storm, how much of it is heard.
+int LevelDarkPct(int level) {
+	return level > 0 && level < kMaxLevels ? g_levelInfo[level].darkPct : 100;
+}
+
+int LevelStormPct(int level) {
+	return level > 0 && level < kMaxLevels ? g_levelInfo[level].stormPct : 100;
+}
+
+int LevelAudioPct(int level) {
+	if (level <= 0 || level >= kMaxLevels) {
+		return 100;
+	}
+	return g_levelInfo[level].audioPct;
+}
+
+int LevelIndoorLowPassHz(int level) {
+	const int pct = LevelAudioPct(level);
+	if (pct >= 100 || pct <= 0) {
+		return 0;
+	}
+	return pct >= 50 ? 320 : 160;
 }
 std::atomic<bool> g_diabloDead { false }; // Diablo died in this game: no more phantoms
 
@@ -3027,7 +3131,6 @@ int ParseLevels(char* text) {
 	g_modAshstorm  = 0;
 	g_modBlizzard  = 0;
 	g_modMonsoon   = 0;
-	g_modCycle     = 0;
 	int   loaded   = 0;
 	bool  overflow = false;
 	char* line     = text;
@@ -3042,17 +3145,17 @@ int ParseLevels(char* text) {
 			end[-1] = '\0';
 		}
 		if (line[0] == '#' && line[1] == 'm' && line[2] == 'o' && line[3] == 'd') {
-			g_modKnown     = 1;
-			g_modSkyFlash  = strstr(line, "skyFlash=1") != nullptr ? 1 : 0;
-			g_modSandstorm = strstr(line, "sandstorm=1") != nullptr ? 1 : 0;
-			g_modAshstorm  = strstr(line, "ashstorm=1") != nullptr ? 1 : 0;
-			g_modBlizzard  = strstr(line, "blizzard=1") != nullptr ? 1 : 0;
-			g_modMonsoon   = strstr(line, "monsoon=1") != nullptr ? 1 : 0;
-			g_modCycle     = strstr(line, "cycle=1") != nullptr ? 1 : 0;
+			g_modKnown           = 1;
+			g_modSkyFlash        = strstr(line, "skyFlash=1") != nullptr ? 1 : 0;
+			g_modSandstorm       = strstr(line, "sandstorm=1") != nullptr ? 1 : 0;
+			g_modAshstorm        = strstr(line, "ashstorm=1") != nullptr ? 1 : 0;
+			g_modBlizzard        = strstr(line, "blizzard=1") != nullptr ? 1 : 0;
+			g_modMonsoon         = strstr(line, "monsoon=1") != nullptr ? 1 : 0;
+			g_modHeartOfDarkness = strstr(line, "heartOfDarkness=1") != nullptr ? 1 : 0;
 		} else if (*line >= '0' && *line <= '9') {
-			char* fields[9] = { line };
-			int   count     = 1;
-			for (char* c = line; *c != '\0' && count < 9; ++c) {
+			char* fields[12] = { line };
+			int   count      = 1;
+			for (char* c = line; *c != '\0' && count < 12; ++c) {
 				if (*c == '\t') {
 					*c              = '\0';
 					fields[count++] = c + 1;
@@ -3123,6 +3226,21 @@ int ParseLevels(char* text) {
 					} else if (monsoon == 2 && g_levelInfo[level].weather != kFallMonsoon) {
 						g_levelInfo[level].under = kFallMonsoon;
 					}
+				}
+				if (count >= 10) {
+					g_levelInfo[level].darkPct = static_cast<uint8_t>(Clamp(atoi(fields[9]), 0, 100));
+				} else {
+					g_levelInfo[level].darkPct = 100;
+				}
+				if (count >= 11) {
+					g_levelInfo[level].stormPct = static_cast<uint8_t>(Clamp(atoi(fields[10]), 0, 100));
+				} else {
+					g_levelInfo[level].stormPct = 100;
+				}
+				if (count >= 12) {
+					g_levelInfo[level].audioPct = static_cast<uint8_t>(Clamp(atoi(fields[11]), 0, 100));
+				} else {
+					g_levelInfo[level].audioPct = 100;
 				}
 			}
 			++loaded;
@@ -3224,7 +3342,7 @@ void LoadLevelMonsters() {
 		g_levelTableFromMod ? "the mod's table" : "the built-in vanilla lists (older mod)",
 		g_modKnown.load() != 0 ? "known" : "not given (older mod)", g_modSkyFlash.load() != 0 ? ", lightning sky" : "", g_modSandstorm.load() != 0 ? ", sandstorm" : "",
 		g_modAshstorm.load() != 0 ? ", ash storm" : "", g_modBlizzard.load() != 0 ? ", blizzard" : "", g_modMonsoon.load() != 0 ? ", monsoon" : "",
-		g_modCycle.load() != 0 ? ", day and night with night storms" : "");
+		g_modHeartOfDarkness.load() != 0 ? ", zone darkness" : "");
 }
 
 void __cdecl OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDeathEvent* event, void*) noexcept {
@@ -3322,9 +3440,9 @@ void OnTablesLoadedLocked(const D2RL::PluginContext* context) {
 // Finds every game function, code site and global the plugin uses (game_code.h). Each feature
 // then checks the ones it needs and stays off, naming them, when one is missing.
 constexpr uint32_t kKnownImageStamp = 0x69a774a9; // the one game image pd2rX accepts: image_gate::GameStamp (common/image_gate.h)
-
 void FindGameCode() {
 	g_code = game_code::Resolve(g_base);
+
 	// pd2rX's image check (its AGENTS.md, ADR 0004): on any other game build the plugin loads, says
 	// so, and leaves every part that needs the game's code off. Its patterns, renderer offsets and
 	// structure layouts were all checked on this image (38 of 38 sites at their known places).
@@ -3488,11 +3606,19 @@ HANDLE            g_soundLoader = nullptr;
 
 uint64_t g_nextStrike  = 0; // tick count of the next strike, 0 = not scheduled
 uint64_t g_flashStart  = 0;
-uint64_t g_thunderAt   = 0;
-float    g_thunderGain = 1.0f;
+uint64_t g_thunderAt      = 0;
+float    g_thunderGain    = 1.0f;
+int      g_thunderLowPass = 0;
 bool     g_flashNow    = false;
 bool     g_flashLogged = false;
 int      g_strikeCount = 0;
+std::atomic<uint64_t> g_caveAdaptStart   { 0 };
+std::atomic<uint64_t> g_caveAdaptArmedAt { 0 };
+std::atomic<bool>     g_caveAdaptPending { false };
+std::atomic<float>    g_caveAdaptPeak    { 0.0f };
+std::atomic<uint64_t> g_lastBlendTick    { 0 };
+std::atomic<uint64_t> g_lastBlendGapEnd  { 0 };
+std::atomic<uint64_t> g_lastBlendGapMs   { 0 };
 
 
 Area StormArea(int level) {
@@ -3680,6 +3806,7 @@ constexpr float    kBedStep    = 2.0f * kMixBlock / kMixRate; // most a bed's lo
 struct PlayRequest {
 	const Clip* clip;
 	float       gain;
+	int         lowPassHz;
 };
 SRWLOCK            g_playLock = SRWLOCK_INIT;
 PlayRequest        g_requests[16];
@@ -3767,6 +3894,7 @@ struct Voice {
 	uint64_t    step;
 	float       gain;
 	int8_t      bed; // kNoBed: a sound on its own. Otherwise a gust of that bed: faded at both ends, and as loud as the bed is at that moment
+	LowPass     tone {};
 };
 
 // Keeps a bed going as overlapping gusts: a new one starts before the last has died away.
@@ -3852,17 +3980,37 @@ void MixBlock(Voice* voices, int& voiceCount, const float* bedFrom, const float*
 		} else {
 			const bool  soft  = voice.gain > 1.0f; // above full strength the peaks are rounded off, not clipped
 			const float scale = voice.gain / 32768.0f;
-			for (; i < kMixBlock; ++i) {
-				const uint64_t at = voice.position >> 32;
-				if (at >= count) {
-					break;
+			if (voice.tone.hz > 0) {
+				float vbuf[kMixBlock] = {};
+				for (; i < kMixBlock; ++i) {
+					const uint64_t at = voice.position >> 32;
+					if (at >= count) {
+						break;
+					}
+					const float frac  = static_cast<float>(voice.position & 0xffffffffULL) * (1.0f / 4294967296.0f);
+					const float a     = samples[at];
+					const float next  = at + 1 < count ? samples[at + 1] : a;
+					const float value = (a + (next - a) * frac) * scale;
+					vbuf[i]           = soft ? std::tanh(value) : value;
+					voice.position += voice.step;
 				}
-				const float frac  = static_cast<float>(voice.position & 0xffffffffULL) * (1.0f / 4294967296.0f);
-				const float a     = samples[at];
-				const float next  = at + 1 < count ? samples[at + 1] : a;
-				const float value = (a + (next - a) * frac) * scale;
-				mix[i] += soft ? std::tanh(value) : value;
-				voice.position += voice.step;
+				voice.tone.Run(vbuf, kMixBlock);
+				for (uint32_t j = 0; j < kMixBlock; ++j) {
+					mix[j] += vbuf[j];
+				}
+			} else {
+				for (; i < kMixBlock; ++i) {
+					const uint64_t at = voice.position >> 32;
+					if (at >= count) {
+						break;
+					}
+					const float frac  = static_cast<float>(voice.position & 0xffffffffULL) * (1.0f / 4294967296.0f);
+					const float a     = samples[at];
+					const float next  = at + 1 < count ? samples[at + 1] : a;
+					const float value = (a + (next - a) * frac) * scale;
+					mix[i] += soft ? std::tanh(value) : value;
+					voice.position += voice.step;
+				}
 			}
 		}
 		if (i < kMixBlock) {
@@ -4143,7 +4291,11 @@ DWORD WINAPI MixerThread(void*) {
 		AcquireSRWLockExclusive(&g_playLock);
 		for (int i = 0; i < g_requestCount && voiceCount < kMaxVoices; ++i) {
 			const Clip* clip = g_requests[i].clip;
-			voices[voiceCount++] = Voice { clip, 0, (static_cast<uint64_t>(clip->rate) << 32) / kMixRate, g_requests[i].gain, kNoBed };
+			Voice&      v    = voices[voiceCount++];
+			v                = Voice { clip, 0, (static_cast<uint64_t>(clip->rate) << 32) / kMixRate, g_requests[i].gain, kNoBed };
+			if (g_requests[i].lowPassHz > 0) {
+				v.tone.Set(g_requests[i].lowPassHz);
+			}
 		}
 		g_requestCount = 0;
 		ReleaseSRWLockExclusive(&g_playLock);
@@ -4248,13 +4400,13 @@ void StopMixer() {
 }
 
 // Called from the game's threads: only queues the sound.
-void PlayClip(const Clip& clip, float gain) {
+void PlayClip(const Clip& clip, float gain, int lowPassHz = 0) {
 	if (gain <= 0.001f || g_mixThread == nullptr || !g_soundsReady.load(std::memory_order_acquire) || clip.samples == nullptr || clip.count == 0) {
 		return;
 	}
 	AcquireSRWLockExclusive(&g_playLock);
 	if (g_requestCount < 16) {
-		g_requests[g_requestCount++] = PlayRequest { &clip, gain };
+		g_requests[g_requestCount++] = PlayRequest { &clip, gain, lowPassHz };
 	}
 	ReleaseSRWLockExclusive(&g_playLock);
 	SetEvent(g_mixEvent);
@@ -4266,8 +4418,8 @@ void PlayDevilGust(float gain) {
 	PlayClip(g_gust[turn++ % kGustCount], gain);
 }
 
-void PlayThunder(float gain) {
-	PlayClip(g_thunder[ClientRand() % kThunderCount], gain * static_cast<float>(g_config.volume) / 100.0f);
+void PlayThunder(float gain, int lowPassHz = 0) {
+	PlayClip(g_thunder[ClientRand() % kThunderCount], gain * static_cast<float>(g_config.volume) / 100.0f, lowPassHz);
 }
 
 // Called from the game's threads: how loud a bed should be from now on (0 = none). The mixer
@@ -4429,6 +4581,12 @@ BlendFn            g_originalBlend    = nullptr;
 std::atomic<float> g_eventYield { 0.0f }; // 0-1: how much of an event's weight gives way to the storm now
 
 void BlendHook(void* scene, void* profile, float weight, uint8_t isEvent) {
+	const uint64_t now  = GetTickCount64();
+	const uint64_t prev = g_lastBlendTick.exchange(now, std::memory_order_relaxed);
+	if (prev != 0 && now > prev && (now - prev) >= 80) {
+		g_lastBlendGapEnd.store(now, std::memory_order_relaxed);
+		g_lastBlendGapMs.store(now - prev, std::memory_order_relaxed);
+	}
 	if (isEvent != 0) {
 		const float yield = g_eventYield.load(std::memory_order_relaxed);
 		if (yield > 0.0f) {
@@ -4452,135 +4610,14 @@ bool MonsoonSky(int level) {
 	return fall == kFallMonsoon || (fall == kFallRain && LevelUnder(level) == kFallMonsoon);
 }
 
-// ---- day and night (the mod's Night storms) ----
-// The mod keeps the day and night cycle in five of the six stages and gives the sixth to the
-// area's storm or lightning look:
-//   0 dawn1 = night (a copy), 1 dawn2 = dawn, 2 day, 3 dusk1 = dusk, 4 dusk2 = night,
-//   5 night = the storm or lightning look.
-// Act 3's monsoon areas share one twilight for dawn and dusk, to keep both of their looks next to
-// a night:
-//   0 day, 1 twilight, 2 night, 3 the lightning, 4 night, 5 the monsoon,
-// and go along it the other way (a blend moves either way between two stages).
-// Holding the time of day stops the game's own clock, so the plugin keeps one: night, night to
-// dawn, dawn to day, day, day to dusk, dusk to night. Storms and the lightning sky only show at
-// night.
-enum CycleSegment : int { kNight, kToDawn, kToDay, kDay, kToDusk, kToNight };
-struct CycleLook {
-	int32_t stage;
-	float   blend;
-	bool    night;
-	float   nightLeft; // seconds of night still to come, 0 outside the night
-};
+constexpr int kCanyonOfTheMagi = 46; // only ever entered by a portal, a waypoint or a tomb's stairs
 
-// The stage pair for a part of the cycle, f = 0-1 through it.
-CycleLook CycleStage(int segment, float f, bool monsoon) {
-	if (monsoon) {
-		switch (segment) {
-		case kToDawn:  return { 1, 1.0f - f, false, 0.0f }; // night to twilight
-		case kToDay:   return { 0, 1.0f - f, false, 0.0f }; // twilight to day
-		case kDay:     return { 0, 0.0f, false, 0.0f };
-		case kToDusk:  return { 0, f, false, 0.0f };        // day to twilight
-		case kToNight: return { 1, f, false, 0.0f };        // twilight to night
-		default:       return { 2, 0.0f, true, 0.0f };
-		}
-	}
-	switch (segment) {
-	case kToDawn:  return { 0, f, false, 0.0f }; // night (its copy) to dawn
-	case kToDay:   return { 1, f, false, 0.0f }; // dawn to day
-	case kDay:     return { 2, 0.0f, false, 0.0f };
-	case kToDusk:  return { 2, f, false, 0.0f }; // day to dusk
-	case kToNight: return { 3, f, false, 0.0f }; // dusk to night
-	default:       return { 4, 0.0f, true, 0.0f };
-	}
-}
-double   g_cyclePhase     = -1.0; // 0-1 through the cycle from nightfall; -1 = not begun
-uint64_t g_cycleLast      = 0;
-bool     g_cycleWasNight  = false;
-int      g_cycleLogs      = 0;
-float    g_cycleNightLeft = 0.0f; // the last CycleNow's, for the storms
-
-bool CycleMode() {
-	return g_modCycle.load(std::memory_order_relaxed) != 0;
+// A dark level with nothing falling in it: a cave, a crypt, a temple.
+bool DarkInside(int level) {
+	return level > 0 && !IsTown(level) && LevelFall(level) == kFallNone && LevelDarkPct(level) >= 90;
 }
 
-// The game's own rain and snow (and the lightning that comes with them): always with [weather] on;
-// with the mod's Night storms (pd2rX), at night only, whatever [weather] says, so they come and go
-// with the night. g_cycleWasNight is the last frame's clock.
-bool WeatherWanted() {
-	return CycleMode() ? g_cycleWasNight : g_config.weatherEnabled != 0;
-}
-
-double CycleSeconds() {
-	const int minutes = g_config.cycleMinutes < 4 ? 4 : g_config.cycleMinutes > 240 ? 240 : g_config.cycleMinutes;
-	return minutes * 60.0;
-}
-
-// The shares of night, of each of the four turns, and of day.
-void CycleShares(double* night, double* turn, double* day) {
-	const int percent = g_config.nightPercent < 10 ? 10 : g_config.nightPercent > 70 ? 70 : g_config.nightPercent;
-	*night            = percent / 100.0;
-	*turn             = 0.05;
-	*day              = 1.0 - *night - 4.0 * *turn;
-}
-
-// A fresh clock starts where the game's own time of day is (its six stages, as the game means them).
-void CycleSeed() {
-	double night = 0.0, turn = 0.0, day = 0.0;
-	CycleShares(&night, &turn, &day);
-	uintptr_t renderer = 0;
-	int32_t   stage    = 2;
-	if (!SafeRead(G(gp::RendererPointer), &renderer) || renderer == 0 || !SafeRead(renderer + kStageOffset, &stage) || stage < 0 || stage > 5) {
-		stage = 2;
-	}
-	static const char* const kNames[6] = { "dawn", "dawn", "day", "dusk", "dusk", "night" };
-	g_cyclePhase = stage <= 1 ? night : stage == 2 ? night + 2.0 * turn : stage <= 4 ? night + 2.0 * turn + day : 0.0;
-	Log("cycle: begins at the game's %s (%d-minute day and night, %d%% night; storms and the lightning sky at night only)", kNames[stage],
-		static_cast<int>(CycleSeconds() / 60.0), static_cast<int>(night * 100.0 + 0.5));
-}
-
-CycleLook CycleNow(uint64_t now, bool monsoon) {
-	if (g_cyclePhase < 0.0) {
-		CycleSeed();
-	}
-	if (g_cycleLast != 0 && now > g_cycleLast) {
-		double step = static_cast<double>(now - g_cycleLast) / 1000.0;
-		step        = step > 1.0 ? 1.0 : step; // out of the game, or a hitch: the clock does not jump
-		g_cyclePhase += step / CycleSeconds();
-		g_cyclePhase -= static_cast<double>(static_cast<int64_t>(g_cyclePhase));
-	}
-	g_cycleLast = now;
-	double night = 0.0, turn = 0.0, day = 0.0;
-	CycleShares(&night, &turn, &day);
-	double p       = g_cyclePhase;
-	int    segment = kNight;
-	double f       = 0.0;
-	if (p < night) {
-		segment = kNight;
-	} else if ((p -= night) < turn) {
-		segment = kToDawn;
-		f       = p / turn;
-	} else if ((p -= turn) < turn) {
-		segment = kToDay;
-		f       = p / turn;
-	} else if ((p -= turn) < day) {
-		segment = kDay;
-	} else if ((p -= day) < turn) {
-		segment = kToDusk;
-		f       = p / turn;
-	} else {
-		segment = kToNight;
-		f       = (p - turn) / turn < 1.0 ? (p - turn) / turn : 1.0;
-	}
-	CycleLook look = CycleStage(segment, static_cast<float>(f), monsoon);
-	if (look.night) {
-		look.nightLeft = static_cast<float>((night - g_cyclePhase) * CycleSeconds());
-	}
-	if (look.night != g_cycleWasNight && ++g_cycleLogs <= 20) {
-		Log(look.night ? "cycle: night falls (%.0f s of it)" : "cycle: dawn breaks", look.nightLeft);
-	}
-	g_cycleWasNight = look.night;
-	return look;
-}
+void Approach(float& value, float target, float step); // with the storms, below
 
 // sand: 0-1, how much of the sandstorm look to show (the same blend the lightning uses).
 void UpdateSky(uint64_t now, bool inGame, float sand) {
@@ -4593,19 +4630,24 @@ void UpdateSky(uint64_t now, bool inGame, float sand) {
 	// plugin's own sky flash setting, as it always did.
 	const bool known   = g_modKnown.load(std::memory_order_relaxed) != 0;
 	const bool flashOn = g_config.skyFlash != 0 && (!known || g_modSkyFlash.load(std::memory_order_relaxed) != 0);
-	const bool cycle   = CycleMode();
 	const bool hold    = inGame
-		&& (cycle // the plugin keeps the day and night itself
-			|| (known ? g_modSkyFlash.load(std::memory_order_relaxed) != 0 || g_modSandstorm.load(std::memory_order_relaxed) != 0
+		&& (known ? g_modSkyFlash.load(std::memory_order_relaxed) != 0 || g_modSandstorm.load(std::memory_order_relaxed) != 0
 					|| g_modAshstorm.load(std::memory_order_relaxed) != 0 || g_modBlizzard.load(std::memory_order_relaxed) != 0
 					|| g_modMonsoon.load(std::memory_order_relaxed) != 0
-				  : g_config.skyFlash != 0));
+				  : g_config.skyFlash != 0);
+	static float    zoneDark  = -1.0f; // 0-1: how dark it is shown now, following the zone's own value; -1 = not begun
+	static float    zoneStorm = 0.0f;  // 0-1: how much of the storm look is shown now
+	static uint64_t zoneAt    = 0;
+	static int      zoneLevel = 0;
 	if (!hold) {
 		if (g_skyHolding) {
 			SkyWrite(5, 0.0f, 0); // give the clock back to the game
 			g_skyHolding = false;
 		}
 		g_peakCount = 0;
+		zoneDark    = -1.0f;
+		zoneAt      = 0;
+		zoneLevel   = 0;
 		g_eventYield.store(0.0f, std::memory_order_relaxed);
 		return;
 	}
@@ -4622,39 +4664,52 @@ void UpdateSky(uint64_t now, bool inGame, float sand) {
 		SkyWrite(g_skyTestStage.load(std::memory_order_relaxed), g_skyTestBlend.load(std::memory_order_relaxed), 1);
 		return;
 	}
-	// Night storms: the plugin's own day and night, and the storm or the flash only at night
-	if (cycle) {
-		const bool      monsoon = MonsoonSky(g_level.load(std::memory_order_relaxed));
-		const CycleLook look    = CycleNow(now, monsoon);
-		g_cycleNightLeft        = look.nightLeft;
-		if (!look.night) {
-			g_peakCount = 0;
-			g_eventYield.store(0.0f, std::memory_order_relaxed);
-			SkyWrite(look.stage, look.blend, 1);
-			return;
-		}
-		float flash = intensity > 1.0f ? 1.0f : intensity;
-		float storm = sand > 1.0f ? 1.0f : sand;
-		if (monsoon) {
-			// the lightning (night at 2 toward 3) and the monsoon (night at 4 toward 5) are two pairs:
-			// a flash inside a monsoon shows the lightning look for its split second
-			if (storm > 0.001f && g_config.monsoonFlash == 0) {
-				flash = 0.0f;
+	// Each zone's own darkness. The mod's lighting holds, per area: the dark look in dawn2 (1) and
+	// night (5), and bright daylight in dusk2 (4); Act 1 has the daylight in day (2) as well, which is
+	// its lightning flash too. So Act 1 blends 1 and 2, every other area 4 and 5, and the storm looks
+	// below start from 1. Walking from zone to zone the darkness creeps (22 s from none to full); a
+	// loading screen hides a jump, so after one it is there at once.
+	const int level = g_level.load(std::memory_order_relaxed);
+	if (g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0) {
+		const float raw     = zoneAt != 0 && now > zoneAt ? static_cast<float>(now - zoneAt) / 1000.0f : 0.0f;
+		const float seconds = raw < 0.5f ? raw : 0.5f;
+		zoneAt              = now;
+		const int  dark     = LevelDarkPct(level);
+		const int  fall     = LevelFall(level);
+		// a storm's look is made from the dark look, so a dark zone with one goes all the way first
+		const bool  stormSky = dark >= 75 && (MonsoonSky(level) || fall == kFallAsh || fall == kFallBlizzard || fall == kFallSand);
+		const float target   = stormSky ? 1.0f : static_cast<float>(dark) / 100.0f;
+		if (level != zoneLevel) {
+			const int  before = zoneLevel > 0 ? LevelDarkPct(zoneLevel) : 100;
+			const bool jump   = zoneLevel <= 0 || level <= 0 || DarkInside(level) || DarkInside(zoneLevel) || ActOfLevel(level) != ActOfLevel(zoneLevel)
+				|| dark - before >= 50 || before - dark >= 50 || level == kCanyonOfTheMagi;
+			if (jump) {
+				zoneDark  = target;
+				zoneStorm = sand;
 			}
-			g_eventYield.store(flash > storm ? flash : storm, std::memory_order_relaxed);
-			if (flash > 0.001f) {
-				SkyWrite(2, flash, 1);
-			} else if (storm > 0.001f) {
-				SkyWrite(4, storm, 1);
+			zoneLevel = level;
+		}
+		if (zoneDark < 0.0f) {
+			zoneDark  = target;
+			zoneStorm = sand;
+		}
+		Approach(zoneDark, target, seconds / 22.0f);
+		Approach(zoneStorm, sand, seconds / 6.0f);
+		if (zoneDark < 0.999f) {
+			const float flash = intensity > 1.0f ? 1.0f : intensity;
+			if (ActOfLevel(level) != 0) {
+				g_eventYield.store(0.0f, std::memory_order_relaxed);
+				SkyWrite(4, zoneDark, 1);
+			} else if (flash > 0.001f && zoneDark >= 0.45f) { // in a brighter zone a flash would not show
+				g_eventYield.store(flash, std::memory_order_relaxed);
+				SkyWrite(1, (1.0f - zoneDark) + zoneDark * flash, 1);
 			} else {
-				SkyWrite(2, 0.0f, 1);
+				g_eventYield.store(0.0f, std::memory_order_relaxed);
+				SkyWrite(1, 1.0f - zoneDark, 1);
 			}
 			return;
 		}
-		const float shown = flash > storm ? flash : storm;
-		g_eventYield.store(shown > 0.001f ? shown : 0.0f, std::memory_order_relaxed);
-		SkyWrite(4, shown > 0.001f ? shown : 0.0f, 1);
-		return;
+		sand = zoneStorm;
 	}
 	// Act 3 with the mod's monsoons: there the lightning stays, so the mod gives those areas four
 	// looks in a row - the flash, the night, the monsoon, the monsoon lit by lightning - and the
@@ -4676,7 +4731,7 @@ void UpdateSky(uint64_t now, bool inGame, float sand) {
 		} else if (storm > 0.001f) {
 			SkyWrite(1, storm, 1);
 		} else {
-			SkyWrite(5, 0.0f, 1);
+			SkyWrite(1, 0.0f, 1);
 		}
 		return;
 	}
@@ -4687,7 +4742,7 @@ void UpdateSky(uint64_t now, bool inGame, float sand) {
 	if (intensity > 0.001f) {
 		SkyWrite(1, intensity > 1.0f ? 1.0f : intensity, 1);
 	} else {
-		SkyWrite(5, 0.0f, 1);
+		SkyWrite(1, 0.0f, 1);
 	}
 }
 
@@ -4813,19 +4868,10 @@ void UpdateStorms(uint64_t now, int level) {
 
 		const auto calm   = [&] { return static_cast<uint64_t>(ClientRange(config.calmMin, config.calmMax)) * 1000; };
 		const auto length = [&] { return static_cast<uint64_t>(ClientRange(config.lengthMin, config.lengthMax)) * 1000; };
-		// Night storms: a storm with a look of its own comes only at night, and dies down in time for
-		// dawn (its fade before the night ends)
-		const bool daytime = !kind.noLook && CycleMode() && g_cycleNightLeft < static_cast<float>(config.fade) + 10.0f;
 		if (toggle) {
 			state.active = !state.active;
 			state.change = now + (state.active ? length() : calm());
 			Log("%s: %s from the console (level %d)", kind.name, state.active ? "started" : "stopped", level);
-		} else if (daytime) {
-			if (state.active && ++state.logs <= 6) {
-				Log("%s: dying down before dawn (level %d)", kind.name, level);
-			}
-			state.active = false;
-			state.change = 0; // the calm before the next one starts at nightfall
 		} else if (config.always != 0) {
 			state.active = true;
 			state.change = 0;
@@ -4841,18 +4887,29 @@ void UpdateStorms(uint64_t now, int level) {
 			}
 		}
 
-		const bool  inStorm   = BlowsIn(kind, level);
-		const bool  sheltered = !inStorm && LevelUnder(level) == kind.fall;
-		const float step      = seconds / static_cast<float>(config.fade);
-		if (inStorm) {
+		const bool  inStorm     = BlowsIn(kind, level);
+		const bool  sheltered   = !inStorm && LevelUnder(level) == kind.fall;
+		const bool  canyonSnap  = (level == kCanyonOfTheMagi && kind.fall == kFallSand && g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0);
+		const float step        = seconds / static_cast<float>(config.fade);
+		if (canyonSnap) {
+			// Canyon of the Magi (level 46) is always reached via Arcane portal, Waypoint, or Tomb exit:
+			// snap immediately to full Saharan sandstorm climax with zero ramp-in delay.
+			state.active = true;
+			state.level  = 1.0f;
+		} else if (inStorm) {
 			Approach(state.level, state.active ? 1.0f : 0.0f, step);
 		} else if (sheltered && IsTown(level)) {
 			Approach(state.level, 0.0f, step); // its town (Lut Gholein has the desert's lighting): the storm thins out, it is not cut off
 		} else {
 			state.level = 0.0f; // any other area's "day" lighting is not this storm
 		}
-		const float wind = !state.active ? 0.0f : inStorm ? 1.0f : sheltered && config.indoorWind != 0 ? 0.3f : 0.0f;
-		Approach(state.wind, wind, step);
+		const float audioScale = g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 ? static_cast<float>(LevelAudioPct(level)) / 100.0f : 1.0f;
+		const float wind       = !state.active ? 0.0f : inStorm ? audioScale : sheltered && config.indoorWind != 0 ? (0.3f * audioScale) : 0.0f;
+		if (canyonSnap) {
+			state.wind = wind;
+		} else {
+			Approach(state.wind, wind, step);
+		}
 		// what is heard of it: the wind, and under it the storm's own bed (the ash storm's fire,
 		// the blizzard's mountain wind), muffled together
 		const float gain   = state.wind * static_cast<float>(config.windVolume) / 100.0f;
@@ -4869,8 +4926,17 @@ void UpdateStorms(uint64_t now, int level) {
 	for (int bed = 0; bed < kBeds; ++bed) {
 		SetBed(bed, bedGain[bed]);
 	}
-	if (windLowPass >= 0 && windLowPass != g_beds[kBedWind].lowPass.load(std::memory_order_relaxed)) {
-		g_beds[kBedWind].lowPass.store(windLowPass, std::memory_order_relaxed);
+	const int indoorLp = (g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 && level > 0 && !IsTown(level) && LevelFall(level) == kFallNone)
+		? LevelIndoorLowPassHz(level)
+		: 0;
+	for (int bed = 0; bed < kBeds; ++bed) {
+		int wantedLp = (bed == kBedWind && windLowPass >= 0) ? windLowPass : 0;
+		if (indoorLp > 0 && (wantedLp == 0 || indoorLp < wantedLp)) {
+			wantedLp = indoorLp;
+		}
+		if (wantedLp != g_beds[bed].lowPass.load(std::memory_order_relaxed)) {
+			g_beds[bed].lowPass.store(wantedLp, std::memory_order_relaxed);
+		}
 	}
 }
 
@@ -4904,7 +4970,8 @@ float StormBlend() {
 		if (kind.noLook) {
 			continue; // nothing of the lighting is its to change
 		}
-		const float own = kind.state.level * static_cast<float>(kind.config->strength) / 100.0f;
+		const int   sPct = g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 ? LevelStormPct(g_level.load(std::memory_order_relaxed)) : 100;
+		const float own  = kind.state.level * static_cast<float>(kind.config->strength) / 100.0f * static_cast<float>(sPct) / 100.0f;
 		blend           = own > blend ? own : blend;
 	}
 	return blend;
@@ -4932,10 +4999,12 @@ int StormLayers(int level, StormKind** which) {
 		if (configured == 0) {
 			return -1;
 		}
-		int up = 0;
+		const int   sPct     = g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 ? LevelStormPct(level) : 100;
+		const float effLevel = kind.state.level * static_cast<float>(sPct) / 100.0f;
+		int         up       = 0;
 		for (int i = 0; i < configured; ++i) {
 			const float threshold = 0.1f + (configured > 1 ? 0.6f * static_cast<float>(i) / static_cast<float>(configured - 1) : 0.0f);
-			up += kind.state.level >= threshold ? 1 : 0;
+			up += effLevel >= threshold ? 1 : 0;
 		}
 		*which = &kind;
 		return up;
@@ -6085,7 +6154,7 @@ void UpdateWeather(uint64_t now, int level, const StormKind* storm, int layers) 
 	}
 	// turned off (also from the in-game settings menu): stop our rain and give the weather back.
 	// A storm's blowing field does not need the rain and snow switched on.
-	const bool wanted = inGame && (WeatherWanted() || layers >= 0 || g_probeEffect != 0);
+	const bool wanted = inGame && (g_config.weatherEnabled != 0 || layers >= 0 || g_probeEffect != 0);
 	// dust devils are put up and taken down with the weather object's help: it is looked for where
 	// they can form, even with the rain and snow and the blowing sand switched off
 	const bool forDevils = inGame && g_config.devil.on != 0 && LevelFall(level) == kFallSand;
@@ -6209,9 +6278,12 @@ void UpdateWeather(uint64_t now, int level, const StormKind* storm, int layers) 
 	}
 	// rain and snow: also where a storm could blow but its marker is not up (the blizzard's snow
 	// falls between blizzards, and while one is only beginning)
-	if (!probe && marker == 0 && WeatherWanted() && (IsRain(fall) || fall == kFallSnow || fall == kFallBlizzard)) {
-		type   = IsRain(fall) ? 0 : 1;
-		amount = g_config.weatherIntensity;
+	if (!probe && marker == 0 && g_config.weatherEnabled != 0 && (IsRain(fall) || fall == kFallSnow || fall == kFallBlizzard)) {
+		const int sPct = g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 ? LevelStormPct(level) : 100;
+		if (sPct > 0) {
+			type   = IsRain(fall) ? 0 : 1;
+			amount = Clamp((g_config.weatherIntensity * sPct) / 100, 5, 100);
+		}
 	}
 	const StormEffect* const markerEffect = marker == 0 ? nullptr : probe ? &kProbeEffects[marker] : &storm->effects[marker];
 	const int kind = marker == 0 ? type : probe ? kProbeKind + marker : kMarkerKind + kMarkerKind * static_cast<int>(storm - g_storms) + marker;
@@ -6479,21 +6551,36 @@ void __cdecl OnOverlayFrame(const D2RL::PluginContext* context, const D2RL::Over
 	const bool     forced = on && g_forceStrike.exchange(false);
 	const Area     area   = !on ? Area::None : forced ? Area::Outdoor : StormArea(g_level.load(std::memory_order_relaxed));
 
-	// no weather, no storm: lightning only comes with the rain and snow (with Night storms, at night)
-	const bool quiet = g_config.stormEnabled == 0 || !WeatherWanted();
-	if (area == Area::None || (quiet && !forced)) {
+	// no weather, no storm: lightning only comes with the rain and snow
+	const int  curStrikeLv    = g_level.load(std::memory_order_relaxed);
+	const bool hodOn          = g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0;
+	const int  curStormPct    = hodOn ? LevelStormPct(curStrikeLv) : 100;
+	const bool outdoorTooCalm = hodOn && area == Area::Outdoor && !forced && curStormPct < 25;
+	if (area == Area::None || outdoorTooCalm || ((g_config.stormEnabled == 0 || g_config.weatherEnabled == 0) && !forced)) {
 		g_nextStrike = 0;
 	} else {
+		const float intervalMult = !hodOn ? 1.0f
+			: area == Area::Indoor ? 1.5f
+			: (100.0f / static_cast<float>(curStormPct < 25 ? 25 : curStormPct));
+		const int effMin = static_cast<int>(static_cast<float>(g_config.stormMinInterval) * intervalMult + 0.5f);
+		const int effMax = static_cast<int>(static_cast<float>(g_config.stormMaxInterval) * intervalMult + 0.5f);
 		if (g_nextStrike == 0) {
-			g_nextStrike = now + static_cast<uint64_t>(ClientRange(g_config.stormMinInterval, g_config.stormMaxInterval)) * 1000;
+			g_nextStrike = now + static_cast<uint64_t>(ClientRange(effMin, effMax)) * 1000;
 		}
 		if (forced || now >= g_nextStrike) {
-			g_nextStrike = now + static_cast<uint64_t>(ClientRange(g_config.stormMinInterval, g_config.stormMaxInterval)) * 1000;
+			g_nextStrike = now + static_cast<uint64_t>(ClientRange(effMin, effMax)) * 1000;
 			// a close strike: bright flash, thunder right behind it, loud; far: the opposite
 			const int delay = ClientRange(150, 2600);
 			const float closeness = 1.0f - static_cast<float>(delay - 150) / 2450.0f;
 			g_thunderAt   = now + static_cast<uint64_t>(delay);
-			g_thunderGain = (0.7f + 0.3f * closeness) * (area == Area::Indoor ? 0.45f : 1.0f);
+			const int curLv = g_level.load(std::memory_order_relaxed);
+			const float thunderScale = (area == Area::Indoor && g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0)
+				? (0.25f * static_cast<float>(LevelAudioPct(curLv)) / 100.0f)
+				: (area == Area::Indoor ? 0.25f : 1.0f);
+			g_thunderGain    = (0.7f + 0.3f * closeness) * thunderScale;
+			g_thunderLowPass = (area == Area::Indoor && g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0)
+				? LevelIndoorLowPassHz(curLv)
+				: 0;
 			if (++g_strikeCount <= 5) {
 				Log("storm: strike %d (%s), level %d, screen %.0fx%.0f, thunder in %d ms", g_strikeCount, forced ? "forced" : area == Area::Indoor ? "indoor" : "outdoor",
 					g_level.load(), frame->screenWidth, frame->screenHeight, delay);
@@ -6531,7 +6618,9 @@ void __cdecl OnOverlayFrame(const D2RL::PluginContext* context, const D2RL::Over
 
 	if (g_thunderAt != 0 && now >= g_thunderAt) {
 		g_thunderAt = 0;
-		PlayThunder(g_thunderGain);
+		if (g_thunderGain > 0.001f) {
+			PlayThunder(g_thunderGain, g_thunderLowPass);
+		}
 	}
 
 	if (g_flashNow) {
@@ -6563,6 +6652,46 @@ void __cdecl OnOverlayFrame(const D2RL::PluginContext* context, const D2RL::Over
 					static_cast<unsigned long long>(frame->canvas), alpha);
 			}
 		}
+	}
+
+	// The eyes adjusting on the way into a dark place from a bright one: immediately holds 100% black on LevelChanged so the
+	// loading screen is seamlessly hidden (never blinks), then lifts over 2.2s with a quadratic ease-out
+	// once BlendHook resumes after a loading gap (or after a 400ms hold if no stall occurred).
+	float adaptAlpha = 0.0f;
+	if (on && g_caveAdaptPending.load(std::memory_order_relaxed)) {
+		const uint64_t armedAt       = g_caveAdaptArmedAt.load(std::memory_order_relaxed);
+		const uint64_t lastBlend     = g_lastBlendTick.load(std::memory_order_relaxed);
+		const uint64_t gapEnd        = g_lastBlendGapEnd.load(std::memory_order_relaxed);
+		const bool     gapMatched    = (gapEnd != 0 && gapEnd + 250 >= armedAt && now >= gapEnd);
+		const bool     inGapNow      = (lastBlend != 0 && now > lastBlend && (now - lastBlend) >= 80);
+		const bool     noGapFallback = (!inGapNow && now >= armedAt + 400);
+		if (gapMatched || noGapFallback) {
+			g_caveAdaptPending.store(false, std::memory_order_relaxed);
+			g_caveAdaptStart.store(now, std::memory_order_relaxed);
+			adaptAlpha = g_caveAdaptPeak.load(std::memory_order_relaxed);
+		} else {
+			// Hold 100% black seamlessly through the loading screen until the lift begins.
+			adaptAlpha = g_caveAdaptPeak.load(std::memory_order_relaxed);
+		}
+	} else {
+		const uint64_t adaptStart = g_caveAdaptStart.load(std::memory_order_relaxed);
+		if (on && adaptStart != 0 && now >= adaptStart) {
+			const float elapsed = static_cast<float>(now - adaptStart) / 2200.0f;
+			if (elapsed >= 1.0f) {
+				g_caveAdaptStart.store(0, std::memory_order_relaxed);
+			} else {
+				const float rem = 1.0f - elapsed;
+				adaptAlpha      = g_caveAdaptPeak.load(std::memory_order_relaxed) * rem * rem; // lingering quadratic ease-out
+			}
+		}
+	}
+	if (adaptAlpha > 0.003f) {
+		D2RL::Overlay::FilledRectangleRequest adaptReq {};
+		adaptReq.structSize = D2RL::Overlay::FilledRectangleRequestSize;
+		adaptReq.canvas     = frame->canvas;
+		adaptReq.rect       = { 0.0f, 0.0f, frame->screenWidth, frame->screenHeight };
+		adaptReq.color      = { 0.0f, 0.0f, 0.0f, adaptAlpha };
+		g_overlay->drawFilledRectangle(context, &adaptReq);
 	}
 }
 
@@ -6629,11 +6758,31 @@ void __cdecl OnGameplayEvent(const D2RL::PluginContext*, const D2RL::Lifecycle::
 			CheckOtherPlugins();
 		}
 		g_level = event->currentValue;
+		if (g_modHeartOfDarkness.load(std::memory_order_relaxed) != 0 && event->currentValue > 0) {
+			const int previous = event->previousValue;
+			const int current  = event->currentValue;
+			Log("zone: level %d, darkness %d%%, storm %d%%, sound %d%%", current, LevelDarkPct(current), LevelStormPct(current), LevelAudioPct(current));
+			if (DarkInside(current) && previous > 0 && LevelDarkPct(previous) < 75) {
+				// from a bright zone into the dark: black until the lighting runs again, then the eyes adjust
+				g_caveAdaptPeak.store(1.0f, std::memory_order_relaxed);
+				g_caveAdaptStart.store(0, std::memory_order_relaxed);
+				g_caveAdaptArmedAt.store(GetTickCount64(), std::memory_order_relaxed);
+				g_caveAdaptPending.store(true, std::memory_order_relaxed);
+			} else {
+				g_caveAdaptPending.store(false, std::memory_order_relaxed);
+				g_caveAdaptStart.store(0, std::memory_order_relaxed);
+			}
+		} else {
+			g_caveAdaptPending.store(false, std::memory_order_relaxed);
+			g_caveAdaptStart.store(0, std::memory_order_relaxed);
+		}
 		JoinSettingsMenu();
 		Log("storm: level changed to %d", event->currentValue); // every one: they are few, and the log is read by them
 	} else if (event->kind == D2RL::Lifecycle::GameplayEventKind::GameLeft) {
 		g_level          = -1;
 		g_clientPlayerId = 0xffffffffu;
+		g_caveAdaptPending.store(false, std::memory_order_relaxed);
+		g_caveAdaptStart.store(0, std::memory_order_relaxed);
 	}
 }
 
@@ -6830,7 +6979,7 @@ void ConsoleStormToggle(int which) {
 		if (storm.config->enabled == 0) {
 			snprintf(text, sizeof(text), "A Darker Atmosphere: the %s is switched off in the plugin's settings.", storm.name);
 		} else if (storm.installed->load() == 0) {
-			snprintf(text, sizeof(text), "A Darker Atmosphere: no %s look installed - turn on %s (and Always night) in D2RMM and Install.", storm.name, words.modOption);
+			snprintf(text, sizeof(text), "A Darker Atmosphere: no %s look installed - turn on %s in D2RMM and Install.", storm.name, words.modOption);
 		} else {
 			snprintf(text, sizeof(text), "A Darker Atmosphere: the %s is not available with this game version.", storm.name);
 		}
@@ -7012,11 +7161,9 @@ void ConsoleStatus() {
 		g_showers[kShowerMeteor].totalHits.load(), StormStatus(kStormBlizzard), g_storms[kStormBlizzard].state.shown.load(), g_showers[kShowerIce].total.load(),
 		g_showers[kShowerIce].totalHits.load());
 	g_ctx->WriteConsoleMessage(text);
-	if (CycleMode()) {
-		const double phase = g_cyclePhase < 0.0 ? 0.0 : g_cyclePhase;
-		snprintf(text, sizeof(text), "Day and night (Night storms): %s, %.0f%% through a %d-minute day and night from nightfall%s.",
-			g_cyclePhase < 0.0 ? "not begun" : g_cycleWasNight ? "night" : "day", phase * 100.0, g_config.cycleMinutes,
-			g_cycleWasNight ? "; storms and lightning can come" : "; no storms or lightning until night");
+	if (g_modHeartOfDarkness.load() != 0) {
+		snprintf(text, sizeof(text), "This zone (level %d): darkness %d%%, storm strength %d%%, storm sound %d%%.", g_level.load(), LevelDarkPct(g_level.load()), LevelStormPct(g_level.load()),
+			LevelAudioPct(g_level.load()));
 		g_ctx->WriteConsoleMessage(text);
 	}
 	snprintf(text, sizeof(text), "Commands: horror %s", kConsoleCommands);
@@ -7231,6 +7378,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		context->modDirectory != nullptr ? context->modDirectory : L"?", context->launchPlatform, context->runtimeFlags);
 	LoadConfig();
 	DefaultLevelInfo();
+	LoadLevelMonsters(); // the zones light the sky even when the server half is off
 	FindGameCode();
 	SetUpServer();
 	SetUpStorm();

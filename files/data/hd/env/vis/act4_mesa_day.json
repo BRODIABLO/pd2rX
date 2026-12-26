@@ -35,7 +35,7 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.15000000000000002,
+          "iblIntensity": 0.3,
           "screenspaceVfx": "data/hd/vfx/particles/env/vis/vfx_act4_mesa_vis_ash.particles",
           "keyLightShadowPitchDeg": 50,
           "unitLightSpecOrientation": {
@@ -60,7 +60,7 @@
           },
           "playerUnitLightPower": 2125,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.08073,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -71,7 +71,7 @@
             "y": 0,
             "z": 0
           },
-          "windScale": 0.5,
+          "windScale": 1.5,
           "bloomCutoff": 1,
           "bloomIntensity": 1,
           "bloomSoftness": 0,
@@ -108,21 +108,21 @@
           "fogChurnRate": 0.25,
           "fogChurnGrain": 0.5,
           "depthFogColor": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.2,
+            "y": 0.12,
+            "z": 0.09
           },
           "depthFogDensity": 10,
           "depthFogPlane": 880,
           "heightFogColor": {
-            "x": 0.16,
-            "y": 0.19,
-            "z": 0.25
+            "x": 0.42,
+            "y": 0.2,
+            "z": 0.1
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 1.325,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -138,11 +138,11 @@
           "type": "DirectionalLightDefinitionComponent",
           "name": "component_directionallight1",
           "color": {
-            "x": 0.8666667,
-            "y": 0.8745098,
-            "z": 0.8901961
+            "x": 1,
+            "y": 0.5,
+            "z": 0.25
           },
-          "power": 2,
+          "power": 5.6,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -400,7 +400,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 90,
+          "power": 30,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -443,7 +443,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 12,
+          "power": 4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,
