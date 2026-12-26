@@ -3,6 +3,7 @@
 #include "../core-ui/stash_affinity_parts/stacking.cpp"
 #include "../core-ui/stash_affinity_parts/routing.cpp"
 #include "../core-ui/stash_affinity_parts/watch.cpp"
+#include "../core-ui/stash_affinity_parts/deposit_all.cpp"
 
 #include <vector>
 
@@ -24,6 +25,7 @@ int moves;
 int32_t incoming, stored;
 bool failReturn, wrong, failDestroy, failBorrow, failRead, failRest, retryReturn, failUndo, failQuantity;
 bool inCommand, unavailable;
+bool cubeHeld;  // the Horadric Cube is in the inventory
 bool capped, failSet;  // editItem refuses a count past maxstack 50, as the loader does; setStat fails too
 int statSets;
 PlayerHandle resolvedGuest = Guest;
@@ -40,6 +42,10 @@ void Check(bool ok, const char* name) {
 auto Each(const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFilter* filter,
           Inventory::ItemCallback callback, void* user) noexcept -> Inventory::Result {
 	if (player == Guest) {
+		if (cubeHeld && (filter->containerMask & items::ContainerBit(C::Inventory))) {
+			const items::ItemInfo box {.handle = 3, .code = aff::Code("box"), .runtimeId = 3, .container = C::Inventory};
+			callback(ctx, &box, user);
+		}
 		if (inCommand && filter == &StashOnly) return Inventory::Result::Success;
 		if (filter == &StashOnly && std::exchange(failRead, false)) return Inventory::Result::Unavailable;
 		for (const auto* item : {&bag, &home}) {
@@ -442,6 +448,56 @@ int main() {
 		Check(home.container == (count > aff::WithdrawMax ? C::SharedStash : C::Inventory) &&
 		      stored == count && incoming == 50 && !wrong, "guest tidy conserves homeless items without exceeding 50");
 	}
+	// One press (Diablo #1705): the guest names nothing, the host finds the items. No tab has to be open.
+	State(0, 0);
+	const auto press = [] {
+		feedback = 0;
+		const uint32_t unused = 0;
+		g_network->sendToHost(nullptr, g_channel, MessageDepositAll, &unused, sizeof(unused));
+		Check(bag.container != C::SharedStash, "the press itself moves nothing");
+		UpdatePeers(1);
+	};
+	for (auto code : {aff::Code("irra"), aff::Code("dcbl")}) {
+		const auto cell = aff::HomeOf(code);
+		Prepare(code, 0);
+		bag.y = 6;
+		press();
+		Check(bag.container == C::SharedStash && bag.sharedStashPage == cell.page && bag.x == cell.column && bag.y == cell.row &&
+		      feedback == code, "one press fills the empty cell, also from the charm rows");
+		feedback = 0;
+		UpdatePeers(1);
+		Check(!feedback, "the watch does not route it twice");
+		Prepare(code, 240);
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && home.container == C::SharedStash &&
+		      feedback == code, "one press tops up and leaves the rest");
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && !feedback, "a full cell changes nothing");
+		Prepare(code, 200);
+		failBorrow = true;
+		press();
+		failBorrow = false;
+		Check(stored == 250 && !incoming && home.container == C::SharedStash && feedback == code, "a full inventory still merges");
+		Prepare(code, 200);
+		bag.container = C::Cube;
+		press();
+		Check(stored == 200 && incoming == 50 && bag.container == C::Cube && !feedback, "a Cube outside the inventory keeps its items");
+		cubeHeld = true;
+		press();
+		cubeHeld = false;
+		Check(stored == 250 && !incoming && feedback == code, "a Cube in the inventory gives its items");
+	}
+	for (const char* name : {"m01", "ubtm", "luca", "rtmf"}) {
+		Prepare(aff::Code(name), 0);
+		press();
+		Check(bag.container == C::Inventory && !feedback, "maps and the legacy fragment stay");
+	}
+	Prepare(aff::Code("irra"), 0);
+	bag.container = C::Cursor;
+	press();
+	Check(bag.container == C::Cursor && !feedback, "an item on the cursor stops the press");
+	Check(!wrong, "only the sender's items were touched");
+	OnHostMessage(nullptr, g_channel, PeerId, MessageTabOpen, reopened, sizeof(reopened), nullptr);
     // The host has a different base open. Tidy must not try to move
     // or merge two maps already visible in the guest's selected base.
     g_shown = aff::BaseCode(0, 0);
