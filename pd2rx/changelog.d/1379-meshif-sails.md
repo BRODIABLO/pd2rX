@@ -1,0 +1,1 @@
+- After Duriel, Meshif sails you east right away; no need to see Jerhyn first.
