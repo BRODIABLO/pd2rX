@@ -1,7 +1,7 @@
 """Tests for the controller Compendium stash layout (BRODIABLO/Diablo#1195).
 
 The mouse and controller banks hold the same widgets and item data. Only the controller panel's place and scale, its tab
-routing and the parked search anchor differ. The panel stays inside the stash half of D2R's controller screen, clear of
+routing, the parked search anchor and the Maps tab's button hints differ. The panel stays inside the stash half of D2R's controller screen, clear of
 the inventory.
 Run: python -m unittest discover pd2rx/tests
 """
@@ -17,6 +17,7 @@ STASH_HALF = (-1440, 0)
 ANCHOR = "StashSearchAnchor"  # controller only: off screen, it makes Stash Page Grid hide itself (docs/controller.md)
 PARKED = {ANCHOR, "CurrentSharedStashText"}
 TAB_ROUTING = ("tabMessages", "onSwitchTabMessage")
+PAD_ONLY = {ANCHOR, "pd2rMapsLegend", "pd2rMapsPageLegend"}  # the legends: BRODIABLO/Diablo#1710
 
 
 def bank(name):
@@ -24,11 +25,11 @@ def bank(name):
 
 
 def without_place(layout):
-    """The layout without its base, its panel rect, its tab routing and the search anchor"""
+    """The layout without its base, its panel rect, its tab routing and the controller's own widgets"""
     out = copy.deepcopy(layout)
     del out["basedOn"]
     out["fields"].pop("rect", None)
-    out["children"] = [child for child in out["children"] if child["name"] != ANCHOR]
+    out["children"] = [child for child in out["children"] if child["name"] not in PAD_ONLY]
     tabs = next(child for child in out["children"] if child["name"] == "BankTabs")
     for field in TAB_ROUTING:
         tabs["fields"].pop(field, None)

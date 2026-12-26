@@ -3,6 +3,7 @@
 #include "map_tab_view.h"
 
 #include <cstdio>
+#include <cstring>
 
 namespace {
 int failures = 0;
@@ -55,6 +56,35 @@ int main() {
 	View shown;
 	for (int t = 0; t < pd2::affinity::Tiers; ++t)
 		Check(pd2::affinity::BaseOf(map_slots::code(shown.selected[t])).tier == t, "each tier starts on a map of its own");
+
+	// The pad on the Maps tab (#1710)
+	namespace pad = map_tab_view;
+	bool rows = true;
+	for (int t = 0; t < pd2::affinity::Tiers; ++t) {
+		int listed = 0, homed = 0;
+		for (; listed < 10 && pad::Rows[t][listed]; ++listed)
+			rows = rows && pd2::affinity::BaseOf(map_slots::code(pad::Rows[t][listed])).tier == t;
+		while (pd2::affinity::BaseCode(t, homed)) ++homed;
+		rows = rows && listed == homed && pad::Rows[t][0] == shown.selected[t];
+	}
+	Check(rows, "each tier's row holds its maps and starts on its first selection");
+	Check(pad::stepMap(0, 13, 1) == 6 && pad::stepMap(0, 6, -1) == 13, "RB takes the next map of the row, LB the previous one");
+	Check(pad::stepMap(0, 13, -1) == 3 && pad::stepMap(0, 3, 1) == 13 && pad::stepMap(3, 32, 1) == 30 && pad::stepMap(2, 18, -1) == 19,
+	      "the row goes round from either end, short rows too");
+	Check(pad::focusedCell("RXGridCell1") == 0 && pad::focusedCell("RXGridCell45") == 44 && pad::focusedCell("RXGridCell46") == -1 &&
+	      pad::focusedCell("RXGridCell") == -1 && pad::focusedCell("RXGridPrev") == -1 && pad::focusedCell("") == -1,
+	      "only a grid cell's focus highlights a cell");
+	Check(!std::strcmp(pad::leaf("a/b/RXGridCell3"), "RXGridCell3") && !std::strcmp(pad::leaf("grid"), "grid"), "the leaf of a focus path");
+	char to[24]{};
+	Check(pad::refocus("RXMapSlot13", 1, 8, 1, to) && !std::strcmp(to, "RXMapSlot8"), "a map button of another tier gives way to the selected one");
+	Check(!pad::refocus("RXMapSlot6", 0, 13, 1, to) && !pad::refocus("RXMapSlot41", 1, 8, 1, to), "a map or material on show keeps the focus");
+	Check(pad::refocus("pd2rTier2", 1, 8, 1, to) && !std::strcmp(to, "pd2rTier2On"), "the tier stepped to shows its lit button");
+	Check(pad::refocus("pd2rTier1On", 1, 8, 1, to) && !std::strcmp(to, "pd2rTier1"), "the tier left shows its plain button");
+	Check(!pad::refocus("pd2rTier1", 1, 8, 1, to) && !pad::refocus("pd2rTier2On", 1, 8, 1, to), "a shown tier button keeps the focus");
+	Check(pad::refocus("RXGridNext", 0, 13, 1, to) && !std::strcmp(to, "RXGridCell1") && !pad::refocus("RXGridPrev", 0, 13, 2, to),
+	      "a hidden page arrow gives way to the grid");
+	Check(!pad::refocus("RXGridCell45", 0, 13, 1, to) && !pad::refocus("horadriccube_grid", 0, 13, 1, to) && !pad::refocus("", 0, 13, 1, to),
+	      "the grid, the Cube and no focus are left alone");
 
 	// A click names the map that was drawn when the button went down
 	View turning;

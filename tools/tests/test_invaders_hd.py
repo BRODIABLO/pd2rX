@@ -1,11 +1,13 @@
 """The seven Invader HD units wear their player class (#1215): monsters.json keys, the generated files, the clips and the tokens."""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import data_tables  # noqa: E402
 import pd2_invaders_hd as gen  # noqa: E402
 from reference_data import digest, json_digest, load, python_digest  # noqa: E402
 
@@ -69,6 +71,18 @@ class InvaderHdTests(unittest.TestCase):
                 with self.subTest(cls + rel):
                     p = HD / "enemy" / (f"invader{cls}.json" if rel == "" else f"invader{cls}/{rel}")
                     self.assertEqual(digest(p.read_text("utf-8").encode("utf-8")), expected)
+
+    def test_every_class_ear_and_the_warlocks_is_an_item(self):  # #1712: invader_ear.h proves the 1 in 8 itself
+        header = (ROOT / "plugin/common/invader_ear.h").read_text("utf-8")
+        ears = re.findall(r'Code\("(\w{4})"\)', header)
+        misc = {r["code"]: r for r in data_tables.rows("misc")}
+        self.assertEqual([misc[c]["name"].removeprefix("Invader Ear ") for c in ears],
+                         [cls.capitalize() for cls, _ in gen.CLASSES.values()] + ["Warlock"])
+        own = ("name", "code", "alternategfx", "namestr", "invfile", "spelldescstr")
+
+        def alike(c):
+            return {k: v for k, v in misc[c].items() if k not in own}
+        self.assertEqual(alike("ivew"), alike("ivep"), "type, price and stack rules as the other ears")
 
     def test_every_clip_exists_in_the_class_state_machine(self):
         stock = load("checks")["invaders_hd"]

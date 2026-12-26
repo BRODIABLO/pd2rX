@@ -26,7 +26,7 @@ verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 id = "1705-deposit-map-items-message"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/shared.h"
-contains = ['constexpr uint16_t MessageDepositAll = 7;', 'constexpr uint64_t ChannelToken = 0x5044325232313936ull;']
+contains = ['constexpr uint16_t MessageDepositAll = 7;', 'constexpr uint64_t ChannelToken = 0x5044325232313937ull;']
 why = "A TCP/IP guest asks the host for its one-press deposit; the new token refuses a host without it. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 

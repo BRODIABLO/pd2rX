@@ -21,7 +21,7 @@ inline constexpr size_t WhySize = 96;
 inline constexpr uint32_t NotNow = 0xffffffffu;  // from `load`: there is a record, but it cannot be read at the moment
 
 // Sent in every message: never renumber
-enum class Kind : uint16_t { Revives = 1, Waypoints = 2, BoundPets = 3 };
+enum class Kind : uint16_t { Revives = 1, Waypoints = 2, BoundPets = 3, Progress = 4 };
 
 enum class Answer : uint8_t {
 	Taken,    // the host uses the record
@@ -50,6 +50,8 @@ struct Feature {
 	bool (*current)(uint32_t player, void* out, uint32_t capacity, uint32_t* size) noexcept;
 	// Host, game thread. A player `joined` answered has left: forget it. A new game does not call it: forget all then.
 	void (*left)(uint32_t player) noexcept;
+	// Guest, optional. The host refused the record (its reason), or null: no answer came for a minute. Any thread.
+	void (*unanswered)(const char* why) noexcept = nullptr;
 };
 
 // Only while the plugin loads, once per kind; every callback is needed. Null, or why the feature has no guest records.

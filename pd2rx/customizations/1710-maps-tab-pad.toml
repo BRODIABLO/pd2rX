@@ -1,0 +1,91 @@
+# --- BRODIABLO/Diablo#1710: the Maps tab with a controller
+
+[[change]]
+id = "1710-pad-rows"
+kind = "file"
+file = "plugin/common/map_tab_view.h"
+contains = ['inline constexpr uint8_t Rows[pd2::affinity::Tiers][10]', 'inline bool refocus(']
+why = "The pad on the Maps tab: the map row order for LB/RB, the grid cell under the focus, and the widget that takes the focus of a hidden one."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and map_grid_draw_check and both pass."
+
+[[change]]
+id = "1710-pad-grid"
+kind = "file"
+file = "plugin/common/map_grid_ui.inc"
+contains = ['const int lit=!measured ? -1 : in.pad ? in.focus : over;']
+why = "In controller mode the focused cell is the highlighted one and every cell and page arrow is enabled."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and map_grid_draw_check and both pass."
+
+[[change]]
+id = "1710-pad-slots"
+kind = "file"
+file = "plugin/common/map_ui.inc"
+contains = ['const bool pad=active && maps && PadInUse();']
+why = "In controller mode a material slot stays one enabled button, so the focus is never left on a hidden or disabled one."
+verify = "In game with a pad: take and put back a map material, the focus stays on its cell."
+
+[[change]]
+id = "1710-pad-input"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ['auto OnMapGrid() noexcept -> bool', 'void StepMap(int32_t by) noexcept', 'void KeepPadFocus() noexcept']
+why = "On the HD Maps tab LB/RB pick the previous or next map, LB + LT/RT turn the grid page and never the stash tab, and the pad's focus is kept on a shown widget."
+verify = "In game with a pad on the Maps tab: LB, RB, LB+LT, LB+RT."
+
+[[change]]
+id = "1710-pad-hints"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
+contains = ['"pd2rMapsLegend"', '"pd2rMapsPageLegend"']
+why = "Button hints for map, tier and page on the Maps tab of the controller stash."
+verify = "tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1710-pad-check"
+kind = "file"
+file = "plugin/tests/map_grid_check.cpp"
+contains = ["each tier's row holds its maps and starts on its first selection"]
+why = "Host check of the row steps and the focus rules."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and map_grid_draw_check and both pass."
+
+[[change]]
+id = "1710-pad-draw-check"
+kind = "file"
+file = "plugin/tests/map_grid_draw_check.cpp"
+contains = ['the focused cell names its map and place']
+why = "Host check of the grid under the pad."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and map_grid_draw_check and both pass."
+
+[[change]]
+id = "1710-pad-layout-test"
+kind = "file"
+file = "tools/tests/test_maps_tab.py"
+contains = ['test_the_pad_steps_the_row_as_the_layout_shows_it']
+why = "The compiled row order and the hints match both layouts."
+verify = "python -m unittest discover -s tools/tests passes."
+
+[[change]]
+id = "1710-controller-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ['BRODIABLO/Diablo#1710']
+why = "The controller binds of the Maps tab."
+verify = "Read the Maps rows."
+
+[[change]]
+id = "1710-stashpadbaseprev"
+kind = "string"
+file = "files/data/local/lng/strings/ui.json"
+key = { id = 51590 }
+cells = { enUS = "Previous Map", zhTW = "Previous Map", deDE = "Previous Map", esES = "Previous Map", frFR = "Previous Map", itIT = "Previous Map", koKR = "Previous Map", plPL = "Previous Map", esMX = "Previous Map", jaJP = "Previous Map", ptBR = "Previous Map", ruRU = "Previous Map", zhCN = "Previous Map" }
+why = "LB and RB pick a map on the Maps tab, no longer a base."
+verify = "The Maps tab of the controller stash shows the hint."
+
+[[change]]
+id = "1710-stashpadbasenext"
+kind = "string"
+file = "files/data/local/lng/strings/ui.json"
+key = { id = 51591 }
+cells = { enUS = "Next Map", zhTW = "Next Map", deDE = "Next Map", esES = "Next Map", frFR = "Next Map", itIT = "Next Map", koKR = "Next Map", plPL = "Next Map", esMX = "Next Map", jaJP = "Next Map", ptBR = "Next Map", ruRU = "Next Map", zhCN = "Next Map" }
+why = "LB and RB pick a map on the Maps tab, no longer a base."
+verify = "The Maps tab of the controller stash shows the hint."

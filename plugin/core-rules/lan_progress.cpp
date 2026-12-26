@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <mutex>
 #include <string>
+#include "guest_progress/guest_progress.h"
 #include "lan_identity.h"
 
 #include <D2RLPlugin/context.h>
@@ -216,7 +217,10 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	RecordUberClear(host.game, event, category);
 	auto* player = PlayerOwner(host.game, event->killer);
 	std::array<LanWrite, 3> writes {};
-	if (!player || !Actor(host.game, At<uint32_t>(player, d2r::rva::UnitIdField), writes[0])) return;
+	if (!player) return;
+	const auto unitId = At<uint32_t>(player, d2r::rva::UnitIdField);
+	const bool verified = Actor(host.game, unitId, writes[0]);
+	if (!verified && !guest_progress::Keeps(host.game, unitId)) return;
 	auto& kill = writes[0];
 	kill.eventId = EventId(host.game, event->monster.id);
 	kill.counter = LanCounter::MonsterKills;
@@ -244,7 +248,11 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	} else if (category != LanCounter{}) {
 		add(category);
 	}
-	persistence::QueueLanWrites({writes.data(), count});
+	if (verified) {
+		persistence::QueueLanWrites({writes.data(), count});
+		return;
+	}
+	for (size_t i = 0; i < count; ++i) guest_progress::Count(host.game, unitId, writes[i].counter, writes[i].amount);
 }
 
 }  // namespace
@@ -260,6 +268,8 @@ void RecordPlayerDeath(Game* game, Unit* player) noexcept {
 			write.counter = LanCounter::Deaths;
 			write.amount = 1;
 			persistence::QueueLanWrite(write);
+		} else {
+			guest_progress::Count(game, id, LanCounter::Deaths, 1);
 		}
 	}
 }

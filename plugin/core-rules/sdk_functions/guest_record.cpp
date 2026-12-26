@@ -406,6 +406,11 @@ void OnClientUpdate(const D2RL::PluginContext*, const th::ClientUpdateEvent* eve
 	}
 	if (waited >= GiveUpMs) {
 		plog::Warn("guest record: a record got no answer from the host or could not be read; it stays as it is");
+		for (size_t i = 0; i < g_count; ++i) {
+			if (!answered[i] && g_features[i].unanswered != nullptr) {
+				g_features[i].unanswered(nullptr);
+			}
+		}
 		return;
 	}
 	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
@@ -443,18 +448,22 @@ void OnVerdict(const Feature& feature, size_t index, const uint8_t* bytes, uint3
 		}
 		g_guest.answered[index] = true;
 	}
-	if (!Line()) {
-		return;
-	}
 	if (bytes[0] == static_cast<uint8_t>(Answer::Taken)) {
-		plog::Info("guest record: the host took this character's %s record", feature.name);
+		if (Line()) {
+			plog::Info("guest record: the host took this character's %s record", feature.name);
+		}
 		return;
 	}
 	char why[WhySize] {};
 	for (uint32_t i = 1; i < size; ++i) {
 		why[i - 1] = bytes[i] >= 0x20 && bytes[i] < 0x7f ? static_cast<char>(bytes[i]) : '?';
 	}
-	plog::Warn("guest record: the host refused this character's %s record: %s; the record stays", feature.name, why);
+	if (Line()) {
+		plog::Warn("guest record: the host refused this character's %s record: %s; the record stays", feature.name, why);
+	}
+	if (feature.unanswered != nullptr) {
+		feature.unanswered(why);
+	}
 }
 
 void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle channel, uint16_t id, const void* data, uint32_t size,

@@ -13,6 +13,7 @@
 #include <windows.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <string>
@@ -118,6 +119,35 @@ int main() {
 	map_slots::acceptedCursor.store(0);
 	draw(false);
 	Check(usable["RXGridCell1"] && pictures.empty() && texts.empty(), "none of it redraws a picture, frame or count");
+
+	// In controller mode D2R's focus must be able to rest on every cell and arrow (#1710)
+	DrawMapGrid(true, false, nullptr, {.pad = true});
+	Check(usable["RXGridCell1"] && usable["RXGridCell2"] && usable["RXGridCell45"] && usable["RXGridPrev"] && usable["RXGridNext"],
+	      "the pad can reach every cell and page arrow, empty ones too");
+	stored.count = 0;
+	map_slots::total[13].store(1);
+	DrawMapGrid(true, false, nullptr, {.pad = true});
+	Check(usable["RXGridCell1"] && usable["RXGridCell45"], "and every cell of an empty grid");
+	draw(false);
+	Check(!usable["RXGridCell1"] && !usable["RXGridCell2"], "back on the mouse an empty cell is disabled again");
+	stored.add({.item = 41, .units = 7, .place = 1, .kind = map_grid::Kind::Magic});
+	map_slots::total[13].store(0);
+	draw(false);
+
+	// The pad's focused cell is the highlighted one, with no pointer on the grid
+	widgets.getWidgetScreenRect = [](const D2RL::PluginContext*, WidgetHandle h, D2RL::Widgets::ScreenRect* out) noexcept {
+		const int cell = std::atoi(widgetNames[h].c_str() + 10) - 1;
+		*out = {.x = 100.f + 10 * (cell % 15), .y = 200.f + 10 * (cell / 15), .width = 10, .height = 10};
+		return Result::Success;
+	};
+	DrawMapGrid(true, false, nullptr, {.pad = true, .focus = 0});
+	const auto* lit = map_grid::view.hovered();
+	Check(lit && lit->item == 41 && map_grid::view.x == 100 && map_grid::view.y == 200, "the focused cell names its map and place");
+	DrawMapGrid(true, false, nullptr, {.tracking = true, .mouse = {105, 205}, .pad = true, .focus = 16});
+	Check(map_grid::view.hover == 16 && !map_grid::view.hovered() && map_grid::view.x == 110 && map_grid::view.y == 210,
+	      "a pointer resting on another cell does not take the highlight");
+	DrawMapGrid(true, false, nullptr, {.tracking = true, .mouse = {105, 205}, .pad = true});
+	Check(map_grid::view.hover == -1, "focus off the grid highlights no cell");
 
 	// the next game: new widgets with the layout's own pictures, the same maps
 	ForgetMapGrid();

@@ -23,8 +23,8 @@ class MapRecipeTests(unittest.TestCase):
         return [r for r in self.rows if part in r["description"]]
 
     def test_the_block_is_pd2s_rows_minus_the_three_fortify_refusals(self):
-        assert len(self.block) == 187  # the 3-gem refusal stands before the generic rerolls (#3608)
-        assert len([r for r in self.block if r["op"] == "30"]) == 21  # PD2's 25 less it and the three fortify refusals
+        assert len(self.block) == 190  # the 3-gem refusal stands before the generic rerolls (#3608)
+        assert len([r for r in self.block if r["op"] == "30"]) == 23  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed and corrupt
 
     def test_inputs_and_outputs_are_valid_codes(self):
         for r in self.rows:
@@ -45,7 +45,7 @@ class MapRecipeTests(unittest.TestCase):
 
     def test_stat_ids_are_pd2rs(self):
         ops = [r for r in self.block if r["op"] in ("16", "18")]
-        assert len(ops) == 121 and {r["param"] for r in ops} == STATS
+        assert len(ops) == 122 and {r["param"] for r in ops} == STATS
         assert {r["param"] for r in ops if "heroed" in r["description"]} == {"511"}
         assert {r["param"] for r in ops if "ear" in r["description"]} == {"402"}
 
@@ -62,6 +62,28 @@ class MapRecipeTests(unittest.TestCase):
             if r["description"].startswith("map norm + ear"):
                 u, real = self.block[i + 1], self.block[i + 2]
                 assert (u["op"], real["op"]) == ("30", "18") and u["input 2"] == real["input 2"] == r["input 2"], r["description"]
+
+    def test_each_of_the_eight_ears_has_one_recipe_and_two_refusals(self):  # #1712
+        for code in ("ivez", "ivea", "iveb", "ived", "iven", "ivep", "ives", "ivew"):
+            rows = [r for r in self.rows if r["input 2"] == f'"{code},qty=1"']
+            assert [(r["op"], r["input 1"]) for r in rows] == [
+                ("30", '"cmap,nor"'), ("30", '"cmap,uni"'), ("18", "cmap")], code
+
+    def test_the_warlock_ear_adds_its_bonuses(self):  # #1712
+        (r,) = [r for r in self.rows if r["description"] == "map + ear warlock"]
+        assert (r["param"], r["value"], r["numinputs"]) == ("402", "0", "2")
+        assert {r[f"mod {k}"]: (r[f"mod {k} min"], r[f"mod {k} max"]) for k in range(1, 6)} == {
+            "map-glob-monsterrarity": ("10", "10"), "map-glob-dropbonus": ("50", "50"), "treacherous": ("7", "7"),
+            "map-mon-phys-as-extra-mag": ("8", "8"), "map-play-swing-cast": ("-10", "-10")}
+
+    def test_treacherous_fits_the_bits_a_saved_map_holds(self):  # #1712: 8 would be cut off on save
+        (stat,) = [r for r in data_tables.rows("itemstatcost") if r["Stat"] == "treacherous"]
+        top = (1 << int(stat["Save Bits"])) - 1 - int(stat["Save Add"] or 0)
+        assert stat["Save Bits"] == "3", "widening it misreads every saved map that already has the stat"
+        for r in self.rows:
+            for k in range(1, 6):
+                if r[f"mod {k}"] == "treacherous":
+                    assert 0 < int(r[f"mod {k} max"]) <= top, r["description"]
 
     def test_anya_sells_upmp_and_fort_like_pd2(self):
         misc = {r["code"]: r for r in data_tables.rows("misc")}

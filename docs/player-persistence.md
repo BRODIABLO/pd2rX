@@ -44,7 +44,8 @@ Rathma or Lucion) for the current character, or the level 99 glow, which shows o
 
 One solo Tier 2 kill unlocks that boss across Hardcore and Softcore in this save directory.
 Existing solo and Tier 2 counters must agree for the same boss, character and session.
-Guest progress counts on the guest's profile after replication. Move to verify the character on a TCP/IP join.
+Guest progress counts on the guest's profile after replication. A guest that simply joins needs nothing more
+([below](#tcpip-guests-without-the-relay)); on a host with the relay, move to verify the character.
 The host accepts a verified guest's cosmetic display choice from that guest's client.
 This display message cannot grant rewards or change saved selections.
 Schema 6 adds only the character's selection. Launch the updated mod once before using the updated catalog tools.
@@ -67,6 +68,41 @@ Launch the mod once to initialize the database. Close the game before changing t
 A revision records the linked D2S and D2RL together. PD2R checks the extended save version, size and native checksum, the sidecar version and body hash, and its link to the complete D2S. Either member can be briefly ahead during native writes. A mismatch preserves the last confirmed revision and its recovery material. Managed publication records its intent and full pair in SQLite before touching the native paths. An unexpected change at either path stops recovery for operator inspection. Older revisions remain available. Restore preserves the current town choice and archives any displaced bytes.
 
 The game resolves an enrolled local character from its native selection and the SHA-256 of the snapshot it actually parsed. Keep enrolled saves reconciled after native writes so the next launch can resolve their UUID. Unenrolled local saves continue to use their existing NTFS file keys. Enrollment copies an existing town preference only when the Windows file identity matches. A replacement file requires managed restore or a fresh enrollment.
+
+## TCP/IP guests without the relay
+
+A friend who simply joins a TCP/IP game keeps `/set-home`, the cosmetic choice, the credited kill and death counts and the
+time played (BRODIABLO/Diablo#1674). No certificate, key, enrollment or command-line tool is needed. Both machines run the same build.
+
+- **The guest's machine keeps the records**, in its own `pd2r-player.sqlite3`, in the same rows the character uses in single
+  player. The host writes nothing for a guest. It holds the counts of the current visit in memory and forgets them when the
+  guest leaves.
+- **No name is sent.** The host knows a guest only as the player that its connection plays (`getPeerPlayer`). A character
+  with the name of the host's or another guest's therefore reaches nobody else's records.
+  `plugin/core-rules/guest_progress/character.cpp` alone decides on the guest which character the records belong to. An ID
+  that the loader checks ([PluginSDK#101](https://github.com/D2RLoader/PluginSDK/issues/101)) can replace that file.
+- **Home town.** At the join the guest sends its home act. The host checks that the character reached the act and moves the
+  guest there. The message comes after the first placement, so the guest sees its save's town for a moment. `/set-home` asks
+  the host whether the act is reached, then saves on the guest's machine and says so.
+- **Kill statistics.** The host counts a visit under a random session ID and sends the visit's totals at most once a second,
+  and a last time while the guest leaves. The guest keeps the largest total of each session, so a repeated or late message
+  counts nothing twice. The guest writes them at most every 5 seconds and once more on exit, so `/kills` may lag 5 seconds
+  and a killed process loses up to 5 seconds. `/kills`, `/deaths`, `/allstats` and `/accountstats` answer from the guest's
+  own profile.
+- **Cosmetics.** The choice is saved on the guest's machine and shown by the host. Account looks (Genesis, Angelic, Wake,
+  Wings) still need the relay's verified presentation.
+- **Time played** travels in the same report as the kills, as the seconds since the join on the host's clock, under the
+  same session. `/played`, `/allstats` and `/accountstats` include it. The guest's clock is not used, so one report and
+  one write keep both, and a disconnect loses about a second of play.
+- **When nothing can be saved** the guest is told why in chat: the host did not answer within a minute (an older build), it
+  refused, the character's save could not be identified, or the profile could not be opened or written. An enrolled character is known
+  by its save's digest: run **reconcile** when its save is not the one the profile knows.
+
+These records are the guest's own word and stay unranked. A changed guest build could invent its own counts or unlocks, but
+not another player's. A host with `pd2r-lan-host.txt` uses only the relay below. Its guests are verified as before.
+
+The exchange is `guest_record.cpp`'s record kind 4. The host's log says `guest progress: player N joined, home act N`, the
+guest's `guest progress: this character's own records are in use` with the stored home act, choices and kills.
 
 ## Authenticated direct TCP/IP
 
@@ -95,7 +131,7 @@ The ordinary native character save records the flag on its next save. Exit throu
 
 ## Unranked TCP/IP progress
 
-The authoritative game credits the player who killed the monster, including missile, hireling and summon kills. The player's verified character identity selects the credited row. The local player can earn credit from game entry in single-player or TCP/IP. A remote player's credit requires a current authenticated admission. Each game has a fresh random session ID. The event key combines the victim unit ID with its game frame, so a resurrected monster or player can die again. Replaying the same death leaves the character and account totals unchanged.
+The authoritative game credits the player who killed the monster, including missile, hireling and summon kills. The player's verified character identity selects the credited row. The local player can earn credit from game entry in single-player or TCP/IP. A remote player's credit requires a current authenticated admission, or goes to the guest's own profile ([above](#tcpip-guests-without-the-relay)). Each game has a fresh random session ID. The event key combines the victim unit ID with its game frame, so a resurrected monster or player can die again. Replaying the same death leaves the character and account totals unchanged.
 
 The SQLite writer batches copied events and commits the per-game event IDs and character totals together. Account totals use those same character rows and survive retirement. The host relay publishes committed, cumulative per-session snapshots for the authenticated guest only. The guest validates its enrolled character and authorized revision in the write transaction, then acknowledges the commit. Native traffic keeps flowing during SQLite contention. Repeated or out-of-order snapshots can only raise a session's total to its highest committed value. Reconnect replays the host's committed snapshots, including updates that missed the last connection. Each guest profile keeps its own records, and a guest claim matching the host's own profile UUID cannot contribute to it.
 
@@ -119,7 +155,7 @@ Schema 5 recovers modes for managed characters, including retired ones, from the
 
 ## Character playtime and age
 
-Use **/played** for the character's playtime and **/age** for its age. Playtime starts at zero on existing characters because PD2R has no historical timer to import. The authoritative game records elapsed whole seconds while the character is in game, including idle time. Single-player and the local TCP/IP host record directly. An authenticated guest's host records playtime and the relay copies cumulative session totals to the guest's verified character. The guest verifies its native session by moving after the SDK channel connects, using the same host correlation as **/set-home**. It then reads its own profile, which includes offline play and time already synced from other hosts. The guest sends the requested time value to the current host only for that guest's chat reply. The display request changes no account or character progress. The host checkpoints elapsed time every 15 seconds and on departure. The guest display follows the next committed relay update. The writer retries an accepted time batch during SQLite contention in the same order with the same event IDs. A full queue delays progress. Up to 64 pending departures are retained across game changes while the writer catches up. A forced exit, an exhausted departure buffer, or an unavailable database at shutdown can leave recent time uncommitted.
+Use **/played** for the character's playtime and **/age** for its age. Playtime starts at zero on existing characters because PD2R has no historical timer to import. The authoritative game records elapsed whole seconds while the character is in game, including idle time. Single-player and the local TCP/IP host record directly. A guest without the relay keeps the time in its own profile ([above](#tcpip-guests-without-the-relay)). An authenticated guest's host records playtime and the relay copies cumulative session totals to the guest's verified character. The guest verifies its native session by moving after the SDK channel connects, using the same host correlation as **/set-home**. It then reads its own profile, which includes offline play and time already synced from other hosts. The guest sends the requested time value to the current host only for that guest's chat reply. The display request changes no account or character progress. The host checkpoints elapsed time every 15 seconds and on departure. The guest display follows the next committed relay update. The writer retries an accepted time batch during SQLite contention in the same order with the same event IDs. A full queue delays progress. Up to 64 pending departures are retained across game changes while the writer catches up. A forced exit, an exhausted departure buffer, or an unavailable database at shutdown can leave recent time uncommitted.
 
 PD2R persists the first available Windows creation timestamp of the save as the age estimate. A copied or imported save may carry the date of the copy. When no usable date is available, the command says **ancient**, as in PD2. Enrollment preserves time recorded under the same verified Windows file identity. A separately managed copy starts a new character history.
 
