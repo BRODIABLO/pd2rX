@@ -1,0 +1,13 @@
+{
+ "template": "buff",
+ "skill": "Cyclone Armor",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.5352,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "kills": 0
+}

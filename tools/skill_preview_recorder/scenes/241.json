@@ -1,0 +1,43 @@
+{
+ "template": "summon",
+ "skill": "Vines",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6047,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   5,
+   -4
+  ],
+  [
+   4,
+   -6
+  ],
+  [
+   6,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": [
+   2,
+   -2
+  ]
+ },
+ "then": [
+  {
+   "after": 1.2,
+   "at": "each",
+   "button": "left",
+   "times": 3,
+   "gap": 0.7
+  }
+ ],
+ "kills": 2
+}

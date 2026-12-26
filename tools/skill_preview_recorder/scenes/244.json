@@ -1,0 +1,17 @@
+{
+ "template": "group",
+ "skill": "Volcano",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6742,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "clip": {
+  "frames": 38
+ },
+ "kills": 5
+}

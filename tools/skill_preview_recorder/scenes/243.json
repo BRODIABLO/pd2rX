@@ -1,0 +1,43 @@
+{
+ "template": "shapeshift",
+ "skill": "Shock Wave",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.7789,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "then": [
+  {
+   "after": 0.9,
+   "at": [
+    18.978,
+    16.512
+   ],
+   "button": "left"
+  },
+  {
+   "after": 1.4,
+   "at": [
+    11.284,
+    6.651
+   ],
+   "button": "left"
+  },
+  {
+   "after": 2.0,
+   "at": "each",
+   "button": "right",
+   "times": 3,
+   "gap": 0.7
+  }
+ ],
+ "clip": {
+  "start": 1.9,
+  "frames": 32
+ },
+ "kills": 2
+}
