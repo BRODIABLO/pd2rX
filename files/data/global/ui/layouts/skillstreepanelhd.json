@@ -220,5 +220,18 @@
                 "style": "$StyleSkillTreeTabs"
             }
         },
+        {
+            "type": "ButtonWidget", "name": "SkillPreviewButton",
+            "fields": {
+                "rect": { "x": 90, "y": 62, "scale": 0.75 },
+                "filename": "panel/pd2rx/lightning/settings/small",
+                "hoveredFrame": 2,
+                "textString": "Previews",
+                "pointSize": "$MediumFontSize",
+                "textColor": "$FontColorGoldYellow",
+                "sound": "cursor_button_click",
+                "onClickMessage": "PanelManager:OpenPanel:skill-previews/classes",
+            },
+        },
     ]
 }

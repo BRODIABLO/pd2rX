@@ -12,6 +12,7 @@ namespace pd2rx::item_notes {
 struct StatIds {
 	std::map<int, int Stats::*> fields;  // the stats that are one value
 	std::map<int, int> shift;            // ValShift by stat id
+	std::map<int, int> mapStats;         // map rolls by stat id (map_rolls.h)
 	int classSkills = -1, tabSkills = -1, singleSkill = -1, nonClassSkill = -1, corruptor = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
 };
 
@@ -52,6 +53,7 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 	    {"item_levelreq", &Stats::levelReq},
 	};
 	StatIds out;
+	out.mapStats = maps::ParseMapStatIds(itemstatcost);
 	const lines::Table t = lines::ParseTable(itemstatcost);
 	const int name = t.Column("Stat"), shift = t.Column("ValShift");
 	for (size_t id = 0; id < t.rows.size(); ++id) {  // D2R numbers stats by row
@@ -93,6 +95,7 @@ inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int v
 	if (const auto s = ids.shift.find(stat); s != ids.shift.end()) {
 		value >>= s->second;
 	}
+	maps::AddRoll(ids.mapStats, facts.rolls, stat, value);
 	if (stat == ids.classSkills) {
 		if (layer >= 0 && layer < Classes) {
 			facts.stats.classSkills[static_cast<size_t>(layer)] += value;

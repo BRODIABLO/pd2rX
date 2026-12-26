@@ -36,10 +36,12 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/core-rules/README.md](features/core-rules/README.md) — core-rules hook list, by section: [work-items](features/core-rules/work-items.md), [skill-functions-amazon](features/core-rules/skill-functions-amazon.md), [skill-functions-sorceress](features/core-rules/skill-functions-sorceress.md), [skill-functions-necromancer](features/core-rules/skill-functions-necromancer.md), [skill-functions-paladin](features/core-rules/skill-functions-paladin.md), [skill-functions-barbarian](features/core-rules/skill-functions-barbarian.md), [skill-functions-druid](features/core-rules/skill-functions-druid.md), [skill-functions-assassin](features/core-rules/skill-functions-assassin.md), [skill-functions-shared](features/core-rules/skill-functions-shared.md), [start-functions](features/core-rules/start-functions.md), [missile-functions](features/core-rules/missile-functions.md), [item-rules](features/core-rules/item-rules.md), [hot-path-log-lines](features/core-rules/hot-path-log-lines.md), [cube-ops](features/core-rules/cube-ops.md), [server-rules-1](features/core-rules/server-rules-1.md), [server-rules-2](features/core-rules/server-rules-2.md)
 - [features/cosmetic-rewards.md](features/cosmetic-rewards.md) — Cosmetic reward design and unlock requirements
 - [features/season-challenges/README.md](features/season-challenges/README.md) — Season Challenges: facts files, fact keys, season catalog and pin workflow (#3506)
+- [features/skill-previews/README.md](features/skill-previews/README.md) — Skill Previews window: generated pages and clip files (BRODIABLO/Diablo#1806)
 - [features/d2r-only-content.md](features/d2r-only-content.md) — D2R-only content ledger
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
-- [features/item-notes.md](features/item-notes.md) — Item Notes: extra tooltip lines on magic, rare and crafted items
+- [features/item-notes.md](features/item-notes.md) — Item Notes: extra tooltip lines on magic, rare, crafted and non-magic items and on maps
+- [features/map-notes.md](features/map-notes.md) — Map notes: danger colours, boss damage and experience lines on map items
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port
 - [features/original-monsters.md](features/original-monsters.md) — Original monster art: one Blender master for HD and Legacy (#3096)
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port
