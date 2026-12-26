@@ -31,24 +31,18 @@
    "after": 2.7,
    "button": "right",
    "at": [
-    [
-     1,
-     -4
-    ],
-    [
-     -2,
-     -4
-    ]
+    1,
+    -4
    ],
-   "times": 2,
+   "times": 1,
    "gap": 0.9
   }
  ],
  "clip": {
   "start": 2.6,
-  "frames": 28
+  "frames": 24
  },
- "kills": 2,
+ "kills": 1,
  "monsters": [
   [
    3,

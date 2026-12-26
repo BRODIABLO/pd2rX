@@ -8,20 +8,31 @@
  ],
  "setup": [
   "cheat stat item_allskills,17",
-  "cheat easykill 1"
+  "cheat nominions 1",
+  "god 0",
+  "cheat monfreeze 0"
  ],
+ "monster": 19,
  "monsters": [
   [
-   7,
-   -5
+   2,
+   -1
   ],
   [
-   8,
-   -7
+   1,
+   -2
   ],
   [
-   5,
-   -6
+   3,
+   -3
+  ],
+  [
+   4,
+   -1
+  ],
+  [
+   1,
+   -4
   ]
  ],
  "cast": {
@@ -30,14 +41,8 @@
    -2
   ]
  },
- "then": [
-  {
-   "after": 1.2,
-   "button": "left",
-   "at": "each",
-   "times": 2,
-   "gap": 0.9
-  }
- ],
- "kills": 1
+ "clip": {
+  "frames": 40
+ },
+ "kills": 0
 }

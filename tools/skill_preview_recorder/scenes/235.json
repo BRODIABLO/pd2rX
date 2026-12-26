@@ -7,7 +7,28 @@
   0.6333
  ],
  "setup": [
-  "cheat stat item_allskills,17"
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "god 0",
+  "cheat monfreeze 0"
  ],
- "kills": 0
+ "kills": 0,
+ "monster": 385,
+ "monsters": [
+  [
+   7,
+   -4
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   4,
+   -7
+  ]
+ ],
+ "clip": {
+  "frames": 40
+ }
 }
