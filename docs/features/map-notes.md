@@ -183,3 +183,28 @@ This line should be its own ticket: it needs a measurement or a layout analysis 
   setting. Leave the tier, immunity and corruption lines.
 - A log line per noted map (code, colours, lines) for the game check.
 - Credit Erazure's map warning limits in `NOTICE.md`; register the wiring.
+
+## Game check (with the wiring)
+
+One setup: one slot, `cheat savecheatitems 1` first, a level 90 character, players 1. The stage 2 log line (code, rolls,
+colours, lines) is the proof beside one screenshot each. How to spawn a map with chosen rolls is not verified; pick it
+first.
+
+| Criterion | Action | Proof |
+| --- | --- | --- |
+| Red and purple rolls | Ctrl+hover one rare map corrupted until it has a red and a purple roll | the log's colours match the table; the screenshot shows them |
+| No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
+| Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
+| Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
+
+The limits on both sides and all 40 boss lines are the host check's job, not the game's.
+
+### Measuring a real clear
+
+1. Use one map layout with an open path (Fall of Caldeum): a white map and a rolled one predicted at 2x or more, with no
+   area level bonus, so the level penalty and the character's own experience cancel.
+2. Clear each fully. Record experience (stat 13) before and after, and the kill count.
+3. Do two clears of each. If a pair differs by more than 10%, do a third.
+4. Compare rolled / white with the line. The kill counts give the density error, experience per kill the pack share.
+
+A console command that kills the whole map would shorten this; first verify that it awards the same experience.
