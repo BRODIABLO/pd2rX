@@ -107,6 +107,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `ascendant_assets.py`: verifies the optional Ascendant assets and merges their model registrations.
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
 - `skill_previews/generate.py`: writes and checks (`--check`) the Skill Previews pages from the skill tables and the clips on disk (BRODIABLO/Diablo#1806).
+- `skill_preview_recorder/`: records a skill's preview clip on a test slot from its scene record, and lists missing or old clips (BRODIABLO/Diablo#1807). Test: `test_skill_preview_recorder.py`.
 - `make_unique_icons.py`: the uniques' HD inventory icons and their ground models (#3579).
 - `genesis_footsteps.py` builds the Silver Smoke effect from the installed Chronicle graph and verifies its output before the Cosmetics previews render.
 - `angelic_footsteps.py` builds the white-gold Angelic Footprints effect the same way.
