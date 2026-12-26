@@ -18,6 +18,8 @@ bool g_failDebit = false;
 uint32_t g_view {};
 bool g_chord = false;
 uint32_t g_cubed {};
+int g_mapAction {};
+uint32_t g_mapItem {};
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
@@ -33,6 +35,12 @@ bool hotkeys::StashBindIsShiftRight() noexcept { return true; }
 bool hotkeys::RightClick(const items::ItemInfo*, uint32_t) noexcept { return false; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
+auto hotkeys::IsStashRight(uint32_t mods) noexcept -> bool { return mods == D2RL::ItemInteractions::ModifierBit(D2RL::ItemInteractions::Modifier::Shift); }
+bool stash_affinity::QueueMapClick(int action, uint32_t, bool, bool modified, uint32_t item) noexcept {
+	g_mapAction = modified ? 0 : action;
+	g_mapItem = item;
+	return true;
+}
 
 namespace {
 static_assert(TabTake(255, 50) == 50 && TabTake(255, 200) == 50 && TabTake(7, 50) == 7 && TabTake(80, 5) == 5 && TabTake(0, 50) == 0);
@@ -223,6 +231,37 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	g_chord = true;
 	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
 	g_chord = false;
+	return 0;
+}
+
+// #1709: the stash bind on a stacked cell of the Maps grid takes one map, as Ctrl + click there does. Uses MapSlots' services.
+int GridStashBind() {
+	const uint32_t map = pd2::affinity::Code("m13");
+	const auto home = pd2::affinity::HomeOf(map);
+	static D2RL::WidgetService widgets {};
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "RXGridCell1");
+		return D2RL::Widgets::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = home.page, .x = 2, .y = home.row, .quantity = 1}};
+	map_grid::view.open = true;
+	map_grid::view.list.count = 0;
+	map_grid::view.list.add({.item = 7, .units = 10});
+	D2RL::Input::InputEvent click {};
+	click.device = D2RL::Input::InputDevice::Mouse;
+	click.kind = D2RL::Input::InputEventKind::Down;
+	click.code = static_cast<uint32_t>(D2RL::Input::MouseButton::Right);
+	click.modifiers = 0x01;  // Shift
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -13 || g_mapItem != 7) return 90;
+	g_mapAction = 0;
+	click.modifiers = 0x04;  // Ctrl: the drop bind keeps its own path
+	OnInput(nullptr, &click, nullptr);
+	if (g_mapAction != 0) return 91;
+	click.modifiers = 0x01;
+	map_grid::view.list.entry[0].units = 1;  // a single map is the bind's, as before
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0) return 92;
+	map_grid::view.close();
 	return 0;
 }
 
@@ -418,6 +457,7 @@ int main() {
 	if (failed == 0) failed = Singles(itemService);
 	if (failed == 0) failed = Deposits(inventory, itemService);
 	if (failed == 0) failed = MapSlots(inventory);
+	if (failed == 0) failed = GridStashBind();
 	if (failed == 0) failed = TabStacks(unitService, inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);

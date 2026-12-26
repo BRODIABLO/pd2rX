@@ -142,6 +142,8 @@ auto Listed(const NotedList& list, uint32_t runtimeId) noexcept -> bool {
 }
 }  // namespace stash_affinity::detail
 
+void stash_affinity::TickGuestSlot() noexcept {}
+
 int main() {
 	static constexpr D2RL::InventoryService Inventory {.serviceSize = D2RL::InventoryServiceSize,
 	                                                   .serviceVersion = D2RL::InventoryService::AbiVersion,

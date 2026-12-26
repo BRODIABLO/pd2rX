@@ -102,7 +102,7 @@ kind = "file"
 file = "plugin/core-ui/binds/item_moves.cpp"
 contains = ['const map_grid::Entry* MapGridEntry(', 'shown->units > 1 && hotkeys::IsStashRight(mods)']
 why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a stack's cell takes one map, as Ctrl + click does."
-verify = "In game, Shift + right click a stacked cell of the Maps grid: one map reaches the backpack and core-ui stash count drops by one."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
 
 [[change]]
 id = "1709-maps-tab-layout-test"
