@@ -207,8 +207,9 @@ One press ([BRODIABLO/Diablo#1705](https://github.com/BRODIABLO/Diablo/issues/17
 button and its Shift+D key call core-ui's `Pd2rXDepositMapItems` export after their own Gems, Materials and Runes batch.
 `DepositAll` (`stash_affinity_parts/deposit_all.cpp`) then puts away every map, map material and boss item
 (`aff::DepositsWithAll`) of the inventory, and the materials and boss items of a Horadric Cube that is in it. Maps in the
-Cube stay ([BRODIABLO/Diablo#1711](https://github.com/BRODIABLO/Diablo/issues/1711)), and so do the legacy Bone Fragment
-and the Uber Ancients map and keys, which have no cell.
+Cube stay, the four boss entry items below included
+([BRODIABLO/Diablo#1711](https://github.com/BRODIABLO/Diablo/issues/1711)). The legacy Bone Fragment and the Uber
+Ancients map and keys, which have no cell, stay too.
 
 - A tiered map goes home by the same `Route` as a quick-move, identified or not. A white map joins its stack of up to 50;
   magic, rare, unique and unidentified maps each take their own cell. On a full tier, or with the Legacy view of the shown

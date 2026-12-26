@@ -200,7 +200,7 @@ constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	return {};
 }
 
-// A map: a tiered map (m01-m40) or one of the four boss maps. The Uber Ancients map (uba) has no cell (#1776).
+// A map: a tiered map (m01-m40) or one of the four boss maps. The Uber Ancients map (uba) has no cell (Project-Resurrected/pd2-resurrected#1776).
 constexpr auto IsMap(uint32_t raw) noexcept -> bool {
 	const uint32_t code = Normal(raw);
 	return BaseOf(code).tier >= 0 || IndexIn(BossingMaps, code) >= 0;

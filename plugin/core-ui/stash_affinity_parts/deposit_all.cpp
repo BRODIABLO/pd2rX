@@ -1,5 +1,6 @@
 // One press puts away every map, map material and boss item in the inventory, and the materials and boss items of the
-// Horadric Cube (BRODIABLO/Diablo#1705, #1711). Maps in the Cube stay. Stash Page Grid's Deposit Materials button and key call it through Pd2rXDepositMapItems.
+// Horadric Cube (BRODIABLO/Diablo#1705, #1711). Maps in the Cube stay, the four boss entry items included. Stash Page
+// Grid's Deposit Materials button and key call it through Pd2rXDepositMapItems.
 #include "shared.h"
 
 namespace stash_affinity {

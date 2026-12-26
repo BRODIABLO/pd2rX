@@ -3,7 +3,7 @@ id = "1705-deposit-map-items-deposit-all"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/deposit_all.cpp"
 contains = ['auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t base, uint32_t* codes, uint32_t max) noexcept -> uint32_t {']
-why = "One press puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its fixed cell, and since #1711 every map of the inventory on its home. (BRODIABLO/Diablo#1705)"
+why = "One press puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its fixed cell, and since #1711 every map of the inventory on its home; maps in the Cube stay, the four boss entry items included. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
