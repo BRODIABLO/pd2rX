@@ -78,7 +78,7 @@ namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDeposit = 3;
 constexpr uint16_t MessageDepositAll = 7;  // a guest's one-press deposit; the host finds the items itself
 constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;  // a guest's Maps and Bossing slots (pd2rX #114)
-constexpr uint64_t ChannelToken = 0x5044325232313934ull;  // channel 1 revision with confirmed pages, Ctrl deposits, slot actions and the item they name
+constexpr uint64_t ChannelToken = 0x5044325232313936ull;  // channel 1 revision with confirmed pages, Ctrl deposits, slot actions, the item they name and one-press deposits
 constexpr int MaxPeers = 16;
 struct DepositRequest {
 	uint32_t id, code, page, base;
