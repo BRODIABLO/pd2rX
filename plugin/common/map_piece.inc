@@ -23,7 +23,7 @@ struct MapEvent {
             });
     }
     // Writes the event only on a piece without one: the loader's split may have copied it (map_stack.h, RestoreMissing).
-    void restore(D2RL::ItemHandle source,D2RL::ItemHandle piece) noexcept {
+    void restore(D2RL::ItemHandle piece) noexcept {
         if(!saved.count) return;
         const auto done=pd2::mapstack::RestoreMissing(saved,
             [&](pd2::mapstack::Saved& out) noexcept { return read(piece,out); },
@@ -31,10 +31,6 @@ struct MapEvent {
                 auto some=missing;
                 return g_items->editNativeItem(g_context,piece,apply,&some)==items::Result::Success;
             });
-        pd2::mapstack::Saved now;
-        const bool known=read(source,now);
         if(!done.ok) plog::Warn("Maps: could not apply forced event to split map");
-        plog::Info("Maps: split forced event (553): source %d -> %d, piece %d -> %d",pd2::mapstack::FirstValue(saved),
-            known ? pd2::mapstack::FirstValue(now) : -1,done.before,done.after);
     }
 };

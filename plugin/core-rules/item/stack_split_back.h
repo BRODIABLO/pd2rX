@@ -252,14 +252,8 @@ inline auto Split(const Services& sdk, const Job& job, const Stacks& stored) noe
 			    auto some = missing;
 			    return sdk.items->editNativeItem(sdk.context, result.cursorItem, ApplyNative, &some) == items::Result::Success;
 		    });
-		if (!sdk.quiet) {
-			pd2::mapstack::Saved now;
-			const bool known = read(placed.handle, now);
-			if (!restored.ok) {
-				plog::Warn("split: the forced event (%d entries) was not set on the new map piece", saved.count);
-			}
-			plog::Info("split: forced event (553): source %d -> %d, piece %d -> %d", pd2::mapstack::FirstValue(saved),
-			           known ? pd2::mapstack::FirstValue(now) : -1, restored.before, restored.after);
+		if (!restored.ok && !sdk.quiet) {
+			plog::Warn("split: the forced event (%d entries) was not set on the new map piece", saved.count);
 		}
 	}
 	// #2097: on a shared stash page the move back home takes over the client's cursor (as a merge's move does, #1762), so

@@ -36,9 +36,8 @@ since the client's line comes first in the same second.
 
 BRODIABLO/Diablo#1709: with D2RLoader 1.4.2 a forced-event stack split 2 + 2 did not merge again. Likely cause, not proven in
 game: its `splitStack` copies 553 itself, and `SetUnitStat` then adds the same value to it. Both splits (`map_piece.inc`,
-`stack_split_back.h`) now read the piece first and write 553 only when it is missing (`RestoreMissing` in `map_stack.h`). They
-log one line, `split forced event (553)` or `split: forced event (553)`, with the value on the source and on the piece, before
-and after.
+`stack_split_back.h`) now read the piece first and write 553 only when it is missing (`RestoreMissing` in `map_stack.h`), and
+log only when that fails.
 
 ## #1504: using one map of a stack opened it at double the Area Level
 
