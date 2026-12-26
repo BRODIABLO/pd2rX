@@ -1,0 +1,34 @@
+# Right-click map orbs: the five map orbs without the Cube (docs/features/right-click-map-orbs.md, BRODIABLO/Diablo#1493).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's.
+
+[[change]]
+id = "right-click-map-orbs-rules"
+kind = "file"
+file = "plugin/common/map_orb.h"
+contains = ["namespace pd2rx::orb {", "inline auto MakePlan(const std::vector<Row>& rows, const Facts& facts) noexcept -> Plan {", "inline auto TargetText("]
+why = "Which maps an orb takes, the refusals and the tooltip lines."
+verify = "plugin/build.ps1 -Tests runs map_orb_check and it passes."
+
+[[change]]
+id = "right-click-map-orbs-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto ReadOrbRows(Unit* item, int32_t orbClass) -> std::vector<orb::Row> {", "auto UseOrb("]
+why = "An armed orb reads its cubemain rows and makes the new map for one orb and one map."
+verify = "Right-click an Infused Arcane Orb and click a normal tier 1 map: it becomes a magic map and one orb is used."
+
+[[change]]
+id = "right-click-map-orbs-check"
+kind = "file"
+file = "plugin/tests/map_orb_check.cpp"
+contains = ['#include "map_orb.h"']
+why = "Host check of the rules on the committed cubemain.txt and misc.txt."
+verify = "plugin/build.ps1 -Tests runs map_orb_check and it passes."
+
+[[change]]
+id = "right-click-map-orbs-doc"
+kind = "file"
+file = "docs/features/right-click-map-orbs.md"
+contains = ["# Right-click map orbs"]
+why = "How the feature plays and how it works."
+verify = "Read it."
