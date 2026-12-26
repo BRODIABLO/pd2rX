@@ -1,4 +1,4 @@
-// pd2rX item notes (BRODIABLO/Diablo#1535): extra tooltip lines on magic, rare and crafted items. The rules are
+// pd2rX item notes (BRODIABLO/Diablo#1535, #1536): extra tooltip lines on magic, rare, crafted and non-magic items. The rules are
 // common/item_notes/ (no engine types, host tests); this file reads the item and the character through PluginSDK
 // services, adds the lines with the SDK's item tooltip listener and keeps the Item Notes setting.
 //
@@ -19,6 +19,7 @@
 #include <D2RLPlugin/input.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/localization.h>
 #include <D2RLPlugin/plugin_communication.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/stats.h>
@@ -79,6 +80,7 @@ const D2RL::StatService* g_stats = nullptr;
 const D2RL::InputService* g_input = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::PluginCommunicationService* g_comms = nullptr;
+const D2RL::LocalizationService* g_strings = nullptr;
 
 notes::Data g_data;
 notes::StatIds g_statIds;
@@ -151,7 +153,7 @@ void AddRow() noexcept {
 	                                       .pluginId = "core-ui",
 	                                       .key = "item_notes",
 	                                       .label = "Item Notes",
-	                                       .tooltip = "Extra lines on magic, rare and crafted items.",
+	                                       .tooltip = "Extra lines on items: recipes, runewords that fit and more.",
 	                                       .options = OptionLabels,
 	                                       .optionCount = 3,
 	                                       .selectedIndex = g_mode.load(),
@@ -250,6 +252,33 @@ auto CubeRow(const notes::Row& row, void* user) -> bool {
 	return r != nullptr && r[CubeEnabled] != 0 && r[CubeNumInputs] == row.numInputs && pd2::CubeInputMatches(r + CubeInputs, item);
 }
 
+// The runeword's string in the game's language, the table's English name without one
+auto RunewordName(const notes::Runeword& word, void*) -> std::string {
+	char text[128] {};
+	const std::string key = "d2r:" + word.key;
+	return g_strings->getStringByKey(g_context, key.c_str(), text, sizeof(text), nullptr) == D2RL::Localization::Result::Success &&
+	               text[0] != '\0'
+	           ? notes::Trimmed(text)
+	           : word.fallback;
+}
+
+auto __cdecl OnSocketed(const D2RL::PluginContext*, const D2RL::Items::ItemInfo*, uint32_t, void*) noexcept -> D2RL::Units::Visit {
+	return D2RL::Units::Visit::Stop;
+}
+
+// Whether a socket holds something, and whether the item is a completed runeword. ItemInfo.socketedItemCount reads 0 for
+// a reloaded runeword, so the sockets are listed. True when either read fails: no list beats a wrong one.
+void ReadSockets(D2RL::ItemHandle item, D2RL::UnitHandle unit, notes::Facts* facts) noexcept {
+	uint32_t count = 0;
+	facts->filled = facts->sockets > 0 &&
+	                (g_items->forEachSocketedItem(g_context, unit, OnSocketed, nullptr, &count) != D2RL::Items::Result::Success ||
+	                 count > 0);
+	D2RL::Items::ItemDetails details {};
+	details.structSize = D2RL::Items::ItemDetailsSize;
+	facts->runeword = g_items->getItemDetails(g_context, item, &details, nullptr, 0) != D2RL::Items::Result::Success ||
+	                  (details.flags & D2RL::Items::ItemDetailRuneword) != 0;
+}
+
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
@@ -279,7 +308,8 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		return;
 	}
 	const int quality = static_cast<int>(info.quality);
-	if (quality != notes::Magic && quality != notes::Rare && quality != notes::Crafted) {
+	const bool nonMagic = quality >= notes::LowQuality && quality <= notes::Superior;
+	if (!nonMagic && quality != notes::Magic && quality != notes::Rare && quality != notes::Crafted) {
 		return;
 	}
 	g_tooltips.fetch_add(1, std::memory_order_relaxed);
@@ -295,7 +325,11 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
 		f.sockets = static_cast<int>(info.socketCount);
 		ReadStats(unit, &f);
+		if (nonMagic) {
+			ReadSockets(event->item, unit, &f);
+		}
 		c.wearer = ReadWearer();
+		c.namer = {RunewordName, nullptr};
 		Build build {&c, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
@@ -322,18 +356,20 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 			return "a cube entry is unresolved";
 		}
 	}
-	std::string cube, types, misc, armor, weapons, stats, chars;
+	std::string cube, types, misc, armor, weapons, stats, chars, runes, properties, skills;
 	if (!propids::ReadExcel(context, "cubemain.txt", &cube) || !propids::ReadExcel(context, "itemtypes.txt", &types) ||
 	    !propids::ReadExcel(context, "misc.txt", &misc) || !propids::ReadExcel(context, "armor.txt", &armor) ||
 	    !propids::ReadExcel(context, "weapons.txt", &weapons) || !propids::ReadExcel(context, "itemstatcost.txt", &stats) ||
-	    !propids::ReadExcel(context, "charstats.txt", &chars)) {
+	    !propids::ReadExcel(context, "charstats.txt", &chars) || !propids::ReadExcel(context, "runes.txt", &runes) ||
+	    !propids::ReadExcel(context, "properties.txt", &properties) || !propids::ReadExcel(context, "skills.txt", &skills)) {
 		return "a table was not read";
 	}
 	g_data.tables = notes::ParseTables(types, armor, weapons, misc, chars);
 	g_data.recipes = notes::ParseRecipes(cube, g_data.tables);
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
+	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
-	return g_data.tables.bases.empty() || g_statIds.fields.empty() ? "a table is empty" : nullptr;
+	return g_data.tables.bases.empty() || g_statIds.fields.empty() || g_data.runewords.words.empty() ? "a table is empty" : nullptr;
 }
 
 auto Listen(const D2RL::PluginContext* context) -> const char* {
@@ -342,6 +378,9 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceRequiredSize) ||
 	    context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequiredSize) ||
+	    !D2RL::HasItemServiceField(g_items, offsetof(D2RL::ItemService, forEachSocketedItem) + sizeof(g_items->forEachSocketedItem)) ||
+	    context->QueryService(&g_strings) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize) ||
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
@@ -394,15 +433,17 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		(void)g_comms->subscribeEvent(context, &ready, &handle);
 		AddRow();
 	}
-	std::snprintf(report, size, "item notes on magic, rare and crafted items (%s; %zu craft, %zu reroll, %zu upgrade rows)%s",
+	std::snprintf(report, size, "item notes (%s; %zu craft, %zu reroll, %zu upgrade, %zu socket, %zu shard rows, %zu runewords)%s",
 	              notes::ModeNames[static_cast<int>(Mode())], g_data.recipes.crafts.size(), g_data.recipes.rerolls.size(),
-	              g_data.recipes.upgrades.size(), comms ? "" : "; no Options row (no communication service)");
-	plog::Info("item notes: %zu craft, %zu reroll, %zu upgrade rows", g_data.recipes.crafts.size(),
-	           g_data.recipes.rerolls.size(), g_data.recipes.upgrades.size());
+	              g_data.recipes.upgrades.size(), g_data.recipes.sockets.size(), g_data.recipes.shards.size(),
+	              g_data.runewords.words.size(), comms ? "" : "; no Options row (no communication service)");
+	plog::Info("item notes: %zu craft, %zu reroll, %zu upgrade, %zu socket, %zu shard rows, %zu runewords",
+	           g_data.recipes.crafts.size(), g_data.recipes.rerolls.size(), g_data.recipes.upgrades.size(),
+	           g_data.recipes.sockets.size(), g_data.recipes.shards.size(), g_data.runewords.words.size());
 }
 
 void Counters(char* out, size_t size) noexcept {
-	std::snprintf(out, size, "item notes: mode %s, %u tooltips of magic, rare or crafted items, %u with lines, Options row %s",
+	std::snprintf(out, size, "item notes: mode %s, %u tooltips of noted qualities, %u with lines, Options row %s",
 	              notes::ModeNames[static_cast<int>(Mode())], g_tooltips.load(), g_noted.load(), g_rowAdded ? "added" : "not added");
 }
 

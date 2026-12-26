@@ -192,3 +192,35 @@ file = "docs/README.md"
 contains = ['features/item-notes.md']
 why = "Indexes the item notes page."
 verify = "docs/README.md links it."
+
+[[change]]
+id = "item-notes-runewords"
+kind = "file"
+file = "plugin/common/item_notes/runewords.h"
+contains = ['inline auto RunewordsFor(']
+why = "The runewords a non-magic socketed item can make and the level each finished item requires, from the mod tables (BRODIABLO/Diablo#1536)."
+verify = "plugin/tests/item_notes_base_check.cpp passes."
+
+[[change]]
+id = "item-notes-brick-bases"
+kind = "file"
+file = "plugin/common/item_notes/brick_bases.h"
+contains = ['Erazure', 'inline auto RareChance(']
+why = "The ethereal weapons worth corrupting into a rare (numbers used with permission, NOTICE.md) and the chance from the corruption rows."
+verify = "plugin/tests/item_notes_base_check.cpp passes."
+
+[[change]]
+id = "item-notes-base-check"
+kind = "file"
+file = "plugin/tests/item_notes_base_check.cpp"
+contains = ['exactly five: all of them and no more line', 'a changed corruption row changes the chance']
+why = "Host check of the runeword list, the socket recipe and the brick bases."
+verify = "cmake --build plugin/build --config Release --target item_notes_base_check exits 0."
+
+[[change]]
+id = "item-notes-tables-check"
+kind = "file"
+file = "plugin/tests/item_notes_tables_check.cpp"
+contains = ['the socket recipe rows', 'an expected pick']
+why = "Reads the committed tables: the brick bases' codes and names, the shard chance their note prints and the socket recipe rows."
+verify = "cmake --build plugin/build --config Release --target item_notes_tables_check, then item_notes_tables_check exits 0."
