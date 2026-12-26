@@ -8,7 +8,7 @@ python tools/skill_preview_recorder list
 python tools/skill_preview_recorder record "Fire Ball" "Frozen Orb" Blizzard --diablo <Diablo checkout>
 ```
 
-`record` needs Windows, numpy, Pillow and a Diablo checkout for the slot tools. It builds pd2rX at `HEAD` (commit the data
+`record` needs Windows, a Python with numpy and Pillow, and a Diablo checkout for the slot tools. It builds pd2rX at `HEAD` (commit the data
 first) or at `--ref`, takes the first free slot (`--slot N` picks one), and always closes the slot, also after a failure.
 It writes `<skill id>.sprite` and `.lowend.sprite` into the mod's `skillpreviews` panel folder (`CLIPS` in `preview_catalog.py`)
 and `scenes/<skill id>.fingerprint`. `--dest DIR` writes both there instead. The run folder (`--out`) keeps a GIF of each
@@ -28,7 +28,7 @@ A clip is written only when at least `kills` monsters die inside it; a shortfall
 | `warp` | The caster's step from the Dry Hills waypoint, in subtiles. |
 | `setup` | Console lines run before the monsters appear, such as a damage boost. |
 | `monsters` | One offset from the caster per zombie (`monstats` row 941, which drops no loot). |
-| `cast` | `at`: an offset from the caster, or `nearest` for a direct hit on the nearest monster. `times` and `gap` (seconds). |
+| `cast` | `at`: an offset from the caster, or `centre` for a direct hit on the middle monster. `times` and `gap` (seconds). |
 | `clip` | `start`: seconds after the first cast. `frames`: at most 40, at 12 a second. |
 | `kills` | How many monsters have to die inside the clip. |
 
@@ -44,5 +44,9 @@ one of them makes `list` print `WARN stale clip`. It never fails a build.
 - To tune a scene, run `record --scene <file> --dest <scratch dir>` and read the GIF. The run prints where each monster
   stood: the game moves a spawn that would overlap another one.
 - The crop leaves out the HUD, the loader's debug text and the plugin buttons. Damage numbers are off for the run.
-- Not yet proven in game: no run has produced a clip. Prove the three scenes, the map seed and the monster positions
-  first. Melee, aura, curse, summon, shapeshift, trap and movement scenes may need new record keys.
+- Measured 2026-12-26 on the pinned seed: the Dry Hills waypoint is at 5058,4938 and the caster warps to 5050,4946. The
+  window point of an offset `(dx, dy)` is `0.5 + 0.015 * (dx - dy), 0.42 + 0.0153 * (dx + dy)`; a click there hits the
+  monster. `state` reads monster positions but its `at=` stays `unreadable(not-ready)` for spawned monsters.
+- `mspawn` moves a zombie a few subtiles from the asked point, the same way on every run. Fire Ball's splash reached a
+  zombie 5 subtiles from the hit and missed one 6 away.
+- Melee, aura, curse, summon, shapeshift, trap and movement scenes may need new record keys.

@@ -21,7 +21,7 @@ import preview_sprite as sprite
 ZOMBIE = 941  # monstats row: a zombie that drops no loot
 AREA = 42  # Dry Hills
 TOWNS = (1, 40, 75, 103, 109)
-CROP = (500, 120, 1140, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
+CROP = (520, 120, 1160, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
 MAP_SEED = 1807  # one map for every recording, so a scene meets the same ground again
 # Laid for the run and removed by `live_slot.py close`: no damage numbers, and MapSense's seed picker on MAP_SEED.
 CONFIGS = {
@@ -125,8 +125,8 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     print("caster", caster, "monsters", [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters])
     offsets = [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters]
     aim = scene["cast"]["at"]
-    if aim == "nearest":
-        aim = min(offsets, key=lambda offset: offset[0] ** 2 + offset[1] ** 2)
+    if aim == "centre":  # the monster whose farthest neighbour is closest: one splash then reaches them all
+        aim = min(offsets, key=lambda a: max((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 for b in offsets))
     aim = screen(aim)
     game.console("events deaths on")
     offset = game.log.stat().st_size
