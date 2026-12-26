@@ -3,8 +3,8 @@
  "skill": "Fend",
  "caster": "caster-amazon-spear.json",
  "skill_icon": [
-  0.5352,
-  0.743
+  0.605,
+  0.6333
  ],
  "setup": [
   "cheat stat item_allskills,17",

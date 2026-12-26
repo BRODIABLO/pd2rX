@@ -3,8 +3,8 @@
  "skill": "Exploding Arrow",
  "caster": "caster-amazon-bow.json",
  "skill_icon": [
-  0.5352,
-  0.743
+  0.7098,
+  0.7583
  ],
  "setup": [
   "cheat stat item_allskills,17",

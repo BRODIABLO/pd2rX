@@ -3,8 +3,8 @@
  "skill": "Dopplezon",
  "caster": "caster-amazon-bow.json",
  "skill_icon": [
-  0.5352,
-  0.743
+  0.5701,
+  0.6944
  ],
  "setup": [
   "cheat stat item_allskills,17",
