@@ -1,6 +1,6 @@
-# Item Notes (BRODIABLO/Diablo#1535, #1536)
+# Item Notes (BRODIABLO/Diablo#1535, #1536, #1538)
 
-Extra tooltip lines on magic, rare, crafted and non-magic items. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
+Extra tooltip lines on magic, rare, crafted and non-magic items and on maps. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
 Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
 has notes shows "Hold Ctrl for item notes" until the key is held. The key is only read, never consumed.
 
@@ -25,6 +25,9 @@ Non-magic items (low quality, normal, superior), top to bottom:
 | Good base to corrupt: 50% to become a Rare | an ethereal normal or superior weapon the character's class picks, no sockets, never corrupted, item level 85 and affix level 75 or more. The chance is the share of the shard's rolls that make a rare, read from the corruption rows |
 | Socket recipe: Ral + Amn + gem | no sockets, a base that can have some, and a rune and gem row that takes it (normal and superior). No maximum: D2RLoader shows it |
 | Runewords that fit:, then Name (level): runes | empty sockets only. 5 lines outside the Cube and "+N more in the Cube", all of them inside it |
+
+White, magic, rare and unique maps also get a boss damage line, an experience line and red or purple dangerous rolls:
+[map notes](map-notes.md). Sets get no notes, uniques only as maps.
 
 A runeword is listed when its `runes.txt` row is `complete`, not barred outside the ladder, its item types take the base
 (with inheritance) and no excluded type does, and it has exactly as many runes as the item has sockets; of two rows with
