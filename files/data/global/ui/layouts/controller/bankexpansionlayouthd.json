@@ -9373,32 +9373,6 @@
       }
     },
     {
-      "type": "ButtonLegendWidget",
-      "name": "pd2rMapsLegend",
-      "fields": {
-        "rect": { "x": -110, "y": 1232, "width": 700, "height": 93 },
-        "visible": false,
-        "text": { "style": "$StyleButtonLegend" },
-        "presets": [
-          { "action": "cycleLeft", "description": "@StashPadBasePrev" },
-          { "action": "cycleRight", "description": "@StashPadBaseNext" },
-          { "action": "option3", "description": "@StashPadTierNext" }
-        ]
-      }
-    },
-    {
-      "type": "ButtonLegendWidget",
-      "name": "pd2rMapsPageLegend",
-      "fields": {
-        "rect": { "x": 1180, "y": 1232, "width": 390, "height": 93 },
-        "visible": false,
-        "text": { "style": "$StyleButtonLegend" },
-        "presets": [
-          { "action": "cycleLeft", "description": "@StashPadGridPage" }
-        ]
-      }
-    },
-    {
       "type": "Widget",
       "name": "StashSearchAnchor",
       "fields": {
@@ -11737,6 +11711,32 @@
             "v": "center"
           }
         }
+      }
+    },
+    {
+      "type": "ButtonLegendWidget",
+      "name": "pd2rMapsLegend",
+      "fields": {
+        "rect": { "x": -110, "y": 1232, "width": 700, "height": 93 },
+        "visible": false,
+        "text": { "style": "$StyleButtonLegend" },
+        "presets": [
+          { "action": "cycleLeft", "description": "@StashPadBasePrev" },
+          { "action": "cycleRight", "description": "@StashPadBaseNext" },
+          { "action": "option3", "description": "@StashPadTierNext" }
+        ]
+      }
+    },
+    {
+      "type": "ButtonLegendWidget",
+      "name": "pd2rMapsPageLegend",
+      "fields": {
+        "rect": { "x": 1180, "y": 1232, "width": 390, "height": 93 },
+        "visible": false,
+        "text": { "style": "$StyleButtonLegend" },
+        "presets": [
+          { "action": "cycleLeft", "description": "@StashPadGridPage" }
+        ]
       }
     },
     {

@@ -87,6 +87,11 @@ class MapsTab(unittest.TestCase):
                  for name in ("pd2rMapsLegend", "pd2rMapsPageLegend") for preset in w[name]["fields"]["presets"]]
         self.assertEqual(hints, [("cycleLeft", "Previous Map"), ("cycleRight", "Next Map"), ("option3", "Next Tier"),
                                  ("cycleLeft", "+ LT/RT Turn Page")])
+        # Children paint in order: under the opaque footer the hints would not show
+        order = list(w)
+        for name in ("pd2rMapsLegend", "pd2rMapsPageLegend"):
+            self.assertLess(order.index("RXStorageFooter"), order.index(name), name)
+            self.assertLess(order.index(name), order.index("CollectionBody"), name)
 
     def test_every_frame_picture_ships(self):
         for name in ("white", "red", "yellow", "blue", "gold", "green", "selected"):
