@@ -1,1 +1,1 @@
-- Runes, keys, organs, essences and the Worldstone Shard now explain recipes, drops and odds.
+- Runes, keys, organs, essences, boss materials, uber keys and special Cube materials now explain recipes, drops, rewards and odds.

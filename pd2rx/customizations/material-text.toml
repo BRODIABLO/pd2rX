@@ -389,38 +389,11 @@ why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
 [[change]]
-id = "material-note-strings-dcxxdesc"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 50986 }
-cells = { enUS = "ÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
-id = "material-note-strings-lucxdesc"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 51059 }
-cells = { enUS = "ÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
-id = "material-note-strings-rtmxdesc"
-kind = "string"
-file = "files/data/local/lng/strings/item-modifiers.json"
-key = { id = 51195 }
-cells = { enUS = "ÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
 id = "material-note-strings-cm2fdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50957 }
-cells = { enUS = "ÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -434,38 +407,11 @@ why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
 [[change]]
-id = "material-note-strings-legacy-dcxxdesc"
-kind = "string"
-file = "files/data/local/lng/strings-legacy/item-modifiers.json"
-key = { id = 50986 }
-cells = { enUS = "ÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
-id = "material-note-strings-legacy-lucxdesc"
-kind = "string"
-file = "files/data/local/lng/strings-legacy/item-modifiers.json"
-key = { id = 51059 }
-cells = { enUS = "ÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
-id = "material-note-strings-legacy-rtmxdesc"
-kind = "string"
-file = "files/data/local/lng/strings-legacy/item-modifiers.json"
-key = { id = 51195 }
-cells = { enUS = "ÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void" }
-why = "Recipe, drop or chance note added under the old text (#1537)."
-verify = "python -m unittest pd2rx.tests.test_material_text"
-
-[[change]]
 id = "material-note-strings-legacy-cm2fdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 50957 }
-cells = { enUS = "ÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -477,3 +423,147 @@ key = { id = 51357 }
 cells = { enUS = "ÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White items: 50% turns into a random rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-rtmadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51191 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-dclonedesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 50092 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lucadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51055 }
+cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lboxdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51041 }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nCube with an item to add sockets" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lppdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51050 }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-cwssdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 50981 }
+cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nto corrupt it unpredictably\nCube with Annihilus" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-llmrdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51044 }
+cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nCube with an item to permanently mirror it" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-strings-legacy-lsvldesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51053 }
+cells = { enUS = "ÿc5Not bows, crossbows or indestructible items\nÿc5Weapons and armor only\nCube with an item to make it ethereal" }
+why = "Recipe, drop or chance note added under the old text (#1537)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "material-note-row-dcbl"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcbl" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcbl" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-dcho"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcho" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcho" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-dcso"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "dcso" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_dcso" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucb"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucb" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucb" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucc"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucc" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucc" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-lucd"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "lucd" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_lucd" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-rtmo"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "rtmo" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_rtmo" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."
+
+[[change]]
+id = "material-note-row-rtmv"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "rtmv" }
+cells = { spelldesc = "1", spelldescstr = "pd2rxNote_rtmv" }
+why = "Item description note (#1537)."
+verify = "Hover the item: the note shows."

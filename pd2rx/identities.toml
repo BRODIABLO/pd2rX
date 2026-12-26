@@ -682,3 +682,51 @@ namespace = "strings"
 key = "pd2rxNote_r32"
 id = 60072
 file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcbl"
+id = 60073
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcho"
+id = 60074
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_dcso"
+id = 60075
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucb"
+id = 60076
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucc"
+id = 60077
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_lucd"
+id = 60078
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_rtmo"
+id = 60079
+file = "item-modifiers.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxNote_rtmv"
+id = 60080
+file = "item-modifiers.json"

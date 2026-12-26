@@ -4138,7 +4138,7 @@
   {
     "id": 50092,
     "Key": "DCloneDesc",
-    "enUS": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
+    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -7640,7 +7640,7 @@
   {
     "id": 50957,
     "Key": "cm2fDesc",
-    "enUS": "ÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties",
+    "enUS": "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties",
     "zhTW": "but can still be used for crafting.\nNo longer holds magical properties",
     "deDE": "but can still be used for crafting.\nNo longer holds magical properties",
     "esES": "but can still be used for crafting.\nNo longer holds magical properties",
@@ -7793,7 +7793,7 @@
   {
     "id": 50981,
     "Key": "cwssDesc",
-    "enUS": "to corrupt it unpredictably\nCube with Annihilus",
+    "enUS": "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nto corrupt it unpredictably\nCube with Annihilus",
     "zhTW": "to corrupt it unpredictably\nCube with Annihilus",
     "deDE": "to corrupt it unpredictably\nCube with Annihilus",
     "esES": "to corrupt it unpredictably\nCube with Annihilus",
@@ -7810,7 +7810,7 @@
   {
     "id": 50986,
     "Key": "dcxxDesc",
-    "enUS": "ÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
+    "enUS": "One of the three souls of Terror",
     "zhTW": "One of the three souls of Terror",
     "deDE": "One of the three souls of Terror",
     "esES": "One of the three souls of Terror",
@@ -8201,7 +8201,7 @@
   {
     "id": 51041,
     "Key": "lboxDesc",
-    "enUS": "Cube with an item to add sockets",
+    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nCube with an item to add sockets",
     "zhTW": "Cube with an item to add sockets",
     "deDE": "Cube with an item to add sockets",
     "esES": "Cube with an item to add sockets",
@@ -8218,7 +8218,7 @@
   {
     "id": 51044,
     "Key": "llmrDesc",
-    "enUS": "Cube with an item to permanently mirror it",
+    "enUS": "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nCube with an item to permanently mirror it",
     "zhTW": "Cube with an item to permanently mirror it",
     "deDE": "Cube with an item to permanently mirror it",
     "esES": "Cube with an item to permanently mirror it",
@@ -8252,7 +8252,7 @@
   {
     "id": 51050,
     "Key": "lppDesc",
-    "enUS": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
+    "enUS": "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
     "zhTW": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
     "deDE": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
     "esES": "ÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets",
@@ -8269,7 +8269,7 @@
   {
     "id": 51053,
     "Key": "lsvlDesc",
-    "enUS": "Cube with an item to make it ethereal",
+    "enUS": "ÿc5Not bows, crossbows or indestructible items\nÿc5Weapons and armor only\nCube with an item to make it ethereal",
     "zhTW": "Cube with an item to make it ethereal",
     "deDE": "Cube with an item to make it ethereal",
     "esES": "Cube with an item to make it ethereal",
@@ -8286,7 +8286,7 @@
   {
     "id": 51055,
     "Key": "lucaDesc",
-    "enUS": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
+    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -8303,7 +8303,7 @@
   {
     "id": 51059,
     "Key": "lucxDesc",
-    "enUS": "ÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
+    "enUS": "One of the three marks of sinful devotion",
     "zhTW": "One of the three marks of sinful devotion",
     "deDE": "One of the three marks of sinful devotion",
     "esES": "One of the three marks of sinful devotion",
@@ -8388,7 +8388,7 @@
   {
     "id": 51191,
     "Key": "rtmaDesc",
-    "enUS": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
+    "enUS": "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "zhTW": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "deDE": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
     "esES": "ÿc1Recommended level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath",
@@ -8405,7 +8405,7 @@
   {
     "id": 51195,
     "Key": "rtmxDesc",
-    "enUS": "ÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
+    "enUS": "One of the three fragments of the Void",
     "zhTW": "One of the three fragments of the Void",
     "deDE": "One of the three fragments of the Void",
     "esES": "One of the three fragments of the Void",
