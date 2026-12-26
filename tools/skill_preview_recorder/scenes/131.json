@@ -9,5 +9,14 @@
  "setup": [
   "cheat stat item_allskills,17",
   "cheat easykill 1"
- ]
+ ],
+ "cast": {
+  "at": "each",
+  "after": 2.2,
+  "times": 2
+ },
+ "clip": {
+  "start": 1.6,
+  "frames": 32
+ }
 }

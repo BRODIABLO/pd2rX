@@ -9,5 +9,9 @@
  "setup": [
   "cheat stat item_allskills,17",
   "cheat easykill 1"
- ]
+ ],
+ "clip": {
+  "start": 0.15,
+  "frames": 40
+ }
 }
