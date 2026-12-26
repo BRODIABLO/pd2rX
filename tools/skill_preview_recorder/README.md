@@ -82,4 +82,7 @@ one of them makes `list` print `WARN stale clip`. It never fails a build.
   monster. In the 400x224 frame that monster's feet are at `85 + 12 * (dx - dy), 114 + 6.9 * (dx + dy)`. `state` reads monster positions but its `at=` stays `unreadable(not-ready)` for spawned monsters.
 - `mspawn` moves a zombie a few subtiles from the asked point, the same way on every run. Fire Ball's splash reached a
   zombie 5 subtiles from the hit and missed one 6 away.
+- A scene where monsters must attack the caster states `cheat monfreeze 0` and `god 0` in `setup`, and raises
+  `item_maxhp_percent`. Sand raiders (29) and skeleton archers (170) attack; Fallen did not. `cheat stat armorclass,-20000`
+  makes more attacks land. Timing differs between runs, so record several takes and keep one.
 - Melee, aura, curse, summon, shapeshift, trap and movement scenes may need new record keys.
