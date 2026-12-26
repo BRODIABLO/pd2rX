@@ -63,7 +63,7 @@ static auto Item(const char* code, int quality) -> Facts {
 }
 
 static void SellItems() {
-	for (const char* code : {"rin", "amu", "jew", "cm1", "lsd", "ktn", "plt", "tow", "aqv"}) {
+	for (const char* code : {"rin", "amu", "jew", "cm1", "lsd", "ktr", "plt", "tow", "aqv"}) {
 		check(std::string("a magic item can have the tag: ") + code, Sellable(Item(code, notes::Magic)));
 		check(std::string("a rare item can have the tag: ") + code, Sellable(Item(code, notes::Rare)));
 		for (const int quality : {notes::Set, notes::Unique, notes::Crafted}) {
@@ -138,7 +138,9 @@ static void Grail() {
 	for (const auto& row : t.rows) {
 		const auto name = lines::Table::Cell(row, t.Column("index"));
 		if (!name.empty() && name != "Expansion") {
-			check("row number of " + std::string(name), lines::Number(lines::Table::Cell(row, t.Column("*ID"))) == record);
+			// "Warlock Class Pack" takes a number but its *ID is empty
+			const auto id = lines::Table::Cell(row, t.Column("*ID"));
+			check("row number of " + std::string(name), id.empty() || lines::Number(id) == record);
 			++record;
 		}
 	}
