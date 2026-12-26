@@ -1,38 +1,40 @@
-// Maps (cmap): never magic, stack by stats (#1415, #1326).
+// Maps (cmap): their final quality, magic maps (BRODIABLO/Diablo#1708) and stacking by stats (#1326).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
 
-// Maps (cmap) are never magic (#1415, owner rule #1304): normal, rare or unique. The map TCs lean magic (Map Tier 1-3 Magic 800,
-// champion and boss parents 1024) and itemtypes cannot refuse magic, so a magic map is stopped where it is made. D2R's item maker
-// (0x442d60) sends quality 4 to the magic affix maker (0x442c60), and the magic fallback of a failed set, rare or unique roll
-// ends there too. Refusing for a map (return 0 = "failed") makes the maker fall through to its own superior and normal makers,
-// whatever rolled the quality: a forced quality, any call site, or Cartographer's roll hook being absent. Cartographer hooks
-// the quality roll and the magic fallback instead (other addresses, so both hooks install); this one is the backstop.
-// No PluginSDK service runs inside item creation. The maker is hooked as well, only to log each map's final quality.
-MagicMakerFn g_magicMakerOriginal = nullptr;
+// Maps roll, drop and craft as magic, as in PD2 (BRODIABLO/Diablo#1708): no hook on the magic affix maker, and
+// affix_counts.cpp gives a magic map its prefix and suffix. The item maker is hooked only to count each map's final quality,
+// and the magic maps that came out with exactly one prefix and one suffix (the counters line, for game checks).
 ItemMakerFn g_itemMakerOriginal = nullptr;
-std::atomic<uint32_t> g_mapMagicRefused {0};
 std::atomic<uint32_t> g_mapMade[10];
+std::atomic<uint32_t> g_mapAffixed;
+
+// Item data - 0x18 holds three prefix then three suffix IDs, as crafted_level_read.h reads them; zero is none.
+auto HasOnePrefixAndSuffix(const Unit* item) noexcept -> bool {
+	const uint8_t* data = d2r::At<const uint8_t*>(reinterpret_cast<const uint8_t*>(item), 0x10);
+	if (data == nullptr) {
+		return false;
+	}
+	uint32_t six[6];
+	std::memcpy(six, data - 0x18, sizeof(six));
+	const auto held = [&six](int from) { return (six[from] != 0) + (six[from + 1] != 0) + (six[from + 2] != 0); };
+	return held(0) == 1 && held(3) == 1;
+}
 
 auto IsMapUnit(Unit* item) noexcept -> bool {
 	return item != nullptr &&
 	       d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, d2r::rva::ItemTypeMap) != 0;
 }
 
-auto MapMagicMaker(Unit** item, void* request) noexcept -> uint64_t {
-	if (item != nullptr && IsMapUnit(*item)) {
-		++g_mapMagicRefused;
-		return 0;
-	}
-	return g_magicMakerOriginal(item, request);
-}
-
 auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 	const uint64_t made = g_itemMakerOriginal(game, item, request);
 	if (made != 0 && item != nullptr && IsMapUnit(*item)) {
 		const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(*item);
-		const uint32_t n = ++g_mapMade[quality >= 0 && quality < 10 ? quality : 0];
+		++g_mapMade[quality >= 0 && quality < 10 ? quality : 0];
+		if (quality == ItemQualityMagic && HasOnePrefixAndSuffix(*item)) {
+			++g_mapAffixed;
+		}
 	}
 	return made;
 }
@@ -44,6 +46,12 @@ auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 // (docs/research/maps/map-stacking.md).
 StackEqualFn g_stackEqualOriginal = nullptr;
 std::atomic<uint32_t> g_mapStackRefused {0};
+
+auto IsMagicMap(Unit* item) noexcept -> bool {
+	return item != nullptr &&
+	       d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeAllMaps) != 0 &&
+	       d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item) == ItemQualityMagic;
+}
 
 auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t {
 	using namespace d2r::rva;
@@ -61,6 +69,11 @@ auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t {
 		*rb = -1;
 	}
 	const int32_t same = g_stackEqualOriginal(a, b);
+	// Magic maps never stack. T4 and T5 maps are not under cmap, so this asks for PD2's "map" type (#1708).
+	if (same != 0 && (IsMagicMap(a) || IsMagicMap(b))) {
+		++g_mapStackRefused;
+		return 0;
+	}
 	if (same == 0 || a == nullptr || b == nullptr ||
 	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(a, ItemTypeMap) == 0) {
 		return same;
@@ -92,20 +105,11 @@ static void InstallItemMapStacking(const D2RL::PluginContext* context, pd2r::Ite
 PD2R_ITEM_RULE(InstallItemMapStacking, 220)
 
 static void InstallItemMagicMaps(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
-	// 0x442c60 by signature, on whole instructions; the masked load at +0x18 is one a game-wide Progressive Affixes, loaded
-	// first, turns into a call. Hooked at load, like the rest: a leftover copy in the mod folder loads
-	// later, finds these bytes changed and refuses to start (affix_counts.cpp).
-	static constexpr uint8_t MagicMakerEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57};
-	const bool noMagicMaps = sigscan::HookBySignature(
-	    context, "MagicAffixMaker",
-	    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 30 ?? ?? ?? ?? ?? ?? 45 33 FF 48 8B F2 48 8B F9", 0,
-	    MagicMakerEntry, sizeof(MagicMakerEntry), MapMagicMaker, &g_magicMakerOriginal);
 	// 0x442d60 by signature (calls are masked); the entry is whole instructions.
 	static constexpr uint8_t ItemMakerEntry[] = {0x40, 0x53, 0x55, 0x41, 0x56, 0x48, 0x83, 0xec, 0x50, 0x4c, 0x8b, 0xf1, 0x49, 0x8b, 0xe8, 0x48, 0x8b, 0x0a};
 	const bool mapMakerLog = sigscan::HookBySignature(
 	    context, "ItemMaker", "40 53 55 41 56 48 83 EC 50 4C 8B F1 49 8B E8 48 8B 0A 48 8B DA 48 85 C9 74 0A E8 ?? ?? ?? ?? 83 F8 04 74 14", 0,
 	    ItemMakerEntry, sizeof(ItemMakerEntry), MapItemMaker, &g_itemMakerOriginal);
-	rule(noMagicMaps, "no magic maps", " FAILED (signature or bytes differ)");
 	rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");
 }
 PD2R_ITEM_RULE(InstallItemMagicMaps, 230)
