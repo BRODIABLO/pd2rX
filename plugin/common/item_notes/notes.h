@@ -7,6 +7,7 @@
 #include "affix_level.h"
 #include "boss_eval.h"
 #include "brick_bases.h"
+#include "map_notes.h"
 #include "max_block.h"
 #include "mode.h"
 #include "runewords.h"
@@ -24,6 +25,7 @@ struct Data {
 	Recipes recipes;
 	upgrade::Data bases;  // the upgrade tiers (upgrade_note.h)
 	Runewords runewords;
+	maps::MapData maps;
 };
 
 // A runeword's name in the game's language; without one, the table's English name
@@ -216,7 +218,14 @@ using Note = void (*)(const Context&, Lines&);
 inline constexpr Note Notes[] = {AffixNote, CraftNote, SocketUpgradeNote, BossNote, MaxBlockNote};
 inline constexpr Note BaseNotes[] = {BrickNote, SocketRecipeNote, RunewordNote};  // the long list last
 
-// Magic, rare and crafted items take `Notes`, non-magic ones `BaseNotes`, sets and uniques none
+// Whether an item can have notes: sets none, uniques only as maps
+inline auto Noted(const Data& data, std::string_view code, int quality) -> bool {
+	return quality == Magic || quality == Rare || quality == Crafted || (quality >= LowQuality && quality <= Superior) ||
+	       (quality == Unique && data.maps.tables.maps.find(code) != data.maps.tables.maps.end());
+}
+
+// Magic, rare and crafted items take `Notes`, non-magic ones `BaseNotes`, sets and uniques none. A white, magic, rare or
+// unique map then takes its map notes
 inline auto Collect(const Context& c) -> Lines {
 	Lines out;
 	const int quality = c.facts.quality;
@@ -229,6 +238,7 @@ inline auto Collect(const Context& c) -> Lines {
 			note(c, out);
 		}
 	}
+	maps::MapNotes(c.data.maps, c.facts.code, quality == Unique, c.facts.identified || quality <= Superior, c.facts.rolls, out);
 	return out;
 }
 
