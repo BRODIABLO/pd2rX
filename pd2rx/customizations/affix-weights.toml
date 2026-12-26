@@ -2691,3 +2691,11 @@ file = "docs/deviations/10-gate-magicsuffix.md"
 contains = ["pd2rX affix weights"]
 why = "Lists the magicsuffix cells pd2rX changes for the table-diff gate (BRODIABLO/Diablo#1567)."
 verify = "python tools/pd2_diff.py --scope alpha opens no magicprefix or magicsuffix cell."
+
+[[change]]
+id = "affix-weights-port-lines-magicprefix"
+kind = "file"
+file = "merge/ids-magicprefix.tsv"
+contains = ["rare=3 frequency=9\t1043", "frequency=30 add=20000\t1042"]
+why = "The port lines of ids 1042 to 1046 carry the committed weights, so a port replay keeps them (BRODIABLO/Diablo#1567)."
+verify = "python tools/tests/test_port_rows.py passes."
