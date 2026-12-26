@@ -64,8 +64,8 @@ its own that needs a check against the game.
 ## Boss damage
 
 `Boss damage: Fire / Cold`, in the order Physical, Fire, Cold, Lightning, Poison, Magic. The list is every boss the map
-names (all of them on maps with several). Whether Physical stays listed for a boss that has other types is undecided; the
-list is built as recorded, with Physical, and `ListPhysicalWithOthers` in `map_boss.h` switches it. Read from:
+names (all of them on maps with several). The line lists Physical only when it is the only type: River of Blood shows
+`Fire / Poison`, Kyovashad `Physical`. The table below records every type, Physical included. Read from:
 
 - the boss rows: `plugin/core-events/maps/native_area.h` `Swaps` and `ImperialSwaps`; Demon Road's `DemonRoadBoss` is
   placed by its DS1;
@@ -247,4 +247,4 @@ The limits on both sides and all 40 boss lines are the host checks' job, not the
 3. Do two clears of each. If a pair differs by more than 10%, do a third.
 4. Compare rolled / white with the line. The kill counts give the density error, experience per kill the pack share.
 
-A map-wide kill command would shorten this; none is known (see above).
+Measured (run `20261226-1538-map-clears`, `scripts/clear.py`): 1.70x against 1.68x shown, 1.84x against 1.90x.

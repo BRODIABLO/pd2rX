@@ -232,27 +232,25 @@ static void Text_() {
 static void Boss() {
 	const char* P = "Physical";
 	const std::pair<const char*, const char*> expected[] = {
-	    {"m01", "Physical / Magic"}, {"m02", "Physical / Fire / Cold"}, {"m03", "Physical / Cold"},
-	    {"m04", "Physical / Poison"}, {"m05", "Physical / Cold"}, {"m06", "Physical / Fire"},
-	    {"m07", "Physical / Fire / Poison"}, {"m08", "Physical / Magic"}, {"m09", "Physical / Fire / Magic"},
-	    {"m10", "Physical / Fire / Lightning"}, {"m11", P}, {"m12", "Physical / Cold / Lightning"},
-	    {"m13", "Physical / Poison"}, {"m14", ""}, {"m15", "Physical / Fire / Lightning"}, {"m16", "Physical / Fire"},
-	    {"m17", "Physical / Lightning"}, {"m18", "Cold"}, {"m19", P}, {"m20", "Physical / Magic"},
-	    {"m21", "Fire"}, {"m22", "Physical / Magic"}, {"m23", "Physical / Fire / Poison"},
-	    {"m24", "Physical / Poison"}, {"m25", "Physical / Fire"}, {"m26", "Physical / Poison"}, {"m27", P},
-	    {"m28", "Physical / Lightning"}, {"m29", "Physical / Fire"}, {"m30", "Physical / Fire / Cold / Magic"},
-	    {"m31", "Physical / Fire / Cold / Lightning"}, {"m32", "Physical / Cold / Lightning"},
-	    {"m33", "Physical / Fire / Lightning / Magic"}, {"m34", "Physical / Fire / Lightning / Poison"},
-	    {"m35", "Physical / Cold / Lightning / Poison / Magic"}, {"m36", "Physical / Fire / Cold / Lightning / Poison"},
-	    {"m37", ""}, {"m38", "Physical / Fire / Lightning"}, {"m39", "Physical / Lightning / Poison / Magic"},
-	    {"m40", "Physical / Fire"}};
+	    {"m01", "Magic"}, {"m02", "Fire / Cold"}, {"m03", "Cold"},
+	    {"m04", "Poison"}, {"m05", "Cold"}, {"m06", "Fire"},
+	    {"m07", "Fire / Poison"}, {"m08", "Magic"}, {"m09", "Fire / Magic"},
+	    {"m10", "Fire / Lightning"}, {"m11", P}, {"m12", "Cold / Lightning"},
+	    {"m13", "Poison"}, {"m14", ""}, {"m15", "Fire / Lightning"}, {"m16", "Fire"},
+	    {"m17", "Lightning"}, {"m18", "Cold"}, {"m19", P}, {"m20", "Magic"},
+	    {"m21", "Fire"}, {"m22", "Magic"}, {"m23", "Fire / Poison"},
+	    {"m24", "Poison"}, {"m25", "Fire"}, {"m26", "Poison"}, {"m27", P},
+	    {"m28", "Lightning"}, {"m29", "Fire"}, {"m30", "Fire / Cold / Magic"},
+	    {"m31", "Fire / Cold / Lightning"}, {"m32", "Cold / Lightning"},
+	    {"m33", "Fire / Lightning / Magic"}, {"m34", "Fire / Lightning / Poison"},
+	    {"m35", "Cold / Lightning / Poison / Magic"}, {"m36", "Fire / Cold / Lightning / Poison"},
+	    {"m37", ""}, {"m38", "Fire / Lightning"}, {"m39", "Lightning / Poison / Magic"},
+	    {"m40", "Fire"}};
 	for (const auto& [code, types] : expected) {
 		const Lines out = NotesOf(Item(code, Normal, {}));
 		const Lines want = types[0] == '\0' ? Lines {} : Lines {std::string("Boss damage: ") + types};
 		check(std::string("boss ") + code, out == want);
 	}
-	check("Physical switched off", maps::BossLine("m02", false) == "Boss damage: Fire / Cold");
-	check("Physical alone stays", maps::BossLine("m11", false) == "Boss damage: Physical");
 }
 
 // Physical damage of its own or from base damage, read from the committed tables: monstats base damage, the MinDam of
@@ -322,7 +320,7 @@ struct MonsterTables {
 	}
 };
 
-// A map with one boss lists Physical only where the tables give that boss physical damage
+// A map with one boss records Physical only where the tables give that boss physical damage
 static void BossPhysical() {
 	const std::pair<const char*, const char*> single[] = {
 	    {"m01", "act2hireTraitorBoss"}, {"m02", "ThroneBoss"}, {"m03", "IceBoss"}, {"m04", "torajanBoss"},
@@ -338,7 +336,11 @@ static void BossPhysical() {
 		check(std::string("row ") + boss, tables.rows[0].count(MonsterTables::Lower(boss)) == 1);
 		std::set<std::string> seen;
 		if (!tables.Physical(boss, seen)) {
-			check(std::string("no physical damage ") + code, maps::BossLine(code).find("Physical") == std::string::npos);
+			for (const maps::BossDamage& row : maps::BossDamages) {
+				if (row.code == code) {
+					check(std::string("no physical damage ") + code, (row.types & maps::Physical) == 0);
+				}
+			}
 		}
 	}
 }

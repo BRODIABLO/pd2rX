@@ -111,7 +111,7 @@ static void Danger() {
 }
 
 static void Boss() {
-	check("boss line", BossLine("m02") == "Boss damage: Physical / Fire / Cold");
+	check("boss line", BossLine("m02") == "Boss damage: Fire / Cold");
 	check("no boss", BossLine("m14").empty() && BossLine("m37").empty() && BossLine("rin").empty());
 	int lines = 0;
 	for (int i = 1; i <= 40; ++i) {
