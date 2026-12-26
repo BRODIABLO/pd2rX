@@ -45,6 +45,10 @@ namespace detail { void OnMapClick(const D2RL::PluginContext*,void*) noexcept; }
 bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified,uint32_t item) noexcept {
     if(g_remoteGuest) return AskSlot(action,runtime,press,modified,item);  // the host runs it (pd2rX #114)
     if(!g_threads || map_slots::busy.exchange(true)) return false;
+    if(map_slots::nativeHand(action) && !AskLocalSlot(action,runtime)) {
+        map_slots::busy.store(false);
+        return false;
+    }
     road_feedback::action=action;
     map_slots::pressPath.store(press);
     map_slots::modifiedPickup.store(modified);

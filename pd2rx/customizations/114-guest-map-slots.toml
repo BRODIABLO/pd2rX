@@ -34,8 +34,8 @@ verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check an
 id = "114-guest-map-slots-dispatch"
 kind = "file"
 file = "plugin/common/map_dispatch.inc"
-contains = ['RefreshSlots(player,action,LocalSlots());']
-why = "The local click names the local player. (BRODIABLO/pd2rX#114)"
+contains = ['native=RunLocalSlot(player,action,reply);']
+why = "The local click names the local player, in RunLocalSlot since BRODIABLO/Diablo#1797. (BRODIABLO/pd2rX#114)"
 verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
 
 [[change]]

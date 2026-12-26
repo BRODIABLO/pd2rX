@@ -213,6 +213,10 @@ void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, c
 void SendTabOpen(bool open) noexcept;
 // guest_slots.cpp. AskSlot: UI thread. OnGuestSlot: any thread. ResetGuestSlots: a new game.
 bool AskSlot(int action, uint32_t runtime, bool press, bool modified, uint32_t item) noexcept;
+// The local player's click on a tall slot. AskLocalSlot: UI thread. AnswerLocalSlot: game thread; the UI thread then makes
+// the native move that the reply names.
+bool AskLocalSlot(int action, uint32_t runtime) noexcept;
+void AnswerLocalSlot(const SlotReply& reply) noexcept;
 void OnGuestSlot(uint16_t id, const void* data, uint32_t size) noexcept;
 void ResetGuestSlots() noexcept;
 void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent* event, void*) noexcept;
