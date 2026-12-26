@@ -33,11 +33,11 @@
  "then": [
   {
    "after": 1.2,
-   "at": "each",
    "button": "left",
-   "times": 3,
-   "gap": 0.7
+   "at": "each",
+   "times": 2,
+   "gap": 0.9
   }
  ],
- "kills": 2
+ "kills": 1
 }

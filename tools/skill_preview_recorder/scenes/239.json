@@ -12,7 +12,7 @@
  ],
  "then": [
   {
-   "after": 0.9,
+   "after": 1.1,
    "at": [
     18.978,
     16.512
@@ -20,7 +20,7 @@
    "button": "left"
   },
   {
-   "after": 1.4,
+   "after": 1.8,
    "at": [
     13.627,
     4.307
@@ -28,15 +28,24 @@
    "button": "left"
   },
   {
-   "after": 2.0,
+   "after": 2.7,
    "button": "right",
-   "at": "each",
+   "at": [
+    [
+     1,
+     -4
+    ],
+    [
+     -2,
+     -4
+    ]
+   ],
    "times": 2,
    "gap": 0.9
   }
  ],
  "clip": {
-  "start": 2.1,
+  "start": 2.6,
   "frames": 28
  },
  "kills": 2,
