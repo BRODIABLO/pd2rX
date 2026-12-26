@@ -1,0 +1,13 @@
+{
+ "skill": "Mind Blast",
+ "template": "curse",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.5,
+  0.5
+ ],
+ "setup": [
+  "cheat nominions 1",
+  "cheat stat item_allskills,17"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "skill": "Dragon Tail",
+ "template": "melee",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.5,
+  0.5
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ]
+}

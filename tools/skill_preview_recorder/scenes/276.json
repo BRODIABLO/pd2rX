@@ -1,0 +1,15 @@
+{
+ "skill": "Death Sentry",
+ "template": "trap",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.5,
+  0.5
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat monster dead zombie1,1 @ 5058,4938",
+  "cheat monster dead zombie1,1 @ 5059,4940",
+  "cheat monster dead zombie1,1 @ 5056,4937"
+ ]
+}

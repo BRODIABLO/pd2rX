@@ -1,0 +1,12 @@
+{
+ "skill": "Lightning Sentry_pd2",
+ "template": "trap",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.5,
+  0.5
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}
