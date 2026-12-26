@@ -59,6 +59,7 @@ PINS = (
     # the Outer Void's three steps drop one of StepDrops
     ("core-events/maps/native_unique.cpp", "StepDrops[static_cast<size_t>(RollRand()) % std::size(StepDrops)]"),
     # Uber Tristram, Mephisto and the key drop rolls
+    ("core-events/uber_tristram.cpp", 'constexpr uint32_t Soulstone = D2RL::Items::MakeItemCode("dcho");'),
     ("core-events/uber_tristram.cpp", "Drop(game, monster, Soulstone, d2r::rva::QualityNormal, -1);"),
     ("core-events/key_drops.cpp", "constexpr int32_t Mephisto = 242, SoulItemLevel = 130;"),
     ("core-events/key_drops.cpp", "if (At<int32_t>(monster, UnitClassId) == Mephisto && difficulty == 2 &&"),
@@ -76,6 +77,7 @@ PINS = (
     ("core-events/rathma.cpp", 'constexpr uint32_t Shard = D2RL::Items::MakeItemCode("cwss");'),
     ("core-events/rathma.cpp", "Drop(game, monster, Shard, QualityNormal, -1);"),
     ("core-events/uber_drops.cpp", "constexpr int32_t Dclone = 806;"),
+    ("core-events/uber_drops.cpp", 'constexpr Unique Annihilus {D2RL::Items::MakeItemCode("cm1"), 381, 130};'),
     ("core-events/uber_drops.cpp", "Drop(game, monster, Annihilus);"),
     ("core-events/uber_entry.cpp", "} else if (charLevel < MinCharLevel) {"),
     ("core-events/uber_entry.cpp", "const int32_t made = tier == 0 ? OpenGreyPortals("),
@@ -106,6 +108,11 @@ def load_strings(folder="strings"):
         path = LNG / folder / f"{name}.json"
         out.update((r["Key"], r["enUS"]) for r in json.loads(path.read_text("utf-8-sig")))
     return out
+
+
+def string_record(folder, key):
+    records = json.loads((LNG / folder / "item-modifiers.json").read_text("utf-8-sig"))
+    return next((r for r in records if r["Key"] == key), None)
 
 
 def load():
@@ -234,6 +241,10 @@ SOCKETABLE = ({"weap"}, {"weap", "2han"}, {"weap", "misl", "bow", "2han"}, {"wea
               {"armo", "helm"}, {"armo", "tors"}, {"armo", "shld"})
 NEVER_SOCKETED = ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}, {"ring", "rin"}, {"amul"})
 BETTER = ("mag", "rar", "set", "uni", "crf")
+QUIVERS = {"misl"}
+# What the "White items" line covers, as (cube types, quality). Quivers have a normal white row only. Boots, gloves and
+# belts are not covered: their white rows can roll sockets, but they have none (armor.txt hasinv 0)
+WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + ((QUIVERS, "nor"),)
 
 
 def shard_lines(t):
@@ -246,8 +257,8 @@ def shard_lines(t):
         shares = dict(seen.pop())
         return ", ".join(f"{shares[k] / 10:g}% {labels[k]}" for k in labels if k in shares)
 
-    white = [(k, q, False) for k in SOCKETABLE for q in ("nor", "hiq", "low")]
-    open_ = [(k, q, False) for k in SOCKETABLE for q in BETTER]
+    white = [(k, q, False) for k, q in WHITE_LINE]
+    open_ = [(k, q, False) for k in (*SOCKETABLE, QUIVERS) for q in BETTER]
     closed = [(k, q, False) for k in NEVER_SOCKETED for q in BETTER] + [(k, q, True) for k in SOCKETABLE for q in BETTER]
     return [f"White items: {odds(white)}", f"Can gain sockets: {odds(open_)}", f"Cannot gain sockets: {odds(closed)}"]
 
@@ -482,6 +493,9 @@ class MaterialTextTests(unittest.TestCase):
             self.assertTrue(legacy[key].startswith(added) and modern[key].startswith(added), key)
         for key in UBER_KEYS:
             self.assertIn("ÿc1Requires level 80\n", legacy[key])
+        # legacy graphics read strings-legacy: every new key must exist there, with the same id and text
+        for key in NEW.values():
+            self.assertEqual(string_record("strings-legacy", key), string_record("strings", key), key)
 
     def test_every_described_item_points_at_its_text(self):
         misc = {r["code"]: r for r in self.tables["misc"]}
@@ -502,6 +516,22 @@ class MaterialTextTests(unittest.TestCase):
     def test_catches_a_changed_chance(self):
         t = self.changed("cubemain", lambda r: r["input 2"].strip('"') == "wss,qty=1" and r["value"] == "250", value="300")
         self.assertIn("wssDesc", mismatches(t, self.tables["strings"]))
+
+    def test_catches_changed_quiver_odds(self):
+        # the normal white row, the unsocketed any-quality row and the normal quiver's last bonus row
+        for quals, value in (("nor", "500"), ("", "250"), ("", "500")):
+            first = ",".join(filter(None, ("misl", "nos", quals)))
+            t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == first and r["op"] == "16"
+                             and r["input 2"].startswith(('wss', '"wss')) and r["value"] == value, value="300")
+            with self.assertRaisesRegex(AssertionError, "one line, several odds"):
+                mismatches(t, self.tables["strings"])
+
+    def test_catches_a_changed_reward_item(self):
+        for file, old, new in (("core-events/uber_tristram.cpp", 'MakeItemCode("dcho")', 'MakeItemCode("dcso")'),
+                               ("core-events/uber_drops.cpp", 'MakeItemCode("cm1"), 381', 'MakeItemCode("cm2"), 381'),
+                               ("core-events/uber_drops.cpp", '"cm1"), 381', '"cm1"), 382')):
+            with self.assertRaisesRegex(AssertionError, f"{file} no longer says"):
+                mismatches(self.plugin_changed(file, old, new), self.tables["strings"])
 
     def test_catches_a_changed_drop(self):
         t = self.changed("treasureclassex", lambda r: r["Treasure Class"] == "Izual (H)",
