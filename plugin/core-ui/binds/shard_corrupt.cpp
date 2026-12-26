@@ -26,6 +26,7 @@
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/units.h>
 
@@ -66,6 +67,7 @@ const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
 GridUi g_ui {};
 int32_t g_sockProp = -1;        // properties.txt sock
 int32_t g_forceEventProp = -1;  // properties.txt map-force-event-l
@@ -152,6 +154,23 @@ auto ReadOrbRows(Unit* item, Unit* orbUnit, bool bonus) -> std::vector<orb::Row>
 	return rows;
 }
 
+// Whether a map has a stat that a new map split off its stack would lose: anything but the quantity, the Area Level and the
+// forced event. True too when the stats cannot be read, so the stack is refused.
+auto HasOtherStats(const items::ItemInfo& map) noexcept -> bool {
+	D2RL::UnitHandle unit {};
+	bool other = false;
+	const auto visit = [](const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
+		const auto id = static_cast<int32_t>(entry->statId);
+		if (id == d2r::rva::StatQuantity || id == d2r::rva::StatMapLevel || id == d2r::rva::StatMapForceEvent) {
+			return D2RL::Units::Visit::Continue;
+		}
+		*static_cast<bool*>(user) = true;
+		return D2RL::Units::Visit::Stop;
+	};
+	return g_units->handleFromItem(g_context, map.handle, &unit) != D2RL::Units::Result::Success ||
+	       g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, visit, &other, nullptr) != D2RL::Stats::Result::Success || other;
+}
+
 // Read natively: ItemInfo.socketedItemCount can be 0 for filled sockets (a cube reroll's, a reloaded runeword's; cube_rules.cpp)
 auto HasSocketed(Unit* item) noexcept -> bool {
 	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(item, __FILE__, __LINE__);
@@ -170,7 +189,8 @@ struct Judged {
 	auto Refused() const noexcept -> bool { return orb ? orbPlan.refusal != orb::Refusal::None : plan.refusal != odds::Refusal::None; }
 };
 
-void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32_t shardClass, Unit* material, Judged* out) {
+void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32_t shardClass, Unit* material, bool otherStats,
+           Judged* out) {
 	using namespace d2r::rva;
 	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	if (orb::IsMapItem(materialCode)) {
@@ -184,14 +204,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 		              .fortified = stat(item, pd2::cuberefuse::StatFortified, 0) != 0,
 		              .stacked = info.quantity > 1,
 		              .forcedEvent = stat(item, pd2::cuberefuse::StatForceEvent, pd2::cuberefuse::ForceEventLayer)};
-		if (orb::IsBonus(materialCode) && out->facts.stacked) {
-			pd2::mapstack::Saved saved;
-			pd2::mapstack::Collect(item, d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
-			                       d2r::Engine<int32_t (*)(Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries), saved);
-			out->facts.otherStats = std::any_of(saved.entry, saved.entry + saved.count, [](const pd2::mapstack::Entry& e) {
-				return e.stat != d2r::rva::StatMapLevel && e.stat != d2r::rva::StatMapForceEvent;
-			});
-		}
+		out->facts.otherStats = otherStats;
 		out->orbPlan = orb::MakePlan(out->orbRows, out->facts);
 		return;
 	}
@@ -253,6 +266,7 @@ struct ReadJob {
 	uint32_t materialCode;
 	int32_t shardClass;
 	Unit* material = nullptr;  // an orb's unit, read on the same game-thread call
+	bool otherStats = false;   // a material on a stack: HasOtherStats, read before the call
 	Judged judged;
 };
 
@@ -505,10 +519,11 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 	    ((target.traits & items::ItemTraitStackable) != 0 && NativeCount(target.handle) != target.quantity)) {
 		return "a stack's count does not read back";
 	}
-	ReadJob read {.info = &target, .materialCode = shard.code, .shardClass = static_cast<int32_t>(shard.classId)};
+	ReadJob read {.info = &target, .materialCode = shard.code, .shardClass = static_cast<int32_t>(shard.classId),
+	              .otherStats = orb::IsBonus(shard.code) && target.quantity > 1 && HasOtherStats(target)};
 	const auto judge = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 		auto* job = static_cast<ReadJob*>(user);
-		Judge(reinterpret_cast<Unit*>(native), *job->info, job->materialCode, job->shardClass, job->material, &job->judged);
+		Judge(reinterpret_cast<Unit*>(native), *job->info, job->materialCode, job->shardClass, job->material, job->otherStats, &job->judged);
 	};
 	const auto unit = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 		*static_cast<Unit**>(user) = reinterpret_cast<Unit*>(native);
@@ -612,7 +627,7 @@ auto JudgeClient(const items::ItemInfo& info, Judged* out) -> bool {
 	if (unit == nullptr) {
 		return false;
 	}
-	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), out);
+	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), orb::IsBonus(g_arm.code) && info.quantity > 1 && HasOtherStats(info), out);
 	if (out->Refused()) {
 		return true;
 	}
@@ -703,9 +718,11 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	    context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success || !D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize) ||
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetPlayerInfoFieldEnd) ||
+	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
 	    context->QueryService(&events) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceRequiredSize)) {
-		std::snprintf(report, size, "FAILED (an item, inventory, thread, unit or shared event service is missing)");
+		std::snprintf(report, size, "FAILED (an item, inventory, thread, unit, stat or shared event service is missing)");
 		return;
 	}
 	std::string properties;
@@ -847,8 +864,7 @@ auto LeftClick(const items::ItemInfo& item, uint32_t modifiers) noexcept -> bool
 namespace {
 
 sigscan::Entry* const Uses[] = {&d2r::sig::ItemIsType, &d2r::sig::ItemQuality, &d2r::sig::ItemIsEthereal, &d2r::sig::ItemHasSockets,
-                                &d2r::sig::ItemRecord, &d2r::sig::ClientFindUnit, &d2r::sig::UnitInventory, &d2r::sig::InventoryFirstItem,
-                                &d2r::sig::UnitStatEntries};
+                                &d2r::sig::ItemRecord, &d2r::sig::ClientFindUnit, &d2r::sig::UnitInventory, &d2r::sig::InventoryFirstItem};
 parts::PartReg g_part(32, "shardcorrupt", hotkeys::shard::Install, Uses);  // after hotkeys (30): it reads what that found
 parts::CountersReg g_counters(35, hotkeys::shard::Counters);
 
