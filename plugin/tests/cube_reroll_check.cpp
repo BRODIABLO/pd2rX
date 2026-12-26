@@ -18,9 +18,14 @@ constexpr auto OwnOf(uint32_t stat, int32_t value) -> OwnStats {
 }
 
 // Base values are replaced, never added to
-static_assert(KeptBase({412, 60, 13}, {398, 60, 60}) == BaseStats {412, 60, 13});
-static_assert(KeptBase({0, 40, 7}, {0, 40, 40}) == BaseStats {0, 40, 7});         // a weapon
-static_assert(KeptBase({0, 0, 0}, {5, 24, 24}) == BaseStats {5, 0, 0});           // zero maximum durability stays zero
+static_assert(KeptBase({412, 60, 13}, {398, 60, 60}, 60) == BaseStats {412, 60, 13});
+static_assert(KeptBase({0, 40, 7}, {0, 40, 40}, 40) == BaseStats {0, 40, 7});         // a weapon
+static_assert(KeptBase({0, 0, 0}, {5, 24, 24}, 24) == BaseStats {5, 0, 0});       // zero maximum durability stays zero
+// A row that rolls `dur`: 90 of 90 (50 and a roll of 40) with a new roll of 20 is 70 of 70, never above it nor repaired
+static_assert(KeptBase({0, 50, 90}, {0, 50, 70}, 70) == BaseStats {0, 50, 70});
+static_assert(KeptBase({0, 50, 60}, {0, 50, 70}, 70) == BaseStats {0, 50, 60});
+static_assert(KeptBase({0, 50, 70}, {0, 50, 90}, 90) == BaseStats {0, 50, 70});
+static_assert(KeptBase({103, 12, 6}, {120, 12, 12}, 0) == BaseStats {103, 12, 6});  // no maximum read: indestructible
 // A recipe's bonus is kept; the row's own is not doubled
 static_assert(After({-40, 0, 0}, {}) == OwnStats {-40, 0, 0});
 static_assert(After({-90, 0, 0}, {-50, 0, 0}) == OwnStats {-90, 0, 0});           // row -50 and corruption -40

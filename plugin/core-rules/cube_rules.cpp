@@ -180,7 +180,7 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 	        .itemLevel = old.itemLevel,
 	        .seedMode = items::SeedMode::Random,
 	        .quantity = Stacks(old) ? static_cast<uint32_t>(old.quantity) : items::DefaultValue,
-	        .durability = old.maximumDurability > 0 ? static_cast<uint32_t>(old.durability) : items::DefaultValue,
+	        .durability = items::DefaultValue,  // WriteBase writes it: the SDK refuses one above the fresh maximum
 	        .socketCount = old.socketCount,
 	        .stateFlags = old.stateFlags & items::AllItemStates,
 	        .destination = {.structSize = items::ItemDestinationSize,
@@ -319,18 +319,26 @@ auto Create(D2RL::PlayerHandle player, const items::ItemCreateSpec& spec, D2RL::
 	return status;
 }
 
-// In the old item's container, else in the inventory. The current durability is written afterwards (WriteBase), so an
-// item the SDK refuses it on (above the fresh maximum) is made with the native one.
-auto Stage(D2RL::PlayerHandle player, items::ItemCreateSpec& spec, D2RL::ItemHandle& made) noexcept -> items::Result {
+// The ground holds the new item of a full Cube and inventory until it is paid. Not for an item with filled sockets (the
+// client is sent those as they move), nor for one in the stash, which pickUpGroundItem cannot fill. Never the cursor: the
+// game asserted at Save and Exit after items were made there (Inventory.cpp:485, BRODIABLO/Diablo#657).
+auto GroundHelps(const items::ItemInfo& old, int socketed) noexcept -> bool {
+	return socketed == 0 && (old.container == items::ItemContainer::Cube || old.container == items::ItemContainer::Inventory) &&
+	       D2RL::HasItemServiceField(g_items, D2RL::ItemServiceGroundPickupFieldEnd);
+}
+
+// In the old item's container, else in the inventory, else at the player's feet when `ground`
+auto Stage(D2RL::PlayerHandle player, items::ItemCreateSpec& spec, bool ground, D2RL::ItemHandle& made) noexcept -> items::Result {
 	items::Result status = Create(player, spec, made);
-	if (status == items::Result::InvalidArgument && spec.durability != items::DefaultValue) {
-		spec.durability = items::DefaultValue;
-		status = Create(player, spec, made);
-	}
-	if (status != items::Result::Success && status != items::Result::Unsupported &&
-	    spec.destination.container != items::ItemContainer::Inventory) {
-		spec.destination.container = items::ItemContainer::Inventory;
-		status = Create(player, spec, made);
+	for (const auto next : {items::ItemContainer::Inventory, items::ItemContainer::Ground}) {
+		if (status == items::Result::Success || status == items::Result::Unsupported ||
+		    (next == items::ItemContainer::Ground && !ground)) {
+			break;
+		}
+		if (spec.destination.container != next) {
+			spec.destination.container = next;
+			status = Create(player, spec, made);
+		}
 	}
 	return status;
 }
@@ -406,9 +414,10 @@ auto KeptProperties(const rr::OwnStats& missing, items::PropertySpec (&out)[3], 
 }
 
 // The new item with every kept stat on it, beside the untouched old one; InvalidItemHandle when that fails.
-auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old) noexcept -> D2RL::ItemHandle {
+auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old, bool ground) noexcept -> D2RL::ItemHandle {
 	rr::BaseStats oldBase, base;
 	rr::OwnStats oldOwn, own;
+	items::ItemInfo fresh {.structSize = items::ItemInfoSize};
 	if (!BaseOf(old.handle, oldBase) || !OwnOf(old.handle, oldOwn)) {
 		plog::Info("reroll: refused, could not read the old item's stats");
 		return D2RL::InvalidItemHandle;
@@ -416,7 +425,7 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 	items::ItemCreateSpec spec = RerollSpec(old);
 	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
 	const auto stage = [&]() noexcept {
-		const items::Result status = Stage(player, spec, made);
+		const items::Result status = Stage(player, spec, ground, made);
 		if (status != items::Result::Success) {
 			plog::Info("reroll: refused (%u), no room for the new item?", static_cast<uint32_t>(status));
 		}
@@ -452,15 +461,18 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 	}
 	const rr::OwnStats wantOwn {own.requirements + missing.requirements, own.indestructible + missing.indestructible,
 	                            own.shiny + missing.shiny};
-	if (!OwnOf(made, own) || own != wantOwn || !BaseOf(made, base)) {
+	if (!OwnOf(made, own) || own != wantOwn || !BaseOf(made, base) ||
+	    g_items->getItemInfo(g_context, made, &fresh) != items::Result::Success) {
 		return drop("the new item did not take the kept stats");
 	}
-	BaseAccess write {.values = rr::KeptBase(oldBase, base), .has = base};
+	BaseAccess write {.values = rr::KeptBase(oldBase, base, fresh.maximumDurability), .has = base};
 	if (g_items->editNativeItem(g_context, made, WriteBase, &write) != items::Result::Success || !write.ok ||
 	    !BaseOf(made, base) || base != write.values) {
 		return drop("the new item did not take the kept base stats");
 	}
-	g_items->editNativeItem(g_context, made, SendAgain, &to);
+	if (fresh.container != items::ItemContainer::Ground) {  // from the ground it is sent once it is in place
+		g_items->editNativeItem(g_context, made, SendAgain, &to);
+	}
 	plog::Info("reroll: kept defense %d, durability %d of %d, requirements %d%%, indestructible %d, shiny %d", base.defense,
 	           base.durability, base.maxDurability, own.requirements, own.indestructible, own.shiny);
 	return made;
@@ -479,8 +491,29 @@ void Undo(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle old, D2RL::I
 	g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
 }
 
-// The new item takes the old one's place, which it frees
-void MoveTo(D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemInfo& old) noexcept {
+// From the ground into the old item's place. Same game-thread job as its creation, so nobody else can pick it up first.
+auto PickUp(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemInfo& old) noexcept -> items::Result {
+	const items::GroundPickupRequest request {.structSize = items::GroundPickupRequestSize,
+	                                          .player = player,
+	                                          .item = item,
+	                                          .placement = items::GroundPickupPlacement::Place,
+	                                          .maxDistance = items::MaxGroundPickupDistance,
+	                                          .place = {.structSize = items::ItemPlaceSize,
+	                                                    .owner = old.owner,
+	                                                    .container = old.container,
+	                                                    .placement = items::Placement::Exact,
+	                                                    .x = static_cast<uint32_t>(old.x),
+	                                                    .y = static_cast<uint32_t>(old.y)}};
+	items::GroundPickupResult picked {.structSize = items::GroundPickupResultSize};
+	const items::Result status = g_items->pickUpGroundItem(g_context, &request, &picked);
+	if (status == items::Result::Success) {
+		g_items->editNativeItem(g_context, picked.item != D2RL::InvalidItemHandle ? picked.item : item, SendAgain, &to);
+	}
+	return status;
+}
+
+// The new item takes the old one's place, which the payment freed. Refused: it stays where it was made, for the player.
+void MoveTo(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemInfo& old) noexcept {
 	const items::ExistingItemOperation move {.structSize = items::ExistingItemOperationSize,
 	                                         .kind = items::ExistingItemOperationKind::Move,
 	                                         .item = item,
@@ -494,7 +527,12 @@ void MoveTo(D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemI
 	                                           .operationCount = 1,
 	                                           .operations = &move};
 	items::ExistingItemTransactionResult moved {.structSize = items::ExistingItemTransactionResultSize};
-	g_items->executeExistingItemTransaction(g_context, &into, &moved);  // refused: it stays where it was made
+	items::ItemInfo at {.structSize = items::ItemInfoSize};
+	const bool ground = g_items->getItemInfo(g_context, item, &at) == items::Result::Success && at.container == items::ItemContainer::Ground;
+	const items::Result status = ground ? PickUp(to, player, item, old) : g_items->executeExistingItemTransaction(g_context, &into, &moved);
+	if (status != items::Result::Success) {
+		plog::Warn("reroll: paid, but the new item stays %s (%u)", ground ? "on the ground" : "where it was made", static_cast<uint32_t>(status));
+	}
 }
 
 }  // namespace
@@ -517,7 +555,7 @@ auto RerollItem(Game* game, Unit* presser, D2RL::PlayerHandle player, D2RL::Item
 		plog::Info("reroll: refused, %d socketed items (more than %d)", socketed, MaxSocketed);
 		return false;
 	}
-	const D2RL::ItemHandle made = MakeKept(to, player, old);
+	const D2RL::ItemHandle made = MakeKept(to, player, old, GroundHelps(old, socketed));
 	if (made == D2RL::InvalidItemHandle) {
 		return false;
 	}
@@ -545,7 +583,7 @@ auto RerollItem(Game* game, Unit* presser, D2RL::PlayerHandle player, D2RL::Item
 		Undo(to, player, item, made, taken);
 		return false;
 	}
-	MoveTo(player, made, old);
+	MoveTo(to, player, made, old);
 	++g_rerolls;
 	plog::Info("reroll: done, %d socketed items moved", taken.count);
 	return true;

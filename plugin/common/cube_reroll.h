@@ -45,8 +45,12 @@ struct BaseStats {
 };
 
 // The base values the new item gets in place of its own. An item without defense keeps the fresh one, as in PD2.
-constexpr auto KeptBase(const BaseStats& old, const BaseStats& fresh) noexcept -> BaseStats {
-	return {old.defense > 0 ? old.defense : fresh.defense, old.maxDurability, old.durability};
+// `freshMaximum` is the fresh item's whole maximum durability, its row's `dur` roll included: six unique rows roll it, so
+// the new maximum can be below the old current durability, which then stops at it.
+constexpr auto KeptBase(const BaseStats& old, const BaseStats& fresh, int32_t freshMaximum) noexcept -> BaseStats {
+	const int32_t maximum = old.maxDurability + freshMaximum - fresh.maxDurability;
+	return {old.defense > 0 ? old.defense : fresh.defense, old.maxDurability,
+	        maximum > 0 && old.durability > maximum ? maximum : old.durability};
 }
 
 // Totals over the item's own saved stat lists: what its row gives plus what a recipe added, never its socketed items.
