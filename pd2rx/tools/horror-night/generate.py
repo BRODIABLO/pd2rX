@@ -1,6 +1,6 @@
-"""Regenerate A Darker Atmosphere's data in files/data/ from its D2RMM mod (BRODIABLO/Diablo#1386).
+"""Regenerate A Darker Atmosphere's data in files/data/ from its D2RMM mod (BRODIABLO/Diablo#1386, #1472).
 
-latedozer's mod.js (with pd2rX's night storms) runs headless through d2rmm_shim.js against pd2rX's own tables, with
+latedozer's mod.js (with Castalia's zone darkness and pd2rX's changes) runs headless through d2rmm_shim.js against pd2rX's own tables, with
 the options in options.json; files pd2rX does not ship (most hd/env/vis lighting profiles) come from a vanilla D2R
 extract. Its new missiles.txt rows take the IDs pinned in pd2rx/identities.toml, after the namespace's 16 fillers.
 

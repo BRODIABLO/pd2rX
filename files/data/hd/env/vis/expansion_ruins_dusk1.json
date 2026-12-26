@@ -1,6 +1,10 @@
 {
   "dependencies": {
-    "particles": [],
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/env/common/weather/Snow.particles"
+      }
+    ],
     "models": [],
     "skeletons": [],
     "animations": [],
@@ -27,8 +31,8 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.2,
-          "screenspaceVfx": "",
+          "iblIntensity": 0.4,
+          "screenspaceVfx": "data/hd/vfx/particles/env/common/weather/Snow.particles",
           "keyLightShadowPitchDeg": 45,
           "unitLightSpecOrientation": {
             "x": 0.3826834,
@@ -52,7 +56,7 @@
           },
           "playerUnitLightPower": 2125,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.25302,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -104,17 +108,17 @@
             "y": 0.7019608,
             "z": 1
           },
-          "depthFogDensity": 0.675,
+          "depthFogDensity": 0.432,
           "depthFogPlane": 885,
           "heightFogColor": {
             "x": 0.16,
             "y": 0.19,
             "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.48,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -130,11 +134,11 @@
           "type": "DirectionalLightDefinitionComponent",
           "name": "component_directionallight1",
           "color": {
-            "x": 1,
-            "y": 0.9294118,
-            "z": 0.8666667
+            "x": 0.2941177,
+            "y": 0.5176471,
+            "z": 1
           },
-          "power": 2,
+          "power": 2.4,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -177,7 +181,7 @@
             "y": 0.854902,
             "z": 1
           },
-          "power": 2,
+          "power": 2.4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 1,
@@ -435,7 +439,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 225,
+          "power": 20,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

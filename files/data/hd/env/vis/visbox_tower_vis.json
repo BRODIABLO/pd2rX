@@ -52,7 +52,7 @@
           },
           "playerUnitLightPower": 5000,
           "playerUnitLightAttenuation": 5,
-          "playerUnitLightDistanceScaler": 0.65,
+          "playerUnitLightDistanceScaler": 1.33,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 1
@@ -104,17 +104,17 @@
             "y": 0.19,
             "z": 0.25
           },
-          "depthFogDensity": 0.675,
+          "depthFogDensity": 0.225,
           "depthFogPlane": 900,
           "heightFogColor": {
             "x": 0.16,
             "y": 0.19,
             "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.25,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 2250,
+          "unitLightPower": 750,
           "unitLightAttenuation": 4,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1
@@ -134,7 +134,7 @@
             "y": 1,
             "z": 1
           },
-          "power": 2,
+          "power": 20,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -392,7 +392,7 @@
             "y": 1,
             "z": 1
           },
-          "power": 150,
+          "power": 50,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -435,7 +435,7 @@
             "y": 1,
             "z": 1
           },
-          "power": 7.5,
+          "power": 2.5,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 8,
