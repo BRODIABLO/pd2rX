@@ -1,0 +1,14 @@
+{
+ "template": "ranged",
+ "skill": "Lightning Bolt",
+ "caster": "caster-amazon-javelin.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ]
+}

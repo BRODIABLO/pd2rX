@@ -1,0 +1,25 @@
+{
+ "template": "group",
+ "skill": "Multiple Shot",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": [
+   8,
+   -7
+  ],
+  "times": 2,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 5
+}

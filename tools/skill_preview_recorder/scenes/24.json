@@ -1,0 +1,14 @@
+{
+ "template": "melee",
+ "skill": "Charged Strike",
+ "caster": "caster-amazon-spear.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ]
+}

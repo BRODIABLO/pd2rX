@@ -1,0 +1,42 @@
+{
+ "template": "melee",
+ "skill": "Lightning Strike",
+ "caster": "caster-amazon-spear.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   7,
+   2
+  ],
+  [
+   8,
+   0
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 2,
+  "gap": 0.9
+ },
+ "kills": 4
+}

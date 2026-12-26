@@ -1,0 +1,19 @@
+{
+ "template": "curse",
+ "skill": "Inner Sight",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
+ ],
+ "cast": {
+  "at": "centre"
+ },
+ "clip": {
+  "frames": 30
+ }
+}

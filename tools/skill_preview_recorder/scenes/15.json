@@ -1,0 +1,23 @@
+{
+ "template": "ranged",
+ "skill": "Poison Javelin",
+ "caster": "caster-amazon-javelin.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_pois_mastery,300",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": "each",
+  "times": 3,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 32
+ },
+ "kills": 2
+}

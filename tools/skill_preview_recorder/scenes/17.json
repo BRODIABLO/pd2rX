@@ -1,0 +1,17 @@
+{
+ "template": "curse",
+ "skill": "Slow Missiles",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
+ ],
+ "monster": 160,
+ "cast": {
+  "at": "centre"
+ }
+}

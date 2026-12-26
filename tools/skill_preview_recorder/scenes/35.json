@@ -1,0 +1,25 @@
+{
+ "template": "group",
+ "skill": "Lightning Fury",
+ "caster": "caster-amazon-javelin.json",
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": [
+   8,
+   -7
+  ],
+  "times": 1
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 6
+}
