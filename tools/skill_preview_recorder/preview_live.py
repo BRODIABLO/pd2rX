@@ -70,9 +70,9 @@ class Game:
         text = self.ask(command, r"state: game=running.* position=\d")
         return tuple(map(int, re.search(r" position=(\d+),(\d+)", text).groups()))
 
-    def monsters(self) -> list[dict]:
+    def monsters(self, kind: int = ZOMBIE) -> list[dict]:
         text = self.ask("state 60 50", r"targets: listed=")
-        found = re.findall(rf"target: kind=monster class={ZOMBIE} unit=(\d+) position=(\d+),(\d+) ", text)
+        found = re.findall(rf"target: kind=monster class={kind} unit=(\d+) position=(\d+),(\d+) ", text)
         return [{"unit": int(unit), "position": (int(x), int(y))} for unit, x, y in found]
 
 
@@ -97,6 +97,22 @@ def enter(game: Game, first: bool) -> None:
     time.sleep(3)
 
 
+def schedule(scene: dict, offsets: list = ()) -> list[tuple]:
+    """Every click of the scene as (seconds after the cast begins, button, offset or "centre", hold), in time order.
+
+    `cast` is the skill's click and `then` adds others, such as a melee swing after an enchant. `at` is "centre", an
+    offset, a list of offsets used in turn, or "each": the spawned monsters' own `offsets`, in turn.
+    """
+    clicks = []
+    for step in (scene["cast"], *scene.get("then", ())):
+        at = [list(offset) for offset in offsets] if step["at"] == "each" else step["at"]
+        points = at if isinstance(at, list) and at and isinstance(at[0], list) else [at]
+        for index in range(step.get("times", 1)):
+            clicks.append((step.get("after", 0.0) + index * step.get("gap", 1.0), step.get("button", "right"),
+                           points[index % len(points)], step.get("hold", 0.1)))
+    return sorted(clicks, key=lambda click: click[0])
+
+
 def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     """Set the scene, cast and capture: (the clip's frames, how many monsters died inside them)."""
     enter(game, first)
@@ -115,33 +131,34 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     caster = game.position()
     for command in scene["setup"]:
         game.console(command)
+    kind = scene.get("monster", ZOMBIE)
     for mx, my in scene["monsters"]:
-        game.console(f"cheat mspawn {ZOMBIE},1 @ {caster[0] + mx},{caster[1] + my}")
+        game.console(f"cheat mspawn {kind},1 @ {caster[0] + mx},{caster[1] + my}")
         time.sleep(0.3)
     time.sleep(2)
-    monsters = game.monsters()
+    monsters = game.monsters(kind)
     if len(monsters) != len(scene["monsters"]):
         raise RecordError(f"{len(monsters)} of {len(scene['monsters'])} monsters spawned")
     print("caster", caster, "monsters", [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters])
     offsets = [(m["position"][0] - caster[0], m["position"][1] - caster[1]) for m in monsters]
-    aim = scene["cast"]["at"]
-    if aim == "centre":  # the monster whose farthest neighbour is closest: one splash then reaches them all
-        aim = min(offsets, key=lambda a: max((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 for b in offsets))
-    aim = screen(aim)
+    clicks = schedule(scene, offsets)
+    centre = None
+    if offsets:  # the monster whose farthest neighbour is closest: one splash then reaches them all
+        centre = min(offsets, key=lambda a: max((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 for b in offsets))
     game.console("events deaths on")
     offset = game.log.stat().st_size
     game.console("cheat monfreeze 0")
     casts: list[float] = []
 
     def cast(begin: float) -> None:
-        for index in range(scene["cast"].get("times", 1)):
-            time.sleep(max(0.0, begin + 0.3 + index * scene["cast"].get("gap", 1.0) - time.perf_counter()))
+        for after, button, at, hold in clicks:
+            time.sleep(max(0.0, begin + 0.3 + after - time.perf_counter()))
             casts.append(time.perf_counter() - begin)
-            game.ctl.click(*aim, "right", hold=0.1)
+            game.ctl.click(*screen(centre if at == "centre" else at), button, hold=hold)
 
     clip = scene["clip"]
-    last_cast = 0.3 + (scene["cast"].get("times", 1) - 1) * scene["cast"].get("gap", 1.0)
-    seconds = max(last_cast + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
+    last_click = 0.3 + max(after + hold for after, _, _, hold in clicks)
+    seconds = max(last_click + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
     wall, begin = time.time(), time.perf_counter()
     thread = threading.Thread(target=cast, args=(begin,))
     thread.start()

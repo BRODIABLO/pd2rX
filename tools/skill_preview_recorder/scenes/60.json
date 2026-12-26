@@ -1,0 +1,31 @@
+{
+ "template": "buff",
+ "skill": "Chilling Armor",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300"
+ ],
+ "monsters": [
+  [
+   7,
+   -6
+  ],
+  [
+   9,
+   -9
+  ],
+  [
+   5,
+   -9
+  ]
+ ],
+ "monster": 170,
+ "kills": 3,
+ "clip": {
+  "frames": 40
+ }
+}

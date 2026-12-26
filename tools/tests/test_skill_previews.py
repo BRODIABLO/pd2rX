@@ -104,8 +104,8 @@ class CheckFails(unittest.TestCase):
         self.clips = self.root / gen.UI / gen.CLIPS
         self.clips.mkdir(parents=True)
         # Fire Ball, as a tiny clip and its half-size twin
-        (self.clips / "47.sprite").write_bytes(sprite(16, 16, 2))
-        (self.clips / "47.lowend.sprite").write_bytes(sprite(8, 8, 2))
+        (self.clips / "47.sprite").write_bytes(sprite(400, 224, 2))
+        (self.clips / "47.lowend.sprite").write_bytes(sprite(200, 112, 2))
         with redirect_stdout(io.StringIO()):
             gen.main(["--root", str(self.root)])
         self.assertEqual(run_check(self.root)[0], 0)
@@ -122,8 +122,8 @@ class CheckFails(unittest.TestCase):
         self.fails("sorceresshd.json is out of date")
 
     def test_new_clip_makes_its_page_out_of_date(self):
-        (self.clips / "64.sprite").write_bytes(sprite(16, 16, 2))
-        (self.clips / "64.lowend.sprite").write_bytes(sprite(8, 8, 2))
+        (self.clips / "64.sprite").write_bytes(sprite(400, 224, 2))
+        (self.clips / "64.lowend.sprite").write_bytes(sprite(200, 112, 2))
         self.fails("sorceresshd.json is out of date")
 
     def test_missing_sprite(self):
@@ -131,16 +131,26 @@ class CheckFails(unittest.TestCase):
         self.fails("names a missing sprite", "47.lowend.sprite")
 
     def test_size_that_does_not_match_the_header(self):
-        good = sprite(16, 16, 2)
+        good = sprite(400, 224, 2)
         for name, data in (("short", good[:-16]), ("strip", good[:20] + struct.pack("<I", 3) + good[24:])):
             with self.subTest(name):
                 (self.clips / "47.sprite").write_bytes(data)
                 self.fails("47.sprite: ")
 
     def test_clip_of_no_tree_skill(self):
-        (self.clips / "0.sprite").write_bytes(sprite(16, 16, 2))
-        (self.clips / "0.lowend.sprite").write_bytes(sprite(8, 8, 2))
+        (self.clips / "0.sprite").write_bytes(sprite(400, 224, 2))
+        (self.clips / "0.lowend.sprite").write_bytes(sprite(200, 112, 2))
         self.fails("not the *Id of a tree skill")
+
+    def test_clip_that_is_not_400x224(self):
+        (self.clips / "47.sprite").write_bytes(sprite(400, 200, 2))
+        self.fails("47.sprite: a frame is 400x200, not 400x224")
+
+    def test_twin_of_another_size_or_length(self):
+        for name, twin in (("full size", sprite(400, 224, 2)), ("short", sprite(200, 112, 1))):
+            with self.subTest(name):
+                (self.clips / "47.lowend.sprite").write_bytes(twin)
+                self.fails("47.sprite: 47.lowend.sprite is", "not 2 of 200x112")
 
 
 if __name__ == "__main__":

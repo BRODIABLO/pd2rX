@@ -1,0 +1,16 @@
+{
+ "template": "summon",
+ "skill": "Lesser Hydra",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": [
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "cast": {
+  "times": 2,
+  "gap": 0.7
+ }
+}

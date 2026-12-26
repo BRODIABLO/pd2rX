@@ -1,0 +1,10 @@
+{
+ "template": "buff",
+ "skill": "Energy Shield",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": []
+}

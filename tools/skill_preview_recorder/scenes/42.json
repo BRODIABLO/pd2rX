@@ -1,0 +1,54 @@
+{
+ "template": "group",
+ "skill": "Static Field",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": [
+  "cheat stat passive_ltng_mastery,300"
+ ],
+ "cast": {
+  "at": [
+   3,
+   -3
+  ],
+  "times": 2,
+  "gap": 0.9
+ },
+ "monsters": [
+  [
+   5,
+   -3
+  ],
+  [
+   3,
+   -5
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   5,
+   0
+  ],
+  [
+   1,
+   -5
+  ],
+  [
+   8,
+   -3
+  ],
+  [
+   3,
+   -8
+  ]
+ ],
+ "kills": 0,
+ "clip": {
+  "frames": 28
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "template": "group",
+ "skill": "Ice Barrage",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300"
+ ],
+ "cast": {
+  "times": 2,
+  "gap": 0.7
+ },
+ "clip": {
+  "frames": 28
+ }
+}

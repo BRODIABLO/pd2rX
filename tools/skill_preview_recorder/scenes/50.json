@@ -1,0 +1,13 @@
+{
+ "template": "buff",
+ "skill": "Shiver Armor",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300"
+ ],
+ "kills": 3
+}

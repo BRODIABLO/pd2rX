@@ -1,0 +1,10 @@
+{
+ "template": "movement",
+ "skill": "Teleport",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0,
+  0
+ ],
+ "setup": []
+}
