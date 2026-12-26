@@ -23,8 +23,14 @@ AREA = 42  # Dry Hills
 TOWNS = (1, 40, 75, 103, 109)
 CROP = (504, 120, 1144, 478)  # of the 1280x720 client: the scene without HUD, overlay or plugin buttons
 MAP_SEED = 1807  # one map for every recording, so a scene meets the same ground again
-# Laid for the run and removed by `live_slot.py close`: no damage numbers, and MapSense's seed picker on MAP_SEED.
+SAVE_AND_EXIT = (0.5, 0.44)  # in the Esc menu of a running game
+ASSERTION = "ASSERTION - a game check failed"  # in the loader's log
+# Laid for the run and removed by `live_slot.py close`: no damage numbers, MapSense's seed picker on MAP_SEED, and no
+# loot filter. Its beams and glows on dropped items assert when a game ends (translation.cpp:288, BRODIABLO/Diablo#1331).
 CONFIGS = {
+    "d2rloader/config/loot-filter.toml":
+        "[loot-filter]\nenabled = false\nauto_show_items_on_join = false\nalt_pickup_override = false\n"
+        "light_beams = false\nlight_glows = false\nminimap_icons = false\ndrop_sounds = false\n",
     "d2rloader/config/ruffneckk-floating-damage.toml": "[general]\nenabled = false\n",
     "d2rloader/config/map-seed-selector.toml":
         f'config_version = 1\nselected_seed = "preview"\n\n[[seeds]]\nname = "preview"\nseed = {MAP_SEED}\n',
@@ -35,6 +41,10 @@ class RecordError(Exception):
     pass
 
 
+class Asserted(RecordError):
+    """The game shows an assertion dialog: nothing more can run on this slot."""
+
+
 class Game:
     """The game of one open slot, through the toolkit's game_ctl."""
 
@@ -42,8 +52,19 @@ class Game:
         self.ctl = game_ctl.Game(config, slot, owner, log=lambda *_: None)
         self.window = self.ctl.need_window()
         self.log = Path(config.mod_dir(slot)) / "d2rloader" / "logs" / "test-harness.log"
+        self.loader_log = self.log.parents[4] / "d2rloader" / "logs" / "d2rloader.log"
+
+    def check(self) -> None:
+        try:
+            text = self.loader_log.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return
+        if ASSERTION in text:
+            message = re.search(r"Message : (.*?)\s*\|", text[text.index(ASSERTION):])
+            raise Asserted(f"the loader log shows ASSERTION: {message[1] if message else self.loader_log}")
 
     def console(self, command: str) -> None:
+        self.check()
         self.ctl.console(command)
         time.sleep(0.25)
 
@@ -83,16 +104,21 @@ def screen(offset: tuple[int, int]) -> tuple[float, float]:
 
 
 def enter(game: Game, first: bool) -> None:
-    """A clean game: from the character screen for the first scene, else by Recreate Game in the pause menu."""
-    if first:
-        game.ctl.key("enter")  # Play, with the one staged character
-        time.sleep(3)
-        game.ctl.click(0.5, 0.42)  # Normal
-    else:
+    """A clean game from the character screen. A later scene first waits for the last one's effects to end and leaves
+    by Save and Exit: Recreate Game has asserted on a game with effects (BRODIABLO/Diablo#1331)."""
+    game.check()
+    if not first:
+        time.sleep(2)
         game.ctl.key("esc")
         time.sleep(1)
-        game.ctl.click(0.5, 0.504)  # Recreate Game
+        game.ctl.click(*SAVE_AND_EXIT)
+        time.sleep(7)
+        game.check()
+    game.ctl.key("enter")  # Play, with the one staged character
+    time.sleep(3)
+    game.ctl.click(0.5, 0.42)  # Normal
     time.sleep(8)
+    game.check()
     game.ask("state 0", rf" level=({'|'.join(map(str, TOWNS))}) ", timeout=90)
     time.sleep(3)
 
@@ -155,6 +181,7 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
             time.sleep(max(0.0, begin + 0.3 + after - time.perf_counter()))
             casts.append(time.perf_counter() - begin)
             game.ctl.click(*screen(centre if at == "centre" else at), button, hold=hold)
+            game.ctl.click(*screen((0, 0)), move_only=True)  # a cursor left on the waypoint would show its label
 
     clip = scene["clip"]
     last_click = 0.3 + max(after + hold for after, _, _, hold in clicks)
@@ -164,6 +191,7 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     thread.start()
     frames, times = preview_capture.record(game.window, seconds)
     thread.join()
+    game.check()
     log = game.new_lines(offset)
     game.console("events off")
     start = casts[0] + clip["start"]
@@ -203,11 +231,13 @@ def live_slot(diablo: Path, *arguments: str) -> tuple[int, str]:
     return process.returncode, "".join(lines)
 
 
-def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, caster: str) -> tuple:
+def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, caster: str,
+              after_crash: str | None = None) -> tuple:
     """`live_slot.py open`; (game_ctl module, testing config, slot). A refused open leaves nothing to close."""
     arguments = ["open", "--owner", owner, "--out", str(out), "--ref", ref,
                  "--character", str(catalog.HERE / caster)]
     arguments += ["--slot", str(slot)] if slot else ["--first-free"]
+    arguments += ["--after-crash", after_crash] if after_crash else []
     overlays = out.parent / f"{out.name}-configs"
     overlays.mkdir(parents=True, exist_ok=True)
     for target, text in CONFIGS.items():
@@ -233,7 +263,7 @@ def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, c
 
 
 def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, ref: str, slot: int | None = None,
-           dest: Path | None = None) -> None:
+           dest: Path | None = None, after_crash: str | None = None) -> None:
     """Record every scene file in `scenes` on one slot per caster, and give each slot back however the run ends."""
     by_caster: dict[str, list[Path]] = {}
     for path in scenes:
@@ -242,13 +272,24 @@ def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, 
     for index, (caster, paths) in enumerate(by_caster.items()):
         run = out if len(by_caster) == 1 else out / str(index)
         owner = f"skill-preview-{os.getpid()}-{index}"
-        game_ctl, config, taken = open_slot(diablo, run, owner, slot, ref, caster)
+        game_ctl, config, taken = open_slot(diablo, run, owner, slot, ref, caster, after_crash)
         try:
             game = Game(game_ctl, config, taken, owner)
             for number, path in enumerate(paths):
                 scene = catalog.load_scene(path)
                 skill = tables.skill(scene["skill"])
-                frames, died = play(game, scene, first=number == 0)
+                began = time.monotonic()
+                try:
+                    frames, died = play(game, scene, first=number == 0)
+                except Asserted as error:
+                    failures.append(f"{scene['skill']}: {error}; {len(paths) - number} scenes not recorded")
+                    print("STOP", failures[-1], flush=True)
+                    live_slot(diablo, "assertion-exit", "--slot", str(taken), "--owner", owner)
+                    raise RecordError("; ".join(failures)) from None
+                except RecordError as error:
+                    failures.append(f"{scene['skill']}: {error}")
+                    print("FAIL", failures[-1], flush=True)
+                    continue
                 gif = run / f"{skill['*Id']}.gif"
                 frames[0].save(gif, save_all=True, append_images=frames[1:], duration=1000 // sprite.FPS, loop=0)
                 if died < scene["kills"]:
@@ -260,7 +301,7 @@ def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, 
                 recorded = (dest / f"{skill['*Id']}.fingerprint") if dest else path.with_suffix(".fingerprint")
                 recorded.write_text(catalog.scene_fingerprint(tables, path) + "\n", encoding="ascii", newline="\n")
                 print(f"recorded {scene['skill']}: {len(frames)} frames, {died} monsters died, "
-                      f"{size / 1e6:.2f} MB in {folder}; preview {gif}", flush=True)
+                      f"{size / 1e6:.2f} MB in {folder}, {time.monotonic() - began:.0f}s; preview {gif}", flush=True)
         finally:
             code, _ = live_slot(diablo, "close", "--owner", owner)
             if code:
