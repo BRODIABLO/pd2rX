@@ -45,6 +45,12 @@ int main() {
 	next = Snapshot(map, guest.Issue(200, 6200));
 	check("lost refresh expires", !guest.Expire(6301) && guest.Expire(6302) && !guest.properties.count);
 	check("in-flight refresh restores", guest.Accept(next, 6303) && guest.properties.count == 4);
+	// the highest map stats a map item carries reach a guest (BRODIABLO/Diablo#1800)
+	Map wide {};
+	wide.Add(180);
+	wide.properties = {{{{673, 0, -45}, {674, 0, -45}, {675, 0, -75}, {652, 0, 5}}}, 4, 1};
+	const auto sent = Snapshot(wide, guest.Issue(180, 8500));
+	check("wide penalties on the wire", sent.properties.count == 4 && guest.Accept(sent, 8501));
 	check("empty clears", guest.Accept(Snapshot({}, guest.Issue(200, 8400)), 8401) && !guest.properties.count);
 	return failures;
 }

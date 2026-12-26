@@ -73,7 +73,7 @@ int main() {
 	// Table shape: each stat once, PD2 ids in their block, every translation lands on a routed stat
 	bool once = true, inBlock = true, lands = true;
 	for (const Routed& a : Routes) {
-		inBlock = inBlock && a.stat >= Pd2First && a.stat <= Pd2Last;
+		inBlock = inBlock && ((a.stat >= Pd2First && a.stat <= Pd2Last) || (a.stat >= Wide[0].stat && a.stat <= LastStat));
 		for (const Routed& b : Routes) {
 			once = once && (&a == &b || a.stat != b.stat);
 		}
@@ -89,6 +89,43 @@ int main() {
 	check("ids in their blocks", inBlock);
 	check("every translation is applied somewhere", lands);
 	check("86 of the 88 Cartographer stats translate", sizeof(CartoStats) / sizeof(CartoStats[0]) == 86);
+
+	// The wide player penalties (BRODIABLO/Diablo#1800) route as the stats they replace
+	for (const Widened& w : Wide) {
+		const Out wide = RouteOf(w.stat, 0, -45), old = RouteOf(w.old, 0, -45);
+		check("a wide stat routes as its old one", wide.route == Route::Player && old.route == Route::Player &&
+		                                               is(wide, old.route, old.stat, old.layer, old.value) && w.stat <= LastStat);
+	}
+	{
+		struct Item {
+			int32_t stat, layer, value;
+		};
+		// A map's item stats as RouteMapStats puts them in a player's list
+		static StatList out;
+		const auto routed = [](std::initializer_list<Item> item) {
+			ListStat in[MaxEntries];
+			int n = 0;
+			for (size_t i = 0; i < item.size(); ++i) {
+				int32_t v = 0;
+				if (OneRoll(item.begin(), item.size(), i, v)) {
+					const Out o = RouteOf(item.begin()[i].stat, item.begin()[i].layer, v);
+					in[n++] = {o.stat, o.layer, o.value};
+				}
+			}
+			BuildPlayerList(in, n, out);
+		};
+		// an old corrupted map plus an Ear added after #1800
+		routed({{504, 0, -15}, {505, 0, -15}, {673, 0, -10}, {674, 0, -10}});
+		check("old and wide stat of one map both apply, once each",
+		      out.count == 2 && out.stats[0].id == 93 && out.stats[0].value == -25 && out.stats[1].id == 105 &&
+		          out.stats[1].value == -25);
+		routed({{673, 0, -10}, {504, 0, -15}});
+		check("in either order", out.count == 1 && out.stats[0].value == -25);
+		routed({{673, 0, -45}, {674, 0, -45}, {675, 0, -75}});
+		check("wide stats alone keep their values", out.count == 3 && out.stats[0].value == -45 &&
+		                                                out.stats[1].value == -45 && out.stats[2].id == 16 &&
+		                                                out.stats[2].value == -75);
+	}
 
 	// A player's list (BRODIABLO/Diablo#1576)
 	const auto value = [](const StatList& list, int32_t id, int32_t layer = 0) {

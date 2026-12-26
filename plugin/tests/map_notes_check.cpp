@@ -188,7 +188,7 @@ static void Real(const std::string& excel) {
 	                  monstats = Read(excel + "/monstats.txt"), monlvl = Read(excel + "/monlvl.txt"),
 	                  experience = Read(excel + "/experience.txt");
 	const MapTables t = ParseMapTables(misc, levels, monstats, monlvl, experience);
-	check("every map stat is in itemstatcost", ParseMapStatIds(Read(excel + "/itemstatcost.txt")).size() == MapStats);
+	check("every map stat is in itemstatcost", ParseMapStatIds(Read(excel + "/itemstatcost.txt")).size() == MapStats + std::size(WideStatNames));
 	check("40 maps", t.maps.size() == 40);
 	for (const auto& [code, map] : t.maps) {
 		check(code + " has monsters and a level", !map.pool.empty() && map.areaLevel >= 87);

@@ -418,7 +418,7 @@ auto LoadMaps(const D2RL::PluginContext* context, const std::string& misc, const
 	}
 	g_data.maps.tables = notes::maps::ParseMapTables(misc, levels, monstats, monlvl, experience);
 	g_data.maps.keys = notes::maps::ParseLineKeys(stats);
-	if (g_data.maps.tables.maps.empty() || g_statIds.mapStats.size() != notes::maps::MapStats) {
+	if (g_data.maps.tables.maps.empty() || g_statIds.mapStats.size() != notes::maps::MapStats + std::size(notes::maps::WideStatNames)) {
 		g_data.maps = {};
 		return "a map or a map stat is missing";
 	}
