@@ -234,7 +234,8 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	return 0;
 }
 
-// #1709: the stash bind on a stacked cell of the Maps grid takes one map, as Ctrl + click there does. Uses MapSlots' services.
+// #1709: the stash bind on a cell of the Maps grid takes one map, as Ctrl + click there does, whatever the map is: the bind's own
+// path moves no map out of the stash for a guest. Uses MapSlots' services.
 int GridStashBind() {
 	const uint32_t map = pd2::affinity::Code("m13");
 	const auto home = pd2::affinity::HomeOf(map);
@@ -259,7 +260,40 @@ int GridStashBind() {
 	OnInput(nullptr, &click, nullptr);
 	if (g_mapAction != 0) return 91;
 	click.modifiers = 0x01;
-	map_grid::view.list.entry[0].units = 1;  // a single map is the bind's, as before
+	// a single map of any kind, on the host and on a guest (no game thread); m33 is a tier 5 map
+	static D2RL::ThreadService threads {};
+	g_threads = &threads;
+	struct Single {
+		const char* code;
+		int slot;
+		items::Quality quality;
+		map_grid::Kind kind;
+	};
+	int failed = 0, at = 100;
+	for (const bool guest : {false, true}) {
+		if (guest) threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Unavailable; };
+		else threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Success; };
+		for (const Single& one : {Single {"m13", 13, items::Quality::Normal, map_grid::Kind::White}, Single {"m13", 13, items::Quality::Rare, map_grid::Kind::Rare},
+		                          Single {"m13", 13, items::Quality::Magic, map_grid::Kind::Magic}, Single {"m33", 33, items::Quality::Unique, map_grid::Kind::Unique}}) {
+			const uint32_t code = pd2::affinity::Code(one.code);
+			const auto row = pd2::affinity::HomeOf(code);
+			g_bag = {{.code = code, .runtimeId = 9, .container = Container::SharedStash, .sharedStashPage = row.page, .x = 2, .y = row.row,
+			          .quality = one.quality, .quantity = 1}};
+			map_grid::view.list.count = 0;
+			map_grid::view.list.add({.item = 9, .units = 1, .kind = one.kind});
+			g_mapAction = 0;
+			g_mapItem = 0;
+			if (Guest() != guest || OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -one.slot || g_mapItem != 9) {
+				std::printf("item_moves_check: single map case %d failed\n", at);
+				failed = failed ? failed : at;
+			}
+			++at;
+		}
+	}
+	g_threads = nullptr;
+	if (failed) return failed;
+	map_grid::view.list.count = 0;  // an empty cell takes nothing
+	g_mapAction = 0;
 	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0) return 92;
 	map_grid::view.close();
 	return 0;

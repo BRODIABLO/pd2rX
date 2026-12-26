@@ -352,6 +352,13 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 	if (g_widgets->getUiFocus(g_context, &focus) != D2RL::Widgets::Result::Success) return InputEventResult::Native;
 	const auto& entry = pad ? focus.focused : focus.hovered;
 	const uint32_t mods = Modifiers(event->modifiers);
+	constexpr uint32_t ShiftControl = ModifierBit(Modifier::Shift) | ModifierBit(Modifier::Control);
+	if (right && mods != 0 && (mods & ~ShiftControl) == 0 && map_grid::view.hovered() != nullptr && MapGridEntry(entry) == nullptr) {
+		if (static uint32_t lines = 0; lines < 20) {  // UI thread; at most 20 a process (#1709)
+			++lines;
+			plog::Info("item move: right click on grid cell %d not taken: D2R names \"%s\" (flags %u)", map_grid::view.hover + 1, entry.widgetName, entry.flags);
+		}
+	}
 	bool ours = false;
 	if (uint32_t classId = 0; CellClass(entry, &classId)) {
 		const bool cube = pad && controller_split::ModifierAndRbHeld();
@@ -368,8 +375,8 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		// (a single map) stays the button's, as on any stash cell
 		D2RL::PlayerHandle player {};
 		const auto* shown = right ? MapGridEntry(entry) : nullptr;
-		if (shown != nullptr && shown->units > 1 && hotkeys::IsStashRight(mods)) {
-			// #1709: a white stack gives one map a click. The bind would move the whole stack, so this is the cell's Ctrl + click.
+		if (shown != nullptr && hotkeys::IsStashRight(mods)) {
+			// #1709: one map a click, as the cell's Ctrl + click. The bind would move a whole stack, and on a guest no map at all.
 			stash_affinity::QueueMapClick(-map_slots::index(info.code), 0, false, false, info.runtimeId);
 			ours = true;  // also while the last take is still running: the stack never goes whole
 		} else if (right) {

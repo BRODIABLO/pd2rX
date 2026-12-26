@@ -66,9 +66,9 @@ auto CursorMove_(const PluginContext*, Inventory::PageRegistrationHandle, const 
 	return Inv::Conflict;
 }
 
-auto Take(uint32_t code, int count, bool quick, bool modified) noexcept -> SlotReply {
+auto Take(uint32_t code, int count, bool quick, bool modified, items::Quality quality = items::Quality::Normal) noexcept -> SlotReply {
 	stack = {.structSize = items::ItemInfoSize, .handle = Source, .code = code, .runtimeId = 7, .container = C::SharedStash,
-	         .sharedStashPage = aff::HomeOf(code).page, .x = 0, .y = 0, .quality = items::Quality::Normal};
+	         .sharedStashPage = aff::HomeOf(code).page, .x = 0, .y = 0, .quality = quality};
 	source = {true, C::SharedStash, count};
 	cut = {};
 	const int id = map_slots::index(code);
@@ -149,6 +149,23 @@ int main() {
 	Check(source.at == C::Cursor && source.count == 10 && !cut.there, "a modified click still takes the whole stack");
 	Take(aff::Code(pd2::affinity::MapMaterials[0]) , 10, true, false);
 	Check(source.at == C::Inventory && source.count == 10 && !cut.there, "a quick take of map materials still takes the stack");
+
+	// single maps: the item itself goes to the backpack, for the host and a guest
+	const struct {
+		const char* code;
+		items::Quality quality;
+		const char* name;
+	} singles[] {{"m13", items::Quality::Normal, "white"}, {"m13", items::Quality::Rare, "rare"}, {"m13", items::Quality::Magic, "magic"},
+	             {"m30", items::Quality::Rare, "tier 4"}, {"m33", items::Quality::Unique, "unique"}};
+	for (const bool remote : {false, true}) {
+		guest = remote;
+		for (const auto& one : singles) {
+			const SlotReply reply = Take(aff::Code(one.code), 1, true, false, one.quality);
+			char name[96];
+			std::snprintf(name, sizeof name, "a quick take of a single %s map moves it to the backpack (%s)", one.name, remote ? "guest" : "host");
+			Check(source.at == C::Inventory && source.count == 1 && !cut.there && (!remote || reply.result == SlotResult::Done), name);
+		}
+	}
 
 	guest = true;
 	const SlotReply quick = Take(map, 10, true, false);

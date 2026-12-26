@@ -100,9 +100,9 @@ verify = "Open Maps in game, click a map button with an empty hand: it is framed
 id = "1709-maps-tab-right-click"
 kind = "file"
 file = "plugin/core-ui/binds/item_moves.cpp"
-contains = ['const map_grid::Entry* MapGridEntry(', 'shown->units > 1 && hotkeys::IsStashRight(mods)']
-why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a stack's cell takes one map, as Ctrl + click does."
-verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
+contains = ['const map_grid::Entry* MapGridEntry(', 'shown != nullptr && hotkeys::IsStashRight(mods)']
+why = "A right click on a grid cell acts on the map drawn there, and on the map row on nothing. The stash bind on a cell takes one map, stack or single, as Ctrl + click does, for the host and a TCP/IP guest."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (case 90: the stash bind on a stacked cell queues one map; cases 100 to 107: a single map of each kind, host and guest) and it passes. In game, Shift + right click a stacked cell: core-ui stash count drops by one."
 
 [[change]]
 id = "1709-maps-tab-layout-test"
@@ -221,6 +221,6 @@ verify = "plugin/build.ps1 -Tests runs map_take_check and it passes."
 id = "1709-grid-new-game"
 kind = "file"
 file = "plugin/tests/map_grid_draw_check.cpp"
-contains = ["a new game's cell gets the same picture, frame and count again", "a new game keeps no item ID of the last one"]
-why = "Host check that a second game in one process draws the grid's pictures, frames and counts again and keeps no item ID."
+contains = ["a new game's cell gets the same picture, frame and count again", "a new game keeps no item ID of the last one", "a held map of the grid's own keeps its cells enabled, accepted or not"]
+why = "Host check that a second game in one process draws the grid's pictures, frames and counts again and keeps no item ID, and that a guest's quick take disables no cell on its way."
 verify = "plugin/build.ps1 -Tests runs map_grid_draw_check and it passes."
