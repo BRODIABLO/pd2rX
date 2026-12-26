@@ -102,8 +102,8 @@
   "fixtures": {
     "parity": {
       "bytes": 2706485,
-      "sha256": "cb5eb84aed67c2c2d6913028f2e3700e2f2428d4407467ab26b01292f8fb58c5",
-      "content_sha256": "88c6affd799e2d20b24d1524df1e5cc8fe8cf1ad63a29adb51dc9d9b6155fe19"
+      "sha256": "bc8588b5c6f0675e9fe4f4c8ada762e4ed75996e197784a07eb8da948d832ca1",
+      "content_sha256": "a26a81edf062b085a76405010f282cb4e1e5d55060ac0645bdd7e45f49183400"
     },
     "stock": {
       "bytes": 1333826,
