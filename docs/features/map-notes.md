@@ -1,7 +1,9 @@
 # Map notes (BRODIABLO/Diablo#1538)
 
-Danger colours, a boss damage line and experience lines on map items. The rules are `plugin/common/item_notes/map_*.h`
-(host check `plugin/tests/map_notes_check.cpp`). No plugin uses them yet: no game behaviour changes.
+Danger colours, a boss damage line and an experience line on white, magic, rare and unique maps, corrupted or not, under
+the [Item Notes](item-notes.md) setting. The rules are `plugin/common/item_notes/map_*.h`; host checks
+`plugin/tests/map_notes_check.cpp` (rules) and `plugin/tests/map_notes_wiring_check.cpp` (from stat entries to the
+tooltip text, against the committed tables).
 
 A map's kind is its `misc.txt` `type`: `t1m` to `t3m` (tier), `t4m` (dungeon), `t5m` (unique). Its level is `len`, its
 area level `levels.txt` `MonLvlEx(H)`. The rolls are the item's stats, found in `itemstatcost.txt` by name. A map's own
@@ -42,7 +44,7 @@ No other roll is coloured. The filter's grey and teal tags (ghosts, fetishes, va
 monster velocity) are not danger colours. Its warnings for monsters a map has without rolling them would add a line, so
 they are not copied; "native" above only turns a rolled purple into red.
 
-### Limits that depend on the character (not built)
+### Limits that depend on the character (not built, BRODIABLO/Diablo#1799)
 
 The filter computes these from the hovering character. PluginSDK supplies the inputs: `UnitService::getLocalPlayer` and
 `getPlayerInfo` (class, level) and `StatService::readStat` (life 7, replenish life 74, hit recovery 99, resistances
@@ -62,7 +64,8 @@ its own that needs a check against the game.
 ## Boss damage
 
 `Boss damage: Fire / Cold`, in the order Physical, Fire, Cold, Lightning, Poison, Magic. The list is every boss the map
-names (all of them on maps with several), read from:
+names (all of them on maps with several). Whether Physical stays listed for a boss that has other types is undecided; the
+list is built as recorded, with Physical, and `ListPhysicalWithOthers` in `map_boss.h` switches it. Read from:
 
 - the boss rows: `plugin/core-events/maps/native_area.h` `Swaps` and `ImperialSwaps`; Demon Road's `DemonRoadBoss` is
   placed by its DS1;
@@ -127,11 +130,12 @@ Inferred, to confirm in game:
 
 ## Experience lines
 
-Both show two decimals: `1.72x Experience` and `2.56x at Level 98`.
+Both show two decimals: `1.72x Experience` and `2.56x at Level 98`. Only the first is built; the second is
+BRODIABLO/Diablo#1798.
 
 ### First line: against the same map without its rolls
 
-On tier maps and dungeons that are not corrupted, with at least one roll of the table below. Not on unique maps.
+On identified tier maps and dungeons that are not corrupted, with at least one roll of the table below. Not on unique maps.
 
 ```
 value = mix x fortify x (0.6 x (1 + density) + 0.4 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
@@ -157,7 +161,7 @@ Worked examples (printed by the host check from the real tables):
 - River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.6 x 2 + 0.4 x 1.55) x 1.2 =
   `2.23x Experience`.
 
-### Second line: against an average plain map, for the hovering character
+### Second line: against an average plain map, for the hovering character (not shown)
 
 On every map, for characters of level 80 to 98.
 
@@ -175,29 +179,62 @@ value    = per tile of this map / mean per tile of the plain T1-T3 maps
 takes them as data (`ClearTable`) and shows no line without them. The filter's figures are PD2's maps' and are not used.
 This line should be its own ticket: it needs a measurement or a layout analysis of every map.
 
-## Wiring left to do
+## In the game
 
-- Read the tables at load (`ParseMapTables`, `ParseMapStatIds`), and the item's stats into `Rolls` with `AddRoll`.
-- Call the map notes for white, magic, rare and unique maps: `Collect` in `notes.h` skips white and unique items.
-- Colour the description line of each roll in `DangerColours`; add `BossLine` and `RollsLine` under the Item Notes
-  setting. Leave the tier, immunity and corruption lines.
-- A log line per noted map (code, colours, lines) for the game check.
-- Credit Erazure's map warning limits in `NOTICE.md`; register the wiring.
+`plugin/core-ui/item_notes/item_notes.cpp` reads `misc.txt`, `levels.txt`, `monstats.txt`, `monlvl.txt`,
+`experience.txt` and `itemstatcost.txt` once at load; without them it logs why and the other item notes stay. A map's
+rolls are its stat entries (`stats_read.h`).
 
-## Game check (with the wiring)
+- The boss and Experience lines are added with the other notes (`ItemTooltipListener`).
+- The colours are an edit of the complete item text (`ItemTooltipEditListener`, part `Body`), no hook or patch.
+- Both follow Item Notes: nothing when Off; with Hold key, a map with a line or a colour shows the hint until Ctrl.
+- An unidentified map gets the boss line only.
 
-One setup: one slot, `cheat savecheatitems 1` first, a level 90 character, players 1. The stage 2 log line (code, rolls,
-colours, lines) is the proof beside one screenshot each. How to spawn a map with chosen rolls is not verified; pick it
-first.
+### How a line is found
+
+The SDK's `Stat` edit event names the stat of a single line, but grouped lines (all maximum resistances, attack and cast
+speed, pierce) are only in the `Body` text. So every line is found in `Body`, by the strings `itemstatcost.txt` names for
+the stat: `descstrpos` or `descstrneg` (by the sign of the roll) with `descstr2`, or the `dgrp` strings, read with the
+SDK's `getStringByKey` in the game's language. A line that holds both strings, colour codes aside, is that roll's line.
+
+- A coloured line loses its own colour codes (the corruption's red included) and ends on the code that was active after it
+  before, so every other line stays byte-identical.
+- A roll whose line is not found stays uncoloured and is counted. A language whose string is not written into the line as
+  it is (a format inside it) would be such a case; only the English strings are checked.
+- One stat can colour several lines only through its own kinds: each kind of extra damage is its own stat and line.
+
+`core-ui` in the console prints, with the item notes counters, the number of map texts recoloured and for the last one its
+code, the red and purple lines and the rolls with no line. Nothing is logged per hover
+([hot-path log lines](core-rules/hot-path-log-lines.md)).
+
+## Game check
+
+Not run yet. One setup: one slot, `cheat savecheatitems 1` first, `cheat level 90`, players 1. Proof: one screenshot per
+case beside the `core-ui` counter line.
+
+### A map with chosen rolls
+
+Not verified in game; from the console guide of the `d2rloader-console` skill.
+
+- `cheat spawn <code>,typ=m,inv=0` or `typ=r`, then `cheat idall`: a magic or rare map with random rolls (`typ=m` on m01
+  and m30 was used by the #1708 check). `typ=n` is white, `typ=u` unique (m34).
+- Chosen rolls: `cheat spawn <code>,typ=r,pre=<row>,suf=<row>,inv=0`. `cheat findaffixes <name>` gives the local row of
+  an affix. Read `help cheat spawn` first; whether `pre=` and `suf=` can repeat on one item is not verified.
+- Corrupted: apply a Worldstone Shard (`wss`) to the map, as a player does, until it rolls the line wanted.
+  `cheat testmagicprefixes <row>` spawns one magic item per prefix row, but its base is not a map.
+
+No console command that kills a whole map is known. `cheat killmonster` kills one nearby monster,
+`cheat skillTestCleanup` removes the room's monsters without a death, and pd2rX's `core-events kill <class>` or
+`kill unit <id>` kills one monster through the death path. Whether any of these awards experience is not verified.
 
 | Criterion | Action | Proof |
 | --- | --- | --- |
-| Red and purple rolls | Ctrl+hover one rare map corrupted until it has a red and a purple roll | the log's colours match the table; the screenshot shows them |
+| Red and purple rolls | Ctrl+hover one rare map that has a red and a purple roll, one of them on a grouped line if it can | colours match the table; the counter shows 0 rolls with no line |
 | No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
 | Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
 | Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
 
-The limits on both sides and all 40 boss lines are the host check's job, not the game's.
+The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
 
 ### Measuring a real clear
 
@@ -207,4 +244,4 @@ The limits on both sides and all 40 boss lines are the host check's job, not the
 3. Do two clears of each. If a pair differs by more than 10%, do a third.
 4. Compare rolled / white with the line. The kill counts give the density error, experience per kill the pack share.
 
-A console command that kills the whole map would shorten this; first verify that it awards the same experience.
+A map-wide kill command would shorten this; none is known (see above).

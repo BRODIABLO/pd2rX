@@ -1,5 +1,5 @@
-# Map notes (BRODIABLO/Diablo#1538), stage 1: the rules and calculation of the map danger colours, boss damage line and
-# experience lines. Nothing calls them yet.
+# Map notes (BRODIABLO/Diablo#1538): danger colours, boss damage line and experience line on map items. core-ui's
+# item notes (item-notes.toml) call them.
 
 [[change]]
 id = "map-notes-rolls"
@@ -56,3 +56,43 @@ file = "docs/README.md"
 contains = ['features/map-notes.md']
 why = "Indexes the map notes page."
 verify = "docs/README.md links it."
+
+[[change]]
+id = "map-notes-lines"
+kind = "file"
+file = "plugin/common/item_notes/map_notes.h"
+contains = ['inline auto Recolour(', 'inline void MapNotes(']
+why = "A map's boss and Experience lines, and the colour of each dangerous roll's line found by the stat's strings."
+verify = "plugin/tests/map_notes_wiring_check.cpp passes."
+
+[[change]]
+id = "map-notes-wiring"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.cpp"
+contains = ['void __cdecl OnBody(', 'g_data.maps.tables = notes::maps::ParseMapTables(']
+why = "Loads the map tables and recolours the item text through the SDK's tooltip editor."
+verify = "A hovered map with a dangerous roll shows it in colour; `core-ui` counts 0 rolls with no line."
+
+[[change]]
+id = "map-notes-collect"
+kind = "file"
+file = "plugin/common/item_notes/notes.h"
+contains = ['maps::MapNotes(c.data.maps']
+why = "Map items, white and unique ones included, take the map notes."
+verify = "plugin/tests/map_notes_wiring_check.cpp passes."
+
+[[change]]
+id = "map-notes-wiring-check"
+kind = "file"
+file = "plugin/tests/map_notes_wiring_check.cpp"
+contains = ['map notes wiring: ok']
+why = "Host check of the wired map notes against the committed tables and strings."
+verify = "ctest map_notes_wiring_check passes."
+
+[[change]]
+id = "map-notes-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ['## Item notes: map danger limits']
+why = "Credits Erazure for the map warning numbers."
+verify = "NOTICE.md has the section."

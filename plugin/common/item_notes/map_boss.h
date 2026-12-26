@@ -56,16 +56,20 @@ inline constexpr BossDamage BossDamages[] = {
     {"m40", Physical | Fire},
 };
 
+// Whether Physical is listed for a boss that also has other types (undecided, BRODIABLO/Diablo#1538): the one place
+inline constexpr bool ListPhysicalWithOthers = true;
+
 // "Boss damage: Fire / Cold"; empty for a map without a line
-inline auto BossLine(std::string_view code) -> std::string {
+inline auto BossLine(std::string_view code, bool physicalWithOthers = ListPhysicalWithOthers) -> std::string {
 	constexpr std::string_view Names[] = {"Physical", "Fire", "Cold", "Lightning", "Poison", "Magic"};
 	std::string out;
 	for (const BossDamage& boss : BossDamages) {
 		if (boss.code != code) {
 			continue;
 		}
+		const unsigned types = physicalWithOthers || boss.types == Physical ? boss.types : boss.types & ~unsigned {Physical};
 		for (unsigned i = 0; i < 6; ++i) {
-			if (boss.types & (1u << i)) {
+			if (types & (1u << i)) {
 				out += out.empty() ? "Boss damage: " : " / ";
 				out += Names[i];
 			}

@@ -1,6 +1,8 @@
 // core-ui: item notes (BRODIABLO/Diablo#1535): what the notes know of one item and its reader. No engine or Windows types.
 #pragma once
 
+#include "map_rolls.h"
+
 #include <array>
 #include <cstdint>
 #include <map>
@@ -45,6 +47,7 @@ struct Facts {
 	int corruptor = 0;   // the roll the Cube's first corruption row leaves
 	std::vector<int> skills, classlessSkills;  // skill ids of its item_singleskill and item_nonclassskill entries
 	Stats stats;
+	maps::Rolls rolls;  // a map item's rolls
 
 	auto Is(std::string_view type) const -> bool { return types.find(type) != types.end(); }
 };
