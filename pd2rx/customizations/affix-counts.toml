@@ -4,15 +4,15 @@
 id = "affix-counts"
 kind = "file"
 file = "plugin/core-rules/item/affix_counts.cpp"
-contains = ["PD2R_ITEM_RULE(InstallAffixCounts, 10030)", "return charm ? 90 : jewelry ? 85 : 65;", "return itemLevel >= 85 ? 6 : itemLevel >= 65 ? 5 : itemLevel >= 45 ? 4 : 3;", "stageSiteHook(context, transaction, &request, &operation)"]
-why = "PD2's rules, read in ProjectDiablo.dll 0x103855d0 (magic: prefix and suffix from item level 90 charms, 85 rings, amulets and jewels, 65 the rest) and 0x10384080 (rare: jewels 4, else a minimum of 3/4/5/6 at 1/45/65/85 plus rand % (7 - minimum)). Three SDK site hooks in D2R's own generators; crafted items keep D2R's roll, which PD2 does not change either."
+contains = ["PD2R_ITEM_RULE(InstallAffixCounts, 10030)", "return charm ? 90 : jewelry ? 85 : 65;", "if (IsType(item, TypeMap)) {", "return itemLevel >= 85 ? 6 : itemLevel >= 65 ? 5 : itemLevel >= 45 ? 4 : 3;", "stageSiteHook(context, transaction, &request, &operation)"]
+why = "PD2's rules, read in ProjectDiablo.dll 0x103855d0 (magic: prefix and suffix always for maps, else from item level 90 charms, 85 rings, amulets and jewels, 65 the rest) and 0x10384080 (rare: jewels 4, else a minimum of 3/4/5/6 at 1/45/65/85 plus rand % (7 - minimum)). Three SDK site hooks in D2R's own generators; crafted items keep D2R's roll, which PD2 does not change either."
 verify = "Core-rules logs 'affix counts: magic on, rare on' at load. `core-rules` prints 'affix counts: magic items forced to two affixes N, rares with 3/4/5/6 affixes N/N/N/N'. plugin/tests/affix_counts_check.cpp covers both sides of every level."
 
 [[change]]
 id = "affix-counts-check"
 kind = "file"
 file = "plugin/tests/affix_counts_check.cpp"
-contains = ["other magic items from item level 65", "charms from 90", "rare jewels always 4"]
+contains = ["other magic items from item level 65", "charms from 90", "maps at every item level", "rare jewels always 4"]
 why = "Host check of the three hooks (BRODIABLO/Diablo#1484)."
 verify = "plugin/build.ps1 -Tests runs affix_counts_check."
 
@@ -20,18 +20,19 @@ verify = "plugin/build.ps1 -Tests runs affix_counts_check."
 id = "affix-counts-map-hook-at-load"
 kind = "file"
 file = "plugin/core-rules/item/map_items.cpp"
-contains = ['context, "MagicAffixMaker",', 'rule(noMagicMaps, "no magic maps", " FAILED (signature or bytes differ)");']
-excludes = ["DataTablesLoadedListener", "HookMagicMaker"]
-why = "The magic affix maker hook waited for the first table load only because Progressive Affixes checked those bytes. It now installs at load, so a leftover copy of that plugin finds the bytes changed and refuses to start."
-verify = "The start log's items line lists 'no magic maps'; a map spawned as magic is never magic."
+contains = ["PD2R_ITEM_RULE(InstallItemMagicMaps, 230)", 'rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");', "if (same != 0 && (IsMagicMap(a) || IsMagicMap(b))) {"]
+excludes = ["DataTablesLoadedListener", "HookMagicMaker", "MapMagicMaker", "MagicAffixMaker"]
+why = "BRODIABLO/Diablo#1708: maps may be magic, as in PD2, so PD2R's hook that refused the magic affix maker for a map is gone; magic maps of any tier never stack."
+verify = "A map spawned as magic is magic; two magic maps of one kind stay apart. The start log's items line lists 'map maker log' and no 'no magic maps'."
 
 [[change]]
 id = "affix-counts-map-hook-declaration"
 kind = "file"
 file = "plugin/core-rules/item/shared.h"
-excludes = ["HookMagicMaker"]
-why = "The listener's declaration goes with it."
-verify = "core-rules builds."
+contains = ["inline constexpr int32_t ItemTypeAllMaps = 111;"]
+excludes = ["HookMagicMaker", "MagicMakerFn"]
+why = "The magic maker hook's declarations go with it; the map type id the stack refusal uses (BRODIABLO/Diablo#1708)."
+verify = "core-rules builds; tools/tests/test_magic_maps.py."
 
 [[change]]
 id = "affix-counts-manifest"
