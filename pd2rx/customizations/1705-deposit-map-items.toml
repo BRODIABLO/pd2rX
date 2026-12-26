@@ -77,3 +77,19 @@ file = "plugin/tests/affinity_log_check.cpp"
 contains = ['auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool) noexcept']
 why = "Its Merge stand-in takes the new full-inventory argument. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs affinity_log_check and it passes."
+
+[[change]]
+id = "1705-deposit-gold"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/gold_deposit.cpp"
+contains = ['auto DepositGold() noexcept -> bool {', '.opcode = cc::BankGoldOpcode, .stashId = owner']
+why = "The same press puts the carried gold in the personal stash, then in the shared tabs, with D2R's own stash gold command. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs gold_deposit_check and it passes."
+
+[[change]]
+id = "1705-deposit-gold-check"
+kind = "file"
+file = "plugin/tests/gold_deposit_check.cpp"
+contains = ['"a full first tab passes the rest on"']
+why = "Covers the gold deposit: personal stash first, a full tab, no room, unreadable tabs and the pages that take none. (BRODIABLO/Diablo#1705)"
+verify = "plugin/build.ps1 -Tests runs gold_deposit_check and it passes."

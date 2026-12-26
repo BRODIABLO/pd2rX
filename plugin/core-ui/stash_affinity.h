@@ -31,8 +31,9 @@ void SetTabOpen(bool open, uint32_t page = 0) noexcept;
 // it kept.
 void SetStashOpen(bool open) noexcept;
 
-// UI thread: puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its Maps or Bossing
-// cell; no maps. A TCP/IP guest asks the host. False with the stash closed or when nothing could be queued.
+// UI thread: puts the carried gold in the stash, and every map material and boss item of the inventory, and of a
+// Horadric Cube in it, on its Maps or Bossing cell; no maps. A TCP/IP guest asks the host for the items. False with the
+// stash closed or when the items could not be queued.
 auto DepositEverything() noexcept -> bool;
 
 // Any thread: the shared page of the open Maps or Bossing tab, 0 when neither is open.

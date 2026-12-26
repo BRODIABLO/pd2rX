@@ -197,6 +197,7 @@ void ResetPass() noexcept;
 void Glow(uint32_t code) noexcept;
 auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, uint32_t max) noexcept -> uint32_t;
 void DepositLocal(const D2RL::PluginContext*, void*) noexcept;
+auto DepositGold() noexcept -> bool;  // UI thread
 void DepositPeer(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player) noexcept;
 auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown) noexcept -> bool;
 auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base = g_shown) noexcept -> bool;

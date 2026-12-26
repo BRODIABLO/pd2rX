@@ -106,6 +106,7 @@ auto DepositEverything() noexcept -> bool {
 	if (!g_stashShown.load() || g_threads == nullptr || g_inventory == nullptr || g_items == nullptr) {
 		return false;
 	}
+	DepositGold();
 	if (g_remoteGuest) {
 		const uint32_t unused = 0;
 		return g_network != nullptr && g_connected.load() &&

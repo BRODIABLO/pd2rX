@@ -210,7 +210,9 @@ the inventory, and of a Horadric Cube that is in it, on its fixed cell. No map m
 neither does the legacy Bone Fragment. Free cells are filled first, then stacks top up to 255 and the rest stays where it
 was. With no free inventory cell the stored stack waits in the personal stash during its merge. The guest sends an empty
 `MessageDepositAll` and the host finds that guest's items itself. No tab has to be open. The padlock is not asked, since it
-locks charms only.
+locks charms only. The same press sends the carried gold (`stash_affinity_parts/gold_deposit.cpp`): into the personal
+stash up to its limit, then the shared tabs in order up to `shared_stash_gold_per_tab` each, with D2R's own stash gold command (0x27), so the host checks
+every amount. Gold that fits nowhere stays on the character.
 
 Guest tidy runs on a confirmed reserved tab with an empty cursor and uses that guest's selected base. An item
 without an affinity home stays in storage if its native count is unreadable or exceeds 50. The backpack watch

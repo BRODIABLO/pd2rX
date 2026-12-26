@@ -131,6 +131,7 @@ void OnGuestSlot(uint16_t, const void*, uint32_t) noexcept {}
 void ResetGuestSlots() noexcept {}
 void Swap(D2RL::PlayerHandle, uint32_t) noexcept {}
 void DepositLocal(const D2RL::PluginContext*, void*) noexcept {}
+auto DepositGold() noexcept -> bool { return false; }
 void DepositPeer(Peer&, net::PeerHandle, D2RL::PlayerHandle) noexcept {}
 void Tidy(D2RL::PlayerHandle, uint32_t, bool) noexcept {}
 void Withdraw(D2RL::PlayerHandle, const Noted& noted) noexcept { g_withdrawn += noted.runtimeId == BigId ? 1 : 0; }
