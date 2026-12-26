@@ -1,1 +1,0 @@
-- Maps can be magic again, as in PD2: they drop and craft with one prefix and one suffix.
