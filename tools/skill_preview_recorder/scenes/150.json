@@ -1,5 +1,5 @@
 {
- "template": "corpse",
+ "template": "melee-corpse",
  "skill": "Grim Ward",
  "caster": "caster-barbarian-all.json",
  "skill_icon": [

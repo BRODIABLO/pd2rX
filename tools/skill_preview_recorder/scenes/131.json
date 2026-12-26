@@ -1,5 +1,5 @@
 {
- "template": "corpse",
+ "template": "melee-corpse",
  "skill": "Find Potion",
  "caster": "caster-barbarian-all.json",
  "skill_icon": [
