@@ -46,7 +46,7 @@ inline auto LayoutRow(const std::string& row) -> std::string {
 inline auto SightText(const std::string& row, Sight sight) -> std::string {
 	switch (sight) {
 	case Sight::Shown: return "row " + row + ": shown";
-	case Sight::Hidden: return "row " + row + ": NOT shown, D2R hid it (its layout row holds no widget named after a D2R setting)";
+	case Sight::Hidden: return "row " + row + ": NOT shown, D2R hid it (probably its layout row holds no widget named after a D2R setting)";
 	case Sight::Missing: return "row " + row + ": NOT shown, the panel's layout has no such row";
 	default: return "row " + row + ": not read";
 	}

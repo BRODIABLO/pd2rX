@@ -67,7 +67,8 @@ inline auto QualityOf(std::string_view token) -> int {
 	       : token == "crf" ? Crafted : 0;
 }
 
-// "1 Magic Amulet + ... -> Caster Amulet" or "magic mask + ... -> eth caster helm": the words before the base's
+// "1 Magic Amulet + ... -> Caster Amulet" or "magic mask + ... -> eth caster helm": the words before the base's. The rows
+// write both "hitpower" and "Hit Power"; the notes say "Hit Power"
 inline auto CraftFamily(std::string_view description) -> std::string {
 	const size_t arrow = description.rfind("->");
 	std::string_view what = arrow == std::string_view::npos ? description : description.substr(arrow + 2);
@@ -89,7 +90,7 @@ inline auto CraftFamily(std::string_view description) -> std::string {
 		}
 		start = c == ' ';
 	}
-	return family;
+	return family == "Hitpower" ? "Hit Power" : family;
 }
 
 inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Recipes {

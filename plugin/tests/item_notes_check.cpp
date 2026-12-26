@@ -145,7 +145,10 @@ static void Levels() {
 	check("alvl: the knee", AffixLevel(77, 42, 0) == 56 && AffixLevel(78, 42, 0) == 57 && AffixLevel(90, 42, 0) == 81);
 	check("alvl: magic level adds", AffixLevel(77, 24, 3) == 80 && AffixLevel(99, 24, 3) == 99);
 	check("alvl: at most 99", AffixLevel(120, 1, 0) == 99);
-	check("craft output level", OutputItemLevel(0, 50, 50, 90, 77) == 45 + 38 && OutputItemLevel(30, 0, 60, 90, 77) == 76);
+	check("craft output level", OutputItemLevel(0, 50, 50, 90, 77) == 45 + 38);
+	// made in game: 88 and 70, where one division of the sum gives 89 and 71
+	check("craft output: each part rounds down", OutputItemLevel(0, 50, 50, 99, 79) == 88 && OutputItemLevel(0, 40, 40, 99, 79) == 70);
+	check("craft output: a set lvl stands alone", OutputItemLevel(30, 50, 50, 90, 77) == 30);
 	check("craft output capped", OutputItemLevel(0, 100, 100, 99, 99) == 99);
 }
 
@@ -163,7 +166,7 @@ static void Recipes_() {
 	check("in the cube the list replaces the hint", !Has(cube, "Cube for crafting recipes"));
 	size_t recipes = 0;
 	for (const std::string& line : cube) {
-		recipes += line.starts_with("Hitpower: ") || line.starts_with("Blood: ") ? 1 : 0;
+		recipes += line.starts_with("Hit Power: ") || line.starts_with("Blood: ") ? 1 : 0;
 	}
 	check("one line per rune and gem, the ingredient row is not one", recipes == 2);
 	check("runes and gems are named", std::any_of(cube.begin(), cube.end(), [](const std::string& l) {
@@ -196,6 +199,12 @@ static void Recipes_() {
 	Facts mirroredRare = rare;
 	mirroredRare.mirrored = true;
 	check("nor a reroll where no craft takes it", Run(data, mirroredRare) == Lines {"Affix Level: 77"});
+	for (const int unread : {0, UnknownLevel}) {
+		check("no affix level, crafted or rerolled part where the level is not known",
+		      Run(data, Item(data, "rin", Rare, unread)).empty() &&
+		          Run(data, Item(data, "cap", Magic, unread)) == Lines {"Cube for crafting recipes"});
+	}
+	check("the lowest known level has its line", Has(Run(data, Item(data, "rin", Crafted, 2)), "Affix Level: 2"));
 	Facts corrupted = rare;
 	corrupted.corruption = 7;
 	check("a corrupted item has no reroll", Run(data, corrupted) == Lines {"Affix Level: 77"});
@@ -208,7 +217,8 @@ static void Recipes_() {
 	rareMap.types.insert("cmap");
 	check("a block of other ingredients keeps the reroll", Has(Run(data, rareMap), "Affix Level: 77 (rerolled: 66)"));
 	check("craft families", CraftFamily("1 Magic Amulet -> Caster Amulet") == "Caster" &&
-	                            CraftFamily("rare mask -> eth hitpower helm") == "Hitpower" &&
+	                            CraftFamily("rare mask -> eth hitpower helm") == "Hit Power" &&
+	                            CraftFamily("1 Magic Amulet -> Hit Power Amulet") == "Hit Power" &&
 	                            CraftFamily("magic helm -> safety helm") == "Safety");
 }
 

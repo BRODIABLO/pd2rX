@@ -36,7 +36,7 @@ int main() {
 	check("the log says whether a row shows and why not",
 	      LayoutRow("core-ui/item_notes") == "Row core-ui/item_notes" &&
 	          SightText("core-ui/item_notes", Sight::Shown) == "row core-ui/item_notes: shown" &&
-	          SightText("core-ui/item_notes", Sight::Hidden).find("NOT shown, D2R hid it") != std::string::npos &&
+	          SightText("core-ui/item_notes", Sight::Hidden).find("NOT shown, D2R hid it (probably ") != std::string::npos &&
 	          SightText("core-ui/item_notes", Sight::Missing).find("NOT shown, the panel's layout has no such row") != std::string::npos);
 	check("the retired roll ranges row is gone", FindDropdown("item-roll-ranges/display_always_show_ranges") == nullptr);
 	check("the dropped Controller QOL Updates rows are gone", FindDropdown("controller-qol-updates/aim_ground_reticle_color") == nullptr &&

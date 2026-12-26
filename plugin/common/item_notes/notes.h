@@ -50,10 +50,11 @@ inline auto CraftsFor(const Context& c) -> std::vector<const Craft*> {
 	return out;
 }
 
-// "Affix Level: 77 (crafted: 82)": the craft's level where a craft takes the item, else the cube reroll's
+// "Affix Level: 77 (crafted: 82)": the craft's level where a craft takes the item, else the cube reroll's. No line
+// where the level is not known (maps)
 inline void AffixNote(const Context& c, Lines& out) {
 	const auto base = c.data.tables.bases.find(c.facts.code);
-	if (base == c.data.tables.bases.end() || c.facts.itemLevel <= 0) {
+	if (base == c.data.tables.bases.end() || c.facts.itemLevel <= UnknownLevel) {
 		return;
 	}
 	const int qlvl = base->second.level, mlvl = base->second.magicLevel;

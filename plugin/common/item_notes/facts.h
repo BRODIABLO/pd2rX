@@ -31,7 +31,7 @@ struct Facts {
 	std::string code;                     // the base's code
 	std::set<std::string, std::less<>> types;  // its item types and every type they are equivalent to
 	int quality = 0;
-	int itemLevel = 0;
+	int itemLevel = 0;                    // UnknownLevel (affix_level.h) or less: not known
 	bool identified = false;
 	bool ethereal = false;
 	bool mirrored = false;  // the mirrored stat: the Cube takes it in no recipe
