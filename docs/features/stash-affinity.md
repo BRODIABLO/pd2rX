@@ -205,10 +205,20 @@ fits, when the page opens and whenever they change.
 
 One press ([BRODIABLO/Diablo#1705](https://github.com/BRODIABLO/Diablo/issues/1705)): Stash Page Grid's Deposit Materials
 button and its Shift+D key call core-ui's `Pd2rXDepositMapItems` export after their own Gems, Materials and Runes batch.
-`DepositAll` (`stash_affinity_parts/deposit_all.cpp`) then puts every map material and boss item (`aff::DepositsWithAll`) of
-the inventory, and of a Horadric Cube that is in it, on its fixed cell. No map moves, the four boss maps included, and
-neither does the legacy Bone Fragment. Free cells are filled first, then stacks top up to 255 and the rest stays where it
-was. With no free inventory cell the stored stack waits in the personal stash during its merge. The guest sends an empty
+`DepositAll` (`stash_affinity_parts/deposit_all.cpp`) then puts away every map, map material and boss item
+(`aff::DepositsWithAll`) of the inventory, and the materials and boss items of a Horadric Cube that is in it. Maps in the
+Cube stay ([BRODIABLO/Diablo#1711](https://github.com/BRODIABLO/Diablo/issues/1711)), and so do the legacy Bone Fragment
+and the Uber Ancients map and keys, which have no cell.
+
+- A tiered map goes home by the same `Route` as a quick-move, identified or not. A white map joins its stack of up to 50;
+  magic, rare, unique and unidentified maps each take their own cell. On a full tier, or with the Legacy view of the shown
+  base full, the map is not moved at all.
+- Each of the four boss entry items (Pandemonium Talisman, Vision of Terror, Voidstone, Shadow of Hatred) takes its one
+  Bossing cell. They never stack, so each keeps its difficulty tier (stat 370). A second one of the same kind stays in the
+  inventory.
+- Materials and boss parts fill free cells first, then stacks top up to 255 and the rest stays where it was.
+
+With no free inventory cell a stored stack waits in the personal stash during its merge. The guest sends an empty
 `MessageDepositAll` and the host finds that guest's items itself. No tab has to be open. The padlock is not asked, since it
 locks charms only. The same press sends the carried gold (`stash_affinity_parts/gold_deposit.cpp`): into the personal
 stash up to its limit, then the shared tabs in order up to `shared_stash_gold_per_tab` each, with D2R's own stash gold command (0x27), so the host checks

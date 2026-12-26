@@ -1,0 +1,47 @@
+[[change]]
+id = "1711-deposit-maps-route"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
+contains = ['const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);', 'moved = Merge(player, item, stack, false, deposit);']
+why = "The one-press deposit stores maps by the quick-move's Route: a refused map is not moved, and a white map joins its stack also with a full inventory. A withdrawal's refused stack is still moved back. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1711-deposit-maps-route-header"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/shared.h"
+contains = ['uint32_t base = g_shown, bool deposit = false) noexcept -> bool;']
+why = "Declares Route's one-press deposit argument. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1711-deposit-maps-loop"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/deposit_all.cpp"
+contains = ['if (Route(player, item, base, true)) {', '!(item->container == C::Cube && aff::IsMap(item->code))']
+why = "One press deposits every map of the inventory; maps in the Horadric Cube stay. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1711-deposit-maps-items"
+kind = "file"
+file = "plugin/common/stash_home.h"
+contains = ['constexpr auto IsMap(uint32_t raw) noexcept -> bool {']
+why = "Which items are maps: the tiered maps and the four boss entry items. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1711-deposit-maps-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ['"white maps join their stack"', '"two boss entry items of one kind never merge: one takes the cell, the other stays unmoved"']
+why = "Covers the map deposit: stacks, own cells, a full tier, a full inventory, the Cube, a refused move and the boss entry items. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1711-deposit-maps-affinity-check"
+kind = "file"
+file = "plugin/tests/stash_affinity_check.cpp"
+contains = ['uint32_t, bool) noexcept -> bool { return false; }']
+why = "Its Route stand-in takes the deposit argument. (BRODIABLO/Diablo#1711)"
+verify = "plugin/build.ps1 -Tests runs stash_affinity_check and it passes."

@@ -2,8 +2,8 @@
 id = "1705-deposit-map-items-deposit-all"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/deposit_all.cpp"
-contains = ['auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t* codes, uint32_t max) noexcept -> uint32_t {']
-why = "One press puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its fixed cell; no maps. (BRODIABLO/Diablo#1705)"
+contains = ['auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t base, uint32_t* codes, uint32_t max) noexcept -> uint32_t {']
+why = "One press puts every map material and boss item of the inventory, and of a Horadric Cube in it, on its fixed cell, and since #1711 every map of the inventory on its home. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
@@ -11,7 +11,7 @@ id = "1705-deposit-map-items-items"
 kind = "file"
 file = "plugin/common/stash_home.h"
 contains = ['constexpr auto DepositsWithAll(uint32_t raw) noexcept -> bool {']
-why = "Which items one press puts away: map materials and boss items, no maps. (BRODIABLO/Diablo#1705)"
+why = "Which items one press puts away: maps, map materials and boss items (#1711 added the maps). (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
@@ -59,7 +59,7 @@ id = "1705-deposit-map-items-check"
 kind = "file"
 file = "plugin/tests/guest_deposit_check.cpp"
 contains = ['"one press fills the empty cell, also from the charm rows"']
-why = "Covers the one-press deposit: empty, partial and full cells, a full inventory, the Cube, and maps that stay. (BRODIABLO/Diablo#1705)"
+why = "Covers the one-press deposit: empty, partial and full cells, a full inventory, the Cube, and the items without a cell that stay. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]

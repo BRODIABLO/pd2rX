@@ -15,8 +15,8 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   its tier. Without the Compendium, Search is unchanged.
 - Deposit Materials: a button in the inventory panel, left of the gold (keyboard and mouse only), and the Shift+D key
   (rebindable in Controls, under Stash Page Grid) move gems, runes and materials to their stash tabs, from the inventory
-  and from a Horadric Cube in it. Through core-ui's `Pd2rXDepositMapItems` they also move map materials and boss items to
-  their Maps and Bossing cells. No map moves. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
+  and from a Horadric Cube in it. Through core-ui's `Pd2rXDepositMapItems` they also move maps, map materials and boss items to
+  their Maps and Bossing cells. Maps in the Cube stay. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
