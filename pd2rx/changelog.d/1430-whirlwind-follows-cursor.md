@@ -1,0 +1,1 @@
+- Whirlwind now follows your cursor, or the movement stick, while you hold its button, spends mana as it goes and stops when you let go.
