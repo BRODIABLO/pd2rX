@@ -58,6 +58,7 @@ constexpr int SrvDoSpinSlot = 76, CltDoSpinSlot = 45;
 // there means "remove Whirlwind" to srvdo 76 (0x568fc4).
 constexpr int SkillFlags = 0x14, SkillDestX = 0x24, SkillDestY = 0x28;
 constexpr uint32_t FlagActive = 1, FlagFinishing = 2;
+constexpr int32_t StatMana = 8;
 // The dynamic path: 0x341ae0 reads the points, 0x341870 the collision pattern, 0x342740 writes the move mask
 constexpr int PathPointCount = 0x34, PathPattern = 0x5c, PathMoveMask = 0x64, PathVelocity = 0xa0, PathPoints = 0xc8;
 constexpr uint32_t MaskPathfind = 0xc01, MaskMove = 0x401;  // srvst 38 at 0x56a540 and 0x56a5cc
@@ -210,7 +211,10 @@ auto PayAgain(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 	if (Call<int32_t (*)(Unit*) noexcept>(CanPay)(unit) == 0) {
 		return false;
 	}
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	const int32_t before = stat(unit, StatMana, 0);
 	Call<void (*)(d2r::Game*, Unit*, int32_t, int32_t) noexcept>(Pay)(game, unit, skillId, level);
+	Trace("whirl-trace: host paid, mana %.1f to %.1f", before / 256.0, stat(unit, StatMana, 0) / 256.0);
 	return true;
 }
 
@@ -295,6 +299,7 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 
 struct ClientSpin {
 	Unit* unit = nullptr;  // null when the local player does not spin
+	void* skill = nullptr;
 	uint64_t held = 0;
 	uint64_t sent = 0;
 	Point last;
@@ -307,14 +312,28 @@ auto LocalPlayer() noexcept -> Unit* {
 	    d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 }
 
+// Ends the spin on the client as the game does when the path ends (0xffd06): the Finishing bit, then the skill's client do
+void EndClientSpin(const char* reason, uint64_t now) noexcept {
+	const ClientSpin spin = g_client;
+	g_client = {};
+	Trace("whirl-trace: client spin ends, %llu ms after the last hold: %s", static_cast<unsigned long long>(now - spin.held), reason);
+	SetFinishing(spin.skill, true);
+	g_cltDo(spin.unit, WhirlwindSkill, 1);  // cltdo 45 reads no level
+}
+
 // The local player's spin as of now; `skill` is null when there is none
 auto LocalSpin(void*& skill, uint64_t now) noexcept -> ClientSpin& {
 	Unit* unit = LocalPlayer();
 	skill = Spinning(unit);
 	if (skill == nullptr) {
+		// The host ended a held spin (no mana, a killing blow) and took the skill off the player. The client's skill is still
+		// active, and the game refuses every later Whirlwind until its do has run.
+		if (unit != nullptr && g_client.unit == unit && (At<uint32_t>(g_client.skill, SkillFlags) & FlagActive) != 0) {
+			EndClientSpin("the host ended it", now);
+		}
 		g_client = {};
 	} else if (g_client.unit != unit) {
-		g_client = {.unit = unit, .held = now};
+		g_client = {.unit = unit, .skill = skill, .held = now};
 		// Until an aim comes, the heading is the cast's
 		const Point from = Position(unit);
 		const int32_t x = At<int32_t>(skill, SkillDestX), y = At<int32_t>(skill, SkillDestY);
@@ -423,12 +442,7 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 		SteerByStick(context, spin, skill, now);
 	}
 	if (HoldLapsed(spin, now)) {
-		// As the client does when the path ends (0xffd06): the Finishing bit, then the skill's client do
-		Trace("whirl-trace: client spin ends, %llu ms after the last hold", static_cast<unsigned long long>(now - spin.held));
-		Unit* unit = spin.unit;
-		g_client = {};
-		SetFinishing(skill, true);
-		g_cltDo(unit, WhirlwindSkill, 1);  // cltdo 45 reads no level
+		EndClientSpin("released", now);
 	}
 }
 
@@ -468,7 +482,7 @@ auto FindNatives(uint64_t base) noexcept -> const char* {
 	} shared[] = {{"current skill", d2r::sig::CurrentSkill},   {"skill id", d2r::sig::UnitSkillId},
 	              {"unit room", d2r::sig::UnitRoom},           {"clear spot", d2r::sig::ClearSpawnSpot},
 	              {"path target", d2r::sig::PathSetTargetXY},  {"host path", d2r::sig::PathSteer},
-	              {"unit state", d2r::sig::UnitHasState},      {"client player", d2r::sig::ClientPlayer},
+	              {"unit stat", d2r::sig::UnitStat},           {"unit state", d2r::sig::UnitHasState},      {"client player", d2r::sig::ClientPlayer},
 	              {"player slot", d2r::sig::LocalPlayerSlot}};
 	for (const auto& [name, entry] : shared) {
 		if (entry.state != State::Ok) {
