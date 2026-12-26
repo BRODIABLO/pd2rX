@@ -1,0 +1,279 @@
+# --- BRODIABLO/Diablo#1745: Tier 1 to 3 maps have PD2's misc.txt level 60, so they drop at PD2's quality odds.
+
+[[change]]
+id = "1745-map-level-m01"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m01" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m02"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m02" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m03"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m03" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m04"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m04" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m05"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m05" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m06"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m06" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m07"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m07" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m08"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m08" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m09"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m09" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m10"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m10" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m11"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m11" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m12"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m12" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m13"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m13" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m14"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m14" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m15"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m15" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m16"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m16" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m17"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m17" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m18"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m18" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m19"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m19" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m20"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m20" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m21"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m21" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m22"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m22" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m23"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m23" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m24"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m24" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m25"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m25" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m26"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m26" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m27"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m27" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m28"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m28" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-m29"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "m29" }
+cells = { "level" = "60" }
+why = "PD2's level for a Tier 1 to 3 map: the quality roll measures the drop's item level from it (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-test"
+kind = "file"
+file = "tools/tests/test_magic_maps.py"
+contains = ["def test_tier_1_to_3_maps_have_pd2s_level(self):", "def test_no_map_affix_is_gated_by_affix_level(self):"]
+why = "Pins the level of the 29 maps, and that no map affix is gated by the affix level it moves (BRODIABLO/Diablo#1745)."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py"
+
+[[change]]
+id = "1745-map-level-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["`misc.txt` gives m01-m29 PD2's `level` 60"]
+excludes = ["so most drops are magic"]
+why = "The page said most map drops are magic (BRODIABLO/Diablo#1745)."
+verify = "Read the Maps roll normal, magic or rare bullet."

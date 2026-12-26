@@ -34,6 +34,19 @@ class MagicMapTests(unittest.TestCase):
                           if r["spawnable"] == "1" and r["rare"] != "1" and r["itype1"] in MAP_TYPES]
             self.assertEqual(len(magic_only), count, table)
 
+    def test_tier_1_to_3_maps_have_pd2s_level(self):
+        # The quality roll compares the drop's item level with this cell; PD2's is 60 (BRODIABLO/Diablo#1745).
+        level = {r["code"]: r["level"] for r in data_tables.rows("misc") if re.fullmatch(r"m\d\d", r["code"])}
+        self.assertEqual({c for c, v in level.items() if v == "60"}, {f"m{n:02}" for n in range(1, 30)})
+        self.assertEqual({v for c, v in level.items() if int(c[1:]) > 29}, {"1"})
+
+    def test_no_map_affix_is_gated_by_affix_level(self):
+        # The affix level of a map moves with its `level` cell; level 1 and no maxlevel roll at every affix level.
+        for table in ("magicprefix", "magicsuffix"):
+            for r in data_tables.rows(table):
+                if any(r.get(f"itype{n}") in MAP_TYPES for n in range(1, 8)):
+                    self.assertEqual((r["level"], r["maxlevel"]), ("1", ""), f"{table} {r['Name']}")
+
     def test_pd2s_orb_rows_make_and_reroll_magic_maps(self):
         made = {(r["input 1"].split(",")[0].strip('"'), r["description"])
                 for r in data_tables.rows("cubemain")
