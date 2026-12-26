@@ -53,11 +53,13 @@ inline auto SightText(const std::string& row, Sight sight) -> std::string {
 }
 
 // A dropdown row is D2R's own DropdownListWidget named `widget`: the row name with ":" for "/", as D2R's child find
-// reads a "/" as a path step. A pick sends PanelManager:OpenPanel with no text. Its states are static layout text, so
-// the layout and this table list the same options in the same order: state i stands for the owner's label labels[i].
+// reads a "/" as a path step. The host has a pick sent as <DropdownTarget>:<row>, so the layout holds no
+// onUpdateMessage: a pick carries the state's index, which stops the game in a D2R command that reads a text
+// (BRODIABLO/Diablo#1801). Its states are static layout text, so the layout and this table list the same options in the same order: state i stands for the owner's label labels[i].
 // the filter names a filter by its "name", and adds " (<file stem>)" when two share one (a player's own filter.json named
 // "PD2R Starter" lists as "PD2R Starter (Legacy)"), so a state matches either form.
 // An option with no layout state (a player's own filter) gets an extra state the plugin adds at runtime (ExtraOptions).
+inline constexpr char DropdownTarget[] = "aa-settings-host";
 struct Dropdown {
 	const char* row;
 	const char* widget;

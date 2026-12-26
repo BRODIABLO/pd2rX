@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OPTIONS = ROOT / "files/data/global/ui/layouts/gameplayoptionspanelhd.json"
+LAYOUTS = ROOT / "files/data/global/ui/layouts"
+OPTIONS = LAYOUTS / "gameplayoptionspanelhd.json"
+LOOT_FILTER = LAYOUTS / "aa-settings-host/lootfilterhd.json"
 ROWS = ROOT / "plugin/settings-host/rows.h"
 # layouts hold // and /* */ comments and trailing commas: drop them outside strings, then json.loads
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.S)
@@ -67,6 +69,30 @@ class SettingsHostRows(unittest.TestCase):
             self.assertIn(f"Row {row}", widgets)
             self.assertEqual(widgets[widget]["type"], "DropdownListWidget")
             self.assertEqual(widgets[widget]["fields"]["states"], re.findall(r'"([^"]*)"', text))
+
+    def test_every_host_row_sends_a_message_its_receiver_can_read(self):
+        """A toggle's click is PanelManager:OpenPanel with the row as text. A dropdown's pick carries a state index in
+        place of the text, and OpenPanel asserts on that (BRODIABLO/Diablo#1801): the host sets the message itself."""
+        dropdowns, toggles = [], []
+        for path in (OPTIONS, LOOT_FILTER):
+            for row in (w for w in walk(load(path)) if w.get("type") == "TableRowWidget" and is_plugin(w["name"])):
+                name = row["name"].removeprefix("Row ")
+                for widget in walk(row):
+                    fields = widget.get("fields", {})
+                    if widget["type"] == "DropdownListWidget":
+                        dropdowns.append(name)
+                        self.assertNotIn("onUpdateMessage", fields, name)
+                    elif "onClickMessage" in fields:
+                        toggles.append(name)
+                        self.assertEqual(fields["onClickMessage"], f"PanelManager:OpenPanel:aa-settings-host/{name}")
+        table = re.findall(r'^\t\{"([^"]+)", "[^"]+", \w+', ROWS.read_text("utf-8"), re.M)
+        self.assertEqual(sorted(dropdowns), sorted(table))
+        self.assertTrue(toggles)
+
+    def test_no_layout_sends_an_index_to_open_panel(self):
+        for path in LAYOUTS.rglob("*.json"):
+            found = re.search(r'"onUpdateMessage"\s*:\s*"PanelManager:[^"]*"', path.read_text("utf-8-sig"))
+            self.assertIsNone(found, path.name)
 
 
 if __name__ == "__main__":
