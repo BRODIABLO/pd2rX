@@ -8,25 +8,17 @@
  ],
  "setup": [
   "cheat stat item_allskills,17",
-  "cheat stat passive_cold_mastery,300"
+  "cheat stat passive_cold_mastery,300",
+  "cheat easykill 1"
  ],
- "monsters": [
-  [
-   7,
-   -6
-  ],
-  [
-   9,
-   -9
-  ],
-  [
-   5,
-   -9
-  ]
+ "then": [
+  {
+   "after": 0.9,
+   "at": "each",
+   "button": "left",
+   "times": 2,
+   "gap": 0.8
+  }
  ],
- "monster": 170,
- "kills": 3,
- "clip": {
-  "frames": 40
- }
+ "kills": 2
 }

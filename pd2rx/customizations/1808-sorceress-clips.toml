@@ -1,0 +1,792 @@
+# --- BRODIABLO/Diablo#1808: the Sorceress skill preview clips, their scene records and the scene templates.
+
+[[change]]
+id = "1808-sorceress-clips-36-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/36.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-36-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/36.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-38-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/38.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-38-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/38.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-39-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/39.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-39-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/39.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-40-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/40.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-40-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/40.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-41-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/41.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-41-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/41.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-42-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/42.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-42-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/42.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-43-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/43.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-43-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/43.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-44-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/44.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-44-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/44.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-448-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/448.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-448-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/448.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-45-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/45.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-45-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/45.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-455-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/455.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-455-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/455.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-46-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/46.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-46-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/46.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-48-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/48.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-48-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/48.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-49-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/49.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-49-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/49.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-50-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/50.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-50-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/50.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-51-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/51.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-51-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/51.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-52-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/52.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-52-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/52.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-53-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/53.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-53-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/53.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-54-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/54.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-54-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/54.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-55-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/55.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-55-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/55.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-56-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/56.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-56-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/56.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-57-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/57.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-57-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/57.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-58-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/58.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-58-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/58.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-60-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/60.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-60-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/60.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-62-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/62.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-62-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/62.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-plugin-core-rules-skill-meshif-sail-cpp"
+kind = "file"
+file = "plugin/core-rules/skill/meshif_sail.cpp"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-plugin-core-rules-skill-meshif-sail-h"
+kind = "file"
+file = "plugin/core-rules/skill/meshif_sail.h"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-plugin-tests-meshif-sail-check-cpp"
+kind = "file"
+file = "plugin/tests/meshif_sail_check.cpp"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-caster-sorceress-all-json"
+kind = "file"
+file = "tools/skill_preview_recorder/caster-sorceress-all.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-36-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/36.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-36-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/36.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-38-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/38.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-38-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/38.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-39-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/39.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-39-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/39.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-40-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/40.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-40-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/40.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-41-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/41.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-41-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/41.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-42-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/42.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-42-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/42.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-43-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/43.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-43-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/43.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-44-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/44.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-44-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/44.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-441-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/441.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-448-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/448.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-448-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/448.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-45-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/45.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-45-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/45.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-455-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/455.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-455-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/455.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-46-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/46.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-46-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/46.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-48-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/48.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-48-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/48.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-49-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/49.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-49-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/49.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-50-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/50.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-50-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/50.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-51-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/51.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-51-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/51.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-52-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/52.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-52-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/52.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-53-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/53.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-53-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/53.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-54-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/54.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-54-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/54.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-55-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/55.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-55-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/55.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-56-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/56.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-56-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/56.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-57-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/57.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-57-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/57.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-58-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/58.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-58-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/58.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-60-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/60.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-60-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/60.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-62-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/62.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-62-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/62.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-buff-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/buff.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-group-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/group.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-movement-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/movement.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-nova-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/nova.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-single-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/single.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-splash-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/splash.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-summon-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/summon.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-templates-wall-json"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/templates/wall.json"
+why = "Data the recorder records a skill preview clip from."
+verify = "tools/tests/test_skill_preview_recorder.py passes."

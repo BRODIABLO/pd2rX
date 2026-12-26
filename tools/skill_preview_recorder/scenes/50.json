@@ -8,7 +8,17 @@
  ],
  "setup": [
   "cheat stat item_allskills,17",
-  "cheat stat passive_cold_mastery,300"
+  "cheat stat passive_cold_mastery,300",
+  "cheat easykill 1"
  ],
- "kills": 3
+ "then": [
+  {
+   "after": 0.9,
+   "at": "each",
+   "button": "left",
+   "times": 2,
+   "gap": 0.8
+  }
+ ],
+ "kills": 2
 }

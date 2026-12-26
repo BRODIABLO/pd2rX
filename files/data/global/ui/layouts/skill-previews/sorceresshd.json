@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 7872
+           "height": 12972
           }
          },
          "children": [
@@ -127,20 +127,21 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon0",
+             "type": "AnimatedImageWidget",
+             "name": "Clip0",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 6,
+              "filename": "panel/pd2rx/skillpreviews/39",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -175,7 +176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a shard of ice that slows enemies",
               "style": {
@@ -199,22 +200,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 220,
+             "y": 424,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 62,
+              "filename": "panel/pd2rx/skillpreviews/40",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +251,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants melee or ranged weapons with cold",
               "style": {
@@ -273,22 +275,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 848,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon2",
+             "type": "AnimatedImageWidget",
+             "name": "Clip2",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/44",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -323,7 +326,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a freezing ring",
               "style": {
@@ -347,22 +350,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1272,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon3",
+             "type": "AnimatedImageWidget",
+             "name": "Clip3",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/45",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -397,7 +401,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates an ice bolt that freezes enemies",
               "style": {
@@ -421,22 +425,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1696,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/50",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +476,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Freezes and damages attackers",
               "style": {
@@ -495,22 +500,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 2120,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/55",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +551,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a freezing comet of ice",
               "style": {
@@ -569,7 +575,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2544,
              "width": 1790,
              "height": 424
             }
@@ -644,7 +650,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1744,
+             "y": 2968,
              "width": 1790,
              "height": 220
             }
@@ -718,22 +724,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1964,
+             "y": 3188,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/60",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -768,7 +775,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Retaliates against ranged and melee attackers",
               "style": {
@@ -792,7 +799,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2184,
+             "y": 3612,
              "width": 1790,
              "height": 424
             }
@@ -867,7 +874,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2608,
+             "y": 4036,
              "width": 1790,
              "height": 220
             }
@@ -941,22 +948,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2828,
+             "y": 4256,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon11",
+             "type": "AnimatedImageWidget",
+             "name": "Clip11",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/42",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -991,7 +999,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a field of deadly sparks",
               "style": {
@@ -1015,22 +1023,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3048,
+             "y": 4680,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon12",
+             "type": "AnimatedImageWidget",
+             "name": "Clip12",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 4,
+              "filename": "panel/pd2rx/skillpreviews/38",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1065,7 +1074,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates multiple deadly sparks",
               "style": {
@@ -1089,22 +1098,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3268,
+             "y": 5104,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon13",
+             "type": "AnimatedImageWidget",
+             "name": "Clip13",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 14,
+              "filename": "panel/pd2rx/skillpreviews/43",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1139,7 +1149,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Moves objects with your mind",
               "style": {
@@ -1163,22 +1173,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3488,
+             "y": 5528,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon14",
+             "type": "AnimatedImageWidget",
+             "name": "Clip14",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 24,
+              "filename": "panel/pd2rx/skillpreviews/48",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1213,7 +1224,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates an electrically charged ring",
               "style": {
@@ -1237,22 +1248,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3708,
+             "y": 5952,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 26,
+              "filename": "panel/pd2rx/skillpreviews/49",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1287,7 +1299,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a bolt of lightning",
               "style": {
@@ -1311,22 +1323,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3928,
+             "y": 6376,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon16",
+             "type": "AnimatedImageWidget",
+             "name": "Clip16",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/54",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1361,7 +1374,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Instantly moves to destination temporarily reducing damage dealt",
               "style": {
@@ -1385,22 +1398,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4148,
+             "y": 6800,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon17",
+             "type": "AnimatedImageWidget",
+             "name": "Clip17",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/57",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1435,7 +1449,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a powerful tempest",
               "style": {
@@ -1459,22 +1473,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4368,
+             "y": 7224,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 34,
+              "filename": "panel/pd2rx/skillpreviews/53",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1509,7 +1524,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a bolt of lightning that arcs",
               "style": {
@@ -1533,7 +1548,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4588,
+             "y": 7648,
              "width": 1790,
              "height": 220
             }
@@ -1607,22 +1622,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4808,
+             "y": 7868,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon20",
+             "type": "AnimatedImageWidget",
+             "name": "Clip20",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/58",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1657,7 +1673,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Uses your mana as a shield",
               "style": {
@@ -1681,22 +1697,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5028,
+             "y": 8292,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/41",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1731,7 +1748,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a jet of flame",
               "style": {
@@ -1755,22 +1772,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5248,
+             "y": 8716,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon22",
+             "type": "AnimatedImageWidget",
+             "name": "Clip22",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 0,
+              "filename": "panel/pd2rx/skillpreviews/36",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1805,7 +1823,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a missile of flame",
               "style": {
@@ -1829,7 +1847,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5468,
+             "y": 9140,
              "width": 1790,
              "height": 220
             }
@@ -1903,22 +1921,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5688,
+             "y": 9360,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 20,
+              "filename": "panel/pd2rx/skillpreviews/46",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1953,7 +1972,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Explode and ignite the ground in your wake",
               "style": {
@@ -1977,22 +1996,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5908,
+             "y": 9784,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 30,
+              "filename": "panel/pd2rx/skillpreviews/51",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2027,7 +2047,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a wall of flame",
               "style": {
@@ -2051,7 +2071,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6128,
+             "y": 10208,
              "width": 1790,
              "height": 424
             }
@@ -2126,22 +2146,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6552,
+             "y": 10632,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 66,
+              "filename": "panel/pd2rx/skillpreviews/455",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2176,7 +2197,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons multi-headed fire beast",
               "style": {
@@ -2200,22 +2221,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6772,
+             "y": 11056,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/52",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2250,7 +2272,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants melee or ranged weapons with fire",
               "style": {
@@ -2274,22 +2296,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6992,
+             "y": 11480,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon29",
+             "type": "AnimatedImageWidget",
+             "name": "Clip29",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/56",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2324,7 +2347,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a meteor from the heavens",
               "style": {
@@ -2348,22 +2371,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7212,
+             "y": 11904,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon30",
+             "type": "AnimatedImageWidget",
+             "name": "Clip30",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 64,
+              "filename": "panel/pd2rx/skillpreviews/448",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2398,7 +2422,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates an expanding ring of fire balls to engulf your enemies",
               "style": {
@@ -2422,7 +2446,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7432,
+             "y": 12328,
              "width": 1790,
              "height": 220
             }
@@ -2496,22 +2520,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7652,
+             "y": 12548,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon32",
+             "type": "AnimatedImageWidget",
+             "name": "Clip32",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/62",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2546,7 +2571,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons multi-headed fire beast",
               "style": {

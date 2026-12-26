@@ -69,6 +69,8 @@ one of them makes `list` print `WARN stale clip`. It never fails a build.
   buff with melee swings also needs `cheat easykill 1`.
 - After each click the recorder rests the cursor on the caster, so nothing under it shows a label.
 - A movement scene is relative to where the caster stands after the last cast.
+- A click held over the waypoint, 8 right and 8 up of the caster `(8, -8)`, shows its label. Aim elsewhere.
+- Spawned monsters mostly stand still, so a trail or aura scene has to reach them.
 - Find `skill_icon` by opening the picker on a slot with that loadout and hovering the icons. It changes when the loadout's
   skill list changes.
 - A console stat set by one scene stays on the character for the rest of the run, so each scene states every boost it needs.

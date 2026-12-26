@@ -16,7 +16,7 @@
    "after": 0.9,
    "at": "each",
    "button": "left",
-   "times": 3,
+   "times": 2,
    "gap": 0.8
   }
  ],
