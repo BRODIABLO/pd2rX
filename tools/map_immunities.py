@@ -6,7 +6,7 @@
 A map item (misc m01-m40) opens the level in its `len`, plus that level's other levels (native_area.h MultiLevels).
 Each level's monsters are:
 - its Hell pool, levels.txt nmon1-25, when NumMon spawns any;
-- its bosses: native_area.h's placeholder swaps, the Outer Void's three boss lists in the same header, and a `*Boss`
+- its bosses: native_area.h's placeholder swaps, the Outer Void's three boss lists (common/boss_sets.h), and a `*Boss`
   its DS1s place by name (Demon Road has no swap).
 A damage type shows when the highest base Hell resist among them is 100 or more. Map affixes, random unique mods, map
 events and added groups are rolled per map, so they never count. The line is static text: the map's spelldescstr is its
@@ -38,10 +38,10 @@ def _rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
-def ds1_monsters(path: Path) -> list[int]:
-    """The monpreset ids of a version 18 DS1's monster objects."""
+def ds1_objects(path: Path) -> tuple[int, list[tuple[int, int]]]:
+    """A version 18 DS1's header act (0-based) and its objects' (type, id): 1 a monster, 2 an object."""
     data = path.read_bytes()
-    ver, w, h, _act, tag, files = struct.unpack_from("<6i", data)
+    ver, w, h, act, tag, files = struct.unpack_from("<6i", data)
     if ver != 18:
         raise ValueError(f"{path.name}: DS1 version {ver}")
     pos = 24
@@ -49,8 +49,12 @@ def ds1_monsters(path: Path) -> list[int]:
         pos = data.index(b"\0", pos) + 1
     walls, floors = struct.unpack_from("<2i", data, pos)
     pos += 8 + (walls * 2 + floors + 1 + (tag in (1, 2))) * (w + 1) * (h + 1) * 4
-    objects = (struct.unpack_from("<2i", data, pos + 4 + i * 20) for i in range(struct.unpack_from("<i", data, pos)[0]))
-    return [oid for kind, oid in objects if kind == 1]
+    return act, [struct.unpack_from("<2i", data, pos + 4 + i * 20) for i in range(struct.unpack_from("<i", data, pos)[0])]
+
+
+def ds1_monsters(path: Path) -> list[int]:
+    """The monpreset ids of a version 18 DS1's monster objects."""
+    return [oid for kind, oid in ds1_objects(path)[1] if kind == 1]
 
 
 def pools() -> dict[str, tuple[int, set[str]]]:
@@ -69,7 +73,8 @@ def pools() -> dict[str, tuple[int, set[str]]]:
         bosses.setdefault(int(imperial if level == "ImperialBossRoom" else level), set()).add(monstats[int(row)])
     multi = {int(entry): [int(n) for n in more.split(",")]
              for entry, more in re.findall(r"\{(\d+), \{([\d, ]+)\}\}", area)}
-    for ids in re.findall(r"MaterialBosses[ABC]\[\] = \{([\d, ]+)\};", area):
+    sets = (MAPS.parents[1] / "common/boss_sets.h").read_text("utf-8")
+    for ids in re.findall(r"MaterialBosses[ABC]\[\] = \{([\d, ]+)\};", sets):
         bosses.setdefault(OUTER_VOID, set()).update(monstats[int(n)] for n in ids.split(","))
 
     def level_monsters(level: int) -> set[str]:

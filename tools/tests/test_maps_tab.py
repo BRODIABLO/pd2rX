@@ -1,0 +1,79 @@
+"""The Maps tab's row, grid and material blocks in both HD stash layouts (BRODIABLO/Diablo#1709), and the tables core-ui
+compiles from them: every widget map_grid_ui.inc names exists, the grid is regular, and nothing overlaps."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LAYOUTS = [ROOT / "files/data/global/ui/layouts" / name
+           for name in ("bankexpansionlayouthd.json", "controller/bankexpansionlayouthd.json")]
+COMMON = ROOT / "plugin/common"
+FRAMES = ROOT / "files/data/hd/global/ui/panel/pd2rx/collection/unified"
+
+
+def widgets(path):
+    return {node["name"]: node for node in json.loads(path.read_text("utf-8"))["children"]}
+
+
+def spot(node):
+    rect = node["fields"]["rect"]
+    return rect["x"], rect["y"]
+
+
+class MapsTab(unittest.TestCase):
+    def test_the_grid_is_15_by_3_and_complete(self):
+        for path in LAYOUTS:
+            w = widgets(path)
+            for c in range(45):
+                at = (-33 + c % 15 * 98, 455 + c // 15 * 98)
+                for part in ("Cell", "Stored", "Art", "Frame"):
+                    self.assertEqual(spot(w[f"RXGrid{part}{c + 1}"]), at, (path.name, part, c + 1))
+                for part in ("Mark", "Count"):
+                    self.assertEqual(w[f"RXGrid{part}{c + 1}"]["type"], "TextBoxWidget")
+                self.assertTrue(w[f"RXGridCell{c + 1}"]["fields"]["onClickMessage"].endswith(f"core-ui/StashGrid{c + 1}"))
+            for name in ("RXGridHover", "RXGridRefuse", "RXMapSelected", "RXGridPrev", "RXGridNext", "RXGridPage"):
+                self.assertIn(name, w)
+
+    def test_no_two_cells_overlap(self):
+        for path in LAYOUTS:
+            w = widgets(path)
+            grid = [spot(w[f"RXGridCell{c}"]) for c in range(1, 46)]
+            shared = grid + [spot(w[f"RXMapSlot{i}"]) for i in range(41, 64)]
+            self.assertEqual(len(shared), len(set(shared)))
+            for a in shared:
+                for b in shared:
+                    self.assertFalse(a != b and abs(a[0] - b[0]) < 98 and abs(a[1] - b[1]) < 98, (path.name, a, b))
+            for i in range(41, 64):  # clear of the cube
+                x, _ = spot(w[f"RXMapSlot{i}"])
+                self.assertTrue(x + 98 <= 506 or x >= 898, i)
+
+    def test_every_map_has_its_flash_on_its_button(self):
+        home = (COMMON / "stash_home.h").read_text("utf-8")
+        tiers = re.findall(r"const char\* Tier(\d+)\[\] = \{([^}]*)\}", home)
+        for path in LAYOUTS:
+            w = widgets(path)
+            for tier, body in tiers:
+                for i, code in enumerate(re.findall(r'"m(\d\d)"', body)):
+                    self.assertEqual(spot(w[f"pd2rBaseGlow{tier}_{i}"]), spot(w[f"RXMapSlot{int(code)}"]))
+
+    def test_the_compiled_tables_match_the_layout(self):
+        w = widgets(LAYOUTS[0])
+        art = [json.loads(line.strip().rstrip(",")) for line in (COMMON / "map_art.inc").read_text("utf-8").splitlines()
+               if line.startswith("    ")]
+        self.assertEqual(art, [w[f"RXMapArt{i}"]["fields"]["filename"] for i in range(1, 41)])
+        rows = re.findall(r'"RXCursor(\d+)"\},(-?\d+),(-?\d+),', (COMMON / "cursor_rows.inc").read_text("utf-8"))
+        self.assertEqual(len(rows), 79)
+        for i, x, y in rows:
+            self.assertEqual((int(x), int(y)), spot(w[f"RXCursor{i}"]))
+            if int(i) < 64:
+                self.assertEqual((int(x), int(y)), spot(w[f"RXMapSlot{i}"]))
+
+    def test_every_frame_picture_ships(self):
+        for name in ("white", "red", "yellow", "blue", "gold", "green", "selected"):
+            for twin in ("", ".lowend"):
+                self.assertTrue((FRAMES / f"mapframe_{name}{twin}.sprite").is_file(), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

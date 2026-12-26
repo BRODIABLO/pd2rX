@@ -72,7 +72,7 @@ pierce	69																																																																							
 warmth	70																																																																									0
 firemastery	71																																																																									0
 lightningmastery	72																																																																									0
-coldmastery	73																																																																							1		0
+coldmastery	73																																																																									0
 blademastery	74																																																																									0
 axemastery	75																																																	passive_mastery_melee_crit																								0
 macemastery	76																																																																									0
@@ -292,4 +292,4 @@ holygrail_top3	289																																										holygrail_aura	maxle
 phasing	290					1																																												phasing																								
 genesisfootsteps	291																																																																									0
 angelicfootsteps	292																																																																									0
-angelicwings	293																																										angelic_wings																															0
+angelicwings	293																																																																									0

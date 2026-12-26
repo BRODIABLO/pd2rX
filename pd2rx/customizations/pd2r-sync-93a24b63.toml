@@ -1,0 +1,93 @@
+# --- PD2R sync to 93a24b63 (0.10.0-alpha): PD2R's new rules on D2RLoader 1.4.2, which reads its own copy of the skill and
+# missile function tables, so a rule goes through sdk_functions instead of writing D2R's table (BRODIABLO/Diablo#1416).
+
+[[change]]
+id = "sync-93a24b63-target-debuff"
+kind = "file"
+file = "plugin/core-rules/missile/target_debuff.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>", "g_combat->applyTimedState(g_context, &request, &result)", "g_combat->setTimedStateExpiry(g_context, call.targetUnit, held.listId", "g_skills->evaluateSkillCalc("]
+excludes = ["PatchWriteU64", "TimedStatList(", "d2r::Engine<"]
+why = "PD2R writes D2R's hit function table, which D2RLoader 1.4.2 no longer reads, and builds the state with D2R's own functions. PluginSDK 0.6.0 runs the function, reads the rows and calcs, and puts the state."
+verify = "target_debuff_check passes. In game, core-rules logs 'target debuff: skill N level N, state N for N frames' when Arctic Blast or Inferno hits, and the monster takes more damage of that element."
+
+[[change]]
+id = "sync-93a24b63-corpse-blast"
+kind = "file"
+file = "plugin/core-rules/skill/corpse_blast.cpp"
+contains = ["sdk_functions::Wrap<SrvDoFn>", "g_combat->registerDamageBuildListener(context, &listener, &handle)"]
+excludes = ["PatchWriteU64", "RedirectCall("]
+why = "PD2R writes D2R's do function table, which D2RLoader 1.4.2 no longer reads, and redirects a call inside the blast. PluginSDK 0.6.0's damage build listener adds the skill's damage to each hit instead. `corpse-blast-trace on` (off at start) logs it for a game check."
+verify = "corpse_blast_check passes. In game, with `corpse-blast-trace on`, each hit of a Corpse Explosion logs a higher physical and fire amount after the arrow."
+
+[[change]]
+id = "sync-93a24b63-hit-record"
+kind = "file"
+file = "plugin/core-rules/sdk_functions/sdk_functions.h"
+contains = ["auto HostMissileHitCall() noexcept -> const D2RL::GameFunctions::MissileCall*;"]
+why = "The loader's record of a missile hit names its owner, level and target, so a hit rule needs no D2R function for them."
+verify = "target_debuff_check passes."
+
+[[change]]
+id = "sync-93a24b63-account-looks"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle.cpp"
+contains = ["sdk_functions::SlotFunction(d2r::sig::MissileCltDoTable, PrintDo)", "sdk_functions::ClientMissileStep(missile, partFrame)", "g_units->forEachPlayer(g_context, AddPlayer, &players, nullptr)", "g_stats->hasState("]
+excludes = ["ClientFindUnit"]
+why = "On D2RLoader 1.4.2 the table never holds our print function, so PD2R's test would turn the account footprints off, and the loader passes the function no frame fraction. PluginSDK 0.6.0 lists the players with their states and places, so the client's unit list is not read from memory. No service makes a client missile or an overlay, so those calls stay D2R's."
+verify = "In game, an account with Genesis Footsteps or Angelic Footprints leaves prints that fade, and Angelic Wings show."
+
+[[change]]
+id = "sync-93a24b63-account-looks-header"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle.h"
+contains = ["auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool;"]
+why = "The looks need the plugin context for PluginSDK's services."
+verify = "The core-rules plugin builds."
+
+[[change]]
+id = "sync-93a24b63-account-looks-tab"
+kind = "file"
+file = "plugin/core-rules/cosmetics/tab.cpp"
+contains = ["chronicle::Resolve(context, chronicle, sizeof(chronicle));"]
+why = "Hands the plugin context to the looks."
+verify = "The core-rules plugin builds."
+
+[[change]]
+id = "sync-93a24b63-unique-icons-test"
+kind = "file"
+file = "tools/tests/test_unique_icons.py"
+contains = ['replace("/unique_", "/pd2rx_")']
+why = "pd2rX keeps its own pictures of the 53 uniques PD2R now ships icons for (unique-hd-icons.toml)."
+verify = "python -m unittest discover -s tools/tests -p test_unique_icons.py passes."
+
+[[change]]
+id = "sync-93a24b63-corpse-blast-check"
+kind = "file"
+file = "plugin/tests/corpse_blast_check.cpp"
+contains = ["a unit past half the radius gets the fire of the same roll and no physical"]
+why = "Runs the damage build listener against doubles of the loader's services."
+verify = "plugin/build.ps1 -Tests runs corpse_blast_check."
+
+[[change]]
+id = "sync-93a24b63-target-debuff-check"
+kind = "file"
+file = "plugin/tests/target_debuff_check.cpp"
+contains = ["a refresh lasts longer and keeps the first hit's values"]
+why = "Runs the debuff against doubles of the loader's services."
+verify = "plugin/build.ps1 -Tests runs target_debuff_check."
+
+[[change]]
+id = "sync-93a24b63-corpse-blast-row"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-necromancer.md"
+contains = ["CombatService `registerDamageBuildListener` (SDK 0.6.0) adds the damage to each hit"]
+why = "The function list names the service that adds the blast's own damage."
+verify = "The Corpse Explosion row names registerDamageBuildListener."
+
+[[change]]
+id = "sync-93a24b63-target-debuff-row"
+kind = "file"
+file = "docs/features/core-rules/missile-functions.md"
+contains = ["as CombatService `applyTimedState` (SDK 0.6.0)"]
+why = "The function list names the service that puts the debuff."
+verify = "The target debuff row names applyTimedState."

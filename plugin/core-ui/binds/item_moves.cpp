@@ -8,8 +8,10 @@
 #include "../hotkeys.h"
 #include "../pad_binds.h"
 #include "../stash_affinity.h"
+#include "shard_corrupt.h"
 #include "stock_take.h"
 #include "log.h"
+#include "map_grid.h"
 #include "map_slots.h"
 
 #include <D2RLPlugin/data_tables.h>
@@ -283,19 +285,42 @@ int MapSlotId(const D2RL::Widgets::FocusEntry& entry) noexcept {
 	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
 }
 
+// The Maps tab's grid cell "RXGridCell<n>" (1 to 45), or 0
+int MapGridCell(const D2RL::Widgets::FocusEntry& entry) noexcept {
+	constexpr char Prefix[] = "RXGridCell";
+	const char* leaf = std::strrchr(entry.widgetName, '/');
+	leaf = leaf == nullptr ? entry.widgetName : leaf + 1;
+	return std::strncmp(leaf, Prefix, sizeof Prefix - 1) == 0 ? std::atoi(leaf + sizeof Prefix - 1) : 0;
+}
+
+// What that cell shows as last drawn, null for nothing
+const map_grid::Entry* MapGridEntry(const D2RL::Widgets::FocusEntry& entry) noexcept {
+	return map_grid::view.at(MapGridCell(entry) - 1);
+}
+
 bool MapSlotItem(const D2RL::Widgets::FocusEntry& entry, items::ItemInfo* info, bool storage = false) noexcept {
 	const int id = MapSlotId(entry);
-	if (id == 0) return false;
+	const auto* shown = MapGridEntry(entry);
+	const uint32_t cell = shown != nullptr ? shown->item : 0;
+	if (id == 0 && cell == 0) return false;
+	if (id != 0 && id <= 40 && !storage) return false;  // the map row only selects (BRODIABLO/Diablo#1709)
 	struct Slot {
 		int id;
 		uint32_t page;
 		int order;
 		items::ItemInfo* info;
 		bool storage;
-	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false};
+		uint32_t item;
+	} slot {id, stash_affinity::ViewPage(), INT32_MAX, info, false, cell};
 	slot.storage = storage && slot.id <= 40 && slot.page == map_slots::viewPage(0);
 	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
 		auto& out = *static_cast<Slot*>(user);
+		if (out.item != 0) {
+			if (item->runtimeId != out.item) return inv::IterationAction::Continue;
+			out.order = 0;
+			*out.info = *item;
+			return inv::IterationAction::Stop;
+		}
 		if ((item->sharedStashPage != out.page && !out.storage) || map_slots::index(item->code) != out.id ||
 		    !map_slots::belongs(out.id, item->sharedStashPage, item->x, item->y)) {
 			return inv::IterationAction::Continue;
@@ -347,7 +372,13 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		// #1620: consumed, so the button under the pad focus does not also take from the slot. What the chord does not move
 		// (a single map) stays the button's, as on any stash cell
 		D2RL::PlayerHandle player {};
-		if (right) {
+		const auto* shown = right ? MapGridEntry(entry) : nullptr;
+		if (shown != nullptr && hotkeys::IsStashRight(mods)) {
+			// #1709: one map a click, as the cell's Ctrl + click. The bind would move a whole stack, and on a guest no map at all.
+			hotkeys::shard::PutAway();  // as any other right click: the next left click on the map must not corrupt it
+			stash_affinity::QueueMapClick(-map_slots::index(info.code), 0, false, false, info.runtimeId);
+			ours = true;  // also while the last take is still running: the stack never goes whole
+		} else if (right) {
 			ours = hotkeys::RightClick(&info, mods);
 		} else if (g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
 			ours = pad_binds::SlotToCube(player, info);
@@ -356,6 +387,8 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
 		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
+	} else if (right && (MapSlotId(entry) != 0 || MapGridCell(entry) != 0)) {
+		hotkeys::shard::PutAway();  // the map row, an empty cell or an empty slot: nothing to take, still a right click
 	} else if (const int id = pad && controller_split::ModifierAndRbHeld() ? MapSlotId(entry) : 0; id != 0) {
 		if (static bool logged = false; !logged) {  // UI thread
 			logged = true;

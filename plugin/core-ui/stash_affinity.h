@@ -3,6 +3,9 @@
 // the Maps page.
 #pragma once
 
+#include "map_grid.h"
+#include "map_slots.h"
+
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>
@@ -79,5 +82,14 @@ auto TakeMapGlow(int32_t tier) noexcept -> uint32_t;
 
 // Any thread: the base the Maps tab shows (0 for none).
 auto WantedBase() noexcept -> uint32_t;
+
+// UI thread, host and guest: the selected map's stored copies in grid order (BRODIABLO/Diablo#1709). False: not readable now.
+bool ReadStoredMaps(int slot, map_grid::List& out) noexcept;
+// UI thread: the maps, map materials and boss items in the shared stash, by map_slots id.
+struct StoredTally {
+	int32_t items[map_slots::last + 1];
+	int32_t units[map_slots::last + 1];
+};
+bool TallyStored(StoredTally& out) noexcept;
 
 }  // namespace stash_affinity
