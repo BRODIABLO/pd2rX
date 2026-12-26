@@ -270,14 +270,23 @@ def shard_lines(t):
 
     white = [(k, q, False) for k, q in WHITE_LINE]
     open_ = [(k, q, False) for k in (*SOCKETABLE, QUIVERS) for q in BETTER]
+    # the non-white items that cannot gain sockets: the types that never have any, and items that already have them
     closed = [(k, q, False) for k in NEVER_SOCKETED for q in BETTER] + [(k, q, True) for k in SOCKETABLE for q in BETTER]
     other, two, bow, xbow, *worn = SOCKETABLE
     return [f"White, can gain sockets: {odds(white, labels | {'sockets': sockets(items=white) + ' sockets'})}",
             f"Can gain sockets: {odds(open_)}",
             f"Two-handed, bow, crossbow: {sockets(two, bow, xbow)}. Other weapons: {sockets(other)}",
             f"Helm, armor, shield: {sockets(*worn)}. Quiver: {sockets(QUIVERS)}",
-            f"Cannot gain sockets: {odds(closed)}",
+            f"Not white, cannot gain sockets: {odds(closed)}",
             "The item's maximum sockets still apply"]
+
+
+def bonus_claims_on_white_worn(text):
+    """The lines of a stored shard text that promise a bonus and do not leave out white boots, gloves and belts. Those
+    cannot gain sockets, so only a condition on sockets one can gain, or on the item not being white, leaves them out."""
+    excluding = ("White, can gain sockets:", "Can gain sockets:", "Not white, ")
+    lines = [line.removeprefix(GREY) for line in text.split("\n")]
+    return [line for line in lines if "bonus" in line and not line.startswith(excluding)]
 
 
 def source(t, file, pattern):
@@ -524,6 +533,15 @@ class MaterialTextTests(unittest.TestCase):
         self.assertEqual([c for c in RUNES if c not in new], ["r33"])
         for code in RUNES[:-1]:
             self.assertRegex(self.tables["strings"][NEW[code]], r"\AÿGREYUpgrade: \dx \w+ = \w+\Z".replace("ÿGREY", GREY))
+
+    def test_no_shard_line_claims_a_bonus_for_white_boots_gloves_or_belts(self):
+        for kinds in ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}):
+            for quality in ("nor", "hiq", "low"):
+                self.assertNotIn("bonus", shard_roll(self.tables, kinds, quality, False)[0], (kinds, quality))
+        for folder in ("strings", "strings-legacy"):
+            self.assertEqual(bonus_claims_on_white_worn(load_strings(folder)["wssDesc"]), [], folder)
+        old = "Cannot gain sockets: 25% turns into a random rare, 75% bonus"
+        self.assertEqual(bonus_claims_on_white_worn(GREY + old), [old])
 
     def test_catches_a_changed_recipe(self):
         t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == "r20,qty=3" and not r["input 2"],
