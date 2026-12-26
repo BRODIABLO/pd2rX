@@ -48,6 +48,40 @@ inline auto FileText(Mode mode) -> std::string {
 // Whether the setting shows the notes now. `held` is Ctrl.
 inline auto Shows(Mode mode, bool held) -> bool { return mode == Mode::Always || (mode == Mode::Hold && held); }
 
+// The colour rule of the notes (BRODIABLO/Diablo#1832), written here only, so a note builds its line without colour
+// codes: a label, up to and including its colon, is gold and its value white, "(crafted:" being a second label; a line
+// that starts with a number has it white and its words gold; any other line is a how-to or a hint and is grey. Codes a
+// note puts on names (runes, gems, elements, "Rare") stay.
+inline auto Styled(std::string_view line) -> std::string {
+	const auto code = [](char colour) { return std::string(pd2::corruption_lines::Lead) + colour; };
+	const std::string gold = code(pd2rx::upgrade_note::GoldCode), white = code(pd2rx::upgrade_note::WhiteCode);
+	const size_t colon = line.find(':');
+	if (colon == std::string_view::npos) {
+		if (line.empty() || line.front() < '0' || line.front() > '9') {
+			return code(GreyCode) + std::string(line);
+		}
+		const size_t space = line.find(' ');
+		return space == std::string_view::npos
+		           ? white + std::string(line)
+		           : white + std::string(line.substr(0, space + 1)) + gold + std::string(line.substr(space + 1));
+	}
+	std::string out = gold + std::string(line.substr(0, colon + 1)) + white;
+	size_t done = colon + 1;
+	for (size_t open = line.find('(', done); open != std::string_view::npos; open = line.find('(', open + 1)) {
+		size_t end = open + 1;
+		while (end < line.size() && (line[end] == ' ' || ((line[end] | 0x20) >= 'a' && (line[end] | 0x20) <= 'z'))) {
+			++end;
+		}
+		if (end == open + 1 || end == line.size() || line[end] != ':') {
+			continue;
+		}
+		out.append(line.substr(done, open + 1 - done)).append(gold);
+		out.append(line.substr(open + 1, end - open)).append(white);
+		done = end + 1;
+	}
+	return out.append(line.substr(done));
+}
+
 // The tooltip's addition, top to bottom; empty for none. `coloured`: the item has lines the setting recolours (a map's
 // danger rolls), which also earn the hint.
 inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes, bool coloured = false) -> std::string {
@@ -60,7 +94,7 @@ inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes,
 	}
 	for (const std::string& note : notes) {
 		out += out.empty() ? "" : "\n";
-		out += note;
+		out += Styled(note);
 		// a coloured note must not colour the next one
 		out += std::string(pd2::corruption_lines::Lead) + pd2rx::upgrade_note::WhiteCode;
 	}

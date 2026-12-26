@@ -2,28 +2,28 @@
 id = "auto-pickup-d2rl-ruffneckk-auto-pickup-dll"
 kind = "file"
 file = "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll"
-why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337: ship Auto Pickup 3.0.2+v142.2 (DLL SHA-256 e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb) so item and gold pickup load on D2RLoader 1.4.2 with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
+why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337, BRODIABLO/Diablo#1694: ship Auto Pickup 3.1.0+v142.3 (DLL SHA-256 a308a79fe0975f2959009b9a728edbd76fcce46b529ab8574e4286dfce6ffa6d) so item and gold pickup load on D2RLoader 1.4.2 through the loader's pickup service, with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
 verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
 
 [[change]]
 id = "auto-pickup-license"
 kind = "file"
 file = "plugin/auto-pickup/LICENSE"
-why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337: ship Auto Pickup 3.0.2+v142.2 (DLL SHA-256 e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb) so item and gold pickup load on D2RLoader 1.4.2 with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
+why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337, BRODIABLO/Diablo#1694: ship Auto Pickup 3.1.0+v142.3 (DLL SHA-256 a308a79fe0975f2959009b9a728edbd76fcce46b529ab8574e4286dfce6ffa6d) so item and gold pickup load on D2RLoader 1.4.2 through the loader's pickup service, with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
 verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
 
 [[change]]
 id = "auto-pickup-third-party-notices-md"
 kind = "file"
 file = "plugin/auto-pickup/THIRD_PARTY_NOTICES.md"
-why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337: ship Auto Pickup 3.0.2+v142.2 (DLL SHA-256 e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb) so item and gold pickup load on D2RLoader 1.4.2 with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
+why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337, BRODIABLO/Diablo#1694: ship Auto Pickup 3.1.0+v142.3 (DLL SHA-256 a308a79fe0975f2959009b9a728edbd76fcce46b529ab8574e4286dfce6ffa6d) so item and gold pickup load on D2RLoader 1.4.2 through the loader's pickup service, with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
 verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
 
 [[change]]
 id = "auto-pickup-readme-md"
 kind = "file"
 file = "plugin/auto-pickup/README.md"
-why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337: ship Auto Pickup 3.0.2+v142.2 (DLL SHA-256 e4fbaff53cb2020d2b3537626923ee35a0db47b90e14bf8d9358d41d974792cb) so item and gold pickup load on D2RLoader 1.4.2 with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
+why = "BRODIABLO/Diablo#1202, BRODIABLO/Diablo#1387, BRODIABLO/Diablo#1402, BRODIABLO/Diablo#1337, BRODIABLO/Diablo#1694: ship Auto Pickup 3.1.0+v142.3 (DLL SHA-256 a308a79fe0975f2959009b9a728edbd76fcce46b529ab8574e4286dfce6ffa6d) so item and gold pickup load on D2RLoader 1.4.2 through the loader's pickup service, with no D2RCore address or bytes pinned, and Auto Interact opens chests, rocks and racks, also while the player walks or runs (barrels only while standing), for the host and, through it, for TCP/IP guests."
 verify = "Install a slot, enter a game and spawn a chest beside the player (cheat ospawn 5): it opens without a click, and ruffneckk-auto-pickup.log shows Pickit Auto Interact active with no error."
 
 [[change]]
@@ -39,7 +39,7 @@ id = "auto-pickup-patch-pd2rx-340"
 kind = "file"
 file = "plugin/auto-pickup/patches/1-pd2rx-340.patch"
 why = "BRODIABLO/Diablo#1127: first source patch of the shipped Auto Pickup DLL - pd2rX 3.4 coexistence (gold cap, client command observation)."
-verify = "git apply -p4 in a b416411 plugins/auto-pickup tree applies cleanly; the rebuild after patch 4 matches the README hash."
+verify = "git apply -p4 in a b416411 plugins/auto-pickup tree applies cleanly; the rebuild after patch 6 matches the README hash."
 
 [[change]]
 id = "auto-pickup-patch-auto-interact-relays"
@@ -75,3 +75,10 @@ kind = "file"
 file = "plugin/auto-pickup/patches/5-tcpip-guest-interact.patch"
 why = "BRODIABLO/Diablo#1337: fifth source patch - a TCP/IP guest asks its host to open the object; the host names the sender with getPeerPlayer and checks the request on its game thread."
 verify = "git apply -p3 after patch 4 applies cleanly in an LF export; the Release build's CTest passes 29/29."
+
+[[change]]
+id = "auto-pickup-patch-sdk-pickup"
+kind = "file"
+file = "plugin/auto-pickup/patches/6-sdk-pickup.patch"
+why = "BRODIABLO/Diablo#1694: sixth source patch - items, potions and gold go through PluginSDK 0.6.0's pickUpGroundItem; the direct pickup call, the belt-slot hook and the client-command table fallback are gone."
+verify = "git apply -p3 after patch 5 applies cleanly in an LF export; the Release build's CTest passes 29/29 and the DLL hash matches the README."

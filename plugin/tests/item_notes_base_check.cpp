@@ -1,5 +1,6 @@
 // Host self-check of common/item_notes/'s notes on non-magic items (BRODIABLO/Diablo#1536): runewords that fit, the socket
 // recipe and the good base to corrupt, on fixture tables and items.
+#include "item_note_colours.h"
 #include "item_notes/notes.h"
 
 #include <algorithm>
@@ -148,7 +149,13 @@ static auto Matches(const Row& row, void*) -> bool {
 static auto Run(const Data& data, const Facts& f, int classId = 4, const Namer& namer = {}) -> Lines {
 	g_item = &f;
 	Context c {data, f, {classId, 90, 0}, {Matches, nullptr}, namer};
-	return Collect(c);
+	const Lines lines = Collect(c);
+	for (const std::string& line : lines) {
+		if (!note_colours::Keeps(line)) {
+			check("the colour rule: " + line, false);
+		}
+	}
+	return lines;
 }
 
 static auto Item(const Data& data, const char* code, int sockets = 0, int quality = Normal) -> Facts {
@@ -204,6 +211,9 @@ static void Fitting() {
 	          !Starts(all, "SameRunes") && !Starts(all, "Three"));
 	const Lines three = Run(data, Item(data, "crs", 3));
 	check("the socket count exactly", three == Lines({"Runewords that fit:", "Three (15): " + Runes("Eth Eth Eth")}));
+	const Namer coloured {[](const Runeword& word, void*) { return "\xC3\xBF" "c4" + word.fallback + "\xC3\xBF" "c1: the long name"; }};
+	const Lines named = Run(data, Item(data, "crs", 3), 4, coloured);
+	check("a name with its own codes is shown without them", named.size() == 2 && named[1].starts_with("Three: the long name (15): "));
 	check("none for another count", Run(data, Item(data, "crs", 2)).empty());
 	const Data higher = Make(SixSwordWords(), 66);
 	const Data second = Make(Word("Oath", "hamm", "r13\tr21\tr23\tr17") + "Oath\t\t1\t\t\tswor\t\t\tr13\tr21\tr23\tr17\t\t\n");

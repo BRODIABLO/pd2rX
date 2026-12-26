@@ -3,6 +3,8 @@
 // plugin/core-events/maps/native_area.h's boss swaps change.
 #pragma once
 
+#include "../corruption_lines.h"
+
 #include <string>
 #include <string_view>
 
@@ -56,6 +58,9 @@ inline constexpr BossDamage BossDamages[] = {
     {"m40", Physical | Fire},
 };
 
+// Each type in the colour the map's Immunities line gives it (the MapTier<code> strings in item-modifiers.json)
+inline constexpr char DamageCodes[] = {'7', '1', '3', '9', '2', ';'};
+
 // "Boss damage: Fire / Cold", with Physical only when it is the only type; empty for a map without a line
 inline auto BossLine(std::string_view code) -> std::string {
 	constexpr std::string_view Names[] = {"Physical", "Fire", "Cold", "Lightning", "Poison", "Magic"};
@@ -67,7 +72,9 @@ inline auto BossLine(std::string_view code) -> std::string {
 		const unsigned types = boss.types == Physical ? boss.types : boss.types & ~unsigned {Physical};
 		for (unsigned i = 0; i < 6; ++i) {
 			if (types & (1u << i)) {
-				out += out.empty() ? "Boss damage: " : " / ";
+				const std::string lead(pd2::corruption_lines::Lead);
+				out += out.empty() ? "Boss damage: " : lead + "0 / ";
+				out += lead + DamageCodes[i];
 				out += Names[i];
 			}
 		}
