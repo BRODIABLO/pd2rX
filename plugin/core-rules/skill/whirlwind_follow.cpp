@@ -330,7 +330,7 @@ struct ClientSpin {
 	Unit* unit = nullptr;  // null when the local player does not spin
 	void* skill = nullptr;
 	Source source = Source::None;  // None: nothing reports a hold, so the spin is the game's
-	uint64_t held = 0;
+	Hold hold;
 	uint64_t sent = 0;
 	Point last;
 	Heading heading;
@@ -360,7 +360,7 @@ auto Send(uint8_t opcode, Point point) noexcept -> net::Result {
 void EndClientSpin(const char* reason, uint64_t now) noexcept {
 	const ClientSpin spin = g_client;
 	g_client = {};
-	Trace("whirl-trace: client spin ends, %llu ms after the last hold: %s", static_cast<unsigned long long>(now - spin.held), reason);
+	Trace("whirl-trace: client spin ends, %llu ms after the last hold: %s", static_cast<unsigned long long>(now - spin.hold.at), reason);
 	SetFinishing(spin.skill, true);
 	g_cltDo(spin.unit, WhirlwindSkill, 1);  // cltdo 45 reads no level
 }
@@ -378,7 +378,7 @@ auto LocalSpin(void*& skill, uint64_t now) noexcept -> ClientSpin& {
 		}
 		g_client = {};
 	} else if (g_client.unit != unit) {
-		g_client = {.unit = unit, .skill = skill, .source = g_cast, .held = now};
+		g_client = {.unit = unit, .skill = skill, .source = g_cast, .hold = {.at = now}};
 		// Until an aim comes, the heading is the cast's
 		const Point from = Position(unit);
 		const int32_t x = At<int32_t>(skill, SkillDestX), y = At<int32_t>(skill, SkillDestY);
@@ -394,7 +394,7 @@ auto LocalSpin(void*& skill, uint64_t now) noexcept -> ClientSpin& {
 }
 
 auto HoldLapsed(const ClientSpin& spin, uint64_t now) noexcept -> bool {
-	return spin.source != Source::None && now - spin.held > HoldGraceMs;
+	return spin.source != Source::None && spin.hold.Lapsed(now);
 }
 
 void Aim(ClientSpin& spin, void* skill, Point aim, bool left, uint64_t now) noexcept {
@@ -446,7 +446,7 @@ void __cdecl OnWorldAction(const D2RL::PluginContext* context, in::WorldActionEv
 		return;
 	}
 	spin.source = Source::Button;
-	spin.held = now;
+	spin.hold.Seen(now);
 	if (now - spin.sent >= AimIntervalMs) {
 		Aim(spin, skill, CursorAim(Position(spin.unit), {event->worldX, event->worldY}, spin.heading), left, now);
 	}
@@ -476,7 +476,7 @@ void SteerByStick(const D2RL::PluginContext* context, ClientSpin& spin, void* sk
 	}
 	g_casts.ButtonDown(now);
 	spin.source = Source::Button;
-	spin.held = now;
+	spin.hold.Seen(now);
 	if (now - spin.sent >= AimIntervalMs) {
 		Aim(spin, skill, StickAim(Position(spin.unit), pad.leftX, pad.leftY, spin.heading), left, now);
 	}
@@ -538,7 +538,7 @@ void SteerByKey(const D2RL::PluginContext* context, ClientSpin& spin, void* skil
 	    (left && !Selected(context, true))) {
 		return;
 	}
-	spin.held = now;
+	spin.hold.Seen(now);
 	if (now - spin.sent < AimIntervalMs) {
 		return;
 	}
@@ -557,6 +557,7 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 		return;
 	}
 	const uint64_t now = GetTickCount64();
+	g_client.hold.Update();
 	void* skill = nullptr;
 	ClientSpin& spin = LocalSpin(skill, now);
 	if (skill == nullptr) {

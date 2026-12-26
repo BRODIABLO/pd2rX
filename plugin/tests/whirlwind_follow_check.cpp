@@ -91,5 +91,15 @@ int main() {
 	wheel.KeyDown(F2, 100);
 	CHECK("a key pressed earlier does not explain a wheel cast", wheel.Cast(false, 200) == Source::None && wheel.key == 0);
 	static_assert(HostGraceFrames == 5);
+
+	Hold hold;
+	hold.Seen(1000);
+	hold.Update();
+	CHECK("one long frame does not release", !hold.Lapsed(1500));
+	hold.Update();
+	CHECK("a second update without the button does", hold.Lapsed(1500));
+	CHECK("not before the grace", !hold.Lapsed(1000 + HoldGraceMs));
+	hold.Seen(1500);
+	CHECK("a report starts it again", !hold.Lapsed(1700) && hold.updates == 0);
 	return g_fail == 0 ? 0 : 1;
 }

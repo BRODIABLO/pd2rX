@@ -32,6 +32,8 @@ namespace pd2r::whirlwind_follow {
 
 inline constexpr int32_t WhirlwindSkill = 151;  // skills.txt *Id: Blade Dance and the monster Whirlwinds share its functions
 inline constexpr uint64_t HoldGraceMs = 120;    // a held button reports once per frame; this long without one is a release
+// And so many client updates without one, or a single long frame would be a release
+inline constexpr uint32_t HoldGraceUpdates = 2;
 inline constexpr uint64_t AimIntervalMs = 40;   // one game frame between two aims
 // The client's grace in game frames, one for rounding and one for the way to the host
 inline constexpr uint32_t HostGraceFrames = static_cast<uint32_t>((HoldGraceMs + 39) / 40 + 2);
@@ -111,6 +113,16 @@ inline constexpr Point WatchedMark {1, 1};
 
 // What the client saw cast Whirlwind. Only a hold it can watch may steer a spin and end it; any other spin runs its line.
 enum class Source : uint8_t { None, Button, Key };
+
+// When the client last saw the button or key down
+struct Hold {
+	uint64_t at = 0;
+	uint32_t updates = 0;  // client updates since then
+
+	void Seen(uint64_t now) noexcept { *this = {.at = now}; }
+	void Update() noexcept { ++updates; }
+	[[nodiscard]] auto Lapsed(uint64_t now) const noexcept -> bool { return updates >= HoldGraceUpdates && now - at > HoldGraceMs; }
+};
 
 // Follows the client's input up to a cast. A mouse or controller button names its skill. No service names a quick-cast key's
 // skill, but the game selects or casts it inside the key's own event, so a key that Whirlwind follows at once is its key.
