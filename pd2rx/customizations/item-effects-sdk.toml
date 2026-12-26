@@ -23,7 +23,7 @@ verify = "A hurt Blood Golem and its hurt owner each gain 8 + (level - 1) life w
 id = "item-effects-sdk-chilling-armor"
 kind = "file"
 file = "plugin/core-rules/skill/chilling_armor.cpp"
-contains = ["item_effects::Add(context, 1, OnHitByMissile)", "params.origin = attacker;"]
+contains = ["item_effects::Add(context, 1, OnHitByMissile)", "d2r::UnitXY(attacker, &request.x, &request.y)"]
 excludes = ["PatchBytes("]
 why = "Event function 1 makes the bolt on the SDK's listener with D2R's own checks and the attacker as its start, instead of a byte patch in D2R's function (BRODIABLO/Diablo#1591)."
 verify = "With Chilling Armor on, a skeleton archer's arrow drops the bolt on the archer, and core-rules logs 'event function 1 runs PD2's rule' once."

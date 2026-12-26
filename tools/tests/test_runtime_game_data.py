@@ -1,9 +1,14 @@
 """Committed data contracts formerly checked during game runs."""
 
 import csv
+import json
 import unittest
+from pathlib import Path
 
 from data_tables import committed_csv_rows
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _rows(table: str, key: str) -> dict:
@@ -17,6 +22,17 @@ class RuntimeGameData(unittest.TestCase):
             with self.subTest(skill=name):
                 row = skills[name]
                 self.assertEqual((row["auraevent2"], row["auraeventfunc2"]), ("damagedinmelee", "3"))
+
+    def test_chilling_armor_shard_only_on_the_attacker(self):
+        # core-rules' bolt is the only shard: a cltmissilea makes each client drop its own on the wearer
+        # (BRODIABLO/Diablo#1855), and ice_bolt draws nothing for a missile without speed
+        skills = _rows("skills", "skill")
+        for name in ("Chilling Armor", "MonChillingArmor", "Chilling Armor SelfAura"):
+            with self.subTest(skill=name):
+                self.assertEqual((skills[name]["srvmissilea"], skills[name]["cltmissilea"]), ("chillingarmorbolt", ""))
+        self.assertEqual(_rows("missiles", "Missile")["chillingarmorbolt"]["Vel"], "")
+        hd = json.loads((ROOT / "files/data/hd/missiles/missiles.json").read_text(encoding="utf-8-sig"))
+        self.assertEqual(hd["chillingarmorbolt"], hd["blizzard_1"])
 
     def test_combustion_ring_parameters(self):
         skill = _rows("skills", "skill")["Combustion"]
