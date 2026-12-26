@@ -86,6 +86,7 @@ inline std::atomic<int64_t> clickedAt{},completedAt{},transferStart{};
 inline std::atomic<int> completedSlot{},completedAction{};
 inline std::atomic<int64_t> claimedAt{},scannedAt{};
 inline std::atomic<bool> pressPath{},modifiedPickup{};
+inline std::atomic<uint32_t> nativeAsk{};  // the sequence of the local click whose move is a native one
 // UI thread only. An accepted button press owns its subsequent release,
 // even if the original widget has changed from Drop to Take or vice versa.
 struct Gesture {
@@ -141,9 +142,12 @@ constexpr bool selectable(int id,int count,int held) {
     return count>0 && (held==0 || (id!=legacyBones && held==id));
 }
 constexpr int putOffset=100;
+// A tall item's take to the cursor or put from it. A quick take (negative) does not use the cursor.
+constexpr bool nativeHand(int action) { return tall(action>putOffset ? action-putOffset : action); }
 inline void clear() noexcept {
     request.store(0);
     busy.store(false);
+    nativeAsk.store(0);
     clickCursor.store(0);
     clickItem.store(0);
     reconcile.store(true);
