@@ -790,3 +790,24 @@ kind = "file"
 file = "tools/skill_preview_recorder/scenes/templates/wall.json"
 why = "Data the recorder records a skill preview clip from."
 verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1808-sorceress-clips-441-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/441.lowend.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-441-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/441.sprite"
+why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1808-sorceress-clips-scenes-441-fingerprint"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/441.fingerprint"
+why = "The data hash its clip was recorded from."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."

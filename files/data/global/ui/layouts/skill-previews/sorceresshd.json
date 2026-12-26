@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 12972
+           "height": 13176
           }
          },
          "children": [
@@ -652,20 +652,21 @@
              "x": 0,
              "y": 2968,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon7",
+             "type": "AnimatedImageWidget",
+             "name": "Clip7",
              "fields": {
-              "filename": "Spells\\Sorceress\\SoSkillicon",
-              "frame": 60,
+              "filename": "panel/pd2rx/skillpreviews/441",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -700,7 +701,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a barrage of ice lances that slow enemies",
               "style": {
@@ -724,7 +725,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3188,
+             "y": 3392,
              "width": 1790,
              "height": 424
             }
@@ -799,7 +800,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3612,
+             "y": 3816,
              "width": 1790,
              "height": 424
             }
@@ -874,7 +875,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4036,
+             "y": 4240,
              "width": 1790,
              "height": 220
             }
@@ -948,7 +949,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4256,
+             "y": 4460,
              "width": 1790,
              "height": 424
             }
@@ -1023,7 +1024,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4680,
+             "y": 4884,
              "width": 1790,
              "height": 424
             }
@@ -1098,7 +1099,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5104,
+             "y": 5308,
              "width": 1790,
              "height": 424
             }
@@ -1173,7 +1174,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5528,
+             "y": 5732,
              "width": 1790,
              "height": 424
             }
@@ -1248,7 +1249,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5952,
+             "y": 6156,
              "width": 1790,
              "height": 424
             }
@@ -1323,7 +1324,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6376,
+             "y": 6580,
              "width": 1790,
              "height": 424
             }
@@ -1398,7 +1399,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6800,
+             "y": 7004,
              "width": 1790,
              "height": 424
             }
@@ -1473,7 +1474,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7224,
+             "y": 7428,
              "width": 1790,
              "height": 424
             }
@@ -1548,7 +1549,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7648,
+             "y": 7852,
              "width": 1790,
              "height": 220
             }
@@ -1622,7 +1623,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7868,
+             "y": 8072,
              "width": 1790,
              "height": 424
             }
@@ -1697,7 +1698,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 8292,
+             "y": 8496,
              "width": 1790,
              "height": 424
             }
@@ -1772,7 +1773,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 8716,
+             "y": 8920,
              "width": 1790,
              "height": 424
             }
@@ -1847,7 +1848,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 9140,
+             "y": 9344,
              "width": 1790,
              "height": 220
             }
@@ -1921,7 +1922,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 9360,
+             "y": 9564,
              "width": 1790,
              "height": 424
             }
@@ -1996,7 +1997,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 9784,
+             "y": 9988,
              "width": 1790,
              "height": 424
             }
@@ -2071,7 +2072,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 10208,
+             "y": 10412,
              "width": 1790,
              "height": 424
             }
@@ -2146,7 +2147,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 10632,
+             "y": 10836,
              "width": 1790,
              "height": 424
             }
@@ -2221,7 +2222,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 11056,
+             "y": 11260,
              "width": 1790,
              "height": 424
             }
@@ -2296,7 +2297,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 11480,
+             "y": 11684,
              "width": 1790,
              "height": 424
             }
@@ -2371,7 +2372,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 11904,
+             "y": 12108,
              "width": 1790,
              "height": 424
             }
@@ -2446,7 +2447,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 12328,
+             "y": 12532,
              "width": 1790,
              "height": 220
             }
@@ -2520,7 +2521,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 12548,
+             "y": 12752,
              "width": 1790,
              "height": 424
             }
