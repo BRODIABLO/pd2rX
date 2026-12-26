@@ -57,9 +57,13 @@ inline constexpr const char* LootFilterStems[] = {"",
                                                   "pd2r-starter",     "pd2r-regular",     "pd2r-semi-strict",
                                                   "pd2r-strict",      "pd2r-very-strict", "pd2r-ultra-strict",
                                                   "pd2r-endgame"};
+// core-ui's Item Notes (BRODIABLO/Diablo#1535): the states are item_notes::Mode in order.
+inline constexpr const char* ItemNotesLabels[] = {"Off", "Hold key", "Always"};
 inline constexpr Dropdown Dropdowns[] = {
 	{"loot-filter/loot-filter_selected_filter", "loot-filter:loot-filter_selected_filter", LootFilterLabels,
 	 LootFilterStems, static_cast<uint32_t>(std::size(LootFilterLabels))},
+	{"core-ui/item_notes", "core-ui:item_notes", ItemNotesLabels, nullptr,
+	 static_cast<uint32_t>(std::size(ItemNotesLabels))},
 };
 
 inline auto FindDropdown(const std::string& row) -> const Dropdown* {

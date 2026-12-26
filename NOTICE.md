@@ -181,3 +181,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Item notes: boss gear tags
+
+The stat limits of the "Good for:" boss notes on rare and crafted gear come from the Boss Gear Tags Display section of
+Erazure's loot filter (FiltersBy-Erazure/PD2-Loot-Filter, commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with
+Erazure's permission. The checks are pd2rX's own code; no filter rule or filter text is included.

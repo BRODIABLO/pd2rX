@@ -399,6 +399,37 @@
                             ]
                         },
                         {
+                            "type": "TableRowWidget", "name": "Row core-ui/item_notes",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "core-ui/item_notes:text",
+                                    "fields": {
+                                        "text": "Item Notes",
+                                        "style": "$StyleSettingsText"
+                                    }
+                                },
+                                {
+                                    "type": "DropdownListWidget", "name": "core-ui:item_notes",
+                                    "fields": {
+                                        "rect": "$OptionsDropDownRect",
+                                        "background/rect": "$OptionsDropDownBackgroundRect",
+                                        "background/leftCapOffset": "$OptionsDropDownLeftCapOffset",
+                                        "background/rightCapOffset": "$OptionsDropDownRightCapOffset",
+                                        "pressedFrame": 1,
+                                        "disabledFrame": 2,
+                                        "hoveredFrame": 3,
+                                        "focusIndicatorFilename": "$OptionsDropDownFocusIndicatorFilename",
+                                        "states": [ "Off", "Hold key", "Always" ],
+                                        "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
+                                        "text/style": "$StyleSettingsCarousel",
+                                        "textColor": "$FontColorLightGold",
+                                        "tooltipString": "Extra lines on magic, rare and crafted items. Hold key shows them while Ctrl or RT is held.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    }
+                                }
+                            ]
+                        },
+                        {
                             "type": "TableRowWidget", "name": "Row ShowLifeOrbText",
                             "children": [
                                 {

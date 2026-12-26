@@ -26,6 +26,13 @@ int main() {
 	                                                 StateFor(*loot, own, 1) == 8 && StateFor(*loot, own, 3) == 9 &&
 	                                                 StateFor(*loot, own, 2) == 1 && StateFor(*loot, own, 4) == -1);
 	check("an extra state picks its option", OptionOf(*loot, 9, own) == 3 && OptionOf(*loot, 8, own) == 1 && OptionOf(*loot, 10, own) == -1);
+	const Dropdown* notes = FindDropdown("core-ui/item_notes");
+	check("item notes has a row of its own in Options > Gameplay",
+	      notes != nullptr && notes->count == 3 && std::string(PanelOf("core-ui/item_notes")) == OptionsPanel &&
+	          std::string(notes->widget) == "core-ui:item_notes");
+	const std::vector<std::string> states = {"Off", "Hold key", "Always"};
+	check("its states are the three modes", notes != nullptr && OptionOf(*notes, 0, states) == 0 &&
+	                                            OptionOf(*notes, 1, states) == 1 && OptionOf(*notes, 2, states) == 2);
 	check("the retired roll ranges row is gone", FindDropdown("item-roll-ranges/display_always_show_ranges") == nullptr);
 	check("the dropped Controller QOL Updates rows are gone", FindDropdown("controller-qol-updates/aim_ground_reticle_color") == nullptr &&
 	                                                          FindDropdown("controller-qol-updates/aim_lock_reticle_color") == nullptr);

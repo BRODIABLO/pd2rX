@@ -1,0 +1,179 @@
+// core-ui: item notes: the cubemain rows the notes follow - craft rows (output `crf`), the general magic and rare rerolls (first
+// input `any`), the base upgrades and the corruption outcomes. The item is matched against a row by the game's own cube
+// check (the reader's `match`), so these only name the rows and what they say.
+#pragma once
+
+#include "../upgrade_note.h"
+#include "tables.h"
+
+#include <map>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace pd2rx::item_notes {
+
+namespace upgrade = pd2rx::upgrade_note;
+
+struct Row {
+	size_t index = 0;  // cubemain data row, the engine's record index
+	int numInputs = 0;
+	int lvl = 0, plvl = 0, ilvl = 0;  // the output's level columns
+};
+
+struct Craft {
+	Row row;
+	std::string family;      // "Blood", "Caster": the row's description
+	std::string ingredients;  // the coloured rune and gem, "Ort + <glyph>"; empty when the row lists neither
+};
+
+struct Reroll {
+	Row row;
+	int quality = 0;
+};
+
+struct Upgrade {
+	Row row;
+	upgrade::Tier from = upgrade::Tier::None, to = upgrade::Tier::None;
+};
+
+struct Recipes {
+	std::vector<Craft> crafts;
+	std::vector<Reroll> rerolls;
+	std::vector<Upgrade> upgrades;
+	// Corruption: the properties each outcome code puts on an item, and the most sockets a + sockets row of a type gives
+	std::map<int, std::set<std::string, std::less<>>> outcomes;
+	std::map<std::string, int, std::less<>> corruptSockets;  // by the row's first input type
+};
+
+// Whether the reader says the item is that row's first input. `numInputs` guards a row the engine does not have as read.
+struct Matcher {
+	bool (*test)(const Row& row, void* user) = nullptr;
+	void* user = nullptr;
+	auto operator()(const Row& row) const -> bool { return test != nullptr && test(row, user); }
+};
+
+inline auto QualityOf(std::string_view token) -> int {
+	return token == "mag" ? Magic : token == "rar" ? Rare : token == "set" ? Set : token == "uni" ? Unique
+	       : token == "crf" ? Crafted : 0;
+}
+
+// "1 Magic Amulet + ... -> Caster Amulet" or "magic mask + ... -> eth caster helm": the words before the base's
+inline auto CraftFamily(std::string_view description) -> std::string {
+	const size_t arrow = description.rfind("->");
+	std::string_view what = arrow == std::string_view::npos ? description : description.substr(arrow + 2);
+	while (!what.empty() && (what.front() == ' ' || what.front() == '"')) {
+		what.remove_prefix(1);
+	}
+	while (!what.empty() && (what.back() == ' ' || what.back() == '"')) {
+		what.remove_suffix(1);
+	}
+	if (what.substr(0, 4) == "eth ") {
+		what.remove_prefix(4);
+	}
+	const size_t last = what.rfind(' ');
+	std::string family(last == std::string_view::npos ? what : what.substr(0, last));
+	bool start = true;
+	for (char& c : family) {
+		if (start && c >= 'a' && c <= 'z') {
+			c = static_cast<char>(c - 32);
+		}
+		start = c == ' ';
+	}
+	return family;
+}
+
+inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Recipes {
+	Recipes out;
+	const lines::Table cube = lines::ParseTable(cubemain);
+	const int description = cube.Column("description"), enabled = cube.Column("enabled"), numInputs = cube.Column("numinputs"),
+	          output = cube.Column("output"), lvl = cube.Column("lvl"), plvl = cube.Column("plvl"), ilvl = cube.Column("ilvl");
+	int inputs[7], mods[5], mins[5], maxes[5], params[5];
+	for (int i = 0; i < 7; ++i) {
+		inputs[i] = cube.Column("input " + std::to_string(i + 1));
+	}
+	for (int i = 0; i < 5; ++i) {
+		const std::string mod = "mod " + std::to_string(i + 1);
+		mods[i] = cube.Column(mod);
+		mins[i] = cube.Column(mod + " min");
+		maxes[i] = cube.Column(mod + " max");
+		params[i] = cube.Column(mod + " param");
+	}
+	for (size_t r = 0; r < cube.rows.size(); ++r) {
+		const auto& row = cube.rows[r];
+		const auto cell = [&](int column) { return lines::Table::Cell(row, column); };
+		if (lines::Number(cell(enabled)) != 1) {
+			continue;
+		}
+		const auto out1 = Tokens(cell(output));
+		const auto in1 = Tokens(cell(inputs[0]));
+		if (out1.empty() || in1.empty()) {
+			continue;
+		}
+		const Row at {r, lines::Number(cell(numInputs)), lines::Number(cell(lvl)), lines::Number(cell(plvl)),
+		              lines::Number(cell(ilvl))};
+		// a corruption outcome: a `corrupt` mod names its code, the other mods are what it puts on
+		int code = 0;
+		for (int i = 0; i < 5; ++i) {
+			if (cell(mods[i]) == "corrupt") {
+				code = lines::Number(cell(mins[i]));
+			}
+		}
+		if (code != 0) {
+			for (int i = 0; i < 5; ++i) {
+				const std::string_view prop = cell(mods[i]);
+				if (prop.empty() || prop == "corrupt" || prop == "corruptnum") {
+					continue;
+				}
+				out.outcomes[code].emplace(prop);
+				if (prop == "sock") {
+					int& most = out.corruptSockets[std::string(in1.front())];
+					most = std::max({most, lines::Number(cell(params[i])), lines::Number(cell(mins[i])),
+					                 lines::Number(cell(maxes[i]))});
+				}
+			}
+			continue;
+		}
+		bool craft = false;
+		int quality = 0;
+		upgrade::Tier to = upgrade::Tier::None, from = upgrade::Tier::None;
+		for (const auto t : out1) {
+			craft = craft || t == "crf";
+			quality = QualityOf(t) != 0 ? QualityOf(t) : quality;
+			to = upgrade::TierOf(t) != upgrade::Tier::None ? upgrade::TierOf(t) : to;
+		}
+		for (const auto t : in1) {
+			from = upgrade::TierOf(t) != upgrade::Tier::None ? upgrade::TierOf(t) : from;
+		}
+		if (out1.front() == "usetype" && craft) {
+			Craft c {at, CraftFamily(cell(description)), {}};
+			std::string rune, gem;
+			for (int i = 1; i < 7; ++i) {
+				const auto t = Tokens(cell(inputs[i]));
+				if (t.empty()) {
+					continue;
+				}
+				const auto name = tables.names.find(t.front());
+				char colour = upgrade::WhiteCode;
+				const std::string label = upgrade::Label(name != tables.names.end() ? std::string_view(name->second) : t.front(), &colour);
+				if (colour == upgrade::OrangeCode) {
+					rune = std::string(lines::Lead) + colour + label;
+				} else if (label == upgrade::GemGlyph || label == upgrade::SkullGlyph) {
+					gem = std::string(lines::Lead) + colour + label;
+				}
+			}
+			if (!rune.empty() && !gem.empty()) {
+				c.ingredients = rune + std::string(lines::Lead) + upgrade::WhiteCode + " + " + gem + std::string(lines::Lead) + upgrade::WhiteCode;
+			}
+			out.crafts.push_back(std::move(c));
+		} else if (out1.front() == "usetype" && (quality == Magic || quality == Rare) && in1.front() == "any") {
+			out.rerolls.push_back({at, quality});
+		} else if (out1.front() == "useitem" && to != upgrade::Tier::None && from != upgrade::Tier::None &&
+		           static_cast<int>(to) == static_cast<int>(from) + 1) {
+			out.upgrades.push_back({at, from, to});
+		}
+	}
+	return out;
+}
+
+}  // namespace pd2rx::item_notes

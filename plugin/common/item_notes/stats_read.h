@@ -1,0 +1,100 @@
+// core-ui: item notes: the item's stat entries into facts.h's names. Stat ids are itemstatcost.txt rows, found by stat name.
+#pragma once
+
+#include "tables.h"
+
+#include <map>
+#include <string>
+#include <string_view>
+
+namespace pd2rx::item_notes {
+
+struct StatIds {
+	std::map<int, int Stats::*> fields;  // the stats that are one value
+	std::map<int, int> shift;            // ValShift by stat id
+	int classSkills = -1, tabSkills = -1, corrupted = -1, toBlock = -1, dexterity = -1;
+};
+
+inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
+	static constexpr std::pair<std::string_view, int Stats::*> Names[] = {
+	    {"maxhp", &Stats::life},
+	    {"strength", &Stats::strength},
+	    {"dexterity", &Stats::dexterity},
+	    {"vitality", &Stats::vitality},
+	    {"item_allskills", &Stats::allSkills},
+	    {"item_fastercastrate", &Stats::fcr},
+	    {"item_fastermovevelocity", &Stats::frw},
+	    {"item_fastergethitrate", &Stats::fhr},
+	    {"item_fasterattackrate", &Stats::ias},
+	    {"tohit", &Stats::attackRating},
+	    {"item_maxdamage_percent", &Stats::damagePercent},
+	    {"mindamage", &Stats::minDamage},
+	    {"maxdamage", &Stats::maxDamage},
+	    {"fireresist", &Stats::fireRes},
+	    {"lightresist", &Stats::lightRes},
+	    {"coldresist", &Stats::coldRes},
+	    {"poisonresist", &Stats::poisonRes},
+	    {"maxfireresist", &Stats::maxFireRes},
+	    {"maxlightresist", &Stats::maxLightRes},
+	    {"maxcoldresist", &Stats::maxColdRes},
+	    {"maxpoisonresist", &Stats::maxPoisonRes},
+	    {"damageresist", &Stats::physicalReduction},
+	    {"item_poisonlengthresist", &Stats::poisonLengthReduction},
+	    {"item_cannotbefrozen", &Stats::cannotBeFrozen},
+	    {"item_halffreezeduration", &Stats::halfFreeze},
+	    {"toblock", &Stats::toBlock},
+	    {"item_numsockets", &Stats::sockets},
+	    {"item_maxhp_percent", &Stats::lifePercent},
+	    {"item_hp_perlevel", &Stats::lifePerLevel},
+	    {"item_fractionaltargetac", &Stats::ignoreDefense},
+	    {"item_crushingblow", &Stats::crushingBlow},
+	    {"item_deadlystrike", &Stats::deadlyStrike},
+	};
+	StatIds out;
+	const lines::Table t = lines::ParseTable(itemstatcost);
+	const int name = t.Column("Stat"), shift = t.Column("ValShift");
+	for (size_t id = 0; id < t.rows.size(); ++id) {  // D2R numbers stats by row
+		const std::string_view stat = lines::Table::Cell(t.rows[id], name);
+		const int number = static_cast<int>(id);
+		if (const int s = lines::Number(lines::Table::Cell(t.rows[id], shift)); s > 0) {
+			out.shift[number] = s;
+		}
+		for (const auto& [wanted, field] : Names) {
+			if (stat == wanted) {
+				out.fields[number] = field;
+			}
+		}
+		if (stat == "item_addclassskills") {
+			out.classSkills = number;
+		} else if (stat == "item_addskill_tab") {
+			out.tabSkills = number;
+		} else if (stat == "corrupted") {
+			out.corrupted = number;
+		} else if (stat == "toblock") {
+			out.toBlock = number;
+		} else if (stat == "dexterity") {
+			out.dexterity = number;
+		}
+	}
+	return out;
+}
+
+// One stat entry of the item, as the game stores it
+inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int value) {
+	if (const auto s = ids.shift.find(stat); s != ids.shift.end()) {
+		value >>= s->second;
+	}
+	if (stat == ids.classSkills) {
+		if (layer >= 0 && layer < Classes) {
+			facts.stats.classSkills[static_cast<size_t>(layer)] += value;
+		}
+	} else if (stat == ids.tabSkills) {
+		facts.stats.tabSkills[layer] += value;
+	} else if (stat == ids.corrupted) {
+		facts.corruption = value;
+	} else if (const auto it = ids.fields.find(stat); it != ids.fields.end()) {
+		facts.stats.*it->second += value;
+	}
+}
+
+}  // namespace pd2rx::item_notes

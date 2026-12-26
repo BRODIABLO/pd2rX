@@ -1,0 +1,20 @@
+# Item Notes (BRODIABLO/Diablo#1535)
+
+Extra tooltip lines on magic, rare and crafted items. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl, or
+RT on a controller) or Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
+has notes shows "Hold Ctrl for item notes" (or RT) until the key is held. The key is only read, never consumed.
+
+| Line | When |
+| --- | --- |
+| Affix Level: N (crafted: M) | every such item; `crafted` where a craft row takes it, `rerolled` where a general reroll does |
+| Cube for crafting recipes | a magic or rare item a craft row takes; in the Cube, one line per rune and gem instead |
+| Upgrade before corrupting: more sockets possible | uncorrupted, no sockets, and an upgrade row raises the sockets the corruption can give |
+| Good for: D.Clone / Lucion / Rathma | identified rare or crafted gear (and magic amulets) within the boss limits |
+| Max block: N dexterity | identified shields, for the local character |
+
+The rules are `plugin/common/item_notes/` (host check `plugin/tests/item_notes_check.cpp`), the game side
+`plugin/core-ui/item_notes/`. Recipes, levels, socket limits, block values and stat ids are read from the mod's tables.
+The boss limits are in `boss_tags.h`; source and credit: `NOTICE.md`.
+
+A new note is one function and one entry in `Notes` (`plugin/common/item_notes/notes.h`); what it needs to know of the
+item goes in `facts.h`.

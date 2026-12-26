@@ -1,0 +1,408 @@
+// pd2rX item notes (BRODIABLO/Diablo#1535): extra tooltip lines on magic, rare and crafted items. The rules are
+// common/item_notes/ (no engine types, host tests); this file reads the item and the character through PluginSDK
+// services, adds the lines with the SDK's item tooltip listener and keeps the Item Notes setting.
+//
+// One engine call has no SDK service: whether a cubemain row takes the item is the cube's own input match
+// (common/cube_input_match.h), so the notes and the cube cannot disagree. No hook, no patch.
+//
+// The setting is a dropdown of the settings host (aa-settings-host, Options > Gameplay), saved in
+// config\core-ui-item-notes.toml. Held keys are read, never consumed, so Ctrl and RT keep doing what they do.
+#include "part_registry.h"
+
+#include "cube_input_match.h"
+#include "log.h"
+#include "property_ids.h"
+
+#include "item_notes/notes.h"
+#include "item_notes/stats_read.h"
+
+#include <D2RLPlugin/input.h>
+#include <D2RLPlugin/inventory.h>
+#include <D2RLPlugin/item.h>
+#include <D2RLPlugin/plugin_communication.h>
+#include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
+
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+namespace {
+
+namespace notes = pd2rx::item_notes;
+namespace shared = D2RL::SharedEvents;
+namespace comm = D2RL::PluginCommunication;
+using d2r::At;
+using d2r::Unit;
+
+// settings-host's row ABI (settings-host/plugin.cpp `abi`): the calls this file makes
+namespace settings_abi {
+enum class Result : uint32_t { Success = 0 };
+using RowHandle = uint64_t;
+struct DropdownSpec {
+	uint32_t structSize;
+	uint32_t section;
+	const char* pluginId;
+	const char* key;
+	const char* label;
+	const char* tooltip;
+	const char* const* options;
+	uint32_t optionCount;
+	int32_t selectedIndex;
+	int32_t defaultIndex;
+	void(__cdecl* onApplied)(int32_t value, void* userData) noexcept;
+	void* userData;
+	int32_t(__cdecl* onRefresh)(void* userData) noexcept;
+};
+struct ServiceV1 {
+	uint32_t serviceSize;
+	uint32_t serviceVersion;
+	void* addToggle;
+	void* removeRow;
+	void* addSlider;
+	void* setToggle;
+	void* setSlider;
+	Result(__cdecl* addDropdown)(const DropdownSpec*, RowHandle*) noexcept;
+};
+static_assert(sizeof(DropdownSpec) == 88);
+}  // namespace settings_abi
+
+constexpr const char* OptionLabels[] = {"Off", "Hold key", "Always"};  // Mode's order
+constexpr int LocationRightArm = 4, LocationLeftArm = 5;  // the current weapon set's hands
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::InputService* g_input = nullptr;
+const D2RL::InventoryService* g_inventory = nullptr;
+const D2RL::PluginCommunicationService* g_comms = nullptr;
+
+notes::Data g_data;
+notes::StatIds g_statIds;
+std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
+std::wstring g_file;
+bool g_rowAdded = false;
+std::atomic<uint32_t> g_tooltips {0}, g_noted {0};
+
+auto Mode() noexcept -> notes::Mode { return notes::ModeOf(g_mode.load(std::memory_order_relaxed)); }
+
+void ReadMode() {
+	FILE* file = _wfopen(g_file.c_str(), L"rb");
+	if (file == nullptr) {
+		return;  // a new install: hold
+	}
+	char text[1024];
+	const size_t n = std::fread(text, 1, sizeof(text), file);
+	std::fclose(file);
+	g_mode = static_cast<int>(notes::ParseMode(std::string_view(text, n)));
+}
+
+void __cdecl OnPicked(int32_t index, void*) noexcept {
+	const notes::Mode mode = notes::ModeOf(index);
+	g_mode = static_cast<int>(mode);
+	try {
+		const std::string text = notes::FileText(mode);
+		FILE* file = _wfopen(g_file.c_str(), L"wb");
+		const bool saved = file != nullptr && std::fwrite(text.data(), 1, text.size(), file) == text.size();
+		if (file != nullptr) {
+			std::fclose(file);
+		}
+		plog::Info("item notes: %s%s", notes::ModeNames[static_cast<int>(mode)], saved ? "" : " (not saved)");
+	} catch (...) {
+	}
+}
+
+auto __cdecl OnRefresh(void*) noexcept -> int32_t { return g_mode.load(); }
+
+// The Options > Gameplay row, once the settings host is there
+void AddRow() noexcept {
+	if (g_rowAdded || g_comms == nullptr) {
+		return;
+	}
+	const comm::AcquireServiceRequest request {.structSize = comm::AcquireServiceRequestSize,
+	                                           .providerPluginId = "aa-settings-host",
+	                                           .name = "settings",
+	                                           .minimumVersion = 1,
+	                                           .minimumTableSize = sizeof(settings_abi::ServiceV1)};
+	comm::AcquiredService acquired {};
+	acquired.structSize = comm::AcquiredServiceSize;
+	if (g_comms->acquireService(g_context, &request, &acquired) != comm::Result::Success || acquired.table == nullptr) {
+		return;
+	}
+	const auto* service = static_cast<const settings_abi::ServiceV1*>(acquired.table);
+	const settings_abi::DropdownSpec spec {.structSize = sizeof(settings_abi::DropdownSpec),
+	                                       .pluginId = "core-ui",
+	                                       .key = "item_notes",
+	                                       .label = "Item Notes",
+	                                       .tooltip = "Extra lines on magic, rare and crafted items.",
+	                                       .options = OptionLabels,
+	                                       .optionCount = 3,
+	                                       .selectedIndex = g_mode.load(),
+	                                       .defaultIndex = static_cast<int32_t>(notes::DefaultMode),
+	                                       .onApplied = OnPicked,
+	                                       .onRefresh = OnRefresh};
+	settings_abi::RowHandle handle = 0;
+	g_rowAdded = service->addDropdown(&spec, &handle) == settings_abi::Result::Success;
+}
+
+void __cdecl OnHostReady(const D2RL::PluginContext*, const comm::EventView*, void*) noexcept { AddRow(); }
+
+// Ctrl on the keyboard or RT on a pad; `pad` is which one the hint names
+auto KeyHeld(bool* pad) noexcept -> bool {
+	D2RL::Input::InputState keys {};
+	keys.structSize = D2RL::Input::InputStateSize;
+	const bool ctrl = g_input->getInputState(g_context, &keys) == D2RL::Input::Result::Success && D2RL::Input::IsKeyHeld(keys, 0x11);
+	D2RL::Input::InputModeInfo mode {};
+	mode.structSize = D2RL::Input::InputModeInfoSize;
+	*pad = g_input->getInputMode(g_context, &mode) == D2RL::Input::Result::Success && mode.mode == D2RL::Input::InputMode::Controller;
+	D2RL::Input::ControllerState state {};
+	state.structSize = D2RL::Input::ControllerStateSize;
+	const bool trigger = g_input->getControllerState(g_context, D2RL::Input::ControllerView::Device, &state) ==
+	                         D2RL::Input::Result::Success &&
+	                     state.rightTrigger > 0.5F;
+	return ctrl || trigger;
+}
+
+struct Entries {
+	notes::Facts* facts;
+	const notes::StatIds* ids;
+};
+
+auto __cdecl OnStat(const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* user) noexcept -> D2RL::Units::Visit {
+	const auto* e = static_cast<const Entries*>(user);
+	try {
+		notes::AddStat(*e->ids, *e->facts, static_cast<int>(entry->statId), static_cast<int>(entry->layer), entry->value);
+	} catch (...) {
+	}
+	return D2RL::Units::Visit::Continue;
+}
+
+void ReadStats(D2RL::UnitHandle unit, notes::Facts* facts) noexcept {
+	Entries entries {facts, &g_statIds};
+	uint32_t count = 0;
+	(void)g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, OnStat, &entries, &count);
+}
+
+auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
+	int32_t value = 0;
+	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective,
+	                                      &value) == D2RL::Stats::Result::Success
+	           ? value
+	           : 0;
+}
+
+// The character's class, level and +to block, without the block of a shield it holds (the shield in the tooltip
+// replaces it)
+auto ReadWearer() noexcept -> notes::Wearer {
+	notes::Wearer out;
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	D2RL::Units::PlayerInfo info {};
+	info.structSize = D2RL::Units::PlayerInfoSize;
+	if (g_units->getLocalPlayer(g_context, &player) != D2RL::Units::Result::Success ||
+	    g_units->getPlayerInfo(g_context, player, &info) != D2RL::Units::Result::Success) {
+		return out;
+	}
+	out.classId = static_cast<int>(info.classId);
+	out.level = static_cast<int>(info.level);
+	out.otherToBlock = ReadValue(player, g_statIds.toBlock);
+	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
+	if (g_inventory->getLocalPlayer(g_context, &owner) != D2RL::Inventory::Result::Success) {
+		return out;
+	}
+	for (const int location : {LocationRightArm, LocationLeftArm}) {
+		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
+		D2RL::Items::ItemInfo heldInfo {};
+		heldInfo.structSize = D2RL::Items::ItemInfoSize;
+		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+		if (g_inventory->getEquippedItem(g_context, owner, location, &held) != D2RL::Inventory::Result::Success ||
+		    g_items->getItemInfo(g_context, held, &heldInfo) != D2RL::Items::Result::Success ||
+		    g_units->handleFromItem(g_context, held, &unit) != D2RL::Units::Result::Success) {
+			continue;
+		}
+		notes::Facts shield;
+		shield.types = notes::TypesOf(g_data.tables, pd2rx::upgrade_note::CodeText(heldInfo.code));
+		if (shield.Is("shld")) {
+			ReadStats(unit, &shield);
+			out.otherToBlock -= shield.stats.toBlock;
+		}
+	}
+	return out;
+}
+
+auto CubeRow(const notes::Row& row, void* user) -> bool {
+	using namespace d2r::rva;
+	Unit* item = static_cast<Unit*>(user);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
+	if (row.index >= static_cast<size_t>(d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag))) {
+		return false;
+	}
+	const uint8_t* r = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(dataFlag, static_cast<int32_t>(row.index));
+	// the text row and the engine record must be the same row: enabled, with the same input count
+	return r != nullptr && r[CubeEnabled] != 0 && r[CubeNumInputs] == row.numInputs && pd2::CubeInputMatches(r + CubeInputs, item);
+}
+
+struct Build {
+	notes::Context* context;
+	notes::Lines lines;
+};
+
+void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* build = static_cast<Build*>(user);
+	try {
+		build->context->match = {CubeRow, reinterpret_cast<Unit*>(native)};
+		build->lines = notes::Collect(*build->context);
+	} catch (...) {
+		build->lines.clear();
+	}
+}
+
+void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEvent* event, void*) noexcept {
+	const notes::Mode mode = Mode();
+	AddRow();  // a host that came late
+	if (event == nullptr || mode == notes::Mode::Off) {
+		return;
+	}
+	D2RL::Items::ItemInfo info {};
+	info.structSize = D2RL::Items::ItemInfoSize;
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
+	    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
+		return;
+	}
+	const int quality = static_cast<int>(info.quality);
+	if (quality != notes::Magic && quality != notes::Rare && quality != notes::Crafted) {
+		return;
+	}
+	g_tooltips.fetch_add(1, std::memory_order_relaxed);
+	try {
+		notes::Context c {.data = g_data};
+		notes::Facts& f = c.facts;
+		f.code = pd2rx::upgrade_note::CodeText(info.code);
+		f.types = notes::TypesOf(g_data.tables, f.code);
+		f.quality = quality;
+		f.itemLevel = static_cast<int>(info.itemLevel);
+		f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
+		f.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
+		f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
+		f.sockets = static_cast<int>(info.socketCount);
+		ReadStats(unit, &f);
+		c.wearer = ReadWearer();
+		Build build {&c, {}};
+		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
+			return;
+		}
+		bool pad = false;
+		const bool held = KeyHeld(&pad);
+		const std::string text = notes::Compose(mode, held, pad, build.lines);
+		if (text.empty() || text.size() + 1 > event->capacity) {
+			return;
+		}
+		std::memcpy(event->text, text.c_str(), text.size() + 1);
+		event->length = static_cast<uint32_t>(text.size());
+		g_noted.fetch_add(1, std::memory_order_relaxed);
+	} catch (...) {
+	}
+}
+
+auto LoadData(const D2RL::PluginContext* context) -> const char* {
+	for (const sigscan::Entry* entry : pd2::CubeInputEntries) {
+		if (entry->state != sigscan::State::Ok) {
+			return "a cube input entry is unresolved";
+		}
+	}
+	for (const sigscan::Entry* entry : {&d2r::sig::UnitDataFlag, &d2r::sig::CubeRecipe, &d2r::sig::CubeRecipeCount}) {
+		if (entry->state != sigscan::State::Ok) {
+			return "a cube entry is unresolved";
+		}
+	}
+	std::string cube, types, misc, armor, weapons, stats, chars;
+	if (!propids::ReadExcel(context, "cubemain.txt", &cube) || !propids::ReadExcel(context, "itemtypes.txt", &types) ||
+	    !propids::ReadExcel(context, "misc.txt", &misc) || !propids::ReadExcel(context, "armor.txt", &armor) ||
+	    !propids::ReadExcel(context, "weapons.txt", &weapons) || !propids::ReadExcel(context, "itemstatcost.txt", &stats) ||
+	    !propids::ReadExcel(context, "charstats.txt", &chars)) {
+		return "a table was not read";
+	}
+	g_data.tables = notes::ParseTables(types, armor, weapons, misc, chars);
+	g_data.recipes = notes::ParseRecipes(cube, g_data.tables);
+	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
+	g_statIds = notes::ParseStatIds(stats);
+	return g_data.tables.bases.empty() || g_statIds.fields.empty() ? "a table is empty" : nullptr;
+}
+
+auto Listen(const D2RL::PluginContext* context) -> const char* {
+	const D2RL::SharedEventService* events = nullptr;
+	if (context->QueryService(&events) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceRequiredSize) ||
+	    context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequiredSize) ||
+	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
+	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
+	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputModeFieldEnd) ||
+	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize)) {
+		return "an SDK service is missing";
+	}
+	const shared::ItemTooltipListener listener {.structSize = shared::ItemTooltipListenerSize,
+	                                            .region = shared::ItemTooltipRegion::Attributes,
+	                                            .position = shared::ItemTooltipPosition::Bottom,
+	                                            .callback = OnTooltip};
+	shared::ListenerHandle handle = shared::InvalidHandle;
+	return events->registerItemTooltipListener(context, &listener, &handle) == shared::Result::Success ? nullptr
+	                                                                                                   : "listener refused";
+}
+
+void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	g_context = context;
+	try {
+		const std::wstring config = context->pluginConfigPath != nullptr ? context->pluginConfigPath : L"";
+		const size_t slash = config.find_last_of(L"\\/");
+		g_file = (slash == std::wstring::npos ? L"" : config.substr(0, slash + 1)) + L"core-ui-item-notes.toml";
+		ReadMode();
+		const char* why = LoadData(context);
+		if (why == nullptr) {
+			why = Listen(context);
+		}
+		if (why != nullptr) {
+			std::snprintf(report, size, "FAILED (%s; no item notes)", why);
+			return;
+		}
+	} catch (...) {
+		std::snprintf(report, size, "FAILED (out of memory; no item notes)");
+		return;
+	}
+	const bool comms = context->QueryService(&g_comms) == D2RL::ServiceQueryResult::Success &&
+	                   D2RL::HasPluginCommunicationServiceField(g_comms, D2RL::PluginCommunicationServiceRequiredSize);
+	if (!comms) {
+		g_comms = nullptr;
+	} else {
+		const comm::EventSubscription ready {.structSize = comm::EventSubscriptionSize,
+		                                     .publisherPluginId = "aa-settings-host",
+		                                     .name = "ready",
+		                                     .minimumVersion = 1,
+		                                     .callback = OnHostReady};
+		comm::SubscriptionHandle handle {};
+		(void)g_comms->subscribeEvent(context, &ready, &handle);
+		AddRow();
+	}
+	std::snprintf(report, size, "item notes on magic, rare and crafted items (%s; %zu craft, %zu reroll, %zu upgrade rows)%s",
+	              notes::ModeNames[static_cast<int>(Mode())], g_data.recipes.crafts.size(), g_data.recipes.rerolls.size(),
+	              g_data.recipes.upgrades.size(), comms ? "" : "; no Options row (no communication service)");
+	plog::Info("item notes: %zu craft, %zu reroll, %zu upgrade rows", g_data.recipes.crafts.size(),
+	           g_data.recipes.rerolls.size(), g_data.recipes.upgrades.size());
+}
+
+void Counters(char* out, size_t size) noexcept {
+	std::snprintf(out, size, "item notes: mode %s, %u tooltips of magic, rare or crafted items, %u with lines, Options row %s",
+	              notes::ModeNames[static_cast<int>(Mode())], g_tooltips.load(), g_noted.load(), g_rowAdded ? "added" : "not added");
+}
+
+parts::PartReg g_part(180, "itemnotes", Install);
+parts::CountersReg g_counters(180, Counters);
+
+}  // namespace
