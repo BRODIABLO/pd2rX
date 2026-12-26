@@ -1,0 +1,100 @@
+// The Maps tab grid's order, pages and cells (plugin/common/map_grid.h, BRODIABLO/Diablo#1709).
+#include "map_grid.h"
+#include "map_tab_view.h"
+
+#include <cstdio>
+
+namespace {
+int failures = 0;
+void Check(bool ok, const char* name) {
+	std::printf("%s %s\n", ok ? "PASS" : "FAIL", name);
+	if (!ok) ++failures;
+}
+}  // namespace
+
+int main() {
+	using namespace map_grid;
+	Check(kindOf(2, false) == Kind::White && kindOf(4, false) == Kind::Magic && kindOf(6, false) == Kind::Rare &&
+	      kindOf(7, false) == Kind::Unique, "each quality has its kind");
+	Check(kindOf(4, true) == Kind::Corrupted && kindOf(6, true) == Kind::Corrupted && kindOf(7, true) == Kind::Corrupted,
+	      "corrupted wins over the quality");
+
+	List list;
+	Check(list.pages() == 1 && !list.at(0, 0) && !list.add({}), "an empty grid has one page and takes no item without an ID");
+	list.add({.item = 1, .units = 1, .place = 10, .kind = Kind::Magic});
+	list.add({.item = 2, .units = 1, .place = 11, .kind = Kind::Rare});
+	list.add({.item = 3, .units = 4, .place = 12, .kind = Kind::White});
+	list.add({.item = 4, .units = 1, .place = 9, .kind = Kind::Magic});
+	list.add({.item = 5, .units = 1, .place = 13, .kind = Kind::Corrupted});
+	list.sort();
+	const uint32_t order[] = {3, 5, 2, 4, 1};
+	bool same = true;
+	for (int i = 0; i < 5; ++i) same = same && list.at(0, i) && list.at(0, i)->item == order[i];
+	Check(same && !list.at(0, 5), "white, corrupted, rare, magic, then storage order");
+
+	List many;
+	for (uint32_t i = 0; i < 45; ++i) many.add({.item = i + 1, .units = 1, .place = static_cast<int32_t>(i)});
+	Check(many.pages() == 1 && !many.at(1, 0), "45 maps fit one page");
+	many.add({.item = 46, .units = 1, .place = 45});
+	many.sort();
+	Check(many.pages() == 2 && many.at(1, 0)->item == 46 && !many.at(1, 1), "the 46th opens page two");
+	Check(many.page(1) == 1 && many.page(7) == 1 && many.page(-1) == 0, "the shown page stays in range");
+	--many.count;
+	Check(many.page(1) == 0, "taking page two's last map shows page one");
+	Check(!many.at(0, Cells) && !many.at(0, -1) && !many.at(-1, 0), "no map outside the grid");
+
+	List full;
+	int added = 0;
+	for (uint32_t i = 0; i < 200; ++i) added += full.add({.item = i + 1, .units = 1, .place = static_cast<int32_t>(i)});
+	Check(added == MaxEntries && full.pages() == 3, "a full storage page and Legacy view are all listed");
+
+	Check(act(true, 0, 13, false) == Act::Take && act(false, 0, 13, false) == Act::None, "an empty hand takes from a filled cell only");
+	Check(act(true, 13, 13, true) == Act::Put && act(false, 13, 13, true) == Act::Put, "the grid's own map is put from any cell");
+	Check(act(true, 6, 13, true) == Act::None && act(true, -1, 13, true) == Act::None && act(false, 13, 13, false) == Act::None,
+	      "another item, or a map the stash refuses, does nothing");
+	View shown;
+	for (int t = 0; t < pd2::affinity::Tiers; ++t)
+		Check(pd2::affinity::BaseOf(map_slots::code(shown.selected[t])).tier == t, "each tier starts on a map of its own");
+
+	// A click names the map that was drawn when the button went down
+	View turning;
+	turning.open = true;
+	for (uint32_t i = 0; i < 46; ++i) turning.list.add({.item = i + 1, .units = 1, .place = static_cast<int32_t>(i)});
+	++turning.turned;
+	Check(turning.at(0)->item == 1, "a turned page names the drawn maps until it is drawn");
+	turning.settle();
+	Check(turning.at(0)->item == 46 && turning.turned == 0, "then its own");
+	turning.reset();
+	Check(!turning.at(0) && turning.page == 0, "another map's grid names nothing until it is drawn");
+	Press press;
+	press.sample(true, true, 3, 70);
+	press.sample(true, true, 3, 71);  // the grid changed under the held button
+	press.sample(false, true, 3, 71);
+	Check(press.take(3, 71) == 70 && press.take(3, 71) == 71, "a release names the map pressed, once");
+	press.sample(true, true, 4, 0);
+	press.sample(false, true, 4, 72);
+	press.sample(false, false, 4, 72);
+	Check(press.take(5, 73) == 73 && press.take(4, 72) == 0, "a cell empty at the press takes nothing");
+	press.sample(true, true, 3, 70);
+	press.sample(false, true, 3, 70);
+	press.sample(false, true, 3, 71);
+	Check(press.take(3, 71) == 71, "an old press is forgotten");
+
+	// The Compendium's contract (map_tab_view.h)
+	RXMapHover hover {.size = sizeof(RXMapHover), .item = 99};
+	shown.list.add({.item = 7, .units = 4, .place = 1});
+	shown.hover = 0;
+	Check(!map_tab_view::hover(shown, 0, &hover) && hover.item == 0, "a grid off show has no hovered map");
+	shown.open = true;
+	shown.x = 10; shown.y = 20; shown.width = shown.height = 49;
+	Check(map_tab_view::hover(shown, 0, &hover) && hover.item == 7 && hover.units == 4 && hover.code == map_slots::code(13) &&
+	      hover.cell == 0 && hover.x == 10 && hover.y == 20 && hover.width == 49 && hover.height == 49, "the hovered cell's map and rect");
+	shown.hover = 1;
+	Check(!map_tab_view::hover(shown, 0, &hover) && hover.item == 0, "an empty cell has no map");
+	hover.size = 8;
+	Check(!map_tab_view::hover(shown, 0, &hover) && !map_tab_view::hover(shown, 0, nullptr), "an older or missing struct is refused");
+	Check(map_tab_view::selectId("Map_m13") == 13 && map_tab_view::selectId("Map_m40") == 40 && !map_tab_view::selectId("Map_m41") &&
+	      !map_tab_view::selectId("Map_imma") && !map_tab_view::selectId("Map_m1") && !map_tab_view::selectId("Tier1") &&
+	      !map_tab_view::selectId(nullptr), "only a map's code selects");
+	return failures != 0;
+}

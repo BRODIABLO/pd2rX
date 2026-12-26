@@ -33,6 +33,7 @@
 #include "stash_home.h"
 #include "road_feedback.h"
 #include "map_slots.h"
+#include "map_tab_view.h"
 #include "shared_pages.h"
 #include "stack_split.h"
 #include "stash_stack.h"
@@ -45,6 +46,7 @@
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/localization.h>
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/units.h>
@@ -53,6 +55,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -322,6 +325,7 @@ auto Send() noexcept -> bool {
 }
 
 void ShowTier(int32_t tier) noexcept {
+	if (g_tier != tier) map_grid::view.reset();
 	g_tier = tier;
 	stash_affinity::ShowBase(g_legacyLayout ? aff::BaseCode(tier, g_base[tier]) : 0);
 }
@@ -377,17 +381,39 @@ void SyncLayout() noexcept {
 	}
 }
 
+// map_grid_ui.inc: the Maps tab's selection, pages and cells
+void SelectMap(int id) noexcept;
+void GridPage(int by) noexcept;
+bool GridClick(int cell, bool press) noexcept;
+void ForgetMapGrid() noexcept;
+
 void Click(const char* what) noexcept {
 	++g_clicks;
 	int32_t t = 0, i = 0;
+	if (const int map = map_tab_view::selectId(what); map != 0) {  // Search or the Compendium names a map
+		if (!g_legacyLayout) SelectMap(map);
+		return;
+	}
 	const int active=map_slots::activeTier.load();
     if (g_view != View::Maps && active!=g_tier &&
         !(active==map_slots::materialsView && (!std::strncmp(what,"Take",4) || !std::strncmp(what,"Put",3)))) {
         return;
 	}
 	const bool put=sscanf_s(what, "Put%d", &i)==1;
+    if (sscanf_s(what, "Grid%d", &i) == 1) {
+        if(!map_slots::gesture.message(200+i,(GetKeyState(VK_LBUTTON)&0x8000)!=0) && !g_pending && g_stashOpen) GridClick(i-1,false);
+        return;
+    }
+    if (!std::strcmp(what, "GridPrev") || !std::strcmp(what, "GridNext")) {
+        GridPage(what[4]=='N' ? 1 : -1);
+        return;
+    }
     if (put || sscanf_s(what, "Take%d", &i)==1) {
         if(map_slots::gesture.message(i,(GetKeyState(VK_LBUTTON)&0x8000)!=0)) return;
+        if(!put && i<=40 && !stash_affinity::MapCursorSlot()) {  // the map row selects, it never takes a map out
+            if(!g_pending && g_stashOpen && map_slots::available(i,map_slots::activeTier.load())) SelectMap(i);
+            return;
+        }
         if(!g_pending && g_stashOpen && map_slots::available(i,map_slots::activeTier.load())) {
             uint32_t runtime=0;
             const int held=stash_affinity::MapCursorSlot(&runtime);
@@ -843,7 +869,7 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 }
 
 std::atomic<int32_t> g_request {0};
-constexpr int32_t CombinedGemsRequest = 5;
+constexpr int32_t CombinedGemsRequest = 5, CountRequest = 6;
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
 	-> D2RL::SharedEvents::UiMessageAction {
 	using Action = D2RL::SharedEvents::UiMessageAction;
@@ -924,7 +950,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 }
 
 // Console `core-ui stash <tab>` (#1740): the request is read on the UI thread, as the console may not run there.
-// g_request: 0 none, 1-4 Personal/Materials/Maps/Bossing, 100 + n shared page n (1-based)
+// g_request: 0 none, 1-4 Personal/Materials/Maps/Bossing, 6 count, 100 + n shared page n (1-based)
 
 int32_t g_act = 0, g_actFrame = 0;  // UI thread: the request waiting for the opened stash, and the frame to act on
 
@@ -933,10 +959,33 @@ auto DispatchPanel(const char* command, const char* text) noexcept -> Result {
 	return g_widgets->dispatchUiAction(g_context, &action);
 }
 
+// Reads the stash and nothing else: a stash the console opens is not open to the game, which then asserts at Save and Exit
+void CountStored() noexcept {
+	static stash_affinity::StoredTally tally;
+	if (!stash_affinity::TallyStored(tally)) {
+		plog::Warn("stash count: the shared stash could not be read");
+		return;
+	}
+	int32_t items = 0, units = 0;
+	for (int id = 1; id <= map_slots::last; ++id) {
+		if (tally.items[id] == 0) continue;
+		const uint32_t code = map_slots::code(id);
+		plog::Info("stash count: %.4s %d items, %d units", reinterpret_cast<const char*>(&code), tally.items[id], tally.units[id]);
+		items += tally.items[id];
+		units += tally.units[id];
+	}
+	plog::Info("stash count: total %d items, %d units", items, units);
+}
+
 void RunRequest() noexcept {
 	if (g_act == 0) {
 		g_act = g_request.exchange(0);
 		if (g_act == 0) {
+			return;
+		}
+		if (g_act == CountRequest) {
+			g_act = 0;
+			CountStored();
 			return;
 		}
 		if (!g_stashOpen) {
@@ -1023,6 +1072,12 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 			}
 		}
 		stash_affinity::TakeGlow();  // drops a glow routed as the last game ended
+		ForgetMapGrid();
+		for (int t = 0; t < aff::Tiers; ++t) {  // nor a tier's or base's fade
+			stash_affinity::TakeMapGlow(t);
+			g_tierFade[t].left = 0.0f;
+			for (auto& base : g_bases[t]) base.fade.left = 0.0f;
+		}
 		g_stashOpen = false;
 		g_syncClosed = false;
 		g_cycleHeld = false;
@@ -1112,7 +1167,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		const uint32_t homed = stash_affinity::TakeMapGlow(t);
 		Tick(g_tierFade[t], maps && t != g_tier && homed != 0, !maps || t == g_tier, frame->deltaTimeSeconds);
 		for (int i = 0; i < aff::PageWidth && aff::BaseCode(t, i) != 0; ++i) {
-			const bool other = g_legacyLayout && maps && t == g_tier && g_base[t] != i;
+			const bool shown = g_legacyLayout ? g_base[t] == i : aff::BaseCode(t, i) == map_slots::code(map_grid::view.selected[t]);
+			const bool other = maps && t == g_tier && !shown;
 			Tick(g_bases[t][i].fade, other && (homed >> i & 1) != 0, !other, frame->deltaTimeSeconds);
 		}
 	}
@@ -1279,19 +1335,29 @@ auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
 	for (int32_t i = 0; i < 4; ++i) {
 		what = std::strcmp(args, words[i]) == 0 ? i + 1 : what;
 	}
+	if (std::strcmp(args, "count") == 0) what = CountRequest;
 	char* end = nullptr;
 	const long page = what == 0 ? std::strtol(args, &end, 10) : 0;
 	if (what == 0 && page >= 1 && page <= static_cast<long>(pd2rx_shared::maxNativePages) && end != args && *end == '\0') {
 		what = 100 + static_cast<int32_t>(page);
 	}
 	if (what == 0 || g_widgets == nullptr || !g_select) {
-		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|<native shared page 1-%u>%s", pd2rx_shared::maxNativePages,
+		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|count|<native shared page 1-%u>%s", pd2rx_shared::maxNativePages,
 		              g_select ? "" : " (off: stash tab signatures not found)");
 		return false;
 	}
 	g_request = what;
+	if (what == CountRequest) {
+		std::snprintf(reply, size, "core-ui stash: counting, see the log lines 'stash count'");
+		return true;
+	}
 	std::snprintf(reply, size, "core-ui stash: opening %s, see the log line 'stash tabs: console opened'", args);
 	return true;
+}
+
+// The Compendium DLL's hover contract (common/map_tab_view.h). UI thread.
+bool MapHover(RXMapHover* out) noexcept {
+	return map_tab_view::hover(map_grid::view, g_stashOpen ? g_tier : -1, out);
 }
 
 auto HasPage(uint32_t page) noexcept -> bool {
@@ -1311,3 +1377,5 @@ parts::PartReg g_tabsPart(90, "tabs", false, stash_tabs::Install);  // a second 
 parts::CountersReg g_tabsCounters(60, stash_tabs::Counters);
 
 }  // namespace
+
+extern "C" __declspec(dllexport) bool __cdecl RXCoreMapHover(RXMapHover* out) noexcept { return stash_tabs::MapHover(out); }
