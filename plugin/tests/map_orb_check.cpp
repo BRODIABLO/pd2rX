@@ -91,7 +91,7 @@ static auto Line(char colour, const char* text) -> std::string { return Coloured
 
 int main(int argc, char** argv) {
 	g_exe = std::filesystem::absolute(argc > 0 ? argv[0] : ".");
-	using namespace pd2rx::shard;
+	using pd2rx::shard::Gold, pd2rx::shard::White, pd2rx::shard::Red;
 
 	const Row magic {Normal, Magic}, reroll {Magic, Magic}, rare {Normal, Rare}, upgrade {Magic, Rare}, again {Rare, Rare}, scour {Rare, Normal};
 	const auto text = [](const Row& row, bool fortified = false, bool stacked = false) {
@@ -139,7 +139,8 @@ int main(int argc, char** argv) {
 	Check(refused(facts) == Refusal::WrongMap, "a unique map");
 	Check(MakePlan({}, map).refusal == Refusal::WrongMap, "a map no row takes");
 
-	const lines::Table cube = lines::ParseTable(Read("cubemain.txt")), misc = lines::ParseTable(Read("misc.txt"));
+	const std::string cubeText = Read("cubemain.txt"), miscText = Read("misc.txt");  // the tables point into these
+	const lines::Table cube = lines::ParseTable(cubeText), misc = lines::ParseTable(miscText);
 	const int codeAt = misc.Column("code"), type = misc.Column("type"), type2 = misc.Column("type2");
 	const Recipe recipes[] {{"irma", {{Normal, Magic}, {Magic, Magic}}, Refusal::NeedsNormalOrMagic},
 	                        {"irra", {{Normal, Rare}}, Refusal::NeedsNormal},
