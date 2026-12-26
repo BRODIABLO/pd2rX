@@ -13,7 +13,7 @@ verify = "plugin/build.ps1 -Tests runs map_orb_check and it passes."
 id = "right-click-map-orbs-part"
 kind = "file"
 file = "plugin/core-ui/binds/shard_corrupt.cpp"
-contains = ["auto ReadOrbRows(Unit* item, int32_t orbClass) -> std::vector<orb::Row> {", "auto UseOrb("]
+contains = ["auto ReadOrbRows(Unit* item, Unit* orbUnit) -> std::vector<orb::Row> {", "auto UseOrb("]
 why = "An armed orb reads its cubemain rows and makes the new map for one orb and one map."
 verify = "Right-click an Infused Arcane Orb and click a normal tier 1 map: it becomes a magic map and one orb is used."
 
