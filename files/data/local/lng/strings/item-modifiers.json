@@ -13770,7 +13770,24 @@
     "zhCN": "Soul Points:"
   },
   {
-    "id": 60032,
+    "id": 60082,
+    "Key": "ivewDesc",
+    "enUS": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "zhTW": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "deDE": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "esES": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "frFR": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "itIT": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "koKR": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "plPL": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "esMX": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "jaJP": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "ptBR": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "ruRU": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses",
+    "zhCN": "Monsters have +100% increased health\nMonsters have +8% of physical damage as extra magic damage\nPlayers have -10% attack and cast speed\nMonsters have +50% chance to drop additional items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses"
+  },
+  {
+    "id": 60083,
     "Key": "pd2rxNote_pk1",
     "enUS": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13787,7 +13804,7 @@
     "zhCN": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60033,
+    "id": 60084,
     "Key": "pd2rxNote_pk2",
     "enUS": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13804,7 +13821,7 @@
     "zhCN": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60034,
+    "id": 60085,
     "Key": "pd2rxNote_pk3",
     "enUS": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13821,7 +13838,7 @@
     "zhCN": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60035,
+    "id": 60086,
     "Key": "pd2rxNote_dhn",
     "enUS": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13838,7 +13855,7 @@
     "zhCN": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60036,
+    "id": 60087,
     "Key": "pd2rxNote_bey",
     "enUS": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13855,7 +13872,7 @@
     "zhCN": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60037,
+    "id": 60088,
     "Key": "pd2rxNote_mbr",
     "enUS": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13872,7 +13889,7 @@
     "zhCN": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60038,
+    "id": 60089,
     "Key": "pd2rxNote_tes",
     "enUS": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13889,7 +13906,7 @@
     "zhCN": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60039,
+    "id": 60090,
     "Key": "pd2rxNote_ceh",
     "enUS": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13906,7 +13923,7 @@
     "zhCN": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60040,
+    "id": 60091,
     "Key": "pd2rxNote_bet",
     "enUS": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13923,7 +13940,7 @@
     "zhCN": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60041,
+    "id": 60092,
     "Key": "pd2rxNote_fed",
     "enUS": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13940,7 +13957,7 @@
     "zhCN": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60042,
+    "id": 60093,
     "Key": "pd2rxNote_r01",
     "enUS": "ÿc5Upgrade: 3x El = Eld",
     "zhTW": "ÿc5Upgrade: 3x El = Eld",
@@ -13957,7 +13974,7 @@
     "zhCN": "ÿc5Upgrade: 3x El = Eld"
   },
   {
-    "id": 60043,
+    "id": 60094,
     "Key": "pd2rxNote_r02",
     "enUS": "ÿc5Upgrade: 3x Eld = Tir",
     "zhTW": "ÿc5Upgrade: 3x Eld = Tir",
@@ -13974,7 +13991,7 @@
     "zhCN": "ÿc5Upgrade: 3x Eld = Tir"
   },
   {
-    "id": 60044,
+    "id": 60095,
     "Key": "pd2rxNote_r03",
     "enUS": "ÿc5Upgrade: 3x Tir = Nef",
     "zhTW": "ÿc5Upgrade: 3x Tir = Nef",
@@ -13991,7 +14008,7 @@
     "zhCN": "ÿc5Upgrade: 3x Tir = Nef"
   },
   {
-    "id": 60045,
+    "id": 60096,
     "Key": "pd2rxNote_r04",
     "enUS": "ÿc5Upgrade: 3x Nef = Eth",
     "zhTW": "ÿc5Upgrade: 3x Nef = Eth",
@@ -14008,7 +14025,7 @@
     "zhCN": "ÿc5Upgrade: 3x Nef = Eth"
   },
   {
-    "id": 60046,
+    "id": 60097,
     "Key": "pd2rxNote_r05",
     "enUS": "ÿc5Upgrade: 3x Eth = Ith",
     "zhTW": "ÿc5Upgrade: 3x Eth = Ith",
@@ -14025,7 +14042,7 @@
     "zhCN": "ÿc5Upgrade: 3x Eth = Ith"
   },
   {
-    "id": 60047,
+    "id": 60098,
     "Key": "pd2rxNote_r06",
     "enUS": "ÿc5Upgrade: 3x Ith = Tal",
     "zhTW": "ÿc5Upgrade: 3x Ith = Tal",
@@ -14042,7 +14059,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ith = Tal"
   },
   {
-    "id": 60048,
+    "id": 60099,
     "Key": "pd2rxNote_r07",
     "enUS": "ÿc5Upgrade: 3x Tal = Ral",
     "zhTW": "ÿc5Upgrade: 3x Tal = Ral",
@@ -14059,7 +14076,7 @@
     "zhCN": "ÿc5Upgrade: 3x Tal = Ral"
   },
   {
-    "id": 60049,
+    "id": 60100,
     "Key": "pd2rxNote_r08",
     "enUS": "ÿc5Upgrade: 3x Ral = Ort",
     "zhTW": "ÿc5Upgrade: 3x Ral = Ort",
@@ -14076,7 +14093,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ral = Ort"
   },
   {
-    "id": 60050,
+    "id": 60101,
     "Key": "pd2rxNote_r09",
     "enUS": "ÿc5Upgrade: 3x Ort = Thul",
     "zhTW": "ÿc5Upgrade: 3x Ort = Thul",
@@ -14093,7 +14110,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ort = Thul"
   },
   {
-    "id": 60051,
+    "id": 60102,
     "Key": "pd2rxNote_r10",
     "enUS": "ÿc5Upgrade: 3x Thul = Amn",
     "zhTW": "ÿc5Upgrade: 3x Thul = Amn",
@@ -14110,7 +14127,7 @@
     "zhCN": "ÿc5Upgrade: 3x Thul = Amn"
   },
   {
-    "id": 60052,
+    "id": 60103,
     "Key": "pd2rxNote_r11",
     "enUS": "ÿc5Upgrade: 3x Amn = Sol",
     "zhTW": "ÿc5Upgrade: 3x Amn = Sol",
@@ -14127,7 +14144,7 @@
     "zhCN": "ÿc5Upgrade: 3x Amn = Sol"
   },
   {
-    "id": 60053,
+    "id": 60104,
     "Key": "pd2rxNote_r12",
     "enUS": "ÿc5Upgrade: 3x Sol = Shael",
     "zhTW": "ÿc5Upgrade: 3x Sol = Shael",
@@ -14144,7 +14161,7 @@
     "zhCN": "ÿc5Upgrade: 3x Sol = Shael"
   },
   {
-    "id": 60054,
+    "id": 60105,
     "Key": "pd2rxNote_r13",
     "enUS": "ÿc5Upgrade: 3x Shael = Dol",
     "zhTW": "ÿc5Upgrade: 3x Shael = Dol",
@@ -14161,7 +14178,7 @@
     "zhCN": "ÿc5Upgrade: 3x Shael = Dol"
   },
   {
-    "id": 60055,
+    "id": 60106,
     "Key": "pd2rxNote_r14",
     "enUS": "ÿc5Upgrade: 3x Dol = Hel",
     "zhTW": "ÿc5Upgrade: 3x Dol = Hel",
@@ -14178,7 +14195,7 @@
     "zhCN": "ÿc5Upgrade: 3x Dol = Hel"
   },
   {
-    "id": 60056,
+    "id": 60107,
     "Key": "pd2rxNote_r15",
     "enUS": "ÿc5Upgrade: 3x Hel = Io",
     "zhTW": "ÿc5Upgrade: 3x Hel = Io",
@@ -14195,7 +14212,7 @@
     "zhCN": "ÿc5Upgrade: 3x Hel = Io"
   },
   {
-    "id": 60057,
+    "id": 60108,
     "Key": "pd2rxNote_r16",
     "enUS": "ÿc5Upgrade: 3x Io = Lum",
     "zhTW": "ÿc5Upgrade: 3x Io = Lum",
@@ -14212,7 +14229,7 @@
     "zhCN": "ÿc5Upgrade: 3x Io = Lum"
   },
   {
-    "id": 60058,
+    "id": 60109,
     "Key": "pd2rxNote_r17",
     "enUS": "ÿc5Upgrade: 3x Lum = Ko",
     "zhTW": "ÿc5Upgrade: 3x Lum = Ko",
@@ -14229,7 +14246,7 @@
     "zhCN": "ÿc5Upgrade: 3x Lum = Ko"
   },
   {
-    "id": 60059,
+    "id": 60110,
     "Key": "pd2rxNote_r18",
     "enUS": "ÿc5Upgrade: 3x Ko = Fal",
     "zhTW": "ÿc5Upgrade: 3x Ko = Fal",
@@ -14246,7 +14263,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ko = Fal"
   },
   {
-    "id": 60060,
+    "id": 60111,
     "Key": "pd2rxNote_r19",
     "enUS": "ÿc5Upgrade: 3x Fal = Lem",
     "zhTW": "ÿc5Upgrade: 3x Fal = Lem",
@@ -14263,7 +14280,7 @@
     "zhCN": "ÿc5Upgrade: 3x Fal = Lem"
   },
   {
-    "id": 60061,
+    "id": 60112,
     "Key": "pd2rxNote_r20",
     "enUS": "ÿc5Upgrade: 3x Lem = Pul",
     "zhTW": "ÿc5Upgrade: 3x Lem = Pul",
@@ -14280,7 +14297,7 @@
     "zhCN": "ÿc5Upgrade: 3x Lem = Pul"
   },
   {
-    "id": 60062,
+    "id": 60113,
     "Key": "pd2rxNote_r21",
     "enUS": "ÿc5Upgrade: 2x Pul = Um",
     "zhTW": "ÿc5Upgrade: 2x Pul = Um",
@@ -14297,7 +14314,7 @@
     "zhCN": "ÿc5Upgrade: 2x Pul = Um"
   },
   {
-    "id": 60063,
+    "id": 60114,
     "Key": "pd2rxNote_r22",
     "enUS": "ÿc5Upgrade: 2x Um = Mal",
     "zhTW": "ÿc5Upgrade: 2x Um = Mal",
@@ -14314,7 +14331,7 @@
     "zhCN": "ÿc5Upgrade: 2x Um = Mal"
   },
   {
-    "id": 60064,
+    "id": 60115,
     "Key": "pd2rxNote_r23",
     "enUS": "ÿc5Upgrade: 2x Mal = Ist",
     "zhTW": "ÿc5Upgrade: 2x Mal = Ist",
@@ -14331,7 +14348,7 @@
     "zhCN": "ÿc5Upgrade: 2x Mal = Ist"
   },
   {
-    "id": 60065,
+    "id": 60116,
     "Key": "pd2rxNote_r24",
     "enUS": "ÿc5Upgrade: 2x Ist = Gul",
     "zhTW": "ÿc5Upgrade: 2x Ist = Gul",
@@ -14348,7 +14365,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ist = Gul"
   },
   {
-    "id": 60066,
+    "id": 60117,
     "Key": "pd2rxNote_r25",
     "enUS": "ÿc5Upgrade: 2x Gul = Vex",
     "zhTW": "ÿc5Upgrade: 2x Gul = Vex",
@@ -14365,7 +14382,7 @@
     "zhCN": "ÿc5Upgrade: 2x Gul = Vex"
   },
   {
-    "id": 60067,
+    "id": 60118,
     "Key": "pd2rxNote_r26",
     "enUS": "ÿc5Upgrade: 2x Vex = Ohm",
     "zhTW": "ÿc5Upgrade: 2x Vex = Ohm",
@@ -14382,7 +14399,7 @@
     "zhCN": "ÿc5Upgrade: 2x Vex = Ohm"
   },
   {
-    "id": 60068,
+    "id": 60119,
     "Key": "pd2rxNote_r27",
     "enUS": "ÿc5Upgrade: 2x Ohm = Lo",
     "zhTW": "ÿc5Upgrade: 2x Ohm = Lo",
@@ -14399,7 +14416,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ohm = Lo"
   },
   {
-    "id": 60069,
+    "id": 60120,
     "Key": "pd2rxNote_r28",
     "enUS": "ÿc5Upgrade: 2x Lo = Sur",
     "zhTW": "ÿc5Upgrade: 2x Lo = Sur",
@@ -14416,7 +14433,7 @@
     "zhCN": "ÿc5Upgrade: 2x Lo = Sur"
   },
   {
-    "id": 60070,
+    "id": 60121,
     "Key": "pd2rxNote_r29",
     "enUS": "ÿc5Upgrade: 2x Sur = Ber",
     "zhTW": "ÿc5Upgrade: 2x Sur = Ber",
@@ -14433,7 +14450,7 @@
     "zhCN": "ÿc5Upgrade: 2x Sur = Ber"
   },
   {
-    "id": 60071,
+    "id": 60122,
     "Key": "pd2rxNote_r30",
     "enUS": "ÿc5Upgrade: 2x Ber = Jah",
     "zhTW": "ÿc5Upgrade: 2x Ber = Jah",
@@ -14450,7 +14467,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ber = Jah"
   },
   {
-    "id": 60072,
+    "id": 60123,
     "Key": "pd2rxNote_r31",
     "enUS": "ÿc5Upgrade: 2x Jah = Cham",
     "zhTW": "ÿc5Upgrade: 2x Jah = Cham",
@@ -14467,7 +14484,7 @@
     "zhCN": "ÿc5Upgrade: 2x Jah = Cham"
   },
   {
-    "id": 60073,
+    "id": 60124,
     "Key": "pd2rxNote_r32",
     "enUS": "ÿc5Upgrade: 2x Cham = Zod",
     "zhTW": "ÿc5Upgrade: 2x Cham = Zod",
@@ -14484,7 +14501,7 @@
     "zhCN": "ÿc5Upgrade: 2x Cham = Zod"
   },
   {
-    "id": 60074,
+    "id": 60125,
     "Key": "pd2rxNote_dcbl",
     "enUS": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14501,7 +14518,7 @@
     "zhCN": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60075,
+    "id": 60126,
     "Key": "pd2rxNote_dcho",
     "enUS": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14518,7 +14535,7 @@
     "zhCN": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60076,
+    "id": 60127,
     "Key": "pd2rxNote_dcso",
     "enUS": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14535,7 +14552,7 @@
     "zhCN": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60077,
+    "id": 60128,
     "Key": "pd2rxNote_lucb",
     "enUS": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14552,7 +14569,7 @@
     "zhCN": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60078,
+    "id": 60129,
     "Key": "pd2rxNote_lucc",
     "enUS": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14569,7 +14586,7 @@
     "zhCN": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60079,
+    "id": 60130,
     "Key": "pd2rxNote_lucd",
     "enUS": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14586,7 +14603,7 @@
     "zhCN": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60080,
+    "id": 60131,
     "Key": "pd2rxNote_rtmo",
     "enUS": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
@@ -14603,7 +14620,7 @@
     "zhCN": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void"
   },
   {
-    "id": 60081,
+    "id": 60132,
     "Key": "pd2rxNote_rtmv",
     "enUS": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",

@@ -436,304 +436,317 @@ key = "StashPadGridPage"
 id = 60031
 file = "ui.json"
 
+# BRODIABLO/Diablo#1712: Corrupted Warlock's Ear, its name and tooltip.
+[[identity]]
+namespace = "strings"
+key = "ivew"
+id = 60081
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "ivewDesc"
+id = 60082
+file = "item-modifiers.json"
+
 # BRODIABLO/Diablo#1537: the material and rune description notes.
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_pk1"
-id = 60032
+id = 60083
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_pk2"
-id = 60033
+id = 60084
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_pk3"
-id = 60034
+id = 60085
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_dhn"
-id = 60035
+id = 60086
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_bey"
-id = 60036
+id = 60087
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_mbr"
-id = 60037
+id = 60088
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_tes"
-id = 60038
+id = 60089
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_ceh"
-id = 60039
+id = 60090
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_bet"
-id = 60040
+id = 60091
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_fed"
-id = 60041
+id = 60092
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r01"
-id = 60042
+id = 60093
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r02"
-id = 60043
+id = 60094
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r03"
-id = 60044
+id = 60095
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r04"
-id = 60045
+id = 60096
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r05"
-id = 60046
+id = 60097
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r06"
-id = 60047
+id = 60098
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r07"
-id = 60048
+id = 60099
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r08"
-id = 60049
+id = 60100
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r09"
-id = 60050
+id = 60101
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r10"
-id = 60051
+id = 60102
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r11"
-id = 60052
+id = 60103
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r12"
-id = 60053
+id = 60104
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r13"
-id = 60054
+id = 60105
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r14"
-id = 60055
+id = 60106
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r15"
-id = 60056
+id = 60107
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r16"
-id = 60057
+id = 60108
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r17"
-id = 60058
+id = 60109
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r18"
-id = 60059
+id = 60110
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r19"
-id = 60060
+id = 60111
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r20"
-id = 60061
+id = 60112
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r21"
-id = 60062
+id = 60113
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r22"
-id = 60063
+id = 60114
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r23"
-id = 60064
+id = 60115
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r24"
-id = 60065
+id = 60116
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r25"
-id = 60066
+id = 60117
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r26"
-id = 60067
+id = 60118
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r27"
-id = 60068
+id = 60119
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r28"
-id = 60069
+id = 60120
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r29"
-id = 60070
+id = 60121
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r30"
-id = 60071
+id = 60122
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r31"
-id = 60072
+id = 60123
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_r32"
-id = 60073
+id = 60124
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_dcbl"
-id = 60074
+id = 60125
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_dcho"
-id = 60075
+id = 60126
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_dcso"
-id = 60076
+id = 60127
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_lucb"
-id = 60077
+id = 60128
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_lucc"
-id = 60078
+id = 60129
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_lucd"
-id = 60079
+id = 60130
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_rtmo"
-id = 60080
+id = 60131
 file = "item-modifiers.json"
 
 [[identity]]
 namespace = "strings"
 key = "pd2rxNote_rtmv"
-id = 60081
+id = 60132
 file = "item-modifiers.json"

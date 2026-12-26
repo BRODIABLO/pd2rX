@@ -2509,3 +2509,6 @@ map + ear sorceress	1				100	18	402	0		2	cmap	"ives,qty=1"						useitem			100	so
 map norm + ear paladin	1				2	30				2	"cmap,nor"	"ivep,qty=1"						useitem			100																																																																																				0
 map unique + ear paladin	1				2	30				2	"cmap,uni"	"ivep,qty=1"						useitem			100																																																																																				0
 map + ear paladin	1				100	18	402	0		2	cmap	"ivep,qty=1"						useitem			100	paladin-ear-drops	100		10	10	map-glob-dropbonus	100		50	50	treacherous	100		4	4	map-play-damageresist	100		-5	-5	map-mon-att	100		50	50																																																											0
+map norm + ear warlock	1				2	30				2	"cmap,nor"	"ivew,qty=1"						useitem			100																																																																																				0
+map unique + ear warlock	1				2	30				2	"cmap,uni"	"ivew,qty=1"						useitem			100																																																																																				0
+map + ear warlock	1				100	18	402	0		2	cmap	"ivew,qty=1"						useitem			100	map-glob-monsterrarity	100		10	10	map-glob-dropbonus	100		50	50	treacherous	100		7	7	map-mon-phys-as-extra-mag	100		8	8	map-play-swing-cast	100		-10	-10																																																											0
