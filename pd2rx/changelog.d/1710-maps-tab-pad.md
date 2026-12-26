@@ -1,0 +1,1 @@
+- Maps tab with a controller: LB/RB pick the map, LB + LT/RT turn the page, the D-pad reaches every cell and shows its tooltip.

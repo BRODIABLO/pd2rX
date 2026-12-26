@@ -19,6 +19,9 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
 - 0.3.8: the Maps tab has the Corrupted Warlock's Ear as its 24th material, and the boss slot ids moved up one
   (BRODIABLO/Diablo#1712). Built as 0.3.7 was.
   SHA-256 `0be368b7e1f9220f412dbd4de04e5b5959457e4c39ecea0c3dcd592772907974`.
+- 0.3.8 (#1710 build): the Maps grid tooltip no longer needs the mouse pointer over the stash panel, so the pad's highlighted cell
+  shows it wherever the pointer rests (BRODIABLO/Diablo#1710). Built as 0.3.7 was.
+  SHA-256 `6e4990a55a8f2d1e8f2413f0661d9b0776b0333b8dba0beb283cc2f6eeb24f75`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.

@@ -1,5 +1,5 @@
 # --- BRODIABLO/Diablo#1712: Corrupted Warlock's Ear
-# Its strings 60031-60032 are pinned in pd2rx/identities.toml and need no entry here.
+# Its strings 60081-60082 are pinned in pd2rx/identities.toml and need no entry here.
 
 [[change]]
 id = "1712-ear-item"

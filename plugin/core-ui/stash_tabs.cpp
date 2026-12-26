@@ -418,7 +418,8 @@ void Click(const char* what) noexcept {
             uint32_t runtime=0;
             const int held=stash_affinity::MapCursorSlot(&runtime);
             const int n=map_slots::total[i].load();
-            if(put ? !map_slots::dropTarget(i,n,held) : !map_slots::selectable(i,n,held)) return;
+            // The pad has no drop face on a slot: its button's take puts the held item in (#1710)
+            if(put ? !map_slots::dropTarget(i,n,held) : !map_slots::selectable(i,n,held) && !map_slots::dropTarget(i,n,held)) return;
             const bool quick=!held && (GetKeyState(VK_CONTROL)&0x8000);
             const bool modified=((GetKeyState(VK_SHIFT)|GetKeyState(VK_MENU)|GetKeyState(VK_RBUTTON))&0x8000)!=0;
             stash_affinity::QueueMapClick(held ? i+map_slots::putOffset : quick ? -i : i,runtime,false,modified);
@@ -441,6 +442,12 @@ void StepTier() noexcept {
 	ShowTier((g_tier + 1) % aff::Tiers);
 }
 
+// The pad's LB/RB on the HD Maps tab: the previous or next map of the row (#1710)
+void StepMap(int32_t by) noexcept {
+	SelectMap(map_tab_view::stepMap(g_tier, map_grid::view.selected[g_tier], by));
+}
+
+// Legacy graphics: the previous or next base
 void StepBase(int32_t by) noexcept {
 	int32_t i = g_base[g_tier];
 	do {
@@ -481,7 +488,7 @@ void ShowButton(Named& w, bool visible) noexcept {
 
 Named g_background {"pd2rMapsBackground"}, g_bossingBackground {"pd2rBossingBackground"}, g_navigation {"StashNavigation"}, g_cube {"advancedstash_horadriccube"},
 	g_cubeWithdraw {"withdraw_button"}, g_sharedOff {"pd2rSharedOff"}, g_mapsOn {"pd2rMapsTabsOn"}, g_mapsOnText {"pd2rMapsTabsOnText"},
-	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"};
+	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"}, g_mapsPageLegend {"pd2rMapsPageLegend"};
 Named g_grid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
 
 // One-based native pages (the counter's): the public ones skip the reserved gap, shown by their public ordinal.
@@ -769,13 +776,22 @@ void PadPage(bool right) noexcept {
 	}
 }
 
+// The HD Maps tab with its grid is on show: it is one of the stock bar's tabs, so g_view stays None there
+auto OnMapGrid() noexcept -> bool {
+	return !g_legacyLayout && g_view == View::None && map_slots::activeTier.load() == g_tier;
+}
+
 // One switch on the pressed button; true: done here, the press is consumed. A new pad button of the stash is a new case.
 auto OnPadPress(ControllerButton button) noexcept -> bool {
 	switch (button) {
 	case ControllerButton::LeftTrigger:
 	case ControllerButton::RightTrigger:
 		g_basePress = {};  // a chord or a tab switch used the held LB or RB: its release steps nothing
-		if (g_cycleHeld || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared page step
+		if (g_cycleHeld || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared or grid page step
+			if (OnMapGrid()) {
+				GridPage(button == ControllerButton::RightTrigger ? 1 : -1);
+				return true;  // at the first and last page too: the stash tab never changes on Maps
+			}
 			if (g_view == View::None && g_tab == 1) {
 				PadPage(button == ControllerButton::RightTrigger);
 				return true;
@@ -785,8 +801,8 @@ auto OnPadPress(ControllerButton button) noexcept -> bool {
 		return PadTab(button == ControllerButton::RightTrigger);
 	case ControllerButton::LeftBumper:
 	case ControllerButton::RightBumper:
-		// A base step on Maps, a page on Shared: on the release, so a chord with LB or RB steps nothing by itself
-		if (g_view == View::Maps || (g_view == View::None && g_tab == 1)) {
+		// A map or base step on Maps, a page on Shared: on the release, so a chord with LB or RB steps nothing by itself
+		if (g_view == View::Maps || OnMapGrid() || (g_view == View::None && g_tab == 1)) {
 			g_basePress.Begin(button == ControllerButton::RightBumper ? 1 : -1);
 			return true;
 		}
@@ -863,7 +879,11 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 		}
 		const int step = g_basePress.End(button == ControllerButton::RightBumper ? 1 : -1);
 		if (step && g_stashOpen && g_view == View::Maps) StepBase(step);
-		if (step && g_stashOpen && g_view == View::None && g_tab == 1) PadPage(step > 0);
+		if (step && g_stashOpen && OnMapGrid()) {
+			StepMap(step);
+		} else if (step && g_stashOpen && g_view == View::None && g_tab == 1) {
+			PadPage(step > 0);
+		}
 	}
 	return InputEventResult::Native;
 }
@@ -1036,7 +1056,39 @@ void RunRequest() noexcept {
 template <class Service>
 auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint32_t required) noexcept -> bool;
 
-// UI thread
+// UI thread. The game is in controller mode (#1710); no service or no field: the mouse's behaviour.
+const D2RL::InputService* g_input = nullptr;
+auto PadInUse() noexcept -> bool {
+	D2RL::Input::InputModeInfo info {};
+	info.structSize = D2RL::Input::InputModeInfoSize;
+	return g_input != nullptr && D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputModeFieldEnd) &&
+	       g_input->getInputMode(g_context, &info) == D2RL::Input::Result::Success && info.mode == D2RL::Input::InputMode::Controller;
+}
+
+// The last name of the widget the pad's (or keyboard's) focus is on; empty: none, or no focus read
+auto FocusedName() noexcept -> const char* {
+	static D2RL::Widgets::UiFocus focus;
+	focus = {};
+	focus.structSize = D2RL::Widgets::UiFocusSize;
+	return D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetUiFocusFieldEnd) &&
+	               g_widgets->getUiFocus(g_context, &focus) == Result::Success
+	           ? map_tab_view::leaf(focus.focused.widgetName)
+	           : "";
+}
+
+// #1710: a tier, map or page change can hide the widget the pad is on; its replacement takes the focus
+void KeepPadFocus() noexcept {
+	char name[24] {};
+	if (!D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceFocusWidgetFieldEnd) ||
+	    !map_tab_view::refocus(FocusedName(), g_tier, map_grid::view.selected[g_tier], map_grid::view.list.pages(), name)) {
+		return;
+	}
+	Named target {name};
+	if (const WidgetHandle h = Find(target); h != D2RL::Widgets::InvalidHandle) {
+		g_widgets->focusWidget(g_context, h);  // a refusal is tried again next frame
+	}
+}
+
 #include "cursor_sample.inc"
 #include "stock_ui.inc"
 #include "map_ui.inc"
@@ -1180,6 +1232,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
     DrawMapSlots(maps,materials);
     SampleStashCursor(maps,materials,visible(gemLayer),visible(sharedContainer));
 	Show(g_mapsLegend, maps);
+	Show(g_mapsPageLegend, maps);
 	Show(g_bossingBackground, g_view == View::Bossing);
 	ShowButton(g_sharedOff, ours);  // the stock Shared tab, lit under ours, drawn unlit: one tab looks selected
 	ShowButton(g_padTabs, ours);   // the pad layout's Maps and Bossing tabs, ours lit
@@ -1207,6 +1260,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 			ShowButton(b.button, shown);
 			Show(b.frame, shown && g_base[t] == i);
 		}
+	}
+	if (maps && map_grid::view.open && PadInUse()) {
+		KeepPadFocus();  // after every button of this frame is shown or hidden
 	}
 }
 
@@ -1317,7 +1373,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	namespace in = D2RL::Input;
-	const D2RL::InputService* input = nullptr;
+	const D2RL::InputService*& input = g_input;
 	const in::InputListenerRegistration pad {.structSize = in::InputListenerRegistrationSize, .stage = in::InputStage::First,
 	                                         .devices = static_cast<uint32_t>(in::InputDeviceMask::Controller),
 	                                         .events = static_cast<uint32_t>(in::InputEventMask::ControllerButton), .callback = OnPadInput};

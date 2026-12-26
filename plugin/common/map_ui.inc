@@ -75,6 +75,9 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         !(GetKeyState(VK_MENU)&0x8000) && !(GetKeyState(VK_RBUTTON)&0x8000) &&
         !(g_widgets->findPanel(g_context,"PauseLayout",&pause)==Result::Success && pause &&
           g_widgets->getWidgetState(g_context,pause,&state)==Result::Success && state.visible);
+    // #1710: in controller mode the Maps tab's widgets stay where the pad's focus can rest
+    const bool pad=active && maps && PadInUse();
+    const int focus=pad ? map_tab_view::focusedCell(FocusedName()) : -1;
     auto done=completedAt.load();
     static int lastFlags[last+1]{},lastColor[last+1]{};
     static int printed[last+1]{};
@@ -102,10 +105,11 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         const bool visible=active && available(id,tier) && (id!=legacyBones || n>0);
         if(!visible && !reset && id!=legacyBones) continue;
         const bool accepts=held==id && runtime && acceptedCursor.load()==runtime && n>=0 && n<cap(id);
-        const bool drop=visible && dropTarget(id,n,held);
+        // The pad keeps one button a slot: the drop face would hide the focused one (Click takes its put).
+        const bool drop=visible && !pad && dropTarget(id,n,held);
         // The map row selects: a button of it answers an empty hand even when nothing is stored.
         const bool row=id<=40;
-        const bool enabled=visible && (row && !held ? true : selectable(id,n,held) && (!held || (held==id && n<cap(id))));
+        const bool enabled=visible && (pad || (row && !held ? true : selectable(id,n,held) && (!held || (held==id && n<cap(id)))));
         const int flags=int(visible) | (drop<<1) | (enabled<<2) | ((n>0)<<3) | ((n!=0)<<4);
         if(reset || flags!=lastFlags[id]) {
             lastFlags[id]=flags;
@@ -127,7 +131,7 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         if(over && !early) cursorCell=materials?"Bossing":"Maps";
         // The approved cursor identity must still match at commit. A widget
         // message remains the fallback for modifiers and unobserved edges.
-        if(press && !gesture.owner && over && (drop || enabled)) {
+        if(press && !gesture.owner && over && (drop || (enabled && !pad))) {
             D2RL::Widgets::State button{};
             const auto h=Find(drop?drops[id]:slots[id]);
             if(h && g_widgets->getWidgetState(g_context,h,&button)==Result::Success &&
@@ -168,7 +172,7 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
     }
     if(maps && active && DrawMapGrid(true,reset,&slots[map_grid::view.selected[g_tier]],
            {.held=held,.runtime=runtime,.tracking=tracking,.press=press,.inputOnly=inputOnly,
-            .down=down,.frame=!early,.mouse=mouse}) && !early) cursorCell="Maps";
+            .down=down,.frame=!early,.mouse=mouse,.pad=pad,.focus=focus}) && !early) cursorCell="Maps";
     MovePreview(customShown,previewId,mouse,previewRect);
     if(!inputOnly && done && active && completedAt.compare_exchange_strong(done,0)) {
         const auto start=transferStart.load();

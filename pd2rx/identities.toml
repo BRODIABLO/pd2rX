@@ -429,15 +429,22 @@ key = "pd2rxSplashUpgradeT9"
 id = 60030
 file = "ui.json"
 
+# BRODIABLO/Diablo#1710: the Maps tab's pad legend, page turn.
+[[identity]]
+namespace = "strings"
+key = "StashPadGridPage"
+id = 60031
+file = "ui.json"
+
 # BRODIABLO/Diablo#1712: Corrupted Warlock's Ear, its name and tooltip.
 [[identity]]
 namespace = "strings"
 key = "ivew"
-id = 60031
+id = 60081
 file = "item-names.json"
 
 [[identity]]
 namespace = "strings"
 key = "ivewDesc"
-id = 60032
+id = 60082
 file = "item-modifiers.json"

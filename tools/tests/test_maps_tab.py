@@ -109,6 +109,30 @@ class MapsTab(unittest.TestCase):
                     self.assertEqual(w[f"RXMapArt{i}"]["fields"]["filename"],
                                      "items\\misc\\pd2\\inv_ear_" + EARS[code], (path.name, code))
 
+    def test_the_pad_steps_the_row_as_the_layout_shows_it(self):
+        view = (COMMON / "map_tab_view.h").read_text("utf-8")
+        table = view[view.index("Rows[pd2::affinity::Tiers][10]"):view.index("constexpr int stepMap")]
+        rows = [[int(n) for n in row.split(",")] for row in re.findall(r"\{([\d,]+)\}", table)]
+        self.assertEqual(len(rows), 5)
+        for path in LAYOUTS:
+            w = widgets(path)
+            for row in rows:
+                self.assertEqual(row, sorted(row, key=lambda i: spot(w[f"RXMapSlot{i}"])[0]), path.name)
+
+    def test_the_pad_hints_are_on_the_controller_panel(self):
+        w = widgets(LAYOUTS[1])
+        strings = json.loads((ROOT / "files/data/local/lng/strings/ui.json").read_text("utf-8-sig"))
+        text = {record["Key"]: record["enUS"] for record in strings}
+        hints = [(preset["action"], text[preset["description"][1:]])
+                 for name in ("pd2rMapsLegend", "pd2rMapsPageLegend") for preset in w[name]["fields"]["presets"]]
+        self.assertEqual(hints, [("cycleLeft", "Previous Map"), ("cycleRight", "Next Map"), ("option3", "Next Tier"),
+                                 ("cycleLeft", "+ LT/RT Page")])
+        # Children paint in order: under the opaque footer the hints would not show
+        order = list(w)
+        for name in ("pd2rMapsLegend", "pd2rMapsPageLegend"):
+            self.assertLess(order.index("RXStorageFooter"), order.index(name), name)
+            self.assertLess(order.index(name), order.index("CollectionBody"), name)
+
     def test_every_frame_picture_ships(self):
         for name in ("white", "red", "yellow", "blue", "gold", "green", "selected"):
             for twin in ("", ".lowend"):
