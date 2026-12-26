@@ -1,0 +1,65 @@
+# Ground tags (BRODIABLO/Diablo#1539): [GRAIL] and the $ sell tag on ground labels, ($) on shop items worth crafting.
+
+[[change]]
+id = "ground-tags-plugin"
+kind = "file"
+file = "plugin/core-ui/ground_tags/ground_tags.cpp"
+contains = ['registerGroundItemLabelListener', 'registerVendorPriceListener', 'Pd2rXReadDiscoveryHistory', 'sigscan::Entry ItemPrice']
+why = "Writes the tags through PluginSDK's ground label, tooltip and vendor price listeners. No SDK service prices an item outside a shop, so it calls the game's own price function; no hook."
+verify = "In game, a unique the Grail misses reads [GRAIL] on the ground and `ground-tags` lists it as missing."
+
+[[change]]
+id = "ground-tags-rules"
+kind = "file"
+file = "plugin/common/ground_tags/tags.h"
+contains = ['Erazure', 'constexpr auto SellTag(', 'inline auto Label(', 'inline auto IsVendorDeal(']
+why = "The limits (numbers used with permission, NOTICE.md), the Grail rule and the tag texts, free of engine types."
+verify = "plugin/tests/ground_tags_check.cpp passes."
+
+[[change]]
+id = "ground-tags-check"
+kind = "file"
+file = "plugin/tests/ground_tags_check.cpp"
+contains = ['one gold below', 'unidentified: the record is not looked at']
+why = "Host check of every limit on both sides, the Grail marker and the label text."
+verify = "cmake --build plugin/build --config Release --target ground_tags_check, then ground_tags_check exits 0."
+
+[[change]]
+id = "ground-tags-item-facts"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.h"
+contains = ['auto ReadFacts(', 'auto CraftedAffixLevel(']
+why = "The tags read an item and its crafted affix level the way the item notes do."
+verify = "core-ui lists the groundtags part."
+
+[[change]]
+id = "ground-tags-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['core-ui/ground_tags/*.cpp', 'ground_tags_check PRIVATE PD2RX_EXCEL_DIR']
+why = "core-ui builds the ground_tags feature folder (layout rule 6), and its check reads the committed tables."
+verify = "core-ui lists the groundtags part."
+
+[[change]]
+id = "ground-tags-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ['High Sell Value Tag and Low Cost Vendor Tag']
+why = "Credits Erazure for the sell value and vendor limits."
+verify = "NOTICE.md names both sections."
+
+[[change]]
+id = "ground-tags-docs"
+kind = "file"
+file = "docs/features/ground-tags.md"
+contains = ['## Vendor deals']
+why = "The tag rules and limits."
+verify = "The page is indexed in docs/README.md."
+
+[[change]]
+id = "ground-tags-docs-index"
+kind = "file"
+file = "docs/README.md"
+contains = ['features/ground-tags.md']
+why = "Indexes the ground tags page."
+verify = "docs/README.md links it."

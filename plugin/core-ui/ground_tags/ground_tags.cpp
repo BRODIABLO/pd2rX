@@ -1,0 +1,465 @@
+// pd2rX ground and vendor tags (BRODIABLO/Diablo#1539, docs/features/ground-tags.md): [GRAIL] after the ground name of a
+// unique or set item the Holy Grail misses, a $ tag and a name colour on items that sell well, and ($) on a magic item in a
+// shop worth crafting. The rules and texts are common/ground_tags/tags.h; this file reads the game through PluginSDK
+// services: the ground label listener, the tooltip editor and the vendor price listener.
+//
+// One engine call has no SDK service: what a vendor pays for an item that is not in a shop (the SDK reports a price only
+// when the game asks for one). ItemPrice is the function the game's own shop and gold pickup call, so the price is the
+// one a shop shows, price listeners included. No hook, no patch.
+//
+// Labels are drawn every frame. An item is read and priced once; an entry is checked against the item twice a second.
+// The Holy Grail lives in core-events: its two exports, the ones the Compendium reads, give a revision and the record.
+#include "part_registry.h"
+
+#include "../../core-events/maps/catalogue_identity.h"
+#include "../../core-events/maps/discovery_storage.h"
+#include "../item_notes/item_notes.h"
+#include "ground_tags/tags.h"
+#include "log.h"
+#include "pd2_engine.h"
+#include "property_ids.h"
+
+#include <D2RLPlugin/item.h>
+#include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+
+namespace {
+
+namespace tags = pd2rx::ground_tags;
+namespace notes = pd2rx::item_notes;
+namespace shared = D2RL::SharedEvents;
+namespace trade = D2RL::ItemInteractions;
+using d2r::Unit;
+
+// 0x2c7930: the client's own sell price call, `mov dword [rsp+28h],1 (sell) ... call ItemPrice`
+sigscan::Entry ItemPrice {"ItemPrice", "groundtags", sigscan::Kind::Rip, 55, 59,
+                          "8b f0 e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 0f b6 d8 e8 ?? ?? ?? ?? 8b c8 e8 ?? ?? ?? ?? 4c 8b cf "
+                          "c7 44 24 28 01 00 00 00 44 8b c3 89 74 24 20 49 8b d6 48 8b c8 e8 ?? ?? ?? ??"};
+// (player, item, difficulty, the player's quest record, vendor monstats row, 0 buy / 1 sell) -> gold
+using ItemPriceFn = int32_t (*)(Unit*, Unit*, int32_t, void*, int32_t, int32_t) noexcept;
+constexpr int32_t AnyVendor = 0x201;  // the vendor the game itself prices with away from a shop. Act V: the highest limits.
+                                      // npc.txt gives him no quest discount, so the quest record is never read
+constexpr int32_t PriceSell = 1;
+
+constexpr uint64_t StateMs = 250, EntryMs = 500;
+constexpr size_t MaxEntries = 512;
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+int g_returnsDamage = -1;  // item_attackertakesdamage
+
+// ---- the character and the Grail, read a few times a second ----
+
+struct State {
+	uint64_t readAt = 0, generation = 0;
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	int difficulty = 0, level = 0;
+};
+State g_state;
+
+using RevisionFn = uint64_t (*)() noexcept;
+using HistoryFn = void (*)(grail::DiscoverySnapshot*, size_t) noexcept;
+RevisionFn g_revision = nullptr;
+HistoryFn g_history = nullptr;
+uint64_t g_seenRevision = UINT64_MAX;
+std::unique_ptr<grail::DiscoverySnapshot> g_found;
+tags::GrailBases g_bases[2];  // by grail::category: uniques, sets
+
+// ---- what is known of an item ----
+
+struct Key {
+	uint32_t runtimeId, itemSeed, generationSeed, nativeFlags, quality;
+	int32_t quantity;
+	auto operator==(const Key&) const -> bool = default;
+};
+struct Entry {
+	Key key {};
+	uint64_t readAt = 0;
+	std::string code;
+	bool identified = false;
+	int category = -1, ownKey = -1;  // of a unique or set item
+	int price = 0;                   // 0: never tagged for its price
+	tags::Tags tags;
+	uint32_t paletteIn = 0, paletteOut = 0;
+};
+std::unordered_map<D2RL::ItemHandle, Entry> g_entries;  // UI thread
+
+struct Deal {
+	D2RL::ItemHandle item = D2RL::InvalidItemHandle;
+	Key key {};
+	int price = 0, level = 0, difficulty = 0, crafted = 0;
+	bool deal = false;
+};
+Deal g_deal;  // the shop item last hovered. UI thread
+
+std::mutex g_priceLock;
+std::unordered_map<D2RL::UnitHandle, int32_t> g_buyPrices;  // what the open shop asks, from the vendor price listener
+
+std::atomic<uint32_t> g_labels {0}, g_reads {0}, g_prices {0}, g_grailShown {0}, g_sellShown {0}, g_dealsShown {0}, g_tooLong {0};
+
+void FindGrail() noexcept {
+	HMODULE events = nullptr;
+	if (g_revision != nullptr || GetModuleHandleExW(0, L"core-events.dll", &events) == 0) {  // the reference is kept
+		return;
+	}
+	const auto revision = GetProcAddress(events, "Pd2rXDiscoveryRevision");
+	const auto history = GetProcAddress(events, "Pd2rXReadDiscoveryHistory");
+	if (revision != nullptr && history != nullptr) {
+		std::memcpy(&g_history, &history, sizeof(g_history));
+		std::memcpy(&g_revision, &revision, sizeof(g_revision));
+	}
+}
+
+void ReadState(uint64_t now) noexcept {
+	if (now - g_state.readAt < StateMs) {
+		return;
+	}
+	g_state.readAt = now;
+	D2RL::Units::SessionInfo session {};
+	session.structSize = D2RL::Units::SessionInfoSize;
+	D2RL::Units::PlayerInfo info {};
+	info.structSize = D2RL::Units::PlayerInfoSize;
+	if (g_units->getSessionInfo(g_context, &session) != D2RL::Units::Result::Success ||
+	    g_units->getLocalPlayer(g_context, &g_state.player) != D2RL::Units::Result::Success ||
+	    g_units->getPlayerInfo(g_context, g_state.player, &info) != D2RL::Units::Result::Success) {
+		g_state.level = 0;  // no tags until it can be read
+		return;
+	}
+	if (session.generation != g_state.generation) {
+		g_state.generation = session.generation;
+		g_entries.clear();
+		g_deal = {};
+		const std::lock_guard lock(g_priceLock);
+		g_buyPrices.clear();
+	}
+	g_state.difficulty = static_cast<int>(session.difficulty);
+	g_state.level = static_cast<int>(info.level);
+	FindGrail();  // until core-events is there
+	if (g_revision != nullptr) {
+		if (const uint64_t revision = g_revision(); revision != g_seenRevision) {
+			g_seenRevision = revision;
+			g_history(g_found.get(), sizeof(*g_found));
+		}
+	}
+}
+
+struct PriceRead {
+	D2RL::UnitHandle item;
+	Unit* player;
+	int difficulty;
+	int32_t price;
+};
+
+void __cdecl PriceItem(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* read = static_cast<PriceRead*>(user);
+	read->price = d2r::Engine<ItemPriceFn>(ItemPrice)(read->player, reinterpret_cast<Unit*>(native), read->difficulty, nullptr,
+	                                                 AnyVendor, PriceSell);
+}
+
+void __cdecl PriceForPlayer(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* read = static_cast<PriceRead*>(user);
+	read->player = reinterpret_cast<Unit*>(native);
+	(void)g_units->withNativeUnit(context, read->item, PriceItem, user);
+}
+
+auto SellPrice(D2RL::UnitHandle item) noexcept -> int {
+	PriceRead read {item, nullptr, g_state.difficulty, 0};
+	g_prices.fetch_add(1, std::memory_order_relaxed);
+	(void)g_units->withNativeUnit(g_context, g_state.player, PriceForPlayer, &read);
+	return read.price > 0 && read.price < INT32_MAX ? read.price : 0;  // INT32_MAX: the game could not price it
+}
+
+auto KeyOf(const D2RL::Items::ItemInfo& info) noexcept -> Key {
+	return {info.runtimeId, info.itemSeed, info.generationSeed, info.nativeFlags, static_cast<uint32_t>(info.quality), info.quantity};
+}
+
+// Reads a new or changed item. `quality` is the label's: the item's quality as its colour already shows it
+void ReadEntry(D2RL::ItemHandle item, const D2RL::Items::ItemInfo& info, uint32_t quality, Entry* entry) {
+	g_reads.fetch_add(1, std::memory_order_relaxed);
+	*entry = {.key = KeyOf(info), .code = pd2rx::upgrade_note::CodeText(info.code)};
+	entry->identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
+	entry->category = quality == grail::uniqueQuality || quality == grail::setQuality ? grail::category(quality) : -1;
+	if (entry->category >= 0) {
+		// only an identified item's record is read
+		entry->ownKey = entry->identified ? catalogue_identity::discoveryKey(entry->category, info.qualityRecordId) : -1;
+		return;
+	}
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (entry->identified && g_units->handleFromItem(g_context, item, &unit) == D2RL::Units::Result::Success &&
+	    tags::Sellable(notes::ReadFacts(g_context, item, unit, info))) {
+		entry->price = SellPrice(unit);
+	}
+}
+
+auto EntryOf(D2RL::ItemHandle item, uint32_t quality, uint64_t now) -> Entry* {
+	if (const auto known = g_entries.find(item); known != g_entries.end() && now - known->second.readAt < EntryMs) {
+		return &known->second;
+	}
+	D2RL::Items::ItemInfo info {};
+	info.structSize = D2RL::Items::ItemInfoSize;
+	if (g_items->getItemInfo(g_context, item, &info) != D2RL::Items::Result::Success) {
+		return nullptr;
+	}
+	if (g_entries.size() >= MaxEntries) {
+		g_entries.clear();
+	}
+	Entry& entry = g_entries[item];
+	if (entry.readAt == 0 || !(entry.key == KeyOf(info))) {
+		ReadEntry(item, info, quality, &entry);
+	}
+	entry.readAt = now;
+	entry.tags = {.sell = tags::SellTag(g_state.difficulty, g_state.level, entry.price), .price = entry.price};
+	if (entry.category >= 0 && g_revision != nullptr) {
+		const auto& found = (*g_found)[static_cast<size_t>(entry.category)];
+		entry.tags.grail = tags::GrailMissing(g_bases[entry.category], entry.code, entry.identified, entry.ownKey,
+		                                      [&](int key) { return found.contains(key); });
+	}
+	return &entry;
+}
+
+void __cdecl OnLabel(const D2RL::PluginContext*, shared::GroundItemLabelEvent* event, void*) noexcept {
+	if (event == nullptr || event->item == D2RL::InvalidItemHandle || event->hidden != 0) {
+		return;
+	}
+	g_labels.fetch_add(1, std::memory_order_relaxed);
+	const uint64_t now = GetTickCount64();
+	try {
+		ReadState(now);
+		if (g_state.level == 0) {
+			return;
+		}
+		Entry* entry = EntryOf(event->item, event->quality, now);
+		if (entry == nullptr || (entry->tags.sell == tags::Sell::None && !entry->tags.grail)) {
+			return;
+		}
+		const tags::LabelEdit edit = tags::Label(entry->tags, event->palette);
+		entry->paletteIn = event->palette;
+		entry->paletteOut = edit.palette;
+		// a label that cannot hold its tags stays as it is
+		if (edit.prefix.size() + event->length + event->suffixLength + edit.suffix.size() + 1 > event->replacementCapacity ||
+		    event->suffixLength + edit.suffix.size() + 1 > event->suffixCapacity) {
+			g_tooLong.fetch_add(1, std::memory_order_relaxed);
+			return;
+		}
+		if (!edit.prefix.empty()) {
+			const std::string label = edit.prefix + std::string(event->text, event->length);
+			std::memcpy(event->replacement, label.c_str(), label.size() + 1);
+			event->replacementLength = static_cast<uint32_t>(label.size());
+			g_sellShown.fetch_add(1, std::memory_order_relaxed);
+		}
+		if (!edit.suffix.empty()) {
+			std::memcpy(event->suffix + event->suffixLength, edit.suffix.c_str(), edit.suffix.size() + 1);
+			event->suffixLength += static_cast<uint32_t>(edit.suffix.size());
+			g_grailShown.fetch_add(1, std::memory_order_relaxed);
+		}
+		event->palette = edit.palette;
+	} catch (...) {
+	}
+}
+
+// ---- shops ----
+
+void __cdecl OnVendorPrice(const D2RL::PluginContext*, trade::VendorPriceEvent* event, void*) noexcept {
+	if (event == nullptr || event->side != trade::ItemSide::Client || event->kind != trade::VendorPriceKind::Buy) {
+		return;
+	}
+	try {
+		const std::lock_guard lock(g_priceLock);
+		if (g_buyPrices.size() >= MaxEntries) {
+			g_buyPrices.clear();
+		}
+		g_buyPrices[event->item] = event->price;
+	} catch (...) {
+	}
+}
+
+auto BuyPrice(D2RL::UnitHandle item) noexcept -> int {
+	const std::lock_guard lock(g_priceLock);
+	const auto price = g_buyPrices.find(item);
+	return price == g_buyPrices.end() ? 0 : price->second;
+}
+
+void ReadDeal(D2RL::ItemHandle item, D2RL::UnitHandle unit, const D2RL::Items::ItemInfo& info, int price) {
+	Deal deal {.item = item, .key = KeyOf(info), .price = price, .level = g_state.level, .difficulty = g_state.difficulty};
+	if (g_deal.item == deal.item && g_deal.key == deal.key && g_deal.price == deal.price && g_deal.level == deal.level &&
+	    g_deal.difficulty == deal.difficulty) {
+		return;
+	}
+	const notes::Facts facts = notes::ReadFacts(g_context, item, unit, info);
+	int32_t returned = 0;
+	const bool returnsDamage = g_returnsDamage >= 0 &&
+	                           g_stats->readStat(g_context, unit, static_cast<uint32_t>(g_returnsDamage), 0,
+	                                             D2RL::Stats::ValueKind::Effective, &returned) == D2RL::Stats::Result::Success &&
+	                           returned > 0;
+	deal.crafted = notes::CraftedAffixLevel(g_context, unit, facts, deal.level);
+	deal.deal = tags::IsVendorDeal(facts, returnsDamage, deal.difficulty, deal.level, price, deal.crafted);
+	g_deal = deal;
+}
+
+void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
+	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body || event->item == D2RL::InvalidItemHandle) {
+		return;
+	}
+	D2RL::Items::ItemInfo info {};
+	info.structSize = D2RL::Items::ItemInfoSize;
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
+	    info.container != D2RL::Items::ItemContainer::Vendor || info.quality != D2RL::Items::Quality::Magic ||
+	    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
+		return;
+	}
+	try {
+		ReadState(GetTickCount64());
+		const int price = BuyPrice(unit);
+		if (price <= 0 || g_state.level == 0) {
+			return;
+		}
+		ReadDeal(event->item, unit, info, price);
+		char name[256] {};
+		if (!g_deal.deal || g_items->getItemName(context, unit, name, sizeof(name), nullptr) != D2RL::Items::Result::Success) {
+			return;
+		}
+		const std::string text = tags::TagVendorName({event->text, event->length}, name);
+		if (text.empty() || text.size() + 1 > event->replacementCapacity) {
+			return;
+		}
+		std::memcpy(event->replacement, text.c_str(), text.size() + 1);
+		event->replacementLength = static_cast<uint32_t>(text.size());
+		g_dealsShown.fetch_add(1, std::memory_order_relaxed);
+	} catch (...) {
+	}
+}
+
+// ---- `ground-tags`: what the labels on screen and the last shop item were judged by ----
+
+auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	constexpr const char* forms[] = {"none", "$Nk", "gray ($)", "orange ($)"};
+	const uint64_t now = GetTickCount64();
+	char line[300];
+	const auto write = [&] {
+		command->plugin->WriteConsoleMessage(line);
+		plog::Info("%s", line);
+	};
+	std::snprintf(line, sizeof(line), "ground tags: difficulty %d, level %d, grail %s (revision %llu)", g_state.difficulty, g_state.level,
+	              g_revision != nullptr ? "read" : "not there", static_cast<unsigned long long>(g_seenRevision));
+	write();
+	for (const auto& [handle, e] : g_entries) {
+		if (now - e.readAt > 2 * EntryMs) {
+			continue;  // no longer drawn
+		}
+		std::snprintf(line, sizeof(line), "ground tags: item %u %s quality %u %s, sells for %d, tag %s, grail %s (key %d), palette %u -> %u",
+		              e.key.runtimeId, e.code.c_str(), e.key.quality, e.identified ? "identified" : "unidentified", e.price,
+		              forms[static_cast<int>(e.tags.sell)], e.category < 0 ? "-" : e.tags.grail ? "missing" : "recorded", e.ownKey,
+		              e.paletteIn, e.paletteOut);
+		write();
+	}
+	if (g_deal.item != D2RL::InvalidItemHandle) {
+		std::snprintf(line, sizeof(line), "ground tags: last shop item %u, price %d, level %d, difficulty %d, crafted affix level %d: %s",
+		              g_deal.key.runtimeId, g_deal.price, g_deal.level, g_deal.difficulty, g_deal.crafted, g_deal.deal ? "deal" : "no deal");
+		write();
+	}
+	return D2RL::ConsoleCommandResult::Handled;
+}
+
+// Null when everything is there, else why not
+auto Start(const D2RL::PluginContext* context) -> const char* {
+	if (!notes::Ready()) {
+		return "no item notes tables";
+	}
+	sigscan::Entry* const own[] = {&ItemPrice};
+	sigscan::Resolve(own, 1, context->exeBase, nullptr, 0);
+	if (ItemPrice.state != sigscan::State::Ok) {
+		return "the price function was not found";
+	}
+	const D2RL::SharedEventService* events = nullptr;
+	const D2RL::ItemInteractionService* trades = nullptr;
+	if (context->QueryService(&events) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceGroundItemLabelFieldEnd) ||
+	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd) ||
+	    context->QueryService(&trades) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemInteractionServiceField(trades, D2RL::ItemInteractionServiceVendorPriceFieldEnd) ||
+	    context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemServiceField(g_items, offsetof(D2RL::ItemService, getItemName) + sizeof(g_items->getItemName)) ||
+	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetSessionInfoFieldEnd) ||
+	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd)) {
+		return "an SDK service is missing";
+	}
+	std::string uniques, sets, stats;
+	if (!propids::ReadExcel(context, "uniqueitems.txt", &uniques) || !propids::ReadExcel(context, "setitems.txt", &sets) ||
+	    !propids::ReadExcel(context, "itemstatcost.txt", &stats)) {
+		return "a table was not read";
+	}
+	const auto keyOf = [](int category) {
+		return [category](int record) {
+			const auto* row = catalogue_identity::lookup(category, record);
+			return row != nullptr && row->has(catalogue_identity::Discoverable) && row->has(catalogue_identity::Counted) ? row->identity : -1;
+		};
+	};
+	g_bases[0] = tags::ParseGrailBases(uniques, "code", keyOf(0));
+	g_bases[1] = tags::ParseGrailBases(sets, "item", keyOf(1));
+	g_returnsDamage = tags::StatId(stats, "item_attackertakesdamage");
+	g_found = std::make_unique<grail::DiscoverySnapshot>();
+	FindGrail();
+	const shared::GroundItemLabelListener label {.structSize = shared::GroundItemLabelListenerSize, .callback = OnLabel};
+	const shared::ItemTooltipEditListener body {.structSize = shared::ItemTooltipEditListenerSize, .callback = OnBody};
+	// after every listener that sets a price: the shop shows the last one
+	const trade::VendorPriceListener price {.structSize = trade::VendorPriceListenerSize, .priority = INT32_MIN, .callback = OnVendorPrice};
+	shared::ListenerHandle handle = shared::InvalidHandle;
+	trade::ListenerHandle priceHandle = trade::InvalidHandle;
+	return events->registerGroundItemLabelListener(context, &label, &handle) != shared::Result::Success ||
+	               events->registerItemTooltipEditListener(context, &body, &handle) != shared::Result::Success ||
+	               trades->registerVendorPriceListener(context, &price, &priceHandle) != trade::Result::Success
+	           ? "a listener was refused"
+	           : nullptr;
+}
+
+void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	g_context = context;
+	const char* why = nullptr;
+	try {
+		why = Start(context);
+	} catch (...) {
+		why = "out of memory";
+	}
+	if (why != nullptr) {
+		std::snprintf(report, size, "FAILED (%s; no ground or vendor tags)", why);
+		return;
+	}
+	(void)context->RegisterConsoleCommand("ground-tags", Command, "`ground-tags` (dev) lists the ground items on screen with price, tag and Grail state.");
+	std::snprintf(report, size, "ground tags (%zu unique, %zu set bases; Grail %s)", g_bases[0].keys.size(), g_bases[1].keys.size(),
+	              g_revision != nullptr ? "read" : "not there: no marker");
+}
+
+void Counters(char* out, size_t size) noexcept {
+	std::snprintf(out, size, "ground tags: %u labels, %u items read, %u priced; shown: %u sell, %u grail, %u vendor; %u too long",
+	              g_labels.load(), g_reads.load(), g_prices.load(), g_sellShown.load(), g_grailShown.load(), g_dealsShown.load(),
+	              g_tooLong.load());
+}
+
+parts::PartReg g_part(190, "groundtags", Install);  // after itemnotes (180), whose tables it reads
+parts::CountersReg g_counters(190, Counters);
+
+}  // namespace
