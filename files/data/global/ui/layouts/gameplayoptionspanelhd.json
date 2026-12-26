@@ -406,7 +406,9 @@
                                     "fields": {
                                         "text": "Item Notes",
                                         "style": "$StyleSettingsText"
-                                    }
+                                    },
+                                    // D2R hides a row that holds no widget named after one of its own settings
+                                    "children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]
                                 },
                                 {
                                     "type": "DropdownListWidget", "name": "core-ui:item_notes",

@@ -36,6 +36,22 @@ inline auto ToggleWidget(const std::string& row, bool on) -> std::string {
 	return row + (on ? ":on" : ":off");
 }
 
+// D2R hides, when Options > Gameplay opens, each table row that holds no widget named after one of its own settings. So a
+// row's label has an empty Widget child with such a name ("AutoPartyInvite"); tools/tests/test_settings_host_rows.py checks it.
+// The host logs what became of each registered row, so a hidden one shows in the log.
+enum class Sight : uint8_t { Unknown, Shown, Hidden, Missing };
+inline auto LayoutRow(const std::string& row) -> std::string {
+	return "Row " + row;
+}
+inline auto SightText(const std::string& row, Sight sight) -> std::string {
+	switch (sight) {
+	case Sight::Shown: return "row " + row + ": shown";
+	case Sight::Hidden: return "row " + row + ": NOT shown, D2R hid it (its layout row holds no widget named after a D2R setting)";
+	case Sight::Missing: return "row " + row + ": NOT shown, the panel's layout has no such row";
+	default: return "row " + row + ": not read";
+	}
+}
+
 // A dropdown row is D2R's own DropdownListWidget named `widget`: the row name with ":" for "/", as D2R's child find
 // reads a "/" as a path step. A pick sends PanelManager:OpenPanel with no text. Its states are static layout text, so
 // the layout and this table list the same options in the same order: state i stands for the owner's label labels[i].

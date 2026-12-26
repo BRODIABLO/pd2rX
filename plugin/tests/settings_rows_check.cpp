@@ -33,6 +33,11 @@ int main() {
 	const std::vector<std::string> states = {"Off", "Hold key", "Always"};
 	check("its states are the three modes", notes != nullptr && OptionOf(*notes, 0, states) == 0 &&
 	                                            OptionOf(*notes, 1, states) == 1 && OptionOf(*notes, 2, states) == 2);
+	check("the log says whether a row shows and why not",
+	      LayoutRow("core-ui/item_notes") == "Row core-ui/item_notes" &&
+	          SightText("core-ui/item_notes", Sight::Shown) == "row core-ui/item_notes: shown" &&
+	          SightText("core-ui/item_notes", Sight::Hidden).find("NOT shown, D2R hid it") != std::string::npos &&
+	          SightText("core-ui/item_notes", Sight::Missing).find("NOT shown, the panel's layout has no such row") != std::string::npos);
 	check("the retired roll ranges row is gone", FindDropdown("item-roll-ranges/display_always_show_ranges") == nullptr);
 	check("the dropped Controller QOL Updates rows are gone", FindDropdown("controller-qol-updates/aim_ground_reticle_color") == nullptr &&
 	                                                          FindDropdown("controller-qol-updates/aim_lock_reticle_color") == nullptr);

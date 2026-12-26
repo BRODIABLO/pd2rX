@@ -4,6 +4,10 @@ Extra tooltip lines on magic, rare and crafted items. Options > Gameplay > Item 
 Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
 has notes shows "Hold Ctrl for item notes" until the key is held. The key is only read, never consumed.
 
+The Options row is a static layout row. D2R hides a row there that holds no widget named after one of its own settings,
+so the label has an empty `AutoPartyInvite` widget. core-ui's log says whether the row was added; `aa-settings-host`'s
+log says whether D2R shows it when Options > Gameplay opens.
+
 | Line | When |
 | --- | --- |
 | Affix Level: N (crafted: M) | every such item; `crafted` where a craft row takes it, `rerolled` where a general reroll does (uncorrupted items) |

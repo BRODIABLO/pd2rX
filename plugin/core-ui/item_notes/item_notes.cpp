@@ -117,7 +117,19 @@ void __cdecl OnPicked(int32_t index, void*) noexcept {
 
 auto __cdecl OnRefresh(void*) noexcept -> int32_t { return g_mode.load(); }
 
-// The Options > Gameplay row, once the settings host is there
+// One line per new outcome: a late host is tried again on each tooltip.
+void LogRow(const char* what, uint32_t result) noexcept {
+	static const char* s_what = nullptr;
+	static uint32_t s_result = 0;
+	if (what != s_what || result != s_result) {
+		s_what = what;
+		s_result = result;
+		plog::Info("item notes: Options row %s (result %u)", what, result);
+	}
+}
+
+// The Options > Gameplay row, once the settings host is there. The log says whether it was added and why not; the host
+// logs whether D2R then shows it.
 void AddRow() noexcept {
 	if (g_rowAdded || g_comms == nullptr) {
 		return;
@@ -129,7 +141,9 @@ void AddRow() noexcept {
 	                                           .minimumTableSize = sizeof(settings_abi::ServiceV1)};
 	comm::AcquiredService acquired {};
 	acquired.structSize = comm::AcquiredServiceSize;
-	if (g_comms->acquireService(g_context, &request, &acquired) != comm::Result::Success || acquired.table == nullptr) {
+	const comm::Result got = g_comms->acquireService(g_context, &request, &acquired);
+	if (got != comm::Result::Success || acquired.table == nullptr) {
+		LogRow("NOT added yet: no settings service from aa-settings-host", static_cast<uint32_t>(got));
 		return;
 	}
 	const auto* service = static_cast<const settings_abi::ServiceV1*>(acquired.table);
@@ -145,7 +159,9 @@ void AddRow() noexcept {
 	                                       .onApplied = OnPicked,
 	                                       .onRefresh = OnRefresh};
 	settings_abi::RowHandle handle = 0;
-	g_rowAdded = service->addDropdown(&spec, &handle) == settings_abi::Result::Success;
+	const settings_abi::Result added = service->addDropdown(&spec, &handle);
+	g_rowAdded = added == settings_abi::Result::Success;
+	LogRow(g_rowAdded ? "added" : "NOT added: aa-settings-host refused it", static_cast<uint32_t>(added));
 }
 
 void __cdecl OnHostReady(const D2RL::PluginContext*, const comm::EventView*, void*) noexcept { AddRow(); }

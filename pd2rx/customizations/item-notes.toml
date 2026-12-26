@@ -117,16 +117,16 @@ verify = "core-ui lists the itemnotes part."
 id = "item-notes-options-row"
 kind = "file"
 file = "files/data/global/ui/layouts/gameplayoptionspanelhd.json"
-contains = ['"core-ui:item_notes"', '"Off", "Hold key", "Always"']
-why = "The Item Notes dropdown in Options > Gameplay."
+contains = ['"core-ui:item_notes"', '"Off", "Hold key", "Always"', '"children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]']
+why = "The Item Notes dropdown in Options > Gameplay. Its label holds an empty AutoPartyInvite widget: D2R hides a row with no widget named after one of its own settings."
 verify = "Options > Gameplay shows Item Notes with Off, Hold key and Always."
 
 [[change]]
 id = "item-notes-settings-rows"
 kind = "file"
 file = "plugin/settings-host/rows.h"
-contains = ['"core-ui/item_notes"']
-why = "The settings host drives the Item Notes dropdown."
+contains = ['"core-ui/item_notes"', 'inline auto SightText(']
+why = "The settings host drives the Item Notes dropdown and words the log line that says whether D2R shows a row."
 verify = "plugin/tests/settings_rows_check.cpp passes."
 
 [[change]]
@@ -136,6 +136,22 @@ file = "plugin/tests/settings_rows_check.cpp"
 contains = ['item notes has a row of its own']
 why = "Checks the Item Notes row and its states."
 verify = "The settings rows check passes."
+
+[[change]]
+id = "item-notes-settings-host-log"
+kind = "file"
+file = "plugin/settings-host/plugin.cpp"
+contains = ['void LogSight(']
+why = "Logs for each registered row whether D2R shows its layout row, since D2R hides a row silently."
+verify = "After Options > Gameplay opens, aa-settings-host.log has: row core-ui/item_notes: shown."
+
+[[change]]
+id = "item-notes-layout-row-test"
+kind = "file"
+file = "tools/tests/test_settings_host_rows.py"
+contains = ['test_d2r_keeps_every_plugin_row']
+why = "Fails when a plugin row in Options > Gameplay has no anchor widget, or a host dropdown has no layout row."
+verify = "python -m unittest tools.tests.test_settings_host_rows passes."
 
 [[change]]
 id = "item-notes-notice"
