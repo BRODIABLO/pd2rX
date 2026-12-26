@@ -3,6 +3,7 @@
 // check (the reader's `match`), so these only name the rows and what they say.
 #pragma once
 
+#include "../shard_odds.h"
 #include "../upgrade_note.h"
 #include "tables.h"
 
@@ -45,8 +46,22 @@ struct SocketRow {
 	int most = 0;
 };
 
+// A rune and gem row that adds sockets to an item without any
+struct SocketRecipe {
+	Row row;
+	std::string ingredients;  // "Ral + Amn + <glyph>", coloured
+};
+
+// A two-input corruption row with the Worldstone Shard, as shard_odds.h reads one
+struct ShardRow {
+	Row row;
+	pd2rx::shard::Row odds;
+};
+
 struct Recipes {
 	std::vector<Craft> crafts;
+	std::vector<SocketRecipe> sockets;
+	std::vector<ShardRow> shards;  // in cubemain order
 	std::vector<Reroll> rerolls;
 	std::vector<Upgrade> upgrades;
 	// Corruption: the properties each outcome code puts on an item, and the + sockets rows
@@ -65,6 +80,31 @@ inline auto QualityOf(std::string_view token) -> int {
 	// low, normal and superior are qualities too: no note is for them, so a row of theirs takes no noted item
 	return token == "low" ? 1 : token == "nor" ? 2 : token == "hiq" ? 3 : token == "mag" ? Magic : token == "rar" ? Rare : token == "set" ? Set : token == "uni" ? Unique
 	       : token == "crf" ? Crafted : 0;
+}
+
+inline constexpr std::string_view ShardCode = "wss";
+
+// An ingredient as the Cube lines colour it: the rune orange, the gem's glyph in its own colour
+struct Ingredient {
+	std::string text;
+	bool rune = false, gem = false;
+};
+
+inline auto IngredientOf(const Tables& tables, std::string_view code) -> Ingredient {
+	const auto name = tables.names.find(code);
+	char colour = upgrade::WhiteCode;
+	const std::string label = upgrade::Label(name != tables.names.end() ? std::string_view(name->second) : code, &colour);
+	return {std::string(lines::Lead) + colour + label, colour == upgrade::OrangeCode,
+	        label == upgrade::GemGlyph || label == upgrade::SkullGlyph};
+}
+
+inline auto Plus(const std::vector<std::string>& parts) -> std::string {
+	const std::string white = std::string(lines::Lead) + upgrade::WhiteCode;
+	std::string out;
+	for (const std::string& part : parts) {
+		out += (out.empty() ? "" : white + " + ") + part;
+	}
+	return out + white;
 }
 
 // "1 Magic Amulet + ... -> Caster Amulet" or "magic mask + ... -> eth caster helm": the words before the base's. The rows
@@ -97,7 +137,7 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 	Recipes out;
 	const lines::Table cube = lines::ParseTable(cubemain);
 	const int description = cube.Column("description"), enabled = cube.Column("enabled"), numInputs = cube.Column("numinputs"),
-	          op = cube.Column("op"), output = cube.Column("output"), lvl = cube.Column("lvl"), plvl = cube.Column("plvl"), ilvl = cube.Column("ilvl");
+	          op = cube.Column("op"), value = cube.Column("value"), output = cube.Column("output"), lvl = cube.Column("lvl"), plvl = cube.Column("plvl"), ilvl = cube.Column("ilvl");
 	int inputs[7], mods[5], mins[5], maxes[5], params[5];
 	for (int i = 0; i < 7; ++i) {
 		inputs[i] = cube.Column("input " + std::to_string(i + 1));
@@ -132,7 +172,31 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 		for (int i = 1; i < 7; ++i) {
 			ingredients.push_back(Tokens(cell(inputs[i])));
 		}
-		if (lines::Number(cell(op)) == 30) {
+		// the Worldstone Shard's rows: the roll (op 18), its outcomes (op 16) and the refusals (op 30)
+		const int operation = lines::Number(cell(op));
+		if (at.numInputs == 2 && !ingredients.empty() && !ingredients[0].empty() && ingredients[0].front() == ShardCode &&
+		    (operation == pd2rx::shard::OpRoll || operation == pd2rx::shard::OpOutcome || operation == pd2rx::shard::OpRefuse)) {
+			pd2rx::shard::Row odds {.op = operation, .value = lines::Number(cell(value))};
+			if (operation == pd2rx::shard::OpRoll) {
+				odds.rollMin = lines::Number(cell(mins[0]));
+				odds.rollMax = lines::Number(cell(maxes[0]));
+			} else if (operation == pd2rx::shard::OpOutcome) {
+				if (out1.front() == "useitem") {
+					odds.kind = pd2rx::shard::Kind::Bonus;
+					for (int i = 0; i < 5; ++i) {
+						odds.kind = cell(mods[i]) == "sock" ? pd2rx::shard::Kind::Sockets : odds.kind;
+					}
+				} else {
+					int made = 0;
+					for (const auto t : out1) {
+						made = QualityOf(t) != 0 ? QualityOf(t) : made;
+					}
+					odds.kind = pd2rx::shard::KindOfQuality(made);
+				}
+			}
+			out.shards.push_back({at, odds});
+		}
+		if (operation == 30) {
 			blocks.push_back({at, std::move(ingredients)});
 			continue;
 		}
@@ -161,6 +225,28 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 			}
 			continue;
 		}
+		bool sockets = false;
+		for (int i = 0; i < 5; ++i) {
+			sockets = sockets || cell(mods[i]) == "sock";
+		}
+		if (sockets && out1.front() == "useitem") {
+			std::vector<std::string> parts;
+			bool rune = false, gem = false, other = false;
+			for (const auto& input : ingredients) {
+				if (input.empty()) {
+					continue;
+				}
+				const Ingredient i = IngredientOf(tables, input.front());
+				rune = rune || i.rune;
+				gem = gem || i.gem;
+				other = other || (!i.rune && !i.gem);
+				parts.push_back(i.text);
+			}
+			if (rune && gem && !other) {
+				out.sockets.push_back({at, Plus(parts)});
+				continue;
+			}
+		}
 		bool craft = false;
 		int quality = 0;
 		upgrade::Tier to = upgrade::Tier::None, from = upgrade::Tier::None;
@@ -180,17 +266,15 @@ inline auto ParseRecipes(std::string_view cubemain, const Tables& tables) -> Rec
 				if (t.empty()) {
 					continue;
 				}
-				const auto name = tables.names.find(t.front());
-				char colour = upgrade::WhiteCode;
-				const std::string label = upgrade::Label(name != tables.names.end() ? std::string_view(name->second) : t.front(), &colour);
-				if (colour == upgrade::OrangeCode) {
-					rune = std::string(lines::Lead) + colour + label;
-				} else if (label == upgrade::GemGlyph || label == upgrade::SkullGlyph) {
-					gem = std::string(lines::Lead) + colour + label;
+				const Ingredient ingredient = IngredientOf(tables, t.front());
+				if (ingredient.rune) {
+					rune = ingredient.text;
+				} else if (ingredient.gem) {
+					gem = ingredient.text;
 				}
 			}
 			if (!rune.empty() && !gem.empty()) {
-				c.ingredients = rune + std::string(lines::Lead) + upgrade::WhiteCode + " + " + gem + std::string(lines::Lead) + upgrade::WhiteCode;
+				c.ingredients = Plus({rune, gem});
 			}
 			out.crafts.push_back(std::move(c));
 		} else if (out1.front() == "usetype" && (quality == Magic || quality == Rare) && in1.front() == "any") {

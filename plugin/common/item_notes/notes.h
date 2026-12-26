@@ -1,12 +1,15 @@
-// core-ui: item notes (BRODIABLO/Diablo#1535): the lines of one item, in order. A new note is one function and one entry in
-// `Notes`; what it needs to know of the item goes in facts.h.
+// core-ui: item notes (BRODIABLO/Diablo#1535, #1536): the lines of one item, in order. A new note is one function and one
+// entry in `Notes` (magic, rare and crafted items) or `BaseNotes` (non-magic items); what it needs to know of the item goes
+// in facts.h.
 #pragma once
 
 #include "../cube_refusals.h"
 #include "affix_level.h"
 #include "boss_eval.h"
+#include "brick_bases.h"
 #include "max_block.h"
 #include "mode.h"
+#include "runewords.h"
 #include "sockets.h"
 
 #include <algorithm>
@@ -20,6 +23,14 @@ struct Data {
 	Tables tables;
 	Recipes recipes;
 	upgrade::Data bases;  // the upgrade tiers (upgrade_note.h)
+	Runewords runewords;
+};
+
+// A runeword's name in the game's language; without one, the table's English name
+struct Namer {
+	std::string (*name)(const Runeword& word, void* user) = nullptr;
+	void* user = nullptr;
+	auto operator()(const Runeword& word) const -> std::string { return name != nullptr ? name(word, user) : word.fallback; }
 };
 
 struct Context {
@@ -27,6 +38,7 @@ struct Context {
 	Facts facts;
 	Wearer wearer;
 	Matcher match;
+	Namer namer;
 };
 
 using Lines = std::vector<std::string>;
@@ -144,14 +156,68 @@ inline void MaxBlockNote(const Context& c, Lines& out) {
 	}
 }
 
+inline constexpr size_t RunewordsOutsideCube = 5;
+
+inline void BrickNote(const Context& c, Lines& out) {
+	if (!brick::Suits(c.data.tables, c.facts, c.wearer.classId)) {
+		return;
+	}
+	if (const std::string chance = brick::RareChance(c.data.recipes, c.facts, c.match); !chance.empty()) {
+		out.push_back("Good base to corrupt: " + chance + " to become a " + pd2rx::shard::Coloured('9', "Rare"));
+	}
+}
+
+// One line per rune and gem that gives this item sockets in the Cube
+inline void SocketRecipeNote(const Context& c, Lines& out) {
+	if (c.facts.sockets != 0 || c.facts.filled || c.facts.runeword || CubeRefuses(c.facts, false) ||
+	    MaxSockets(c.data.tables, c.facts.code, 99) == 0) {
+		return;
+	}
+	std::vector<std::string_view> shown;
+	for (const SocketRecipe& recipe : c.data.recipes.sockets) {
+		if (std::find(shown.begin(), shown.end(), recipe.ingredients) == shown.end() && c.match(recipe.row)) {
+			shown.push_back(recipe.ingredients);
+			out.push_back("Socket recipe: " + recipe.ingredients);
+		}
+	}
+}
+
+// "Phoenix (65): Vex Vex Lo Jah", highest level first; 5 outside the Cube, then how many more
+inline void RunewordNote(const Context& c, Lines& out) {
+	const auto fits = RunewordsFor(c.data.tables, c.data.runewords, c.facts, c.wearer.classId);
+	if (fits.empty()) {
+		return;
+	}
+	out.emplace_back("Runewords that fit:");
+	const size_t shown = c.facts.inCube ? fits.size() : std::min(fits.size(), RunewordsOutsideCube);
+	for (size_t i = 0; i < shown; ++i) {
+		std::string runes;
+		for (const std::string& code : fits[i].word->runes) {
+			const auto rune = c.data.runewords.runes.find(code);
+			runes += (runes.empty() ? "" : " ") + (rune != c.data.runewords.runes.end() ? rune->second.label : code);
+		}
+		out.push_back(c.namer(*fits[i].word) + " (" + std::to_string(fits[i].level) + "): " +
+		              pd2rx::shard::Coloured(pd2rx::upgrade_note::OrangeCode, runes));
+	}
+	if (shown < fits.size()) {
+		out.push_back("+" + std::to_string(fits.size() - shown) + " more in the Cube");
+	}
+}
+
 using Note = void (*)(const Context&, Lines&);
 inline constexpr Note Notes[] = {AffixNote, CraftNote, SocketUpgradeNote, BossNote, MaxBlockNote};
+inline constexpr Note BaseNotes[] = {BrickNote, SocketRecipeNote, RunewordNote};  // the long list last
 
-// Magic, rare and crafted items only
+// Magic, rare and crafted items take `Notes`, non-magic ones `BaseNotes`, sets and uniques none
 inline auto Collect(const Context& c) -> Lines {
 	Lines out;
-	if (c.facts.quality == Magic || c.facts.quality == Rare || c.facts.quality == Crafted) {
+	const int quality = c.facts.quality;
+	if (quality == Magic || quality == Rare || quality == Crafted) {
 		for (const Note note : Notes) {
+			note(c, out);
+		}
+	} else if (quality >= LowQuality && quality <= Superior) {
+		for (const Note note : BaseNotes) {
 			note(c, out);
 		}
 	}

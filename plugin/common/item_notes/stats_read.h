@@ -12,7 +12,7 @@ namespace pd2rx::item_notes {
 struct StatIds {
 	std::map<int, int Stats::*> fields;  // the stats that are one value
 	std::map<int, int> shift;            // ValShift by stat id
-	int classSkills = -1, tabSkills = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
+	int classSkills = -1, tabSkills = -1, singleSkill = -1, nonClassSkill = -1, corruptor = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
 };
 
 inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
@@ -49,6 +49,7 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 	    {"item_fractionaltargetac", &Stats::ignoreDefense},
 	    {"item_crushingblow", &Stats::crushingBlow},
 	    {"item_deadlystrike", &Stats::deadlyStrike},
+	    {"item_levelreq", &Stats::levelReq},
 	};
 	StatIds out;
 	const lines::Table t = lines::ParseTable(itemstatcost);
@@ -68,6 +69,12 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 			out.classSkills = number;
 		} else if (stat == "item_addskill_tab") {
 			out.tabSkills = number;
+		} else if (stat == "item_singleskill") {
+			out.singleSkill = number;
+		} else if (stat == "item_nonclassskill") {
+			out.nonClassSkill = number;
+		} else if (stat == "corruptor") {
+			out.corruptor = number;
 		} else if (stat == "corrupted") {
 			out.corrupted = number;
 		} else if (stat == "toblock") {
@@ -92,6 +99,12 @@ inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int v
 		}
 	} else if (stat == ids.tabSkills) {
 		facts.stats.tabSkills[layer] += value;
+	} else if (stat == ids.singleSkill) {
+		facts.skills.push_back(layer);
+	} else if (stat == ids.nonClassSkill) {
+		facts.classlessSkills.push_back(layer);
+	} else if (stat == ids.corruptor) {
+		facts.corruptor = value;
 	} else if (stat == ids.corrupted) {
 		facts.corruption = value;
 	} else if (stat == ids.mirrored) {

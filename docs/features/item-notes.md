@@ -1,6 +1,6 @@
-# Item Notes (BRODIABLO/Diablo#1535)
+# Item Notes (BRODIABLO/Diablo#1535, #1536)
 
-Extra tooltip lines on magic, rare and crafted items. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
+Extra tooltip lines on magic, rare, crafted and non-magic items. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
 Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
 has notes shows "Hold Ctrl for item notes" until the key is held. The key is only read, never consumed.
 
@@ -16,8 +16,28 @@ log says whether D2R shows it when Options > Gameplay opens.
 | Good for: D.Clone / Lucion / Rathma | identified rare or crafted gear (and magic amulets) within the boss limits |
 | Max block: N dexterity | identified shields, for the local character |
 
-The rules are `plugin/common/item_notes/` (host check `plugin/tests/item_notes_check.cpp`), the game side
-`plugin/core-ui/item_notes/`.
+Non-magic items (low quality, normal, superior), top to bottom:
+
+| Line | When |
+| --- | --- |
+| Good base to corrupt: 50% to become a Rare | an ethereal normal or superior weapon the character's class picks, no sockets, never corrupted, item level 85 and affix level 75 or more. The chance is the share of the shard's rolls that make a rare, read from the corruption rows |
+| Socket recipe: Ral + Amn + gem | no sockets, a base that can have some, and a rune and gem row that takes it (normal and superior). No maximum: D2RLoader shows it |
+| Runewords that fit:, then Name (level): runes | empty sockets only. 5 lines outside the Cube and "+N more in the Cube", all of them inside it |
+
+A runeword is listed when its `runes.txt` row is `complete`, not barred outside the ladder, its item types take the base
+(with inheritance) and no excluded type does, and it has exactly as many runes as the item has sockets; of two rows with
+the same runes the first counts, as in the game. The ladder columns are read as for a character outside the ladder. The
+list is ordered by level, highest first, then by name. The level is the game's rule for the finished item: the highest of
+the base's level, each rune's, and each granted skill's (a classless skill takes 6 more for a character of another
+class), plus the item's added levels.
+
+Brick bases: Barbarian glaives, mauls, war clubs, ogre mauls, pikes, lances, war pikes, short spears, simbilans and
+balrog spears; Paladin flails, knouts, scourges, war hammers, battle hammers and legendary mallets; Amazon maiden,
+ceremonial and matriarchal javelins; Assassin hatchet hands, fascias and war fists; Druid great, gothic and champion
+axes. Source and credit: `NOTICE.md`.
+
+The rules are `plugin/common/item_notes/` (host checks `plugin/tests/item_notes_check.cpp` and
+`plugin/tests/item_notes_base_check.cpp`), the game side `plugin/core-ui/item_notes/`.
 
 D2R sends the client an item's level only when its base has `ShowLevel` set, and level 1 otherwise. D2RLoader's
 `display_item_levels` sets it on armor, weapons, rings, amulets, jewels and charms, not on maps. An item that reads
@@ -27,5 +47,5 @@ bosses are level 110) can craft higher than its note says until the character is
 Recipes, levels, socket limits, block values and stat ids are read from the mod's tables.
 An item an op 30 row refuses for the reroll's ingredients (magic maps, PvP charms) gets no reroll level. A mirrored item gets no craft, reroll or upgrade line: the Cube takes it in no recipe (`cube_refusals.h`). The boss limits are in `boss_tags.h`; source and credit: `NOTICE.md`.
 
-A new note is one function and one entry in `Notes` (`plugin/common/item_notes/notes.h`); what it needs to know of the
+A new note is one function and one entry in `Notes` or `BaseNotes` (`plugin/common/item_notes/notes.h`); what it needs to know of the
 item goes in `facts.h`.
