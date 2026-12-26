@@ -7,13 +7,13 @@ kind = "file"
 file = "plugin/core-rules/skill/whirlwind_follow.cpp"
 contains = ["PD2R_RULE(InstallWhirlwindFollow, 10160)", "sdk_functions::Wrap<CltDoFn>(d2r::sig::CltDoTable, CltDoSpinSlot, g_cltDo, CltDoSpin)", "Whirlwind keeps its fixed line, every other rule is unchanged"]
 why = "The held button and the aim come from PluginSDK 0.6.0 services, and both do functions are wrapped through the SDK. No service turns a running path or pays a skill's cost outside a cast (#1428), so the game's own functions are called for those; nothing is patched. A missing service or function turns only this rule off."
-verify = "Core-rules logs 'whirlwind-follow: on' at load. With `whirl-trace on`, hold Whirlwind and move the cursor: 'client aim' and 'host aim' lines follow it, and releasing the button logs 'host spin ends, frame N: released'. Repeat with the left stick, and with little mana ('no mana')."
+verify = "Core-rules logs 'whirlwind-follow: on' at load. With `whirl-trace on`, hold Whirlwind and move the cursor: 'client aim' and 'host aim' lines follow it, and releasing the button logs 'host spin ends, frame N: released'. Repeat with a held quick-cast key and with the left stick, and with little mana ('no mana')."
 
 [[change]]
 id = "whirlwind-follow-rules-header"
 kind = "file"
 file = "plugin/core-rules/skill/whirlwind_follow.h"
-contains = ["Copyright (c) 2026 Bogdan Bulai", "inline constexpr uint64_t HoldGraceMs = 120;", "inline constexpr uint32_t ManaIntervalFrames = 25;", "inline constexpr int32_t NearRadius = 3;"]
+contains = ["Copyright (c) 2026 Bogdan Bulai", "inline constexpr uint64_t HoldGraceMs = 120;", "inline constexpr uint32_t ManaIntervalFrames = 25;", "inline constexpr int32_t NearRadius = 3;", "inline constexpr Point WatchedMark {1, 1};"]
 why = "The aim, hold and cost rules without the engine, with the source plugin's defaults and MIT notice."
 verify = "plugin/tests/whirlwind_follow_check.cpp."
 
@@ -21,7 +21,7 @@ verify = "plugin/tests/whirlwind_follow_check.cpp."
 id = "whirlwind-follow-check"
 kind = "file"
 file = "plugin/tests/whirlwind_follow_check.cpp"
-contains = ["a click spins for the grace", "a released stick keeps the heading"]
+contains = ["a click spins for the grace", "a released stick keeps the heading", "a key whose event selects Whirlwind casts it", "a spin without a mark is not watched"]
 why = "Host check of the aim, hold and cost rules."
 verify = "plugin/build.ps1 -Tests runs whirlwind_follow_check."
 
