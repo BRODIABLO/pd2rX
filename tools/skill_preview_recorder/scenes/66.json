@@ -7,6 +7,7 @@
   0.7583
  ],
  "setup": [
-  "cheat stat item_allskills,17"
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
  ]
 }
