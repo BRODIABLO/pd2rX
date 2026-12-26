@@ -1,0 +1,135 @@
+# --- BRODIABLO/Diablo#1806: the Skill Previews window (a button on the skill tree, the class choice, one page per class).
+
+[[change]]
+id = "1806-skill-previews-button"
+kind = "file"
+file = "files/data/global/ui/layouts/skillstreepanelhd.json"
+contains = ['"name": "SkillPreviewButton"', 'PanelManager:OpenPanel:skill-previews/classes']
+why = "A Previews button in the title row of the skill tree opens the Skill Previews window."
+verify = "Open the skill tree on each class: the button is at the top left and opens the class choice."
+
+[[change]]
+id = "1806-skill-previews-amazonhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/amazonhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-assassinhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/assassinhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-barbarianhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/barbarianhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-classeshd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/classeshd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-druidhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/druidhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-necromancerhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/necromancerhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-paladinhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/paladinhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-sorceresshd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/sorceresshd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-warlockhd-json"
+kind = "file"
+file = "files/data/global/ui/layouts/skill-previews/warlockhd.json"
+why = "A generated page of the Skill Previews window."
+verify = "tools/skill_previews/generate.py --check passes; open the page from the skill tree and scroll to its last skill."
+
+[[change]]
+id = "1806-skill-previews-47-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/47.lowend.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-47-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/47.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-59-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/59.lowend.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-59-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/59.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-64-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/64.lowend.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-64-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/skillpreviews/64.sprite"
+why = "A skill preview clip, named by the skill id in skills.txt."
+verify = "Its class page shows it animating, on normal and low texture quality."
+
+[[change]]
+id = "1806-skill-previews-generate-py"
+kind = "file"
+file = "tools/skill_previews/generate.py"
+why = "Writes and checks the Skill Previews pages from the skill tables and the clips on disk."
+verify = "tools/tests/test_skill_previews.py passes."
+
+[[change]]
+id = "1806-skill-previews-test"
+kind = "file"
+file = "tools/tests/test_skill_previews.py"
+why = "Holds the pages to the tables and clips, and proves the generator check fails on a stale page or a broken clip."
+verify = "python -m unittest tools.tests.test_skill_previews passes."
+
+[[change]]
+id = "1806-skill-previews-doc"
+kind = "file"
+file = "docs/features/skill-previews/README.md"
+why = "How the Skill Previews pages are made and how to add a clip."
+verify = "docs/README.md links to it."
