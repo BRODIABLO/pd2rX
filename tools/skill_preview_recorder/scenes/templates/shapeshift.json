@@ -1,0 +1,41 @@
+{
+ "warp": [
+  -8,
+  8
+ ],
+ "setup": [],
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -4
+  ],
+  [
+   4,
+   -4
+  ]
+ ],
+ "cast": {
+  "at": [
+   0,
+   0
+  ]
+ },
+ "then": [
+  {
+   "after": 1.2,
+   "at": "each",
+   "button": "left",
+   "times": 5,
+   "gap": 0.55
+  }
+ ],
+ "clip": {
+  "start": 0.0,
+  "frames": 40
+ },
+ "kills": 2
+}
