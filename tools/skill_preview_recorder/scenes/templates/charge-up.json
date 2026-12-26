@@ -6,34 +6,34 @@
  "setup": [],
  "monsters": [
   [
-   5,
+   4,
    -1
   ],
   [
-   6,
+   5,
    -3
   ],
   [
-   7,
+   6,
    0
   ],
   [
-   8,
+   7,
    -2
   ],
   [
-   7,
+   6,
    -5
   ]
  ],
  "cast": {
   "at": "centre",
-  "times": 4,
-  "gap": 0.7
+  "times": 3,
+  "gap": 0.6
  },
  "clip": {
   "start": 0.15,
-  "frames": 40
+  "frames": 30
  },
- "kills": 2
+ "kills": 3
 }
