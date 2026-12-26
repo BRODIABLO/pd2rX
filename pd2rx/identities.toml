@@ -435,3 +435,16 @@ namespace = "strings"
 key = "StashPadGridPage"
 id = 60031
 file = "ui.json"
+
+# BRODIABLO/Diablo#1712: Corrupted Warlock's Ear, its name and tooltip.
+[[identity]]
+namespace = "strings"
+key = "ivew"
+id = 60081
+file = "item-names.json"
+
+[[identity]]
+namespace = "strings"
+key = "ivewDesc"
+id = 60082
+file = "item-modifiers.json"

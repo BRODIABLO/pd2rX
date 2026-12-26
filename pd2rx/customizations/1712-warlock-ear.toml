@@ -1,0 +1,248 @@
+# --- BRODIABLO/Diablo#1712: Corrupted Warlock's Ear
+# Its strings 60081-60082 are pinned in pd2rx/identities.toml and need no entry here.
+
+[[change]]
+id = "1712-ear-item"
+kind = "row"
+file = "files/data/global/excel/misc.txt"
+key = { "code" = "ivew" }
+cells = { "name" = "Invader Ear Warlock", "compactsave" = "0", "version" = "100", "level" = "80", "levelreq" = "0", "rarity" = "1", "spawnable" = "1", "speed" = "0", "nodurability" = "1", "cost" = "10", "alternategfx" = "ivew", "namestr" = "ivew", "component" = "16", "invwidth" = "1", "invheight" = "1", "hasinv" = "0", "gemsockets" = "0", "gemapplytype" = "0", "flippyfile" = "flpear", "invfile" = "inv_ear_warlock", "Transmogrify" = "0", "TMogType" = "xxx", "useable" = "0", "type" = "ubr", "dropsound" = "item_monsterguts", "dropsfxframe" = "14", "usesound" = "item_monsterguts", "unique" = "0", "transparent" = "0", "transtbl" = "5", "lightradius" = "0", "belt" = "0", "autobelt" = "0", "stackable" = "1", "minstack" = "1", "maxstack" = "50", "spawnstack" = "1", "missiletype" = "0", "spellicon" = "-1", "calc1" = "1", "spelldesc" = "1", "spelldescstr" = "ivewDesc", "durwarning" = "0", "qntwarning" = "0", "gemoffset" = "0", "BetterGem" = "non", "bitfield1" = "0", "CharsiMagicLvl" = "255", "GheedMagicLvl" = "255", "AkaraMagicLvl" = "255", "FaraMagicLvl" = "255", "LysanderMagicLvl" = "255", "DrognanMagicLvl" = "255", "HratliMagicLvl" = "255", "AlkorMagicLvl" = "255", "OrmusMagicLvl" = "255", "ElzixMagicLvl" = "255", "AshearaMagicLvl" = "255", "CainMagicLvl" = "255", "HalbuMagicLvl" = "255", "MalahMagicLvl" = "255", "LarzukMagicLvl" = "255", "AnyaMagicLvl" = "255", "JamellaMagicLvl" = "255", "Transform" = "0", "InvTrans" = "0", "SkipName" = "0", "NightmareUpgrade" = "xxx", "HellUpgrade" = "xxx" }
+why = "The eighth invader ear, appended after the last row so no row or save index moves."
+verify = "tools/tests/test_invaders_hd.py passes."
+
+[[change]]
+id = "1712-ear-recipe-1"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear warlock" }
+cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"cmap,nor\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
+why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1712-ear-recipe-2"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear warlock" }
+cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"cmap,uni\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
+why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1712-ear-recipe-3"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear warlock" }
+cells = { "enabled" = "1", "version" = "100", "op" = "18", "param" = "402", "value" = "0", "numinputs" = "2", "input 1" = "cmap", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "mod 1" = "map-glob-monsterrarity", "mod 1 chance" = "100", "mod 1 min" = "10", "mod 1 max" = "10", "mod 2" = "map-glob-dropbonus", "mod 2 chance" = "100", "mod 2 min" = "50", "mod 2 max" = "50", "mod 3" = "treacherous", "mod 3 chance" = "100", "mod 3 min" = "7", "mod 3 max" = "7", "mod 4" = "map-mon-phys-as-extra-mag", "mod 4 chance" = "100", "mod 4 min" = "8", "mod 4 max" = "8", "mod 5" = "map-play-swing-cast", "mod 5 chance" = "100", "mod 5 min" = "-10", "mod 5 max" = "-10", "*eol" = "0" }
+why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1712-ear-art-1"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/pd2/inv_ear_warlock.sprite"
+why = "The Warlock ear's picture, made from the approved source (BRODIABLO/Diablo#1712)."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-ear-art-2"
+kind = "file"
+file = "files/data/hd/global/ui/items/misc/pd2/inv_ear_warlock.lowend.sprite"
+why = "The Warlock ear's picture, made from the approved source (BRODIABLO/Diablo#1712)."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-ear-art-3"
+kind = "file"
+file = "files/data/global/items/inv_ear_warlock.dc6"
+why = "The Warlock ear's picture, made from the approved source (BRODIABLO/Diablo#1712)."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-ear-art-4"
+kind = "file"
+file = "merge/art/items/inv_ear_warlock-bbe02dda.png"
+why = "The Warlock ear's picture, made from the approved source (BRODIABLO/Diablo#1712)."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-ear-art-5"
+kind = "file"
+file = "files/data/hd/items/misc/pd2/inv_ear_warlock.json"
+why = "The Warlock ear's picture, made from the approved source (BRODIABLO/Diablo#1712)."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-ear-hd-item"
+kind = "file"
+file = "files/data/hd/items/items.json"
+contains = ["\"ivew\"", "pd2/inv_ear_warlock"]
+why = "Binds the ear's code to its HD picture and ground model."
+verify = "In game the ear shows in the stash cell, the inventory and on the ground."
+
+[[change]]
+id = "1712-legacy-cells"
+kind = "file"
+file = "files/data/global/ui/panel/pd2r_stash_maps.dc6"
+why = "Paints storage row 9 of columns 8 and 9 on the Legacy Maps page: the ear's cell (9, 9) and the unpainted (8, 9) beside it."
+verify = "Legacy graphics: both cells show on the Maps page."
+
+[[change]]
+id = "1712-ear-drop-rule"
+kind = "file"
+file = "plugin/common/invader_ear.h"
+contains = ["WarlockOdds = 8", "Code(\"ivew\")"]
+why = "Which one ear an Invader drops: the Warlock's in 1 of 8, else its class's. Its static_assert counts every class and roll."
+verify = "plugin/build.ps1 -Tests builds core-events."
+
+[[change]]
+id = "1712-ear-drop"
+kind = "file"
+file = "plugin/core-events/maps/invaders.cpp"
+contains = ["invader_ear::EarOf(", "%u Warlock ears"]
+why = "The Invader's death drops that one ear."
+verify = "Kill Invaders: each drops one ear, about 1 in 8 the Warlock's."
+
+[[change]]
+id = "1712-ear-cell"
+kind = "file"
+file = "plugin/common/stash_home.h"
+contains = ["\"std\", \"ivew\"};"]
+why = "The ear is the last map material, so it takes cell (9, 9) and no other item moves."
+verify = "plugin/build.ps1 -Tests compiles."
+
+[[change]]
+id = "1712-ear-slot"
+kind = "file"
+file = "plugin/common/map_slots.h"
+contains = ["code(64)==a::Code(\"ivew\")"]
+why = "Slot 64 is the new ear; boss and tall slots follow one up, and every slot id answers its own code."
+verify = "plugin/build.ps1 -Tests compiles."
+
+[[change]]
+id = "1712-ear-cursor-row"
+kind = "file"
+file = "plugin/common/cursor_rows.inc"
+contains = ["{{\"RXCursor64\"},1193,1096,98,98},"]
+why = "The new cell's cursor widget, and the boss cells' under their new ids."
+verify = "tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1712-ear-preview-art"
+kind = "file"
+file = "plugin/core-ui/shadow_inspect_parts/item_art_table.h"
+contains = ["pd2/inv_ear_warlock\"},  // ivew"]
+why = "The ear's picture where core-ui draws an item by code."
+verify = "plugin/build.ps1 -Tests compiles."
+
+[[change]]
+id = "1712-ear-layout-hd"
+kind = "file"
+file = "files/data/global/ui/layouts/bankexpansionlayouthd.json"
+contains = ["\"RXMapSlot64\"", "inv_ear_warlock", "\"RXMapSlot80\""]
+why = "The ear's cell at ReservedEar, and the boss cells' widgets under their new ids."
+verify = "tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1712-ear-layout-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
+contains = ["\"RXMapSlot64\"", "inv_ear_warlock", "\"RXMapSlot80\""]
+why = "The ear's cell at ReservedEar, and the boss cells' widgets under their new ids."
+verify = "tools/tests/test_maps_tab.py passes."
+
+[[change]]
+id = "1712-filter-pd2r-endgame"
+kind = "file"
+file = "companions/config/filter/pd2r-endgame.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-regular"
+kind = "file"
+file = "companions/config/filter/pd2r-regular.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-semi-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-semi-strict.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-starter"
+kind = "file"
+file = "companions/config/filter/pd2r-starter.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-strict.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-ultra-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-ultra-strict.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-filter-pd2r-very-strict"
+kind = "file"
+file = "companions/config/filter/pd2r-very-strict.json"
+contains = ["\"ivew\""]
+why = "The filter preset treats the Warlock ear like the other seven."
+verify = "With the preset on, the ear shows like the other ears."
+
+[[change]]
+id = "1712-ear-docs"
+kind = "file"
+file = "docs/features/map-recipes.md"
+contains = ["mon-phys-as-extra-mag`)", "saves in 3 bits"]
+why = "Documents the Warlock's recipe and why treacherous is 7."
+verify = "Read the class ear section."
+
+[[change]]
+id = "1712-ear-legacy-names"
+kind = "file"
+file = "files/data/local/lng/strings-legacy/item-names.json"
+contains = ["Corrupted Warlock's Ear"]
+why = "The ear's name in Legacy graphics."
+verify = "tools/tests/test_string_ids.py passes."
+
+[[change]]
+id = "1712-ear-legacy-text"
+kind = "file"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+contains = ["\"ivewDesc\""]
+why = "The ear's tooltip in Legacy graphics."
+verify = "tools/tests/test_string_ids.py passes."
+
+[[change]]
+id = "1712-ear-test-drop"
+kind = "file"
+file = "tools/tests/test_invaders_hd.py"
+contains = ["test_every_class_ear_and_the_warlocks_is_an_item"]
+why = "Every ear the drop names is an item with the other ears' rules."
+verify = "It passes."
+
+[[change]]
+id = "1712-ear-test-recipe"
+kind = "file"
+file = "tools/tests/test_map_recipes.py"
+contains = ["test_treacherous_fits_the_bits_a_saved_map_holds"]
+why = "The eight ears' recipes and the save width of treacherous."
+verify = "It passes."
