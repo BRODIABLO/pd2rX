@@ -21,8 +21,8 @@ inline constexpr const char* miscSingles[]{"lsvl","llmr"};
 constexpr int last=lastBoss+int(std::size(miscSingles));
 constexpr bool tall(int id) { return id>lastBoss && id<=last; }
 constexpr int materialsView=a::Tiers;
-static_assert(lastBoss==77 && last==79);
-static_assert(lastMap==63 && a::CurrencyCell(22).x==8 && a::CurrencyCell(22).y==9);
+static_assert(lastBoss==78 && last==80);
+static_assert(lastMap==64 && a::CurrencyCell(23).x==9 && a::CurrencyCell(23).y==9);
 constexpr uint32_t code(int id) {
     if(id<1 || id>last) return 0;
     if(tall(id)) return a::Code(miscSingles[id-lastBoss-1]);
@@ -43,8 +43,13 @@ constexpr int index(uint32_t raw) {
     const int boss=a::IndexIn(a::Bossing,item);
     return boss<0 ? 0 : boss+lastMap+1;
 }
+static_assert([] {  // every slot id answers its own item code, so no code opens a neighbour's slot (#1712)
+    for(int id=1;id<=last;++id) if(index(code(id))!=id) return false;
+    return true;
+}());
+static_assert(code(64)==a::Code("ivew") && code(63)==a::Code("std") && code(65)==a::Code("ubtm"));
 constexpr int legacyBones=index(a::Code("rtmf"));
-static_assert(legacyBones==72);
+static_assert(legacyBones==73);
 constexpr bool belongs(int id,uint32_t page,int x,int y) {
     if(!code(id) || x<0 || y<0 || x>=10 || y>=10) return false;
     const auto home=a::HomeOf(code(id));
