@@ -6,7 +6,9 @@ has notes shows "Hold Ctrl for item notes" until the key is held. The key is onl
 
 The Options row is a static layout row. D2R hides a row there that holds no widget named after one of its own settings,
 so the label has an empty `AutoPartyInvite` widget. core-ui's log says whether the row was added; `aa-settings-host`'s
-log says whether D2R shows it when Options > Gameplay opens.
+log says whether D2R shows it when Options > Gameplay opens, and names each pick. The dropdown has no `onUpdateMessage`
+in the layout: `aa-settings-host` sets it through the SDK, because a pick carries an index, which D2R's own `OpenPanel`
+cannot read (BRODIABLO/Diablo#1801).
 
 | Line | When |
 | --- | --- |
