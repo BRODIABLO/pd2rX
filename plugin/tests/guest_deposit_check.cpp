@@ -3,6 +3,9 @@
 #include "../core-ui/stash_affinity_parts/stacking.cpp"
 #include "../core-ui/stash_affinity_parts/routing.cpp"
 #include "../core-ui/stash_affinity_parts/watch.cpp"
+#include "../core-ui/stash_affinity_parts/deposit_all.cpp"
+
+#include <vector>
 
 namespace stash_tabs {
 auto HasPage(uint32_t) noexcept -> bool { return true; }
@@ -17,9 +20,12 @@ using Result = Items::Result;
 constexpr PlayerHandle Guest = 21;
 constexpr net::PeerHandle PeerId = 11;
 items::ItemInfo bag, home;
+std::vector<items::ItemInfo> page;  // a storage page's maps, handles from 100
+int moves;
 int32_t incoming, stored;
 bool failReturn, wrong, failDestroy, failBorrow, failRead, failRest, retryReturn, failUndo, failQuantity;
 bool inCommand, unavailable;
+bool cubeHeld;  // the Horadric Cube is in the inventory
 bool capped, failSet;  // editItem refuses a count past maxstack 50, as the loader does; setStat fails too
 int statSets;
 PlayerHandle resolvedGuest = Guest;
@@ -36,10 +42,17 @@ void Check(bool ok, const char* name) {
 auto Each(const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFilter* filter,
           Inventory::ItemCallback callback, void* user) noexcept -> Inventory::Result {
 	if (player == Guest) {
+		if (cubeHeld && (filter->containerMask & items::ContainerBit(C::Inventory))) {
+			const items::ItemInfo box {.handle = 3, .code = aff::Code("box"), .runtimeId = 3, .container = C::Inventory};
+			callback(ctx, &box, user);
+		}
 		if (inCommand && filter == &StashOnly) return Inventory::Result::Success;
 		if (filter == &StashOnly && std::exchange(failRead, false)) return Inventory::Result::Unavailable;
 		for (const auto* item : {&bag, &home}) {
 			if (item->code && (filter->containerMask & items::ContainerBit(item->container))) callback(ctx, item, user);
+		}
+		for (const auto& item : page) {
+			if (filter->containerMask & items::ContainerBit(item.container)) callback(ctx, &item, user);
 		}
 	}
 	return Inventory::Result::Success;
@@ -48,7 +61,8 @@ auto Each(const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFi
 auto Transfer(const PluginContext*, const items::ExistingItemTransaction* tx, items::ExistingItemTransactionResult*) noexcept -> Result {
 	wrong |= tx->player != Guest;
 	const auto& op = tx->operations[0];
-	auto& item = op.item == 1 ? bag : home;
+	++moves;
+	auto& item = op.item >= 100 ? page[op.item - 100] : op.item == 1 ? bag : home;
 	const auto& to = op.move.destination;
 	if (failBorrow && to.container == C::Inventory) return Result::Conflict;
 	if (op.item == 2 && to.container == C::SharedStash && (failReturn || std::exchange(retryReturn, false))) return Result::Conflict;
@@ -159,7 +173,7 @@ int main() {
 	ItemService service {};
 	service.executeExistingItemTransaction = Transfer;
 	service.getItemInfo = [](const PluginContext*, ItemHandle id, items::ItemInfo* info) noexcept {
-		*info = id == 1 ? bag : home;
+		*info = id >= 100 ? page[id - 100] : id == 1 ? bag : home;
 		return info->code ? Result::Success : Result::Conflict;
 	};
 	service.editNativeItem = [](const PluginContext*, ItemHandle, items::NativeItemEditCallback, void*) noexcept {
@@ -434,6 +448,56 @@ int main() {
 		Check(home.container == (count > aff::WithdrawMax ? C::SharedStash : C::Inventory) &&
 		      stored == count && incoming == 50 && !wrong, "guest tidy conserves homeless items without exceeding 50");
 	}
+	// One press (Diablo #1705): the guest names nothing, the host finds the items. No tab has to be open.
+	State(0, 0);
+	const auto press = [] {
+		feedback = 0;
+		const uint32_t unused = 0;
+		g_network->sendToHost(nullptr, g_channel, MessageDepositAll, &unused, sizeof(unused));
+		Check(bag.container != C::SharedStash, "the press itself moves nothing");
+		UpdatePeers(1);
+	};
+	for (auto code : {aff::Code("irra"), aff::Code("dcbl")}) {
+		const auto cell = aff::HomeOf(code);
+		Prepare(code, 0);
+		bag.y = 6;
+		press();
+		Check(bag.container == C::SharedStash && bag.sharedStashPage == cell.page && bag.x == cell.column && bag.y == cell.row &&
+		      feedback == code, "one press fills the empty cell, also from the charm rows");
+		feedback = 0;
+		UpdatePeers(1);
+		Check(!feedback, "the watch does not route it twice");
+		Prepare(code, 240);
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && home.container == C::SharedStash &&
+		      feedback == code, "one press tops up and leaves the rest");
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && !feedback, "a full cell changes nothing");
+		Prepare(code, 200);
+		failBorrow = true;
+		press();
+		failBorrow = false;
+		Check(stored == 250 && !incoming && home.container == C::SharedStash && feedback == code, "a full inventory still merges");
+		Prepare(code, 200);
+		bag.container = C::Cube;
+		press();
+		Check(stored == 200 && incoming == 50 && bag.container == C::Cube && !feedback, "a Cube outside the inventory keeps its items");
+		cubeHeld = true;
+		press();
+		cubeHeld = false;
+		Check(stored == 250 && !incoming && feedback == code, "a Cube in the inventory gives its items");
+	}
+	for (const char* name : {"m01", "ubtm", "luca", "rtmf"}) {
+		Prepare(aff::Code(name), 0);
+		press();
+		Check(bag.container == C::Inventory && !feedback, "maps and the legacy fragment stay");
+	}
+	Prepare(aff::Code("irra"), 0);
+	bag.container = C::Cursor;
+	press();
+	Check(bag.container == C::Cursor && !feedback, "an item on the cursor stops the press");
+	Check(!wrong, "only the sender's items were touched");
+	OnHostMessage(nullptr, g_channel, PeerId, MessageTabOpen, reopened, sizeof(reopened), nullptr);
     // The host has a different base open. Tidy must not try to move
     // or merge two maps already visible in the guest's selected base.
     g_shown = aff::BaseCode(0, 0);
@@ -450,5 +514,66 @@ int main() {
     quantityReads = 0;
     Tidy(Guest, guestBase, true);
     Check(g_pass.reservedCount == 2 && quantityReads == 0, "guest tidy leaves the guest's selected base alone");
+
+	// BRODIABLO/Diablo#1709: the HD Maps tab shows a tier's whole storage page, so looking at it moves nothing, also where the
+	// maps of one base run past its own row. `base` is 0 in HD, the shown base in Legacy.
+	bag = home = {};
+	const uint32_t rare = aff::Code("m12");
+	// `view` copies also fill the first cells of the Maps page's map view
+	const auto lay = [&](int count, uint32_t at, int32_t firstRow, int view) {
+		page.clear();
+		for (int i = 0; i < count; ++i) {
+			const auto id = static_cast<uint32_t>(100 + i);
+			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
+			                .sharedStashPage = at, .x = i % 10, .y = (firstRow + i / 10) % 10, .quality = items::Quality::Rare});
+		}
+		for (int i = 0; i < view; ++i) {
+			const auto id = static_cast<uint32_t>(300 + i);
+			const aff::Cell cell = aff::MapView(i);
+			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
+			                .sharedStashPage = aff::MapsPage, .x = cell.x, .y = cell.y, .quality = items::Quality::Rare});
+		}
+		g_pass.gone.count = 0;
+		ResetPass();
+		Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
+		moves = 0;
+	};
+	const auto still = [&](int count, uint32_t at, int32_t firstRow, uint32_t base, bool guest, const char* name, int view = 0) {
+		lay(count, at, firstRow, view);
+		Tidy(Guest, base, guest);
+		Check(static_cast<int>(g_pass.reservedCount) == count + view && moves == 0, name);
+	};
+	const auto row = aff::HomeOf(rare);
+	still(12, row.page, row.row, 0, true, "guest tidy leaves 12 rare maps of one base where they are");
+	still(100, row.page, 0, 0, true, "guest tidy leaves a full storage page where it is");
+	still(12, row.page, row.row, 0, false, "host tidy leaves 12 rare maps of one base where they are");
+	still(4, aff::MapsPage, 2, 0, true, "guest tidy leaves maps on the Maps page's map cells in HD");
+	still(12, row.page, row.row, aff::Code("m02"), true, "Legacy guest tidy leaves maps past their row");
+	still(100, row.page, 0, rare, true, "Legacy guest tidy leaves a full page of the shown base", aff::MapViewCells);
+	still(100, row.page, 0, rare, false, "Legacy host tidy leaves a full page of the shown base", aff::MapViewCells);
+	// Legacy shows only the Maps page's map cells: a map stored past its base's row refills a free one
+	for (const bool guest : {false, true}) {
+		lay(12, row.page, (row.row + 1) % 10, aff::MapViewCells - 1);
+		Tidy(Guest, rare, guest);
+		int shown = 0;
+		for (const auto& item : page) shown += item.sharedStashPage == aff::MapsPage && aff::InMapView(item.x, item.y);
+		Check(moves == 1 && shown == aff::MapViewCells, "Legacy tidy brings one map past its row into a free view cell");
+	}
+	// Off its place still goes home: another tier's page, and in Legacy another base's map on the Maps page
+	const auto routed = [&](uint32_t at, int32_t y, uint32_t base, bool guest, const char* name) {
+		page.assign(1, {.structSize = items::ItemInfoSize, .handle = 100, .code = rare, .runtimeId = 100, .container = C::SharedStash,
+		                .sharedStashPage = at, .x = 4, .y = y, .quality = items::Quality::Rare});
+		g_pass.gone.count = 0;
+		ResetPass();
+		Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
+		Tidy(Guest, base, guest);
+		Check(page[0].container == C::SharedStash && page[0].sharedStashPage == row.page && page[0].y == row.row, name);
+	};
+	for (const bool guest : {false, true}) {
+		routed(aff::StoragePage(0), 5, 0, guest, "tidy sends a map on another tier's page home");
+		routed(aff::MapsPage, 0, 0, guest, "tidy sends a map under the tab's buttons home");
+		routed(aff::MapsPage, 2, aff::Code("m02"), guest, "Legacy tidy sends another base's map off the Maps page");
+	}
+	Check(!wrong, "tidy acts for its own player only");
     return failures ? 1 : 0;
 }

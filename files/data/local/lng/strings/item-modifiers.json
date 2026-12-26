@@ -10083,36 +10083,36 @@
   {
     "id": 50990,
     "Key": "fortDesc",
-    "enUS": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nÿc5Cube with a map to add fortify bonuses",
-    "zhTW": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "deDE": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "esES": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "frFR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "itIT": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "koKR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "plPL": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "esMX": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "jaJP": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "ptBR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "ruRU": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses",
-    "zhCN": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nCube with a map to add fortify bonuses"
+    "enUS": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nÿc5Cube with a map to add fortify bonuses",
+    "zhTW": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "deDE": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "esES": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "frFR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "itIT": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "koKR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "plPL": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "esMX": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "jaJP": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "ptBR": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "ruRU": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
+    "zhCN": "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses"
   },
   {
     "id": 51004,
     "Key": "immaDesc",
-    "enUS": "ÿc5to make a new Normal Map of the same tier\nÿc5Cube with a Normal Map",
-    "zhTW": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "deDE": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "esES": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "frFR": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "itIT": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "koKR": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "plPL": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "esMX": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "jaJP": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "ptBR": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "ruRU": "to make a new Normal Map of the same tier\nCube with a Normal Map",
-    "zhCN": "to make a new Normal Map of the same tier\nCube with a Normal Map"
+    "enUS": "ÿc5to upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map and a jewel\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or",
+    "zhTW": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "deDE": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "esES": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "frFR": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "itIT": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "koKR": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "plPL": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "esMX": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "jaJP": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "ptBR": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "ruRU": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
+    "zhCN": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or"
   },
   {
     "id": 51007,
@@ -10661,19 +10661,19 @@
   {
     "id": 51197,
     "Key": "scouDesc",
-    "enUS": "ÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc9Rare Mapÿc5",
-    "zhTW": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "deDE": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "esES": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "frFR": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "itIT": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "koKR": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "plPL": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "esMX": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "jaJP": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "ptBR": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "ruRU": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0",
-    "zhCN": "to downgrade it to a Normal Map\nCube with a ÿc9Rare Mapÿc0"
+    "enUS": "ÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc3Magic Mapÿc5 or ÿc9Rare Mapÿc5",
+    "zhTW": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "deDE": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "esES": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "frFR": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "itIT": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "koKR": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "plPL": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "esMX": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "jaJP": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "ptBR": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "ruRU": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
+    "zhCN": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0"
   },
   {
     "id": 51199,
@@ -10797,19 +10797,19 @@
   {
     "id": 51351,
     "Key": "upmaDesc",
-    "enUS": "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map, a Perfect Gem, and a",
-    "zhTW": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "deDE": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "esES": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "frFR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "itIT": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "koKR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "plPL": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "esMX": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "jaJP": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "ptBR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "ruRU": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a",
-    "zhCN": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a Perfect Gem, and a"
+    "enUS": "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5, a Perfect Gem, and a",
+    "zhTW": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "deDE": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "esES": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "frFR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "itIT": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "koKR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "plPL": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "esMX": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "jaJP": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "ptBR": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "ruRU": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
+    "zhCN": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a"
   },
   {
     "id": 51353,
@@ -13770,7 +13770,7 @@
     "zhCN": "Soul Points:"
   },
   {
-    "id": 60031,
+    "id": 60032,
     "Key": "pd2rxNote_pk1",
     "enUS": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13787,7 +13787,7 @@
     "zhCN": "ÿc5Drops from: The Countess, Blood Raven (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60032,
+    "id": 60033,
     "Key": "pd2rxNote_pk2",
     "enUS": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13804,7 +13804,7 @@
     "zhCN": "ÿc5Drops from: The Summoner, Bloodwitch the Wild (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60033,
+    "id": 60034,
     "Key": "pd2rxNote_pk3",
     "enUS": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
     "zhTW": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction",
@@ -13821,7 +13821,7 @@
     "zhCN": "ÿc5Drops from: Nihlathak, Izual (Hell)\nÿc5Opens: Matron's Den, Forgotten Sands or Furnace of Pain\nÿc5Combine: Key of Terror + Key of Hate + Key of Destruction"
   },
   {
-    "id": 60034,
+    "id": 60035,
     "Key": "pd2rxNote_dhn",
     "enUS": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13838,7 +13838,7 @@
     "zhCN": "ÿc5Drops from: Lilith (Matron's Den)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60035,
+    "id": 60036,
     "Key": "pd2rxNote_bey",
     "enUS": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13855,7 +13855,7 @@
     "zhCN": "ÿc5Drops from: Uber Duriel (Forgotten Sands)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60036,
+    "id": 60037,
     "Key": "pd2rxNote_mbr",
     "enUS": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
     "zhTW": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain",
@@ -13872,7 +13872,7 @@
     "zhCN": "ÿc5Drops from: Uber Izual (Furnace of Pain)\nÿc5Reward: Hellfire Torch, Black Soulstone\nÿc5Opens: Uber Tristram - Mephisto, Diablo and Baal at once\nÿc5Combine: Diablo's Horn + Baal's Eye + Mephisto's Brain"
   },
   {
-    "id": 60037,
+    "id": 60038,
     "Key": "pd2rxNote_tes",
     "enUS": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13889,7 +13889,7 @@
     "zhCN": "ÿc5Drops from: Andariel, Duriel (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60038,
+    "id": 60039,
     "Key": "pd2rxNote_ceh",
     "enUS": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13906,7 +13906,7 @@
     "zhCN": "ÿc5Drops from: Mephisto (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60039,
+    "id": 60040,
     "Key": "pd2rxNote_bet",
     "enUS": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13923,7 +13923,7 @@
     "zhCN": "ÿc5Drops from: Diablo (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60040,
+    "id": 60041,
     "Key": "pd2rxNote_fed",
     "enUS": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
     "zhTW": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution",
@@ -13940,7 +13940,7 @@
     "zhCN": "ÿc5Drops from: Baal (Nightmare, Hell)\nÿc5Token: resets your skill and stat points\nÿc5Combine: all 4 Essences = Token of Absolution"
   },
   {
-    "id": 60041,
+    "id": 60042,
     "Key": "pd2rxNote_r01",
     "enUS": "ÿc5Upgrade: 3x El = Eld",
     "zhTW": "ÿc5Upgrade: 3x El = Eld",
@@ -13957,7 +13957,7 @@
     "zhCN": "ÿc5Upgrade: 3x El = Eld"
   },
   {
-    "id": 60042,
+    "id": 60043,
     "Key": "pd2rxNote_r02",
     "enUS": "ÿc5Upgrade: 3x Eld = Tir",
     "zhTW": "ÿc5Upgrade: 3x Eld = Tir",
@@ -13974,7 +13974,7 @@
     "zhCN": "ÿc5Upgrade: 3x Eld = Tir"
   },
   {
-    "id": 60043,
+    "id": 60044,
     "Key": "pd2rxNote_r03",
     "enUS": "ÿc5Upgrade: 3x Tir = Nef",
     "zhTW": "ÿc5Upgrade: 3x Tir = Nef",
@@ -13991,7 +13991,7 @@
     "zhCN": "ÿc5Upgrade: 3x Tir = Nef"
   },
   {
-    "id": 60044,
+    "id": 60045,
     "Key": "pd2rxNote_r04",
     "enUS": "ÿc5Upgrade: 3x Nef = Eth",
     "zhTW": "ÿc5Upgrade: 3x Nef = Eth",
@@ -14008,7 +14008,7 @@
     "zhCN": "ÿc5Upgrade: 3x Nef = Eth"
   },
   {
-    "id": 60045,
+    "id": 60046,
     "Key": "pd2rxNote_r05",
     "enUS": "ÿc5Upgrade: 3x Eth = Ith",
     "zhTW": "ÿc5Upgrade: 3x Eth = Ith",
@@ -14025,7 +14025,7 @@
     "zhCN": "ÿc5Upgrade: 3x Eth = Ith"
   },
   {
-    "id": 60046,
+    "id": 60047,
     "Key": "pd2rxNote_r06",
     "enUS": "ÿc5Upgrade: 3x Ith = Tal",
     "zhTW": "ÿc5Upgrade: 3x Ith = Tal",
@@ -14042,7 +14042,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ith = Tal"
   },
   {
-    "id": 60047,
+    "id": 60048,
     "Key": "pd2rxNote_r07",
     "enUS": "ÿc5Upgrade: 3x Tal = Ral",
     "zhTW": "ÿc5Upgrade: 3x Tal = Ral",
@@ -14059,7 +14059,7 @@
     "zhCN": "ÿc5Upgrade: 3x Tal = Ral"
   },
   {
-    "id": 60048,
+    "id": 60049,
     "Key": "pd2rxNote_r08",
     "enUS": "ÿc5Upgrade: 3x Ral = Ort",
     "zhTW": "ÿc5Upgrade: 3x Ral = Ort",
@@ -14076,7 +14076,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ral = Ort"
   },
   {
-    "id": 60049,
+    "id": 60050,
     "Key": "pd2rxNote_r09",
     "enUS": "ÿc5Upgrade: 3x Ort = Thul",
     "zhTW": "ÿc5Upgrade: 3x Ort = Thul",
@@ -14093,7 +14093,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ort = Thul"
   },
   {
-    "id": 60050,
+    "id": 60051,
     "Key": "pd2rxNote_r10",
     "enUS": "ÿc5Upgrade: 3x Thul = Amn",
     "zhTW": "ÿc5Upgrade: 3x Thul = Amn",
@@ -14110,7 +14110,7 @@
     "zhCN": "ÿc5Upgrade: 3x Thul = Amn"
   },
   {
-    "id": 60051,
+    "id": 60052,
     "Key": "pd2rxNote_r11",
     "enUS": "ÿc5Upgrade: 3x Amn = Sol",
     "zhTW": "ÿc5Upgrade: 3x Amn = Sol",
@@ -14127,7 +14127,7 @@
     "zhCN": "ÿc5Upgrade: 3x Amn = Sol"
   },
   {
-    "id": 60052,
+    "id": 60053,
     "Key": "pd2rxNote_r12",
     "enUS": "ÿc5Upgrade: 3x Sol = Shael",
     "zhTW": "ÿc5Upgrade: 3x Sol = Shael",
@@ -14144,7 +14144,7 @@
     "zhCN": "ÿc5Upgrade: 3x Sol = Shael"
   },
   {
-    "id": 60053,
+    "id": 60054,
     "Key": "pd2rxNote_r13",
     "enUS": "ÿc5Upgrade: 3x Shael = Dol",
     "zhTW": "ÿc5Upgrade: 3x Shael = Dol",
@@ -14161,7 +14161,7 @@
     "zhCN": "ÿc5Upgrade: 3x Shael = Dol"
   },
   {
-    "id": 60054,
+    "id": 60055,
     "Key": "pd2rxNote_r14",
     "enUS": "ÿc5Upgrade: 3x Dol = Hel",
     "zhTW": "ÿc5Upgrade: 3x Dol = Hel",
@@ -14178,7 +14178,7 @@
     "zhCN": "ÿc5Upgrade: 3x Dol = Hel"
   },
   {
-    "id": 60055,
+    "id": 60056,
     "Key": "pd2rxNote_r15",
     "enUS": "ÿc5Upgrade: 3x Hel = Io",
     "zhTW": "ÿc5Upgrade: 3x Hel = Io",
@@ -14195,7 +14195,7 @@
     "zhCN": "ÿc5Upgrade: 3x Hel = Io"
   },
   {
-    "id": 60056,
+    "id": 60057,
     "Key": "pd2rxNote_r16",
     "enUS": "ÿc5Upgrade: 3x Io = Lum",
     "zhTW": "ÿc5Upgrade: 3x Io = Lum",
@@ -14212,7 +14212,7 @@
     "zhCN": "ÿc5Upgrade: 3x Io = Lum"
   },
   {
-    "id": 60057,
+    "id": 60058,
     "Key": "pd2rxNote_r17",
     "enUS": "ÿc5Upgrade: 3x Lum = Ko",
     "zhTW": "ÿc5Upgrade: 3x Lum = Ko",
@@ -14229,7 +14229,7 @@
     "zhCN": "ÿc5Upgrade: 3x Lum = Ko"
   },
   {
-    "id": 60058,
+    "id": 60059,
     "Key": "pd2rxNote_r18",
     "enUS": "ÿc5Upgrade: 3x Ko = Fal",
     "zhTW": "ÿc5Upgrade: 3x Ko = Fal",
@@ -14246,7 +14246,7 @@
     "zhCN": "ÿc5Upgrade: 3x Ko = Fal"
   },
   {
-    "id": 60059,
+    "id": 60060,
     "Key": "pd2rxNote_r19",
     "enUS": "ÿc5Upgrade: 3x Fal = Lem",
     "zhTW": "ÿc5Upgrade: 3x Fal = Lem",
@@ -14263,7 +14263,7 @@
     "zhCN": "ÿc5Upgrade: 3x Fal = Lem"
   },
   {
-    "id": 60060,
+    "id": 60061,
     "Key": "pd2rxNote_r20",
     "enUS": "ÿc5Upgrade: 3x Lem = Pul",
     "zhTW": "ÿc5Upgrade: 3x Lem = Pul",
@@ -14280,7 +14280,7 @@
     "zhCN": "ÿc5Upgrade: 3x Lem = Pul"
   },
   {
-    "id": 60061,
+    "id": 60062,
     "Key": "pd2rxNote_r21",
     "enUS": "ÿc5Upgrade: 2x Pul = Um",
     "zhTW": "ÿc5Upgrade: 2x Pul = Um",
@@ -14297,7 +14297,7 @@
     "zhCN": "ÿc5Upgrade: 2x Pul = Um"
   },
   {
-    "id": 60062,
+    "id": 60063,
     "Key": "pd2rxNote_r22",
     "enUS": "ÿc5Upgrade: 2x Um = Mal",
     "zhTW": "ÿc5Upgrade: 2x Um = Mal",
@@ -14314,7 +14314,7 @@
     "zhCN": "ÿc5Upgrade: 2x Um = Mal"
   },
   {
-    "id": 60063,
+    "id": 60064,
     "Key": "pd2rxNote_r23",
     "enUS": "ÿc5Upgrade: 2x Mal = Ist",
     "zhTW": "ÿc5Upgrade: 2x Mal = Ist",
@@ -14331,7 +14331,7 @@
     "zhCN": "ÿc5Upgrade: 2x Mal = Ist"
   },
   {
-    "id": 60064,
+    "id": 60065,
     "Key": "pd2rxNote_r24",
     "enUS": "ÿc5Upgrade: 2x Ist = Gul",
     "zhTW": "ÿc5Upgrade: 2x Ist = Gul",
@@ -14348,7 +14348,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ist = Gul"
   },
   {
-    "id": 60065,
+    "id": 60066,
     "Key": "pd2rxNote_r25",
     "enUS": "ÿc5Upgrade: 2x Gul = Vex",
     "zhTW": "ÿc5Upgrade: 2x Gul = Vex",
@@ -14365,7 +14365,7 @@
     "zhCN": "ÿc5Upgrade: 2x Gul = Vex"
   },
   {
-    "id": 60066,
+    "id": 60067,
     "Key": "pd2rxNote_r26",
     "enUS": "ÿc5Upgrade: 2x Vex = Ohm",
     "zhTW": "ÿc5Upgrade: 2x Vex = Ohm",
@@ -14382,7 +14382,7 @@
     "zhCN": "ÿc5Upgrade: 2x Vex = Ohm"
   },
   {
-    "id": 60067,
+    "id": 60068,
     "Key": "pd2rxNote_r27",
     "enUS": "ÿc5Upgrade: 2x Ohm = Lo",
     "zhTW": "ÿc5Upgrade: 2x Ohm = Lo",
@@ -14399,7 +14399,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ohm = Lo"
   },
   {
-    "id": 60068,
+    "id": 60069,
     "Key": "pd2rxNote_r28",
     "enUS": "ÿc5Upgrade: 2x Lo = Sur",
     "zhTW": "ÿc5Upgrade: 2x Lo = Sur",
@@ -14416,7 +14416,7 @@
     "zhCN": "ÿc5Upgrade: 2x Lo = Sur"
   },
   {
-    "id": 60069,
+    "id": 60070,
     "Key": "pd2rxNote_r29",
     "enUS": "ÿc5Upgrade: 2x Sur = Ber",
     "zhTW": "ÿc5Upgrade: 2x Sur = Ber",
@@ -14433,7 +14433,7 @@
     "zhCN": "ÿc5Upgrade: 2x Sur = Ber"
   },
   {
-    "id": 60070,
+    "id": 60071,
     "Key": "pd2rxNote_r30",
     "enUS": "ÿc5Upgrade: 2x Ber = Jah",
     "zhTW": "ÿc5Upgrade: 2x Ber = Jah",
@@ -14450,7 +14450,7 @@
     "zhCN": "ÿc5Upgrade: 2x Ber = Jah"
   },
   {
-    "id": 60071,
+    "id": 60072,
     "Key": "pd2rxNote_r31",
     "enUS": "ÿc5Upgrade: 2x Jah = Cham",
     "zhTW": "ÿc5Upgrade: 2x Jah = Cham",
@@ -14467,7 +14467,7 @@
     "zhCN": "ÿc5Upgrade: 2x Jah = Cham"
   },
   {
-    "id": 60072,
+    "id": 60073,
     "Key": "pd2rxNote_r32",
     "enUS": "ÿc5Upgrade: 2x Cham = Zod",
     "zhTW": "ÿc5Upgrade: 2x Cham = Zod",
@@ -14484,7 +14484,7 @@
     "zhCN": "ÿc5Upgrade: 2x Cham = Zod"
   },
   {
-    "id": 60073,
+    "id": 60074,
     "Key": "pd2rxNote_dcbl",
     "enUS": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14501,7 +14501,7 @@
     "zhCN": "ÿc5Drops from: map bosses, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60074,
+    "id": 60075,
     "Key": "pd2rxNote_dcho",
     "enUS": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14518,7 +14518,7 @@
     "zhCN": "ÿc5Drops from: Uber Tristram, Outer Void Map\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60075,
+    "id": 60076,
     "Key": "pd2rxNote_dcso",
     "enUS": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
     "zhTW": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror",
@@ -14535,7 +14535,7 @@
     "zhCN": "ÿc5Drops from: Mephisto, Diablo, Baal, Outer Void Map (Hell)\nÿc5Combine: all 3 souls = Vision of Terror\nOne of the three souls of Terror"
   },
   {
-    "id": 60076,
+    "id": 60077,
     "Key": "pd2rxNote_lucb",
     "enUS": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14552,7 +14552,7 @@
     "zhCN": "ÿc5Drops from: Abaddon, Pit of Acheron, Infernal Pit, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60077,
+    "id": 60078,
     "Key": "pd2rxNote_lucc",
     "enUS": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14569,7 +14569,7 @@
     "zhCN": "ÿc5Drops from: Terror Zone monsters, Outer Void Map\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60078,
+    "id": 60079,
     "Key": "pd2rxNote_lucd",
     "enUS": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
     "zhTW": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion",
@@ -14586,7 +14586,7 @@
     "zhCN": "ÿc5Drops from: demons, Outer Void Map (Hell)\nÿc5Combine: all 3 marks = Shadow of Hatred\nOne of the three marks of sinful devotion"
   },
   {
-    "id": 60079,
+    "id": 60080,
     "Key": "pd2rxNote_rtmo",
     "enUS": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
@@ -14603,7 +14603,7 @@
     "zhCN": "ÿc5Drops from: undead, Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void"
   },
   {
-    "id": 60080,
+    "id": 60081,
     "Key": "pd2rxNote_rtmv",
     "enUS": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",
     "zhTW": "ÿc5Drops from: Shadow of Mendeln (map event), Outer Void Map (Hell)\nÿc5Makes: Voidstone\nÿc5Combine: Jawbone + Splinter + Hellfire Torch or Ashes\nOne of the three fragments of the Void",

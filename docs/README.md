@@ -39,6 +39,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/d2r-only-content.md](features/d2r-only-content.md) — D2R-only content ledger
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
+- [features/item-notes.md](features/item-notes.md) — Item Notes: extra tooltip lines on magic, rare and crafted items
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port
 - [features/original-monsters.md](features/original-monsters.md) — Original monster art: one Blender master for HD and Legacy (#3096)
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port

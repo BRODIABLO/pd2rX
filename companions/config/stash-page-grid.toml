@@ -85,7 +85,8 @@ note_bold = true
 # 4. Deposit Materials
 # ============================================================================
 
-# The Deposit Materials button, left of the gold in the inventory (keyboard and mouse only). false hides it.
+# The Deposit Materials button, left of the gold in the inventory (keyboard and mouse only), and its key, Shift+D (Controls
+# menu, Stash Page Grid). false turns both off.
 deposit_enabled = true
 # Keep this line: without it the plugin turns the old default (deposit off) on once.
 stash_deposit_default_updated = true

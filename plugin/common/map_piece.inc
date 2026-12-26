@@ -5,13 +5,16 @@ void CollectMapStats(const D2RL::PluginContext*,D2RL::Native::Unit*,void*) noexc
 bool CanSetMapCount() noexcept { return d2r::sig::SetUnitStat.rva!=0; }
 struct MapEvent {
     pd2::mapstack::Saved saved{};
-    bool capture(D2RL::ItemHandle source) noexcept {
-        if(g_items->editNativeItem(g_context,source,CollectMapStats,&saved)!=items::Result::Success) return false;
+    static bool read(D2RL::ItemHandle item,pd2::mapstack::Saved& out) noexcept {
+        if(g_items->editNativeItem(g_context,item,CollectMapStats,&out)!=items::Result::Success) return false;
         int n=0;
-        for(int i=0;i<saved.count;++i)
-            if(saved.entry[i].stat==d2r::rva::StatMapForceEvent) saved.entry[n++]=saved.entry[i];
-        saved.count=n;
-        return !n || CanSetMapCount();
+        for(int i=0;i<out.count;++i)
+            if(out.entry[i].stat==d2r::rva::StatMapForceEvent) out.entry[n++]=out.entry[i];
+        out.count=n;
+        return true;
+    }
+    bool capture(D2RL::ItemHandle source) noexcept {
+        return read(source,saved) && (!saved.count || CanSetMapCount());
     }
     static void apply(const D2RL::PluginContext*,D2RL::Native::Unit* native,void* data) noexcept {
         pd2::mapstack::Apply(reinterpret_cast<d2r::Unit*>(native),*static_cast<pd2::mapstack::Saved*>(data),
@@ -19,8 +22,15 @@ struct MapEvent {
                 d2r::Engine<void (*)(d2r::Unit*,int32_t,int32_t,int32_t) noexcept>(d2r::sig::SetUnitStat)(unit,stat,value,layer);
             });
     }
+    // Writes the event only on a piece without one: the loader's split may have copied it (map_stack.h, RestoreMissing).
     void restore(D2RL::ItemHandle piece) noexcept {
-        if(saved.count && g_items->editNativeItem(g_context,piece,apply,&saved)!=items::Result::Success)
-            plog::Warn("Maps: could not apply forced event to split map");
+        if(!saved.count) return;
+        const auto done=pd2::mapstack::RestoreMissing(saved,
+            [&](pd2::mapstack::Saved& out) noexcept { return read(piece,out); },
+            [&](const pd2::mapstack::Saved& missing) noexcept {
+                auto some=missing;
+                return g_items->editNativeItem(g_context,piece,apply,&some)==items::Result::Success;
+            });
+        if(!done.ok) plog::Warn("Maps: could not apply forced event to split map");
     }
 };

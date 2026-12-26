@@ -200,6 +200,18 @@ constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	return {};
 }
 
+// What the one-press deposit puts away: map materials and boss items. No map, so the four boss maps stay too, and the
+// legacy Bone Fragment (rtmf) stays where a quick-move leaves it. Maps can join here once their tab's redesign settles.
+constexpr auto DepositsWithAll(uint32_t raw) noexcept -> bool {
+	const uint32_t code = Normal(raw);
+	const Category category = HomeOf(code).category;
+	return category == Category::MapMaterials ||
+	       (category == Category::Bossing && IndexIn(BossingMaps, code) < 0 && code != Code("rtmf"));
+}
+static_assert(DepositsWithAll(Code("imma")) && DepositsWithAll(Code("ivea")) && DepositsWithAll(Code("dcbl")) &&
+              DepositsWithAll(Code("cm2f")) && DepositsWithAll(Code("lsvl")) && !DepositsWithAll(Code("m01")) &&
+              !DepositsWithAll(Code("ubtm")) && !DepositsWithAll(Code("rtmf")) && !DepositsWithAll(Code("box")));
+
 // Whether an item already sits where it belongs: on its page, in a map's row, on a currency's cell; a map of the
 // shown base (shown: its code, 0 for none) also belongs in the Maps tab's map cells
 constexpr auto AtHome(const Home& home, uint32_t code, uint32_t shown, bool sharedStash, uint32_t page, int32_t x,

@@ -26,6 +26,7 @@ bool RunMapClick(uintptr_t generation) noexcept {
         }
     }
     clickCursor.store(0);
+    clickItem.store(0);
     busy.store(false);
     return true;
 }

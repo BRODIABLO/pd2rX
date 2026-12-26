@@ -2,7 +2,7 @@
 id = "114-guest-map-slots-guest-slots"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/guest_slots.cpp"
-contains = ['bool AskSlot(int action, uint32_t runtime, bool press, bool modified) noexcept {']
+contains = ['bool AskSlot(int action, uint32_t runtime, bool press, bool modified, uint32_t item) noexcept {']
 why = "The guest half: one question at a time, late and repeated replies do nothing. (BRODIABLO/pd2rX#114)"
 verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
 
@@ -42,7 +42,7 @@ verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check an
 id = "114-guest-map-slots-click"
 kind = "file"
 file = "plugin/core-ui/stash_affinity.cpp"
-contains = ['if(g_remoteGuest) return AskSlot(action,runtime,press,modified);']
+contains = ['if(g_remoteGuest) return AskSlot(action,runtime,press,modified,item);']
 why = "A guest's click goes to the host instead of being refused. (BRODIABLO/pd2rX#114)"
 verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
 

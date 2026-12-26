@@ -5,7 +5,10 @@
 #include <chrono>
 namespace stash_affinity {
 int MapCursorSlot(uint32_t* runtime=nullptr,uint32_t* code=nullptr) noexcept;
-bool QueueMapClick(int action,uint32_t runtime,bool press=false,bool modified=false) noexcept;
+// item: the stored map to take, by runtime ID; 0 takes the slot's first one.
+bool QueueMapClick(int action,uint32_t runtime,bool press=false,bool modified=false,uint32_t item=0) noexcept;
+// UI thread, once a frame: a TCP/IP guest's quick take of one map waits here for that map to reach the cursor.
+void TickGuestSlot() noexcept;
 }
 namespace stash_tabs { void PresentMapMove() noexcept; }
 namespace hotkeys { void MapSound(int id) noexcept; }
@@ -60,7 +63,9 @@ constexpr uint32_t viewPage(int tier) {
 constexpr int units(int id,int quantity) {
     return individual(id) ? 1 : quantity;
 }
-constexpr int cap(int id) { return id<=40 ? 50 : individual(id) ? 1 : 255; }
+constexpr int stackCap(int id) { return individual(id) ? 1 : id<=40 ? 50 : 255; }
+// A map base has no limit but its tier's storage page (BRODIABLO/Diablo#1709).
+constexpr int cap(int id) { return id<=40 ? a::PageWidth*a::PageWidth*stackCap(id) : stackCap(id); }
 constexpr bool fits(int id,int stored,int incoming) {
     return id!=legacyBones && code(id) && stored>=0 && incoming>0 && incoming<=cap(id)-stored;
 }
@@ -71,7 +76,7 @@ constexpr bool available(int id,int tier) {
 inline std::atomic<int> total[last+1]{};
 inline std::atomic<int> request{};
 inline std::atomic<bool> busy{},reconcile{};
-inline std::atomic<uint32_t> acceptedCursor{},clickCursor{};
+inline std::atomic<uint32_t> acceptedCursor{},clickCursor{},clickItem{};
 inline std::atomic<int64_t> clickedAt{},completedAt{},transferStart{};
 inline std::atomic<int> completedSlot{},completedAction{};
 inline std::atomic<int64_t> claimedAt{},scannedAt{};
@@ -135,6 +140,7 @@ inline void clear() noexcept {
     request.store(0);
     busy.store(false);
     clickCursor.store(0);
+    clickItem.store(0);
     reconcile.store(true);
     acceptedCursor.store(0);
     completedAt.store(0);

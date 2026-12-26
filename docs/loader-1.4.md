@@ -31,10 +31,11 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   config turns both options on, unless you already set them yourself. Neither is yet game-checked on 1.4.
 - **Dropped:** Controller QOL Updates. pd2rX no longer ships it, so its controller features are gone. Delete `Controller QOL Updates.dll`
   from `d2rloader\plugins\` if an earlier release left it there.
-- **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. A copy left in the mod's plugins folder
-  refuses to start. A copy in the game-wide `d2rloader\plugins\` loads before core-rules and still works: it keeps its own crafted
-  weights and any lower magic limits from its config. The launcher and a manual unpack do not touch that folder, so delete
-  `d2rl-ruffneckk-progressive-affixes.dll` from it yourself.
+- **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. Delete a copy left in the mod's
+  plugins folder (the installer does): it would start and change crafted affix counts. A copy in the game-wide
+  `d2rloader\plugins\` loads before core-rules and still works: it keeps its own crafted weights and any lower magic limits from
+  its config. The launcher and a manual unpack do not touch that folder, so delete `d2rl-ruffneckk-progressive-affixes.dll` from it
+  yourself.
 - **Built into core-rules:** Bind and Summon. pd2rX no longer ships `bind-and-summon.dll`.
 - **New builds for 1.4:** Left Click Auras, the project loot filter and Pyre Stash Search.
 

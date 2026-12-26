@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Unique maps are no longer Chronicle items: no Chronicle tooltip line, discovery or count. A unique map you already own keeps the line and can still show one discovery message.
 - A rolled Tier 4 map dropped on a stored one is no longer merged into it and lost.
 - Controller: LB + A splits the held stack again instead of switching the menu tab.
 - Controller: LB + LT / RT in the Shared stash turns the page again instead of switching the stash tab.
@@ -90,6 +91,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Maps can be magic again, as in PD2: they drop and craft with one prefix and one suffix.
 - TCP/IP guests now get their revives back when they join a game again.
 - As a TCP/IP guest, chests, rocks and weapon and armor racks now open as you walk near them, as they do for the host.
 - TCP/IP guests now see set, unique and rare item names in the stash Search, as in single player.
@@ -208,6 +210,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Quality of Life
 
+- Shift+D or the Deposit Materials button also stores gold, map materials, boss items and Cube contents.
 - Auto Interact opens chests, rocks and racks within 4 yards while you walk or run.
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
 
@@ -231,6 +234,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- The Maps tab no longer stops at 50 of one map: only the space in its tier limits it.
+- New Maps tab: pick a map in the top row and see every stored copy in its own cell, framed by its quality, then take out the exact one.
+- The new Maps tab needs the same pd2rX build on the host and every guest.
+- A stack of white maps gives one map a click, also with Ctrl+click and Shift+right click.
+- Shift+right click takes any single map out of the Maps tab too, for the host and a TCP/IP guest, also several times in a row.
 - Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too.
 - Poison, bleed and burning show one running total beside the monster.
 - In TCP/IP games, Shared Waypoints works, and each guest gets only their own discoveries.

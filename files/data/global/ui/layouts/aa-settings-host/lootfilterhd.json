@@ -129,7 +129,6 @@
                                             "Ultra strict",
                                             "Endgame"
                                         ],
-                                        "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
                                         "textColor": "$FontColorLightGold",
                                         "tooltipString": "Select a filter or turn filtering off.",

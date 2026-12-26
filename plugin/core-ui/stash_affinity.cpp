@@ -42,14 +42,15 @@ auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint3
 }  // namespace
 
 namespace detail { void OnMapClick(const D2RL::PluginContext*,void*) noexcept; }
-bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified) noexcept {
-    if(g_remoteGuest) return AskSlot(action,runtime,press,modified);  // the host runs it (pd2rX #114)
+bool QueueMapClick(int action,uint32_t runtime,bool press,bool modified,uint32_t item) noexcept {
+    if(g_remoteGuest) return AskSlot(action,runtime,press,modified,item);  // the host runs it (pd2rX #114)
     if(!g_threads || map_slots::busy.exchange(true)) return false;
     road_feedback::action=action;
     map_slots::pressPath.store(press);
     map_slots::modifiedPickup.store(modified);
     map_slots::clickedAt.store(map_slots::micros());
     map_slots::clickCursor.store(runtime);
+    map_slots::clickItem.store(item);
     map_slots::request.store(action);
     // The already scheduled watch is a fallback if the immediate queue is full.
     g_threads->runOnGameThread(g_context,OnMapClick,reinterpret_cast<void*>(g_generation.load()));
@@ -99,6 +100,19 @@ void SetTabOpen(bool open, uint32_t page) noexcept {
 void SetStashOpen(bool open) noexcept {
 	g_stashShown.store(open);
 	ApplyOpen();
+}
+
+auto DepositEverything() noexcept -> bool {
+	if (!g_stashShown.load() || g_threads == nullptr || g_inventory == nullptr || g_items == nullptr) {
+		return false;
+	}
+	DepositGold();
+	if (g_remoteGuest) {
+		const uint32_t unused = 0;
+		return g_network != nullptr && g_connected.load() &&
+		       g_network->sendToHost(g_context, g_channel, MessageDepositAll, &unused, sizeof(unused)) == net::Result::Success;
+	}
+	return g_threads->runOnGameThread(g_context, DepositLocal, nullptr) == D2RL::Threads::Result::Success;
 }
 
 auto ViewPage() noexcept -> uint32_t {
@@ -247,6 +261,11 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace stash_affinity
+
+// Stash Page Grid's Deposit Materials button and key: it finds this export by name, and works without it
+extern "C" __declspec(dllexport) uint32_t Pd2rXDepositMapItems() noexcept {
+	return stash_affinity::DepositEverything() ? 1 : 0;
+}
 
 namespace {
 

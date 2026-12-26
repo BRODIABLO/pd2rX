@@ -41,7 +41,7 @@ auto TryQuantity(D2RL::ItemHandle, int32_t& count) noexcept -> bool { count = 1;
 auto Quantity(D2RL::ItemHandle) noexcept -> int32_t { return 1; }
 auto SetQuantity(D2RL::PlayerHandle, D2RL::ItemHandle, int32_t) noexcept -> items::Result { return items::Result::Conflict; }
 auto MapRefusal(const items::ItemInfo&, const items::ItemInfo&, uint32_t, bool, bool) noexcept -> const char* { return "no"; }
-auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool) noexcept -> items::Result { return items::Result::Conflict; }
+auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool) noexcept -> items::Result { return items::Result::Conflict; }
 auto Move(D2RL::PlayerHandle, D2RL::ItemHandle, const items::ItemDestination&) noexcept -> items::Result { return items::Result::Success; }
 void ResendCursor(D2RL::PlayerHandle, uint32_t) noexcept {}
 void SyncReserved(const items::ItemInfo&) noexcept {}
