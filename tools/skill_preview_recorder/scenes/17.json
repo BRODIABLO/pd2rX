@@ -31,7 +31,13 @@
   "after": 1.4
  },
  "clip": {
-  "start": -1.2,
+  "start": -1.0,
   "frames": 40
- }
+ },
+ "then": [
+  {
+   "at": "centre",
+   "after": 4.0
+  }
+ ]
 }
