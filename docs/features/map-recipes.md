@@ -37,7 +37,7 @@ Any map plus `fort` (#1400: a normal map too, and a stack of normal maps gives o
 Anya sells `upmp` and `fort` as PD2's Drehya does: `AnyaMin`/`AnyaMax` 1, no magic columns, price 200000 (`upmp`) and 15000 (`fort`). The vendor columns already equal PD2's `misc.txt`, so no table row changed.
 
 ## Class ear + map (PD2 rows 2186-2206, #1347)
-A magic or rare map plus one invader ear (`ivez` Amazon, `ivea` Assassin, `iveb` Barbarian, `ived` Druid, `iven` Necromancer, `ives` Sorceress, `ivep` Paladin, `ivew` Warlock) gives the same map with the ear's mods, kept on top of its own (`usetype,rar,mod`). The recipe is gated on `treacherous` (stat 402, PD2 276) equal to 0, so a map takes one ear. A refusal row per ear stops a normal map. PD2 has no "corrupted ear" condition: the only gate is `treacherous`. core-events already reads `treacherous` and the ear-drop stats on a map ([ms4-area-map-stats](../research/maps/ms4-area-map-stats.md)), so this is table-only.
+A magic or rare map plus one invader ear (`ivez` Amazon, `ivea` Assassin, `iveb` Barbarian, `ived` Druid, `iven` Necromancer, `ives` Sorceress, `ivep` Paladin, `ivew` Warlock) gives the same map with the ear's mods, kept on top of its own (`useitem`). The recipe is gated on `treacherous` (stat 402, PD2 276) equal to 0, so a map takes one ear. Two refusal rows per ear stop a normal map and a unique map. PD2 has no "corrupted ear" condition: the only gate is `treacherous`. core-events already reads `treacherous` and the ear-drop stats on a map ([ms4-area-map-stats](../research/maps/ms4-area-map-stats.md)), so this is table-only.
 
 Every row adds the class ear drop (10), +50% drop bonus (`map-drop-bonus`) and `treacherous` = 1 Amazon, 2 Sorceress, 3 Necromancer, 4 Paladin, 5 Barbarian, 6 Druid, 7 Assassin and Warlock, then two more mods:
 - Amazon: monster attack and cast speed +50 (`mon-cast-speed`), monster move speed +25 (`mon-speed`).
@@ -51,7 +51,7 @@ Every row adds the class ear drop (10), +50% drop bonus (`map-drop-bonus`) and `
 
 `treacherous` saves in 3 bits (0 to 7), so the eighth ear cannot store 8; it stores 7, as the Assassin's. No reader tells the values apart: the recipes test 0, and core-events only tests that the stat is there. No Invader is a Warlock: each one drops the Warlock's ear instead of its own with a 1 in 8 chance (`plugin/common/invader_ear.h`).
 
-Changes: one row per ear takes `cmap,rar` (any tier), where PD2's `map` is any map; PD2's refusal row for unique maps is not ported (no unique maps). PD2's stat names map to the Cartographer catalogue as in [map-affixes](map-affixes.md); `map_mon_att` (to-hit) is `mon-tohit-pct`.
+Changes: one row per ear takes `cmap` (any tier), where PD2's is `map`; the refusal rows leave it the magic and rare maps. PD2's stat names map to the Cartographer catalogue as in [map-affixes](map-affixes.md); `map_mon_att` (to-hit) is `mon-tohit-pct`.
 
 ## Not ported
 Dungeon and unique map rows, the `isc` and gem drop-test rows, and PD2's disabled rows (no `enabled` value). Listed in `docs/deviations.md`.

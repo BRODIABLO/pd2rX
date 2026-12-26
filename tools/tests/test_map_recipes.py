@@ -24,7 +24,7 @@ class MapRecipeTests(unittest.TestCase):
 
     def test_the_block_is_pd2s_rows_minus_the_three_fortify_refusals(self):
         assert len(self.block) == 190  # the 3-gem refusal stands before the generic rerolls (#3608)
-        assert len([r for r in self.block if r["op"] == "30"]) == 23  # PD2's 25 less it and the three fortify refusals
+        assert len([r for r in self.block if r["op"] == "30"]) == 23  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed and corrupt
 
     def test_inputs_and_outputs_are_valid_codes(self):
         for r in self.rows:

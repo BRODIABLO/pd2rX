@@ -637,7 +637,8 @@ auto StashBindIsShiftRight() noexcept -> bool {
 
 // Only the confirmed move plays a sound, after affinity has accepted it.
 void MapSound(int id) noexcept {
-    static constexpr int sounds[]{235,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,205,205,205,205,205,205,205,205,205,205,205,205,205,205,240,233,233,233,233,233,233,233,214,205,240,240,232,237,240,232,217,232,240,217,217,233,217,237,205};
+    static constexpr int sounds[]{235,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,243,205,205,205,205,205,205,205,205,205,205,205,205,205,205,240,233,233,233,233,233,233,233,214,233,205,240,240,232,237,240,232,217,232,240,217,217,233,217,237,205};
+    static_assert(std::size(sounds) == map_slots::last + 1);
     if(!g_threads || !g_sounds || id<0 || id>map_slots::last) return;
     g_threads->runOnUiThread(g_context,[](const D2RL::PluginContext*,void* value) noexcept {
         stash_tabs::PresentMapMove();
