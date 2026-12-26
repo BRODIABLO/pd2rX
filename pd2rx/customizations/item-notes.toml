@@ -1,0 +1,178 @@
+# Item notes (BRODIABLO/Diablo#1535): extra tooltip lines on magic, rare and crafted items (affix level, craft recipes,
+# upgrade before corrupting, boss gear tags, max block dexterity), controlled by Options > Gameplay > Item Notes.
+
+[[change]]
+id = "item-notes-plugin"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.cpp"
+contains = ['registerItemTooltipListener', 'core-ui-item-notes.toml', 'aa-settings-host']
+why = "Reads the item and the character through PluginSDK services, adds the note lines with the SDK item tooltip listener, keeps the Item Notes setting and registers its Options row. The one engine call is the cube input match, which no SDK service covers."
+verify = "In game, a rare ring shows Hold Ctrl for item notes, and its Affix Level line while Ctrl is held."
+
+[[change]]
+id = "item-notes-facts"
+kind = "file"
+file = "plugin/common/item_notes/facts.h"
+contains = ['struct Facts', 'struct Wearer']
+why = "What a note knows of an item and its reader."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-tables"
+kind = "file"
+file = "plugin/common/item_notes/tables.h"
+contains = ['inline auto ParseTables(']
+why = "Reads item types, bases and class block factors from the mod tables, so the notes follow table changes."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-recipes"
+kind = "file"
+file = "plugin/common/item_notes/recipes.h"
+contains = ['inline auto ParseRecipes(']
+why = "Reads the craft, reroll, upgrade and corruption rows of cubemain."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-affix-level"
+kind = "file"
+file = "plugin/common/item_notes/affix_level.h"
+contains = ['inline auto AffixLevel(']
+why = "The affix level and the item level of a cube output."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-sockets"
+kind = "file"
+file = "plugin/common/item_notes/sockets.h"
+contains = ['inline auto UpgradeAddsSockets(']
+why = "Whether upgrading lets the + sockets corruption give more sockets."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-max-block"
+kind = "file"
+file = "plugin/common/item_notes/max_block.h"
+contains = ['inline auto MaxBlockDexterity(']
+why = "The dexterity for maximum block."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-boss-tags"
+kind = "file"
+file = "plugin/common/item_notes/boss_tags.h"
+contains = ['Erazure', 'inline auto Rules()']
+why = "The boss gear limits (numbers used with permission, NOTICE.md) as our own requirement table."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-boss-eval"
+kind = "file"
+file = "plugin/common/item_notes/boss_eval.h"
+contains = ['inline auto Suits(']
+why = "Reads the boss requirements against an item, matching corruptions by what they give."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-mode"
+kind = "file"
+file = "plugin/common/item_notes/mode.h"
+contains = ['inline auto Compose(']
+why = "The Item Notes setting, its saved form and the hint line."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-list"
+kind = "file"
+file = "plugin/common/item_notes/notes.h"
+contains = ['inline constexpr Note Notes[]']
+why = "The notes in order; a later note is one function and one entry here."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-stats"
+kind = "file"
+file = "plugin/common/item_notes/stats_read.h"
+contains = ['inline auto ParseStatIds(']
+why = "Maps item stat entries to names through itemstatcost."
+verify = "plugin/tests/item_notes_check.cpp passes."
+
+[[change]]
+id = "item-notes-check"
+kind = "file"
+file = "plugin/tests/item_notes_check.cpp"
+contains = ['one under limit', 'a changed recipe row changes the note']
+why = "Host check of every note rule, each boss limit on both sides and the three modes."
+verify = "cmake --build plugin/build --config Release --target item_notes_check exits 0."
+
+[[change]]
+id = "item-notes-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['core-ui/item_notes/*.cpp']
+why = "core-ui builds the item_notes feature folder (layout rule 6)."
+verify = "core-ui lists the itemnotes part."
+
+[[change]]
+id = "item-notes-options-row"
+kind = "file"
+file = "files/data/global/ui/layouts/gameplayoptionspanelhd.json"
+contains = ['"core-ui:item_notes"', '"Off", "Hold key", "Always"', '"children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]']
+why = "The Item Notes dropdown in Options > Gameplay. Its label holds an empty AutoPartyInvite widget: D2R hides a row with no widget named after one of its own settings."
+verify = "Options > Gameplay shows Item Notes with Off, Hold key and Always."
+
+[[change]]
+id = "item-notes-settings-rows"
+kind = "file"
+file = "plugin/settings-host/rows.h"
+contains = ['"core-ui/item_notes"', 'inline auto SightText(']
+why = "The settings host drives the Item Notes dropdown and words the log line that says whether D2R shows a row."
+verify = "plugin/tests/settings_rows_check.cpp passes."
+
+[[change]]
+id = "item-notes-settings-rows-test"
+kind = "file"
+file = "plugin/tests/settings_rows_check.cpp"
+contains = ['item notes has a row of its own']
+why = "Checks the Item Notes row and its states."
+verify = "The settings rows check passes."
+
+[[change]]
+id = "item-notes-settings-host-log"
+kind = "file"
+file = "plugin/settings-host/plugin.cpp"
+contains = ['void LogSight(']
+why = "Logs for each registered row whether D2R shows its layout row, since D2R hides a row silently."
+verify = "After Options > Gameplay opens, aa-settings-host.log has: row core-ui/item_notes: shown."
+
+[[change]]
+id = "item-notes-layout-row-test"
+kind = "file"
+file = "tools/tests/test_settings_host_rows.py"
+contains = ['test_d2r_keeps_every_plugin_row']
+why = "Fails when a plugin row in Options > Gameplay has no anchor widget, or a host dropdown has no layout row."
+verify = "python -m unittest tools.tests.test_settings_host_rows passes."
+
+[[change]]
+id = "item-notes-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ['Erazure']
+why = "Credits Erazure for the boss gear tag limits."
+verify = "NOTICE.md names Erazure."
+
+[[change]]
+id = "item-notes-docs"
+kind = "file"
+file = "docs/features/item-notes.md"
+contains = ['Item Notes']
+why = "The item notes rules and limits."
+verify = "The page is indexed in docs/README.md."
+
+[[change]]
+id = "item-notes-docs-index"
+kind = "file"
+file = "docs/README.md"
+contains = ['features/item-notes.md']
+why = "Indexes the item notes page."
+verify = "docs/README.md links it."

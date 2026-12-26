@@ -163,6 +163,7 @@ struct Row {
 	bool removed = false;
 	bool value = false;  // toggle
 	int32_t index = 0;   // dropdown
+	settings_rows::Sight sight = settings_rows::Sight::Unknown;  // as last logged
 	int32_t shown = -1;  // the state its widget showed at the last sync or pick (OnPick tells the picked dropdown by it)
 	std::vector<std::string> options;
 	abi::ToggleAppliedFn onToggle = nullptr;
@@ -405,6 +406,28 @@ void Show(D2RL::Widgets::WidgetHandle panel, const std::string& name, bool shown
 	}
 }
 
+// Whether D2R shows the row's layout row in its open panel, logged when it changes: a layout mistake hides a row silently.
+void LogSight(D2RL::Widgets::WidgetHandle panel, Row& row) {
+	using settings_rows::Sight;
+	if (!D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetWidgetStateFieldEnd)) {
+		return;
+	}
+	D2RL::Widgets::WidgetHandle widget {};
+	D2RL::Widgets::State state {};
+	const auto found = g_widgets->findWidget(g_context, panel, settings_rows::LayoutRow(row.name).c_str(), &widget);
+	Sight sight = Sight::Unknown;
+	if (found == D2RL::Widgets::Result::NotFound) {
+		sight = Sight::Missing;
+	} else if (found == D2RL::Widgets::Result::Success &&
+	           g_widgets->getWidgetState(g_context, widget, &state) == D2RL::Widgets::Result::Success) {
+		sight = state.visible ? Sight::Shown : Sight::Hidden;
+	}
+	if (sight != Sight::Unknown && sight != row.sight) {
+		row.sight = sight;
+		plog::Info("%s", settings_rows::SightText(row.name, sight).c_str());
+	}
+}
+
 // The owners' refresh callbacks may call back into the service, so they run without the lock.
 void RefreshAll() noexcept {
 	struct Pull {
@@ -486,6 +509,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			for (Row& row : g_rows) {
 				if (settings_rows::PanelOf(row.name) != Panels[p]) {
 					continue;
+				}
+				if (!row.removed) {
+					LogSight(panel, row);
 				}
 				if (!row.dropdown) {
 					Show(panel, settings_rows::ToggleWidget(row.name, true), !row.removed && row.value);
