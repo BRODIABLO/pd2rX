@@ -10,5 +10,27 @@
   "cheat stat item_allskills,17",
   "cheat stat passive_ltng_mastery,300",
   "cheat easykill 1"
- ]
+ ],
+ "monsters": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   -3
+  ],
+  [
+   1,
+   3
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 2,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 24
+ }
 }
