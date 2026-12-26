@@ -427,7 +427,7 @@ id = "remodded-tooltip-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5Cannot gain sockets: 25% new rare, 75% bonus\nÿc5Can gain sockets: 25% new rare, 25% sockets, 50% bonus\nÿc5White items: 50% new rare, 50% sockets\nÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
+cells = { enUS = "ÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White items: 50% turns into a random rare, 50% sockets\nÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
 why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 

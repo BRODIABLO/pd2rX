@@ -180,7 +180,7 @@ BETTER = ("mag", "rar", "set", "uni", "crf")
 
 
 def shard_lines(t):
-    labels = {"rare": "new rare", "sockets": "sockets", "bonus": "bonus"}
+    labels = {"rare": "turns into a random rare", "sockets": "sockets", "bonus": "bonus"}
 
     def odds(items):
         seen = {tuple(sorted(shard_roll(t, k, q, s).items())) for k, q, s in items}

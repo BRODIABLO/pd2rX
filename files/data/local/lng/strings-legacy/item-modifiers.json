@@ -8609,7 +8609,7 @@
   {
     "id": 51357,
     "Key": "wssDesc",
-    "enUS": "ÿc5Cannot gain sockets: 25% new rare, 75% bonus\nÿc5Can gain sockets: 25% new rare, 25% sockets, 50% bonus\nÿc5White items: 50% new rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item",
+    "enUS": "ÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White items: 50% turns into a random rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item",
     "zhTW": "to corrupt it unpredictably\nCube with a map or an item",
     "deDE": "to corrupt it unpredictably\nCube with a map or an item",
     "esES": "to corrupt it unpredictably\nCube with a map or an item",

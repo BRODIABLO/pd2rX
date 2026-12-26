@@ -474,6 +474,6 @@ id = "material-note-strings-legacy-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5Cannot gain sockets: 25% new rare, 75% bonus\nÿc5Can gain sockets: 25% new rare, 25% sockets, 50% bonus\nÿc5White items: 50% new rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item" }
+cells = { enUS = "ÿc5Cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White items: 50% turns into a random rare, 50% sockets\nto corrupt it unpredictably\nCube with a map or an item" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
