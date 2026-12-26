@@ -9,21 +9,23 @@
  "setup": [
   "cheat stat item_allskills,17",
   "cheat easykill 1",
+  "cheat nominions 1",
   "cheat clearitems",
   "cheat spawn lsd"
  ],
+ "monster": 19,
  "monsters": [
   [
-   8,
+   6,
    -7
   ],
   [
-   10,
-   -6
+   8,
+   -5
   ],
   [
-   7,
-   -9
+   5,
+   -8
   ]
  ],
  "cast": {
@@ -31,5 +33,9 @@
    3,
    4.5
   ]
- }
+ },
+ "clip": {
+  "start": 0.45
+ },
+ "kills": 1
 }
