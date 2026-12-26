@@ -1,0 +1,247 @@
+# Map notes (BRODIABLO/Diablo#1538)
+
+Danger colours, a boss damage line and an experience line on white, magic, rare and unique maps, corrupted or not, under
+the [Item Notes](item-notes.md) setting. The rules are `plugin/common/item_notes/map_*.h`; host checks
+`plugin/tests/map_notes_check.cpp` (rules) and `plugin/tests/map_notes_wiring_check.cpp` (from stat entries to the
+tooltip text, against the committed tables).
+
+A map's kind is its `misc.txt` `type`: `t1m` to `t3m` (tier), `t4m` (dungeon), `t5m` (unique). Its level is `len`, its
+area level `levels.txt` `MonLvlEx(H)`. The rolls are the item's stats, found in `itemstatcost.txt` by name. A map's own
+item level is not used: the client reads 1.
+
+## Danger limits
+
+The limits are the numbers of the map warnings of
+[Erazure-Main.filter](https://github.com/FiltersBy-Erazure/PD2-Loot-Filter/blob/dd84bfbde06d9bf552e36c55a8881de49f34183b/Erazure-Main.filter),
+used with permission, matched by effect. A roll is the size of the stat; "player" rolls are penalties.
+
+"All" is tier maps, dungeons and unique maps. "Treacherous" is a map with the `treacherous` stat (an ear).
+The ranges are what pd2rX's `magicprefix.txt`, `magicsuffix.txt`, `uniqueitems.txt` and `cubemain.txt` can roll. Magic
+maps use the magic-only affix rows too, with higher values. `itemtypes.txt` makes `t3m` a child of `t2m` and `t2m` of
+`t1m`, so a higher tier also rolls the lower tiers' affixes.
+
+| Roll | `itemstatcost.txt` stat | pd2rX range | Red | Purple | Conditions | In pd2rX |
+| --- | --- | --- | --- | --- | --- | --- |
+| Monster crushing blow | `map_mon_crushingblow` | affixes 15-45 (magic 23-68), ear +20, Warlord of Blood map 5-10 | 15 | 25 | all | every affix or ear roll is at least red; only the unique map's is never coloured |
+| Monster deadly strike | `map_mon_deadlystrike` | corruption 4-8 / 8-12 / 12-16 by tier, dungeons 15-20, ear 10, unique maps 4-6 and 10-20 | 4 | 10 | all | always coloured; the filter's grey 1-3 cannot roll |
+| Monster maximum life | `map_mon_maxhp_percent` | affixes 4-40 (life leech and curse resistance affixes set it too, up to 120), corruption 10-35, unique maps 15-40 | 15 | - | 15-24: uncorrupted tier maps; 25+: tier and unique maps; not treacherous; not dungeons | both show and not |
+| Monster attack and cast speed | `map_mon_fasterattackrate`, `map_mon_fastercastrate` | magic affixes 60-150, ear 50, City of Ureh map 40-60 | 20 | - | all | every roll is red; rare maps cannot roll it |
+| Monster physical damage | `map_mon_ed%` | magic affixes 15-38, ear 25 | 10-14 on uncorrupted tier maps; 15 everywhere | - | all | every roll is red; the 10-14 band never shows |
+| Player attack and cast speed | `map_play_fasterattackrate`, `map_play_fastercastrate` | corruption 5-15 / 15-25 / 25-35 by tier | 1 | 20 | all; not treacherous | T1 never purple, T3 always purple |
+| Player physical damage reduction | `map_play_damageresist` | corruption 5-10 / 10-15 / 15-20 by tier, ear 5 | 5 | 15 | all | always coloured; T1 never purple, T3 always purple |
+| Player maximum resistances | `map_play_max*resist` | corruption 2-3 / 3-4 / 4-5 by tier, ear 5 | 3, all four penalised | - | all; not treacherous | only a T1 roll of 2 stays uncoloured |
+| Extra elemental damage, 2 kinds | `map_mon_phys_as_extra_*` | rare affixes, one kind each; ears; unique maps | 2 kinds | - | tier maps and dungeons; not treacherous; corrupted: only two of lightning, cold, fire | - |
+| Extra elemental damage, 3 and 4 kinds | same | same | 3 kinds (not treacherous) | 4 kinds | all | 4 needs an ear; 5 cannot roll |
+| Added Stygian Dolls | `map_glob_add_mon_doll` | one prefix | - | any | tier and unique maps | always purple when rolled |
+| Added Burning Souls | `map_glob_add_mon_souls` | one prefix | native | any | tier and unique maps; red on Ashen Plains and Sanatorium | - |
+| Added Succubus Witches | `map_glob_add_mon_succ` | one prefix | native | any | tier and unique maps; red on Bastion Keep, Shadows of Westmarch, Demon Road, Zhar's Sanctum, Imperial Palace, Descent | - |
+| Added Minions of Destruction | `map_glob_add_mon_shriek` | one prefix | native | any | tier and unique maps; red on Imperial Palace | - |
+| Added Reanimated Horde | `map_glob_add_mon_horde` | one prefix | any | - | tier and unique maps | always red when rolled |
+| Extra boss | `map_glob_extra_boss` | one rare prefix | any, on 12 maps (`ExtraBossRed`) | - | uncorrupted tier maps; not treacherous | never coloured on the other maps |
+| Monster pierce | `map_mon_pierce` | affixes 30-135 | 30, on the maps whose monsters fire piercing missiles (`PiercingMonsters`) | - | not treacherous | every roll is red on those maps |
+
+No other roll is coloured. The filter's grey and teal tags (ghosts, fetishes, vampires, cows, drop chances, skill damage,
+monster velocity) are not danger colours. Its warnings for monsters a map has without rolling them would add a line, so
+they are not copied; "native" above only turns a rolled purple into red.
+
+### Limits that depend on the character (not built, BRODIABLO/Diablo#1799)
+
+The filter computes these from the hovering character. PluginSDK supplies the inputs: `UnitService::getLocalPlayer` and
+`getPlayerInfo` (class, level) and `StatService::readStat` (life 7, replenish life 74, hit recovery 99, resistances
+39-46, defense 31, dexterity 2, block 20, attack rating 19). Not verified: whether the client's effective resistances
+carry Hell's penalty and whether stat 31 is the sheet's defense. They should be their own ticket: each is a formula of
+its own that needs a check against the game.
+
+| Roll | Value compared | Red | Purple |
+| --- | --- | --- | --- |
+| Life drain | seconds to die: life in 1/256 / (25 x -(replenish life + the roll)) | under 150 | under 90 |
+| Lower resistances | the most fire, cold or lightning resistance lost, after the cap (75 + maximum, at most 95; the map lowers it too) | 5 | 15 |
+| Lower defense, monster attack rating | how many more monster hits land, in % | 15 | 50 |
+| Slower hit recovery | recovery frames added, from the class's frame table | 2 | 4 |
+| Lower block | how many more hits land, with block of at least 20% | 10-15 | 50 |
+| Monster defense | points of chance to hit lost | 10 | 20 |
+
+## Boss damage
+
+`Boss damage: Fire / Cold`, in the order Physical, Fire, Cold, Lightning, Poison, Magic. The list is every boss the map
+names (all of them on maps with several). Whether Physical stays listed for a boss that has other types is undecided; the
+list is built as recorded, with Physical, and `ListPhysicalWithOthers` in `map_boss.h` switches it. Read from:
+
+- the boss rows: `plugin/core-events/maps/native_area.h` `Swaps` and `ImperialSwaps`; Demon Road's `DemonRoadBoss` is
+  placed by its DS1;
+- `monstats.txt`: `A1/A2/S1MinD(H)` (physical), `El1-3Type`, `Miss*`, `Skill1-8`, `spawn` (the Torajan and Kyovashad
+  bosses only hatch or spawn their attackers);
+- `skills.txt`: `MinDam` and `SrcDam` (physical), `EType` where the skill has `EMin`, its server missiles;
+- `missiles.txt`: the same columns and sub-missiles.
+
+A curse or buff with an element type and no damage is not counted, nor stun or mana burn.
+
+| Map | Boss rows | Types |
+| --- | --- | --- |
+| m01 Fall of Caldeum | `act2hireTraitorBoss` | Physical, Magic |
+| m02 Throne of Insanity | `ThroneBoss` | Physical, Fire, Cold |
+| m03 Ancestral Trial | `IceBoss` | Physical, Cold |
+| m04 Torajan Jungle | `torajanBoss` | Physical, Poison |
+| m05 Canyon of Sescheron | `CanyonBoss` | Physical, Cold |
+| m06 Phlegethon | `megademonboss` | Physical, Fire |
+| m07 River of Blood | `baalminionboss`, `griswoldmap` | Physical, Fire, Poison |
+| m08 Horazon's Memory | `ArcaneBoss` | Physical, Magic |
+| m09 Arreat Battlefield | `SiegeBoss` | Physical, Fire, Magic |
+| m10 Ashen Plains | `AshenBoss` | Physical, Fire, Lightning |
+| m11 Kehjistan Marketplace | `MarketBoss` | Physical |
+| m12 Blood Moon | `CowBoss` | Physical, Cold, Lightning |
+| m13 Ruins of Viz'jun | `unravelerboss` | Physical, Poison |
+| m14 Skovos Stronghold | none | no line |
+| m15 Pandemonium Citadel | `archerBoss` | Physical, Fire, Lightning |
+| m16 Shadows of Westmarch | `westmarchMapBoss` | Physical, Fire |
+| m17 Sewers of Harrogath | `SewerBoss` | Physical, Lightning |
+| m18 Bastion Keep | `BastionBoss` | Physical, Cold |
+| m19 Kyovashad | `KyovoshadBoss` | Physical |
+| m20 Sanatorium | `doomknight3LibraryBoss` | Physical, Magic |
+| m21 Ruined Cistern | `lernaeanhydra2` | Physical, Fire |
+| m22 Royal Crypts | `leoricMapBoss` | Physical, Magic |
+| m23 Tomb of Zoltun Kulle | `TombBoss` | Physical, Fire, Poison |
+| m24 Lost Temple | `spiderboss` | Physical, Poison |
+| m25 Halls of Torture | `TortureHallsBoss` | Physical, Fire |
+| m26 Poisoned Well | `PoisonedWellBoss` | Physical, Poison |
+| m27 Demon Road | `DemonRoadBoss` | Physical |
+| m28 Fortress of Aranoch | `DarkTempleBoss` | Physical, Lightning |
+| m29 Descent from Mount Arreat | `DescentBoss` | Physical, Fire |
+| m30 Plains of Torment | `fingermageboss` | Physical, Fire, Cold, Magic |
+| m31 Sanctuary of Sin | `siegebeastMapBoss` | Physical, Fire, Cold, Lightning |
+| m32 Steppes of Daken-Shar | `KanemithBoss` | Physical, Cold, Lightning |
+| m33 Zhar's Sanctum | `ZharTheMad` and three minibosses | Physical, Fire, Lightning, Magic |
+| m34 Warlord of Blood | `WarlordOfBlood`, two minibosses, `demonpillar` | Physical, Fire, Lightning, Poison |
+| m35 Fallen Gardens | `Rakanoth`, `Iskatu` | Physical, Cold, Lightning, Poison, Magic |
+| m36 Imperial Palace | `ImperialPalaceMiniBoss` and three `ImperialPalaceBoss*` | Physical, Fire, Cold, Lightning, Poison |
+| m37 Outer Void | drawn at random from 27 bosses | no line |
+| m38 City of Ureh | `UrehHydra`, `UrehRanger`, `CityofUrehMiniBoss`, `CityofUrehBoss` | Physical, Fire, Lightning |
+| m39 Djinn's Domain | `DjinnLightBoss`, `DjinnDarkBoss` | Physical, Lightning, Poison, Magic |
+| m40 Na-Krul's Abyss | `NaKrulBoss` | Physical, Fire |
+
+Inferred, to confirm in game:
+
+- Demon Road: the tables give its eruptions physical damage only, though they may look like fire.
+- Torajan Jungle's poison comes from the eggs and maggots the boss hatches.
+- Skovos Stronghold has no boss: no swap and no boss in its DS1s.
+- City of Ureh's DS1s also name `BastionBoss`; it is not counted.
+- Monsters that a boss summons by a skill are counted only where `monstats.txt` `spawn` names them or the skill carries
+  damage (the Throne boss's hydra).
+
+## Experience lines
+
+Both show two decimals: `1.72x Experience` and `2.56x at Level 98`. Only the first is built; the second is
+BRODIABLO/Diablo#1798.
+
+### First line: against the same map without its rolls
+
+On identified tier maps and dungeons that are not corrupted, with at least one roll of the table below. Not on unique maps.
+
+```
+value = mix x fortify x (0.6 x (1 + density) + 0.4 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
+```
+
+| Term | Input | Error |
+| --- | --- | --- |
+| density | `map_glob_density`; the plugin scales the level's `MonDen(H)` by it | the engine may run out of spawn spots on high rolls, so the line can read high; not measured |
+| rarity | `map_glob_monsterrarity`; it scales `MonUMin`/`MonUMax` | the same limit for packs |
+| 0.4 | assumed share of a clear's experience from champion and unique packs | 0.25 to 0.6 moves the second example from 2.32 to 2.12 (+4%, -5%) |
+| experience | `map_play_addexperience` | exact |
+| XP(level) | `monlvl.txt` `L-XP(H)`; area level from `levels.txt`, bonus from `map_glob_arealevel` | about 2.5% a level; rank offsets ignored |
+| mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group size), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool; party minions ignored |
+| fortify | `map_glob_skirmish_mode` v: the plugin scales density and packs by v% and awards kill experience twice; 2 x v% = 1 at 50 | bosses give it once, under 2% |
+
+Not counted: an extra boss (under 2% of a clear). Monster life, damage and speed do not change experience.
+
+Character level is not counted, so area level raises the value less than a level 98 character feels.
+
+Worked examples (printed by the host check from the real tables):
+
+- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.6 x 1.33 + 0.4 x 1.35) x 1.11 = `1.49x Experience`.
+- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.6 x 2 + 0.4 x 1.55) x 1.2 =
+  `2.23x Experience`.
+
+### Second line: against an average plain map, for the hovering character (not shown)
+
+On every map, for characters of level 80 to 98.
+
+```
+per tile = monsters x mean Exp(H) x XP(level) x penalty(character, level) x rolls x (100 + own + map) / 100 / path tiles
+value    = per tile of this map / mean per tile of the plain T1-T3 maps
+```
+
+- `level` is the area level plus the map's bonus; `rolls` is mix x fortify x density-and-rarity above.
+- `penalty`: from character level 25, character/monster level below the monster; 81, 62, 43, 24% at 6 to 9 levels above
+  it and 5% from 10 on; then `experience.txt` `ExpRatio` / 1024. These are D2's rules; D2R's own function applies them.
+- `own` is the character's `item_addexperience` from everything but a map.
+
+**The tables do not hold two inputs**: each map's monsters on a plain clear and the length of its clear path. The code
+takes them as data (`ClearTable`) and shows no line without them. The filter's figures are PD2's maps' and are not used.
+This line should be its own ticket: it needs a measurement or a layout analysis of every map.
+
+## In the game
+
+`plugin/core-ui/item_notes/item_notes.cpp` reads `misc.txt`, `levels.txt`, `monstats.txt`, `monlvl.txt`,
+`experience.txt` and `itemstatcost.txt` once at load; without them it logs why and the other item notes stay. A map's
+rolls are its stat entries (`stats_read.h`).
+
+- The boss and Experience lines are added with the other notes (`ItemTooltipListener`).
+- The colours are an edit of the complete item text (`ItemTooltipEditListener`, part `Body`), no hook or patch.
+- Both follow Item Notes: nothing when Off; with Hold key, a map with a line or a colour shows the hint until Ctrl.
+- An unidentified map gets the boss line only.
+
+### How a line is found
+
+The SDK's `Stat` edit event names the stat of a single line, but grouped lines (all maximum resistances, attack and cast
+speed, pierce) are only in the `Body` text. So every line is found in `Body`, by the strings `itemstatcost.txt` names for
+the stat: `descstrpos` or `descstrneg` (by the sign of the roll) with `descstr2`, or the `dgrp` strings, read with the
+SDK's `getStringByKey` in the game's language. A line that holds both strings, colour codes aside, is that roll's line.
+
+- A coloured line loses its own colour codes (the corruption's red included) and ends on the code that was active after it
+  before, so every other line stays byte-identical.
+- A roll whose line is not found stays uncoloured and is counted. A language whose string is not written into the line as
+  it is (a format inside it) would be such a case; only the English strings are checked.
+- One stat can colour several lines only through its own kinds: each kind of extra damage is its own stat and line.
+
+`core-ui` in the console prints, with the item notes counters, the number of map texts recoloured and for the last one its
+code, the red and purple lines and the rolls with no line. Nothing is logged per hover
+([hot-path log lines](core-rules/hot-path-log-lines.md)).
+
+## Game check
+
+Not run yet. One setup: one slot, `cheat savecheatitems 1` first, `cheat level 90`, players 1. Proof: one screenshot per
+case beside the `core-ui` counter line.
+
+### A map with chosen rolls
+
+Not verified in game; from the console guide of the `d2rloader-console` skill.
+
+- `cheat spawn <code>,typ=m,inv=0` or `typ=r`, then `cheat idall`: a magic or rare map with random rolls (`typ=m` on m01
+  and m30 was used by the #1708 check). `typ=n` is white, `typ=u` unique (m34).
+- Chosen rolls: `cheat spawn <code>,typ=r,pre=<row>,suf=<row>,inv=0`. `cheat findaffixes <name>` gives the local row of
+  an affix. Read `help cheat spawn` first; whether `pre=` and `suf=` can repeat on one item is not verified.
+- Corrupted: apply a Worldstone Shard (`wss`) to the map, as a player does, until it rolls the line wanted.
+  `cheat testmagicprefixes <row>` spawns one magic item per prefix row, but its base is not a map.
+
+No console command that kills a whole map is known. `cheat killmonster` kills one nearby monster,
+`cheat skillTestCleanup` removes the room's monsters without a death, and pd2rX's `core-events kill <class>` or
+`kill unit <id>` kills one monster through the death path. Whether any of these awards experience is not verified.
+
+| Criterion | Action | Proof |
+| --- | --- | --- |
+| Red and purple rolls | Ctrl+hover one rare map that has a red and a purple roll, one of them on a grouped line if it can | colours match the table; the counter shows 0 rolls with no line |
+| No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
+| Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
+| Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
+
+The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
+
+### Measuring a real clear
+
+1. Use one map layout with an open path (Fall of Caldeum): a white map and a rolled one predicted at 2x or more, with no
+   area level bonus, so the level penalty and the character's own experience cancel.
+2. Clear each fully. Record experience (stat 13) before and after, and the kill count.
+3. Do two clears of each. If a pair differs by more than 10%, do a third.
+4. Compare rolled / white with the line. The kill counts give the density error, experience per kill the pack share.
+
+A map-wide kill command would shorten this; none is known (see above).

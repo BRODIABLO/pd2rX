@@ -45,13 +45,17 @@ inline auto FileText(Mode mode) -> std::string {
 	       std::string(ModeNames[static_cast<int>(mode)]) + "\"\n";
 }
 
-// The tooltip's addition, top to bottom; empty for none. `held` is Ctrl.
-inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes) -> std::string {
+// Whether the setting shows the notes now. `held` is Ctrl.
+inline auto Shows(Mode mode, bool held) -> bool { return mode == Mode::Always || (mode == Mode::Hold && held); }
+
+// The tooltip's addition, top to bottom; empty for none. `coloured`: the item has lines the setting recolours (a map's
+// danger rolls), which also earn the hint.
+inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes, bool coloured = false) -> std::string {
 	std::string out;
-	if (mode == Mode::Off || notes.empty()) {
+	if (mode == Mode::Off || (notes.empty() && !coloured)) {
 		return out;
 	}
-	if (mode == Mode::Hold && !held) {
+	if (!Shows(mode, held)) {
 		return std::string(pd2::corruption_lines::Lead) + GreyCode + "Hold Ctrl for item notes";
 	}
 	for (const std::string& note : notes) {
