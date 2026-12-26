@@ -157,6 +157,7 @@ void Decides() {
 		Check(Forced(type, 84) == 0 && Forced(type, 85) == 1, "rings, amulets and jewels from 85");
 	}
 	Check(Forced(TypeCharm, 89) == 0 && Forced(TypeCharm, 90) == 1, "charms from 90");
+	Check(Forced(TypeMap, 1) == 1 && Forced(TypeMap, 99) == 1, "maps at every item level");
 
 	constexpr uint32_t Three = 1 << 3, Four = 1 << 4, Five = 1 << 5, Six = 1 << 6;
 	Check(Rares(TypeRing, 1) == (Three | Four | Five | Six) && Rares(TypeRing, 44) == (Three | Four | Five | Six), "3 to 6 up to 44");
