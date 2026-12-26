@@ -16,7 +16,9 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
   core-ui names through `RXCoreMapHover` (`plugin/common/map_tab_view.h`); the map row shows only the map's name, set by
   core-ui; the 23 materials show theirs at their new cells. The first `RXCompendiumMapSlot` request after a clicked
   search result selects that map with `core-ui/StashMap_<code>`. Built as 0.3.6 was, on the current toolkit pin.
-  SHA-256 `fc3c7a88932cfab9b53c8a1dedded5f8992ae11208c1b133feb7411136e9e9d1`.
+- 0.3.8: the Maps tab has the Corrupted Warlock's Ear as its 24th material, and the boss slot ids moved up one
+  (BRODIABLO/Diablo#1712). Built as 0.3.7 was.
+  SHA-256 `0be368b7e1f9220f412dbd4de04e5b5959457e4c39ecea0c3dcd592772907974`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.
