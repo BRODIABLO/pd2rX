@@ -2699,3 +2699,18 @@ file = "merge/ids-magicprefix.tsv"
 contains = ["rare=3 frequency=9\t1043", "frequency=30 add=20000\t1042"]
 why = "The port lines of ids 1042 to 1046 carry the committed weights, so a port replay keeps them (BRODIABLO/Diablo#1567)."
 verify = "python tools/tests/test_port_rows.py passes."
+
+[[change]]
+id = "affix-weights-parity-fixture"
+kind = "file"
+file = "tools/reference/parity.json.gz"
+why = "Changed by hand: one input digest, merge/ids-magicprefix.tsv. The documented regeneration needs the maintainer art store. A PD2R fixture refresh needs this digest again (BRODIABLO/Diablo#1567)."
+verify = "python tools/upstream_reference.py verify and python tools/tests/test_upstream_reference.py pass."
+
+[[change]]
+id = "affix-weights-parity-manifest"
+kind = "file"
+file = "tools/reference/manifest.json"
+contains = ['"bc8588b5c6f0675e9fe4f4c8ada762e4ed75996e197784a07eb8da948d832ca1"']
+why = "Pins the parity fixture whose one input digest was changed by hand. A PD2R fixture refresh needs it again (BRODIABLO/Diablo#1567)."
+verify = "python tools/upstream_reference.py verify passes."
