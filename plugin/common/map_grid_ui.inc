@@ -235,10 +235,11 @@ bool DrawMapGrid(bool on,bool reset,Named* slot,const GridInput& in) noexcept {
             if(Find(pageText)) g_widgets->setText(g_context,Find(pageText),text);
             Show(pageText,pages>1);
         }
-        const bool accepts=in.runtime && map_slots::acceptedCursor.load()==in.runtime;
+        // A held map of this grid keeps the cells enabled while the host has not accepted it yet: a guest's quick take holds one
+        // for some frames, and a right click soon after a disabled cell found no cell under a still pointer. GridClick checks.
         for(int c=0;c<Cells;++c) {
             const auto* entry=view.at(c);
-            DrawCell(gridCells[c],entry,id,act(entry!=nullptr,in.held,id,accepts)!=Act::None,reset);
+            DrawCell(gridCells[c],entry,id,act(entry!=nullptr,in.held,id,true)!=Act::None,reset);
         }
     }
     if(!in.inputOnly) {

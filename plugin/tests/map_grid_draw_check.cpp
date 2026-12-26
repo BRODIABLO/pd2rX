@@ -33,6 +33,7 @@ struct Named {
 };
 // What a game's widgets were given since its layout loaded, by widget name
 std::map<std::string, std::string> pictures, texts;
+std::map<std::string, bool> usable;
 std::map<WidgetHandle, std::string> widgetNames;
 auto Find(Named& w) noexcept -> WidgetHandle {
 	if (!w.name) return D2RL::Widgets::InvalidHandle;
@@ -69,7 +70,10 @@ int main() {
 	widgets.serviceSize = sizeof(D2RL::WidgetService);
 	widgets.serviceVersion = D2RL::WidgetService::AbiVersion;
 	widgets.setWidgetVisible = [](const D2RL::PluginContext*, WidgetHandle, bool) noexcept { return Result::Success; };
-	widgets.setWidgetEnabled = [](const D2RL::PluginContext*, WidgetHandle, bool) noexcept { return Result::Success; };
+	widgets.setWidgetEnabled = [](const D2RL::PluginContext*, WidgetHandle h, bool on) noexcept {
+		usable[widgetNames[h]] = on;
+		return Result::Success;
+	};
 	widgets.getWidgetRect = [](const D2RL::PluginContext*, WidgetHandle, D2RL::Widgets::Rect*) noexcept { return Result::Success; };
 	widgets.setWidgetRect = [](const D2RL::PluginContext*, WidgetHandle, const D2RL::Widgets::Rect*) noexcept { return Result::Success; };
 	widgets.setImageSprite = [](const D2RL::PluginContext*, WidgetHandle h, const char* file, const D2RL::Widgets::Rect*) noexcept {
@@ -97,6 +101,23 @@ int main() {
 	texts.clear();
 	draw(false);
 	Check(pictures.empty() && texts.empty(), "a cell already drawn is left alone");
+
+	// A guest's quick take holds the split map for some frames before the host's word that it may go back. A cell disabled then
+	// loses D2R's pointer target, and the next right click names no cell.
+	Check(usable["RXGridCell1"] && !usable["RXGridCell2"], "an empty hand can take from a filled cell only");
+	const auto hold = [](int map, uint32_t accepted) {
+		map_slots::acceptedCursor.store(accepted);
+		DrawMapGrid(true, false, nullptr, {.held = map, .runtime = 99});
+	};
+	hold(13, 0);
+	Check(usable["RXGridCell1"], "a held map of the grid's own keeps its cells enabled, accepted or not");
+	hold(13, 99);
+	Check(usable["RXGridCell1"] && usable["RXGridCell2"], "an accepted map can go into any cell");
+	hold(-1, 0);
+	Check(!usable["RXGridCell1"] && !usable["RXGridCell2"], "another item in hand disables every cell");
+	map_slots::acceptedCursor.store(0);
+	draw(false);
+	Check(usable["RXGridCell1"] && pictures.empty() && texts.empty(), "none of it redraws a picture, frame or count");
 
 	// the next game: new widgets with the layout's own pictures, the same maps
 	ForgetMapGrid();
