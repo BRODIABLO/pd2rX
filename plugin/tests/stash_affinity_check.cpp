@@ -121,12 +121,13 @@ auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* u
 auto Quantity(D2RL::ItemHandle) noexcept -> int32_t { return 100; }
 auto QuickWithdraw(D2RL::PlayerHandle, const items::ItemInfo&, int32_t, uint32_t) noexcept -> bool { return true; }
 auto Move(D2RL::PlayerHandle, D2RL::ItemHandle, const items::ItemDestination&) noexcept -> items::Result { return items::Result::Success; }
-auto Route(D2RL::PlayerHandle, items::ItemInfo, uint32_t) noexcept -> bool { return false; }
+auto Route(D2RL::PlayerHandle, items::ItemInfo, uint32_t, bool) noexcept -> bool { return false; }
 uint32_t refreshed = 0;
 void ResendCursor(D2RL::PlayerHandle, uint32_t id) noexcept { refreshed = id; }
 void StackNow(const D2RL::PluginContext*, void*) noexcept {}
 void ApplyGuestDrop(Peer&, D2RL::PlayerHandle, const HandDrop&) noexcept {}
 bool AskSlot(int, uint32_t, bool, bool, uint32_t) noexcept { return false; }
+bool AskLocalSlot(int, uint32_t) noexcept { return false; }
 void OnGuestSlot(uint16_t, const void*, uint32_t) noexcept {}
 void ResetGuestSlots() noexcept {}
 void Swap(D2RL::PlayerHandle, uint32_t) noexcept {}

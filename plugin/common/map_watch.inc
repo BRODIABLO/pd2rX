@@ -317,6 +317,19 @@ void RefreshSlots(D2RL::PlayerHandle player,int action,const SlotUser& who,SlotC
     }
 }
 
+// D2RLoader 1.4.2's client puts an item sent to the transfer page (7) on page 6, the Sacrifice Altar's single cell, so a
+// tall item asserts there (Inventory.cpp:834, BRODIABLO/Diablo#1712). A tall item's hand moves skip the page and are native
+// ones, as a guest's are.
+// True: the move is a native one. The caller hands reply to AnswerLocalSlot, and busy holds until the UI thread has it.
+bool RunLocalSlot(D2RL::PlayerHandle player,int action,SlotReply& reply) noexcept {
+    SlotUser who=LocalSlots();
+    reply={.sequence=map_slots::nativeAsk.load()};
+    const bool native=map_slots::nativeHand(action) && !map_transfer::recover.load();
+    if(native) who.guest=&reply;
+    RefreshSlots(player,action,who);
+    return native;
+}
+
 // Sends a guest what its slots hold, when that changed or the page was just opened.
 void SendCounts(Peer& peer,net::PeerHandle handle,D2RL::PlayerHandle player,uint32_t page,bool opened) noexcept {
     SlotCounts now{.page=page};

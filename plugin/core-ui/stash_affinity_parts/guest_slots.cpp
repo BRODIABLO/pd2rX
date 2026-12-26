@@ -139,6 +139,24 @@ bool AskSlot(int action, uint32_t runtime, bool press, bool modified, uint32_t i
 	return false;
 }
 
+// The local player's click on a tall slot: the same question, answered by this game's own thread (RunLocalSlot).
+bool AskLocalSlot(int action, uint32_t runtime) noexcept {
+	if (!g_inventory || !g_items || item_moves::Busy()) return false;
+	g_asked = {++g_sequence, runtime, g_viewPage.load(), action, NowMs() + WaitMs};
+	map_slots::nativeAsk.store(g_sequence);
+	return true;
+}
+
+void AnswerLocalSlot(const SlotReply& reply) noexcept {
+	{
+		std::lock_guard lock(g_replyLock);
+		g_reply = reply;
+	}
+	if (g_threads->runOnUiThread(g_context, Answered, reinterpret_cast<void*>(static_cast<uintptr_t>(reply.sequence))) !=
+	    D2RL::Threads::Result::Success)
+		map_slots::busy.store(false);
+}
+
 void OnGuestSlot(uint16_t id, const void* data, uint32_t size) noexcept {
 	if (!data || !g_remoteGuest || !g_connected.load()) return;
 	if (id == MessageCounts && size == sizeof(SlotCounts)) {

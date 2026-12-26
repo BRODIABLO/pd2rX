@@ -28,7 +28,8 @@ struct Item {
 	int32_t count;
 };
 Item source, cut;
-bool full, noPage, guest;
+bool full, noPage, guest, paged;
+SlotReply answer;
 items::ItemInfo stack;
 int failures = 0;
 
@@ -109,6 +110,7 @@ auto SetQuantity(PlayerHandle, ItemHandle handle, int32_t count) noexcept -> Res
 auto Move(PlayerHandle, ItemHandle handle, const items::ItemDestination& to) noexcept -> Result {
 	if (!Of(handle).there || (to.container == C::Inventory && full)) return Result::Conflict;
 	Of(handle).at = to.container;
+	paged = paged || to.container == C::CustomPage;
 	return Result::Success;
 }
 auto MoveTo(PlayerHandle, items::ItemInfo&, uint32_t, int32_t, int32_t) noexcept -> Result { return Result::Conflict; }
@@ -165,6 +167,50 @@ int main() {
 			std::snprintf(name, sizeof name, "a quick take of a single %s map moves it to the backpack (%s)", one.name, remote ? "guest" : "host");
 			Check(source.at == C::Inventory && source.count == 1 && !cut.there && (!remote || reply.result == SlotResult::Done), name);
 		}
+	}
+
+	// a tall item never crosses the private page: its hand move is the client's own (BRODIABLO/Diablo#1712)
+	guest = false;
+	for (const char* code : {"lsvl", "llmr", "ubtm"}) {
+		const bool tall = map_slots::tall(map_slots::index(aff::Code(code)));
+		stack = {.structSize = items::ItemInfoSize, .handle = Source, .code = aff::Code(code), .runtimeId = 7, .container = C::SharedStash,
+		         .sharedStashPage = aff::HomeOf(aff::Code(code)).page, .x = aff::HomeOf(aff::Code(code)).column,
+		         .y = aff::HomeOf(aff::Code(code)).row, .quality = items::Quality::Normal};
+		source = {true, C::SharedStash, 1};
+		cut = {};
+		answer = {};
+		paged = false;
+		g_pass.reservedCount = 1;
+		g_pass.reserved[0] = stack;
+		g_viewPage.store(aff::BossingPage);
+		map_slots::activeTier.store(map_slots::materialsView);
+		bool native = RunLocalSlot(Player, map_slots::index(stack.code), answer);
+		char name[96];
+		std::snprintf(name, sizeof name, "a click on %s %s", code, tall ? "asks for the native move" : "uses the private page");
+		Check(tall ? native && !paged && source.at == C::SharedStash && answer.result == SlotResult::Take && answer.item == 7 && answer.y == stack.y
+		           : !native && paged && source.at == C::Cursor, name);
+		if (!tall) continue;
+		source.at = C::Cursor;
+		stack.container = C::Cursor;
+		g_pass.reservedCount = 0;
+		map_slots::clickCursor.store(7);
+		native = RunLocalSlot(Player, map_slots::putOffset + map_slots::index(stack.code), answer);
+		std::snprintf(name, sizeof name, "a put of %s asks for the native move to its cell", code);
+		Check(native && !paged && source.at == C::Cursor && answer.result == SlotResult::Put && answer.x == aff::HomeOf(stack.code).column &&
+		          answer.y == aff::HomeOf(stack.code).row, name);
+		At(0, 0, 0) = 0;  // another item is in the cell
+		native = RunLocalSlot(Player, map_slots::putOffset + map_slots::index(stack.code), answer);
+		At(0, 0, 0) = -1;
+		std::snprintf(name, sizeof name, "a full cell refuses the put of %s, which stays on the cursor", code);
+		Check(native && !paged && source.at == C::Cursor && answer.result == SlotResult::Refused, name);
+		map_slots::clickCursor.store(0);
+		// one already waiting on the private page: the next click brings it to the cursor, as before
+		source.at = C::CustomPage;
+		map_transfer::recover.store(true);
+		g_pass.reservedCount = 0;
+		native = RunLocalSlot(Player, map_slots::index(stack.code), answer);
+		std::snprintf(name, sizeof name, "a %s waiting on the transfer page is recovered to the cursor", code);
+		Check(!native && source.at == C::Cursor && !map_transfer::recover.load(), name);
 	}
 
 	guest = true;
