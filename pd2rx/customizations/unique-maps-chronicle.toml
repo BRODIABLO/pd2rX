@@ -1,0 +1,75 @@
+# Unique maps are not eligible for Chronicle (BRODIABLO/Diablo#1740; Vincent, 2026-12-25: "The maps shouldnt be eligible for
+# chronicle"). disableChronicle = 1 on the eight unique map rows; pd2rx/tests/test_unique_maps_chronicle.py fails on a unique map
+# row without it.
+
+[[change]]
+id = "chronicle-off-map-zhar"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Zhar the Mad Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Zhar the Mad Map (m33) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Zhar the Mad Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-warlord-of-blood"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Warlord of Blood Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Warlord of Blood Map (m34) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Warlord of Blood Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-fallen-gardens"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Fallen Gardens Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Fallen Gardens Map (m35) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Fallen Gardens Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-imperial-palace"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Imperial Palace Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Imperial Palace Map (m36) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Imperial Palace Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-outer-void"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Outer Void Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Outer Void Map (m37) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Outer Void Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-ureh-city"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Ureh City Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Ureh City Map (m38) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Ureh City Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-djinns-domain"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Djinns Domain Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Djinns Domain Map (m39) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Djinns Domain Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[change]]
+id = "chronicle-off-map-na-krul"
+kind = "row"
+file = "files/data/global/excel/uniqueitems.txt"
+key = { index = "Na-Krul's Abyss Map" }
+cells = { disableChronicle = "1" }
+why = "A map is not a Chronicle item: Na-Krul's Abyss Map (m40) shows no Chronicle line and gives no discovery (#1740)."
+verify = "An unidentified Na-Krul's Abyss Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
