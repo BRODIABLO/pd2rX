@@ -5,7 +5,8 @@
 //
 // One engine call has no SDK service: what a vendor pays for an item that is not in a shop (the SDK reports a price only
 // when the game asks for one). ItemPrice is the function the game's own shop and gold pickup call, so the price is the
-// one a shop shows, price listeners included. No hook, no patch.
+// one a shop shows, price listeners included. It stops the game without the player's quest record, so there is no call
+// without one (tags::CanPrice). No hook, no patch.
 //
 // Labels are drawn every frame. An item is read and priced once; an entry is checked against the item twice a second.
 // The Holy Grail lives in core-events: its two exports, the ones the Compendium reads, give a revision and the record.
@@ -46,14 +47,20 @@ namespace shared = D2RL::SharedEvents;
 namespace trade = D2RL::ItemInteractions;
 using d2r::Unit;
 
-// 0x2c7930: the client's own sell price call, `mov dword [rsp+28h],1 (sell) ... call ItemPrice`
-sigscan::Entry ItemPrice {"ItemPrice", "groundtags", sigscan::Kind::Rip, 55, 59,
-                          "8b f0 e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 0f b6 d8 e8 ?? ?? ?? ?? 8b c8 e8 ?? ?? ?? ?? 4c 8b cf "
-                          "c7 44 24 28 01 00 00 00 44 8b c3 89 74 24 20 49 8b d6 48 8b c8 e8 ?? ?? ?? ??"};
-// (player, item, difficulty, the player's quest record, vendor monstats row, 0 buy / 1 sell) -> gold
+// 0x2c7930, the client's own sell price in the inventory grid: esi = the vendor, rdi = QuestRecord(), then the difficulty
+// and the local player, `mov r9, rdi`, `mov dword [rsp+28h], 1 (sell)`, `call ItemPrice`
+constexpr const char* ClientSellPrice = "8b f0 e8 ?? ?? ?? ?? 48 8b f8 e8 ?? ?? ?? ?? 0f b6 d8 e8 ?? ?? ?? ?? 8b c8 e8 ?? ?? ?? ?? "
+                                        "4c 8b cf c7 44 24 28 01 00 00 00 44 8b c3 89 74 24 20 49 8b d6 48 8b c8 e8 ?? ?? ?? ??";
+sigscan::Entry ItemPrice {"ItemPrice", "groundtags", sigscan::Kind::Rip, 55, 59, ClientSellPrice};
+// (player, item, difficulty, that player's quest record, vendor monstats row, 0 buy / 1 sell) -> gold. The record must not be
+// null: the price reads it for each quest flag of the vendor's npc.txt row, and an assertion stops the game.
 using ItemPriceFn = int32_t (*)(Unit*, Unit*, int32_t, void*, int32_t, int32_t) noexcept;
-constexpr int32_t AnyVendor = 0x201;  // the vendor the game itself prices with away from a shop. Act V: the highest limits.
-                                      // npc.txt gives him no quest discount, so the quest record is never read
+// The local player's quest record for this difficulty (0x10f180: it returns a global). The client makes it when it enters a
+// game, as host or guest, clears the global when it leaves, and reads it on the UI thread, where labels are drawn.
+sigscan::Entry QuestRecord {"ClientQuestRecord", "groundtags", sigscan::Kind::Rip, 3, 7, ClientSellPrice};
+using QuestRecordFn = void* (*)() noexcept;
+constexpr int32_t AnyVendor = 0x201;  // Malah, whom the game itself prices with away from a shop. Act V: the highest limits.
+                                      // Her two quest flags change what she asks, not what she pays
 constexpr int32_t PriceSell = 1;
 
 constexpr uint64_t StateMs = 250, EntryMs = 500;
@@ -95,7 +102,7 @@ struct Entry {
 	std::string code;
 	bool identified = false;
 	int category = -1, ownKey = -1;  // of a unique or set item
-	int price = 0;                   // 0: never tagged for its price
+	int price = 0;                   // 0: never tagged for its price; tags::NoPrice: not read yet
 	tags::Tags tags;
 	uint32_t paletteIn = 0, paletteOut = 0;
 };
@@ -164,12 +171,13 @@ struct PriceRead {
 	D2RL::UnitHandle item;
 	Unit* player;
 	int difficulty;
+	void* quests;
 	int32_t price;
 };
 
 void __cdecl PriceItem(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
 	auto* read = static_cast<PriceRead*>(user);
-	read->price = d2r::Engine<ItemPriceFn>(ItemPrice)(read->player, reinterpret_cast<Unit*>(native), read->difficulty, nullptr,
+	read->price = d2r::Engine<ItemPriceFn>(ItemPrice)(read->player, reinterpret_cast<Unit*>(native), read->difficulty, read->quests,
 	                                                 AnyVendor, PriceSell);
 }
 
@@ -180,9 +188,16 @@ void __cdecl PriceForPlayer(const D2RL::PluginContext* context, D2RL::Native::Ga
 }
 
 auto SellPrice(D2RL::UnitHandle item) noexcept -> int {
-	PriceRead read {item, nullptr, g_state.difficulty, 0};
+	void* const quests = d2r::Engine<QuestRecordFn>(QuestRecord)();
+	if (!tags::CanPrice(g_state.player != D2RL::InvalidUnitHandle, quests != nullptr, g_state.difficulty)) {
+		return tags::NoPrice;
+	}
+	PriceRead read {item, nullptr, g_state.difficulty, quests, tags::NoPrice};
 	g_prices.fetch_add(1, std::memory_order_relaxed);
 	(void)g_units->withNativeUnit(g_context, g_state.player, PriceForPlayer, &read);
+	if (read.price == tags::NoPrice) {
+		return tags::NoPrice;  // not called
+	}
 	return read.price > 0 && read.price < INT32_MAX ? read.price : 0;  // INT32_MAX: the game could not price it
 }
 
@@ -221,7 +236,7 @@ auto EntryOf(D2RL::ItemHandle item, uint32_t quality, uint64_t now) -> Entry* {
 		g_entries.clear();
 	}
 	Entry& entry = g_entries[item];
-	if (entry.readAt == 0 || !(entry.key == KeyOf(info))) {
+	if (entry.readAt == 0 || entry.price == tags::NoPrice || !(entry.key == KeyOf(info))) {
 		ReadEntry(item, info, quality, &entry);
 	}
 	entry.readAt = now;
@@ -386,10 +401,10 @@ auto Start(const D2RL::PluginContext* context) -> const char* {
 	if (!notes::Ready()) {
 		return "no item notes tables";
 	}
-	sigscan::Entry* const own[] = {&ItemPrice};
-	sigscan::Resolve(own, 1, context->exeBase, nullptr, 0);
-	if (ItemPrice.state != sigscan::State::Ok) {
-		return "the price function was not found";
+	sigscan::Entry* const own[] = {&ItemPrice, &QuestRecord};
+	sigscan::Resolve(own, std::size(own), context->exeBase, nullptr, 0);
+	if (ItemPrice.state != sigscan::State::Ok || QuestRecord.state != sigscan::State::Ok) {
+		return "the price function or the quest record was not found";
 	}
 	const D2RL::SharedEventService* events = nullptr;
 	const D2RL::ItemInteractionService* trades = nullptr;

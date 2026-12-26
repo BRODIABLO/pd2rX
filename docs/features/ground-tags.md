@@ -28,7 +28,7 @@ An item on the ground that sells for at least the limit gets a tag before its na
   shrunken heads. Not tagged: corrupted items, runewords, other non-magic items, maps, runes, gems.
 - The colour replaces only the white, blue, gray and yellow names. A loot filter rule that sets a text colour keeps it.
 - The price is what an Act V vendor pays (at most 25,000 in Normal, 30,000 in Nightmare, 35,000 in Hell), read with the
-  game's own price function. A vendor of an earlier act pays less in Normal: `max buy` in `npc.txt`.
+  game's own price function. No quest changes it: quest rewards lower what a vendor asks, not what he pays. A vendor of an earlier act pays less in Normal: `max buy` in `npc.txt`.
 
 ## Vendor deals
 

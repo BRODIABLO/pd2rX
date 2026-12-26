@@ -35,6 +35,15 @@ inline auto Coloured(char code, std::string_view text) -> std::string {
 
 // ---- sell value ----
 
+// An item's price that could not be asked for yet
+inline constexpr int NoPrice = -1;
+
+// Whether the game's price function may be called. It stops the game without a player or his quest record, and reads the
+// vendor's limit by difficulty unchecked.
+constexpr auto CanPrice(bool player, bool questRecord, int difficulty) -> bool {
+	return player && questRecord && difficulty >= Normal && difficulty <= Hell;
+}
+
 // The tag of an item a vendor pays `price` for; None below the limit, or while the level is not known
 constexpr auto SellTag(int difficulty, int level, int price) -> Sell {
 	if (level < 1) {

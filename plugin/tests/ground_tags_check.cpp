@@ -189,9 +189,36 @@ static void Vendor() {
 	check("no name, no change", TagVendorName(body, "Other").empty() && TagVendorName(body, "").empty());
 }
 
+// The price function reads the quest record only for the quest flags of the vendor's npc.txt row
+void Pricing() {
+	for (int difficulty = Normal; difficulty <= Hell; ++difficulty) {
+		check("a price needs a player and a quest record", CanPrice(true, true, difficulty) && !CanPrice(false, true, difficulty) &&
+		                                                       !CanPrice(true, false, difficulty) && !CanPrice(false, false, difficulty));
+		check("no price yet, no tag", SellTag(difficulty, 1, NoPrice) == Sell::None && SellTag(difficulty, 99, NoPrice) == Sell::None);
+	}
+	check("no price outside the three difficulties", !CanPrice(true, true, Normal - 1) && !CanPrice(true, true, Hell + 1));
+	const std::string text = Read("npc.txt");
+	const lines::Table npc = lines::ParseTable(text);
+	const auto number = [&](const auto& row, const char* column) { return lines::Number(lines::Table::Cell(row, npc.Column(column))); };
+	int malah = 0;
+	for (const auto& row : npc.rows) {
+		if (lines::Table::Cell(row, npc.Column("npc")) == "malah") {
+			++malah;
+			check("her price reads the quest record", number(row, "questflag A") > 0);
+			for (const char* group : {"A", "B", "C"}) {
+				const bool used = number(row, (std::string("questflag ") + group).c_str()) > 0;
+				check("no quest changes what she pays", !used || number(row, (std::string("questbuymult ") + group).c_str()) == 1024);
+			}
+			check("she pays the most", number(row, "max buy") == 25000 && number(row, "max buy (N)") == 30000 && number(row, "max buy (H)") == 35000);
+		}
+	}
+	check("npc.txt has malah", malah == 1);
+}
+
 int main() {
 	g_tables = notes::ParseTables(Read("itemtypes.txt"), Read("armor.txt"), Read("weapons.txt"), Read("misc.txt"), Read("charstats.txt"));
 	check("the damage return stat", StatId(Read("itemstatcost.txt"), "item_attackertakesdamage") == 78);
+	Pricing();
 	SellLimits();
 	SellItems();
 	Labels();
