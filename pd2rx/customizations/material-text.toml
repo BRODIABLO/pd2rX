@@ -384,7 +384,7 @@ id = "material-note-strings-toadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51339 }
-cells = { enUS = "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points" }
+cells = { enUS = "ÿc4Made from:ÿc0 all 4 Essencesÿc5\nRight-click to reset Stat/Skill Points" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -393,7 +393,7 @@ id = "material-note-strings-cm2fdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50957 }
-cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+cells = { enUS = "ÿc4Made from:ÿc0 a Hellfire Torch cubed alone\nÿc4Combine:ÿc0 Jawbone + Splinter + Ashes = Voidstoneÿc5\nbut can still be used for crafting.\nNo longer holds magical properties" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -402,7 +402,7 @@ id = "material-note-strings-legacy-toadesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51339 }
-cells = { enUS = "ÿc5Made from: all 4 Essences\nRight-click to reset Stat/Skill Points" }
+cells = { enUS = "ÿc4Made from:ÿc0 all 4 Essencesÿc5\nRight-click to reset Stat/Skill Points" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -411,7 +411,7 @@ id = "material-note-strings-legacy-cm2fdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 50957 }
-cells = { enUS = "ÿc5Made from: a Hellfire Torch cubed alone\nÿc5Combine: Jawbone + Splinter + Ashes = Voidstone\nbut can still be used for crafting.\nNo longer holds magical properties" }
+cells = { enUS = "ÿc4Made from:ÿc0 a Hellfire Torch cubed alone\nÿc4Combine:ÿc0 Jawbone + Splinter + Ashes = Voidstoneÿc5\nbut can still be used for crafting.\nNo longer holds magical properties" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -420,7 +420,7 @@ id = "material-note-strings-legacy-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5The item's maximum sockets still apply\nÿc5Not white, cannot gain sockets: 25% turns into a random rare, 75% bonus\nÿc5Helm, armor, shield: 1-3. Quiver: 1-2\nÿc5Two-handed, bow, crossbow: 3-6. Other weapons: 2-4\nÿc5Can gain sockets: 25% turns into a random rare, 25% sockets, 50% bonus\nÿc5White, can gain sockets: 50% turns into a random rare, 50% 1-6 sockets\nto corrupt it unpredictably\nCube with a map or an item" }
+cells = { enUS = "ÿc5The item's maximum sockets still apply\nÿc4Not white, cannot gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 75% bonus\nÿc4Helm, armor, shield:ÿc0 1-3. ÿc4Quiver:ÿc0 1-2\nÿc4Two-handed, bow, crossbow:ÿc0 3-6. ÿc4Other weapons:ÿc0 2-4\nÿc4Can gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 25% sockets, 50% bonus\nÿc4White, can gain sockets:ÿc0 50% turns into a random ÿc9rareÿc0, 50% 1-6 socketsÿc5\nto corrupt it unpredictably\nCube with a map or an item" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -429,7 +429,7 @@ id = "material-note-strings-legacy-rtmadesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51191 }
-cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Tainted Worldstone Shard\nÿc5Opens: Rathma and Mendeln\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Tainted Worldstone Shard\nÿc4Opens:ÿc0 Rathma and Mendelnÿc5\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -438,7 +438,7 @@ id = "material-note-strings-legacy-dclonedesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 50092 }
-cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Reward: Annihilus\nÿc5Opens: Diablo Clone\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Annihilus\nÿc4Opens:ÿc0 Diablo Cloneÿc5\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -447,7 +447,7 @@ id = "material-note-strings-legacy-lucadesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51055 }
-cells = { enUS = "ÿc5Tier 0: 3 portals to return. Tiers 1-2: no return\nÿc5Success: 50% (tier 0), 60% (tiers 1-2), else a new rare amulet\nÿc5Reward: 1 try to desecrate a corrupted amulet\nÿc5Opens: Lucion\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Success:ÿc0 50% (tier 0), 60% (tiers 1-2), else a new ÿc9rare amuletÿc0\nÿc4Reward:ÿc0 1 try to desecrate a corrupted amulet\nÿc4Opens:ÿc0 Lucionÿc5\nÿc1Requires level 80\nÿc0Cube to cycle difficulty tiers\nÿc0Use at the blood fountain in Harrogath" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -456,7 +456,7 @@ id = "material-note-strings-legacy-lboxdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51041 }
-cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nCube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nCube with an item to add sockets" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -465,7 +465,7 @@ id = "material-note-strings-legacy-lppdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51050 }
-cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc5Other weapons, helms, armor, shields, quivers: 1-2\nÿc5Two-handed weapons, bows, crossbows: 2-4 sockets\nÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nÿc1Does not work with uniques and sets\nÿc0Cube with an item to add sockets" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -474,7 +474,7 @@ id = "material-note-strings-legacy-cwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 50981 }
-cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc5+20-25 Vit and +10-15 Energy, or a magic Small Charm\nÿc520% each: +1 All Skills, 3-5% Experience, +5-10 All Resists,\nto corrupt it unpredictably\nCube with Annihilus" }
+cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc0+20-25 Vit and +10-15 Energy, or a ÿc3magic Small Charmÿc0\nÿc420% each:ÿc0 +1 All Skills, 3-5% Experience, +5-10 All Resists,ÿc5\nto corrupt it unpredictably\nCube with Annihilus" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
@@ -483,7 +483,7 @@ id = "material-note-strings-legacy-llmrdesc"
 kind = "string"
 file = "files/data/local/lng/strings-legacy/item-modifiers.json"
 key = { id = 51044 }
-cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc5Magic, rare, crafted: weapon, armor, ring, amulet, quiver\nCube with an item to permanently mirror it" }
+cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc4ÿc3Magicÿc4, ÿc9rareÿc4, ÿc8craftedÿc4:ÿc0 weapon, armor, ring, amulet, quiverÿc5\nCube with an item to permanently mirror it" }
 why = "Recipe, drop or chance note added under the old text (#1537)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
 
