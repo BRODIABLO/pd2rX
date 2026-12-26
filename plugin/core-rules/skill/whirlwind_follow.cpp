@@ -489,8 +489,8 @@ auto KeyHeld(const in::InputState& state, uint32_t code) noexcept -> bool {
 	return code >= MouseCode ? (state.mouseButtons >> (code - MouseCode - 1) & 1) != 0 : code != 0 && in::IsKeyHeld(state, code);
 }
 
-// A controller button is known by its skill, any other key by what the game does with it
-auto __cdecl OnInput(const D2RL::PluginContext* context, in::InputEvent* event, void*) noexcept -> in::InputEventResult {
+// Keys and side buttons only: a controller button is read from its state
+auto __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent* event, void*) noexcept -> in::InputEventResult {
 	if (event->kind == in::InputEventKind::Down && g_on.load(std::memory_order_relaxed)) {
 		const uint64_t now = GetTickCount64();
 		if (event->device == in::InputDevice::Keyboard) {
@@ -499,8 +499,6 @@ auto __cdecl OnInput(const D2RL::PluginContext* context, in::InputEvent* event, 
 			if (event->code > static_cast<uint32_t>(in::MouseButton::Right)) {
 				g_casts.KeyDown(MouseCode + event->code, now);
 			}
-		} else if (bool left = false; HeldOnPad(context, event->code, left)) {
-			g_casts.ButtonDown(now);
 		}
 	}
 	return in::InputEventResult::Native;
@@ -523,7 +521,7 @@ auto __cdecl OnOutgoing(const D2RL::PluginContext* context, const net::OutgoingC
 		in::ControllerState pad {.structSize = in::ControllerStateSize};
 		if (bool left = false; PadMode(context) &&
 		                       g_input->getControllerState(context, in::ControllerView::Effective, &pad) == in::Result::Success &&
-		                       HeldOnPad(context, pad.held, left)) {
+		                       HeldOnPad(context, pad.held | pad.pressed, left)) {
 			g_casts.ButtonDown(now);
 		}
 		in::InputState state {.structSize = in::InputStateSize};
@@ -670,8 +668,8 @@ auto Register(const D2RL::PluginContext* context) noexcept -> const char* {
 	const in::InputListenerRegistration input {
 	    .structSize = in::InputListenerRegistrationSize,
 	    .stage = in::InputStage::First,
-	    .devices = static_cast<uint32_t>(Device::Keyboard) | static_cast<uint32_t>(Device::Mouse) | static_cast<uint32_t>(Device::Controller),
-	    .events = static_cast<uint32_t>(Event::Key) | static_cast<uint32_t>(Event::MouseButton) | static_cast<uint32_t>(Event::ControllerButton),
+	    .devices = static_cast<uint32_t>(Device::Keyboard) | static_cast<uint32_t>(Device::Mouse),
+	    .events = static_cast<uint32_t>(Event::Key) | static_cast<uint32_t>(Event::MouseButton),
 	    .callback = OnInput};
 	if (g_input->registerInputListener(context, &input, &listener) != in::Result::Success) {
 		return "input listener";
