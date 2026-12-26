@@ -1,0 +1,38 @@
+{
+ "template": "aura",
+ "skill": "Holy Freeze",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6758,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat monfreeze 0",
+  "cheat nominions 1",
+  "god 1"
+ ],
+ "cast": {
+  "at": [
+   18.98,
+   16.51
+  ],
+  "button": "left"
+ },
+ "then": [
+  {
+   "at": [
+    12.83,
+    1.11
+   ],
+   "after": 0.35,
+   "button": "left"
+  }
+ ],
+ "monster": 19,
+ "clip": {
+  "start": 0.7,
+  "frames": 40
+ },
+ "kills": 0
+}

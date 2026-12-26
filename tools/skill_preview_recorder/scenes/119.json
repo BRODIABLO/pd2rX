@@ -1,0 +1,35 @@
+{
+ "template": "aura",
+ "skill": "Sanctuary",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6758,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_mag_mastery,1500"
+ ],
+ "cast": {
+  "at": [
+   18.98,
+   16.51
+  ],
+  "button": "left"
+ },
+ "then": [
+  {
+   "at": [
+    10.49,
+    3.45
+   ],
+   "after": 0.35,
+   "button": "left"
+  }
+ ],
+ "clip": {
+  "start": 0.85,
+  "frames": 30
+ },
+ "kills": 3
+}

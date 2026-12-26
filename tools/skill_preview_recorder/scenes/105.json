@@ -1,0 +1,26 @@
+{
+ "template": "aura",
+ "skill": "Resist Cold",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.7461,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat monfreeze 0",
+  "cheat stat armorclass,-20000",
+  "god 0"
+ ],
+ "monster": 29,
+ "monsters": [
+  [
+   0,
+   -4
+  ],
+  [
+   4,
+   -3
+  ]
+ ]
+}

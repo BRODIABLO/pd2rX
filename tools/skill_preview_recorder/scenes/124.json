@@ -1,0 +1,40 @@
+{
+ "template": "aura",
+ "skill": "Redemption",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6758,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "cheat monster dead zombie1,1 @ 5053,4941",
+  "cheat monster dead zombie1,1 @ 5055,4947",
+  "cheat monster dead zombie1,1 @ 5047,4941",
+  "cheat monster dead zombie1,1 @ 5054,4950"
+ ],
+ "monsters": [],
+ "cast": {
+  "at": [
+   18.98,
+   16.51
+  ],
+  "button": "left"
+ },
+ "then": [
+  {
+   "at": [
+    7.27,
+    2.58
+   ],
+   "after": 0.35,
+   "button": "left"
+  }
+ ],
+ "clip": {
+  "start": 0.7,
+  "frames": 40
+ },
+ "kills": 0
+}
