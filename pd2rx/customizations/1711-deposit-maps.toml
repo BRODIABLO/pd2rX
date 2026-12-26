@@ -2,16 +2,16 @@
 id = "1711-deposit-maps-route"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
-contains = ['const bool carried = item.container == C::Inventory;', 'moved = Merge(player, item, stack, false, fullBag);']
-why = "The one-press deposit stores maps by the quick-move's Route: a refused map is not moved, and a white map joins its stack also with a full inventory. (BRODIABLO/Diablo#1711)"
+contains = ['const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);', 'moved = Merge(player, item, stack, false, deposit);']
+why = "The one-press deposit stores maps by the quick-move's Route: a refused map is not moved, and a white map joins its stack also with a full inventory. A withdrawal's refused stack is still moved back. (BRODIABLO/Diablo#1711)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
 id = "1711-deposit-maps-route-header"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/shared.h"
-contains = ['uint32_t base = g_shown, bool fullBag = false) noexcept -> bool;']
-why = "Declares Route's full-inventory argument. (BRODIABLO/Diablo#1711)"
+contains = ['uint32_t base = g_shown, bool deposit = false) noexcept -> bool;']
+why = "Declares Route's one-press deposit argument. (BRODIABLO/Diablo#1711)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
@@ -39,41 +39,9 @@ why = "Covers the map deposit: stacks, own cells, a full tier, a full inventory,
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 
 [[change]]
-id = "1711-boss-tier-slot"
-kind = "file"
-file = "plugin/common/map_ui.inc"
-contains = ['bool BossTip(int id,WidgetHandle slot) noexcept {']
-why = "The HD Bossing slot of a stored boss entry item names it and its difficulty tier on hover. (BRODIABLO/Diablo#1711)"
-verify = "On a slot, store Vision of Terror at tier 1 and hover its Bossing cell: the tooltip reads the name and Tier: 1."
-
-[[change]]
-id = "1711-boss-tier-read"
-kind = "file"
-file = "plugin/core-ui/stash_affinity_parts/stored_maps.cpp"
-contains = ['int32_t StoredTier(int slot) noexcept {']
-why = "Reads the stored boss entry item's difficulty tier for its slot. (BRODIABLO/Diablo#1711)"
-verify = "plugin/build.ps1 builds core-ui; the hover check of 1711-boss-tier-slot passes."
-
-[[change]]
-id = "1711-boss-tier-header"
-kind = "file"
-file = "plugin/core-ui/stash_affinity.h"
-contains = ['int32_t StoredTier(int slot) noexcept;']
-why = "Declares the stored tier read. (BRODIABLO/Diablo#1711)"
-verify = "plugin/build.ps1 builds core-ui."
-
-[[change]]
-id = "1711-boss-tier-slots"
-kind = "file"
-file = "plugin/common/map_slots.h"
-contains = ['constexpr bool bossEntry(int id)']
-why = "Which slots hold a boss entry item. (BRODIABLO/Diablo#1711)"
-verify = "plugin/build.ps1 builds core-ui; its static_assert holds."
-
-[[change]]
 id = "1711-deposit-maps-affinity-check"
 kind = "file"
 file = "plugin/tests/stash_affinity_check.cpp"
 contains = ['uint32_t, bool) noexcept -> bool { return false; }']
-why = "Its Route stand-in takes the full-inventory argument. (BRODIABLO/Diablo#1711)"
+why = "Its Route stand-in takes the deposit argument. (BRODIABLO/Diablo#1711)"
 verify = "plugin/build.ps1 -Tests runs stash_affinity_check and it passes."

@@ -90,8 +90,6 @@ auto WantedBase() noexcept -> uint32_t;
 
 // UI thread, host and guest: the selected map's stored copies in grid order (BRODIABLO/Diablo#1709). False: not readable now.
 bool ReadStoredMaps(int slot, map_grid::List& out) noexcept;
-// UI thread, host and guest: the difficulty tier (0-2) of the boss entry item stored in this slot; -1: none readable.
-int32_t StoredTier(int slot) noexcept;
 // UI thread: the maps, map materials and boss items in the shared stash, by map_slots id.
 struct StoredTally {
 	int32_t items[map_slots::last + 1];

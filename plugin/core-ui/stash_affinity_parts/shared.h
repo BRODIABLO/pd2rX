@@ -199,7 +199,7 @@ auto DepositAll(D2RL::PlayerHandle player, NotedList& noted, uint32_t base, uint
 void DepositLocal(const D2RL::PluginContext*, void*) noexcept;
 auto DepositGold() noexcept -> bool;  // UI thread
 void DepositPeer(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player) noexcept;
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown, bool fullBag = false) noexcept -> bool;
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base = g_shown, bool deposit = false) noexcept -> bool;
 auto QuickWithdraw(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, uint32_t base = g_shown) noexcept -> bool;
 auto SplitHeld(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, bool& sums) noexcept -> items::Result;
 auto CutToStorage(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take, C destination) noexcept -> items::Result;

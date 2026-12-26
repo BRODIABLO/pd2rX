@@ -633,6 +633,17 @@ int main() {
 	bag.container = C::Cursor;
 	press();
 	Check(bag.container == C::Cursor && !feedback, "an item on the cursor stops the press");
+	// A withdrawn stack above 50 whose cell refuses it is moved in the inventory again: that sends the client the count
+	Prepare(aff::Code("irra"), 80, true);
+	bag.code = aff::Code("dcbl");  // the busy cursor: the whole stack goes home
+	bag.container = C::Cursor;
+	home.container = C::Inventory;
+	moves = 0;
+	ResetPass();
+	g_handTaken = home.runtimeId;  // the hand path: no createItem here
+	Withdraw(Guest, {home.runtimeId, home.code, home.handle});
+	Check(moves == 2 && home.container == C::Inventory && stored == 80, "a refused withdrawal above 50 is published again");
+	failReturn = false;
 	Check(!wrong, "only the sender's items were touched");
 	OnHostMessage(nullptr, g_channel, PeerId, MessageTabOpen, reopened, sizeof(reopened), nullptr);
     // The host has a different base open. Tidy must not try to move

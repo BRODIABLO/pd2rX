@@ -8,8 +8,7 @@ namespace stash_affinity {
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool fullBag) noexcept -> bool {
-	const bool carried = item.container == C::Inventory;  // not moved to the stash yet: a refusal leaves it on its cell
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool deposit) noexcept -> bool {
 	const aff::Home home = aff::HomeOf(item.code);
 	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {
@@ -27,7 +26,7 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 			if (stack.code != 0 && stack.runtimeId != item.runtimeId && stack.container == C::SharedStash &&
 			    aff::Normal(stack.code) == aff::Normal(item.code) &&
 			    MapRefusal(item, stack, stackPage, aff::InMapView(stack.x, stack.y), shown) == nullptr) {
-				moved = Merge(player, item, stack, false, fullBag);
+				moved = Merge(player, item, stack, false, deposit);
 				// A committed sum left in the bag must never be retried or flashed.
 				if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 			}
@@ -69,10 +68,11 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 		++g_routed;
 		return true;
 	}
-	// The page or cell is full or missing (add_shared_tabs below aff::RequiredExtraTabs): back to the inventory
+	// The page or cell is full or missing (add_shared_tabs below aff::RequiredExtraTabs): back to the inventory. The one-press
+	// deposit's item has not left its cell; a withdrawal's move back also sends the client the count just set.
 	const items::ItemDestination back {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 	                                   .placement = items::Placement::Automatic};
-	const items::Result returned = carried ? items::Result::Success : Move(player, item.handle, back);
+	const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);
 	(returned == items::Result::Success ? g_returned : g_failed)++;
 	// at most 64 lines a game; the last says the rest are quiet (#2631)
 	using Say = pd2::LogCapped::Say;

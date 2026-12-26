@@ -215,7 +215,7 @@ and the Uber Ancients map and keys, which have no cell.
   base full, the map is not moved at all.
 - Each of the four boss entry items (Pandemonium Talisman, Vision of Terror, Voidstone, Shadow of Hatred) takes its one
   Bossing cell. They never stack, so each keeps its difficulty tier (stat 370). A second one of the same kind stays in the
-  inventory. In HD the stored one's slot names it and its tier on hover.
+  inventory.
 - Materials and boss parts fill free cells first, then stacks top up to 255 and the rest stays where it was.
 
 With no free inventory cell a stored stack waits in the personal stash during its merge. The guest sends an empty

@@ -1,1 +1,1 @@
-- Shift+D or Deposit Materials also stores maps and boss entry items; stored ones show their tier.
+- Shift+D or Deposit Materials also stores maps and boss entry items.
