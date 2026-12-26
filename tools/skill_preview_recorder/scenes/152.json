@@ -1,0 +1,13 @@
+{
+ "template": "melee",
+ "skill": "Berserk",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.5701,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ]
+}
