@@ -2,7 +2,7 @@
 id = "1711-deposit-maps-route"
 kind = "file"
 file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
-contains = ['const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);', 'moved = Merge(player, item, stack, false, deposit);']
+contains = ['const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);', 'moved = Merge(player, item, stack, false, &noRoom);']
 why = "The one-press deposit stores maps by the quick-move's Route: a refused map is not moved, and a white map joins its stack also with a full inventory. A withdrawal's refused stack is still moved back. (BRODIABLO/Diablo#1711)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 

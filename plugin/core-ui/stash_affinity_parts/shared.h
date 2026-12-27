@@ -185,7 +185,7 @@ auto Quantity(D2RL::ItemHandle item) noexcept -> int32_t;
 auto SetQuantity(D2RL::PlayerHandle player, D2RL::ItemHandle item, int32_t count) noexcept -> items::Result;
 auto MapRefusal(const items::ItemInfo& a, const items::ItemInfo& b, uint32_t stackPage, bool inView, bool shown) noexcept -> const char*;
 auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp = false,
-           bool fullBag = false) noexcept -> items::Result;
+           bool* noRoom = nullptr) noexcept -> items::Result;
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction;
 void PublishHeld(D2RL::PlayerHandle player) noexcept;
 void ApplyGuestDrop(Peer& peer, D2RL::PlayerHandle player, const HandDrop& drop) noexcept;

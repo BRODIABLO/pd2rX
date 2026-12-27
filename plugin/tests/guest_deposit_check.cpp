@@ -31,6 +31,8 @@ int32_t incoming, stored;
 bool failReturn, wrong, failDestroy, failBorrow, failRead, failRest, retryReturn, failUndo, failQuantity;
 bool inCommand, unavailable;
 bool cubeHeld;  // the Horadric Cube is in the inventory
+int room = -1;  // free inventory cells; -1: any number
+bool fullPersonal;  // the personal stash has no free cell
 bool capped, failSet;  // editItem refuses a count past maxstack 50, as the loader does; setStat fails too
 int statSets;
 PlayerHandle resolvedGuest = Guest;
@@ -87,7 +89,11 @@ auto Transfer(const PluginContext*, const items::ExistingItemTransaction* tx, it
 		if (to.y >= 10 || taken(to.x, to.y)) return Result::Conflict;
 	}
 	if (failBorrow && to.container == C::Inventory) return Result::Conflict;
+	if (fullPersonal && to.container == C::PersonalStash) return Result::Conflict;
+	const bool enters = to.container == C::Inventory && item.container != C::Inventory;
+	if (enters && room == 0) return Result::Conflict;
 	if (op.item == 2 && to.container == C::SharedStash && (failReturn || std::exchange(retryReturn, false))) return Result::Conflict;
+	if (room >= 0) room += item.container == C::Inventory && to.container != C::Inventory ? 1 : enters ? -1 : 0;
 	item.container = to.container;
 	item.sharedStashPage = to.sharedStashPage;
 	item.x = static_cast<int32_t>(to.x);
@@ -626,6 +632,76 @@ int main() {
 		          page[next_tier].itemLevel == 2 && page[first].runtimeId != page[next_tier].runtimeId && moves == 1 && !writes,
 		      "two boss entry items of one kind never merge: one takes the cell, the other stays unmoved");
 	}
+	// BRODIABLO/Diablo#1739: a quick-move (Ctrl+click) into a full backpack still joins the stack. A guest's item is still
+	// in the backpack (no free cell); D2R's own move leaves one, the cell the item came from. The personal stash holds the
+	// stored stack; with that full too the item stays in the backpack, never in a second cell.
+	bag = home = {};
+	sameStats = true;
+	g_connected = true;  // the disconnect above cleared it
+	g_viewPage = aff::MapsPage;
+	SendTabOpen(true);
+	UpdatePeers(1);
+	const auto click = [](size_t i) {
+		feedback = 0;
+		Check(SendGuestDeposit(page[i].runtimeId, page[i].code, page[i].x, page[i].y), "Ctrl request sent");
+		UpdatePeers(1);
+		UpdatePeers(1);
+	};
+	const auto moved = [](size_t i) {  // D2R's own quick-move: the watch sees the item gone from the backpack
+		UpdatePeers(1);
+		page[i].container = C::SharedStash;
+		page[i].sharedStashPage = 3;
+		feedback = 0;
+		room = 1;
+		UpdatePeers(1);
+		UpdatePeers(1);
+	};
+	for (const char* code : {"m12", "irra", "dcbl"}) {
+		for (const bool native : {false, true}) {
+			for (const bool full : {false, true}) {
+				reset();
+				room = -1;
+				const size_t stored_stack = stash(code, Q::Normal, aff::HomeOf(aff::Code(code)).column < 0 ? 0 : aff::HomeOf(aff::Code(code)).column, 5);
+				const size_t in = add(code, Q::Normal, C::Inventory, 0, 4, 2);
+				room = 0;
+				fullPersonal = full;
+				writes = 0;
+				native ? moved(in) : click(in);
+				if (full) {
+					Check(bagged(in) && counts[page[in].handle] == 1 && home_of(stored_stack) && counts[page[stored_stack].handle] == 5 &&
+					          !writes && !feedback, "a full backpack and personal stash: the item stays in the backpack, unmerged");
+				} else {
+					Check(!page[in].code && counts[page[stored_stack].handle] == 6 && home_of(stored_stack),
+					      "a full backpack: the quick-moved item joins its stack");
+				}
+				fullPersonal = false;
+			}
+		}
+		reset();
+		const size_t stored_stack = stash(code, Q::Normal, aff::HomeOf(aff::Code(code)).column < 0 ? 0 : aff::HomeOf(aff::Code(code)).column, 5);
+		const size_t in = add(code, Q::Normal, C::Inventory, 0, 4, 2);
+		room = 0;
+		failDestroy = true;
+		click(in);
+		failDestroy = false;
+		// a map then takes its own cell, as after any failed merge; a material stays in the backpack
+		Check(page[in].code && counts[page[in].handle] == 1 && home_of(stored_stack) && counts[page[stored_stack].handle] == 5,
+		      "an interrupted merge with a full backpack keeps both counts");
+	}
+	reset();
+	sameStats = false;
+	const size_t other_stats = stash("m12", Q::Normal, 0, 5);
+	const size_t differs = add("m12", Q::Normal, C::Inventory, 0, 4, 2);
+	room = 0;
+	click(differs);
+	Check(home_of(differs) && apart(other_stats, differs) && counts[page[other_stats].handle] == 5 &&
+	          counts[page[differs].handle] == 1, "maps with different stats never merge");
+	sameStats = true;
+	room = -1;
+	SendTabOpen(false);
+	g_viewPage = 0;
+	State(0, 0);
+	UpdatePeers(1);
 	reset();
 	sameStats = false;
 	bag = home = {};

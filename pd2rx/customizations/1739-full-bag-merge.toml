@@ -1,0 +1,33 @@
+# --- BRODIABLO/Diablo#1739: a quick-move into a full backpack joins the stored stack
+
+[[change]]
+id = "1739-full-bag-merge-order"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/stacking.cpp"
+contains = ['if (const auto taken = Move(player, item.handle, bag); taken != items::Result::Success) {', 'if (noRoom) *noRoom = true;']
+why = "The quick-moved item goes back into the cell it left before its stack is taken out, so the stack waits in the personal stash when the inventory is full."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1739-full-bag-merge-route"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/routing.cpp"
+contains = ['moved = Merge(player, item, stack, false, &noRoom);', 'moved = Merge(player, item, stack, true, &noRoom);']
+why = "Every quick-move and deposit may use the personal stash for the merge; with that full too the item stays in the inventory, never in a second cell beside its stack."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1739-full-bag-merge-check"
+kind = "file"
+file = "plugin/tests/guest_deposit_check.cpp"
+contains = ['"a full backpack: the quick-moved item joins its stack"']
+why = "Covers the full backpack for a guest's Ctrl+click and for D2R's own quick-move, the personal stash full too, an interrupted merge and maps with different stats."
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[change]]
+id = "1739-full-bag-merge-docs"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ['A quick-move into a full inventory still joins the stack']
+why = "Describes the full-inventory merge. (BRODIABLO/Diablo#1739)"
+verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
