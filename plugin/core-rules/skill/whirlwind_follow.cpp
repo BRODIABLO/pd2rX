@@ -312,8 +312,14 @@ void TakeMark(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::
 
 void TakeRelease(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* player, void*) noexcept {
 	auto* unit = reinterpret_cast<Unit*>(player);
-	if (nativeGame != nullptr && Spinning(unit) != nullptr) {
-		SpinOf(unit, At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame)).Release();
+	if (nativeGame == nullptr || unit == nullptr) {
+		return;
+	}
+	const auto frame = At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame);
+	if (Spinning(unit) != nullptr) {
+		SpinOf(unit, frame).Release();
+	} else if (HostSpin& spin = EntryOf(unit, frame); spin.unit == unit) {
+		spin.ReleaseEarly(unit);
 	}
 }
 

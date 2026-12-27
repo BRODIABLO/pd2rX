@@ -29,15 +29,15 @@ verify = "In a TCP/IP game with `whirl-trace on` for both players, one holds Whi
 id = "whirlwind-follow-channel-rules"
 kind = "file"
 file = "plugin/core-rules/skill/whirlwind_watch.h"
-contains = ["inline constexpr uint64_t WatchGraceMs = 500;", "static_assert(sizeof(Turn) == 12);"]
-why = "Which turn another client draws, how long it holds a spin and which clients the host tells, without the engine."
+contains = ["inline constexpr uint64_t WatchGraceMs = 1500;", "static_assert(sizeof(Turn) == 12);"]
+why = "Which turn another client draws, how long it holds a spin (longer than the second of silence the host accepts, BRODIABLO/Diablo#1887) and which clients the host tells, without the engine."
 verify = "plugin/tests/whirlwind_follow_check.cpp."
 
 [[change]]
 id = "whirlwind-follow-check"
 kind = "file"
 file = "plugin/tests/whirlwind_follow_check.cpp"
-contains = ["late aims do not end a spin, a second of silence does", "a release ends the spin at once", "a released stick keeps the heading", "a key whose event selects Whirlwind casts it", "a spin without a mark is not watched", "a turn holds the spin"]
+contains = ["late aims do not end a spin, a second of silence does", "a release ends the spin at once", "a released stick keeps the heading", "a key whose event selects Whirlwind casts it", "a spin without a mark is not watched", "a turn holds the spin", "0.9 s without an aim keeps the drawn spin", "a release before the spin waits with its mark"]
 why = "Host check of the aim, hold and cost rules, and of what another client draws."
 verify = "plugin/build.ps1 -Tests runs whirlwind_follow_check."
 

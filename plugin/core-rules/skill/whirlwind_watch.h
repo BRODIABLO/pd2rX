@@ -25,7 +25,9 @@ static_assert(sizeof(Turn) == 12);
 
 inline constexpr size_t MaxPlayers = 8;
 inline constexpr uint64_t HelloMs = 5000;        // the host forgets a peer whose send failed until its next hello
-inline constexpr uint64_t WatchGraceMs = 500;    // without a turn for this long, the spin is the game's again
+// Without a turn for this long, the spin is the game's again: longer than the second of silence the host accepts from the player
+// (HostSilenceFrames), or a drawn spin would stop while the real one goes on (BRODIABLO/Diablo#1887)
+inline constexpr uint64_t WatchGraceMs = 1500;
 inline constexpr uint64_t WatchForgetMs = 2000;
 
 // Turns on their way to the client update: the latest of each player

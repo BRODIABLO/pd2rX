@@ -172,11 +172,12 @@ struct HostSpin {
 	bool running = false;
 	bool waiting = false;  // a mark came before its spin
 	bool watched = false;  // the sender watches the hold: only then may a release or silence end the spin
-	bool released = false;
+	bool released = false;  // on a waiting mark: the release came before its spin too
 
 	void Start(const void* who, uint32_t frame) noexcept {
 		const bool mark = unit == who && waiting && frame - marked <= MarkFrames;
-		*this = {.unit = who, .seen = frame, .aimed = frame, .charge = frame + ManaIntervalFrames, .running = true, .watched = mark};
+		*this = {.unit = who, .seen = frame, .aimed = frame, .charge = frame + ManaIntervalFrames, .running = true, .watched = mark,
+		         .released = mark && released};
 	}
 	void Mark(const void* who, uint32_t frame, bool spinning) noexcept {
 		if (spinning && Continues(who, frame)) {
@@ -191,6 +192,8 @@ struct HostSpin {
 		released = false;  // held again before the spin ended
 	}
 	void Release() noexcept { watched = released = true; }
+	// The button was released before this host started the spin (BRODIABLO/Diablo#1887): the waiting mark keeps it for that spin
+	void ReleaseEarly(const void* who) noexcept { released = unit == who && waiting; }
 	[[nodiscard]] auto Continues(const void* who, uint32_t frame) const noexcept -> bool {
 		return running && unit == who && frame - seen <= SpinGapFrames;
 	}

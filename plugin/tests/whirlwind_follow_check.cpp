@@ -103,6 +103,33 @@ int main() {
 	told.Release();
 	told.Start(&unit, 110);
 	CHECK("a release is not carried to the next spin", told.Held(110) && !told.watched);
+
+	// BRODIABLO/Diablo#1887: a slow host may read the release before it has started the spin
+	HostSpin quick;
+	quick.Mark(&unit, 100, false);
+	quick.ReleaseEarly(&unit);
+	CHECK("a release before the spin waits with its mark", !quick.Continues(&unit, 101));
+	quick.Start(&unit, 105);
+	CHECK("and ends that spin at once", quick.watched && !quick.Held(105));
+	quick.Start(&unit, 120);
+	CHECK("and only that one", quick.Held(120) && !quick.watched);
+	quick.Mark(&unit, 200, false);
+	quick.ReleaseEarly(&unit);
+	quick.Mark(&unit, 205, false);
+	quick.Start(&unit, 206);
+	CHECK("the next cast's mark forgets it", quick.watched && quick.Held(206));
+	quick.Mark(&unit, 300, false);
+	quick.ReleaseEarly(&unit);
+	quick.Start(&unit, 301 + MarkFrames);
+	CHECK("it expires with its mark", quick.Held(301 + MarkFrames) && !quick.watched);
+	quick.Mark(&unit, 400, false);
+	quick.ReleaseEarly(&other);
+	quick.Start(&unit, 401);
+	CHECK("another player's release is not taken", quick.watched && quick.Held(401));
+	HostSpin none;
+	none.ReleaseEarly(&unit);
+	none.Start(&unit, 500);
+	CHECK("a release with no mark ends nothing", none.Held(500));
 	CHECK("no aim is the release", Sendable(ReleasedMark) && !HostAccepts(from, ReleasedMark) && !(ReleasedMark == WatchedMark));
 
 	Hold hold;
@@ -144,6 +171,10 @@ int main() {
 	watched.Turned({.unit = 1, .x = 5, .y = 5}, 1000);
 	CHECK("a turn holds the spin", watched.Held(1, 1000 + WatchGraceMs) && !watched.Held(2, 1000));
 	CHECK("a host that went quiet does not", !watched.Held(1, 1001 + WatchGraceMs));
+	CHECK("0.9 s without an aim keeps the drawn spin", watched.Held(1, 1000 + 900));
+	static_assert(WatchGraceMs > HostSilenceFrames * 40 && WatchForgetMs > WatchGraceMs);  // 40 ms a frame
+	watched.Turned({.unit = 1, .x = 6, .y = 5}, 1900);
+	CHECK("and the next turn holds it again", watched.Held(1, 1900 + 900));
 	watched.Turned({.unit = 1, .x = 5, .y = 5, .ended = 1}, 1100);
 	CHECK("the end releases it", !watched.Held(1, 1100));
 	watched.Turned({.unit = 1, .x = 5, .y = 5}, 1200);
