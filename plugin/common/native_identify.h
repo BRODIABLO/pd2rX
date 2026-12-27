@@ -1,4 +1,4 @@
-// core-rules' Horadric Almanac and core-ui's identify shortcut: D2R's own identify call. ItemService.editItem only sets the
+// core-rules, core-ui: the Horadric Almanac's and the identify shortcut's call into D2R's own identify. ItemService.editItem only sets the
 // flag: the item stays out of D2R's Chronicle and D2RLoader sends no Identified notice (D2RLoader/D2RLoader#264), so the call
 // stays and each item is reported to the Holy Grail here (BRODIABLO/Diablo#1419, #1564).
 #pragma once

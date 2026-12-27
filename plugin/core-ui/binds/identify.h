@@ -103,7 +103,7 @@ inline auto Migrate(const std::string& text) -> std::string {
 bool Install(const D2RL::PluginContext* context) noexcept;
 // Either thread. The player carries something that identifies.
 bool HasSource(D2RL::PlayerHandle player) noexcept;
-// Host game thread. Spends one source and identifies the item, with the Almanac also the rest of the inventory and Cube.
+// Host game thread. Identifies the item, with the Almanac also the rest of the inventory and Cube, then spends one source.
 bool Run(D2RL::PlayerHandle player, uint32_t id, uint32_t code) noexcept;
 // The tooltip: `chord` is the shortcut as text ("Ctrl + Right Click"). D2R's own drop line goes when `hideDrop`.
 bool ShowHint(const D2RL::PluginContext* context, std::string chord, bool hideDrop) noexcept;

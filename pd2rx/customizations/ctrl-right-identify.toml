@@ -23,7 +23,7 @@ id = "ctrl-right-identify-host"
 kind = "file"
 file = "plugin/core-ui/binds/identify.cpp"
 contains = ["ItemTooltipRegion::ActionFooter", "native_identify::Identify("]
-why = "Spends the source and identifies on the host; adds the yellow line and removes D2R's drop line."
+why = "Identifies on the host, then spends the source; adds the yellow line and removes D2R's drop line."
 verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the Chronicle line shows and core-events logs one 'Grail identified'."
 
 [[change]]

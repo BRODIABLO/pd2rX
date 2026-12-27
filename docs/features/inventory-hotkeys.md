@@ -41,7 +41,7 @@ Ctrl + right click identifies an unidentified item in the backpack, Cube, stash 
 
 With none of them, and on an identified item, the click does nothing. It never drops the item.
 
-The host spends the source and then calls D2R's own identify (`common/native_identify.h`): `editItem` leaves the item out of
+The host calls D2R's own identify (`common/native_identify.h`) and then spends the source, so a failure costs nothing: `editItem` leaves the item out of
 the Chronicle and sends no notice (D2RLoader/D2RLoader#264). A debit or destroy pays for a scroll. The tome's last charge is a
 stat write of 0, then a move onto its own cell so that the client draws it. A guest sends the item's id over the `transfer`
 channel; the host takes the target and the source from that player's own items.

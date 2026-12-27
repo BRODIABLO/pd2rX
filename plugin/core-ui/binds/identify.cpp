@@ -130,15 +130,16 @@ bool Run(D2RL::PlayerHandle player, uint32_t id, uint32_t code) noexcept {
 		    sweep.clicked == D2RL::InvalidUnitHandle) return false;
 		const Best source = Source(player);
 		if (source.rank == 0) return false;
-		if (!Spend(player, source.item)) {
-			plog::Warn("hotkeys: identify refused: the %s could not be spent", source.item.code == Scroll ? "scroll" : "tome's charge");
-			return false;
-		}
 		std::vector<D2RL::UnitHandle> targets {sweep.clicked};
 		if (source.item.code == Almanac) targets.insert(targets.end(), sweep.rest.begin(), sweep.rest.end());
+		// identify first, so a failure never costs the player a scroll or a charge
 		const size_t done = native_identify::Identify(g_context, g_units, g_items, player, targets);
 		if (done != targets.size()) plog::Warn("hotkeys: identified %zu of %zu items", done, targets.size());
-		return done != 0;
+		if (done == 0) return false;
+		if (!Spend(player, source.item)) {
+			plog::Warn("hotkeys: the %s that identified an item could not be spent", source.item.code == Scroll ? "scroll" : "tome's charge");
+		}
+		return true;
 	} catch (...) {
 		return false;
 	}
