@@ -497,11 +497,10 @@ auto RollEvent(Game* game, int32_t level, int32_t quality, bool forced) noexcept
 // an item) keeps the item's quality and forcing marker before D2R runs the command. The host wraps it through the SDK's
 // NetworkService, for the local player and TCP/IP guests alike; core-rules' Almanac wraps the same command (almanac.cpp).
 // Without a map use (a map opened another way) it rolls as a normal map.
-// A map item is any item of the map type cmap (merge/ids-itemtypes.tsv)
-constexpr int32_t MapItemType = 245;
+// A map item is any item of the type `map`, every tier (BRODIABLO/Diablo#1713)
 std::atomic<int32_t> g_usedQuality {0};  // 0 none; else the D2R quality of the map item used last
 std::atomic<bool> g_usedForced {false};
-// The tier (1-3) of the map item used last: its tier type t1m-t3m (items: itemtypes rows 112-114, each a child of cmap)
+// The tier (1-3) of the map item used last: its tier type t1m-t3m (itemtypes rows 112-115 and 217)
 constexpr int32_t TierMapTypes[] = {112, 113, 114, 115, 217};  // itemtypes.txt t1m-t5m (the Expansion row not counted)
 constexpr uint32_t MapTierKey = 0x4d544952;  // 'MTIR': the open map's tier, 0 when none is known (#1423)
 // Using one map of a stack (#1397). Item spell 16 is a used-up spell (its table byte, read by 0x308e80), so the handler
@@ -557,7 +556,7 @@ void ReadMap(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit
 	using namespace d2r::rva;
 	auto& use = *static_cast<MapUse*>(user);
 	auto* item = reinterpret_cast<Unit*>(unit);
-	use.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, MapItemType) != 0;
+	use.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, d2r::rva::ItemTypeMap) != 0;
 	if (!use.map) {
 		return;
 	}

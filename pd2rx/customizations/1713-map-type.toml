@@ -1,0 +1,245 @@
+# --- BRODIABLO/Diablo#1713: heroic, corruption and invader ears take Tier 4 and 5 maps, as PD2's `map` rows do
+# The Warlock ear's three rows are registered in 1712-warlock-ear.toml.
+
+[[change]]
+id = "1713-map-type-1"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "BLOCK 3 perfect gems + 1 magic map -> CREATES DUPLICATES due to stackable maps" }
+cells = { "input 1" = "\"map\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-2"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map heroed", "op" = "30" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-3"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map corrupt", "op" = "30" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-4"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map heroed", "op" = "18" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-5"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map corrupt", "op" = "18" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-6"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "BLOCK 6 perfect skulls + 1 rare map -> CREATES DUPLICATES due to stackable maps" }
+cells = { "input 1" = "\"map\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-7"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear amazon" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-8"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear amazon" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-9"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear amazon" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-10"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear assassin" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-11"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear assassin" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-12"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear assassin" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-13"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear barbarian" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-14"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear barbarian" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-15"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear barbarian" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-16"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear druid" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-17"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear druid" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-18"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear druid" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-19"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear necromancer" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-20"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear necromancer" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-21"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear necromancer" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-22"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear sorceress" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-23"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear sorceress" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-24"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear sorceress" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-25"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map norm + ear paladin" }
+cells = { "input 1" = "\"map,nor\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-26"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map unique + ear paladin" }
+cells = { "input 1" = "\"map,uni\"" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
+
+[[change]]
+id = "1713-map-type-27"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "map + ear paladin" }
+cells = { "input 1" = "map" }
+why = "PD2 takes its `map` type here; `cmap` holds only Tier 1 to 3, so Tier 4 and 5 maps were refused."
+verify = "tools/tests/test_map_recipes.py passes."
