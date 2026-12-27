@@ -143,5 +143,8 @@ bosses are level 110) can craft higher than its note says until the character is
 Recipes, levels, socket limits, block values and stat ids are read from the mod's tables.
 An item an op 30 row refuses for the reroll's ingredients (magic maps, PvP charms) gets no reroll level. A mirrored item gets no craft, reroll or upgrade line: the Cube takes it in no recipe (`cube_refusals.h`). The boss limits are in `boss_tags.h`, the highlights in `highlights.h`; source and credit: `NOTICE.md`.
 
+D2R keeps `item_maxdamage_percent` out of a weapon's own totals (itemstatcost `damagerelated`), so the highlights add it up
+from the item's stat lists, socketed jewels included.
+
 A new note is one function and one entry in `Notes` or `BaseNotes` (`plugin/common/item_notes/notes.h`); what it needs to know of the
 item goes in `facts.h`.
