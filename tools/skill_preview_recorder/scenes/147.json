@@ -1,0 +1,35 @@
+{
+ "template": "melee",
+ "skill": "Frenzy",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.6399,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "warp": [
+  -11,
+  11
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ]
+ ],
+ "cast": {
+  "times": 2
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 30
+ },
+ "kills": 2
+}
