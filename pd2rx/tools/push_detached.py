@@ -16,6 +16,7 @@ failed step gives a non-zero exit code and pushes nothing.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import subprocess
@@ -34,8 +35,10 @@ def records_folder(repo: Path) -> Path:
     return Path(ci_local.git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")) / FOLDER
 
 
-def slug(branch: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "-", branch).strip("-") or "detached"
+def identity(branch: str) -> str:
+    """The branch in a record's name: readable, and unlike that of any other branch ("fix/x" and "fix-x" read alike)."""
+    readable = re.sub(r"[^A-Za-z0-9._-]+", "-", branch).strip("-") or "detached"
+    return f"{readable}.{hashlib.sha1(branch.encode('utf-8')).hexdigest()[:8]}"
 
 
 def part(record: Path, suffix: str) -> Path:
@@ -106,7 +109,7 @@ def start(repo: Path, args: list[str], branch: str) -> Path:
     folder = records_folder(repo)
     folder.mkdir(parents=True, exist_ok=True)
     head = ci_local.git(repo, "rev-parse", "--short=8", "HEAD")
-    record = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{slug(branch)}-{head}-{os.getpid()}"
+    record = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{identity(branch)}-{head}-{os.getpid()}"
     command = [sys.executable, str(Path(__file__).resolve()), "--worker", str(record), "--", *args]
     log = part(record, ".log")
     log.write_text(f"push_detached: git push {' '.join(args)} (in {repo}, HEAD {head})\n", encoding="utf-8")
@@ -132,7 +135,7 @@ def spawn(command: list[str], cwd: Path, out) -> subprocess.Popen:
 
 
 def newest(repo: Path, branch: str) -> Path | None:
-    name = re.compile(rf"\d{{8}}-\d{{6}}-{re.escape(slug(branch))}-[0-9a-f]{{8,}}-\d+\.log")  # this branch, whole
+    name = re.compile(rf"\d{{8}}-\d{{6}}-{re.escape(identity(branch))}-[0-9a-f]{{8,}}-\d+\.log")  # this branch, whole
     records = sorted((p for p in records_folder(repo).glob("*.log") if name.fullmatch(p.name)),
                      key=lambda p: p.stat().st_mtime)
     return records[-1].with_name(records[-1].name[:-len(".log")]) if records else None
