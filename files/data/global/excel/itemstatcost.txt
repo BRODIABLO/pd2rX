@@ -672,3 +672,6 @@ pd2rx_filler_669	669
 pd2rx_filler_670	670																																																		
 pd2rx_soul_points	671			16											102	20		10	10	11	10																1	3	2	pd2rxSoulPoints	pd2rxSoulPoints										0
 splash_tier	672			4			1		4																																										0
+map_play_ias_wide	673	1	1	10											1042	156		9	200	9	200											1					145	7	2	MapPlayHave	MapPlayHave	ModStr4mMap	9	7	2	MapPlayHave	MapPlayHave	MapAtkCastSpeed			0
+map_play_fcr_wide	674	1	1	10											3876	156		9	200	9	200																142	7	2	MapPlayHave	MapPlayHave	ModStr4vMap	9	7	2	MapPlayHave	MapPlayHave	MapAtkCastSpeed			0
+map_play_ac%_wide	675		1	16											47	20		10	500	10	500			13			armorclass										198	7	2	MapPlayHave	MapPlayHave	Modstr2vMap									0

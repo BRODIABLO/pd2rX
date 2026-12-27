@@ -391,7 +391,11 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 		if (displayed < native_map_panel::MaxStats) {
 			display[displayed++] = {entries[i].stat, entries[i].layer, entries[i].value};
 		}
-		const Out o = RouteOf(entries[i].stat, entries[i].layer, entries[i].value);
+		int32_t value = 0;
+		if (!OneRoll(entries, count, i, value)) {
+			continue;
+		}
+		const Out o = RouteOf(entries[i].stat, entries[i].layer, value);
 		if (o.route == Route::Monster || o.route == Route::PhysAsExtra) {
 			Push(game, 'm', o.stat, o.layer, o.value);
 		} else if (o.route == Route::Player) {

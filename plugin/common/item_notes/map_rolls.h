@@ -46,6 +46,10 @@ inline constexpr std::string_view MapStatNames[MapStats] = {
     "map_glob_monsterrarity",        "map_play_addexperience",        "map_glob_arealevel",
     "map_glob_skirmish_mode",        "corrupted",                     "treacherous"};
 
+// #1800: the wider rows new maps roll; each means what its old stat means, with the same description strings
+inline constexpr std::pair<std::string_view, MapStat> WideStatNames[] = {{"map_play_ias_wide", MapStat::PlayerIas},
+                                                                        {"map_play_fcr_wide", MapStat::PlayerFcr}};
+
 struct Rolls {
 	std::array<int, MapStats> values {};
 	auto operator[](MapStat stat) const -> int { return values[static_cast<size_t>(stat)]; }
@@ -62,6 +66,11 @@ inline auto ParseMapStatIds(std::string_view itemstatcost) -> std::map<int, int>
 		for (int i = 0; i < MapStats; ++i) {
 			if (stat == MapStatNames[i]) {
 				out[static_cast<int>(id)] = i;
+			}
+		}
+		for (const auto& [wide, meaning] : WideStatNames) {
+			if (stat == wide) {
+				out[static_cast<int>(id)] = static_cast<int>(meaning);
 			}
 		}
 	}

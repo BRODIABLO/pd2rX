@@ -36,7 +36,7 @@ struct Map {
 
 // Only the displayable rolls go over the wire. Keep original ids for guest localization.
 inline bool Visible(const Stat& stat, bool identified) noexcept {
-	if (stat.id < 0 || stat.id > ItemQuantity) return false;
+	if (stat.id < 0 || stat.id > native_stats::LastStat) return false;
 	const auto out = DisplayRoute(stat);
 	if (out.route == native_stats::Route::Area) {
 		if (out.stat == native_area::AreaLevel) return false;
