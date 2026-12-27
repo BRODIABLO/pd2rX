@@ -132,7 +132,9 @@ def spawn(command: list[str], cwd: Path, out) -> subprocess.Popen:
 
 
 def newest(repo: Path, branch: str) -> Path | None:
-    records = sorted(records_folder(repo).glob(f"*-{slug(branch)}-????????-*.log"), key=lambda p: p.stat().st_mtime)
+    name = re.compile(rf"\d{{8}}-\d{{6}}-{re.escape(slug(branch))}-[0-9a-f]{{8,}}-\d+\.log")  # this branch, whole
+    records = sorted((p for p in records_folder(repo).glob("*.log") if name.fullmatch(p.name)),
+                     key=lambda p: p.stat().st_mtime)
     return records[-1].with_name(records[-1].name[:-len(".log")]) if records else None
 
 
@@ -170,6 +172,8 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
         print(f"refused: {repo} has no pd2rx/hooks/pre-push, so nothing would check the push")
         return 2
     record = start(repo, args, branch)
+    if state(record)[0] == "lost":
+        return report(record)  # the worker did not come up
     print(f"push started: {record}\n  log  {part(record, '.log')}\n  exit {part(record, '.exit')}\n"
           f"  state: python pd2rx/tools/push_detached.py --status \"{record}\"")
     return 0
