@@ -38,11 +38,12 @@ the item level as the Cube does (`0x526b94` in the mapped D2RLoader 1.4.2 image)
 use the same plan.
 
 The host makes the item in one SDK transaction: the infusion and the old item for a new crafted item with the row's mods, all or
-nothing. One kind of mod does not fit there: the SDK wants a property's minimum at or below its maximum, and a chance to cast has
+nothing. The ethereal mod becomes the new item's ethereal state. One kind of mod does not fit there: the SDK wants a property's minimum at or below its maximum, and a chance to cast has
 its chance in the minimum and its level in the maximum (5 and 4 on Hitpower). The row's own mod adds that one to the new item right
 after, as the Cube does, and the host reads it back; if it is missing, an error is logged.
 
-The tooltip of an unidentified item asks the host whether it is mirrored and whether its sockets are filled
+The tooltip of an unidentified item asks the host whether it is mirrored and whether its sockets are filled. That of a quiver asks
+for its item level, which the game does not send to a client
 ([right-click sockets](right-click-sockets.md#unidentified-items)).
 
 `core-ui status` counts the items crafted. `shard-trace on` logs each craft with the planned and the real item level, and each

@@ -189,6 +189,10 @@ int main(int, char** argv) {
 	      "a changed range changes the line, a bonus with no wording says so");
 	changed[0].mods[1].chance = changed[1].mods[1].chance = 50;
 	Check(line(helm, changed).find("Pierce") == std::string::npos, "a bonus the row does not always give is not promised");
+	Plan levelless = MakePlan(hitpowerHelm, helm, words);
+	levelless.level = 0;
+	Check(TargetText(levelless, false, words, word).find("New item level") == std::string::npos, "an item level this game cannot tell is left out");
+	Check(IsEthereal(mod("ethereal", 1, 1), words) && !IsEthereal(mod("pierce", 1, 1), words) && !IsEthereal(Mod {}, words), "the ethereal mod is known");
 	Check(Description() == L('5', "Right-click, then click a magic or rare item to craft"), "the infusion's description");
 	Check(ArmedText() == L('4', "Now click a magic or rare item to craft") + "\n" + L('0', "Shift + click to keep using it"), "the armed infusion");
 

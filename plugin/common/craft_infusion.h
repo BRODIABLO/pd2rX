@@ -50,7 +50,7 @@ enum class Refusal : uint8_t { None, Quality, Never, Mirrored, Locked };
 struct Plan {
 	Refusal refusal = Refusal::Never;
 	const Row* row = nullptr;
-	int level = 0;  // the new item's
+	int level = 0;  // the new item's; 0: this game cannot tell
 };
 
 // The Cube's own sum: each part is cut to a whole number, and the result is 1 to the highest level (0x526b94 in the mapped
@@ -63,6 +63,12 @@ constexpr auto NewLevel(const Row& row, int playerLevel, int itemLevel) noexcept
 // The one kind of mod the SDK cannot give a new item: a skill's chance (min) above its level (max), as PropertySpec wants
 // minimum <= maximum. The row's own native mod adds it after.
 constexpr auto SdkTakes(const Mod& mod) noexcept -> bool { return mod.min <= mod.max; }
+
+// The ethereal row's own mod: creation makes the item ethereal by its state and refuses the property
+inline auto IsEthereal(const Mod& mod, const bonus::Table& words) -> bool {
+	const bonus::Wording* w = bonus::WordingOf(words, mod.property);
+	return w != nullptr && w->key == "strethereal";
+}
 
 // Whether this part can give everything the row promises
 inline auto Known(const Row& row, const bonus::Table& words) -> bool {
@@ -112,7 +118,8 @@ auto TargetText(const Plan& plan, bool filled, const bonus::Table& words, Word w
 			text += "\n" + Coloured(White, bonus::Line(words, mod, word).value_or("Plus another bonus"));
 		}
 	}
-	return text + "\n" + Coloured(White, "Plus random crafted bonuses") + "\n" + Coloured(White, "New item level: " + std::to_string(plan.level)) + "\n" +
+	return text + "\n" + Coloured(White, "Plus random crafted bonuses") + "\n" +
+	       (plan.level > 0 ? Coloured(White, "New item level: " + std::to_string(plan.level)) + "\n" : std::string()) +
 	       Coloured(Red, filled ? "Current bonuses are lost, socketed items are lost" : "Current bonuses are lost");
 }
 

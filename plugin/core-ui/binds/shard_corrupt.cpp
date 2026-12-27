@@ -296,7 +296,7 @@ struct Asked {
 	bool otherStats = false;  // a map material on a stack: HasOtherStats
 	int socketLimit = 0;      // a Larzuk material: SocketLimit
 	int playerLevel = 0;      // an infusion: PlayerLevel
-	uint32_t told = 0;        // hidden::Fact, from the host: what this game does not know of an unidentified item
+	uint32_t told = 0;        // hidden::Fact and level, from the host: what this game does not know of the item
 };
 // The level of the item's player, or -1
 auto PlayerLevel(const items::ItemInfo& item) noexcept -> int {
@@ -336,7 +336,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 		                   .mirrored = is(hidden::Mirrored),
 		                   .circlet = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, pd2::cuberefuse::TypeCirclet) != 0,
 		                   .filled = is(hidden::Filled),
-		                   .itemLevel = static_cast<int>(info.itemLevel),
+		                   .itemLevel = hidden::LevelIn(asked.told) > 0 ? hidden::LevelIn(asked.told) : static_cast<int>(info.itemLevel),
 		                   .playerLevel = asked.playerLevel};
 		out->craftPlan = craft::MakePlan(out->craftRows, out->craftFacts, g_bonuses);
 		return;
@@ -595,14 +595,16 @@ auto UseInfusion(D2RL::PlayerHandle player, const items::ItemInfo& infusion, con
 		return "the item's player could not be read";
 	}
 	items::PropertySpec props[craft::MaxMods];
-	uint32_t count = 0;
+	uint32_t count = 0, states = items::ItemStateIdentified;
 	ApplyJob rest {.rollRow = nullptr, .outcome = static_cast<const uint8_t*>(plan.row->record), .roll = 0, .playerId = owner.unitId, .mods = 0};
 	for (int m = 0; m < plan.row->count; ++m) {
 		const bonus::Mod& mod = plan.row->mods[m];
 		if (!bonus::Always(mod) && Roll(0, 99) > mod.chance) {  // the Cube's own test (0x5279a8)
 			continue;
 		}
-		if (craft::SdkTakes(mod)) {
+		if (craft::IsEthereal(mod, g_bonuses)) {
+			states |= items::ItemStateEthereal;
+		} else if (craft::SdkTakes(mod)) {
 			props[count++] = {static_cast<uint32_t>(mod.property), mod.param, mod.min, mod.max};
 		} else {
 			rest.mods |= 1u << m;
@@ -618,7 +620,7 @@ auto UseInfusion(D2RL::PlayerHandle player, const items::ItemInfo& infusion, con
 	                                  .seedMode = items::SeedMode::Random,
 	                                  .quantity = items::DefaultValue,
 	                                  .durability = items::DefaultValue,
-	                                  .stateFlags = items::ItemStateIdentified,
+	                                  .stateFlags = states,
 	                                  .propertyCount = count,
 	                                  .properties = props,
 	                                  .destination = {.structSize = items::ItemDestinationSize, .container = C::Inventory, .placement = items::Placement::Exact,
@@ -950,9 +952,9 @@ void AnswerLocal(const D2RL::PluginContext*, void* session) noexcept {
 	}
 }
 
-// What the host says of an unidentified item, for the armed material. Called each time the tooltip is drawn.
+// What the host says of an item this game does not fully know, for the armed material. Called each time the tooltip is drawn.
 auto Hidden(const items::ItemInfo& info, Unit* unit) -> hidden::View {
-	if ((info.stateFlags & items::ItemStateIdentified) != 0) {
+	if ((info.stateFlags & items::ItemStateIdentified) != 0 && !(craft::IsInfusion(g_arm.code) && hidden::LevelMissing(info.itemLevel))) {
 		return {hidden::State::Known};
 	}
 	hidden::View view;
@@ -965,7 +967,8 @@ auto Hidden(const items::ItemInfo& info, Unit* unit) -> hidden::View {
 	}
 	const Question question {view.ask, {g_arm.id, g_arm.code, info.runtimeId, info.code, info.x, info.y}};
 	if (g_trace) {
-		plog::Info("shard: question %u, unidentified item %u: this game sees facts %#x", question.serial, info.runtimeId, FactsOf(unit));
+		plog::Info("shard: question %u, %s item %u: this game sees facts %#x, level %u", question.serial,
+		           (info.stateFlags & items::ItemStateIdentified) != 0 ? "identified" : "unidentified", info.runtimeId, FactsOf(unit), info.itemLevel);
 	}
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (CurrentRole() == Role::Guest) {
@@ -994,11 +997,15 @@ auto JudgeClient(const items::ItemInfo& info, Judged* out, hidden::State* known 
 	const hidden::View view = Hidden(info, unit);
 	asked.told = view.facts;
 	if (known != nullptr) {
-		*known = view.state;
+		// An identified item only lacks its level: without an answer the line is left out
+		*known = view.state == hidden::State::Unanswered && (info.stateFlags & items::ItemStateIdentified) != 0 ? hidden::State::Known : view.state;
 	}
 	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), asked, out);
 	if (out->Refused()) {
 		return true;
+	}
+	if (out->craft && hidden::LevelMissing(info.itemLevel) && hidden::LevelIn(asked.told) == 0) {
+		out->craftPlan.level = 0;
 	}
 	if (BottomRow(info) >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
 		out->plan = {odds::Refusal::Locked};
@@ -1210,7 +1217,7 @@ auto ReadFacts(D2RL::PlayerHandle player, const Request& request, uint32_t* fact
 	if (g_items->editNativeItem(g_context, target.handle, read, facts) != items::Result::Success) {
 		return false;
 	}
-	*facts &= hidden::Needed(material.code);
+	*facts = hidden::WithLevel(*facts, target.itemLevel) & hidden::Needed(material.code);
 	return true;
 }
 
