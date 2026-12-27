@@ -1,42 +1,41 @@
 {
  "template": "shapeshift",
  "skill": "Hex Bane",
- "caster": "caster-warlock-all.json",
+ "caster": "caster-warlock-hex.json",
  "skill_icon": [
   0.7796,
   0.6944
  ],
  "setup": [
-  "cheat stat item_allskills,17",
-  "cheat stat passive_mag_mastery,300",
-  "cheat easykill 1"
+  "cheat easykill 0"
  ],
- "kills": 2,
- "clip": {
-  "start": 0.3,
-  "frames": 36
- },
+ "monster": 8,
  "monsters": [
   [
-   4,
-   1
+   3,
+   -2
   ],
   [
-   5,
+   4,
    0
   ],
   [
-   4,
-   3
+   2,
+   -4
   ]
  ],
  "then": [
   {
-   "after": 0.7,
+   "after": 1.0,
    "at": "each",
    "button": "left",
-   "times": 3,
-   "gap": 0.65
+   "times": 5,
+   "gap": 0.55
   }
- ]
+ ],
+ "clip": {
+  "start": 0.5,
+  "frames": 40
+ },
+ "kills": 0
 }
