@@ -37,6 +37,7 @@
 #include "shared_pages.h"
 #include "stack_split.h"
 #include "stash_stack.h"
+#include "stash_tabs/console_pause.h"
 #include "stash_toml.h"
 #include "loader_settings.h"
 #include "ui_dialog.h"
@@ -895,7 +896,8 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 }
 
 std::atomic<int32_t> g_request {0};
-constexpr int32_t CombinedGemsRequest = 5, CountRequest = 6;
+std::atomic<bool> g_pauseUp {false};  // read each frame on the UI thread, for the console's reply (#1733)
+constexpr int32_t CombinedGemsRequest = stash_console::CombinedGems, CountRequest = stash_console::Count;
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
 	-> D2RL::SharedEvents::UiMessageAction {
 	using Action = D2RL::SharedEvents::UiMessageAction;
@@ -1003,6 +1005,19 @@ void CountStored() noexcept {
 	plog::Info("stash count: total %d items, %d units", items, units);
 }
 
+// UI thread. The pause menu is up (PauseLayoutGarden is RotW's). No getWidgetState: unknown, read as down.
+auto PauseUp() noexcept -> bool {
+	for (const char* layout : {"PauseLayout", "PauseLayoutGarden"}) {
+		WidgetHandle pause {};
+		D2RL::Widgets::State state {};
+		if (g_hasWidgetState && g_widgets->findPanel(g_context, layout, &pause) == Result::Success && pause != D2RL::Widgets::InvalidHandle &&
+		    g_widgets->getWidgetState(g_context, pause, &state) == Result::Success && state.visible) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void RunRequest() noexcept {
 	if (g_act == 0) {
 		g_act = g_request.exchange(0);
@@ -1012,6 +1027,11 @@ void RunRequest() noexcept {
 		if (g_act == CountRequest) {
 			g_act = 0;
 			CountStored();
+			return;
+		}
+		if (stash_console::PauseRefuses(g_act, g_pauseUp)) {  // typed before the menu came up
+			plog::Info("stash tabs: console open refused: the pause menu is up");
+			g_act = 0;
 			return;
 		}
 		if (!g_stashOpen) {
@@ -1151,6 +1171,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	if (g_select && g_stashOpen) {
 		SyncLayout();
 	}
+	g_pauseUp = PauseUp();
 	RunRequest();
 	if (g_wantShared && g_stashOpen) {
 		g_wantShared = !SelectShared();
@@ -1404,6 +1425,11 @@ auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
 	if (what == 0 || g_widgets == nullptr || !g_select) {
 		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|count|<native shared page 1-%u>%s", pd2rx_shared::maxNativePages,
 		              g_select ? "" : " (off: stash tab signatures not found)");
+		return false;
+	}
+	if (stash_console::PauseRefuses(what, g_pauseUp)) {
+		plog::Info("stash tabs: console %s refused: the pause menu is up", args);
+		std::snprintf(reply, size, "%s", stash_console::PauseReply);
 		return false;
 	}
 	g_request = what;
