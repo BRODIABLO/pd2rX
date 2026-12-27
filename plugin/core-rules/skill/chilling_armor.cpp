@@ -15,6 +15,7 @@
 
 #include "../sdk_functions/item_effects.h"
 #include "log.h"
+#include "log_once.h"
 #include "sig.h"
 
 #include <D2RLPlugin/units.h>
@@ -89,7 +90,10 @@ auto Bolt(const item_effects::Call& call) noexcept -> void {
 	D2RL::UnitHandle made = D2RL::InvalidUnitHandle;
 	const auto result = g_combat->createMissile(g_context, &request, &made);
 	if (result != D2RL::Combat::Result::Success) {
-		plog::Warn("chilling-armor: no bolt, createMissile failed (%u)", static_cast<uint32_t>(result));
+		static pd2::LogOnce once;  // game thread only; this runs on every hit, so one line per result code
+		if (once.First(static_cast<uint32_t>(result))) {  // never Success, the key LogOnce cannot take (0)
+			plog::Warn("chilling-armor: no bolt, createMissile failed (%u)", static_cast<uint32_t>(result));
+		}
 		return;
 	}
 	SetCastId(made, call.arg2);

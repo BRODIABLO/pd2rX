@@ -62,6 +62,7 @@ LOOK_VALUES = {  # by component name
     "monster_back_light_components_DirectionalLightDefinitionComponent": {"power": 12},
 }
 
+
 class RecordError(Exception):
     pass
 
