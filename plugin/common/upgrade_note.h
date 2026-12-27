@@ -140,7 +140,7 @@ inline auto Parse(std::string_view cubemain, std::string_view itemtypes, std::st
 			names.emplace(lines::Table::Cell(row, code), lines::Table::Cell(row, name));
 		}
 	}
-	std::map<std::string_view, int> miscReq;  // misc.txt code -> levelreq, for the quiver tiers
+	std::map<std::string_view, Base> miscBases;  // misc.txt code -> levelreq and name, for the quiver tiers
 	const std::pair<std::string_view, bool> tables[] = {{misc, false}, {armor, true}, {weapons, true}};  // true: has tier columns
 	for (const auto& [text, tiered] : tables) {
 		const lines::Table t = lines::ParseTable(text);
@@ -159,14 +159,19 @@ inline auto Parse(std::string_view cubemain, std::string_view itemtypes, std::st
 				                                         lines::Number(lines::Table::Cell(row, str)), lines::Number(lines::Table::Cell(row, dex)),
 				                                         std::string(lines::Table::Cell(row, namestr)), std::string(lines::Table::Cell(row, name))});
 			} else {
-				miscReq.emplace(c, lines::Number(lines::Table::Cell(row, req)));
+				miscBases.emplace(c, Base {{}, {}, {}, lines::Number(lines::Table::Cell(row, req)), 0, 0,
+				                          std::string(lines::Table::Cell(row, namestr)), std::string(lines::Table::Cell(row, name))});
 			}
 		}
 	}
 	for (const auto& tier : QuiverTiers) {
 		for (const std::string_view c : tier) {
-			if (const auto it = miscReq.find(c); it != miscReq.end()) {
-				data.bases.emplace(std::string(c), Base {std::string(tier[0]), std::string(tier[1]), std::string(tier[2]), it->second});
+			if (const auto it = miscBases.find(c); it != miscBases.end()) {
+				Base base = it->second;  // no strength or dexterity: a quiver asks none
+				base.normal = tier[0];
+				base.exceptional = tier[1];
+				base.elite = tier[2];
+				data.bases.emplace(std::string(c), std::move(base));
 			}
 		}
 	}

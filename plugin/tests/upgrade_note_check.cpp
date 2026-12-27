@@ -93,6 +93,13 @@ int main(int, char** argv) {
 	CHECK("a normal arrow quiver upgrades to a level 25 quiver", tier == Tier::Normal && target != nullptr && target->levelreq == 25);
 	target = Target(real, "cqv2", &tier, Tier::Elite);
 	CHECK("an exceptional bolt quiver upgrades to a level 45 quiver", tier == Tier::Exceptional && target != nullptr && target->levelreq == 45);
+	// the "Next:" line needs the target's name (BRODIABLO/Diablo#1540): no name, no line
+	target = Target(real, "aqv", &tier, Tier::Exceptional);
+	CHECK("an arrow quiver's target has its name and asks no strength or dexterity",
+	      target != nullptr && target->namestr == "aqv2" && target->name == "Arrows2" && target->reqstr == 0 && target->reqdex == 0);
+	target = Target(real, "cqv2", &tier, Tier::Elite);
+	CHECK("a bolt quiver's target has its name and asks no strength or dexterity",
+	      target != nullptr && target->namestr == "cqv3" && target->name == "Bolts3" && target->reqstr == 0 && target->reqdex == 0);
 	CHECK("an elite quiver has no upgrade", Target(real, "aqv3", &tier, Tier::Elite) == nullptr && tier == Tier::Elite);
 	std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;
