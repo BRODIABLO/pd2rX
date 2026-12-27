@@ -24,7 +24,7 @@ server-side evidence of ownership. The two display queries cannot change game st
 | core-events 1 · `maps/event_players` | Hello registers a peer only. S takes the actor from native UseItem, checks the game, actor and held map again, then matches the runtime item to the local or re-resolved peer inventory. One ticketed stack job, session replaced on local ready/leave, departed peers removed (#2136). |
 | core-events 2 · `maps/native_map_sync` | S answers rate-limited level polls from its read-only map snapshot, including Horazon levels, independently of the host HUD. No proof of player location. C matches serial and level, expires replies and clears on travel or disconnect. Game transitions clear the host copy (#3307). |
 | core-ui 3 · `monsters_remaining` | S verifies a live peer and separately finds the supplied player ID in the requested area. These checks do **not** bind that ID to the peer. Only S supplies the count. Peer jobs end on disconnect, C resets on level changes and join/leave clears the ledger (#2132). |
-| core-ui 4 · `binds/transfer` | C reports the source item. S resolves the peer, verifies the item and row access and chooses the carried Cube or inventory destination. One pending job per peer, host epoch and increasing serial. Disconnect drops peer work and ready/leave resets the session (#2130). |
+| core-ui 4 · `binds/transfer` | C reports the source item. S resolves the peer, verifies the item and row access and chooses the carried Cube or inventory destination. An identify request names the item; S spends that player's own scroll or charge. One pending job per peer, host epoch and increasing serial. Disconnect drops peer work and ready/leave resets the session (#2130). |
 
 ### Changed paths
 
