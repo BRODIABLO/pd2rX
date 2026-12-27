@@ -20,13 +20,14 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
 - Low graphics memory: when a D3D12 creation fails, the grid art stays off until the next start, the plugin log names the
-  step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607). It takes the same look beside another
-  overlay such as Floating Damage, which pd2rX ships (BRODIABLO/Diablo#1642).
+  step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607).
+- Renderer: the plugin always draws with its own D3D12 renderer, also beside MapSense and Floating Damage, neither of
+  which hooks the DirectX present call in the versions pd2rX ships (BRODIABLO/Diablo#1642).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,929,088 bytes,
-  from BRODIABLO/Diablo commit `6c784e2b3445fe89889c3b485b07d17c81a9a773`.
-  SHA-256 `d76d5b343b3c4dd1708ab295b7663d218906852a667268e01a5d3149fa01036f`.
+  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,927,552 bytes,
+  from BRODIABLO/Diablo commit `253e11e46ebcad3fa681cd6ac1058eb3c3efdd21`.
+  SHA-256 `d00637dc085159e7f4f87780f257a7bafcfd9e06f404b9eacfd3248843a262de`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.
