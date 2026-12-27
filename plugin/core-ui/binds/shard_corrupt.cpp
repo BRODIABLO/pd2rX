@@ -448,7 +448,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 		return;
 	}
 	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1, is(hidden::Sockets));
-	out->plan = odds::MakePlan(out->rows, is(hidden::Corrupted), is(hidden::Mirrored));
+	out->plan = odds::MakePlan(out->rows, is(hidden::Corrupted), is(hidden::Mirrored), info.quality == items::Quality::Unique);
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
 	               .filled = HasSocketed(item)};
 	if (out->plan.refusal == odds::Refusal::None && out->target.map && info.quantity > 1) {
