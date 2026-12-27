@@ -1335,6 +1335,10 @@ void Learn(const Reply& reply) noexcept {
 
 auto Armed() noexcept -> bool { return g_arm.id != 0 && g_arm.session == Session(); }
 
+auto ArmedCode() noexcept -> uint32_t { return Armed() ? g_arm.code : 0; }
+
+auto Tracing() noexcept -> bool { return g_trace; }
+
 void PutAway() noexcept { g_arm = {}; }
 
 auto RightClick(uint32_t unitId) noexcept -> bool {

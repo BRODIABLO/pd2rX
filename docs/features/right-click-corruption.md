@@ -3,7 +3,8 @@
 pd2rX only: core-ui's `shardcorrupt` part corrupts an inventory item without opening the Cube. The Cube recipes keep
 working and stay the only source of the odds and the outcomes.
 
-1. Right-click a Worldstone Shard in the inventory. It is now armed, and the identify cursor sound plays.
+1. Right-click a Worldstone Shard in the inventory. It is now armed: the identify cursor sound plays, the
+   mouse cursor becomes the identify cursor, and the shard's icon stands beside it until it is used or put away.
 2. Hover an inventory item. Its tooltip shows what the shard can do and how likely each result is, or why it refuses.
 3. Left-click the item. One shard is used, and the result stays in the item's cell.
 
@@ -20,6 +21,29 @@ These put the shard away and use nothing:
 - a left click on anything but an inventory item, or on an item the shard refuses.
 
 The shard cannot be armed with an item on the cursor, or with a trade or vendor panel open.
+
+## The cursor and the icon beside it
+
+Every material this part arms shows its own inventory icon on a small dark plate with a gold edge. The plate is 86 pixels wide
+at 4K and 29 at 720p; the icon in it is 74 and 25. It stands right of the hand, level with the click point, and left of it
+where the window ends. It never covers the click point. It is for mouse and keyboard: with a controller there is no icon.
+
+Over an inventory item, the plate moves just above or below the tooltip it would cover. If the tooltip leaves no room for it,
+the icon hides until the cursor leaves the item. No SDK service tells where the game draws a tooltip, so the part works it out
+from the number of lines and the item's cell. If the SDK does not offer the tooltip services, the icon still shows, but it can
+cover a tooltip.
+
+core-ui's `armedicon` part (`binds/armed_icon.cpp`) draws it with the SDK's OverlayService, after the game UI, from the item's
+HD sprite, and reads the pointer from the SDK's InputService. It shows what `shardcorrupt` has armed on this player's own game,
+so every case above hides it, and a TCP/IP guest sees it too. If a service or a sprite is missing, the log says so and the
+right click works without the icon. `common/armed_icon.h` holds the rules, and `armed_icon_check` covers them.
+
+core-ui's `armedcursor` part (`binds/armed_cursor.cpp`) shows the identify cursor. PluginSDK 0.6.0 has no cursor service
+([Diablo#1428](https://github.com/BRODIABLO/Diablo/issues/1428)), so it finds two tables of the game's cursor code by signature:
+the picture of each cursor mode (`0x22be080` in the mapped D2RLoader 1.4.2 image) and the pictures of the aiming cursors
+(`0x2a88750`, entry 0 is identify). While a material is armed, the hand's four modes point at the identify picture. The
+game's cursor mode does not change, so a click is a plain click and spends no scroll. There is no hook. With the game's own
+software cursor the hand stays. If the tables are not found, the log says so and the icon still shows.
 
 ## What the tooltip shows
 
@@ -80,3 +104,12 @@ Checked in single player on D2RLoader 1.4.2 (2026-12-22): the socketed items war
 a unique shield after a Demonic Cube reroll, and no warning on an empty socket.
 
 Checked in single player on D2RLoader 1.4.2 (2026-12-23): a mirrored ring is refused and uses nothing, and a clean ring still corrupts.
+
+`armed_icon_check` and `armed_cursor_check` cover when the icon and the identify cursor show, and where the icon stands.
+
+Checked in single player on D2RLoader 1.4.2 at 1280x720 (2026-12-27): the icon of all 20 materials, beside tooltips and at
+the right screen edge. The identify cursor and the icon go away on a second right click, Esc, a use, a refusal, and a left
+click on the ground or an empty cell. The cursor was read from the game's memory, because screenshots leave it out.
+
+Checked over LAN as a guest on D2RLoader 1.4.2 (2026-12-27): both show while a material is armed, and go away on a use, when
+the inventory closes and when the host leaves.
