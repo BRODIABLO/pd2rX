@@ -125,7 +125,7 @@ static void Boss() {
 	}
 	for (const char* code : {"rtma", "dcma", "luca"}) {
 		for (const std::string& line : BossChecklist(code, 0)) {
-			check("colour rule: " + line, note_colours::Keeps(Styled(line) + "ÿc0"));
+			check("colour rule: " + line, note_colours::Keeps(line));
 		}
 	}
 }
@@ -180,11 +180,13 @@ static void UpgradeNoteText(const note::Data& data) {
 	check("requirement", note::Requirement(100, 0, false) == 100 && note::Requirement(100, -30, false) == 70 &&
 	                         note::Requirement(100, 0, true) == 90 && note::Requirement(100, -30, true) == 60 &&
 	                         note::Requirement(0, -30, true) == 0 && note::Requirement(8, 0, true) == 0);
-	const std::string header = "ÿc4Upgrade: (Req: Lvl:66)ÿc3";
-	const std::string bottomUp = "+1 Life\nÿc4This Item, x\n" + header + "\nÿc4----";
+	const auto c = [](char code) { return std::string(pd2::corruption_lines::Lead) + code; };
+	const std::string header = c('4') + "Upgrade: (Req: Lvl:66)" + c('3');
+	const std::string above = "+1 Life\n" + c('4') + "This Item, x\n", below = "\n" + c('4') + "----";
+	const std::string bottomUp = above + header + below;
 	const std::string out = note::Extend(bottomUp, 150, 80, "Sacred Armor");
 	check("bottom-up: the next base sits between the recipe and the header",
-	      out == "+1 Life\nÿc4This Item, x\nÿc4Next: ÿc0Sacred Armor\nÿc4Upgrade: (Req: Lvl:66 Str:150 Dex:80)ÿc3\nÿc4----");
+	      out == above + c('4') + "Next: " + c('0') + "Sacred Armor\n" + c('4') + "Upgrade: (Req: Lvl:66 Str:150 Dex:80)" + c('3') + below);
 	check("no dexterity, none shown", note::Extend(bottomUp, 150, 0, "x").find(" Str:150)") != std::string::npos);
 	check("no upgrade note, no change", note::Extend("+1 Life\n", 1, 1, "x").empty());
 }
