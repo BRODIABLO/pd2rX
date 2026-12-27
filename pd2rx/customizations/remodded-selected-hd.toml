@@ -42,7 +42,7 @@
 #   - Fists of Fire (fistsoffirenova -> rmd_firenova, hellfire flames on the 3rd-hit nova): APPROVED.
 #   - Bone Wall (bonewallmaker -> rmd_bonespikes, bone tentacles along the wall line): APPROVED.
 #   - Multiple Shot (multipleshotarrow -> rmd_arrowm) and Strafe (strafearrow -> rmd_arrow_strafe): APPROVED with the pd2rX arrow length (model scale x 5.0, as stock arrow.json) + blade_creeper_streaks wind trail; strafe dead personal particle swapped for the same streaks. Long arrow confirmed after relaunch 2026-12-20.
-#   - Chilling Armor (chillingarmorbolt -> rmd_coldcrippler): REJECTED (invisible: no model drawn, slow particles on a 9-frame bolt; back to stock ice_bolt).
+#   - Chilling Armor (chillingarmorbolt -> rmd_coldcrippler): REJECTED (invisible: no model drawn, slow particles on a 9-frame bolt; back to stock ice_bolt, which also draws nothing on a bolt without speed: BRODIABLO/Diablo#1855 gave it icestormfallvar_01).
 #   - Blade Dance / Blade Warp (bladewarpexplode -> rmd_rmd_bladenova): REJECTED (Blade Dance fires no missile; Blade Warp showed no explosion; back to stock bladedanceexplode; rmd_rmd_bladenova now unused, dropped 2026-12-21).
 # Round 3 candidates (2026-12-20):
 #   - Double Throw + Split Throw (13 keys -> rmd_<weapon>_streak: stock weapon visual + blade_creeper_streaks): APPROVED (streaks seen on a thrown axe; one weapon per Double Throw is PD2R behaviour, not checked on stock). MOVED to BRODIABLO/pd2rX#151 (commit 0515683a, register throw-weapon-streaks.toml, axe scale 2.65, dagger 1.5): drop the 5 rmd_*_streak.json files and the 13 keys from this branch before its PR.
