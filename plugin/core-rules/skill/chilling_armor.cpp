@@ -7,8 +7,9 @@
 // pd2rX: the SDK's item effect listener for event function 1 makes the bolt as D2R's function does (93847 0x551d70), with
 // that start (BRODIABLO/Diablo#1591). MonChillingArmor and Chilling Armor SelfAura use the same function.
 // D2R's create call sends the bolt to no client, so nobody saw the shard. The SDK's createMissile makes the same missile
-// and sends it to the clients that see the attacker (BRODIABLO/Diablo#1855). skills.txt has no cltmissilea for the three
-// skills: with it each client also drops its own shard on the wearer, in about half of the hits.
+// and sends it to the clients that see the attacker (BRODIABLO/Diablo#1855). D2R's client also makes
+// its own cltmissilea on the wearer (client event function 1, 1.4.2 0x21f1b0) and asserts when the cell is empty, so
+// skills.txt names darkpactaoe there, which draws nothing.
 #include "common.h"
 #include "registry.h"
 

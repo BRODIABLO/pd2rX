@@ -23,8 +23,8 @@ id = "chilling-armor-no-wearer-shard"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
 key = { "skill" = "Chilling Armor" }
-cells = { "cltmissilea" = "" }
-why = "With cltmissilea each client also dropped its own shard on the wearer, in about half of the hits."
+cells = { "cltmissilea" = "darkpactaoe" }
+why = "Each client also makes this missile on the wearer. The bolt would be a second shard there; darkpactaoe draws nothing. An empty cell asserts (SkillsSor.cpp:859)."
 verify = "A skeleton archer that hits a player with Chilling Armor gets an ice shard from above, and none falls on the player."
 
 [[change]]
@@ -32,8 +32,8 @@ id = "mon-chilling-armor-no-wearer-shard"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
 key = { "skill" = "MonChillingArmor" }
-cells = { "cltmissilea" = "" }
-why = "With cltmissilea each client also dropped its own shard on the wearer, in about half of the hits."
+cells = { "cltmissilea" = "darkpactaoe" }
+why = "Each client also makes this missile on the wearer. The bolt would be a second shard there; darkpactaoe draws nothing. An empty cell asserts (SkillsSor.cpp:859)."
 verify = "A skeleton archer that hits a player with Chilling Armor gets an ice shard from above, and none falls on the player."
 
 [[change]]
@@ -41,8 +41,8 @@ id = "chilling-armor-selfaura-no-wearer-shard"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
 key = { "skill" = "Chilling Armor SelfAura" }
-cells = { "cltmissilea" = "" }
-why = "With cltmissilea each client also dropped its own shard on the wearer, in about half of the hits."
+cells = { "cltmissilea" = "darkpactaoe" }
+why = "Each client also makes this missile on the wearer. The bolt would be a second shard there; darkpactaoe draws nothing. An empty cell asserts (SkillsSor.cpp:859)."
 verify = "A skeleton archer that hits a player with Chilling Armor gets an ice shard from above, and none falls on the player."
 
 [[change]]
@@ -57,8 +57,8 @@ verify = "plugin/build.ps1 -Tests runs chilling_armor_check."
 id = "chilling-armor-shard-data-test"
 kind = "file"
 file = "tools/tests/test_runtime_game_data.py"
-contains = ["def test_chilling_armor_shard_only_on_the_attacker(self):"]
-why = "Fails when a sync brings back the wearer's shard or the invisible model."
+contains = ["def test_chilling_armor_shard_only_on_the_attacker(self):", "def test_client_event_function_1_has_a_missile(self):"]
+why = "Fails when a sync brings back the wearer's shard or the invisible model, or empties a cltmissilea that the client asserts on."
 verify = "py -3 -m unittest discover -s tools/tests -p test_runtime_game_data.py"
 
 [[change]]
@@ -66,7 +66,7 @@ id = "chilling-armor-shard-doc"
 kind = "file"
 file = "docs/features/core-rules/server-rules-1.md"
 contains = ["The SDK sends the bolt to each client that sees the attacker"]
-why = "The Chilling Armor row names the SDK call and the cleared cltmissilea."
+why = "The Chilling Armor row names the SDK call and the cltmissilea that draws nothing."
 verify = "Read the row."
 
 [[change]]
@@ -81,7 +81,7 @@ id = "chilling-armor-shard-deviation"
 kind = "file"
 file = "docs/deviations/07-engine-approximated-1.md"
 contains = ["| pd2rX Chilling Armor: no bolt copy on the wearer | approximated |"]
-why = "PD2 fills cltmissilea, so the deviation list names the cleared cells."
+why = "PD2 fills cltmissilea, so the deviation list names the changed cells."
 verify = "tools/tests/test_deviation_tables.py passes."
 
 [[change]]
@@ -89,5 +89,5 @@ id = "chilling-armor-shard-gate-pattern"
 kind = "file"
 file = "docs/deviations/10-gate-skills.md"
 contains = ["| pd2rX Chilling Armor: no bolt copy on the wearer | `skills.Chilling Armor.cltmissilea` `skills.MonChillingArmor.cltmissilea` `skills.Chilling Armor SelfAura.cltmissilea` |"]
-why = "The table-diff gate counts the three empty cltmissilea cells as this deviation."
+why = "The table-diff gate counts the three cltmissilea cells as this deviation."
 verify = "pd2_diff.py --scope alpha reports no open cltmissilea cell."

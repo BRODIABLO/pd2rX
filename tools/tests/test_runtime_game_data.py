@@ -24,15 +24,29 @@ class RuntimeGameData(unittest.TestCase):
                 self.assertEqual((row["auraevent2"], row["auraeventfunc2"]), ("damagedinmelee", "3"))
 
     def test_chilling_armor_shard_only_on_the_attacker(self):
-        # core-rules' bolt is the only shard: a cltmissilea makes each client drop its own on the wearer
+        # core-rules' bolt is the only shard: each client also makes cltmissilea on the wearer, so that one draws nothing
         # (BRODIABLO/Diablo#1855), and ice_bolt draws nothing for a missile without speed
         skills = _rows("skills", "skill")
         for name in ("Chilling Armor", "MonChillingArmor", "Chilling Armor SelfAura"):
             with self.subTest(skill=name):
-                self.assertEqual((skills[name]["srvmissilea"], skills[name]["cltmissilea"]), ("chillingarmorbolt", ""))
-        self.assertEqual(_rows("missiles", "Missile")["chillingarmorbolt"]["Vel"], "")
+                self.assertEqual((skills[name]["srvmissilea"], skills[name]["cltmissilea"]), ("chillingarmorbolt", "darkpactaoe"))
+        missiles = _rows("missiles", "Missile")
+        self.assertEqual(missiles["chillingarmorbolt"]["Vel"], "")
+        unseen = missiles["darkpactaoe"]
+        self.assertEqual((unseen["CelFile"], unseen["pCltDoFunc"], unseen["pCltHitFunc"]), ("null", "1", ""))
+        self.assertFalse([col for col in ("Light", "TravelSound", "HitSound", "ExplosionMissile") if unseen[col] not in ("", "0")])
         hd = json.loads((ROOT / "files/data/hd/missiles/missiles.json").read_text(encoding="utf-8-sig"))
         self.assertEqual(hd["chillingarmorbolt"], hd["blizzard_1"])
+        self.assertEqual(hd["darkpactaoe"], "null")
+
+    def test_client_event_function_1_has_a_missile(self):
+        # D2R's client runs only aura event function 1 (1.4.2 0x2171c9 skips every higher number), and that function
+        # (0x21f1b0) asserts on an empty or unknown cltmissilea (SkillsSor.cpp:859)
+        missiles = _rows("missiles", "Missile")
+        users = {name: row["cltmissilea"] for name, row in _rows("skills", "skill").items()
+                 if "1" in (row["auraeventfunc1"], row["auraeventfunc2"], row["auraeventfunc3"])}
+        self.assertIn("Chilling Armor", users)
+        self.assertEqual({name: cell for name, cell in users.items() if cell not in missiles}, {})
 
     def test_combustion_ring_parameters(self):
         skill = _rows("skills", "skill")["Combustion"]
