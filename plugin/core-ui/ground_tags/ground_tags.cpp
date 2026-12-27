@@ -1,5 +1,5 @@
 // pd2rX ground and vendor tags (BRODIABLO/Diablo#1539, docs/features/ground-tags.md): [GRAIL] after the ground name of a
-// unique or set item the Holy Grail misses, a $ tag and a name colour on items that sell well, and ($) on a magic item in a
+// unique or set item the Holy Grail misses, a $ tag on items that sell well, and ($) on a magic item in a
 // shop worth crafting. The rules and texts are common/ground_tags/tags.h; this file reads the game through PluginSDK
 // services: the ground label listener, the tooltip editor and the vendor price listener.
 //
@@ -8,7 +8,8 @@
 // one a shop shows, price listeners included. It stops the game without the player's quest record, so there is no call
 // without one (tags::CanPrice). No hook, no patch.
 //
-// Labels are drawn every frame. An item is read and priced once; an entry is checked against the item twice a second.
+// Labels are drawn every frame. An item is read and priced when its label appears, again after its label was gone for a
+// second (its sockets, durability or corruption may differ then), and an entry is checked against the item twice a second.
 // The Holy Grail lives in core-events: its two exports, the ones the Compendium reads, give a revision and the record.
 #include "part_registry.h"
 
@@ -22,6 +23,7 @@
 
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
@@ -63,7 +65,7 @@ constexpr int32_t AnyVendor = 0x201;  // Malah, whom the game itself prices with
                                       // Her two quest flags change what she asks, not what she pays
 constexpr int32_t PriceSell = 1;
 
-constexpr uint64_t StateMs = 250, EntryMs = 500;
+constexpr uint64_t StateMs = 250, EntryMs = 500, GoneMs = 2 * EntryMs;
 constexpr size_t MaxEntries = 512;
 
 const D2RL::PluginContext* g_context = nullptr;
@@ -78,6 +80,7 @@ struct State {
 	uint64_t readAt = 0, generation = 0;
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
 	int difficulty = 0, level = 0;
+	uint32_t playerId = 0;  // the local player's unit id
 };
 State g_state;
 
@@ -104,7 +107,7 @@ struct Entry {
 	int category = -1, ownKey = -1;  // of a unique or set item
 	int price = 0;                   // 0: never tagged for its price; tags::NoPrice: not read yet
 	tags::Tags tags;
-	uint32_t paletteIn = 0, paletteOut = 0;
+	uint32_t palette = 0;
 };
 std::unordered_map<D2RL::ItemHandle, Entry> g_entries;  // UI thread
 
@@ -119,9 +122,9 @@ Deal g_deal;  // the shop item last hovered. UI thread
 std::string g_shopState = "no magic item seen";  // why the last magic item's tooltip was judged or not, for `ground-tags`
 
 std::mutex g_priceLock;
-// What the open shop asks, by the item's unit id. The game prices the stock again while a tooltip shows, in single player as
-// the host: that notice has the host's handle of the item, the tooltip the client's. The unit id is the same.
-std::unordered_map<uint32_t, int32_t> g_buyPrices;
+// What the open shop asks, by tags::PriceKey. The game prices the stock again while a tooltip shows, in single player as
+// the host: that notice has the host's handles, the tooltip the client's. The unit ids are the same.
+std::unordered_map<uint64_t, int32_t> g_buyPrices;
 
 std::atomic<uint32_t> g_labels {0}, g_reads {0}, g_prices {0}, g_grailShown {0}, g_sellShown {0}, g_dealsShown {0}, g_tooLong {0};
 
@@ -157,11 +160,12 @@ void ReadState(uint64_t now) noexcept {
 		g_state.generation = session.generation;
 		g_entries.clear();
 		g_deal = {};
-		const std::lock_guard lock(g_priceLock);
-		g_buyPrices.clear();
 	}
 	g_state.difficulty = static_cast<int>(session.difficulty);
 	g_state.level = static_cast<int>(info.level);
+	D2RL::Units::UnitInfo self {};
+	self.structSize = D2RL::Units::UnitInfoSize;
+	g_state.playerId = g_units->getUnitInfo(g_context, g_state.player, &self) == D2RL::Units::Result::Success ? self.identity.id : 0;
 	FindGrail();  // until core-events is there
 	if (g_revision != nullptr) {
 		if (const uint64_t revision = g_revision(); revision != g_seenRevision) {
@@ -240,7 +244,7 @@ auto EntryOf(D2RL::ItemHandle item, uint32_t quality, uint64_t now) -> Entry* {
 		g_entries.clear();
 	}
 	Entry& entry = g_entries[item];
-	if (entry.readAt == 0 || entry.price == tags::NoPrice || !(entry.key == KeyOf(info))) {
+	if (entry.readAt == 0 || now - entry.readAt >= GoneMs || entry.price == tags::NoPrice || !(entry.key == KeyOf(info))) {
 		ReadEntry(item, info, quality, &entry);
 	}
 	entry.readAt = now;
@@ -268,9 +272,8 @@ void __cdecl OnLabel(const D2RL::PluginContext*, shared::GroundItemLabelEvent* e
 		if (entry == nullptr || (entry->tags.sell == tags::Sell::None && !entry->tags.grail)) {
 			return;
 		}
-		const tags::LabelEdit edit = tags::Label(entry->tags, event->palette);
-		entry->paletteIn = event->palette;
-		entry->paletteOut = edit.palette;
+		const tags::LabelEdit edit = tags::Label(entry->tags, {event->text, event->length}, event->palette);
+		entry->palette = event->palette;
 		// a label that cannot hold its tags stays as it is
 		if (edit.prefix.size() + event->length + event->suffixLength + edit.suffix.size() + 1 > event->replacementCapacity ||
 		    event->suffixLength + edit.suffix.size() + 1 > event->suffixCapacity) {
@@ -288,7 +291,6 @@ void __cdecl OnLabel(const D2RL::PluginContext*, shared::GroundItemLabelEvent* e
 			event->suffixLength += static_cast<uint32_t>(edit.suffix.size());
 			g_grailShown.fetch_add(1, std::memory_order_relaxed);
 		}
-		event->palette = edit.palette;
 	} catch (...) {
 	}
 }
@@ -299,9 +301,10 @@ void __cdecl OnVendorPrice(const D2RL::PluginContext*, trade::VendorPriceEvent* 
 	if (event == nullptr || event->kind != trade::VendorPriceKind::Buy) {
 		return;
 	}
-	D2RL::Units::UnitInfo info {};
-	info.structSize = D2RL::Units::UnitInfoSize;
-	if (g_units->getUnitInfo(g_context, event->item, &info) != D2RL::Units::Result::Success) {
+	D2RL::Units::UnitInfo info {}, player {};
+	info.structSize = player.structSize = D2RL::Units::UnitInfoSize;
+	if (g_units->getUnitInfo(g_context, event->item, &info) != D2RL::Units::Result::Success ||
+	    g_units->getUnitInfo(g_context, event->player, &player) != D2RL::Units::Result::Success) {
 		return;
 	}
 	try {
@@ -309,15 +312,21 @@ void __cdecl OnVendorPrice(const D2RL::PluginContext*, trade::VendorPriceEvent* 
 		if (g_buyPrices.size() >= MaxEntries) {
 			g_buyPrices.clear();
 		}
-		g_buyPrices[info.identity.id] = event->price;
+		g_buyPrices[tags::PriceKey(player.identity.id, info.identity.id)] = event->price;
 	} catch (...) {
 	}
 }
 
 auto BuyPrice(uint32_t item) noexcept -> int {
 	const std::lock_guard lock(g_priceLock);
-	const auto price = g_buyPrices.find(item);
+	const auto price = g_buyPrices.find(tags::PriceKey(g_state.playerId, item));
 	return price == g_buyPrices.end() ? 0 : price->second;
+}
+
+// Prices are of one game. Not cleared where ReadState notices a new one: a shop can open, and price its stock, before that.
+void __cdecl OnGameLeft(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
+	const std::lock_guard lock(g_priceLock);
+	g_buyPrices.clear();
 }
 
 void ReadDeal(D2RL::ItemHandle item, D2RL::UnitHandle unit, const D2RL::Items::ItemInfo& info, int price) {
@@ -398,10 +407,10 @@ auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, voi
 		if (now - e.readAt > 2 * EntryMs) {
 			continue;  // no longer drawn
 		}
-		std::snprintf(line, sizeof(line), "ground tags: item %u %s quality %u %s, sells for %d, tag %s, grail %s (key %d), palette %u -> %u",
+		std::snprintf(line, sizeof(line), "ground tags: item %u %s quality %u %s, sells for %d, tag %s, grail %s (key %d), palette %u",
 		              e.key.runtimeId, e.code.c_str(), e.key.quality, e.identified ? "identified" : "unidentified", e.price,
 		              forms[static_cast<int>(e.tags.sell)], e.category < 0 ? "-" : e.tags.grail ? "missing" : "recorded", e.ownKey,
-		              e.paletteIn, e.paletteOut);
+		              e.palette);
 		write();
 	}
 	std::snprintf(line, sizeof(line), "ground tags: shop: %s", g_shopState.c_str());
@@ -426,11 +435,13 @@ auto Start(const D2RL::PluginContext* context) -> const char* {
 	}
 	const D2RL::SharedEventService* events = nullptr;
 	const D2RL::ItemInteractionService* trades = nullptr;
+	const D2RL::LifecycleService* lifecycle = nullptr;
 	if (context->QueryService(&events) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceGroundItemLabelFieldEnd) ||
 	    !D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd) ||
 	    context->QueryService(&trades) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasItemInteractionServiceField(trades, D2RL::ItemInteractionServiceVendorPriceFieldEnd) ||
+	    context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
 	    context->QueryService(&g_items) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasItemServiceField(g_items, offsetof(D2RL::ItemService, getItemName) + sizeof(g_items->getItemName)) ||
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
@@ -460,11 +471,16 @@ auto Start(const D2RL::PluginContext* context) -> const char* {
 	const shared::ItemTooltipEditListener body {.structSize = shared::ItemTooltipEditListenerSize, .callback = OnBody};
 	// after every listener that sets a price: the shop shows the last one
 	const trade::VendorPriceListener price {.structSize = trade::VendorPriceListenerSize, .priority = INT32_MIN, .callback = OnVendorPrice};
+	const D2RL::Lifecycle::GameplayEventListener left {.structSize = D2RL::Lifecycle::GameplayEventListenerSize,
+	                                                   .kind = D2RL::Lifecycle::GameplayEventKind::GameLeft,
+	                                                   .callback = OnGameLeft};
+	D2RL::Lifecycle::ListenerHandle leftHandle = D2RL::Lifecycle::InvalidHandle;
 	shared::ListenerHandle handle = shared::InvalidHandle;
 	trade::ListenerHandle priceHandle = trade::InvalidHandle;
 	return events->registerGroundItemLabelListener(context, &label, &handle) != shared::Result::Success ||
 	               events->registerItemTooltipEditListener(context, &body, &handle) != shared::Result::Success ||
-	               trades->registerVendorPriceListener(context, &price, &priceHandle) != trade::Result::Success
+	               trades->registerVendorPriceListener(context, &price, &priceHandle) != trade::Result::Success ||
+	               lifecycle->registerGameplayEventListener(context, &left, &leftHandle) != D2RL::Lifecycle::Result::Success
 	           ? "a listener was refused"
 	           : nullptr;
 }

@@ -13,7 +13,7 @@ nothing the base does not. Secret uniques do not count there. The record is core
 
 ## Sell value
 
-An item on the ground that sells for at least the limit gets a tag before its name, and a turquoise name.
+An item on the ground that sells for at least the limit gets a tag before its name. The name keeps its colour: its quality's, or a loot filter's.
 
 | Difficulty | Character level | From | Tag |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ An item on the ground that sells for at least the limit gets a tag before its na
 
 - Tagged: identified magic and rare gear, rings, amulets, jewels, charms and quivers, and non-magic weapons, pelts and
   shrunken heads. Not tagged: corrupted items, runewords, other non-magic items, maps, runes, gems.
-- The colour replaces only the white, blue, gray and yellow names. A loot filter rule that sets a text colour keeps it.
+- A loot filter rule that sets a text colour paints the whole label, tags included.
 - The price is what an Act V vendor pays (at most 25,000 in Normal, 30,000 in Nightmare, 35,000 in Hell), read with the
   game's own price function. No quest changes it: quest rewards lower what a vendor asks, not what he pays. A vendor of an earlier act pays less in Normal: `max buy` in `npc.txt`.
 
@@ -45,5 +45,6 @@ recipe takes is never a deal.
 ## For developers
 
 `Label()` in `tags.h` builds all extra text of a label. A new ground tag is one field of `Tags` and one line there.
-Labels are drawn every frame: an item is read and priced once and checked for a change twice a second. Console
+Labels are drawn every frame: an item is read and priced when its label appears and again after its label was gone for a
+second; while it shows, it is checked twice a second for a change of identification, flags, quality or quantity. Console
 `ground-tags` lists the items on screen with price, tag and Grail state; `core-ui` shows the counters.

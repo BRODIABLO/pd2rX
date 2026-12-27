@@ -22,12 +22,13 @@ namespace lines = pd2::corruption_lines;
 enum Difficulty : int { Normal = 0, Nightmare = 1, Hell = 2 };
 enum class Sell { None, Thousands, Gray, Orange };
 
-inline constexpr char GrayCode = '5', PurpleCode = ';', SellCode = 'U';  // U is turquoise: no item quality uses it
+inline constexpr char GrayCode = '5', PurpleCode = ';';
 inline constexpr char WhiteCode = pd2rx::upgrade_note::WhiteCode, OrangeCode = pd2rx::upgrade_note::OrangeCode;
 
-// A label's palette index and the character of its colour code
+// The character of the colour code of a label's palette index. The game draws item names with palette entries of their own
+// (white 13, rare 15, magic 18, set 19, unique 20, gray 25 for ethereal and 27 for socketed items), not with those of the
+// classic codes 0, 9, 3, 2, 4 and 5.
 constexpr auto CodeOf(uint32_t palette) -> char { return static_cast<char>('0' + palette); }
-constexpr auto PaletteOf(char code) -> uint32_t { return static_cast<uint32_t>(code - '0'); }
 
 inline auto Coloured(char code, std::string_view text) -> std::string {
 	return std::string(lines::Lead) + code + std::string(text);
@@ -84,15 +85,6 @@ inline auto SellText(Sell tag, int price) -> std::string {
 		case Sell::None: break;
 	}
 	return {};
-}
-
-// The sell colour replaces white, magic blue, rare yellow and the gray of socketed and ethereal items. Any other colour was
-// given by something that ranks the item higher. The game draws item names with palette entries of their own (white 13,
-// rare 15, magic 18, set 19, unique 20, gray 25 for ethereal and 27 for socketed items), not with those of the classic
-// codes 0, 9, 3, 2, 4 and 5.
-constexpr auto Recolours(uint32_t palette) -> bool {
-	return palette == 13 || palette == 15 || palette == 18 || palette == 25 || palette == 27 ||
-	       palette == PaletteOf('0') || palette == PaletteOf('3') || palette == PaletteOf('5') || palette == PaletteOf('9');
 }
 
 // ---- Holy Grail ----
@@ -158,34 +150,32 @@ struct Tags {
 
 struct LabelEdit {
 	std::string prefix, suffix;
-	uint32_t palette = 0;
 };
 
-// All extra text of a ground label: tags before the name, tags after it, and the name's colour
-inline auto Label(const Tags& tags, uint32_t palette) -> LabelEdit {
-	LabelEdit out {.palette = palette};
+// Where the name's line starts. A label's bottom line comes first, so the name's line is the last: an identified rare item
+// has its base below its name.
+inline auto NameLine(std::string_view text) -> size_t {
+	const size_t line = text.rfind('\n');
+	return line == std::string_view::npos ? 0 : line + 1;
+}
+
+// All extra text of a ground label: tags before the name, tags after it. The name keeps its colour: after a tag comes the
+// code that was active there, from the label's own text (a filter's codes) or else from its palette.
+inline auto Label(const Tags& tags, std::string_view text, uint32_t palette) -> LabelEdit {
+	LabelEdit out;
 	if (tags.sell != Sell::None) {
-		out.palette = Recolours(palette) ? PaletteOf(SellCode) : palette;
-		out.prefix += SellText(tags.sell, tags.price) + " ";
+		const char name = lines::LastCode(text.substr(0, NameLine(text)), CodeOf(palette));
+		out.prefix = SellText(tags.sell, tags.price) + " " + Coloured(name, "");
 	}
-	const std::string name = Coloured(CodeOf(out.palette), "");
-	if (tags.grail) {
-		out.suffix += " " + Coloured(PurpleCode, "[GRAIL]");
-	}
-	if (!out.prefix.empty()) {
-		out.prefix += name;
-	}
-	if (!out.suffix.empty()) {
-		out.suffix += name;  // what the game appends keeps the name's colour
+	if (tags.grail) {  // what the game appends keeps the name's colour
+		out.suffix = " " + Coloured(PurpleCode, "[GRAIL]") + Coloured(lines::LastCode(text, CodeOf(palette)), "");
 	}
 	return out;
 }
 
-// The label with the tags before its name. A label's bottom line comes first, so the name's line is the last: an identified
-// rare item has its base below its name.
+// The label with the tags before its name
 inline auto WithPrefix(std::string_view text, const std::string& prefix) -> std::string {
-	const size_t line = text.rfind('\n');
-	const size_t name = line == std::string_view::npos ? 0 : line + 1;
+	const size_t name = NameLine(text);
 	return std::string(text.substr(0, name)) + prefix + std::string(text.substr(name));
 }
 
@@ -215,6 +205,9 @@ inline auto IsVendorDeal(const notes::Facts& f, bool returnsDamage, int difficul
 	return level >= 50 && difficulty >= Normal && difficulty <= Hell && price < under[static_cast<size_t>(difficulty)] &&
 	       crafted >= 50 && IsCasterDeal(f);
 }
+
+// A shop price is kept by who asked and which item (both unit ids): on a TCP/IP host a guest's price is not the host's
+constexpr auto PriceKey(uint32_t player, uint32_t item) -> uint64_t { return (static_cast<uint64_t>(player) << 32) | item; }
 
 // The tooltip text with the vendor tag before the item's name, or empty when the name is not in it. The game stores a
 // tooltip bottom line first, so the name's line is the last that has it.

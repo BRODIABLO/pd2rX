@@ -97,26 +97,26 @@ static auto Shown(std::string text) -> std::string {
 }
 
 static void Labels() {
-	const LabelEdit none = Label({}, 3);
-	check("no tag leaves the label", none.prefix.empty() && none.suffix.empty() && none.palette == 3);
-	const LabelEdit thousands = Label({.sell = Sell::Thousands, .price = 1999}, 3);
-	check("$1k: " + Shown(thousands.prefix), Shown(thousands.prefix) == "{8}${0}1k {U}" && thousands.suffix.empty());
-	check("the name takes the sell colour", thousands.palette == PaletteOf(SellCode) && thousands.palette <= 38);
+	const LabelEdit none = Label({}, "Cap", 3);
+	check("no tag leaves the label", none.prefix.empty() && none.suffix.empty());
+	const LabelEdit thousands = Label({.sell = Sell::Thousands, .price = 1999}, "Cap", 3);
+	check("$1k: " + Shown(thousands.prefix), Shown(thousands.prefix) == "{8}${0}1k {3}" && thousands.suffix.empty());
 	check("$25k", Shown(SellText(Sell::Thousands, 25000)) == "{8}${0}25k");
 	check("gray ($)", Shown(SellText(Sell::Gray, 10000)) == "{5}({5}${5})");
 	check("orange ($)", Shown(SellText(Sell::Orange, 20000)) == "{5}({8}${5})");
-	const LabelEdit grail = Label({.grail = true}, 4);
-	check("[GRAIL]: " + Shown(grail.suffix), Shown(grail.suffix) == " {;}[GRAIL]{4}" && grail.prefix.empty() && grail.palette == 4);
-	for (const uint32_t palette : {1U, 2U, 4U, 8U, 11U, 19U, 20U}) {
-		check("other colours stay", Label({.sell = Sell::Orange}, palette).palette == palette);
+	const LabelEdit grail = Label({.grail = true}, "Cap", 4);
+	check("[GRAIL]: " + Shown(grail.suffix), Shown(grail.suffix) == " {;}[GRAIL]{4}" && grail.prefix.empty());
+	for (const uint32_t palette : {0U, 3U, 5U, 9U, 13U, 15U, 18U, 19U, 20U, 25U, 27U}) {
+		check("the name keeps its colour after the tag", Label({.sell = Sell::Orange}, "Cap", palette).prefix.ends_with(Coloured(CodeOf(palette), "")));
 	}
-	for (const uint32_t palette : {0U, 3U, 5U, 9U, 13U, 15U, 18U, 25U, 27U}) {
-		check("white, blue, gray and yellow give way", Label({.sell = Sell::Orange}, palette).palette == PaletteOf(SellCode));
-	}
+	const std::string filtered = Coloured('1', "Harpoon\nDread Bolt");
+	check("a filter's code carries to the name's line", Label({.sell = Sell::Orange}, filtered, 15).prefix.ends_with(Coloured('1', "")));
+	check("and past [GRAIL]", Label({.grail = true}, filtered, 15).suffix.ends_with(Coloured('1', "")));
 	check("one line: the tag comes first", WithPrefix("Phase Blade", "$ ") == "$ Phase Blade");
 	check("a rare name above its base", WithPrefix("Harpoon\nDread Bolt", "$ ") == "Harpoon\n$ Dread Bolt");
-	const LabelEdit both = Label({.sell = Sell::Orange, .grail = true}, 0);
-	check("tags on both sides keep the name's colour", both.prefix.ends_with(Coloured(SellCode, "")) && both.suffix.ends_with(Coloured(SellCode, "")));
+	const LabelEdit both = Label({.sell = Sell::Orange, .grail = true}, "Cap", 18);
+	check("tags on both sides keep the name's colour", both.prefix.ends_with(Coloured('B', "")) && both.suffix.ends_with(Coloured('B', "")));
+	check("a guest's price is kept apart", PriceKey(1, 7) != PriceKey(2, 7) && PriceKey(1, 7) != PriceKey(1, 8));
 }
 
 static void Grail() {
