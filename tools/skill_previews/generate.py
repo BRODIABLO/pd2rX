@@ -5,7 +5,8 @@ the clips on disk. A skill's clip is files/data/hd/global/ui/panel/pd2rx/skillpr
 
     py -3 tools/skill_previews/generate.py [--check] [--root <repository>]
 
---check fails when a page is out of date, a page names a missing sprite, or a sprite's size does not match its header.
+--check fails when a page is out of date, a page names a missing sprite, a sprite's size does not match its header, or a
+clip is not 400x224 with a half-size .lowend twin of as many frames.
 """
 import argparse
 import csv
@@ -167,6 +168,21 @@ def sprite_error(path: Path) -> str | None:
     return None
 
 
+def pair_error(clip: Path, twin: Path) -> str | None:
+    """Why the pair is not a clip of CLIP_W x CLIP_H a frame with a half-size twin of as many frames, or None."""
+    sizes = []
+    for path in (clip, twin):
+        _, _, frame_w, _, height, _, frames = HEADER.unpack_from(path.read_bytes())[:7]
+        sizes.append((frame_w, height, frames))
+    (width, height, frames), small = sizes
+    if (width, height) != (CLIP_W, CLIP_H):
+        return f"a frame is {width}x{height}, not {CLIP_W}x{CLIP_H}"
+    if small != (CLIP_W // 2, CLIP_H // 2, frames):
+        return (f"{twin.name} is {small[2]} frames of {small[0]}x{small[1]}, "
+                f"not {frames} of {CLIP_W // 2}x{CLIP_H // 2}")
+    return None
+
+
 def clip_ids(root: Path) -> set[int]:
     return {int(p.stem) for p in (root / UI / CLIPS).glob("*.sprite") if p.stem.isdigit()}
 
@@ -212,6 +228,10 @@ def check(root: Path) -> list[str]:
         error = sprite_error(path)
         if error:
             problems.append(f"{UI}/{CLIPS}/{path.name}: {error}")
+        elif not path.name.endswith(".lowend.sprite") and twin.is_file() and not sprite_error(twin):
+            error = pair_error(path, twin)
+            if error:
+                problems.append(f"{UI}/{CLIPS}/{path.name}: {error}")
     return problems
 
 

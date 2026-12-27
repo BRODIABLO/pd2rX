@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     record.add_argument("--slot", type=int, help="test slot (default: the first free one)")
     record.add_argument("--ref", help="pd2rX commit the slot builds (default: HEAD, with clean files/data and plugin)")
     record.add_argument("--out", type=Path, help="run folder (default: under the Diablo checkout's analysis-cache)")
+    record.add_argument("--after-crash", help="why the slot runs again after a crash, for live_slot.py's crash gate")
     record.add_argument("--dest", type=Path, help="write clips and fingerprints here instead of the mod and scenes/")
     args = parser.parse_args(argv)
     tables = catalog.Tables()
@@ -51,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"no scene record {path}")
         diablo = args.diablo.resolve()
         live.record(tables, scenes, diablo, (args.out or live.default_out(diablo)).resolve(),
-                    live.built_ref(args.ref), args.slot, args.dest and args.dest.resolve())
+                    live.built_ref(args.ref), args.slot, args.dest and args.dest.resolve(), args.after_crash)
     except (ValueError, live.RecordError) as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

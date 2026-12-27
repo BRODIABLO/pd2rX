@@ -13,7 +13,7 @@ class MapRecipeTests(unittest.TestCase):
         data_tables.need(self)
         rows = data_tables.rows("cubemain")
         i = next(k for k, r in enumerate(rows) if r["description"] == "t1 map upgrade mag to rare")
-        self.block = rows[i:]
+        self.block = [r for r in rows[i:] if not r["description"].endswith("(key)")]  # pd2rX's rune downgrades follow (#1553)
         self.rows = [r for r in self.block if r["output"] and r["input 1"]]
         known = {r["code"] for r in data_tables.rows("misc")} | {r["Code"] for r in data_tables.rows("itemtypes")}
         self.known = known | OPEN_TYPES

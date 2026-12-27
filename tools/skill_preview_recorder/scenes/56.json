@@ -1,0 +1,16 @@
+{
+ "template": "group",
+ "skill": "Meteor",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.6399,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "clip": {
+  "frames": 38
+ }
+}

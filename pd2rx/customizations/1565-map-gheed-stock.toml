@@ -1,0 +1,18 @@
+# --- BRODIABLO/Diablo#1565: map Gheed builds his own stock after town Gheed's window filled the store record they share.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "map-gheed-stock-after-town"
+kind = "file"
+file = "plugin/core-events/maps/gheed_store.cpp"
+contains = ["record[StoreRestock] = LeftFromTown;", "g_clear(game, record, npc);", "MarkTownStock(game, unit);"]
+why = "D2R keeps one store record per NPC class. Town Gheed's trade or gamble window filled it, so D2R never called the fill at the map's Gheed and he sold the town's stock."
+verify = "In game, open town Gheed's gamble and trade windows, then a map with Gheed: he sells unidentified uniques, and `core-events` counts one stock over town Gheed's."
+
+[[change]]
+id = "map-gheed-stock-after-town-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["marks a filled record as empty (`+0x34` 0) and left over from town"]
+why = "Describes the shared store record rule."
+verify = "Read the map event's Gheed section."
