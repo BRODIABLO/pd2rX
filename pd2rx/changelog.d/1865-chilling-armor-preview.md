@@ -1,1 +1,1 @@
-The Chilling Armor skill preview now shows its ice shards falling on the archers that shoot you.
+- The Chilling Armor preview shows its ice shards falling on the archers that shoot you.
