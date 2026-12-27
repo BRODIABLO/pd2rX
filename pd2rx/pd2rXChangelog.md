@@ -100,6 +100,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- MapSense leaves light beams and map icons for drops to the loot filter, and its typing bug is fixed.
+- The stash page grid now shows its art and page colors.
 - Highlighted items now color their own stat line orange instead of adding a tooltip line.
 - Hold Whirlwind to steer it with the cursor or the movement stick; it costs mana while it spins.
 - Right-click a Puzzlebox, Puzzlepiece or Larzuk's Malus, then click an item to add sockets.
@@ -182,6 +184,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Ctrl + right click identifies an item with your scroll or tome; it no longer drops items.
+- Shift + left click no longer identifies.
 - Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
 - Item tooltips now show skill totals, craft levels, boss advice and upgrade requirements.
 - Rerolling an item with a Demonic Cube keeps its defense, durability, requirements, and alternate look.

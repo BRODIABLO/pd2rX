@@ -1,1 +1,0 @@
-- The stash page grid now shows its art and page colors.
