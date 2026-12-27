@@ -87,9 +87,12 @@ inline auto SellText(Sell tag, int price) -> std::string {
 }
 
 // The sell colour replaces white, magic blue, rare yellow and the gray of socketed and ethereal items. Any other colour was
-// given by something that ranks the item higher.
+// given by something that ranks the item higher. The game draws item names with palette entries of their own (white 13,
+// rare 15, magic 18, set 19, unique 20, gray 25 for ethereal and 27 for socketed items), not with those of the classic
+// codes 0, 9, 3, 2, 4 and 5.
 constexpr auto Recolours(uint32_t palette) -> bool {
-	return palette == PaletteOf('0') || palette == PaletteOf('3') || palette == PaletteOf('5') || palette == PaletteOf('9');
+	return palette == 13 || palette == 15 || palette == 18 || palette == 25 || palette == 27 ||
+	       palette == PaletteOf('0') || palette == PaletteOf('3') || palette == PaletteOf('5') || palette == PaletteOf('9');
 }
 
 // ---- Holy Grail ----
@@ -176,6 +179,14 @@ inline auto Label(const Tags& tags, uint32_t palette) -> LabelEdit {
 		out.suffix += name;  // what the game appends keeps the name's colour
 	}
 	return out;
+}
+
+// The label with the tags before its name. A label's bottom line comes first, so the name's line is the last: an identified
+// rare item has its base below its name.
+inline auto WithPrefix(std::string_view text, const std::string& prefix) -> std::string {
+	const size_t line = text.rfind('\n');
+	const size_t name = line == std::string_view::npos ? 0 : line + 1;
+	return std::string(text.substr(0, name)) + prefix + std::string(text.substr(name));
 }
 
 // ---- vendor deals ----

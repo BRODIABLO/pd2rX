@@ -107,12 +107,14 @@ static void Labels() {
 	check("orange ($)", Shown(SellText(Sell::Orange, 20000)) == "{5}({8}${5})");
 	const LabelEdit grail = Label({.grail = true}, 4);
 	check("[GRAIL]: " + Shown(grail.suffix), Shown(grail.suffix) == " {;}[GRAIL]{4}" && grail.prefix.empty() && grail.palette == 4);
-	for (const uint32_t palette : {1U, 2U, 4U, 8U, 11U}) {
+	for (const uint32_t palette : {1U, 2U, 4U, 8U, 11U, 19U, 20U}) {
 		check("other colours stay", Label({.sell = Sell::Orange}, palette).palette == palette);
 	}
-	for (const uint32_t palette : {0U, 3U, 5U, 9U}) {
+	for (const uint32_t palette : {0U, 3U, 5U, 9U, 13U, 15U, 18U, 25U, 27U}) {
 		check("white, blue, gray and yellow give way", Label({.sell = Sell::Orange}, palette).palette == PaletteOf('N'));
 	}
+	check("one line: the tag comes first", WithPrefix("Phase Blade", "$ ") == "$ Phase Blade");
+	check("a rare name above its base", WithPrefix("Harpoon\nDread Bolt", "$ ") == "Harpoon\n$ Dread Bolt");
 	const LabelEdit both = Label({.sell = Sell::Orange, .grail = true}, 0);
 	check("tags on both sides keep the name's colour", both.prefix.ends_with(Coloured('N', "")) && both.suffix.ends_with(Coloured('N', "")));
 }

@@ -116,10 +116,12 @@ struct Deal {
 };
 Deal g_deal;  // the shop item last hovered. UI thread
 
+std::string g_shopState = "no magic item seen";  // why the last magic item's tooltip was judged or not, for `ground-tags`
+
 std::mutex g_priceLock;
 std::unordered_map<D2RL::UnitHandle, int32_t> g_buyPrices;  // what the open shop asks, from the vendor price listener
 
-std::atomic<uint32_t> g_labels {0}, g_reads {0}, g_prices {0}, g_grailShown {0}, g_sellShown {0}, g_dealsShown {0}, g_tooLong {0};
+std::atomic<uint32_t> g_labels {0}, g_reads {0}, g_prices {0}, g_grailShown {0}, g_sellShown {0}, g_dealsShown {0}, g_tooLong {0}, g_buyClient {0}, g_buyHost {0};
 
 void FindGrail() noexcept {
 	HMODULE events = nullptr;
@@ -274,7 +276,7 @@ void __cdecl OnLabel(const D2RL::PluginContext*, shared::GroundItemLabelEvent* e
 			return;
 		}
 		if (!edit.prefix.empty()) {
-			const std::string label = edit.prefix + std::string(event->text, event->length);
+			const std::string label = tags::WithPrefix({event->text, event->length}, edit.prefix);
 			std::memcpy(event->replacement, label.c_str(), label.size() + 1);
 			event->replacementLength = static_cast<uint32_t>(label.size());
 			g_sellShown.fetch_add(1, std::memory_order_relaxed);
@@ -292,7 +294,11 @@ void __cdecl OnLabel(const D2RL::PluginContext*, shared::GroundItemLabelEvent* e
 // ---- shops ----
 
 void __cdecl OnVendorPrice(const D2RL::PluginContext*, trade::VendorPriceEvent* event, void*) noexcept {
-	if (event == nullptr || event->side != trade::ItemSide::Client || event->kind != trade::VendorPriceKind::Buy) {
+	if (event == nullptr || event->kind != trade::VendorPriceKind::Buy) {
+		return;
+	}
+	(event->side == trade::ItemSide::Client ? g_buyClient : g_buyHost).fetch_add(1, std::memory_order_relaxed);
+	if (event->side != trade::ItemSide::Client) {
 		return;
 	}
 	try {
@@ -336,13 +342,19 @@ void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditE
 	info.structSize = D2RL::Items::ItemInfoSize;
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 	if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success ||
-	    info.container != D2RL::Items::ItemContainer::Vendor || info.quality != D2RL::Items::Quality::Magic ||
+	    info.quality != D2RL::Items::Quality::Magic) {
+		return;
+	}
+	const auto container = static_cast<unsigned>(info.container);
+	if (info.container != D2RL::Items::ItemContainer::Vendor ||
 	    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
+		try { g_shopState = "item " + std::to_string(info.runtimeId) + " in container " + std::to_string(container); } catch (...) {}
 		return;
 	}
 	try {
 		ReadState(GetTickCount64());
 		const int price = BuyPrice(unit);
+		g_shopState = "item " + std::to_string(info.runtimeId) + " in container " + std::to_string(container) + ", price " + std::to_string(price);
 		if (price <= 0 || g_state.level == 0) {
 			return;
 		}
@@ -388,6 +400,9 @@ auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, voi
 		              e.paletteIn, e.paletteOut);
 		write();
 	}
+	std::snprintf(line, sizeof(line), "ground tags: shop: %s; buy prices heard: %u client, %u host", g_shopState.c_str(), g_buyClient.load(),
+	              g_buyHost.load());
+	write();
 	if (g_deal.item != D2RL::InvalidItemHandle) {
 		std::snprintf(line, sizeof(line), "ground tags: last shop item %u, price %d, level %d, difficulty %d, crafted affix level %d: %s",
 		              g_deal.key.runtimeId, g_deal.price, g_deal.level, g_deal.difficulty, g_deal.crafted, g_deal.deal ? "deal" : "no deal");
