@@ -368,7 +368,8 @@ inline auto ParseStatLines(std::string_view itemstatcost) -> StatLines {
 	return out;
 }
 
-// A line without its colour codes, numbers and signs, so a string and the line the game writes from it compare equal
+// A line without its colour codes, numbers, signs and parentheses, so a string and the line the game writes from it compare
+// equal, also with the loader's stat range in the number's place
 inline auto Shape(std::string_view text) -> std::string {
 	const std::string plain = maps::Plain(text);
 	std::string out;
@@ -379,7 +380,7 @@ inline auto Shape(std::string_view text) -> std::string {
 			i = d < plain.size() && plain[d] == 'd' ? d : i;
 			continue;
 		}
-		if ((c >= '0' && c <= '9') || c == '+' || c == '-' || (c == ' ' && (out.empty() || out.back() == ' '))) {
+		if ((c >= '0' && c <= '9') || c == '+' || c == '-' || c == '(' || c == ')' || (c == ' ' && (out.empty() || out.back() == ' '))) {
 			continue;
 		}
 		out += c;

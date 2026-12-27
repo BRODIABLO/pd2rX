@@ -393,6 +393,28 @@ static void Recolouring() {
 	none("enhanced defense is not enhanced damage", Written("Modstr2v"), {"item_maxdamage_percent"});
 	none("a set bonus line stays", Written("strModEnhancedDamage") + " (2 Items)", {"item_maxdamage_percent"});
 
+	// the loader's stat ranges, shown while Ctrl is held: a rolled number reads as its range, with its own colour codes
+	const std::string grey = Coded('5', ""), blue = Coded('3', "");
+	const std::pair<std::string, Mark> ranged[] = {
+	    {"+(201-350)% Enhanced Damage", {"item_maxdamage_percent"}},
+	    {"+" + grey + "(201-350)" + blue + "% Enhanced Damage", {"item_maxdamage_percent"}},
+	    {"Physical Damage Taken Reduced by (5-8)%", {"damageresist"}},
+	    {"Adds (10-15)-(20-25) damage", {"mindamage"}},
+	    {"Adds " + grey + "(10-15)" + blue + "-" + grey + "(20-25)" + blue + " damage", {"maxdamage"}},
+	    {"All Resistances +(10-15)", {"poisonresist"}},
+	    {"(5-10)% Chance to cast level 19 " + amplify + " on striking", {"item_skillonhit", g_procs.amplifyName}},
+	};
+	for (const auto& [line, mark] : ranged) {
+		std::string bare = line;
+		for (const std::string& code : {grey, blue}) {
+			for (size_t at = bare.find(code); at != std::string::npos; at = bare.find(code)) {
+				bare.erase(at, code.size());
+			}
+		}
+		const Painted range = PaintOne(line, {mark});
+		check("with its range, " + bare, range.text == Coded('8', bare) + Coded('3', "") && range.missing == 0);
+	}
+
 	// a whole text: only the earning line changes, a corruption's red gives way, the code after a line holds
 	const std::string ed = Written("strModEnhancedDamage"), life = "+40 to Life";
 	const std::string body = life + "\n" + Coded('1', ed) + Coded('3', "") + "\n" + Coded('4', "Socketed (2)") + "\n+9 to Strength";
