@@ -8,5 +8,9 @@
  ],
  "setup": [
   "cheat stat item_allskills,17"
- ]
+ ],
+ "clip": {
+  "start": 1.15,
+  "frames": 40
+ }
 }
