@@ -11,16 +11,16 @@
   "cheat stat maxhp,512000",
   "cheat stat maxmana,512000",
   "cheat nominions 1",
-  "cheat monster dead zombie1,1 @ 5053,4943",
-  "cheat monster dead zombie1,1 @ 5056,4943",
-  "cheat monster dead zombie1,1 @ 5053,4940",
-  "cheat monster dead zombie1,1 @ 5056,4940"
+  "cheat monster dead zombie1,1 @ 5054,4948",
+  "cheat monster dead zombie1,1 @ 5055,4950",
+  "cheat monster dead zombie1,1 @ 5053,4951",
+  "cheat monster dead zombie1,1 @ 5057,4950"
  ],
  "monsters": [],
  "cast": {
   "at": [
-   4,
-   -4
+   5,
+   4
   ]
  },
  "kills": 0,
