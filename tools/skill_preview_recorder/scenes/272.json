@@ -1,0 +1,13 @@
+{
+ "skill": "Inferno Sentry",
+ "template": "trap",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6409,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "kills": 2
+}

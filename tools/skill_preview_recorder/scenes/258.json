@@ -1,0 +1,37 @@
+{
+ "skill": "Quickness",
+ "template": "buff",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.7459,
+  0.6347
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [],
+ "then": [
+  {
+   "at": [
+    [
+     -4,
+     3
+    ],
+    [
+     4,
+     -2
+    ]
+   ],
+   "times": 2,
+   "gap": 0.9,
+   "after": 0.9,
+   "hold": 0.6,
+   "button": "left"
+  }
+ ],
+ "kills": 0,
+ "clip": {
+  "start": 0.3,
+  "frames": 28
+ }
+}

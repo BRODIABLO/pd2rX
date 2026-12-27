@@ -1,0 +1,13 @@
+{
+ "skill": "Cloak of Shadows",
+ "template": "curse",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.7109,
+  0.6347
+ ],
+ "setup": [
+  "cheat nominions 1",
+  "cheat stat item_allskills,17"
+ ]
+}
