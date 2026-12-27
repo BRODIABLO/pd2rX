@@ -1,18 +1,18 @@
 # Inventory hotkeys
 
-core-ui's `hotkeys` part gives the inventory, stash and Cube PD2's mouse binds (#1567).
+core-ui's `hotkeys` part gives the inventory, stash and Cube PD2's mouse binds (#1567), with pd2rX's identify on Ctrl + right click.
 The table describes local play. Guest shortcuts are covered below.
 
 | Action | Default | What it does |
 |---|---|---|
-| `drop` | Ctrl + right click | Drops the item at your feet, with the stash, Cube, trade or any other panel open |
+| `drop` | off | Drops the item at your feet, with the stash, Cube, trade or any other panel open |
 | `stash` | Shift + right click | Moves the item to the stash, or back to the inventory; only with the stash panel open, on either button (with it shut the click stays D2R's, #2619). A Gems, Materials or Runes tab item goes to its tab cell and a map of the base the Maps tab shows goes onto the Maps tab, as Ctrl + click puts them (#1773, #1774) |
 | `cube` | Ctrl + Shift + right click | Moves the item to the Cube (back from the Cube), even with the Cube closed and any other panel open. A stash stack past its max stack (50; stash tabs hold 255) sends 50 and the rest stays home (#2899): one SDK transaction when the SDK reads the count, else (map currency, boss parts: #1628) 50 made in the Cube and the source cut natively, each read back and undone on failure |
-| `identify` | Shift + left click | With a Horadric Almanac in the inventory, identifies the clicked item plus all unidentified inventory and Cube items. A Tome of Identify (one charge, never its last) or Scroll of Identify identifies only the clicked item |
+| `identify` | Ctrl + right click | Identifies the item with a Horadric Almanac, a Scroll of Identify or a Tome of Identify, see [Identify](#identify-pd2rx-brodiablodiablo1564) |
 
 A full destination leaves the item in place. Stash moves require an open stash panel.
 Local moves play the item drop sound; D2R plays it for an item that lands on the ground. Local identification plays the identify cursor sound.
-Shift + left click on an identified item still equips it. The sections below describe which shortcuts
+The sections below describe which shortcuts
 TCP/IP guests can use with the default bindings (#2130).
 
 ## Stack split
@@ -30,42 +30,32 @@ The move back home took over the client's cursor, so the rest was held but not d
 own count sends it again, as `ResendCursor` does for the stash ([stash-affinity](stash-affinity.md)); the `split:` line ends
 with `(resent 0)` after a shared-page split, `(resent 2)` elsewhere.
 
-## Guest identify (#2130)
+## Identify (pd2rX, BRODIABLO/Diablo#1564)
 
-With an empty cursor, Shift + left click an unidentified item in your backpack, Cube or open
-Personal stash page. Keep the source in your backpack. A Horadric Almanac identifies the
-backpack and Cube together. Otherwise the shortcut uses a Tome of Identify with at least two charges,
-then a loose scroll. It skips the last tome charge. The Almanac's host spell only sweeps the backpack
-and Cube, so a stash target always uses a tome or scroll; with only an Almanac it stays unidentified.
-Shared pages (on LAN the target click left a Shared item unidentified), custom pages and other binds are
-outside this guest shortcut. An identified item keeps its normal click.
+Ctrl + right click identifies an unidentified item in the backpack, Cube, stash or a custom page. It uses the first of these:
 
-On build 95032 (Loader 1.4.0), the grid's left-click slot calls `ActivateInventoryGridWidget`.
-Its item listener runs before the original grid action. The guest calls native inventory use once
-and consumes the Almanac click. For a tome or scroll it returns Continue only after the grid's getters
-report mode 5 and the selected client item. The original click then supplies the target. D2R checks
-and spends the source on the host, including removal of a lone scroll. No plugin debit or destroy runs.
-The use signature and the mode/source call pair each matched once in the 95032 image.
+1. a Horadric Almanac in the inventory: free, and it also identifies the rest of the inventory and Cube
+2. a Scroll of Identify in the inventory
+3. a Scroll of Identify in the belt
+4. a Tome of Identify in the inventory with a charge left; the last one leaves an empty tome
 
-The cursor mode also tracks mouse animation. On 95032 the cursor update (`0x14e1d0`) enters mode 1
-after five idle seconds. Mouse motion (`0x14fae0` → `0x14f380`) reverses the hand animation in mode 2.
-The cursor table sends mode 2 back to 0. These three modes require an empty SDK cursor and no active
-source for the shortcut. Mode 3 can carry an item. Modes 5 and 6 are targeting. All other modes
-keep their native action.
+With none of them, and on an identified item, the click does nothing. It never drops the item.
 
-LAN check with a host and one guest. Give the guest an unidentified backpack item, a Cube
-item and a stash control, plus an Almanac, a two-charge tome and a scroll. Click the Cube item and
-check the sweep and unchanged supplies. Stash the Almanac and repeat on two fresh targets. Expect one
-tome charge spent, then the scroll gone with one charge still in the tome. Try another unidentified
-item with only the last charge and check that it stays unidentified. Keep the inventory open between
-clicks. Retrieve the Almanac with Shift + right click and repeat the sweep with the stash open.
-Verify both inventories after rejoining, including the unchanged host and stash controls.
+The host spends the source and then calls D2R's own identify (`common/native_identify.h`): `editItem` leaves the item out of
+the Chronicle and sends no notice (D2RLoader/D2RLoader#264). A debit or destroy pays for a scroll. The tome's last charge is a
+stat write of 0, then a move onto its own cell so that the client draws it. A guest sends the item's id over the `transfer`
+channel; the host takes the target and the source from that player's own items.
+
+An item it can identify now shows a yellow "Ctrl + Right Click to Identify" under D2R's other shortcut lines. D2R's
+"Ctrl + Right Click to Drop" is taken out on these grids.
 
 ## Rebinding
 
 `<game>\mods\<mod>\d2rloader\config\core-ui-hotkeys.toml` is written on first run. Each line is `action = "modifiers+button"`
 (modifiers `shift`, `ctrl`, `alt`; button `left` or `right`; `off` turns an action off). Restart the game after a change.
-`drop` must stay `ctrl+right` or be off. The tooltip labels name the default binds only. There is no Options > Controls
+`drop` is off, or `ctrl+right` with `identify` on another click. The identify line in the tooltip names its bind; D2R's own
+lines name the default binds only. A file without the line `# pd2rX layout 2` is from before pd2rX's layout: once, `drop = "ctrl+right"`
+becomes off and `identify = "shift+left"` becomes `ctrl+right`; the other lines stay. There is no Options > Controls
 entry: the SDK input service binds keys, not mouse chords.
 
 ## Ordinary TCP/IP stash moves (#2130)
@@ -96,14 +86,13 @@ or Runes cell, so one SDK input listener (`binds/item_moves.cpp`, stage First) s
 names the item under the mouse or the pad's focus. A tab cell has no item handle: its widget name ends in the item code.
 A click that is not a bind stays D2R's.
 
-Local moves, drops and identify are SDK item transactions (`executeExistingItemTransaction`) on the game thread. A drop is one
+Local moves and drops are SDK item transactions (`executeExistingItemTransaction`) on the game thread. A drop is one
 `Place` to the ground. A Gems, Materials or Runes deposit is one transaction: a `Place` to the Advanced Stash, which counts any stack as
 one item, and an `AdvancedStashChange` that adds the rest of the stack's count. A refusal moves nothing.
 When the tab has less room than the stack, it takes what fits and the rest stays in its cell.
 A local take from those tabs is one new stack of up to 50 (`withdrawAdvancedStashItem`), which then fills the carried stacks of
 that item. Potions, tokens and shards make no stack, so they come out one at a time until one does not fit.
-With the padlock on, a drop from rows 5-8 is refused for charms only. Identify sources are Almanac `rid`, tome `ibk` (never its last charge: the SDK cannot set a stack to 0, so D2R's own
-right-click use spends that one) and scroll `isc`: the first one in the inventory is used.
+With the padlock on, a drop from rows 5-8 is refused for charms only.
 
 Sounds play through the SDK. An item's drop sound id has no public source in SDK 0.6.0, so D2R's own lookup finds it.
 `core-ui` logs up to 60 `item move:` lines per game process, each with the item, the destination and the result.
@@ -147,7 +136,8 @@ stacks in their original backpack cells, giving them new runtime IDs. If it refu
 
 | Setup | Action | Expected |
 |---|---|---|
-| Level 99, Hell; Almanac in inventory; multiple unidentified inventory and Cube items, one in stash | Shift + left click an unidentified inventory item | Inventory and Cube identify together, stash item stays unidentified, Almanac remains |
-| Same items, identify tome or scroll instead of Almanac | Shift + left click one unidentified item | Only clicked item identifies; one charge or scroll is spent |
+| Level 99, Hell; Almanac in inventory; multiple unidentified inventory and Cube items, one in stash | Ctrl + right click an unidentified inventory item | Inventory and Cube identify together, stash item stays unidentified, Almanac remains |
+| Same items, a scroll in the inventory, one in the belt and a tome with one charge instead of the Almanac | Ctrl + right click four unidentified items | Three identify, in that order; the tome stays with 0; the fourth click does nothing |
+| An identified item | Ctrl + right click | Nothing: no drop |
 
-Offline: `almanac_identify_check` exercises the operation collector with multiple inventory/Cube targets, an already identified item, a duplicate clicked target, and stash/equipment/custom-page exclusions.
+Offline: `identify_check` covers the source order, the targets, the tooltip text and the config move; `guest_transfer_check` covers a guest's request.

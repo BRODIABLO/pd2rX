@@ -6,7 +6,7 @@
 id = "grail-identify-sdk-almanac"
 kind = "file"
 file = "plugin/core-rules/almanac.cpp"
-contains = ["Pd2rXSeason14ItemIdentified", "grail.Identified(game, player, item);"]
+contains = ["native_identify::Identify(context, g_units, g_items, player, targets);"]
 why = "The Horadric Almanac's right click identifies through a direct call, so it reports each item it identified to the Holy Grail (BRODIABLO/Diablo#1419)."
 verify = "In game, right-click the Almanac with several dropped, unidentified uniques: core-events logs one 'Grail identified ... recipients=1 source=plugin' for each, and core-rules logs 'almanac: identified <n>'."
 
