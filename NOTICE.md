@@ -39,6 +39,10 @@ It does **not** cover, and grants no rights to:
   (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
   are ported from its `plugins/weapon-swap-queue` (v1.1.0 at commit `924072545985e0d1bef58c3362c1c1572531aa2e`) and keep its
   MIT notice in the header. That code is CelestialRayOne's work under his license, not ours.
+- **Whirlwind Follow Cursor** ([CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins), MIT,
+  Copyright (c) 2026 Bogdan Bulai): `plugin/core-rules/skill/whirlwind_follow.h` and `whirlwind_follow.cpp` are ported from the
+  `cyclone` part of its `plugins/whirlwind-follow-cursor` (commit `924072545985e0d1bef58c3362c1c1572531aa2e`), changed for pd2rX,
+  and keep its MIT notice in the header.
 - **A Darker Atmosphere** ([latedozer/Horror-mod](https://github.com/latedozer/Horror-mod), MIT, Copyright (c) 2026 Latedozer),
   version 1.6.1 at commit `561dedc06be9db245239646550aa9fc9d9a81454`, with **Heart of Darkness** from Castalia
   ([grant0711/d2r-castalia](https://github.com/grant0711/d2r-castalia), MIT, Copyright (c) 2026 Grant (grant0711) and Castalia
