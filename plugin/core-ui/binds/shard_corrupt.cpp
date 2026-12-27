@@ -440,9 +440,10 @@ struct ApplyJob {
 	const uint8_t* outcome;  // null: only the roll
 	int32_t roll;
 	uint32_t playerId;
-	int32_t checkStat = StatCorrupted, checkLayer = 0;  // set by the mods when they are on the item
+	int32_t checkStat = StatCorrupted, checkLayer = 0;  // set by the mods when they are on the item; -1: no stat to check
 	bool applied, shown;
 	uint32_t mods = ~0u;  // which of the outcome's mods, bit 0 the first
+	bool ethereal = false;  // the mods make it ethereal
 };
 
 void Put(Unit* item, const uint8_t* mod, int32_t min, int32_t max) noexcept {
@@ -467,7 +468,8 @@ void Apply(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) n
 			Put(item, mod, At<int16_t>(mod, 6), At<int16_t>(mod, 8));
 		}
 	}
-	job->applied = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, job->checkStat, job->checkLayer) != 0;
+	job->applied = (job->checkStat < 0 || d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, job->checkStat, job->checkLayer) != 0) &&
+	               (!job->ethereal || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemIsEthereal)(item) != 0);
 	Game* game = At<Game*>(item, UnitGame);
 	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, job->playerId) : nullptr;
 	if (player == nullptr) {
@@ -595,15 +597,16 @@ auto UseInfusion(D2RL::PlayerHandle player, const items::ItemInfo& infusion, con
 		return "the item's player could not be read";
 	}
 	items::PropertySpec props[craft::MaxMods];
-	uint32_t count = 0, states = items::ItemStateIdentified;
-	ApplyJob rest {.rollRow = nullptr, .outcome = static_cast<const uint8_t*>(plan.row->record), .roll = 0, .playerId = owner.unitId, .mods = 0};
+	uint32_t count = 0;
+	ApplyJob rest {.rollRow = nullptr, .outcome = static_cast<const uint8_t*>(plan.row->record), .roll = 0, .playerId = owner.unitId, .checkStat = -1, .mods = 0};
 	for (int m = 0; m < plan.row->count; ++m) {
 		const bonus::Mod& mod = plan.row->mods[m];
 		if (!bonus::Always(mod) && Roll(0, 99) > mod.chance) {  // the Cube's own test (0x5279a8)
 			continue;
 		}
 		if (craft::IsEthereal(mod, g_bonuses)) {
-			states |= items::ItemStateEthereal;
+			rest.mods |= 1u << m;
+			rest.ethereal = true;
 		} else if (craft::SdkTakes(mod)) {
 			props[count++] = {static_cast<uint32_t>(mod.property), mod.param, mod.min, mod.max};
 		} else {
@@ -620,7 +623,7 @@ auto UseInfusion(D2RL::PlayerHandle player, const items::ItemInfo& infusion, con
 	                                  .seedMode = items::SeedMode::Random,
 	                                  .quantity = items::DefaultValue,
 	                                  .durability = items::DefaultValue,
-	                                  .stateFlags = states,
+	                                  .stateFlags = items::ItemStateIdentified,
 	                                  .propertyCount = count,
 	                                  .properties = props,
 	                                  .destination = {.structSize = items::ItemDestinationSize, .container = C::Inventory, .placement = items::Placement::Exact,

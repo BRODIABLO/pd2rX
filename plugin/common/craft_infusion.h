@@ -64,7 +64,7 @@ constexpr auto NewLevel(const Row& row, int playerLevel, int itemLevel) noexcept
 // minimum <= maximum. The row's own native mod adds it after.
 constexpr auto SdkTakes(const Mod& mod) noexcept -> bool { return mod.min <= mod.max; }
 
-// The ethereal row's own mod: creation makes the item ethereal by its state and refuses the property
+// The ethereal row's own mod: creation refuses the property, and its own ethereal state keeps the full durability
 inline auto IsEthereal(const Mod& mod, const bonus::Table& words) -> bool {
 	const bonus::Wording* w = bonus::WordingOf(words, mod.property);
 	return w != nullptr && w->key == "strethereal";
