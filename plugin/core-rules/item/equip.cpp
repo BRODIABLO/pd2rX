@@ -90,9 +90,9 @@ auto HasState(Unit* unit, int32_t state) noexcept -> bool {
 // (through ProjectDiablo.dll 0x1036f940, which only forces that argument to 0): the skill keeps its place and hotkey.
 // D2R has the same case 204 in the server's stat callback (93847: 0x46fdd0, `test al,al; jz` at 0x470850) and in the
 // client's (0xfd1c0, at 0xfd424), each before the owner check and the add/remove call (0x33a000), but D2RCore
-// replaces both entries (`jmp [rip+x]`), so their bodies never run. No SDK service covers the skill list: the
-// callbacks are wrapped where StatCallbackInit hands them out (EquipStatCallbackInit), and a 0-charge stat 204 of the
-// unit's own item takes the add path with 0 charges there, as in PD2. With the add path D2R never flags the skill 0x10,
+// replaces both entries (`jmp [rip+x]`), so their bodies never run. No SDK service covers the skill list: both callbacks
+// are wrapped (WrapStatCallback), and a 0-charge stat 204 of the unit's own item takes the add path with 0 charges
+// there, as in PD2. With the add path D2R never flags the skill 0x10,
 // so its after-cast removal (0x43b1d8) skips it too. A cast at 0 charges is refused by the charge use (0x4368a0:
 // charges < 1 returns 0), as in PD2.
 // The server callback's add/remove call (0x4708f8, to 0x33a000): (unit, item id, skill, level, charges, remove)
@@ -104,13 +104,13 @@ constexpr const char* StatOwnerCall =
     "e8 ?? ?? ?? ?? 44 0f b6 f8 84 c0 74 0f 33 d2 48 8b ce e8 ?? ?? ?? ?? 48 3b c7 74";
 constexpr uint32_t StatOwnerCallAt = 18;
 // Where the client's stat callback (0xfd1c0) is registered (0xfede6): `lea r8,[rip+disp]` hands out its address. Scanned there,
-// not at its entry, which another plugin's inline hook would change.
+// not at its entry, which D2RLoader and another plugin's hook change.
 constexpr const char* ClientStatCallbackRegistration = "45 33 c9 4c 8d 05 ?? ?? ?? ?? 33 d2 48 8b ce e8";
 constexpr uint32_t ClientStatCallbackDispAt = 6;  // the lea's disp32; the next instruction starts at +10
 using ItemSkillFn = void* (*)(Unit*, uint32_t, int32_t, int32_t, int32_t, int32_t) noexcept;
 ItemSkillFn g_itemSkill = nullptr;
 Unit* (*g_statOwner)(Unit*, void*) noexcept = nullptr;
-uint64_t g_clientStatCallback = 0;  // its address, 0 until FindZeroChargeSkills finds all three
+uint64_t g_clientStatCallback = 0;  // its RVA, 0 until FindZeroChargeSkills finds all three
 
 // True when it kept the skill: 0 charges on the unit's own item, which D2R would remove
 auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> bool {
@@ -130,23 +130,26 @@ auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> boo
 	return true;
 }
 
+using StatCallbackFn = uint64_t (*)(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue,
+                                    int32_t newValue) noexcept;
+using ClientStatCallbackFn = uint64_t (*)(void*, Unit*, Unit*, uint64_t, int32_t, int32_t) noexcept;
+// The next layer of each wrapped callback: another plugin's, or D2RLoader's own
+StatCallbackFn g_statCallbackNext = nullptr;
+ClientStatCallbackFn g_clientStatCallbackNext = nullptr;
+
 auto ClientStatCallback(void* a1, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue, int32_t newValue) noexcept
 	-> uint64_t {
 	if (statLayer >> 32 == StatChargedSkill && KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(statLayer))) {
 		return 0;
 	}
-	using Fn = uint64_t (*)(void*, Unit*, Unit*, uint64_t, int32_t, int32_t) noexcept;
-	return reinterpret_cast<Fn>(g_clientStatCallback)(a1, unit, item, statLayer, oldValue, newValue);
+	return g_clientStatCallbackNext(a1, unit, item, statLayer, oldValue, newValue);
 }
 
-using StatCallbackFn = uint64_t (*)(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue,
-                                    int32_t newValue) noexcept;
-
-// Every unit's stat callback (see StatCallbackInit): item_skillonequip goes to D2R's as item_aura, same layer. The
+// Every unit's stat callback (0x46fdd0, see WrapStatCallback): item_skillonequip goes to D2R's as item_aura, same layer. The
 // stat id is r9's high dword, the layer its low one (seen in game: 375/624 arrives as 0x17700000270)
 auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue, int32_t newValue) noexcept
 	-> uint64_t {
-	const auto original = d2r::Engine<StatCallbackFn>(d2r::sig::StatCallback);
+	const auto original = g_statCallbackNext;
 	const uint64_t stat = statLayer >> 32;
 	if (unit != nullptr && stat == StatDurability) {  // fCallback only for the op bases: D2R has no case
 		// Counted at the next game update: while the callback runs, an item being taken off still sits in its slot
@@ -210,19 +213,54 @@ auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	g_itemSkill = reinterpret_cast<ItemSkillFn>(skillFn);
 	g_statOwner = reinterpret_cast<Unit* (*)(Unit*, void*) noexcept>(ownerFn);
-	g_clientStatCallback = context->exeBase + client;
+	g_clientStatCallback = client;
 	return true;
 }
 
-StatCallbackInitFn g_statCallbackInitOriginal = nullptr;
-
-auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t {
-	if (reinterpret_cast<uint64_t>(callback) == d2r::sig::StatCallback.address) {
-		callback = reinterpret_cast<void*>(static_cast<StatCallbackFn>(EquipStatCallback));
-	} else if (g_clientStatCallback != 0 && reinterpret_cast<uint64_t>(callback) == g_clientStatCallback) {
-		callback = reinterpret_cast<void*>(&ClientStatCallback);
+// Runs `wrapper` in place of a stat callback; `next` gets the layer it continues to. The SDK's function wrap, because D2RLoader
+// replaced both functions, and because the address a unit's stat list keeps must stay the game's own: D2RCore 1.4.2 (0x67e1d0)
+// refuses any other while it plans an automatic pickup, and ItemService::pickUpGroundItem then returned Unavailable for each
+// item that needs a new place (BRODIABLO/Diablo#1828). Never hand out another callback at StatCallbackInit (0x2f65d0).
+constexpr uint32_t StatCallbackRevision = 1;  // the replacement in D2RLoader 1.4.2 this rule was read against, client and server
+template <typename Fn>
+auto WrapStatCallback(const D2RL::PluginContext* context, const char* name, uint64_t rva, Fn wrapper, Fn* next) noexcept -> bool {
+	namespace mut = D2RL::Mutations;
+	const D2RL::MutationService* mutations = nullptr;
+	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRevertTransactionFieldEnd)) {
+		plog::Error("%s: not wrapped (no function wrap service)", name);
+		return false;
 	}
-	return g_statCallbackInitOriginal(unit, flags, callback, arg);
+	const mut::FunctionWrapRequest request {.structSize = mut::FunctionWrapRequestSize,
+	                                        .functionRva = rva,
+	                                        .expectedRevision = StatCallbackRevision,
+	                                        .wrapper = reinterpret_cast<void*>(wrapper)};
+	mut::TransactionHandle transaction = 0;
+	mut::OperationHandle operation = 0;
+	mut::CommitResult commit {.structSize = mut::CommitResultSize};
+	mut::Result result = mutations->beginTransaction(context, &transaction);
+	if (result == mut::Result::Success) {
+		result = mutations->stageFunctionWrap(context, transaction, &request, &operation);
+		if (result == mut::Result::Success) {
+			result = mutations->commit(context, transaction, &commit);
+		}
+		if (result != mut::Result::Success) {
+			mutations->cancelTransaction(context, transaction);
+		}
+	}
+	if (result != mut::Result::Success) {
+		plog::Error("%s: not wrapped (result %u, reason %u)", name, static_cast<unsigned>(result),
+		            static_cast<unsigned>(commit.failureReason));
+		return false;
+	}
+	void* layer = nullptr;
+	if (mutations->getFunctionWrapNext(context, transaction, operation, &layer) != mut::Result::Success || layer == nullptr) {
+		mutations->revertTransaction(context, transaction);
+		plog::Error("%s: not wrapped (no next layer)", name);
+		return false;
+	}
+	*next = reinterpret_cast<Fn>(layer);
+	return true;
 }
 
 ItemAuraTickFn g_itemAuraTickOriginal = nullptr;
@@ -296,18 +334,22 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 // Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
 static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
-	const bool zeroFound = FindZeroChargeSkills(context);  // before the init hook hands out a callback
+	const bool zeroFound = FindZeroChargeSkills(context);
 	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick.
 	// The tick swaps the unit's state key, so it needs the setter (#3069)
 	const bool tick = d2r::sig::SetUnitStateKey.state == sigscan::State::Ok && context->InstallInlineHook(d2r::sig::ItemAuraTick.rva, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
 	                                             EquipAuraTick, &g_itemAuraTickOriginal);
-	const bool equip = tick && context->InstallInlineHook(d2r::sig::StatCallbackInit.rva, StatCallbackInitEntry,
-	                                                      sizeof(StatCallbackInitEntry), EquipStatCallbackInit,
-	                                                      &g_statCallbackInitOriginal);
+	const bool equip = tick && WrapStatCallback<StatCallbackFn>(context, "stat callback", d2r::sig::StatCallback.rva,
+	                                                            EquipStatCallback, &g_statCallbackNext);
 	rule(equip, "skill on equip and op bases");
-	const bool zeroCharges = equip && zeroFound;
-	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback hook)");
-	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
+	const bool zeroCharges = equip && zeroFound &&
+	                         WrapStatCallback<ClientStatCallbackFn>(context, "client stat callback", g_clientStatCallback,
+	                                                                ClientStatCallback, &g_clientStatCallbackNext);
+	if (!zeroCharges) {
+		g_itemSkill = nullptr;  // the server's half stays off without the client's
+	}
+	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback wrap)");
+	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback wrap)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
 
