@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import ci_local
@@ -109,7 +110,7 @@ def start(repo: Path, args: list[str], branch: str) -> Path:
     folder = records_folder(repo)
     folder.mkdir(parents=True, exist_ok=True)
     head = ci_local.git(repo, "rev-parse", "--short=8", "HEAD")
-    record = folder / f"{time.strftime('%Y%m%d-%H%M%S')}-{identity(branch)}-{head}-{os.getpid()}"
+    record = folder / f"{datetime.now():%Y%m%d-%H%M%S%f}-{identity(branch)}-{head}-{os.getpid()}"
     command = [sys.executable, str(Path(__file__).resolve()), "--worker", str(record), "--", *args]
     log = part(record, ".log")
     log.write_text(f"push_detached: git push {' '.join(args)} (in {repo}, HEAD {head})\n", encoding="utf-8")
@@ -135,9 +136,9 @@ def spawn(command: list[str], cwd: Path, out) -> subprocess.Popen:
 
 
 def newest(repo: Path, branch: str) -> Path | None:
-    name = re.compile(rf"\d{{8}}-\d{{6}}-{re.escape(identity(branch))}-[0-9a-f]{{8,}}-\d+\.log")  # this branch, whole
-    records = sorted((p for p in records_folder(repo).glob("*.log") if name.fullmatch(p.name)),
-                     key=lambda p: p.stat().st_mtime)
+    name = re.compile(rf"\d{{8}}-\d{{12}}-{re.escape(identity(branch))}-[0-9a-f]{{8,}}-\d+\.log")  # this branch, whole
+    # the name starts with the start time; a log's own time moves while its push runs
+    records = sorted(p for p in records_folder(repo).glob("*.log") if name.fullmatch(p.name))
     return records[-1].with_name(records[-1].name[:-len(".log")]) if records else None
 
 

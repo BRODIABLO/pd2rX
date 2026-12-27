@@ -121,15 +121,25 @@ class DetachedPush(unittest.TestCase):
         folder = push_detached.records_folder(self.repo)
         folder.mkdir(parents=True)
         for branch in ("pre-work", "work-extended", "work-12345678"):
-            name = f"20260101-000000-{push_detached.identity(branch)}-abcdef12-1.log"
+            name = f"20260101-000000000000-{push_detached.identity(branch)}-abcdef12-1.log"
             (folder / name).write_text("x", encoding="utf-8")
         self.assertIsNone(self.record())
         self.assertNotEqual(push_detached.identity("fix/work"), push_detached.identity("fix-work"))
 
+    def test_status_reads_the_push_started_last_not_the_log_written_last(self):
+        folder = push_detached.records_folder(self.repo)
+        folder.mkdir(parents=True)
+        for stamp, code in (("20260101-000000000000", 0), ("20260101-000001000000", 1)):
+            record = folder / f"{stamp}-{push_detached.identity('work')}-12345678-1"
+            push_detached.part(record, ".log").write_text("x", encoding="utf-8")
+            push_detached.part(record, ".exit").write_text(f"{code}\n", encoding="utf-8")
+        os.utime(push_detached.part(folder / f"20260101-000000000000-{push_detached.identity('work')}-12345678-1", ".log"))
+        self.assertEqual(self.call("--status"), 1)
+
     def test_a_push_whose_process_died_is_a_failure(self):
         folder = push_detached.records_folder(self.repo)
         folder.mkdir(parents=True)
-        name = f"20260101-000000-{push_detached.identity('work')}-12345678-1.log"
+        name = f"20260101-000000000000-{push_detached.identity('work')}-12345678-1.log"
         (folder / name).write_text("x", encoding="utf-8")
         self.assertEqual(self.call("--status"), 1)
         self.assertIn("ended without a result", self.output)
