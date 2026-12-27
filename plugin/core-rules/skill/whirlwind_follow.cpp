@@ -662,6 +662,12 @@ auto CltDoSpin(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t {
 		                                        : g_watched.Held(At<uint32_t>(unit, d2r::rva::UnitIdField), now);
 		if (held) {
 			SetFinishing(skill, false);
+		} else if (g_client.unit == unit && g_client.source != Source::None && (At<uint32_t>(skill, SkillFlags) & FlagFinishing) != 0) {
+			// Released with the path at its end (a wall): the game ends the drawn spin now, before the next client update can tell
+			// the host, which would spin on until its silence limit
+			Send(cc::RightSkillXYOpcode, ReleasedMark);
+			g_client.source = Source::None;
+			Trace("whirl-trace: client spin ends at its path's end: released");
 		}
 	}
 	return g_cltDo(unit, skillId, level);
