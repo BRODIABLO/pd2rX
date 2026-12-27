@@ -1,1 +1,0 @@
-- A right-clicked shard, orb or other material now turns the mouse cursor into the identify cursor and shows its icon beside it.

@@ -1,1 +1,0 @@
-- Item tooltips now highlight top rolls and jewels worth keeping, without holding a key.

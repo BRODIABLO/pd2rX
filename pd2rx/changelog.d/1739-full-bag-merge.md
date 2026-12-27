@@ -1,1 +1,0 @@
-- Ctrl+click with a full backpack now adds a map, material or Bossing item to its stack.

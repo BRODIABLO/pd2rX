@@ -1,1 +1,0 @@
-- The Skill Previews window now shows a clip for each active skill of the Amazon, Necromancer, Paladin, Barbarian, Druid, Assassin and Warlock, so all eight classes are covered.

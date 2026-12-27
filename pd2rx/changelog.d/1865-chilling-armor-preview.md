@@ -1,1 +1,0 @@
-- The Chilling Armor preview shows its ice shards falling on the archers that shoot you.

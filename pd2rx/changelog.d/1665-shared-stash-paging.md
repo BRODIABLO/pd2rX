@@ -1,1 +1,0 @@
-- Controller: no more stray Shared page turns after a second RB tap or a lost LB release.

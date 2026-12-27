@@ -8,6 +8,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The stash page grid no longer stops the game when graphics memory runs out.
+- Revives and summons with no room beside you when you join now appear once there is a free spot.
 - The map is revealed again right after Recreate Game.
 - Clicking a stored Vial of Lightsong or Lilith's Mirror no longer crashes the game.
 - Hitting a monster with Rabies no longer stops the game with an error.
@@ -98,6 +100,20 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Hold Whirlwind to steer it with the cursor or the movement stick; it costs mana while it spins.
+- Right-click a Puzzlebox, Puzzlepiece or Larzuk's Malus, then click an item to add sockets.
+- Right-click a craft infusion, then click a magic or rare item to craft it without the Cube.
+- Right-click a Demonic Cube to reroll a unique or set item. Upgraded items now keep their bonuses.
+- Controller: the D-pad now reaches the item cards on Uniques, Sets and Runewords.
+- Item tooltips now highlight top rolls and jewels worth keeping, without holding a key.
+- Controller: no more stray Shared page turns after a second RB tap or a lost LB release.
+- Tier 4 maps can now be heroic, corrupted or take an ear, and a stack of them opens just one map.
+- The console's stash commands are now refused while the pause menu is up, which avoids a crash.
+- Ctrl+click with a full backpack now adds a map, material or Bossing item to its stack.
+- New maps with a large attack speed, cast speed or defense penalty no longer turn it into a bonus.
+- The Skill Previews window now shows a clip for each active skill of the Amazon, Necromancer, Paladin, Barbarian, Druid, Assassin and Warlock, so all eight classes are covered.
+- The Chilling Armor preview shows its ice shards falling on the archers that shoot you.
+- A right-clicked shard, orb or other material now turns the mouse cursor into the identify cursor and shows its icon beside it.
 - After Duriel, Meshif sails you east right away; no need to see Jerhyn first.
 - Each zone now has its own fixed darkness, storm and sound level that build toward the end of its act, in place of the day and night cycle, and storms no longer hurt you.
 - Right-click a map orb and click a map to use it without the Horadric Cube; Shift + click keeps the orb ready.
@@ -165,6 +181,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
+- Item tooltips now show skill totals, craft levels, boss advice and upgrade requirements.
 - Rerolling an item with a Demonic Cube keeps its defense, durability, requirements, and alternate look.
 - Item Notes: more tooltip lines on magic, rare and crafted items (hold Ctrl).
 - Strong affixes roll more often and weak ones less often, inspired by PD2-S13-Crafters.
