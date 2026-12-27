@@ -107,7 +107,7 @@ static void CraftLevel() {
 	// an item level 87 amulet crafted at 50/50: level L gives L/2 + 43
 	const int level = CraftLevelFor(0, 50, 50, 87, 1, 0, 60, 90);
 	const auto alvl = [](int character) { return AffixLevel(OutputItemLevel(0, 50, 50, character, 87), 1, 0); };
-	check("the shown level reaches the affix level and one lower does not", level > 60 && alvl(level) >= 90 && alvl(level - 1) < 90);
+	check("the shown level reaches the affix level and one level lower does not", level > 60 && alvl(level) >= 90 && alvl(level - 1) < 90);
 	check("no line once the craft is there", CraftLevelFor(0, 50, 50, 87, 1, 0, level, 90) == 0);
 	check("no line when no level reaches it", CraftLevelFor(0, 50, 50, 10, 1, 0, 60, 90) == 0);
 }
