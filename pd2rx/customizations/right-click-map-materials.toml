@@ -1,0 +1,26 @@
+# Right-click Fortification and Catalyst Shard on a map (docs/features/right-click-map-materials.md, BRODIABLO/Diablo#1494).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's; the rules live with the map orbs'.
+
+[[change]]
+id = "right-click-map-materials-rules"
+kind = "file"
+file = "plugin/common/map_orb.h"
+contains = ["constexpr auto IsBonus(uint32_t code) noexcept -> bool { return code == Fortification || code == Catalyst; }", "NormalNoEvent,"]
+why = "Which maps Fortification and the Catalyst Shard take, their refusals and tooltip lines."
+verify = "plugin/build.ps1 -Tests runs map_orb_check and it passes."
+
+[[change]]
+id = "right-click-map-materials-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto UseBonus("]
+why = "An armed material adds its cubemain row's mods to the map, or to a new map split off a stack."
+verify = "Right-click an Orb of Fortification and click a normal tier 1 map: it is fortified and one orb is used."
+
+[[change]]
+id = "right-click-map-materials-doc"
+kind = "file"
+file = "docs/features/right-click-map-materials.md"
+contains = ["# Right-click Fortification and Catalyst Shard"]
+why = "How the feature plays and how it works."
+verify = "Read it."
