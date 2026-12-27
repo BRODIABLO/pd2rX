@@ -1,0 +1,1 @@
+- The console's stash commands now wait until the pause menu is closed, which avoids a crash.
