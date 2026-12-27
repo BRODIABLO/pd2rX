@@ -1,15 +1,18 @@
 // Host self-check of core-rules/shared_waypoints/ (BRODIABLO/Diablo#853): the sharing policy, the compiled layout check,
+// the player and record read through doubles of the SDK services,
 // the ledger file and the save-folder text rules, plus the layout against pd2rX's own levels.txt.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target shared_waypoints_check
 #include "shared_waypoints/guests.h"
 #include "shared_waypoints/layout.h"
 #include "shared_waypoints/policy.h"
 #include "shared_waypoints/profile.h"
+#include "shared_waypoints/record.h"
 #include "shared_waypoints/store.h"
 
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -57,6 +60,47 @@ struct Tables {
 		return VerifyLayout(View(menu, ActInfoRowSize), View(levels, LevelsRowSize), View(defs, LevelDefsRowSize));
 	}
 };
+
+// Doubles of the loader's Unit and World services: one player and its waypoints by level
+constexpr D2RL::UnitHandle Player = 22;
+struct Loader {
+	D2RL::Units::SessionInfo session {.role = D2RL::Units::SessionRole::SinglePlayer, .difficulty = 1, .bank = D2RL::DataTables::Bank::Rotw};
+	uint32_t unitFlags = 0, playerFlags = 0;
+	std::set<uint32_t> levels;
+	uint32_t unreadable = 0, refused = 0;  // a level each
+	int activations = 0;
+} g_loader;
+
+auto __cdecl Session(const D2RL::PluginContext*, D2RL::Units::SessionInfo* info) noexcept -> D2RL::Units::Result {
+	*info = g_loader.session;
+	return D2RL::Units::Result::Success;
+}
+auto __cdecl Unit(const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept -> D2RL::Units::Result {
+	info->flags = g_loader.unitFlags;
+	return unit == Player ? D2RL::Units::Result::Success : D2RL::Units::Result::NotFound;
+}
+auto __cdecl PlayerOf(const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::PlayerInfo* info) noexcept -> D2RL::Units::Result {
+	info->flags = g_loader.playerFlags;
+	info->unitId = 7;
+	return unit == Player ? D2RL::Units::Result::Success : D2RL::Units::Result::NotFound;
+}
+auto __cdecl IsActive(const D2RL::PluginContext*, D2RL::UnitHandle unit, uint32_t level, bool* active) noexcept -> D2RL::World::Result {
+	*active = g_loader.levels.contains(level);
+	return unit == Player && level != g_loader.unreadable ? D2RL::World::Result::Success : D2RL::World::Result::NotFound;
+}
+auto __cdecl Activate(const D2RL::PluginContext*, D2RL::UnitHandle unit, uint32_t level) noexcept -> D2RL::World::Result {
+	++g_loader.activations;
+	if (unit != Player || level == g_loader.refused) {
+		return D2RL::World::Result::InvalidArgument;
+	}
+	g_loader.levels.insert(level);
+	return D2RL::World::Result::Success;
+}
+
+const D2RL::UnitService Units {.serviceSize = sizeof(D2RL::UnitService), .serviceVersion = D2RL::UnitService::AbiVersion,
+                               .getUnitInfo = Unit, .getPlayerInfo = PlayerOf, .getSessionInfo = Session};
+const D2RL::WorldService World {.serviceSize = sizeof(D2RL::WorldService), .serviceVersion = D2RL::WorldService::AbiVersion,
+                                .isWaypointActive = IsActive, .activateWaypoint = Activate};
 
 // levels.txt rows of pd2rX: Id -> (Waypoint, Act, QuestFlag, QuestFlagEx), from the committed table.
 auto ShippedLayoutMatches(std::string* why) -> bool {
@@ -138,8 +182,7 @@ int main() {
 	check("Harrogath opens every slot but the quest-gated ones",
 	      Eligible(Bit(9) | Bit(18) | Bit(27) | Bit(30)) == (Slots & ~QuestGates));
 	check("only a dead Hardcore character is out of play",
-	      SharesWaypoints(0) && SharesWaypoints(DeadStatus) && SharesWaypoints(HardcoreStatus) && SharesWaypoints(0x0f08) &&
-	          !SharesWaypoints(HardcoreStatus | DeadStatus));
+	      SharesWaypoints(false, false) && SharesWaypoints(false, true) && SharesWaypoints(true, false) && !SharesWaypoints(true, true));
 	{
 		Ledger ledger;
 		const bool donor = ledger.Merge(CharacterMode::Softcore, Difficulty::Normal, Bit(0) | Bit(1) | Bit(9), 0) == (Bit(0) | Bit(1) | Bit(9));
@@ -196,21 +239,57 @@ int main() {
 		check("tables of different revisions are refused", !VerifyLayout(menu, levels, defs));
 	}
 	{
-		uint8_t table[SlotCount * 4] {};
-		for (unsigned slot = 0; slot < SlotCount; ++slot) {
-			const uint16_t word = static_cast<uint16_t>(slot / 16 + 1), bit = static_cast<uint16_t>(1u << (slot % 16));
-			std::memcpy(table + slot * 4, &word, 2);
-			std::memcpy(table + slot * 4 + 2, &bit, 2);
-		}
-		const bool ok = VerifyMaskTable(table);
-		table[5 * 4 + 2] = 0;
-		check("the slot-to-bit table verifies, and a changed bit is refused", ok && !VerifyMaskTable(table));
-	}
-	{
 		std::string why;
 		const bool ok = ShippedLayoutMatches(&why);
 		std::printf("      (%s)\n", why.c_str());
 		check("pd2rX's levels.txt holds the layout's 39 waypoint levels", ok);
+	}
+
+	// The player and its record through the SDK
+	{
+		using D2RL::Units::SessionRole;
+		const auto read = [] { return ReadCharacter(nullptr, &Units, Player); };
+		D2RL::WorldService old = World;
+		old.serviceSize = D2RL::WorldServiceIsWaypointActiveFieldEnd;
+		check("a loader without the waypoint calls is refused",
+		      RecordServicesReady(&Units, &World) && !RecordServicesReady(&Units, &old) && !RecordServicesReady(nullptr, &World));
+		const auto softcore = read();
+		check("an offline Softcore player is read", softcore && softcore->unit == 7 && softcore->mode == CharacterMode::Softcore &&
+		                                                softcore->difficulty == Difficulty::Nightmare &&
+		                                                softcore->bank == D2RL::DataTables::Bank::Rotw);
+		check("a unit that is not in the game gets no sharing", !ReadCharacter(nullptr, &Units, Player + 1));
+		g_loader.unitFlags = D2RL::Units::UnitDeadOrDying;
+		const bool softcoreDead = read().has_value();
+		g_loader.playerFlags = D2RL::Units::PlayerHardcore;
+		const bool hardcoreDead = read().has_value();
+		g_loader.unitFlags = 0;
+		const auto hardcore = read();
+		check("a Hardcore player shares alive only", softcoreDead && !hardcoreDead && hardcore && hardcore->mode == CharacterMode::Hardcore);
+		g_loader.session.role = SessionRole::MultiplayerHost;
+		const bool host = read().has_value();
+		g_loader.session.role = SessionRole::MultiplayerClient;
+		const bool client = read().has_value();
+		g_loader.session.role = SessionRole::None;
+		check("sharing runs on the host of a game only", host && !client && !read());
+		g_loader = {};
+		g_loader.session.difficulty = 3;
+		const bool difficulty = read().has_value();
+		g_loader = {};
+		g_loader.session.bank = static_cast<D2RL::DataTables::Bank>(0);
+		check("an unknown difficulty or table bank gets no sharing", !difficulty && !read());
+
+		g_loader = {};
+		g_loader.levels = {1, 3, 129};
+		unsigned level = 0;
+		check("each level reads as its slot", ReadSlots(nullptr, &World, Player, &level) == (Bit(0) | Bit(1) | Bit(38)));
+		g_loader.unreadable = 35;
+		check("a record that cannot be read whole is not used", !ReadSlots(nullptr, &World, Player, &level) && level == 35);
+		g_loader = {};
+		g_loader.levels = {1};
+		g_loader.refused = 5;
+		const WaypointMask set = ActivateSlots(nullptr, &World, Player, Bit(2) | Bit(3) | Bit(38));
+		check("only the asked slots are set, and a refused one is reported missing",
+		      set == (Bit(2) | Bit(38)) && g_loader.activations == 3 && g_loader.levels == std::set<uint32_t> {1, 4, 129});
 	}
 
 	// Save folder text rules
