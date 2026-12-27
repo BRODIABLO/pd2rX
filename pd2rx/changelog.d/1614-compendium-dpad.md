@@ -1,0 +1,1 @@
+- Controller: the D-pad now reaches the item cards on Uniques, Sets and Runewords.

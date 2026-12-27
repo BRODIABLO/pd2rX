@@ -133,6 +133,15 @@ class MapsTab(unittest.TestCase):
             self.assertLess(order.index("RXStorageFooter"), order.index(name), name)
             self.assertLess(order.index(name), order.index("CollectionBody"), name)
 
+    def test_the_pad_can_focus_the_collection_cards(self):
+        # The D-pad skips a FocusableWidget (BRODIABLO/Diablo#1614); the mouse layout keeps it.
+        for layout, kind in zip(LAYOUTS, ("FocusableWidget", "ButtonWidget")):
+            body = {node["name"]: node for node in widgets(layout)["CollectionBody"]["children"]}
+            for slot in range(6):
+                card = body[f"CollectionHit{slot}"]
+                self.assertEqual(card["type"], kind)
+                self.assertNotIn("onClickMessage", card["fields"])
+
     def test_every_frame_picture_ships(self):
         for name in ("white", "red", "yellow", "blue", "gold", "green", "selected"):
             for twin in ("", ".lowend"):
