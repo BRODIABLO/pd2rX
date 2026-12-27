@@ -1,3 +1,3 @@
 #### Items
 
-- Ground names mark uniques and sets your Holy Grail misses with [GRAIL] and items that sell well with $; shops mark cheap magic items worth crafting with ($).
+- Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
