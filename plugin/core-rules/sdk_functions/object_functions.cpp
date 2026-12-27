@@ -86,6 +86,7 @@ void __cdecl WithPlayer(const D2RL::PluginContext*, D2RL::Native::Game* game, D2
 	auto& visit = *static_cast<Visit*>(user);
 	visit.args.game = reinterpret_cast<d2r::Game*>(game);
 	visit.args.player = reinterpret_cast<d2r::Unit*>(player);
+	visit.args.playerHandle = visit.player;
 	visit.started = true;
 	if (visit.after != nullptr) {
 		visit.after(&visit.args, visit.result);

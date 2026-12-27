@@ -108,18 +108,4 @@ inline auto VerifyLayout(const D2RL::DataTables::TableView& menu, const D2RL::Da
 	return true;
 }
 
-// The native slot -> (word, bit) table the game's waypoint setter reads (4 bytes per slot: uint16 word, uint16 bit):
-// slot s is bit s % 16 of word s / 16 + 1, so the record's 64-bit mask at +2 holds slot s at bit s.
-inline auto VerifyMaskTable(const uint8_t* table) noexcept -> bool {
-	for (unsigned slot = 0; slot < SlotCount; ++slot) {
-		uint16_t word = 0, bit = 0;
-		std::memcpy(&word, table + slot * 4, sizeof(word));
-		std::memcpy(&bit, table + slot * 4 + 2, sizeof(bit));
-		if (word != slot / 16 + 1 || bit != (1u << (slot % 16))) {
-			return false;
-		}
-	}
-	return true;
-}
-
 }  // namespace pd2::waypoints
