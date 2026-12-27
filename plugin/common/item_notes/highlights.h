@@ -72,8 +72,7 @@ inline auto Magical(int quality) -> bool { return quality == Magic || quality ==
 
 inline auto Damage(int percent) -> std::string { return "+" + std::to_string(percent) + "% Enhanced Damage"; }
 
-// Enhanced damage on weapons; no staves, wands or orbs, and no thrusting daggers in the first tier, nor magic ones in
-// the second
+// Enhanced damage on weapons; no staves, wands or orbs, and no magic thrusting dagger in the first two tiers
 inline void WeaponDamage(const Context& c, std::vector<Highlight>& out) {
 	const Facts& f = c.facts;
 	if (!Magical(f.quality) || !f.Is("weap") || f.Is("staf") || f.Is("wand") || f.Is("orb")) {
@@ -100,7 +99,7 @@ inline void WeaponDamage(const Context& c, std::vector<Highlight>& out) {
 			const auto base = c.data.bases.bases.find(f.code);
 			elite = base != c.data.bases.bases.end() && (f.code == base->second.exceptional || f.code == base->second.elite);
 		}
-		if (!elite || dagger || c.wearer.level >= FirstTierBelow) {
+		if (!elite || (dagger && magic) || c.wearer.level >= FirstTierBelow) {
 			return;
 		}
 	} else if (tier == 1 && dagger && magic) {

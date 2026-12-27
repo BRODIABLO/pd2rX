@@ -110,7 +110,13 @@ static void WeaponDamageLimits() {
 	}
 	Facts dagger = Item("9dg", Rare);
 	dagger.stats.damagePercent = 299;
-	check("no first tier on a dagger", Shown(dagger, 60).empty());
+	check("a rare dagger has the first", !Shown(dagger, 60).empty());
+	Facts crafted = dagger;
+	crafted.quality = Crafted;
+	check("a crafted dagger has the first", !Shown(crafted, 60).empty());
+	Facts blade = dagger;
+	blade.quality = Magic;
+	check("a magic dagger has no first", Shown(blade, 60).empty());
 	dagger.stats.damagePercent = 300;
 	check("a rare dagger has the second", !Shown(dagger, 60).empty());
 	dagger.quality = Magic;

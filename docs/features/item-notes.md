@@ -62,7 +62,7 @@ never red or purple, outside the colour rule above.
 | Max Resistances | rare and crafted amulets | all four 2; 4. With 40 life, 15 strength or 15 dexterity; 5 faster cast rate, 10 all resistances or 20 of one; +2 to a class or skill tab |
 | Max Resistances | rare and crafted belts | all four 2, with 30 life or 15 strength; 8 damage reduction, 17 hit recovery, 10 cast rate or 25 poison length; 20 of one resistance |
 
-The first weapon tier stops at character level 80 and takes no thrusting dagger; the second takes no magic one. Staves,
+The first weapon tier stops at character level 80. A magic thrusting dagger has neither of the first two tiers. Staves,
 wands and orbs have no damage highlight.
 
 A jewel shows the first of these it qualifies for, never two. ED is enhanced damage, "flat" is minimum plus maximum
