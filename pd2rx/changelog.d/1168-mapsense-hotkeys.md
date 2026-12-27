@@ -1,1 +1,1 @@
-- Typing in the MapSense menu no longer opens game panels, and drop messages lose the stray "8".
+- MapSense marks drops on the map, leaves light beams to the loot filter, and its typing bug is fixed.
