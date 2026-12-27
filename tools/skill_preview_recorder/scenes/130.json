@@ -6,7 +6,8 @@
   0.8495,
   0.6333
  ],
- "setup": [
-  "cheat stat item_allskills,17"
- ]
+ "setup": [],
+ "clip": {
+  "frames": 24
+ }
 }
