@@ -1,0 +1,18 @@
+{
+ "template": "group",
+ "skill": "Apocalypse",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.5701,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300",
+  "cheat easykill 1"
+ ],
+ "clip": {
+  "frames": 40
+ },
+ "kills": 6
+}

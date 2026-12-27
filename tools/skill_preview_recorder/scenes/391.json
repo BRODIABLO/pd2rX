@@ -1,0 +1,43 @@
+{
+ "template": "melee",
+ "skill": "Cleave",
+ "caster": "caster-warlock-hex.json",
+ "skill_icon": [
+  0.5701,
+  0.6944
+ ],
+ "setup": [
+  "cheat easykill 0"
+ ],
+ "monster": 7,
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   5,
+   -2
+  ],
+  [
+   5,
+   1
+  ]
+ ],
+ "cast": {
+  "times": 4,
+  "gap": 0.65
+ },
+ "clip": {
+  "frames": 26
+ },
+ "kills": 3
+}

@@ -1,0 +1,52 @@
+{
+ "template": "summon",
+ "skill": "Consume",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.8145,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [],
+ "cast": {
+  "at": [
+   3,
+   -5
+  ]
+ },
+ "then": [
+  {
+   "at": [
+    18.98,
+    16.52
+   ],
+   "button": "left",
+   "after": 1.2
+  },
+  {
+   "at": [
+    14.56,
+    7.56
+   ],
+   "button": "left",
+   "after": 1.9
+  },
+  {
+   "at": [
+    3,
+    -5
+   ],
+   "button": "right",
+   "after": 2.5,
+   "times": 1,
+   "gap": 1.0
+  }
+ ],
+ "clip": {
+  "start": 2.5,
+  "frames": 34
+ },
+ "kills": 0
+}

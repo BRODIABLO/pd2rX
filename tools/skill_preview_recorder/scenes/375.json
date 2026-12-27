@@ -1,0 +1,62 @@
+{
+ "template": "summon",
+ "skill": "Death Mark",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.8145,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [
+  [
+   10,
+   -9
+  ],
+  [
+   12,
+   -7
+  ],
+  [
+   9,
+   -12
+  ]
+ ],
+ "cast": {
+  "at": [
+   -3,
+   3
+  ]
+ },
+ "then": [
+  {
+   "at": [
+    18.98,
+    16.52
+   ],
+   "button": "left",
+   "after": 0.8
+  },
+  {
+   "at": [
+    20.38,
+    1.74
+   ],
+   "button": "left",
+   "after": 1.5
+  },
+  {
+   "at": "centre",
+   "button": "right",
+   "after": 2.1,
+   "times": 1,
+   "gap": 1.0
+  }
+ ],
+ "clip": {
+  "start": 2.0,
+  "frames": 40
+ },
+ "kills": 1
+}

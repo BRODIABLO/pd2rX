@@ -1,0 +1,41 @@
+{
+ "template": "shapeshift",
+ "skill": "Hex Siphon",
+ "caster": "caster-warlock-hex.json",
+ "skill_icon": [
+  0.7447,
+  0.6944
+ ],
+ "setup": [
+  "cheat easykill 0"
+ ],
+ "monster": 7,
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   2,
+   -4
+  ]
+ ],
+ "then": [
+  {
+   "after": 1.0,
+   "at": "each",
+   "button": "left",
+   "times": 5,
+   "gap": 0.55
+  }
+ ],
+ "clip": {
+  "start": 0.5,
+  "frames": 40
+ },
+ "kills": 0
+}
