@@ -19,6 +19,8 @@ static_assert(pd2::reroll::SameItem(Goblin, Goblin, true, 7) && !pd2::reroll::Sa
               pd2::reroll::SameItem(Goblin, Goblin, false, 0) && !pd2::reroll::SameItem(Goblin, {5, 100, 8, 1}, true, 7) &&
               !pd2::reroll::SameItem(Goblin, {7, 101, 8, 1}, true, 7) && !pd2::reroll::SameItem(Goblin, {7, 100, 7, 1}, true, 7) &&
               !pd2::reroll::SameItem(Goblin, {7, 100, 8, 0}, true, 7) && pd2::reroll::SameItem({7, 100, 8, 0}, Goblin, true, 7));
+static_assert(!pd2::reroll::SameItem(Goblin, Goblin, true, 2, 2) && pd2::reroll::SameItem(Goblin, Goblin, true, 3, 2) &&
+              pd2::reroll::SameItem(Goblin, Goblin, false, 2, 2));
 
 using namespace pd2::reroll;
 

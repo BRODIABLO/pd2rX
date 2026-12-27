@@ -194,8 +194,8 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 // The old item's socketed items move to the new one, as PD2's 0x3669b0 moves them. Native: the SDK's socket policies
 // only refuse or destroy them, and has no move for them. The item pointers come from editNativeItem.
 constexpr int MaxSocketed = 6;
-// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses. A count
-// the row can never roll (a fixed `sock`, sockets added some other way) spends all 32 tries, then is refused as before.
+// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses.
+// SocketsToMake asks only for a count the row can roll; the old item's own count is written once the item is made.
 constexpr int MaxSocketRolls = 32;
 
 struct Socketed {
@@ -511,8 +511,11 @@ void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, voi
 		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(
 			item, items::ItemFlagIdentified, (old.stateFlags & items::ItemStateIdentified) != 0 ? 1 : 0);
 	}
-	fill.ok = old.socketCount == 0 ||
-	          g_stats->setUnitStat(context, native, StatSockets, 0, static_cast<int32_t>(old.socketCount)) == D2RL::Stats::Result::Success;
+	// Its result is not the proof: it may not report success for a count the item already has. SameItem reads the sockets back.
+	if (old.socketCount > 0) {
+		(void)g_stats->setUnitStat(context, native, StatSockets, 0, static_cast<int32_t>(old.socketCount));
+	}
+	fill.ok = true;
 }
 
 // The new item with every kept stat on it, beside the untouched old one; InvalidItemHandle when that fails.
@@ -597,7 +600,7 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 	}
 	// The last look before anything is paid: an item without its bonuses is never swapped in (BRODIABLO/Diablo#1890)
 	uint32_t bonuses = 0;
-	if (!CountBonuses(made, bonuses) || !rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses)) {
+	if (!CountBonuses(made, bonuses) || !rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses, count)) {
 		plog::Warn("reroll: made quality %u row %d base %08x sockets %u bonuses %u, wanted quality %u row %d base %08x sockets %u",
 		           static_cast<uint32_t>(fresh.quality), fresh.qualityRecordId, fresh.code, fresh.socketCount, bonuses,
 		           static_cast<uint32_t>(old.quality), old.qualityRecordId, old.code, old.socketCount);

@@ -21,7 +21,7 @@ verify = "plugin/tests/cube_reroll_check.cpp."
 id = "demonic-cube-reroll-row"
 kind = "file"
 file = "plugin/core-rules/cube_rules.cpp"
-contains = ["void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user)", "rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses)"]
+contains = ["void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user)", "rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses, count)"]
 why = "An upgraded unique lost every bonus, and set items on a shared or upgraded base were refused (BRODIABLO/Diablo#1890). Their row is put on with the game's own call, and the new item is read back before anything is paid."
 verify = "Upgrade a Goblin Toe in the Cube, then reroll it: it keeps the upgraded base and has its bonuses."
 

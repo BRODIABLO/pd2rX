@@ -109,10 +109,12 @@ struct Identity {
 	uint32_t quality = 0, row = 0, code = 0, sockets = 0;
 };
 
-// Before the old item is paid: the new one is the same item, and has bonuses when its row gives any
-constexpr auto SameItem(const Identity& old, const Identity& fresh, bool rowHasBonuses, uint32_t bonuses) noexcept -> bool {
+// Before the old item is paid: the new one is the same item, and has bonuses when its row gives any. `bonuses` counts all of
+// its stats, so the `kept` properties added to it prove nothing about its row.
+constexpr auto SameItem(const Identity& old, const Identity& fresh, bool rowHasBonuses, uint32_t bonuses, uint32_t kept = 0) noexcept
+	-> bool {
 	return fresh.quality == old.quality && fresh.row == old.row && fresh.code == old.code &&
-	       (old.sockets == 0 || fresh.sockets == old.sockets) && (!rowHasBonuses || bonuses > 0);
+	       (old.sockets == 0 || fresh.sockets == old.sockets) && (!rowHasBonuses || bonuses > kept);
 }
 
 }  // namespace pd2::reroll
