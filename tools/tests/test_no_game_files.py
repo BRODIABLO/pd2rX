@@ -23,7 +23,7 @@ FILTER_SHA256 = "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e
 RECAP = "plugin/death-recap/death-recap.dll"
 COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/compendium/README.md
 REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
-            COMPENDIUM: "c982fed6c06f857be733d2d66d6116dd6c3fecad30b02f79b990fc8b86d850ae",
+            COMPENDIUM: "8ce4e2361aa6ea922cc29d7835f1c4b6c52d65d41702093b13cd381adadf146c",
             "plugin/stash-page-grid/stash-page-grid.dll":  # plugin/stash-page-grid/README.md
                 "be4940d2447d172eba4b9c82831342c0de707ddf5092f9a00aed3793349261b6",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md

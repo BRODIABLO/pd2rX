@@ -15,7 +15,7 @@ id = "1712-ear-recipe-1"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "map norm + ear warlock" }
-cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"cmap,nor\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
+cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"map,nor\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
 why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
 verify = "tools/tests/test_map_recipes.py passes."
 
@@ -24,7 +24,7 @@ id = "1712-ear-recipe-2"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "map unique + ear warlock" }
-cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"cmap,uni\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
+cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"map,uni\"", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
 why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
 verify = "tools/tests/test_map_recipes.py passes."
 
@@ -33,7 +33,7 @@ id = "1712-ear-recipe-3"
 kind = "row"
 file = "files/data/global/excel/cubemain.txt"
 key = { "description" = "map + ear warlock" }
-cells = { "enabled" = "1", "version" = "100", "op" = "18", "param" = "402", "value" = "0", "numinputs" = "2", "input 1" = "cmap", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "mod 1" = "map-glob-monsterrarity", "mod 1 chance" = "100", "mod 1 min" = "10", "mod 1 max" = "10", "mod 2" = "map-glob-dropbonus", "mod 2 chance" = "100", "mod 2 min" = "50", "mod 2 max" = "50", "mod 3" = "treacherous", "mod 3 chance" = "100", "mod 3 min" = "7", "mod 3 max" = "7", "mod 4" = "map-mon-phys-as-extra-mag", "mod 4 chance" = "100", "mod 4 min" = "8", "mod 4 max" = "8", "mod 5" = "map-play-swing-cast", "mod 5 chance" = "100", "mod 5 min" = "-10", "mod 5 max" = "-10", "*eol" = "0" }
+cells = { "enabled" = "1", "version" = "100", "op" = "18", "param" = "402", "value" = "0", "numinputs" = "2", "input 1" = "map", "input 2" = "\"ivew,qty=1\"", "output" = "useitem", "ilvl" = "100", "mod 1" = "map-glob-monsterrarity", "mod 1 chance" = "100", "mod 1 min" = "10", "mod 1 max" = "10", "mod 2" = "map-glob-dropbonus", "mod 2 chance" = "100", "mod 2 min" = "50", "mod 2 max" = "50", "mod 3" = "treacherous", "mod 3 chance" = "100", "mod 3 min" = "7", "mod 3 max" = "7", "mod 4" = "map-mon-phys-as-extra-mag", "mod 4 chance" = "100", "mod 4 min" = "8", "mod 4 max" = "8", "mod 5" = "map-play-swing-cast", "mod 5 chance" = "100", "mod 5 min" = "-10", "mod 5 max" = "-10", "*eol" = "0" }
 why = "A map takes the Warlock's ear once; normal and unique maps are refused. treacherous is 7 because the stat saves in 3 bits."
 verify = "tools/tests/test_map_recipes.py passes."
 

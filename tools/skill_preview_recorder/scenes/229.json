@@ -1,0 +1,38 @@
+{
+ "template": "splash",
+ "skill": "Molten Boulder",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6398,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -8
+  ],
+  [
+   10,
+   -10
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -8
+  ]
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 2
+}

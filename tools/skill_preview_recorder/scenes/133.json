@@ -1,0 +1,21 @@
+{
+ "template": "melee",
+ "skill": "Double Swing",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.605,
+  0.7569
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "warp": [
+  -11,
+  11
+ ],
+ "clip": {
+  "start": 0.15,
+  "frames": 40
+ }
+}

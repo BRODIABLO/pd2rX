@@ -1,0 +1,34 @@
+# BRODIABLO/Diablo#1665: pad paging of the Shared stash after a lost LB release or a bumper tapped while the other is held.
+
+[[change]]
+id = "1665-pad-held"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["auto Held(ControllerButton button) noexcept -> bool {"]
+excludes = ["g_cycleHeld"]
+why = "What is held comes from the pad's state, so a release D2RLoader never reports leaves no page step stuck on. (BRODIABLO/Diablo#1665)"
+verify = "Hold LB on Gems / Runes, unplug the pad, plug it back, close nothing, LT to Shared: RT switches the tab."
+
+[[change]]
+id = "1665-bumper-tap-held"
+kind = "file"
+file = "plugin/common/stash_home.h"
+contains = ["constexpr void Begin(int direction, bool otherHeld) noexcept"]
+why = "A bumper tapped while the other is held steps nothing, however often. (BRODIABLO/Diablo#1665)"
+verify = "On Shared hold LB and tap RB twice: the page stays."
+
+[[change]]
+id = "1665-bumper-tap-check"
+kind = "file"
+file = "plugin/tests/stash_affinity_check.cpp"
+contains = ["RB tapped twice while LB is held"]
+why = "Covers the double tap and the lost LB release without a game. (BRODIABLO/Diablo#1665)"
+verify = "plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "1665-bumper-tap-cube-check"
+kind = "file"
+file = "plugin/tests/cube_leftover_check.cpp"
+contains = ["base.Begin(1, true);"]
+why = "Its base step cases pass whether the other bumper is held. (BRODIABLO/Diablo#1665)"
+verify = "plugin/build.ps1 -Tests passes."

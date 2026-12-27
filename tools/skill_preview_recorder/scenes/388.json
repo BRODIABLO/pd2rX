@@ -1,0 +1,40 @@
+{
+ "template": "splash",
+ "skill": "Echoing Strike",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.6748,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_mag_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   5,
+   -5
+  ],
+  [
+   7,
+   -7
+  ],
+  [
+   9,
+   -9
+  ]
+ ],
+ "cast": {
+  "at": [
+   7,
+   -7
+  ],
+  "times": 2,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 28
+ },
+ "kills": 3
+}

@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 6380
+           "height": 11072
           }
          },
          "children": [
@@ -127,20 +127,21 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon0",
+             "type": "AnimatedImageWidget",
+             "name": "Clip0",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 8,
+              "filename": "panel/pd2rx/skillpreviews/10",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -175,7 +176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Rapid attacks with a thrusting weapon",
               "style": {
@@ -199,22 +200,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 220,
+             "y": 424,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/15",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +251,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Adds poison damage",
               "style": {
@@ -273,7 +275,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 848,
              "width": 1790,
              "height": 220
             }
@@ -347,22 +349,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1068,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon3",
+             "type": "AnimatedImageWidget",
+             "name": "Clip3",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/14",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -397,7 +400,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Adds lightning damage and casts a small nova",
               "style": {
@@ -421,22 +424,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1492,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/20",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +475,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Changes a thrown javelin into lightning",
               "style": {
@@ -495,22 +499,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 1916,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/30",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +550,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Attacks all adjacent targets",
               "style": {
@@ -569,22 +574,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2340,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon6",
+             "type": "AnimatedImageWidget",
+             "name": "Clip6",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/24",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -619,7 +625,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants thrusting weapons with charged bolts",
               "style": {
@@ -643,22 +649,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1540,
+             "y": 2764,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon7",
+             "type": "AnimatedImageWidget",
+             "name": "Clip7",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/25",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -693,7 +700,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants javelins with poison explosions",
               "style": {
@@ -717,22 +724,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1760,
+             "y": 3188,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 56,
+              "filename": "panel/pd2rx/skillpreviews/34",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -767,7 +775,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants thrusting weapons with chain lightning",
               "style": {
@@ -791,22 +799,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 3612,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon9",
+             "type": "AnimatedImageWidget",
+             "name": "Clip9",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 58,
+              "filename": "panel/pd2rx/skillpreviews/35",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -841,7 +850,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A lightning bolt that splits on impact",
               "style": {
@@ -865,22 +874,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2200,
+             "y": 4036,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon10",
+             "type": "AnimatedImageWidget",
+             "name": "Clip10",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 4,
+              "filename": "panel/pd2rx/skillpreviews/8",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -915,7 +925,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Illuminates and weakens nearby monsters",
               "style": {
@@ -939,7 +949,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2420,
+             "y": 4460,
              "width": 1790,
              "height": 220
             }
@@ -1013,7 +1023,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2640,
+             "y": 4680,
              "width": 1790,
              "height": 220
             }
@@ -1087,22 +1097,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2860,
+             "y": 4900,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon13",
+             "type": "AnimatedImageWidget",
+             "name": "Clip13",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 22,
+              "filename": "panel/pd2rx/skillpreviews/17",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1137,7 +1148,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Slows ranged attacks and movement of enemies",
               "style": {
@@ -1161,7 +1172,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3080,
+             "y": 5324,
              "width": 1790,
              "height": 220
             }
@@ -1235,22 +1246,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3300,
+             "y": 5544,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/28",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1285,7 +1297,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a duplicate of yourself that fires arrows at nearby enemies",
               "style": {
@@ -1309,7 +1321,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3520,
+             "y": 5968,
              "width": 1790,
              "height": 220
             }
@@ -1383,7 +1395,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3740,
+             "y": 6188,
              "width": 1790,
              "height": 220
             }
@@ -1457,22 +1469,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 6408,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/32",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1507,7 +1520,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a powerful Valkyrie ally",
               "style": {
@@ -1531,22 +1544,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4180,
+             "y": 6832,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon19",
+             "type": "AnimatedImageWidget",
+             "name": "Clip19",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 0,
+              "filename": "panel/pd2rx/skillpreviews/6",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1581,7 +1595,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a magical arrow",
               "style": {
@@ -1605,22 +1619,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4400,
+             "y": 7256,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon20",
+             "type": "AnimatedImageWidget",
+             "name": "Clip20",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/11",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1655,7 +1670,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to slow targets",
               "style": {
@@ -1679,22 +1694,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4620,
+             "y": 7680,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/12",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1729,7 +1745,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Fires multiple arrows",
               "style": {
@@ -1753,22 +1769,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4840,
+             "y": 8104,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon22",
+             "type": "AnimatedImageWidget",
+             "name": "Clip22",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 2,
+              "filename": "panel/pd2rx/skillpreviews/7",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1803,7 +1820,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows with flame",
               "style": {
@@ -1827,22 +1844,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5060,
+             "y": 8528,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon23",
+             "type": "AnimatedImageWidget",
+             "name": "Clip23",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 30,
+              "filename": "panel/pd2rx/skillpreviews/21",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1877,7 +1895,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to freeze enemies",
               "style": {
@@ -1901,22 +1919,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5280,
+             "y": 8952,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/22",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1951,7 +1970,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to seek enemies",
               "style": {
@@ -1975,22 +1994,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5500,
+             "y": 9376,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 20,
+              "filename": "panel/pd2rx/skillpreviews/16",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2025,7 +2045,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchant arrows to explode",
               "style": {
@@ -2049,22 +2069,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5720,
+             "y": 9800,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon26",
+             "type": "AnimatedImageWidget",
+             "name": "Clip26",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/26",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2099,7 +2120,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to strike multiple targets",
               "style": {
@@ -2123,22 +2144,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5940,
+             "y": 10224,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 50,
+              "filename": "panel/pd2rx/skillpreviews/31",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2173,7 +2195,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to freeze multiple monsters",
               "style": {
@@ -2197,22 +2219,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6160,
+             "y": 10648,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\amazon\\AmSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/27",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2247,7 +2270,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enchants arrows to burn enemies",
               "style": {

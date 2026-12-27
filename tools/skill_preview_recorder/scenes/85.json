@@ -1,0 +1,27 @@
+{
+ "template": "summon",
+ "skill": "BloodGolem",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.7105,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   8,
+   -7
+  ],
+  [
+   10,
+   -6
+  ],
+  [
+   7,
+   -9
+  ]
+ ]
+}

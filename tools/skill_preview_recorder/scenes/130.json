@@ -1,0 +1,13 @@
+{
+ "template": "shout",
+ "skill": "Howl",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.8495,
+  0.6333
+ ],
+ "setup": [],
+ "clip": {
+  "frames": 24
+ }
+}

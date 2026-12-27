@@ -14,6 +14,7 @@ struct StatIds {
 	std::map<int, int> shift;            // ValShift by stat id
 	std::map<int, int> mapStats;         // map rolls by stat id (map_rolls.h)
 	int classSkills = -1, tabSkills = -1, singleSkill = -1, nonClassSkill = -1, corruptor = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
+	int elementSkill = -1, bossTier = -1;
 };
 
 inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
@@ -51,6 +52,7 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 	    {"item_crushingblow", &Stats::crushingBlow},
 	    {"item_deadlystrike", &Stats::deadlyStrike},
 	    {"item_levelreq", &Stats::levelReq},
+	    {"item_req_percent", &Stats::requirementPercent},
 	};
 	StatIds out;
 	out.mapStats = maps::ParseMapStatIds(itemstatcost);
@@ -85,6 +87,10 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 			out.dexterity = number;
 		} else if (stat == "mirrored") {
 			out.mirrored = number;
+		} else if (stat == "item_elemskill") {
+			out.elementSkill = number;
+		} else if (stat == "uber_difficulty") {
+			out.bossTier = number;
 		}
 	}
 	return out;
@@ -97,15 +103,21 @@ inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int v
 	}
 	maps::AddRoll(ids.mapStats, facts.rolls, stat, value);
 	if (stat == ids.classSkills) {
-		if (layer >= 0 && layer < Classes) {
+		if (layer >= 0 && layer < BlockClasses) {
 			facts.stats.classSkills[static_cast<size_t>(layer)] += value;
 		}
 	} else if (stat == ids.tabSkills) {
 		facts.stats.tabSkills[layer] += value;
 	} else if (stat == ids.singleSkill) {
 		facts.skills.push_back(layer);
+		facts.singleSkills[layer] += value;
 	} else if (stat == ids.nonClassSkill) {
 		facts.classlessSkills.push_back(layer);
+		facts.grantedSkills[layer] += value;
+	} else if (stat == ids.elementSkill) {
+		facts.elementSkills[layer] += value;
+	} else if (stat == ids.bossTier) {
+		facts.bossTier = value;
 	} else if (stat == ids.corruptor) {
 		facts.corruptor = value;
 	} else if (stat == ids.corrupted) {

@@ -1,0 +1,22 @@
+{
+ "template": "melee-corpse",
+ "skill": "Find Potion",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.8145,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": "each",
+  "after": 2.2,
+  "times": 2
+ },
+ "clip": {
+  "start": 1.6,
+  "frames": 32
+ }
+}

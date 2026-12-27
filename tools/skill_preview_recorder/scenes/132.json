@@ -1,0 +1,19 @@
+{
+ "template": "leap",
+ "skill": "Leap",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.6399,
+  0.7569
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "cast": {
+  "at": [
+   7,
+   -7
+  ]
+ },
+ "kills": 0
+}

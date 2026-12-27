@@ -118,6 +118,11 @@ int main(int argc, char** argv) {
 	Check(CountKnown(false, 1, 0), "the Malus does not stack: its native count of 0 is no refusal");
 	Check(CountKnown(true, 5, 5) && !CountKnown(true, 5, 3) && !CountKnown(true, 5, -1), "a stack's count must read back");
 	Check(!CountKnown(false, 0, 0), "an item that is not there");
+	const std::string adds = TargetText({Refusal::None, 1, 2}, Puzzlebox);
+	const std::string repair = pd2rx::shard::Coloured(pd2rx::shard::Red, "Repair this item first");
+	Check(CountedText(ReadCount(true, 0, 0), false, adds) == repair, "sockets, quantity 0: repair it first");
+	Check(CountedText(ReadCount(true, 1, 1), false, adds) == adds, "sockets, quantity 1: the line");
+	Check(CountedText(ReadCount(false, 1, 0), false, adds) == adds, "sockets, an item that does not stack: the line");
 
 	// The sockets come first and are read back: no failure costs a material, and no item changes for nothing. `cap`: what the
 	// item takes of the 2 asked for; the SDK's editItem gave a set item 1 and reported a failure.

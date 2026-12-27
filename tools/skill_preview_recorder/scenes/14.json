@@ -1,0 +1,36 @@
+{
+ "template": "melee",
+ "skill": "Power Strike",
+ "caster": "caster-amazon-spear.json",
+ "skill_icon": [
+  0.7796,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ],
+  [
+   5,
+   3
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "start": 0.0,
+  "frames": 22
+ }
+}

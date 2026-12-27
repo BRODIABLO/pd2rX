@@ -1,0 +1,42 @@
+# Right-click Demonic Cube: a reroll without the Cube (docs/features/right-click-reroll.md, BRODIABLO/Diablo#1497).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's; the reroll is demonic-cube-reroll.toml's.
+
+[[change]]
+id = "right-click-reroll-rules"
+kind = "file"
+file = "plugin/common/demonic_reroll.h"
+contains = ["constexpr auto Judge(const Facts& facts) noexcept -> Refusal {", "struct RerollServiceV1 {"]
+why = "Which items a Demonic Cube takes, the refusals, the tooltip lines, and the service core-rules gives core-ui."
+verify = "plugin/build.ps1 -Tests runs demonic_reroll_check and it passes."
+
+[[change]]
+id = "right-click-reroll-service"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {", "auto PublishReroll(const D2RL::PluginContext* context) noexcept -> bool {"]
+why = "core-rules and core-ui are two DLLs. core-rules publishes its one reroll, so the right click has no copy of it."
+verify = "The core-rules log does not say 'its service was not published', and a right-click reroll logs `reroll: done` there."
+
+[[change]]
+id = "right-click-reroll-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto HasRerollRow(Unit* item, Unit* cubes) noexcept -> bool {", "auto UseReroll("]
+why = "An armed Demonic Cube rerolls the clicked unique or set item in its cell."
+verify = "Right-click a Demonic Cube and click a unique ring: one Demonic Cube is used and the ring has new rolls in the same cell."
+
+[[change]]
+id = "right-click-reroll-check"
+kind = "file"
+file = "plugin/tests/demonic_reroll_check.cpp"
+contains = ['#include "demonic_reroll.h"']
+why = "Host check of the rules, the lines and the Demonic Cube rows of the committed cubemain.txt."
+verify = "plugin/build.ps1 -Tests runs demonic_reroll_check and it passes."
+
+[[change]]
+id = "right-click-reroll-doc"
+kind = "file"
+file = "docs/features/right-click-reroll.md"
+contains = ["# Right-click Demonic Cube"]
+why = "How the feature plays and how it works."
+verify = "Read it."

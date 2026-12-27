@@ -208,6 +208,15 @@ Erazure's permission. The weapon bases per class and the item and affix level li
 come from the Brick Bases section of the same file at the same commit, used with the same permission. The checks and the
 note texts are pd2rX's own; no filter rule or filter text is included.
 
+## Item notes: craft levels, boss checklist, weapon swap and skill totals
+
+The affix level wanted on each kind of craft base, the stats advised on the Voidstone, the Vision of Terror and the
+Shadow of Hatred, and the skills and character level limits of the "Weapon swap:" note are numbers of Erazure's loot
+filter (FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used
+with Erazure's permission. The +4 limit of the skill "Total:" line is a number of Vylens's loot filter
+(Vylens/Vylens-PD2-Filter, `Vylens.filter` at commit c5cee68b4c458e05edcc6715cfd00ce49ce26915), used with Vylens's
+permission. The code and the note texts are pd2rX's own; no filter rule or filter text is included.
+
 ## Ground tags: sell value and vendor limits
 
 The gold, character level and affix level limits of the `$` sell tag and the `($)` vendor tag, and the item kinds they

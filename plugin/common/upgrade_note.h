@@ -35,6 +35,8 @@ enum class Tier { None, Normal, Exceptional, Elite };
 struct Base {
 	std::string normal, exceptional, elite;  // normcode, ubercode, ultracode
 	int levelreq = 0;
+	int reqstr = 0, reqdex = 0;
+	std::string namestr, name;  // the name's string key and the table's name
 };
 
 // Quivers are misc.txt items with no tier columns: core-rules links these tiers in the engine's item records after each
@@ -138,12 +140,13 @@ inline auto Parse(std::string_view cubemain, std::string_view itemtypes, std::st
 			names.emplace(lines::Table::Cell(row, code), lines::Table::Cell(row, name));
 		}
 	}
-	std::map<std::string_view, int> miscReq;  // misc.txt code -> levelreq, for the quiver tiers
+	std::map<std::string_view, Base> miscBases;  // misc.txt code -> levelreq and name, for the quiver tiers
 	const std::pair<std::string_view, bool> tables[] = {{misc, false}, {armor, true}, {weapons, true}};  // true: has tier columns
 	for (const auto& [text, tiered] : tables) {
 		const lines::Table t = lines::ParseTable(text);
 		const int code = t.Column("code"), name = t.Column("name"), norm = t.Column("normcode"), uber = t.Column("ubercode"),
-		          ultra = t.Column("ultracode"), req = t.Column("levelreq");
+		          ultra = t.Column("ultracode"), req = t.Column("levelreq"), str = t.Column("reqstr"), dex = t.Column("reqdex"),
+		          namestr = t.Column("namestr");
 		for (const auto& row : t.rows) {
 			const std::string_view c = lines::Table::Cell(row, code);
 			if (c.empty()) {
@@ -152,16 +155,23 @@ inline auto Parse(std::string_view cubemain, std::string_view itemtypes, std::st
 			names.emplace(c, lines::Table::Cell(row, name));
 			if (tiered) {
 				data.bases.emplace(std::string(c), Base {std::string(lines::Table::Cell(row, norm)), std::string(lines::Table::Cell(row, uber)),
-				                                         std::string(lines::Table::Cell(row, ultra)), lines::Number(lines::Table::Cell(row, req))});
+				                                         std::string(lines::Table::Cell(row, ultra)), lines::Number(lines::Table::Cell(row, req)),
+				                                         lines::Number(lines::Table::Cell(row, str)), lines::Number(lines::Table::Cell(row, dex)),
+				                                         std::string(lines::Table::Cell(row, namestr)), std::string(lines::Table::Cell(row, name))});
 			} else {
-				miscReq.emplace(c, lines::Number(lines::Table::Cell(row, req)));
+				miscBases.emplace(c, Base {{}, {}, {}, lines::Number(lines::Table::Cell(row, req)), 0, 0,
+				                          std::string(lines::Table::Cell(row, namestr)), std::string(lines::Table::Cell(row, name))});
 			}
 		}
 	}
 	for (const auto& tier : QuiverTiers) {
 		for (const std::string_view c : tier) {
-			if (const auto it = miscReq.find(c); it != miscReq.end()) {
-				data.bases.emplace(std::string(c), Base {std::string(tier[0]), std::string(tier[1]), std::string(tier[2]), it->second});
+			if (const auto it = miscBases.find(c); it != miscBases.end()) {
+				Base base = it->second;  // no strength or dexterity: a quiver asks none
+				base.normal = tier[0];
+				base.exceptional = tier[1];
+				base.elite = tier[2];
+				data.bases.emplace(std::string(c), std::move(base));
 			}
 		}
 	}
@@ -243,6 +253,55 @@ inline auto Add(char* text, size_t size, const Recipe& recipe, int levelreq) -> 
 	}
 	std::memcpy(text, out.c_str(), out.size() + 1);
 	return true;
+}
+
+// The strength or dexterity an item requires on a base that asks `base`: its requirement percent, then 10 less when
+// ethereal
+inline auto Requirement(int base, int percent, bool ethereal) -> int {
+	if (base <= 0) {
+		return 0;
+	}
+	const int required = base + base * percent / 100 - (ethereal ? 10 : 0);
+	return required > 0 ? required : 0;
+}
+
+inline constexpr std::string_view HeaderStart = "Upgrade: (Req: Lvl:";
+
+// The complete item text with the upgrade note's strength and dexterity and its "Next: <name>" line under the header
+// on screen (BRODIABLO/Diablo#1540). Empty when the text has no upgrade note. Body text is stored bottom-up: the
+// ingredients line comes before the header there.
+inline auto Extend(std::string_view body, int strength, int dexterity, std::string_view next) -> std::string {
+	const size_t header = body.find(HeaderStart);
+	if (header == std::string_view::npos) {
+		return {};
+	}
+	const size_t close = body.find(')', header + HeaderStart.size());
+	if (close == std::string_view::npos) {
+		return {};
+	}
+	std::string required;
+	if (strength > 0) {
+		required += " Str:" + std::to_string(strength);
+	}
+	if (dexterity > 0) {
+		required += " Dex:" + std::to_string(dexterity);
+	}
+	std::string out(body);
+	out.insert(close, required);
+	if (next.empty()) {
+		return out;
+	}
+	const std::string gold = std::string(lines::Lead) + GoldCode, white = std::string(lines::Lead) + WhiteCode;
+	const std::string line = gold + "Next: " + white + std::string(next);
+	const size_t start = body.rfind('\n', header), top = start == std::string_view::npos ? 0 : start + 1;
+	if (body.substr(0, header).find("This Item") != std::string_view::npos) {
+		out.insert(top, line + "\n");
+		return out;
+	}
+	const size_t end = out.find('\n', header);
+	const char before = lines::LastCode(body.substr(0, close), lines::BlueCode);
+	out.insert(end == std::string::npos ? out.size() : end, "\n" + line + std::string(lines::Lead) + before);
+	return out;
 }
 
 // A packed items-record code ('wss ' = 0x20737377) as text, padding spaces dropped

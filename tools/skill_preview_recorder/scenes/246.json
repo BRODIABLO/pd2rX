@@ -1,0 +1,48 @@
+{
+ "template": "summon",
+ "skill": "Spirit of Barbs",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.5695,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "god 0",
+  "cheat monfreeze 0"
+ ],
+ "monster": 19,
+ "monsters": [
+  [
+   2,
+   -1
+  ],
+  [
+   1,
+   -2
+  ],
+  [
+   3,
+   -3
+  ],
+  [
+   4,
+   -1
+  ],
+  [
+   1,
+   -4
+  ]
+ ],
+ "cast": {
+  "at": [
+   2,
+   -2
+  ]
+ },
+ "clip": {
+  "frames": 40
+ },
+ "kills": 0
+}

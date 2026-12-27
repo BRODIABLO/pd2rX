@@ -1,0 +1,62 @@
+{
+ "description": "Skill preview caster with every Barbarian skill and two swords: plain gear, no procs, no mercenary",
+ "class": "Barbarian",
+ "name": "Previewbar",
+ "level": 90,
+ "progress": "all",
+ "stats": {
+  "strength": 156,
+  "dexterity": 150,
+  "vitality": 134,
+  "energy": 100
+ },
+ "skills": {
+  "Bash": 3,
+  "Axe Mastery": 3,
+  "Howl": 3,
+  "Find Potion": 3,
+  "Leap": 3,
+  "Double Swing": 3,
+  "Pole Arm Mastery": 3,
+  "Throwing Mastery": 3,
+  "Taunt": 3,
+  "Shout": 3,
+  "Stun": 3,
+  "Double Throw": 3,
+  "Increased Stamina": 3,
+  "Find Item": 3,
+  "Leap Attack": 3,
+  "Concentrate": 3,
+  "Iron Skin": 3,
+  "Battle Cry": 3,
+  "Frenzy": 3,
+  "Increased Speed": 3,
+  "Battle Orders": 3,
+  "Grim Ward": 3,
+  "Whirlwind": 3,
+  "Berserk": 3,
+  "Natural Resistance": 3,
+  "War Cry": 3,
+  "Battle Command": 3,
+  "Deep Wounds": 3,
+  "Split Throw": 3
+ },
+ "items": [
+  {
+   "normal": "Broad Sword",
+   "slot": "right_hand"
+  },
+  {
+   "normal": "Broad Sword",
+   "slot": "left_hand"
+  },
+  {
+   "normal": "Dusk Shroud",
+   "slot": "torso"
+  },
+  {
+   "normal": "War Hat",
+   "slot": "head"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "template": "splash",
+ "skill": "Tornado",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6398,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 3,
+  "gap": 0.6
+ },
+ "clip": {
+  "frames": 34
+ },
+ "kills": 2
+}

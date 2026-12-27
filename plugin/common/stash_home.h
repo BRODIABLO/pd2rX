@@ -262,7 +262,8 @@ constexpr auto CubeCount(int32_t sdk, int32_t native, bool requireStack) noexcep
 // Hold the Maps base step until release so a chord can cancel it before the displayed items change.
 struct BasePress {
 	int pending = 0;
-	constexpr void Begin(int direction) noexcept { pending = pending == -direction ? 0 : direction; }
+	// A press while the other button is down is part of a chord or follows one: its release steps nothing
+	constexpr void Begin(int direction, bool otherHeld) noexcept { pending = otherHeld ? 0 : direction; }
 	constexpr auto End(int direction) noexcept -> int {
 		if (pending != direction) return 0;
 		pending = 0;

@@ -393,8 +393,8 @@ static void Experience() {
 }
 
 static void Setting() {
-	check("unique maps are noted", Noted(g_data, "m01", Unique) && Noted(g_data, "m01", Normal));
-	check("other uniques and sets are not", !Noted(g_data, "rin", Unique) && !Noted(g_data, "m01", Set));
+	check("unique maps are noted", Noted(Unique) && Noted(Normal));
+	check("sets are noted for their skill totals, no quality outside the game's is", Noted(Set) && !Noted(0));
 	check("off", Compose(Mode::Off, true, {}, true).empty() && !Shows(Mode::Off, true));
 	check("hint for colours alone", Compose(Mode::Hold, false, {}, true).find("Hold Ctrl") != std::string::npos);
 	check("no hint without notes or colours", Compose(Mode::Hold, false, {}, false).empty());

@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 6820
+           "height": 12328
           }
          },
          "children": [
@@ -127,20 +127,21 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon0",
+             "type": "AnimatedImageWidget",
+             "name": "Clip0",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 46,
+              "filename": "panel/pd2rx/skillpreviews/395",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -175,7 +176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Fires a bolt of darkness that releases a cloud of entropy",
               "style": {
@@ -199,22 +200,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 220,
+             "y": 424,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/394",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +251,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Releases a volley of expanding hellfire in all directions that pushes enemies away",
               "style": {
@@ -273,22 +275,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 848,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon2",
+             "type": "AnimatedImageWidget",
+             "name": "Clip2",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/393",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -323,7 +326,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Lay a sigil on the ground that slows and weakens enemies",
               "style": {
@@ -347,22 +350,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1272,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon3",
+             "type": "AnimatedImageWidget",
+             "name": "Clip3",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/396",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -397,7 +401,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Lay a sigil on the ground that enrages those who enter and has a chance for enemies to attack one another",
               "style": {
@@ -421,22 +425,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1696,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/399",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +476,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summon shadowy chains that emit a suffocating miasma between you and the target",
               "style": {
@@ -495,22 +500,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 2120,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 50,
+              "filename": "panel/pd2rx/skillpreviews/398",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +551,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Unleashes a rolling wall of fire that burns the ground in its wake",
               "style": {
@@ -569,22 +575,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2544,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon6",
+             "type": "AnimatedImageWidget",
+             "name": "Clip6",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/400",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -619,7 +626,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Lay a sigil on the ground that hastens the death of injured enemies in a violent explosion",
               "style": {
@@ -643,7 +650,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1540,
+             "y": 2968,
              "width": 1790,
              "height": 220
             }
@@ -717,22 +724,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1760,
+             "y": 3188,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 56,
+              "filename": "panel/pd2rx/skillpreviews/401",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -767,7 +775,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Create a pentagram that engulfs all enemies in hellfire Reduces enemy fire resistance for apocalypse\u2019s damage",
               "style": {
@@ -791,22 +799,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 3612,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon9",
+             "type": "AnimatedImageWidget",
+             "name": "Clip9",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 58,
+              "filename": "panel/pd2rx/skillpreviews/402",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -841,7 +850,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Create a tear in the fabric of reality which pulls enemies close before violently collapsing",
               "style": {
@@ -865,7 +874,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2200,
+             "y": 4036,
              "width": 1790,
              "height": 220
             }
@@ -939,22 +948,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2420,
+             "y": 4256,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon11",
+             "type": "AnimatedImageWidget",
+             "name": "Clip11",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 24,
+              "filename": "panel/pd2rx/skillpreviews/385",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -989,7 +999,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Hexes your weapon to impair enemies and add magic damage",
               "style": {
@@ -1013,22 +1023,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2640,
+             "y": 4680,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon12",
+             "type": "AnimatedImageWidget",
+             "name": "Clip12",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/391",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1063,7 +1074,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Attack all enemies in an expanding arc",
               "style": {
@@ -1087,22 +1098,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2860,
+             "y": 5104,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon13",
+             "type": "AnimatedImageWidget",
+             "name": "Clip13",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 30,
+              "filename": "panel/pd2rx/skillpreviews/388",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1137,7 +1149,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Create echoes of your melee weapon that pierce through enemies",
               "style": {
@@ -1161,22 +1173,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3080,
+             "y": 5528,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon14",
+             "type": "AnimatedImageWidget",
+             "name": "Clip14",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/389",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1211,7 +1224,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Hexes your weapon to warp enemies creating a chance they will erupt when hit",
               "style": {
@@ -1235,22 +1248,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3300,
+             "y": 5952,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 34,
+              "filename": "panel/pd2rx/skillpreviews/390",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1285,7 +1299,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Hurl an astral weapon that teleports you to its impact",
               "style": {
@@ -1309,22 +1323,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3520,
+             "y": 6376,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon16",
+             "type": "AnimatedImageWidget",
+             "name": "Clip16",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 22,
+              "filename": "panel/pd2rx/skillpreviews/387",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1359,7 +1374,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a mental shield that absorbs damage from attacks and can stun melee attackers",
               "style": {
@@ -1383,22 +1398,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3740,
+             "y": 6800,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon17",
+             "type": "AnimatedImageWidget",
+             "name": "Clip17",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/384",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1433,7 +1449,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Blast hexed enemies with draining magical damage and refresh the duration of their active hex",
               "style": {
@@ -1457,22 +1473,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 7224,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 26,
+              "filename": "panel/pd2rx/skillpreviews/386",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1507,7 +1524,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Hexes your weapon to extract the lifeforce of slain enemies",
               "style": {
@@ -1531,22 +1548,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4180,
+             "y": 7648,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon19",
+             "type": "AnimatedImageWidget",
+             "name": "Clip19",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/392",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1581,7 +1599,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Attack with mirror duplicates of your weapon",
               "style": {
@@ -1605,7 +1623,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4400,
+             "y": 8072,
              "width": 1790,
              "height": 220
             }
@@ -1679,22 +1697,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4620,
+             "y": 8292,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 2,
+              "filename": "panel/pd2rx/skillpreviews/373",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1729,7 +1748,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a Goatman to fight by your side",
               "style": {
@@ -1753,7 +1772,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4840,
+             "y": 8716,
              "width": 1790,
              "height": 220
             }
@@ -1827,22 +1846,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5060,
+             "y": 8936,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon23",
+             "type": "AnimatedImageWidget",
+             "name": "Clip23",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 6,
+              "filename": "panel/pd2rx/skillpreviews/375",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1877,7 +1897,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Forces your demon to teleport to and attack an enemy",
               "style": {
@@ -1901,22 +1921,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5280,
+             "y": 9360,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 8,
+              "filename": "panel/pd2rx/skillpreviews/376",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1951,7 +1972,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a Tainted to fight by your side",
               "style": {
@@ -1975,22 +1996,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5500,
+             "y": 9784,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 14,
+              "filename": "panel/pd2rx/skillpreviews/380",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2025,7 +2047,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Erupt your demon's blood to damage nearby enemies",
               "style": {
@@ -2049,22 +2071,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5720,
+             "y": 10208,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon26",
+             "type": "AnimatedImageWidget",
+             "name": "Clip26",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/377",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2099,7 +2122,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons a defiler that binds enemy souls together to take shared damage",
               "style": {
@@ -2123,22 +2146,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5940,
+             "y": 10632,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/379",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2173,7 +2197,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Heal and empower your demon by feeding it a corpse",
               "style": {
@@ -2197,22 +2221,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6160,
+             "y": 11056,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 60,
+              "filename": "panel/pd2rx/skillpreviews/683",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2247,7 +2272,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Call down a meteor that releases Demon Imps",
               "style": {
@@ -2271,22 +2296,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6380,
+             "y": 11480,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon29",
+             "type": "AnimatedImageWidget",
+             "name": "Clip29",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/381",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2321,7 +2347,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Sacrifice your demon in exchange for power",
               "style": {
@@ -2345,22 +2371,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6600,
+             "y": 11904,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon30",
+             "type": "AnimatedImageWidget",
+             "name": "Clip30",
              "fields": {
-              "filename": "Spells\\Warlock\\WaSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/382",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2395,7 +2422,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Force an injured demon to do your bidding",
               "style": {

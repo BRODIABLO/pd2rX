@@ -16,17 +16,18 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 	}
 	items::Result moved = items::Result::Conflict;
 	bool full = false;  // the shown base's Maps view has no free cell (#2095)
+	bool noRoom = false;  // neither the inventory nor the personal stash could hold the stack for its merge (#1739)
 	if (home.category == aff::Category::Maps) {
 		const bool shown = base != 0 && aff::Normal(item.code) == aff::Normal(base);
 		// A stack of the same map below a full one takes it first (#1759), also a map quick-moved onto a free cell of its
 		// own page, which AtHome already calls home (#2096); a full stack or a failed merge falls through
 		const uint32_t stackPage = shown ? aff::MapsPage : home.page;
-		for (uint32_t i = 0; i < g_pass.reservedCount && moved != items::Result::Success; ++i) {
+		for (uint32_t i = 0; i < g_pass.reservedCount && moved != items::Result::Success && !noRoom; ++i) {
 			items::ItemInfo& stack = g_pass.reserved[i];
 			if (stack.code != 0 && stack.runtimeId != item.runtimeId && stack.container == C::SharedStash &&
 			    aff::Normal(stack.code) == aff::Normal(item.code) &&
 			    MapRefusal(item, stack, stackPage, aff::InMapView(stack.x, stack.y), shown) == nullptr) {
-				moved = Merge(player, item, stack, false, deposit);
+				moved = Merge(player, item, stack, false, &noRoom);
 				// A committed sum left in the bag must never be retried or flashed.
 				if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 			}
@@ -41,7 +42,8 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 		}
 		const aff::Cell cell = shown ? FreeMapCell() : aff::Cell {};
 		// #2095: with the shown base's view full the map stays in the inventory (below); its storage row is not on screen, so it looked deleted
-		if (cell.x >= 0) {
+		if (noRoom) {  // #1739: its stack could not be taken: it stays in the inventory, never a second cell beside the stack
+		} else if (cell.x >= 0) {
 			moved = MoveTo(player, item, aff::MapsPage, cell.x, cell.y);
 		} else if (!shown) {
 			moved = ToStorage(player, item);
@@ -59,7 +61,7 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 			}
 		} else if (on >= 0 && aff::Stacks(item.code) && aff::Normal(g_pass.reserved[on].code) == aff::Normal(item.code)) {
 			auto& stack = g_pass.reserved[on];
-			moved = Merge(player, item, stack, true);
+			moved = Merge(player, item, stack, true, &noRoom);
 			if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 		}
 	}
@@ -84,8 +86,9 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool 
 	}
 	// a stuck item retries about once a second: one line per item and page (#1705, #2094)
 	if (const Say say = g_failLogged.First(pd2::Key(item.runtimeId, home.page)); say != Say::Quiet) {
-		plog::Info("affinity: %08x could not go to page %u (result %u); back to the inventory: result %u%s", item.code, home.page,
-		           static_cast<uint32_t>(moved), static_cast<uint32_t>(returned), say == Say::Summary ? More : "");
+		plog::Info("affinity: %08x could not go to page %u (result %u%s); back to the inventory: result %u%s", item.code, home.page,
+		           static_cast<uint32_t>(moved), noRoom ? ", no free cell in the inventory or personal stash for its stack" : "",
+		           static_cast<uint32_t>(returned), say == Say::Summary ? More : "");
 	}
 	// Unsupported: a stack count that could not be read; a page the stash has is full or its cell taken, not missing (#1705)
 	if (moved != items::Result::Unsupported && !stash_tabs::HasPage(home.page) && !g_hinted.exchange(true)) {

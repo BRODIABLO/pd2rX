@@ -1,0 +1,24 @@
+{
+ "template": "nova",
+ "skill": "Ring of Fire",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.7796,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": [
+   3,
+   -3
+  ]
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 5
+}

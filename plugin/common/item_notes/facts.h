@@ -21,7 +21,7 @@ inline constexpr int BlockClasses = 8;  // and charstats.txt's: the Warlock has 
 // The item's stats by meaning, in display units (life in points, not 1/256)
 struct Stats {
 	int life = 0, strength = 0, dexterity = 0, vitality = 0, allSkills = 0;
-	std::array<int, Classes> classSkills {};  // by class id, Amazon 0 to Assassin 6
+	std::array<int, BlockClasses> classSkills {};  // by class id, Amazon 0 to Warlock 7
 	std::map<int, int> tabSkills;             // by item_addskill_tab layer: class * 8 + tab
 	int fcr = 0, frw = 0, fhr = 0, ias = 0, attackRating = 0, damagePercent = 0, minDamage = 0, maxDamage = 0;
 	int fireRes = 0, lightRes = 0, coldRes = 0, poisonRes = 0;
@@ -29,6 +29,7 @@ struct Stats {
 	int physicalReduction = 0, poisonLengthReduction = 0, cannotBeFrozen = 0, halfFreeze = 0;
 	int toBlock = 0, sockets = 0, lifePercent = 0, lifePerLevel = 0, ignoreDefense = 0, crushingBlow = 0, deadlyStrike = 0;
 	int levelReq = 0;  // item_levelreq: levels added to the requirement
+	int requirementPercent = 0;  // item_req_percent: strength and dexterity
 };
 
 struct Facts {
@@ -47,6 +48,9 @@ struct Facts {
 	int corruptor = 0;   // the roll the Cube's first corruption row leaves
 	std::vector<int> skills, classlessSkills;  // skill ids of its item_singleskill and item_nonclassskill entries
 	Stats stats;
+	std::map<int, int> singleSkills, grantedSkills;  // the same entries' levels by skill id
+	std::map<int, int> elementSkills;                // item_elemskill levels by elemtypes.txt row
+	int bossTier = 0;                                // uber_difficulty of a boss entry item
 	maps::Rolls rolls;  // a map item's rolls
 
 	auto Is(std::string_view type) const -> bool { return types.find(type) != types.end(); }

@@ -1,0 +1,13 @@
+{
+ "template": "ranged",
+ "skill": "Magic Arrow",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.8495,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ]
+}

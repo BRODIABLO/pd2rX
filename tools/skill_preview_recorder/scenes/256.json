@@ -1,0 +1,13 @@
+{
+ "skill": "Shock Field",
+ "template": "wall",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6409,
+  0.7569
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "kills": 3
+}
