@@ -1,0 +1,1 @@
+- Typing in the MapSense menu no longer opens game panels, and drop messages lose the stray "8".
