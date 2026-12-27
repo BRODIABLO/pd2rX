@@ -26,7 +26,7 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
   `ButtonWidget`s in the controller layout only, so their tooltip lines are no longer reversed there. While a collection
   is open the stash tab's cells under it are hidden, and a card that goes away hands its focus to one still on screen
   (`pad_focus.h`). The mouse layout is not touched. Built as 0.3.7 was.
-  SHA-256 `b6760291abfe2fa09a7571ceebb566cea7e239d4d463f6b2ada75ee9f46bbb75`.
+  SHA-256 `8ce4e2361aa6ea922cc29d7835f1c4b6c52d65d41702093b13cd381adadf146c`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.
