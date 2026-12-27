@@ -3,8 +3,8 @@
 pd2rX only: core-ui's `shardcorrupt` part corrupts an inventory item without opening the Cube. The Cube recipes keep
 working and stay the only source of the odds and the outcomes.
 
-1. Right-click a Worldstone Shard in the inventory. It is now armed: the identify cursor sound plays and the
-   shard's icon stands beside the mouse cursor until it is used or put away.
+1. Right-click a Worldstone Shard in the inventory. It is now armed: the identify cursor sound plays, the
+   mouse cursor becomes the identify cursor, and the shard's icon stands beside it until it is used or put away.
 2. Hover an inventory item. Its tooltip shows what the shard can do and how likely each result is, or why it refuses.
 3. Left-click the item. One shard is used, and the result stays in the item's cell.
 
@@ -22,7 +22,7 @@ These put the shard away and use nothing:
 
 The shard cannot be armed with an item on the cursor, or with a trade or vendor panel open.
 
-## The icon beside the cursor
+## The cursor and the icon beside it
 
 Every material this part arms shows its own inventory icon on a small dark plate with a gold edge. The plate is 86 pixels wide
 at 4K and 29 at 720p; the icon in it is 74 and 25. It stands right of the hand, level with the click point, and left of it
@@ -37,6 +37,13 @@ core-ui's `armedicon` part (`binds/armed_icon.cpp`) draws it with the SDK's Over
 HD sprite, and reads the pointer from the SDK's InputService. It shows what `shardcorrupt` has armed on this player's own game,
 so every case above hides it, and a TCP/IP guest sees it too. If a service or a sprite is missing, the log says so and the
 right click works without the icon. `common/armed_icon.h` holds the rules, and `armed_icon_check` covers them.
+
+core-ui's `armedcursor` part (`binds/armed_cursor.cpp`) shows the identify cursor. PluginSDK 0.6.0 has no cursor service
+([Diablo#1428](https://github.com/BRODIABLO/Diablo/issues/1428)), so it finds two tables of the game's cursor code by signature:
+the picture of each cursor mode (`0x22be080` in the mapped D2RLoader 1.4.2 image) and the pictures of the aiming cursors
+(`0x2a88750`, entry 0 is identify). While a material is armed, the hand's four modes point at the identify picture. The
+game's cursor mode does not change, so a click is a plain click and spends no scroll. There is no hook. With the game's own
+software cursor the hand stays. If the tables are not found, the log says so and the icon still shows.
 
 ## What the tooltip shows
 

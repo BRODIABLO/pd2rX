@@ -136,6 +136,7 @@ auto ImageOf(const D2RL::PluginContext* context, uint32_t code) -> const Image& 
 // UI thread, each frame
 auto __cdecl OnFrame(const D2RL::PluginContext* context, const overlay::Frame* frame, void*) noexcept -> overlay::FrameResult {
 	icon::Facts facts {.code = ArmedCode()};
+	CursorFrame(facts.code != 0);
 	if (facts.code == 0) {
 		Trace(facts, 0, {});
 		return overlay::FrameResult::Nothing;
