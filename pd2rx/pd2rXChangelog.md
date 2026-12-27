@@ -100,6 +100,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Highlighted items now color their own stat line orange instead of adding a tooltip line.
 - Hold Whirlwind to steer it with the cursor or the movement stick; it costs mana while it spins.
 - Right-click a Puzzlebox, Puzzlepiece or Larzuk's Malus, then click an item to add sockets.
 - Right-click a craft infusion, then click a magic or rare item to craft it without the Cube.

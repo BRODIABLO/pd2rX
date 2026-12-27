@@ -1,1 +1,0 @@
-- Highlighted items now color their own stat line orange instead of adding a tooltip line.
