@@ -35,3 +35,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | pd2rX Teleport cast flash | `skills.Teleport.castoverlay` |
 | pd2rX Cloak of Shadows leaves the screen lit | `skills.Cloak of Shadows.cltstfunc` |
 | Raise Skeleton warrior shield chance is read from `calc2` | `skills.Raise Skeleton.calc2` |
+| pd2rX Chilling Armor: no bolt copy on the wearer | `skills.Chilling Armor.cltmissilea` `skills.MonChillingArmor.cltmissilea` `skills.Chilling Armor SelfAura.cltmissilea` |

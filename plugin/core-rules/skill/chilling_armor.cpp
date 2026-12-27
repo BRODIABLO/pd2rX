@@ -6,12 +6,18 @@
 // chillingarmorbolt has no speed (a Blizzard shard falling in place), so with D2R's start it lands on the wearer.
 // pd2rX: the SDK's item effect listener for event function 1 makes the bolt as D2R's function does (93847 0x551d70), with
 // that start (BRODIABLO/Diablo#1591). MonChillingArmor and Chilling Armor SelfAura use the same function.
+// D2R's create call sends the bolt to no client, so nobody saw the shard. The SDK's createMissile makes the same missile
+// and sends it to the clients that see the attacker (BRODIABLO/Diablo#1855). D2R's client also makes
+// its own cltmissilea on the wearer (client event function 1, 1.4.2 0x21f1b0) and asserts when the cell is empty, so
+// skills.txt names darkpactaoe there, which draws nothing.
 #include "common.h"
 #include "registry.h"
 
 #include "../sdk_functions/item_effects.h"
 #include "log.h"
 #include "sig.h"
+
+#include <D2RLPlugin/units.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -28,7 +34,27 @@ sigscan::Entry CanHurt {"ChillingArmorCanHurt", "chilling_armor", sigscan::Kind:
 
 constexpr int MissileFlags25 = 0x25;    // missiles record flag byte event function 1 reads on the missile that hit
 constexpr uint8_t SetsOffArmor = 0x02;  // its bit
-constexpr uint32_t AtTargetPoint = 0x20;
+constexpr int32_t MaxLevel = 255;       // the SDK's highest missile level
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::CombatService* g_combat = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+
+auto GetServices(const D2RL::PluginContext* context) noexcept -> bool {
+	g_context = context;
+	return context->QueryService(&g_combat) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceCreateMissileFieldEnd) &&
+	       context->QueryService(&g_units) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd);
+}
+
+// The cast id D2R's function gives the bolt: a target's next-hit delay is kept per cast id. The SDK's request has no
+// field for it.
+void SetCastId(D2RL::UnitHandle bolt, int32_t castId) noexcept {
+	(void)g_units->withNativeUnit(g_context, bolt, [](const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* id) noexcept {
+		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey)(reinterpret_cast<Unit*>(unit), *static_cast<int32_t*>(id));
+	}, &castId);
+}
 
 auto Bolt(const item_effects::Call& call) noexcept -> void {
 	using namespace d2r::rva;
@@ -48,16 +74,22 @@ auto Bolt(const item_effects::Call& call) noexcept -> void {
 	if (!d2r::ValidMissile(dataFlag, bolt) || hit == nullptr || (At<uint8_t>(hit, MissileFlags25) & SetsOffArmor) == 0) {
 		return;
 	}
-	d2r::MissileParams params {};
-	params.flags = AtTargetPoint;
-	params.owner = call.unit;
-	params.origin = attacker;  // D2R: the wearer
-	params.missile = bolt;
-	d2r::UnitXY(attacker, &params.targetX, &params.targetY);
-	params.skill = call.Skill();
-	params.skillLevel = call.arg1 >= 0 ? call.arg1 : 1;
-	params.sourceKey = call.arg2;
-	d2r::api.createMissile(call.game, &params);
+	D2RL::Combat::MissileRequest request {.structSize = D2RL::Combat::MissileRequestSize};
+	if (g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(call.unit), &request.owner) !=
+	        D2RL::Units::Result::Success ||
+	    !d2r::UnitXY(attacker, &request.x, &request.y)) {  // D2R: at the wearer
+		return;
+	}
+	request.targetUnit = D2RL::InvalidUnitHandle;
+	request.missileId = static_cast<uint32_t>(bolt);
+	request.skillId = static_cast<uint32_t>(call.Skill());
+	request.level = call.arg1 >= 0 ? std::min(call.arg1, MaxLevel) : 1;
+	request.targetX = request.x;
+	request.targetY = request.y;
+	D2RL::UnitHandle made = D2RL::InvalidUnitHandle;
+	if (g_combat->createMissile(g_context, &request, &made) == D2RL::Combat::Result::Success) {
+		SetCastId(made, call.arg2);
+	}
 }
 
 auto OnHitByMissile(const item_effects::Call& call) noexcept -> bool {
@@ -71,9 +103,10 @@ auto InstallChillingArmor(const D2RL::PluginContext* context, char* report, size
 	sigscan::Entry* own[] = {&CanHurt};
 	sigscan::Resolve(own, std::size(own), context->exeBase, nullptr, 0);
 	const sigscan::Entry* uses[] = {&CanHurt, &d2r::sig::MissileOwner, &d2r::sig::MissileRecord, &d2r::sig::MissileCount,
-	                                &d2r::sig::GetSkillRecord, &d2r::sig::CreateMissile};
+	                                &d2r::sig::GetSkillRecord, &d2r::sig::SetUnitStateKey};
 	const bool on = std::all_of(std::begin(uses), std::end(uses),
 	                            [](const auto* e) { return e->state == sigscan::State::Ok; }) &&
+	                GetServices(context) &&
 	                item_effects::Add(context, 1, OnHitByMissile);
 	plog::Info("chilling-armor: bolt starts at attacker %s", on ? "on" : "FAILED");
 	const size_t used = std::strlen(report);
