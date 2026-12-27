@@ -1,0 +1,1 @@
+- Tier 4 maps can now be heroic, corrupted or take an ear, and a stack of them opens just one map.

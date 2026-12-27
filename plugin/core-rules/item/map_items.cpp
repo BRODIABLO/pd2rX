@@ -1,4 +1,4 @@
-// Maps (cmap): their final quality, magic maps (BRODIABLO/Diablo#1708) and stacking by stats (#1326).
+// Maps (`map`): their final quality, magic maps (BRODIABLO/Diablo#1708) and stacking by stats (#1326).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
@@ -39,7 +39,7 @@ auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 	return made;
 }
 
-// Maps (cmap) stack only when both are normal quality and every stat but the quantity matches, layer by layer (#1326).
+// Maps stack only when both are normal quality and every stat but the quantity matches, layer by layer (#1326).
 // Hooks D2Common's stack-equal check (no SDK service covers it): the drop-onto merge, ground pickup, vendor buys and
 // the client's cursor guess all call it.
 // D2Common Items.cpp #11102: (target, other) -> 1 when two items may stack; found at load by its signature
@@ -69,7 +69,7 @@ auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t {
 		*rb = -1;
 	}
 	const int32_t same = g_stackEqualOriginal(a, b);
-	// Magic maps never stack. T4 and T5 maps are not under cmap, so this asks for PD2's "map" type (#1708).
+	// Magic maps never stack (#1708).
 	if (same != 0 && (IsMagicMap(a) || IsMagicMap(b))) {
 		++g_mapStackRefused;
 		return 0;

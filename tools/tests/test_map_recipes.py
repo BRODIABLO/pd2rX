@@ -23,8 +23,8 @@ class MapRecipeTests(unittest.TestCase):
         return [r for r in self.rows if part in r["description"]]
 
     def test_the_block_is_pd2s_rows_minus_the_three_fortify_refusals(self):
-        assert len(self.block) == 190  # the 3-gem refusal stands before the generic rerolls (#3608)
-        assert len([r for r in self.block if r["op"] == "30"]) == 23  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed and corrupt
+        assert len(self.block) == 191  # the 3-gem refusal stands before the generic rerolls (#3608)
+        assert len([r for r in self.block if r["op"] == "30"]) == 24  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed, corrupt and the unique map's shard
 
     def test_inputs_and_outputs_are_valid_codes(self):
         for r in self.rows:
@@ -67,7 +67,11 @@ class MapRecipeTests(unittest.TestCase):
         for code in ("ivez", "ivea", "iveb", "ived", "iven", "ivep", "ives", "ivew"):
             rows = [r for r in self.rows if r["input 2"] == f'"{code},qty=1"']
             assert [(r["op"], r["input 1"]) for r in rows] == [
-                ("30", '"cmap,nor"'), ("30", '"cmap,uni"'), ("18", "cmap")], code
+                ("30", '"map,nor"'), ("30", '"map,uni"'), ("18", "map")], code
+
+    def test_a_unique_map_refuses_the_shard_before_the_roll(self):  # BRODIABLO/Diablo#1713: PD2's roll there marks nothing
+        rows = [r for r in self.rows if r["input 1"].strip('"').split(",")[0] == "map" and r["input 2"] == '"wss,qty=1"']
+        assert [(r["op"], r["input 1"]) for r in rows] == [("30", '"map,nor"'), ("30", '"map,uni"'), ("18", "map")]
 
     def test_the_warlock_ear_adds_its_bonuses(self):  # #1712
         (r,) = [r for r in self.rows if r["description"] == "map + ear warlock"]
@@ -95,3 +99,18 @@ class MapRecipeTests(unittest.TestCase):
         rows = [r for r in self.rows if r["description"].startswith("fortify")]
         assert not [r for r in rows if r["op"] == "30"]
         assert [r["input 1"] for r in rows] == ['"t1me,qty=1"', '"t2me,qty=1"', '"t3me,qty=1"', '"t5me"']
+
+    def test_heroic_corrupt_and_ear_rows_take_every_map_tier(self):  # BRODIABLO/Diablo#1713: PD2's `map`, not `cmap`
+        equiv = {r["Code"]: (r["Equiv1"], r["Equiv2"]) for r in data_tables.rows("itemtypes")}
+
+        def types(code):
+            return {code}.union(*(types(e) for e in equiv.get(code, ()) if e))
+
+        maps = [r for r in data_tables.rows("misc") if re.fullmatch(r"m\d\d", r["code"])]
+        assert {r["type"] for r in maps} == {"t1m", "t2m", "t3m", "t4m", "t5m"}
+        assert all("map" in types(r["type"]) | types(r["type2"]) for r in maps)
+        # the Tier 4 and 5 tier types keep no parent, so their affix lists stay their own (PD2's itemtypes)
+        assert equiv["t4m"] == ("", "") and equiv["t5m"] == ("", "")
+        for part in ("map heroed", "map corrupt", " + ear ", "stackable maps"):
+            rows = self.desc(part)
+            assert rows and all(r["input 1"].strip('"').split(",")[0] == "map" for r in rows), part
