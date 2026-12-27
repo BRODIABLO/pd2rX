@@ -1,1 +1,0 @@
-- New maps with a large attack speed, cast speed or defense penalty no longer turn it into a bonus.

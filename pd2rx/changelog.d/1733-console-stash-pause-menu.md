@@ -1,1 +1,0 @@
-- The console's stash commands are now refused while the pause menu is up, which avoids a crash.

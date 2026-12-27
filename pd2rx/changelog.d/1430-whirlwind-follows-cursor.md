@@ -1,1 +1,0 @@
-- Hold Whirlwind to steer it with the cursor or the movement stick; it costs mana while it spins.

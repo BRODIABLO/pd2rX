@@ -66,6 +66,62 @@ why = "Host check of the guest channel's callbacks."
 verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
 
 [[change]]
+id = "right-click-corruption-icon"
+kind = "file"
+file = "plugin/core-ui/binds/armed_icon.cpp"
+contains = ['parts::PartReg g_part(33, "armedicon", false, Install);', "g_overlay->drawImage("]
+why = "The armed material's own icon beside the mouse cursor, drawn through the SDK overlay (BRODIABLO/Diablo#1899)."
+verify = "Right-click a map orb: its icon follows the cursor until the orb is used or put away with Esc."
+
+[[change]]
+id = "right-click-corruption-icon-place"
+kind = "file"
+file = "plugin/common/armed_icon.h"
+contains = ["constexpr auto Shown(const Facts& f) noexcept -> bool {", "constexpr auto Place("]
+why = "When the icon is drawn, and where: beside the click point, on screen at the edges, sized by the window height."
+verify = "plugin/build.ps1 -Tests runs armed_icon_check and it passes."
+
+[[change]]
+id = "right-click-corruption-icon-check"
+kind = "file"
+file = "plugin/tests/armed_icon_check.cpp"
+contains = ['#include "armed_icon.h"']
+why = "Host check of the show and hide rules, the place at every edge, and each material's sprite."
+verify = "plugin/build.ps1 -Tests runs armed_icon_check and it passes."
+
+[[change]]
+id = "right-click-corruption-cursor"
+kind = "file"
+file = "plugin/core-ui/binds/armed_cursor.cpp"
+contains = ['parts::PartReg g_part(34, "armedcursor", Install);', "g_swap.Set(g_modes, *g_identify, armed)"]
+why = "The identify cursor while a material is armed. The PluginSDK has no cursor service (BRODIABLO/Diablo#1428), so it swaps the hand's picture in the game's cursor table (BRODIABLO/Diablo#1899)."
+verify = "Right-click a map orb: the cursor is the identify cursor until the orb is used or put away with Esc."
+
+[[change]]
+id = "right-click-corruption-cursor-signatures"
+kind = "file"
+file = "plugin/common/pd2r_signatures.inc"
+contains = ["PD2R_SIG(CursorModes,", "PD2R_SIG(CursorAimPictures,"]
+why = "The two tables of the game's cursor code that armed_cursor.cpp reads. PluginSDK 0.6.0 has no service for them (BRODIABLO/Diablo#1428)."
+verify = "core-ui.log names neither of the two as not found."
+
+[[change]]
+id = "right-click-corruption-cursor-swap"
+kind = "file"
+file = "plugin/common/armed_cursor.h"
+contains = ["auto Set(Mode* modes, uint64_t identify, bool armed) noexcept -> bool {"]
+why = "Which cursor pictures change while a material is armed, and how the game's own come back."
+verify = "plugin/build.ps1 -Tests runs armed_cursor_check and it passes."
+
+[[change]]
+id = "right-click-corruption-cursor-check"
+kind = "file"
+file = "plugin/tests/armed_cursor_check.cpp"
+contains = ['#include "armed_cursor.h"']
+why = "Host check of the cursor picture swap and its return."
+verify = "plugin/build.ps1 -Tests runs armed_cursor_check and it passes."
+
+[[change]]
 id = "right-click-corruption-doc"
 kind = "file"
 file = "docs/features/right-click-corruption.md"
