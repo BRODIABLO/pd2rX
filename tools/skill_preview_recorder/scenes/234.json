@@ -10,6 +10,12 @@
   "cheat stat item_allskills,17",
   "cheat stat passive_fire_mastery,300"
  ],
+ "cast": {
+  "at": [
+   8,
+   -6
+  ]
+ },
  "clip": {
   "frames": 36
  },
