@@ -48,6 +48,8 @@ to its player.
 A TCP/IP guest gets the same clicks and tooltip. The click sends the shard, the item and its cell to the host over
 core-ui's channel 5. The host resolves the sender, checks both items and an empty cursor, and rolls. The guest's own
 game checks its padlock before it sends: the host cannot see it, because lock sync is off on D2RLoader 1.4.2.
+The tooltip of an unidentified item asks the host for what the player's game does not know of it
+([right-click sockets](right-click-sockets.md#unidentified-items)), so its odds and refusals are the host's.
 A repeated request finds the item corrupted or gone and uses nothing. If either side lacks the part, the channel never
 connects: the guest's right click does nothing new, and the Cube still works.
 

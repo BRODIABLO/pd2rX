@@ -32,3 +32,19 @@ file = "docs/features/right-click-sockets.md"
 contains = ["# Right-click Larzuk's items"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[change]]
+id = "right-click-sockets-hidden-facts"
+kind = "file"
+file = "plugin/common/hidden_facts.h"
+contains = ["constexpr auto Needed(uint32_t material) noexcept -> uint32_t {", "auto Look(const Item& item, uint64_t now) -> View {"]
+why = "What a player's game does not know of an unidentified item, when the tooltip asks the host, and which answers it takes."
+verify = "Right-click a Puzzlebox and hover an unidentified item that has sockets: it says Already has sockets, in single player and for a guest."
+
+[[change]]
+id = "right-click-sockets-hidden-facts-check"
+kind = "file"
+file = "plugin/tests/hidden_facts_check.cpp"
+contains = ['#include "hidden_facts.h"']
+why = "Host check of the questions, the answers and the tooltip lines they give."
+verify = "plugin/build.ps1 -Tests runs hidden_facts_check and it passes."

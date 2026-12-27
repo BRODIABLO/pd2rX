@@ -126,7 +126,7 @@ int main(int argc, char** argv) {
 	const auto commit = [&](int cap, bool takes, bool clears, bool readable = true) {
 		calls.clear(), has = 0;
 		return Commit(2, [&](int n) { calls += "a", has = std::min(n, cap); }, [&] { return readable ? has : -1; },
-		              [&] { calls += "c", has = clears ? 0 : has; }, [&] { calls += "t"; return takes; });
+		              [&] { calls += "c", has = clears ? 0 : has; return clears; }, [&] { calls += "t"; return takes; });
 	};
 	Check(commit(2, true, true) == Outcome::Done && calls == "at" && has == 2, "sockets, then the material");
 	Check(commit(0, true, true) == Outcome::NotAdded && calls == "a", "refused sockets use nothing");
@@ -135,6 +135,8 @@ int main(int argc, char** argv) {
 	Check(commit(2, false, true) == Outcome::NotTaken && calls == "atc" && has == 0, "a material that cannot be taken: the sockets go");
 	Check(commit(2, false, false) == Outcome::Free && calls == "atc", "sockets that cannot be undone stay");
 	Check(commit(2, true, true, false) == Outcome::NotAdded && calls == "ac" && has == 0, "an item that does not read back uses nothing");
+
+	Check(commit(2, true, false, false) == Outcome::Unknown && calls == "ac" && has == 2, "no read-back and a failed undo is not 'nothing was used', and is not paid for");
 
 	const std::string cubeText = Read("cubemain.txt"), types = Read("itemtypes.txt"), armor = Read("armor.txt"), weapons = Read("weapons.txt"),
 	                  misc = Read("misc.txt");  // the tables point into these

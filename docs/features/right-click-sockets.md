@@ -26,11 +26,26 @@ and 6, as the game's `sock` property cuts it (read at `0x3d14e0` in the mapped D
 and the click use one function, so they cannot differ.
 
 The host rolls, adds the sockets with the row's own `sock` mod, as the Cube does, reads them back and then takes one material.
-If the count is wrong or the material cannot be taken, the SDK's `editItem` removes the sockets again.
+If the count is wrong or the material cannot be taken, the SDK's `editItem` removes the sockets again. If the item does not read
+back and that fails too, the material is kept and an error is logged.
 
 `editItem` does not add them, because it follows Larzuk's quest and not the Cube: it stops at 1 socket on a set or unique
 item, 2 on a rare, 3 on a crafted and 4 on a magic one, and when that is fewer than asked it reports `Unsupported` and
 leaves the item with them (`0x375560` in the mapped D2RLoader 1.4.2 image).
+
+### Unidentified items
+
+The game sends a client neither the stats nor the sockets of an unidentified item, in single player too: only the host's side
+has them. So while a material is armed, the tooltip of such an item asks the host (`common/hidden_facts.h`): on the game thread
+in single player and on a host, over channel 5 for a guest. The host answers only for two items in that player's
+inventory, and tells only what the armed material's refusals and odds need: sockets and mirrored for Larzuk's items; those and
+corrupted for a shard; mirrored, corrupted, fortified and random event for a map orb or map material.
+
+- One question an item. The answer is kept until the material is put away, the item moves, is identified or is clicked. A
+  serial in each question drops an answer from before a click.
+- Until the answer comes the tooltip adds no line, except a refusal the player's game is sure of.
+- Without an answer after three tries (a host with an older pd2rX), the line is "Unidentified - the click may be refused".
+- The click still goes to the host, which checks everything again.
 
 A TCP/IP guest sends the same request as for a shard, on core-ui's channel 5. The host checks both items again.
 
@@ -40,4 +55,5 @@ A TCP/IP guest sends the same request as for a shard, on core-ui's channel 5. Th
 ## Checks
 
 `larzuk_sockets_check` covers the tooltip lines, the refusals, the order of the edit and the cost, a failed edit, and each material on
-every base of the committed tables.
+every base of the committed tables. `hidden_facts_check` covers when the tooltip asks, which answers it takes and its lines, and
+`shard_channel_check` the question and the reply on the channel.

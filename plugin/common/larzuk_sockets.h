@@ -68,28 +68,32 @@ constexpr auto MakePlan(const Row& row, const Facts& facts) noexcept -> Plan {
 // Whether a debit can trust the SDK's count (#1628). An item that does not stack has no native count: the SDK says 1.
 constexpr auto CountKnown(bool stackable, int64_t quantity, int64_t native) noexcept -> bool { return quantity >= 1 && (!stackable || native == quantity); }
 
-enum class Outcome : uint8_t { Done, NotAdded, NotTaken, Free };
+enum class Outcome : uint8_t { Done, NotAdded, NotTaken, Free, Unknown };
 
 // Sockets first, then the material, so a failure never costs one: `add(n)` gives the item n sockets, `held()` reads how many
-// it has (-1: unknown), `clear()` removes them and `take()` uses the material. Only `held()` says what happened: an edit
-// that reports a failure can have added some. Sockets that will not go again are paid for. Free: they stay for nothing.
+// it has (-1: unknown), `clear()` removes them and says whether it did, and `take()` uses the material. Only `held()` says
+// what happened: an edit that reports a failure can have added some. Sockets that will not go again are paid for. Free: they
+// stay for nothing. Unknown: the item does not read back and the undo failed, so nothing is taken for it.
 template <typename Add, typename Held, typename Clear, typename Take>
 auto Commit(int count, Add add, Held held, Clear clear, Take take) -> Outcome {
+	const auto undo = [&] {  // the sockets left, -1: unknown
+		const bool cleared = clear();
+		const int left = held();
+		return left < 0 && cleared ? 0 : left;
+	};
 	add(count);
 	if (const int now = held(); now != count) {
 		if (now == 0) {
 			return Outcome::NotAdded;
 		}
-		clear();
-		if (held() <= 0) {
-			return Outcome::NotAdded;
+		if (const int left = undo(); left <= 0) {
+			return left == 0 ? Outcome::NotAdded : Outcome::Unknown;
 		}
 	}
 	if (take()) {
 		return Outcome::Done;
 	}
-	clear();
-	return held() == 0 ? Outcome::NotTaken : Outcome::Free;
+	return undo() == 0 ? Outcome::NotTaken : Outcome::Free;
 }
 
 inline auto RefusalText(Refusal refusal) noexcept -> std::string_view {

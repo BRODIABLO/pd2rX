@@ -11,12 +11,15 @@
 //
 // So do the Puzzlebox, the Puzzlepiece and Larzuk's Malus on any item (#1495, larzuk_sockets.h): the row gives the roll, the
 // SDK the item's limit and the sockets.
+//
+// A player's game knows little of an unidentified item, so the tooltip asks the host for the rest (hidden_facts.h).
 #include "shard_corrupt.h"
 #include "shard_channel.h"
 
 #include "corruption_lines.h"
 #include "cube_input_match.h"
 #include "cube_refusals.h"
+#include "hidden_facts.h"
 #include "../inventory_lock.h"
 #include "larzuk_sockets.h"
 #include "log.h"
@@ -42,9 +45,11 @@
 #include <cstring>
 #include <iterator>
 #include <map>
+#include <mutex>
 #include <random>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace hotkeys::shard {
@@ -55,6 +60,7 @@ namespace inv = D2RL::Inventory;
 namespace odds = pd2rx::shard;
 namespace orb = pd2rx::orb;
 namespace sockets = pd2rx::sockets;
+namespace hidden = pd2rx::hidden;
 using d2r::At;
 using d2r::Game;
 using d2r::Unit;
@@ -64,6 +70,7 @@ constexpr uint32_t Worldstone = items::MakeItemCode("wss"), Tainted = items::Mak
 constexpr int32_t StatCorrupted = 413, StatCorruptor = 414;  // as corruption_marks.cpp
 constexpr int32_t StatSockets = 194;
 constexpr uint16_t InputUnique = 0x40;                       // a row input that names a unique: its row + 1 at +8 (0x529fb9)
+constexpr uint16_t InputNoSockets = 4, InputSockets = 8;     // `nos` and `sock`, as cube_input_match.h
 constexpr int CubeOut = 0x5e;                                // output A: int32 class id at +2 (a named item's)
 constexpr int SoundReady = 12, SoundUse = 13;                // sounds.txt cursor_identify_ready, cursor_identify_item
 constexpr int PanelInventory = 1, Trading[] = {0xb, 0xd, 0x16};
@@ -93,8 +100,9 @@ constexpr auto IsMaterial(uint32_t code) noexcept -> bool { return IsShard(code)
 
 // ---- the rows, on either side ----
 
-// `item`'s rows with a shard of class `shardClass`, in file order. `uniqueRow`: uniqueitems row, -1 when not unique
-auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow) -> std::vector<odds::Row> {
+// `item`'s rows with a shard of class `shardClass`, in file order. `uniqueRow`: uniqueitems row, -1 when not unique.
+// `hasSockets` is the caller's: a client's unidentified item does not tell.
+auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow, bool hasSockets) -> std::vector<odds::Row> {
 	using namespace d2r::rva;
 	std::vector<odds::Row> rows;
 	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
@@ -110,7 +118,9 @@ auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow) -> std::vector<
 			continue;
 		}
 		const uint8_t* in = r + CubeInputs;
-		if (!pd2::CubeInputMatches(in, item) || ((At<uint16_t>(in, 0) & InputUnique) != 0 && uniqueRow != At<uint16_t>(in, 8) - 1)) {
+		const auto flags = At<uint16_t>(in, 0);
+		if (!pd2::CubeInputMatches(in, item, false) || (flags & (hasSockets ? InputNoSockets : InputSockets)) != 0 ||
+		    ((flags & InputUnique) != 0 && uniqueRow != At<uint16_t>(in, 8) - 1)) {
 			continue;
 		}
 		odds::Row row {.op = op, .value = At<int32_t>(r, CubeValue), .record = r};
@@ -234,23 +244,38 @@ struct Judged {
 struct Asked {
 	bool otherStats = false;  // a map material on a stack: HasOtherStats
 	int socketLimit = 0;      // a Larzuk material: SocketLimit
+	uint32_t told = 0;        // hidden::Fact, from the host: what this game does not know of an unidentified item
 };
 auto Ask(uint32_t materialCode, const items::ItemInfo& target) noexcept -> Asked {
 	return {.otherStats = orb::IsBonus(materialCode) && target.quantity > 1 && HasOtherStats(target),
 	        .socketLimit = sockets::IsMaterial(materialCode) ? SocketLimit(target.handle) : 0};
 }
 
+// What the item is here: all of it on the host, nothing of an unidentified item on a client
+auto FactsOf(Unit* item) noexcept -> uint32_t {
+	const auto stat = [item](int32_t id, int32_t layer = 0) noexcept {
+		return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, id, layer);
+	};
+	namespace refuse = pd2::cuberefuse;
+	return (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemHasSockets)(item) != 0 ? hidden::Sockets : 0u) |
+	       (stat(refuse::StatMirrored) != 0 ? hidden::Mirrored : 0u) |
+	       (stat(StatCorrupted) != 0 || stat(StatCorruptor) != 0 ? hidden::Corrupted : 0u) |
+	       (stat(refuse::StatFortified) != 0 ? hidden::Fortified : 0u) |
+	       (stat(refuse::StatForceEvent, refuse::ForceEventLayer) > 0 ? hidden::Event : 0u);
+}
+
 void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32_t shardClass, Unit* material, const Asked& asked,
            Judged* out) {
 	using namespace d2r::rva;
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	const uint32_t facts = FactsOf(item) | asked.told;
+	const auto is = [facts](hidden::Fact fact) noexcept { return (facts & fact) != 0; };
 	if (sockets::IsMaterial(materialCode)) {
 		out->socket = true;
 		out->socketRow = material != nullptr ? ReadSocketRow(item, material) : sockets::Row {};
 		out->socketFacts = {.material = materialCode,
 		                    .quality = static_cast<int>(info.quality),
-		                    .mirrored = stat(item, pd2::cuberefuse::StatMirrored, 0) != 0,
-		                    .hasSockets = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemHasSockets)(item) != 0,
+		                    .mirrored = is(hidden::Mirrored),
+		                    .hasSockets = is(hidden::Sockets),
 		                    .throwingPotion = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, pd2::cuberefuse::TypeThrowingPotion) != 0,
 		                    .limit = asked.socketLimit,
 		                    .width = static_cast<int>(info.width),
@@ -264,18 +289,21 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 		out->facts = {.orbCode = materialCode,
 		              .code = info.code,
 		              .quality = static_cast<int>(info.quality),
-		              .mirrored = stat(item, pd2::cuberefuse::StatMirrored, 0) != 0,
-		              .corrupted = stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0,
-		              .fortified = stat(item, pd2::cuberefuse::StatFortified, 0) != 0,
+		              .mirrored = is(hidden::Mirrored),
+		              .corrupted = is(hidden::Corrupted),
+		              .fortified = is(hidden::Fortified),
 		              .stacked = info.quantity > 1,
-		              .forcedEvent = stat(item, pd2::cuberefuse::StatForceEvent, pd2::cuberefuse::ForceEventLayer)};
+		              .forcedEvent = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
+		                  item, pd2::cuberefuse::StatForceEvent, pd2::cuberefuse::ForceEventLayer)};
+		if (out->facts.forcedEvent <= 0 && is(hidden::Event)) {
+			out->facts.forcedEvent = 1;  // which event does not matter to the refusal
+		}
 		out->facts.otherStats = asked.otherStats;
 		out->orbPlan = orb::MakePlan(out->orbRows, out->facts);
 		return;
 	}
-	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1);
-	out->plan = odds::MakePlan(out->rows, stat(item, StatCorrupted, 0) != 0 || stat(item, StatCorruptor, 0) != 0,
-	                           stat(item, pd2::cuberefuse::StatMirrored, 0) != 0);
+	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1, is(hidden::Sockets));
+	out->plan = odds::MakePlan(out->rows, is(hidden::Corrupted), is(hidden::Mirrored));
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
 	               .filled = HasSocketed(item)};
 	if (out->plan.refusal == odds::Refusal::None && out->target.map && info.quantity > 1) {
@@ -592,12 +620,17 @@ auto UseSockets(D2RL::PlayerHandle player, const items::ItemInfo& material, cons
 	const auto clear = [&]() noexcept {
 		const items::ItemEdit none {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Sockets), .socketCount = 0};
 		edited = g_items->editItem(g_context, player, target.handle, &none);
+		return edited == items::Result::Success;
 	};
 	const auto take = [&]() noexcept { return (taken = Spend(player, material, nullptr, nullptr)) == items::Result::Success; };
 	switch (sockets::Commit(count, add, held, clear, take)) {
 	case sockets::Outcome::NotAdded:
 		plog::Warn("shard: %d sockets were refused (%u); nothing was used", count, static_cast<uint32_t>(edited));
 		return "the sockets were refused";
+	case sockets::Outcome::Unknown:
+		plog::Error("shard: item %u may keep up to %d new sockets: it does not read back and the undo failed (%u); the material was not used",
+		            target.runtimeId, count, static_cast<uint32_t>(edited));
+		return "the item does not read back";
 	case sockets::Outcome::NotTaken:
 		plog::Warn("shard: the material could not be taken (%u); nothing was changed", static_cast<uint32_t>(taken));
 		return "the material could not be taken";
@@ -714,6 +747,8 @@ struct Arm {
 };
 Arm g_arm {};
 uintptr_t g_nextTicket = 0;
+hidden::Answers g_answers;  // for the armed material
+std::mutex g_answersGuard;  // a reply can come on the game thread
 
 auto PanelsAllow() noexcept -> bool {
 	for (const int id : Trading) {
@@ -747,14 +782,70 @@ auto ClientUnit(uint32_t id) noexcept -> Unit* {
 	return d2r::Engine<Unit* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, 4);
 }
 
-auto JudgeClient(const items::ItemInfo& info, Judged* out) -> bool {
+// One local question at a time, the newest: the game thread answers it as it would a guest's
+Question g_question {};
+D2RL::PlayerHandle g_questionPlayer = D2RL::InvalidPlayerHandle;
+std::mutex g_questionGuard;
+
+void AnswerLocal(const D2RL::PluginContext*, void* session) noexcept {
+	Question question;
+	D2RL::PlayerHandle player;
+	{
+		std::lock_guard lock(g_questionGuard);
+		question = std::exchange(g_question, {});
+		player = g_questionPlayer;
+	}
+	if (Reply reply {.serial = question.serial};
+	    question.serial != 0 && reinterpret_cast<uintptr_t>(session) == Session() && ReadFacts(player, question.request, &reply.facts)) {
+		Learn(reply);
+	}
+}
+
+// What the host says of an unidentified item, for the armed material. Called each time the tooltip is drawn.
+auto Hidden(const items::ItemInfo& info, Unit* unit) -> hidden::View {
+	if ((info.stateFlags & items::ItemStateIdentified) != 0) {
+		return {hidden::State::Known};
+	}
+	hidden::View view;
+	{
+		std::lock_guard lock(g_answersGuard);
+		view = g_answers.Look({info.runtimeId, info.code, info.x, info.y}, GetTickCount64());
+	}
+	if (view.ask == 0) {
+		return view;
+	}
+	const Question question {view.ask, {g_arm.id, g_arm.code, info.runtimeId, info.code, info.x, info.y}};
+	if (g_trace) {
+		plog::Info("shard: question %u, unidentified item %u: this game sees facts %#x", question.serial, info.runtimeId, FactsOf(unit));
+	}
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (CurrentRole() == Role::Guest) {
+		AskHost(question);
+	} else if (CurrentRole() == Role::Host && g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
+		{
+			std::lock_guard lock(g_questionGuard);
+			g_question = question;
+			g_questionPlayer = player;
+		}
+		g_threads->runOnGameThread(g_context, AnswerLocal, reinterpret_cast<void*>(Session()));
+	}
+	return view;
+}
+
+// `known`, when asked for: whether the host has told its part of an unidentified item. Without it only a refusal is sure.
+auto JudgeClient(const items::ItemInfo& info, Judged* out, hidden::State* known = nullptr) -> bool {
 	Unit* unit = ClientUnit(info.runtimeId);
 	if (unit == nullptr) {
 		return false;
 	}
-	const Asked asked = Ask(g_arm.code, info);
+	Asked asked = Ask(g_arm.code, info);
 	if (asked.socketLimit < 0) {
 		return false;
+	}
+	const hidden::View view = Hidden(info, unit);
+	asked.told = view.facts;
+	if (known != nullptr) {
+		*known = view.state;
 	}
 	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), asked, out);
 	if (out->Refused()) {
@@ -792,10 +883,12 @@ void __cdecl Tooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::Ite
 		                                        : odds::Coloured(odds::Gold, "Now click an item to corrupt it");
 	} else {
 		Judged judged;
-		if (!JudgeClient(info, &judged)) {
+		hidden::State known {};
+		if (!JudgeClient(info, &judged, &known) || (known == hidden::State::Waiting && !judged.Refused())) {
 			return;
 		}
-		text = judged.socket ? sockets::TargetText(judged.socketPlan, g_arm.code)
+		text = known == hidden::State::Unanswered && !judged.Refused() ? hidden::UnansweredText()
+		       : judged.socket ? sockets::TargetText(judged.socketPlan, g_arm.code)
 		       : judged.orb  ? orb::TargetText(judged.orbPlan, judged.facts)
 		                     : odds::TargetText(judged.plan, judged.rows, judged.target);
 	}
@@ -930,6 +1023,34 @@ void Execute(D2RL::PlayerHandle player, const Request& request, bool guest) noex
 	}
 }
 
+auto ReadFacts(D2RL::PlayerHandle player, const Request& request, uint32_t* facts) noexcept -> bool {
+	items::ItemInfo material {}, target {};
+	if (g_ui.key == nullptr || !Valid(request) || !IsMaterial(request.shardCode) || !FindInInventory(player, request.shardId, &material) ||
+	    material.code != request.shardCode || !FindInInventory(player, request.targetId, &target) || target.code != request.targetCode ||
+	    target.x != request.x || target.y != request.y) {
+		return false;
+	}
+	const auto read = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+		*static_cast<uint32_t*>(user) = FactsOf(reinterpret_cast<Unit*>(native));
+	};
+	if (g_items->editNativeItem(g_context, target.handle, read, facts) != items::Result::Success) {
+		return false;
+	}
+	*facts &= hidden::Needed(material.code);
+	return true;
+}
+
+void Learn(const Reply& reply) noexcept {
+	bool taken = false;
+	{
+		std::lock_guard lock(g_answersGuard);
+		taken = g_answers.Learn(reply.serial, reply.facts);
+	}
+	if (taken && g_trace) {
+		plog::Info("shard: question %u: the host says facts %#x", reply.serial, reply.facts);
+	}
+}
+
 auto Armed() noexcept -> bool { return g_arm.id != 0 && g_arm.session == Session(); }
 
 void PutAway() noexcept { g_arm = {}; }
@@ -957,6 +1078,10 @@ auto RightClick(uint32_t unitId) noexcept -> bool {
 		g_arm = {};
 		return false;
 	}
+	{
+		std::lock_guard lock(g_answersGuard);
+		g_answers.Clear();
+	}
 	g_ui.sound(SoundReady);
 	return true;
 }
@@ -980,6 +1105,10 @@ auto LeftClick(const items::ItemInfo& item, uint32_t modifiers) noexcept -> bool
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (!go || g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success || !CursorEmpty(player)) {
 		return ours;  // a refused item stays where it is, not on the cursor
+	}
+	{
+		std::lock_guard lock(g_answersGuard);
+		g_answers.Forget(item.runtimeId);  // the click can change it: ask again
 	}
 	if (CurrentRole() == Role::Guest) {
 		if (SendToHost(request)) {
