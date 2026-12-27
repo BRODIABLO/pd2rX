@@ -1,0 +1,18 @@
+{
+ "template": "movement",
+ "skill": "Blood Warp",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5355,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "cast": {
+  "gap": 2.2
+ },
+ "clip": {
+  "frames": 40
+ }
+}

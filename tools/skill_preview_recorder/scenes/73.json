@@ -1,0 +1,36 @@
+{
+ "template": "single",
+ "skill": "Poison Dagger",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6051,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   2,
+   -3
+  ],
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -4
+  ]
+ ],
+ "monster": 53,
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 1
+}
