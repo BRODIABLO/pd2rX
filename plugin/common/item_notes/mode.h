@@ -83,14 +83,20 @@ inline auto Styled(std::string_view line) -> std::string {
 }
 
 // The tooltip's addition, top to bottom; empty for none. `coloured`: the item has lines the setting recolours (a map's
-// danger rolls), which also earn the hint.
-inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes, bool coloured = false) -> std::string {
+// danger rolls), which also earn the hint. `highlights` (highlights.h) is already coloured text and needs no key.
+inline auto Compose(Mode mode, bool held, const std::vector<std::string>& notes, bool coloured = false,
+                    std::string_view highlights = {}) -> std::string {
 	std::string out;
-	if (mode == Mode::Off || (notes.empty() && !coloured)) {
+	if (mode == Mode::Off) {
+		return out;
+	}
+	out = highlights;
+	if (notes.empty() && !coloured) {
 		return out;
 	}
 	if (!Shows(mode, held)) {
-		return std::string(pd2::corruption_lines::Lead) + GreyCode + "Hold Ctrl for item notes";
+		out += out.empty() ? "" : "\n";
+		return out + pd2::corruption_lines::Lead.data() + GreyCode + "Hold Ctrl for item notes";
 	}
 	for (const std::string& note : notes) {
 		out += out.empty() ? "" : "\n";

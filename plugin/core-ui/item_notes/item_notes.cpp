@@ -16,6 +16,7 @@
 #include "log.h"
 #include "property_ids.h"
 
+#include "item_notes/highlights.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -87,6 +88,7 @@ const D2RL::LocalizationService* g_strings = nullptr;
 
 notes::Data g_data;
 notes::StatIds g_statIds;
+notes::ProcSkills g_procs;
 std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
 std::wstring g_file;
 bool g_rowAdded = false;
@@ -200,6 +202,32 @@ void ReadStats(D2RL::UnitHandle unit, notes::Facts* facts) noexcept {
 	Entries entries {facts, &g_statIds};
 	uint32_t count = 0;
 	(void)g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, OnStat, &entries, &count);
+}
+
+struct ListSum {
+	uint32_t stat;
+	int total;
+};
+
+auto __cdecl SumList(const D2RL::PluginContext* context, const D2RL::Stats::StatListInfo*, D2RL::Stats::StatListRef list, void* user) noexcept
+    -> D2RL::Units::Visit {
+	auto* sum = static_cast<ListSum*>(user);
+	int32_t value = 0;
+	if (g_stats->readListStat(context, list, sum->stat, 0, &value) == D2RL::Stats::Result::Success) {
+		sum->total += value;
+	}
+	return D2RL::Units::Visit::Continue;
+}
+
+// One stat added up over the unit's stat lists
+auto ReadListSum(D2RL::UnitHandle unit, int stat) noexcept -> int {
+	if (stat < 0) {
+		return 0;
+	}
+	ListSum sum {static_cast<uint32_t>(stat), 0};
+	uint32_t count = 0;
+	(void)g_stats->forEachStatList(g_context, unit, D2RL::Stats::AllStatLists, SumList, &sum, &count);
+	return sum.total;
 }
 
 auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
@@ -339,6 +367,9 @@ auto ReadFacts(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::UnitHand
 	f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
 	f.sockets = static_cast<int>(info.socketCount);
 	ReadStats(unit, &f);
+	if (f.Is("weap")) {  // damagerelated: a weapon's totals leave its enhanced damage out
+		f.stats.damagePercent = ReadListSum(unit, g_statIds.enhancedDamage);
+	}
 	if (f.quality >= LowQuality && f.quality <= Superior) {
 		ReadSockets(item, unit, &f);
 	}
@@ -365,6 +396,7 @@ namespace {
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
+	std::string highlights;
 };
 
 void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
@@ -372,8 +404,10 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	try {
 		build->context->match = {CubeRow, reinterpret_cast<Unit*>(native)};
 		build->lines = notes::Collect(*build->context);
+		build->highlights = notes::HighlightText(notes::Highlights(*build->context, g_procs));
 	} catch (...) {
 		build->lines.clear();
+		build->highlights.clear();
 	}
 }
 
@@ -410,12 +444,12 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
 		c.strings = {SkillString, nullptr};
-		Build build {&c, {}};
+		Build build {&c, {}, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
 		const bool coloured = g_body && g_maps && MapColours(f.code, f) != notes::maps::Colours {};
-		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured);
+		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured, build.highlights);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
 		}
@@ -548,6 +582,7 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
 	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
+	g_procs = notes::ParseProcSkills(skills);
 	g_data.skills = notes::ParseSkillData(skills, skilldesc, chars);
 	const char* noMaps = LoadMaps(context, misc, stats);
 	g_maps = noMaps == nullptr;
@@ -569,7 +604,7 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadListStatFieldEnd) ||
 	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd) ||
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||

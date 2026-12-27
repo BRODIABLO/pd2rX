@@ -14,7 +14,8 @@ struct StatIds {
 	std::map<int, int> shift;            // ValShift by stat id
 	std::map<int, int> mapStats;         // map rolls by stat id (map_rolls.h)
 	int classSkills = -1, tabSkills = -1, singleSkill = -1, nonClassSkill = -1, corruptor = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
-	int elementSkill = -1, bossTier = -1;
+	int elementSkill = -1, bossTier = -1, strikeProc = -1, castProc = -1;
+	int enhancedDamage = -1;  // item_maxdamage_percent: D2R keeps it out of a weapon's own totals
 };
 
 inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
@@ -53,6 +54,20 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 	    {"item_deadlystrike", &Stats::deadlyStrike},
 	    {"item_levelreq", &Stats::levelReq},
 	    {"item_req_percent", &Stats::requirementPercent},
+	    {"energy", &Stats::energy},
+	    {"maxmana", &Stats::mana},
+	    {"item_magicbonus", &Stats::magicFind},
+	    {"item_goldbonus", &Stats::goldFind},
+	    {"item_healafterkill", &Stats::lifeKill},
+	    {"item_manaafterkill", &Stats::manaKill},
+	    {"deep_wounds", &Stats::deepWounds},
+	    {"item_demondamage_percent", &Stats::demonDamage},
+	    {"item_undeaddamage_percent", &Stats::undeadDamage},
+	    {"passive_fire_mastery", &Stats::fireMastery},
+	    {"passive_ltng_mastery", &Stats::lightMastery},
+	    {"passive_cold_mastery", &Stats::coldMastery},
+	    {"passive_pois_mastery", &Stats::poisonMastery},
+	    {"passive_mag_mastery", &Stats::magicMastery},
 	};
 	StatIds out;
 	out.mapStats = maps::ParseMapStatIds(itemstatcost);
@@ -91,6 +106,13 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 			out.elementSkill = number;
 		} else if (stat == "uber_difficulty") {
 			out.bossTier = number;
+		} else if (stat == "item_skillonhit") {
+			out.strikeProc = number;
+		} else if (stat == "item_skilloncast") {
+			out.castProc = number;
+		}
+		if (stat == "item_maxdamage_percent") {
+			out.enhancedDamage = number;
 		}
 	}
 	return out;
@@ -116,6 +138,10 @@ inline void AddStat(const StatIds& ids, Facts& facts, int stat, int layer, int v
 		facts.grantedSkills[layer] += value;
 	} else if (stat == ids.elementSkill) {
 		facts.elementSkills[layer] += value;
+	} else if (stat == ids.strikeProc) {
+		facts.strikeProcs[layer >> 6] += value;  // the layer is the skill id and level
+	} else if (stat == ids.castProc) {
+		facts.castProcs[layer >> 6] += value;
 	} else if (stat == ids.bossTier) {
 		facts.bossTier = value;
 	} else if (stat == ids.corruptor) {

@@ -200,6 +200,8 @@ fits, when the page opens and whenever they change.
   item ID drawn in the cell when the button went down, also for Ctrl+click, which acts at release. The Compendium DLL reads the hovered cell through `plugin/common/map_tab_view.h`.
 - `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log. It opens no
   panel, unlike `core-ui stash <tab>`.
+- While the pause menu is up, `core-ui stash <tab>` is refused: a stash opened there stays drawn, Esc does not close it and
+  Save and Exit asserts (BRODIABLO/Diablo#1733). `count` still runs.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
 
