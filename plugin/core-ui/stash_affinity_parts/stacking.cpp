@@ -66,8 +66,9 @@ auto HandStackAllowed(const items::ItemInfo& item, const items::ItemInfo& on, ui
 // cursor item, as D2R's own stack message does (0x4c1940). The counts are checked before anything moves: a full stack
 // refuses with no change (D2R refuses that message silently too), since the stack's round trip with nothing sent for the
 // cursor item left it invisible on the client (#1758).
-// fullBag (deposit all): with no free inventory cell for the stack, the personal stash holds it for the edit instead.
-auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp, bool fullBag) noexcept -> items::Result {
+// noRoom (quick-move and deposit): with no free inventory cell for the stack, the personal stash holds it for the edit
+// instead; set when neither can, and the incoming item is then in the inventory, unmerged (BRODIABLO/Diablo#1739).
+auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp, bool* noRoom) noexcept -> items::Result {
 	const items::ItemDestination bag {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 	                                  .placement = items::Placement::Automatic};
 	const uint32_t page = stack.sharedStashPage;
@@ -80,38 +81,38 @@ auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& st
 	if (was > 0 && more > 0 && (topUp ? aff::ToppedUp(was, more, MaxStack).stack : aff::MergedCount(was, more, MaxStack)) == 0) {
 		return items::Result::Conflict;
 	}
+	// The incoming item out of the stash first: it goes back into the cell its quick-move left, which in a full inventory
+	// is the only free one, so the stack then waits in the personal stash (BRODIABLO/Diablo#1739)
+	if (item.container == C::SharedStash) {
+		if (const auto taken = Move(player, item.handle, bag); taken != items::Result::Success) {
+			return taken;  // nothing changed
+		}
+		if (Reserved(item) && InCell(item.x, item.y)) {
+			Use(item.sharedStashPage, item.x, item.y, false);
+			if (item.sharedStashPage == aff::MapsPage || item.sharedStashPage == aff::BossingPage) {
+				At(item.sharedStashPage, item.y, item.x) = -1;
+			}
+		}
+		item.container = C::Inventory;
+	}
 	C held = C::Inventory;
 	auto out = Move(player, stack.handle, bag);
-	if (out != items::Result::Success && fullBag) {
+	if (out != items::Result::Success && noRoom) {
 		items::ItemDestination own = bag;
 		own.container = held = C::PersonalStash;
 		out = Move(player, stack.handle, own);
 	}
 	if (out != items::Result::Success) {
+		if (noRoom) *noRoom = true;
 		return out;
 	}
 	stack.container = held;  // so the move back keeps the cell noted as this stack's
-	// The incoming item out first: with a full inventory the take fails before any quantity changed
+	const int32_t have = Quantity(stack.handle), add = Quantity(item.handle);
+	int32_t sum = 0, rest = 0;
 	auto result = items::Result::Success;
-	if (item.container == C::SharedStash) {
-		if (result = Move(player, item.handle, bag); result == items::Result::Success) {
-			if (Reserved(item) && InCell(item.x, item.y)) {
-				Use(item.sharedStashPage, item.x, item.y, false);
-				if (item.sharedStashPage == aff::MapsPage || item.sharedStashPage == aff::BossingPage) {
-					At(item.sharedStashPage, item.y, item.x) = -1;
-				}
-			}
-			item.container = C::Inventory;
-		}
-	}
-	int32_t have = 0, add = 0, sum = 0, rest = 0;
-	if (result == items::Result::Success) {
-		have = Quantity(stack.handle);
-		add = Quantity(item.handle);
-		if (have <= 0 || add <= 0 || have > MaxStack || add > MaxStack ||
-		    (was > 0 && have != was) || (more > 0 && add != more)) {
-			result = items::Result::Unsupported;
-		}
+	if (have <= 0 || add <= 0 || have > MaxStack || add > MaxStack ||
+	    (was > 0 && have != was) || (more > 0 && add != more)) {
+		result = items::Result::Unsupported;
 	}
 	if (result == items::Result::Success) {
 		const aff::TopUp up = topUp ? aff::ToppedUp(have, add, MaxStack) : aff::TopUp {aff::MergedCount(have, add, MaxStack), 0};

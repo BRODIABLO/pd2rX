@@ -74,8 +74,8 @@ verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
 id = "1705-deposit-map-items-log-check"
 kind = "file"
 file = "plugin/tests/affinity_log_check.cpp"
-contains = ['auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool) noexcept']
-why = "Its Merge stand-in takes the new full-inventory argument. (BRODIABLO/Diablo#1705)"
+contains = ['auto Merge(D2RL::PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool*) noexcept']
+why = "Its Merge stand-in takes the full-inventory argument. (BRODIABLO/Diablo#1705, #1739)"
 verify = "plugin/build.ps1 -Tests runs affinity_log_check and it passes."
 
 [[change]]
