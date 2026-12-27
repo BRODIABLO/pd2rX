@@ -40,11 +40,12 @@ class RuntimeGameData(unittest.TestCase):
         self.assertEqual(hd["darkpactaoe"], "null")
 
     def test_client_event_function_1_has_a_missile(self):
-        # D2R's client runs only aura event function 1 (1.4.2 0x2171c9 skips every higher number), and that function
-        # (0x21f1b0) asserts on an empty or unknown cltmissilea (SkillsSor.cpp:859)
+        # D2R's client runs only state event function 1 (states.txt clteventfunc; 1.4.2 0x2171c9 skips every higher number).
+        # It (0x21f1b0) makes the cltmissilea of the skill behind the state and asserts on an empty one (SkillsSor.cpp:859)
         missiles = _rows("missiles", "Missile")
+        states = {name for name, row in _rows("states", "state").items() if row["clteventfunc"] == "1"}
         users = {name: row["cltmissilea"] for name, row in _rows("skills", "skill").items()
-                 if "1" in (row["auraeventfunc1"], row["auraeventfunc2"], row["auraeventfunc3"])}
+                 if states & {row["aurastate"], row["auratargetstate"], row["passivestate"]}}
         self.assertIn("Chilling Armor", users)
         self.assertEqual({name: cell for name, cell in users.items() if cell not in missiles}, {})
 
