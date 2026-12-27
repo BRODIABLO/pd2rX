@@ -100,8 +100,8 @@ static void Labels() {
 	const LabelEdit none = Label({}, 3);
 	check("no tag leaves the label", none.prefix.empty() && none.suffix.empty() && none.palette == 3);
 	const LabelEdit thousands = Label({.sell = Sell::Thousands, .price = 1999}, 3);
-	check("$1k: " + Shown(thousands.prefix), Shown(thousands.prefix) == "{8}${0}1k {N}" && thousands.suffix.empty());
-	check("the name takes the sell colour", thousands.palette == PaletteOf('N') && thousands.palette <= 38);
+	check("$1k: " + Shown(thousands.prefix), Shown(thousands.prefix) == "{8}${0}1k {U}" && thousands.suffix.empty());
+	check("the name takes the sell colour", thousands.palette == PaletteOf(SellCode) && thousands.palette <= 38);
 	check("$25k", Shown(SellText(Sell::Thousands, 25000)) == "{8}${0}25k");
 	check("gray ($)", Shown(SellText(Sell::Gray, 10000)) == "{5}({5}${5})");
 	check("orange ($)", Shown(SellText(Sell::Orange, 20000)) == "{5}({8}${5})");
@@ -111,12 +111,12 @@ static void Labels() {
 		check("other colours stay", Label({.sell = Sell::Orange}, palette).palette == palette);
 	}
 	for (const uint32_t palette : {0U, 3U, 5U, 9U, 13U, 15U, 18U, 25U, 27U}) {
-		check("white, blue, gray and yellow give way", Label({.sell = Sell::Orange}, palette).palette == PaletteOf('N'));
+		check("white, blue, gray and yellow give way", Label({.sell = Sell::Orange}, palette).palette == PaletteOf(SellCode));
 	}
 	check("one line: the tag comes first", WithPrefix("Phase Blade", "$ ") == "$ Phase Blade");
 	check("a rare name above its base", WithPrefix("Harpoon\nDread Bolt", "$ ") == "Harpoon\n$ Dread Bolt");
 	const LabelEdit both = Label({.sell = Sell::Orange, .grail = true}, 0);
-	check("tags on both sides keep the name's colour", both.prefix.ends_with(Coloured('N', "")) && both.suffix.ends_with(Coloured('N', "")));
+	check("tags on both sides keep the name's colour", both.prefix.ends_with(Coloured(SellCode, "")) && both.suffix.ends_with(Coloured(SellCode, "")));
 }
 
 static void Grail() {

@@ -22,7 +22,7 @@ namespace lines = pd2::corruption_lines;
 enum Difficulty : int { Normal = 0, Nightmare = 1, Hell = 2 };
 enum class Sell { None, Thousands, Gray, Orange };
 
-inline constexpr char GrayCode = '5', PurpleCode = ';', SellCode = 'N';  // N is turquoise: no item quality uses it
+inline constexpr char GrayCode = '5', PurpleCode = ';', SellCode = 'U';  // U is turquoise: no item quality uses it
 inline constexpr char WhiteCode = pd2rx::upgrade_note::WhiteCode, OrangeCode = pd2rx::upgrade_note::OrangeCode;
 
 // A label's palette index and the character of its colour code
