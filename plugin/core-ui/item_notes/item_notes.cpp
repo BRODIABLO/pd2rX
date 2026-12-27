@@ -204,6 +204,32 @@ void ReadStats(D2RL::UnitHandle unit, notes::Facts* facts) noexcept {
 	(void)g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, OnStat, &entries, &count);
 }
 
+struct ListSum {
+	uint32_t stat;
+	int total;
+};
+
+auto __cdecl SumList(const D2RL::PluginContext* context, const D2RL::Stats::StatListInfo*, D2RL::Stats::StatListRef list, void* user) noexcept
+    -> D2RL::Units::Visit {
+	auto* sum = static_cast<ListSum*>(user);
+	int32_t value = 0;
+	if (g_stats->readListStat(context, list, sum->stat, 0, &value) == D2RL::Stats::Result::Success) {
+		sum->total += value;
+	}
+	return D2RL::Units::Visit::Continue;
+}
+
+// One stat added up over the unit's stat lists
+auto ReadListSum(D2RL::UnitHandle unit, int stat) noexcept -> int {
+	if (stat < 0) {
+		return 0;
+	}
+	ListSum sum {static_cast<uint32_t>(stat), 0};
+	uint32_t count = 0;
+	(void)g_stats->forEachStatList(g_context, unit, D2RL::Stats::AllStatLists, SumList, &sum, &count);
+	return sum.total;
+}
+
 auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
 	int32_t value = 0;
 	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective,
@@ -341,6 +367,9 @@ auto ReadFacts(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::UnitHand
 	f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
 	f.sockets = static_cast<int>(info.socketCount);
 	ReadStats(unit, &f);
+	if (f.Is("weap")) {  // damagerelated: a weapon's totals leave its enhanced damage out
+		f.stats.damagePercent = ReadListSum(unit, g_statIds.enhancedDamage);
+	}
 	if (f.quality >= LowQuality && f.quality <= Superior) {
 		ReadSockets(item, unit, &f);
 	}
@@ -575,7 +604,7 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadListStatFieldEnd) ||
 	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd) ||
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||

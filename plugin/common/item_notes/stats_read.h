@@ -15,6 +15,7 @@ struct StatIds {
 	std::map<int, int> mapStats;         // map rolls by stat id (map_rolls.h)
 	int classSkills = -1, tabSkills = -1, singleSkill = -1, nonClassSkill = -1, corruptor = -1, corrupted = -1, toBlock = -1, dexterity = -1, mirrored = -1;
 	int elementSkill = -1, bossTier = -1, strikeProc = -1, castProc = -1;
+	int enhancedDamage = -1;  // item_maxdamage_percent: D2R keeps it out of a weapon's own totals
 };
 
 inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
@@ -109,6 +110,9 @@ inline auto ParseStatIds(std::string_view itemstatcost) -> StatIds {
 			out.strikeProc = number;
 		} else if (stat == "item_skilloncast") {
 			out.castProc = number;
+		}
+		if (stat == "item_maxdamage_percent") {
+			out.enhancedDamage = number;
 		}
 	}
 	return out;

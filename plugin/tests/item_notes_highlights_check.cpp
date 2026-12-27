@@ -377,6 +377,7 @@ static void StatReads() {
 	}
 	AddStat(ids, f, onHit, (g_procs.amplify << 6) | 19, 10);
 	AddStat(ids, f, mana, 0, 20 << 8);
+	check("weapon damage is read from the stat lists", ids.enhancedDamage >= 0 && ids.fields.at(ids.enhancedDamage) == &Stats::damagePercent);
 	check("a proc is read by its skill", f.strikeProcs[g_procs.amplify] == 10);
 	check("mana is in points", f.stats.mana == 20);
 	int found = 0;
