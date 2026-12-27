@@ -21,6 +21,8 @@ namespace shard {
 // UI thread, from hotkeys.cpp's click handlers. True: the click was ours and D2R must not see it.
 auto RightClick(uint32_t unitId) noexcept -> bool;
 auto Armed() noexcept -> bool;
+auto ArmedCode() noexcept -> uint32_t;  // the armed material's item code, 0 when none is (armed_icon.cpp)
+auto Tracing() noexcept -> bool;         // `shard-trace on`
 void PutAway() noexcept;  // any other right click
 auto LeftClick(const D2RL::Items::ItemInfo& item, uint32_t modifiers) noexcept -> bool;
 

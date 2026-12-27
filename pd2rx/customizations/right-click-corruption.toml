@@ -66,6 +66,30 @@ why = "Host check of the guest channel's callbacks."
 verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
 
 [[change]]
+id = "right-click-corruption-icon"
+kind = "file"
+file = "plugin/core-ui/binds/armed_icon.cpp"
+contains = ['parts::PartReg g_part(33, "armedicon", false, Install);', "g_overlay->drawImage("]
+why = "The armed material's own icon beside the mouse cursor, drawn through the SDK overlay (BRODIABLO/Diablo#1899)."
+verify = "Right-click a map orb: its icon follows the cursor until the orb is used or put away with Esc."
+
+[[change]]
+id = "right-click-corruption-icon-place"
+kind = "file"
+file = "plugin/common/armed_icon.h"
+contains = ["constexpr auto Shown(const Facts& f) noexcept -> bool {", "constexpr auto Place("]
+why = "When the icon is drawn, and where: beside the click point, on screen at the edges, sized by the window height."
+verify = "plugin/build.ps1 -Tests runs armed_icon_check and it passes."
+
+[[change]]
+id = "right-click-corruption-icon-check"
+kind = "file"
+file = "plugin/tests/armed_icon_check.cpp"
+contains = ['#include "armed_icon.h"']
+why = "Host check of the show and hide rules, the place at every edge, and each material's sprite."
+verify = "plugin/build.ps1 -Tests runs armed_icon_check and it passes."
+
+[[change]]
 id = "right-click-corruption-doc"
 kind = "file"
 file = "docs/features/right-click-corruption.md"

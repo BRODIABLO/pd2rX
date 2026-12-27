@@ -1,0 +1,1 @@
+- A right-clicked shard, orb or other material now shows its icon beside the mouse cursor.
