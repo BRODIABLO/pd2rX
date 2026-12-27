@@ -7,24 +7,38 @@
   0.6944
  ],
  "setup": [
-  "cheat stat item_allskills,17"
+  "cheat stat item_allskills,17",
+  "cheat stat item_maxhp_percent,500",
+  "cheat nominions 1",
+  "god 0",
+  "cheat stat armorclass,-20000",
+  "cheat monfreeze 0"
  ],
  "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   4,
+   0
+  ],
   [
    2,
    -3
   ],
   [
    3,
-   -2
+   1
   ],
   [
-   2,
-   -5
+   1,
+   -2
   ]
  ],
- "monster": 53,
+ "monster": 29,
  "clip": {
-  "frames": 36
+  "start": 0.15,
+  "frames": 40
  }
 }
