@@ -1,4 +1,4 @@
-# Item Notes (BRODIABLO/Diablo#1535, #1536, #1538)
+# Item Notes (BRODIABLO/Diablo#1535, #1536, #1538, #1540)
 
 Extra tooltip lines on magic, rare, crafted and non-magic items and on maps. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
 Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
@@ -25,6 +25,7 @@ its name string are dropped. Every line ends on white, as before.
 | Line | When |
 | --- | --- |
 | Affix Level: N (crafted: M) | every such item whose level the client knows; `crafted` where a craft row takes it, `rerolled` where a general reroll does (uncorrupted items) |
+| Craft at level N+ for affix level M+ | a craft base whose craft at your level stays under the affix level wanted on its kind; see [Craft levels](#craft-levels) |
 | Cube for crafting recipes | a magic or rare item a craft row takes (never a circlet); in the Cube, one line per rune and gem instead |
 | Upgrade before corrupting: more sockets possible | uncorrupted, no sockets, and an upgrade row raises the sockets the corruption can give |
 | Good for: D.Clone / Lucion / Rathma | identified rare or crafted gear (and magic amulets) within the boss limits |
@@ -39,7 +40,43 @@ Non-magic items (low quality, normal, superior), top to bottom:
 | Runewords that fit:, then Name (level): runes | empty sockets only. 5 lines outside the Cube and "+N more in the Cube", all of them inside it |
 
 White, magic, rare and unique maps also get a boss damage line, an experience line and red or purple dangerous rolls:
-[map notes](map-notes.md). Sets get no notes, uniques only as maps.
+[map notes](map-notes.md). Sets and uniques get only the skill total (uniques also as maps).
+
+## Skill totals, weapon swap and boss entry items (BRODIABLO/Diablo#1540)
+
+`Total: +6 Bone Spear, +4 Attract` adds the all skills, class, skill tab, single skill, granted skill and element bonuses
+of one identified item for your class. It shows the skills that reach +4, highest first, at most 3, and names a tab
+once (`+4 Poison and Bone skills`) when all of its skills have the same total. An item with a single bonus has no line.
+A granted skill of your own class counts 3 at most, as in the game.
+
+`Weapon swap: <skill>, <why>` shows on a normal or magic item that is not a runeword, below the character level:
+
+| Class | Item | Skill bonus | Below level |
+| --- | --- | --- | --- |
+| Paladin | scepter | +2 or more Conviction or Fanaticism | 40 |
+| Paladin | scepter | Vigor +1 / +2 / +3 | 20 / 25 / 30 |
+| Paladin | scepter | Cleansing +1 / +2 / +3 | 15 / 20 / 25 |
+| Paladin | scepter | Meditation +1 / +2 / +3 | 25 / 30 / 30 |
+| Necromancer | wand or head | Desecrate, any bonus | 25 |
+| Sorceress | staff or orb, no all skills, class or matching tab bonus | Cold Enchant +2 / +3 | 10 / 30 |
+| Sorceress | staff or orb, no all skills, class or matching tab bonus | Enchant Fire +2 / +3 | 25 / 30 |
+
+The Voidstone, the Vision of Terror and the Shadow of Hatred show the stats advised for their boss at the tier the item
+is set to. Uber Tristram's Pandemonium Talisman and the Uber Ancients map have no list: the source filter advises none.
+
+## Craft levels
+
+The level is the lowest at which the first craft row that takes the item reaches the affix level wanted: amulets 90;
+belts 80; rings 76; body armor, shields, bows, crossbows, throwing axes and knives and Amazon javelins 75; helms,
+barbarian, druid and necromancer headgear and boots 65; gloves 59; other melee weapons and javelins 56; staves, orbs,
+wands other than the basic three, assassin claws and druid clubs 50. No line when your level already reaches it or no
+level can.
+
+## The upgrade note (BRODIABLO/Diablo#1385, #1540)
+
+The note `core-ui` draws above the gold bar also states the strength and dexterity the upgraded item will require (its
+requirement percent applied, 10 less when ethereal) and `Next: <base>`, the base it becomes. It does not follow the Item
+Notes setting.
 
 A runeword is listed when its `runes.txt` row is `complete`, not barred outside the ladder, its item types take the base
 (with inheritance) and no excluded type does, and it has exactly as many runes as the item has sockets; of two rows with
@@ -53,8 +90,8 @@ balrog spears; Paladin flails, knouts, scourges, war hammers, battle hammers and
 ceremonial and matriarchal javelins; Assassin hatchet hands, fascias and war fists; Druid great, gothic and champion
 axes. Source and credit: `NOTICE.md`.
 
-The rules are `plugin/common/item_notes/` (host checks `plugin/tests/item_notes_check.cpp` and
-`plugin/tests/item_notes_base_check.cpp`), the game side `plugin/core-ui/item_notes/`.
+The rules are `plugin/common/item_notes/` (host checks `plugin/tests/item_notes_check.cpp`,
+`plugin/tests/item_notes_base_check.cpp` and `plugin/tests/item_notes_totals_check.cpp`), the game side `plugin/core-ui/item_notes/`.
 
 D2R sends the client an item's level only when its base has `ShowLevel` set, and level 1 otherwise. D2RLoader's
 `display_item_levels` sets it on armor, weapons, rings, amulets, jewels and charms, not on maps. An item that reads

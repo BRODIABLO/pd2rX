@@ -92,7 +92,7 @@ std::wstring g_file;
 bool g_rowAdded = false;
 bool g_ready = false;  // the tables are read and every service is there
 std::atomic<uint32_t> g_tooltips {0}, g_noted {0};
-bool g_maps = false, g_mapColours = false;  // the map tables are read; the body editor is in
+bool g_maps = false, g_body = false;  // the map tables are read; the body editor is in
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
@@ -260,6 +260,17 @@ auto CubeRow(const notes::Row& row, void* user) -> bool {
 	return r != nullptr && r[CubeEnabled] != 0 && r[CubeNumInputs] == row.numInputs && pd2::CubeInputMatches(r + CubeInputs, item);
 }
 
+// A string in the game's language, empty without one
+auto StringOf(const std::string& key) -> std::string {
+	char text[256] {};
+	const std::string full = "d2r:" + key;
+	return g_strings->getStringByKey(g_context, full.c_str(), text, sizeof(text), nullptr) == D2RL::Localization::Result::Success
+	           ? std::string(text)
+	           : std::string {};
+}
+
+auto SkillString(const std::string& key, void*) -> std::string { return notes::Trimmed(StringOf(key).c_str()); }
+
 // The runeword's string in the game's language, the table's English name without one
 auto RunewordName(const notes::Runeword& word, void*) -> std::string {
 	char text[128] {};
@@ -388,9 +399,8 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 	    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
 		return;
 	}
-	const int quality = static_cast<int>(info.quality);
 	try {
-		if (!notes::Noted(g_data, pd2rx::upgrade_note::CodeText(info.code), quality)) {
+		if (!notes::Noted(static_cast<int>(info.quality))) {
 			return;
 		}
 		g_tooltips.fetch_add(1, std::memory_order_relaxed);
@@ -399,11 +409,12 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		f = notes::ReadFacts(context, event->item, unit, info);
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
+		c.strings = {SkillString, nullptr};
 		Build build {&c, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
-		const bool coloured = g_mapColours && MapColours(f.code, f) != notes::maps::Colours {};
+		const bool coloured = g_body && g_maps && MapColours(f.code, f) != notes::maps::Colours {};
 		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
@@ -415,18 +426,39 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 	}
 }
 
-auto StringOf(const std::string& key) -> std::string {
-	char text[256] {};
-	const std::string full = "d2r:" + key;
-	return g_strings->getStringByKey(g_context, full.c_str(), text, sizeof(text), nullptr) == D2RL::Localization::Result::Success
-	           ? std::string(text)
-	           : std::string {};
+// The upgrade note's strength, dexterity and next base (BRODIABLO/Diablo#1540), whatever the Item Notes setting; empty
+// when the text has no upgrade note
+auto UpgradeText(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info, D2RL::ItemHandle item, std::string_view body)
+    -> std::string {
+	namespace upgrade = pd2rx::upgrade_note;
+	if (body.find(upgrade::HeaderStart) == std::string_view::npos) {
+		return {};
+	}
+	const std::string code = upgrade::CodeText(info.code);
+	upgrade::Tier tier = upgrade::Tier::None;
+	upgrade::Target(g_data.bases, code, &tier, upgrade::Tier::Elite);
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if ((tier != upgrade::Tier::Normal && tier != upgrade::Tier::Exceptional) ||
+	    g_units->handleFromItem(context, item, &unit) != D2RL::Units::Result::Success) {
+		return {};
+	}
+	const upgrade::Base* next = upgrade::Target(g_data.bases, code, &tier,
+	                                            tier == upgrade::Tier::Normal ? upgrade::Tier::Exceptional : upgrade::Tier::Elite);
+	if (next == nullptr) {
+		return {};
+	}
+	notes::Facts facts;
+	ReadStats(unit, &facts);
+	const bool ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
+	std::string name = notes::Trimmed(StringOf(next->namestr).c_str());
+	return upgrade::Extend(body, upgrade::Requirement(next->reqstr, facts.stats.requirementPercent, ethereal),
+	                       upgrade::Requirement(next->reqdex, facts.stats.requirementPercent, ethereal), name.empty() ? next->name : name);
 }
 
 // The complete item text: the description lines of a map's dangerous rolls take their colour
 void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
 	const notes::Mode mode = Mode();
-	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body || mode == notes::Mode::Off) {
+	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body) {
 		return;
 	}
 	try {
@@ -434,6 +466,17 @@ void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditE
 		info.structSize = D2RL::Items::ItemInfoSize;
 		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 		if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success) {
+			return;
+		}
+		// an item with an upgrade note is not a map, so one edit serves
+		if (const std::string text = UpgradeText(context, info, event->item, {event->text, event->length}); !text.empty()) {
+			if (text.size() + 1 <= event->replacementCapacity) {
+				std::memcpy(event->replacement, text.c_str(), text.size() + 1);
+				event->replacementLength = static_cast<uint32_t>(text.size());
+			}
+			return;
+		}
+		if (mode == notes::Mode::Off) {
 			return;
 		}
 		notes::Facts f;
@@ -491,12 +534,13 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 			return "a cube entry is unresolved";
 		}
 	}
-	std::string cube, types, misc, armor, weapons, stats, chars, runes, properties, skills;
+	std::string cube, types, misc, armor, weapons, stats, chars, runes, properties, skills, skilldesc;
 	if (!propids::ReadExcel(context, "cubemain.txt", &cube) || !propids::ReadExcel(context, "itemtypes.txt", &types) ||
 	    !propids::ReadExcel(context, "misc.txt", &misc) || !propids::ReadExcel(context, "armor.txt", &armor) ||
 	    !propids::ReadExcel(context, "weapons.txt", &weapons) || !propids::ReadExcel(context, "itemstatcost.txt", &stats) ||
 	    !propids::ReadExcel(context, "charstats.txt", &chars) || !propids::ReadExcel(context, "runes.txt", &runes) ||
-	    !propids::ReadExcel(context, "properties.txt", &properties) || !propids::ReadExcel(context, "skills.txt", &skills)) {
+	    !propids::ReadExcel(context, "properties.txt", &properties) || !propids::ReadExcel(context, "skills.txt", &skills) ||
+	    !propids::ReadExcel(context, "skilldesc.txt", &skilldesc)) {
 		return "a table was not read";
 	}
 	g_data.tables = notes::ParseTables(types, armor, weapons, misc, chars);
@@ -504,6 +548,7 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
 	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
+	g_data.skills = notes::ParseSkillData(skills, skilldesc, chars);
 	const char* noMaps = LoadMaps(context, misc, stats);
 	g_maps = noMaps == nullptr;
 	if (noMaps != nullptr) {
@@ -539,13 +584,13 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	if (events->registerItemTooltipListener(context, &listener, &handle) != shared::Result::Success) {
 		return "listener refused";
 	}
-	if (g_maps && D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd)) {
+	if (D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd)) {
 		const shared::ItemTooltipEditListener body {.structSize = shared::ItemTooltipEditListenerSize, .callback = OnBody};
 		shared::ListenerHandle edit = shared::InvalidHandle;
-		g_mapColours = events->registerItemTooltipEditListener(context, &body, &edit) == shared::Result::Success;
+		g_body = events->registerItemTooltipEditListener(context, &body, &edit) == shared::Result::Success;
 	}
-	if (g_maps && !g_mapColours) {
-		plog::Error("item notes: no map danger colours (no tooltip editor)");
+	if (!g_body) {
+		plog::Error("item notes: no tooltip editor (no map danger colours, no upgrade strength, dexterity or next base)");
 	}
 	return nullptr;
 }
