@@ -21,9 +21,9 @@ The same holds for Ctrl+C while the slot is still opening, which the recorder ca
 fingerprint is read from.
 
 A Darker Atmosphere lights Dry Hills like day, and the clips are dark. The run lays two files over the slot's copies: the
-checkout's `horror-night/levels.tsv` with Dry Hills' `dark` set to 100, and the desert's dark look
-(`act2_outdoors_dawn2.json`) with the first clips' unit light, monster light and fog values (`LOOK_VALUES` in
-`preview_live.py`). `close` puts the slot's files back, and the mod's lighting does not change (BRODIABLO/Diablo#1865).
+checkout's `horror-night/levels.tsv` with Dry Hills' `dark` set to 100, and the lighting file
+that dark level shows (Dry Hills uses the Act 2 town's `act2_town_dawn2.json`) with the light and fog values of the look
+the first clips were recorded in (`LOOK_VALUES` in `preview_live.py`). `close` puts the slot's files back, and the mod's lighting does not change (BRODIABLO/Diablo#1865).
 
 The loot filter is off for the run, and each later scene leaves the game by Save and Exit: beams and glows on dropped
 items, and Recreate Game on a game with effects, have asserted (BRODIABLO/Diablo#1331). If the loader log shows

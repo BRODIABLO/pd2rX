@@ -108,18 +108,18 @@ class Recorder(unittest.TestCase):
         self.assertEqual(table.read_bytes().decode("utf-8"), before)  # the mod keeps its own lighting
 
     def test_a_run_lays_the_dark_look_with_only_its_values_changed(self):
-        def leaves(node, path=()):
+        def components(node):
             if isinstance(node, dict):
-                return {key: value for name, child in node.items() for key, value in leaves(child, (*path, name)).items()}
-            if isinstance(node, list):
-                return {key: value for i, child in enumerate(node) for key, value in leaves(child, (*path, i)).items()}
-            return {path: node}
+                own = [node] if str(node.get("type", "")).endswith("Component") else []
+                return own + [found for child in node.values() for found in components(child)]
+            return [found for child in node for found in components(child)] if isinstance(node, list) else []
 
-        before = leaves(json.loads((catalog.ROOT / "files" / live.LOOK).read_text(encoding="utf-8-sig")))
-        laid = leaves(json.loads(live.overlays_of()[f"pd2rX.mpq/{live.LOOK}"]))
-        self.assertEqual(before.keys(), laid.keys())
-        changed = sorted(path[-1] for path in before if before[path] != laid[path])
-        self.assertEqual(changed, sorted(key for values in live.LOOK_VALUES.values() for key in values))
+        before = components(json.loads((catalog.ROOT / "files" / live.LOOK).read_text(encoding="utf-8-sig")))
+        laid = components(json.loads(live.overlays_of()[f"pd2rX.mpq/{live.LOOK}"]))
+        self.assertEqual([each["name"] for each in before], [each["name"] for each in laid])
+        for old, new in zip(before, laid):
+            values = live.LOOK_VALUES.get(old["name"], {})
+            self.assertEqual(new, {**old, **values}, old["name"])
         with self.assertRaises(live.RecordError):
             live.old_look("{}")
 

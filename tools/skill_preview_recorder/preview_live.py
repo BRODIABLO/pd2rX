@@ -37,18 +37,30 @@ CONFIGS = {
         f'config_version = 1\nselected_seed = "preview"\n\n[[seeds]]\nname = "preview"\nseed = {MAP_SEED}\n',
 }
 # The clips are dark, and since pd2rX's zone darkness Dry Hills is lit like day (BRODIABLO/Diablo#1865). A run also gets
-# the checkout's level table with that one level dark, and the checkout's dark look of the Act 2 desert with the values the
-# first clips were recorded with: the zone darkness lit the night less for the monsters and made its fog thinner.
+# the checkout's level table with that one level dark, and the checkout's lighting file that the dark level then shows
+# (Dry Hills uses the Act 2 town's files) with the values of the look the first clips were recorded in: before the zone
+# darkness, the plugin's day and night showed the old `act2_town_day.json` there.
 LEVELS = "d2rloader/horror-night/levels.tsv"
-LOOK = "data/hd/env/vis/act2_outdoors_dawn2.json"
+LOOK = "data/hd/env/vis/act2_town_dawn2.json"
+
+
+def _xyz(x: float, y: float, z: float, **w: float) -> dict:
+    return {"x": x, "y": y, "z": z, **w}
+
+
 LOOK_VALUES = {  # by component name
-    "component_visualdata": {"playerUnitLightDistanceScaler": 0.86645, "depthFogDensity": 0.675,
-                             "heightFogDensity": 0.75, "unitLightPower": 1500},
-    "component_directionallight1": {"power": 2},
+    "component_visualdata": {
+        "iblIntensity": 0.12, "keyLightShadowPitchDeg": 45, "characterShadowDarkness": 0.9,
+        "characterShadowOrientation": _xyz(0.420583248, 0.0888337, -0.0414238349, w=0.9019437),
+        "playerUnitLightDistanceScaler": 0.86645, "unitLightPower": 1500,
+        "depthFogColor": _xyz(0.8156863, 0.8156863, 0.654902), "depthFogDensity": 0.675,
+        "heightFogColor": _xyz(0.8156863, 0.8156863, 0.654902), "heightFogDensity": 1,
+    },
+    "component_directionallight1": {"color": _xyz(0.9372549, 0.9333333, 0.6941177), "power": 2},
+    "component_transform1": {"orientation": _xyz(-0.378458083, 0.313054949, -0.137747481, w=-0.8601114)},
     "monster_fill_light_components_DirectionalLightDefinitionComponent": {"power": 90},
     "monster_back_light_components_DirectionalLightDefinitionComponent": {"power": 12},
 }
-
 
 class RecordError(Exception):
     pass
