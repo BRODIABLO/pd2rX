@@ -1,1 +1,0 @@
-- Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube.

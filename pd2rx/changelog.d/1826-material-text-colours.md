@@ -1,1 +1,0 @@
-- Material, rune and Worldstone Shard descriptions colour their labels and values so they are easier to read.

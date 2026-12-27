@@ -1,1 +1,0 @@
-- Item Notes on white items: runewords that fit, socket recipe and good bases to corrupt.

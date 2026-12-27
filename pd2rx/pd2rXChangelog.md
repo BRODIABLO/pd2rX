@@ -8,6 +8,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The map is revealed again right after Recreate Game.
+- Clicking a stored Vial of Lightsong or Lilith's Mirror no longer crashes the game.
+- Hitting a monster with Rabies no longer stops the game with an error.
+- Chilling Armor's ice shard is visible again: it falls on the enemy that shot you.
 - Unique maps are no longer Chronicle items: no Chronicle tooltip line, discovery or count. A unique map you already own keeps the line and can still show one discovery message.
 - A rolled Tier 4 map dropped on a stored one is no longer merged into it and lost.
 - Controller: LB + A splits the held stack again instead of switching the menu tab.
@@ -72,6 +76,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- New Previews button on the skill tree: browse every class's skills and watch the first clips.
+- Fire Ball, Frozen Orb and Blizzard previews re-recorded: zombies now die to the casts.
+- Skill previews for every active Sorceress skill.
 - Many skills have new Remodded effects, such as Volcano, Blizzard and Whirlwind.
 - Lesser Hydra is smaller than Hydra, so you can tell them apart.
 - Summon Grizzly's bear is visible as soon as you cast it.
@@ -91,6 +98,21 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- After Duriel, Meshif sails you east right away; no need to see Jerhyn first.
+- Each zone now has its own fixed darkness, storm and sound level that build toward the end of its act, in place of the day and night cycle, and storms no longer hurt you.
+- Right-click a map orb and click a map to use it without the Horadric Cube; Shift + click keeps the orb ready.
+- Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube.
+- Item Notes on white items: runewords that fit, socket recipe and good bases to corrupt.
+- Runes, keys, organs, essences, boss materials, uber keys and special Cube materials now explain recipes, drops, rewards and odds.
+- Maps: dangerous rolls show in red or purple, with boss damage and experience lines (Item Notes).
+- One rune from Eld to Ber and a key in the Horadric Cube now give the rune below (3 of it from Eld to Pul), though a stack big enough to upgrade still upgrades.
+- Gheed on a map now sells his unique items even if you opened his shop or gamble window in town earlier in the same game.
+- Auto Pickup, which stays off until you turn it on, now picks up items, potions and gold through D2RLoader itself. For now, a stack that fits only in part becomes a second stack instead of filling the first one.
+- Maps tab with a controller: LB/RB pick the map, LB + LT/RT turn the page, the D-pad reaches every cell and shows its tooltip.
+- Shift+D or Deposit Materials also stores maps and boss entry items.
+- Picking the current choice again in the Item Notes or Loot Filter dropdown no longer stops the game.
+- Material, rune and Worldstone Shard descriptions colour their labels and values so they are easier to read.
+- Item and map notes are easier to read: labels in gold, values in white, hints in grey, and boss damage types in the colours of the Immunities line.
 - Maps can be magic again, as in PD2: they drop and craft with one prefix and one suffix.
 - TCP/IP guests now get their revives back when they join a game again.
 - As a TCP/IP guest, chests, rocks and weapon and armor racks now open as you walk near them, as they do for the host.
@@ -143,6 +165,12 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Rerolling an item with a Demonic Cube keeps its defense, durability, requirements, and alternate look.
+- Item Notes: more tooltip lines on magic, rare and crafted items (hold Ctrl).
+- Strong affixes roll more often and weak ones less often, inspired by PD2-S13-Crafters.
+- New Corrupted Warlock's Ear: any Invader can drop it, and a map cubed with it gives its own bonuses.
+- A stash holding a Warlock's Ear cannot be loaded by an older pd2rX build.
+- Tier 1 to 3 maps drop at PD2's odds: most are white again instead of blue.
 - Chests in terrorized Hell zones can now drop every rune, up to Zod.
 - Uniques and set items that you buy or gamble now count for the Holy Grail.
 - Right-click a Worldstone Shard, then click an item or map to corrupt it. The tooltip shows the odds.
@@ -234,6 +262,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- TCP/IP guests keep their /set-home, cosmetics, kill statistics and time played without any setup.
 - The Maps tab no longer stops at 50 of one map: only the space in its tier limits it.
 - New Maps tab: pick a map in the top row and see every stored copy in its own cell, framed by its quality, then take out the exact one.
 - The new Maps tab needs the same pd2rX build on the host and every guest.
