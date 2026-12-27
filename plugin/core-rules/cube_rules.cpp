@@ -30,6 +30,7 @@
 #include "cube_stacks.h"
 #include "cube_leftover.h"
 #include "cube_reroll.h"
+#include "demonic_reroll.h"
 #include "item/reroll.h"
 #include "splash_cube/row_switch.h"
 #include "splash_cube/splash_cube.h"
@@ -46,6 +47,7 @@
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/plugin_communication.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 
@@ -671,6 +673,73 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 	}
 }
 
+// --- The same reroll without a cube press, for core-ui's right click (BRODIABLO/Diablo#1497, demonic_reroll.h) ---
+
+struct InventoryFind {
+	uint32_t itemId, cubesId;
+	D2RL::ItemHandle item = D2RL::InvalidItemHandle, cubes = D2RL::InvalidItemHandle;
+};
+
+auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {
+	if (!g_rerollReady || !CubeJobLookups() || itemId == cubesId) {
+		return false;
+	}
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (playerId == CubeLocalPlayerId()) {
+		player = g_local.load();
+	} else if (!RemotePlayerHandle(g_context, playerId, &player)) {
+		player = D2RL::InvalidPlayerHandle;
+	}
+	if (player == D2RL::InvalidPlayerHandle) {
+		plog::Info("reroll: refused, no handle for player %u", playerId);
+		return false;
+	}
+	InventoryFind find {itemId, cubesId};
+	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
+	                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory)};
+	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
+		auto* want = static_cast<InventoryFind*>(user);
+		if (item->container == items::ItemContainer::Inventory) {
+			if (item->runtimeId == want->itemId) {
+				want->item = item->handle;
+			} else if (item->runtimeId == want->cubesId) {
+				want->cubes = item->handle;
+			}
+		}
+		return D2RL::Inventory::IterationAction::Continue;
+	};
+	if (g_inventory->forEachInventoryItem(g_context, player, &filter, visit, &find) != D2RL::Inventory::Result::Success ||
+	    find.item == D2RL::InvalidItemHandle || find.cubes == D2RL::InvalidItemHandle) {
+		plog::Info("reroll: refused, the item or the Demonic Cube is not in player %u's inventory", playerId);
+		return false;
+	}
+	Game* game = nullptr;
+	const auto gameOf = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+		*static_cast<Game**>(user) = At<Game*>(reinterpret_cast<Unit*>(native), d2r::rva::UnitGame);
+	};
+	if (g_items->editNativeItem(g_context, find.item, gameOf, &game) != items::Result::Success || game == nullptr) {
+		return false;
+	}
+	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, playerId);
+	return unit != nullptr && RerollItem(game, unit, player, find.item, find.cubes);
+}
+
+constexpr pd2rx::reroll::RerollServiceV1 RerollService {.serviceSize = sizeof(pd2rx::reroll::RerollServiceV1),
+                                                        .serviceVersion = pd2rx::reroll::ServiceVersion,
+                                                        .reroll = RerollInInventory};
+
+auto PublishReroll(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::PluginCommunicationService* comms = nullptr;
+	const D2RL::PluginCommunication::PublishServiceRequest publish {.structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
+	                                                                .name = pd2rx::reroll::ServiceName,
+	                                                                .serviceVersion = RerollService.serviceVersion,
+	                                                                .tableSize = RerollService.serviceSize,
+	                                                                .table = &RerollService};
+	return context->QueryService(&comms) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize) &&
+	       comms->publishService(context, &publish) == D2RL::PluginCommunication::Result::Success;
+}
+
 // The native executor never consumes op 31. Only the deferred host job can pay.
 auto Reroll(Game* game, Unit* player, const uint8_t* record) noexcept -> uint64_t {
 	if (!g_rerollReady || !CubeJobLookups()) {
@@ -1031,10 +1100,12 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 	g_rerollReady = session && stats &&
 	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success &&
 	                g_tables->registerTableEditListener(context, &editor, &editing) == D2RL::DataTables::Result::Success;
-	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s",
+	const bool published = g_rerollReady && PublishReroll(context);
+	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s%s",
 	              hook ? "" : " FAILED (bytes differ)",
 	              g_rerollReady ? "" : " (reroll off: its rows stay off; a service or the table listener is missing)",
-	              g_upgradeReady && g_rerollReady ? "" : " (splash upgrades off)");
+	              g_upgradeReady && g_rerollReady ? "" : " (splash upgrades off)",
+	              published || !g_rerollReady ? "" : " (no right-click reroll: its service was not published)");
 	return hook ? 1 : 0;
 }
 

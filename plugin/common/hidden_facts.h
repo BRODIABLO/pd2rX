@@ -4,6 +4,7 @@
 #pragma once
 
 #include "craft_infusion.h"
+#include "demonic_reroll.h"
 #include "larzuk_sockets.h"
 #include "map_orb.h"
 
@@ -23,10 +24,11 @@ constexpr auto LevelMissing(uint32_t clientLevel) noexcept -> bool { return clie
 
 // The facts the material's own refusals and odds need. The host tells no other.
 constexpr auto Needed(uint32_t material) noexcept -> uint32_t {
-	return sockets::IsMaterial(material) ? Sockets | Mirrored
-	       : craft::IsInfusion(material) ? Mirrored | Filled | LevelMask
-	       : orb::IsMapItem(material)    ? Mirrored | Corrupted | Fortified | Event
-	                                     : Sockets | Mirrored | Corrupted;
+	return sockets::IsMaterial(material)     ? Sockets | Mirrored
+	       : craft::IsInfusion(material)     ? Mirrored | Filled | LevelMask
+	       : material == reroll::DemonicCube ? Sockets | Mirrored | Corrupted | Filled
+	       : orb::IsMapItem(material)        ? Mirrored | Corrupted | Fortified | Event
+	                                         : Sockets | Mirrored | Corrupted;
 }
 
 struct Item {

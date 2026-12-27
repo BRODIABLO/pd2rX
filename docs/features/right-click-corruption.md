@@ -11,6 +11,7 @@ A Tainted Worldstone Shard works the same way, on Annihilus only. The map orbs s
 [right-click map orbs](right-click-map-orbs.md). So do an Orb of Fortification and a Catalyst Shard:
 [right-click map materials](right-click-map-materials.md). And so do Larzuk's items on any item:
 [right-click sockets](right-click-sockets.md). The craft infusions too: [right-click crafts](right-click-crafts.md).
+And the Demonic Cube on a unique or set item: [right-click reroll](right-click-reroll.md).
 
 These put the shard away and use nothing:
 
@@ -55,7 +56,7 @@ connects: the guest's right click does nothing new, and the Cube still works.
 
 ### Stack counts
 
-The host takes no click of this part (corruption, map orbs and materials, sockets, crafts) unless the counts of the material and
+The host takes no click of this part (corruption, map orbs and materials, sockets, crafts, rerolls) unless the counts of the material and
 of the item read back: a stack's count must be at least 1 and the same from the SDK and from the game (`sockets::ReadCount`,
 `common/larzuk_sockets.h`). The tooltip asks the same function. An empty throwing weapon the material would take says
 "Repair this item first" in red; a count that does not read back gets no line. A refusal for another reason keeps its own line.
