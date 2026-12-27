@@ -58,6 +58,7 @@ int main() {
 	Check((Needed(orb::Fortification) & Sockets) == 0 && (Needed(orb::Fortification) & (Fortified | Event | Corrupted | Mirrored)) != 0, "nor does a map material");
 	Check(Needed(sockets::Code("wss ")) == (Sockets | Mirrored | Corrupted), "nor a shard, whose rows depend on sockets");
 	Check(Needed(pd2rx::craft::Code("crfh")) == (Mirrored | Filled | LevelMask), "nor an infusion, whose lines depend on what is in the sockets and on the level");
+	Check(Needed(pd2rx::reroll::DemonicCube) == (Sockets | Mirrored | Corrupted | Filled), "nor a Demonic Cube, whose lines and refusals depend on those four");
 	Check(LevelIn(WithLevel(Mirrored | Filled, 80)) == 80 && LevelIn(WithLevel(0, 300)) == 255 && (WithLevel(Mirrored | Filled, 80) & ~LevelMask) == (Mirrored | Filled) && LevelIn(Filled) == 0,
 	      "the level travels beside the facts");
 

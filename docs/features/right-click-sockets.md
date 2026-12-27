@@ -40,7 +40,7 @@ has them. So while a material is armed, the tooltip of such an item asks the hos
 in single player and on a host, over channel 5 for a guest. The host answers only for two items in that player's
 inventory, and tells only what the armed material's refusals and odds need: sockets and mirrored for Larzuk's items; those and
 corrupted for a shard; mirrored, corrupted, fortified and random event for a map orb or map material; mirrored and filled
-  sockets for a craft infusion.
+  sockets for a craft infusion; sockets, filled sockets, mirrored and corrupted for a Demonic Cube.
 
 - One question an item. The answer is kept until the material is put away, the item moves, is identified or is clicked. A
   serial in each question drops an answer from before a click.

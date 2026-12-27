@@ -1,0 +1,1 @@
+- Right-click a Demonic Cube to reroll a unique or set item. Upgraded items now keep their bonuses.

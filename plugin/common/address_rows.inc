@@ -375,4 +375,7 @@ inline constexpr FoundAt Found[] = {
 	{"ResolveRuneword", 0x37226f},
 	{"RunesVector", 0x3143b0},
 	{"SetItemStatNotify", 0x43eb3a},
+	{"PutRowBonuses", 0x3d3670},
+	{"SetItemRow", 0x36dc80},
+	{"SetItemQuality", 0x36dda0},
 };

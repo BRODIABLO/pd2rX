@@ -41,8 +41,9 @@ the item level as the Cube does (`0x526b94` in the mapped D2RLoader 1.4.2 image)
 use the same plan.
 
 The host makes the item in one SDK transaction: the infusion and the old item for a new crafted item with the row's mods, all or
-nothing. The ethereal mod is the new item's ethereal state, with the Cube's result: 1.5 times the base defense and the full maximum
-durability. One kind of mod does not fit there: the SDK wants a property's minimum at or below its maximum, and a chance to cast has
+nothing. The ethereal mod is the new item's ethereal state, with the Cube's result: the full maximum durability, and 1.5 times
+the base defense when the item has Enhanced Defense. This is not proven for every item: one result without Enhanced Defense showed 6
+on a base of 4, unexplained. One kind of mod does not fit there: the SDK wants a property's minimum at or below its maximum, and a chance to cast has
 its chance in the minimum and its level in the maximum (5 and 4 on Hitpower). The row's own mod adds that one to the new item right
 after, as the Cube does, and the host reads it back; if it is missing, an error is logged.
 
