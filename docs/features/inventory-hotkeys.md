@@ -48,6 +48,10 @@ goes to the empty cursor in the same step and is destroyed there; with an item o
 last charge is a stat write of 0, then a move onto its own cell so that the client draws it. A guest sends the item's id over the `transfer`
 channel; the host takes the target and the source from that player's own items.
 
+D2R's identify sends each client an item update (`0x9d` action `0x14`) that names the unit whose inventory holds the item, and the
+client takes the item out of that unit's inventory. A shared stash page is the inventory of its own proxy unit, not of the player, so
+the call names the page's unit there (`ItemInfo::owner`). With the player the client asserts at `Item.cpp:3052`, on a host too.
+
 An item it can identify now shows a yellow "Ctrl + Right Click to Identify" above D2R's own shortcut lines. D2R's
 "Ctrl + Right Click to Drop" is taken out on these grids.
 
@@ -141,5 +145,6 @@ stacks in their original backpack cells, giving them new runtime IDs. If it refu
 | Level 99, Hell; Almanac in inventory; multiple unidentified inventory and Cube items, one in stash | Ctrl + right click an unidentified inventory item | Inventory and Cube identify together, stash item stays unidentified, Almanac remains |
 | Same items, a scroll in the inventory, one in the belt and a tome with one charge instead of the Almanac | Ctrl + right click four unidentified items | Three identify, in that order; the tome stays with 0; the fourth click does nothing |
 | An identified item | Ctrl + right click | Nothing: no drop |
+| An unidentified item on a Shared page, alone and as a TCP/IP guest, just moved in or there since joining | Ctrl + right click | It identifies in its cell, one use is spent, no assertion |
 
 Offline: `identify_check` covers the source order, the targets, the tooltip text and the config move; `guest_transfer_check` covers a guest's request.

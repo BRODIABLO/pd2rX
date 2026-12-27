@@ -60,17 +60,37 @@ struct Batch {
 	GrailReport grail {};
 };
 
+// The unit whose inventory holds the item. D2R names it in the item update (0x9d), and the client takes the item out of that
+// unit's inventory. A shared stash page is the inventory of its own proxy unit, so an update that names the player asserts on
+// the client (Item.cpp:3052, hRemove == hGridItem). Null when the page's unit is not found: the item then stays as it is.
+inline auto Holder(const D2RL::PluginContext* context, const Batch& batch, const D2RL::Items::ItemInfo& item) noexcept -> d2r::Unit* {
+	if (item.container != D2RL::Items::ItemContainer::SharedStash) {
+		return batch.player;
+	}
+	d2r::Unit* holder = nullptr;
+	batch.units->withNativeUnit(context, item.owner, [](const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
+		*static_cast<d2r::Unit**>(user) = reinterpret_cast<d2r::Unit*>(unit);
+	}, &holder);
+	return holder == batch.player ? nullptr : holder;
+}
+
 // D2R's identify, which also enters the item in the Chronicle and tells the client.
 inline void One(const D2RL::PluginContext* context, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* unit, void* user) noexcept {
 	auto& batch = *static_cast<Batch*>(user);
 	auto* game = reinterpret_cast<d2r::Game*>(nativeGame);
 	auto* item = reinterpret_cast<d2r::Unit*>(unit);
-	d2r::Engine<void (*)(d2r::Game*, d2r::Unit*, d2r::Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, batch.player, item, 1);
 	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
 	D2RL::Items::ItemInfo info {.structSize = D2RL::Items::ItemInfoSize};
-	if (batch.units->handleFromNative(context, unit, &handle) == D2RL::Units::Result::Success &&
-	    batch.items->getItemInfoForUnit(context, handle, &info) == D2RL::Items::Result::Success &&
-	    (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0) {
+	const auto read = [&] { return batch.items->getItemInfoForUnit(context, handle, &info) == D2RL::Items::Result::Success; };
+	if (batch.units->handleFromNative(context, unit, &handle) != D2RL::Units::Result::Success || !read()) {
+		return;
+	}
+	d2r::Unit* const holder = Holder(context, batch, info);
+	if (holder == nullptr) {
+		return;
+	}
+	d2r::Engine<void (*)(d2r::Game*, d2r::Unit*, d2r::Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, holder, item, 1);
+	if (read() && (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0) {
 		++batch.done;
 		batch.grail.Identified(game, batch.player, item);
 	}

@@ -30,8 +30,8 @@ verify = "In game, Ctrl + right click an unidentified unique with a scroll in th
 id = "ctrl-right-identify-native"
 kind = "file"
 file = "plugin/common/native_identify.h"
-contains = ["Pd2rXSeason14ItemIdentified", "batch.grail.Identified(game, batch.player, item);"]
-why = "D2R's identify call and the Holy Grail report, shared by the Almanac and the shortcut."
+contains = ["Pd2rXSeason14ItemIdentified", "batch.grail.Identified(game, batch.player, item);", "ItemContainer::SharedStash"]
+why = "D2R's identify call and the Holy Grail report, shared by the Almanac and the shortcut. A shared page item names the page's unit, or the client asserts."
 verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the Chronicle line shows and core-events logs one 'Grail identified'."
 
 [[change]]

@@ -1,5 +1,6 @@
 // Host self-check of the identify shortcut's rules (core-ui/binds/identify.h, BRODIABLO/Diablo#1564).
 #include "binds/identify.h"
+#include "native_identify.h"
 
 #include <cstdio>
 
@@ -41,6 +42,26 @@ int main() {
 	CHECK("a source that cannot be spent identifies nothing", pay(false, true) == "s-");
 	CHECK("the source is spent, then the item identified", pay(true, true) == "si+");
 	CHECK("a failed identify gives the source back", pay(true, false) == "sir-");
+
+	// The unit D2R's item update names. The wrong one asserts on the client.
+	static int player = 0, page = 0;
+	constexpr D2RL::UnitHandle PlayerUnit = 1, PageUnit = 2;
+	D2RL::UnitService units {};
+	units.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle unit, D2RL::Units::NativeUnitCallback callback, void* user) noexcept {
+		int* const found = unit == PlayerUnit ? &player : unit == PageUnit ? &page : nullptr;
+		if (found == nullptr) return D2RL::Units::Result::NotFound;
+		callback(context, nullptr, reinterpret_cast<D2RL::Native::Unit*>(found), user);
+		return D2RL::Units::Result::Success;
+	};
+	native_identify::Batch batch {.units = &units, .items = nullptr, .targets = nullptr, .player = reinterpret_cast<d2r::Unit*>(&player)};
+	const auto holder = [&](C container, D2RL::UnitHandle owner) {
+		items::ItemInfo item = Item(container, 1);
+		item.owner = owner;
+		return static_cast<void*>(native_identify::Holder(nullptr, batch, item));
+	};
+	CHECK("a shared page item names the page's unit", holder(C::SharedStash, PageUnit) == &page);
+	CHECK("a shared page item never names the player or nobody", holder(C::SharedStash, PlayerUnit) == nullptr && holder(C::SharedStash, 9) == nullptr);
+	for (const C where : {C::Inventory, C::Cube, C::PersonalStash, C::CustomPage}) CHECK("every other item names the player", holder(where, PageUnit) == &player);
 
 	CHECK("the line is yellow", Hint("Ctrl + Right Click") == "\xEE\x81\xBE" "9Ctrl + Right Click to Identify");
 	const std::string drop = "Ctrl + Right Click to Drop", move = "\xEE\x81\xBE" "0Ctrl + Left Click to Move";
