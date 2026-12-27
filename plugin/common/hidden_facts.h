@@ -3,6 +3,7 @@
 // item, in single player too. No engine types, so plugin/tests/hidden_facts_check.cpp covers it.
 #pragma once
 
+#include "craft_infusion.h"
 #include "larzuk_sockets.h"
 #include "map_orb.h"
 
@@ -12,11 +13,18 @@
 
 namespace pd2rx::hidden {
 
-enum Fact : uint32_t { Sockets = 1, Mirrored = 2, Corrupted = 4, Fortified = 8, Event = 16 };
+enum Fact : uint32_t { Sockets = 1, Mirrored = 2, Corrupted = 4, Fortified = 8, Event = 16, Filled = 32 };  // Filled: items in its sockets
+
+// Beside the facts, for an infusion: the item's level. The game sends a client no level for a quiver, identified or not.
+inline constexpr uint32_t LevelShift = 8, LevelMask = 0xffu << LevelShift;
+constexpr auto LevelIn(uint32_t facts) noexcept -> int { return static_cast<int>((facts & LevelMask) >> LevelShift); }
+constexpr auto WithLevel(uint32_t facts, uint32_t level) noexcept -> uint32_t { return facts | (level > 0xff ? 0xffu : level) << LevelShift; }
+constexpr auto LevelMissing(uint32_t clientLevel) noexcept -> bool { return clientLevel <= 1; }  // a real level 1 is asked too
 
 // The facts the material's own refusals and odds need. The host tells no other.
 constexpr auto Needed(uint32_t material) noexcept -> uint32_t {
 	return sockets::IsMaterial(material) ? Sockets | Mirrored
+	       : craft::IsInfusion(material) ? Mirrored | Filled | LevelMask
 	       : orb::IsMapItem(material)    ? Mirrored | Corrupted | Fortified | Event
 	                                     : Sockets | Mirrored | Corrupted;
 }

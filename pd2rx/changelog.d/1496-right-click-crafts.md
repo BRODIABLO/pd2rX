@@ -1,0 +1,1 @@
+- Right-click a craft infusion, then click a magic or rare item to craft it without the Cube.
