@@ -268,14 +268,34 @@ constexpr void WearLook(uint8_t* own, const uint8_t (&look)[16], const uint8_t* 
 	}
 }
 
-// A guest's kept pet that did not come back stays in its record, so the next join tries again
+// A kept pet that did not come back stays in the record, so the next join tries again
 struct Held {
 	Pet pet {};
-	bool off = false;  // this host's settings keep it out: not a matter of room
+	bool off = false;   // this host's settings keep it out: not a matter of room
+	bool spot = false;  // it found no free spot: it is tried again while its owner plays (BRODIABLO/Diablo#1687)
+	int cap = 0;        // the highest cap of its type since the join (revive_persist.h HighestCap)
 };
 
+// Whether a held pet is tried again now, with `out` of its type out. Without `several` one demon in all is the limit.
+constexpr auto Again(const Held& held, int out, int petMax, bool several) noexcept -> bool {
+	return held.spot && !held.off && out < petMax && (held.pet.demon == 0 || several || out == 0);
+}
+
+// The held pets left once their owner died, moved to the front: those that wait for a spot die with the ones out, and what
+// a host's settings or a cap of 0 keep out does not.
+constexpr auto LeftByDeath(Held* held, size_t count) noexcept -> size_t {
+	size_t left = 0;
+	for (size_t i = 0; i < count; ++i) {
+		if (!held[i].spot) {
+			held[left++] = held[i];
+		}
+	}
+	return left;
+}
+
 // Whether a held pet stays: until the player's own pets of that type take its place under the cap (`out` and those held
-// before it). A cap of 0 says nothing: the skill can be on the other weapon.
+// before it). `petMax` is the highest cap since the join, as gear on the other weapon can lower it for a moment. A cap of 0
+// says nothing: the skill can be on the other weapon.
 constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noexcept -> bool {
 	return held.off || petMax <= 0 || out + heldBefore < petMax;
 }
