@@ -4,7 +4,8 @@
 // removed. The record's rules are revive_persist.h (host-checked by plugin/tests/revive_persist_check.cpp).
 //
 // Capture: the overhaul's minion step (revive_overhaul.cpp StepDistance, game thread) reports every monster in state 96
-// with its owner; a revive of the local player is stamped with the game frame (game +0x170). The SDK's monster death
+// with its owner; a revive of the local player is stamped with the game frame (game +0x170), and OnHostFrame stamps one that
+// takes no step in a crowd while it is still found alive (SeeAlive). The SDK's monster death
 // event drops a revive something killed; leaving kills every pet with no killer before GameLeft, so a killerless death
 // is only stamped (KeptAtLeave). At GameLeft (UI thread) the revives still out are written to
 // "<character>.pd2rx-revives", or any old record is removed when none is out.
@@ -33,8 +34,8 @@
 // restored logs one line; the restored one is read back from the raised revive.
 //
 // No free spot (BRODIABLO/Diablo#1687): a kept revive SpawnNear finds no spot for is held (Owner::held). It stays in the record,
-// after the revives out, and OnHostFrame tries it again (revive_persist.h Retry) up to the pet cap. Held revives go when
-// their owner dies, as the ones out do.
+// after the revives out, and OnHostFrame tries it again (revive_persist.h Retry) up to the pet cap. A cap that is lower for a
+// moment (gear on the other weapon) drops none. Held revives go when their owner dies, as the ones out do.
 //
 // No SDK service spawns a server monster, raises a revive or names a do's target, so the target call is redirected
 // (RedirectCall, found by one unique signature) and D2R's functions are called directly.
@@ -121,6 +122,7 @@ struct Owner {
 	int32_t newestFrame = 0;
 	std::array<persist::Kept, persist::MaxKept> held {};  // no free spot yet
 	size_t heldCount = 0;
+	int32_t highestCap = 0;  // since the join
 	persist::Retry retry {};
 };
 std::array<Owner, MaxOwners> g_owners {};
@@ -137,12 +139,32 @@ auto RedirectedTarget(Game* game, Unit* unit) noexcept -> Unit* {
 
 constexpr uint32_t MaxLogs = 16;
 std::atomic<uint32_t> g_logs {0};
+constexpr uint32_t MaxDropLogs = 64;  // a game: why each revive that was out is not kept
+std::atomic<uint32_t> g_dropLogs {0};
+
+void LogDrop(const Tracked& revive, const char* why, int32_t newestFrame) noexcept {
+	if (++g_dropLogs <= MaxDropLogs) {
+		plog::Info("revive persist: revive %u %s, not kept (last seen frame %d, died %d, newest %d)", revive.monsterId, why, revive.frame,
+		           revive.diedFrame, newestFrame);
+	}
+}
+
+// Before Prune and at leave: the revives neither keeps; g_lock is held
+void LogUnkept(const Owner& owner) noexcept {
+	for (size_t i = 0; i < owner.count; ++i) {
+		const Tracked& revive = owner.tracked[i];
+		if (!persist::KeptAtLeave(revive.frame, revive.diedFrame, owner.newestFrame)) {
+			LogDrop(revive, revive.diedFrame == persist::NotDead ? "no longer found" : "gone", owner.newestFrame);
+		}
+	}
+}
 
 void Reset(Owner& owner, uint32_t id) noexcept {
 	owner.id = id;
 	owner.count = 0;
 	owner.newestFrame = 0;
 	owner.heldCount = 0;
+	owner.highestCap = 0;
 }
 
 // The held revives after the `count` in `kept`; g_lock is held
@@ -186,10 +208,8 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 			}
 			const bool killed = frame == persist::NotDead;
 			if (killed || persist::Expired(revive.bornFrame, frame, revive.lifetime)) {
+				LogDrop(revive, killed ? "killed" : "expired", owner.newestFrame);
 				revive = owner.tracked[--owner.count];
-				if (++g_logs <= MaxLogs) {
-					plog::Info("revive persist: revive %u %s, not kept", event->monster.id, killed ? "killed" : "expired");
-				}
 			} else {
 				revive.diedFrame = frame;
 			}
@@ -269,6 +289,7 @@ void Leave() noexcept {
 		if (g_local.id == NoPlayer) {
 			return;  // no local authoritative game this session: a guest's record is Store's
 		}
+		LogUnkept(g_local);
 		for (size_t i = 0; i < g_local.count && count < persist::MaxKept; ++i) {
 			const Tracked& revive = g_local.tracked[i];
 			if (persist::KeptAtLeave(revive.frame, revive.diedFrame, g_local.newestFrame)) {
@@ -500,13 +521,14 @@ void RaiseKept(Game* game, Unit* player, const uint8_t* playerData, const persis
 		if (Owner* owner = FindOwner(At<uint32_t>(player, d2r::rva::UnitIdField)); owner != nullptr) {
 			std::memcpy(owner->held.data(), held, sizeof(held));
 			owner->heldCount = heldCount;
+			owner->highestCap = room.petMax;
 			owner->retry = {.last = At<int32_t>(game, d2r::rva::GameFrame)};
 		}
 	}
 	g_restored += restored;
 	g_failed += failed;
-	plog::Info("revive persist: restored %u of %d kept revives (Revive level %d, petmax %d, out %d, failed %u, %zu wait for a free spot)",
-	           restored, taken, room.level, room.petMax, room.out, failed, heldCount);
+	plog::Info("revive persist: restored %u of %d kept revives (Revive level %d, petmax %d, out %d, failed %u, %zu over the pet cap, %zu wait for a free spot)",
+	           restored, taken, room.level, room.petMax, room.out, failed, static_cast<size_t>(taken) - count, heldCount);
 }
 
 // Drops the revives whose killerless death was not the leave's teardown: their owner still plays GoneAfter frames later.
@@ -520,21 +542,20 @@ auto DropGone(Owner& owner, int32_t now) noexcept -> bool {
 			++i;
 			continue;
 		}
-		if (++g_logs <= MaxLogs) {
-			plog::Info("revive persist: revive %u gone, not kept", revive.monsterId);
-		}
+		LogDrop(revive, "gone", owner.newestFrame);
 		owner.tracked[i] = owner.tracked[--owner.count];
 	}
 	return settled;
 }
 
-// Game thread: the owner's held revives, one after the other while there is a free spot
+// Game thread: the owner's revives still in the game are out, and the held ones follow, one after the other while there is a
+// free spot
 void RetryHeld(Game* game, Owner& owner) noexcept {
 	const int32_t now = At<int32_t>(game, d2r::rva::GameFrame);
 	uint32_t id = NoPlayer;
 	{
 		std::lock_guard lock(g_lock);
-		if (owner.id == NoPlayer || !DropGone(owner, now) || owner.heldCount == 0) {
+		if (owner.id == NoPlayer || (owner.count == 0 && owner.heldCount == 0)) {
 			return;
 		}
 		id = owner.id;
@@ -544,7 +565,26 @@ void RetryHeld(Game* game, Owner& owner) noexcept {
 	if (playerData == nullptr || At<void*>(playerData, d2r::rva::PlayerPets) == nullptr) {
 		return;  // leaving
 	}
-	const bool dead = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(player) != 0;
+	const auto unitDead = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead);
+	{
+		std::lock_guard lock(g_lock);
+		if (owner.id != id) {
+			return;
+		}
+		if (unitDead(player) != 0) {  // its revives die with it: their fresh killerless deaths are no leave's teardown
+			plog::Info("revive persist: player %u died, %zu revives out and %zu waiting not kept", id, owner.count, owner.heldCount);
+			owner.count = owner.heldCount = 0;
+			return;
+		}
+		persist::SeeAlive(owner.tracked.data(), owner.count, owner.newestFrame, [&](const Tracked& revive) noexcept {
+			Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, UnitMonster, revive.monsterId);
+			return unit != nullptr && unitDead(unit) == 0 &&
+			       d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(unit, StateRevive) != 0;
+		});
+		if (!DropGone(owner, now) || owner.heldCount == 0) {
+			return;
+		}
+	}
 	const Room room = ReviveRoom(game, player, playerData);
 	persist::Kept next {};
 	{
@@ -552,8 +592,14 @@ void RetryHeld(Game* game, Owner& owner) noexcept {
 		if (owner.id != id) {
 			return;
 		}
-		owner.heldCount = dead ? 0 : persist::HeldStay(owner.heldCount, room.out, room.petMax);
-		if (owner.heldCount == 0 || room.level <= 0 || room.petMax <= 0 || !persist::RetryDue(owner.retry, now)) {
+		owner.highestCap = persist::HighestCap(owner.highestCap, room.petMax);
+		const size_t stay = persist::HeldStay(owner.heldCount, room.out, owner.highestCap);
+		if (stay < owner.heldCount) {
+			plog::Info("revive persist: %zu waiting revives of player %u over the pet cap %d (%d out), not kept", owner.heldCount - stay, id,
+			           owner.highestCap, room.out);
+			owner.heldCount = stay;
+		}
+		if (stay == 0 || room.level <= 0 || persist::RestoreCount(1, room.out, room.petMax) == 0 || !persist::RetryDue(owner.retry, now)) {
 			return;
 		}
 		next = owner.held[0];
@@ -705,6 +751,7 @@ void __cdecl OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle
 		std::lock_guard lock(g_lock);
 		Reset(g_local, NoPlayer);
 	}
+	g_dropLogs = 0;
 	// A guest has no local authoritative game: the queue refuses, and the host raises its revives (GuestJoined)
 	(void)g_threads->runOnGameThread(context, Restore, reinterpret_cast<void*>(static_cast<uintptr_t>(event->playerId)));
 }
@@ -760,6 +807,7 @@ void TrackRevive(void* monster, void* owner) noexcept {
 		}
 	}
 	if (slot == nullptr) {
+		LogUnkept(*tracking);
 		tracking->count = persist::Prune(tracking->tracked.data(), tracking->count, tracking->newestFrame);
 		if (tracking->count == tracking->tracked.size()) {
 			return;

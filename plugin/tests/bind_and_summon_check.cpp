@@ -1,11 +1,13 @@
 // Host self-check of core-rules/skill/bind_and_summon.h (BRODIABLO/Diablo#1455).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target bind_and_summon_check
 #include "skill/bind_and_summon.h"
+#include "skill/revive_persist.h"
 
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <string>
 
 #define WIN32_LEAN_AND_MEAN
@@ -139,6 +141,17 @@ int main() {
 	                                                                        !Again(crowded, 0, 0, true) && !Again(noRoom, 6, 8, true));
 	check("one demon only, by the setting, when tried again", Again(crowdedDemon, 0, 3, false) && !Again(crowdedDemon, 1, 3, false) &&
 	                                                              Again(crowdedDemon, 1, 3, true));
+	{
+		// The other weapon lowers the cap for a moment: 12, 6, 12, with 4 out and 8 that wait
+		Held held = crowded;
+		bool all = true;
+		for (const int cap : {12, 6, 12}) {
+			held.cap = pd2rx::revive::persist::HighestCap(held.cap, cap);
+			all = all && Stays(held, 4, 7, held.cap) && !Stays(held, 4, 8, held.cap);
+		}
+		check("a weapon swap and back keeps the pets that wait", all);
+		check("one is placed under the cap of now only", Again(held, 5, 6, true) && !Again(held, 6, 6, true) && Again(held, 6, 12, true));
+	}
 	Held afterDeath[] = {crowded, barred, crowdedDemon, noRoom};
 	check("the owner's death takes the pets that wait for a spot", LeftByDeath(afterDeath, 4) == 2 && afterDeath[0].off && !afterDeath[1].spot);
 

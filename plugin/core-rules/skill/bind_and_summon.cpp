@@ -357,7 +357,7 @@ auto Readable(Game* game, Unit* player) noexcept -> bool {
 
 auto LocalPetMax(Game* game, Unit* player, const Pet& pet) noexcept -> int32_t;
 template <typename Fn>
-void TrimHeld(Game* game, Unit* player, Waiting& waiting, Fn capOf) noexcept;
+void TrimToCap(Game* game, Unit* player, Waiting& waiting, Fn capOf) noexcept;
 
 auto Collect(Game* game, Unit* player, Pet* out) noexcept -> size_t {
 	if (!Readable(game, player)) {
@@ -437,7 +437,7 @@ void Keep(Game* game, Unit* player) noexcept {
 	}
 	Pet pets[summons::MaxPets] {};
 	size_t count = Collect(game, player, pets);
-	TrimHeld(game, player, g_waiting, [&](const Pet& pet) noexcept { return LocalPetMax(game, player, pet); });
+	TrimToCap(game, player, g_waiting, [&](const Pet& pet) noexcept { return LocalPetMax(game, player, pet); });
 	const size_t out = count;
 	for (size_t i = 0; i < g_waiting.heldCount && count < summons::MaxPets; ++i) {
 		pets[count++] = g_waiting.held[i].pet;
@@ -603,9 +603,9 @@ auto LocalPetMax(Game* game, Unit* player, const Pet& pet) noexcept -> int32_t {
 	return PetMaxAt(game, player, pet, LocalLevel(player, pet));
 }
 
-// Drops the held pets that no longer have a place (summons::Stays); capOf(pet) is the cap of its type
+// Drops the held pets that no longer have a place (summons::Stays); limitOf(held) is the most of its type there may be
 template <typename Fn>
-void TrimHeld(Game* game, Unit* player, Waiting& waiting, Fn capOf) noexcept {
+void TrimHeld(Game* game, Unit* player, Waiting& waiting, Fn limitOf) noexcept {
 	const auto typeOf = [&](const Pet& pet) noexcept {
 		const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), pet.skill);
 		return record != nullptr ? PetType(record) : 0;
@@ -618,11 +618,31 @@ void TrimHeld(Game* game, Unit* player, Waiting& waiting, Fn capOf) noexcept {
 		for (size_t k = 0; k < stay; ++k) {
 			before += typeOf(waiting.held[k].pet) == type ? 1 : 0;
 		}
-		if (summons::Stays(held, type > 0 ? CountPets(game, player, type) : 0, before, capOf(held.pet))) {
+		if (summons::Stays(held, type > 0 ? CountPets(game, player, type) : 0, before, limitOf(held))) {
 			waiting.held[stay++] = held;
 		}
 	}
 	waiting.heldCount = stay;
+}
+
+// capOf(pet) is the cap of its type now
+template <typename Fn>
+void SeeCaps(Waiting& waiting, Fn capOf) noexcept {
+	for (size_t i = 0; i < waiting.heldCount; ++i) {
+		waiting.held[i].cap = persist::HighestCap(waiting.held[i].cap, capOf(waiting.held[i].pet));
+	}
+}
+
+// Drops the held pets over the highest cap since the join
+template <typename Fn>
+void TrimToCap(Game* game, Unit* player, Waiting& waiting, Fn capOf) noexcept {
+	SeeCaps(waiting, capOf);
+	const size_t before = waiting.heldCount;
+	TrimHeld(game, player, waiting, [](const summons::Held& held) noexcept { return held.cap; });
+	if (waiting.heldCount < before && GuestLine()) {
+		plog::Info("bind and summon: %zu waiting pets of player %u over the pet cap, not kept", before - waiting.heldCount,
+		           At<uint32_t>(player, d2r::rva::UnitIdField));
+	}
 }
 
 // Game thread, after LocalPlayerReady
@@ -802,8 +822,8 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 	g_restored += back + demonsBack;
 	g_failed += failed;
 	// One Raven cast can have made the pet of a line that failed before it: never more than the record had
-	TrimHeld(game, player, waiting, [&](const Pet& pet) noexcept {
-		const uint8_t* record = recordOf(pet);
+	TrimHeld(game, player, waiting, [&](const summons::Held& held) noexcept {
+		const uint8_t* record = recordOf(held.pet);
 		int kept = 0;
 		for (int i = 0; i < taken; ++i) {
 			const uint8_t* other = recordOf(all[i]);
@@ -811,6 +831,7 @@ void ReturnPets(Game* game, Unit* player, Spot& spot, Pet* pets, int taken, Gues
 		}
 		return kept;
 	});
+	SeeCaps(waiting, [&](const Pet& pet) noexcept { return PetMaxAt(game, player, pet, levelOf(pet)); });
 	if (guest != nullptr) {
 		if (GuestLine()) {
 			plog::Info("bind and summon: guest %u: returned %u summons and %u bound demons (%d in its record, %d demons out, %u over the pet cap, %zu still in the "
@@ -838,7 +859,11 @@ void RetryHeld(Game* game, uint32_t id, Guest* guest) noexcept {
 		return;  // leaving
 	}
 	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(player) != 0) {
+		const size_t before = waiting.heldCount;
 		waiting.heldCount = summons::LeftByDeath(waiting.held.data(), waiting.heldCount);
+		if (waiting.heldCount < before && GuestLine()) {
+			plog::Info("bind and summon: player %u died, %zu waiting pets not kept", id, before - waiting.heldCount);
+		}
 		return;
 	}
 	const auto capOf = [&](const Pet& pet) noexcept { return guest != nullptr ? GuestPetMax(game, player, pet) : LocalPetMax(game, player, pet); };
@@ -846,7 +871,7 @@ void RetryHeld(Game* game, uint32_t id, Guest* guest) noexcept {
 	if (!persist::RetryDue(waiting.retry, now)) {
 		return;
 	}
-	TrimHeld(game, player, waiting, capOf);
+	TrimToCap(game, player, waiting, capOf);
 	for (size_t i = 0; i < waiting.heldCount; ++i) {
 		const summons::Held held = waiting.held[i];
 		const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), held.pet.skill);
@@ -1010,7 +1035,7 @@ auto GuestJoined(uint32_t id, const void* data, uint32_t size, char (&why)[guest
 auto GuestRecord(Game* game, Unit* player, Guest& guest, size_t* out, uint8_t* bytes) noexcept -> uint32_t {
 	Pet pets[summons::MaxPets] {};
 	size_t count = *out = Collect(game, player, pets);
-	TrimHeld(game, player, guest, [&](const Pet& pet) noexcept { return GuestPetMax(game, player, pet); });
+	TrimToCap(game, player, guest, [&](const Pet& pet) noexcept { return GuestPetMax(game, player, pet); });
 	for (size_t i = 0; i < guest.heldCount && count < summons::MaxPets; ++i) {
 		pets[count++] = guest.held[i].pet;
 	}

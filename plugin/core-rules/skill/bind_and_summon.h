@@ -273,6 +273,7 @@ struct Held {
 	Pet pet {};
 	bool off = false;   // this host's settings keep it out: not a matter of room
 	bool spot = false;  // it found no free spot: it is tried again while its owner plays (BRODIABLO/Diablo#1687)
+	int cap = 0;        // the highest cap of its type since the join (revive_persist.h HighestCap)
 };
 
 // Whether a held pet is tried again now, with `out` of its type out. Without `several` one demon in all is the limit.
@@ -293,7 +294,8 @@ constexpr auto LeftByDeath(Held* held, size_t count) noexcept -> size_t {
 }
 
 // Whether a held pet stays: until the player's own pets of that type take its place under the cap (`out` and those held
-// before it). A cap of 0 says nothing: the skill can be on the other weapon.
+// before it). `petMax` is the highest cap since the join, as gear on the other weapon can lower it for a moment. A cap of 0
+// says nothing: the skill can be on the other weapon.
 constexpr auto Stays(const Held& held, int out, int heldBefore, int petMax) noexcept -> bool {
 	return held.off || petMax <= 0 || out + heldBefore < petMax;
 }
