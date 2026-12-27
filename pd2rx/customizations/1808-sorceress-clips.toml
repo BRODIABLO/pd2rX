@@ -351,27 +351,6 @@ why = "A Sorceress skill preview clip, named by the skill id in skills.txt."
 verify = "Its class page shows it animating, on normal and low texture quality."
 
 [[change]]
-id = "1808-sorceress-clips-plugin-core-rules-skill-meshif-sail-cpp"
-kind = "file"
-file = "plugin/core-rules/skill/meshif_sail.cpp"
-why = "Data the recorder records a skill preview clip from."
-verify = "tools/tests/test_skill_preview_recorder.py passes."
-
-[[change]]
-id = "1808-sorceress-clips-plugin-core-rules-skill-meshif-sail-h"
-kind = "file"
-file = "plugin/core-rules/skill/meshif_sail.h"
-why = "Data the recorder records a skill preview clip from."
-verify = "tools/tests/test_skill_preview_recorder.py passes."
-
-[[change]]
-id = "1808-sorceress-clips-plugin-tests-meshif-sail-check-cpp"
-kind = "file"
-file = "plugin/tests/meshif_sail_check.cpp"
-why = "Data the recorder records a skill preview clip from."
-verify = "tools/tests/test_skill_preview_recorder.py passes."
-
-[[change]]
 id = "1808-sorceress-clips-caster-sorceress-all-json"
 kind = "file"
 file = "tools/skill_preview_recorder/caster-sorceress-all.json"

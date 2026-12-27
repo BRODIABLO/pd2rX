@@ -87,9 +87,12 @@ auto Bolt(const item_effects::Call& call) noexcept -> void {
 	request.targetX = request.x;
 	request.targetY = request.y;
 	D2RL::UnitHandle made = D2RL::InvalidUnitHandle;
-	if (g_combat->createMissile(g_context, &request, &made) == D2RL::Combat::Result::Success) {
-		SetCastId(made, call.arg2);
+	const auto result = g_combat->createMissile(g_context, &request, &made);
+	if (result != D2RL::Combat::Result::Success) {
+		plog::Warn("chilling-armor: no bolt, createMissile failed (%u)", static_cast<uint32_t>(result));
+		return;
 	}
+	SetCastId(made, call.arg2);
 }
 
 auto OnHitByMissile(const item_effects::Call& call) noexcept -> bool {
