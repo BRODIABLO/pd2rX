@@ -16,6 +16,7 @@
 #include "log.h"
 #include "property_ids.h"
 
+#include "item_notes/highlights.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -87,6 +88,7 @@ const D2RL::LocalizationService* g_strings = nullptr;
 
 notes::Data g_data;
 notes::StatIds g_statIds;
+notes::ProcSkills g_procs;
 std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
 std::wstring g_file;
 bool g_rowAdded = false;
@@ -365,6 +367,7 @@ namespace {
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
+	std::string highlights;
 };
 
 void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
@@ -372,8 +375,10 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	try {
 		build->context->match = {CubeRow, reinterpret_cast<Unit*>(native)};
 		build->lines = notes::Collect(*build->context);
+		build->highlights = notes::HighlightText(notes::Highlights(*build->context, g_procs));
 	} catch (...) {
 		build->lines.clear();
+		build->highlights.clear();
 	}
 }
 
@@ -410,12 +415,12 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
 		c.strings = {SkillString, nullptr};
-		Build build {&c, {}};
+		Build build {&c, {}, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
 		const bool coloured = g_body && g_maps && MapColours(f.code, f) != notes::maps::Colours {};
-		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured);
+		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured, build.highlights);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
 		}
@@ -548,6 +553,7 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
 	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
+	g_procs = notes::ParseProcSkills(skills);
 	g_data.skills = notes::ParseSkillData(skills, skilldesc, chars);
 	const char* noMaps = LoadMaps(context, misc, stats);
 	g_maps = noMaps == nullptr;
