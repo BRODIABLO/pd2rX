@@ -1,0 +1,39 @@
+{
+ "template": "splash",
+ "skill": "Firestorm",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6742,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "monsters": [
+  [
+   5,
+   -5
+  ],
+  [
+   7,
+   -7
+  ],
+  [
+   9,
+   -9
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -8
+  ],
+  "times": 2,
+  "gap": 0.6
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 2
+}
