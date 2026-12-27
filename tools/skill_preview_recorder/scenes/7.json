@@ -1,13 +1,12 @@
 {
  "template": "ranged",
  "skill": "Fire Arrow",
- "caster": "caster-amazon-bow.json",
+ "caster": "caster-amazon-bow-base.json",
  "skill_icon": [
   0.8145,
   0.7583
  ],
  "setup": [
-  "cheat stat item_allskills,17",
   "cheat stat passive_fire_mastery,300",
   "cheat easykill 1"
  ]
