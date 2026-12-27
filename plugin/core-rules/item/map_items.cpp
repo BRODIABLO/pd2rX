@@ -49,7 +49,7 @@ std::atomic<uint32_t> g_mapStackRefused {0};
 
 auto IsMagicMap(Unit* item) noexcept -> bool {
 	return item != nullptr &&
-	       d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, d2r::rva::ItemTypeMap) != 0 &&
+	       d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeAllMaps) != 0 &&
 	       d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item) == ItemQualityMagic;
 }
 

@@ -18,7 +18,7 @@ class MagicMapTests(unittest.TestCase):
 
     def test_the_rules_ask_for_the_rows_named_map(self):
         codes = [r["Code"] for r in data_tables.rows("itemtypes") if r["ItemType"] != "Expansion"]
-        for source, name in (("plugin/common/pd2_engine.h", "ItemTypeMap"),
+        for source, name in (("plugin/core-rules/item/shared.h", "ItemTypeAllMaps"),
                              ("plugin/core-rules/item/affix_counts.cpp", "TypeMap")):
             self.assertEqual(codes[constant(source, name)], "map", name)
 

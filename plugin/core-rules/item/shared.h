@@ -152,6 +152,8 @@ extern std::atomic<uint32_t> g_strikeRolls;
 using namespace itemrules;
 
 using ItemMakerFn = uint64_t (*)(void*, Unit**, void*) noexcept;
+// itemtypes row "map" (PD2's 105): every map tier, as ItemTypeMap since BRODIABLO/Diablo#1713.
+inline constexpr int32_t ItemTypeAllMaps = 111;
 inline constexpr int32_t ItemQualityMagic = 4;  // D2R item quality: magic
 using StackEqualFn = int32_t (*)(Unit*, Unit*) noexcept;
 using PierceRollFn = void (*)(Game*, Unit*, Unit*) noexcept;
