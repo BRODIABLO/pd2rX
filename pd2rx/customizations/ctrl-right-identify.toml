@@ -14,7 +14,7 @@ verify = "In game, Ctrl + right click an unidentified unique with a scroll in th
 id = "ctrl-right-identify-rules"
 kind = "file"
 file = "plugin/core-ui/binds/identify.h"
-contains = ["constexpr int Rank(", "inline auto Migrate("]
+contains = ["constexpr int Rank(", "bool Pay(", "inline auto Migrate("]
 why = "What it spends and in which order, the tooltip line, and the move of an older shortcut file."
 verify = "plugin/tests/identify_check.cpp passes."
 
