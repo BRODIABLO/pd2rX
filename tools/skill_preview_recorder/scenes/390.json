@@ -37,10 +37,10 @@
    ]
   ],
   "times": 2,
-  "gap": 1.2
+  "gap": 1.0
  },
  "clip": {
-  "frames": 32
+  "frames": 34
  },
  "kills": 2
 }

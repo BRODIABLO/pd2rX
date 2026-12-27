@@ -1,5 +1,5 @@
 {
- "template": "melee",
+ "template": "ranged",
  "skill": "Mirrored Blades",
  "caster": "caster-warlock-all.json",
  "skill_icon": [
@@ -11,5 +11,27 @@
   "cheat stat passive_mag_mastery,300",
   "cheat easykill 1"
  ],
- "kills": 3
+ "monsters": [
+  [
+   5,
+   -3
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   3,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 3,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 32
+ },
+ "kills": 2
 }

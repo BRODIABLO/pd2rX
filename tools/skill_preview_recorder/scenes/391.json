@@ -11,5 +11,25 @@
   "cheat stat passive_mag_mastery,300",
   "cheat easykill 1"
  ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   5,
+   0
+  ],
+  [
+   4,
+   3
+  ]
+ ],
+ "cast": {
+  "times": 1
+ },
+ "clip": {
+  "frames": 24
+ },
  "kills": 3
 }

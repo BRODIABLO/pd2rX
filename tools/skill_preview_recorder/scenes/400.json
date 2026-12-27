@@ -37,9 +37,13 @@
    "at": "each",
    "button": "left",
    "after": 1.0,
-   "times": 4,
+   "times": 3,
    "gap": 0.6
   }
  ],
+ "clip": {
+  "start": 0.6,
+  "frames": 40
+ },
  "kills": 2
 }
