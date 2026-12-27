@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 6820
+           "height": 12736
           }
          },
          "children": [
@@ -127,20 +127,21 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon0",
+             "type": "AnimatedImageWidget",
+             "name": "Clip0",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/254",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -175,7 +176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill increases damage of finishing moves",
               "style": {
@@ -199,22 +200,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 220,
+             "y": 424,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/255",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +251,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Finishing Move kick your enemies",
               "style": {
@@ -273,22 +275,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 848,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon2",
+             "type": "AnimatedImageWidget",
+             "name": "Clip2",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/259",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -323,7 +326,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill adds fire damage to finishing moves",
               "style": {
@@ -347,22 +350,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1272,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon3",
+             "type": "AnimatedImageWidget",
+             "name": "Clip3",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 46,
+              "filename": "panel/pd2rx/skillpreviews/260",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -397,7 +401,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Finishing Move double claw attack",
               "style": {
@@ -421,22 +425,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1696,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 50,
+              "filename": "panel/pd2rx/skillpreviews/265",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +476,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill adds life and mana stealing to finishing moves",
               "style": {
@@ -495,22 +500,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 2120,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 58,
+              "filename": "panel/pd2rx/skillpreviews/269",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +551,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill adds lightning damage to finishing moves",
               "style": {
@@ -569,22 +575,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2544,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon6",
+             "type": "AnimatedImageWidget",
+             "name": "Clip6",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/270",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -619,7 +626,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Finishing Move explosive kick",
               "style": {
@@ -643,22 +650,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1540,
+             "y": 2968,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon7",
+             "type": "AnimatedImageWidget",
+             "name": "Clip7",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/274",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -693,7 +701,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill adds cold damage to finishing moves",
               "style": {
@@ -717,22 +725,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1760,
+             "y": 3392,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 54,
+              "filename": "panel/pd2rx/skillpreviews/275",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -767,7 +776,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Finishing Move teleport and kick enemies",
               "style": {
@@ -791,22 +800,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 3816,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon9",
+             "type": "AnimatedImageWidget",
+             "name": "Clip9",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 56,
+              "filename": "panel/pd2rx/skillpreviews/280",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -841,7 +851,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge-up Skill adds elemental novas to finishing moves",
               "style": {
@@ -865,7 +875,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2200,
+             "y": 4240,
              "width": 1790,
              "height": 220
             }
@@ -939,22 +949,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2420,
+             "y": 4460,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon11",
+             "type": "AnimatedImageWidget",
+             "name": "Clip11",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 22,
+              "filename": "panel/pd2rx/skillpreviews/253",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -989,7 +1000,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A mind blast to crush your enemies",
               "style": {
@@ -1013,22 +1024,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2640,
+             "y": 4884,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon12",
+             "type": "AnimatedImageWidget",
+             "name": "Clip12",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/258",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1063,7 +1075,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Increases attack and movement speed",
               "style": {
@@ -1087,7 +1099,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2860,
+             "y": 5308,
              "width": 1790,
              "height": 220
             }
@@ -1161,22 +1173,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3080,
+             "y": 5528,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon14",
+             "type": "AnimatedImageWidget",
+             "name": "Clip14",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 24,
+              "filename": "panel/pd2rx/skillpreviews/264",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1211,7 +1224,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Blind your enemies",
               "style": {
@@ -1235,22 +1248,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3300,
+             "y": 5952,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 30,
+              "filename": "panel/pd2rx/skillpreviews/267",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1285,7 +1299,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Temporary resist all",
               "style": {
@@ -1309,22 +1323,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3520,
+             "y": 6376,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon16",
+             "type": "AnimatedImageWidget",
+             "name": "Clip16",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/268",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1359,7 +1374,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summon a shadow of yourself",
               "style": {
@@ -1383,22 +1398,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3740,
+             "y": 6800,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon17",
+             "type": "AnimatedImageWidget",
+             "name": "Clip17",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 34,
+              "filename": "panel/pd2rx/skillpreviews/273",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1433,7 +1449,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Compelling psionic blast",
               "style": {
@@ -1457,22 +1473,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 7224,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/278",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1507,7 +1524,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Poison your weapon",
               "style": {
@@ -1531,22 +1548,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4180,
+             "y": 7648,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon19",
+             "type": "AnimatedImageWidget",
+             "name": "Clip19",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/279",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1581,7 +1599,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summon your shadow",
               "style": {
@@ -1605,22 +1623,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4400,
+             "y": 8072,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon20",
+             "type": "AnimatedImageWidget",
+             "name": "Clip20",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 0,
+              "filename": "panel/pd2rx/skillpreviews/251",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1655,7 +1674,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Throw a fire bomb",
               "style": {
@@ -1679,22 +1698,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4620,
+             "y": 8496,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 2,
+              "filename": "panel/pd2rx/skillpreviews/256",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1729,7 +1749,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Throw a web of lightning",
               "style": {
@@ -1753,22 +1773,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4840,
+             "y": 8920,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon22",
+             "type": "AnimatedImageWidget",
+             "name": "Clip22",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 4,
+              "filename": "panel/pd2rx/skillpreviews/257",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1803,7 +1824,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Set a spinning blade that explodes at each endpoint",
               "style": {
@@ -1827,22 +1848,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5060,
+             "y": 9344,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon23",
+             "type": "AnimatedImageWidget",
+             "name": "Clip23",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 6,
+              "filename": "panel/pd2rx/skillpreviews/261",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1877,7 +1899,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A trap that emits charged bolts",
               "style": {
@@ -1901,22 +1923,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5280,
+             "y": 9768,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 8,
+              "filename": "panel/pd2rx/skillpreviews/262",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1951,7 +1974,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A trap that emits waves of fire",
               "style": {
@@ -1975,22 +1998,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5500,
+             "y": 10192,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/266",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2025,7 +2049,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Throw spinning blades",
               "style": {
@@ -2049,22 +2073,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5720,
+             "y": 10616,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon26",
+             "type": "AnimatedImageWidget",
+             "name": "Clip26",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/438",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2099,7 +2124,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A trap that emits lightning",
               "style": {
@@ -2123,22 +2148,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5940,
+             "y": 11040,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 14,
+              "filename": "panel/pd2rx/skillpreviews/272",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2173,7 +2199,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Trap that sprays fire",
               "style": {
@@ -2197,22 +2223,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6160,
+             "y": 11464,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/277",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2247,7 +2274,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Spinning blades of defense",
               "style": {
@@ -2271,22 +2298,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6380,
+             "y": 11888,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon29",
+             "type": "AnimatedImageWidget",
+             "name": "Clip29",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 60,
+              "filename": "panel/pd2rx/skillpreviews/271",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2321,7 +2349,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A trap that emits chain lightning",
               "style": {
@@ -2345,22 +2373,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6600,
+             "y": 12312,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon30",
+             "type": "AnimatedImageWidget",
+             "name": "Clip30",
              "fields": {
-              "filename": "Spells\\Assassin\\AsSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/276",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2395,7 +2424,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Trap that explodes nearby corpses",
               "style": {

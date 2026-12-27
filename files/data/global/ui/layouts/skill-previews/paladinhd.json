@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 7260
+           "height": 13992
           }
          },
          "children": [
@@ -127,20 +127,21 @@
              "x": 0,
              "y": 0,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon0",
+             "type": "AnimatedImageWidget",
+             "name": "Clip0",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 6,
+              "filename": "panel/pd2rx/skillpreviews/99",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -175,7 +176,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - regenerates life",
               "style": {
@@ -199,22 +200,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 220,
+             "y": 424,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 8,
+              "filename": "panel/pd2rx/skillpreviews/100",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +251,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - protects against fire damage and increases fire damage dealt",
               "style": {
@@ -273,22 +275,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 848,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon2",
+             "type": "AnimatedImageWidget",
+             "name": "Clip2",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/104",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -323,7 +326,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases defense",
               "style": {
@@ -347,22 +350,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1272,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon3",
+             "type": "AnimatedImageWidget",
+             "name": "Clip3",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/105",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -397,7 +401,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - protects against cold damage and increases cold damage dealt",
               "style": {
@@ -421,22 +425,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1696,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/109",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +476,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - reduces poison and curse duration",
               "style": {
@@ -495,22 +500,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 2120,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/110",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +551,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - protects against lightning damage and increases lightning damage dealt",
               "style": {
@@ -569,22 +575,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2544,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon6",
+             "type": "AnimatedImageWidget",
+             "name": "Clip6",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 26,
+              "filename": "panel/pd2rx/skillpreviews/115",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -619,7 +626,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases speed and stamina recovery",
               "style": {
@@ -643,22 +650,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1540,
+             "y": 2968,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon7",
+             "type": "AnimatedImageWidget",
+             "name": "Clip7",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/120",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -693,7 +701,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases mana recovery",
               "style": {
@@ -717,22 +725,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1760,
+             "y": 3392,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 54,
+              "filename": "panel/pd2rx/skillpreviews/124",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -767,7 +776,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - redeems the dead for mana",
               "style": {
@@ -791,22 +800,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 3816,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon9",
+             "type": "AnimatedImageWidget",
+             "name": "Clip9",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 58,
+              "filename": "panel/pd2rx/skillpreviews/125",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -841,7 +851,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - protects against and increases elemental damage",
               "style": {
@@ -865,22 +875,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2200,
+             "y": 4240,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon10",
+             "type": "AnimatedImageWidget",
+             "name": "Clip10",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 4,
+              "filename": "panel/pd2rx/skillpreviews/98",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -915,7 +926,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases damage",
               "style": {
@@ -939,22 +950,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2420,
+             "y": 4664,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon11",
+             "type": "AnimatedImageWidget",
+             "name": "Clip11",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/102",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -989,7 +1001,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - flames damage nearby enemies",
               "style": {
@@ -1013,22 +1025,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2640,
+             "y": 5088,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon12",
+             "type": "AnimatedImageWidget",
+             "name": "Clip12",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 14,
+              "filename": "panel/pd2rx/skillpreviews/103",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1063,7 +1076,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - reflects damage back at enemies",
               "style": {
@@ -1087,22 +1100,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2860,
+             "y": 5512,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon13",
+             "type": "AnimatedImageWidget",
+             "name": "Clip13",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 24,
+              "filename": "panel/pd2rx/skillpreviews/108",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1137,7 +1151,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases your attack rating",
               "style": {
@@ -1161,22 +1175,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3080,
+             "y": 5936,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon14",
+             "type": "AnimatedImageWidget",
+             "name": "Clip14",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 34,
+              "filename": "panel/pd2rx/skillpreviews/113",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1211,7 +1226,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases your attack ability",
               "style": {
@@ -1235,22 +1250,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3300,
+             "y": 6360,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/114",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1285,7 +1301,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - freezes nearby monsters",
               "style": {
@@ -1309,22 +1325,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3520,
+             "y": 6784,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon16",
+             "type": "AnimatedImageWidget",
+             "name": "Clip16",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/118",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1359,7 +1376,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - lightning damages nearby enemies",
               "style": {
@@ -1383,22 +1400,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3740,
+             "y": 7208,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon17",
+             "type": "AnimatedImageWidget",
+             "name": "Clip17",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 46,
+              "filename": "panel/pd2rx/skillpreviews/119",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1433,7 +1451,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - damages enemies with magic and reduces their magic resistances",
               "style": {
@@ -1457,22 +1475,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 7632,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/122",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1507,7 +1526,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - increases attack speed and damage",
               "style": {
@@ -1531,22 +1550,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4180,
+             "y": 8056,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon19",
+             "type": "AnimatedImageWidget",
+             "name": "Clip19",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 56,
+              "filename": "panel/pd2rx/skillpreviews/123",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1581,7 +1601,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Aura - weakens enemies",
               "style": {
@@ -1605,22 +1625,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4400,
+             "y": 8480,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon20",
+             "type": "AnimatedImageWidget",
+             "name": "Clip20",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 20,
+              "filename": "panel/pd2rx/skillpreviews/106",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1655,7 +1676,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Attacks multiple adjacent enemies",
               "style": {
@@ -1679,22 +1700,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4620,
+             "y": 8904,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/101",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1729,7 +1751,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Divine energy that damages enemies and heals allies",
               "style": {
@@ -1753,22 +1775,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4840,
+             "y": 9328,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon22",
+             "type": "AnimatedImageWidget",
+             "name": "Clip22",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 2,
+              "filename": "panel/pd2rx/skillpreviews/97",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1803,7 +1826,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Shield bash",
               "style": {
@@ -1827,22 +1850,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5060,
+             "y": 9752,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon23",
+             "type": "AnimatedImageWidget",
+             "name": "Clip23",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 0,
+              "filename": "panel/pd2rx/skillpreviews/96",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1877,7 +1901,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Slain monsters corpses explode on death",
               "style": {
@@ -1901,22 +1925,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5280,
+             "y": 10176,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 62,
+              "filename": "panel/pd2rx/skillpreviews/443",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1951,7 +1976,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Heals allies and damages enemies in an area",
               "style": {
@@ -1975,22 +2000,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5500,
+             "y": 10600,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 22,
+              "filename": "panel/pd2rx/skillpreviews/107",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2025,7 +2051,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Charge and attack target",
               "style": {
@@ -2049,22 +2075,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5720,
+             "y": 11024,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon26",
+             "type": "AnimatedImageWidget",
+             "name": "Clip26",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/111",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2099,7 +2126,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Attacks add elemental damage",
               "style": {
@@ -2123,22 +2150,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5940,
+             "y": 11448,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/112",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2173,7 +2201,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summon a spiraling magic hammer",
               "style": {
@@ -2197,22 +2225,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6160,
+             "y": 11872,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/117",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2247,7 +2276,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Enhances your shield",
               "style": {
@@ -2271,22 +2300,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6380,
+             "y": 12296,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon29",
+             "type": "AnimatedImageWidget",
+             "name": "Clip29",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 64,
+              "filename": "panel/pd2rx/skillpreviews/450",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2321,7 +2351,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Teleport and strike enemies",
               "style": {
@@ -2345,22 +2375,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6600,
+             "y": 12720,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon30",
+             "type": "AnimatedImageWidget",
+             "name": "Clip30",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 50,
+              "filename": "panel/pd2rx/skillpreviews/121",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2395,7 +2426,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Target is banished",
               "style": {
@@ -2419,22 +2450,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6820,
+             "y": 13144,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon31",
+             "type": "AnimatedImageWidget",
+             "name": "Clip31",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 66,
+              "filename": "panel/pd2rx/skillpreviews/116",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2469,7 +2501,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Imbues a two-handed sword with holy energy to parry attacks and deal extra damage to demons and undead",
               "style": {
@@ -2493,22 +2525,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7040,
+             "y": 13568,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon32",
+             "type": "AnimatedImageWidget",
+             "name": "Clip32",
              "fields": {
-              "filename": "Spells\\paladin\\PaSkillicon",
-              "frame": 60,
+              "filename": "panel/pd2rx/skillpreviews/436",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2543,7 +2576,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a Nova of Holy Light",
               "style": {

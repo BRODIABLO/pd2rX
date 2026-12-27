@@ -115,7 +115,7 @@
            "x": 0,
            "y": 0,
            "width": 1790,
-           "height": 7260
+           "height": 13380
           }
          },
          "children": [
@@ -201,20 +201,21 @@
              "x": 0,
              "y": 220,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon1",
+             "type": "AnimatedImageWidget",
+             "name": "Clip1",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 8,
+              "filename": "panel/pd2rx/skillpreviews/70",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -249,7 +250,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Reanimate skeletal warrior from target corpse",
               "style": {
@@ -273,22 +274,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 440,
+             "y": 644,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon2",
+             "type": "AnimatedImageWidget",
+             "name": "Clip2",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 18,
+              "filename": "panel/pd2rx/skillpreviews/75",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -323,7 +325,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a golem to fight for you",
               "style": {
@@ -347,7 +349,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 660,
+             "y": 1068,
              "width": 1790,
              "height": 220
             }
@@ -421,22 +423,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 880,
+             "y": 1288,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon4",
+             "type": "AnimatedImageWidget",
+             "name": "Clip4",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 28,
+              "filename": "panel/pd2rx/skillpreviews/80",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -471,7 +474,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Reanimate skeletal mage from target corpse",
               "style": {
@@ -495,22 +498,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1100,
+             "y": 1712,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon5",
+             "type": "AnimatedImageWidget",
+             "name": "Clip5",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 38,
+              "filename": "panel/pd2rx/skillpreviews/85",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -545,7 +549,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "A golem that shares life",
               "style": {
@@ -569,22 +573,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1320,
+             "y": 2136,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon6",
+             "type": "AnimatedImageWidget",
+             "name": "Clip6",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 60,
+              "filename": "panel/pd2rx/skillpreviews/439",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -619,7 +624,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Instantly moves to a destination and drains life",
               "style": {
@@ -643,22 +648,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1540,
+             "y": 2560,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon7",
+             "type": "AnimatedImageWidget",
+             "name": "Clip7",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 48,
+              "filename": "panel/pd2rx/skillpreviews/90",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -693,7 +699,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a golem from an item",
               "style": {
@@ -717,22 +723,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1760,
+             "y": 2984,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon8",
+             "type": "AnimatedImageWidget",
+             "name": "Clip8",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 66,
+              "filename": "panel/pd2rx/skillpreviews/89",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -767,7 +774,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Reanimate skeleton archer from target corpse",
               "style": {
@@ -791,22 +798,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 1980,
+             "y": 3408,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon9",
+             "type": "AnimatedImageWidget",
+             "name": "Clip9",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 56,
+              "filename": "panel/pd2rx/skillpreviews/94",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -841,7 +849,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a golem of fire",
               "style": {
@@ -865,22 +873,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2200,
+             "y": 3832,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon10",
+             "type": "AnimatedImageWidget",
+             "name": "Clip10",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 58,
+              "filename": "panel/pd2rx/skillpreviews/95",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -915,7 +924,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Raises a monster to fight for you",
               "style": {
@@ -939,22 +948,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2420,
+             "y": 4256,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon11",
+             "type": "AnimatedImageWidget",
+             "name": "Clip11",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 14,
+              "filename": "panel/pd2rx/skillpreviews/73",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -989,7 +999,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Next dagger or scythe attack poisons target",
               "style": {
@@ -1013,22 +1023,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2640,
+             "y": 4680,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon12",
+             "type": "AnimatedImageWidget",
+             "name": "Clip12",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 2,
+              "filename": "panel/pd2rx/skillpreviews/67",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1063,7 +1074,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Fires barbed teeth",
               "style": {
@@ -1087,22 +1098,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 2860,
+             "y": 5104,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon13",
+             "type": "AnimatedImageWidget",
+             "name": "Clip13",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 16,
+              "filename": "panel/pd2rx/skillpreviews/74",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1137,7 +1149,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Turns a corpse into a bomb",
               "style": {
@@ -1161,22 +1173,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3080,
+             "y": 5528,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon14",
+             "type": "AnimatedImageWidget",
+             "name": "Clip14",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 4,
+              "filename": "panel/pd2rx/skillpreviews/68",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1211,7 +1224,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a damage absorbing bone shell",
               "style": {
@@ -1235,22 +1248,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3300,
+             "y": 5952,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon15",
+             "type": "AnimatedImageWidget",
+             "name": "Clip15",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 34,
+              "filename": "panel/pd2rx/skillpreviews/83",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1285,7 +1299,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons 5 corpses and releases a deadly cloud of poison",
               "style": {
@@ -1309,22 +1323,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3520,
+             "y": 6376,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon16",
+             "type": "AnimatedImageWidget",
+             "name": "Clip16",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 24,
+              "filename": "panel/pd2rx/skillpreviews/78",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1359,7 +1374,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates an impassable barrier",
               "style": {
@@ -1383,22 +1398,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3740,
+             "y": 6800,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon17",
+             "type": "AnimatedImageWidget",
+             "name": "Clip17",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 36,
+              "filename": "panel/pd2rx/skillpreviews/84",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1433,7 +1449,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Summons deadly spikes of bone",
               "style": {
@@ -1457,22 +1473,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 3960,
+             "y": 7224,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon18",
+             "type": "AnimatedImageWidget",
+             "name": "Clip18",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 44,
+              "filename": "panel/pd2rx/skillpreviews/88",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1507,7 +1524,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Creates a barrier of bone around target",
               "style": {
@@ -1531,22 +1548,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4180,
+             "y": 7648,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon19",
+             "type": "AnimatedImageWidget",
+             "name": "Clip19",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 52,
+              "filename": "panel/pd2rx/skillpreviews/92",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1581,7 +1599,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Emits an expanding ring of poison",
               "style": {
@@ -1605,22 +1623,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4400,
+             "y": 8072,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon20",
+             "type": "AnimatedImageWidget",
+             "name": "Clip20",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 54,
+              "filename": "panel/pd2rx/skillpreviews/93",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1655,7 +1674,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Releases an undead specter",
               "style": {
@@ -1679,22 +1698,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4620,
+             "y": 8496,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon21",
+             "type": "AnimatedImageWidget",
+             "name": "Clip21",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 0,
+              "filename": "panel/pd2rx/skillpreviews/66",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1729,7 +1749,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - amplifies damage taken by enemies",
               "style": {
@@ -1753,7 +1773,7 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 4840,
+             "y": 8920,
              "width": 1790,
              "height": 220
             }
@@ -1827,22 +1847,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5060,
+             "y": 9140,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon23",
+             "type": "AnimatedImageWidget",
+             "name": "Clip23",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 64,
+              "filename": "panel/pd2rx/skillpreviews/453",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1877,7 +1898,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Consumes curses to deal magic damage around the enemy",
               "style": {
@@ -1901,22 +1922,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5280,
+             "y": 9564,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon24",
+             "type": "AnimatedImageWidget",
+             "name": "Clip24",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 10,
+              "filename": "panel/pd2rx/skillpreviews/71",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -1951,7 +1973,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - reduces vision of monsters",
               "style": {
@@ -1975,22 +1997,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5500,
+             "y": 9988,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon25",
+             "type": "AnimatedImageWidget",
+             "name": "Clip25",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 20,
+              "filename": "panel/pd2rx/skillpreviews/76",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2025,7 +2048,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - enemies damage themselves",
               "style": {
@@ -2049,22 +2072,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5720,
+             "y": 10412,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon26",
+             "type": "AnimatedImageWidget",
+             "name": "Clip26",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 32,
+              "filename": "panel/pd2rx/skillpreviews/82",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2099,7 +2123,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - enemies return life to attacker",
               "style": {
@@ -2123,22 +2147,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 5940,
+             "y": 10836,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon27",
+             "type": "AnimatedImageWidget",
+             "name": "Clip27",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 22,
+              "filename": "panel/pd2rx/skillpreviews/77",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2173,7 +2198,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - monsters run away in fear",
               "style": {
@@ -2197,22 +2222,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6160,
+             "y": 11260,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon28",
+             "type": "AnimatedImageWidget",
+             "name": "Clip28",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 12,
+              "filename": "panel/pd2rx/skillpreviews/72",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2247,7 +2273,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - reduces damage done by enemies",
               "style": {
@@ -2271,22 +2297,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6380,
+             "y": 11684,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon29",
+             "type": "AnimatedImageWidget",
+             "name": "Clip29",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 30,
+              "filename": "panel/pd2rx/skillpreviews/81",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2321,7 +2348,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - monster attacks random targets with increased attack speed",
               "style": {
@@ -2345,22 +2372,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6600,
+             "y": 12108,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon30",
+             "type": "AnimatedImageWidget",
+             "name": "Clip30",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 42,
+              "filename": "panel/pd2rx/skillpreviews/87",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2395,7 +2423,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - greatly slows and weakens enemies",
               "style": {
@@ -2419,22 +2447,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 6820,
+             "y": 12532,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon31",
+             "type": "AnimatedImageWidget",
+             "name": "Clip31",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 40,
+              "filename": "panel/pd2rx/skillpreviews/86",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2469,7 +2498,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - monster becomes universal target",
               "style": {
@@ -2493,22 +2522,23 @@
            "fields": {
             "rect": {
              "x": 0,
-             "y": 7040,
+             "y": 12956,
              "width": 1790,
-             "height": 220
+             "height": 424
             }
            },
            "children": [
             {
-             "type": "ImageWidget",
-             "name": "Icon32",
+             "type": "AnimatedImageWidget",
+             "name": "Clip32",
              "fields": {
-              "filename": "Spells\\Necromancer\\NeSkillicon",
-              "frame": 50,
+              "filename": "panel/pd2rx/skillpreviews/91",
               "rect": {
-               "x": 335,
-               "y": 20
-              }
+               "x": 40,
+               "y": 10,
+               "scale": 1.8
+              },
+              "fps": 12
              }
             },
             {
@@ -2543,7 +2573,7 @@
                "x": 810,
                "y": 100,
                "width": 950,
-               "height": 120
+               "height": 324
               },
               "text": "Curse - lowers enemies resistance to magic",
               "style": {
