@@ -41,7 +41,7 @@ struct Highlight {
 namespace highlight {
 
 // One colour per tier or kind
-inline constexpr char White = '0', Green = '2', Blue = '3', Gold = '4', Tan = '7', Orange = '8', Yellow = '9', Turquoise = 'N';
+inline constexpr char White = '0', Green = '2', Blue = '3', Gold = '4', Tan = '7', Orange = '8', Yellow = '9', DarkGreen = ':';
 
 // Weapon enhanced damage, lowest tier first: rare and crafted, other weapons and bows (crossbows with them)
 struct Tier {
@@ -49,7 +49,7 @@ struct Tier {
 	char colour;
 };
 inline constexpr Tier WeaponTiers[] = {{250, 250, 250, 250, Tan},    {300, 300, 315, 315, Yellow},    {410, 400, 440, 420, Orange},
-                                       {490, 470, 535, 515, Blue},   {575, 555, 620, 599, Turquoise}, {620, 596, 669, 643, Green}};
+                                       {490, 470, 535, 515, Blue},   {575, 555, 620, 599, DarkGreen}, {620, 596, 669, 643, Green}};
 inline constexpr int MagicTop = 400, MagicTopTier = 2;  // magic weapons: 250, 300 (bows 315) and 400
 inline constexpr int FirstTierBelow = 80;                // the character level the first tier stops at
 
@@ -225,7 +225,7 @@ inline auto Jewel(const Context& c) -> Highlight {
 		}
 	}
 	if (s.magicMastery >= 5 && (!magic || s.ias > 0 || s.fhr > 0 || ease)) {
-		return {Turquoise, "5% Magic Damage"};
+		return {DarkGreen, "5% Magic Damage"};
 	}
 	const bool resist =
 	    magic ? all >= 10 && (s.fhr > 0 || s.life >= 15 || ease || s.strength >= 6 || s.dexterity >= 6 || s.ias > 0 || flat >= 10 ||
