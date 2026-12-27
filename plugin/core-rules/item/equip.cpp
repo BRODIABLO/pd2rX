@@ -6,6 +6,9 @@
 
 #include "phasing.h"
 
+#include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/units.h>
+
 namespace itemrules {
 
 // --- Skill while equipped and phasing (docs/research/items/ir7-equipped-items.md) -------------------------------------
@@ -128,6 +131,53 @@ auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> boo
 	const int32_t level = static_cast<int32_t>(layer & LayerMask(dataFlag));
 	g_itemSkill(unit, At<uint32_t>(item, UnitIdField), skill, level, 0, 0);
 	return true;
+}
+
+// D2RCore 1.4.2 plans an SDK pickup (ItemService::pickUpGroundItem) without the stat callback: its own case 204 reads the
+// charges (+0x67ee97) and at 0 takes the remove path (+0x67f010 to +0x67f4c4), so the skill leaves the server's list until a
+// charge comes back (BRODIABLO/Diablo#1828). D2RCore.dll must not be changed; the finished pickup puts the skills back.
+constexpr int32_t WornFirst = 1, WornLast = 10;  // body locations; 11 and 12 hold the swapped weapons
+const D2RL::UnitService* g_equipUnits = nullptr;
+
+void __cdecl KeepAfterPickup(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void*) noexcept {
+	Unit* unit = reinterpret_cast<Unit*>(native);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	for (int32_t loc = WornFirst; inventory != nullptr && loc <= WornLast; ++loc) {
+		Unit* item = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem)(inventory, loc);
+		if (item == nullptr) {
+			continue;
+		}
+		using Entry = pd2::mapstack::Entry;  // 16 bytes under D2RCore (map_stack.h)
+		Entry entries[64] {};
+		const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries)(
+			item, StatChargedSkill, entries, 64);
+		for (int32_t i = 0; i < count && i < 64; ++i) {
+			KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(entries[i].layer));
+		}
+	}
+}
+
+void __cdecl OnPickedUp(const D2RL::PluginContext* context, const D2RL::ItemInteractions::ItemChangeEvent* event, void*) noexcept {
+	if (g_itemSkill != nullptr && event->player != 0) {
+		(void)g_equipUnits->withNativeUnit(context, event->player, KeepAfterPickup, nullptr);
+	}
+}
+
+auto ListenForPickups(const D2RL::PluginContext* context) noexcept -> bool {
+	namespace II = D2RL::ItemInteractions;
+	const D2RL::ItemInteractionService* interactions = nullptr;
+	if (context->QueryService(&g_equipUnits) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_equipUnits, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
+	    context->QueryService(&interactions) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceItemChangeFieldEnd)) {
+		return false;
+	}
+	const II::ItemChangeListener listener {.structSize = II::ItemChangeListenerSize,
+	                                       .callback = OnPickedUp,
+	                                       .kindMask = 1U << static_cast<uint32_t>(II::ItemChangeKind::PickedUp),
+	                                       .sideMask = 1U << static_cast<uint32_t>(II::ItemSide::Host)};
+	II::ListenerHandle handle = II::InvalidHandle;
+	return interactions->registerItemChangeListener(context, &listener, &handle) == II::Result::Success;
 }
 
 using StatCallbackFn = uint64_t (*)(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue,
@@ -350,6 +400,7 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	}
 	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback wrap)");
 	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback wrap)");
+	rule(zeroCharges && ListenForPickups(context), "zero-charge skills after an SDK pickup", " FAILED (item change listener, or the rule above)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
 

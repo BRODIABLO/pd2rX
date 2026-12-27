@@ -70,7 +70,14 @@ D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, ne
 BRODIABLO/Diablo#1828 core-rules handed each unit a wrapper at `0x2f65d0` (the stat list setup), and D2RCore 1.4.2
 (`+0x67e1d0`, the plan of an automatic item pickup) accepts only `0x46fdd0` or its own two (`+0x54f320`, `+0xe7f5f0`), so
 `pickUpGroundItem` returned `Unavailable` for every item that needs a new place. No D2RCore code refers to the client's
-callback address. The wrapper:
+callback address.
+
+That plan does not run the callback either: it has its own copy of the cases. Its case 204 reads the item's charges
+(`+0x67ee97`) and at 0 takes the remove path (`+0x67f010`, `+0x67f1c8`, `+0x679f70`, `+0x67a0c0`), so an SDK pickup took a
+0-charge skill off the server's list until the next charge ran the callback's add. core-rules listens for the finished pickup
+(`registerItemChangeListener`, `PickedUp`, host) and lists the worn items' 0-charge skills again.
+
+The wrapper:
 
 - the wrapper passes stat 375 to D2R's callback as `item_aura` (151) with the same layer: D2R's `item_aura` case
   (`0x470470`) starts or stops the item aura (`0x581970` / `0x581ae0`), unit event 9;

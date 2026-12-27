@@ -1,6 +1,6 @@
 // core-rules' stat callback (BRODIABLO/Diablo#1828): both sides run through the SDK's function wrap on the game's own functions, so
 // a unit keeps the callback address D2RCore accepts; each stat still goes where PD2's rule sends it; a refused wrap turns off
-// only its own rules.
+// only its own rules. A finished pickup lists the worn items' 0-charge skills again, once each.
 #include "../core-rules/item/equip.cpp"
 
 #include <vector>
@@ -11,7 +11,14 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 std::vector<uint32_t> g_refreshed;
 auto RefreshOpBase(Unit*, uint32_t stat) noexcept -> void { g_refreshed.push_back(stat); }
-auto StatOf(Unit*, int32_t, int32_t) noexcept -> int32_t { return 1; }
+// A test unit's first dword is its charges, max << 8 as in the stat
+auto StatOf(Unit* unit, int32_t, int32_t) noexcept -> int32_t { return unit != nullptr ? At<int32_t>(unit, 0) : 1; }
+auto DataTables(uint32_t) noexcept -> const uint8_t* {
+	static const uint8_t tables[16] {};
+	return tables;
+}
+auto LayerShift(uint32_t) noexcept -> uint32_t { return 6; }
+auto LayerMask(uint32_t) noexcept -> uint32_t { return 63; }
 }  // namespace itemrules
 
 using namespace itemrules;
@@ -126,10 +133,96 @@ void Rules() {
 	      "the client side passes a charged skill it does not keep");
 }
 
+// One player with a staff at 0 charges, a helm at 2, a shield at 0 whose stats it does not get, and a staff on the other weapon set
+struct TestUnit {
+	alignas(16) uint8_t bytes[0x400] {};
+	Unit* unit = reinterpret_cast<Unit*>(bytes);
+};
+TestUnit g_player, g_staff, g_helm, g_shield, g_swapped;
+struct Added {
+	Unit* unit;
+	uint32_t item;
+	int32_t skill, level, charges, remove;
+};
+std::vector<Added> g_added;
+int g_visits = 0;
+D2RL::ItemInteractions::ItemChangeListener g_listener {};
+D2RL::UnitService g_unitService {};
+D2RL::ItemInteractionService g_itemService {};
+bool g_refuseListener = false;
+
+template <typename Fn>
+void Fake(sigscan::Entry& entry, Fn* fn) {
+	entry.address = reinterpret_cast<decltype(entry.address)>(fn);
+}
+
+auto QueryPickups(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+	*service = id == D2RL::UnitService::Id ? static_cast<const void*>(&g_unitService) : &g_itemService;
+	return D2RL::ServiceQueryResult::Success;
+}
+const D2RL::PluginApi PickupApi {.apiSize = D2RL::PluginApiSize, .queryService = QueryPickups};
+const D2RL::PluginContext PickupContext {.contextSize = D2RL::PluginContextSize, .api = &PickupApi};
+
+void Pickups() {
+	namespace II = D2RL::ItemInteractions;
+	g_unitService.serviceSize = D2RL::UnitServiceSize;
+	g_unitService.serviceVersion = D2RL::UnitService::AbiVersion;
+	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle, D2RL::Units::NativeUnitCallback callback,
+	                                  void* data) noexcept {
+		++g_visits;
+		callback(context, nullptr, reinterpret_cast<D2RL::Native::Unit*>(g_player.unit), data);
+		return D2RL::Units::Result::Success;
+	};
+	g_itemService.serviceSize = D2RL::ItemInteractionServiceSize;
+	g_itemService.serviceVersion = D2RL::ItemInteractionService::AbiVersion;
+	g_itemService.registerItemChangeListener = [](const D2RL::PluginContext*, const II::ItemChangeListener* listener,
+	                                              II::ListenerHandle*) noexcept {
+		g_listener = *listener;
+		return g_refuseListener ? II::Result::Unavailable : II::Result::Success;
+	};
+	Fake(d2r::sig::UnitInventory, +[](Unit*, const char*, int32_t) noexcept -> void* { return &g_player; });
+	Fake(d2r::sig::InventoryBodyItem, +[](void*, int32_t loc) noexcept -> Unit* {
+		return loc == 1 ? g_helm.unit : loc == 4 ? g_staff.unit : loc == 5 ? g_shield.unit : loc == 11 ? g_swapped.unit : nullptr;
+	});
+	Fake(d2r::sig::UnitStatEntries, +[](Unit*, uint32_t stat, pd2::mapstack::Entry* out, int32_t) noexcept -> int32_t {
+		out[0] = {429 << 6 | 1, static_cast<int32_t>(stat), 0, 0};
+		return stat == StatChargedSkill ? 1 : 0;
+	});
+	Fake(d2r::sig::UnitDataFlag, +[](Unit*) noexcept -> uint8_t { return 1; });
+	g_statOwner = [](Unit* item, void*) noexcept -> Unit* { return item == g_shield.unit ? nullptr : g_player.unit; };
+	const auto add = +[](Unit* unit, uint32_t item, int32_t skill, int32_t level, int32_t charges, int32_t remove) noexcept -> void* {
+		g_added.push_back({unit, item, skill, level, charges, remove});
+		return nullptr;
+	};
+	At<int32_t>(g_staff.unit, 0) = 3 << 8;
+	At<int32_t>(g_helm.unit, 0) = 3 << 8 | 2;
+	At<uint32_t>(g_staff.unit, d2r::rva::UnitIdField) = 77;
+
+	Check(ListenForPickups(&PickupContext) && g_listener.kindMask == 1U << static_cast<uint32_t>(II::ItemChangeKind::PickedUp) &&
+	          g_listener.sideMask == 1U << static_cast<uint32_t>(II::ItemSide::Host),
+	      "the listener takes finished pickups on the server only");
+	II::ItemChangeEvent event {.structSize = II::ItemChangeEventSize, .kind = II::ItemChangeKind::PickedUp, .player = 5};
+	g_itemSkill = nullptr;
+	g_listener.callback(&PickupContext, &event, nullptr);
+	Check(g_visits == 0 && g_added.empty(), "with the 0-charge rule off a pickup does nothing");
+	g_itemSkill = add;
+	g_listener.callback(&PickupContext, &event, nullptr);
+	Check(g_visits == 1 && g_added.size() == 1 && g_added[0].unit == g_player.unit && g_added[0].item == 77 && g_added[0].skill == 429 &&
+	          g_added[0].level == 1 && g_added[0].charges == 0 && g_added[0].remove == 0,
+	      "a pickup lists the worn staff's 0-charge skill once; charged, inactive and swapped items stay as they are");
+	event.player = 0;
+	g_listener.callback(&PickupContext, &event, nullptr);
+	Check(g_visits == 1 && g_added.size() == 1, "a change without a player does nothing");
+	g_refuseListener = true;
+	Check(!ListenForPickups(&PickupContext), "a refused listener is reported");
+	g_itemSkill = nullptr;
+}
+
 }  // namespace
 
 int main() {
 	Wraps();
 	Rules();
+	Pickups();
 	return g_failures == 0 ? 0 : 1;
 }
