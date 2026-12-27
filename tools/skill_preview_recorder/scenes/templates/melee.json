@@ -1,0 +1,33 @@
+{
+ "warp": [
+  -8,
+  8
+ ],
+ "setup": [
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ],
+  [
+   5,
+   3
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 3,
+  "gap": 0.8
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 32
+ },
+ "kills": 3
+}

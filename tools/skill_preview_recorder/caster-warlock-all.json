@@ -1,0 +1,60 @@
+{
+  "description": "Skill preview caster with every Warlock skill: plain gear, no procs, no mercenary",
+  "class": "Warlock",
+  "name": "Previewlock",
+  "level": 90,
+  "progress": "all",
+  "stats": {
+    "strength": 156,
+    "dexterity": 43,
+    "vitality": 134,
+    "energy": 200
+  },
+  "skills": {
+    "Summon Goatman": 3,
+    "Demonic Mastery": 3,
+    "Death Mark": 3,
+    "Summon Tainted": 3,
+    "Summon Defiler": 3,
+    "Blood Oath": 3,
+    "Engorge": 3,
+    "Blood Boil": 3,
+    "Consume": 3,
+    "Bind Demon": 3,
+    "Levitate": 3,
+    "Eldritch Blast": 3,
+    "Hex Bane": 3,
+    "Hex Siphon": 3,
+    "Psychic Ward": 3,
+    "Echoing Strike": 3,
+    "Hex Purge": 3,
+    "Blade Warp": 3,
+    "Cleave": 3,
+    "Mirrored Blades": 3,
+    "Sigil Lethargy": 3,
+    "Ring of Fire": 3,
+    "Miasma Bolt": 3,
+    "Sigil Rancor": 3,
+    "Enhanced Entropy": 3,
+    "Flame Wave": 3,
+    "Miasma Chains": 3,
+    "Sigil Death": 3,
+    "Apocalypse": 3,
+    "Abyss": 3,
+    "Infernal Descent": 3
+  },
+  "items": [
+    {
+      "normal": "Crystal Sword",
+      "slot": "right_hand"
+    },
+    {
+      "normal": "Dusk Shroud",
+      "slot": "torso"
+    },
+    {
+      "normal": "War Hat",
+      "slot": "head"
+    }
+  ]
+}

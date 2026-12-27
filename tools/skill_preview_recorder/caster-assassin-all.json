@@ -1,0 +1,64 @@
+{
+  "description": "Skill preview caster with every Assassin skill and two katars: plain gear, no procs, no mercenary",
+  "class": "Assassin",
+  "name": "Previewass",
+  "level": 90,
+  "progress": "all",
+  "stats": {
+    "strength": 156,
+    "dexterity": 150,
+    "vitality": 134,
+    "energy": 100
+  },
+  "skills": {
+    "Fire Trauma": 3,
+    "Claw Mastery": 3,
+    "Psychic Hammer": 3,
+    "Tiger Strike": 3,
+    "Dragon Talon": 3,
+    "Shock Field": 3,
+    "Blade Sentinel": 3,
+    "Quickness": 3,
+    "Fists of Fire": 3,
+    "Dragon Claw": 3,
+    "Charged Bolt Sentry": 3,
+    "Wake of Fire Sentry": 3,
+    "Weapon Block": 3,
+    "Cloak of Shadows": 3,
+    "Cobra Strike": 3,
+    "Blade Fury": 3,
+    "Fade": 3,
+    "Shadow Warrior": 3,
+    "Claws of Thunder": 3,
+    "Dragon Tail": 3,
+    "Lightning Sentry": 3,
+    "Inferno Sentry": 3,
+    "Mind Blast": 3,
+    "Blades of Ice": 3,
+    "Dragon Flight": 3,
+    "Death Sentry": 3,
+    "Blade Shield": 3,
+    "Venom": 3,
+    "Shadow Master": 3,
+    "Royal Strike": 3,
+    "Lightning Sentry_pd2": 3
+  },
+  "items": [
+    {
+      "normal": "Katar",
+      "slot": "right_hand"
+    },
+    {
+      "normal": "Katar",
+      "slot": "left_hand"
+    },
+    {
+      "normal": "Dusk Shroud",
+      "slot": "torso"
+    },
+    {
+      "normal": "War Hat",
+      "slot": "head"
+    }
+  ]
+}

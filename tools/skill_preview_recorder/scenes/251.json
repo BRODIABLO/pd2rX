@@ -1,0 +1,12 @@
+{
+ "skill": "Fire Trauma",
+ "template": "splash",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6759,
+  0.7569
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "skill": "Psychic Hammer",
+ "template": "single",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.7809,
+  0.6347
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   -5
+  ],
+  [
+   6,
+   -4
+  ],
+  [
+   3,
+   -7
+  ]
+ ]
+}

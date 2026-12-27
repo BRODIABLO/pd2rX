@@ -1,0 +1,37 @@
+{
+ "template": "splash",
+ "skill": "Bone Spear",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6754,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [
+  [
+   5,
+   -5
+  ],
+  [
+   8,
+   -8
+  ],
+  [
+   11,
+   -11
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -8
+  ],
+  "times": 2,
+  "gap": 0.6
+ },
+ "clip": {
+  "frames": 24
+ }
+}

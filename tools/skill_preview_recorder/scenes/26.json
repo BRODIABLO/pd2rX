@@ -1,0 +1,21 @@
+{
+ "template": "group",
+ "skill": "Strafe",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.605,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 6
+}

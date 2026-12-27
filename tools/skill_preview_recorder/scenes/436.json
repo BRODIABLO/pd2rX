@@ -1,0 +1,24 @@
+{
+ "template": "nova",
+ "skill": "Holy Nova",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6055,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1",
+  "cheat stat passive_mag_mastery,800"
+ ],
+ "cast": {
+  "at": [
+   3,
+   -3
+  ]
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 6
+}

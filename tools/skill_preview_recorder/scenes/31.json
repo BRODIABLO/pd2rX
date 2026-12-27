@@ -1,0 +1,53 @@
+{
+ "template": "group",
+ "skill": "Freezing Arrow",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.5352,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_cold_mastery,1500",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   7,
+   -8
+  ],
+  [
+   9,
+   -6
+  ],
+  [
+   9,
+   -9
+  ],
+  [
+   9,
+   -7
+  ],
+  [
+   11,
+   -7
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   10,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 2,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 5
+}

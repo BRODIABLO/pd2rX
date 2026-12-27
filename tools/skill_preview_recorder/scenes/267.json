@@ -1,0 +1,25 @@
+{
+ "skill": "Fade",
+ "template": "buff",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6759,
+  0.6347
+ ],
+ "setup": [
+  "cheat monfreeze 0",
+  "cheat nominions 1",
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [
+  [
+   4,
+   -2
+  ],
+  [
+   1,
+   -5
+  ]
+ ],
+ "monster": 29
+}

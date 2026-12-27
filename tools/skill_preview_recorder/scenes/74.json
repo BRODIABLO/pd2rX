@@ -1,0 +1,48 @@
+{
+ "template": "corpse",
+ "skill": "Corpse Explosion",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5707,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "cheat monster dead zombie1,3 @ 5056,4941"
+ ],
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -4
+  ],
+  [
+   4,
+   -8
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   7,
+   -9
+  ]
+ ],
+ "cast": {
+  "at": [
+   6,
+   -5
+  ],
+  "times": 2,
+  "gap": 0.7
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 5
+}
