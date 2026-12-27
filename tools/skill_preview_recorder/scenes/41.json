@@ -1,0 +1,37 @@
+{
+ "template": "splash",
+ "skill": "Inferno",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.605,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "monsters": [
+  [
+   4,
+   -4
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": [
+   6,
+   -6
+  ],
+  "hold": 2.2
+ },
+ "clip": {
+  "frames": 30
+ }
+}
