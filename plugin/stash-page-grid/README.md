@@ -19,10 +19,14 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   their Maps and Bossing cells. Maps in the Cube stay, the four boss entry items included. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
+- Low graphics memory: when a D3D12 creation fails, the grid art stays off until the next start, the plugin log names the
+  step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607). It takes the same look beside another
+  overlay such as Floating Damage, which pd2rX ships (BRODIABLO/Diablo#1642).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,926,016 bytes.
-  SHA-256 `be4940d2447d172eba4b9c82831342c0de707ddf5092f9a00aed3793349261b6`.
+  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,929,088 bytes,
+  from BRODIABLO/Diablo commit `6c784e2b3445fe89889c3b485b07d17c81a9a773`.
+  SHA-256 `d76d5b343b3c4dd1708ab295b7663d218906852a667268e01a5d3149fa01036f`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.

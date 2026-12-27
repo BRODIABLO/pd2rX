@@ -1,0 +1,27 @@
+{
+ "skill": "Blade Fury",
+ "template": "single",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.7109,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   -5
+  ],
+  [
+   6,
+   -4
+  ],
+  [
+   3,
+   -7
+  ]
+ ]
+}

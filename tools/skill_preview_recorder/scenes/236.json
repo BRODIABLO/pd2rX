@@ -1,0 +1,43 @@
+{
+ "template": "summon",
+ "skill": "Heart of Wolverine",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6742,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   7,
+   -5
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   5,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": [
+   2,
+   -2
+  ]
+ },
+ "then": [
+  {
+   "after": 1.2,
+   "button": "left",
+   "at": "each",
+   "times": 2,
+   "gap": 0.9
+  }
+ ],
+ "kills": 1
+}

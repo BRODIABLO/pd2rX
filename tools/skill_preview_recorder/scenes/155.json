@@ -1,0 +1,12 @@
+{
+ "template": "shout",
+ "skill": "Battle Command",
+ "caster": "caster-barbarian-all.json",
+ "skill_icon": [
+  0.5352,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

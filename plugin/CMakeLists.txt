@@ -208,7 +208,7 @@ set(CORE_UI_VERSION "0.10.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
-file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/item_notes/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp core-ui/whisper/*.cpp)
+file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/binds/*.cpp core-ui/stash_affinity_parts/*.cpp core-ui/item_notes/*.cpp core-ui/ground_tags/*.cpp core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp core-ui/whisper/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
 file(GLOB PD2R_CORE_UI_STAT_BUTTONS CONFIGURE_DEPENDS core-ui/stat_buttons/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_STAT_BUTTONS})
@@ -290,6 +290,9 @@ foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 endforeach()
 # The item notes against the committed tables (BRODIABLO/Diablo#1536).
 target_compile_definitions(item_notes_tables_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")
+target_compile_definitions(item_notes_totals_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1540
+target_compile_definitions(item_notes_highlights_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1629
+target_compile_definitions(ground_tags_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1539
 target_compile_definitions(map_notes_wiring_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1538
 target_include_directories(plugin_core_ui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

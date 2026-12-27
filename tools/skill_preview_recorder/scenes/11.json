@@ -1,0 +1,13 @@
+{
+ "template": "ranged",
+ "skill": "Cold Arrow",
+ "caster": "caster-amazon-bow-base.json",
+ "skill_icon": [
+  0.7796,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300",
+  "cheat easykill 1"
+ ]
+}

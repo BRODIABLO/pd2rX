@@ -56,9 +56,10 @@ auto ToStack(D2RL::PlayerHandle player, items::ItemInfo& item) noexcept -> bool 
 		return false;
 	}
 	auto& stack = g_pass.reserved[on];
+	bool noRoom = false;  // the item then stays where it is
 	return stack.container == C::SharedStash && aff::Normal(stack.code) == aff::Normal(item.code) &&
 	       Quantity(stack.handle) < aff::StackCap(stack.code) &&
-	       Merge(player, item, stack, true, true) == items::Result::Success && stack.container == C::SharedStash;
+	       Merge(player, item, stack, true, &noRoom) == items::Result::Success && stack.container == C::SharedStash;
 }
 
 }  // namespace

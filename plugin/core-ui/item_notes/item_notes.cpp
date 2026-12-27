@@ -8,12 +8,15 @@
 //
 // The setting is a dropdown of the settings host (aa-settings-host, Options > Gameplay), saved in
 // config\core-ui-item-notes.toml. Held keys are read, never consumed, so Ctrl keeps doing what it does.
+#include "item_notes.h"
+
 #include "part_registry.h"
 
 #include "cube_input_match.h"
 #include "log.h"
 #include "property_ids.h"
 
+#include "item_notes/highlights.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -85,11 +88,13 @@ const D2RL::LocalizationService* g_strings = nullptr;
 
 notes::Data g_data;
 notes::StatIds g_statIds;
+notes::ProcSkills g_procs;
 std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
 std::wstring g_file;
 bool g_rowAdded = false;
+bool g_ready = false;  // the tables are read and every service is there
 std::atomic<uint32_t> g_tooltips {0}, g_noted {0};
-bool g_maps = false, g_mapColours = false;  // the map tables are read; the body editor is in
+bool g_maps = false, g_body = false;  // the map tables are read; the body editor is in
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
@@ -199,6 +204,32 @@ void ReadStats(D2RL::UnitHandle unit, notes::Facts* facts) noexcept {
 	(void)g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, OnStat, &entries, &count);
 }
 
+struct ListSum {
+	uint32_t stat;
+	int total;
+};
+
+auto __cdecl SumList(const D2RL::PluginContext* context, const D2RL::Stats::StatListInfo*, D2RL::Stats::StatListRef list, void* user) noexcept
+    -> D2RL::Units::Visit {
+	auto* sum = static_cast<ListSum*>(user);
+	int32_t value = 0;
+	if (g_stats->readListStat(context, list, sum->stat, 0, &value) == D2RL::Stats::Result::Success) {
+		sum->total += value;
+	}
+	return D2RL::Units::Visit::Continue;
+}
+
+// One stat added up over the unit's stat lists
+auto ReadListSum(D2RL::UnitHandle unit, int stat) noexcept -> int {
+	if (stat < 0) {
+		return 0;
+	}
+	ListSum sum {static_cast<uint32_t>(stat), 0};
+	uint32_t count = 0;
+	(void)g_stats->forEachStatList(g_context, unit, D2RL::Stats::AllStatLists, SumList, &sum, &count);
+	return sum.total;
+}
+
 auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
 	int32_t value = 0;
 	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective,
@@ -257,6 +288,17 @@ auto CubeRow(const notes::Row& row, void* user) -> bool {
 	return r != nullptr && r[CubeEnabled] != 0 && r[CubeNumInputs] == row.numInputs && pd2::CubeInputMatches(r + CubeInputs, item);
 }
 
+// A string in the game's language, empty without one
+auto StringOf(const std::string& key) -> std::string {
+	char text[256] {};
+	const std::string full = "d2r:" + key;
+	return g_strings->getStringByKey(g_context, full.c_str(), text, sizeof(text), nullptr) == D2RL::Localization::Result::Success
+	           ? std::string(text)
+	           : std::string {};
+}
+
+auto SkillString(const std::string& key, void*) -> std::string { return notes::Trimmed(StringOf(key).c_str()); }
+
 // The runeword's string in the game's language, the table's English name without one
 auto RunewordName(const notes::Runeword& word, void*) -> std::string {
 	char text[128] {};
@@ -284,9 +326,77 @@ void ReadSockets(D2RL::ItemHandle item, D2RL::UnitHandle unit, notes::Facts* fac
 	                  (details.flags & D2RL::Items::ItemDetailRuneword) != 0;
 }
 
+struct CraftRead {
+	notes::Context* context;
+	int level;
+	int affixLevel;
+};
+
+void __cdecl ReadCraft(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* read = static_cast<CraftRead*>(user);
+	try {
+		notes::Context& c = *read->context;
+		c.match = {CubeRow, reinterpret_cast<Unit*>(native)};
+		const auto crafts = notes::CraftsFor(c);
+		const auto base = g_data.tables.bases.find(c.facts.code);
+		if (crafts.empty() || base == g_data.tables.bases.end()) {
+			return;
+		}
+		const notes::Row& row = crafts.front()->row;
+		read->affixLevel = notes::AffixLevel(notes::OutputItemLevel(row.lvl, row.plvl, row.ilvl, read->level, c.facts.itemLevel),
+		                                     base->second.level, base->second.magicLevel);
+	} catch (...) {
+		read->affixLevel = 0;
+	}
+}
+
+}  // namespace
+
+namespace pd2rx::item_notes {
+
+auto Ready() noexcept -> bool { return g_ready; }
+
+auto ReadFacts(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::UnitHandle unit, const D2RL::Items::ItemInfo& info) -> Facts {
+	Facts f;
+	f.code = pd2rx::upgrade_note::CodeText(info.code);
+	f.types = TypesOf(g_data.tables, f.code);
+	f.quality = static_cast<int>(info.quality);
+	f.itemLevel = static_cast<int>(info.itemLevel);
+	f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
+	f.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
+	f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
+	f.sockets = static_cast<int>(info.socketCount);
+	ReadStats(unit, &f);
+	if (f.Is("weap")) {  // damagerelated: a weapon's totals leave its enhanced damage out
+		f.stats.damagePercent = ReadListSum(unit, g_statIds.enhancedDamage);
+	}
+	if (f.quality >= LowQuality && f.quality <= Superior) {
+		ReadSockets(item, unit, &f);
+	}
+	return f;
+}
+
+auto CraftedAffixLevel(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const Facts& facts, int level) noexcept -> int {
+	if (!g_ready || level < 1 || facts.itemLevel <= UnknownLevel) {
+		return 0;
+	}
+	try {
+		Context c {.data = g_data, .facts = facts};
+		CraftRead read {&c, level, 0};
+		return g_units->withNativeUnit(context, unit, ReadCraft, &read) == D2RL::Units::Result::Success ? read.affixLevel : 0;
+	} catch (...) {
+		return 0;
+	}
+}
+
+}  // namespace pd2rx::item_notes
+
+namespace {
+
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
+	std::string highlights;
 };
 
 void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
@@ -294,8 +404,10 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	try {
 		build->context->match = {CubeRow, reinterpret_cast<Unit*>(native)};
 		build->lines = notes::Collect(*build->context);
+		build->highlights = notes::HighlightText(notes::Highlights(*build->context, g_procs));
 	} catch (...) {
 		build->lines.clear();
+		build->highlights.clear();
 	}
 }
 
@@ -321,35 +433,23 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 	    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
 		return;
 	}
-	const int quality = static_cast<int>(info.quality);
-	const bool nonMagic = quality >= notes::LowQuality && quality <= notes::Superior;
 	try {
-		if (!notes::Noted(g_data, pd2rx::upgrade_note::CodeText(info.code), quality)) {
+		if (!notes::Noted(static_cast<int>(info.quality))) {
 			return;
 		}
 		g_tooltips.fetch_add(1, std::memory_order_relaxed);
 		notes::Context c {.data = g_data};
 		notes::Facts& f = c.facts;
-		f.code = pd2rx::upgrade_note::CodeText(info.code);
-		f.types = notes::TypesOf(g_data.tables, f.code);
-		f.quality = quality;
-		f.itemLevel = static_cast<int>(info.itemLevel);
-		f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
-		f.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
-		f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
-		f.sockets = static_cast<int>(info.socketCount);
-		ReadStats(unit, &f);
-		if (nonMagic) {
-			ReadSockets(event->item, unit, &f);
-		}
+		f = notes::ReadFacts(context, event->item, unit, info);
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
-		Build build {&c, {}};
+		c.strings = {SkillString, nullptr};
+		Build build {&c, {}, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
-		const bool coloured = g_mapColours && MapColours(f.code, f) != notes::maps::Colours {};
-		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured);
+		const bool coloured = g_body && g_maps && MapColours(f.code, f) != notes::maps::Colours {};
+		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured, build.highlights);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
 		}
@@ -360,18 +460,39 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 	}
 }
 
-auto StringOf(const std::string& key) -> std::string {
-	char text[256] {};
-	const std::string full = "d2r:" + key;
-	return g_strings->getStringByKey(g_context, full.c_str(), text, sizeof(text), nullptr) == D2RL::Localization::Result::Success
-	           ? std::string(text)
-	           : std::string {};
+// The upgrade note's strength, dexterity and next base (BRODIABLO/Diablo#1540), whatever the Item Notes setting; empty
+// when the text has no upgrade note
+auto UpgradeText(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info, D2RL::ItemHandle item, std::string_view body)
+    -> std::string {
+	namespace upgrade = pd2rx::upgrade_note;
+	if (body.find(upgrade::HeaderStart) == std::string_view::npos) {
+		return {};
+	}
+	const std::string code = upgrade::CodeText(info.code);
+	upgrade::Tier tier = upgrade::Tier::None;
+	upgrade::Target(g_data.bases, code, &tier, upgrade::Tier::Elite);
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if ((tier != upgrade::Tier::Normal && tier != upgrade::Tier::Exceptional) ||
+	    g_units->handleFromItem(context, item, &unit) != D2RL::Units::Result::Success) {
+		return {};
+	}
+	const upgrade::Base* next = upgrade::Target(g_data.bases, code, &tier,
+	                                            tier == upgrade::Tier::Normal ? upgrade::Tier::Exceptional : upgrade::Tier::Elite);
+	if (next == nullptr) {
+		return {};
+	}
+	notes::Facts facts;
+	ReadStats(unit, &facts);
+	const bool ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
+	std::string name = notes::Trimmed(StringOf(next->namestr).c_str());
+	return upgrade::Extend(body, upgrade::Requirement(next->reqstr, facts.stats.requirementPercent, ethereal),
+	                       upgrade::Requirement(next->reqdex, facts.stats.requirementPercent, ethereal), name.empty() ? next->name : name);
 }
 
 // The complete item text: the description lines of a map's dangerous rolls take their colour
 void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
 	const notes::Mode mode = Mode();
-	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body || mode == notes::Mode::Off) {
+	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body) {
 		return;
 	}
 	try {
@@ -379,6 +500,17 @@ void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditE
 		info.structSize = D2RL::Items::ItemInfoSize;
 		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 		if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success) {
+			return;
+		}
+		// an item with an upgrade note is not a map, so one edit serves
+		if (const std::string text = UpgradeText(context, info, event->item, {event->text, event->length}); !text.empty()) {
+			if (text.size() + 1 <= event->replacementCapacity) {
+				std::memcpy(event->replacement, text.c_str(), text.size() + 1);
+				event->replacementLength = static_cast<uint32_t>(text.size());
+			}
+			return;
+		}
+		if (mode == notes::Mode::Off) {
 			return;
 		}
 		notes::Facts f;
@@ -418,7 +550,7 @@ auto LoadMaps(const D2RL::PluginContext* context, const std::string& misc, const
 	}
 	g_data.maps.tables = notes::maps::ParseMapTables(misc, levels, monstats, monlvl, experience);
 	g_data.maps.keys = notes::maps::ParseLineKeys(stats);
-	if (g_data.maps.tables.maps.empty() || g_statIds.mapStats.size() != notes::maps::MapStats) {
+	if (g_data.maps.tables.maps.empty() || g_statIds.mapStats.size() != notes::maps::MapStats + std::size(notes::maps::WideStatNames)) {
 		g_data.maps = {};
 		return "a map or a map stat is missing";
 	}
@@ -436,12 +568,13 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 			return "a cube entry is unresolved";
 		}
 	}
-	std::string cube, types, misc, armor, weapons, stats, chars, runes, properties, skills;
+	std::string cube, types, misc, armor, weapons, stats, chars, runes, properties, skills, skilldesc;
 	if (!propids::ReadExcel(context, "cubemain.txt", &cube) || !propids::ReadExcel(context, "itemtypes.txt", &types) ||
 	    !propids::ReadExcel(context, "misc.txt", &misc) || !propids::ReadExcel(context, "armor.txt", &armor) ||
 	    !propids::ReadExcel(context, "weapons.txt", &weapons) || !propids::ReadExcel(context, "itemstatcost.txt", &stats) ||
 	    !propids::ReadExcel(context, "charstats.txt", &chars) || !propids::ReadExcel(context, "runes.txt", &runes) ||
-	    !propids::ReadExcel(context, "properties.txt", &properties) || !propids::ReadExcel(context, "skills.txt", &skills)) {
+	    !propids::ReadExcel(context, "properties.txt", &properties) || !propids::ReadExcel(context, "skills.txt", &skills) ||
+	    !propids::ReadExcel(context, "skilldesc.txt", &skilldesc)) {
 		return "a table was not read";
 	}
 	g_data.tables = notes::ParseTables(types, armor, weapons, misc, chars);
@@ -449,6 +582,8 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
 	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
+	g_procs = notes::ParseProcSkills(skills);
+	g_data.skills = notes::ParseSkillData(skills, skilldesc, chars);
 	const char* noMaps = LoadMaps(context, misc, stats);
 	g_maps = noMaps == nullptr;
 	if (noMaps != nullptr) {
@@ -469,7 +604,7 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
+	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadListStatFieldEnd) ||
 	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd) ||
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||
@@ -484,13 +619,13 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	if (events->registerItemTooltipListener(context, &listener, &handle) != shared::Result::Success) {
 		return "listener refused";
 	}
-	if (g_maps && D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd)) {
+	if (D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd)) {
 		const shared::ItemTooltipEditListener body {.structSize = shared::ItemTooltipEditListenerSize, .callback = OnBody};
 		shared::ListenerHandle edit = shared::InvalidHandle;
-		g_mapColours = events->registerItemTooltipEditListener(context, &body, &edit) == shared::Result::Success;
+		g_body = events->registerItemTooltipEditListener(context, &body, &edit) == shared::Result::Success;
 	}
-	if (g_maps && !g_mapColours) {
-		plog::Error("item notes: no map danger colours (no tooltip editor)");
+	if (!g_body) {
+		plog::Error("item notes: no tooltip editor (no map danger colours, no upgrade strength, dexterity or next base)");
 	}
 	return nullptr;
 }
@@ -514,6 +649,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (out of memory; no item notes)");
 		return;
 	}
+	g_ready = true;
 	const bool comms = context->QueryService(&g_comms) == D2RL::ServiceQueryResult::Success &&
 	                   D2RL::HasPluginCommunicationServiceField(g_comms, D2RL::PluginCommunicationServiceRequiredSize);
 	if (!comms) {

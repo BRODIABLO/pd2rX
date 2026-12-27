@@ -120,7 +120,7 @@ verify = "Covered by the revive-elite-keep-overhaul entry's check."
 id = "revive-elite-keep-persist"
 kind = "file"
 file = "plugin/core-rules/skill/revive_persist.cpp"
-contains = ["pd2rx::revive::ReadElite(unit, &slot->elite);", "pd2rx::revive::MakeElite(monster, kept[i].elite)", "LogElite(\"restored\", kept[i].classId, back);"]
+contains = ["pd2rx::revive::ReadElite(unit, &slot->elite);", "pd2rx::revive::MakeElite(monster, kept.elite)", "LogElite(\"restored\", kept.classId, back);"]
 why = "BRODIABLO/Diablo#1116: an elite revive's identity is read when first tracked, written with its record line at leave, given back before the do on join, and read back from the raised revive for the restored log line."
 verify = "Covered by the revive-elite-keep-overhaul entry's check."
 

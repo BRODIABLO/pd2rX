@@ -1,1 +1,0 @@
-- Item and map notes are easier to read: labels in gold, values in white, hints in grey, and boss damage types in the colours of the Immunities line.

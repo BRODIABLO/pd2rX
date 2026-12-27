@@ -1,1 +1,0 @@
-- Gheed on a map now sells his unique items even if you opened his shop or gamble window in town earlier in the same game.

@@ -39,6 +39,10 @@ It does **not** cover, and grants no rights to:
   (c) 2026 Bogdan Bulai): `plugin/common/weapon_swap_queue.h` and `plugin/core-ui/weapon_swap_queue_parts/weapon_swap_queue.cpp`
   are ported from its `plugins/weapon-swap-queue` (v1.1.0 at commit `924072545985e0d1bef58c3362c1c1572531aa2e`) and keep its
   MIT notice in the header. That code is CelestialRayOne's work under his license, not ours.
+- **Whirlwind Follow Cursor** ([CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins), MIT,
+  Copyright (c) 2026 Bogdan Bulai): `plugin/core-rules/skill/whirlwind_follow.h` and `whirlwind_follow.cpp` are ported from the
+  `cyclone` part of its `plugins/whirlwind-follow-cursor` (commit `924072545985e0d1bef58c3362c1c1572531aa2e`), changed for pd2rX,
+  and keep its MIT notice in the header.
 - **A Darker Atmosphere** ([latedozer/Horror-mod](https://github.com/latedozer/Horror-mod), MIT, Copyright (c) 2026 Latedozer),
   version 1.6.1 at commit `561dedc06be9db245239646550aa9fc9d9a81454`, with **Heart of Darkness** from Castalia
   ([grant0711/d2r-castalia](https://github.com/grant0711/d2r-castalia), MIT, Copyright (c) 2026 Grant (grant0711) and Castalia
@@ -204,9 +208,32 @@ Erazure's permission. The weapon bases per class and the item and affix level li
 come from the Brick Bases section of the same file at the same commit, used with the same permission. The checks and the
 note texts are pd2rX's own; no filter rule or filter text is included.
 
+## Item notes: craft levels, boss checklist, weapon swap and skill totals
+
+The affix level wanted on each kind of craft base, the stats advised on the Voidstone, the Vision of Terror and the
+Shadow of Hatred, and the skills and character level limits of the "Weapon swap:" note are numbers of Erazure's loot
+filter (FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used
+with Erazure's permission. The +4 limit of the skill "Total:" line is a number of Vylens's loot filter
+(Vylens/Vylens-PD2-Filter, `Vylens.filter` at commit c5cee68b4c458e05edcc6715cfd00ce49ce26915), used with Vylens's
+permission. The code and the note texts are pd2rX's own; no filter rule or filter text is included.
+
+## Ground tags: sell value and vendor limits
+
+The gold, character level and affix level limits of the `$` sell tag and the `($)` vendor tag, and the item kinds they
+apply to, come from the High Sell Value Tag and Low Cost Vendor Tag sections of Erazure's loot filter
+(FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with
+Erazure's permission. The code and the tag texts are pd2rX's own; no filter rule or filter text is included.
+
 ## Item notes: map danger limits
 
 The limits that turn a map's roll red or purple are the numbers of the map warnings in Erazure's loot filter
 (FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with
 Erazure's permission, matched by effect to pd2rX's rolls. Only the numbers are taken: no filter rule, filter text or
 filter code.
+
+## Item notes: top roll and jewel highlights
+
+The limits of the highlights for high enhanced damage, the Amplify Damage and Lower Resist procs, damage reduction,
+maximum resistances and jewels are numbers of Erazure's loot filter (FiltersBy-Erazure/PD2-Loot-Filter,
+`Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with Erazure's permission. The code and
+the highlight texts are pd2rX's own; no filter rule or filter text is included.

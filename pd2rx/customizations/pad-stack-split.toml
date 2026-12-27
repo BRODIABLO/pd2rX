@@ -44,7 +44,7 @@ verify = "plugin/build.ps1 builds."
 id = "pad-stack-split-shared-pages"
 kind = "file"
 file = "plugin/core-ui/stash_tabs.cpp"
-contains = ["if (g_cycleHeld || stack_split::LbClaimed()) {", "void PadPage(bool right) noexcept {"]
+contains = ["if (Held(ControllerButton::LeftBumper) || stack_split::LbClaimed()) {", "void PadPage(bool right) noexcept {"]
 why = "D2RLoader 1.4.2's D2R switches the stash tab on LB + LT/RT, with or without a held stack (BRODIABLO/Diablo#1659)."
 verify = "Pad in a slot, Shared stash, with an empty cursor, a splittable stack and a single item: LB + RT and LB + LT turn one page per press."
 

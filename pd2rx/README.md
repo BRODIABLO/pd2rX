@@ -170,21 +170,37 @@ So push from a clean checkout and leave it alone while the gate runs. The gate's
 always runs from your checkout, and edits to ignored files are not detected. A manual `ci_local.py` run without
 `--head` tests the working tree, uncommitted edits included.
 
-**Quick checks first** (BRODIABLO/Diablo#1569). Before it waits for the gate, a run checks the layout ratchet, the
+**Quick checks first** (BRODIABLO/Diablo#1569). Before anything slow, a run checks the layout ratchet, the
 rule registry, the player changelog and the machine's needs below, on the pushed commit, so a failure that takes seconds
 is not found after the wait and the build. The full steps then run them again: they are still `pd2rx-ci`'s job. A dirty
 checkout pays one more temporary checkout for this.
 
-**One gate at a time** (BRODIABLO/Diablo#965), because two at once stalled for over 30 minutes in lane #856.
-`ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows;
-`PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it starts from. A second run waits its
-turn, first come first served: its ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints
-`wait Gate busy` with the holder's pid, worktree and start time and how many runs are queued ahead. After one hour
-(`PD2RX_CI_WAIT`, in seconds) it prints `FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry
-loop: push once, and give the command more than a tool's default timeout, for example by running it in the background.
-The OS frees the lock and the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay
-on disk, so their presence says nothing. A checkout with an older gate takes the same lock without a ticket: it does not
-wait, and it can get in ahead of the queue.
+**One plugin build at a time** (BRODIABLO/Diablo#965, #1862). The compiler is the heavy resource the runs share, so only
+the "Plugin build and tests" step takes the machine's lock. The other steps read their own checkout (temporary checkouts
+and Python's temporary files have unique names, the venv and the toolkit are only read) and run at once with any other
+run: a range that changes neither `plugin/` nor `toolkit.version` never waits. `ci_local.py` holds an OS lock on
+`%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the
+build step, whichever worktree or shell it starts from. A second build waits its turn, first come first served: its
+ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints `wait Gate busy` with the holder's
+pid, worktree and start time and how many runs are queued ahead. After one hour (`PD2RX_CI_WAIT`, in seconds) it prints
+`FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry loop: push once. The OS frees the lock and
+the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay on disk, so their
+presence says nothing. A checkout with an older gate takes the same lock for its whole run, so a plugin build waits for
+it; with no ticket, it can also get in ahead of the queue. An edit to the checkout while a run waits voids it like any
+other, and the rerun queues again.
+
+**Push without waiting** (BRODIABLO/Diablo#1862). A push takes minutes, longer under load. To push from a session that
+may end first, run this from the worktree, with the environment a normal push needs (`D2R_TOOLKIT`, CMake on `PATH`):
+
+```
+python pd2rx/tools/push_detached.py                  # git push -u origin <current branch>
+python pd2rx/tools/push_detached.py --status         # this branch's newest one: running, pushed or FAILED
+```
+
+It returns at once. The push runs the same hook in its own process (`--no-verify` is refused), waits up to four hours
+for a build turn unless `PD2RX_CI_WAIT` says otherwise, and writes `<record>.log` and `<record>.exit` (the exit code of
+`git push`) in `pd2rx-push/` in the git common dir, where any later session can read them. A record with no exit file
+whose process is gone is a failed push. Leave the worktree as it is until the push ends.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 

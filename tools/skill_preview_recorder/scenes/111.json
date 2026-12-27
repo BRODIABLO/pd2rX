@@ -1,0 +1,35 @@
+{
+ "template": "melee",
+ "skill": "Vengeance",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.5352,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   3,
+   0
+  ],
+  [
+   4,
+   -2
+  ],
+  [
+   5,
+   1
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "frames": 22
+ },
+ "kills": 3
+}

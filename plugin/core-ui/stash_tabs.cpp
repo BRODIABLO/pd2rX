@@ -37,6 +37,7 @@
 #include "shared_pages.h"
 #include "stack_split.h"
 #include "stash_stack.h"
+#include "stash_tabs/console_pause.h"
 #include "stash_toml.h"
 #include "loader_settings.h"
 #include "ui_dialog.h"
@@ -84,6 +85,7 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
 const D2RL::OverlayService* g_overlay = nullptr;
 bool g_hasWidgetState = false;  // the loader's widget service has getWidgetState (1.3.1's ends before it)
+const D2RL::InputService* g_input = nullptr;
 
 // UI thread only
 View g_view = View::None;
@@ -630,7 +632,8 @@ auto PlayerPage(bool right,const char* how) noexcept -> bool {
     const auto page=live ? counter.page : g_page+1;
     const auto total=live ? counter.total : g_pages;
     if(!SharedAllowed(page,total,right)) {
-        plog::Info("stash tabs: Shared boundary %s %s at %u of %u",how,right ? "right" : "left",page,SharedLimit(total));
+        plog::Info("stash tabs: Shared boundary %s %s at %u of %u",how,right ? "right" : "left",
+                   static_cast<uint32_t>(pd2rx_shared::ordinalOf(page-1))+1,SharedLimit(total));  // both public
         return false;
     }
     // The native arrow moves one page; over the reserved gap, queue the rest in the same direction (OnFrame sends them)
@@ -765,8 +768,14 @@ auto PadTab(bool right) noexcept -> bool {
 
 using D2RL::Input::ControllerButton;
 
-// UI thread: LB is held, which tells a Shared page step (LB+LT/RT) from a tab step
-bool g_cycleHeld = false;
+// LB and RB as the pad has them now: a release can go unseen (alt-tab or an unplugged pad after a press D2R kept), so
+// no press is remembered from its events
+auto Held(ControllerButton button) noexcept -> bool {
+	D2RL::Input::ControllerState pad {.structSize = D2RL::Input::ControllerStateSize};
+	return g_input != nullptr && D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetControllerStateFieldEnd) &&
+	       g_input->getControllerState(g_context, D2RL::Input::ControllerView::Device, &pad) == D2RL::Input::Result::Success &&
+	       (pad.held & static_cast<uint32_t>(button)) != 0;
+}
 
 // One Shared page from the pad: the page arrow, sent by OnFrame. D2R does not page on the LB + LT/RT chord itself, it
 // switches the tab (BRODIABLO/Diablo#1659).
@@ -787,7 +796,7 @@ auto OnPadPress(ControllerButton button) noexcept -> bool {
 	case ControllerButton::LeftTrigger:
 	case ControllerButton::RightTrigger:
 		g_basePress = {};  // a chord or a tab switch used the held LB or RB: its release steps nothing
-		if (g_cycleHeld || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared or grid page step
+		if (Held(ControllerButton::LeftBumper) || stack_split::LbClaimed()) {  // LB + LT/RT, also while the split keeps LB: a Shared or grid page step
 			if (OnMapGrid()) {
 				GridPage(button == ControllerButton::RightTrigger ? 1 : -1);
 				return true;  // at the first and last page too: the stash tab never changes on Maps
@@ -803,7 +812,8 @@ auto OnPadPress(ControllerButton button) noexcept -> bool {
 	case ControllerButton::RightBumper:
 		// A map or base step on Maps, a page on Shared: on the release, so a chord with LB or RB steps nothing by itself
 		if (g_view == View::Maps || OnMapGrid() || (g_view == View::None && g_tab == 1)) {
-			g_basePress.Begin(button == ControllerButton::RightBumper ? 1 : -1);
+			g_basePress.Begin(button == ControllerButton::RightBumper ? 1 : -1,
+			                  Held(button == ControllerButton::RightBumper ? ControllerButton::LeftBumper : ControllerButton::RightBumper));
 			return true;
 		}
 		return g_view != View::None;  // our tab's page stays ours (the mouse's arrows are hidden there)
@@ -828,7 +838,6 @@ void SetOpen(bool open) noexcept {
 	if (!open) g_basePress = {};
 	g_shownSeen = false;
 	g_syncClosed = false;
-	g_cycleHeld = open && g_cycleHeld;  // a close with LB down sends no release
 	stash_affinity::SetStashOpen(open);  // a closed stash defers our tab's work until it shows again (#2620)
 }
 
@@ -866,13 +875,11 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 	const auto button = static_cast<ControllerButton>(event->code);
 	const bool bumper = button == ControllerButton::LeftBumper || button == ControllerButton::RightBumper;
 	if (event->kind == InputEventKind::Down) {
-		g_cycleHeld = g_cycleHeld || button == ControllerButton::LeftBumper;
 		SyncStashOpen();
 		return g_select && g_stashOpen && !ui_dialog::Above(context, g_widgets) && OnPadPress(button) ? InputEventResult::Consume
 		                                                                                             : InputEventResult::Native;
 	}
 	if ((event->kind == InputEventKind::Up || event->kind == InputEventKind::Cancel) && bumper) {
-		g_cycleHeld = g_cycleHeld && button != ControllerButton::LeftBumper;
 		if (event->kind == InputEventKind::Cancel) {
 			g_basePress = {};  // the press ended without a release: no step
 			return InputEventResult::Native;
@@ -889,7 +896,8 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 }
 
 std::atomic<int32_t> g_request {0};
-constexpr int32_t CombinedGemsRequest = 5, CountRequest = 6;
+std::atomic<bool> g_pauseUp {false};  // read each frame on the UI thread, for the console's reply (#1733)
+constexpr int32_t CombinedGemsRequest = stash_console::CombinedGems, CountRequest = stash_console::Count;
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
 	-> D2RL::SharedEvents::UiMessageAction {
 	using Action = D2RL::SharedEvents::UiMessageAction;
@@ -997,6 +1005,19 @@ void CountStored() noexcept {
 	plog::Info("stash count: total %d items, %d units", items, units);
 }
 
+// UI thread. The pause menu is up (PauseLayoutGarden is RotW's). No getWidgetState: unknown, read as down.
+auto PauseUp() noexcept -> bool {
+	for (const char* layout : {"PauseLayout", "PauseLayoutGarden"}) {
+		WidgetHandle pause {};
+		D2RL::Widgets::State state {};
+		if (g_hasWidgetState && g_widgets->findPanel(g_context, layout, &pause) == Result::Success && pause != D2RL::Widgets::InvalidHandle &&
+		    g_widgets->getWidgetState(g_context, pause, &state) == Result::Success && state.visible) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void RunRequest() noexcept {
 	if (g_act == 0) {
 		g_act = g_request.exchange(0);
@@ -1006,6 +1027,11 @@ void RunRequest() noexcept {
 		if (g_act == CountRequest) {
 			g_act = 0;
 			CountStored();
+			return;
+		}
+		if (stash_console::PauseRefuses(g_act, g_pauseUp)) {  // typed before the menu came up
+			plog::Info("stash tabs: console open refused: the pause menu is up");
+			g_act = 0;
 			return;
 		}
 		if (!g_stashOpen) {
@@ -1057,7 +1083,6 @@ template <class Service>
 auto Query(const Service*& service, bool (*has)(const Service*, uint32_t), uint32_t required) noexcept -> bool;
 
 // UI thread. The game is in controller mode (#1710); no service or no field: the mouse's behaviour.
-const D2RL::InputService* g_input = nullptr;
 auto PadInUse() noexcept -> bool {
 	D2RL::Input::InputModeInfo info {};
 	info.structSize = D2RL::Input::InputModeInfoSize;
@@ -1132,7 +1157,6 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		}
 		g_stashOpen = false;
 		g_syncClosed = false;
-		g_cycleHeld = false;
 		stash_affinity::SetStashOpen(false);
 		stash_affinity::ShowBase(0);
 		stash_affinity::SetTabOpen(false);
@@ -1147,6 +1171,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	if (g_select && g_stashOpen) {
 		SyncLayout();
 	}
+	g_pauseUp = PauseUp();
 	RunRequest();
 	if (g_wantShared && g_stashOpen) {
 		g_wantShared = !SelectShared();
@@ -1400,6 +1425,11 @@ auto Console(const char* args, char* reply, size_t size) noexcept -> bool {
 	if (what == 0 || g_widgets == nullptr || !g_select) {
 		std::snprintf(reply, size, "usage: core-ui stash personal|materials|maps|bossing|count|<native shared page 1-%u>%s", pd2rx_shared::maxNativePages,
 		              g_select ? "" : " (off: stash tab signatures not found)");
+		return false;
+	}
+	if (stash_console::PauseRefuses(what, g_pauseUp)) {
+		plog::Info("stash tabs: console %s refused: the pause menu is up", args);
+		std::snprintf(reply, size, "%s", stash_console::PauseReply);
 		return false;
 	}
 	g_request = what;

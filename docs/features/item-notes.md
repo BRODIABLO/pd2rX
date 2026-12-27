@@ -1,4 +1,4 @@
-# Item Notes (BRODIABLO/Diablo#1535, #1536, #1538)
+# Item Notes (BRODIABLO/Diablo#1535, #1536, #1538, #1540, #1629)
 
 Extra tooltip lines on magic, rare, crafted and non-magic items and on maps. Options > Gameplay > Item Notes: Off, Hold key (default: Ctrl) or
 Always; saved in `core-ui-item-notes.toml` beside core-ui's config. With Hold key, an item that
@@ -25,6 +25,7 @@ its name string are dropped. Every line ends on white, as before.
 | Line | When |
 | --- | --- |
 | Affix Level: N (crafted: M) | every such item whose level the client knows; `crafted` where a craft row takes it, `rerolled` where a general reroll does (uncorrupted items) |
+| Craft at level N+ for affix level M+ | a craft base whose craft at your level stays under the affix level wanted on its kind; see [Craft levels](#craft-levels) |
 | Cube for crafting recipes | a magic or rare item a craft row takes (never a circlet); in the Cube, one line per rune and gem instead |
 | Upgrade before corrupting: more sockets possible | uncorrupted, no sockets, and an upgrade row raises the sockets the corruption can give |
 | Good for: D.Clone / Lucion / Rathma | identified rare or crafted gear (and magic amulets) within the boss limits |
@@ -39,7 +40,84 @@ Non-magic items (low quality, normal, superior), top to bottom:
 | Runewords that fit:, then Name (level): runes | empty sockets only. 5 lines outside the Cube and "+N more in the Cube", all of them inside it |
 
 White, magic, rare and unique maps also get a boss damage line, an experience line and red or purple dangerous rolls:
-[map notes](map-notes.md). Sets get no notes, uniques only as maps.
+[map notes](map-notes.md). Sets and uniques get only the skill total (uniques also as maps).
+
+## Highlights (BRODIABLO/Diablo#1629)
+
+An identified item with a very high roll, or a magic or rare jewel worth keeping, shows a highlight line above the notes.
+It needs no key: it shows on Hold key and on Always, and not on Off. Each line is one colour, one per tier or kind,
+never red or purple, outside the colour rule above.
+
+| Highlight | On | Shows from (each number is a tier) |
+| --- | --- | --- |
+| +N% Enhanced Damage | rare weapons | 250, 300, 410, 490, 575, 620; bows and crossbows 250, 315, 440, 535, 620, 669 |
+| +N% Enhanced Damage | crafted weapons | 250, 300, 400, 470, 555, 596; bows and crossbows 250, 315, 420, 515, 599, 643 |
+| +N% Enhanced Damage | magic weapons | 250 (exceptional and elite), 300 (bows and crossbows 315), 400 |
+| Amplify Damage, Lower Resist | magic, rare and crafted weapons | proc chance 10; 8 below character level 60. On casting: staves, a magic one with 30 faster cast rate |
+| +N% Enhanced Damage | magic, rare and crafted body armor | 100 (magic with 10 damage reduction), 180 |
+| +N% Enhanced Damage | magic, rare and crafted shields with 10 damage reduction | 100, 180 |
+| N% Damage Reduction | magic body armor and shields | 20, 14 below level 87, 1 with 100 enhanced damage; 25 |
+| N% Damage Reduction | rare and crafted body armor and shields | 1 below level 90, 8; 18 |
+| N% Damage Reduction | unique and set with the damage reduction corruption | 1; 8 |
+| Max Resistances | rare and crafted amulets | all four 2; 4. With 40 life, 15 strength or 15 dexterity; 5 faster cast rate, 10 all resistances or 20 of one; +2 to a class or skill tab |
+| Max Resistances | rare and crafted belts | all four 2, with 30 life or 15 strength; 8 damage reduction, 17 hit recovery, 10 cast rate or 25 poison length; 20 of one resistance |
+
+The first weapon tier stops at character level 80. A magic thrusting dagger has neither of the first two tiers. Staves,
+wands and orbs have no damage highlight.
+
+A jewel shows the first of these it qualifies for, never two. ED is enhanced damage, "flat" is minimum plus maximum
+damage.
+
+| Line | Magic jewel | Rare jewel |
+| --- | --- | --- |
+| Physical | ED 30 and attack speed, or flat 25, or ED + flat 48 | ED 30 and two extras (*), or flat 25, or ED + flat 45, or 34 with 30 open wounds damage or 25 demon or undead damage, or 30 with 80 open wounds damage |
+| 5% Fire, Light, Cold or Poison Damage | 5, with attack speed or lower requirements | 5, with lower requirements or life or mana per kill, or two of: hit recovery, 7 strength, dexterity or energy, 25 of one resistance, 20 mana |
+| 5% Magic Damage | 5, with attack speed, hit recovery or lower requirements | 5 |
+| All Resist | 10, with hit recovery, 15 life, lower requirements, 6 strength or dexterity, attack speed, flat 10 or magic find | 9 and two of: hit recovery, 7 strength, dexterity or energy, 25 of one resistance, 2 life or mana per kill, lower requirements, 10 magic find, 20 gold find |
+| Caster | - | life and mana per kill, one of them 3 |
+
+(*) lower requirements, 5 strength, 5 dexterity, 50 attack rating, hit recovery, 20 of one resistance, 15 magic find,
+flat 10, 3 life or mana per kill, 5 all resistances, 25 gold find.
+
+Against what pd2rX items can roll, only the amulet's 4 tier never shows: all four maximum resistances come from the
+corruption alone, which gives 2. The source filter's amulet rule names fire, cold and poison for "20 of one" while its
+comment names lightning too; all four count here. Warlock skills count like any class's.
+
+## Skill totals, weapon swap and boss entry items (BRODIABLO/Diablo#1540)
+
+`Total: +6 Bone Spear, +4 Attract` adds the all skills, class, skill tab, single skill, granted skill and element bonuses
+of one identified item for your class. It shows the skills that reach +4, highest first, at most 3, and names a tab
+once (`+4 Poison and Bone skills`) when all of its skills have the same total. An item with a single bonus has no line.
+A granted skill of your own class counts 3 at most, as in the game.
+
+`Weapon swap: <skill>, <why>` shows on a normal or magic item that is not a runeword, below the character level:
+
+| Class | Item | Skill bonus | Below level |
+| --- | --- | --- | --- |
+| Paladin | scepter | +2 or more Conviction or Fanaticism | 40 |
+| Paladin | scepter | Vigor +1 / +2 / +3 | 20 / 25 / 30 |
+| Paladin | scepter | Cleansing +1 / +2 / +3 | 15 / 20 / 25 |
+| Paladin | scepter | Meditation +1 / +2 / +3 | 25 / 30 / 30 |
+| Necromancer | wand or head | Desecrate, any bonus | 25 |
+| Sorceress | staff or orb, no all skills, class or matching tab bonus | Cold Enchant +2 / +3 | 10 / 30 |
+| Sorceress | staff or orb, no all skills, class or matching tab bonus | Enchant Fire +2 / +3 | 25 / 30 |
+
+The Voidstone, the Vision of Terror and the Shadow of Hatred show the stats advised for their boss at the tier the item
+is set to. Uber Tristram's Pandemonium Talisman and the Uber Ancients map have no list: the source filter advises none.
+
+## Craft levels
+
+The level is the lowest at which the first craft row that takes the item reaches the affix level wanted: amulets 90;
+belts 80; rings 76; body armor, shields, bows, crossbows, throwing axes and knives and Amazon javelins 75; helms,
+barbarian, druid and necromancer headgear and boots 65; gloves 59; other melee weapons and javelins 56; staves, orbs,
+wands other than the basic three, assassin claws and druid clubs 50. No line when your level already reaches it or no
+level can.
+
+## The upgrade note (BRODIABLO/Diablo#1385, #1540)
+
+The note `core-ui` draws above the gold bar also states the strength and dexterity the upgraded item will require (its
+requirement percent applied, 10 less when ethereal) and `Next: <base>`, the base it becomes. It does not follow the Item
+Notes setting.
 
 A runeword is listed when its `runes.txt` row is `complete`, not barred outside the ladder, its item types take the base
 (with inheritance) and no excluded type does, and it has exactly as many runes as the item has sockets; of two rows with
@@ -53,8 +131,9 @@ balrog spears; Paladin flails, knouts, scourges, war hammers, battle hammers and
 ceremonial and matriarchal javelins; Assassin hatchet hands, fascias and war fists; Druid great, gothic and champion
 axes. Source and credit: `NOTICE.md`.
 
-The rules are `plugin/common/item_notes/` (host checks `plugin/tests/item_notes_check.cpp` and
-`plugin/tests/item_notes_base_check.cpp`), the game side `plugin/core-ui/item_notes/`.
+The rules are `plugin/common/item_notes/` (host checks `plugin/tests/item_notes_check.cpp`,
+`plugin/tests/item_notes_base_check.cpp`, `plugin/tests/item_notes_totals_check.cpp` and
+`plugin/tests/item_notes_highlights_check.cpp`), the game side `plugin/core-ui/item_notes/`.
 
 D2R sends the client an item's level only when its base has `ShowLevel` set, and level 1 otherwise. D2RLoader's
 `display_item_levels` sets it on armor, weapons, rings, amulets, jewels and charms, not on maps. An item that reads
@@ -62,7 +141,10 @@ level 1 gets no affix level line, so maps never have one. The level sent stops a
 bosses are level 110) can craft higher than its note says until the character is saved and loaded.
 
 Recipes, levels, socket limits, block values and stat ids are read from the mod's tables.
-An item an op 30 row refuses for the reroll's ingredients (magic maps, PvP charms) gets no reroll level. A mirrored item gets no craft, reroll or upgrade line: the Cube takes it in no recipe (`cube_refusals.h`). The boss limits are in `boss_tags.h`; source and credit: `NOTICE.md`.
+An item an op 30 row refuses for the reroll's ingredients (magic maps, PvP charms) gets no reroll level. A mirrored item gets no craft, reroll or upgrade line: the Cube takes it in no recipe (`cube_refusals.h`). The boss limits are in `boss_tags.h`, the highlights in `highlights.h`; source and credit: `NOTICE.md`.
+
+D2R keeps `item_maxdamage_percent` out of a weapon's own totals (itemstatcost `damagerelated`), so the highlights add it up
+from the item's stat lists, socketed jewels included.
 
 A new note is one function and one entry in `Notes` or `BaseNotes` (`plugin/common/item_notes/notes.h`); what it needs to know of the
 item goes in `facts.h`.

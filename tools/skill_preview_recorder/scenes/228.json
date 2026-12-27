@@ -1,0 +1,45 @@
+{
+ "template": "shapeshift",
+ "skill": "Wearbear",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.7789,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "then": [
+  {
+   "after": 1.2,
+   "button": "left",
+   "at": [
+    [
+     1,
+     -4
+    ],
+    [
+     -2,
+     -4
+    ]
+   ],
+   "times": 2,
+   "gap": 0.9
+  }
+ ],
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   4,
+   -3
+  ]
+ ]
+}

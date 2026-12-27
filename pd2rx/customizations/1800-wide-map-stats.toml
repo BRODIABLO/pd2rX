@@ -1,0 +1,146 @@
+# --- BRODIABLO/Diablo#1800: player map penalties past their save range read as bonuses. New maps roll them on three
+# wider rows, pinned at 673..675 in pd2rx/identities.toml (pd2rx/docs/wide-map-stats.md).
+
+[[change]]
+id = "1800-stat-673"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "map_play_ias_wide" }
+cells = { "*ID" = "673", "Send Other" = "1", "Signed" = "1", "Send Bits" = "10", "Add" = "1042", "Multiply" = "156", "1.09-Save Bits" = "9", "1.09-Save Add" = "200", "Save Bits" = "9", "Save Add" = "200", "damagerelated" = "1", "descpriority" = "145", "descfunc" = "7", "descval" = "2", "descstrpos" = "MapPlayHave", "descstrneg" = "MapPlayHave", "descstr2" = "ModStr4mMap", "dgrp" = "9", "dgrpfunc" = "7", "dgrpval" = "2", "dgrpstrpos" = "MapPlayHave", "dgrpstrneg" = "MapPlayHave", "dgrpstr2" = "MapAtkCastSpeed", "*eol" = "0" }
+why = "A wider copy of a map penalty's row, for new maps; the old row stays for maps already saved."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-stat-674"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "map_play_fcr_wide" }
+cells = { "*ID" = "674", "Send Other" = "1", "Signed" = "1", "Send Bits" = "10", "Add" = "3876", "Multiply" = "156", "1.09-Save Bits" = "9", "1.09-Save Add" = "200", "Save Bits" = "9", "Save Add" = "200", "descpriority" = "142", "descfunc" = "7", "descval" = "2", "descstrpos" = "MapPlayHave", "descstrneg" = "MapPlayHave", "descstr2" = "ModStr4vMap", "dgrp" = "9", "dgrpfunc" = "7", "dgrpval" = "2", "dgrpstrpos" = "MapPlayHave", "dgrpstrneg" = "MapPlayHave", "dgrpstr2" = "MapAtkCastSpeed", "*eol" = "0" }
+why = "A wider copy of a map penalty's row, for new maps; the old row stays for maps already saved."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-stat-675"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "map_play_ac%_wide" }
+cells = { "*ID" = "675", "Signed" = "1", "Send Bits" = "16", "Add" = "47", "Multiply" = "20", "1.09-Save Bits" = "10", "1.09-Save Add" = "500", "Save Bits" = "10", "Save Add" = "500", "op" = "13", "op stat1" = "armorclass", "descpriority" = "198", "descfunc" = "7", "descval" = "2", "descstrpos" = "MapPlayHave", "descstrneg" = "MapPlayHave", "descstr2" = "Modstr2vMap", "*eol" = "0" }
+why = "A wider copy of a map penalty's row, for new maps; the old row stays for maps already saved."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-property-map-play-ac"
+kind = "row"
+file = "files/data/global/excel/properties.txt"
+key = { "code" = "map-play-ac%" }
+cells = { "stat1" = "map_play_ac%_wide" }
+why = "The property writes the wide stat."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-property-map-play-fasterattackrate"
+kind = "row"
+file = "files/data/global/excel/properties.txt"
+key = { "code" = "map-play-fasterattackrate" }
+cells = { "stat1" = "map_play_ias_wide" }
+why = "The property writes the wide stat."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-property-map-play-fastercastrate"
+kind = "row"
+file = "files/data/global/excel/properties.txt"
+key = { "code" = "map-play-fastercastrate" }
+cells = { "stat1" = "map_play_fcr_wide" }
+why = "The property writes the wide stat."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-property-map-play-swing-cast"
+kind = "row"
+file = "files/data/global/excel/properties.txt"
+key = { "code" = "map-play-swing-cast" }
+cells = { "stat1" = "map_play_ias_wide", "stat2" = "map_play_fcr_wide" }
+why = "The property writes the wide stat."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-property-map-play-speed-all"
+kind = "row"
+file = "files/data/global/excel/properties.txt"
+key = { "code" = "map-play-speed-all" }
+cells = { "stat1" = "map_play_ias_wide", "stat2" = "map_play_fcr_wide" }
+why = "The property writes the wide stat."
+verify = "python -m unittest pd2rx/tests/test_wide_map_stats.py passes."
+
+[[change]]
+id = "1800-file-1"
+kind = "file"
+file = "plugin/core-events/maps/native_stats.h"
+contains = ["{673, Route::Player, 93}", "OneRoll"]
+why = "Routes the wide stats as the old ones and adds a stat and its wide twin."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-2"
+kind = "file"
+file = "plugin/core-events/maps/native_stats.cpp"
+contains = ["OneRoll(entries, count, i, value)"]
+why = "A map with an old stat and its wide twin applies their sum."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-3"
+kind = "file"
+file = "plugin/core-events/maps/native_map_sync.h"
+contains = ["stat.id > native_stats::LastStat"]
+why = "The wide stats reach a guest's map panel."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-4"
+kind = "file"
+file = "plugin/common/item_notes/map_rolls.h"
+contains = ["WideStatNames", "map_play_ias_wide", "map_play_fcr_wide"]
+why = "Map notes read the wide speed stats."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-5"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.cpp"
+contains = ["std::size(notes::maps::WideStatNames)"]
+why = "Map notes count the two wide stat names."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-6"
+kind = "file"
+file = "plugin/tests/native_stats_check.cpp"
+contains = ["a wide stat routes as its old one"]
+why = "Checks the wide stats' routes."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-7"
+kind = "file"
+file = "plugin/tests/native_map_sync_check.cpp"
+contains = ["wide penalties on the wire"]
+why = "Checks the wide stats reach a guest."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-8"
+kind = "file"
+file = "plugin/tests/map_notes_check.cpp"
+contains = ["std::size(WideStatNames)"]
+why = "Counts the wide stat names."
+verify = "plugin/tests passes."
+
+[[change]]
+id = "1800-file-9"
+kind = "file"
+file = "plugin/tests/map_notes_wiring_check.cpp"
+contains = ["map_play_ias_wide"]
+why = "Checks the wide speed lines colour as the old ones."
+verify = "plugin/tests passes."

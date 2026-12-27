@@ -3,6 +3,25 @@
 
 namespace {
 
+// BRODIABLO/Diablo#1890. Sockets asked for: the row's range (Harlequin Crest rolls 1), one when it rolls none
+static_assert(pd2::reroll::SocketsToMake(0, {}) == 0 && pd2::reroll::SocketsToMake(1, {}) == 1 && pd2::reroll::SocketsToMake(3, {}) == 1);
+static_assert(pd2::reroll::SocketsToMake(2, {1, 1}) == 1 && pd2::reroll::SocketsToMake(2, {1, 3}) == 2 &&
+              pd2::reroll::SocketsToMake(0, {1, 2}) == 1 && pd2::reroll::SocketsToMake(4, {2, 3}) == 3);
+// An upgraded unique and every set item get their row put on; a unique on its own base does not
+static_assert(!pd2::reroll::NeedsRowPutOn(false, 7, 7) && pd2::reroll::NeedsRowPutOn(false, 7, 8) &&
+              pd2::reroll::NeedsRowPutOn(true, 7, 7) && pd2::reroll::NeedsRowPutOn(true, 7, 8));
+// The blank: outside the Chronicle, not carry1, on another base
+static_assert(pd2::reroll::MakesBlank(8, 7, 9) && !pd2::reroll::MakesBlank(8, 9, 9) && !pd2::reroll::MakesBlank(12, 7, 9) &&
+              !pd2::reroll::MakesBlank(1, 7, 9) && !pd2::reroll::MakesBlank(8, 0, 9));
+// Nothing is paid for another row, another base, lost sockets or an item with no bonuses
+constexpr pd2::reroll::Identity Goblin {7, 100, 8, 1};
+static_assert(pd2::reroll::SameItem(Goblin, Goblin, true, 7) && !pd2::reroll::SameItem(Goblin, Goblin, true, 0) &&
+              pd2::reroll::SameItem(Goblin, Goblin, false, 0) && !pd2::reroll::SameItem(Goblin, {5, 100, 8, 1}, true, 7) &&
+              !pd2::reroll::SameItem(Goblin, {7, 101, 8, 1}, true, 7) && !pd2::reroll::SameItem(Goblin, {7, 100, 7, 1}, true, 7) &&
+              !pd2::reroll::SameItem(Goblin, {7, 100, 8, 0}, true, 7) && pd2::reroll::SameItem({7, 100, 8, 0}, Goblin, true, 7));
+static_assert(!pd2::reroll::SameItem(Goblin, Goblin, true, 2, 2) && pd2::reroll::SameItem(Goblin, Goblin, true, 3, 2) &&
+              pd2::reroll::SameItem(Goblin, Goblin, false, 2, 2));
+
 using namespace pd2::reroll;
 
 // The new item's own stats after the reroll: the fresh roll plus what Missing adds

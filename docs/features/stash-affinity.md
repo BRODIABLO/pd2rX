@@ -54,7 +54,7 @@ core-ui's `affinity` part, SDK only: a game-thread watch notes those items in th
 the inventory and in a stash on the next update was quick-moved (Ctrl+click or the pad), and `executeExistingItemTransaction`
 moves the item itself (rolls, sockets and quantity stay; the Shift+Right Click stash hotkey sends a homed item straight to its page, #1724, and a map of the shown base onto the Maps page, #1773: on its storage row it counted as home and stayed off the Maps view): a map merges into a stack below 50 on its page first when both are normal quality with equal stats (#1759, the #1326 rule), also when it was quick-moved onto a free cell of the shown base's view (#2096), else goes to the Maps tab if its base is shown (a full Maps view keeps a shown-base map in the inventory, #2095), else to its base's row
 (or anywhere on its tier's storage page when the row is full); a currency to its cell, merged into the stack there (the
-merge runs in the inventory: the loader refuses to edit or destroy a shared-stash item; loader 1.3.1 reads quantity 0 for
+merge runs in the inventory: the loader refuses to edit or destroy a shared-stash item (the incoming item goes back there first, then the stored stack); loader 1.3.1 reads quantity 0 for
 PD2's stacks, so the counts are stat 70 read off the native items, #1744); a bossing item to its cell, merged the same way. A
 sum past 255 tops the stack up to 255 and the rest comes back to the inventory ([#1771](https://github.com/synpoox/pd2-resurrected/issues/1771)); a map sum past 50 goes back whole. A hand drop onto the cell's stack is merged the same way; see Hand drops. While
 Maps or Bossing is up, a tidy pass (every 25 updates) also routes items put onto those two pages by hand, and moves an item
@@ -200,8 +200,15 @@ fits, when the page opens and whenever they change.
   item ID drawn in the cell when the button went down, also for Ctrl+click, which acts at release. The Compendium DLL reads the hovered cell through `plugin/common/map_tab_view.h`.
 - `core-ui stash count` in the console writes the shared stash's maps, map materials and boss items to the log. It opens no
   panel, unlike `core-ui stash <tab>`.
+- While the pause menu is up, `core-ui stash <tab>` is refused: a stash opened there stays drawn, Esc does not close it and
+  Save and Exit asserts (BRODIABLO/Diablo#1733). `count` still runs.
 - With no free backpack cell, a guest's take of one unit, or of 50 from a larger stack, does nothing and the stack stays.
   In single player and on the host a take of one unit still works then, through a private page.
+
+A quick-move into a full inventory still joins the stack ([BRODIABLO/Diablo#1739](https://github.com/BRODIABLO/Diablo/issues/1739)), for the host and a
+guest: the stored stack waits in the personal stash while the two counts are added. With the personal stash full too, the
+item stays in the inventory, unmerged; a map never takes a second cell beside its stack. A hand drop with a full inventory
+still leaves the item on the cursor.
 
 One press ([BRODIABLO/Diablo#1705](https://github.com/BRODIABLO/Diablo/issues/1705)): Stash Page Grid's Deposit Materials
 button and its Shift+D key call core-ui's `Pd2rXDepositMapItems` export after their own Gems, Materials and Runes batch.
@@ -219,7 +226,7 @@ Ancients map and keys, which have no cell, stay too.
   inventory.
 - Materials and boss parts fill free cells first, then stacks top up to 255 and the rest stays where it was.
 
-With no free inventory cell a stored stack waits in the personal stash during its merge. The guest sends an empty
+With no free inventory cell a stored stack waits in the personal stash during its merge, as for a quick-move (below). The guest sends an empty
 `MessageDepositAll` and the host finds that guest's items itself. No tab has to be open. The padlock is not asked, since it
 locks charms only. The same press sends the carried gold (`stash_affinity_parts/gold_deposit.cpp`): into the personal
 stash up to its limit, then the shared tabs in order up to `shared_stash_gold_per_tab` each, with D2R's own stash gold command (0x27), so the host checks

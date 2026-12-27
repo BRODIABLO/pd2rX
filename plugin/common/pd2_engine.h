@@ -28,11 +28,12 @@ inline constexpr int MissileCallbackDamagePercent = 4;
 // PD2's fragment tests this missile collision mask; the toolkit holds no mask values.
 inline constexpr uint16_t CollisionMissile = 0x806;
 
-inline constexpr int32_t ItemTypeMap = 245;   // itemtypes row cmap
+// itemtypes row `map` (PD2's 105): every map tier. `cmap` holds only Tier 1 to 3 (BRODIABLO/Diablo#1713).
+inline constexpr int32_t ItemTypeMap = 111;
 inline constexpr int32_t ItemTypeMercGear = 246;  // itemtypes row merc: what a hireling wears outside its weapon slots (#1627)
 inline constexpr int32_t StatMapForceEvent = 553, StatMapLevel = 564;
 inline constexpr int32_t StatItemQuantity = 652;  // itemstatcost item_quantity (#1596)
-inline constexpr int32_t ItemStatCostRows = 673;  // itemstatcost.txt rows in files/data (ids 0..672; pd2rX pins 655..672)
+inline constexpr int32_t ItemStatCostRows = 676;  // itemstatcost.txt rows in files/data (ids 0..675; pd2rX pins 655..675)
 
 // Tyrael's menu record (monster 367, tyrael2), as NpcMenuOpen picks it; the toolkit has no per-NPC records.
 inline constexpr int NpcMenuTyrael = 0x15;

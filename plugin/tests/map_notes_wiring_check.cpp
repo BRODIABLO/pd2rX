@@ -164,6 +164,13 @@ static void Limits() {
 		Expect("player ias " + std::to_string(value), f, "map_play_fasterattackrate", value, want);
 		Expect("player fcr " + std::to_string(value), f, "map_play_fastercastrate", value, want);
 	}
+	// the wide rows of new maps colour as the old ones (BRODIABLO/Diablo#1800)
+	for (const auto& [value, want] : std::initializer_list<std::pair<int, Colour>> {{-19, R}, {-45, P}}) {
+		const Facts f = Item(m, Rare, {{"map_play_ias_wide", value}, {"map_play_fcr_wide", value}});
+		Expect("wide speed group " + std::to_string(value), f, "map_play_ias_wide", value, want, true);
+		Expect("wide ias " + std::to_string(value), f, "map_play_ias_wide", value, want);
+		Expect("wide fcr " + std::to_string(value), f, "map_play_fcr_wide", value, want);
+	}
 	for (const auto& [value, want] : std::initializer_list<std::pair<int, Colour>> {{-2, N}, {-3, R}}) {
 		const Facts f = Item(m, Rare, {{"map_play_maxfireresist", value}, {"map_play_maxlightresist", value},
 		                               {"map_play_maxcoldresist", value}, {"map_play_maxpoisonresist", value}});
@@ -386,8 +393,8 @@ static void Experience() {
 }
 
 static void Setting() {
-	check("unique maps are noted", Noted(g_data, "m01", Unique) && Noted(g_data, "m01", Normal));
-	check("other uniques and sets are not", !Noted(g_data, "rin", Unique) && !Noted(g_data, "m01", Set));
+	check("unique maps are noted", Noted(Unique) && Noted(Normal));
+	check("sets are noted for their skill totals, no quality outside the game's is", Noted(Set) && !Noted(0));
 	check("off", Compose(Mode::Off, true, {}, true).empty() && !Shows(Mode::Off, true));
 	check("hint for colours alone", Compose(Mode::Hold, false, {}, true).find("Hold Ctrl") != std::string::npos);
 	check("no hint without notes or colours", Compose(Mode::Hold, false, {}, false).empty());
@@ -407,7 +414,7 @@ int main() {
 		g_stat.emplace(lines::Table::Cell(t.rows[id], t.Column("Stat")), static_cast<int>(id));
 	}
 	g_strings = Read("../../local/lng/strings/item-modifiers.json");
-	check("tables", g_data.maps.tables.maps.size() == 40 && g_ids.mapStats.size() == maps::MapStats && !g_strings.empty());
+	check("tables", g_data.maps.tables.maps.size() == 40 && g_ids.mapStats.size() == maps::MapStats + std::size(maps::WideStatNames) && !g_strings.empty());
 	Limits();
 	Text_();
 	Boss();

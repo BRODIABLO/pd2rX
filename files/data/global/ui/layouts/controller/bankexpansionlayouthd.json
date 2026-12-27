@@ -12067,7 +12067,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit0",
           "fields": {
             "rect": {
@@ -12076,6 +12076,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },
@@ -12369,7 +12374,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit1",
           "fields": {
             "rect": {
@@ -12378,6 +12383,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },
@@ -12671,7 +12681,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit2",
           "fields": {
             "rect": {
@@ -12680,6 +12690,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },
@@ -12973,7 +12988,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit3",
           "fields": {
             "rect": {
@@ -12982,6 +12997,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },
@@ -13275,7 +13295,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit4",
           "fields": {
             "rect": {
@@ -13284,6 +13304,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },
@@ -13577,7 +13602,7 @@
           }
         },
         {
-          "type": "FocusableWidget",
+          "type": "ButtonWidget",
           "name": "CollectionHit5",
           "fields": {
             "rect": {
@@ -13586,6 +13611,11 @@
               "width": 408,
               "height": 386
             },
+            "filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+            "normalFrame": 0,
+            "hoveredFrame": 0,
+            "pressedFrame": 0,
+            "disabledFrame": 0,
             "tooltipString": ""
           }
         },

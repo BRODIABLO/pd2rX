@@ -1,0 +1,59 @@
+{
+ "description": "Skill preview caster with every Amazon skill and a plain javelin: no procs, no mercenary",
+ "class": "Amazon",
+ "name": "Previewama",
+ "level": 90,
+ "progress": "all",
+ "stats": {
+  "strength": 100,
+  "dexterity": 150,
+  "vitality": 100,
+  "energy": 100
+ },
+ "skills": {
+  "Magic Arrow": 3,
+  "Fire Arrow": 3,
+  "Inner Sight": 3,
+  "Critical Strike": 3,
+  "Jab": 3,
+  "Cold Arrow": 3,
+  "Multiple Shot": 3,
+  "Dodge": 3,
+  "Power Strike": 3,
+  "Poison Javelin": 3,
+  "Exploding Arrow": 3,
+  "Slow Missiles": 3,
+  "Impale": 3,
+  "Lightning Bolt": 3,
+  "Ice Arrow": 3,
+  "Guided Arrow": 3,
+  "Penetrate": 3,
+  "Charged Strike": 3,
+  "Plague Javelin": 3,
+  "Strafe": 3,
+  "Immolation Arrow": 3,
+  "Dopplezon": 3,
+  "Evade": 3,
+  "Fend": 3,
+  "Freezing Arrow": 3,
+  "Valkyrie": 3,
+  "Pierce": 3,
+  "Lightning Strike": 3,
+  "Lightning Fury": 3
+ },
+ "items": [
+  {
+   "normal": "War Javelin",
+   "slot": "right_hand",
+   "quantity": 100
+  },
+  {
+   "normal": "Dusk Shroud",
+   "slot": "torso"
+  },
+  {
+   "normal": "War Hat",
+   "slot": "head"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "template": "shapeshift",
+ "skill": "Rabies",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.8141,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat tohit,100000"
+ ],
+ "then": [
+  {
+   "after": 0.9,
+   "at": [
+    18.978,
+    16.512
+   ],
+   "button": "left"
+  },
+  {
+   "after": 1.4,
+   "at": [
+    14.774,
+    3.161
+   ],
+   "button": "left"
+  },
+  {
+   "after": 2.1,
+   "button": "right",
+   "at": [
+    0,
+    -5
+   ]
+  }
+ ],
+ "clip": {
+  "start": 2.067,
+  "frames": 40
+ },
+ "kills": 0,
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   4,
+   -3
+  ],
+  [
+   3,
+   -4
+  ],
+  [
+   5,
+   -2
+  ],
+  [
+   5,
+   -4
+  ]
+ ]
+}

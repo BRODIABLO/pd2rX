@@ -1,1 +1,0 @@
-- Right-click a map orb and click a map to use it without the Horadric Cube; Shift + click keeps the orb ready.

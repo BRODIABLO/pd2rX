@@ -44,7 +44,7 @@ verify = "Read the section."
 id = "cube-refusals-right-click"
 kind = "file"
 file = "plugin/core-ui/binds/shard_corrupt.cpp"
-contains = ["pd2::cuberefuse::StatMirrored"]
+contains = ["refuse::StatMirrored"]
 why = "Right-click corruption refuses a mirrored item, as the Cube does."
 verify = "Arm a Worldstone Shard and hover a mirrored item: the tooltip refuses it, and a click uses nothing."
 

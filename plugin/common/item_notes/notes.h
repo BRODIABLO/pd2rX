@@ -5,13 +5,17 @@
 
 #include "../cube_refusals.h"
 #include "affix_level.h"
+#include "boss_check.h"
 #include "boss_eval.h"
 #include "brick_bases.h"
+#include "craft_level.h"
 #include "map_notes.h"
 #include "max_block.h"
 #include "mode.h"
 #include "runewords.h"
+#include "skill_totals.h"
 #include "sockets.h"
+#include "weapon_swap.h"
 
 #include <algorithm>
 #include <string>
@@ -26,6 +30,7 @@ struct Data {
 	upgrade::Data bases;  // the upgrade tiers (upgrade_note.h)
 	Runewords runewords;
 	maps::MapData maps;
+	SkillData skills;
 };
 
 // A runeword's name in the game's language; without one, the table's English name
@@ -41,6 +46,7 @@ struct Context {
 	Wearer wearer;
 	Matcher match;
 	Namer namer;
+	Strings strings {};
 };
 
 using Lines = std::vector<std::string>;
@@ -93,6 +99,40 @@ inline void AffixNote(const Context& c, Lines& out) {
 		}
 	}
 	out.push_back(std::move(line));
+}
+
+// "Craft at level 94+ for affix level 90+", while the craft at the reader's level stays under the wanted affix level
+inline void CraftLevelNote(const Context& c, Lines& out) {
+	const auto base = c.data.tables.bases.find(c.facts.code);
+	if (base == c.data.tables.bases.end() || !c.facts.identified || c.facts.itemLevel <= UnknownLevel) {
+		return;
+	}
+	const auto crafts = CraftsFor(c);
+	if (crafts.empty()) {
+		return;
+	}
+	const Row& row = crafts.front()->row;
+	const int wanted = WantedAffixLevel(c.facts);
+	if (const int level = CraftLevelFor(row.lvl, row.plvl, row.ilvl, c.facts.itemLevel, base->second.level, base->second.magicLevel,
+	                                    c.wearer.level, wanted);
+	    level > 0) {
+		out.push_back("Craft at level " + std::to_string(level) + "+ for affix level " + std::to_string(wanted) + "+");
+	}
+}
+
+inline void TotalNote(const Context& c, Lines& out) {
+	if (!c.facts.identified) {
+		return;
+	}
+	if (std::string line = TotalLine(c.data.skills, c.facts, c.wearer.classId, c.strings); !line.empty()) {
+		out.push_back(std::move(line));
+	}
+}
+
+inline void SwapNote(const Context& c, Lines& out) {
+	if (std::string line = SwapLine(c.facts, c.wearer); !line.empty()) {
+		out.push_back(std::move(line));
+	}
 }
 
 // "Cube for crafting recipes"; in the cube, one line per rune and gem that crafts the item
@@ -216,17 +256,15 @@ inline void RunewordNote(const Context& c, Lines& out) {
 }
 
 using Note = void (*)(const Context&, Lines&);
-inline constexpr Note Notes[] = {AffixNote, CraftNote, SocketUpgradeNote, BossNote, MaxBlockNote};
-inline constexpr Note BaseNotes[] = {BrickNote, SocketRecipeNote, RunewordNote};  // the long list last
+inline constexpr Note Notes[] = {AffixNote, CraftLevelNote, CraftNote, TotalNote, SwapNote, SocketUpgradeNote, BossNote, MaxBlockNote};
+// the long list last
+inline constexpr Note BaseNotes[] = {TotalNote, SwapNote, BrickNote, SocketRecipeNote, RunewordNote};
 
-// Whether an item can have notes: sets none, uniques only as maps
-inline auto Noted(const Data& data, std::string_view code, int quality) -> bool {
-	return quality == Magic || quality == Rare || quality == Crafted || (quality >= LowQuality && quality <= Superior) ||
-	       (quality == Unique && data.maps.tables.maps.find(code) != data.maps.tables.maps.end());
-}
+// Whether an item of this quality can have notes: sets and uniques only their skill totals (uniques also as maps)
+inline auto Noted(int quality) -> bool { return quality >= LowQuality && quality <= Crafted; }
 
-// Magic, rare and crafted items take `Notes`, non-magic ones `BaseNotes`, sets and uniques none. A white, magic, rare or
-// unique map then takes its map notes
+// Magic, rare and crafted items take `Notes`, non-magic ones `BaseNotes`, sets and uniques `TotalNote`. A boss entry item
+// then takes its checklist; a white, magic, rare or unique map its map notes
 inline auto Collect(const Context& c) -> Lines {
 	Lines out;
 	const int quality = c.facts.quality;
@@ -237,6 +275,13 @@ inline auto Collect(const Context& c) -> Lines {
 	} else if (quality >= LowQuality && quality <= Superior) {
 		for (const Note note : BaseNotes) {
 			note(c, out);
+		}
+	} else if (quality == Set || quality == Unique) {
+		TotalNote(c, out);
+	}
+	if (c.facts.identified) {
+		for (std::string& line : BossChecklist(c.facts.code, c.facts.bossTier)) {
+			out.push_back(std::move(line));
 		}
 	}
 	maps::MapNotes(c.data.maps, c.facts.code, quality == Unique, c.facts.identified || quality <= Superior, c.facts.rolls, out);

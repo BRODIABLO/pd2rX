@@ -1,0 +1,12 @@
+{
+ "template": "barrier",
+ "skill": "Bone Wall",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.5355,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

@@ -1,1 +1,0 @@
-- Each zone now has its own fixed darkness, storm and sound level that build toward the end of its act, in place of the day and night cycle, and storms no longer hurt you.
