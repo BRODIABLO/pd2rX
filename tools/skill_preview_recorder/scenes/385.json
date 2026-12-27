@@ -1,0 +1,27 @@
+{
+ "template": "shapeshift",
+ "skill": "Hex Bane",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.7796,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_mag_mastery,300",
+  "cheat easykill 1"
+ ],
+ "kills": 2,
+ "clip": {
+  "frames": 40
+ },
+ "then": [
+  {
+   "after": 1.1,
+   "at": "each",
+   "button": "left",
+   "times": 3,
+   "gap": 0.7
+  }
+ ]
+}

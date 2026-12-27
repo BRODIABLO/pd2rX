@@ -1,0 +1,42 @@
+{
+ "template": "single",
+ "skill": "Bind Demon",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.5701,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 0"
+ ],
+ "monster": 360,
+ "monsters": [
+  [
+   4,
+   -2
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "button": "left"
+ },
+ "then": [
+  {
+   "at": "centre",
+   "button": "left",
+   "after": 0.8
+  },
+  {
+   "at": "centre",
+   "button": "right",
+   "after": 1.8,
+   "hold": 3.0
+  }
+ ],
+ "clip": {
+  "start": 1.2,
+  "frames": 40
+ },
+ "kills": 0
+}

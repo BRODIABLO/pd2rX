@@ -1,0 +1,13 @@
+{
+ "template": "sigil",
+ "skill": "Sigil Rancor",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.7098,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
+ ]
+}

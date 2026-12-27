@@ -1,0 +1,48 @@
+{
+ "template": "buff",
+ "skill": "Psychic Ward",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.7098,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat item_maxhp_percent,500",
+  "god 0",
+  "cheat stat armorclass,-20000",
+  "cheat monfreeze 0"
+ ],
+ "monster": 29,
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   3,
+   1
+  ],
+  [
+   1,
+   -2
+  ],
+  [
+   5,
+   -3
+  ]
+ ],
+ "clip": {
+  "start": 0.4,
+  "frames": 36
+ },
+ "kills": 0
+}

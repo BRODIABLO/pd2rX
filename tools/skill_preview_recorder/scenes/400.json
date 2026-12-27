@@ -1,0 +1,45 @@
+{
+ "template": "sigil",
+ "skill": "Sigil Death",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.605,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "cheat easykill 0"
+ ],
+ "monster": 53,
+ "monsters": [
+  [
+   4,
+   -2
+  ],
+  [
+   3,
+   -4
+  ],
+  [
+   5,
+   -4
+  ]
+ ],
+ "cast": {
+  "at": [
+   4,
+   -3
+  ]
+ },
+ "then": [
+  {
+   "at": "each",
+   "button": "left",
+   "after": 1.0,
+   "times": 4,
+   "gap": 0.6
+  }
+ ],
+ "kills": 2
+}

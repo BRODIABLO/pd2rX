@@ -1,0 +1,72 @@
+{
+ "template": "group",
+ "skill": "Eldritch Blast",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.7796,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 0"
+ ],
+ "monster": 479,
+ "monsters": [
+  [
+   5,
+   -3
+  ],
+  [
+   3,
+   -5
+  ],
+  [
+   6,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": [
+   0,
+   0
+  ]
+ },
+ "then": [
+  {
+   "at": [
+    18.98,
+    16.52
+   ],
+   "button": "left",
+   "after": 0.8
+  },
+  {
+   "at": [
+    19.45,
+    -1.52
+   ],
+   "button": "left",
+   "after": 1.5
+  },
+  {
+   "at": "each",
+   "button": "left",
+   "after": 2.4,
+   "times": 3,
+   "gap": 0.6
+  },
+  {
+   "at": [
+    3,
+    -3
+   ],
+   "button": "right",
+   "after": 4.3
+  }
+ ],
+ "clip": {
+  "start": 3.0,
+  "frames": 40
+ },
+ "kills": 1
+}
