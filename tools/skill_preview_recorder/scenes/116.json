@@ -1,0 +1,47 @@
+{
+ "template": "buff",
+ "skill": "Conversion",
+ "caster": "caster-paladin-2h.json",
+ "skill_icon": [
+  0.7109,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   3,
+   0
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   3,
+   3
+  ]
+ ],
+ "cast": {
+  "at": [
+   0,
+   0
+  ]
+ },
+ "then": [
+  {
+   "at": "each",
+   "times": 3,
+   "gap": 0.8,
+   "after": 0.8,
+   "button": "left"
+  }
+ ],
+ "clip": {
+  "start": 0.15,
+  "frames": 40
+ },
+ "kills": 2
+}

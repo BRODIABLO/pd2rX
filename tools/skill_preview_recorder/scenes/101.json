@@ -1,0 +1,14 @@
+{
+ "template": "ranged",
+ "skill": "Holy Bolt",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6406,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1",
+  "cheat stat passive_mag_mastery,500"
+ ]
+}

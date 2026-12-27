@@ -1,0 +1,35 @@
+{
+ "template": "aura",
+ "skill": "Vigor",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6406,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": [],
+ "cast": {
+  "at": [
+   [
+    -6,
+    6
+   ],
+   [
+    4,
+    -4
+   ],
+   [
+    -2,
+    2
+   ]
+  ],
+  "times": 3,
+  "gap": 1.0,
+  "button": "left"
+ },
+ "clip": {
+  "frames": 40
+ }
+}
