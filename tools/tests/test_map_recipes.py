@@ -23,8 +23,8 @@ class MapRecipeTests(unittest.TestCase):
         return [r for r in self.rows if part in r["description"]]
 
     def test_the_block_is_pd2s_rows_minus_the_three_fortify_refusals(self):
-        assert len(self.block) == 190  # the 3-gem refusal stands before the generic rerolls (#3608)
-        assert len([r for r in self.block if r["op"] == "30"]) == 23  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed and corrupt
+        assert len(self.block) == 191  # the 3-gem refusal stands before the generic rerolls (#3608)
+        assert len([r for r in self.block if r["op"] == "30"]) == 24  # 16 ear (normal and unique), 3 iwss, 2 gem, heroed, corrupt and the unique map's shard
 
     def test_inputs_and_outputs_are_valid_codes(self):
         for r in self.rows:
@@ -68,6 +68,10 @@ class MapRecipeTests(unittest.TestCase):
             rows = [r for r in self.rows if r["input 2"] == f'"{code},qty=1"']
             assert [(r["op"], r["input 1"]) for r in rows] == [
                 ("30", '"map,nor"'), ("30", '"map,uni"'), ("18", "map")], code
+
+    def test_a_unique_map_refuses_the_shard_before_the_roll(self):  # BRODIABLO/Diablo#1713: PD2's roll there marks nothing
+        rows = [r for r in self.rows if r["input 1"].strip('"').split(",")[0] == "map" and r["input 2"] == '"wss,qty=1"']
+        assert [(r["op"], r["input 1"]) for r in rows] == [("30", '"map,nor"'), ("30", '"map,uni"'), ("18", "map")]
 
     def test_the_warlock_ear_adds_its_bonuses(self):  # #1712
         (r,) = [r for r in self.rows if r["description"] == "map + ear warlock"]

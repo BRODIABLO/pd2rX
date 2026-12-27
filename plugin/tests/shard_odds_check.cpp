@@ -161,7 +161,7 @@ int main(int, char** argv) {
 	}
 	Check(MakePlan(RowsFor(table, {{"cm1", "char"}, "mag", false}, "wss", &known), false).refusal == Refusal::NoRecipe, "a small charm is refused");
 	Check(MakePlan(RowsFor(table, {{"helm", "armo"}, "uni", true}, "cwss", &known), false).refusal == Refusal::NoRecipe, "the tainted shard takes no helm");
-	Check(MakePlan(RowsFor(table, {{"t5me", "map"}, "uni", false}, "wss", &known), false).refusal == Refusal::NoRecipe, "a unique map is refused");
+	Check(MakePlan(RowsFor(table, {{"t5me", "map"}, "uni", false}, "wss", &known), false, false, true).refusal == Refusal::NoRecipe, "a unique map is refused");
 	Check(known, "corruption rows use only qualifiers the plugin tests");
 	return g_fail == 0 ? 0 : 1;
 }

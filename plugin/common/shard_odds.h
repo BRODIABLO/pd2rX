@@ -46,7 +46,7 @@ struct Plan {
 };
 
 // `corrupted`: the item's corrupted or corruptor stat is set. `mirrored`: the Cube refuses it for every recipe (cube_refusals.h).
-inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false) noexcept -> Plan {
+inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false, bool unique = false) noexcept -> Plan {
 	if (mirrored) {
 		return {Refusal::Mirrored};
 	}
@@ -55,7 +55,7 @@ inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored
 	}
 	for (const Row& row : rows) {
 		if (row.op == OpRefuse) {
-			return {Refusal::Normal};
+			return {unique ? Refusal::NoRecipe : Refusal::Normal};  // op 30: a white map, or a unique one
 		}
 		if (row.op == OpOutcome && row.value >= 0) {
 			return {Refusal::CubeOnly};  // the Cube would run an outcome with no roll: not a corruption we know

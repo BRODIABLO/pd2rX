@@ -2356,6 +2356,7 @@ t3 map scour rare	1				100	18	414	0		2	"t3me,rar"	"scou,qty=1"						"usetype,nor
 3 t2-> new t3	1				0					4	"t2me"	"t2me"	"t2me"	"upmp,qty=1"				"t3me,nor"			100																																																																																				0
 map heroed	1				2	30				2	"map,nor"	"std,qty=1"						useitem			100																																																																																				0
 map corrupt	1				2	30				2	"map,nor"	"wss,qty=1"						useitem			100																																																																																				0
+unique map + shard	1				2	30				2	"map,uni"	"wss,qty=1"						useitem			100																																																																																				0
 map heroed	1				100	18	511	0		2	map	"std,qty=1"						useitem			100	heroed	100		1	1	map-play-mag	100		20	20	map-play-gold	100		20	20	map-glob-density	100		20	20	map-play-addxp	100		10	10																																																											0
 map corrupt	1				100	18	414	0		2	map	"wss,qty=1"						useitem			100	corruptnum	100		1	3000																					"wss,qty=1"																																																										0
 Random rare					100	16	414	100		2	t1me	"wss,qty=1"						"usetype,rar"			100																																																																																				0
