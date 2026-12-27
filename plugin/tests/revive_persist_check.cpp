@@ -115,6 +115,24 @@ int main() {
 	check("no Revive skill (cap 0) restores none", RestoreCount(3, 0, 0) == 0 && RestoreCount(3, 0, -1) == 0);
 	check("a negative current count is treated as 0", RestoreCount(3, -2, 2) == 2);
 
+	// No free spot at the join (BRODIABLO/Diablo#1687)
+	check("held revives stay while the cap has a place for them", HeldStay(2, 6, 8) == 2 && HeldStay(2, 7, 8) == 1 && HeldStay(2, 8, 8) == 0);
+	check("a cap of 0 now drops no held revive", HeldStay(2, 0, 0) == 2);
+	{
+		Retry retry {.last = 100};
+		check("the next search is RetryFrames later", !RetryDue(retry, 100 + RetryFrames - 1) && RetryDue(retry, 100 + RetryFrames));
+		int searches = 0, ends = 0;
+		for (int32_t frame = 101; frame < 100 + 100 * MaxRetries * RetryFrames; ++frame) {
+			if (RetryDue(retry, frame)) {
+				++searches;
+				ends += RetryEnds(retry, frame, false) ? 1 : 0;
+			}
+		}
+		check("searches end after MaxRetries, and it is said once", searches == MaxRetries && ends == 1);
+		Retry lucky {.last = 0};
+		check("a found spot is no failed search", !RetryEnds(lucky, 50, true) && lucky.failed == 0 && lucky.last == 50);
+	}
+
 	// Elite revives (#1116): type, name, umods and aura round-trip beside a plain revive
 	{
 		Kept elites[3] {};

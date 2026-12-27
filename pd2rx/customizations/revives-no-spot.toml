@@ -1,0 +1,57 @@
+# --- BRODIABLO/Diablo#1687: a kept revive or summon that finds no free spot at a join is no longer lost.
+
+[[change]]
+id = "revives-no-spot"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.cpp"
+contains = ["owner.heldCount = dead ? 0 : persist::HeldStay(owner.heldCount, room.out, room.petMax);", "count = AddHeld(*owner, kept, count);", "settled = settled && revive.diedFrame == persist::NotDead;"]
+why = "BRODIABLO/Diablo#1687: a kept revive with no free spot beside its owner at the join was dropped from the record. It is now held: it stays in the record after the revives out, for the local player and a TCP/IP guest, and is tried again every 2 seconds, 90 failed searches at most in a game, up to Revive's pet cap. Held revives go when their owner dies, as the ones out do. The same host frame callback drops a revive that died with no killer while its owner plays on, so an unsummoned last revive does not come back."
+verify = "Join with more kept revives than fit beside the player: core-rules logs 'restored N of M kept revives (... K wait for a free spot)', then 'revive classId=... found a free spot, ... still wait' as spots come free. Leaving before that logs 'kept M revives at leave (N tracked, K had no free spot)'."
+
+[[change]]
+id = "revives-no-spot-rules"
+kind = "file"
+file = "plugin/core-rules/skill/revive_persist.h"
+contains = ["constexpr auto HeldStay(size_t held, int32_t out, int32_t petMax) noexcept -> size_t {", "constexpr auto RetryDue(const Retry& retry, int32_t now) noexcept -> bool {"]
+why = "BRODIABLO/Diablo#1687: the pure rules: how many held revives still have a place under the cap, and when the next search is due."
+verify = "revive_persist_check passes."
+
+[[change]]
+id = "revives-no-spot-check"
+kind = "file"
+file = "plugin/tests/revive_persist_check.cpp"
+contains = ["held revives stay while the cap has a place for them", "searches end after MaxRetries, and it is said once"]
+why = "BRODIABLO/Diablo#1687: host check of those rules."
+verify = "revive_persist_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "summons-no-spot"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.cpp"
+contains = ["pets[count++] = g_waiting.held[i].pet;", "waiting.heldCount = summons::LeftByDeath(waiting.held.data(), waiting.heldCount);", "RetryHeld(game, g_localId.load(), nullptr);"]
+why = "BRODIABLO/Diablo#1687: the local player's summons and bound demons follow the rule a guest's already had: one with no free spot stays in the .pets file. Both players' are tried again while they play, as the revives are."
+verify = "Join with more kept summons than fit beside the player: core-rules logs 'returned N summons ... K wait for a free spot', then 'monster ... found a free spot, ... still in the record'."
+
+[[change]]
+id = "summons-no-spot-rules"
+kind = "file"
+file = "plugin/core-rules/skill/bind_and_summon.h"
+contains = ["constexpr auto Again(const Held& held, int out, int petMax, bool several) noexcept -> bool {", "constexpr auto LeftByDeath(Held* held, size_t count) noexcept -> size_t {"]
+why = "BRODIABLO/Diablo#1687: the pure rules: which held pet is tried again, and which go with their owner's death."
+verify = "bind_and_summon_check passes."
+
+[[change]]
+id = "summons-no-spot-check"
+kind = "file"
+file = "plugin/tests/bind_and_summon_check.cpp"
+contains = ["only a pet with no free spot is tried again, under the cap", "the owner's death takes the pets that wait for a spot"]
+why = "BRODIABLO/Diablo#1687: host check of those rules."
+verify = "bind_and_summon_check passes in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "summons-no-spot-docs"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["## Kept revives and summons with no free spot"]
+why = "BRODIABLO/Diablo#1687: what happens to a kept revive or summon that finds no room at a join."
+verify = "Read the section."

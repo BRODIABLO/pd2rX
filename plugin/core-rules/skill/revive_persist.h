@@ -343,4 +343,32 @@ constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexce
 	return kept < room ? kept : room;
 }
 
+// --- No free spot at the join (BRODIABLO/Diablo#1687; bind_and_summon.cpp uses the same retry) ---
+// A kept revive that finds no free spot is held: it stays in the record and is tried again while its owner plays.
+
+// How many held revives still have a place under the cap; the revives out come first. A cap of 0 says nothing: the skill
+// can be on the other weapon.
+constexpr auto HeldStay(size_t held, int32_t out, int32_t petMax) noexcept -> size_t {
+	return petMax <= 0 ? held : RestoreCount(held, out, petMax);
+}
+
+// One search every RetryFrames, MaxRetries failed ones in a game (3 minutes); after that the held ones wait for the next join
+inline constexpr int32_t RetryFrames = 50;
+inline constexpr int MaxRetries = 90;
+
+struct Retry {
+	int32_t last = 0;  // game frame of the last search
+	int failed = 0;
+};
+
+constexpr auto RetryDue(const Retry& retry, int32_t now) noexcept -> bool {
+	return retry.failed < MaxRetries && now - retry.last >= RetryFrames;
+}
+
+// After a search; true once, when it was the last one of this game
+constexpr auto RetryEnds(Retry& retry, int32_t now, bool found) noexcept -> bool {
+	retry.last = now;
+	return !found && ++retry.failed == MaxRetries;
+}
+
 }  // namespace pd2rx::revive::persist

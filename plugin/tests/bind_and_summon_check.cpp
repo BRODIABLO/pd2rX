@@ -133,6 +133,15 @@ int main() {
 	check("a skill not listed now drops nothing", Stays(noRoom, 0, 0, 0));
 	check("what this host's settings keep out always stays", Stays(barred, 8, 0, 8));
 
+	// No free spot at the join (BRODIABLO/Diablo#1687)
+	const Held crowded {skeleton, false, true}, crowdedDemon {demon, false, true};
+	check("only a pet with no free spot is tried again, under the cap", Again(crowded, 6, 8, true) && !Again(crowded, 8, 8, true) &&
+	                                                                        !Again(crowded, 0, 0, true) && !Again(noRoom, 6, 8, true));
+	check("one demon only, by the setting, when tried again", Again(crowdedDemon, 0, 3, false) && !Again(crowdedDemon, 1, 3, false) &&
+	                                                              Again(crowdedDemon, 1, 3, true));
+	Held afterDeath[] = {crowded, barred, crowdedDemon, noRoom};
+	check("the owner's death takes the pets that wait for a spot", LeftByDeath(afterDeath, 4) == 2 && afterDeath[0].off && !afterDeath[1].spot);
+
 	check("a cap of 0 now keeps a guest's pet in the record", PlaceFor(0, 0, false) == Place::Hold && PlaceFor(2, 0, true) == Place::Hold);
 	check("the host's one-demon setting keeps the others in the record", PlaceFor(0, 3, true) == Place::Return && PlaceFor(1, 3, true) == Place::HoldOff &&
 	                                                                         PlaceFor(1, 3, false) == Place::Return);

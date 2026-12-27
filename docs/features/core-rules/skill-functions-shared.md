@@ -44,3 +44,10 @@ Part of the [core-rules hook list](README.md) index.
 pd2rX's Bind and Summon (`plugin/core-rules/skill/bind_and_summon.cpp`) brings a player's summons and bound demons back at the
 next join. In a TCP/IP game a guest's pets stay in the guest's own save folder, and the host's settings decide which are kept
 (BRODIABLO/Diablo#1339). A file the old plugin left in a host's config folder for a guest is neither read nor removed.
+
+## Kept revives and summons with no free spot
+
+A kept revive, summon or bound demon that finds no free spot beside its owner at a join stays in the character's record
+(BRODIABLO/Diablo#1687), for the local player and for a TCP/IP guest. core-rules looks for a spot again every 2 seconds while the
+owner plays and places it when there is one, up to the skill's pet cap. After 90 failed searches in one game it waits for the
+next join. New summons take its place under the cap, and it is gone when its owner dies, as the ones out are.
