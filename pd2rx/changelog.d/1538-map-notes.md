@@ -1,1 +1,0 @@
-- Maps: dangerous rolls show in red or purple, with boss damage and experience lines (Item Notes).

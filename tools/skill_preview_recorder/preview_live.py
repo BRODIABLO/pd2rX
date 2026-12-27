@@ -6,6 +6,7 @@ from the Diablo checkout the caller names, never copied here.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -35,6 +36,31 @@ CONFIGS = {
     "d2rloader/config/map-seed-selector.toml":
         f'config_version = 1\nselected_seed = "preview"\n\n[[seeds]]\nname = "preview"\nseed = {MAP_SEED}\n',
 }
+# The clips are dark, and since pd2rX's zone darkness Dry Hills is lit like day (BRODIABLO/Diablo#1865). A run also gets
+# the checkout's level table with that one level dark, and the checkout's lighting file that the dark level then shows
+# (Dry Hills uses the Act 2 town's files) with the values of the look the first clips were recorded in: before the zone
+# darkness, the plugin's day and night showed the old `act2_town_day.json` there.
+LEVELS = "d2rloader/horror-night/levels.tsv"
+LOOK = "data/hd/env/vis/act2_town_dawn2.json"
+
+
+def _xyz(x: float, y: float, z: float, **w: float) -> dict:
+    return {"x": x, "y": y, "z": z, **w}
+
+
+LOOK_VALUES = {  # by component name
+    "component_visualdata": {
+        "iblIntensity": 0.12, "keyLightShadowPitchDeg": 45, "characterShadowDarkness": 0.9,
+        "characterShadowOrientation": _xyz(0.420583248, 0.0888337, -0.0414238349, w=0.9019437),
+        "playerUnitLightDistanceScaler": 0.86645, "unitLightPower": 1500,
+        "depthFogColor": _xyz(0.8156863, 0.8156863, 0.654902), "depthFogDensity": 0.675,
+        "heightFogColor": _xyz(0.8156863, 0.8156863, 0.654902), "heightFogDensity": 1,
+    },
+    "component_directionallight1": {"color": _xyz(0.9372549, 0.9333333, 0.6941177), "power": 2},
+    "component_transform1": {"orientation": _xyz(-0.378458083, 0.313054949, -0.137747481, w=-0.8601114)},
+    "monster_fill_light_components_DirectionalLightDefinitionComponent": {"power": 90},
+    "monster_back_light_components_DirectionalLightDefinitionComponent": {"power": 12},
+}
 
 
 class RecordError(Exception):
@@ -43,6 +69,44 @@ class RecordError(Exception):
 
 class Asserted(RecordError):
     """The game shows an assertion dialog: nothing more can run on this slot."""
+
+
+def dark_levels(text: str) -> str:
+    """The level table `text` with Dry Hills fully dark, and every other line as it was."""
+    lines = text.split("\n")
+    column = next(line for line in lines if line.startswith("level\t")).rstrip("\r").split("\t").index("dark")
+    for number, line in enumerate(lines):
+        fields = line.split("\t")
+        if fields[0] == str(AREA):
+            fields[column] = "100"
+            lines[number] = "\t".join(fields)
+            return "\n".join(lines)
+    raise RecordError(f"{LEVELS} has no level {AREA}")
+
+
+def old_look(text: str) -> str:
+    """The lighting file `text` with `LOOK_VALUES` set."""
+    found = set()
+
+    def set_values(node: dict) -> dict:
+        values = LOOK_VALUES.get(node.get("name"), {})
+        if values and values.keys() <= node.keys():
+            node.update(values)
+            found.add(node["name"])
+        return node
+
+    look = json.loads(text, object_hook=set_values)
+    if found != LOOK_VALUES.keys():
+        raise RecordError(f"{LOOK} lacks {', '.join(sorted(LOOK_VALUES.keys() - found))}")
+    return json.dumps(look, indent=2)
+
+
+def overlays_of(root: Path = catalog.ROOT) -> dict[str, str]:
+    """Every file laid for a run, as its path in the slot's mod folder and its text."""
+    levels = (root / catalog.EXCEL / LEVELS).read_bytes().decode("utf-8")
+    look = (root / "files" / LOOK).read_text(encoding="utf-8-sig")
+    return {**CONFIGS, f"pd2rX.mpq/data/global/excel/{LEVELS}": dark_levels(levels),
+            f"pd2rX.mpq/{LOOK}": old_look(look)}
 
 
 class Game:
@@ -240,7 +304,7 @@ def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, c
     arguments += ["--after-crash", after_crash] if after_crash else []
     overlays = out.parent / f"{out.name}-configs"
     overlays.mkdir(parents=True, exist_ok=True)
-    for target, text in CONFIGS.items():
+    for target, text in overlays_of().items():
         source = overlays / Path(target).name
         source.write_bytes(text.encode("utf-8"))
         arguments += ["--candidate", f"{target}={source}@{hashlib.sha256(text.encode('utf-8')).hexdigest()}"]

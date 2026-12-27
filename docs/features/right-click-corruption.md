@@ -7,8 +7,10 @@ working and stay the only source of the odds and the outcomes.
 2. Hover an inventory item. Its tooltip shows what the shard can do and how likely each result is, or why it refuses.
 3. Left-click the item. One shard is used, and the result stays in the item's cell.
 
-A Tainted Worldstone Shard works the same way, on Annihilus only. A Catalyst Shard still needs the Cube. The map orbs share
-this part: [right-click map orbs](right-click-map-orbs.md).
+A Tainted Worldstone Shard works the same way, on Annihilus only. The map orbs share this part:
+[right-click map orbs](right-click-map-orbs.md). So do an Orb of Fortification and a Catalyst Shard:
+[right-click map materials](right-click-map-materials.md). And so do Larzuk's items on any item:
+[right-click sockets](right-click-sockets.md).
 
 These put the shard away and use nothing:
 
@@ -46,6 +48,8 @@ to its player.
 A TCP/IP guest gets the same clicks and tooltip. The click sends the shard, the item and its cell to the host over
 core-ui's channel 5. The host resolves the sender, checks both items and an empty cursor, and rolls. The guest's own
 game checks its padlock before it sends: the host cannot see it, because lock sync is off on D2RLoader 1.4.2.
+The tooltip of an unidentified item asks the host for what the player's game does not know of it
+([right-click sockets](right-click-sockets.md#unidentified-items)), so its odds and refusals are the host's.
 A repeated request finds the item corrupted or gone and uses nothing. If either side lacks the part, the channel never
 connects: the guest's right click does nothing new, and the Cube still works.
 

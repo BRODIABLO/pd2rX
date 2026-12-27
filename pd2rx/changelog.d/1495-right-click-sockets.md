@@ -1,0 +1,1 @@
+- Right-click a Puzzlebox, Puzzlepiece or Larzuk's Malus, then click an item to add sockets.

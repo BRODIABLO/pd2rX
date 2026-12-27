@@ -60,10 +60,43 @@ inline constexpr Routed Routes[] = {
 	{524, Route::Area, 3},          {546, Route::Area, 4},          {551, Route::Area, 5},
 	{552, Route::Area, 3},          {553, Route::Elsewhere, 0},     {556, Route::Area, 6},
 	{558, Route::Area, 9},          {561, Route::Area, 10},
+	// pd2rX's wide player penalties (#1800, pd2rx/docs/wide-map-stats.md), routed as the stats they replace
+	{673, Route::Player, 93},       {674, Route::Player, 105},     {675, Route::Player, 16},
 };
 // The ear and drop stats (405-411, 547-550, 555, 559) and every other stat in 371-561 route to themselves, as the
 // default does.
 inline constexpr int32_t Pd2First = 371, Pd2Last = 561;
+
+// #1800: a map saves a value below a stat's minimum as the stat's maximum, so new maps roll these penalties on wider
+// rows. `old` stays on maps made before. LastStat is the highest map stat id a map item can carry (item_quantity, 652,
+// is below it).
+struct Widened {
+	int16_t stat, old;
+};
+inline constexpr Widened Wide[] = {{673, 504}, {674, 505}, {675, 463}};
+inline constexpr int32_t LastStat = 675;
+
+// An old map can take an Ear after #1800 and then holds a stat and its wide twin: one roll, and a player's list sets a
+// stat, so the two go in as one. False: entries[at] is a wide stat that went in with its old one. Else `value` is what
+// entries[at] routes with.
+template <typename Entry>
+constexpr auto OneRoll(const Entry* entries, uint64_t count, uint64_t at, int32_t& value) noexcept -> bool {
+	value = entries[at].value;
+	for (const Widened& w : Wide) {
+		for (uint64_t i = 0; i < count; ++i) {
+			if (entries[i].layer != entries[at].layer) {
+				continue;
+			}
+			if (entries[at].stat == w.stat && entries[i].stat == w.old) {
+				return false;
+			}
+			if (entries[at].stat == w.old && entries[i].stat == w.stat) {
+				value += entries[i].value;
+			}
+		}
+	}
+	return true;
+}
 
 // A Cartographer stat on a saved item, as the stat that replaced it. Layer and value -1 keep the item's own; a fixed
 // value is PD2's own encoding of that affix (a monstats row for the add-monster stats, a splash level's skill layer).

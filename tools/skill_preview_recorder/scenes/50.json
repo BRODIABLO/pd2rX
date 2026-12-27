@@ -12,9 +12,10 @@
   "cheat stat item_maxhp_percent,500",
   "god 0",
   "cheat stat armorclass,-20000",
-  "cheat monfreeze 0"
+  "cheat monfreeze 0",
+  "cheat easykill 1"
  ],
- "kills": 0,
+ "kills": 1,
  "monster": 29,
  "monsters": [
   [

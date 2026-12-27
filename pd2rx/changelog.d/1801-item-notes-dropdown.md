@@ -1,1 +1,0 @@
-- Picking the current choice again in the Item Notes or Loot Filter dropdown no longer stops the game.

@@ -96,6 +96,33 @@ class Recorder(unittest.TestCase):
             with self.assertRaises(live.RecordError):
                 live.built_ref("HEAD", root)
 
+    def test_a_run_lays_dry_hills_dark_and_leaves_the_other_levels(self):
+        table = catalog.ROOT / catalog.EXCEL / live.LEVELS
+        before = table.read_bytes().decode("utf-8")
+        laid = live.overlays_of()[f"pd2rX.mpq/data/global/excel/{live.LEVELS}"]
+        changed = [(old, new) for old, new in zip(before.split("\n"), laid.split("\n"), strict=True) if old != new]
+        columns = next(line for line in before.splitlines() if line.startswith("level\t")).split("\t")
+        self.assertEqual(len(changed), 1)
+        row = dict(zip(columns, changed[0][1].rstrip("\r").split("\t"), strict=True))
+        self.assertEqual((row["level"], row["dark"]), (str(live.AREA), "100"))
+        self.assertEqual(table.read_bytes().decode("utf-8"), before)  # the mod keeps its own lighting
+
+    def test_a_run_lays_the_dark_look_with_only_its_values_changed(self):
+        def components(node):
+            if isinstance(node, dict):
+                own = [node] if str(node.get("type", "")).endswith("Component") else []
+                return own + [found for child in node.values() for found in components(child)]
+            return [found for child in node for found in components(child)] if isinstance(node, list) else []
+
+        before = components(json.loads((catalog.ROOT / "files" / live.LOOK).read_text(encoding="utf-8-sig")))
+        laid = components(json.loads(live.overlays_of()[f"pd2rX.mpq/{live.LOOK}"]))
+        self.assertEqual([each["name"] for each in before], [each["name"] for each in laid])
+        for old, new in zip(before, laid):
+            values = live.LOOK_VALUES.get(old["name"], {})
+            self.assertEqual(new, {**old, **values}, old["name"])
+        with self.assertRaises(live.RecordError):
+            live.old_look("{}")
+
     def test_a_failed_write_keeps_the_old_pair(self):
         with tempfile.TemporaryDirectory() as folder:
             targets = (Path(folder) / "47.sprite", Path(folder) / "47.lowend.sprite")

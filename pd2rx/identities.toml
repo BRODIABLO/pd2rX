@@ -379,6 +379,22 @@ namespace = "itemstatcost"
 key = "splash_tier"
 id = 672
 
+# BRODIABLO/Diablo#1800: the wide player penalties new maps roll (pd2rx/docs/wide-map-stats.md).
+[[identity]]
+namespace = "itemstatcost"
+key = "map_play_ias_wide"
+id = 673
+
+[[identity]]
+namespace = "itemstatcost"
+key = "map_play_fcr_wide"
+id = 674
+
+[[identity]]
+namespace = "itemstatcost"
+key = "map_play_ac%_wide"
+id = 675
+
 # BRODIABLO/Diablo#1360: the splash ladder upgrade recipes' descriptions.
 
 [[identity]]

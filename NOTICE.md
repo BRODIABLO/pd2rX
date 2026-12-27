@@ -208,6 +208,13 @@ Erazure's permission. The weapon bases per class and the item and affix level li
 come from the Brick Bases section of the same file at the same commit, used with the same permission. The checks and the
 note texts are pd2rX's own; no filter rule or filter text is included.
 
+## Ground tags: sell value and vendor limits
+
+The gold, character level and affix level limits of the `$` sell tag and the `($)` vendor tag, and the item kinds they
+apply to, come from the High Sell Value Tag and Low Cost Vendor Tag sections of Erazure's loot filter
+(FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with
+Erazure's permission. The code and the tag texts are pd2rX's own; no filter rule or filter text is included.
+
 ## Item notes: map danger limits
 
 The limits that turn a map's roll red or purple are the numbers of the map warnings in Erazure's loot filter
