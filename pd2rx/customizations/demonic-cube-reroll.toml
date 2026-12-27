@@ -18,6 +18,22 @@ why = "Which stats are kept, without engine types, so a host check covers it. Th
 verify = "plugin/tests/cube_reroll_check.cpp."
 
 [[change]]
+id = "demonic-cube-reroll-row"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user)", "rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses)"]
+why = "An upgraded unique lost every bonus, and set items on a shared or upgraded base were refused (BRODIABLO/Diablo#1890). Their row is put on with the game's own call, and the new item is read back before anything is paid."
+verify = "Upgrade a Goblin Toe in the Cube, then reroll it: it keeps the upgraded base and has its bonuses."
+
+[[change]]
+id = "demonic-cube-reroll-signatures"
+kind = "file"
+file = "plugin/common/pd2r_signatures.inc"
+contains = ["PD2R_SIG(PutRowBonuses,", "PD2R_SIG(SetItemRow,", "PD2R_SIG(SetItemQuality,"]
+why = "The game's functions that set an item's quality and row and roll the row's bonuses. PluginSDK 0.6.0 has no service for them."
+verify = "core-rules.log names none of the three as not found."
+
+[[change]]
 id = "demonic-cube-reroll-header"
 kind = "file"
 file = "plugin/core-rules/item/reroll.h"

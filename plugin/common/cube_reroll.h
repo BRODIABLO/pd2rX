@@ -78,4 +78,41 @@ constexpr auto Missing(const OwnStats& old, const OwnStats& fresh) noexcept -> O
 	        old.shiny > 0 && fresh.shiny <= 0 ? old.shiny : 0};
 }
 
+// --- The new item's row, base and sockets (BRODIABLO/Diablo#1890) ---
+
+// A row's `sock` property: how many sockets it can roll. No such property: 0 and 0.
+struct SocketRange {
+	int32_t minimum = 0, maximum = 0;
+};
+
+// The socket count to ask for as the item is made. The game takes only a count the row can roll, or one socket when the row
+// rolls none; the old item's own count is written afterwards.
+constexpr auto SocketsToMake(int32_t old, SocketRange row) noexcept -> int32_t {
+	if (row.maximum > 0) {
+		return old < row.minimum ? row.minimum : old > row.maximum ? row.maximum : old;
+	}
+	return old > 1 ? 1 : old;
+}
+
+// The game puts a row's bonuses on by itself only on that row's own base, and the SDK cannot ask for one set item among
+// several on a base. Those are made without bonuses, and the row is put on them.
+constexpr auto NeedsRowPutOn(bool set, uint32_t rowBase, uint32_t itemBase) noexcept -> bool { return set || rowBase != itemBase; }
+
+// uniqueitems flags. A row outside the Chronicle on another base makes the blank: the game records nothing for it, and
+// carry1 would clash with the one the player holds.
+constexpr uint8_t UniqueCarryOne = 4, UniqueNoChronicle = 8;
+constexpr auto MakesBlank(uint8_t flags, uint32_t rowBase, uint32_t itemBase) noexcept -> bool {
+	return (flags & UniqueNoChronicle) != 0 && (flags & UniqueCarryOne) == 0 && rowBase != 0 && rowBase != itemBase;
+}
+
+struct Identity {
+	uint32_t quality = 0, row = 0, code = 0, sockets = 0;
+};
+
+// Before the old item is paid: the new one is the same item, and has bonuses when its row gives any
+constexpr auto SameItem(const Identity& old, const Identity& fresh, bool rowHasBonuses, uint32_t bonuses) noexcept -> bool {
+	return fresh.quality == old.quality && fresh.row == old.row && fresh.code == old.code &&
+	       (old.sockets == 0 || fresh.sockets == old.sockets) && (!rowHasBonuses || bonuses > 0);
+}
+
 }  // namespace pd2::reroll

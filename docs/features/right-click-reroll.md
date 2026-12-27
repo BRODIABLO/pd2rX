@@ -20,6 +20,12 @@ Refused, and nothing used, in this order:
 | No room to reroll this item | filled sockets, and no free inventory space for a second item of its size |
 | Unlock this inventory row to use this | the item is in a locked inventory row |
 
+Upgraded and socketed items:
+
+- An upgraded unique or set item keeps its upgraded base and gets new rolls of its own bonuses.
+- A set item rerolls as itself, also when other set items have the same base.
+- An item keeps every socket it has, also more than its row can roll, with what is in them.
+
 An empty throwing weapon says "Repair this item first" ([the count rule](right-click-corruption.md#stack-counts)). An item without
 filled sockets needs no free space: with none, the new item waits on the ground during the reroll.
 

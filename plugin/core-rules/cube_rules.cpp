@@ -61,6 +61,7 @@ using d2r::At;
 using d2r::Game;
 using d2r::Unit;
 
+constexpr uint32_t StatSockets = 194;    // item_numsockets
 constexpr int32_t StatCorrupted = 413;   // merged itemstatcost corrupted (PD2's 360)
 constexpr uint32_t CodeShard = 0x20737377, CodeCubeShard = 0x73737763;  // 'wss ', 'cwss'
 constexpr uint8_t OpReroll = 31;
@@ -315,7 +316,7 @@ auto Create(D2RL::PlayerHandle player, const items::ItemCreateSpec& spec, D2RL::
 	do {
 		status = g_items->createItem(g_context, player, &spec, &made);
 	} while (status == items::Result::Unsupported && spec.socketCount > 0 && ++tries < MaxSocketRolls);
-	if (status == items::Result::Unsupported && spec.socketCount > 0) {
+	if (status == items::Result::Unsupported && tries == MaxSocketRolls) {
 		plog::Info("reroll: refused, the row did not roll %u sockets in %d tries", spec.socketCount, MaxSocketRolls);
 	}
 	return status;
@@ -398,6 +399,21 @@ auto OwnOf(D2RL::ItemHandle item, rr::OwnStats& out) noexcept -> bool {
 	return true;
 }
 
+auto CountBonuses(D2RL::ItemHandle item, uint32_t& out) noexcept -> bool {
+	constexpr uint32_t MaxStats = 256;
+	items::ItemStatValue stats[MaxStats];
+	items::ItemDetails details {.structSize = items::ItemDetailsSize};
+	if (g_items->getItemDetails(g_context, item, &details, stats, MaxStats) != items::Result::Success) {
+		return false;
+	}
+	out = details.statCount;
+	return true;
+}
+
+auto IdentityOf(const items::ItemInfo& item) noexcept -> rr::Identity {
+	return {static_cast<uint32_t>(item.quality), static_cast<uint32_t>(item.qualityRecordId), item.code, item.socketCount};
+}
+
 // The kept stats that belong on the saved magic list, as properties of the new item. False when a code is missing.
 auto KeptProperties(const rr::OwnStats& missing, items::PropertySpec (&out)[3], uint32_t& count) noexcept -> bool {
 	static const int32_t requirements = propids::Resolve("ease"), indestructible = propids::Resolve("indestruct"),
@@ -415,6 +431,81 @@ auto KeptProperties(const rr::OwnStats& missing, items::PropertySpec (&out)[3], 
 	return add(requirements, missing.requirements) && add(indestructible, missing.indestructible) && add(shiny, missing.shiny);
 }
 
+// The old item's own uniqueitems or setitems record, and a unique row that makes a blank on its base
+struct RowFacts {
+	uint32_t code = 0;  // the row's own base
+	rr::SocketRange sockets {};
+	bool bonuses = false;  // it gives any beside sockets
+	int32_t blank = -1;
+};
+
+// The same offsets in both tables (0x3d3670 reads them): the base code, a unique's flags, then the properties, 16 bytes each
+constexpr uint32_t RowCode = 0x28, RowFlags = 0x2c, RowMods = 0x98, RowModSize = 16;
+constexpr int UniqueMods = 12, SetMods = 9;
+
+auto ReadRow(Game* game, const items::ItemInfo& old, RowFacts& out) noexcept -> bool {
+	namespace dt = D2RL::DataTables;
+	static const int32_t socketProperty = propids::Resolve("sock");
+	const auto bank = static_cast<dt::Bank>(d2r::DataFlag(game));
+	const bool set = old.quality == items::Quality::Set;
+	const uint32_t mods = set ? SetMods : UniqueMods;
+	dt::TableView own {.structSize = dt::TableViewSize}, uniques {.structSize = dt::TableViewSize};
+	if (old.qualityRecordId < 0 ||
+	    g_tables->getTable(g_context, bank, set ? dt::TableId::SetItems : dt::TableId::UniqueItems, &own) != dt::Result::Success ||
+	    g_tables->getTable(g_context, bank, dt::TableId::UniqueItems, &uniques) != dt::Result::Success ||
+	    static_cast<uint32_t>(old.qualityRecordId) >= own.rowCount || own.rowSize < RowMods + mods * RowModSize ||
+	    uniques.rowSize < RowMods) {
+		return false;
+	}
+	const auto* row = static_cast<const uint8_t*>(own.rows) + static_cast<size_t>(old.qualityRecordId) * own.rowSize;
+	out.code = At<uint32_t>(row, RowCode);
+	for (uint32_t i = 0; i < mods; ++i) {
+		const uint8_t* mod = row + RowMods + i * RowModSize;
+		const int32_t property = At<int16_t>(mod, 0);
+		if (property < 0) {
+			continue;
+		}
+		if (property == socketProperty) {
+			const int32_t fixed = At<int32_t>(mod, 4);
+			out.sockets = fixed > 0 ? rr::SocketRange {fixed, fixed} : rr::SocketRange {At<int32_t>(mod, 8), At<int32_t>(mod, 12)};
+		} else {
+			out.bonuses = true;
+		}
+	}
+	const auto* unique = static_cast<const uint8_t*>(uniques.rows);
+	for (uint32_t i = 0; i < uniques.rowCount && out.blank < 0; ++i, unique += uniques.rowSize) {
+		if (rr::MakesBlank(At<uint8_t>(unique, RowFlags), At<uint32_t>(unique, RowCode), old.code)) {
+			out.blank = static_cast<int32_t>(i);
+		}
+	}
+	return true;
+}
+
+struct RowFill {
+	const items::ItemInfo* old;
+	bool putOn;
+	bool ok = false;
+};
+
+// What the SDK cannot make: the item's own row on another base, one set item of several on a base, more sockets than the row
+// rolls (PluginSDK 0.6.0, BRODIABLO/Diablo#1890). The bonuses go on with the call both of D2R's makers end in (the unique one
+// 0x443910, the set one 0x58c2f0), so they roll as on a drop.
+void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user) noexcept {
+	auto& fill = *static_cast<RowFill*>(user);
+	auto* item = reinterpret_cast<Unit*>(native);
+	const items::ItemInfo& old = *fill.old;
+	if (fill.putOn) {
+		const bool set = old.quality == items::Quality::Set;
+		d2r::Engine<void (*)(Unit*, uint32_t) noexcept>(d2r::sig::SetItemQuality)(item, static_cast<uint32_t>(old.quality));
+		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetItemRow)(item, old.qualityRecordId);
+		d2r::Engine<void (*)(int32_t, void*, Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::PutRowBonuses)(set ? 4 : 3, nullptr, item, nullptr, 0, 0);
+		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(
+			item, items::ItemFlagIdentified, (old.stateFlags & items::ItemStateIdentified) != 0 ? 1 : 0);
+	}
+	fill.ok = old.socketCount == 0 ||
+	          g_stats->setUnitStat(context, native, StatSockets, 0, static_cast<int32_t>(old.socketCount)) == D2RL::Stats::Result::Success;
+}
+
 // The new item with every kept stat on it, beside the untouched old one; InvalidItemHandle when that fails.
 auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old, bool ground) noexcept -> D2RL::ItemHandle {
 	rr::BaseStats oldBase, base;
@@ -424,19 +515,44 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 		plog::Info("reroll: refused, could not read the old item's stats");
 		return D2RL::InvalidItemHandle;
 	}
+	RowFacts row;
+	if (!ReadRow(to.game, old, row)) {
+		plog::Info("reroll: refused, could not read the item's own row");
+		return D2RL::InvalidItemHandle;
+	}
+	const bool putOn = rr::NeedsRowPutOn(old.quality == items::Quality::Set, row.code, old.code);
+	if (putOn && (row.blank < 0 || d2r::sig::SetItemQuality.state != sigscan::State::Ok ||
+	              d2r::sig::SetItemRow.state != sigscan::State::Ok || d2r::sig::PutRowBonuses.state != sigscan::State::Ok)) {
+		plog::Warn("reroll: refused, the game's own row functions were not found");
+		return D2RL::InvalidItemHandle;
+	}
 	items::ItemCreateSpec spec = RerollSpec(old);
+	spec.socketCount = static_cast<uint32_t>(rr::SocketsToMake(static_cast<int32_t>(old.socketCount), putOn ? rr::SocketRange {} : row.sockets));
+	if (putOn) {  // unidentified until it is the player's item, so no blank is ever counted as found
+		spec.quality = items::Quality::Unique;
+		spec.qualityRecordId = static_cast<uint32_t>(row.blank);
+		spec.flags = items::ItemCreateFlagBit(items::ItemCreateFlag::AllowDuplicateUnique);
+		spec.stateFlags &= ~items::ItemStateIdentified;
+	}
 	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
-	const auto stage = [&]() noexcept {
-		const items::Result status = Stage(player, spec, ground, made);
-		if (status != items::Result::Success) {
-			plog::Info("reroll: refused (%u), no room for the new item?", static_cast<uint32_t>(status));
-		}
-		return status == items::Result::Success;
-	};
 	const auto drop = [&](const char* why) noexcept {
 		g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
 		plog::Warn("reroll: refused, %s; the old item is unchanged", why);
 		return D2RL::InvalidItemHandle;
+	};
+	const auto stage = [&]() noexcept {
+		const items::Result status = Stage(player, spec, ground, made);
+		if (status != items::Result::Success) {
+			plog::Info("reroll: refused (%u), %s", static_cast<uint32_t>(status),
+			           status == items::Result::Unsupported ? "the game cannot make this item" : "no room for the new item?");
+			return false;
+		}
+		RowFill fill {.old = &old, .putOn = putOn};
+		if (g_items->editNativeItem(g_context, made, FillRow, &fill) != items::Result::Success || !fill.ok) {
+			drop("could not put the row's bonuses on the new item");
+			return false;
+		}
+		return true;
 	};
 	if (!stage()) {
 		return D2RL::InvalidItemHandle;
@@ -466,6 +582,14 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 	if (!OwnOf(made, own) || own != wantOwn || !BaseOf(made, base) ||
 	    g_items->getItemInfo(g_context, made, &fresh) != items::Result::Success) {
 		return drop("the new item did not take the kept stats");
+	}
+	// The last look before anything is paid: an item without its bonuses is never swapped in (BRODIABLO/Diablo#1890)
+	uint32_t bonuses = 0;
+	if (!CountBonuses(made, bonuses) || !rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses)) {
+		plog::Warn("reroll: made quality %u row %d base %08x sockets %u bonuses %u, wanted quality %u row %d base %08x sockets %u",
+		           static_cast<uint32_t>(fresh.quality), fresh.qualityRecordId, fresh.code, fresh.socketCount, bonuses,
+		           static_cast<uint32_t>(old.quality), old.qualityRecordId, old.code, old.socketCount);
+		return drop("the new item is not the same item with its bonuses");
 	}
 	BaseAccess write {.values = rr::KeptBase(oldBase, base, fresh.maximumDurability), .has = base};
 	if (g_items->editNativeItem(g_context, made, WriteBase, &write) != items::Result::Success || !write.ok ||
