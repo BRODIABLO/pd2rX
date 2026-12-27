@@ -8,6 +8,11 @@
 // made through D2R's own store item maker (0x540ea0: makes, checks and places an item in the NPC's store), whose item
 // creation (0x43d530) is wrapped so that, during this call only, the drop request also names the unique row.
 //
+// Town Gheed's store (BRODIABLO/Diablo#1565): D2R keeps one store record per NPC class, so once town Gheed's trade or
+// gamble window has filled it, D2R never asks for a fill at the map's Gheed and he sells the town's stock. Until his
+// stock is built, his think therefore marks a filled record as empty and as left over from town. The next window opened
+// calls the fill: the map's Gheed empties the store and builds his stock, town Gheed keeps the stock he had.
+//
 // Standing still: PD2's Npc think (0x10357340, monai row 32) idles Gheed for 25 frames (0x103a1910) in a map level; D2R's
 // Npc think lets him walk. His think is registered on row 32 (ai_registry), every other NPC keeps D2R's.
 //
@@ -112,7 +117,24 @@ struct CallSite {
 constexpr CallSite FillRecord {0x43, {0x49, 0x8b, 0xd6, 0x49, 0x8b, 0xcc}, {0x48, 0x8b, 0xf8, 0x48, 0x89, 0x44}};
 constexpr CallSite FillNow {0x50, {0xf8, 0x48, 0x89, 0x44, 0x24, 0x58}, {0x33, 0xf6, 0x48, 0x89, 0x47, 0x38}};
 constexpr CallSite MakerFree {0x2f4, {0x48, 0x8b, 0xd7, 0x49, 0x8b, 0xcf}, {0x41, 0xff, 0xc6, 0x33, 0xc0, 0x41}};
-constexpr int StoreStamp = 0x38;
+// D2R's store opening (0x540850: game, player, npc), at its restock: the call that empties an NPC's store (0x502f00: game,
+// record, npc) just before the fill. It fills when the record's +0x34 is 0, else restocks when +0x35 is not 0.
+constexpr char ClearCallPattern[] = "0f b6 43 35 c6 43 35 00 84 c0 74 26 80 7b 34 00 74 0e 4d 8b c4 48 8b d3 48 8b cf e8";
+constexpr CallSite StoreClear {0x1b, {0x48, 0x8b, 0xd3, 0x48, 0x8b, 0xcf}, {0x4d, 0x8b, 0xc4, 0x48, 0x8b, 0xd6}};
+constexpr int StoreFilled = 0x34, StoreRestock = 0x35, StoreStamp = 0x38;
+constexpr uint8_t LeftFromTown = 2;  // ours, in +0x35: D2R only writes 0 and 1 there, and leaves a record with +0x34 0 alone
+
+// What a fill of his class does with the record
+enum class FillStep : uint8_t { Plain, KeepTown, Build, ClearAndBuild };
+constexpr auto StepFor(bool buildsUniques, uint8_t restock) noexcept -> FillStep {
+	if (restock == LeftFromTown) {
+		return buildsUniques ? FillStep::ClearAndBuild : FillStep::KeepTown;
+	}
+	return buildsUniques ? FillStep::Build : FillStep::Plain;
+}
+static_assert(StepFor(true, LeftFromTown) == FillStep::ClearAndBuild && StepFor(false, LeftFromTown) == FillStep::KeepTown);
+static_assert(StepFor(true, 0) == FillStep::Build && StepFor(true, 1) == FillStep::Build);
+static_assert(StepFor(false, 0) == FillStep::Plain && StepFor(false, 1) == FillStep::Plain);
 
 // The drop request 0x43d530 fills for ItemSpawn (d2r::rva Drop* offsets: +0x00 unit, +0x18 item level, +0xc0 flags)
 constexpr int ReqGame = 0x10, ReqItemLevel = 0x18, ReqRow = 0x20, ReqMode = 0x24, ReqOne = 0x38, ReqGameWord = 0x3a,
@@ -122,6 +144,7 @@ constexpr int GameWord = 0x128;  // the game's u16 0x43d530 copies into the requ
 using FillFn = void (*)(Game* game, Unit* player, Unit* npc) noexcept;
 using MakerFn = Unit* (*)(Unit* npc, uint32_t code, Game* game, int32_t send, int32_t quality, int32_t ilvl, int32_t plvl) noexcept;
 using RecordFn = uint8_t* (*)(Game* game, Unit* npc, uint64_t* out) noexcept;
+using ClearFn = void (*)(Game* game, uint8_t* record, Unit* npc) noexcept;
 using NowFn = uint64_t (*)() noexcept;
 using FreeFn = void (*)(Game* game, Unit* item) noexcept;
 using CreateFn = Unit* (*)(Unit* unit, int32_t row, Game* game, int32_t mode, int32_t quality, int32_t f6, int32_t f7, int32_t ilvl,
@@ -132,6 +155,7 @@ FillFn g_fill = nullptr;
 MakerFn g_maker = nullptr;
 CreateFn g_create = nullptr;
 RecordFn g_record = nullptr;
+ClearFn g_clear = nullptr;
 NowFn g_now = nullptr;
 FreeFn g_free = nullptr;
 const D2RL::ItemService* g_items = nullptr;
@@ -139,7 +163,7 @@ const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 thread_local int32_t g_forceUnique = -1;  // the unique row 0x43d530 makes, only during MakeUnique
 thread_local bool g_forceExact = false;    // the Heirloom: that row as a loaded item's, with no unique roll
-std::atomic<uint32_t> g_stocks {0}, g_uniques {0}, g_idles {0}, g_identified {0};
+std::atomic<uint32_t> g_stocks {0}, g_uniques {0}, g_idles {0}, g_identified {0}, g_fromTown {0};
 
 // PD2 rolls with the CRT's rand() (map_events.cpp seeds each thread the same way)
 auto Rand() noexcept -> int32_t {
@@ -437,25 +461,55 @@ auto BuildStock(Game* game, Unit* npc) noexcept -> bool {
 	return true;
 }
 
+// The map's Gheed, with his one stock still to build
+auto BuildsUniques(Game* game, Unit* npc) noexcept -> bool {
+	return game != nullptr && MapEvent(game) == GheedEvent && MapEventSpawns(game) < StockBuilt && IsMapGheed(npc);
+}
+
+auto GheedRecord(Game* game, Unit* npc) noexcept -> uint8_t* {
+	uint64_t index = 0;
+	return game != nullptr && npc != nullptr && At<int32_t>(npc, d2r::rva::UnitClassId) == GheedClass ? g_record(game, npc, &index)
+	                                                                                                  : nullptr;
+}
+
 auto Fill(Game* game, Unit* player, Unit* npc) noexcept -> void {
+	uint8_t* record = GheedRecord(game, npc);
 	// shortcut: a later restock of the map's Gheed (D2R's refresh) gets D2R's plain stock; PD2 keeps its one store all game
-	if (game == nullptr || MapEvent(game) != GheedEvent || MapEventSpawns(game) >= StockBuilt || !IsMapGheed(npc)) {
-		g_fill(game, player, npc);
-		return;
+	const FillStep step = StepFor(BuildsUniques(game, npc), record != nullptr ? record[StoreRestock] : uint8_t {0});
+	if (step == FillStep::KeepTown || step == FillStep::ClearAndBuild) {
+		record[StoreRestock] = 0;
 	}
-	if (!BuildStock(game, npc)) {
+	if (step == FillStep::KeepTown) {
+		return;  // town Gheed's items are still in the store; D2R marks the record filled again
+	}
+	if (step == FillStep::ClearAndBuild) {
+		g_clear(game, record, npc);
+		g_fromTown.fetch_add(1, std::memory_order_relaxed);
+	}
+	if (step == FillStep::Plain || !BuildStock(game, npc)) {
 		g_fill(game, player, npc);
 		return;
 	}
 	// what D2R's fill does first: stamp the store record's time, or its restock check fires at once
-	uint64_t created = 0;
-	if (uint8_t* record = g_record(game, npc, &created); record != nullptr) {
+	if (record != nullptr) {
 		*reinterpret_cast<uint64_t*>(record + StoreStamp) = g_now();
+	}
+}
+
+// Town Gheed filled the store the two share: have the next window call the fill
+auto MarkTownStock(Game* game, Unit* npc) noexcept -> void {
+	if (g_fill == nullptr || !BuildsUniques(game, npc)) {
+		return;
+	}
+	if (uint8_t* record = GheedRecord(game, npc); record != nullptr && record[StoreFilled] != 0) {
+		record[StoreFilled] = 0;
+		record[StoreRestock] = LeftFromTown;
 	}
 }
 
 auto ThinkNpc(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 	if (IsMapGheed(unit)) {
+		MarkTownStock(game, unit);
 		g_idles.fetch_add(1, std::memory_order_relaxed);
 		d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::sig::AiIdle)(game, unit, IdleFrames);
 		return;
@@ -479,23 +533,26 @@ auto CallTarget(uint64_t base, const CallSite& site) noexcept -> uint64_t {
 
 auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	g_context = context;
-	uint64_t maker = 0, think = 0, fill = 0;
+	uint64_t maker = 0, think = 0, fill = 0, open = 0;
 	const bool found = d2r::sig::UnitRoom.state == sigscan::State::Ok && d2r::sig::RoomLevelId.state == sigscan::State::Ok &&
 	                   d2r::sig::ItemSpawn.state == sigscan::State::Ok && d2r::sig::SetItemFlag.state == sigscan::State::Ok &&
 	                   d2r::sig::ItemQuality.state == sigscan::State::Ok && d2r::sig::AiIdle.state == sigscan::State::Ok &&
 	                   sigscan::ScanUnique(context->exeBase, MakerPattern, 0, &maker) == 1 &&
 	                   sigscan::ScanUnique(context->exeBase, NpcThinkPattern, 0, &think) == 1 &&
-	                   sigscan::ScanUnique(context->exeBase, FillPattern, 0, &fill) == 1;
+	                   sigscan::ScanUnique(context->exeBase, FillPattern, 0, &fill) == 1 &&
+	                   sigscan::ScanUnique(context->exeBase, ClearCallPattern, 0, &open) == 1;
 	const uint64_t record = found ? CallTarget(context->exeBase + fill, FillRecord) : 0;
+	const uint64_t clear = found ? CallTarget(context->exeBase + open, StoreClear) : 0;
 	const uint64_t now = found ? CallTarget(context->exeBase + fill, FillNow) : 0;
 	const uint64_t free = found ? CallTarget(context->exeBase + maker, MakerFree) : 0;
-	if (!found || record == 0 || now == 0 || free == 0) {
-		plog::Warn("gheed store: a signature or call site was not found (store fill, item maker, Npc think or a shared entry), off");
+	if (!found || record == 0 || clear == 0 || now == 0 || free == 0) {
+		plog::Warn("gheed store: a signature or call site was not found (store fill, store opening, item maker, Npc think or a shared entry), off");
 		std::snprintf(report, reportSize, "map Gheed FAILED (signature)");
 		return 0;
 	}
 	g_maker = reinterpret_cast<MakerFn>(context->exeBase + maker);
 	g_record = reinterpret_cast<RecordFn>(record);
+	g_clear = reinterpret_cast<ClearFn>(clear);
 	g_now = reinterpret_cast<NowFn>(now);
 	g_free = reinterpret_cast<FreeFn>(free);
 	// the item creation hook first: the fill hook is what calls into it
@@ -516,6 +573,6 @@ auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 auto GheedStoreCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "gheed store: %u stocks, %u uniques, %u identified on buy, %u idles", g_stocks.load(), g_uniques.load(),
-	              g_identified.load(), g_idles.load());
+	std::snprintf(out, size, "gheed store: %u stocks (%u over town Gheed's), %u uniques, %u identified on buy, %u idles", g_stocks.load(),
+	              g_fromTown.load(), g_uniques.load(), g_identified.load(), g_idles.load());
 }
