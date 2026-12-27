@@ -28,8 +28,8 @@
   }
  ],
  "clip": {
-  "start": 0.85,
-  "frames": 30
+  "start": 1.0,
+  "frames": 40
  },
  "kills": 3
 }

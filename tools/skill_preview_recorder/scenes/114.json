@@ -31,7 +31,7 @@
  ],
  "monster": 19,
  "clip": {
-  "start": 0.7,
+  "start": 1.0,
   "frames": 40
  },
  "kills": 0
