@@ -37,8 +37,8 @@ verify = "On a LAN game a guest corrupts an item; after a rejoin the item and th
 id = "right-click-corruption-channel-header"
 kind = "file"
 file = "plugin/core-ui/binds/shard_channel.h"
-contains = ["static_assert(sizeof(Request) == 24);"]
-why = "The guest request's wire format."
+contains = ["static_assert(sizeof(Request) == 24);", "static_assert(sizeof(Question) == 28 && sizeof(Reply) == 8);"]
+why = "The wire format of a guest's click, its question about an unidentified item, and the host's reply."
 verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
 
 [[change]]
