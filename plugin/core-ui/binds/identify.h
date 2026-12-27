@@ -37,6 +37,16 @@ constexpr int Rank(const items::ItemInfo& item) noexcept {
 	return pack && item.code == Tome && item.quantity >= 1 ? 1 : 0;
 }
 
+// The order of one identify. The source is spent first, so none that cannot be spent identifies for free; an identify that
+// changes nothing gives it back.
+template <class SpendFn, class IdentifyFn, class RefundFn>
+bool Pay(SpendFn&& spend, IdentifyFn&& identify, RefundFn&& refund) {
+	if (!spend()) return false;
+	if (identify()) return true;
+	refund();
+	return false;
+}
+
 // ---- the tooltip ----
 // U+E07E and a code character is the tooltip's colour marker: 9 is yellow.
 inline auto Hint(std::string_view chord) -> std::string {
@@ -103,7 +113,7 @@ inline auto Migrate(const std::string& text) -> std::string {
 bool Install(const D2RL::PluginContext* context) noexcept;
 // Either thread. The player carries something that identifies.
 bool HasSource(D2RL::PlayerHandle player) noexcept;
-// Host game thread. Identifies the item, with the Almanac also the rest of the inventory and Cube, then spends one source.
+// Host game thread. Spends one source and identifies the item, with the Almanac also the rest of the inventory and Cube.
 bool Run(D2RL::PlayerHandle player, uint32_t id, uint32_t code) noexcept;
 // The tooltip: `chord` is the shortcut as text ("Ctrl + Right Click"). D2R's own drop line goes when `hideDrop`.
 bool ShowHint(const D2RL::PluginContext* context, std::string chord, bool hideDrop) noexcept;

@@ -41,12 +41,14 @@ Ctrl + right click identifies an unidentified item in the backpack, Cube, stash 
 
 With none of them, and on an identified item, the click does nothing. It never drops the item.
 
-The host calls D2R's own identify (`common/native_identify.h`) and then spends the source, so a failure costs nothing: `editItem` leaves the item out of
-the Chronicle and sends no notice (D2RLoader/D2RLoader#264). A debit or destroy pays for a scroll. The tome's last charge is a
-stat write of 0, then a move onto its own cell so that the client draws it. A guest sends the item's id over the `transfer`
+The host spends the source first, then calls D2R's own identify (`common/native_identify.h`): `editItem` leaves the item out of
+the Chronicle and sends no notice (D2RLoader/D2RLoader#264). A source that cannot be spent identifies nothing, and an identify that
+changes nothing gives the scroll or charge back. A destroy pays for a scroll. `destroyItem` refuses a belt item, so a belt scroll
+goes to the empty cursor in the same step and is destroyed there; with an item on the cursor the click does nothing. The tome's
+last charge is a stat write of 0, then a move onto its own cell so that the client draws it. A guest sends the item's id over the `transfer`
 channel; the host takes the target and the source from that player's own items.
 
-An item it can identify now shows a yellow "Ctrl + Right Click to Identify" under D2R's other shortcut lines. D2R's
+An item it can identify now shows a yellow "Ctrl + Right Click to Identify" above D2R's own shortcut lines. D2R's
 "Ctrl + Right Click to Drop" is taken out on these grids.
 
 ## Rebinding

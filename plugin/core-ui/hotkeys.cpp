@@ -617,8 +617,13 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 			plog::Warn("hotkeys: the tooltip's identify line is off, or its drop line stays (no tooltip or string service)");
 		}
 	}
-	std::snprintf(report, size, "inventory hotkeys: Ctrl+right identify, Shift+right stash, Ctrl+Shift+right Cube (core-ui-hotkeys.toml)%s",
-	              right ? "" : "; right-click binds off");
+	// the binds of this run, in the config file's order
+	int used = std::snprintf(report, size, "inventory hotkeys (core-ui-hotkeys.toml):");
+	for (size_t act = 0; act < std::size(g_binds) && used >= 0 && static_cast<size_t>(used) < size; ++act) {
+		used += std::snprintf(report + used, size - used, "%s %s %s", act == 0 ? "" : ",", ActName[act],
+		                      g_binds[act].on ? Chord(g_binds[act]).c_str() : "off");
+	}
+	if (!right && used >= 0 && static_cast<size_t>(used) < size) std::snprintf(report + used, size - used, "; right-click binds off");
 }
 
 auto Ui() noexcept -> GridUi { return {g_panel, g_key, PlayUi}; }

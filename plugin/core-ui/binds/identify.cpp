@@ -44,34 +44,94 @@ auto Source(D2RL::PlayerHandle player) noexcept -> Best {
 	return best;
 }
 
-auto Commit(D2RL::PlayerHandle player, const items::ExistingItemOperation& op) noexcept -> bool {
+// A source as the log names it
+auto Name(const items::ItemInfo& source) noexcept -> const char* {
+	return source.code == Tome ? "tome" : source.container == C::Belt ? "belt scroll" : "scroll";
+}
+
+auto Said(items::Result result, const items::ItemInfo& source, const char* step) noexcept -> bool {
+	if (result == items::Result::Success) return true;
+	plog::Warn("hotkeys: identify could not %s the %s (result %u)", step, Name(source), static_cast<uint32_t>(result));
+	return false;
+}
+
+auto Commit(D2RL::PlayerHandle player, const items::ExistingItemOperation& op) noexcept -> items::Result {
 	const items::ExistingItemTransaction transaction {
 	    .structSize = items::ExistingItemTransactionSize, .player = player, .operationCount = 1, .operations = &op};
 	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	return g_items->executeExistingItemTransaction(g_context, &transaction, &result) == items::Result::Success;
+	return g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 }
 
-// Takes one use off the source. The Almanac costs nothing.
+auto Place(D2RL::PlayerHandle player, D2RL::ItemHandle item, items::ItemPlace place) noexcept -> items::Result {
+	place.structSize = items::ItemPlaceSize;
+	if (g_units->handleFromPlayer(g_context, player, &place.owner) != D2RL::Units::Result::Success) return items::Result::StaleHandle;
+	items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Place, .item = item};
+	op.place = place;
+	return Commit(player, op);
+}
+
+auto Slot(const items::ItemInfo& source) noexcept -> items::ItemPlace {
+	return {.container = C::Belt, .placement = items::Placement::Exact, .x = static_cast<uint32_t>(source.x)};
+}
+
+auto Cell(const items::ItemInfo& source) noexcept -> items::ItemDestination {
+	return {.structSize = items::ItemDestinationSize, .container = source.container, .placement = items::Placement::Exact,
+	        .x = static_cast<uint32_t>(source.x), .y = static_cast<uint32_t>(source.y)};
+}
+
+// A debit must leave a positive count and D2R keeps an empty tome, so its last charge is a stat write. The move onto its own
+// cell makes the client draw it.
+auto SetCharges(D2RL::PlayerHandle player, const items::ItemInfo& tome, int32_t count) noexcept -> bool {
+	if (g_stats->setStat(g_context, tome.unit, StatQuantity, 0, count) != D2RL::Stats::Result::Success) {
+		return Said(items::Result::Unavailable, tome, "set the charges of");
+	}
+	items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Move,
+	                                 .item = tome.handle};
+	op.move.destination = Cell(tome);
+	Said(Commit(player, op), tome, "redraw");
+	return true;
+}
+
+// Takes one use off the source, or changes nothing. The Almanac costs nothing.
 auto Spend(D2RL::PlayerHandle player, const items::ItemInfo& source) noexcept -> bool {
 	if (source.code == Almanac) return true;
 	if (source.quantity >= 2) {
 		items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Debit,
 		                                 .item = source.handle};
 		op.debit.quantity = 1;
-		return Commit(player, op);
+		return Said(Commit(player, op), source, "debit");
 	}
-	if (source.code == Scroll) {
-		return g_items->destroyItem(g_context, player, source.handle, items::SocketedItemPolicy::RejectIfNotEmpty) == items::Result::Success;
+	if (source.code == Tome) return SetCharges(player, source, 0);
+	// destroyItem refuses a belt item, so the scroll goes through the cursor, which needs no free cell
+	const bool belt = source.container == C::Belt;
+	if (belt && !Said(Place(player, source.handle, {.container = C::Cursor}), source, "take")) return false;
+	if (Said(g_items->destroyItem(g_context, player, source.handle, items::SocketedItemPolicy::RejectIfNotEmpty), source, "spend")) return true;
+	if (belt) Said(Place(player, source.handle, Slot(source)), source, "put back");  // else it stays on the cursor
+	return false;
+}
+
+// Gives back what Spend took
+void Refund(D2RL::PlayerHandle player, const items::ItemInfo& source) noexcept {
+	if (source.code == Almanac) return;
+	if (source.code == Tome && source.quantity == 1) {
+		SetCharges(player, source, 1);
+		return;
 	}
-	// A tome's last charge: a debit must leave a positive count and D2R keeps an empty tome, so the count is set to 0. The move
-	// onto its own cell makes the client draw it.
-	if (g_stats->setStat(g_context, source.unit, StatQuantity, 0, 0) != D2RL::Stats::Result::Success) return false;
-	items::ExistingItemOperation op {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Move,
-	                                 .item = source.handle};
-	op.move.destination = {.structSize = items::ItemDestinationSize, .container = source.container, .placement = items::Placement::Exact,
-	                       .x = static_cast<uint32_t>(source.x), .y = static_cast<uint32_t>(source.y)};
-	if (!Commit(player, op)) plog::Warn("hotkeys: the tome is empty; the client shows it after the tome's next move");
-	return true;
+	if (source.quantity >= 2) {
+		const items::ItemEdit edit {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Quantity),
+		                            .quantity = static_cast<uint32_t>(source.quantity)};
+		Said(g_items->editItem(g_context, player, source.handle, &edit), source, "give back a use of");
+		return;
+	}
+	const bool belt = source.container == C::Belt;
+	const items::ItemCreateSpec spec {
+	    .structSize = items::ItemCreateSpecSize, .code = Scroll, .quality = items::Quality::Normal, .qualityRecordId = items::RandomQualityRecord,
+	    .itemLevel = 1, .quantity = items::DefaultValue, .durability = items::DefaultValue, .stateFlags = items::ItemStateIdentified,
+	    .destination = belt ? items::ItemDestination {.structSize = items::ItemDestinationSize, .container = C::Cursor} : Cell(source)};
+	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+	if (Said(g_items->createItem(g_context, player, &spec, &made), source, "give back") && belt) {
+		Said(Place(player, made, Slot(source)), source, "put back");  // else it stays on the cursor
+	}
 }
 
 struct Sweep {
@@ -132,14 +192,13 @@ bool Run(D2RL::PlayerHandle player, uint32_t id, uint32_t code) noexcept {
 		if (source.rank == 0) return false;
 		std::vector<D2RL::UnitHandle> targets {sweep.clicked};
 		if (source.item.code == Almanac) targets.insert(targets.end(), sweep.rest.begin(), sweep.rest.end());
-		// identify first, so a failure never costs the player a scroll or a charge
-		const size_t done = native_identify::Identify(g_context, g_units, g_items, player, targets);
-		if (done != targets.size()) plog::Warn("hotkeys: identified %zu of %zu items", done, targets.size());
-		if (done == 0) return false;
-		if (!Spend(player, source.item)) {
-			plog::Warn("hotkeys: the %s that identified an item could not be spent", source.item.code == Scroll ? "scroll" : "tome's charge");
-		}
-		return true;
+		return Pay([&] { return Spend(player, source.item); },
+		           [&] {
+			           const size_t done = native_identify::Identify(g_context, g_units, g_items, player, targets);
+			           if (done != targets.size()) plog::Warn("hotkeys: identified %zu of %zu items", done, targets.size());
+			           return done != 0;
+		           },
+		           [&] { Refund(player, source.item); });
 	} catch (...) {
 		return false;
 	}

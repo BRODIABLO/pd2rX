@@ -33,6 +33,15 @@ int main() {
 	}
 	CHECK("worn, belt and vendor items are no targets", !Target(Item(C::Equipment, 1)) && !Target(Item(C::Belt, 1)) && !Target(Item(C::Vendor, 1)));
 
+	const auto pay = [](bool spent, bool identified) {
+		std::string steps;
+		const bool ok = Pay([&] { steps += 's'; return spent; }, [&] { steps += 'i'; return identified; }, [&] { steps += 'r'; });
+		return steps + (ok ? "+" : "-");
+	};
+	CHECK("a source that cannot be spent identifies nothing", pay(false, true) == "s-");
+	CHECK("the source is spent, then the item identified", pay(true, true) == "si+");
+	CHECK("a failed identify gives the source back", pay(true, false) == "sir-");
+
 	CHECK("the line is yellow", Hint("Ctrl + Right Click") == "\xEE\x81\xBE" "9Ctrl + Right Click to Identify");
 	const std::string drop = "Ctrl + Right Click to Drop", move = "\xEE\x81\xBE" "0Ctrl + Left Click to Move";
 	CHECK("the drop line goes, first or last", Without(drop + "\n" + move, drop) == move && Without(move + "\n" + drop, drop) == move);
