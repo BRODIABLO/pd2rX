@@ -314,10 +314,10 @@ static void Jewels() {
 
 static auto Coded(char code, const std::string& text) -> std::string { return std::string(lines::Lead) + code + text; }
 
-// The English text of a string key in item-modifiers.json or skills.json
-static auto String(const std::string& key) -> std::string {
+// The text of a string key in item-modifiers.json or skills.json
+static auto String(const std::string& key, const std::string& language = "enUS") -> std::string {
 	size_t at = g_strings.find("\"Key\": \"" + key + "\"");
-	at = at == std::string::npos ? at : g_strings.find("\"enUS\": \"", at);
+	at = at == std::string::npos ? at : g_strings.find("\"" + language + "\": \"", at);
 	if (at == std::string::npos) {
 		return {};
 	}
@@ -338,7 +338,7 @@ static auto Written(const std::string& key, const std::string& skill = {}) -> st
 	return out;
 }
 
-static auto PaintOne(const std::string& body, const Marks& marks) -> Painted { return Paint(body, marks, g_lines, String); }
+static auto PaintOne(const std::string& body, const Marks& marks) -> Painted { return Paint(body, marks, g_lines, [](const std::string& key) { return String(key); }); }
 
 // `line` is coloured by `mark`, orange and ending on the property blue
 static void Coloured(const std::string& name, const std::string& line, const Mark& mark) {
@@ -372,6 +372,12 @@ static void Recolouring() {
 	}
 	Coloured("maximum damage", Written("ModStr1f"), {"maxdamage"});
 	Coloured("strike proc", Written("ItemExpansiveChanc1", amplify), {"item_skillonhit", g_procs.amplifyName});
+	// a translation that orders its values by number
+	const std::string numbered = "12% de probabilidad de lanzar " + amplify + " de nivel 34 al golpear";
+	const Painted spanish = Paint(numbered, {{"item_skillonhit", g_procs.amplifyName}}, g_lines, [](const std::string& key) {
+		return String(key, key == g_procs.amplifyName ? "enUS" : "esES");
+	});
+	check("strike proc, numbered placeholders", spanish.text == Coded('8', numbered) + Coded('3', "") && spanish.missing == 0);
 	Coloured("cast proc", Written("ModItemSkOnCast", lower), {"item_skilloncast", g_procs.lowerResistName});
 	Coloured("all resistances", Written("strModAllResistances"), {"poisonresist"});
 

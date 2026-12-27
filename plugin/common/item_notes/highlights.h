@@ -409,7 +409,10 @@ inline auto Paint(std::string_view body, const Marks& marks, const StatLines& st
 		const std::string skill = marks[i].skill.empty() ? std::string {} : maps::Plain(lookup(marks[i].skill));
 		for (const std::string& key : keys->second) {
 			std::string text = lookup(key);
-			if (const size_t at = text.find("%s"); at != std::string::npos) {
+			// the skill is %s, or %2 where a translation orders its values by number
+			size_t at = text.find("%s");
+			at = at != std::string::npos ? at : text.find("%2");
+			if (at != std::string::npos) {
 				if (skill.empty()) {
 					continue;
 				}
