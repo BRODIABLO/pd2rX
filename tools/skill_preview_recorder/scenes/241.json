@@ -8,36 +8,24 @@
  ],
  "setup": [
   "cheat stat item_allskills,17",
-  "cheat easykill 1"
+  "cheat stat maxhp,512000",
+  "cheat stat maxmana,512000",
+  "cheat nominions 1",
+  "cheat monster dead zombie1,1 @ 5053,4943",
+  "cheat monster dead zombie1,1 @ 5056,4943",
+  "cheat monster dead zombie1,1 @ 5053,4940",
+  "cheat monster dead zombie1,1 @ 5056,4940"
  ],
- "monsters": [
-  [
-   7,
-   -5
-  ],
-  [
-   8,
-   -7
-  ],
-  [
-   5,
-   -6
-  ]
- ],
+ "monsters": [],
  "cast": {
   "at": [
-   2,
-   -2
+   4,
+   -4
   ]
  },
- "then": [
-  {
-   "after": 1.2,
-   "button": "left",
-   "at": "each",
-   "times": 2,
-   "gap": 0.9
-  }
- ],
- "kills": 1
+ "kills": 0,
+ "clip": {
+  "start": 0.667,
+  "frames": 40
+ }
 }

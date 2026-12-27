@@ -7,8 +7,7 @@
   0.6944
  ],
  "setup": [
-  "cheat stat item_allskills,17",
-  "cheat easykill 1"
+  "cheat stat tohit,100000"
  ],
  "then": [
   {
@@ -28,30 +27,39 @@
    "button": "left"
   },
   {
-   "after": 2.0,
+   "after": 2.1,
    "button": "right",
-   "at": "each",
-   "times": 2,
-   "gap": 0.9
+   "at": [
+    0,
+    -5
+   ]
   }
  ],
  "clip": {
-  "start": 2.1,
-  "frames": 28
+  "start": 2.067,
+  "frames": 40
  },
- "kills": 2,
+ "kills": 0,
  "monsters": [
   [
    3,
    -2
   ],
   [
-   2,
+   4,
    -3
   ],
   [
-   4,
-   -3
+   3,
+   -4
+  ],
+  [
+   5,
+   -2
+  ],
+  [
+   5,
+   -4
   ]
  ]
 }
