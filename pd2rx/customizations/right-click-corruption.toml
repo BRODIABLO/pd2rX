@@ -98,6 +98,14 @@ why = "The identify cursor while a material is armed. The PluginSDK has no curso
 verify = "Right-click a map orb: the cursor is the identify cursor until the orb is used or put away with Esc."
 
 [[change]]
+id = "right-click-corruption-cursor-signatures"
+kind = "file"
+file = "plugin/common/pd2r_signatures.inc"
+contains = ["PD2R_SIG(CursorModes,", "PD2R_SIG(CursorAimPictures,"]
+why = "The two tables of the game's cursor code that armed_cursor.cpp reads. PluginSDK 0.6.0 has no service for them (BRODIABLO/Diablo#1428)."
+verify = "core-ui.log names neither of the two as not found."
+
+[[change]]
 id = "right-click-corruption-cursor-swap"
 kind = "file"
 file = "plugin/common/armed_cursor.h"

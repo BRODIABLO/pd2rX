@@ -7,39 +7,25 @@
 #include "armed_cursor.h"
 #include "log.h"
 #include "part_registry.h"
+#include "pd2_engine.h"
 
 #include <windows.h>
 
 #include <cstdio>
-#include <iterator>
 
 namespace hotkeys::shard {
 namespace {
 
 namespace cursor = pd2rx::armed_cursor;
-using sigscan::Entry;
-using sigscan::Kind;
-
-// 0x14e2a2, the cursor's frame update: the table of the ten cursor modes
-Entry CursorModes {"CursorModes", "armedcursor", Kind::Rip, 3, 7, "48 8d 35 ?? ?? ?? ?? f3 0f 10 44 ce 08"};
-// 0x14e062, where the cursor pictures are made: ten pictures of the aiming modes, by misc.txt spellicon. 0 is identify.
-Entry AimPictures {"CursorAimPictures", "armedcursor", Kind::Rip, 3, 7,
-                   "48 8d 1d ?? ?? ?? ?? f2 0f 10 7c 24 60 49 8b fd be 0a 00 00 00 48 83 3b 00"};
-sigscan::Entry* const Uses[] = {&CursorModes, &AimPictures};
-
 cursor::Mode* g_modes = nullptr;
 const uint64_t* g_identify = nullptr;
 cursor::Swap g_swap;  // UI thread
 bool g_on = false;
 
-void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	sigscan::Resolve(Uses, std::size(Uses), context->exeBase, nullptr, 0);
-	if (CursorModes.state != sigscan::State::Ok || AimPictures.state != sigscan::State::Ok) {
-		std::snprintf(report, size, "FAILED (the game's cursor tables were not found; an armed material keeps the normal hand)");
-		return;
-	}
-	g_modes = reinterpret_cast<cursor::Mode*>(CursorModes.address);
-	g_identify = reinterpret_cast<const uint64_t*>(AimPictures.address);
+// The gate in entry_uses.inc turns this part off when either table was not found.
+void Install(const D2RL::PluginContext*, char* report, size_t size) noexcept {
+	g_modes = reinterpret_cast<cursor::Mode*>(d2r::sig::CursorModes.address);
+	g_identify = reinterpret_cast<const uint64_t*>(d2r::sig::CursorAimPictures.address);
 	std::snprintf(report, size, "an armed material shows the identify cursor");
 }
 
