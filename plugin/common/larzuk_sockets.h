@@ -21,6 +21,7 @@ constexpr auto IsMaterial(uint32_t code) noexcept -> bool { return code == Puzzl
 // The row's `sock` roll; `most` 0: no row takes the item, or its row does something this part does not know
 struct Row {
 	int least = 0, most = 0;
+	const void* record = nullptr;  // the compiled cubemain row
 };
 
 struct Facts {
@@ -64,19 +65,31 @@ constexpr auto MakePlan(const Row& row, const Facts& facts) noexcept -> Plan {
 	return {Refusal::None, Added(row.least, facts), Added(row.most, facts)};
 }
 
+// Whether a debit can trust the SDK's count (#1628). An item that does not stack has no native count: the SDK says 1.
+constexpr auto CountKnown(bool stackable, int64_t quantity, int64_t native) noexcept -> bool { return quantity >= 1 && (!stackable || native == quantity); }
+
 enum class Outcome : uint8_t { Done, NotAdded, NotTaken, Free };
 
-// Sockets first, then the material, so a failure never costs one: `edit(n)` gives the item exactly n sockets, `take()` uses
-// the material. When it cannot be taken the item goes back to none (Free: it could not, so it keeps them for nothing).
-template <typename Edit, typename Take>
-auto Commit(int count, Edit edit, Take take) -> Outcome {
-	if (!edit(count)) {
-		return Outcome::NotAdded;
+// Sockets first, then the material, so a failure never costs one: `add(n)` gives the item n sockets, `held()` reads how many
+// it has (-1: unknown), `clear()` removes them and `take()` uses the material. Only `held()` says what happened: an edit
+// that reports a failure can have added some. Sockets that will not go again are paid for. Free: they stay for nothing.
+template <typename Add, typename Held, typename Clear, typename Take>
+auto Commit(int count, Add add, Held held, Clear clear, Take take) -> Outcome {
+	add(count);
+	if (const int now = held(); now != count) {
+		if (now == 0) {
+			return Outcome::NotAdded;
+		}
+		clear();
+		if (held() <= 0) {
+			return Outcome::NotAdded;
+		}
 	}
 	if (take()) {
 		return Outcome::Done;
 	}
-	return edit(0) ? Outcome::NotTaken : Outcome::Free;
+	clear();
+	return held() == 0 ? Outcome::NotTaken : Outcome::Free;
 }
 
 inline auto RefusalText(Refusal refusal) noexcept -> std::string_view {

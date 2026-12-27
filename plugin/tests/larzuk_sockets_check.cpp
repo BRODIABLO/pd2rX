@@ -115,16 +115,26 @@ int main(int argc, char** argv) {
 	Check(refused(f) == Refusal::Never, "a base with no sockets");
 	Check(MakePlan({}, helm).refusal == Refusal::Never, "an item no row takes");
 
-	// The edit comes first: no failure costs a material
+	Check(CountKnown(false, 1, 0), "the Malus does not stack: its native count of 0 is no refusal");
+	Check(CountKnown(true, 5, 5) && !CountKnown(true, 5, 3) && !CountKnown(true, 5, -1), "a stack's count must read back");
+	Check(!CountKnown(false, 0, 0), "an item that is not there");
+
+	// The sockets come first and are read back: no failure costs a material, and no item changes for nothing. `cap`: what the
+	// item takes of the 2 asked for; the SDK's editItem gave a set item 1 and reported a failure.
 	std::string calls;
-	const auto commit = [&](bool adds, bool takes, bool undoes) {
-		calls.clear();
-		return Commit(2, [&](int n) { calls += std::to_string(n); return n != 0 ? adds : undoes; }, [&] { calls += "t"; return takes; });
+	int has = 0;
+	const auto commit = [&](int cap, bool takes, bool clears, bool readable = true) {
+		calls.clear(), has = 0;
+		return Commit(2, [&](int n) { calls += "a", has = std::min(n, cap); }, [&] { return readable ? has : -1; },
+		              [&] { calls += "c", has = clears ? 0 : has; }, [&] { calls += "t"; return takes; });
 	};
-	Check(commit(true, true, true) == Outcome::Done && calls == "2t", "sockets, then the material");
-	Check(commit(false, true, true) == Outcome::NotAdded && calls == "2", "refused sockets use nothing");
-	Check(commit(true, false, true) == Outcome::NotTaken && calls == "2t0", "a material that cannot be taken: the sockets go");
-	Check(commit(true, false, false) == Outcome::Free && calls == "2t0", "sockets that cannot be undone stay");
+	Check(commit(2, true, true) == Outcome::Done && calls == "at" && has == 2, "sockets, then the material");
+	Check(commit(0, true, true) == Outcome::NotAdded && calls == "a", "refused sockets use nothing");
+	Check(commit(1, true, true) == Outcome::NotAdded && calls == "ac" && has == 0, "a set item that takes 1 of 2: the socket goes, nothing is used");
+	Check(commit(1, true, false) == Outcome::Done && calls == "act" && has == 1, "a socket that will not go is paid for");
+	Check(commit(2, false, true) == Outcome::NotTaken && calls == "atc" && has == 0, "a material that cannot be taken: the sockets go");
+	Check(commit(2, false, false) == Outcome::Free && calls == "atc", "sockets that cannot be undone stay");
+	Check(commit(2, true, true, false) == Outcome::NotAdded && calls == "ac" && has == 0, "an item that does not read back uses nothing");
 
 	const std::string cubeText = Read("cubemain.txt"), types = Read("itemtypes.txt"), armor = Read("armor.txt"), weapons = Read("weapons.txt"),
 	                  misc = Read("misc.txt");  // the tables point into these

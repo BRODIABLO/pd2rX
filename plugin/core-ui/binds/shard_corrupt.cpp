@@ -62,6 +62,7 @@ using C = items::ItemContainer;
 
 constexpr uint32_t Worldstone = items::MakeItemCode("wss"), Tainted = items::MakeItemCode("cwss");
 constexpr int32_t StatCorrupted = 413, StatCorruptor = 414;  // as corruption_marks.cpp
+constexpr int32_t StatSockets = 194;
 constexpr uint16_t InputUnique = 0x40;                       // a row input that names a unique: its row + 1 at +8 (0x529fb9)
 constexpr int CubeOut = 0x5e;                                // output A: int32 class id at +2 (a named item's)
 constexpr int SoundReady = 12, SoundUse = 13;                // sounds.txt cursor_identify_ready, cursor_identify_item
@@ -176,7 +177,7 @@ auto ReadSocketRow(Unit* item, Unit* material) -> sockets::Row {
 		}
 		const uint8_t* mod = r + CubeOutMods;
 		const bool known = r[CubeOutType] == 0xfe && r[CubeOp] == 0 && At<int32_t>(mod, 0) == g_sockProp && At<int32_t>(mod + CubeModSize, 0) == -1;
-		return known ? sockets::Row {.least = At<int16_t>(mod, 6), .most = At<int16_t>(mod, 8)} : sockets::Row {};
+		return known ? sockets::Row {.least = At<int16_t>(mod, 6), .most = At<int16_t>(mod, 8), .record = r} : sockets::Row {};
 	}
 	return {};
 }
@@ -336,7 +337,7 @@ struct ReadJob {
 
 struct ApplyJob {
 	const uint8_t* rollRow;  // null: no roll
-	const uint8_t* outcome;
+	const uint8_t* outcome;  // null: only the roll
 	int32_t roll;
 	uint32_t playerId;
 	int32_t checkStat = StatCorrupted, checkLayer = 0;  // set by the mods when they are on the item
@@ -356,7 +357,7 @@ void Apply(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) n
 	if (job->rollRow != nullptr) {
 		Put(item, job->rollRow + CubeOutMods, job->roll, job->roll);
 	}
-	for (int m = 0; m < 5; ++m) {
+	for (int m = 0; job->outcome != nullptr && m < 5; ++m) {
 		const uint8_t* mod = job->outcome + CubeOutMods + m * CubeModSize;
 		if (At<int32_t>(mod, 0) == -1) {
 			break;
@@ -391,14 +392,20 @@ auto Spend(D2RL::PlayerHandle player, const items::ItemInfo& shard, const items:
 	return g_items->executeTransaction(g_context, &transaction, &result);
 }
 
-// Stat 70 off the native item, or -1 (#1628: the SDK can misread a stack's count)
-auto NativeCount(D2RL::ItemHandle item) noexcept -> int32_t {
-	int32_t count = -1;
+// A stat off the native item, or -1
+template <int32_t Stat>
+auto NativeStat(D2RL::ItemHandle item) noexcept -> int32_t {
+	int32_t value = -1;
 	const auto read = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
-		*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(
-			reinterpret_cast<Unit*>(native), d2r::rva::StatQuantity, 0);
+		*static_cast<int32_t*>(user) = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(reinterpret_cast<Unit*>(native), Stat, 0);
 	};
-	return g_items->editNativeItem(g_context, item, read, &count) == items::Result::Success ? count : -1;
+	return g_items->editNativeItem(g_context, item, read, &value) == items::Result::Success ? value : -1;
+}
+
+// #1628: the SDK can misread a stack's count
+auto CountReadsBack(const items::ItemInfo& item) noexcept -> bool {
+	const bool stackable = (item.traits & items::ItemTraitStackable) != 0;
+	return sockets::CountKnown(stackable, item.quantity, stackable ? NativeStat<d2r::rva::StatQuantity>(item.handle) : 0);
 }
 
 struct CodeJob {
@@ -563,20 +570,31 @@ auto UseOrb(D2RL::PlayerHandle player, const items::ItemInfo& material, const it
 	return nullptr;
 }
 
-// The row's roll, cut to what the item can hold, as empty sockets for one material
+// The row's roll, cut to what the item can hold, as empty sockets for one material. The row's own `sock` mod adds them, as in
+// the Cube: the SDK's editItem adds them as Larzuk's quest does, which stops at 1 on a set or unique, 2 on a rare, 3 on a
+// crafted and 4 on a magic item (0x375560 in the mapped D2RLoader 1.4.2 image), and then keeps what it added.
 auto UseSockets(D2RL::PlayerHandle player, const items::ItemInfo& material, const items::ItemInfo& target, const Judged& judged, bool guest) -> const char* {
 	if (judged.socketPlan.refusal != sockets::Refusal::None) {
 		return sockets::RefusalText(judged.socketPlan.refusal).data();
 	}
 	const int count = sockets::Added(Roll(judged.socketRow.least, judged.socketRow.most), judged.socketFacts);
+	D2RL::Units::PlayerInfo owner {.structSize = D2RL::Units::PlayerInfoSize};
+	if (g_units->getPlayerInfo(g_context, target.owner, &owner) != D2RL::Units::Result::Success) {
+		return "the item's player could not be read";
+	}
 	items::Result edited = items::Result::Success, taken = items::Result::Success;
-	const auto edit = [&](int total) noexcept {
-		const items::ItemEdit change {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Sockets),
-		                              .socketCount = static_cast<uint32_t>(total)};
-		return (edited = g_items->editItem(g_context, player, target.handle, &change)) == items::Result::Success;
+	ApplyJob apply {.rollRow = static_cast<const uint8_t*>(judged.socketRow.record), .outcome = nullptr, .playerId = owner.unitId, .checkStat = StatSockets};
+	const auto add = [&](int total) noexcept {
+		apply.roll = total;
+		edited = g_items->editNativeItem(g_context, target.handle, Apply, &apply);
+	};
+	const auto held = [&]() noexcept { return NativeStat<StatSockets>(target.handle); };
+	const auto clear = [&]() noexcept {
+		const items::ItemEdit none {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Sockets), .socketCount = 0};
+		edited = g_items->editItem(g_context, player, target.handle, &none);
 	};
 	const auto take = [&]() noexcept { return (taken = Spend(player, material, nullptr, nullptr)) == items::Result::Success; };
-	switch (sockets::Commit(count, edit, take)) {
+	switch (sockets::Commit(count, add, held, clear, take)) {
 	case sockets::Outcome::NotAdded:
 		plog::Warn("shard: %d sockets were refused (%u); nothing was used", count, static_cast<uint32_t>(edited));
 		return "the sockets were refused";
@@ -584,14 +602,18 @@ auto UseSockets(D2RL::PlayerHandle player, const items::ItemInfo& material, cons
 		plog::Warn("shard: the material could not be taken (%u); nothing was changed", static_cast<uint32_t>(taken));
 		return "the material could not be taken";
 	case sockets::Outcome::Free:
-		plog::Error("shard: item %u keeps %d sockets but the material could not be taken (%u, %u)", target.runtimeId, count, static_cast<uint32_t>(taken),
+		plog::Error("shard: item %u keeps %d sockets but the material could not be taken (%u, %u)", target.runtimeId, held(), static_cast<uint32_t>(taken),
 		            static_cast<uint32_t>(edited));
 		break;
-	case sockets::Outcome::Done: break;
+	case sockets::Outcome::Done:
+		if (!apply.shown) {
+			plog::Warn("shard: item %u has its sockets but was not sent to its player; they show after a rejoin", target.runtimeId);
+		}
+		break;
 	}
 	++g_socketed;
 	if (g_trace) {
-		plog::Info("shard: %s item %u: %d sockets of %d-%d, quality %d", guest ? "guest's" : "own", target.runtimeId, count, judged.socketPlan.least,
+		plog::Info("shard: %s item %u: %d sockets of %d-%d, quality %d", guest ? "guest's" : "own", target.runtimeId, held(), judged.socketPlan.least,
 		           judged.socketPlan.most, judged.socketFacts.quality);
 	}
 	return nullptr;
@@ -613,8 +635,7 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 		return "inventory lock";
 	}
 	// a debit from a wrong count could take the whole stack
-	if (shard.quantity < 1 || NativeCount(shard.handle) != shard.quantity ||
-	    ((target.traits & items::ItemTraitStackable) != 0 && NativeCount(target.handle) != target.quantity)) {
+	if (!CountReadsBack(shard) || !CountReadsBack(target)) {
 		return "a stack's count does not read back";
 	}
 	ReadJob read {.info = &target, .materialCode = shard.code, .shardClass = static_cast<int32_t>(shard.classId),

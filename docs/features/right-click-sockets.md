@@ -25,8 +25,12 @@ item's limit and writes the tooltip lines. The limit is `GameRuleService::getMax
 and 6, as the game's `sock` property cuts it (read at `0x3d14e0` in the mapped D2RLoader 1.4.2 image). The tooltip's range
 and the click use one function, so they cannot differ.
 
-The host rolls, adds the sockets with the SDK's `editItem` and then takes one material. If the material cannot be taken, the
-sockets are removed again.
+The host rolls, adds the sockets with the row's own `sock` mod, as the Cube does, reads them back and then takes one material.
+If the count is wrong or the material cannot be taken, the SDK's `editItem` removes the sockets again.
+
+`editItem` does not add them, because it follows Larzuk's quest and not the Cube: it stops at 1 socket on a set or unique
+item, 2 on a rare, 3 on a crafted and 4 on a magic one, and when that is fewer than asked it reports `Unsupported` and
+leaves the item with them (`0x375560` in the mapped D2RLoader 1.4.2 image).
 
 A TCP/IP guest sends the same request as for a shard, on core-ui's channel 5. The host checks both items again.
 
@@ -35,5 +39,5 @@ A TCP/IP guest sends the same request as for a shard, on core-ui's channel 5. Th
 
 ## Checks
 
-`larzuk_sockets_check` covers the tooltip lines, the refusals, the order of the edit and the cost, and each material on
+`larzuk_sockets_check` covers the tooltip lines, the refusals, the order of the edit and the cost, a failed edit, and each material on
 every base of the committed tables.
