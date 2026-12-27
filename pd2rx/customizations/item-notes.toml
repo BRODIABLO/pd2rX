@@ -232,3 +232,43 @@ file = "plugin/tests/item_notes_tables_check.cpp"
 contains = ['the socket recipe rows', 'an expected pick']
 why = "Reads the committed tables: the brick bases' codes and names, the shard chance their note prints and the socket recipe rows."
 verify = "cmake --build plugin/build --config Release --target item_notes_tables_check, then item_notes_tables_check exits 0."
+
+[[change]]
+id = "item-notes-skill-totals"
+kind = "file"
+file = "plugin/common/item_notes/skill_totals.h"
+contains = ['Vylens', 'inline auto TotalLine(']
+why = "The skill totals of one item for the reader's class (BRODIABLO/Diablo#1540)."
+verify = "plugin/tests/item_notes_totals_check.cpp passes."
+
+[[change]]
+id = "item-notes-craft-level"
+kind = "file"
+file = "plugin/common/item_notes/craft_level.h"
+contains = ['Erazure', 'inline auto CraftLevelFor(']
+why = "The character level a craft needs for the affix level wanted on its base (numbers used with permission, NOTICE.md)."
+verify = "plugin/tests/item_notes_totals_check.cpp passes."
+
+[[change]]
+id = "item-notes-boss-check"
+kind = "file"
+file = "plugin/common/item_notes/boss_check.h"
+contains = ['Erazure', 'inline auto BossChecklist(']
+why = "The stats advised on a boss entry item at its tier (numbers used with permission, NOTICE.md)."
+verify = "plugin/tests/item_notes_totals_check.cpp passes."
+
+[[change]]
+id = "item-notes-weapon-swap"
+kind = "file"
+file = "plugin/common/item_notes/weapon_swap.h"
+contains = ['Erazure', 'inline auto SwapLine(']
+why = "The low-level items worth carrying as a second weapon (numbers used with permission, NOTICE.md)."
+verify = "plugin/tests/item_notes_totals_check.cpp passes."
+
+[[change]]
+id = "item-notes-totals-check"
+kind = "file"
+file = "plugin/tests/item_notes_totals_check.cpp"
+contains = ['one level lower does not', 'not one level later']
+why = "Host check of the totals, craft level, boss list, weapon swap and upgrade requirements at each limit."
+verify = "plugin/tests/item_notes_totals_check.cpp passes."

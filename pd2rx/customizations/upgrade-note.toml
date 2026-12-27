@@ -14,7 +14,7 @@ id = "upgrade-note-header"
 kind = "file"
 file = "plugin/common/upgrade_note.h"
 contains = ["namespace pd2rx::upgrade_note", "inline auto Parse(std::string_view cubemain", "\"Upgrade: (Req: Lvl:\""]
-why = "Reads cubemain's upgrade rows and the item tables as text and builds the two note lines, with no engine types, shared by core-ui and its host check."
+why = "Reads cubemain's upgrade rows and the item tables as text and builds the note lines, the upgraded strength and dexterity and the next base (BRODIABLO/Diablo#1540), with no engine types, shared by core-ui and its host checks."
 verify = "plugin/tests/upgrade_note_check.cpp passes."
 
 [[change]]
