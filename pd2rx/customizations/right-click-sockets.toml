@@ -1,0 +1,34 @@
+# Right-click Larzuk's items: sockets without the Cube (docs/features/right-click-sockets.md, BRODIABLO/Diablo#1495).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's.
+
+[[change]]
+id = "right-click-sockets-rules"
+kind = "file"
+file = "plugin/common/larzuk_sockets.h"
+contains = ["constexpr auto Added(int roll, const Facts& facts) noexcept -> int {", "constexpr auto MakePlan(const Row& row, const Facts& facts) noexcept -> Plan {", "auto Commit(int count, Edit edit, Take take) -> Outcome {"]
+why = "Which items a Puzzlebox, a Puzzlepiece and the Malus take, the sockets each can get, the refusals and the tooltip lines."
+verify = "plugin/build.ps1 -Tests runs larzuk_sockets_check and it passes."
+
+[[change]]
+id = "right-click-sockets-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto ReadSocketRow(Unit* item, Unit* material) -> sockets::Row {", "auto UseSockets("]
+why = "An armed Larzuk item reads its cubemain row and adds the rolled sockets to the item for one material."
+verify = "Right-click a Puzzlebox and click a Two-Handed Sword without sockets: its tooltip says 2-3 sockets, it gets 2 or 3 in its cell and one Puzzlebox is used."
+
+[[change]]
+id = "right-click-sockets-check"
+kind = "file"
+file = "plugin/tests/larzuk_sockets_check.cpp"
+contains = ['#include "larzuk_sockets.h"']
+why = "Host check of the rules on every base of the committed tables."
+verify = "plugin/build.ps1 -Tests runs larzuk_sockets_check and it passes."
+
+[[change]]
+id = "right-click-sockets-doc"
+kind = "file"
+file = "docs/features/right-click-sockets.md"
+contains = ["# Right-click Larzuk's items"]
+why = "How the feature plays and how it works."
+verify = "Read it."

@@ -9,7 +9,8 @@ working and stay the only source of the odds and the outcomes.
 
 A Tainted Worldstone Shard works the same way, on Annihilus only. The map orbs share this part:
 [right-click map orbs](right-click-map-orbs.md). So do an Orb of Fortification and a Catalyst Shard:
-[right-click map materials](right-click-map-materials.md).
+[right-click map materials](right-click-map-materials.md). And so do Larzuk's items on any item:
+[right-click sockets](right-click-sockets.md).
 
 These put the shard away and use nothing:
 

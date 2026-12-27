@@ -50,6 +50,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/right-click-corruption.md](features/right-click-corruption.md) — Right-click corruption
 - [features/right-click-map-materials.md](features/right-click-map-materials.md) — Right-click Fortification and Catalyst Shard: use them on a map without the Cube
 - [features/right-click-map-orbs.md](features/right-click-map-orbs.md) — Right-click map orbs: use an orb on a map without the Cube
+- [features/right-click-sockets.md](features/right-click-sockets.md) — Right-click Larzuk's items: add sockets without the Cube
 - [features/inventory-lock.md](features/inventory-lock.md) — Lock Inventory
 - [features/map-affixes.md](features/map-affixes.md) — Map affixes (#1305, part of #1303)
 - [features/map-recipes.md](features/map-recipes.md) — Map cube recipes (#1306, part of #1303)
