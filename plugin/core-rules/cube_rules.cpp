@@ -498,7 +498,16 @@ void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, voi
 		const bool set = old.quality == items::Quality::Set;
 		d2r::Engine<void (*)(Unit*, uint32_t) noexcept>(d2r::sig::SetItemQuality)(item, static_cast<uint32_t>(old.quality));
 		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetItemRow)(item, old.qualityRecordId);
+		// Every random bonus moves the item's seed, and the SDK's handle then no longer names this item (StaleHandle, seen in
+		// game: the item could be neither read nor destroyed). The seed goes back once the bonuses are on.
+		uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::ItemSeed)(item);
+		if (seed == nullptr) {
+			return;
+		}
+		const uint32_t before[2] {seed[0], seed[1]};
 		d2r::Engine<void (*)(int32_t, void*, Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::PutRowBonuses)(set ? 4 : 3, nullptr, item, nullptr, 0, 0);
+		seed[0] = before[0];
+		seed[1] = before[1];
 		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(
 			item, items::ItemFlagIdentified, (old.stateFlags & items::ItemStateIdentified) != 0 ? 1 : 0);
 	}
@@ -536,8 +545,11 @@ auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& ol
 	}
 	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
 	const auto drop = [&](const char* why) noexcept {
-		g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
+		const items::Result gone = g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
 		plog::Warn("reroll: refused, %s; the old item is unchanged", why);
+		if (gone != items::Result::Success) {
+			plog::Warn("reroll: the unfinished new item could not be removed (%u)", static_cast<uint32_t>(gone));
+		}
 		return D2RL::InvalidItemHandle;
 	};
 	const auto stage = [&]() noexcept {
