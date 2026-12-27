@@ -40,6 +40,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/d2r-only-content.md](features/d2r-only-content.md) — D2R-only content ledger
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
+- [features/ground-tags.md](features/ground-tags.md) — Ground and vendor tags: [GRAIL], the $ sell tag, ($) in shops
 - [features/item-notes.md](features/item-notes.md) — Item Notes: extra tooltip lines on magic, rare, crafted and non-magic items and on maps
 - [features/map-notes.md](features/map-notes.md) — Map notes: danger colours, boss damage and experience lines on map items
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port

@@ -8,6 +8,8 @@
 //
 // The setting is a dropdown of the settings host (aa-settings-host, Options > Gameplay), saved in
 // config\core-ui-item-notes.toml. Held keys are read, never consumed, so Ctrl keeps doing what it does.
+#include "item_notes.h"
+
 #include "part_registry.h"
 
 #include "cube_input_match.h"
@@ -88,6 +90,7 @@ notes::StatIds g_statIds;
 std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
 std::wstring g_file;
 bool g_rowAdded = false;
+bool g_ready = false;  // the tables are read and every service is there
 std::atomic<uint32_t> g_tooltips {0}, g_noted {0};
 bool g_maps = false, g_mapColours = false;  // the map tables are read; the body editor is in
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
@@ -284,6 +287,70 @@ void ReadSockets(D2RL::ItemHandle item, D2RL::UnitHandle unit, notes::Facts* fac
 	                  (details.flags & D2RL::Items::ItemDetailRuneword) != 0;
 }
 
+struct CraftRead {
+	notes::Context* context;
+	int level;
+	int affixLevel;
+};
+
+void __cdecl ReadCraft(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* read = static_cast<CraftRead*>(user);
+	try {
+		notes::Context& c = *read->context;
+		c.match = {CubeRow, reinterpret_cast<Unit*>(native)};
+		const auto crafts = notes::CraftsFor(c);
+		const auto base = g_data.tables.bases.find(c.facts.code);
+		if (crafts.empty() || base == g_data.tables.bases.end()) {
+			return;
+		}
+		const notes::Row& row = crafts.front()->row;
+		read->affixLevel = notes::AffixLevel(notes::OutputItemLevel(row.lvl, row.plvl, row.ilvl, read->level, c.facts.itemLevel),
+		                                     base->second.level, base->second.magicLevel);
+	} catch (...) {
+		read->affixLevel = 0;
+	}
+}
+
+}  // namespace
+
+namespace pd2rx::item_notes {
+
+auto Ready() noexcept -> bool { return g_ready; }
+
+auto ReadFacts(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::UnitHandle unit, const D2RL::Items::ItemInfo& info) -> Facts {
+	Facts f;
+	f.code = pd2rx::upgrade_note::CodeText(info.code);
+	f.types = TypesOf(g_data.tables, f.code);
+	f.quality = static_cast<int>(info.quality);
+	f.itemLevel = static_cast<int>(info.itemLevel);
+	f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
+	f.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
+	f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
+	f.sockets = static_cast<int>(info.socketCount);
+	ReadStats(unit, &f);
+	if (f.quality >= LowQuality && f.quality <= Superior) {
+		ReadSockets(item, unit, &f);
+	}
+	return f;
+}
+
+auto CraftedAffixLevel(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const Facts& facts, int level) noexcept -> int {
+	if (!g_ready || level < 1 || facts.itemLevel <= UnknownLevel) {
+		return 0;
+	}
+	try {
+		Context c {.data = g_data, .facts = facts};
+		CraftRead read {&c, level, 0};
+		return g_units->withNativeUnit(context, unit, ReadCraft, &read) == D2RL::Units::Result::Success ? read.affixLevel : 0;
+	} catch (...) {
+		return 0;
+	}
+}
+
+}  // namespace pd2rx::item_notes
+
+namespace {
+
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
@@ -322,7 +389,6 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		return;
 	}
 	const int quality = static_cast<int>(info.quality);
-	const bool nonMagic = quality >= notes::LowQuality && quality <= notes::Superior;
 	try {
 		if (!notes::Noted(g_data, pd2rx::upgrade_note::CodeText(info.code), quality)) {
 			return;
@@ -330,18 +396,7 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		g_tooltips.fetch_add(1, std::memory_order_relaxed);
 		notes::Context c {.data = g_data};
 		notes::Facts& f = c.facts;
-		f.code = pd2rx::upgrade_note::CodeText(info.code);
-		f.types = notes::TypesOf(g_data.tables, f.code);
-		f.quality = quality;
-		f.itemLevel = static_cast<int>(info.itemLevel);
-		f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
-		f.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0;
-		f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
-		f.sockets = static_cast<int>(info.socketCount);
-		ReadStats(unit, &f);
-		if (nonMagic) {
-			ReadSockets(event->item, unit, &f);
-		}
+		f = notes::ReadFacts(context, event->item, unit, info);
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
 		Build build {&c, {}};
@@ -514,6 +569,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (out of memory; no item notes)");
 		return;
 	}
+	g_ready = true;
 	const bool comms = context->QueryService(&g_comms) == D2RL::ServiceQueryResult::Success &&
 	                   D2RL::HasPluginCommunicationServiceField(g_comms, D2RL::PluginCommunicationServiceRequiredSize);
 	if (!comms) {
