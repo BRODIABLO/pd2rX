@@ -104,3 +104,12 @@ Checked in single player on D2RLoader 1.4.2 (2026-12-22): the socketed items war
 a unique shield after a Demonic Cube reroll, and no warning on an empty socket.
 
 Checked in single player on D2RLoader 1.4.2 (2026-12-23): a mirrored ring is refused and uses nothing, and a clean ring still corrupts.
+
+`armed_icon_check` and `armed_cursor_check` cover when the icon and the identify cursor show, and where the icon stands.
+
+Checked in single player on D2RLoader 1.4.2 at 1280x720 (2026-12-27): the icon of all 20 materials, beside tooltips and at
+the right screen edge. The identify cursor and the icon go away on a second right click, Esc, a use, a refusal, and a left
+click on the ground or an empty cell. The cursor was read from the game's memory, because screenshots leave it out.
+
+Checked over LAN as a guest on D2RLoader 1.4.2 (2026-12-27): both show while a material is armed, and go away on a use, when
+the inventory closes and when the host leaves.
