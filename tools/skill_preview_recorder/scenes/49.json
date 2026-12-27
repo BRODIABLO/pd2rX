@@ -1,0 +1,33 @@
+{
+ "template": "splash",
+ "skill": "Lightning",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.6748,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300"
+ ],
+ "monsters": [
+  [
+   5,
+   -5
+  ],
+  [
+   8,
+   -8
+  ],
+  [
+   11,
+   -11
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -8
+  ]
+ }
+}

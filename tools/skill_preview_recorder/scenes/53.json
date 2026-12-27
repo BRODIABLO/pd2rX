@@ -1,0 +1,20 @@
+{
+ "template": "group",
+ "skill": "Chain Lightning",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.6399,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300"
+ ],
+ "cast": {
+  "times": 2,
+  "gap": 0.6
+ },
+ "clip": {
+  "frames": 22
+ }
+}

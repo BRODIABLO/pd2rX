@@ -16,3 +16,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Demonic cube reroll of unique and set items (16 rows) | `cubemain.demonic cube + * (reroll stats).enabled` `cubemain.demonic cube + * (reroll stats).output` |
 | The Pandemonium keys' recipe takes D2R's portal output, without PD2's game event gate | `cubemain.pandemonium key - pd2.output` |
 | Retired PD2 Uber Tristram and Uber Ancients items, and Bone Fragment | `cubemain.pandemonium finale key 3.enabled` `cubemain.pandemonium finale key 3.op` `cubemain.pandemonium finale key 3.output` `cubemain.pandemonium finale key 3.output b` `cubemain.fragment -> jawbone.enabled` `cubemain.uber ancients ingredients -> uber ancients.enabled` |
+| Rune downgrades with a key | `cubemain.rune * (key).*` |

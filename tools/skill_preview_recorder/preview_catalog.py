@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCENES = HERE / "scenes"
+TEMPLATES = SCENES / "templates"
 EXCEL = "files/data/global/excel"
 CLIPS = "files/data/hd/global/ui" + "/panel/pd2rx/skillpreviews"  # made by the first recorded clip
 MAX_FRAMES = 40
@@ -55,8 +56,18 @@ def scene_path(skill_id: str, scenes: Path = SCENES) -> Path:
     return scenes / f"{skill_id}.json"
 
 
+def merged(scene: dict, templates: Path = TEMPLATES) -> dict:
+    """A scene over its `template`: the scene's keys win, and `cast` and `clip` merge key by key."""
+    if "template" not in scene:
+        return scene
+    result = json.loads((templates / f"{scene['template']}.json").read_text(encoding="utf-8"))
+    for key, value in scene.items():
+        result[key] = {**result[key], **value} if key in ("cast", "clip") and key in result else value
+    return result
+
+
 def load_scene(path: Path) -> dict:
-    scene = json.loads(Path(path).read_text(encoding="utf-8"))
+    scene = merged(json.loads(Path(path).read_text(encoding="utf-8")))
     missing = {"skill", "caster", "skill_icon", "setup", "monsters", "cast", "clip", "kills"} - scene.keys()
     if missing:
         raise ValueError(f"{path}: missing {', '.join(sorted(missing))}")

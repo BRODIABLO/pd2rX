@@ -58,3 +58,9 @@ Game check (Slot3, loader 1.4.0-beta, Hell, level 99 Paladin, server stats read 
 pd2rX ([BRODIABLO/Diablo#1360](https://github.com/BRODIABLO/Diablo/issues/1360)): cubemain `op` 32 raises the character's splash tier by one, `param` being the tier it gives (T2 to T9, eight rows from My Reimagined's Collin charm upgrades without the charm, with loose perfect gems of any type in place of the Gem Bag). D2R has no op 32 and the rows ship switched off (`enabled` 0); the same listener switches them on, so without core-rules they never run. The cube executor hook never runs D2R's own row. A press passes the ladder's gate (`plugin/common/splash_ladder.h`: exactly one tier below the target, at or above the target's character level), then one game-thread job searches the cube again, writes `splash_tier` through the SDK's StatService and takes the row's inputs in one item transaction with no output. A stack keeps what the recipe does not need. A refused press consumes nothing.
 
 Log lines: `splash-cube: <n> upgrade rows switched on`, `splash-cube: upgraded tier %d -> %d (level %d), took %u units from %d items`, `splash-cube: T%d refused, <wrong tier|level too low> (tier %d, level %d); nothing consumed`, and on a press that changed under the job `splash-cube: player %u's upgrade did not run`.
+
+## Rune downgrades
+
+pd2rX ([BRODIABLO/Diablo#1553](https://github.com/BRODIABLO/Diablo/issues/1553)): one rune and one key give the rune below, from [PD2 Single Player Plus](https://github.com/Lukaszpg/PD2-Single-Player-Plus-mod). Eld to Pul give 3 of it, Um to Ber give 1; Jah, Cham and Zod have no row. Plain cubemain rows, no plugin code. The downgrade uses the key; the keyed upgrades keep it.
+
+The rows follow every upgrade, and the first matching row wins. So with a key, a stack big enough to upgrade always upgrades (3 or more from Eld to Lem, 2 or more from Pul to Ber), and only a smaller stack downgrades: 2 Eld give 3 El and leave 1 Eld (Vincent's decision).

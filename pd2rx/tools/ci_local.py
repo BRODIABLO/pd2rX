@@ -30,7 +30,7 @@ many runs are ahead, and gives up with exit 75 after an hour (PD2RX_CI_WAIT sets
 Before it waits, a run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the
 same commit. The full steps run them again, so the gate stays `pd2rx-ci`'s job.
 
-Needs a Python with numpy, Pillow and PyYAML on a path without accents (the install tests build a .cmd file from
+Needs a Python with numpy, Pillow, PyYAML and scipy on a path without accents (the install tests build a .cmd file from
 sys.executable), and the pinned ruff beside it or on PATH. A Python that fails a precondition stops the run at once,
 naming the fix.
 """
@@ -386,7 +386,7 @@ def prepare_environment(tree: Path, home: Path | None = None) -> tuple[dict, dic
         problems.append(
             f"this Python's path has accents ({sys.executable}); the install tests fail on it. Use a Python on an ASCII path:\n"
             "    py -3 -m venv C:\\pd2rx-venv\n"
-            "    C:\\pd2rx-venv\\Scripts\\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 "
+            "    C:\\pd2rx-venv\\Scripts\\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 scipy==1.18.1 "
             f"ruff=={workflow_pin('ruff', tree)}\n"
             "  then set PYTHON=C:\\pd2rx-venv\\Scripts\\python.exe (the pre-push hook honours it).")
     temp = ascii_temp(env, tree)
