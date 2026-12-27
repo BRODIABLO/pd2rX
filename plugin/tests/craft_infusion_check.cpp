@@ -2,6 +2,7 @@
 // new item level, and the wording of every bonus the infusion rows of the committed cubemain.txt guarantee.
 #include "craft_infusion.h"
 #include "item_notes/tables.h"
+#include "larzuk_sockets.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -195,6 +196,18 @@ int main(int, char** argv) {
 	Check(IsEthereal(mod("ethereal", 1, 1), words) && !IsEthereal(mod("pierce", 1, 1), words) && !IsEthereal(Mod {}, words), "the ethereal mod is known");
 	Check(Description() == L('5', "Right-click, then click a magic or rare item to craft"), "the infusion's description");
 	Check(ArmedText() == L('4', "Now click a magic or rare item to craft") + "\n" + L('0', "Shift + click to keep using it"), "the armed infusion");
+
+	// An empty throwing stack: the host takes no click, so the line says why (the game's count 0, the SDK's 0 or 1)
+	namespace sockets = pd2rx::sockets;
+	const std::string crafts = line(helm, hitpowerHelm), repair = L('1', "Repair this item first");
+	const auto counted = [&](bool stackable, int quantity, int native) {
+		return sockets::CountedText(sockets::ReadCount(stackable, quantity, native), false, crafts);
+	};
+	Check(counted(true, 0, 0) == repair && counted(true, 1, 0) == repair, "infusion, quantity 0: repair it first");
+	Check(counted(true, 1, 1) == crafts, "infusion, quantity 1: the craft");
+	Check(counted(false, 1, 0) == crafts, "infusion, an item that does not stack: the craft");
+	Check(counted(true, 5, 3).empty() && counted(true, 5, -1).empty() && counted(true, 5, 0).empty(), "a count that does not read back: no line");
+	Check(sockets::CountedText(sockets::Count::Empty, true, "other") == "other", "an empty stack refused for something else keeps that line");
 
 	// The refusals
 	const std::pair<Refusal, const char*> refusals[] {{Refusal::Quality, "Needs a magic or rare item"},

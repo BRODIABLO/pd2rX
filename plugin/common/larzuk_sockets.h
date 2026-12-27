@@ -68,6 +68,24 @@ constexpr auto MakePlan(const Row& row, const Facts& facts) noexcept -> Plan {
 // Whether a debit can trust the SDK's count (#1628). An item that does not stack has no native count: the SDK says 1.
 constexpr auto CountKnown(bool stackable, int64_t quantity, int64_t native) noexcept -> bool { return quantity >= 1 && (!stackable || native == quantity); }
 
+// A stack's count as a click finds it, the host's and the tooltip's. Empty: the game's own count says 0, whatever the SDK says.
+enum class Count : uint8_t { Known, Empty, Unknown };
+constexpr auto ReadCount(bool stackable, int64_t quantity, int64_t native) noexcept -> Count {
+	if (CountKnown(stackable, quantity, native)) {
+		return Count::Known;
+	}
+	return stackable && native == 0 && quantity <= 1 ? Count::Empty : Count::Unknown;
+}
+
+// An item's tooltip lines, `line` being what a counted one gets. A refusal stays; an empty stack the material takes says what
+// to do first; a count that cannot be read gets no line, so no promise.
+inline auto CountedText(Count count, bool refused, std::string line) -> std::string {
+	if (count == Count::Known || refused) {
+		return line;
+	}
+	return count == Count::Empty ? Coloured(pd2rx::shard::Red, "Repair this item first") : std::string();
+}
+
 enum class Outcome : uint8_t { Done, NotAdded, NotTaken, Free, Unknown };
 
 // Sockets first, then the material, so a failure never costs one: `add(n)` gives the item n sockets, `held()` reads how many

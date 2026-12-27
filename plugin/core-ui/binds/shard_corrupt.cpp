@@ -285,6 +285,7 @@ struct Judged {
 	std::vector<craft::Row> craftRows;
 	craft::Facts craftFacts;
 	craft::Plan craftPlan;
+	sockets::Count count = sockets::Count::Known;  // the target's: a client refuses a click on any other, as the host does
 	auto Refused() const noexcept -> bool {
 		return craft  ? craftPlan.refusal != craft::Refusal::None
 		       : socket ? socketPlan.refusal != sockets::Refusal::None : orb ? orbPlan.refusal != orb::Refusal::None : plan.refusal != odds::Refusal::None;
@@ -509,10 +510,13 @@ auto NativeStat(D2RL::ItemHandle item) noexcept -> int32_t {
 	return g_items->editNativeItem(g_context, item, read, &value) == items::Result::Success ? value : -1;
 }
 
-// #1628: the SDK can misread a stack's count
-auto CountReadsBack(const items::ItemInfo& item) noexcept -> bool {
+// #1628: the SDK can misread a stack's count. `unit`: a client's own item, whose stat the tooltip reads; the host has none.
+auto CountOf(const items::ItemInfo& item, Unit* unit = nullptr) noexcept -> sockets::Count {
 	const bool stackable = (item.traits & items::ItemTraitStackable) != 0;
-	return sockets::CountKnown(stackable, item.quantity, stackable ? NativeStat<d2r::rva::StatQuantity>(item.handle) : 0);
+	const int32_t native = !stackable        ? 0
+	                       : unit != nullptr ? d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, d2r::rva::StatQuantity, 0)
+	                                         : NativeStat<d2r::rva::StatQuantity>(item.handle);
+	return sockets::ReadCount(stackable, item.quantity, native);
 }
 
 struct CodeJob {
@@ -813,7 +817,7 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 		return "inventory lock";
 	}
 	// a debit from a wrong count could take the whole stack
-	if (!CountReadsBack(shard) || !CountReadsBack(target)) {
+	if (CountOf(shard) != sockets::Count::Known || CountOf(target) != sockets::Count::Known) {
 		return "a stack's count does not read back";
 	}
 	ReadJob read {.info = &target, .materialCode = shard.code, .shardClass = static_cast<int32_t>(shard.classId),
@@ -895,6 +899,7 @@ struct Arm {
 	bool leftDown = false;
 	ULONGLONG released = 0;
 	bool used = false;  // the left button still down reached an item: its release cancels nothing
+	bool uncounted = false;  // the material's own count does not read back: the host takes no click of it
 };
 Arm g_arm {};
 uintptr_t g_nextTicket = 0;
@@ -908,6 +913,10 @@ auto PanelsAllow() noexcept -> bool {
 		}
 	}
 	return g_ui.panel(PanelInventory) != 0;
+}
+
+auto ClientUnit(uint32_t id) noexcept -> Unit* {
+	return d2r::Engine<Unit* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, 4);
 }
 
 // While armed: Esc, a shut inventory, a trade, another game or a left click that reached no item puts the shard away
@@ -926,11 +935,9 @@ void Watch(const D2RL::PluginContext* context, void* token) noexcept {
 	if (g_inventory->getLocalPlayer(context, &player) != inv::Result::Success || !FindInInventory(player, g_arm.id, &material) || !PanelsAllow() || g_ui.key(VK_ESCAPE) != 0 || (g_arm.released != 0 && GetTickCount64() - g_arm.released > ClickMs) ||
 	    g_threads->runOnUiThread(context, Watch, token) != D2RL::Threads::Result::Success) {
 		g_arm = {};
+		return;
 	}
-}
-
-auto ClientUnit(uint32_t id) noexcept -> Unit* {
-	return d2r::Engine<Unit* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, 4);
+	g_arm.uncounted = CountOf(material, ClientUnit(g_arm.id)) != sockets::Count::Known;
 }
 
 // One local question at a time, the newest: the game thread answers it as it would a guest's
@@ -1001,6 +1008,7 @@ auto JudgeClient(const items::ItemInfo& info, Judged* out, hidden::State* known 
 		*known = view.state == hidden::State::Unanswered && (info.stateFlags & items::ItemStateIdentified) != 0 ? hidden::State::Known : view.state;
 	}
 	Judge(unit, info, g_arm.code, g_arm.classId, ClientUnit(g_arm.id), asked, out);
+	out->count = g_arm.uncounted ? sockets::Count::Unknown : CountOf(info, unit);
 	if (out->Refused()) {
 		return true;
 	}
@@ -1064,8 +1072,9 @@ void __cdecl Tooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::Ite
 		       : judged.socket ? sockets::TargetText(judged.socketPlan, g_arm.code)
 		       : judged.orb  ? orb::TargetText(judged.orbPlan, judged.facts)
 		                     : odds::TargetText(judged.plan, judged.rows, judged.target);
+		text = sockets::CountedText(judged.count, judged.Refused(), std::move(text));
 	}
-	if (text.size() < event->capacity) {
+	if (!text.empty() && text.size() < event->capacity) {
 		std::memcpy(event->text, text.c_str(), text.size() + 1);
 		event->length = static_cast<uint32_t>(text.size());
 	}
@@ -1275,7 +1284,8 @@ auto LeftClick(const items::ItemInfo& item, uint32_t modifiers) noexcept -> bool
 	// Shift keeps anything but a shard armed, after a refused item too
 	const bool keep = !IsShard(g_arm.code) && modifiers == D2RL::ItemInteractions::ModifierBit(D2RL::ItemInteractions::Modifier::Shift);
 	const bool ours = (modifiers == 0 || keep) && item.container == C::Inventory;
-	const bool go = ours && item.runtimeId != g_arm.id && JudgeClient(item, &judged) && !judged.Refused();
+	const bool go = ours && item.runtimeId != g_arm.id && JudgeClient(item, &judged) && !judged.Refused() &&
+	                judged.count == sockets::Count::Known;
 	const Request request {g_arm.id, g_arm.code, item.runtimeId, item.code, item.x, item.y};
 	if (ours && keep) {
 		g_arm.released = 0;

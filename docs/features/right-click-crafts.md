@@ -15,6 +15,9 @@ cell, without corruption. An ethereal item stays ethereal, because its recipe sa
 Refused, and nothing used: other qualities, types no recipe takes (jewels and charms), circlets (the Cube refuses them in helm
 crafts), mirrored items and items in a locked inventory row.
 
+An empty throwing weapon (quantity 0) is refused too: its tooltip says "Repair this item first" in red, and a vendor's repair
+fills it again. The Cube crafts it as it is ([the count rule](right-click-corruption.md#stack-counts)).
+
 ## The tooltip
 
 | Line | Where it comes from |

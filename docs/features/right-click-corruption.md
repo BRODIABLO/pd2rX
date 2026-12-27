@@ -53,6 +53,13 @@ The tooltip of an unidentified item asks the host for what the player's game doe
 A repeated request finds the item corrupted or gone and uses nothing. If either side lacks the part, the channel never
 connects: the guest's right click does nothing new, and the Cube still works.
 
+### Stack counts
+
+The host takes no click of this part (corruption, map orbs and materials, sockets, crafts) unless the counts of the material and
+of the item read back: a stack's count must be at least 1 and the same from the SDK and from the game (`sockets::ReadCount`,
+`common/larzuk_sockets.h`). The tooltip asks the same function. An empty throwing weapon the material would take says
+"Repair this item first" in red; a count that does not read back gets no line. A refusal for another reason keeps its own line.
+
 `core-ui status` counts the corruptions done, replaced and refused. `shard-trace on` (dev, off at start) also logs each
 roll and refusal; every log line starts with `shard:`.
 
