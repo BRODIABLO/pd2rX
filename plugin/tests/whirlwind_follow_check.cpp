@@ -1,6 +1,8 @@
 // Host self-check of plugin/core-rules/skill/whirlwind_follow.h (BRODIABLO/Diablo#1430): where a cursor and a stick aim a
-// spin, when a hold lapses, when the cost is due, and that a repeated aim is never the same command twice.
+// spin, when a hold lapses, when the cost is due, and that a repeated aim is never the same command twice. Of whirlwind_watch.h:
+// which turn another client draws, how long it holds a spin, and which clients the host tells.
 #include "../core-rules/skill/whirlwind_follow.h"
+#include "../core-rules/skill/whirlwind_watch.h"
 
 #include <cstdio>
 
@@ -38,10 +40,10 @@ int main() {
 	HostSpin spin;
 	CHECK("no spin yet", !spin.Continues(&unit, 0));
 	spin.Start(&unit, 100);
-	CHECK("a click spins for the grace", spin.Held(100 + HostGraceFrames) && !spin.Held(101 + HostGraceFrames));
+	CHECK("late aims do not end a spin, a second of silence does", spin.Held(100 + HostSilenceFrames) && !spin.Held(101 + HostSilenceFrames));
 	spin.seen = spin.aimed = 104;
-	CHECK("an aim renews it", spin.Held(104 + HostGraceFrames) && spin.Continues(&unit, 105) && !spin.Continues(&other, 105));
-	CHECK("a gap is a new spin", !spin.Continues(&unit, 105 + HostGraceFrames));
+	CHECK("an aim renews it", spin.Held(104 + HostSilenceFrames) && spin.Continues(&unit, 105) && !spin.Continues(&other, 105));
+	CHECK("a gap is a new spin", !spin.Continues(&unit, 105 + SpinGapFrames));
 	CHECK("the cast's own cost covers 25 frames", !spin.ChargeDue(124) && spin.ChargeDue(125));
 	CHECK("then once per 25 frames", !spin.ChargeDue(126) && !spin.ChargeDue(149) && spin.ChargeDue(150));
 	spin.Start(&unit, 0xFFFFFFF0U);
@@ -52,7 +54,7 @@ int main() {
 	plain.Start(&unit, 100);
 	CHECK("a spin without a mark is not watched", !plain.watched);
 	plain.Mark(&unit, 101, true);
-	CHECK("a mark during the spin watches it", plain.watched && plain.Held(105) && !plain.Held(106));
+	CHECK("a mark during the spin watches it", plain.watched && plain.Held(105) && !plain.released);
 	HostSpin early;
 	early.Mark(&unit, 100, false);
 	CHECK("a waiting mark is no spin", !early.Continues(&unit, 100) && !early.watched);
@@ -90,7 +92,18 @@ int main() {
 	CastSource wheel;
 	wheel.KeyDown(F2, 100);
 	CHECK("a key pressed earlier does not explain a wheel cast", wheel.Cast(false, 200) == Source::None && wheel.key == 0);
-	static_assert(HostGraceFrames == 5);
+	static_assert(HostSilenceFrames == 25 && SpinGapFrames == 5);
+
+	HostSpin told;
+	told.Start(&unit, 100);
+	told.Release();
+	CHECK("a release ends the spin at once", told.watched && !told.Held(100));
+	told.Aim(101);
+	CHECK("a hold that comes back before the end goes on", told.watched && told.Held(101));
+	told.Release();
+	told.Start(&unit, 110);
+	CHECK("a release is not carried to the next spin", told.Held(110) && !told.watched);
+	CHECK("no aim is the release", Sendable(ReleasedMark) && !HostAccepts(from, ReleasedMark) && !(ReleasedMark == WatchedMark));
 
 	Hold hold;
 	hold.Seen(1000);
@@ -101,5 +114,41 @@ int main() {
 	CHECK("not before the grace", !hold.Lapsed(1000 + HoldGraceMs));
 	hold.Seen(1500);
 	CHECK("a report starts it again", !hold.Lapsed(1700) && hold.updates == 0);
+
+	using namespace pd2r::whirlwind_watch;
+	Inbox inbox;
+	Turn turn;
+	CHECK("no turn, nothing to draw", !inbox.Take(turn));
+	inbox.Put({.unit = 1, .x = 10, .y = 10});
+	inbox.Put({.unit = 2, .x = 20, .y = 20});
+	inbox.Put({.unit = 1, .x = 11, .y = 11, .ended = 1});
+	CHECK("each player's latest turn is drawn once",
+	      inbox.Take(turn) && (turn == Turn {2, 20, 20, 0}) && inbox.Take(turn) && (turn == Turn {1, 11, 11, 1}) && !inbox.Take(turn));
+	for (uint32_t i = 1; i <= MaxPlayers + 1; ++i) {
+		inbox.Put({.unit = i});
+	}
+	CHECK("a ninth player is dropped", inbox.count == MaxPlayers);
+
+	Peers peers;
+	peers.Join(0);
+	peers.Join(7);
+	peers.Join(7);
+	peers.Join(8);
+	CHECK("a client is told once however often it says hello", peers.peers[0] == 7 && peers.peers[1] == 8 && peers.peers[2] == 0);
+	peers.Leave(7);
+	peers.Join(8);
+	CHECK("a client that left keeps no second place", peers.peers[0] == 0 && peers.peers[1] == 8);
+
+	WatchList watched;
+	CHECK("a spin without turns is the game's", !watched.Held(1, 1000) && !watched.Held(0, 1000));
+	watched.Turned({.unit = 1, .x = 5, .y = 5}, 1000);
+	CHECK("a turn holds the spin", watched.Held(1, 1000 + WatchGraceMs) && !watched.Held(2, 1000));
+	CHECK("a host that went quiet does not", !watched.Held(1, 1001 + WatchGraceMs));
+	watched.Turned({.unit = 1, .x = 5, .y = 5, .ended = 1}, 1100);
+	CHECK("the end releases it", !watched.Held(1, 1100));
+	watched.Turned({.unit = 1, .x = 5, .y = 5}, 1200);
+	CHECK("the next spin is held again", watched.Held(1, 1200));
+	watched.Forget(1200 + WatchForgetMs + 1);
+	CHECK("an old spin is forgotten", watched.spins[0].unit == 0);
 	return g_fail == 0 ? 0 : 1;
 }

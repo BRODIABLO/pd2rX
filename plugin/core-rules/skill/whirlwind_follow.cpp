@@ -9,6 +9,7 @@
 // (0x05 left, 0x0C right).
 // A Whirlwind whose hold nothing reports (a wheel step, a plugin's cast, a client without this rule) runs its whole line: the
 // client leaves it alone, and the host ends a spin only for a client that marked it (WatchedMark) or aimed it.
+// The host ends a watched spin when the client says the button was released (ReleasedMark), or after a second of silence.
 // Host (game thread): a wrapper of those two commands takes the aim when its sender is spinning. The path commands (0x08,
 // 0x0F), which the game sends to start a new spin, pass through.
 //
@@ -16,10 +17,14 @@
 // path ends and calls them, and they end the spin on that bit. The wraps clear it while the button is held and set it when
 // the hold lapses, the mana runs out or a killing blow waits for the spin to end.
 //
+// Other players: the game tells their clients only the cast, so the host sends them each turn and the end (whirlwind_watch.h).
+// Their client turns the drawn spin with the same steps and holds it while turns come.
+//
 // No service (#1428) turns a running path, tells that a skill's path ended, or pays a skill's cost outside a cast. For those
 // the game's functions are called with the steps srvst 38 (0x56a540) and cltst 31 (0x230b99) take themselves; nothing is
 // patched. Without a service or one of those functions the rule stays off and Whirlwind is PD2's.
 #include "whirlwind_follow.h"
+#include "whirlwind_watch.h"
 #include "common.h"
 #include "registry.h"
 
@@ -54,6 +59,7 @@ namespace in = D2RL::Input;
 namespace net = D2RL::Network;
 namespace units = D2RL::Units;
 using namespace pd2r::whirlwind_follow;
+namespace watch = pd2r::whirlwind_watch;
 using d2r::At;
 using d2r::Unit;
 
@@ -228,13 +234,20 @@ auto PayAgain(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 	return true;
 }
 
+void TellOthers(const Unit* unit, Point point, bool ended) noexcept {
+	watch::Send({.unit = At<uint32_t>(unit, d2r::rva::UnitIdField),
+	             .x = static_cast<uint16_t>(point.x),
+	             .y = static_cast<uint16_t>(point.y),
+	             .ended = ended ? 1U : 0U});
+}
+
 // Null while the spin goes on, else why it ends
 auto EndReason(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level, HostSpin& spin, uint32_t frame) noexcept -> const char* {
 	if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(unit, StateDeathDelay) != 0) {
 		return "killing blow";
 	}
 	if (!spin.Held(frame)) {
-		return "released";
+		return spin.released ? "released" : "no word from the client";
 	}
 	return spin.ChargeDue(frame) && !PayAgain(game, unit, skillId, level) ? "no mana" : nullptr;
 }
@@ -251,6 +264,7 @@ auto SrvDoSpin(d2r::Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 		if (const char* reason = EndReason(game, unit, skillId, level, spin, frame); reason != nullptr) {
 			SetFinishing(skill, true);
 			spin = {};
+			TellOthers(unit, Position(unit), true);
 			static std::atomic<bool> seen {false};
 			LogFirst(seen, "whirlwind-follow: host ended the first spin (%s)", reason);
 			Trace("whirl-trace: host spin ends, frame %u: %s", frame, reason);
@@ -276,11 +290,11 @@ void TakeAim(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::N
 	request.taken = true;
 	const auto frame = At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame);
 	HostSpin& spin = SpinOf(unit, frame);
-	spin.aimed = frame;
-	spin.watched = true;
+	spin.Aim(frame);
 	const Point from = Position(unit);
 	if (HostAccepts(from, request.aim)) {
 		Retarget(unit, skill, request.aim, false);
+		TellOthers(unit, request.aim, false);
 	}
 	static std::atomic<bool> seen {false};
 	LogFirst(seen, "whirlwind-follow: host turned a spin at %d,%d to %d,%d", from.x, from.y, request.aim.x, request.aim.y);
@@ -293,6 +307,13 @@ void TakeMark(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::
 		const auto frame = At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame);
 		EntryOf(unit, frame).Mark(unit, frame, Spinning(unit) != nullptr);
 		Trace("whirl-trace: host mark, frame %u", frame);
+	}
+}
+
+void TakeRelease(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* player, void*) noexcept {
+	auto* unit = reinterpret_cast<Unit*>(player);
+	if (nativeGame != nullptr && Spinning(unit) != nullptr) {
+		SpinOf(unit, At<uint32_t>(reinterpret_cast<d2r::Game*>(nativeGame), d2r::rva::GameFrame)).Release();
 	}
 }
 
@@ -309,6 +330,10 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	std::memcpy(&command, request->bytes, cc::SkillAtPointCommandSize);
 	if (Point {command.x, command.y} == WatchedMark) {
 		g_units->withNativePlayer(context, request->player, TakeMark, nullptr);
+		return net::ClientCommandOutcome::Done;
+	}
+	if (Point {command.x, command.y} == ReleasedMark) {
+		g_units->withNativePlayer(context, request->player, TakeRelease, nullptr);
 		return net::ClientCommandOutcome::Done;
 	}
 	if (g_units->handleFromPlayer(context, request->player, &unit) != units::Result::Success ||
@@ -437,7 +462,7 @@ void __cdecl OnWorldAction(const D2RL::PluginContext* context, in::WorldActionEv
 	}
 	const uint64_t now = GetTickCount64();
 	g_casts.ButtonDown(now);
-	if (event->phase != in::WorldActionPhase::Held) {
+	if (event->phase != in::WorldActionPhase::Held || !watch::HostSteers()) {
 		return;
 	}
 	void* skill = nullptr;
@@ -552,11 +577,64 @@ void SteerByKey(const D2RL::PluginContext* context, ClientSpin& spin, void* skil
 	    left, now);
 }
 
+// --- Client: the other players' spins ----------------------------------------------------------------------------------
+
+watch::WatchList g_watched {};
+
+auto PlayerById(uint32_t id) noexcept -> Unit* {
+	return d2r::Engine<Unit* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(id, 0);
+}
+
+void TraceWatched(uint64_t now) noexcept {
+	static uint64_t next = 0;
+	if (!g_trace.load(std::memory_order_relaxed) || now < next) {
+		return;
+	}
+	next = now + 100;
+	for (const watch::Watched& spin : g_watched.spins) {
+		if (Unit* unit = spin.unit != 0 ? PlayerById(spin.unit) : nullptr; unit != nullptr) {
+			const Point at = Position(unit);
+			Trace("whirl-trace: seen player %u at %d,%d%s%s", spin.unit, at.x, at.y, Spinning(unit) != nullptr ? "" : ", not spinning",
+			      spin.ended ? ", ended" : "");
+		}
+	}
+}
+
+void WatchOthers(Unit* local, uint64_t now) noexcept {
+	for (watch::Turn turn; watch::Take(turn);) {
+		Unit* unit = PlayerById(turn.unit);
+		if (unit == nullptr || unit == local) {
+			continue;  // out of sight, or this client's own spin
+		}
+		g_watched.Turned(turn, now);
+		void* skill = Spinning(unit);
+		const Point aim {turn.x, turn.y};
+		if (skill == nullptr || !Sendable(aim)) {
+			continue;
+		}
+		if (turn.ended != 0 && aim == Position(unit)) {
+			SetFinishing(skill, true);
+			g_cltDo(unit, WhirlwindSkill, 1);
+		} else {
+			Retarget(unit, skill, aim, true);  // the way to an end is short, and the game ends the spin there
+		}
+	}
+	g_watched.Forget(now);
+	TraceWatched(now);
+}
+
 void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Threads::ClientUpdateEvent*, void*) noexcept {
 	if (!g_on.load(std::memory_order_relaxed)) {
 		return;
 	}
 	const uint64_t now = GetTickCount64();
+	Unit* local = LocalPlayer();
+	watch::Connect(local != nullptr, now);
+	WatchOthers(local, now);
+	if (!watch::HostSteers()) {
+		g_client = {};  // a host without the rule would take each aim for a new cast
+		return;
+	}
 	g_client.hold.Update();
 	void* skill = nullptr;
 	ClientSpin& spin = LocalSpin(skill, now);
@@ -571,16 +649,18 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 		}
 	}
 	if (HoldLapsed(spin, now)) {
+		Send(cc::RightSkillXYOpcode, ReleasedMark);
 		EndClientSpin("released", now);
 	}
 }
 
-// The local player's path ended while the button is held: the spin goes on in place until the next aim
+// A player's path ended while the button is held: the spin goes on in place until the next aim
 auto CltDoSpin(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t {
-	if (g_on.load(std::memory_order_relaxed) && skillId == WhirlwindSkill && g_client.unit == unit && unit != nullptr &&
-	    g_client.source != Source::None) {
-		void* skill = Spinning(unit);
-		if (skill != nullptr && !HoldLapsed(g_client, GetTickCount64())) {
+	if (void* skill = g_on.load(std::memory_order_relaxed) && skillId == WhirlwindSkill ? Spinning(unit) : nullptr; skill != nullptr) {
+		const uint64_t now = GetTickCount64();
+		const bool held = g_client.unit == unit ? g_client.source != Source::None && !HoldLapsed(g_client, now)
+		                                        : g_watched.Held(At<uint32_t>(unit, d2r::rva::UnitIdField), now);
+		if (held) {
 			SetFinishing(skill, false);
 		}
 	}
@@ -613,6 +693,7 @@ auto FindNatives(uint64_t base) noexcept -> const char* {
 	              {"unit room", d2r::sig::UnitRoom},           {"clear spot", d2r::sig::ClearSpawnSpot},
 	              {"path target", d2r::sig::PathSetTargetXY},  {"host path", d2r::sig::PathSteer},
 	              {"unit stat", d2r::sig::UnitStat},           {"unit state", d2r::sig::UnitHasState},      {"client player", d2r::sig::ClientPlayer},
+	              {"find player", d2r::sig::ClientFindUnit},
 	              {"player slot", d2r::sig::LocalPlayerSlot}};
 	for (const auto& [name, entry] : shared) {
 		if (entry.state != State::Ok) {
@@ -710,6 +791,9 @@ auto Register(const D2RL::PluginContext* context) noexcept -> const char* {
 auto InstallWhirlwindFollow(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	g_context = context;
 	const char* missing = Register(context);
+	if (missing == nullptr && !watch::Install(context, g_network)) {
+		missing = "channel";
+	}
 	const bool on = missing == nullptr;
 	g_on.store(on, std::memory_order_relaxed);
 	if (on) {

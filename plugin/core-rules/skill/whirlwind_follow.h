@@ -35,8 +35,10 @@ inline constexpr uint64_t HoldGraceMs = 120;    // a held button reports once pe
 // And so many client updates without one, or a single long frame would be a release
 inline constexpr uint32_t HoldGraceUpdates = 2;
 inline constexpr uint64_t AimIntervalMs = 40;   // one game frame between two aims
-// The client's grace in game frames, one for rounding and one for the way to the host
-inline constexpr uint32_t HostGraceFrames = static_cast<uint32_t>((HoldGraceMs + 39) / 40 + 2);
+inline constexpr uint32_t SpinGapFrames = 5;    // the do function runs each frame of a spin: a longer gap is a new spin
+// The client tells a release. Silence ends a spin only for a client that is gone: over TCP/IP, held aims were seen to arrive
+// 200 to 270 ms late, several at once, because each side waited for the other's acknowledgement.
+inline constexpr uint32_t HostSilenceFrames = 25;
 inline constexpr uint32_t ManaIntervalFrames = 25;
 inline constexpr uint64_t KeyCastMs = 50;       // a quick-cast key selects and casts in its own key event
 inline constexpr uint32_t MarkFrames = 12;      // how long a mark waits on the host for the cast sent just before it
@@ -110,6 +112,8 @@ inline auto HostAccepts(Point from, Point aim) noexcept -> bool {
 
 // "This spin's hold is watched": an aim at a point no player can reach, sent when a watched spin starts
 inline constexpr Point WatchedMark {1, 1};
+// "The button was released", sent the same way when the client ends its spin
+inline constexpr Point ReleasedMark {2, 1};
 
 // What the client saw cast Whirlwind. Only a hold it can watch may steer a spin and end it; any other spin runs its line.
 enum class Source : uint8_t { None, Button, Key };
@@ -158,7 +162,7 @@ struct CastSource {
 	}
 };
 
-// One player's spin on the host, in game frames. The first frame counts as an aim, so a click spins for the grace.
+// One player's spin on the host, in game frames. The first frame counts as an aim.
 struct HostSpin {
 	const void* unit = nullptr;
 	uint32_t seen = 0;
@@ -167,7 +171,8 @@ struct HostSpin {
 	uint32_t marked = 0;
 	bool running = false;
 	bool waiting = false;  // a mark came before its spin
-	bool watched = false;  // the sender watches the hold: only then may silence end the spin
+	bool watched = false;  // the sender watches the hold: only then may a release or silence end the spin
+	bool released = false;
 
 	void Start(const void* who, uint32_t frame) noexcept {
 		const bool mark = unit == who && waiting && frame - marked <= MarkFrames;
@@ -180,11 +185,16 @@ struct HostSpin {
 			*this = {.unit = who, .marked = frame, .waiting = true};
 		}
 	}
-	// Whirlwind's do function runs every frame of a spin: a longer gap is a new spin
-	[[nodiscard]] auto Continues(const void* who, uint32_t frame) const noexcept -> bool {
-		return running && unit == who && frame - seen <= HostGraceFrames;
+	void Aim(uint32_t frame) noexcept {
+		aimed = frame;
+		watched = true;
+		released = false;  // held again before the spin ended
 	}
-	[[nodiscard]] auto Held(uint32_t frame) const noexcept -> bool { return frame - aimed <= HostGraceFrames; }
+	void Release() noexcept { watched = released = true; }
+	[[nodiscard]] auto Continues(const void* who, uint32_t frame) const noexcept -> bool {
+		return running && unit == who && frame - seen <= SpinGapFrames;
+	}
+	[[nodiscard]] auto Held(uint32_t frame) const noexcept -> bool { return !released && frame - aimed <= HostSilenceFrames; }
 	auto ChargeDue(uint32_t frame) noexcept -> bool {
 		if (static_cast<int32_t>(frame - charge) < 0) {
 			return false;
