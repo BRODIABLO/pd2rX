@@ -3,6 +3,7 @@
 // item, in single player too. No engine types, so plugin/tests/hidden_facts_check.cpp covers it.
 #pragma once
 
+#include "craft_infusion.h"
 #include "larzuk_sockets.h"
 #include "map_orb.h"
 
@@ -12,11 +13,12 @@
 
 namespace pd2rx::hidden {
 
-enum Fact : uint32_t { Sockets = 1, Mirrored = 2, Corrupted = 4, Fortified = 8, Event = 16 };
+enum Fact : uint32_t { Sockets = 1, Mirrored = 2, Corrupted = 4, Fortified = 8, Event = 16, Filled = 32 };  // Filled: items in its sockets
 
 // The facts the material's own refusals and odds need. The host tells no other.
 constexpr auto Needed(uint32_t material) noexcept -> uint32_t {
 	return sockets::IsMaterial(material) ? Sockets | Mirrored
+	       : craft::IsInfusion(material) ? Mirrored | Filled
 	       : orb::IsMapItem(material)    ? Mirrored | Corrupted | Fortified | Event
 	                                     : Sockets | Mirrored | Corrupted;
 }

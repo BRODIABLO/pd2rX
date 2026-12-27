@@ -57,6 +57,7 @@ int main() {
 	Check(Needed(sockets::Puzzlebox) == (Sockets | Mirrored) && Needed(sockets::Malus) == Needed(sockets::Puzzlebox), "a Larzuk material learns no more than its refusals need");
 	Check((Needed(orb::Fortification) & Sockets) == 0 && (Needed(orb::Fortification) & (Fortified | Event | Corrupted | Mirrored)) != 0, "nor does a map material");
 	Check(Needed(sockets::Code("wss ")) == (Sockets | Mirrored | Corrupted), "nor a shard, whose rows depend on sockets");
+	Check(Needed(pd2rx::craft::Code("crfh")) == (Mirrored | Filled), "nor an infusion, whose lines depend on what is in the sockets");
 
 	// The answer in the plan: what the host would refuse is what the tooltip says
 	const auto line = [](uint32_t facts) {
