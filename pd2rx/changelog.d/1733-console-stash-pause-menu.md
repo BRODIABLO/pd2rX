@@ -1,1 +1,1 @@
-- The console's stash commands now wait until the pause menu is closed, which avoids a crash.
+- The console's stash commands are now refused while the pause menu is up, which avoids a crash.

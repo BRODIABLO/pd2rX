@@ -1,6 +1,7 @@
 // Which console `core-ui stash` requests are refused while the pause menu is up (BRODIABLO/Diablo#1733).
 #include "stash_tabs/console_pause.h"
 #include <cstdio>
+#include <initializer_list>
 
 int main() {
 	using stash_console::PauseRefuses;
