@@ -218,10 +218,26 @@ enabled = false
 
 [drops]
 # Drop Markers: chat line, pop-up and light beam for chosen drops.
-enabled = true
+enabled = true # pd2rX: Drop Markers on
 
 [drops.pillar]
 # pd2rX: PD2R's loot filter draws the light beams, so MapSense's own are off for Pul to Zod.
+"r21" = false
+"r22" = false
+"r23" = false
+"r24" = false
+"r25" = false
+"r26" = false
+"r27" = false
+"r28" = false
+"r29" = false
+"r30" = false
+"r31" = false
+"r32" = false
+"r33" = false
+
+[drops.marker]
+# pd2rX: the loot filter also draws the automap icons, so MapSense's own are off for Pul to Zod.
 "r21" = false
 "r22" = false
 "r23" = false
