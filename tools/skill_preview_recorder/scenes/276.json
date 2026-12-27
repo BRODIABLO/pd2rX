@@ -8,37 +8,37 @@
  ],
  "setup": [
   "cheat stat item_allskills,17",
-  "cheat monster dead zombie1,1 @ 5056,4940",
-  "cheat monster dead zombie1,1 @ 5057,4942",
-  "cheat monster dead zombie1,1 @ 5054,4938"
+  "cheat monster dead zombie1,1 @ 5053,4944",
+  "cheat monster dead zombie1,1 @ 5054,4943",
+  "cheat monster dead zombie1,1 @ 5052,4943"
  ],
  "monsters": [
   [
-   5,
-   -6
-  ],
-  [
-   7,
-   -5
-  ],
-  [
    4,
-   -8
+   -2
+  ],
+  [
+   5,
+   -3
+  ],
+  [
+   3,
+   -4
   ]
  ],
  "cast": {
   "at": [
    [
-    3,
-    -2
+    2,
+    -1
    ],
    [
     1,
-    -4
+    -2
    ],
    [
     3,
-    -3
+    -1
    ]
   ]
  }
