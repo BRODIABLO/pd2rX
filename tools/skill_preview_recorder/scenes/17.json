@@ -1,0 +1,43 @@
+{
+ "template": "curse",
+ "skill": "Slow Missiles",
+ "caster": "caster-amazon-bow.json",
+ "skill_icon": [
+  0.605,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1",
+  "cheat monfreeze 0"
+ ],
+ "monster": 170,
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -4
+  ],
+  [
+   5,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "after": 1.4
+ },
+ "clip": {
+  "start": -1.0,
+  "frames": 40
+ },
+ "then": [
+  {
+   "at": "centre",
+   "after": 4.0
+  }
+ ]
+}

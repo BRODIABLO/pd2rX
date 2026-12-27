@@ -1,0 +1,36 @@
+{
+ "template": "melee",
+ "skill": "Charged Strike",
+ "caster": "caster-amazon-spear.json",
+ "skill_icon": [
+  0.6748,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   6,
+   -1
+  ],
+  [
+   5,
+   3
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 2,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 24
+ }
+}
