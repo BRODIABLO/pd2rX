@@ -170,8 +170,8 @@ int main() {
 		using namespace pd2::affinity;
 		for (int sdk : {0, 1}) {
 			BasePress base;
-			base.Begin(-1);
-			base.Begin(1);
+			base.Begin(-1, false);
+			base.Begin(1, true);
 			const int had = CubeCount(sdk, 250, true);
 			const int take = CubeTake(had, WithdrawMax);
 			check("claim irra and send 50 of 250 without a base step",
@@ -185,7 +185,7 @@ int main() {
 		      CubeCount(0, 1, false) == 1 && PadCubeCandidate(Code("r01"), 40, false, true));
 		BasePress base;
 		for (int dir : {-1, 1}) {
-			base.Begin(dir);
+			base.Begin(dir, false);
 			check("a lone bumper steps once on release", base.End(dir) == dir && base.End(dir) == 0);
 		}
 	}
