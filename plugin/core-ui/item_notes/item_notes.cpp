@@ -1,7 +1,8 @@
 // pd2rX item notes (BRODIABLO/Diablo#1535, #1536, #1538): extra tooltip lines on magic, rare, crafted and non-magic items
 // and on maps, where the description line of a dangerous roll also turns red or purple. The rules are
 // common/item_notes/ (no engine types, host tests); this file reads the item and the character through PluginSDK
-// services, adds the lines with the SDK's item tooltip listener and keeps the Item Notes setting.
+// services, adds the lines with the SDK's item tooltip listener, colours the lines of highlighted stats and map rolls
+// with its tooltip edit listener and keeps the Item Notes setting.
 //
 // One engine call has no SDK service: whether a cubemain row takes the item is the cube's own input match
 // (common/cube_input_match.h), so the notes and the cube cannot disagree. No hook, no patch.
@@ -89,6 +90,7 @@ const D2RL::LocalizationService* g_strings = nullptr;
 notes::Data g_data;
 notes::StatIds g_statIds;
 notes::ProcSkills g_procs;
+notes::StatLines g_statLines;
 std::atomic<int> g_mode {static_cast<int>(notes::DefaultMode)};
 std::wstring g_file;
 bool g_rowAdded = false;
@@ -98,6 +100,9 @@ bool g_maps = false, g_body = false;  // the map tables are read; the body edito
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
+// the same for the last highlighted text
+std::atomic<uint32_t> g_marks {0}, g_markLines {0}, g_markMissing {0};
+char g_markCode[8] {};
 
 auto Mode() noexcept -> notes::Mode { return notes::ModeOf(g_mode.load(std::memory_order_relaxed)); }
 
@@ -367,7 +372,7 @@ auto ReadFacts(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::UnitHand
 	f.inCube = info.container == D2RL::Items::ItemContainer::Cube;
 	f.sockets = static_cast<int>(info.socketCount);
 	ReadStats(unit, &f);
-	if (f.Is("weap")) {  // damagerelated: a weapon's totals leave its enhanced damage out
+	if (f.Is("weap")) {  // the game leaves enhanced damage out of a weapon's totals (measured, BRODIABLO/Diablo#1629)
 		f.stats.damagePercent = ReadListSum(unit, g_statIds.enhancedDamage);
 	}
 	if (f.quality >= LowQuality && f.quality <= Superior) {
@@ -396,7 +401,6 @@ namespace {
 struct Build {
 	notes::Context* context;
 	notes::Lines lines;
-	std::string highlights;
 };
 
 void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
@@ -404,10 +408,8 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	try {
 		build->context->match = {CubeRow, reinterpret_cast<Unit*>(native)};
 		build->lines = notes::Collect(*build->context);
-		build->highlights = notes::HighlightText(notes::Highlights(*build->context, g_procs));
 	} catch (...) {
 		build->lines.clear();
-		build->highlights.clear();
 	}
 }
 
@@ -444,12 +446,12 @@ void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEv
 		c.wearer = ReadWearer();
 		c.namer = {RunewordName, nullptr};
 		c.strings = {SkillString, nullptr};
-		Build build {&c, {}, {}};
+		Build build {&c, {}};
 		if (g_units->withNativeUnit(context, unit, CollectLines, &build) != D2RL::Units::Result::Success) {
 			return;
 		}
 		const bool coloured = g_body && g_maps && MapColours(f.code, f) != notes::maps::Colours {};
-		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured, build.highlights);
+		const std::string text = notes::Compose(mode, CtrlHeld(), build.lines, coloured);
 		if (text.empty() || text.size() + 1 > event->capacity) {
 			return;
 		}
@@ -489,54 +491,87 @@ auto UpgradeText(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo
 	                       upgrade::Requirement(next->reqdex, facts.stats.requirementPercent, ethereal), name.empty() ? next->name : name);
 }
 
-// The complete item text: the description lines of a map's dangerous rolls take their colour
+// A map's description lines of dangerous rolls in their colour; empty when nothing changes
+auto PaintMap(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info, D2RL::ItemHandle item, const std::string& code,
+              std::string_view body) -> std::string {
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (!g_maps || g_units->handleFromItem(context, item, &unit) != D2RL::Units::Result::Success) {
+		return {};
+	}
+	notes::Facts f;
+	f.code = code;
+	f.quality = static_cast<int>(info.quality);
+	f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
+	ReadStats(unit, &f);
+	const notes::maps::Colours colours = MapColours(f.code, f);
+	if (colours == notes::maps::Colours {}) {
+		return {};
+	}
+	const auto out = notes::maps::Recolour(body, colours, f.rolls, g_data.maps.keys, StringOf);
+	g_mapTexts.fetch_add(1, std::memory_order_relaxed);
+	g_mapRed = static_cast<uint32_t>(out.red);
+	g_mapPurple = static_cast<uint32_t>(out.purple);
+	g_mapMissing = static_cast<uint32_t>(out.missing);
+	std::snprintf(g_mapCode, sizeof(g_mapCode), "%s", f.code.c_str());
+	return out.red == 0 && out.purple == 0 ? std::string {} : out.text;
+}
+
+// The lines of an identified item's highlighted stats in orange (BRODIABLO/Diablo#1905); empty when nothing changes
+auto PaintHighlights(const D2RL::PluginContext* context, const D2RL::Items::ItemInfo& info, D2RL::ItemHandle item,
+                     std::string_view body) -> std::string {
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	const int quality = static_cast<int>(info.quality);
+	if (quality < notes::Magic || (info.stateFlags & D2RL::Items::ItemStateIdentified) == 0 ||
+	    g_units->handleFromItem(context, item, &unit) != D2RL::Units::Result::Success) {
+		return {};
+	}
+	notes::Context c {.data = g_data};
+	c.facts = notes::ReadFacts(context, item, unit, info);
+	c.wearer = ReadWearer();
+	const notes::Marks marks = notes::Highlights(c, g_procs);
+	if (marks.empty()) {
+		return {};
+	}
+	const auto out = notes::Paint(body, marks, g_statLines, StringOf);
+	g_marks.fetch_add(1, std::memory_order_relaxed);
+	g_markLines = static_cast<uint32_t>(out.lines);
+	g_markMissing = static_cast<uint32_t>(out.missing);
+	std::snprintf(g_markCode, sizeof(g_markCode), "%s", c.facts.code.c_str());
+	return out.lines == 0 ? std::string {} : out.text;
+}
+
+// The complete item text: the upgrade note's requirements, then the colours of a map's dangerous rolls or of an item's
+// highlighted stats. An item can have both an upgrade note and a highlight, so one replacement carries both.
 void __cdecl OnBody(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
 	const notes::Mode mode = Mode();
 	if (event == nullptr || event->part != shared::ItemTooltipEditPart::Body) {
 		return;
 	}
+	const auto replace = [event](const std::string& text) {
+		if (!text.empty() && text.size() + 1 <= event->replacementCapacity) {
+			std::memcpy(event->replacement, text.c_str(), text.size() + 1);
+			event->replacementLength = static_cast<uint32_t>(text.size());
+		}
+	};
 	try {
 		D2RL::Items::ItemInfo info {};
 		info.structSize = D2RL::Items::ItemInfoSize;
-		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 		if (g_items->getItemInfo(context, event->item, &info) != D2RL::Items::Result::Success) {
 			return;
 		}
-		// an item with an upgrade note is not a map, so one edit serves
-		if (const std::string text = UpgradeText(context, info, event->item, {event->text, event->length}); !text.empty()) {
-			if (text.size() + 1 <= event->replacementCapacity) {
-				std::memcpy(event->replacement, text.c_str(), text.size() + 1);
-				event->replacementLength = static_cast<uint32_t>(text.size());
-			}
-			return;
-		}
+		const std::string_view body {event->text, event->length};
+		const std::string upgraded = UpgradeText(context, info, event->item, body);
+		replace(upgraded);
 		if (mode == notes::Mode::Off) {
 			return;
 		}
-		notes::Facts f;
-		f.code = pd2rx::upgrade_note::CodeText(info.code);
-		if (g_data.maps.tables.maps.find(f.code) == g_data.maps.tables.maps.end() || !notes::Shows(mode, CtrlHeld()) ||
-		    g_units->handleFromItem(context, event->item, &unit) != D2RL::Units::Result::Success) {
-			return;
+		const std::string_view text = upgraded.empty() ? body : std::string_view(upgraded);
+		const std::string code = pd2rx::upgrade_note::CodeText(info.code);
+		if (g_data.maps.tables.maps.find(code) == g_data.maps.tables.maps.end()) {
+			replace(PaintHighlights(context, info, event->item, text));
+		} else if (notes::Shows(mode, CtrlHeld())) {
+			replace(PaintMap(context, info, event->item, code, text));
 		}
-		f.quality = static_cast<int>(info.quality);
-		f.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0;
-		ReadStats(unit, &f);
-		const notes::maps::Colours colours = MapColours(f.code, f);
-		if (colours == notes::maps::Colours {}) {
-			return;
-		}
-		const auto out = notes::maps::Recolour({event->text, event->length}, colours, f.rolls, g_data.maps.keys, StringOf);
-		g_mapTexts.fetch_add(1, std::memory_order_relaxed);
-		g_mapRed = static_cast<uint32_t>(out.red);
-		g_mapPurple = static_cast<uint32_t>(out.purple);
-		g_mapMissing = static_cast<uint32_t>(out.missing);
-		std::snprintf(g_mapCode, sizeof(g_mapCode), "%s", f.code.c_str());
-		if ((out.red == 0 && out.purple == 0) || out.text.size() + 1 > event->replacementCapacity) {
-			return;
-		}
-		std::memcpy(event->replacement, out.text.c_str(), out.text.size() + 1);
-		event->replacementLength = static_cast<uint32_t>(out.text.size());
 	} catch (...) {
 	}
 }
@@ -582,7 +617,8 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 	g_data.bases = pd2rx::upgrade_note::Parse(cube, types, misc, armor, weapons);
 	g_data.runewords = notes::ParseRunewords(runes, misc, properties, skills);
 	g_statIds = notes::ParseStatIds(stats);
-	g_procs = notes::ParseProcSkills(skills);
+	g_procs = notes::ParseProcSkills(skills, skilldesc);
+	g_statLines = notes::ParseStatLines(stats);
 	g_data.skills = notes::ParseSkillData(skills, skilldesc, chars);
 	const char* noMaps = LoadMaps(context, misc, stats);
 	g_maps = noMaps == nullptr;
@@ -625,7 +661,7 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 		g_body = events->registerItemTooltipEditListener(context, &body, &edit) == shared::Result::Success;
 	}
 	if (!g_body) {
-		plog::Error("item notes: no tooltip editor (no map danger colours, no upgrade strength, dexterity or next base)");
+		plog::Error("item notes: no tooltip editor (no highlights, map danger colours, upgrade strength, dexterity or next base)");
 	}
 	return nullptr;
 }
@@ -676,10 +712,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 void Counters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
 	              "item notes: mode %s, %u tooltips of noted items, %u with lines, Options row %s; map texts %u, last %s: "
-	              "%u red, %u purple, %u rolls with no line",
+	              "%u red, %u purple, %u rolls with no line; highlighted texts %u, last %s: %u orange, %u stats with no line",
 	              notes::ModeNames[static_cast<int>(Mode())], g_tooltips.load(), g_noted.load(), g_rowAdded ? "added" : "not added",
 	              g_mapTexts.load(), g_mapCode[0] != '\0' ? g_mapCode : "none", g_mapRed.load(), g_mapPurple.load(),
-	              g_mapMissing.load());
+	              g_mapMissing.load(), g_marks.load(), g_markCode[0] != '\0' ? g_markCode : "none", g_markLines.load(), g_markMissing.load());
 }
 
 parts::PartReg g_part(180, "itemnotes", Install);

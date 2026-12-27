@@ -6,7 +6,7 @@ id = "item-notes-plugin"
 kind = "file"
 file = "plugin/core-ui/item_notes/item_notes.cpp"
 contains = ['registerItemTooltipListener', 'core-ui-item-notes.toml', 'aa-settings-host']
-why = "Reads the item and the character through PluginSDK services, adds the note lines with the SDK item tooltip listener, keeps the Item Notes setting and registers its Options row. The one engine call is the cube input match, which no SDK service covers."
+why = "Reads the item and the character through PluginSDK services, adds the note lines with the SDK item tooltip listener, colours highlighted stat lines and map rolls with its tooltip edit listener, keeps the Item Notes setting and registers its Options row. The one engine call is the cube input match, which no SDK service covers."
 verify = "In game, a rare ring shows Hold Ctrl for item notes, and its Affix Level line while Ctrl is held."
 
 [[change]]
@@ -277,8 +277,8 @@ verify = "plugin/tests/item_notes_totals_check.cpp passes."
 id = "item-notes-highlights"
 kind = "file"
 file = "plugin/common/item_notes/highlights.h"
-contains = ['Erazure', 'inline auto Highlights(', 'inline auto Jewel(']
-why = "The highlight lines of an identified item, shown with no key: very high rolls and the first reason a jewel is worth keeping (numbers used with permission, NOTICE.md; BRODIABLO/Diablo#1629)."
+contains = ['Erazure', 'inline auto Highlights(', 'inline void Jewel(', 'inline auto Paint(']
+why = "Colours an identified item's own stat line orange for a very high roll or the first reason a jewel is worth keeping, with no key and no added line (numbers used with permission, NOTICE.md; BRODIABLO/Diablo#1629, #1905)."
 verify = "plugin/tests/item_notes_highlights_check.cpp passes."
 
 [[change]]
@@ -286,5 +286,5 @@ id = "item-notes-highlights-check"
 kind = "file"
 file = "plugin/tests/item_notes_highlights_check.cpp"
 contains = [' not one below ', 'then caster']
-why = "Host check of each highlight limit, the jewel order and the three settings."
+why = "Host check of each highlight limit, the jewel order and the recoloured text."
 verify = "cmake --build plugin/build --config Release --target item_notes_highlights_check exits 0."

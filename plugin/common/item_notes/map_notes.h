@@ -93,6 +93,19 @@ inline auto Plain(std::string_view text) -> std::string {
 
 inline constexpr char PurpleCode = ';';
 
+// `line` without its own colour codes, which would undo `colour`, then the code `after`, the one active after the line
+inline void AppendColoured(std::string& out, std::string_view line, char colour, char after) {
+	out.append(lines::Lead).append(1, colour);
+	for (size_t at = 0; at < line.size();) {
+		if (line.substr(at).starts_with(lines::Lead)) {
+			at += lines::Lead.size() + 1;
+		} else {
+			out += line[at++];
+		}
+	}
+	out.append(lines::Lead).append(1, after);
+}
+
 struct Recoloured {
 	std::string text;
 	int red = 0, purple = 0;  // lines coloured
@@ -148,16 +161,7 @@ inline auto Recolour(std::string_view body, const Colours& colours, const Rolls&
 			continue;
 		}
 		(colour == Colour::Purple ? out.purple : out.red) += 1;
-		// the line's own codes would undo the danger colour
-		out.text.append(lines::Lead).append(1, colour == Colour::Purple ? PurpleCode : lines::RedCode);
-		for (size_t at = 0; at < line.size();) {
-			if (line.substr(at).starts_with(lines::Lead)) {
-				at += lines::Lead.size() + 1;
-			} else {
-				out.text += line[at++];
-			}
-		}
-		out.text.append(lines::Lead).append(1, code);
+		AppendColoured(out.text, line, colour == Colour::Purple ? PurpleCode : lines::RedCode, code);
 	}
 	for (size_t i = 0; i < colours.size(); ++i) {
 		out.missing += colours[i] != Colour::None && !found[i];
