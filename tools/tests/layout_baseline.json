@@ -217,7 +217,6 @@
   "plugin/core-rules/stash_stacks.h",
   "plugin/core-rules/summon_ai.cpp",
   "plugin/core-rules/summon_ai.h",
-  "plugin/core-ui/almanac_identify.h",
   "plugin/core-ui/controller_split.cpp",
   "plugin/core-ui/controller_split.h",
   "plugin/core-ui/corruption_marks.cpp",

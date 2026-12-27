@@ -12,6 +12,7 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "native_identify.h"
 #include "pd2_engine.h"
 
 #include <D2RLPlugin/network.h>
@@ -46,71 +47,11 @@ const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 std::atomic<uint32_t> g_uses {0}, g_identified {0}, g_failed {0}, g_refused {0};
 
-// The Holy Grail lives in core-events. D2RLoader sends no Identified notice for an item that a plugin edits, so each
-// item is reported to it here (BRODIABLO/Diablo#1419). Without core-events nothing is reported.
-class GrailReport {
-public:
-	GrailReport() noexcept {
-		if (GetModuleHandleExW(0, L"core-events.dll", &events_) == 0) {
-			events_ = nullptr;
-			return;
-		}
-		const auto address = GetProcAddress(events_, "Pd2rXSeason14ItemIdentified");
-		static_assert(sizeof notify_ == sizeof address);
-		std::memcpy(&notify_, &address, sizeof notify_);
-	}
-	~GrailReport() {
-		if (events_ != nullptr) {
-			FreeLibrary(events_);
-		}
-	}
-	GrailReport(const GrailReport&) = delete;
-	auto operator=(const GrailReport&) -> GrailReport& = delete;
-
-	void Identified(Game* game, Unit* player, Unit* item) const noexcept {
-		if (notify_ != nullptr) {
-			notify_(game, player, item);
-		}
-	}
-
-private:
-	HMODULE events_ = nullptr;  // held while the report is in use
-	void (*notify_)(Game*, Unit*, Unit*) noexcept = nullptr;
-};
-
 auto Collect(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> inv::IterationAction {
 	if (almanac::IsTarget(*item)) {
 		static_cast<std::vector<D2RL::UnitHandle>*>(user)->push_back(item->unit);
 	}
 	return inv::IterationAction::Continue;
-}
-
-struct Report {
-	const std::vector<D2RL::UnitHandle>* targets;
-	Unit* player;
-	GrailReport grail;
-};
-
-// D2R's identify, which also enters the item in the Chronicle and tells the client.
-void IdentifyOne(const D2RL::PluginContext* context, D2RL::Native::Game* nativeGame, D2RL::Native::Unit* unit, void* user) noexcept {
-	const auto& [targets, player, grail] = *static_cast<const Report*>(user);
-	auto* game = reinterpret_cast<Game*>(nativeGame);
-	auto* item = reinterpret_cast<Unit*>(unit);
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(d2r::sig::IdentifyItem)(game, player, item, 1);
-	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
-	items::ItemInfo info {.structSize = items::ItemInfoSize};
-	if (g_units->handleFromNative(context, unit, &handle) == units::Result::Success &&
-	    g_items->getItemInfoForUnit(context, handle, &info) == items::Result::Success && !almanac::IsTarget(info)) {
-		grail.Identified(game, player, item);
-	}
-}
-
-void IdentifyEach(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* player, void* user) noexcept {
-	auto& report = *static_cast<Report*>(user);
-	report.player = reinterpret_cast<Unit*>(player);
-	for (const D2RL::UnitHandle target : *report.targets) {
-		g_units->withNativeUnit(context, target, IdentifyOne, &report);
-	}
 }
 
 void IdentifyAll(const D2RL::PluginContext* context, D2RL::PlayerHandle player) noexcept {
@@ -120,10 +61,7 @@ void IdentifyAll(const D2RL::PluginContext* context, D2RL::PlayerHandle player) 
 	                              .containerMask = items::ContainerBit(items::ItemContainer::Inventory) |
 	                                               items::ContainerBit(items::ItemContainer::Cube)};
 	const inv::Result listed = g_inventory->forEachInventoryItem(context, player, &filter, Collect, &targets);
-	if (!targets.empty()) {
-		Report report {.targets = &targets, .player = nullptr, .grail = {}};
-		g_units->withNativePlayer(context, player, IdentifyEach, &report);
-	}
+	native_identify::Identify(context, g_units, g_items, player, targets);
 	const auto open = static_cast<size_t>(std::count_if(targets.begin(), targets.end(), [context](D2RL::UnitHandle unit) noexcept {
 		items::ItemInfo item {.structSize = items::ItemInfoSize};
 		return g_items->getItemInfoForUnit(context, unit, &item) != items::Result::Success || almanac::IsTarget(item);
