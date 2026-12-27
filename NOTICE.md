@@ -226,3 +226,10 @@ The limits that turn a map's roll red or purple are the numbers of the map warni
 (FiltersBy-Erazure/PD2-Loot-Filter, `Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with
 Erazure's permission, matched by effect to pd2rX's rolls. Only the numbers are taken: no filter rule, filter text or
 filter code.
+
+## Item notes: top roll and jewel highlights
+
+The limits of the highlights for high enhanced damage, the Amplify Damage and Lower Resist procs, damage reduction,
+maximum resistances and jewels are numbers of Erazure's loot filter (FiltersBy-Erazure/PD2-Loot-Filter,
+`Erazure-Main.filter` at commit dd84bfbde06d9bf552e36c55a8881de49f34183b), used with Erazure's permission. The code and
+the highlight texts are pd2rX's own; no filter rule or filter text is included.

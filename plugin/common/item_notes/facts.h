@@ -30,6 +30,9 @@ struct Stats {
 	int toBlock = 0, sockets = 0, lifePercent = 0, lifePerLevel = 0, ignoreDefense = 0, crushingBlow = 0, deadlyStrike = 0;
 	int levelReq = 0;  // item_levelreq: levels added to the requirement
 	int requirementPercent = 0;  // item_req_percent: strength and dexterity
+	int energy = 0, mana = 0, magicFind = 0, goldFind = 0, lifeKill = 0, manaKill = 0;
+	int deepWounds = 0, demonDamage = 0, undeadDamage = 0;
+	int fireMastery = 0, lightMastery = 0, coldMastery = 0, poisonMastery = 0, magicMastery = 0;  // +% skill damage
 };
 
 struct Facts {
@@ -50,6 +53,7 @@ struct Facts {
 	Stats stats;
 	std::map<int, int> singleSkills, grantedSkills;  // the same entries' levels by skill id
 	std::map<int, int> elementSkills;                // item_elemskill levels by elemtypes.txt row
+	std::map<int, int> strikeProcs, castProcs;       // item_skillonhit and item_skilloncast chances by skill id
 	int bossTier = 0;                                // uber_difficulty of a boss entry item
 	maps::Rolls rolls;  // a map item's rolls
 

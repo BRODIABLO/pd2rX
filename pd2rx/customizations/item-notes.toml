@@ -272,3 +272,19 @@ file = "plugin/tests/item_notes_totals_check.cpp"
 contains = ['one level lower does not', 'not one level later']
 why = "Host check of the totals, craft level, boss list, weapon swap and upgrade requirements at each limit."
 verify = "plugin/tests/item_notes_totals_check.cpp passes."
+
+[[change]]
+id = "item-notes-highlights"
+kind = "file"
+file = "plugin/common/item_notes/highlights.h"
+contains = ['Erazure', 'inline auto Highlights(', 'inline auto Jewel(']
+why = "The highlight lines of an identified item, shown with no key: very high rolls and the first reason a jewel is worth keeping (numbers used with permission, NOTICE.md; BRODIABLO/Diablo#1629)."
+verify = "plugin/tests/item_notes_highlights_check.cpp passes."
+
+[[change]]
+id = "item-notes-highlights-check"
+kind = "file"
+file = "plugin/tests/item_notes_highlights_check.cpp"
+contains = [' not one below ', 'then caster']
+why = "Host check of each highlight limit, the jewel order and the three settings."
+verify = "cmake --build plugin/build --config Release --target item_notes_highlights_check exits 0."
