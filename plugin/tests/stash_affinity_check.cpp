@@ -62,8 +62,20 @@ constexpr auto CycleLeft = D2RL::Input::ControllerButton::LeftBumper, CycleRight
 const char* g_focused = "";  // the panel with the focus
 int g_native = 0;  // presses the listener left to D2R
 
+uint32_t g_padHeld = 0;  // the pad's buttons as getControllerState gives them
+
+D2RL::Input::Result PadState(const D2RL::PluginContext*, D2RL::Input::ControllerView, D2RL::Input::ControllerState* state) noexcept {
+	state->held = g_padHeld;
+	return D2RL::Input::Result::Success;
+}
+
+// A release the listener never gets: after a press D2R kept, the loader sends no Cancel
+void Lose(D2RL::Input::ControllerButton button) { g_padHeld &= ~static_cast<uint32_t>(button); }
+
 // One controller button (its press or its release) as the SDK's input listener gets it
 void Pad(bool down, D2RL::Input::ControllerButton button) {
+	Lose(button);
+	g_padHeld |= down ? static_cast<uint32_t>(button) : 0u;
 	D2RL::Input::InputEvent event {};
 	event.kind = down ? D2RL::Input::InputEventKind::Down : D2RL::Input::InputEventKind::Up;
 	event.device = D2RL::Input::InputDevice::Controller;
@@ -203,6 +215,11 @@ int main() {
 	}
 	// #1659: whole presses through the input listener; what reaches D2R is counted in g_native
 	using namespace stash_tabs;
+	static D2RL::InputService pads {};
+	pads.serviceSize = sizeof(pads);
+	pads.serviceVersion = D2RL::InputService::AbiVersion;
+	pads.getControllerState = PadState;
+	g_input = &pads;
 	g_select = true;
 	SetOpen(true);
 	g_view = View::None;
@@ -255,6 +272,24 @@ int main() {
 	CancelBaseStep();  // stack_split.cpp's put-down with the modifier held
 	Pad(false, CycleLeft);
 	Check(g_tail == 0 && g_page == 1, "LB released after a split");
+	std::printf("RB tapped twice while LB is held (BRODIABLO/Diablo#1665)\n");
+	Shared(1);
+	Pad(true, CycleLeft);
+	Pad(true, CycleRight), Pad(false, CycleRight), Pad(true, CycleRight), Pad(false, CycleRight);
+	Pad(false, CycleLeft);
+	Check(g_tail == 0 && g_page == 1, "neither tap turns a page, nor the LB release");
+	Pad(true, CycleRight), Pad(false, CycleRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2, "the next lone RB tap turns one");
+	std::printf("a lost LB release (BRODIABLO/Diablo#1665)\n");
+	Shared(1);
+	g_tab = 3;
+	Pad(true, CycleLeft);  // D2R's press: LB on another tab
+	Lose(CycleLeft);
+	g_tab = 1;
+	Pad(true, TabRight);
+	Check(g_tail == 0 && g_page == 1 && g_native == 2, "RT alone is D2R's tab switch");
+	Pad(true, CycleRight), Pad(false, CycleRight);
+	Check(Queued(1, "SharedStashRight") && g_page == 2, "and RB turns a page");
 	std::printf("the limits\n");
 	Shared(0);
 	Pad(true, CycleLeft), Pad(true, TabLeft);
