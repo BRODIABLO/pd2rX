@@ -41,6 +41,7 @@
 #include "maps/native_map.h"
 #include "maps/native_unique.h"
 #include "maps/native_dungeon.h"
+#include "maps/used_map.h"
 
 #include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/inventory.h>
@@ -494,12 +495,11 @@ auto RollEvent(Game* game, int32_t level, int32_t quality, bool forced) noexcept
 
 // A native map's first room: the game has no event yet (one map per game), so roll it from the map item the player used.
 // The open takes the item inside its spell call, before the first room activates, so a wrapper of client command 0x26 (use
-// an item) keeps the item's quality and forcing marker before D2R runs the command. The host wraps it through the SDK's
-// NetworkService, for the local player and TCP/IP guests alike; core-rules' Almanac wraps the same command (almanac.cpp).
+// an item) keeps the item's quality and forcing marker in the game (maps/used_map.h) before D2R runs the command, and puts
+// back what the game had when the use is refused. The host wraps it through the SDK's NetworkService, for the local player
+// and TCP/IP guests alike; core-rules' Almanac wraps the same command (almanac.cpp).
 // Without a map use (a map opened another way) it rolls as a normal map.
 // A map item is any item of the type `map`, every tier (BRODIABLO/Diablo#1713)
-std::atomic<int32_t> g_usedQuality {0};  // 0 none; else the D2R quality of the map item used last
-std::atomic<bool> g_usedForced {false};
 // The tier (1-3) of the map item used last: its tier type t1m-t3m (itemtypes rows 112-115 and 217)
 constexpr int32_t TierMapTypes[] = {112, 113, 114, 115, 217};  // itemtypes.txt t1m-t5m (the Expansion row not counted)
 constexpr uint32_t MapTierKey = 0x4d544952;  // 'MTIR': the open map's tier, 0 when none is known (#1423)
@@ -549,6 +549,7 @@ struct MapUse {
 	bool forced;
 	int32_t quality;
 	int32_t tier;
+	int32_t before;  // the game's used_map value ahead of this use
 	pd2::mapstack::Saved stats;  // of a stack only
 };
 
@@ -586,16 +587,26 @@ void KeepTier(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native
 	Set(reinterpret_cast<Game*>(game), MapTierKey, static_cast<const MapUse*>(user)->tier);
 }
 
-void RememberMap(const MapUse& use) noexcept {
-	g_usedQuality = use.quality;
-	g_usedForced = use.forced;
+// used_map::Open in two visits: the SDK lends the game for one call only, never across the use between them
+void KeepMap(const D2RL::PluginContext*, D2RL::Native::Game* native, D2RL::Native::Unit*, void* user) noexcept {
+	auto* game = reinterpret_cast<Game*>(native);
+	auto& use = *static_cast<MapUse*>(user);
+	const int32_t* slot = used_map::Slot(game);
+	use.before = slot != nullptr ? *slot : 0;
+	used_map::Store(game, use.quality | (use.forced ? used_map::ForcedBit : 0));
 }
 
-// The map is consumed only when it opened: a refused use (second map, wrong town or difficulty) leaves the tier alone
+void PutMapBack(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit*, void* user) noexcept {
+	used_map::Store(reinterpret_cast<Game*>(game), static_cast<const MapUse*>(user)->before);
+}
+
+// The map is consumed only when it opened: a refused use (second map, wrong town or difficulty) leaves the tier alone and
+// puts the open map's quality and marker back
 auto Opened(D2RL::PlayerHandle player, uint32_t itemId, MapUse& use) noexcept -> bool {
 	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, itemId);
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 	if (g_units->handleFromIdentity(g_context, &identity, &unit) != units::Result::NotFound) {
+		g_units->withNativePlayer(g_context, player, PutMapBack, &use);
 		return false;
 	}
 	g_units->withNativePlayer(g_context, player, KeepTier, &use);
@@ -649,7 +660,7 @@ auto UseOneOfStack(const net::ClientCommandRequest* request, const items::ItemIn
 	std::memcpy(packet + UseId, &piece.runtimeId, sizeof(piece.runtimeId));
 	packet[UseX] = static_cast<uint8_t>(piece.x);
 	packet[UseY] = static_cast<uint8_t>(piece.y);
-	RememberMap(use);
+	g_units->withNativePlayer(g_context, player, KeepMap, &use);
 	request->callNextWith(request, packet, sizeof(packet));
 	if (Opened(player, piece.runtimeId, use)) {
 		++g_stackUses;
@@ -688,7 +699,7 @@ auto OnUseItem(const D2RL::PluginContext* context, const net::ClientCommandReque
 		}
 		return net::ClientCommandOutcome::Done;
 	}
-	RememberMap(use);
+	g_units->withNativePlayer(context, request->player, KeepMap, &use);
 	request->callNext(request);
 	Opened(request->player, id, use);
 	return net::ClientCommandOutcome::PassThrough;  // with the result of callNext
@@ -714,9 +725,8 @@ auto WrapUse(const D2RL::PluginContext* context) noexcept -> const char* {
 }
 
 auto RollNative(Game* game, int32_t level) noexcept -> void {
-	const int32_t quality = g_usedQuality.exchange(0);
-	const bool forced = g_usedForced.exchange(false);
-	RollEvent(game, level, quality != 0 ? quality : d2r::rva::QualityNormal, forced);
+	const auto map = used_map::Take(game);
+	RollEvent(game, level, map.quality != 0 ? map.quality : d2r::rva::QualityNormal, map.forced);
 }
 
 auto Divisor(Game* game, int32_t level, const Tiered* tier) noexcept -> int32_t {

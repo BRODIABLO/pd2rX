@@ -1,1 +1,0 @@
-- MapSense leaves light beams and map icons for drops to the loot filter, and its typing bug is fixed.
