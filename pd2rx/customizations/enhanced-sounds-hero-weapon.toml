@@ -1,6 +1,10 @@
 # Hero hurt and death voices, and blade, blunt, claw, block and one-handed swing sounds, from Vincent's own Enhanced
-# Effects mod, BKVince (BRODIABLO/Diablo#1869). Each file replaces vanilla's at its own path, so sounds.txt is unchanged.
+# Effects mod, BKVince (BRODIABLO/Diablo#1869). Each file replaces vanilla's at its own path.
+# Only the small one-handed swing needs sounds.txt cells (end of this file).
 # Remake them with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
+# The 12 paladin_gethit files are not byte-identical to BKVince's: its 24-bit FLACs are converted to 16-bit (44.1 kHz
+# mono, rounded, at most half a 16-bit step off), as no 24-bit file was found in a sample of the game's HD sounds.
+# A remake with `copy` brings the 24-bit files back; convert them again.
 # assassin_gethit 12, 15 and 16 are named by no sounds.txt row (vanilla's or BKVince's), so the game never plays them.
 
 # group: impact blade swing
@@ -597,73 +601,73 @@ why = "Enhanced Effects paladin death sound."
 id = "enhanced-sound-paladin-gethit-1"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_1_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-2"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_2_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-3"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_3_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-4"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_4_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-5"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_5_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-6"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_6_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-7"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_7_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-8"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_8_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-9"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_9_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-10"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_10_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-11"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_11_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 [[change]]
 id = "enhanced-sound-paladin-gethit-12"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_12_hd.flac"
-why = "Enhanced Effects paladin gethit sound."
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
 
 # group: sorceress death
 [[change]]
@@ -762,3 +766,58 @@ kind = "file"
 file = "NOTICE.md"
 contains = ["come from Enhanced Effects"]
 why = "Credits the source of the sounds."
+
+# The small swing's rows
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_1" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_2" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_3" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_4" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_5" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-6"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_6" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
