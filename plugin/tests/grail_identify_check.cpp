@@ -69,16 +69,18 @@ int main() {
 	const changes::ItemChangeCallback callback = [](const D2RL::PluginContext*, const changes::ItemChangeEvent*, void*) noexcept {};
 	Check(grail::ListenForIdentify(&g_plugin, &services, callback) == nullptr && g_listeners == 1 && g_listener.callback == callback,
 	      "one listener is registered");
-	Check(g_listener.kindMask == (1U << 11U | 1U) && g_listener.sideMask == 1U, "it asks for the host's created and identified notices only");
+	Check(g_listener.kindMask == (1U << 11U | 1U << 9U | 1U) && g_listener.sideMask == 1U,
+	      "it asks for the host's created, socketed and identified notices only");
 
-	g_item = {.structSize = items::ItemInfoSize, .runtimeId = 40, .quality = items::Quality::Unique, .qualityRecordId = 120,
-	          .stateFlags = items::ItemStateIdentified};
+	g_item = {.structSize = items::ItemInfoSize, .runtimeId = 40, .quality = items::Quality::Unique, .qualityRecordId = 120, .generationSeed = 2796687909,
+	          .itemSeed = 5, .stateFlags = items::ItemStateIdentified};
 	changes::ItemChangeEvent event {.structSize = changes::ItemChangeEventSize, .side = changes::ItemSide::Host,
 	                                .kind = changes::ItemChangeKind::Identified, .item = ItemHandle, .player = PlayerHandle};
 	grail::IdentifiedItem seen {};
 	const auto read = [&] { return grail::ReadNotice(&g_plugin, services, event, &seen); };
-	Check(read() == grail::NoticeRead::Ok && seen.player == 7 && seen.item.item == 40 && seen.item.quality == 7 && seen.item.record == 120,
-	      "an identified unique gives its player, unit and row");
+	Check(read() == grail::NoticeRead::Ok && seen.player == 7 && seen.item.item == 40 && seen.item.quality == 7 && seen.item.record == 120 &&
+	          seen.item.generationSeed == 2796687909,
+	      "an identified unique gives its player, unit, row and generation seed");
 	g_item.quality = items::Quality::Set;
 	Check(read() == grail::NoticeRead::Ok && seen.item.quality == 5, "an identified set item counts");
 	g_item.quality = items::Quality::Rare;
@@ -116,6 +118,35 @@ int main() {
 	g_item.quality = items::Quality::Set;
 	event.kind = changes::ItemChangeKind::Sold;
 	Check(!stock(changes::ItemSource::Gamble), "a sale is not");
+
+	// A Runeword: one Socketed notice per rune, and only the last shows it finished
+	grail::RunewordNotice made {};
+	const auto runeword = [&] { return grail::ReadRuneword(&g_plugin, services, event, &made); };
+	g_playerType = D2RL::Lifecycle::UnitType::Player;
+	g_item = {.runtimeId = 67, .quality = items::Quality::Normal, .qualityRecordId = -1, .prefixIds = {20507}, .nativeFlags = 0x00082810};
+	event = {.side = changes::ItemSide::Host, .kind = changes::ItemChangeKind::Socketed, .item = 99, .player = PlayerHandle, .otherItem = ItemHandle};
+	Check(runeword() == grail::NoticeRead::NotTracked, "a rune before the last makes no Runeword");
+	g_item.nativeFlags |= items::ItemFlagRuneword;
+	Check(runeword() == grail::NoticeRead::Ok && made.maker == 7 && made.item == 67 && made.name == 20507, "the last rune names its maker and the item");
+	event.player = D2RL::InvalidUnitHandle;
+	Check(runeword() == grail::NoticeRead::NotTracked, "a Runeword that no player made credits nobody");
+	event.player = 23;
+	Check(runeword() == grail::NoticeRead::NoPlayer, "nor does one whose maker cannot be read");
+	event.player = PlayerHandle;
+	g_playerType = D2RL::Lifecycle::UnitType::Monster;
+	Check(runeword() == grail::NoticeRead::NoPlayer, "nor one that a monster made");
+	g_playerType = D2RL::Lifecycle::UnitType::Player;
+	event.side = changes::ItemSide::Client;
+	Check(runeword() == grail::NoticeRead::NotTracked, "a client's notice is not used");
+	event.side = changes::ItemSide::Host;
+	event.kind = changes::ItemChangeKind::Moved;
+	Check(runeword() == grail::NoticeRead::NotTracked, "a finished Runeword that moves is not made again");
+	event.kind = changes::ItemChangeKind::Socketed;
+	event.otherItem = 98;
+	Check(runeword() == grail::NoticeRead::NoItem, "an unreadable base is reported");
+	Check(grail::runewordRow(0x1000, 200, 0x1000 + 131 * grail::runewordStride) == 131 && grail::runewordRow(0x1000, 131, 0x1000 + 131 * grail::runewordStride) == -1 &&
+	          grail::runewordRow(0x1000, 200, 0x1001) == -1 && grail::runewordRow(0x1000, 200, 0) == -1,
+	      "a record outside the Runes table is no row");
 
 	// One credit per drop, however many reports come: a notice and a plugin's own report may both name it
 	grail::Ledger ledger;

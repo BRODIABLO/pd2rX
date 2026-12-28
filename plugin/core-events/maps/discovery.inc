@@ -4,7 +4,6 @@
 #include "discovery_storage.h"
 #include "discovery_history.h"
 #include "set_home.h"
-#include "host_game.h"
 #include "grail_identify.h"
 #include <D2RLPlugin/api.h>
 #include <algorithm>
@@ -47,6 +46,7 @@ static const D2RL::NetworkService* network{};
 static const D2RL::ThreadService* threads{};
 static const Ctx* context{};
 static IdentifyServices identifyServices{};
+static const D2RL::DataTableService* tables{};
 static bool observing{};
 static bool nativeRecipes{};
 static net::ChannelHandle channel{};
@@ -126,11 +126,13 @@ static void loadHistory(const life::GameplayEvent& event) noexcept {
         return;
     }
     try {
-        // Core UI's inventory lock uses the same qualified client lookup and
-        // 16-byte UnitData name. It resolves the local player even on a guest.
-        auto* player=d2r::Engine<Unit* (*)(uint32_t,int32_t) noexcept>(d2r::sig::ClientFindUnit)(event.playerId,0);
-        const auto* data=player ? At<const char*>(player,d2r::rva::UnitData) : nullptr;
-        const auto name=characterName(data);
+        // This runs on the UI thread, where the services read the client's copy. A guest has its own player there too.
+        D2RL::UnitHandle unit{};
+        D2RL::Units::PlayerInfo player{.structSize=D2RL::Units::PlayerInfoSize};
+        const bool readable=identifyServices.units &&
+            identifyServices.units->getLocalPlayer(context,&unit)==D2RL::Units::Result::Success &&
+            identifyServices.units->getPlayerInfo(context,unit,&player)==D2RL::Units::Result::Success && player.unitId==event.playerId;
+        const auto name=characterName(readable ? player.name : nullptr);
         const auto scope=localHistoryScope(name);
         if(!scope) {
             plog::Warn("Grail history unavailable: active save or managed identity could not be verified");
@@ -549,6 +551,7 @@ static void restoreOutbox() noexcept {
 // The running game, or 0 when this process does not host it.
 static uint64_t gameKey() noexcept {
     namespace units=D2RL::Units;
+    if(!observing) return 0;  // the services are not all there
     beginEpoch(generation.load());
     units::SessionInfo info{.structSize=units::SessionInfoSize};
     if(identifyServices.units->getSessionInfo(context,&info)!=units::Result::Success ||
@@ -733,20 +736,19 @@ static void stock(uint64_t key,const Item& row) noexcept {
     }
 }
 
-// The loader's notice comes on the host's game thread, after the identify is complete.
-static void itemChanged(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent* event,void*) noexcept {
-    if(event->kind==D2RL::ItemInteractions::ItemChangeKind::Created) {
-        if(dropping) {
-            dropping->seen=true;
-            drop(ctx,event->item);
-            return;
-        }
-        ReadItem offer{};
-        if(IsGambleOffer(ctx,identifyServices,*event,&offer)) stock(gameKey(),ledgerItem(offer));
+static void created(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent& event) noexcept {
+    if(dropping) {
+        dropping->seen=true;
+        drop(ctx,event.item);
         return;
     }
+    ReadItem offer{};
+    if(IsGambleOffer(ctx,identifyServices,event,&offer)) stock(gameKey(),ledgerItem(offer));
+}
+
+static void identified(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent& event) noexcept {
     IdentifiedItem notice{};
-    const auto read=ReadNotice(ctx,identifyServices,*event,&notice);
+    const auto read=ReadNotice(ctx,identifyServices,event,&notice);
     if(read==NoticeRead::NotTracked) return;
     if(read!=NoticeRead::Ok) {
         static std::atomic<bool> warned{};
@@ -787,49 +789,39 @@ static void vendorStock(Unit* item) noexcept {
     if(read!=NoticeRead::NotTracked) warnOnce(warned,"vendor item could not be read",0);
 }
 
-// The existing socket insertion calls ResolveRuneword(item) at +0x46efe5.
-// That resolver uses the same data-flag vector and stride to return a row.
-struct RuneTable {
-    uintptr_t rows;
-    uint64_t count;
-};
-
-static bool qualifyRecipes(const Ctx* ctx) noexcept {
+// D2RLoader 1.4.2 says that a Runeword is complete, but not which one: getItemDetails gives runewordRecordId -1. D2R's own
+// ResolveRuneword(item) returns the row's record; DataTableService gives the table that holds it.
+static bool qualifyRecipes() noexcept {
     struct Witness {
-        const sigscan::Entry& entry;
         uint32_t offset;
         std::initializer_list<uint8_t> bytes;
     };
     const Witness witnesses[]{
-        {d2r::sig::ResolveRuneword,0,{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20,
-                          0x55,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8b,0xec,0x48,0x83,0xec,0x60}},
-        {d2r::sig::ResolveRuneword,0x243,{0x48,0x8b,0x40,0x08,0x45,0x33,0xff,0x48,0x85,0xc0,0x74,0x91}},
-        {d2r::sig::ResolveRuneword,0x275,{0x4c,0x69,0x75,0xc8,0xe8,0x00,0x00,0x00,0x4d,0x03,0x75,0x00}},
-        {d2r::sig::RunesVector,0,{0x48,0x83,0xec,0x28,0xe8,0xd7,0xc6,0xfe,0xff,0x48,0x05,0x60,0x18,0x00,0x00,0x48,0x83,0xc4,0x28,0xc3}},
-        {d2r::sig::DataTables,0,{0x48,0x83,0xec,0x28,0x0f,0xb6,0xc1,0x48,0x89,0x44,0x24,0x38,0x48,0x83,0xf8,0x04}},
-        {d2r::sig::UnitDataFlag,0,{0x48,0x83,0xec,0x28,0x48,0x85,0xc9,0x75,0x1a,0x88,0x4c,0x24,0x30,0x48,0x8d,0x4c}},
-        {d2r::sig::FindUnit,0,{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x18,0x57,0x48,0x83,0xec,0x20}},
+        {0,{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20,
+            0x55,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8b,0xec,0x48,0x83,0xec,0x60}},
+        {0x243,{0x48,0x8b,0x40,0x08,0x45,0x33,0xff,0x48,0x85,0xc0,0x74,0x91}},
+        {0x275,{0x4c,0x69,0x75,0xc8,0xe8,0x00,0x00,0x00,0x4d,0x03,0x75,0x00}},
     };
+    const auto& entry=d2r::sig::ResolveRuneword;
+    if(entry.state!=sigscan::State::Ok) return false;
     for(const auto& witness:witnesses)
-        if(witness.entry.state!=sigscan::State::Ok ||
-           std::memcmp(reinterpret_cast<const void*>(witness.entry.address+witness.offset),
+        if(std::memcmp(reinterpret_cast<const void*>(entry.address+witness.offset),
                        witness.bytes.begin(),witness.bytes.size())!=0) return false;
     return true;
 }
 
-static int32_t findRecipe(Game* game,uint32_t itemId) noexcept {
-    const auto find=d2r::Engine<Unit* (*)(Game*,int32_t,uint32_t) noexcept>(d2r::sig::FindUnit);
-    auto* item=find(game,4,itemId);
-    if(!item || At<int32_t>(item,d2r::rva::UnitType)!=4) return -1;
-    constexpr uint32_t runewordFlag=0x04000000;
-    const auto hasFlag=d2r::Engine<int32_t (*)(Unit*,uint32_t,int32_t,const char*) noexcept>(d2r::sig::ItemTestFlag);
-    if(!hasFlag(item,runewordFlag,__LINE__,__FILE__)) return -1;
-    const auto flag=d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-    if(flag>=4) return -1;
-    const auto* table=d2r::Engine<const RuneTable* (*)(uint8_t) noexcept>(d2r::sig::RunesVector)(flag);
-    if(!table || !table->rows || !table->count || table->count>65536) return -1;
-    const auto record=d2r::Engine<const void* (*)(Unit*) noexcept>(d2r::sig::ResolveRuneword)(item);
-    return runewordRow(table->rows,table->count,reinterpret_cast<uintptr_t>(record));
+static int32_t findRecipe(const Ctx* ctx,D2RL::UnitHandle item) noexcept {
+    D2RL::Units::UnitInfo unit{.structSize=D2RL::Units::UnitInfoSize};
+    D2RL::DataTables::TableView runes{.structSize=D2RL::DataTables::TableViewSize};
+    if(!nativeRecipes || identifyServices.units->getUnitInfo(ctx,item,&unit)!=D2RL::Units::Result::Success ||
+       tables->getTable(ctx,unit.bank,D2RL::DataTables::TableId::Runes,&runes)!=D2RL::DataTables::Result::Success ||
+       runes.rowSize!=runewordStride) return -1;
+    const void* record{};
+    const auto resolve=[](const Ctx*,D2RL::Native::Game*,D2RL::Native::Unit* native,void* data) noexcept {
+        *static_cast<const void**>(data)=d2r::Engine<const void* (*)(Unit*) noexcept>(d2r::sig::ResolveRuneword)(reinterpret_cast<Unit*>(native));
+    };
+    if(identifyServices.units->withNativeUnit(ctx,item,resolve,&record)!=D2RL::Units::Result::Success) return -1;
+    return runewordRow(reinterpret_cast<uintptr_t>(runes.rows),runes.rowCount,reinterpret_cast<uintptr_t>(record));
 }
 
 struct MakerWork {
@@ -840,19 +832,22 @@ struct MakerWork {
 static MakerWork lastMaker{};
 static int32_t lastRecipe{-1};
 
-static void madeRuneword(Game* game,Unit* maker,Unit* item) noexcept {
-    if(!observing || !nativeRecipes || !game || !maker || !item ||
-       At<int32_t>(maker,d2r::rva::UnitType)!=0 ||
-       At<Game*>(maker,d2r::rva::UnitGame)!=game) return;
-    const auto host=d2r::FindHostGame();
-
+// A player put an item into a socket. The notice for the last rune is the first that shows the finished Runeword.
+static void socketed(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent& event) noexcept {
+    RunewordNotice made{};
+    const auto read=ReadRuneword(ctx,identifyServices,event,&made);
+    if(read==NoticeRead::NotTracked) return;
+    if(read!=NoticeRead::Ok) {
+        static std::atomic<bool> warned{};
+        if(!warned.exchange(true)) plog::Warn("Grail Runeword notice not counted: %s",Name(read));
+        return;
+    }
     const auto key=gameKey();
-    if(host.game!=game || !key) return;
-    const MakerWork work{key,generation.load(),At<uint32_t>(maker,d2r::rva::UnitIdField),At<uint32_t>(item,d2r::rva::UnitIdField)};
-    // The original authoritative insertion has already applied the recipe.
-    // Admit either maker while that transaction's native evidence is live.
-    const auto record=findRecipe(game,work.item);
+    if(!key) return;
+    const MakerWork work{key,generation.load(),made.maker,made.item};
+    const auto record=findRecipe(ctx,event.otherItem);
     Item row{work.item,runewordQuality,0};
+    if(tracing) plog::Info("Grail trace stage=runeword-notice item=%u name=%u row=%d",made.item,made.name,record);
     if(record<0) {
         trace("maker",key,row,work.maker,"recipe-unresolved");
         return;
@@ -870,6 +865,16 @@ static void madeRuneword(Game* game,Unit* maker,Unit* item) noexcept {
     if(award(key,row,*recipient)) {
         lastMaker=work;
         lastRecipe=record;
+    }
+}
+
+// The loader's notice comes on the host's game thread, after the change is complete.
+static void itemChanged(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEvent* event,void*) noexcept {
+    switch(event->kind) {
+        case D2RL::ItemInteractions::ItemChangeKind::Created: created(ctx,*event); break;
+        case D2RL::ItemInteractions::ItemChangeKind::Socketed: socketed(ctx,*event); break;
+        case D2RL::ItemInteractions::ItemChangeKind::Identified: identified(ctx,*event); break;
+        default: break;
     }
 }
 
@@ -904,8 +909,9 @@ static void install(const Ctx* ctx) noexcept {
     // Read once before hooks install. Tracing cannot influence the ledger or awards.
     wchar_t traceSetting[2]{};
     tracing=GetEnvironmentVariableW(L"PD2RX_GRAIL_DISCOVERY_TRACE",traceSetting,2)==1 && traceSetting[0]==L'1';
-    nativeRecipes=qualifyRecipes(ctx);
-    if(!nativeRecipes) plog::Warn("Grail maker discovery disabled: native recipe witness mismatch");
+    nativeRecipes=qualifyRecipes() && ctx->QueryService(&tables)==ServiceQueryResult::Success &&
+        D2RL::HasDataTableServiceField(tables,D2RL::DataTableServiceRequiredSize);
+    if(!nativeRecipes) plog::Warn("Grail maker discovery disabled: native recipe witness mismatch or no table service");
     const net::ChannelRegistration registration{.structSize=net::ChannelRegistrationSize,
         .localChannelId=14,.compatibilityToken=0x475241494c41434bull,
         .hostMessage=hostMessage,.clientMessage=receive,.connectionState=connection};
@@ -925,10 +931,6 @@ static void install(const Ctx* ctx) noexcept {
     plog::Info("Grail Season 14 drop and identification observer=%d party channel=%d trace=%d identify=loader notice",
                int(observing),int(channel!=0),int(tracing));
 }
-}
-
-D2RL_PLUGIN_EXPORT void Pd2rXSeason14RunewordCompleted(d2r::Game* game,d2r::Unit* maker,d2r::Unit* item) noexcept {
-    grail::madeRuneword(game,maker,item);
 }
 
 D2RL_PLUGIN_EXPORT void Pd2rXSeason14ItemIdentified(d2r::Game*,d2r::Unit* player,d2r::Unit* item) noexcept {

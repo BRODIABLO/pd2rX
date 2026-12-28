@@ -88,6 +88,36 @@ inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyService
 	return NoticeRead::Ok;
 }
 
+// Who finished which Runeword: runtime unit IDs, and prefix slot 0, where the SDK documents the Runeword's name ID.
+struct RunewordNotice {
+	uint32_t maker, item, name;
+};
+
+// Each rune gives one Socketed notice, and otherItem is the item it went into. Only the last one shows a finished Runeword.
+// An item made as a Runeword sends no such notice, and one that no player made has no player.
+inline auto ReadRuneword(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ItemInteractions::ItemChangeEvent& event,
+                         RunewordNotice* out) noexcept -> NoticeRead {
+	namespace items = D2RL::Items;
+	namespace changes = D2RL::ItemInteractions;
+	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Socketed || event.player == D2RL::InvalidUnitHandle) {
+		return NoticeRead::NotTracked;
+	}
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	if (event.otherItem == D2RL::InvalidUnitHandle || services.items->getItemInfoForUnit(context, event.otherItem, &info) != items::Result::Success) {
+		return NoticeRead::NoItem;
+	}
+	if ((info.nativeFlags & items::ItemFlagRuneword) == 0) {
+		return NoticeRead::NotTracked;
+	}
+	D2RL::Units::UnitInfo maker {.structSize = D2RL::Units::UnitInfoSize};
+	if (services.units->getUnitInfo(context, event.player, &maker) != D2RL::Units::Result::Success ||
+	    maker.identity.type != D2RL::Lifecycle::UnitType::Player) {
+		return NoticeRead::NoPlayer;
+	}
+	*out = {maker.identity.id, info.runtimeId, info.prefixIds[0]};
+	return NoticeRead::Ok;
+}
+
 // Null when the listener is on, else why not.
 inline auto ListenForIdentify(const D2RL::PluginContext* context, IdentifyServices* services, D2RL::ItemInteractions::ItemChangeCallback callback) noexcept
 	-> const char* {
@@ -108,7 +138,8 @@ inline auto ListenForIdentify(const D2RL::PluginContext* context, IdentifyServic
 	const changes::ItemChangeListener listener {.structSize = changes::ItemChangeListenerSize,
 	                                            .callback = callback,
 	                                            .kindMask = 1U << static_cast<uint32_t>(changes::ItemChangeKind::Identified) |
-	                                                        1U << static_cast<uint32_t>(changes::ItemChangeKind::Created),
+	                                                        1U << static_cast<uint32_t>(changes::ItemChangeKind::Created) |
+	                                                        1U << static_cast<uint32_t>(changes::ItemChangeKind::Socketed),
 	                                            .sideMask = 1U << static_cast<uint32_t>(changes::ItemSide::Host)};
 	changes::ListenerHandle handle = changes::InvalidHandle;
 	return interactions->registerItemChangeListener(context, &listener, &handle) == changes::Result::Success ? nullptr : "listener refused";
