@@ -86,3 +86,11 @@ contains = ["pd2::cuberecipes::Bind(context);"]
 excludes = ["sig::CubeRecipe);"]
 why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
 verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-lane-b"
+kind = "file"
+file = "tools/tests/test_lane_b_separation.py"
+contains = ["\"cube_recipes.h\""]
+why = "The roll and the Cube ops include the shared cubemain reader, a common header."
+verify = "python -m unittest discover -s tools/tests passes."
