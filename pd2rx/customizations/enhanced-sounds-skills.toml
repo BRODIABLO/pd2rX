@@ -427,3 +427,17 @@ kind = "file"
 file = "NOTICE.md"
 contains = ["skill sounds come from Enhanced Effects"]
 why = "Credits the source of the sounds."
+
+[[change]]
+id = "skill-sound-deviation-missiles"
+kind = "file"
+file = "docs/deviations/10-gate-missiles.md"
+contains = ["Skill sounds from Enhanced Effects"]
+why = "Lists the skill sound cell on the deviation list."
+
+[[change]]
+id = "skill-sound-deviation-states"
+kind = "file"
+file = "docs/deviations/10-gate-states.md"
+contains = ["Skill sounds from Enhanced Effects"]
+why = "Lists the skill sound cell on the deviation list."
