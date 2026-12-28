@@ -42,6 +42,14 @@ why = "The filter's icons on the map, in PyreFly's shapes."
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-join-labels"
+kind = "file"
+file = "plugin/ruff-loot-filter/join_labels.h"
+contains = ['SetShowItems', 'class Joiner']
+why = "Item labels on when a game starts."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"

@@ -6,6 +6,7 @@
 
 using namespace RuffLootFilter;
 
+#include "join_labels.h"
 #include "map_icons.h"
 #include "pickup.h"
 #include "settings_client.h"
@@ -108,6 +109,66 @@ static void CheckMapIcons() {
     Check(!Decide({icon, Rule("r01", false)}, "r01").hasMinimapIcon, "a hidden item has no map icon");
 }
 
+static void CheckJoinLabels() {
+    using namespace RuffLootFilter::JoinLabels;
+    const Update off{.now = 1000, .ready = true, .wanted = true};
+    const auto at = [](Update u, std::uint64_t now) { u.now = now; return u; };
+    Update on = off;
+    on.on = on.panel = true;
+    {
+        Joiner j;
+        Check(j.Next({.now = 900, .wanted = true}) == Step::None, "nothing while loading");
+        Check(j.Next(off) == Step::TurnOn, "labels go on at join");
+        Check(j.Next(at(off, 1249)) == Step::None && j.Next(at(off, 1250)) == Step::TurnOn, "tried again after 250 ms");
+        Check(j.Next(at(on, 1300)) == Step::None && j.Next(at(on, 2299)) == Step::None, "watched for a second");
+        Check(j.Next(at(on, 2300)) == Step::Shown && j.Next(at(off, 2400)) == Step::None, "then left to the player");
+        Check(j.Next({.now = 3000}) == Step::None && j.Next(at(off, 4000)) == Step::TurnOn, "the next join starts over");
+    }
+    {
+        Joiner j;
+        Update unwanted = off;
+        unwanted.wanted = false;
+        Check(j.Next(unwanted) == Step::None && j.Next(at(off, 1100)) == Step::None, "the setting counts at the join only");
+        Update pad = on;
+        pad.wanted = pad.panel = false;
+        pad.controller = true;
+        Update keys = pad;
+        keys.controller = false;
+        Check(j.Next(at(pad, 1200)) == Step::None && j.Next(at(keys, 1300)) == Step::TurnOn, "from controller to keyboard");
+    }
+    {
+        Joiner j;
+        (void)j.Next(off);
+        Update alt = off;
+        alt.altDown = true;
+        Check(j.Next(at(alt, 1300)) == Step::TurnOn, "Alt held since before the try is no choice");
+        (void)j.Next(at(off, 1310));
+        Check(j.Next(at(alt, 1600)) == Step::None && j.Next(at(off, 1900)) == Step::None, "Alt pressed after it stops us");
+    }
+    {
+        Joiner j;
+        int tries = 0;
+        Step last = Step::None;
+        for (std::uint64_t t = 1000; t <= 12000 && last != Step::GaveUp; t += 50) {
+            last = j.Next(at(off, t));
+            tries += last == Step::TurnOn;
+        }
+        Check(last == Step::GaveUp && tries == 40, "given up after 10 s");
+    }
+    {
+        Joiner j;
+        (void)j.Next(off);
+        int redos = 0;
+        Step last = Step::None;
+        for (std::uint64_t t = 1010; last != Step::GaveUp && t < 1500; t += 20) {
+            (void)j.Next(at(on, t));
+            last = j.Next(at(off, t + 10));
+            redos += last == Step::TurnOn;
+        }
+        Check(redos == 4 && last == Step::GaveUp, "four redos at most");
+    }
+}
+
 static void CheckFilterDropdown() {
     namespace H = RuffLootFilter::SettingsHost;
     H::Profiles found(2);
@@ -124,6 +185,7 @@ static void CheckFilterDropdown() {
 int main() {
     CheckPickup();
     CheckMapIcons();
+    CheckJoinLabels();
     CheckFilterDropdown();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
     Check(Decide({Rule("r01", true), Rule("r01", false)}, "r01").show, "the first match wins");

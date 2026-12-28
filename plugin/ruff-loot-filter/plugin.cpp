@@ -1,6 +1,7 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
-// LICENSE). It reads PD2R's filter files. This stage covers rules, labels, map icons and settings (BRODIABLO/Diablo#1932).
+// LICENSE). It reads PD2R's filter files. This stage covers rules, labels, map icons, labels on at join and settings (BRODIABLO/Diablo#1932).
 
+#include "join_labels.h"
 #include "label_text.h"
 #include "labels.h"
 #include "map_icons.h"
@@ -55,9 +56,11 @@ const D2RL::StatService* g_stats = nullptr;
 const D2RL::InputService* g_input = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::OverlayService* g_overlay = nullptr;
+const D2RL::ThreadService* g_threads = nullptr;
 D2RL::SharedEvents::ListenerHandle g_listener{};
 D2RL::Input::ListenerHandle g_clickListener{};
 D2RL::Overlay::ListenerHandle g_mapListener{};
+D2RL::Threads::CallbackHandle g_updates{};
 
 RuleStore g_rules;
 Cache::UnitEvaluationCache g_cache;
@@ -643,6 +646,54 @@ template <std::size_t N>
                                         static_cast<std::uint32_t>(L::LabelPaintBytes.size()), &HookPaint, &g_paint);
 }
 
+// --- Labels on at join --------------------------------------------------------------------------
+
+// UI thread. The labels are looked at only until they are on, and again after a change from controller to keyboard.
+void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent* event, void*) noexcept {
+    namespace J = JoinLabels;
+    static J::Joiner joiner;
+    J::Update u{.now = GetTickCount64()};
+    std::uint8_t loading = 1;
+    const auto now = J::ReadSwitch();
+    u.ready = g_enabled && (event->flags & D2RL::Threads::ClientUpdateInGame) != 0U &&
+              (event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) != 0U && now.readable &&
+              Reader::CopyReadable(reinterpret_cast<const void*>(J::LoadingScreen.address), &loading, 1) && loading == 0;
+    if (u.ready) {
+        u.wanted = g_autoShow.on && g_rules.Current() != nullptr;
+        u.on = now.on;
+        u.panel = now.panel;
+        u.controller = OnController();
+        D2RL::Input::InputState keys{};
+        keys.structSize = D2RL::Input::InputStateSize;
+        u.altDown = g_input->getInputState(g_context, &keys) == D2RL::Input::Result::Success &&
+                    D2RL::Input::IsKeyHeld(keys, VK_MENU);
+    }
+    switch (joiner.Next(u)) {
+    case J::Step::None: break;
+    case J::Step::TurnOn: J::TurnOn(); break;
+    case J::Step::Shown: D2RL::LogInfoF(g_context, "[RuffLootFilter] Item labels are on."); break;
+    case J::Step::GaveUp: Warn("The item labels did not stay on."); break;
+    }
+}
+
+void ConnectJoin() {
+    (void)D2RL::QueryService(g_context, &g_threads);
+    if (!g_threads || g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd) {
+        Warn("Labels are not turned on at join: a PluginSDK service is missing.");
+        return;
+    }
+    if (!FindAll(JoinLabels::Sigs)) {
+        Warn("Labels are not turned on at join.");
+        return;
+    }
+    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
+    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
+    updates.callback = &OnUpdate;
+    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_updates) != D2RL::Threads::Result::Success) {
+        Warn("Labels are not turned on at join: the update callback was refused.");
+    }
+}
+
 [[nodiscard]] const char* Install() {
     if (GetModuleHandleW(L"pyre-lootfilter.dll") || GetModuleHandleW(L"unhoarder.dll")) {
         return "another loot filter is loaded";
@@ -673,6 +724,7 @@ template <std::size_t N>
         Warn("The click listener was refused: a click can take a hidden item.");
     }
     ConnectMap();
+    ConnectJoin();
     ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;
@@ -730,6 +782,8 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         }
         if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
     }
+    if (g_updates) (void)g_threads->unregisterCallback(g_context, g_updates);
+    g_updates = {};
     if (g_mapListener) (void)g_overlay->unregisterListener(g_context, g_mapListener);
     g_mapListener = {};
     if (g_clickListener) (void)g_input->unregisterListener(g_context, g_clickListener);
