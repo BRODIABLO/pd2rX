@@ -41,7 +41,6 @@ using AddLifeFn = int32_t (*)(Unit*, int32_t) noexcept;
 using ApplyCurseFn = int64_t (*)(Unit* target, d2r::CurseParams* params) noexcept;
 using BossCurseFn = void (*)(Game*, Unit*, Unit*, int32_t) noexcept;
 using ItemAuraTickFn = void (*)(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept;
-using StatCallbackInitFn = uint64_t (*)(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept;
 using ScheduleReplenishFn = void (*)(Game* game, Unit* item) noexcept;
 using ReplenishEventFn = void (*)(Game* game, Unit* item, int32_t type) noexcept;  // 0x4730d0 passes these three
 constexpr int32_t SkillSmite = 97;
@@ -77,7 +76,6 @@ auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept ->
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto DyeDrawHooked() noexcept -> bool;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
-auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t;
 auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool;
 // Critical and deadly strike: the roll and the melee block in strikes.cpp, missiles and the trace in missile_strikes.cpp
 constexpr uint32_t StatDeadlyStrike = 141;  // item_deadlystrike; on a missile, its strike: the hit doubles when it is set
@@ -143,7 +141,6 @@ extern std::atomic<uint32_t> g_phasing;
 extern ReplenishEventFn g_replenishEventOriginal;
 extern std::atomic<uint32_t> g_rolls;
 extern ScheduleReplenishFn g_scheduleReplenishOriginal;
-extern StatCallbackInitFn g_statCallbackInitOriginal;
 extern std::atomic<uint32_t> g_strikeRolls;
 
 }  // namespace itemrules

@@ -6,6 +6,12 @@
 
 #include "phasing.h"
 
+#include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/skills.h>
+#include <D2RLPlugin/units.h>
+
 namespace itemrules {
 
 // --- Skill while equipped and phasing (docs/research/items/ir7-equipped-items.md) -------------------------------------
@@ -90,9 +96,9 @@ auto HasState(Unit* unit, int32_t state) noexcept -> bool {
 // (through ProjectDiablo.dll 0x1036f940, which only forces that argument to 0): the skill keeps its place and hotkey.
 // D2R has the same case 204 in the server's stat callback (93847: 0x46fdd0, `test al,al; jz` at 0x470850) and in the
 // client's (0xfd1c0, at 0xfd424), each before the owner check and the add/remove call (0x33a000), but D2RCore
-// replaces both entries (`jmp [rip+x]`), so their bodies never run. No SDK service covers the skill list: the
-// callbacks are wrapped where StatCallbackInit hands them out (EquipStatCallbackInit), and a 0-charge stat 204 of the
-// unit's own item takes the add path with 0 charges there, as in PD2. With the add path D2R never flags the skill 0x10,
+// replaces both entries (`jmp [rip+x]`), so their bodies never run. No SDK service covers the skill list: both callbacks
+// are wrapped (WrapStatCallback), and a 0-charge stat 204 of the unit's own item takes the add path with 0 charges
+// there, as in PD2. With the add path D2R never flags the skill 0x10,
 // so its after-cast removal (0x43b1d8) skips it too. A cast at 0 charges is refused by the charge use (0x4368a0:
 // charges < 1 returns 0), as in PD2.
 // The server callback's add/remove call (0x4708f8, to 0x33a000): (unit, item id, skill, level, charges, remove)
@@ -104,13 +110,13 @@ constexpr const char* StatOwnerCall =
     "e8 ?? ?? ?? ?? 44 0f b6 f8 84 c0 74 0f 33 d2 48 8b ce e8 ?? ?? ?? ?? 48 3b c7 74";
 constexpr uint32_t StatOwnerCallAt = 18;
 // Where the client's stat callback (0xfd1c0) is registered (0xfede6): `lea r8,[rip+disp]` hands out its address. Scanned there,
-// not at its entry, which another plugin's inline hook would change.
+// not at its entry, which D2RLoader and another plugin's hook change.
 constexpr const char* ClientStatCallbackRegistration = "45 33 c9 4c 8d 05 ?? ?? ?? ?? 33 d2 48 8b ce e8";
 constexpr uint32_t ClientStatCallbackDispAt = 6;  // the lea's disp32; the next instruction starts at +10
 using ItemSkillFn = void* (*)(Unit*, uint32_t, int32_t, int32_t, int32_t, int32_t) noexcept;
 ItemSkillFn g_itemSkill = nullptr;
 Unit* (*g_statOwner)(Unit*, void*) noexcept = nullptr;
-uint64_t g_clientStatCallback = 0;  // its address, 0 until FindZeroChargeSkills finds all three
+uint64_t g_clientStatCallback = 0;  // its RVA, 0 until FindZeroChargeSkills finds all three
 
 // True when it kept the skill: 0 charges on the unit's own item, which D2R would remove
 auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> bool {
@@ -130,23 +136,192 @@ auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> boo
 	return true;
 }
 
+// D2RCore 1.4.2 plans an SDK pickup (ItemService::pickUpGroundItem) without the stat callback: its own case 204 reads the
+// charges (+0x67ee97) and at 0 takes the remove path (+0x67f010 to +0x67f4c4), so the skill leaves the server's list until a
+// charge comes back (BRODIABLO/Diablo#1828). D2RCore.dll must not be changed; the finished pickup puts the skills back.
+constexpr int32_t WornFirst = 1, WornLast = 10;  // body locations; 11 and 12 hold the swapped weapons
+const D2RL::UnitService* g_equipUnits = nullptr;
+
+// The plan's remove path also takes the skill off the server's hand (Attack, row 0, replaces it) while the client still shows
+// it selected, so it would not cast once a charge is back. The SDK's selection notice names the skill and its item before the
+// change: kept here per player and hand, on the host, until the player selects something else, the item is put on or taken
+// off, or the player leaves.
+struct HeldSkill {
+	uint32_t skill;
+	D2RL::UnitHandle item;  // 0: nothing remembered
+};
+struct HeldSkills {
+	D2RL::UnitHandle player;
+	HeldSkill hands[2];  // by Combat::SkillHand
+};
+HeldSkills g_held[8] {};  // D2R hosts eight players
+const D2RL::CombatService* g_equipCombat = nullptr;
+const D2RL::SkillService* g_equipSkills = nullptr;
+
+auto HeldBy(D2RL::UnitHandle player) noexcept -> HeldSkills* {
+	for (HeldSkills& held : g_held) {
+		if (held.player == player) {
+			return &held;
+		}
+	}
+	return nullptr;
+}
+
+auto EmptyHand(const D2RL::Skills::ActiveSkill& hand) noexcept -> bool {
+	return hand.ownerItem == D2RL::InvalidUnitHandle && (hand.skillId == 0 || hand.skillId == D2RL::Skills::NoSkill);
+}
+
+void __cdecl OnActiveSkill(const D2RL::PluginContext*, const D2RL::Combat::ActiveSkillEvent* event, void*) noexcept {
+	using Reason = D2RL::Combat::ActiveSkillReason;
+	const size_t hand = static_cast<size_t>(event->hand);
+	if ((event->flags & D2RL::Combat::SkillEventClient) != 0 || event->unit == D2RL::InvalidUnitHandle || hand > 1) {
+		return;
+	}
+	// The game emptied the hand: remember what it held. Any other change is the selection to respect.
+	const bool cleared = EmptyHand(event->after) && (event->reason == Reason::ItemRemoved || event->reason == Reason::Plugin ||
+	                                                 event->reason == Reason::Other);
+	const D2RL::Skills::ActiveSkill& now = cleared ? event->before : event->after;
+	HeldSkills* held = HeldBy(event->unit);
+	if (held == nullptr && now.ownerItem != D2RL::InvalidUnitHandle) {
+		held = HeldBy(D2RL::InvalidUnitHandle);
+	}
+	if (held != nullptr) {
+		held->player = event->unit;
+		held->hands[hand] = now.ownerItem != D2RL::InvalidUnitHandle ? HeldSkill {now.skillId, now.ownerItem} : HeldSkill {};
+	}
+}
+
+void __cdecl OnPlayerLeaving(const D2RL::PluginContext*, const D2RL::Lifecycle::HostPlayerEvent* event, void*) noexcept {
+	if (HeldSkills* held = event->unit != 0 ? HeldBy(event->unit) : nullptr; held != nullptr) {
+		*held = {};
+	}
+}
+
+// At the next game update: D2RLoader 1.4.2 reports the emptied hand after the pickup. A hand still empty gets its skill back, if the
+// player has it from that item. The client is told.
+void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcept {
+	const auto player = static_cast<D2RL::UnitHandle>(reinterpret_cast<uintptr_t>(user));
+	HeldSkills* held = HeldBy(player);
+	D2RL::Skills::ActiveSkills active {.structSize = D2RL::Skills::ActiveSkillsSize};
+	if (held == nullptr || g_equipSkills->getActiveSkills(context, player, &active) != D2RL::Units::Result::Success) {
+		return;
+	}
+	for (size_t hand = 0; hand < 2; ++hand) {
+		const HeldSkill want = held->hands[hand];  // a copy: the selection notice writes the original
+		if (want.item == D2RL::InvalidUnitHandle || !EmptyHand(hand == 0 ? active.left : active.right)) {
+			continue;
+		}
+		const auto result = g_equipCombat->setActiveSkill(context, player, static_cast<D2RL::Combat::SkillHand>(hand), want.skill, want.item);
+		if (result != D2RL::Combat::Result::Success) {
+			plog::Error("charges: skill %u not selected again after a pickup (result %u)", want.skill, static_cast<unsigned>(result));
+		}
+	}
+}
+
+void __cdecl KeepAfterPickup(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* data) noexcept {
+	bool& kept = *static_cast<bool*>(data);
+	Unit* unit = reinterpret_cast<Unit*>(native);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	for (int32_t loc = WornFirst; inventory != nullptr && loc <= WornLast; ++loc) {
+		Unit* item = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem)(inventory, loc);
+		if (item == nullptr) {
+			continue;
+		}
+		using Entry = pd2::mapstack::Entry;  // 16 bytes under D2RCore (map_stack.h)
+		Entry entries[64] {};
+		const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries)(
+			item, StatChargedSkill, entries, 64);
+		for (int32_t i = 0; i < count && i < 64; ++i) {
+			kept |= KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(entries[i].layer));
+		}
+	}
+}
+
+void __cdecl OnItemChange(const D2RL::PluginContext* context, const D2RL::ItemInteractions::ItemChangeEvent* event, void*) noexcept {
+	if (event->kind != D2RL::ItemInteractions::ItemChangeKind::PickedUp) {  // put on or taken off: its selection is over
+		for (HeldSkills& held : g_held) {
+			for (HeldSkill& hand : held.hands) {
+				if (hand.item == event->item) {
+					hand = {};
+				}
+			}
+		}
+		return;
+	}
+	if (g_itemSkill == nullptr || event->player == D2RL::InvalidUnitHandle) {
+		return;
+	}
+	bool kept = false;
+	(void)g_equipUnits->withNativeUnit(context, event->player, KeepAfterPickup, &kept);
+	if (kept && g_equipSkills != nullptr && g_equipCombat != nullptr) {
+		void* player = reinterpret_cast<void*>(static_cast<uintptr_t>(event->player));
+		if (g_threads == nullptr || g_threads->runOnGameThread(context, SelectAgain, player) != D2RL::Threads::Result::Success) {
+			SelectAgain(context, player);
+		}
+	}
+}
+
+auto ListenForPickups(const D2RL::PluginContext* context) noexcept -> bool {
+	namespace II = D2RL::ItemInteractions;
+	const D2RL::ItemInteractionService* interactions = nullptr;
+	if (context->QueryService(&g_equipUnits) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasUnitServiceField(g_equipUnits, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
+	    context->QueryService(&interactions) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceItemChangeFieldEnd)) {
+		return false;
+	}
+	const II::ItemChangeListener listener {.structSize = II::ItemChangeListenerSize,
+	                                       .callback = OnItemChange,
+	                                       .kindMask = 1U << static_cast<uint32_t>(II::ItemChangeKind::PickedUp) |
+	                                                   1U << static_cast<uint32_t>(II::ItemChangeKind::Equipped) |
+	                                                   1U << static_cast<uint32_t>(II::ItemChangeKind::Unequipped),
+	                                       .sideMask = 1U << static_cast<uint32_t>(II::ItemSide::Host)};
+	II::ListenerHandle handle = II::InvalidHandle;
+	return interactions->registerItemChangeListener(context, &listener, &handle) == II::Result::Success;
+}
+
+// All or nothing: without the leave notice a memory could outlive its player
+auto ListenForSelections(const D2RL::PluginContext* context) noexcept -> bool {
+	namespace LE = D2RL::Lifecycle;
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	if (context->QueryService(&g_equipCombat) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(g_equipCombat, D2RL::CombatServiceSetActiveSkillFieldEnd) ||
+	    context->QueryService(&g_equipSkills) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasSkillServiceField(g_equipSkills, D2RL::SkillServiceGetActiveSkillsFieldEnd) ||
+	    context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRegisterHostPlayerListenerFieldEnd)) {
+		return false;
+	}
+	const LE::HostPlayerListener leaving {.structSize = LE::HostPlayerListenerSize,
+	                                      .events = LE::HostEventBit(LE::HostEventKind::PlayerLeaving),
+	                                      .callback = OnPlayerLeaving};
+	const D2RL::Combat::ActiveSkillListener selected {.structSize = D2RL::Combat::ActiveSkillListenerSize, .callback = OnActiveSkill};
+	LE::ListenerHandle leavingHandle {};
+	D2RL::Combat::ListenerHandle selectedHandle {};
+	return lifecycle->registerHostPlayerListener(context, &leaving, &leavingHandle) == LE::Result::Success &&
+	       g_equipCombat->registerActiveSkillListener(context, &selected, &selectedHandle) == D2RL::Combat::Result::Success;
+}
+
+using StatCallbackFn = uint64_t (*)(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue,
+                                    int32_t newValue) noexcept;
+using ClientStatCallbackFn = uint64_t (*)(void*, Unit*, Unit*, uint64_t, int32_t, int32_t) noexcept;
+// The next layer of each wrapped callback: another plugin's, or D2RLoader's own
+StatCallbackFn g_statCallbackNext = nullptr;
+ClientStatCallbackFn g_clientStatCallbackNext = nullptr;
+
 auto ClientStatCallback(void* a1, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue, int32_t newValue) noexcept
 	-> uint64_t {
 	if (statLayer >> 32 == StatChargedSkill && KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(statLayer))) {
 		return 0;
 	}
-	using Fn = uint64_t (*)(void*, Unit*, Unit*, uint64_t, int32_t, int32_t) noexcept;
-	return reinterpret_cast<Fn>(g_clientStatCallback)(a1, unit, item, statLayer, oldValue, newValue);
+	return g_clientStatCallbackNext(a1, unit, item, statLayer, oldValue, newValue);
 }
 
-using StatCallbackFn = uint64_t (*)(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue,
-                                    int32_t newValue) noexcept;
-
-// Every unit's stat callback (see StatCallbackInit): item_skillonequip goes to D2R's as item_aura, same layer. The
+// Every unit's stat callback (0x46fdd0, see WrapStatCallback): item_skillonequip goes to D2R's as item_aura, same layer. The
 // stat id is r9's high dword, the layer its low one (seen in game: 375/624 arrives as 0x17700000270)
 auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, int32_t oldValue, int32_t newValue) noexcept
 	-> uint64_t {
-	const auto original = d2r::Engine<StatCallbackFn>(d2r::sig::StatCallback);
+	const auto original = g_statCallbackNext;
 	const uint64_t stat = statLayer >> 32;
 	if (unit != nullptr && stat == StatDurability) {  // fCallback only for the op bases: D2R has no case
 		// Counted at the next game update: while the callback runs, an item being taken off still sits in its slot
@@ -210,19 +385,54 @@ auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	g_itemSkill = reinterpret_cast<ItemSkillFn>(skillFn);
 	g_statOwner = reinterpret_cast<Unit* (*)(Unit*, void*) noexcept>(ownerFn);
-	g_clientStatCallback = context->exeBase + client;
+	g_clientStatCallback = client;
 	return true;
 }
 
-StatCallbackInitFn g_statCallbackInitOriginal = nullptr;
-
-auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t {
-	if (reinterpret_cast<uint64_t>(callback) == d2r::sig::StatCallback.address) {
-		callback = reinterpret_cast<void*>(static_cast<StatCallbackFn>(EquipStatCallback));
-	} else if (g_clientStatCallback != 0 && reinterpret_cast<uint64_t>(callback) == g_clientStatCallback) {
-		callback = reinterpret_cast<void*>(&ClientStatCallback);
+// Runs `wrapper` in place of a stat callback; `next` gets the layer it continues to. The SDK's function wrap, because D2RLoader
+// replaced both functions, and because the address a unit's stat list keeps must stay the game's own: D2RCore 1.4.2 (0x67e1d0)
+// refuses any other while it plans an automatic pickup, and ItemService::pickUpGroundItem then returned Unavailable for each
+// item that needs a new place (BRODIABLO/Diablo#1828). Never hand out another callback at StatCallbackInit (0x2f65d0).
+constexpr uint32_t StatCallbackRevision = 1;  // the replacement in D2RLoader 1.4.2 this rule was read against, client and server
+template <typename Fn>
+auto WrapStatCallback(const D2RL::PluginContext* context, const char* name, uint64_t rva, Fn wrapper, Fn* next) noexcept -> bool {
+	namespace mut = D2RL::Mutations;
+	const D2RL::MutationService* mutations = nullptr;
+	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRevertTransactionFieldEnd)) {
+		plog::Error("%s: not wrapped (no function wrap service)", name);
+		return false;
 	}
-	return g_statCallbackInitOriginal(unit, flags, callback, arg);
+	const mut::FunctionWrapRequest request {.structSize = mut::FunctionWrapRequestSize,
+	                                        .functionRva = rva,
+	                                        .expectedRevision = StatCallbackRevision,
+	                                        .wrapper = reinterpret_cast<void*>(wrapper)};
+	mut::TransactionHandle transaction = 0;
+	mut::OperationHandle operation = 0;
+	mut::CommitResult commit {.structSize = mut::CommitResultSize};
+	mut::Result result = mutations->beginTransaction(context, &transaction);
+	if (result == mut::Result::Success) {
+		result = mutations->stageFunctionWrap(context, transaction, &request, &operation);
+		if (result == mut::Result::Success) {
+			result = mutations->commit(context, transaction, &commit);
+		}
+		if (result != mut::Result::Success) {
+			mutations->cancelTransaction(context, transaction);
+		}
+	}
+	if (result != mut::Result::Success) {
+		plog::Error("%s: not wrapped (result %u, reason %u)", name, static_cast<unsigned>(result),
+		            static_cast<unsigned>(commit.failureReason));
+		return false;
+	}
+	void* layer = nullptr;
+	if (mutations->getFunctionWrapNext(context, transaction, operation, &layer) != mut::Result::Success || layer == nullptr) {
+		mutations->revertTransaction(context, transaction);
+		plog::Error("%s: not wrapped (no next layer)", name);
+		return false;
+	}
+	*next = reinterpret_cast<Fn>(layer);
+	return true;
 }
 
 ItemAuraTickFn g_itemAuraTickOriginal = nullptr;
@@ -296,18 +506,24 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 // Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
 static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
-	const bool zeroFound = FindZeroChargeSkills(context);  // before the init hook hands out a callback
+	const bool zeroFound = FindZeroChargeSkills(context);
 	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick.
 	// The tick swaps the unit's state key, so it needs the setter (#3069)
 	const bool tick = d2r::sig::SetUnitStateKey.state == sigscan::State::Ok && context->InstallInlineHook(d2r::sig::ItemAuraTick.rva, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
 	                                             EquipAuraTick, &g_itemAuraTickOriginal);
-	const bool equip = tick && context->InstallInlineHook(d2r::sig::StatCallbackInit.rva, StatCallbackInitEntry,
-	                                                      sizeof(StatCallbackInitEntry), EquipStatCallbackInit,
-	                                                      &g_statCallbackInitOriginal);
+	const bool equip = tick && WrapStatCallback<StatCallbackFn>(context, "stat callback", d2r::sig::StatCallback.rva,
+	                                                            EquipStatCallback, &g_statCallbackNext);
 	rule(equip, "skill on equip and op bases");
-	const bool zeroCharges = equip && zeroFound;
-	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback hook)");
-	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
+	const bool zeroCharges = equip && zeroFound &&
+	                         WrapStatCallback<ClientStatCallbackFn>(context, "client stat callback", g_clientStatCallback,
+	                                                                ClientStatCallback, &g_clientStatCallbackNext);
+	if (!zeroCharges) {
+		g_itemSkill = nullptr;  // the server's half stays off without the client's
+	}
+	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback wrap)");
+	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback wrap)");
+	rule(zeroCharges && ListenForPickups(context), "zero-charge skills after an SDK pickup", " FAILED (item change listener, or the rule above)");
+	rule(zeroCharges && ListenForSelections(context), "zero-charge skills selected after an SDK pickup", " FAILED (skill selection or player listener, or the rule above)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
 
