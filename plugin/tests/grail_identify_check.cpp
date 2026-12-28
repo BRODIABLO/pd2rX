@@ -123,11 +123,11 @@ int main() {
 	grail::RunewordNotice made {};
 	const auto runeword = [&] { return grail::ReadRuneword(&g_plugin, services, event, &made); };
 	g_playerType = D2RL::Lifecycle::UnitType::Player;
-	g_item = {.runtimeId = 67, .quality = items::Quality::Normal, .qualityRecordId = -1, .prefixIds = {20507}, .nativeFlags = 0x00082810};
+	g_item = {.runtimeId = 67, .quality = items::Quality::Normal, .qualityRecordId = -1, .nativeFlags = 0x00082810};
 	event = {.side = changes::ItemSide::Host, .kind = changes::ItemChangeKind::Socketed, .item = 99, .player = PlayerHandle, .otherItem = ItemHandle};
 	Check(runeword() == grail::NoticeRead::NotTracked, "a rune before the last makes no Runeword");
 	g_item.nativeFlags |= items::ItemFlagRuneword;
-	Check(runeword() == grail::NoticeRead::Ok && made.maker == 7 && made.item == 67 && made.name == 20507, "the last rune names its maker and the item");
+	Check(runeword() == grail::NoticeRead::Ok && made.maker == 7 && made.item == 67, "the last rune names its maker and the item");
 	event.player = D2RL::InvalidUnitHandle;
 	Check(runeword() == grail::NoticeRead::NotTracked, "a Runeword that no player made credits nobody");
 	event.player = 23;
@@ -223,6 +223,47 @@ int main() {
 	const grail::Item sold {71, 5, 53, 12, Gull}, soldLater {72, 5, 53, 12, Gull};
 	Check(ledger.stocked(3, sold) && ledger.identified(3, soldLater, 7, owner).recipients.count == 1, "a vendor's item uses the same identity");
 	Check(!ledger.stocked(1, {52, 4, 0, 0x4000}), "a magic item is not registered");
+
+	// Reports from pd2rX's own hooks: the client's copy, which the SDK reads there, has quality 1 (BRODIABLO/Diablo#1934)
+	static int reads = 0, scheduled = 0;
+	static auto scheduling = D2RL::Threads::Result::Success;
+	const auto readItem = g_items.getItemInfoForUnit;
+	g_items.getItemInfoForUnit = [](const D2RL::PluginContext*, D2RL::UnitHandle, items::ItemInfo*) noexcept {
+		++reads;
+		return items::Result::NotFound;
+	};
+	g_units.handleFromNative = [](const D2RL::PluginContext*, const D2RL::Native::Unit* unit, D2RL::UnitHandle* handle) noexcept {
+		*handle = reinterpret_cast<uintptr_t>(unit);
+		return *handle == 99 ? units::Result::NotFound : units::Result::Success;
+	};
+	D2RL::ThreadService threads {};
+	threads.runOnGameThread = [](const D2RL::PluginContext*, D2RL::Threads::Callback, void*) noexcept {
+		++scheduled;
+		return scheduling;
+	};
+	const auto native = [](uintptr_t value) { return reinterpret_cast<const D2RL::Native::Unit*>(value); };
+	const D2RL::Threads::Callback later = [](const D2RL::PluginContext*, void*) noexcept {};
+	grail::HostReports reports;
+	Check(reports.Add(&g_plugin, services, threads, native(ItemHandle), nullptr, later) &&
+	          reports.Add(&g_plugin, services, threads, native(ItemHandle), native(PlayerHandle), later) && reads == 0 && scheduled == 1,
+	      "a hook's reports wait for the host's update and read nothing before it");
+	const auto waiting = reports.Take();
+	Check(waiting.size() == 2 && waiting[0].player == D2RL::InvalidUnitHandle && waiting[1].player == PlayerHandle && reports.Take().empty(),
+	      "the update gets them once, the sale before the purchase");
+	Check(!reports.Add(&g_plugin, services, threads, native(99), nullptr, later) && !reports.Add(&g_plugin, services, threads, nullptr, nullptr, later) &&
+	          scheduled == 1,
+	      "a unit without a handle is not reported");
+	scheduling = D2RL::Threads::Result::Busy;
+	Check(!reports.Add(&g_plugin, services, threads, native(ItemHandle), nullptr, later) && reports.Take().empty(), "a refused update keeps no report");
+	scheduling = D2RL::Threads::Result::Success;
+	Check(reports.Add(&g_plugin, services, threads, native(ItemHandle), nullptr, later) && scheduled == 3, "and the next report asks again");
+	g_items.getItemInfoForUnit = readItem;
+	grail::IdentifiedItem byPlugin {};
+	g_playerType = D2RL::Lifecycle::UnitType::Player;
+	g_item = {.runtimeId = 11, .quality = items::Quality::Unique, .qualityRecordId = 92, .stateFlags = items::ItemStateIdentified};
+	Check(grail::ReadIdentified(&g_plugin, services, ItemHandle, PlayerHandle, &byPlugin) == grail::NoticeRead::Ok && byPlugin.player == 7 &&
+	          byPlugin.item.record == 92,
+	      "the host's copy gives the bought item and its buyer");
 
 	g_interactions.serviceSize = D2RL::ItemInteractionServiceItemChangeFieldEnd - 1;
 	Check(grail::ListenForIdentify(&g_plugin, &services, callback) != nullptr, "an older loader service is refused with a reason");

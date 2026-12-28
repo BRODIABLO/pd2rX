@@ -46,6 +46,7 @@ static const D2RL::NetworkService* network{};
 static const D2RL::ThreadService* threads{};
 static const Ctx* context{};
 static IdentifyServices identifyServices{};
+static HostReports reports;
 static const D2RL::DataTableService* tables{};
 static bool observing{};
 static bool nativeRecipes{};
@@ -368,6 +369,7 @@ static void session(const Ctx* ctx,const life::GameplayEvent* e,void*) noexcept 
             historyScope.clear();
             localToken.store(0);
             pendingFeedback.clear();
+            reports.Take();
         }
         local.store(ready?e->playerId:UINT32_MAX);
     }
@@ -622,13 +624,6 @@ static Item ledgerItem(const ReadItem& item) noexcept {
 }
 
 // The item of a call that hands over a game pointer (the Almanac, Ctrl + right click, map Gheed).
-static NoticeRead readNative(Unit* item,ReadItem* out) noexcept {
-    D2RL::UnitHandle handle{};
-    if(!item || identifyServices.units->handleFromNative(context,reinterpret_cast<const D2RL::Native::Unit*>(item),&handle)
-                    !=D2RL::Units::Result::Success) return NoticeRead::NoItem;
-    return Read(context,identifyServices,handle,out);
-}
-
 // D2RLoader sends the Created notice during D2R's DropItemAt, with the item complete and readable. After the call the item
 // is not always readable (a kill by the console), so the drop is recorded in the notice.
 static thread_local DropWatch* dropping{};
@@ -758,39 +753,37 @@ static void identified(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEv
     credit(gameKey(),ledgerItem(notice.item),notice.player,"notice");
 }
 
-// A plugin that calls the game's identify function itself reports here, on the host's game thread: the loader sends no
-// notice for that call.
-static void identifiedByPlugin(Unit* player,Unit* item) noexcept {
-    if(!observing || !player || !item) return;
-    ReadItem row{};
-    const auto read=readNative(item,&row);
-    if(read==NoticeRead::NotTracked || (read==NoticeRead::Ok && !row.identified)) return;
-    D2RL::UnitHandle handle{};
-    D2RL::Units::UnitInfo by{.structSize=D2RL::Units::UnitInfoSize};
-    if(read!=NoticeRead::Ok ||
-       identifyServices.units->handleFromNative(context,reinterpret_cast<const D2RL::Native::Unit*>(player),&handle)!=D2RL::Units::Result::Success ||
-       identifyServices.units->getUnitInfo(context,handle,&by)!=D2RL::Units::Result::Success || by.identity.type!=life::UnitType::Player) {
-        static std::atomic<bool> warned{};
-        if(!warned.exchange(true)) plog::Warn("Grail identify report not counted: %s",Name(read==NoticeRead::Ok ? NoticeRead::NoPlayer : read));
-        return;
+// The host's next update: reads what pd2rX's own hooks reported.
+static void readReports(const Ctx* ctx,void*) noexcept {
+    const auto key=gameKey();
+    for(const auto& report:reports.Take()) {
+        const bool sold=report.player==D2RL::InvalidUnitHandle;
+        IdentifiedItem found{};
+        const auto read=sold ? Read(ctx,identifyServices,report.item,&found.item)
+                             : ReadIdentified(ctx,identifyServices,report.item,report.player,&found);
+        if(read==NoticeRead::Ok) {
+            if(sold) stock(key,ledgerItem(found.item));
+            else credit(key,ledgerItem(found.item),found.player,"plugin");
+        } else if(read!=NoticeRead::NotTracked) {
+            static std::atomic<bool> warned{};
+            if(!warned.exchange(true)) plog::Warn("Grail item report not counted: %s",Name(read));
+        }
     }
-    credit(gameKey(),ledgerItem(row),by.identity.id,"plugin");
 }
 
-static void vendorStock(Unit* item) noexcept {
-    if(!observing) return;
-    ReadItem row{};
-    const auto read=readNative(item,&row);
-    if(read==NoticeRead::Ok) {
-        stock(gameKey(),ledgerItem(row));
-        return;
-    }
+// The loader sends no notice when a plugin calls the game's identify function itself, nor for map Gheed's stock. The caller
+// reports the item here on the host's game thread. No player: a vendor made the item for sale.
+static void report(const Unit* item,const Unit* player) noexcept {
     static std::atomic<bool> warned{};
-    if(read!=NoticeRead::NotTracked) warnOnce(warned,"vendor item could not be read",0);
+    if(!observing) return;
+    if(!threads || !threads->runOnGameThread ||
+       !reports.Add(context,identifyServices,*threads,reinterpret_cast<const D2RL::Native::Unit*>(item),
+                    reinterpret_cast<const D2RL::Native::Unit*>(player),readReports))
+        warnOnce(warned,"item report could not be queued",0);
 }
 
-// D2RLoader 1.4.2 says that a Runeword is complete, but not which one: getItemDetails gives runewordRecordId -1. D2R's own
-// ResolveRuneword(item) returns the row's record; DataTableService gives the table that holds it.
+// D2RLoader 1.4.2 says that a Runeword is complete, but not which one: getItemDetails gives runewordRecordId -1 and
+// prefixIds[0] is 0. D2R's own ResolveRuneword(item) returns the row's record; DataTableService gives the table that holds it.
 static bool qualifyRecipes() noexcept {
     struct Witness {
         uint32_t offset;
@@ -847,7 +840,7 @@ static void socketed(const Ctx* ctx,const D2RL::ItemInteractions::ItemChangeEven
     const MakerWork work{key,generation.load(),made.maker,made.item};
     const auto record=findRecipe(ctx,event.otherItem);
     Item row{work.item,runewordQuality,0};
-    if(tracing) plog::Info("Grail trace stage=runeword-notice item=%u name=%u row=%d",made.item,made.name,record);
+    if(tracing) plog::Info("Grail trace stage=runeword-notice item=%u row=%d",made.item,record);
     if(record<0) {
         trace("maker",key,row,work.maker,"recipe-unresolved");
         return;
@@ -934,11 +927,11 @@ static void install(const Ctx* ctx) noexcept {
 }
 
 D2RL_PLUGIN_EXPORT void Pd2rXSeason14ItemIdentified(d2r::Game*,d2r::Unit* player,d2r::Unit* item) noexcept {
-    grail::identifiedByPlugin(player,item);
+    if(player) grail::report(item,player);
 }
 
 void GrailVendorStock(d2r::Game* game,d2r::Unit* item) noexcept {
-    if(game) grail::vendorStock(item);
+    if(game) grail::report(item,nullptr);
 }
 
 D2RL_PLUGIN_EXPORT uint64_t Pd2rXDiscoveryRevision() noexcept {

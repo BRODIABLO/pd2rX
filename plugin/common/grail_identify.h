@@ -6,8 +6,11 @@
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/units.h>
 #include <cstdint>
+#include <mutex>
+#include <vector>
 
 namespace grail {
 
@@ -65,14 +68,11 @@ inline auto IsGambleOffer(const D2RL::PluginContext* context, const IdentifyServ
 	       event.source == changes::ItemSource::Gamble && Read(context, services, event.item, out) == NoticeRead::Ok;
 }
 
-inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ItemInteractions::ItemChangeEvent& event,
-                       IdentifiedItem* out) noexcept -> NoticeRead {
-	namespace changes = D2RL::ItemInteractions;
-	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Identified) {
-		return NoticeRead::NotTracked;
-	}
+// In host scope: who identified the item, and the item itself.
+inline auto ReadIdentified(const D2RL::PluginContext* context, const IdentifyServices& services, D2RL::UnitHandle unit, D2RL::UnitHandle by,
+                           IdentifiedItem* out) noexcept -> NoticeRead {
 	ReadItem item {};
-	const auto read = Read(context, services, event.item, &item);
+	const auto read = Read(context, services, unit, &item);
 	if (read != NoticeRead::Ok) {
 		return read;
 	}
@@ -80,7 +80,7 @@ inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyService
 		return NoticeRead::NotTracked;
 	}
 	D2RL::Units::UnitInfo player {.structSize = D2RL::Units::UnitInfoSize};
-	if (event.player == D2RL::InvalidUnitHandle || services.units->getUnitInfo(context, event.player, &player) != D2RL::Units::Result::Success ||
+	if (by == D2RL::InvalidUnitHandle || services.units->getUnitInfo(context, by, &player) != D2RL::Units::Result::Success ||
 	    player.identity.type != D2RL::Lifecycle::UnitType::Player) {
 		return NoticeRead::NoPlayer;
 	}
@@ -88,9 +88,18 @@ inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyService
 	return NoticeRead::Ok;
 }
 
-// Who finished which Runeword: runtime unit IDs, and prefix slot 0, where the SDK documents the Runeword's name ID.
+inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ItemInteractions::ItemChangeEvent& event,
+                       IdentifiedItem* out) noexcept -> NoticeRead {
+	namespace changes = D2RL::ItemInteractions;
+	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Identified) {
+		return NoticeRead::NotTracked;
+	}
+	return ReadIdentified(context, services, event.item, event.player, out);
+}
+
+// Who finished a Runeword, and on which item: runtime unit IDs.
 struct RunewordNotice {
-	uint32_t maker, item, name;
+	uint32_t maker, item;
 };
 
 // Each rune gives one Socketed notice, and otherItem is the item it went into. Only the last one shows a finished Runeword.
@@ -114,9 +123,52 @@ inline auto ReadRuneword(const D2RL::PluginContext* context, const IdentifyServi
 	    maker.identity.type != D2RL::Lifecycle::UnitType::Player) {
 		return NoticeRead::NoPlayer;
 	}
-	*out = {maker.identity.id, info.runtimeId, info.prefixIds[0]};
+	*out = {maker.identity.id, info.runtimeId};
 	return NoticeRead::Ok;
 }
+
+// Items that pd2rX reports from its own hooks, where no loader callback runs. There the SDK reads the client's copy of a
+// unit: an unidentified unique has quality 1, and map Gheed's new item is not found. So a report keeps the handles only,
+// and the host's next update reads the item (BRODIABLO/Diablo#1934).
+class HostReports {
+public:
+	struct Report {
+		D2RL::UnitHandle item;
+		D2RL::UnitHandle player;  // who identified it; InvalidUnitHandle: a vendor made it for sale
+	};
+
+	auto Add(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ThreadService& threads,
+	         const D2RL::Native::Unit* item, const D2RL::Native::Unit* player, D2RL::Threads::Callback read) noexcept -> bool {
+		Report report {};
+		if (item == nullptr || services.units->handleFromNative(context, item, &report.item) != D2RL::Units::Result::Success ||
+		    (player != nullptr && services.units->handleFromNative(context, player, &report.player) != D2RL::Units::Result::Success)) {
+			return false;
+		}
+		const std::lock_guard lock(lock_);
+		try {
+			reports_.push_back(report);
+		} catch (...) {
+			return false;
+		}
+		if (reports_.size() > 1 || threads.runOnGameThread(context, read, nullptr) == D2RL::Threads::Result::Success) {
+			return true;
+		}
+		reports_.clear();
+		return false;
+	}
+
+	// In the order they came. Also called when a game ends: the loader then drops the callback.
+	auto Take() noexcept -> std::vector<Report> {
+		const std::lock_guard lock(lock_);
+		std::vector<Report> taken;
+		taken.swap(reports_);
+		return taken;
+	}
+
+private:
+	std::mutex lock_;
+	std::vector<Report> reports_;
+};
 
 // Null when the listener is on, else why not.
 inline auto ListenForIdentify(const D2RL::PluginContext* context, IdentifyServices* services, D2RL::ItemInteractions::ItemChangeCallback callback) noexcept
