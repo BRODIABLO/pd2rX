@@ -339,6 +339,18 @@ void Selections() {
 		Check(g_selected.size() == 2, "a second pickup does the same");
 	}
 
+	for (const bool seen : {true, false}) {
+		Reset();
+		if (seen) {
+			Select(1, Blink, Reason::Command);
+		}
+		g_hands[1] = Blink;
+		Change(Kind::PickedUp, 90);
+		Select(1, Attack, Reason::ItemRemoved);
+		Update();
+		Check(g_selected.size() == 1 && g_hands[1].skillId == 429, "so does one whose clear is reported after the pickup, as D2RLoader 1.4.2 does");
+	}
+
 	Reset();
 	Select(1, Blink, Reason::Command);
 	Change(Kind::PickedUp, 90);

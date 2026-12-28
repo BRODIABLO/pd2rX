@@ -118,8 +118,8 @@ ItemSkillFn g_itemSkill = nullptr;
 Unit* (*g_statOwner)(Unit*, void*) noexcept = nullptr;
 uint64_t g_clientStatCallback = 0;  // its RVA, 0 until FindZeroChargeSkills finds all three
 
-// True when it kept the skill: 0 charges on the unit's own item, which D2R would remove. `kept` gets its Skills.txt row.
-auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer, uint32_t* kept = nullptr) noexcept -> bool {
+// True when it kept the skill: 0 charges on the unit's own item, which D2R would remove
+auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer) noexcept -> bool {
 	using namespace d2r::rva;
 	if (g_itemSkill == nullptr || unit == nullptr || item == nullptr ||
 	    (StatOf(item, StatChargedSkill, static_cast<int32_t>(layer)) & 0xff) != 0 ||
@@ -133,9 +133,6 @@ auto KeepZeroChargeSkill(Unit* unit, Unit* item, uint32_t layer, uint32_t* kept 
 	const int32_t skill = static_cast<int32_t>(layer >> LayerShift(dataFlag));
 	const int32_t level = static_cast<int32_t>(layer & LayerMask(dataFlag));
 	g_itemSkill(unit, At<uint32_t>(item, UnitIdField), skill, level, 0, 0);
-	if (kept != nullptr) {
-		*kept = static_cast<uint32_t>(skill);
-	}
 	return true;
 }
 
@@ -152,7 +149,6 @@ const D2RL::UnitService* g_equipUnits = nullptr;
 struct HeldSkill {
 	uint32_t skill;
 	D2RL::UnitHandle item;  // 0: nothing remembered
-	bool listedAgain;       // a finished pickup put it back on the list
 };
 struct HeldSkills {
 	D2RL::UnitHandle player;
@@ -191,7 +187,7 @@ void __cdecl OnActiveSkill(const D2RL::PluginContext*, const D2RL::Combat::Activ
 	}
 	if (held != nullptr) {
 		held->player = event->unit;
-		held->hands[hand] = now.ownerItem != D2RL::InvalidUnitHandle ? HeldSkill {now.skillId, now.ownerItem, false} : HeldSkill {};
+		held->hands[hand] = now.ownerItem != D2RL::InvalidUnitHandle ? HeldSkill {now.skillId, now.ownerItem} : HeldSkill {};
 	}
 }
 
@@ -201,7 +197,8 @@ void __cdecl OnPlayerLeaving(const D2RL::PluginContext*, const D2RL::Lifecycle::
 	}
 }
 
-// At the next game update, once the pickup is over: a hand still empty gets its listed skill back. The client is told.
+// At the next game update: D2RLoader 1.4.2 reports the emptied hand after the pickup. A hand still empty gets its skill back, if the
+// player has it from that item. The client is told.
 void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcept {
 	const auto player = static_cast<D2RL::UnitHandle>(reinterpret_cast<uintptr_t>(user));
 	HeldSkills* held = HeldBy(player);
@@ -211,8 +208,7 @@ void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcep
 	}
 	for (size_t hand = 0; hand < 2; ++hand) {
 		const HeldSkill want = held->hands[hand];  // a copy: the selection notice writes the original
-		held->hands[hand].listedAgain = false;
-		if (!want.listedAgain || !EmptyHand(hand == 0 ? active.left : active.right)) {
+		if (want.item == D2RL::InvalidUnitHandle || !EmptyHand(hand == 0 ? active.left : active.right)) {
 			continue;
 		}
 		const auto result = g_equipCombat->setActiveSkill(context, player, static_cast<D2RL::Combat::SkillHand>(hand), want.skill, want.item);
@@ -223,7 +219,7 @@ void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcep
 }
 
 void __cdecl KeepAfterPickup(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* data) noexcept {
-	HeldSkills* held = static_cast<HeldSkills*>(data);
+	bool& kept = *static_cast<bool*>(data);
 	Unit* unit = reinterpret_cast<Unit*>(native);
 	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
 	for (int32_t loc = WornFirst; inventory != nullptr && loc <= WornLast; ++loc) {
@@ -236,13 +232,7 @@ void __cdecl KeepAfterPickup(const D2RL::PluginContext*, D2RL::Native::Game*, D2
 		const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries)(
 			item, StatChargedSkill, entries, 64);
 		for (int32_t i = 0; i < count && i < 64; ++i) {
-			uint32_t skill = 0;
-			if (!KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(entries[i].layer), &skill) || held == nullptr) {
-				continue;
-			}
-			for (HeldSkill& hand : held->hands) {
-				hand.listedAgain |= hand.item != D2RL::InvalidUnitHandle && hand.skill == skill;
-			}
+			kept |= KeepZeroChargeSkill(unit, item, static_cast<uint32_t>(entries[i].layer));
 		}
 	}
 }
@@ -261,9 +251,9 @@ void __cdecl OnItemChange(const D2RL::PluginContext* context, const D2RL::ItemIn
 	if (g_itemSkill == nullptr || event->player == D2RL::InvalidUnitHandle) {
 		return;
 	}
-	HeldSkills* held = HeldBy(event->player);
-	(void)g_equipUnits->withNativeUnit(context, event->player, KeepAfterPickup, held);
-	if (held != nullptr && (held->hands[0].listedAgain || held->hands[1].listedAgain)) {
+	bool kept = false;
+	(void)g_equipUnits->withNativeUnit(context, event->player, KeepAfterPickup, &kept);
+	if (kept && g_equipSkills != nullptr && g_equipCombat != nullptr) {
 		void* player = reinterpret_cast<void*>(static_cast<uintptr_t>(event->player));
 		if (g_threads == nullptr || g_threads->runOnGameThread(context, SelectAgain, player) != D2RL::Threads::Result::Success) {
 			SelectAgain(context, player);
