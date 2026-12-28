@@ -5,6 +5,7 @@
 #include <D2RLPlugin/combat.h>
 
 #include <cstdint>
+#include <optional>
 
 namespace pd2::slow {
 
@@ -24,5 +25,9 @@ constexpr auto RuleFor(D2RL::Combat::Origin origin, uint32_t state, D2RL::Lifecy
 	}
 	return state == SlowMissilesState ? Rule::SlowMissiles : Rule::None;
 }
+
+// The unit's monstats `primeevil` cell, for a monster; empty when a service does not answer (slow_prime_evil.cpp, whose rule
+// installs first).
+auto PrimeEvil(const D2RL::PluginContext* context, const D2RL::Lifecycle::UnitIdentity& monster) noexcept -> std::optional<bool>;
 
 }  // namespace pd2::slow

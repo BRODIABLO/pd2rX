@@ -2,6 +2,8 @@
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
+#include <D2RLPlugin/stats.h>
+
 
 // Maps roll, drop and craft as magic, as in PD2 (BRODIABLO/Diablo#1708): no hook on the magic affix maker, and
 // affix_counts.cpp gives a magic map its prefix and suffix. The item maker is hooked only to count each map's final quality,
@@ -45,8 +47,23 @@ auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t {
 // the client's cursor guess all call it.
 // D2Common Items.cpp #11102: (target, other) -> 1 when two items may stack; found at load by its signature
 // (docs/research/maps/map-stacking.md).
+//
+// A corrupted item never stacks (#3996): the native check reads none of the bonuses, so a corrupted white quiver or throwing
+// weapon went into a plain one of its base and its corruption was gone.
+// pd2rX: the SDK reads the stat. Both sides ask, so it is the read that takes a native unit on either thread.
 StackEqualFn g_stackEqualOriginal = nullptr;
 std::atomic<uint32_t> g_mapStackRefused {0};
+constexpr int32_t StatCorrupted = 413;  // itemstatcost corrupted, set by every corruption outcome
+
+const D2RL::PluginContext* g_stackContext = nullptr;
+const D2RL::StatService* g_stackStats = nullptr;
+
+auto IsCorrupted(Unit* item) noexcept -> bool {
+	int32_t value = 0;
+	return g_stackStats->readUnitStat(g_stackContext, reinterpret_cast<D2RL::Native::Unit*>(item), StatCorrupted, 0,
+	                                  D2RL::Stats::ValueKind::Effective, &value) == D2RL::Stats::Result::Success &&
+	       value != 0;
+}
 
 auto IsMagicMap(Unit* item) noexcept -> bool {
 	return item != nullptr &&
@@ -70,13 +87,18 @@ auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t {
 		*rb = -1;
 	}
 	const int32_t same = g_stackEqualOriginal(a, b);
+	if (same == 0 || a == nullptr || b == nullptr) {
+		return same;
+	}
+	if (IsCorrupted(a) || IsCorrupted(b)) {
+		return 0;
+	}
 	// Magic maps never stack (#1708).
-	if (same != 0 && (IsMagicMap(a) || IsMagicMap(b))) {
+	if (IsMagicMap(a) || IsMagicMap(b)) {
 		++g_mapStackRefused;
 		return 0;
 	}
-	if (same == 0 || a == nullptr || b == nullptr ||
-	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(a, ItemTypeMap) == 0) {
+	if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(a, ItemTypeMap) == 0) {
 		return same;
 	}
 	const auto quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality);
@@ -105,7 +127,9 @@ auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t {
 
 // Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
 static void InstallItemMapStacking(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
-	const bool mapStack = sigscan::HookBySignature(
+	g_stackContext = context;
+	const bool mapStack = context->QueryService(&g_stackStats) == D2RL::ServiceQueryResult::Success &&
+	                      D2RL::HasStatServiceField(g_stackStats, D2RL::StatServiceRequiredSize) && sigscan::HookBySignature(
 	    context, "ItemsCanMerge", "48 89 5C 24 08 48 89 74 24 10 55 57 41 56 48 8B EC 48 83 EC 20", 0,
 	    d2r::rva::ItemsCanMergeEntry, sizeof(d2r::rva::ItemsCanMergeEntry), MapStackEqual, &g_stackEqualOriginal);
 	rule(mapStack, "map stacking");

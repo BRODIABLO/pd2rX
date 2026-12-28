@@ -1,0 +1,108 @@
+# --- PD2R's merge up to 3015def7a37d: what pd2rX adapts of it. Fixes a PluginSDK service covers run on the service.
+
+[[change]]
+id = "sync-3015-corrupted-stack-sdk"
+kind = "file"
+file = "plugin/core-rules/item/map_items.cpp"
+contains = ["g_stackStats->readUnitStat(", "if (IsCorrupted(a) || IsCorrupted(b)) {"]
+why = "PD2R#3996 reads the corrupted stat with a native call; the SDK's StatService covers it."
+verify = "plugin/build.ps1 -Tests runs map_merge_check."
+
+[[change]]
+id = "sync-3015-merc-own-skill-sdk"
+kind = "file"
+file = "plugin/core-rules/merc_ai.cpp"
+contains = ["g_skills->getSkillLevel(", "MercAiUses[10]"]
+excludes = ["d2r::sig::GetUnitSkill"]
+why = "PD2R#4008 reads the mercenary's base skill level with two native calls; the SDK's SkillService covers them."
+verify = "plugin/build.ps1 -Tests runs merc_item_skill_check."
+
+[[change]]
+id = "sync-3015-merc-own-skill-uses"
+kind = "file"
+file = "plugin/core-rules/merc_ai.h"
+contains = ["MercAiUses[10]"]
+why = "The mercenary rules no longer use the two native skill reads."
+verify = "The plugin builds."
+
+[[change]]
+id = "sync-3015-clay-golem-sdk"
+kind = "file"
+file = "plugin/core-rules/skill/clay_golem_slow.cpp"
+contains = ["item_effects::Add(context, ClayGolemSlow, OnGolemStruck)"]
+excludes = ["RedirectCall"]
+why = "PD2R#3988 redirects a call inside D2R's event 27, but the loader runs event functions from its own table; the SDK's item effect listener reaches them."
+verify = "plugin/build.ps1 -Tests runs clay_golem_slow_check; core-rules reports 'clay-golem-slow: skip prime evils on'."
+
+[[change]]
+id = "sync-3015-clay-golem-prime-evil"
+kind = "file"
+file = "plugin/common/slow_immunity.h"
+contains = ["auto PrimeEvil(const D2RL::PluginContext* context"]
+why = "Clay Golem's rule shares the SDK read of monstats `primeevil` with item slow and Slow Missiles."
+verify = "plugin/build.ps1 -Tests runs slow_prime_evil_check and clay_golem_slow_check."
+
+[[change]]
+id = "sync-3015-clay-golem-check"
+kind = "file"
+file = "plugin/tests/clay_golem_slow_check.cpp"
+contains = ["registerItemEffectListener"]
+why = "Checks the listener in place of PD2R's redirect."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-3015-split-throw-step"
+kind = "file"
+file = "plugin/core-rules/missile/return_missiles.cpp"
+contains = ["if (left > 0.0f && left <= RangePerFrame) {"]
+excludes = ["partFrame * RangePerFrame"]
+why = "The loader passes a client missile step no frame fraction, so PD2R#4011's test for the last step never held: a thrown weapon that hit nothing showed no return."
+verify = "plugin/build.ps1 -Tests runs split_throw_return_check; in game, a Split Throw that misses is seen flying back."
+
+[[change]]
+id = "sync-3015-split-throw-check"
+kind = "file"
+file = "plugin/tests/split_throw_return_check.cpp"
+contains = ["its last frame starts the return and ends the weapon"]
+why = "Steps the weapon with the frame fraction the loader gives, 0."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-3015-map-merge-check"
+kind = "file"
+file = "plugin/tests/map_merge_check.cpp"
+contains = ["g_stackStats = &stats;"]
+why = "Stands in for the SDK's stat read."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-3015-merc-item-skill-check"
+kind = "file"
+file = "plugin/tests/merc_item_skill_check.cpp"
+contains = ["skills.getSkillLevel = Level;"]
+why = "Stands in for the SDK's skill level read and pd2rX's AI table swap."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-3015-stash-page-check"
+kind = "file"
+file = "plugin/tests/stash_page_check.cpp"
+deleted = true
+why = "It checks PD2R#3822's paging in the stash's OnMessage. pd2rX pages the pad through the SDK's input service and stops at the public pages on both sides (common/shared_pages.h, whose static_asserts check the steps)."
+verify = "The plugin builds; LB and RB on the Shared tab never show pages 16-22."
+
+[[change]]
+id = "sync-3015-map-material-texts-check"
+kind = "file"
+file = "tools/tests/test_map_material_texts.py"
+contains = ["\"mag\": \"Magic Map\""]
+why = "PD2R#4000 names the maps a cube material takes. pd2rX's magic maps (BRODIABLO/Diablo#1708) are taken too, and it has a Warlock ear."
+verify = "py -3 -m unittest discover -s tools/tests -p test_map_material_texts.py"
+
+[[change]]
+id = "sync-3015-uber-entry-heal-check"
+kind = "file"
+file = "plugin/tests/uber_entry_heal_check.cpp"
+contains = ["auto TxtOperateFn(int32_t) noexcept -> int32_t { return 0; }"]
+why = "Stands in for pd2rX's object functions, which uber_entry.cpp calls."
+verify = "plugin/build.ps1 -Tests runs it."
