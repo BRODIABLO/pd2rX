@@ -1,0 +1,1 @@
+- Map rolls that are dangerous for your character now show in red or purple.

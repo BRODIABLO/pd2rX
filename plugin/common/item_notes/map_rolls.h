@@ -23,6 +23,7 @@ enum class MapStat : int {
 	ExtraLight, ExtraCold, ExtraFire, ExtraPoison, ExtraMagic,
 	Dolls, Succubus, Vampires, Cows, Horde, Ghosts, Souls, Fetishes, Minions,
 	ExtraBoss, Pierce, Density, Rarity, AddXp, AreaLevel, Fortify, Corrupted, Treacherous,
+	LifeDrain, FireRes, ColdRes, LightRes, PoisonRes, PlayerDefense, HitRecovery, MonsterAttackRating,
 	Count
 };
 inline constexpr int MapStats = static_cast<int>(MapStat::Count);
@@ -44,11 +45,15 @@ inline constexpr std::string_view MapStatNames[MapStats] = {
     "map_glob_add_mon_souls",        "map_glob_add_mon_fetish",       "map_glob_add_mon_shriek",
     "map_glob_extra_boss",           "map_mon_pierce",                "map_glob_density",
     "map_glob_monsterrarity",        "map_play_addexperience",        "map_glob_arealevel",
-    "map_glob_skirmish_mode",        "corrupted",                     "treacherous"};
+    "map_glob_skirmish_mode",        "corrupted",                     "treacherous",
+    "map_play_hpregen",              "map_play_fireresist",           "map_play_coldresist",
+    "map_play_lightresist",          "map_play_poisonresist",         "map_play_ac%",
+    "map_play_fastergethitrate",     "map_mon_tohit"};
 
 // #1800: the wider rows new maps roll; each means what its old stat means, with the same description strings
 inline constexpr std::pair<std::string_view, MapStat> WideStatNames[] = {{"map_play_ias_wide", MapStat::PlayerIas},
-                                                                        {"map_play_fcr_wide", MapStat::PlayerFcr}};
+                                                                        {"map_play_fcr_wide", MapStat::PlayerFcr},
+                                                                        {"map_play_ac%_wide", MapStat::PlayerDefense}};
 
 struct Rolls {
 	std::array<int, MapStats> values {};
@@ -111,6 +116,7 @@ struct MapTables {
 	std::map<std::string, Map, std::less<>> maps;  // by item code
 	std::vector<Monster> byRow;                     // monstats rows, the Expansion divider not counted
 	std::map<int, int64_t> monsterXp;               // monlvl.txt L-XP(H) by level
+	std::map<int, int> monsterToHit;                // monlvl.txt L-TH(H) by level
 	std::map<int, int> expRatio;                    // experience.txt ExpRatio by character level, out of 1024
 };
 
@@ -167,9 +173,10 @@ inline auto ParseMapTables(std::string_view misc, std::string_view levels, std::
 	}
 	{
 		const lines::Table t = lines::ParseTable(monlvl);
-		const int level = t.Column("Level"), xp = t.Column("L-XP(H)");
+		const int level = t.Column("Level"), xp = t.Column("L-XP(H)"), toHit = t.Column("L-TH(H)");
 		for (const auto& row : t.rows) {
 			out.monsterXp.emplace(number(row, level), number(row, xp));
+			out.monsterToHit.emplace(number(row, level), number(row, toHit));
 		}
 	}
 	{

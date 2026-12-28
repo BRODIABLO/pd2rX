@@ -2,6 +2,7 @@
 // damage lines and the two experience lines on fixture tables. With pd2rX's excel folder as its argument it also prints
 // the two worked examples of docs/features/map-notes.md from the real tables.
 #include "item_notes/map_boss.h"
+#include "item_notes/map_character.h"
 #include "item_notes/map_danger.h"
 #include "item_notes/map_value.h"
 
@@ -33,6 +34,156 @@ static auto With(std::initializer_list<std::pair<S, int>> list) -> Rolls {
 }
 static auto Of(const Rolls& r, S s, Kind kind = Kind::Tier1, std::string_view code = "m01") -> C {
 	return DangerColours(code, kind, r)[static_cast<size_t>(s)];
+}
+
+// BRODIABLO/Diablo#1799: each limit at its value and one point below
+static void CharacterLimits() {
+	Character c {.classId = 3, .level = 90, .maxLife256 = 1000 * 256, .fireRes = 75, .coldRes = 75, .lightRes = 75,
+	             .baseDefense = 5000};
+	const auto of = [&](S s, int roll, Kind kind = Kind::Tier1, const Character* who = nullptr) {
+		return CharacterColours(kind, With({{s, roll}}), who ? *who : c, 87, 4180)[static_cast<size_t>(s)];
+	};
+	// drain: 1000 life, 25 frames a second
+	Character drain = c;
+	drain.maxLife256 = 25 * 150 * 10;
+	check("drain: 150 s is plain", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::None);
+	drain.maxLife256 -= 1;
+	check("drain: under 150 s is red", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Red);
+	drain.maxLife256 = 25 * 90 * 10;
+	check("drain: 90 s is red", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Red);
+	drain.maxLife256 -= 1;
+	check("drain: under 90 s is purple", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Purple);
+	drain.replenish = 10;
+	check("drain: replenish life covers it", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::None);
+	// resistances at the cap
+	check("res: 4 lost is plain", of(S::FireRes, -4) == C::None);
+	check("res: 5 lost is red", of(S::ColdRes, -5) == C::Red);
+	check("res: 14 lost is red", of(S::LightRes, -14) == C::Red);
+	check("res: 15 lost is purple", of(S::FireRes, -15) == C::Purple);
+	check("res: 9 lost is plain on a dungeon", of(S::FireRes, -9, Kind::Dungeon) == C::None);
+	check("res: 10 lost is red on a dungeon", of(S::FireRes, -10, Kind::Dungeon) == C::Red);
+	check("res: overcap soaks the roll", ResistLost(95, 0, -20, 0) == 0 && ResistLost(95, 0, -25, 0) == 5);
+	check("res: the map's maximum lowers the cap", ResistLost(80, 0, -10, -5) == 0);
+	// the game stops at -100
+	check("res: -95 with -15 loses 5", ResistLost(-95, 0, -15, 0) == 5);
+	check("res: -100 loses nothing", ResistLost(-100, 0, -15, 0) == 0 && ResistLost(-130, 0, -15, 0) == 0);
+	check("res: -85 with -15 loses 15", ResistLost(-85, 0, -15, 0) == 15);
+	Character bare = c;
+	bare.fireRes = bare.coldRes = bare.lightRes = -95;
+	check("res: -95 with -15 is red", of(S::FireRes, -15, Kind::Tier1, &bare) == C::Red);
+	// defense and attack rating: the smallest roll that reaches each limit, and the one below it
+	const auto first = [&](S s, int sign, C colour) {
+		for (int v = 1; v < 400; ++v) {
+			if (of(s, sign * v) == colour) {
+				return v;
+			}
+		}
+		return 0;
+	};
+	const int now = HitChance(4180, 5000, 87, 90);
+	const auto defHits = [&](int roll) { return MoreHits(now, HitChance(4180, 5000 * (100 - roll) / 100, 87, 90)); };
+	const auto arHits = [&](int roll) { return MoreHits(now, HitChance(4180 * (100 + roll) / 100, 5000, 87, 90)); };
+	for (const auto& [limit, colour] : {std::pair {15, C::Red}, std::pair {50, C::Purple}}) {
+		const int d = first(S::PlayerDefense, -1, colour), a = first(S::MonsterAttackRating, 1, colour);
+		check("defense: colour starts at the limit", d > 1 && defHits(d) >= limit && defHits(d - 1) < limit);
+		check("attack rating: colour starts at the limit", a > 1 && arHits(a) >= limit && arHits(a - 1) < limit);
+	}
+	check("attack rating: plain on a dungeon", of(S::MonsterAttackRating, 100, Kind::Dungeon) == C::None);
+	// hit recovery: a Paladin with none has 10 frames
+	check("fhr: frames", RecoveryFrames(3, 0) == 10 && RecoveryFrames(1, 0) == 16 && RecoveryFrames(7, 0) == 14 && RecoveryFrames(8, 0) == 0);
+	for (const auto& [lost, colour] : {std::pair {2, C::Red}, std::pair {4, C::Purple}}) {
+		const int v = first(S::HitRecovery, -1, colour);
+		check("fhr: colour starts at the frames lost",
+		      v > 1 && RecoveryFrames(3, -v) - 10 >= lost && RecoveryFrames(3, 1 - v) - 10 < lost);
+	}
+	check("fhr: -35 is purple", of(S::HitRecovery, -35) == C::Purple);
+	// -36 or lower is the worst case; the recovery formula divides by zero at -120
+	for (int classId = 0; classId < 8; ++classId) {
+		Character any = c;
+		any.classId = classId;
+		for (const int roll : {-36, -40, -60, -119, -120, -121, -200}) {
+			check("fhr: class " + std::to_string(classId) + " is purple on a total of " + std::to_string(roll),
+			      of(S::HitRecovery, roll, Kind::Tier1, &any) == C::Purple);
+		}
+	}
+	Character fast = c;
+	fast.hitRecovery = 25;
+	check("fhr: -60 is purple on a total of -35", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::Purple);
+	fast.hitRecovery = 24;
+	check("fhr: -60 is purple on a total of -36", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::Purple);
+	// a character whose only resistance is the quest reward of the three difficulties (+30)
+	Character quest = c;
+	quest.fireRes = quest.coldRes = quest.lightRes = 30 + HellResistPenalty;
+	check("res: quest reward alone, 4 lost is plain", of(S::FireRes, -4, Kind::Tier1, &quest) == C::None);
+	check("res: quest reward alone, 5 lost is red", of(S::ColdRes, -5, Kind::Tier1, &quest) == C::Red);
+	check("res: quest reward alone, 15 lost is purple", of(S::LightRes, -15, Kind::Tier1, &quest) == C::Purple);
+	// the defense roll adds to the character's own percents, as the game does
+	const auto defense = [](int base, int percent, int override, int roll) {
+		return Defense({.baseDefense = base, .defensePercent = percent, .defenseOverride = override}, roll);
+	};
+	check("defense: measured beside the character screen", defense(54 + 28 / 4, 0, 0, 0) == 61 && defense(18 + 25 / 4, 0, 0, 0) == 24);
+	check("defense: own percent 0", defense(5000, 0, 0, -40) == 3000);
+	check("defense: own percent +100", defense(5000, 100, 0, 0) == 10000 && defense(5000, 100, 0, -40) == 8000);
+	check("defense: own percent +220", defense(5000, 220, 0, 0) == 16000 && defense(5000, 220, 0, -40) == 14000);
+	check("defense: a negative own percent", defense(5000, -50, 0, 0) == 2500 && defense(5000, -50, 0, -40) == 500);
+	check("defense: the percent's points round toward zero", defense(101, -50, 0, 0) == 51);
+	check("defense: a total under -100 is negative", defense(5000, -80, 0, -40) == -1000);
+	check("defense: a negative base", defense(-100, 50, 0, 0) == -50);
+	check("defense: the override comes last", defense(5000, 100, -25, 0) == 7500 && defense(5000, 100, -25, -40) == 6000);
+	// the limits of a Barbarian with 6829 defense and Iron Skin's percents, on a T1 map
+	const auto firstOf = [&](S s, int sign, C colour, const Character& who) {
+		int v = 1;
+		while (v < 1000 && of(s, sign * v, Kind::Tier1, &who) != colour) {
+			++v;
+		}
+		return v;
+	};
+	for (const int percent : {0, 100, 220, -30}) {
+		Character barbarian = c;
+		barbarian.baseDefense = 6829;
+		barbarian.defensePercent = percent;
+		const int today = 6829 + 6829 * percent / 100, at = HitChance(4180, today, 87, 90);
+		for (const auto& [limit, colour] : {std::pair {15, C::Red}, std::pair {50, C::Purple}}) {
+			const int d = firstOf(S::PlayerDefense, -1, colour, barbarian), a = firstOf(S::MonsterAttackRating, 1, colour, barbarian);
+			const auto hits = [&](int roll) { return MoreHits(at, HitChance(4180, 6829 + 6829 * (percent - roll) / 100, 87, 90)); };
+			const auto rated = [&](int roll) { return MoreHits(at, HitChance(4180 * (100 + roll) / 100, today, 87, 90)); };
+			const std::string who = " with own percent " + std::to_string(percent);
+			check("defense: colour starts at the limit" + who, d > 1 && hits(d) >= limit && hits(d - 1) < limit);
+			check("attack rating: colour starts at the limit" + who, a > 1 && rated(a) >= limit && rated(a - 1) < limit);
+		}
+	}
+	// PD2's chance to hit goes from 89 to 100 here (12 % more hits); D2R's formula says 15 % more
+	Character thin = c;
+	thin.baseDefense = 900;
+	check("defense: -74 % is plain under PD2's chance to hit", of(S::PlayerDefense, -74, Kind::Tier1, &thin) == C::None);
+	// inside a map: its penalties are left out, so a hovered map gets the colour it has in town
+	const Character none {.maxLife256 = 0};
+	Character inMap = c;  // a Paladin with 40 recovery inside a -40 map
+	inMap.hitRecovery = 0;
+	Character own = WithoutMap(inMap, {.hitRecovery = -40});
+	check("current map: -20 recovery is plain on an own 40", of(S::HitRecovery, -20, Kind::Tier1, &own) == C::None);
+	inMap = c;  // an own 95 inside a map of -30 and -5 maximum: still over the cap of 75
+	inMap.fireRes = 65;
+	inMap.maxFireRes = -5;
+	own = WithoutMap(inMap, {.fireRes = -30, .maxFireRes = -5});
+	check("current map: resistance over the cap soaks -20", of(S::FireRes, -20, Kind::Tier1, &own) == C::None);
+	check("current map: resistance over the cap, -25 is red", of(S::FireRes, -25, Kind::Tier1, &own) == C::Red);
+	inMap.coldRes = -105;  // an own -90 inside a -15 map, under the game's floor
+	own = WithoutMap(inMap, {.coldRes = -15});
+	check("current map: the floor comes after", of(S::ColdRes, -15, Kind::Tier1, &own) == C::Red);
+	Character shout = c;  // Shout's 215 percent, on its own and inside a -60 map
+	shout.baseDefense = 6829;
+	shout.defensePercent = 215;
+	inMap = shout;
+	inMap.defensePercent = 155;
+	own = WithoutMap(inMap, {.defensePercent = -60});
+	const int shoutRed = firstOf(S::PlayerDefense, -1, C::Red, shout);
+	check("current map: defense percent with a skill", shoutRed != firstOf(S::PlayerDefense, -1, C::Red, inMap) &&
+	                                                       firstOf(S::PlayerDefense, -1, C::Red, own) == shoutRed);
+	check("current map: a life drain is left out", WithoutMap({.replenish = -170}, {.replenish = -200}).replenish == 30);
+	check("current map: nothing changes outside one", WithoutMap(shout, none) == shout && WithoutMap(quest, none) == quest);
+	check("character limits: none on treacherous maps",
+	      CharacterColours(Kind::Tier1, With({{S::FireRes, -20}, {S::Treacherous, 1}}), c, 87, 4180) == Colours {});
 }
 
 static void Danger() {
@@ -202,6 +353,7 @@ static void Real(const std::string& excel) {
 
 int main(int argc, char** argv) {
 	Danger();
+	CharacterLimits();
 	Boss();
 	Value();
 	if (argc > 1) {

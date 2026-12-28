@@ -2,6 +2,7 @@
 // stats_read.h, notes.h and map_notes.h, against pd2rX's committed tables and English strings. Every danger limit at
 // and one point below, the recoloured text, all 40 boss lines and the Experience line.
 #include "item_note_colours.h"
+#include "item_notes/map_character.h"
 #include "item_notes/mode.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
@@ -213,6 +214,53 @@ static void Limits() {
 	Expect("pierce group", Item("m01", Rare, {{"map_mon_pierce", 30}}), "map_mon_pierce", 30, R, true);
 }
 
+// The limits that depend on the character, on the committed tables and English strings (BRODIABLO/Diablo#1799)
+static void CharacterLimits() {
+	const std::string t1 = CodeOf(maps::Kind::Tier1);
+	const maps::Map& map = g_data.maps.tables.maps.at(t1);
+	for (const auto& [level, rating] : {std::pair {87, 4180}, {88, 4226}, {89, 4272}, {92, 4408}}) {
+		check("attack rating " + std::to_string(level), maps::MonsterToHit(g_data.maps.tables, level) == rating);
+	}
+	// the penalty of the committed table
+	{
+		const std::string difficulty = Read("difficultylevels.txt");
+		const lines::Table t = lines::ParseTable(difficulty);
+		const int name = t.Column("Name"), penalty = t.Column("ResistPenalty");
+		int hell = 0;
+		for (const auto& row : t.rows) {
+			if (lines::Table::Cell(row, name) == "Hell") {
+				hell = std::atoi(std::string(lines::Table::Cell(row, penalty)).c_str());
+			}
+		}
+		check("Hell resist penalty", hell == maps::HellResistPenalty);
+	}
+	// a level 90 sorceress: 1000 life, 75 resistances, no hit recovery
+	const maps::Character c {.classId = 1, .level = 90, .maxLife256 = 1000 * 256, .fireRes = 75, .coldRes = 75,
+	                         .lightRes = 75, .baseDefense = 2000};
+	for (const auto& [stat, value] : std::initializer_list<std::pair<const char*, int>> {
+	         {"map_play_hpregen", -2000}, {"map_play_fireresist", -20}, {"map_play_coldresist", -20},
+	         {"map_play_lightresist", -20}, {"map_play_poisonresist", -20}, {"map_play_ac%", -90}, {"map_play_ac%_wide", -90},
+	         {"map_play_fastergethitrate", -35}, {"map_mon_tohit", 300}}) {
+		Facts f = Item(t1.c_str(), Rare, {{stat, value}});
+		if (std::string(stat) == "map_play_poisonresist") {
+			AddStat(g_ids, f, g_stat["map_play_fireresist"], 0, value);
+		}
+		const std::string line = Line(stat, value), body = Other + "\n" + line;
+		const auto colours = maps::MapColoursFor(t1, map, g_data.maps.tables, f.rolls, &c);
+		const auto out = maps::Recolour(body, colours, f.rolls, g_data.maps.keys, Text);
+		check(std::string("character line ") + stat, out.text != body && out.red + out.purple == 1);
+		check(std::string("no character ") + stat,
+		      maps::MapColoursFor(t1, map, g_data.maps.tables, f.rolls, nullptr) == maps::Colours {});
+	}
+	// a character that was not read colours nothing; the fixed limits stay, and the stronger colour wins
+	const maps::Character unread;
+	const Facts f = Item(t1.c_str(), Rare, {{"map_play_hpregen", -2000}, {"map_mon_crushingblow", 25}});
+	const auto colours = maps::MapColoursFor(t1, map, g_data.maps.tables, f.rolls, &unread);
+	check("unread character", colours == maps::DangerColours(t1, map.kind, f.rolls));
+	check("fixed limit kept", maps::MapColoursFor(t1, map, g_data.maps.tables, f.rolls, &c)[static_cast<size_t>(maps::MapStat::Crush)] ==
+	                              Colour::Purple);
+}
+
 static void Text_() {
 	const Facts f = Item("m01", Rare, {{"map_mon_deadlystrike", 10}, {"map_mon_crushingblow", 15}});
 	const std::string deadly = Line("map_mon_deadlystrike", 10), crush = Line("map_mon_crushingblow", 15);
@@ -416,6 +464,7 @@ int main() {
 	g_strings = Read("../../local/lng/strings/item-modifiers.json");
 	check("tables", g_data.maps.tables.maps.size() == 40 && g_ids.mapStats.size() == maps::MapStats + std::size(maps::WideStatNames) && !g_strings.empty());
 	Limits();
+	CharacterLimits();
 	Text_();
 	Boss();
 	BossPhysical();
