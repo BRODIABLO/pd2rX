@@ -44,6 +44,7 @@ static void CheckNames(const fs::path& config) {
         {L"caf\u00E9.json", "caf\xC3\xA9.json", R"({"rules":[]})"},
         {L"\xD800.json", "\xEF\xBF\xBD.json", R"({"rules":[]})"},  // not even valid UTF-16
         {L"plain.json", "plain.json", R"({"name":"Same","rules":[]})"},
+        {L"my #1 filter.json", "my #1 filter.json", R"({"rules":[]})"},
     };
     fs::create_directories(config / "filter");
     for (const auto& c : cases) std::ofstream(config / "filter" / c.file, std::ios::binary) << c.text;
@@ -121,6 +122,18 @@ int main() {
                                    "selected_filter = \"filter/mine.json\"   # note\n");
     Check(s.enabled && !s.lightBeams && s.lightGlows && !s.dropSounds && s.selectedFilter == "filter/mine.json", "settings");
     Check(ParseTomlConfig("").selectedFilter == "filter/pd2r-starter.json", "first profile");
+
+    struct Quoted { const char* value; const char* name; };
+    for (const Quoted& c : {
+             Quoted{R"("a#b.json" # it's "mine")", "a#b.json"}, Quoted{R"('a#b.json' # note)", "a#b.json"},
+             Quoted{R"("\u2605 \U0001F600.json")", "\xE2\x98\x85 \xF0\x9F\x98\x80.json"},
+             Quoted{R"("a\"#\"b.json" # note)", "a\"#\"b.json"}, Quoted{R"("filter\\u2605.json")", "filter\\u2605.json"},
+             Quoted{R"('\u2605.json')", "\\u2605.json"},  // single quotes: no escapes
+             Quoted{R"("filter\mine.json")", "filter\\mine.json"}, Quoted{R"("\uD800\u26.json")", "\\uD800\\u26.json"}}) {
+        const auto name = ParseTomlConfig(std::string("[loot-filter] # \"x\"\n# selected_filter = \"no.json\"\nselected_filter = ") +
+                                          c.value + "\nlight_beams = false\n");
+        Check(name.selectedFilter == c.name && !name.lightBeams, std::string("quoted value ") + c.value + ": " + name.selectedFilter);
+    }
 
     CheckNames(dir / "config");
 

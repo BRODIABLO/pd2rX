@@ -89,6 +89,7 @@ std::filesystem::path g_active;
 Schema::LiveReloadWatcher g_ruleWatch;
 std::uint64_t g_rulesRetryAt = 0;  // 0: no try is due
 std::uint64_t g_settingsRetryAt = 0;
+const char* g_readyNote = "";  // ends the Ready line; set before the worker starts
 
 // Loader unload joins this thread. Process termination skips unload, so no destructor may see it still joinable.
 std::thread* g_worker = nullptr;
@@ -1353,6 +1354,7 @@ void ConnectSounds() {
     ConnectPrices();
     g_paths = ReadPaths();
     ApplySettings();
+    if (!g_enabled) g_readyNote = g_settings.enabled ? ", but its settings are not applied yet" : ", switched off in loot-filter.toml";
     D2RL::SharedEvents::GroundItemLabelListener listener{};
     listener.structSize = D2RL::SharedEvents::GroundItemLabelListenerSize;
     listener.priority = LabelPriority;
@@ -1405,7 +1407,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
     if (why) {
         D2RL::LogErrorF(context, "[RuffLootFilter] Off: %s.", why);
     } else {
-        D2RL::LogInfoF(context, "[RuffLootFilter] Ready%s.", g_enabled ? "" : ", switched off in loot-filter.toml");
+        D2RL::LogInfoF(context, "[RuffLootFilter] Ready%s.", g_readyNote);
     }
     return true;
 }

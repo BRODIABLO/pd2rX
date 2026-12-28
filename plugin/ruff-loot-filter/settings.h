@@ -2,11 +2,14 @@
 // loot-filter.toml, section [loot-filter]: the names PD2R's filter used, so an update keeps a player's choices.
 // From Pyre Loot Filter (see LICENSE).
 
+#include <charconv>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 namespace RuffLootFilter {
 
@@ -30,6 +33,57 @@ struct Settings {
     return text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
 }
 
+// The line up to its comment; a # inside quotes is part of the value.
+[[nodiscard]] constexpr std::string_view WithoutComment(std::string_view line) noexcept {
+    char quote = 0;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        const char c = line[i];
+        if (quote == '"' && c == '\\') ++i;
+        else if (quote != 0) quote = c == quote ? 0 : quote;
+        else if (c == '"' || c == '\'') quote = c;
+        else if (c == '#') return line.substr(0, i);
+    }
+    return line;
+}
+
+inline void AppendUtf8(std::string& out, std::uint32_t code) {
+    if (code < 0x80) {
+        out += static_cast<char>(code);
+        return;
+    }
+    const int more = code < 0x800 ? 1 : code < 0x10000 ? 2 : 3;
+    constexpr unsigned Lead[] = {0, 0xC0, 0xE0, 0xF0};
+    out += static_cast<char>(Lead[more] | (code >> (6 * more)));
+    for (int i = more - 1; i >= 0; --i) out += static_cast<char>(0x80 | ((code >> (6 * i)) & 0x3F));
+}
+
+// The text inside "...". Decodes \" \\ \uXXXX \UXXXXXXXX. Any other backslash stays: a player may type filter\mine.json.
+[[nodiscard]] inline std::string Unescape(std::string_view text) {
+    std::string out;
+    while (!text.empty()) {
+        const char next = text[0] == '\\' && text.size() > 1 ? text[1] : '\0';
+        if (next == '"' || next == '\\') {
+            out += next;
+            text.remove_prefix(2);
+            continue;
+        }
+        const std::size_t digits = next == 'u' ? 4 : next == 'U' ? 8 : 0;
+        if (digits != 0 && text.size() >= 2 + digits) {
+            std::uint32_t code = 0;
+            const char* const end = text.data() + 2 + digits;
+            const auto [stop, error] = std::from_chars(text.data() + 2, end, code, 16);
+            if (error == std::errc{} && stop == end && code != 0 && code <= 0x10FFFF && (code < 0xD800 || code > 0xDFFF)) {
+                AppendUtf8(out, code);
+                text.remove_prefix(2 + digits);
+                continue;
+            }
+        }
+        out += text[0];
+        text.remove_prefix(1);
+    }
+    return out;
+}
+
 [[nodiscard]] inline Settings ParseTomlConfig(std::string_view text) noexcept {
     Settings s{};
     bool inSection = false;
@@ -38,8 +92,7 @@ struct Settings {
         const auto end = (nl == text.npos) ? text.size() : nl;
         auto line = text.substr(cursor, end - cursor);
         if (cursor == 0 && line.starts_with("\xEF\xBB\xBF")) line.remove_prefix(3);
-        const auto comment = line.find('#');
-        const auto logical = Trim(line.substr(0, comment));
+        const auto logical = Trim(WithoutComment(line));
         if (!logical.empty() && logical.front() == '[') {
             inSection = (logical == "[loot-filter]");
         } else if (inSection) {
@@ -65,7 +118,8 @@ struct Settings {
                 } else if (k == "selected_filter" && v.size() >= 2 &&
                            ((v.front() == '"' && v.back() == '"') ||
                             (v.front() == '\'' && v.back() == '\''))) {
-                    s.selectedFilter = std::string(v.substr(1, v.size() - 2));
+                    const auto inside = v.substr(1, v.size() - 2);
+                    s.selectedFilter = v.front() == '"' ? Unescape(inside) : std::string(inside);
                 }
             }
         }

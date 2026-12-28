@@ -6,6 +6,7 @@
 
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/chat_commands.h>
+#include <winioctl.h>
 
 #include <cstdio>
 #include <filesystem>
@@ -332,9 +333,31 @@ bool HeldFilesWork(const PluginContext& context, const Files& files) {
     return Typed(context, "status", "Light Beams: on", "") && ok;  // no file: the defaults
 }
 
+// A loot-filter.toml too large for memory makes the read throw. Sparse: it takes no disk space.
+bool WriteHugeSettings(const fs::path& file) {
+    const HANDLE handle = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (handle == INVALID_HANDLE_VALUE) return false;
+    DWORD bytes = 0;
+    LARGE_INTEGER size{};
+    size.QuadPart = 15LL << 40;
+    const bool ok = DeviceIoControl(handle, FSCTL_SET_SPARSE, nullptr, 0, nullptr, 0, &bytes, nullptr) &&
+                    SetFilePointerEx(handle, size, nullptr, FILE_BEGIN) && SetEndOfFile(handle);
+    CloseHandle(handle);
+    return ok;
+}
+
+// The settings threw at start: the log does not blame the player's file, and the next try works.
+bool FailedStartWorks(const Files& files) {
+    bool ok = Expect(Logged("The settings were not applied.") == 1, "the settings did not throw at start");
+    ok &= Expect(Logged("switched off in loot-filter.toml") == 0, "Ready says switched off after a failure");
+    ok &= Expect(Logged("Ready, but its settings are not applied yet.") == 1, "Ready says the settings are not applied");
+    files.Choose("plain.json");
+    return Appears("Loaded plain.json: 1 rules") && ok;
+}
+
 // The child: load the plugin, let its worker run, then return from main as the game does.
 int Child(const std::string& mode, const char* dll) {
-    const bool real = mode == "names" || mode == "late-names" || mode == "held";
+    const bool real = mode == "names" || mode == "late-names" || mode == "held" || mode == "throws" || mode == "off";
     g_hasChat = mode == "chat" || real;
     if (mode != "refused") BuildImage();  // without an image the signatures miss and the plugin stays off
     static PluginApi api{};
@@ -360,6 +383,8 @@ int Child(const std::string& mode, const char* dll) {
         files->Write(files->Filter(L"other.json"), std::string("{") + Rules);
         files->Choose(mode == "names" ? Star : "plain.json");
         if (mode == "names") WriteNames(*files);
+        if (mode == "off") files->Choose("plain.json", "enabled = false\n");
+        if (mode == "throws" && !WriteHugeSettings(files->toml)) return NotReady;
         context.pluginConfigPath = files->toml.c_str();
         context.modDirectory = L"" PD2RX_ROOT "/files";
     }
@@ -377,8 +402,11 @@ int Child(const std::string& mode, const char* dll) {
         if (!works || g_command) return CommandFailed;
     }
     if (real) {
-        const bool works = mode == "names" ? NamesWork(context, *files) : mode == "held" ? HeldFilesWork(context, *files)
-                                                                                        : LateNamesWork(context, *files);
+        const bool works = mode == "names"    ? NamesWork(context, *files)
+                           : mode == "held"   ? HeldFilesWork(context, *files)
+                           : mode == "throws" ? FailedStartWorks(*files)
+                           : mode == "off"    ? Expect(Logged("Ready, switched off in loot-filter.toml.") == 1, "Ready says switched off")
+                                              : LateNamesWork(context, *files);
         unload();
         if (!works) return CommandFailed;
     }
@@ -414,7 +442,7 @@ int main(int argc, char** argv) {
     }
     const char* dll = argc == 2 ? argv[1] : LOOT_FILTER_DLL;
     int failed = 0;
-    for (const char* mode : {"exit", "unload", "refused", "chat", "names", "late-names", "held"}) {
+    for (const char* mode : {"exit", "unload", "refused", "chat", "names", "late-names", "held", "throws", "off"}) {
         std::printf("%s:\n", mode);
         std::fflush(stdout);
         const DWORD code = Run(mode, dll);
