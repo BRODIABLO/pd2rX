@@ -1,1 +1,1 @@
-- Arrows, Multiple Shot, Shock Wave, Meteor, shapeshifting and Blade Fury have new sounds.
+- Arrows, Meteor, leap landings and several skills have new sounds from Enhanced Effects.
