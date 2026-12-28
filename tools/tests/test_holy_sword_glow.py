@@ -8,6 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import holy_sword_glow  # noqa: E402
+import pd2_table  # noqa: E402
+
+sys.path.insert(0, str(pd2_table.toolkit(Path(__file__).resolve().parents[2])))
+from assetkit.fx import graph  # noqa: E402
 
 FILES = Path(__file__).resolve().parents[2] / "files"
 EFFECT = holy_sword_glow.TARGET
@@ -32,6 +36,11 @@ class HolySwordGlow(unittest.TestCase):
         self.assertEqual(parts["VfxDefinitionComponent"]["filename"], EFFECT)
         self.assertEqual([p["path"] for p in data["dependencies"]["particles"]], [EFFECT])
         self.assertTrue((FILES / EFFECT).is_file())
+
+    def test_effect_has_no_flame_layer(self):
+        """A flame layer that is only switched off still draws orange tongues along the blade."""
+        layers = [(r.kind, r.layer) for r in graph.load((FILES / EFFECT).read_bytes()).renderers]
+        self.assertEqual(layers, [("billboard", "glow"), ("light", "light"), ("mesh", "sword_heat_Shell")])
 
     def test_tool_refuses_an_unreviewed_source(self):
         """holy_sword_glow.py edits scripts by their text, so another game build's effect stops it."""

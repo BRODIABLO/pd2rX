@@ -2,8 +2,8 @@
 
     python tools/holy_sword_glow.py <game folder>
 
-The stock effect already lies along a blade held on R_weapon_attach. Its fire layers go; its soft glow, light and shell stay,
-in white. Needs D2R_TOOLKIT, and MODKIT_CASCLIB when the toolkit has no built CascLib.
+The stock effect already lies along a blade held on R_weapon_attach. Its flame, spark and event layers are removed: a
+layer that is only switched off still draws. Its soft glow, light and shell stay, in white, fitted to the blade. Needs D2R_TOOLKIT, and MODKIT_CASCLIB when the toolkit has no built CascLib.
 """
 
 import hashlib
@@ -14,11 +14,16 @@ from pathlib import Path
 SOURCE = "data/hd/vfx/particles/character/enemy/colossal1/vfx_colossal1_flamesword.particles"
 TARGET = "data/hd/vfx/particles/overlays/paladin/holysword_glow.particles"
 SOURCE_SHA256 = "05f17ef51b220f04012aaaa139f19a3efbd476f31230a5611e35bc874aad161a"
-WHITE = "float4(0.92, 0.96, 1.0,"
-FIRE = [0, 4, 5, 6]  # renderers: the flame mesh, the two flame billboards and the sparks
-SHELL = 3
-GLOW_ALPHA = ("* 0.009 + 0.03", "* 0.012 + 0.07")  # the soft glow's strength, stronger than under the flames
-ORANGE = ("float4(1.0, 0.25015837, 0.0,", "float4(1.0, 0.587274, 0.33558264,")
+FLAMES = ["FireMesh", "FireMain", "sparks", "EventRandPick", "EventDelay", "EventMultiplier"]
+# every constant of the remaining scripts that changes; the look was chosen in game (BRODIABLO/Diablo#1868, run r3, version B)
+SCRIPT_EDITS = {
+    "* 0.8000001 + 4.0": "* 0.1 + 0.8",  # the glow's half width
+    "(fast.noise(t8 + self._B) * 1.6000001 + 8.0) / t9": "4.0",  # its length, as a multiple of the width
+    "* 0.009 + 0.03": "* 0.01 + 0.05",  # its strength
+    "* 360.00003 + 1800.0": "* 100.0 + 900.0",  # the light's power
+    "float4(1.0, 0.25015837, 0.0,": "float4(0.92, 0.96, 1.0,",  # orange to white
+    "float4(1.0, 0.587274, 0.33558264, t2 *": "float4(0.92, 0.96, 1.0, 0.25 * t2 *",  # the shell: white and faint
+}
 
 
 def generate(source: bytes) -> bytes:
@@ -28,25 +33,26 @@ def generate(source: bytes) -> bytes:
     from assetkit.formats.hd_particles import ParticleFile
     from assetkit.fx import cbvm, graph, lang
 
-    edits = [
-        dict(op="enable", renderer=FIRE, on=False),
-        dict(op="prop", renderer=SHELL, name="GradientRemap", value=False),
+    effect = graph.apply_edits(source, [dict(op="remove_layer", layer=name) for name in FLAMES])
+    shell = [r.index for r in graph.load(effect).renderers if r.kind == "mesh"]
+    effect = graph.apply_edits(effect, [
+        dict(op="prop", renderer=shell, name="GradientRemap", value=False),
         dict(op="color", layer="light", index=2, value=[0.92, 0.96, 1.0, 1.0]),
-    ]
-    file = ParticleFile(graph.apply_edits(source, edits))
-    updates = []
+    ])
+    file = ParticleFile(effect)
+    updates, missing = [], set(SCRIPT_EDITS)
     for script in cbvm.scripts(file):
-        text = lang.decompile(script)
-        white = text.replace(*GLOW_ALPHA)
-        for orange in ORANGE:
-            white = white.replace(orange, WHITE)
-        if white == text:
-            continue
-        result = lang.compile(white, base=script)
-        result.obj = script.obj
-        updates.append(result)
-    if not updates:
-        raise ValueError("no colour script found")
+        text = edited = lang.decompile(script)
+        for old, new in SCRIPT_EDITS.items():
+            if old in edited:
+                missing.discard(old)
+                edited = edited.replace(old, new)
+        if edited != text:
+            result = lang.compile(edited, base=script)
+            result.obj = script.obj
+            updates.append(result)
+    if missing:
+        raise ValueError(f"script text not found: {sorted(missing)}")
     return cbvm.write_scripts(file, updates)
 
 
