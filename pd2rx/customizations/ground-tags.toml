@@ -4,7 +4,7 @@
 id = "ground-tags-plugin"
 kind = "file"
 file = "plugin/core-ui/ground_tags/ground_tags.cpp"
-contains = ['registerGroundItemLabelListener', 'registerVendorPriceListener', 'Pd2rXReadDiscoveryHistory', 'sigscan::Entry ItemPrice', 'sigscan::Entry QuestRecord']
+contains = ['registerGroundItemLabelListener', 'registerVendorPriceListener', 'Pd2rXReadLoadedDiscoveryHistory', 'sigscan::Entry ItemPrice', 'sigscan::Entry QuestRecord']
 why = "Writes the tags through PluginSDK's ground label, tooltip and vendor price listeners. No SDK service prices an item outside a shop, so it calls the game's own price function with the client's quest record; no hook."
 verify = "In game, a unique the Grail misses reads [GRAIL] on the ground and `ground-tags` lists it as missing."
 
