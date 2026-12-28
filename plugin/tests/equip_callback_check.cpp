@@ -139,6 +139,7 @@ struct TestUnit {
 	Unit* unit = reinterpret_cast<Unit*>(bytes);
 };
 TestUnit g_player, g_staff, g_helm, g_shield, g_swapped;
+void Put(TestUnit& unit, size_t offset, int32_t value) { std::memcpy(unit.bytes + offset, &value, sizeof(value)); }
 struct Added {
 	Unit* unit;
 	uint32_t item;
@@ -154,6 +155,7 @@ bool g_refuseListener = false;
 template <typename Fn>
 void Fake(sigscan::Entry& entry, Fn* fn) {
 	entry.address = reinterpret_cast<decltype(entry.address)>(fn);
+	entry.state = sigscan::State::Ok;
 }
 
 auto QueryPickups(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
@@ -194,9 +196,9 @@ void Pickups() {
 		g_added.push_back({unit, item, skill, level, charges, remove});
 		return nullptr;
 	};
-	At<int32_t>(g_staff.unit, 0) = 3 << 8;
-	At<int32_t>(g_helm.unit, 0) = 3 << 8 | 2;
-	At<uint32_t>(g_staff.unit, d2r::rva::UnitIdField) = 77;
+	Put(g_staff, 0, 3 << 8);
+	Put(g_helm, 0, 3 << 8 | 2);
+	Put(g_staff, d2r::rva::UnitIdField, 77);
 
 	Check(ListenForPickups(&PickupContext) && g_listener.kindMask == 1U << static_cast<uint32_t>(II::ItemChangeKind::PickedUp) &&
 	          g_listener.sideMask == 1U << static_cast<uint32_t>(II::ItemSide::Host),
