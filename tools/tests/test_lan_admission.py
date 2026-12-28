@@ -10,6 +10,39 @@ from test_player_identity import seed
 import lan_admission as lan
 
 
+class HostWaits:
+    """Stands in for `lan.asyncio`: the test, not the clock, ends each host pause and receipt deadline."""
+
+    def __init__(self):
+        self.parked = asyncio.Queue()
+
+    def __getattr__(self, name):
+        return getattr(asyncio, name)
+
+    def park(self, delay):
+        end = asyncio.get_running_loop().create_future()
+        self.parked.put_nowait((delay, end))
+        return end
+
+    async def sleep(self, delay):
+        await self.park(delay)
+
+    async def wait_for(self, awaitable, timeout):
+        # The relay's only wait on an Event is the wait for a commit receipt.
+        if getattr(awaitable, "__qualname__", "") != "Event.wait":
+            return await asyncio.wait_for(awaitable, timeout)
+        received = asyncio.ensure_future(awaitable)
+        await asyncio.wait({received, self.park(timeout)}, return_when=asyncio.FIRST_COMPLETED)
+        if received.done():
+            return received.result()
+        received.cancel()
+        raise TimeoutError
+
+    async def reached(self):
+        # The limit only turns a hang into a failure.
+        return await asyncio.wait_for(self.parked.get(), 60)
+
+
 class AdmissionChecks(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         fixture = tempfile.TemporaryDirectory()
@@ -90,34 +123,61 @@ class AdmissionChecks(unittest.IsolatedAsyncioTestCase):
     async def test_progress_waits_for_native_admission_and_retries_until_receipt(self):
         snapshot = lan.lan_progress.ROW.pack(uuid4().bytes, 1, 1)
         ready = False
+        polls = []
+        waits = HostWaits()
 
         def ipc(_pipe, action, *_):
+            if action == 3:
+                polls.append(ready)
             return action != 3 or ready
 
         async def frame(reader):
             kind, size = lan.RELAY_FRAME.unpack(await lan.read(reader, lan.RELAY_FRAME.size))
             return kind, await lan.read(reader, size)
 
-        with patch.object(lan, "ipc", side_effect=ipc), patch.object(lan, "TIMEOUT", 2), patch.object(
+        async def idle(_host, *_):
+            # The credential watcher also sleeps; only the progress loop is driven here.
+            await asyncio.Event().wait()
+
+        with patch.object(lan, "ipc", side_effect=ipc), patch.object(lan, "asyncio", waits), patch.object(
+            lan, "TIMEOUT", 60
+        ), patch.object(lan.Host, "watch", idle), patch.object(
             lan.lan_progress, "snapshots", side_effect=lambda _root, _claim, after, **_features: (1 if not after else after,
                                                                                     snapshot if not after else b""),
         ) as feed:
             reader, writer, verdict, _ = await self.connect()
             self.assertEqual(verdict, b"\x01")
-            with self.assertRaises(TimeoutError):
-                await asyncio.wait_for(frame(reader), 1.2)
+
+            async def host_reaches(expected):
+                delay, end = await waits.reached()
+                self.assertEqual(delay, expected)
+                return end
+
+            pause, receipt = 1, lan.TIMEOUT
+            (await host_reaches(pause)).set_result(None)
+            end = await host_reaches(pause)
+            self.assertEqual(polls, [False])
             feed.assert_not_called()
+
             ready = True
+            end.set_result(None)
+            deadline = await host_reaches(receipt)
             update = (lan.PROGRESS_FRAME, lan.CURSOR.pack(1) + snapshot)
             self.assertEqual(await frame(reader), update)
             await lan.write_frame(writer, lan.NATIVE_FRAME, b"still playing")
             self.assertEqual(await frame(reader), (lan.NATIVE_FRAME, b"still playing"))
-            self.assertEqual(await asyncio.wait_for(reader.readexactly(lan.RELAY_FRAME.size), 4),
-                             lan.RELAY_FRAME.pack(lan.PROGRESS_FRAME, len(update[1])))
-            self.assertEqual(await lan.read(reader, len(update[1])), update[1])
+
+            # No receipt: the deadline passes and the same batch is sent again.
+            deadline.set_result(None)
+            (await host_reaches(pause)).set_result(None)
+            await host_reaches(receipt)
+            self.assertEqual(feed.call_args.args[-1], 0)
+            self.assertEqual(await frame(reader), update)
+
             await lan.write_frame(writer, lan.ACK_FRAME, lan.CURSOR.pack(1))
-            with self.assertRaises(TimeoutError):
-                await asyncio.wait_for(frame(reader), 1.2)
+            (await host_reaches(pause)).set_result(None)
+            await host_reaches(pause)
+            self.assertEqual(feed.call_count, 3)
             self.assertEqual(feed.call_args.args[-1], 1)
             self.assertEqual(feed.call_args.kwargs, {'playtime': False, 'combat': False})
 
