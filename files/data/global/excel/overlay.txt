@@ -373,3 +373,4 @@ focus_overlay		FrozenArmor	0	24	barbarian	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	25
 swirl_sphere		FrozenArmor	0	24	druid	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
 forsaken_shield		FrozenArmor	0	24	paladin	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
 blinkstrike		FrozenArmor	0	24	sorceress	0	1	0	0	0	0	0	0	16	0	3	1	13	200	200	255	1	0			
+holysword_glow		FrozenArmor	0	24	paladin	0	1	0	0	0	0	0	0	16	0	3	1	13	255	255	255	1	0			
