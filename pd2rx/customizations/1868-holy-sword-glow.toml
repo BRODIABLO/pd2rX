@@ -49,3 +49,39 @@ kind = "file"
 file = "tools/tests/test_holy_sword_glow.py"
 contains = ["R_weapon_attach"]
 why = "Checks the state, overlay, bone and effect (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-hand"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle.cpp"
+contains = ["void DrawBladeGlow() noexcept {", "glow::Next(glow::Wanted(true, call.dead, weaponClass), drawn)", "\"holysword\""]
+why = "D2R keeps the overlay on the hand whatever it holds, so each client takes the glow off every visible player who holds no two-handed sword and puts it back. PluginSDK reads the players, the states and the tables; it has no overlay call and no active weapon set of another player on a client, so those calls stay D2R's (BRODIABLO/Diablo#1868)."
+verify = "blade_glow_check passes. In game with Holy Sword on, swapping to an empty weapon set takes the glow off and swapping back shows it."
+
+[[change]]
+id = "holy-sword-glow-hand-header"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle.h"
+contains = ["void DrawBladeGlow() noexcept;"]
+why = "Lets the frame callback draw the glow (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-hand-frame"
+kind = "file"
+file = "plugin/core-rules/cosmetics/tab.cpp"
+contains = ["chronicle::DrawBladeGlow();"]
+why = "Runs the glow's hand check in the frame callback (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-hand-rule"
+kind = "file"
+file = "plugin/common/blade_glow.h"
+contains = ["weaponClass == parry::WeaponClass2HS"]
+why = "When the glow shows, without engine types (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-hand-check"
+kind = "file"
+file = "plugin/tests/blade_glow_check.cpp"
+contains = ["empty hands and every other weapon class do not glow"]
+why = "Host check of when the glow shows (BRODIABLO/Diablo#1868)."

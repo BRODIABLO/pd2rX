@@ -9,6 +9,7 @@
 #include "../sdk_functions/sdk_functions.h"
 #include "../skill/registry.h"
 #include "account_appearance.h"
+#include "blade_glow.h"
 #include "portal_state.h"
 #include "presentation_glue.h"
 #include "log.h"
@@ -68,6 +69,7 @@ constexpr int ChronicleData = 0x220;  // in the player's unit data, as D2RCore's
 
 std::atomic<bool> g_ready {false};
 std::atomic<bool> g_wings {false};  // the three overlay calls resolved; without them no client draws Wings
+std::atomic<bool> g_glow {false};   // what DrawBladeGlow needs; without it the glow stays in an empty hand
 Mirror g_backlight, g_portal, g_footsteps;
 persistence::HomeIdentity g_bound {};
 Prints g_prints;
@@ -158,10 +160,20 @@ auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noex
 	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
 	const uintptr_t exeBase = context->exeBase;
 	g_context = context;
+	sigscan::Resolve(Overlays, std::size(Overlays), exeBase, nullptr, 0);
+	g_wings = true;
+	for (const auto* e : Overlays) {
+		if (e->state == sigscan::State::Ok) continue;
+		g_wings = false;
+		plog::Warn("Wings off: signature %s %s", e->name, sigscan::StateText(e->state));
+	}
 	g_looks = context->QueryService(&g_tables) == Ok && D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceGetUnitBankFieldEnd) &&
 	          context->QueryService(&g_stats) == Ok && D2RL::HasStatServiceField(g_stats, D2RL::StatServiceHasStateFieldEnd) &&
 	          context->QueryService(&g_units) == Ok && D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd);
 	if (!g_looks) plog::Warn("account looks off: no unit, state or table service");
+	g_glow = g_looks && g_wings && D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceReadColumnFieldEnd) &&
+	         d2r::sig::CompositClass.state == sigscan::State::Ok && d2r::sig::UnitInventory.state == sigscan::State::Ok;
+	if (!g_glow) plog::Warn("Holy Sword's glow also shows without a two-handed sword: a service or signature is missing");
 	sigscan::Resolve(Own, std::size(Own), exeBase, nullptr, 0);
 	for (const auto* e : Own) {
 		if (e->state != sigscan::State::Ok) {
@@ -170,13 +182,6 @@ auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noex
 		}
 	}
 	g_ready = d2r::sig::UnitHasState.state == sigscan::State::Ok;
-	sigscan::Resolve(Overlays, std::size(Overlays), exeBase, nullptr, 0);
-	g_wings = true;
-	for (const auto* e : Overlays) {
-		if (e->state == sigscan::State::Ok) continue;
-		g_wings = false;
-		plog::Warn("Wings off: signature %s %s", e->name, sigscan::StateText(e->state));
-	}
 	return g_ready;
 }
 
@@ -286,6 +291,79 @@ void DrawLooks() noexcept {
 		if (look.wings || look.missile) g_units->withNativeUnit(g_context, player.unit, DrawLook, &look);
 	}
 	trails = current;
+}
+
+namespace {
+
+// Holy Sword's state and the overlay its own states.txt row names, so neither row number is fixed here
+struct BladeGlow {
+	uint32_t state;
+	int overlay;
+};
+auto ReadBladeGlow(dt::Bank bank, BladeGlow& glow) noexcept -> bool {
+	dt::RowView row {.structSize = dt::RowViewSize};
+	dt::ColumnInfo column {.structSize = dt::ColumnInfoSize};
+	dt::ColumnValue value {.structSize = dt::ColumnValueSize, .type = dt::ColumnType::Int16};
+	if (g_tables->findRowByName(g_context, bank, dt::TableId::States, "holysword", &row) != dt::Result::Success ||
+	    g_tables->getColumnInfo(g_context, dt::TableId::States, "overlay1", &column) != dt::Result::Success ||
+	    g_tables->readColumn(g_context, &row, &column, &value) != dt::Result::Success) {
+		return false;
+	}
+	glow = {row.rowIndex, static_cast<int>(value.integer)};
+	return glow.overlay > 0;
+}
+
+struct GlowCall {
+	int overlay;
+	bool dead;
+};
+// PluginSDK's getWeaponState has no active weapon set of another player on this client, so D2R's own composit class says
+// what is held, as Holy Sword's parry asks (holy_sword_parry.cpp). No service puts an overlay on a unit.
+void DrawGlow(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* unit = reinterpret_cast<Unit*>(native);
+	const auto& call = *static_cast<const GlowCall*>(user);
+	if (!d2r::At<void*>(unit, UnitGraphics)) return;
+	auto* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	if (!inventory) return;
+	int32_t weaponClass = -1;
+	d2r::Engine<int64_t (*)(Unit*, void*, int32_t*, int32_t, int32_t) noexcept>(d2r::sig::CompositClass)(unit, inventory, &weaponClass, -1, 1);
+	const bool drawn = d2r::Engine<int (*)(Unit*, int) noexcept>(HasOverlay)(unit, call.overlay) != 0;
+	switch (glow::Next(glow::Wanted(true, call.dead, weaponClass), drawn)) {
+	case glow::Step::Add:
+		d2r::Engine<void (*)(Unit*, int, int, int, int, int, int) noexcept>(AddOverlay)(unit, call.overlay, 3, 0, 0, 0, 0);
+		break;
+	case glow::Step::Remove:
+		d2r::Engine<void (*)(Unit*, int, int) noexcept>(RemoveOverlay)(unit, 0, call.overlay);
+		break;
+	case glow::Step::None: break;
+	}
+}
+
+}  // namespace
+
+// The state's end stays D2R's: it takes the overlay off with the state, so only players with the state are looked at.
+void DrawBladeGlow() noexcept {
+	static uint64_t after = 0;
+	const auto now = GetTickCount64();
+	if (!g_glow || now < after) return;
+	after = now + 60;
+	D2RL::UnitHandle local {};
+	dt::Bank bank {};
+	BladeGlow glow {};
+	if (g_units->getLocalPlayer(g_context, &local) != units::Result::Success ||
+	    g_tables->getUnitBank(g_context, local, &bank) != dt::Result::Success || !ReadBladeGlow(bank, glow)) {
+		return;
+	}
+	static Players players;  // the UI thread alone draws
+	players.count = 0;
+	if (g_units->forEachPlayer(g_context, AddPlayer, &players, nullptr) != units::Result::Success) return;
+	for (unsigned i = 0; i < players.count; ++i) {
+		const auto unit = players.list[i].unit;
+		units::UnitInfo info {.structSize = units::UnitInfoSize};
+		if (!HasState(unit, static_cast<int>(glow.state)) || g_units->getUnitInfo(g_context, unit, &info) != units::Result::Success) continue;
+		GlowCall call {.overlay = glow.overlay, .dead = (info.flags & units::UnitDeadOrDying) != 0};
+		g_units->withNativeUnit(g_context, unit, DrawGlow, &call);
+	}
 }
 
 auto WakeShown(const char* opener) noexcept -> bool {
