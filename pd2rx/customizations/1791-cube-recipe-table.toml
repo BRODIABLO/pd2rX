@@ -1,0 +1,88 @@
+# --- BRODIABLO/Diablo#1791: the cubemain rows are read through the PluginSDK's DataTableService, not two game addresses.
+
+[[change]]
+id = "1791-cube-recipes"
+kind = "file"
+file = "plugin/common/cube_recipes.h"
+contains = ["registerDataTablesLoadedListener(context, &listener, &handle)", "view.rowSize != d2r::rva::CubeRecordSize", "inline auto Live("]
+why = "The one reader of the compiled cubemain rows: a copy per table load for readers on any thread, and the game's own row on the game thread. PD2R calls sig::CubeRecipe and sig::CubeRecipeCount."
+verify = "plugin/build.ps1 -Tests runs cube_recipes_check."
+
+[[change]]
+id = "1791-cube-recipes-check"
+kind = "file"
+file = "plugin/tests/cube_recipes_check.cpp"
+contains = ["a load copies every row", "a reload gives the new rows", "another row size: no rows", "no service: not bound"]
+why = "Host test of the reader."
+verify = "plugin/build.ps1 -Tests runs cube_recipes_check."
+
+[[change]]
+id = "1791-cube-recipes-corruption-roll"
+kind = "file"
+file = "plugin/core-events/corruption_roll.cpp"
+contains = ["pd2::cuberecipes::Get(dataFlag)"]
+excludes = ["sig::CubeRecipe"]
+why = "The corruption roll walks the shared reader's rows."
+verify = "Corrupt an item in the Cube: it gets an outcome."
+
+[[change]]
+id = "1791-cube-recipes-bind-events"
+kind = "file"
+file = "plugin/core-events/plugin.cpp"
+contains = ["pd2::cuberecipes::Bind(context);"]
+why = "Registers the reader's table load listener before the tables load."
+verify = "core-events.log has no 'cube recipes:' warning."
+
+[[change]]
+id = "1791-cube-recipes-core-events-cube_ops"
+kind = "file"
+file = "plugin/core-events/cube_ops.cpp"
+contains = ["cuberecipes::Get("]
+excludes = ["sig::CubeRecipe);"]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-core-ui-corruption_marks"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["cuberecipes::Get("]
+excludes = ["sig::CubeRecipe);"]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-core-ui-item_notes-item_notes"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.cpp"
+contains = ["cuberecipes::Get("]
+excludes = ["sig::CubeRecipe);"]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-core-ui-binds-shard_corrupt"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["cuberecipes::Get("]
+excludes = ["sig::CubeRecipe);"]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-core-rules-cube_rules"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["cuberecipes::Live(g_context, g_tables,"]
+excludes = ["sig::CubeRecipe)("]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
+
+[[change]]
+id = "1791-cube-recipes-core-ui-plugin"
+kind = "file"
+file = "plugin/core-ui/plugin.cpp"
+contains = ["pd2::cuberecipes::Bind(context);"]
+excludes = ["sig::CubeRecipe);"]
+why = "Reads the cubemain rows through the shared reader (plugin/common/cube_recipes.h)."
+verify = "plugin/build.ps1 -Tests passes; transmute and corrupt an item in game."
