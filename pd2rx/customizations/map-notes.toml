@@ -18,6 +18,14 @@ why = "Which map rolls are red or purple (Erazure's numbers, used with permissio
 verify = "plugin/tests/map_notes_check.cpp passes."
 
 [[change]]
+id = "map-notes-character"
+kind = "file"
+file = "plugin/common/item_notes/map_character.h"
+contains = ['inline auto CharacterColours(', 'Erazure']
+why = "Which map rolls are red or purple for the hovering character (Erazure's numbers, used with permission)."
+verify = "plugin/tests/map_notes_check.cpp passes."
+
+[[change]]
 id = "map-notes-boss"
 kind = "file"
 file = "plugin/common/item_notes/map_boss.h"
