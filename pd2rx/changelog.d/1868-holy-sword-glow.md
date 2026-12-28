@@ -1,1 +1,0 @@
-- Holy Sword now makes your two-handed sword glow white.
