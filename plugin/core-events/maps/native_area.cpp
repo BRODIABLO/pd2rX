@@ -196,14 +196,18 @@ auto SocketDrop(Game* game, Unit* item) noexcept -> bool {
 auto DropItemAtHook(Game* game, Unit* unit, int32_t row, int32_t quality, int32_t index, uint32_t flags) noexcept -> Unit* {
 	const bool map = game != nullptr && native_map::IsNativeMapLevel(LevelOf(unit));
 	const bool ethereal = map && Chance(game, native_area::EtherealDrop);
-	Unit* item = g_dropOriginal(game, unit, row, quality, index, flags | (ethereal ? d2r::rva::DropFlagEthereal : 0u));
+	Unit* item = nullptr;
+	{
+		grail::DropWatch drop;  // the Holy Grail records the item in D2RLoader's Created notice, during this call
+		item = g_dropOriginal(game, unit, row, quality, index, flags | (ethereal ? d2r::rva::DropFlagEthereal : 0u));
+		drop.finished(item);
+	}
 	if (map && item != nullptr) {
 		// not every item can be ethereal
 		g_ethereal += ethereal && d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemIsEthereal)(item) != 0 ? 1 : 0;
 		g_corrupted += Chance(game, native_area::CorruptDrop) && CorruptItem(game, item, false) ? 1 : 0;
 		g_socketed += Chance(game, native_area::SocketDrop) && SocketDrop(game, item) ? 1 : 0;
 	}
-	grail::drop(game,unit,item);
 	return item;
 }
 
@@ -243,10 +247,8 @@ void InstallGrail(const D2RL::PluginContext* ctx,char* report,size_t size) noexc
     if(g_dropOriginal) grail::install(ctx);
     std::snprintf(report,size,"Season 14 identification %s",grail::observing?"on":"off");
 }
-sigscan::Entry* const GrailEntries[]={&d2r::sig::ClientUnit,&d2r::sig::ItemTestFlag,
-    &d2r::sig::GameKey,&d2r::sig::GameById,&d2r::sig::InventoryFirstItem,
-    &d2r::sig::InventoryNextItem,&d2r::sig::UnitInventory,&d2r::sig::ClientFindUnit};
-parts::PartReg grailEntry(398,"graildiscovery",InstallGrail,GrailEntries);
+// Its one address, ResolveRuneword, is in entry_uses.inc
+parts::PartReg grailEntry(398,"graildiscovery",InstallGrail);
 
 }  // namespace
 
