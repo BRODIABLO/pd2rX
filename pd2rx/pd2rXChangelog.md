@@ -285,6 +285,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Your mercenary has a potion belt and drinks from it: open it from the mercenary panel.
 - TCP/IP guests keep their /set-home, cosmetics, kill statistics and time played without any setup.
 - The Maps tab no longer stops at 50 of one map: only the space in its tier limits it.
 - New Maps tab: pick a map in the top row and see every stored copy in its own cell, framed by its quality, then take out the exact one.
