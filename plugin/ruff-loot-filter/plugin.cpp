@@ -41,7 +41,8 @@ std::filesystem::path g_active;
 Schema::LiveReloadWatcher g_settingsWatch;
 Schema::LiveReloadWatcher g_ruleWatch;
 
-std::thread g_worker;
+// Loader unload joins this thread. Process termination skips unload, so no destructor may see it still joinable.
+std::thread* g_worker = nullptr;
 std::mutex g_stopMutex;
 std::condition_variable g_stopSignal;
 bool g_stop = false;
@@ -329,7 +330,7 @@ template <std::size_t N>
         g_enabled = false;
         return "the label listener was refused";
     }
-    g_worker = std::thread(Work);
+    g_worker = new std::thread(Work);
     return nullptr;
 }
 
@@ -374,7 +375,11 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         g_stop = true;
     }
     g_stopSignal.notify_all();
-    if (g_worker.joinable()) g_worker.join();
+    if (g_worker) {
+        g_worker->join();
+        delete g_worker;
+        g_worker = nullptr;
+    }
     if (g_listener != D2RL::SharedEvents::ListenerHandle{}) (void)g_events->unregisterGroundItemLabelListener(g_context, g_listener);
     g_listener = {};
 }

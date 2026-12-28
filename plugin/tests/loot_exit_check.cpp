@@ -1,0 +1,159 @@
+// Ruff Loot Filter at game exit: D2RLoader ends the process without calling D2RLoaderUnloadPlugin, so the DLL must also
+// leave cleanly while its worker thread runs (BRODIABLO/Diablo#1932). Loads the built DLL over a stand-in game image, in
+// a child process per case. loot_exit_check [dll] checks another build.
+#include "labels.h"
+
+#include <D2RLPlugin/api.h>
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+namespace {
+using namespace D2RL;
+namespace L = RuffLootFilter::Labels;
+
+constexpr DWORD NotReady = 100;
+bool g_ready = false;
+std::vector<std::uint8_t> g_image(0x8000);
+
+// The bytes of a pattern at `at`; a Rip entry's field then points at `target`.
+void Put(const sigscan::Entry& e, std::uint32_t at, std::uint32_t target) {
+    std::uint8_t bytes[sigscan::MaxPattern];
+    bool fixed[sigscan::MaxPattern];
+    const int length = sigscan::Parse(e.pattern, bytes, fixed);
+    std::memcpy(g_image.data() + at, bytes, static_cast<std::size_t>(length));
+    const auto field = static_cast<std::int32_t>(target) - static_cast<std::int32_t>(at) - e.next;
+    std::memcpy(g_image.data() + at + e.at, &field, sizeof(field));
+}
+
+template <std::size_t N>
+void PutBytes(std::uint32_t at, const std::array<std::uint8_t, N>& bytes) {
+    std::memcpy(g_image.data() + at, bytes.data(), N);
+}
+
+void BuildImage() {
+    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(g_image.data());
+    dos->e_magic = IMAGE_DOS_SIGNATURE;
+    dos->e_lfanew = 0x80;
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(g_image.data() + 0x80);
+    nt->Signature = IMAGE_NT_SIGNATURE;
+    nt->FileHeader.NumberOfSections = 1;
+    nt->FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
+    nt->OptionalHeader.SizeOfImage = static_cast<DWORD>(g_image.size());
+    auto* text = IMAGE_FIRST_SECTION(nt);
+    text->VirtualAddress = 0x1000;
+    text->Misc.VirtualSize = 0x6000;
+    text->Characteristics = IMAGE_SCN_MEM_EXECUTE;
+    Put(L::LabelPaint, 0x1000, 0x3000);
+    Put(L::PadLabelPaint, 0x1100, 0x3000);
+    Put(L::GlyphDraw, 0x1200, 0x3100);
+    Put(L::HdMode, 0x1300, 0x3200);
+    Put(L::LegacyPosition, 0x1400, 0x3300);
+    Put(L::FilledRect, 0x1500, 0x3400);
+    PutBytes(0x3000, L::LabelPaintBytes);
+    PutBytes(0x3100, L::GlyphDrawBytes);
+    PutBytes(0x3400, L::FilledRectBytes);
+}
+
+void __cdecl Log(const PluginContext*, const char* message) noexcept {
+    std::printf("  %s\n", message);
+    if (std::strstr(message, "Ready")) g_ready = true;
+}
+
+bool __cdecl SameBytes(const PluginContext*, uint64_t rva, const void* expected, uint32_t size) noexcept {
+    return rva + size <= g_image.size() && std::memcmp(g_image.data() + rva, expected, size) == 0;
+}
+
+bool __cdecl Hook(const PluginContext*, const InlineHookRegistration*) noexcept { return true; }
+
+SharedEvents::Result __cdecl AddLabel(const PluginContext*, const SharedEvents::GroundItemLabelListener*,
+                                      SharedEvents::ListenerHandle* handle) noexcept {
+    *handle = SharedEvents::ListenerHandle{1};
+    return SharedEvents::Result::Success;
+}
+
+SharedEvents::Result __cdecl RemoveLabel(const PluginContext*, SharedEvents::ListenerHandle) noexcept {
+    return SharedEvents::Result::Success;
+}
+
+ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
+    static SharedEventService events{};
+    events.serviceSize = SharedEventServiceSize;
+    events.registerGroundItemLabelListener = &AddLabel;
+    events.unregisterGroundItemLabelListener = &RemoveLabel;
+    static const ItemService items{};
+    static const StatService stats{};
+    static const InputService input{};
+    if (id == SharedEventService::Id) *out = &events;
+    else if (id == ItemService::Id) *out = &items;
+    else if (id == StatService::Id) *out = &stats;
+    else if (id == InputService::Id) *out = &input;
+    else return ServiceQueryResult::Unavailable;
+    return ServiceQueryResult::Success;
+}
+
+// The child: load the plugin, let its worker run, then return from main as the game does.
+int Child(const std::string& mode, const char* dll) {
+    if (mode != "refused") BuildImage();  // without an image the signatures miss and the plugin stays off
+    static PluginApi api{};
+    api.apiSize = PluginApiFullSize;
+    api.logInfo = api.logWarn = api.logError = &Log;
+    api.checkExpectedBytes = &SameBytes;
+    api.installInlineHook = &Hook;
+    api.queryService = &Query;
+    static PluginContext context{};
+    context.contextSize = sizeof(context);
+    context.abiVersion = D2RL_PLUGIN_ABI_VERSION;
+    context.api = &api;
+    context.exeBase = reinterpret_cast<uintptr_t>(g_image.data());
+    context.pluginId = "loot-filter";
+    context.pluginConfigPath = L"loot_exit_check-no-such-file.toml";
+
+    const HMODULE module = LoadLibraryA(dll);
+    if (!module) return NotReady;
+    const auto load = reinterpret_cast<LoadPluginFn>(GetProcAddress(module, "D2RLoaderLoadPlugin"));
+    const auto unload = reinterpret_cast<UnloadPluginFn>(GetProcAddress(module, "D2RLoaderUnloadPlugin"));
+    if (!load || !unload || !load(&context) || g_ready == (mode == "refused")) return NotReady;
+    Sleep(400);  // past one poll of the worker
+    if (mode == "unload") unload();
+    std::fflush(stdout);
+    return 0;
+}
+
+DWORD Run(const char* mode, const char* dll) {
+    char self[MAX_PATH]{};
+    GetModuleFileNameA(nullptr, self, MAX_PATH);
+    std::string line = std::string("\"") + self + "\" --child " + mode + " \"" + dll + "\"";
+    STARTUPINFOA start{};
+    start.cb = sizeof(start);
+    PROCESS_INFORMATION child{};
+    if (!CreateProcessA(self, line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &start, &child)) return NotReady;
+    DWORD code = WAIT_TIMEOUT;
+    if (WaitForSingleObject(child.hProcess, 30000) == WAIT_OBJECT_0) {
+        GetExitCodeProcess(child.hProcess, &code);
+    } else {
+        TerminateProcess(child.hProcess, WAIT_TIMEOUT);
+    }
+    CloseHandle(child.hThread);
+    CloseHandle(child.hProcess);
+    return code;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc == 4 && std::string(argv[1]) == "--child") {
+        SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+        return Child(argv[2], argv[3]);
+    }
+    const char* dll = argc == 2 ? argv[1] : LOOT_FILTER_DLL;
+    int failed = 0;
+    for (const char* mode : {"exit", "unload", "refused"}) {
+        std::printf("%s:\n", mode);
+        std::fflush(stdout);
+        const DWORD code = Run(mode, dll);
+        std::printf("%s %s: exit code 0x%08lX\n", code == 0 ? "PASS" : "FAIL", mode, code);
+        if (code != 0) ++failed;
+    }
+    return failed;
+}

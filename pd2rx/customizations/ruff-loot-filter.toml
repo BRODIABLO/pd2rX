@@ -128,3 +128,11 @@ file = "plugin/build.ps1"
 contains = ['"loot-filter"']
 why = "Adds loot-filter to the plugin build."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-exit-check"
+kind = "file"
+file = "plugin/tests/loot_exit_check.cpp"
+contains = ['D2RLoader ends the process without calling D2RLoaderUnloadPlugin']
+why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs."
+verify = "plugin/build.ps1 -Tests runs loot_exit_check."
