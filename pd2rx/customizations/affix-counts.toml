@@ -20,7 +20,7 @@ verify = "plugin/build.ps1 -Tests runs affix_counts_check."
 id = "affix-counts-map-hook-at-load"
 kind = "file"
 file = "plugin/core-rules/item/map_items.cpp"
-contains = ["PD2R_ITEM_RULE(InstallItemMagicMaps, 230)", 'rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");', "if (same != 0 && (IsMagicMap(a) || IsMagicMap(b))) {"]
+contains = ["PD2R_ITEM_RULE(InstallItemMagicMaps, 230)", 'rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");', "if (IsMagicMap(a) || IsMagicMap(b)) {"]
 excludes = ["DataTablesLoadedListener", "HookMagicMaker", "MapMagicMaker", "MagicAffixMaker"]
 why = "BRODIABLO/Diablo#1708: maps may be magic, as in PD2, so PD2R's hook that refused the magic affix maker for a map is gone; magic maps of any tier never stack."
 verify = "A map spawned as magic is magic; two magic maps of one kind stay apart. The start log's items line lists 'map maker log' and no 'no magic maps'."
