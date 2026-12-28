@@ -3,6 +3,8 @@
 // From Pyre Loot Filter (see LICENSE).
 
 #include <cstddef>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
 
@@ -70,6 +72,23 @@ struct Settings {
         cursor = (nl == text.npos) ? text.size() : nl + 1;
     }
     return s;
+}
+
+// False, and `settings` stay as they are, when the file is there but cannot be read. No file means the defaults.
+[[nodiscard]] inline bool ReadSettings(const std::filesystem::path& file, Settings& settings) {
+    std::error_code ec;
+    if (std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found) {
+        settings = {};
+        return true;
+    }
+    const auto size = std::filesystem::file_size(file, ec);
+    std::ifstream in(file, std::ios::binary);
+    if (ec || !in) return false;
+    std::string text(static_cast<std::size_t>(size), '\0');
+    in.read(text.data(), static_cast<std::streamsize>(size));
+    if (static_cast<std::uintmax_t>(in.gcount()) != size) return false;
+    settings = ParseTomlConfig(text);
+    return true;
 }
 
 } // namespace RuffLootFilter

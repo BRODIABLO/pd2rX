@@ -17,8 +17,9 @@ It does **not** cover, and grants no rights to:
   builds and project files separately.
 - **Ruff Loot Filter** (`loot-filter.dll`, source in [plugin/ruff-loot-filter](plugin/ruff-loot-filter/)) is pd2rX's own
   loot filter, built from PyreFly's Pyre Loot Filter ([Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods)). pd2rX
-  changes and distributes that code with PyreFly's permission. PyreFly keeps all rights: this permission does not relicense
-  it under MIT. Its [license](plugin/ruff-loot-filter/LICENSE) ships as `licenses/ruff-loot-filter/LICENSE`.
+  changes and distributes that code with PyreFly's permission, given to Vincent (RuffDood) on 2026-12-18. PyreFly keeps all
+  rights: this permission does not relicense it under MIT. Its [license](plugin/ruff-loot-filter/LICENSE) ships as
+  `licenses/ruff-loot-filter/LICENSE`.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.

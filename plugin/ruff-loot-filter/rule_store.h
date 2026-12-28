@@ -20,8 +20,8 @@ public:
     }
 
     [[nodiscard]] bool Load(const std::filesystem::path& file, const std::filesystem::path& modRoot,
-                            const Schema::LogFn& log, std::string& error) {
-        Table fresh = Schema::LoadFilterRuleTable(file, generation_ + 1U, log, modRoot, &error);
+                            const Schema::LogFn& log, std::string& error, bool* unreadable = nullptr) {
+        Table fresh = Schema::LoadFilterRuleTable(file, generation_ + 1U, log, modRoot, &error, unreadable);
         if (!fresh) return false;
         ++generation_;
         std::lock_guard lock(mutex_);

@@ -1,12 +1,17 @@
 // Ruff Loot Filter at game exit: D2RLoader ends the process without calling D2RLoaderUnloadPlugin, so the DLL must also
 // leave cleanly while its worker thread runs (BRODIABLO/Diablo#1932). Loads the built DLL over a stand-in game image, in
-// a child process per case. loot_exit_check [dll] checks another build.
+// a child process per case. Two more cases give it real files: filter names outside the Windows code page, and files that
+// another program holds open. loot_exit_check [dll] checks another build.
 #include "labels.h"
 
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/chat_commands.h>
 
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -22,6 +27,9 @@ int g_noCommand = 0;               // log lines about a missing /filter
 ChatCommands::Callback g_command = nullptr;
 std::string g_said, g_posted, g_saved;
 std::vector<std::uint8_t> g_image(0x8000);
+std::mutex g_logMutex;
+std::string g_log;  // every log line so far
+Config::ConfigChangedListener g_onConfig{};
 
 // The bytes of a pattern at `at`; a Rip entry's field then points at `target`.
 void Put(const sigscan::Entry& e, std::uint32_t at, std::uint32_t target) {
@@ -64,6 +72,10 @@ void BuildImage() {
 
 void __cdecl Log(const PluginContext*, const char* message) noexcept {
     std::printf("  %s\n", message);
+    {
+        std::lock_guard lock(g_logMutex);
+        g_log += std::string(message) + "\n";
+    }
     if (std::strstr(message, "Ready")) g_ready = true;
     if (std::strstr(message, "No /filter chat command")) ++g_noCommand;
 }
@@ -125,6 +137,15 @@ Config::Result __cdecl Write(const PluginContext*, const char* key, Config::Valu
     g_saved = std::string(key) + (value->boolean ? "=true" : "=false");
     return Config::Result::Success;
 }
+
+Config::Result __cdecl Listen(const PluginContext*, const Config::ConfigChangedListener* listener,
+                              Config::ListenerHandle* handle) noexcept {
+    g_onConfig = *listener;
+    *handle = 1;
+    return Config::Result::Success;
+}
+
+Config::Result __cdecl StopListening(const PluginContext*, Config::ListenerHandle) noexcept { return Config::Result::Success; }
 
 ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
     static SharedEventService events{};
@@ -190,9 +211,131 @@ bool CommandWorks(const PluginContext& context) {
     return ok;
 }
 
+// --- Real files ---
+
+namespace fs = std::filesystem;
+constexpr char Rules[] = R"("version":3,"rules":[{"show":{"conditions":{"code":"r01"}}}]})";
+
+struct Files {
+    fs::path root = fs::temp_directory_path() / ("loot_exit_check_" + std::to_string(GetCurrentProcessId()));
+    fs::path toml = root / "config" / "loot-filter.toml";
+    Files() { fs::create_directories(root / "config" / "filter"); }
+    ~Files() {
+        std::error_code ec;
+        fs::remove_all(root, ec);
+    }
+    fs::path Filter(const wchar_t* name) const { return root / "config" / "filter" / name; }
+    static void Write(const fs::path& file, const std::string& text) { std::ofstream(file, std::ios::binary | std::ios::trunc) << text; }
+    void Choose(const std::string& name, const char* more = "") const {
+        Write(toml, "[loot-filter]\nselected_filter = \"" + name + "\"\n" + more);
+    }
+};
+
+// Another program that lets nobody else open the file.
+struct Held {
+    HANDLE handle;
+    explicit Held(const fs::path& file)
+        : handle(CreateFileW(file.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)) {
+        if (handle == INVALID_HANDLE_VALUE) std::printf("  FAIL could not hold a file\n");
+    }
+    ~Held() { CloseHandle(handle); }
+};
+
+int Logged(const std::string& text) {
+    std::lock_guard lock(g_logMutex);
+    int count = 0;
+    for (auto at = g_log.find(text); at != g_log.npos; at = g_log.find(text, at + 1)) ++count;
+    return count;
+}
+
+bool Appears(const std::string& text) {
+    for (int i = 0; i < 40; ++i, Sleep(100)) {
+        if (Logged(text)) return true;
+    }
+    std::printf("  FAIL not logged: %s\n", text.c_str());
+    return false;
+}
+
+bool Expect(bool ok, const char* what) {
+    if (!ok) std::printf("  FAIL %s\n", what);
+    return ok;
+}
+
+void Changed(const PluginContext& context) {
+    if (g_onConfig.callback) g_onConfig.callback(&context, nullptr, g_onConfig.userData);
+}
+
+constexpr char Star[] = "\xE2\x98\x85star.json", Cyrillic[] = "\xD0\xA4\xD0\xB8.json", Chinese[] = "\xE8\xBF\x87.json",
+               Accent[] = "caf\xC3\xA9.json";
+
+void WriteNames(const Files& files) {
+    files.Write(files.Filter(L"\u2605star.json"), std::string(R"({"name":"Same",)") + Rules);
+    files.Write(files.Filter(L"\u0424\u0438.json"), std::string("{") + Rules);
+    files.Write(files.Filter(L"\u8FC7.json"), R"({"version":3,"rules":[{"sh)");
+    files.Write(files.Filter(L"caf\u00E9.json"), std::string("{") + Rules);
+}
+
+// At start with such a name chosen, then each other one while playing.
+bool NamesWork(const PluginContext& context, const Files& files) {
+    bool ok = Appears(std::string("Loaded ") + Star);
+    for (const char* name : {Cyrillic, Accent, "plain.json"}) {
+        files.Choose(name);
+        Changed(context);
+        ok &= Appears(std::string("Loaded ") + name);
+    }
+    files.Choose(Chinese);
+    Changed(context);
+    return Appears(std::string(Chinese) + " not loaded: Invalid JSON") && ok;
+}
+
+// The names turn up while playing: a settings change must still arrive.
+bool LateNamesWork(const PluginContext& context, const Files& files) {
+    WriteNames(files);
+    files.Choose(Star);
+    Changed(context);
+    return Appears(std::string("Loaded ") + Star);
+}
+
+bool HeldFilesWork(const PluginContext& context, const Files& files) {
+    bool ok = Appears("Loaded plain.json: 1 rules");
+    const auto plain = files.Filter(L"plain.json");
+    {
+        files.Write(plain, R"({"version":3,"rules":[{"show":{"conditions":{"code":"r01"}}},{"show":{"conditions":{"code":"r02"}}}]})");
+        const Held held(plain);
+        Sleep(3500);
+        ok &= Expect(Logged("plain.json not loaded") == 1 && Logged("LOOT_RULES_REFUSED") == 1, "one log line for a held filter");
+    }
+    ok &= Appears("Reloaded plain.json: 2 rules");
+    {
+        const Held held(files.Filter(L"other.json"));
+        files.Choose("other.json", "drop_sounds = false\n");
+        Changed(context);
+        ok &= Appears("other.json not loaded");
+    }
+    ok &= Appears("oaded other.json: 1 rules");
+
+    ok &= Typed(context, "status", "Drop Sounds: off", "");
+    {
+        files.Choose("plain.json", "drop_sounds = true\nlight_beams = false\n");
+        const Held held(files.toml);
+        Changed(context);
+        Sleep(2500);
+        ok &= Typed(context, "status", "Drop Sounds: off", "");
+        ok &= Expect(Logged("cannot be used") == 0, "a held loot-filter.toml does not mean the defaults");
+        ok &= Expect(Logged("loot-filter.toml cannot be read") == 1, "one log line for a held loot-filter.toml");
+    }
+    Sleep(2000);
+    ok &= Typed(context, "status", "Drop Sounds: on", "") && Typed(context, "status", "Light Beams: off", "");
+    fs::remove(files.toml);
+    Changed(context);
+    Sleep(600);
+    return Typed(context, "status", "Light Beams: on", "") && ok;  // no file: the defaults
+}
+
 // The child: load the plugin, let its worker run, then return from main as the game does.
 int Child(const std::string& mode, const char* dll) {
-    g_hasChat = mode == "chat";
+    const bool real = mode == "names" || mode == "late-names" || mode == "held";
+    g_hasChat = mode == "chat" || real;
     if (mode != "refused") BuildImage();  // without an image the signatures miss and the plugin stays off
     static PluginApi api{};
     api.apiSize = PluginApiFullSize;
@@ -201,6 +344,8 @@ int Child(const std::string& mode, const char* dll) {
     api.installInlineHook = &Hook;
     api.queryService = &Query;
     api.writeConfigValue = &Write;
+    api.registerConfigChangedListener = &Listen;
+    api.unregisterConfigChangedListener = &StopListening;
     static PluginContext context{};
     context.contextSize = sizeof(context);
     context.abiVersion = D2RL_PLUGIN_ABI_VERSION;
@@ -208,6 +353,16 @@ int Child(const std::string& mode, const char* dll) {
     context.exeBase = reinterpret_cast<uintptr_t>(g_image.data());
     context.pluginId = "loot-filter";
     context.pluginConfigPath = L"loot_exit_check-no-such-file.toml";
+    std::unique_ptr<Files> files;
+    if (real) {
+        files = std::make_unique<Files>();
+        files->Write(files->Filter(L"plain.json"), std::string(R"({"name":"Same",)") + Rules);
+        files->Write(files->Filter(L"other.json"), std::string("{") + Rules);
+        files->Choose(mode == "names" ? Star : "plain.json");
+        if (mode == "names") WriteNames(*files);
+        context.pluginConfigPath = files->toml.c_str();
+        context.modDirectory = L"" PD2RX_ROOT "/files";
+    }
 
     const HMODULE module = LoadLibraryA(dll);
     if (!module) return NotReady;
@@ -220,6 +375,12 @@ int Child(const std::string& mode, const char* dll) {
         const bool works = CommandWorks(context);
         unload();
         if (!works || g_command) return CommandFailed;
+    }
+    if (real) {
+        const bool works = mode == "names" ? NamesWork(context, *files) : mode == "held" ? HeldFilesWork(context, *files)
+                                                                                        : LateNamesWork(context, *files);
+        unload();
+        if (!works) return CommandFailed;
     }
     if (mode == "unload") unload();
     std::fflush(stdout);
@@ -253,7 +414,7 @@ int main(int argc, char** argv) {
     }
     const char* dll = argc == 2 ? argv[1] : LOOT_FILTER_DLL;
     int failed = 0;
-    for (const char* mode : {"exit", "unload", "refused", "chat"}) {
+    for (const char* mode : {"exit", "unload", "refused", "chat", "names", "late-names", "held"}) {
         std::printf("%s:\n", mode);
         std::fflush(stdout);
         const DWORD code = Run(mode, dll);

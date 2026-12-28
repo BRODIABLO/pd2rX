@@ -3,6 +3,8 @@
 // ItemStatCost.txt, and Skills.txt into fast lookup tables. Zero file access or
 // allocations on runtime hooks.
 
+#include "utf8_path.h"
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -97,17 +99,17 @@ inline bool ReadTsvLines(const fs::path& path, std::vector<std::string>& lines,
     std::error_code ec;
     const auto bytes = fs::file_size(path, ec);
     if (ec || !bytes || bytes > 32U * 1024U * 1024U) {
-        error = "table-missing-empty-or-over-32MiB:" + path.filename().string();
+        error = "table-missing-empty-or-over-32MiB:" + Utf8(path.filename());
         return false;
     }
     std::ifstream file(path, std::ios::binary);
     if (!file) {
-        error = "table-open-failed:" + path.filename().string();
+        error = "table-open-failed:" + Utf8(path.filename());
         return false;
     }
     std::string line;
     if (!std::getline(file, line)) {
-        error = "table-missing-header:" + path.filename().string();
+        error = "table-missing-header:" + Utf8(path.filename());
         return false;
     }
     if (line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
@@ -438,7 +440,7 @@ inline bool ReadTypedItemsFile(const fs::path& excel, const wchar_t* filename,
     const auto type2Col = ColumnIndex(headings, "type2");
     const auto questCol = ColumnIndex(headings, "quest");
     if (codeCol == headings.size() || typeCol == headings.size()) {
-        error = "itemType-item-table-requires-code-and-type-columns:" + (excel / filename).filename().string();
+        error = "itemType-item-table-requires-code-and-type-columns:" + Utf8(filename);
         return false;
     }
     for (std::size_t j = 1; j < lines.size(); ++j) {

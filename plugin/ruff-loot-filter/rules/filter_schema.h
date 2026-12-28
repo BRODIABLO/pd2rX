@@ -1464,13 +1464,18 @@ inline bool ParseConditions(const Json::Value& value, Conditions& dest,
     return std::string(prefix) + std::string(condErr);
 }
 
+// `outUnreadable`: the file itself could not be read, such as while another program holds it, so a later try can work.
 inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
     const std::filesystem::path& configPath, std::uint64_t nextGeneration,
     const LogFn& logWarn, const std::filesystem::path& modRootHint = {},
-    std::string* outHumanError = nullptr) {
+    std::string* outHumanError = nullptr, bool* outUnreadable = nullptr) {
     const auto setErr = [&](std::string msg) {
         if (outHumanError) *outHumanError = std::move(msg);
     };
+    const auto unreadable = [&](bool is) {
+        if (outUnreadable) *outUnreadable = is;
+    };
+    unreadable(false);
     if (configPath.empty()) {
         setErr("No filter file path specified.");
         if (logWarn) logWarn("LOOT_RULES_REFUSED path-unavailable");
@@ -1480,6 +1485,7 @@ inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
     const auto length = std::filesystem::file_size(configPath, ec);
     if (ec || length == 0 || length > MaximumFilterFileBytes) {
         if (ec) {
+            unreadable(true);
             setErr("Filter file is missing or cannot be accessed.");
         } else if (length == 0) {
             setErr("Filter file is empty (0 bytes).");
@@ -1492,12 +1498,14 @@ inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
     }
     std::ifstream file(configPath, std::ios::binary);
     if (!file) {
+        unreadable(true);
         setErr("Filter file could not be opened for reading.");
         if (logWarn) logWarn("LOOT_RULES_REFUSED config-open-failed last-valid-rules-preserved=1");
         return nullptr;
     }
     std::string raw(static_cast<std::size_t>(length), '\0');
     if (!file.read(raw.data(), static_cast<std::streamsize>(length))) {
+        unreadable(true);
         setErr("Failed while reading filter file from disk.");
         if (logWarn) logWarn("LOOT_RULES_REFUSED config-read-failed last-valid-rules-preserved=1");
         return nullptr;

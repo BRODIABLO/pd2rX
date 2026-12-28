@@ -1,6 +1,7 @@
 // Ruff Loot Filter's rule files: what loads, what is refused, and that a refused file keeps the last rules.
 #include "rule_store.h"
 #include "settings.h"
+#include "settings_client.h"
 
 #include <windows.h>
 
@@ -31,6 +32,40 @@ static bool Loads(RuleStore& store, const std::string& text, std::string* why = 
 
 static std::string Show(const std::string& fields) {
     return R"({"version":3,"name":"t","rules":[{"show":{"conditions":{"code":"r01"})" + fields + "}}]}";
+}
+
+// A name the Windows code page cannot hold is listed, saved as UTF-8 and found again, whatever the file says.
+static void CheckNames(const fs::path& config) {
+    struct Case { const wchar_t* file; const char* saved; const char* text; };
+    const Case cases[] = {
+        {L"\u2605.json", "\xE2\x98\x85.json", R"({"name":"Same","rules":[]})"},
+        {L"\u0424\u0438.json", "\xD0\xA4\xD0\xB8.json", R"({"rules":[]})"},
+        {L"\u8FC7.json", "\xE8\xBF\x87.json", R"({"name)"},
+        {L"caf\u00E9.json", "caf\xC3\xA9.json", R"({"rules":[]})"},
+        {L"\xD800.json", "\xEF\xBF\xBD.json", R"({"rules":[]})"},  // not even valid UTF-16
+        {L"plain.json", "plain.json", R"({"name":"Same","rules":[]})"},
+    };
+    fs::create_directories(config / "filter");
+    for (const auto& c : cases) std::ofstream(config / "filter" / c.file, std::ios::binary) << c.text;
+    Schema::FilterPathInputs in;
+    in.pluginConfigPath = config / "loot-filter.toml";
+    try {
+        const auto found = Schema::DiscoverFilterProfiles(in);
+        Check(found.size() == std::size(cases), "every filter name lists: " + std::to_string(found.size()));
+        for (const auto& c : cases) {
+            const auto path = config / "filter" / c.file;
+            const auto option = SettingsHost::OptionOf(found, path);
+            const auto saved = SettingsHost::SavedName(found, option);
+            Check(option > 0 && saved == c.saved, std::string("saved as UTF-8: ") + c.saved);
+            const auto s = ParseTomlConfig("[loot-filter]\nselected_filter = \"" + saved + "\"\n");
+            Check(Schema::ResolveConfiguredProfilePath(s.selectedFilter, found) == path, std::string("found again: ") + c.saved);
+            Check(Schema::ResolveConfiguredProfilePath("old/place/" + saved, found) == path || c.file[0] == 0xD800,
+                  std::string("found by its file name: ") + c.saved);
+        }
+        Check(Schema::ResolveConfiguredProfilePath("caf\xE9.json", found).empty(), "text that is not UTF-8 finds nothing");
+    } catch (const std::exception& e) {
+        Check(false, std::string("filter names: ") + e.what());
+    }
 }
 
 int main() {
@@ -86,6 +121,17 @@ int main() {
                                    "selected_filter = \"filter/mine.json\"   # note\n");
     Check(s.enabled && !s.lightBeams && s.lightGlows && !s.dropSounds && s.selectedFilter == "filter/mine.json", "settings");
     Check(ParseTomlConfig("").selectedFilter == "filter/pd2r-starter.json", "first profile");
+
+    CheckNames(dir / "config");
+
+    std::string listed, skipped;
+    for (const wchar_t* name : {L"a.json", L"\u2605.json", L"b.json"}) {
+        Schema::ListFile(name, [&](const char* line) { skipped += std::string(line) + "|"; }, [&](const fs::path& file) {
+            if (file == L"\u2605.json") throw std::runtime_error("bad file");
+            listed += Utf8(file) + "|";
+        });
+    }
+    Check(listed == "a.json|b.json|" && skipped == "Filter file skipped: \xE2\x98\x85.json|", "a bad file is named and the others list");
 
     std::error_code ec;
     fs::remove_all(dir, ec);

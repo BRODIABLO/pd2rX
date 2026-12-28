@@ -25,9 +25,9 @@
 
 #include <atomic>
 #include <condition_variable>
-#include <fstream>
 #include <iterator>
 #include <memory>
+#include <set>
 #include <thread>
 
 namespace RuffLootFilter {
@@ -35,6 +35,7 @@ namespace {
 
 constexpr DWORD PollMs = 250;
 constexpr std::uint64_t QuietMs = 200;
+constexpr std::uint64_t RetryMs = 1000;  // after a file could not be read
 // Before listeners that add to a label, such as core-ui's ground tags (priority 0): our own name replaces the whole text, and
 // an item we hide needs no tags.
 constexpr std::int32_t LabelPriority = 100;
@@ -86,6 +87,8 @@ Settings g_settings;
 Schema::FilterPathInputs g_paths;
 std::filesystem::path g_active;
 Schema::LiveReloadWatcher g_ruleWatch;
+std::uint64_t g_rulesRetryAt = 0;  // 0: no try is due
+std::uint64_t g_settingsRetryAt = 0;
 
 // Loader unload joins this thread. Process termination skips unload, so no destructor may see it still joinable.
 std::thread* g_worker = nullptr;
@@ -127,18 +130,37 @@ void SetLoadError(std::string text) {
     g_loadError = std::move(text);
 }
 
-void LoadRules(bool edited) {
+// A file that cannot be read now is tried again later. Those tries are silent until one can read it.
+void LoadRules(bool edited, bool again = false) {
     std::string error;
-    if (g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), Warn, error)) {
+    std::string lines;
+    bool unreadable = false;
+    const auto log = [&](const char* text) {
+        if (again) lines += (lines.empty() ? "" : "; ") + std::string(text);
+        else Warn(text);
+    };
+    const auto name = Utf8(g_active.filename());
+    const bool loaded = g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), log, error, &unreadable);
+    g_rulesRetryAt = unreadable ? GetTickCount64() + RetryMs : 0;
+    if (again && unreadable) return;
+    if (!lines.empty()) Warn(lines.c_str());
+    if (loaded) {
         SetLoadError({});
         const auto table = g_rules.Current();
         D2RL::LogInfoF(g_context, "[RuffLootFilter] %s %s: %zu rules (%zu hide, %zu with a map icon)", edited ? "Reloaded" : "Loaded",
-                       g_active.filename().string().c_str(), table->rules.size(), table->hiddenRules, table->minimapIconRules);
+                       name.c_str(), table->rules.size(), table->hiddenRules, table->minimapIconRules);
         return;
     }
-    D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not loaded: %s The last good rules stay active.",
-                   g_active.filename().string().c_str(), error.c_str());
+    D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not loaded: %s The last good rules stay active.", name.c_str(), error.c_str());
     SetLoadError(std::move(error));
+}
+
+// Each file that cannot be listed is named once, not at every look.
+[[nodiscard]] SettingsHost::Profiles FindProfiles() {
+    static std::set<std::string> told;
+    return Schema::DiscoverFilterProfiles(g_paths, [](const char* text) {
+        if (told.insert(text).second) Warn(text);
+    });
 }
 
 // Finds the filter files again. The dropdown gets the new list when it differs or when the choice moved.
@@ -161,16 +183,17 @@ void UpdateProfiles(SettingsHost::Profiles found) {
     }
 }
 
-void ApplySettings() {
-    std::ifstream file(g_paths.pluginConfigPath, std::ios::binary);
-    const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
-    g_settings = ParseTomlConfig(text);
+// False when loot-filter.toml cannot be read now: the settings in use stay, which are the defaults at start.
+[[nodiscard]] bool ReadAndApply() {
+    static bool applied = false;
+    const bool read = ReadSettings(g_paths.pluginConfigPath, g_settings);
+    if (!read && applied) return false;
     for (Toggle* t : g_toggles) {
         const bool on = g_settings.*(t->field);
         if (t->on.exchange(on) != on && t->row) (void)g_host->setToggle(t->row, on);
     }
 
-    auto profiles = Schema::DiscoverFilterProfiles(g_paths);
+    auto profiles = FindProfiles();
     std::filesystem::path chosen;
     constexpr char Unusable[] = "The chosen filter file cannot be used, so no filter is on.";
     const bool none = IsNone(g_settings.selectedFilter);
@@ -189,15 +212,32 @@ void ApplySettings() {
     }
     g_enabled = g_settings.enabled;
     UpdateProfiles(std::move(profiles));
+    applied = true;
+    return read;
+}
+
+// Never throws: at start the settings page, /filter and the worker still come up, and the worker tries again.
+void ApplySettings() noexcept {
+    static bool told = false;
+    const char* why = nullptr;
+    try {
+        if (!ReadAndApply()) why = "loot-filter.toml cannot be read now. The settings in use stay.";
+    } catch (...) {
+        why = "The settings were not applied.";
+    }
+    g_settingsRetryAt = why ? GetTickCount64() + RetryMs : 0;
+    if (why && !told) Warn(why);
+    told = why != nullptr;
 }
 
 void ReloadByCommand();
 
 void Poll() {
     const auto now = GetTickCount64();
-    if (g_configChanged.exchange(false)) ApplySettings();
-    if (g_rescan.exchange(false)) UpdateProfiles(Schema::DiscoverFilterProfiles(g_paths));
+    if (g_configChanged.exchange(false) || (g_settingsRetryAt != 0 && now >= g_settingsRetryAt)) ApplySettings();
+    if (g_rescan.exchange(false)) UpdateProfiles(FindProfiles());
     if (g_reload.exchange(false)) ReloadByCommand();
+    if (g_rulesRetryAt != 0 && now >= g_rulesRetryAt && !g_active.empty()) LoadRules(g_rules.Current() != nullptr, true);
     if (g_autoReload.on && !g_active.empty()) {
         const auto stamp = Schema::ReadFilterFileStamp(g_active);
         if (stamp.exists && g_ruleWatch.Observe(stamp, now, QuietMs)) LoadRules(true);

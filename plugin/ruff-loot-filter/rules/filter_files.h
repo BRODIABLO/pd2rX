@@ -122,7 +122,7 @@ struct FilterPathInputs {
     if (!in.activeMod.empty()) {
         const auto gameDir = InferGameDirectory(in);
         if (!gameDir.empty()) {
-            return NormalizeDirectoryPath(gameDir / L"mods" / std::filesystem::path(in.activeMod));
+            return NormalizeDirectoryPath(gameDir / L"mods" / PathOf(in.activeMod));
         }
     }
     for (const auto* candidate : {&in.scopeRootDirectory, &in.pluginConfigPath}) {
@@ -176,20 +176,6 @@ struct FilterPathInputs {
     }
 
     return out;
-}
-
-inline void EnsureFilterDirectoriesExist(const FilterPathInputs& in) noexcept {
-    try {
-        for (const auto& filterDir : BuildFilterDirectoryCandidates(in)) {
-            const auto parentConfigDir = filterDir.parent_path();
-            if (parentConfigDir.empty()) continue;
-            std::error_code ec;
-            if (std::filesystem::is_directory(parentConfigDir, ec) && !ec) {
-                std::filesystem::create_directories(filterDir, ec);
-            }
-        }
-    } catch (...) {
-    }
 }
 
 struct FilterProfileDescriptor {
@@ -423,18 +409,28 @@ struct FilterProfileDescriptor {
             std::error_code ec;
             const auto rel = std::filesystem::proximate(path, gameDir, ec);
             if (!ec && !rel.empty()) {
-                auto s = rel.generic_string();
+                auto s = GenericUtf8(rel);
                 if (!s.starts_with("..")) return s;
             }
         }
-        return path.filename().generic_string();
+        return Utf8(path.filename());
     } catch (...) {
         return {};
     }
 }
 
+// A file that cannot be listed never costs the others: `log` gets its name.
+template <typename Add>
+void ListFile(const std::filesystem::path& file, const LogFn& log, Add&& add) {
+    try {
+        add(file);
+    } catch (...) {
+        if (log) log(("Filter file skipped: " + Utf8(file)).c_str());
+    }
+}
+
 [[nodiscard]] inline std::vector<FilterProfileDescriptor> DiscoverFilterProfiles(
-    const FilterPathInputs& in) {
+    const FilterPathInputs& in, const LogFn& log = {}) {
     std::vector<FilterProfileDescriptor> out;
     const auto gameDir = InferGameDirectory(in);
     const auto globalLoaderDir =
@@ -448,7 +444,7 @@ struct FilterProfileDescriptor {
                Tables::EqualsIgnoreCase(std::wstring_view(pw).substr(0, gw.size()), gw);
     };
 
-    const auto addFile = [&](const std::filesystem::path& rawPath, bool isLegacySingle) {
+    const auto add = [&](const std::filesystem::path& rawPath, bool isLegacySingle) {
         if (rawPath.empty()) return;
         const FileStamp stamp = ReadFilterFileStamp(rawPath);
         if (!stamp.exists) return;
@@ -472,7 +468,7 @@ struct FilterProfileDescriptor {
         }
         std::string label = PeekFilterJsonDisplayName(norm, stamp);
         if (label.empty()) {
-            label = SanitizeDisplayAscii(norm.stem().string(), 24);
+            label = SanitizeDisplayAscii(Utf8(norm.stem()), 24);
         } else {
             label = SanitizeDisplayAscii(label, 24);
         }
@@ -487,17 +483,19 @@ struct FilterProfileDescriptor {
             .isLegacySingleFile = isLegacySingle,
         });
     };
+    const auto addFile = [&](const std::filesystem::path& rawPath, bool isLegacySingle) {
+        ListFile(rawPath, log, [&](const std::filesystem::path& file) { add(file, isLegacySingle); });
+    };
 
     // 1. Scan dedicated config/filter/*.json folders (Mod first, then Global)
     for (const auto& dir : BuildFilterDirectoryCandidates(in)) {
         std::error_code ec;
         if (!std::filesystem::is_directory(dir, ec) || ec) continue;
         std::vector<std::filesystem::path> dirJsonFiles;
-        for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-            if (ec) break;
+        for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
             std::error_code fEc;
-            if (!entry.is_regular_file(fEc) || fEc) continue;
-            const auto& p = entry.path();
+            if (!it->is_regular_file(fEc) || fEc) continue;
+            const auto& p = it->path();
             if (Tables::EqualsIgnoreCase(p.extension().wstring(), L".json")) {
                 dirJsonFiles.push_back(p);
             }
@@ -573,76 +571,18 @@ struct FilterProfileDescriptor {
                 d.displayName += d.isGlobalScope ? " (Global Legacy)" : " (Legacy)";
             } else if (d.isGlobalScope) {
                 if (globalCount > 1 && !hasGlobalNonLegacy) {
-                    d.displayName += " (Global " + SanitizeDisplayAscii(d.path.stem().string(), 12) + ")";
+                    d.displayName += " (Global " + SanitizeDisplayAscii(Utf8(d.path.stem()), 12) + ")";
                 } else {
                     d.displayName += " (Global)";
                 }
             } else if (modCount > 1 && (!hasModNonLegacy || !d.isLegacySingleFile)) {
                 // Two non-legacy Mod files share the same JSON "name" field
-                const auto stem = SanitizeDisplayAscii(d.path.stem().string(), 14);
+                const auto stem = SanitizeDisplayAscii(Utf8(d.path.stem()), 14);
                 if (!stem.empty() && stem != d.displayName) {
                     d.displayName += " (" + stem + ")";
                 }
             }
         }
-    }
-
-    return out;
-}
-
-[[nodiscard]] inline std::vector<std::filesystem::path> BuildFilterJsonCandidates(
-    const FilterPathInputs& in,
-    const std::vector<FilterProfileDescriptor>* prediscoveredProfiles = nullptr) {
-    std::vector<FilterProfileDescriptor> localDiscovered;
-    if (!prediscoveredProfiles) {
-        localDiscovered = DiscoverFilterProfiles(in);
-        prediscoveredProfiles = &localDiscovered;
-    }
-
-    std::vector<std::filesystem::path> out;
-    const auto addUnique = [&](const std::filesystem::path& raw) {
-        if (raw.empty()) return;
-        const auto norm = raw.lexically_normal();
-        const auto normW = norm.wstring();
-        for (const auto& existing : out) {
-            if (Tables::EqualsIgnoreCase(existing.wstring(), normW)) return;
-        }
-        out.push_back(norm);
-    };
-
-    // 0. Any existing .json files in dedicated config/filter/ directories
-    for (const auto& prof : *prediscoveredProfiles) {
-        if (!prof.isLegacySingleFile) {
-            addUnique(prof.path);
-        }
-    }
-
-    // 1. Active mod's d2rloader/config/filter.json
-    if (!in.modSupportDirectory.empty()) {
-        addUnique(NormalizeDirectoryPath(in.modSupportDirectory) / L"config" / L"filter.json");
-    }
-    const auto modRoot = ResolveActiveModRoot(in);
-    if (!modRoot.empty()) {
-        addUnique(modRoot / L"d2rloader" / L"config" / L"filter.json");
-    }
-
-    // 2. Plugin's own scope config/filter.json
-    if (!in.pluginConfigPath.empty()) {
-        addUnique(in.pluginConfigPath.parent_path() / L"filter.json");
-    }
-    if (!in.scopeRootDirectory.empty()) {
-        addUnique(NormalizeDirectoryPath(in.scopeRootDirectory) / L"config" / L"filter.json");
-    }
-
-    // 3. Global <GameDir>/d2rloader/config/filter.json
-    const auto gameDir = InferGameDirectory(in);
-    if (!gameDir.empty()) {
-        addUnique(gameDir / L"d2rloader" / L"config" / L"filter.json");
-    }
-
-    // 4. Any remaining discovered profiles (including misplaced plugins/filter.json)
-    for (const auto& prof : *prediscoveredProfiles) {
-        addUnique(prof.path);
     }
 
     return out;
@@ -654,15 +594,13 @@ struct FilterProfileDescriptor {
     if (selectedFilter.empty()) return {};
     for (const auto& prof : discoveredProfiles) {
         if (prof.shortPath == selectedFilter ||
-            prof.path.filename().generic_string() == selectedFilter ||
-            prof.path.generic_string() == selectedFilter) {
+            Utf8(prof.path.filename()) == selectedFilter ||
+            GenericUtf8(prof.path) == selectedFilter) {
             return prof.path;
         }
     }
-    const auto selectedFilename =
-        std::filesystem::path(selectedFilter).filename().wstring();
-    if (!selectedFilename.empty() &&
-        std::filesystem::path(selectedFilter).filename().generic_string() != selectedFilter) {
+    const auto selectedFilename = PathOf(selectedFilter).filename().wstring();
+    if (!selectedFilename.empty() && Utf8(selectedFilename) != selectedFilter) {
         for (const auto& prof : discoveredProfiles) {
             if (Tables::EqualsIgnoreCase(prof.path.filename().wstring(),
                                          selectedFilename)) {
@@ -671,87 +609,6 @@ struct FilterProfileDescriptor {
         }
     }
     return {};
-}
-
-[[nodiscard]] inline std::vector<std::filesystem::path> OrderFilterCandidatesForLoad(
-    const std::vector<std::filesystem::path>& candidates,
-    const std::filesystem::path& preferredPath = {}) {
-    std::vector<std::filesystem::path> ordered;
-    ordered.reserve(candidates.size());
-
-    const auto normPref = preferredPath.empty() ? std::wstring{} : preferredPath.lexically_normal().wstring();
-    if (!normPref.empty()) {
-        for (const auto& c : candidates) {
-            if (Tables::EqualsIgnoreCase(c.wstring(), normPref) && ReadFilterFileStamp(c).exists) {
-                ordered.push_back(c);
-                break;
-            }
-        }
-    }
-
-    struct ExistingCandidate {
-        std::filesystem::path path;
-        FileStamp stamp;
-        std::size_t priorityIndex{};
-    };
-    std::vector<ExistingCandidate> existing;
-    std::vector<std::filesystem::path> missing;
-    for (std::size_t i = 0; i < candidates.size(); ++i) {
-        const auto& c = candidates[i];
-        if (!normPref.empty() && !ordered.empty() &&
-            Tables::EqualsIgnoreCase(c.wstring(), normPref)) {
-            continue;
-        }
-        const auto stamp = ReadFilterFileStamp(c);
-        if (stamp.exists) {
-            existing.push_back({c, stamp, i});
-        } else {
-            missing.push_back(c);
-        }
-    }
-
-    // When filter.json exists in both Mod and Global folders, prefer the more recently
-    // modified file; break ties using the original candidate priority (Mod before Global).
-    std::stable_sort(existing.begin(), existing.end(),
-                     [](const ExistingCandidate& a, const ExistingCandidate& b) {
-                         if (a.stamp.modified != b.stamp.modified) {
-                             return a.stamp.modified > b.stamp.modified;
-                         }
-                         return a.priorityIndex < b.priorityIndex;
-                     });
-
-    for (auto& e : existing) ordered.push_back(std::move(e.path));
-    for (auto& m : missing) ordered.push_back(std::move(m));
-    return ordered;
-}
-
-// Determines which filter candidate(s) a reload should attempt.
-// When a specific profile is requested (`preferredPath`), configured (`selectedFilter`),
-// or already active (`lastSelectedProfilePath` / `activeFilterPath`), only that single
-// profile is returned so a syntax error in the active filter preserves previous rules
-// and surfaces the error instead of silently swapping to another candidate file.
-// Falling back across all discovered candidates occurs only when no profile is selected yet.
-[[nodiscard]] inline std::vector<std::filesystem::path> SelectReloadTargetCandidates(
-    const FilterPathInputs& in,
-    const std::vector<FilterProfileDescriptor>& discoveredProfiles,
-    std::string_view selectedFilter,
-    const std::filesystem::path& lastSelectedProfilePath,
-    const std::filesystem::path& activeFilterPath,
-    const std::filesystem::path& preferredPath = {}) {
-    if (!preferredPath.empty()) {
-        return {preferredPath.lexically_normal()};
-    }
-    if (const auto configured = ResolveConfiguredProfilePath(selectedFilter, discoveredProfiles);
-        !configured.empty()) {
-        return {configured.lexically_normal()};
-    }
-    if (!lastSelectedProfilePath.empty()) {
-        return {lastSelectedProfilePath.lexically_normal()};
-    }
-    if (!activeFilterPath.empty()) {
-        return {activeFilterPath.lexically_normal()};
-    }
-    return OrderFilterCandidatesForLoad(BuildFilterJsonCandidates(in, &discoveredProfiles));
 }
 
 } // namespace RuffLootFilter::Schema

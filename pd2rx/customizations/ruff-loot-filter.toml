@@ -7,7 +7,7 @@ id = "ruff-loot-filter-license"
 kind = "file"
 file = "plugin/ruff-loot-filter/LICENSE"
 contains = ['Copyright (c) 2026 PyreFly']
-why = "PyreFly's license for the code Ruff Loot Filter is built from (Pyre-Flies/D2R-Mods 734eda9d). Permission given to change and ship it."
+why = "PyreFly's license for the code Ruff Loot Filter is built from (Pyre-Flies/D2R-Mods 734eda9d). PyreFly gave Vincent (RuffDood) permission to change and ship it on 2026-12-18."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
@@ -155,6 +155,14 @@ why = "Finds profiles and notices edits."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-utf8-path"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/utf8_path.h"
+contains = ['inline std::string Utf8(', 'inline std::filesystem::path PathOf(']
+why = "Filter file names as UTF-8. path::string() throws on a name outside the Windows code page, which turned the plugin off."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_exit_check."
+
+[[change]]
 id = "ruff-loot-filter-tables"
 kind = "file"
 file = "plugin/ruff-loot-filter/rules/filter_tables.h"
@@ -167,7 +175,7 @@ id = "ruff-loot-filter-rules-check"
 kind = "file"
 file = "plugin/tests/loot_rules_check.cpp"
 contains = ['the last good rules stay']
-why = "Host test: the seven profiles, beam and glow limits, refused files, settings."
+why = "Host test: the seven profiles, beam and glow limits, refused files, file names outside the Windows code page, settings."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
@@ -207,7 +215,7 @@ id = "ruff-loot-filter-exit-check"
 kind = "file"
 file = "plugin/tests/loot_exit_check.cpp"
 contains = ['D2RLoader ends the process without calling D2RLoaderUnloadPlugin']
-why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs."
+why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs, starts with any filter file name, and tries a held file again."
 verify = "plugin/build.ps1 -Tests runs loot_exit_check."
 
 [[change]]
