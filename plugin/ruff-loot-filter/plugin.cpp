@@ -220,22 +220,22 @@ void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemL
 [[nodiscard]] bool FindDecision(const void* rect, const void* text, const void* color,
                                 Schema::EvaluatedDecision& decision) noexcept {
     const auto record = reinterpret_cast<std::uintptr_t>(rect);
-    if (!record || reinterpret_cast<std::uintptr_t>(text) != record + Labels::Rva::GroundTextOffset ||
-        reinterpret_cast<std::uintptr_t>(color) != record + Labels::Rva::GroundColorOffset) {
+    if (!record || reinterpret_cast<std::uintptr_t>(text) != record + Labels::RecordText ||
+        reinterpret_cast<std::uintptr_t>(color) != record + Labels::RecordColor) {
         return false;
     }
     std::uint32_t id = 0;
     const auto table = g_rules.Current();
     Schema::ItemFacts facts{};
     return table &&
-           Reader::CopyReadable(reinterpret_cast<const void*>(record + Labels::Rva::GroundRecordIdOffset), &id, sizeof(id)) &&
+           Reader::CopyReadable(reinterpret_cast<const void*>(record + Labels::RecordId), &id, sizeof(id)) &&
            g_cache.LookupByUnitId(id, table->generation, GetTickCount64(), false, facts, decision) && decision.matched;
 }
 
 void __fastcall HookPaint(void* rect, void* text, void* color) noexcept {
-    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress()) - g_context->exeBase;
+    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress());
     Schema::EvaluatedDecision decision{};
-    if (!g_enabled || (caller != Labels::Rva::KeyboardPaintReturn && caller != Labels::Rva::ControllerPaintReturn) ||
+    if (!g_enabled || (caller != Labels::LabelPaintReturn.address && caller != Labels::PadLabelPaintReturn.address) ||
         !FindDecision(rect, text, color, decision)) {
         g_paint(rect, text, color);
         return;
@@ -252,47 +252,58 @@ void __fastcall HookPaint(void* rect, void* text, void* color) noexcept {
     g_paint(rect, text, box);
     t_textColor = before;
     if (decision.hasBorderColor && g_bordersReady) {
-        const auto base = g_context->exeBase;
         Labels::DrawLabelBorder(rect, decision.borderColor,
-                                reinterpret_cast<Labels::IsHdModeFn>(base + Labels::Rva::IsHdMode),
-                                reinterpret_cast<Labels::LegacyCoordToScreenFn>(base + Labels::Rva::LegacyCoordToScreen),
-                                reinterpret_cast<Labels::DrawUiFilledRectFn>(base + Labels::Rva::DrawUiFilledRect));
+                                reinterpret_cast<Labels::IsHdModeFn>(Labels::HdMode.address),
+                                reinterpret_cast<Labels::LegacyCoordToScreenFn>(Labels::LegacyPosition.address),
+                                reinterpret_cast<Labels::DrawUiFilledRectFn>(Labels::FilledRect.address));
     }
 }
 
 std::uint64_t __fastcall HookGlyph(void* glyph, float x, float y, const float* color) noexcept {
-    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress()) - g_context->exeBase;
-    const bool ours = t_textColor && color && caller == Labels::Rva::CorrectedGlyphBCaller + 5U;
+    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress());
+    const bool ours = t_textColor && color && caller == Labels::GlyphDrawReturn.address;
     return g_glyph(glyph, x, y, ours ? t_textColor : color);
 }
 
+// Finds every entry of a list; each one that misses is named in the log.
 template <std::size_t N>
-[[nodiscard]] bool Matches(std::uintptr_t rva, const std::array<std::uint8_t, N>& bytes, const char* name) noexcept {
-    if (g_context->CheckExpectedBytes(rva, bytes.data(), static_cast<std::uint32_t>(N))) return true;
-    D2RL::LogWarnF(g_context, "[RuffLootFilter] Unexpected bytes at %s (0x%llX).", name,
-                   static_cast<unsigned long long>(rva));
-    return false;
+[[nodiscard]] bool FindAll(sigscan::Entry* const (&entries)[N]) noexcept {
+    sigscan::Resolve(entries, N, g_context->exeBase, nullptr, 0);
+    bool all = true;
+    for (const sigscan::Entry* e : entries) {
+        if (e->state == sigscan::State::Ok) continue;
+        all = false;
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] Signature %s: %s.", e->name, sigscan::StateText(e->state));
+    }
+    return all;
+}
+
+template <std::size_t N>
+[[nodiscard]] bool Matches(const sigscan::Entry& entry, const std::array<std::uint8_t, N>& bytes) noexcept {
+    const bool same = g_context->CheckExpectedBytes(entry.rva, bytes.data(), static_cast<std::uint32_t>(N));
+    if (same) {
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] %s found at 0x%llX.", entry.name, static_cast<unsigned long long>(entry.rva));
+    } else {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] Unexpected bytes at %s (0x%llX).", entry.name,
+                       static_cast<unsigned long long>(entry.rva));
+    }
+    return same;
 }
 
 [[nodiscard]] bool InstallHooks() noexcept {
-    namespace W = Labels::Witnesses;
-    namespace R = Labels::Rva;
-    // The bytes at the two hooked entries, and at the calls whose return addresses the hooks compare.
-    if (!Matches(R::KeyboardPaintReturn - 5U, W::KeyboardPaintCallBytes, "keyboard label paint") ||
-        !Matches(R::ControllerPaintReturn - 5U, W::ControllerPaintCallBytes, "controller label paint") ||
-        !Matches(R::CorrectedGlyphBCaller, W::CorrectedGlyphBCallBytes, "glyph call") ||
-        !Matches(R::SharedLabelPaint, W::SharedLabelPaintEntry, "label paint") ||
-        !Matches(R::CorrectedGlyphB, W::CorrectedGlyphBEntry, "glyph draw")) {
+    namespace L = Labels;
+    if (!FindAll(L::PaintSigs)) return false;
+    if (L::LabelPaint.rva != L::PadLabelPaint.rva) {
+        Warn("The two label loops paint with different functions.");
         return false;
     }
-    g_bordersReady = Matches(R::SharedPaintIsHdCall, W::SharedPaintIsHdCallBytes, "HD check call") &&
-                     Matches(R::SharedPaintLegacyCoordCall, W::SharedPaintLegacyCoordCallBytes, "legacy position call") &&
-                     Matches(R::SharedPaintRectCall, W::SharedPaintRectCallBytes, "box call") &&
-                     Matches(R::DrawUiFilledRect, W::DrawUiFilledRectEntry, "box draw");
-    return g_context->InstallInlineHook(R::CorrectedGlyphB, W::CorrectedGlyphBEntry.data(),
-                                        static_cast<std::uint32_t>(W::CorrectedGlyphBEntry.size()), &HookGlyph, &g_glyph) &&
-           g_context->InstallInlineHook(R::SharedLabelPaint, W::SharedLabelPaintEntry.data(),
-                                        static_cast<std::uint32_t>(W::SharedLabelPaintEntry.size()), &HookPaint, &g_paint);
+    if (!Matches(L::LabelPaint, L::LabelPaintBytes) || !Matches(L::GlyphDraw, L::GlyphDrawBytes)) return false;
+    g_bordersReady = FindAll(L::BorderSigs) && Matches(L::FilledRect, L::FilledRectBytes);
+    if (!g_bordersReady) Warn("Label borders are off.");
+    return g_context->InstallInlineHook(L::GlyphDraw.rva, L::GlyphDrawBytes.data(),
+                                        static_cast<std::uint32_t>(L::GlyphDrawBytes.size()), &HookGlyph, &g_glyph) &&
+           g_context->InstallInlineHook(L::LabelPaint.rva, L::LabelPaintBytes.data(),
+                                        static_cast<std::uint32_t>(L::LabelPaintBytes.size()), &HookPaint, &g_paint);
 }
 
 [[nodiscard]] const char* Install() {

@@ -1,6 +1,8 @@
 #pragma once
-// The label's own colors, drawn by two hooks: 0x1FA8E0 paints a label's box and 0x658510 its letters. No PluginSDK
+// The label's own colors, drawn by two hooks: LabelPaint paints a label's box and GlyphDraw its letters. No PluginSDK
 // service takes an RGB color. Name, count and hiding go through SharedEventService. From Pyre Loot Filter (see LICENSE).
+
+#include "sig.h"
 
 #include <windows.h>
 
@@ -28,55 +30,56 @@ namespace RuffLootFilter::Reader {
 
 namespace RuffLootFilter::Labels {
 
-namespace Rva {
-inline constexpr std::uintptr_t SharedLabelPaint = 0x1FA8E0;
-inline constexpr std::uintptr_t KeyboardPaintReturn = 0x1517AF6;
-inline constexpr std::uintptr_t ControllerPaintReturn = 0x1519E46;
-inline constexpr std::uintptr_t SharedPaintIsHdCall = 0x1FA919;
-inline constexpr std::uintptr_t SharedPaintLegacyCoordCall = 0x1FA949;
-inline constexpr std::uintptr_t SharedPaintRectCall = 0x1FA9AD;
-inline constexpr std::uintptr_t IsHdMode = 0x846210;
-inline constexpr std::uintptr_t LegacyCoordToScreen = 0x65B030;
-inline constexpr std::uintptr_t DrawUiFilledRect = 0x657B90;
-inline constexpr std::uintptr_t CorrectedGlyphB = 0x658510;
-inline constexpr std::uintptr_t CorrectedGlyphBCaller = 0x90857B;
-inline constexpr std::uintptr_t GroundRecordIdOffset = 0x10U;
-inline constexpr std::uintptr_t GroundColorOffset = 0x14U;
-inline constexpr std::uintptr_t GroundTextOffset = 0x24U;
-} // namespace Rva
+// D2R's label drawing, found by signature (the RVAs of the captured game image are for reference only).
+// The label list's loop, once for mouse and keyboard and once for a controller: paint(record, record + 0x24, record + 0x14).
+// 0x1fa8e0, void (rect, text, color): paints one label. Both loops must call the same one.
+inline sigscan::Entry LabelPaint {"LabelPaint", "labels", sigscan::Kind::Rip, 12, 16,
+                                  "4d 8d 47 14 48 03 0b 48 8d 56 24 e8 ?? ?? ?? ?? 48 8b 43 08 41 ff c6 49 63 fe 48 3b f8"};
+inline sigscan::Entry PadLabelPaint {"PadLabelPaint", "labels", sigscan::Kind::Rip, 12, 16,
+                                     "4d 8d 47 14 48 03 0b 48 8d 57 24 e8 ?? ?? ?? ?? 48 8b 43 08 41 ff c6 49 63 f6 48 3b f0"};
+// 0x1517af6 and 0x1519e46: where those two calls return to
+inline sigscan::Entry LabelPaintReturn {"LabelPaintReturn", "labels", sigscan::Kind::Code, 16, 0,
+                                        "4d 8d 47 14 48 03 0b 48 8d 56 24 e8 ?? ?? ?? ?? 48 8b 43 08 41 ff c6 49 63 fe 48 3b f8"};
+inline sigscan::Entry PadLabelPaintReturn {"PadLabelPaintReturn", "labels", sigscan::Kind::Code, 16, 0,
+                                           "4d 8d 47 14 48 03 0b 48 8d 57 24 e8 ?? ?? ?? ?? 48 8b 43 08 41 ff c6 49 63 f6 48 3b f0"};
+// 0x658510, uint64_t (glyph, x, y, color): draws one letter; 0x908580: where the text loop's call returns to
+inline sigscan::Entry GlyphDraw {"GlyphDraw", "labels", sigscan::Kind::Rip, 14, 18,
+                                 "f3 41 0f 5e ca f3 0f 11 4d 24 0f 28 ce e8 ?? ?? ?? ?? eb 05 4c 8b 7c 24 48"};
+inline sigscan::Entry GlyphDrawReturn {"GlyphDrawReturn", "labels", sigscan::Kind::Code, 18, 0,
+                                       "f3 41 0f 5e ca f3 0f 11 4d 24 0f 28 ce e8 ?? ?? ?? ?? eb 05 4c 8b 7c 24 48"};
+inline sigscan::Entry* const PaintSigs[] = {&LabelPaint, &PadLabelPaint, &LabelPaintReturn, &PadLabelPaintReturn,
+                                            &GlyphDraw, &GlyphDrawReturn};
 
-namespace Witnesses {
-inline constexpr std::array<std::uint8_t, 17> SharedLabelPaintEntry{{
+// The three calls LabelPaint makes to place and fill its box, which a border needs too.
+// 0x846210, bool (): HD graphics are on
+inline sigscan::Entry HdMode {"HdMode", "labels", sigscan::Kind::Rip, 9, 13,
+                              "0f 10 06 0f 11 44 24 30 e8 ?? ?? ?? ?? 84 c0 75 60 8b 44 24 38 99 2b c2 d1 f8 03 44 24 30"};
+// 0x65b030, uint64_t (packed x, y): a legacy position on the screen
+inline sigscan::Entry LegacyPosition {"LegacyPosition", "labels", sigscan::Kind::Rip, 10, 14,
+                                      "89 44 24 54 48 8b 4c 24 50 e8 ?? ?? ?? ?? 44 8b 44 24 38 48 8b c8 44 8b 4c 24 3c"};
+// 0x657b90, void (left, top, right, bottom, color, blend): a filled rectangle
+inline sigscan::Entry FilledRect {"FilledRect", "labels", sigscan::Kind::Rip, 14, 18,
+                                  "8b d1 48 89 5c 24 20 41 8b ca 45 03 c2 e8 ?? ?? ?? ?? e8 ?? ?? ?? ?? 84 c0 75 05"};
+inline sigscan::Entry* const BorderSigs[] = {&HdMode, &LegacyPosition, &FilledRect};
+
+// A label record: its unit id, box color and text.
+inline constexpr std::size_t RecordId = 0x10;
+inline constexpr std::size_t RecordColor = 0x14;
+inline constexpr std::size_t RecordText = 0x24;
+
+// The first bytes of the two hooked functions and of FilledRect, which must be there before anything is hooked or called.
+inline constexpr std::array<std::uint8_t, 17> LabelPaintBytes{{
     0x48, 0x89, 0x5C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18,
     0x57, 0x48, 0x83, 0xEC, 0x40, 0x49, 0x8B,
 }};
-inline constexpr std::array<std::uint8_t, 5> KeyboardPaintCallBytes{{
-    0xE8, 0xEA, 0x2D, 0xCE, 0xFE,
-}};
-inline constexpr std::array<std::uint8_t, 5> ControllerPaintCallBytes{{
-    0xE8, 0x9A, 0x0A, 0xCE, 0xFE,
-}};
-inline constexpr std::array<std::uint8_t, 16> CorrectedGlyphBEntry{{
+inline constexpr std::array<std::uint8_t, 16> GlyphDrawBytes{{
     0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x18, 0x48,
     0x89, 0x78, 0x20, 0x55, 0x48, 0x8D, 0x68, 0xA8,
 }};
-inline constexpr std::array<std::uint8_t, 5> CorrectedGlyphBCallBytes{{
-    0xE8, 0x90, 0xFF, 0xD4, 0xFF,
-}};
-inline constexpr std::array<std::uint8_t, 5> SharedPaintIsHdCallBytes{{
-    0xE8, 0xF2, 0xB8, 0x64, 0x00,
-}};
-inline constexpr std::array<std::uint8_t, 5> SharedPaintLegacyCoordCallBytes{{
-    0xE8, 0xE2, 0x06, 0x46, 0x00,
-}};
-inline constexpr std::array<std::uint8_t, 5> SharedPaintRectCallBytes{{
-    0xE8, 0xDE, 0xD1, 0x45, 0x00,
-}};
-inline constexpr std::array<std::uint8_t, 16> DrawUiFilledRectEntry{{
+inline constexpr std::array<std::uint8_t, 16> FilledRectBytes{{
     0x44, 0x3B, 0xC1, 0x0F, 0x8C, 0xD3, 0x02, 0x00,
     0x00, 0x4C, 0x8B, 0xDC, 0x55, 0x41, 0x54, 0x41,
 }};
-} // namespace Witnesses
 
 // Accepts any valid native black-label opacity (0 < alpha <= 1).
 [[nodiscard]] inline bool IsKnownNativeBlackBackground(const std::array<float, 4>& rgba) noexcept {
@@ -99,7 +102,7 @@ using DrawUiFilledRectFn = void(__fastcall*)(
     std::int32_t, std::int32_t, std::int32_t, std::int32_t, const float*, std::int32_t) noexcept;
 
 // Draws a 2px border around a ground label rectangle using D2R's native UI quad batcher
-// (0x657B90, the same primitive SharedLabelPaint 0x1FA8E0 calls at 0x1FA9AD).
+// (FilledRect, the same primitive LabelPaint calls).
 inline void DrawLabelBorder(
     const void* rect, const std::array<float, 4>& borderRgba,
     IsHdModeFn isHdMode, LegacyCoordToScreenFn legacyCoordToScreen,
@@ -132,7 +135,7 @@ inline void DrawLabelBorder(
     const std::int32_t bottom = top + height;
 
     // 2px border straddling the label perimeter (1px outset, 1px inset) so glyphs inside
-    // the box are untouched and adjacent stacked labels (3px vertical gap in 0x1516A90)
+    // the box are untouched and adjacent stacked labels (3px vertical gap)
     // still maintain a 1px separation.
     const std::int32_t outerL = left - 1;
     const std::int32_t outerT = top - 1;

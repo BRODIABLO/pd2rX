@@ -29,8 +29,8 @@ verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 id = "ruff-loot-filter-labels"
 kind = "file"
 file = "plugin/ruff-loot-filter/labels.h"
-contains = ['SharedLabelPaint = 0x1FA8E0', 'CorrectedGlyphB = 0x658510']
-why = "Addresses, expected bytes and the border drawing for a label's own colors."
+contains = ['sigscan::Entry LabelPaint {', 'sigscan::Entry GlyphDraw {']
+why = "Signatures, expected bytes and the border drawing for a label's own colors."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
