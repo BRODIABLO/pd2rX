@@ -22,6 +22,9 @@ It does **not** cover, and grants no rights to:
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.
+- **Hero voice and weapon hit sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-hero-weapon.toml` names under
+  `files/data/hd/global/sfx/combat/`) come from Enhanced Effects, in BKVince, RuffDood's own mod. pd2rX ships them with
+  their permission. The MIT license does not cover them.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked
   into core-rules to check signed player presentations.

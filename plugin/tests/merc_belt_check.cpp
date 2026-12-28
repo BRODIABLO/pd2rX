@@ -49,6 +49,36 @@ int main() {
 	s = {.on = false};
 	CHECK(Drink(s, g, 1, 100, false) == -1);
 
+	const Settings wire = FromWire(ToWire({false, 70, 101}));
+	CHECK(!wire.on && wire.healing == 70 && wire.rejuvenation == 100);
+	CHECK(FromWire({1, 255, 0}).healing == 100);  // a guest's bytes are not trusted
+	CHECK(!Changed({3, 80, 2}, {3, 20, 2}) && Changed({3, 80, 2}, {3, -1, 2}) && Changed({3, 80, 2}, {3, 80, 1}) &&
+	      Changed({3, 80, 2}, {1, 80, 2}));
+
+	GuestTable table;
+	for (uint64_t peer = 1; peer <= 16; ++peer) {
+		CHECK(table.Seen(table.Add(peer), 100 + peer));
+	}
+	CHECK(table.Find(0) == nullptr && table.Find(17) == nullptr && table.Find(1) != nullptr);
+	table.Missed(*table.Find(9));  // a full table gives up the guest who is away, not one who plays
+	table.Add(17);
+	CHECK(table.Find(9) == nullptr && table.Find(1) != nullptr && table.Find(17) != nullptr);
+	CHECK(table.Seen(*table.Find(17), 101));
+	CHECK(!table.Seen(*table.Find(1), 101) && table.Find(1) == nullptr && table.Find(17) != nullptr);  // guest 1 came back as 17
+	for (int i = 1; i < GuestTable::GoneAfter; ++i) {
+		table.Missed(*table.Find(2));
+	}
+	CHECK(table.Find(2) != nullptr && table.Seen(*table.Find(2), 102));  // back in time
+	for (int i = 0; i < GuestTable::GoneAfter; ++i) {
+		table.Missed(*table.Find(2));
+	}
+	CHECK(table.Find(2) == nullptr);
+	for (uint64_t peer = 20; peer < 120; ++peer) {  // joins without end keep a playing guest
+		Guest& guest = table.Add(peer);
+		table.Missed(guest);
+	}
+	CHECK(table.Find(3) != nullptr && table.Find(17) != nullptr);
+
 	g = {};
 	CHECK(NextMove(g, 1).from == -1);
 	g[1] = Kind::Healing;  // falls to the bottom

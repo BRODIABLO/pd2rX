@@ -1,0 +1,1 @@
+- New death voices for the Amazon, Assassin, Barbarian, Druid, Necromancer, Paladin and Sorceress, new hurt voices for the Amazon, Assassin, Druid, Necromancer and Sorceress, and new blade hit, block and large one-handed swing sounds, from BKVince Enhanced Effects.

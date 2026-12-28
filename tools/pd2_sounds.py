@@ -7,11 +7,18 @@ values; PD2's `Volume` sets `Volume Min` and `Volume Max`. The WAV is written as
 data/hd/global/sfx, where the loot filter's `*_hd` drop sounds already play from. Rows append in PD2's order, so
 a group (`Group Size`) stays together when all its rows are listed. A line for a sound D2R has or PD2 lacks fails the
 merge, as does a missing WAV.
+
+A sound that replaces D2R's file at its own path needs no row. `copy` brings such FLACs from a mod's data folder: the
+files a register file of pd2rx/customizations/ names under files/data/ (BRODIABLO/Diablo#1869):
+
+    python tools/pd2_sounds.py copy pd2rx/customizations/<sounds>.toml <mod>.mpq/data
 """
 from __future__ import annotations
 
 import hashlib
 import io
+import sys
+import tomllib
 import wave
 from pathlib import Path
 
@@ -128,3 +135,27 @@ def apply(rule: Path, pd2_data: Path, d2r_data: Path, out_data: Path) -> None:
     merged_path.parent.mkdir(parents=True, exist_ok=True)
     merged_path.write_bytes(merged.text().encode("latin-1"))
     print(f"  sounds: {len(likes)} PD2 sounds appended, WAVs as FLAC")
+
+
+def copy(register: Path, mod_data: Path, out_data: Path) -> int:
+    """Copy each FLAC `register` names under files/data/ from a mod's data folder to the same path in `out_data`."""
+    entries = tomllib.loads(register.read_text("utf-8"))["change"]
+    names = [e["file"].removeprefix("files/data/") for e in entries
+             if e["file"].startswith("files/data/") and e["file"].endswith(".flac")]
+    for name in names:
+        source = mod_data / name
+        if not source.is_file():
+            raise SoundError(f"no {name} in {mod_data}")
+        data = source.read_bytes()
+        if data[:4] != b"fLaC":
+            raise SoundError(f"{source} is not a FLAC")
+        (out_data / name).parent.mkdir(parents=True, exist_ok=True)
+        (out_data / name).write_bytes(data)
+    return len(names)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4 or sys.argv[1] != "copy":
+        sys.exit("usage: pd2_sounds.py copy <register.toml> <mod data folder>")
+    out = Path(__file__).resolve().parent.parent / "files" / "data"
+    print(f"copied {copy(Path(sys.argv[2]), Path(sys.argv[3]), out)} sounds")

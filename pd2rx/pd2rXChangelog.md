@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Mercenary belts now also work for guests in a TCP/IP game; every player needs this version.
 - Automatic pickup fills a stack to 50 and puts the rest in a new inventory slot.
 - The stash page grid no longer stops the game when graphics memory runs out.
 - Revives and summons with no room beside you when you join now appear once there is a free spot.
@@ -102,6 +103,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Map Gheed now keeps his unique items for the whole game instead of losing them after a town trip.
+- Stash page grid: every page number shows, titles are readable, and held items stay clear.
+- Holy Grail: a Unique or Set left on the ground still counts after you leave the area and return.
+- A plugin window over the stash page grid now gets your clicks, not the page under it.
 - Stash Page Grid: the scroll bar is crimson at 720p too, and other windows show above the grid.
 - MapSense leaves light beams and map icons for drops to the loot filter, and its typing bug is fixed.
 - The stash page grid now shows its art and page colors.
