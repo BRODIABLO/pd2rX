@@ -134,6 +134,34 @@ python pd2rx/tools/fold_changelog.py --dry-run             # print the folded ch
 python -m unittest discover -s pd2rx/tests
 ```
 
+## CI time limit
+
+The `ci` job of `pd2rx-ci.yml` stops after 90 minutes (BRODIABLO/Diablo#1964). The limit is there for a hung step, not
+to bound a normal run: the four `pd2rx` runners share one PC with the lanes' builds and games. Runs of 2026-12-28:
+
+| `ci` job | Quiet PC | Busy PC |
+|---|---|---|
+| Whole job | 16 to 23 min | 30 to 45 min, and runs cancelled at the old 45-minute limit |
+| Customization register | 3.5 to 6 min | up to 19 min |
+| Plugin build and tests | 7 to 11 min | up to 25 min, cancelled unfinished |
+
+In a quiet run the register tests take 3 to 6 minutes and the register check about 20 s. In the plugin step the compile
+takes 7 to 10 minutes and ctest under 1.5 minutes.
+
+**No step is skipped because the pre-push gate ran.** The gate runs the same commands, but nothing shows CI that it ran on
+the same commit: on a pull request CI checks out the merge of the head into `main`, not the pushed commit; the gate's
+record of passed trees stays in the pushing clone; a `--no-verify` push or a commit made on GitHub never meets the gate;
+and the gate itself skips the plugin step when the push changes neither `plugin/` nor `toolkit.version`.
+
+**Nothing runs side by side inside the job.** Running the register check beside the register tests would save about 20 s
+on a quiet PC. The compile and ctest run one project and one test at a time (`hosted.yml` sets
+`CMAKE_BUILD_PARALLEL_LEVEL` and `PD2R_MSVC_MP`; `pd2rx-ci` does not). A parallel compile needs more memory on a PC that
+is short of it when CI is slow, and it was not measured, so it is left as it is.
+
+**A timeout reports `cancelled`, and no workflow reports that:** `merge-on-green.yml` acts only on a successful run. For a
+marked PR the orchestrator's merge wait covers it: the wait ends by itself after about 113 minutes, longer than one job,
+prints the PR's state (`final: OPEN ...`), and the orchestrator then reads the CI run.
+
 ## Local pre-push gate
 
 `pd2rx-ci` fails most often on things a local run catches: PD2R's layout ratchet (`tools/tests/test_layout.py`) and the
