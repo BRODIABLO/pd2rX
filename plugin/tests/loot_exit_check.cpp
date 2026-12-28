@@ -77,6 +77,14 @@ SharedEvents::Result __cdecl RemoveLabel(const PluginContext*, SharedEvents::Lis
     return SharedEvents::Result::Success;
 }
 
+Input::Result __cdecl AddClick(const PluginContext*, const Input::WorldActionListenerRegistration*,
+                              Input::ListenerHandle* handle) noexcept {
+    *handle = 1;
+    return Input::Result::Success;
+}
+
+Input::Result __cdecl RemoveClick(const PluginContext*, Input::ListenerHandle) noexcept { return Input::Result::Success; }
+
 ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
     static SharedEventService events{};
     events.serviceSize = SharedEventServiceSize;
@@ -84,11 +92,16 @@ ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, c
     events.unregisterGroundItemLabelListener = &RemoveLabel;
     static const ItemService items{};
     static const StatService stats{};
-    static const InputService input{};
+    static InputService input{};
+    input.serviceSize = sizeof(input);
+    input.registerWorldActionListener = &AddClick;
+    input.unregisterListener = &RemoveClick;
+    static const UnitService units{};
     if (id == SharedEventService::Id) *out = &events;
     else if (id == ItemService::Id) *out = &items;
     else if (id == StatService::Id) *out = &stats;
     else if (id == InputService::Id) *out = &input;
+    else if (id == UnitService::Id) *out = &units;
     else return ServiceQueryResult::Unavailable;
     return ServiceQueryResult::Success;
 }

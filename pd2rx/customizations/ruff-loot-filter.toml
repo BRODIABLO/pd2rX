@@ -144,3 +144,11 @@ file = "plugin/ruff-loot-filter/settings_client.h"
 contains = ['struct ServiceV1', 'None (Off)']
 why = "The Esc > Loot Filter rows, through aa-settings-host, under the names PD2R's filter used."
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-pickup"
+kind = "file"
+file = "plugin/ruff-loot-filter/pickup.h"
+contains = ['Stops(const Click& click']
+why = "A plain click leaves a hidden item, Ctrl + click takes it, gold is always taken; LB shows hidden items on a controller."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."

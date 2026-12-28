@@ -6,6 +6,7 @@
 
 using namespace RuffLootFilter;
 
+#include "pickup.h"
 #include "settings_client.h"
 
 static int g_failed = 0;
@@ -39,6 +40,20 @@ static std::string Text(const Schema::EvaluatedDecision& d, const char* native, 
     return std::string(out, BuildLabelText(d, native, quantity, gold, out, sizeof(out)));
 }
 
+static void CheckPickup() {
+    namespace P = RuffLootFilter::Pickup;
+    constexpr P::Click plain{.left = true, .standStill = false, .onGroundItem = true, .controller = false};
+    Check(P::Stops(plain, true, false, false), "a plain click leaves a hidden item");
+    Check(!P::Stops(plain, false, false, false), "a plain click takes a shown item");
+    Check(!P::Stops(plain, true, false, P::ShowsHidden(true, false, true, false)), "Ctrl + click takes a hidden item");
+    Check(P::Stops(plain, true, false, P::ShowsHidden(false, false, true, false)), "Ctrl does nothing with the setting off");
+    Check(!P::Stops(plain, true, true, false), "hidden gold is taken");
+    Check(!P::Stops({true, true, true, false}, true, false, false), "a stand-still attack goes on");
+    Check(!P::Stops({true, false, false, false}, true, false, false), "only a ground item is guarded");
+    Check(!P::Stops({true, false, true, true}, true, false, false), "a controller is left alone");
+    Check(P::ShowsHidden(true, true, false, true) && !P::ShowsHidden(true, true, true, false), "LB, not Ctrl, on a controller");
+}
+
 static void CheckFilterDropdown() {
     namespace H = RuffLootFilter::SettingsHost;
     H::Profiles found(2);
@@ -53,6 +68,7 @@ static void CheckFilterDropdown() {
 }
 
 int main() {
+    CheckPickup();
     CheckFilterDropdown();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
     Check(Decide({Rule("r01", true), Rule("r01", false)}, "r01").show, "the first match wins");

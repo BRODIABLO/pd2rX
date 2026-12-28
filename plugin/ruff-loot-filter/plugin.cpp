@@ -3,6 +3,7 @@
 
 #include "label_text.h"
 #include "labels.h"
+#include "pickup.h"
 #include "rule_store.h"
 #include "settings.h"
 #include "settings_client.h"
@@ -51,7 +52,9 @@ const D2RL::SharedEventService* g_events = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 const D2RL::InputService* g_input = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 D2RL::SharedEvents::ListenerHandle g_listener{};
+D2RL::Input::ListenerHandle g_clickListener{};
 
 RuleStore g_rules;
 Cache::UnitEvaluationCache g_cache;
@@ -335,6 +338,25 @@ void ConnectSettings() {
     return g_input->getInputState(g_context, &state) == D2RL::Input::Result::Success && D2RL::Input::IsKeyHeld(state, VK_CONTROL);
 }
 
+[[nodiscard]] bool OnController() noexcept {
+    D2RL::Input::InputModeInfo info{};
+    info.structSize = sizeof(info);
+    return g_input->getInputMode(g_context, &info) == D2RL::Input::Result::Success &&
+           info.mode == D2RL::Input::InputMode::Controller;
+}
+
+[[nodiscard]] bool LbHeld() noexcept {
+    D2RL::Input::ControllerState pad{};
+    pad.structSize = sizeof(pad);
+    return g_input->getControllerState(g_context, D2RL::Input::ControllerView::Device, &pad) == D2RL::Input::Result::Success &&
+           pad.valid && (pad.held & static_cast<std::uint32_t>(D2RL::Input::ControllerButton::LeftBumper)) != 0U;
+}
+
+[[nodiscard]] bool ShowsHidden() noexcept {
+    const bool pad = OnController();
+    return Pickup::ShowsHidden(g_altPickup.on, pad, !pad && CtrlHeld(), pad && LbHeld());
+}
+
 [[nodiscard]] bool ReadStats(const D2RL::Items::ItemInfo& info, Schema::ItemFacts& facts) noexcept {
     const auto add = [](const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
         (void)static_cast<Schema::ItemFacts*>(user)->SetOrAddStat(static_cast<std::uint16_t>(entry->statId),
@@ -400,13 +422,43 @@ void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemL
     Schema::ItemFacts facts{};
     Schema::EvaluatedDecision decision{};
     Evaluate(info, *table, facts, decision);
-    if (decision.matched && !decision.show && !(g_altPickup.on && CtrlHeld())) {
+    if (decision.matched && !decision.show && !ShowsHidden()) {
         event->hidden = 1;
         return;
     }
     event->replacementLength = static_cast<std::uint32_t>(
         BuildLabelText(decision, std::string_view(event->text, event->length), facts.quantity,
                        Tables::IsGoldCode(facts.code), event->replacement, event->replacementCapacity));
+}
+
+// Before the game walks to a clicked item or takes it: a press, or its repeat while the button is held.
+void __cdecl OnClick(const D2RL::PluginContext*, D2RL::Input::WorldActionEvent* event, void*) noexcept {
+    namespace I = D2RL::Input;
+    if (!g_enabled || !event || event->phase == I::WorldActionPhase::Release ||
+        !(event->flags & static_cast<std::uint32_t>(I::WorldActionEventFlags::HasTarget)) ||
+        event->target.identity.type != D2RL::Lifecycle::UnitType::Item) {
+        return;
+    }
+    const auto table = g_rules.Current();
+    if (!table || table->hiddenRules == 0) return;
+    D2RL::UnitHandle unit{};
+    D2RL::Items::ItemInfo info{};
+    info.structSize = D2RL::Items::ItemInfoSize;
+    if (g_units->handleFromIdentity(g_context, &event->target.identity, &unit) != D2RL::Units::Result::Success ||
+        g_items->getItemInfoForUnit(g_context, unit, &info) != D2RL::Items::Result::Success) {
+        return;
+    }
+    Schema::ItemFacts facts{};
+    Schema::EvaluatedDecision decision{};
+    Evaluate(info, *table, facts, decision);
+    const Pickup::Click click{
+        .left = event->button == I::WorldActionButton::Left,
+        .standStill = (event->actionFlags & static_cast<std::uint32_t>(I::WorldActionFlags::StandStill)) != 0U,
+        .onGroundItem = info.container == D2RL::Items::ItemContainer::Ground,
+        .controller = OnController()};
+    if (Pickup::Stops(click, decision.matched && !decision.show, Tables::IsGoldCode(facts.code), ShowsHidden())) {
+        event->decision = I::WorldActionDecision::Skip;
+    }
 }
 
 // --- Paint hooks --------------------------------------------------------------------------------
@@ -508,8 +560,9 @@ template <std::size_t N>
     (void)D2RL::QueryService(g_context, &g_items);
     (void)D2RL::QueryService(g_context, &g_stats);
     (void)D2RL::QueryService(g_context, &g_input);
+    (void)D2RL::QueryService(g_context, &g_units);
     if (!g_events || g_events->serviceSize < D2RL::SharedEventServiceGroundItemLabelFieldEnd || !g_items || !g_stats ||
-        !g_input) {
+        !g_input || g_input->serviceSize < D2RL::InputServiceUnregisterListenerFieldEnd || !g_units) {
         return "a PluginSDK service is missing";
     }
     if (!InstallHooks()) return "a label hook was not installed";
@@ -521,6 +574,12 @@ template <std::size_t N>
     if (g_events->registerGroundItemLabelListener(g_context, &listener, &g_listener) != D2RL::SharedEvents::Result::Success) {
         g_enabled = false;
         return "the label listener was refused";
+    }
+    D2RL::Input::WorldActionListenerRegistration clicks{};
+    clicks.structSize = sizeof(clicks);
+    clicks.callback = &OnClick;
+    if (g_input->registerWorldActionListener(g_context, &clicks, &g_clickListener) != D2RL::Input::Result::Success) {
+        Warn("The click listener was refused: a click can take a hidden item.");
     }
     ConnectSettings();
     g_worker = new std::thread(Work);
@@ -579,6 +638,8 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         }
         if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
     }
+    if (g_clickListener) (void)g_input->unregisterListener(g_context, g_clickListener);
+    g_clickListener = {};
     if (g_configListener) (void)g_context->api->unregisterConfigChangedListener(g_context, g_configListener);
     g_configListener = {};
     if (g_listener != D2RL::SharedEvents::ListenerHandle{}) (void)g_events->unregisterGroundItemLabelListener(g_context, g_listener);
