@@ -48,8 +48,7 @@ constexpr int32_t GolemSplash = 461, SkeletonSplash = 465;  // merged skill ids
 // unit, the struck unit aside, takes a hit with no to-hit roll: a player's current skill's damage (W35) and the
 // attacker's weapon damage at that skill's SrcDam, with half the life leech, through D2R's area search with PD2's unit
 // mask. The radius is calc3 + the inc_splash_radius held by the weapon's item types / 20, 1 less on a normal-tier base.
-// shortcut: Smite's splash takes Smite's skill damage, not its shield damage and state 224 list (0x103060c0), and the
-// radius counts only the weapon's own item types, not PD2's off-hand rules for 1han / 2han (0x10381720); upgrade with
+// shortcut: Smite's splash takes Smite's skill damage, not its shield damage and state 224 list (0x103060c0); upgrade with
 // the deviation row. PD2's room check (0x1037c820) refuses only PD2's PvP maps, cut.
 std::atomic<uint32_t> g_splashes {0};
 // PD2 skips Revive's event 32 and item event functions 14 (item_freeze) and 20 (skill on hit) while a splash hit fires
@@ -222,6 +221,9 @@ void DealSplash(Game* game, Unit* attacker, Unit* victim, d2r::LeapKnockback& da
 	if ((damage.resultFlags & ResultHit) != 0) {
 		d2r::Engine<HitFn>(d2r::sig::DamageEffects)(game, attacker, victim, &damage);  // what HitEvents runs for an area hit
 		d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept>(d2r::sig::HitEvents)(game, attacker, victim, 0, &damage);
+		if (t_splashing) {  // not a Blade Sentinel's area hit
+			itemrules::SmiteSplashBlow(game, attacker, victim, &damage);
+		}
 	}
 	d2r::Engine<HitFn>(d2r::sig::DealDamage)(game, attacker, victim, &damage);
 }
@@ -339,8 +341,6 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 namespace {
 
 // A normal-tier base (its code is its normcode): PD2 takes 1 off the radius
-
-// A normal-tier base (its code is its normcode): PD2 takes 1 off the radius
 auto NormalBase(Game* game, Unit* weapon) noexcept -> bool {
 	if (weapon == nullptr) {
 		return false;
@@ -456,7 +456,8 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 	// (D2RLoader/PluginSDK#128)
 	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit);
 	const int32_t own = StatOf(self, IncSplashRadius);
-	const int32_t typeSplash = ladder::WeaponTypeSplash({g_context, g_stats, g_items, g_tables}, info.bank, self, HandleOf(weapon));
+	const int32_t typeSplash = ladder::WeaponTypeSplash({g_context, g_stats, g_items, g_tables}, info.bank, self, HandleOf(weapon),
+	                                                     HandsOf(unit, weapon));
 	SplashHit hit = SplashSkill(game, self, info.identity.type == D2RL::Lifecycle::UnitType::Player, struck, skillId);
 	// pd2rX (BRODIABLO/Diablo#1358, #1935): the splash of a player, or of a hireling, summon or revive of one, takes that
 	// player's tier: its base radius, up to a summon's cap, replaces calc3's proc-level base and the normal-base -1;

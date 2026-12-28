@@ -403,7 +403,7 @@
                "width": 950,
                "height": 324
               },
-              "text": "Injures and stuns nearby enemies",
+              "text": "Injures nearby enemies",
               "style": {
                "pointSize": "$MediumFontSize",
                "fontColor": "$FontColorWhite",
@@ -628,7 +628,7 @@
                "width": 950,
                "height": 324
               },
-              "text": "Improves life, mana and stamina of party",
+              "text": "Improves life and mana of party",
               "style": {
                "pointSize": "$MediumFontSize",
                "fontColor": "$FontColorWhite",

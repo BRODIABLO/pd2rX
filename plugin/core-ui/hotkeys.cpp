@@ -36,6 +36,7 @@
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/sounds.h>
+#include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/threads.h>
 
 #include <atomic>
@@ -132,7 +133,7 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 				at = end + 1;
 				std::string text;
 				for (const char* c = each.c_str(); *c != '\0' && *c != '#'; ++c) {
-					if (!std::isspace(static_cast<unsigned char>(*c)) && *c != '"') text += static_cast<char>(std::tolower(static_cast<unsigned char>(*c)));
+					if (!std::isspace(static_cast<unsigned char>(*c)) && *c != '"' && *c != '\'') text += static_cast<char>(std::tolower(static_cast<unsigned char>(*c)));
 				}
 				const size_t eq = text.find('=');
 				if (eq == std::string::npos) continue;
@@ -164,6 +165,26 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
 		plog::Info("hotkeys: %s %s mods %u %s", ActName[i], g_binds[i].on ? "on" : "off", g_binds[i].mods, g_binds[i].right ? "right" : "left");
 	}
+}
+
+// The binds in force, written as in the config file: "drop ctrl+right, stash shift+right, cube off, ..."
+auto BindText() noexcept -> std::string {
+	std::string text;
+	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
+		const Bind& b = g_binds[i];
+		if (i != 0) text += ", ";
+		text += ActName[i];
+		text += ' ';
+		if (!b.on) {
+			text += "off";
+			continue;
+		}
+		if ((b.mods & ModifierBit(Modifier::Control)) != 0) text += "ctrl+";
+		if ((b.mods & ModifierBit(Modifier::Shift)) != 0) text += "shift+";
+		if ((b.mods & ModifierBit(Modifier::Alt)) != 0) text += "alt+";
+		text += b.right ? "right" : "left";
+	}
+	return text;
 }
 
 auto Match(uint32_t mods, bool right) noexcept -> int {
@@ -325,7 +346,7 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		    g_inventory->getCursorItem(g_context, job.player, &held) != D2RL::Inventory::Result::NotFound ||
 		    !Look(job.player, items::ContainerBit(items::ItemContainer::Inventory), &box) ||
 		    box.info.container != items::ItemContainer::Inventory ||
-		    (job.container == items::ItemContainer::Inventory && !inventory_lock::GuestRowAllowed(job.player, bottom))) return;
+		    (job.container == items::ItemContainer::Inventory && !inventory_lock::GuestMoveAllowed(job.player, find.info.runtimeId, bottom))) return;
 	}
 	items::ExistingItemOperation ops[1] {};
 	bool done = false;  // CubeSplit (#2899) or item_moves::Deposit ran the move, with this result
@@ -344,8 +365,8 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	} else {
 		if (job.act == Act::Cube && find.info.code == items::MakeItemCode('b', 'o', 'x', ' ')) return;  // the Horadric Cube never goes into itself
 		const items::ItemContainer from = job.container;
-		// the padlock (#1727) also keeps charm-row items put: this move never reaches the hooked message dispatch
-		if (!guest && from == items::ItemContainer::Inventory && find.info.y >= d2r::CharmFirstRow && inventory_lock::IsLocked()) {
+		// the padlock (#1727) also keeps charms in the charm rows put: this move never reaches the hooked message dispatch
+		if (!guest && from == items::ItemContainer::Inventory && inventory_lock::HoldsHostItem(find.info.runtimeId, find.info.y)) {
 			plog::Info("hotkeys: %s refused: inventory lock, charm row %d", ActName[static_cast<int>(job.act)], find.info.y + 1);
 			return;
 		}
@@ -399,6 +420,11 @@ void GameThreadJob(const D2RL::PluginContext*, void*) noexcept {
 	Run(job);
 }
 
+// The SDK discards a job still queued when the game ends (#3824): g_busy left set would swallow every later bind
+void GameLeft(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
+	g_busy = false;
+}
+
 constexpr uint32_t Ours = items::ContainerBit(items::ItemContainer::Inventory) | items::ContainerBit(items::ItemContainer::Cube) |
                           items::ContainerBit(items::ItemContainer::PersonalStash) | items::ContainerBit(items::ItemContainer::SharedStash) |
                           items::ContainerBit(items::ItemContainer::CustomPage);
@@ -450,7 +476,7 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	if (quick && stash_affinity::SendGuestDeposit(info.runtimeId, info.code, info.x, info.y)) return Decision::Consume;
 	if (g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success) return Decision::Continue;
 	if (act == static_cast<int>(Act::Identify) && !identify::HasSource(player)) return Decision::Continue;
-	if (!Queue(static_cast<Act>(act), player, info, quick ? ItemSound(info.runtimeId) : SoundIdentify, quick)) return Decision::Continue;
+	if (!Queue(static_cast<Act>(act), player, info, act == static_cast<int>(Act::Identify) ? SoundIdentify : ItemSound(info.runtimeId), quick)) return Decision::Continue;
 	return Decision::Consume;
 }
 
@@ -524,7 +550,7 @@ auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {
 	const bool backpack = item->container == items::ItemContainer::Inventory;
 	if (what == Act::Drop && !backpack && item->container != items::ItemContainer::Cube) return true;  // only the player's own inventory or Cube
 	if (backpack && item->y >= d2r::CharmFirstRow && inventory_lock::IsLocked() &&
-	    (what != Act::Drop || !item_moves::MayDropLocked(*item))) {
+	    !item_moves::MayDropLocked(*item)) {
 		if (item_moves::MayLog()) plog::Info("hotkeys: %s refused: inventory lock, charm row %d", ActName[act], item->y + 1);
 		return true;
 	}
@@ -583,6 +609,17 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	    !D2RL::HasGameRuleServiceField(g_rules, D2RL::GameRuleServiceRequiredSize)) {
 		g_rules = nullptr;
 	}
+	namespace life = D2RL::Lifecycle;
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	const life::GameplayEventListener left {.structSize = life::GameplayEventListenerSize,
+	    .kind = life::GameplayEventKind::GameLeft, .callback = GameLeft};
+	life::ListenerHandle leftHandle {};
+	if (context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) ||
+	    lifecycle->registerGameplayEventListener(context, &left, &leftHandle) != life::Result::Success) {
+		std::snprintf(report, size, "FAILED (no game leave listener)");
+		return;
+	}
 	LoadConfig(context->pluginConfigPath);
 	const bool identifies = identify::Install(context);
 	if (!identifies) plog::Warn("hotkeys: identify is off (an SDK service or D2R's identify call is missing)");
@@ -617,13 +654,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 			plog::Warn("hotkeys: the tooltip's identify line is off, or its drop line stays (no tooltip or string service)");
 		}
 	}
-	// the binds of this run, in the config file's order
-	int used = std::snprintf(report, size, "inventory hotkeys (core-ui-hotkeys.toml):");
-	for (size_t act = 0; act < std::size(g_binds) && used >= 0 && static_cast<size_t>(used) < size; ++act) {
-		used += std::snprintf(report + used, size - used, "%s %s %s", act == 0 ? "" : ",", ActName[act],
-		                      g_binds[act].on ? Chord(g_binds[act]).c_str() : "off");
-	}
-	if (!right && used >= 0 && static_cast<size_t>(used) < size) std::snprintf(report + used, size - used, "; right-click binds off");
+	std::snprintf(report, size, "inventory hotkeys: %s (core-ui-hotkeys.toml)%s", BindText().c_str(),
+	              right ? "" : "; right-click binds off");
 }
 
 auto Ui() noexcept -> GridUi { return {g_panel, g_key, PlayUi}; }

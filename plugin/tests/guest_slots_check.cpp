@@ -184,7 +184,7 @@ void PresentMapMove() noexcept {}
 }
 void hotkeys::MapSound(int) noexcept { ++sounds; }
 namespace inventory_lock {
-auto GuestRowAllowed(D2RL::PlayerHandle, int32_t) noexcept -> bool { return true; }
+auto GuestMoveAllowed(D2RL::PlayerHandle, uint32_t, int32_t) noexcept -> bool { return true; }
 }
 bool item_moves::Busy() noexcept { return moveBusy; }
 bool item_moves::Place(const items::ItemInfo& item, const items::ItemPlace& to, Arrived done) noexcept {

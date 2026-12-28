@@ -41,3 +41,4 @@ PD2R_SIG(SetItemRow, Code, 0, 0, "48 89 5c 24 08 57 48 83 ec 20 8b fa 48 8b d9 4
 PD2R_SIG(SetItemQuality, Code, 0, 0, "48 89 5c 24 10 57 48 83 ec 20 8b fa 48 8b d9 48 85 c9 74 0a e8 ?? ?? ?? ?? 83 f8 04 74 19 48 8d 4c 24 30 c6 44 24 30 00 e8 ?? ?? ?? ?? 84 c0 74 01 cc 48 85 db 74 3a 48")  // 0x36dda0: (item, quality)
 PD2R_SIG(CursorModes, Rip, 3, 7, "48 8d 35 ?? ?? ?? ?? f3 0f 10 44 ce 08")  // 0x22be080: ten cursor modes of 24 bytes, the picture at +16 (core-ui binds/armed_cursor.cpp)
 PD2R_SIG(CursorAimPictures, Rip, 3, 7, "48 8d 1d ?? ?? ?? ?? f2 0f 10 7c 24 60 49 8b fd be 0a 00 00 00 48 83 3b 00")  // 0x2a88750: ten aiming pictures by misc.txt spellicon, 0 is identify
+PD2R_SIG(KillPetsOfType, Code, -12, 0, "48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 84 24 a0 00 00 00 49 89 5b 20 45 33 ff 49 8b 18 41 8b c1")  // 0x501120: (game, owner, pet type's entry, 1 = hireling, 1 = keep it on the list, dead, for an NPC to revive), as a player's death calls it (0x4ff0b1)

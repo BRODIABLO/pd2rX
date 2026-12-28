@@ -99,7 +99,7 @@ inline auto Migrate(const std::string& text) -> std::string {
 		const std::string line = text.substr(at, end - at);
 		std::string bare;
 		for (const char c : line.substr(0, line.find('#'))) {
-			if (c != ' ' && c != '\t' && c != '\r' && c != '\n' && c != '"') bare += c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
+			if (c != ' ' && c != '\t' && c != '\r' && c != '\n' && c != '"' && c != '\'') bare += c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
 		}
 		if (bare == "drop=ctrl+right" || bare == "drop=control+right") out += "drop = \"off\"\n";
 		else if (bare == "identify=shift+left") out += "identify = \"ctrl+right\"\n";

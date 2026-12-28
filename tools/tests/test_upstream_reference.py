@@ -147,12 +147,18 @@ class UpstreamReferenceTests(unittest.TestCase):
             base = excel / "base/monstats.txt"
             shutil.copyfile(excel / "monstats.txt", base)
             change(base, "zombie1", "NameStr", "CHECKOUT_MISSING_STRING_3244")
+            # Exercise each diagnostic category without pinning totals that change with unrelated edits.
+            skills = excel / "skills.txt"
+            change(skills, "Fire Bolt", "ItemTarget", "5")  # declared in mod.json pluginValues
+            change(skills, "Fire Bolt", "calc1", "(12345")
             report = pd2_validate.validate(candidate, ROOT)
             self.assertFalse(report.ok)
-            self.assertGreaterEqual(len(report.tables), 79)
+            self.assertIn("skills", report.tables)
             self.assertIn("base/inventory", report.tables)
-            self.assertEqual(len(report.plugin), 338)  # 338: PD2R's 327 (#3603); pd2rX adds the eight op-32 splash ladder rows (BRODIABLO/Diablo#1360) and the two Warlock ear refusals (BRODIABLO/Diablo#1712) and the unique-map shard refusal (BRODIABLO/Diablo#1713)
-            self.assertEqual(len(report.warnings), 207)  # The base monstats override adds four; #3611 removed one (an unclosed calc).
+            self.assertTrue(any(f.table == "skills" and f.column == "ItemTarget" and "Fire Bolt" in f.row
+                                for f in report.plugin))
+            self.assertTrue(any(f.table == "skills" and f.column == "calc1" and "unclosed" in f.message
+                                and "12345" in f.message for f in report.warnings))
             self.assertTrue(any(f.table == "base/monstats" and f.column == "NameStr"
                                 and "CHECKOUT_MISSING_STRING_3244" in f.message for f in report.errors))
             for missing in ("bank", "table"):

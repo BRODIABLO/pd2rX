@@ -1,4 +1,5 @@
-// Whether a missile hit is an arrow of Multiple Shot, for its hit effects (item/crushing_blow.cpp, MultipleShotHitEvents),
+// Whether a missile hit is an outer missile of Multiple Shot or Split Throw, for its hit effects (item/crushing_blow.cpp,
+// OuterMissileHitEvents),
 // which get only the shooter.
 //
 // D2RLoader's collision event names the missile, its owner and its target just before the hit effects of that impact
@@ -24,7 +25,11 @@ namespace {
 
 using d2r::Unit;
 
-constexpr int32_t MultipleShotSkill = 12;
+// The player skills whose outer missiles carry the no-procs flag (skill/split_throw.cpp); PD2's rule asks for the flag alone
+// (PD2R#3777): Multiple Shot, Split Throw, Multiple Shot Proc
+constexpr auto OuterSkill(int32_t skill) noexcept -> bool {
+	return skill == 12 || skill == 447 || skill == 675;
+}
 
 struct Key {
 	int32_t type = -1;  // -1: not read
@@ -36,7 +41,7 @@ struct Key {
 struct Impact {
 	uint32_t row = 0;
 	int32_t skill = -1;  // -1: no impact since the last hit
-	Key owner, target;   // read for an arrow of Multiple Shot only
+	Key owner, target;   // read for an outer missile only
 };
 
 const D2RL::UnitService* g_units = nullptr;  // null until the listener is in
@@ -58,7 +63,7 @@ void ReadKey(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit
 void OnCollision(const D2RL::PluginContext* context, D2RL::Combat::MissileCollisionEvent* event, void*) noexcept {
 	t_impact = {.row = event->missileId};
 	(void)g_units->withNativeUnit(context, event->missile, ReadSkill, &t_impact.skill);
-	if (t_impact.skill == MultipleShotSkill) {
+	if (OuterSkill(t_impact.skill)) {
 		(void)g_units->withNativeUnit(context, event->owner, ReadKey, &t_impact.owner);
 		(void)g_units->withNativeUnit(context, event->targetUnit, ReadKey, &t_impact.target);
 	}
@@ -105,25 +110,25 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 
 }  // namespace
 
-auto MultipleShotHit(const Unit* attacker, const Unit* target) noexcept -> bool {
+auto OuterMissileHit(const Unit* attacker, const Unit* target) noexcept -> bool {
 	if (g_units == nullptr || attacker == nullptr || target == nullptr) {
 		return false;
 	}
 	const Impact impact = t_impact;
 	t_impact = {};  // one impact gives one hit
 	const Key shooter = KeyOf(attacker), victim = KeyOf(target);
-	const bool multipleShot = impact.skill == MultipleShotSkill;
-	const bool arrow = multipleShot && impact.owner == shooter && impact.target == victim;
+	const bool outer = OuterSkill(impact.skill);
+	const bool own = outer && impact.owner == shooter && impact.target == victim;
 	if (g_trace.load(std::memory_order_relaxed)) {
-		const char* const what = arrow                                    ? "an arrow of Multiple Shot"
-		                         : multipleShot && impact.owner.type < 0  ? "an arrow of Multiple Shot, owner read FAILED"
-		                         : multipleShot && impact.target.type < 0 ? "an arrow of Multiple Shot, target read FAILED"
-		                         : multipleShot                           ? "an arrow of Multiple Shot from another impact"
-		                         : impact.skill >= 0                      ? "another missile"
-		                                                                  : "no missile known";
+		const char* const what = own                               ? "an outer missile"
+		                         : outer && impact.owner.type < 0  ? "an outer missile, owner read FAILED"
+		                         : outer && impact.target.type < 0 ? "an outer missile, target read FAILED"
+		                         : outer                           ? "an outer missile from another impact"
+		                         : impact.skill >= 0               ? "another missile"
+		                                                           : "no missile known";
 		plog::Info("multiple-shot-trace: hit on unit %u by missile row %u of skill %d: %s", victim.id, impact.row, impact.skill, what);
 	}
-	return arrow;
+	return own;
 }
 
 auto InstallMultipleShotMissile(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
@@ -131,7 +136,7 @@ auto InstallMultipleShotMissile(const D2RL::PluginContext* context, char* report
 	if (why == nullptr) {
 		plog::Info("multiple shot: missile of the hit on (missile collision listener)");
 		if (!context->RegisterConsoleCommand("multiple-shot-trace", TraceCommand,
-		                                     "`multiple-shot-trace on|off` (dev) logs whether each missile hit without on-hit effects is Multiple Shot's.")) {
+		                                     "`multiple-shot-trace on|off` (dev) logs whether each missile hit without on-hit effects is an outer missile of Multiple Shot or Split Throw.")) {
 			plog::Warn("multiple-shot-trace: the console command is not registered");
 		}
 	} else {

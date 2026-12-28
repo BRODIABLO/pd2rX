@@ -13,7 +13,7 @@ auto LbClaimed() noexcept -> bool { return g_claimed; }
 }  // namespace stack_split
 
 namespace inventory_lock {
-auto GuestRowAllowed(D2RL::PlayerHandle, int32_t) noexcept -> bool { return false; }
+auto GuestMoveAllowed(D2RL::PlayerHandle, uint32_t, int32_t) noexcept -> bool { return false; }
 }
 
 namespace {

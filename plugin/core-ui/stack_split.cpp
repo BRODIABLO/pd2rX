@@ -203,6 +203,12 @@ void SendToHost(pd2::directsplit::BackOp op, uint32_t code, uint32_t runtimeId, 
 	}
 }
 
+// Whether the pad's chord splits the held stack, for its legend (#3823): as SplitNow decides, off the client's own unit
+// (a guest's split runs on the host, so the legend shows for a guest too)
+auto ChordSplits(const items::ItemInfo& held) noexcept -> bool {
+	return Splittable(held.code, held.quantity) && !g_heldRefused;
+}
+
 // The pad legend ("LB + A Split Stack", #387, controller/playerinventoryexpansionlayouthd.json) shows while a splittable stack is held.
 // The layout's "visible": false is not honored, and a layout switch or panel rebuild makes new widgets (maybe under the same panel
 // handle), so both widgets are looked up each update and set when the state or either handle differs from what was last applied.
@@ -270,7 +276,7 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 			}
 			g_heldRefused = HeldRefused(g_held);
 		}
-		UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);
+		UpdateLegend(ChordSplits(g_held));
 		return;
 	}
 	UpdateLegend(false);
@@ -298,6 +304,7 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 
 // UI thread. The SDK refuses UI work queued during plugin load, so the watch starts with the first game.
 void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
+	g_busy = false;  // a new game: a split still queued in the old one was discarded (#3824)
 	if (!g_watching) {
 		Watch(context, nullptr);
 	}
