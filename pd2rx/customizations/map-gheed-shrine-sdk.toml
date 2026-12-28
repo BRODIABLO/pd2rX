@@ -65,7 +65,7 @@ verify = "Read the Stock entry."
 id = "map-gheed-shrine-sdk-layout-baseline"
 kind = "file"
 file = "tools/tests/layout_baseline.json"
-contains = ["docs/features/map-system.md: c69437874937"]
+contains = ["docs/features/map-system.md: db5acbb36ab1"]
 why = "The Stock entry was already over the line limit; its text changed, so its fingerprint did."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
 
