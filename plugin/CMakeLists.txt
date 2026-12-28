@@ -249,6 +249,15 @@ target_compile_features(plugin_d2rl_ruffneckk_merc_belt PRIVATE cxx_std_20)
 target_compile_definitions(plugin_d2rl_ruffneckk_merc_belt PRIVATE _CRT_SECURE_NO_WARNINGS $<$<BOOL:${MERC_BELT_TEST}>:MERC_BELT_TEST>)
 target_link_libraries(plugin_d2rl_ruffneckk_merc_belt PRIVATE plugin_common)
 
+# pd2rX: Ruff Loot Filter (plugin id loot-filter), built from PyreFly's Pyre Loot Filter. Built but not shipped yet: it
+# replaces PD2R's plugin/loot-filter/loot-filter.dll, under that same file name, once it matches it (BRODIABLO/Diablo#1932).
+modkit_add_plugin(loot-filter VERSION "0.1.0" SOURCES
+	ruff-loot-filter/plugin.cpp
+	ruff-loot-filter/plugin.rc
+)
+target_compile_features(plugin_loot_filter PRIVATE cxx_std_20)
+target_compile_definitions(plugin_loot_filter PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
+
 # pd2rX: A Darker Atmosphere (plugin id horror-night), latedozer's MIT plugin built from source with pd2rX's night storms
 # (BRODIABLO/Diablo#1386). It reads the game's own sounds through CascLib, vendored in horror-night/third_party (the CI
 # toolkit clone fetches only PluginSDK), built static here.
@@ -322,6 +331,10 @@ add_dependencies(sdk_functions_check pd2rx_function_rows)
 target_include_directories(sdk_functions_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/function-rows")
 target_include_directories(ragdoll_launch_check PRIVATE ragdoll-launch)
 target_include_directories(merc_belt_check PRIVATE merc-belt)
+foreach(_check IN ITEMS loot_rules_check loot_match_check)
+	target_include_directories(${_check} PRIVATE ruff-loot-filter)
+	target_compile_definitions(${_check} PRIVATE PD2RX_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.." WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
+endforeach()
 target_compile_definitions(merc_belt_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}" _CRT_SECURE_NO_WARNINGS)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
@@ -342,7 +355,7 @@ if(MODKIT_BUILD_TESTS)
 	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
 		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
 		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host> $<TARGET_FILE:d2rl-buffhud>
-		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch> $<TARGET_FILE:plugin_d2rl_horror_night> $<TARGET_FILE:plugin_d2rl_ruffneckk_merc_belt>)
+		$<TARGET_FILE:plugin_d2rl_ruffneckk_ragdoll_launch> $<TARGET_FILE:plugin_d2rl_horror_night> $<TARGET_FILE:plugin_d2rl_ruffneckk_merc_belt> $<TARGET_FILE:plugin_loot_filter>)
 	# Every signature entry an install can reach is in its plugin's entry_uses.inc, so a missing one turns it off (#1080).
 	add_test(NAME entry_uses_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/entry_uses.py" --check
 		--build "${CMAKE_CURRENT_BINARY_DIR}" --api "${D2R_TOOLKIT_DIR}/shared/plugin-common/src/d2r.h")

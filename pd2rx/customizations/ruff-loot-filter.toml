@@ -1,0 +1,130 @@
+# --- Ruff Loot Filter (plugin id loot-filter), pd2rX's own loot filter, built from PyreFly's Pyre Loot Filter
+# (BRODIABLO/Diablo#1932). Not shipped yet: PD2R's plugin/loot-filter/loot-filter.dll stays until ours matches it.
+
+[[change]]
+id = "ruff-loot-filter-license"
+kind = "file"
+file = "plugin/ruff-loot-filter/LICENSE"
+contains = ['Copyright (c) 2026 PyreFly']
+why = "PyreFly's license for the code Ruff Loot Filter is built from (Pyre-Flies/D2R-Mods 734eda9d). Permission given to change and ship it."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-plugin"
+kind = "file"
+file = "plugin/ruff-loot-filter/plugin.cpp"
+contains = ['.id = "loot-filter"', '.name = "Ruff Loot Filter"']
+why = "pd2rX's own loot filter (BRODIABLO/Diablo#1932), stage 2: labels through SharedEventService, colors through two hooks. Built, not shipped yet."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-resource"
+kind = "file"
+file = "plugin/ruff-loot-filter/plugin.rc"
+contains = ['VALUE "ProductName", "Ruff Loot Filter"']
+why = "ABI manifest resource and version info."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-labels"
+kind = "file"
+file = "plugin/ruff-loot-filter/labels.h"
+contains = ['SharedLabelPaint = 0x1FA8E0', 'CorrectedGlyphB = 0x658510']
+why = "Addresses, expected bytes and the border drawing for a label's own colors."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-label-text"
+kind = "file"
+file = "plugin/ruff-loot-filter/label_text.h"
+contains = ['BuildLabelText']
+why = "The rule's own name and the stack count."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-store"
+kind = "file"
+file = "plugin/ruff-loot-filter/rule_store.h"
+contains = ['class RuleStore']
+why = "Keeps the last good rules when a file is refused."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-settings"
+kind = "file"
+file = "plugin/ruff-loot-filter/settings.h"
+contains = ['"[loot-filter]"']
+why = "Reads loot-filter.toml with the names PD2R's filter used."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-cache"
+kind = "file"
+file = "plugin/ruff-loot-filter/unit_cache.h"
+contains = ['class UnitEvaluationCache']
+why = "One decision per ground item, shared by the listener and the paint hook."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-json"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/json_value.h"
+contains = ['namespace RuffLootFilter::Json']
+why = "Pyre's JSON reader."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-schema"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_schema.h"
+contains = ['ParseLightBeam', 'ParseLightGlow']
+why = "Pyre's rule format plus PD2R's lightBeam and lightGlow."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-files"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_files.h"
+contains = ['ResolveConfiguredProfilePath']
+why = "Finds profiles and notices edits."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-tables"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_tables.h"
+contains = ['namespace RuffLootFilter::Tables']
+why = "Reads item, type, stat and skill names from the mod's tables."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-rules-check"
+kind = "file"
+file = "plugin/tests/loot_rules_check.cpp"
+contains = ['the last good rules stay']
+why = "Host test: the seven profiles, beam and glow limits, refused files, settings."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-match-check"
+kind = "file"
+file = "plugin/tests/loot_match_check.cpp"
+contains = ['the first match wins']
+why = "Host test: first match, continue, hidden items, label text."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['modkit_add_plugin(loot-filter VERSION "0.1.0" SOURCES']
+why = "Builds loot-filter.dll and its host tests."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-build"
+kind = "file"
+file = "plugin/build.ps1"
+contains = ['"loot-filter"']
+why = "Adds loot-filter to the plugin build."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."

@@ -1,0 +1,369 @@
+// Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
+// LICENSE). It reads PD2R's filter files. This stage covers rules, labels and settings (BRODIABLO/Diablo#1932).
+
+#include "label_text.h"
+#include "labels.h"
+#include "rule_store.h"
+#include "settings.h"
+
+#include <D2RLPlugin/api.h>
+#include <intrin.h>
+
+#include <atomic>
+#include <condition_variable>
+#include <fstream>
+#include <iterator>
+#include <thread>
+
+namespace RuffLootFilter {
+namespace {
+
+constexpr DWORD PollMs = 250;
+constexpr std::uint64_t QuietMs = 200;
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::SharedEventService* g_events = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::InputService* g_input = nullptr;
+D2RL::SharedEvents::ListenerHandle g_listener{};
+
+RuleStore g_rules;
+Cache::UnitEvaluationCache g_cache;
+std::atomic<bool> g_enabled{false};
+std::atomic<bool> g_ctrlShows{true};
+std::atomic<bool> g_bordersReady{false};
+
+// Owned by the loading thread, then by the worker.
+Settings g_settings;
+Schema::FilterPathInputs g_paths;
+std::filesystem::path g_active;
+Schema::LiveReloadWatcher g_settingsWatch;
+Schema::LiveReloadWatcher g_ruleWatch;
+
+std::thread g_worker;
+std::mutex g_stopMutex;
+std::condition_variable g_stopSignal;
+bool g_stop = false;
+
+Labels::SharedLabelPaintFn g_paint = nullptr;
+Labels::CorrectedGlyphBFn g_glyph = nullptr;
+thread_local const float* t_textColor = nullptr;
+
+void Warn(const char* text) {
+    D2RL::LogWarnF(g_context, "[RuffLootFilter] %s", text);
+}
+
+// --- Settings and rules -------------------------------------------------------------------------
+
+[[nodiscard]] bool IsNone(std::string_view value) noexcept {
+    std::string lower(Trim(value));
+    for (char& c : lower) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    return lower.empty() || lower == "none" || lower == "off" || lower == "none (off)";
+}
+
+void LoadRules(bool edited) {
+    std::string error;
+    if (g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), Warn, error)) {
+        const auto table = g_rules.Current();
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] %s %s: %zu rules (%zu hide)", edited ? "Reloaded" : "Loaded",
+                       g_active.filename().string().c_str(), table->rules.size(), table->hiddenRules);
+        return;
+    }
+    D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not loaded: %s The last good rules stay active.",
+                   g_active.filename().string().c_str(), error.c_str());
+}
+
+void ApplySettings() {
+    std::ifstream file(g_paths.pluginConfigPath, std::ios::binary);
+    const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    g_settings = ParseTomlConfig(text);
+    g_ctrlShows = g_settings.altPickupOverride;
+
+    std::filesystem::path chosen;
+    if (!IsNone(g_settings.selectedFilter)) {
+        chosen = Schema::ResolveConfiguredProfilePath(g_settings.selectedFilter, Schema::DiscoverFilterProfiles(g_paths));
+        if (chosen.empty()) Warn("Selected profile unavailable. No substitute loaded.");
+    }
+    if (chosen != g_active) {
+        g_active = chosen;
+        g_rules.Clear();  // another profile's rules never stand in for this one
+        if (!g_active.empty()) {
+            g_ruleWatch.Resync(Schema::ReadFilterFileStamp(g_active));
+            LoadRules(false);
+        }
+    }
+    g_enabled = g_settings.enabled;
+}
+
+void Poll() {
+    const auto now = GetTickCount64();
+    if (g_settingsWatch.Observe(Schema::ReadFilterFileStamp(g_paths.pluginConfigPath), now, QuietMs)) ApplySettings();
+    if (g_settings.autoReload && !g_active.empty()) {
+        const auto stamp = Schema::ReadFilterFileStamp(g_active);
+        if (stamp.exists && g_ruleWatch.Observe(stamp, now, QuietMs)) LoadRules(true);
+    }
+}
+
+void Work() {
+    std::unique_lock lock(g_stopMutex);
+    while (!g_stopSignal.wait_for(lock, std::chrono::milliseconds(PollMs), [] { return g_stop; })) {
+        lock.unlock();
+        try {
+            Poll();
+        } catch (...) {
+        }
+        lock.lock();
+    }
+}
+
+[[nodiscard]] Schema::FilterPathInputs ReadPaths() {
+    Schema::FilterPathInputs in{};
+    const auto set = [](std::filesystem::path& out, const auto* text) {
+        if (text && text[0]) out = text;
+    };
+    set(in.modDirectory, g_context->modDirectory);
+    set(in.modSupportDirectory, g_context->modSupportDirectory);
+    set(in.pluginConfigPath, g_context->pluginConfigPath);
+    set(in.scopeRootDirectory, g_context->scopeRootDirectory);
+    if (g_context->activeMod) in.activeMod = g_context->activeMod;
+    wchar_t exe[4096]{};
+    const DWORD length = GetModuleFileNameW(nullptr, exe, 4096);
+    if (length > 0 && length < 4096) in.gameDirectory = std::filesystem::path(exe).parent_path();
+    return in;
+}
+
+// --- Item facts ---------------------------------------------------------------------------------
+
+[[nodiscard]] bool CtrlHeld() noexcept {
+    D2RL::Input::InputState state{};
+    state.structSize = D2RL::Input::InputStateSize;
+    return g_input->getInputState(g_context, &state) == D2RL::Input::Result::Success && D2RL::Input::IsKeyHeld(state, VK_CONTROL);
+}
+
+[[nodiscard]] bool ReadStats(const D2RL::Items::ItemInfo& info, Schema::ItemFacts& facts) noexcept {
+    const auto add = [](const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
+        (void)static_cast<Schema::ItemFacts*>(user)->SetOrAddStat(static_cast<std::uint16_t>(entry->statId),
+                                                                static_cast<std::uint16_t>(entry->layer), entry->value);
+        return D2RL::Units::Visit::Continue;
+    };
+    std::uint32_t count = 0;
+    if (g_stats->forEachStat(g_context, info.unit, D2RL::Stats::ValueKind::Native, add, &facts, &count) !=
+        D2RL::Stats::Result::Success) {
+        return false;
+    }
+    // The game folds enhanced defense and damage into other stats; only the item's own lists still name them.
+    D2RL::Items::ItemDetails details{};
+    details.structSize = D2RL::Items::ItemDetailsSize;
+    std::array<D2RL::Items::ItemStatValue, 128> own{};
+    if (g_items->getItemDetails(g_context, info.handle, &details, own.data(), static_cast<std::uint32_t>(own.size())) ==
+        D2RL::Items::Result::Success) {
+        for (std::uint32_t i = 0; i < details.statCount && i < own.size(); ++i) {
+            if (own[i].statId >= 16U && own[i].statId <= 18U) {
+                (void)facts.SetOrAddStat(static_cast<std::uint16_t>(own[i].statId),
+                                         static_cast<std::uint16_t>(own[i].layer), own[i].value);
+            }
+        }
+    }
+    facts.statsKnown = true;
+    return true;
+}
+
+void Evaluate(const D2RL::Items::ItemInfo& info, const Schema::FilterRuleTable& table, Schema::ItemFacts& facts,
+              Schema::EvaluatedDecision& decision) noexcept {
+    const std::uint32_t code = Tables::CanonicalItemCode(info.code);
+    const auto now = GetTickCount64();
+    if (g_cache.Lookup(info.runtimeId, code, info.classId, table.generation, now, false, facts, decision)) return;
+    facts.ResetScalars();
+    facts.code = code;
+    facts.classIdKnown = true;
+    facts.classId = info.classId;
+    facts.quantityKnown = true;
+    facts.quantity = info.quantity > 0 ? static_cast<std::uint32_t>(info.quantity) : 1U;
+    facts.qualityKnown = true;
+    facts.quality = static_cast<std::uint32_t>(info.quality);
+    facts.itemLevelKnown = true;
+    facts.itemLevel = info.itemLevel;
+    facts.socketsKnown = true;
+    facts.sockets = info.socketCount;
+    facts.etherealKnown = true;
+    facts.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0U;
+    facts.identifiedKnown = true;
+    facts.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0U;
+    if (table.usesStats) (void)ReadStats(info, facts);
+    // The sell price has no SDK service yet: a rule that asks for it stops the search, and the item keeps showing.
+    (void)Schema::ResolveDecision(&table, facts, decision);
+    g_cache.Store(info.runtimeId, code, info.classId, table.generation, now, facts, decision);
+}
+
+void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemLabelEvent* event, void*) noexcept {
+    if (!g_enabled || !event || !event->text) return;
+    const auto table = g_rules.Current();
+    if (!table) return;
+    D2RL::Items::ItemInfo info{};
+    info.structSize = D2RL::Items::ItemInfoSize;
+    if (g_items->getItemInfo(g_context, event->item, &info) != D2RL::Items::Result::Success) return;
+    Schema::ItemFacts facts{};
+    Schema::EvaluatedDecision decision{};
+    Evaluate(info, *table, facts, decision);
+    if (decision.matched && !decision.show && !(g_ctrlShows && CtrlHeld())) {
+        event->hidden = 1;
+        return;
+    }
+    event->replacementLength = static_cast<std::uint32_t>(
+        BuildLabelText(decision, std::string_view(event->text, event->length), facts.quantity,
+                       Tables::IsGoldCode(facts.code), event->replacement, event->replacementCapacity));
+}
+
+// --- Paint hooks --------------------------------------------------------------------------------
+
+[[nodiscard]] bool FindDecision(const void* rect, const void* text, const void* color,
+                                Schema::EvaluatedDecision& decision) noexcept {
+    const auto record = reinterpret_cast<std::uintptr_t>(rect);
+    if (!record || reinterpret_cast<std::uintptr_t>(text) != record + Labels::Rva::GroundTextOffset ||
+        reinterpret_cast<std::uintptr_t>(color) != record + Labels::Rva::GroundColorOffset) {
+        return false;
+    }
+    std::uint32_t id = 0;
+    const auto table = g_rules.Current();
+    Schema::ItemFacts facts{};
+    return table &&
+           Reader::CopyReadable(reinterpret_cast<const void*>(record + Labels::Rva::GroundRecordIdOffset), &id, sizeof(id)) &&
+           g_cache.LookupByUnitId(id, table->generation, GetTickCount64(), false, facts, decision) && decision.matched;
+}
+
+void __fastcall HookPaint(void* rect, void* text, void* color) noexcept {
+    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress()) - g_context->exeBase;
+    Schema::EvaluatedDecision decision{};
+    if (!g_enabled || (caller != Labels::Rva::KeyboardPaintReturn && caller != Labels::Rva::ControllerPaintReturn) ||
+        !FindDecision(rect, text, color, decision)) {
+        g_paint(rect, text, color);
+        return;
+    }
+    // A label under the pointer has its own box color, which stays.
+    void* box = color;
+    std::array<float, 4> native{};
+    if (decision.hasBackground && Reader::CopyReadable(color, native.data(), sizeof(native)) &&
+        Labels::IsKnownNativeBlackBackground(native)) {
+        box = decision.background.data();
+    }
+    const float* const before = t_textColor;
+    t_textColor = decision.hasTextColor ? decision.textColor.data() : nullptr;
+    g_paint(rect, text, box);
+    t_textColor = before;
+    if (decision.hasBorderColor && g_bordersReady) {
+        const auto base = g_context->exeBase;
+        Labels::DrawLabelBorder(rect, decision.borderColor,
+                                reinterpret_cast<Labels::IsHdModeFn>(base + Labels::Rva::IsHdMode),
+                                reinterpret_cast<Labels::LegacyCoordToScreenFn>(base + Labels::Rva::LegacyCoordToScreen),
+                                reinterpret_cast<Labels::DrawUiFilledRectFn>(base + Labels::Rva::DrawUiFilledRect));
+    }
+}
+
+std::uint64_t __fastcall HookGlyph(void* glyph, float x, float y, const float* color) noexcept {
+    const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress()) - g_context->exeBase;
+    const bool ours = t_textColor && color && caller == Labels::Rva::CorrectedGlyphBCaller + 5U;
+    return g_glyph(glyph, x, y, ours ? t_textColor : color);
+}
+
+template <std::size_t N>
+[[nodiscard]] bool Matches(std::uintptr_t rva, const std::array<std::uint8_t, N>& bytes, const char* name) noexcept {
+    if (g_context->CheckExpectedBytes(rva, bytes.data(), static_cast<std::uint32_t>(N))) return true;
+    D2RL::LogWarnF(g_context, "[RuffLootFilter] Unexpected bytes at %s (0x%llX).", name,
+                   static_cast<unsigned long long>(rva));
+    return false;
+}
+
+[[nodiscard]] bool InstallHooks() noexcept {
+    namespace W = Labels::Witnesses;
+    namespace R = Labels::Rva;
+    // The bytes at the two hooked entries, and at the calls whose return addresses the hooks compare.
+    if (!Matches(R::KeyboardPaintReturn - 5U, W::KeyboardPaintCallBytes, "keyboard label paint") ||
+        !Matches(R::ControllerPaintReturn - 5U, W::ControllerPaintCallBytes, "controller label paint") ||
+        !Matches(R::CorrectedGlyphBCaller, W::CorrectedGlyphBCallBytes, "glyph call") ||
+        !Matches(R::SharedLabelPaint, W::SharedLabelPaintEntry, "label paint") ||
+        !Matches(R::CorrectedGlyphB, W::CorrectedGlyphBEntry, "glyph draw")) {
+        return false;
+    }
+    g_bordersReady = Matches(R::SharedPaintIsHdCall, W::SharedPaintIsHdCallBytes, "HD check call") &&
+                     Matches(R::SharedPaintLegacyCoordCall, W::SharedPaintLegacyCoordCallBytes, "legacy position call") &&
+                     Matches(R::SharedPaintRectCall, W::SharedPaintRectCallBytes, "box call") &&
+                     Matches(R::DrawUiFilledRect, W::DrawUiFilledRectEntry, "box draw");
+    return g_context->InstallInlineHook(R::CorrectedGlyphB, W::CorrectedGlyphBEntry.data(),
+                                        static_cast<std::uint32_t>(W::CorrectedGlyphBEntry.size()), &HookGlyph, &g_glyph) &&
+           g_context->InstallInlineHook(R::SharedLabelPaint, W::SharedLabelPaintEntry.data(),
+                                        static_cast<std::uint32_t>(W::SharedLabelPaintEntry.size()), &HookPaint, &g_paint);
+}
+
+[[nodiscard]] const char* Install() {
+    if (GetModuleHandleW(L"pyre-lootfilter.dll") || GetModuleHandleW(L"unhoarder.dll")) {
+        return "another loot filter is loaded";
+    }
+    (void)D2RL::QueryService(g_context, &g_events);
+    (void)D2RL::QueryService(g_context, &g_items);
+    (void)D2RL::QueryService(g_context, &g_stats);
+    (void)D2RL::QueryService(g_context, &g_input);
+    if (!g_events || g_events->serviceSize < D2RL::SharedEventServiceGroundItemLabelFieldEnd || !g_items || !g_stats ||
+        !g_input) {
+        return "a PluginSDK service is missing";
+    }
+    if (!InstallHooks()) return "a label hook was not installed";
+    g_paths = ReadPaths();
+    g_settingsWatch.Resync(Schema::ReadFilterFileStamp(g_paths.pluginConfigPath));
+    ApplySettings();
+    D2RL::SharedEvents::GroundItemLabelListener listener{};
+    listener.structSize = D2RL::SharedEvents::GroundItemLabelListenerSize;
+    listener.callback = &OnLabel;
+    if (g_events->registerGroundItemLabelListener(g_context, &listener, &g_listener) != D2RL::SharedEvents::Result::Success) {
+        g_enabled = false;
+        return "the label listener was refused";
+    }
+    g_worker = std::thread(Work);
+    return nullptr;
+}
+
+constexpr D2RL::PluginInfo Info{
+    .infoSize = D2RL::PluginInfoSize,
+    .abiVersion = D2RL_PLUGIN_ABI_VERSION,
+    .id = "loot-filter",
+    .name = "Ruff Loot Filter",
+    .version = "0.1.0",
+    .author = "PyreFly, RuffnecKk",
+    .description = "Colors, renames and hides ground items by the rules in a filter file.",
+    .flags = D2RL::PluginFlags::Client | D2RL::PluginFlags::NativeHooks,
+};
+
+} // namespace
+} // namespace RuffLootFilter
+
+D2RL_PLUGIN_EXPORT auto D2RLoaderGetPluginInfo() noexcept -> const D2RL::PluginInfo* { return &RuffLootFilter::Info; }
+
+D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) noexcept -> bool {
+    using namespace RuffLootFilter;
+    if (!D2RL::HasContext(context)) return false;
+    g_context = context;
+    const char* why = "an unexpected failure at start";
+    try {
+        why = Install();
+    } catch (...) {
+    }
+    if (why) {
+        D2RL::LogErrorF(context, "[RuffLootFilter] Off: %s.", why);
+    } else {
+        D2RL::LogInfoF(context, "[RuffLootFilter] Ready%s.", g_enabled ? "" : ", switched off in loot-filter.toml");
+    }
+    return true;
+}
+
+D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+    using namespace RuffLootFilter;
+    g_enabled = false;
+    {
+        std::lock_guard lock(g_stopMutex);
+        g_stop = true;
+    }
+    g_stopSignal.notify_all();
+    if (g_worker.joinable()) g_worker.join();
+    if (g_listener != D2RL::SharedEvents::ListenerHandle{}) (void)g_events->unregisterGroundItemLabelListener(g_context, g_listener);
+    g_listener = {};
+}
