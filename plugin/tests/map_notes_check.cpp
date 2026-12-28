@@ -73,9 +73,9 @@ static void CharacterLimits() {
 		}
 		return 0;
 	};
-	const double now = HitChance(4180, 5000, 87, 90);
-	const auto defHits = [&](int roll) { return MoreHits(now, HitChance(4180, 5000 * (100 - roll) / 100.0, 87, 90)); };
-	const auto arHits = [&](int roll) { return MoreHits(now, HitChance(4180 * (100 + roll) / 100.0, 5000, 87, 90)); };
+	const int now = HitChance(4180, 5000, 87, 90);
+	const auto defHits = [&](int roll) { return MoreHits(now, HitChance(4180, 5000 * (100 - roll) / 100, 87, 90)); };
+	const auto arHits = [&](int roll) { return MoreHits(now, HitChance(4180 * (100 + roll) / 100, 5000, 87, 90)); };
 	for (const auto& [limit, colour] : {std::pair {15, C::Red}, std::pair {50, C::Purple}}) {
 		const int d = first(S::PlayerDefense, -1, colour), a = first(S::MonsterAttackRating, 1, colour);
 		check("defense: colour starts at the limit", d > 1 && defHits(d) >= limit && defHits(d - 1) < limit);
@@ -89,15 +89,31 @@ static void CharacterLimits() {
 		check("fhr: colour starts at the frames lost",
 		      v > 1 && RecoveryFrames(3, -v) - 10 >= lost && RecoveryFrames(3, 1 - v) - 10 < lost);
 	}
-	// a total of -36 or lower recovers at once in the game, so the slowest total is -35
 	check("fhr: -35 is purple", of(S::HitRecovery, -35) == C::Purple);
-	check("fhr: -36 to -60 is plain without faster hit recovery",
-	      of(S::HitRecovery, -36) == C::None && of(S::HitRecovery, -40) == C::None && of(S::HitRecovery, -60) == C::None);
+	// -36 or lower is the worst case; the recovery formula divides by zero at -120
+	for (int classId = 0; classId < 8; ++classId) {
+		Character any = c;
+		any.classId = classId;
+		for (const int roll : {-36, -40, -60, -119, -120, -121, -200}) {
+			check("fhr: class " + std::to_string(classId) + " is purple on a total of " + std::to_string(roll),
+			      of(S::HitRecovery, roll, Kind::Tier1, &any) == C::Purple);
+		}
+	}
 	Character fast = c;
 	fast.hitRecovery = 25;
 	check("fhr: -60 is purple on a total of -35", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::Purple);
 	fast.hitRecovery = 24;
-	check("fhr: -60 is plain on a total of -36", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::None);
+	check("fhr: -60 is purple on a total of -36", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::Purple);
+	// a character whose only resistance is the quest reward of the three difficulties (+30)
+	Character quest = c;
+	quest.fireRes = quest.coldRes = quest.lightRes = 30 + HellResistPenalty;
+	check("res: quest reward alone, 4 lost is plain", of(S::FireRes, -4, Kind::Tier1, &quest) == C::None);
+	check("res: quest reward alone, 5 lost is red", of(S::ColdRes, -5, Kind::Tier1, &quest) == C::Red);
+	check("res: quest reward alone, 15 lost is purple", of(S::LightRes, -15, Kind::Tier1, &quest) == C::Purple);
+	// PD2's chance to hit goes from 89 to 100 here (12 % more hits); D2R's formula says 15 % more
+	Character thin = c;
+	thin.defense = 900;
+	check("defense: -74 % is plain under PD2's chance to hit", of(S::PlayerDefense, -74, Kind::Tier1, &thin) == C::None);
 	check("character limits: none on treacherous maps",
 	      CharacterColours(Kind::Tier1, With({{S::FireRes, -20}, {S::Treacherous, 1}}), c, 87, 4180) == Colours {});
 }

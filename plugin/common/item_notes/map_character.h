@@ -51,21 +51,58 @@ inline auto ResistLost(int resist, int maxBonus, int roll, int maxRoll) -> int {
 	return std::min(cap, resist) - std::min(cap, resist + roll);
 }
 
-// D2R's chance to hit in %, 5 to 95
-inline auto HitChance(double attackRating, double defense, int monsterLevel, int level) -> double {
-	const double ar = std::max(attackRating, 1.0), def = std::max(defense, 0.0);
-	return std::clamp(100.0 * ar / (ar + def) * 2.0 * monsterLevel / (monsterLevel + level), 5.0, 95.0);
+// The chance to hit in %, 5 to 100, as core-rules rolls it: PD2's formula (Pd2Chance in core-rules/skill/common.h,
+// repeated here because that header needs the engine; tools/tests/test_to_hit.py pins both)
+constexpr auto HitChance(int attackRating, int defense, int monsterLevel, int level) -> int {
+	if (defense < 0) {
+		attackRating -= defense;
+		defense = 0;
+	}
+	if (attackRating < 0) {
+		defense -= attackRating;
+		attackRating = 0;
+	}
+	const int sum = attackRating + defense;
+	const int ratio = sum != 0 ? 111 * attackRating / sum : 100;
+	const int levels = level + monsterLevel;
+	if (levels == 0) {
+		return 5;
+	}
+	const int chance = ratio * monsterLevel * 2 / levels;
+	if (chance < 5) {
+		return 5;
+	}
+	if (chance <= 95 || monsterLevel == 0) {
+		return std::min(chance, 100);
+	}
+	// over 95, the ratio's part above the one that gives 95 counts for 90/111
+	int over = ratio - 95 * levels / (2 * monsterLevel);
+	if (sum != 0) {
+		over = sum * over / 111 * 90 / sum;
+	}
+	return std::min(over * monsterLevel * 2 / levels + 95, 100);
 }
+static_assert(HitChance(1000, 1000, 50, 50) == 55);
+static_assert(HitChance(3000, 1000, 50, 50) == 83);
+static_assert(HitChance(5000, 500, 50, 50) == 99);
+static_assert(HitChance(10000, 100, 85, 85) == 100);
+static_assert(HitChance(5000, 500, 90, 99) == 95);
+static_assert(HitChance(10, 1000, 10, 80) == 5);
+static_assert(HitChance(0, 0, 50, 50) == 100);
+static_assert(HitChance(100, 100, 0, 0) == 5);
 
 // How many more monster hits land, in %
 inline auto MoreHits(double before, double after) -> int { return static_cast<int>(100.0 * after / before - 100.0 + 1e-9); }
 
-// Frames of one hit recovery from the class's default table; 0 when the class has no known table or recovery is instant.
-// It is instant at a total of -36 or lower: 50 + effective is negative there, and the game divides it as an unsigned
-// number, which gives the highest animation rate (0x350dbe in D2RLoader 1.4.2's game image). -35 is the slowest total.
+// The slowest total the game's recovery formula handles. At -36 or lower its animation rate goes negative
+// (BRODIABLO/Diablo#1965), and the formula below divides by zero at -120
+inline constexpr int SlowestHitRecovery = -35;
+
+// Frames of one hit recovery from the class's default table; 0 when the class has no known table or the total is under
+// SlowestHitRecovery
 inline auto RecoveryFrames(int classId, int hitRecovery) -> int {
 	constexpr int Base[] = {1536, 2048, 1792, 1280, 1280, 1792, 1280, 1792};  // animdata.d2 GH frames x 256
-	if (classId < 0 || classId >= static_cast<int>(std::size(Base)) || hitRecovery < -35) {
+	if (classId < 0 || classId >= static_cast<int>(std::size(Base)) || hitRecovery < SlowestHitRecovery) {
 		return 0;
 	}
 	const int size = hitRecovery < 0 ? -hitRecovery : hitRecovery;
@@ -114,20 +151,22 @@ inline auto CharacterColours(Kind kind, const Rolls& r, const Character& c, int 
 		}
 	}
 	if (monsterLevel > 0 && monsterAttackRating > 0) {
-		const double now = HitChance(monsterAttackRating, c.defense, monsterLevel, c.level);
+		const int now = HitChance(monsterAttackRating, c.defense, monsterLevel, c.level);
 		if (const int roll = r[MapStat::PlayerDefense]; roll < 0) {
-			const double on = HitChance(monsterAttackRating, c.defense * (100.0 + roll) / 100.0, monsterLevel, c.level);
+			const int on = HitChance(monsterAttackRating, c.defense * (100 + roll) / 100, monsterLevel, c.level);
 			grade(MapStat::PlayerDefense, MoreHits(now, on), 15, 50);
 		}
 		// dungeons always roll a large one, so it says nothing there
 		if (const int roll = r[MapStat::MonsterAttackRating]; roll > 0 && kind != Kind::Dungeon) {
-			const double on = HitChance(monsterAttackRating * (100.0 + roll) / 100.0, c.defense, monsterLevel, c.level);
+			const int on = HitChance(monsterAttackRating * (100 + roll) / 100, c.defense, monsterLevel, c.level);
 			grade(MapStat::MonsterAttackRating, MoreHits(now, on), 15, 50);
 		}
 	}
 	if (const int roll = r[MapStat::HitRecovery]; roll < 0) {
 		const int before = RecoveryFrames(c.classId, c.hitRecovery), after = RecoveryFrames(c.classId, c.hitRecovery + roll);
-		if (before > 0 && after > 0) {
+		if (c.hitRecovery + roll < SlowestHitRecovery) {
+			set(MapStat::HitRecovery, Colour::Purple);
+		} else if (before > 0 && after > 0) {
 			grade(MapStat::HitRecovery, after - before, 2, 4);
 		}
 	}

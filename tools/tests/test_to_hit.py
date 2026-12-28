@@ -4,7 +4,9 @@ import re
 import unittest
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[2] / "plugin" / "core-rules" / "skill" / "to_hit.cpp"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugin"
+SOURCE = PLUGIN / "core-rules" / "skill" / "to_hit.cpp"
+MAP_NOTES = PLUGIN / "common" / "item_notes" / "map_character.h"
 
 
 def div(a: int, b: int) -> int:
@@ -49,6 +51,15 @@ class ToHitChance(unittest.TestCase):
         self.assertGreaterEqual(len(pins), 6)
         for *args, want in pins:
             self.assertEqual(pd2_chance(*map(int, args)), int(want), args)
+
+    def test_map_notes_copy_matches_the_mirror(self):
+        pins = re.findall(r"static_assert\(HitChance\((-?\d+), (-?\d+), (-?\d+), (-?\d+)\) == (\d+)\)",
+                          MAP_NOTES.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(pins), 6)
+        for *args, want in pins:
+            # HitChance(AR, defense, monster level, character level): the monster attacks
+            ar, defense, alvl, dlvl = map(int, args)
+            self.assertEqual(pd2_chance(defense, ar, dlvl, alvl), int(want), args)
 
     def test_pd2_differs_from_d2r(self):
         self.assertEqual((pd2_chance(1000, 1000, 50, 50), d2r_chance(1000, 1000, 50, 50)), (55, 50))
