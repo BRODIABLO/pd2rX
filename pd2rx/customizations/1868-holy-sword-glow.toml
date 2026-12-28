@@ -75,7 +75,7 @@ why = "Runs the glow's hand check in the frame callback (BRODIABLO/Diablo#1868).
 [[change]]
 id = "holy-sword-glow-hand-rule"
 kind = "file"
-file = "plugin/common/blade_glow.h"
+file = "plugin/core-rules/cosmetics/blade_glow.h"
 contains = ["weaponClass == parry::WeaponClass2HS"]
 why = "When the glow shows, without engine types (BRODIABLO/Diablo#1868)."
 

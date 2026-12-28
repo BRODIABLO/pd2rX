@@ -1,6 +1,6 @@
-// Host self-check of plugin/common/blade_glow.h (BRODIABLO/Diablo#1868): when Holy Sword's blade glow shows.
+// Host self-check of plugin/core-rules/cosmetics/blade_glow.h (BRODIABLO/Diablo#1868): when Holy Sword's blade glow shows.
 //   cmake -S plugin -B plugin/build-checks -A x64 && cmake --build plugin/build-checks --config Release --target blade_glow_check
-#include "blade_glow.h"
+#include "cosmetics/blade_glow.h"
 
 #include <cstdio>
 
