@@ -70,7 +70,9 @@ using Profiles = std::vector<Schema::FilterProfileDescriptor>;
     return out;
 }
 
-[[nodiscard]] inline std::int32_t OptionOf(const Profiles& profiles, const std::filesystem::path& active) {
+// A filter switched off by /filter off shows as None (Off); picking it again turns it on.
+[[nodiscard]] inline std::int32_t OptionOf(const Profiles& profiles, const std::filesystem::path& active, bool enabled = true) {
+    if (!enabled) return 0;
     for (std::size_t i = 0; !active.empty() && i < profiles.size() && i + 1 < MaxOptions; ++i) {
         if (profiles[i].path == active) return static_cast<std::int32_t>(i + 1);
     }

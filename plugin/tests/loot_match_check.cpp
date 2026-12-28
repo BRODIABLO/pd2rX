@@ -9,6 +9,7 @@
 
 using namespace RuffLootFilter;
 
+#include "commands.h"
 #include "ground_items.h"
 #include "item_stats.h"
 #include "join_labels.h"
@@ -252,9 +253,36 @@ static void CheckFilterDropdown() {
     Check(H::OptionTexts(found) == std::vector<std::string>{"None (Off)", "One", "Two"}, "dropdown lists None first");
     Check(H::OptionOf(found, "a/two.json") == 2, "the active filter is selected");
     Check(H::OptionOf(found, {}) == 0 && H::OptionOf(found, "a/gone.json") == 0, "no filter selects None");
+    Check(H::OptionOf(found, "a/two.json", false) == 0, "a filter switched off shows None (Off)");
     Check(H::SavedName(found, 0) == "none", "None is saved as none");
     Check(H::SavedName(found, 1) == "filter/one.json", "a pick is saved by its path");
     Check(H::SavedName(found, 3).empty() && H::SavedName(found, -1).empty(), "an unknown option saves nothing");
+}
+
+static void CheckCommands() {
+    namespace C = RuffLootFilter::Commands;
+    const auto is = [](const char* typed, C::Action action) { return C::Parse(typed).action == action; };
+    const auto sets = [](const char* typed, const char* key, C::Want want) {
+        const auto c = C::Parse(typed);
+        return c.action == C::Action::Setting && std::string_view(c.key) == key && c.want == want;
+    };
+    Check(is("status", C::Action::Status) && is("reload", C::Action::Reload), "/filter status and reload");
+    Check(is("on", C::Action::On) && is(" OFF ", C::Action::Off), "/filter on and off, in any case");
+    Check(is("", C::Action::Toggle) && is("toggle", C::Action::Toggle), "/filter alone switches, as in Pyre's");
+    Check(sets("minimap", "minimap_icons", C::Want::Flip) && sets("sound  off", "drop_sounds", C::Want::Off), "/filter minimap, sound off");
+    Check(sets("sound3d on", "drop_sound_3d_attenuation", C::Want::On) && sets("attenuation", "drop_sound_3d_attenuation", C::Want::Flip),
+          "/filter sound3d and attenuation");
+    Check(sets("alt off", "alt_pickup_override", C::Want::Off) && sets("ctrl on", "alt_pickup_override", C::Want::On), "/filter alt and ctrl");
+    Check(sets("autoreload", "auto_reload", C::Want::Flip), "/filter autoreload");
+    for (const char* bad : {"perf", "statuss", "on off", "sound loud", "sound on on"}) Check(is(bad, C::Action::Usage), bad);
+    Check(C::Wanted(C::Want::Flip, false) && !C::Wanted(C::Want::Flip, true) && !C::Wanted(C::Want::Off, true), "switch or set");
+    Check(std::string_view(C::Usage).size() <= C::MaxLine, "the usage line fits in chat");
+    Check(C::StateLine({true, "One", true, 12, 3}) == "Loot filter: on. Filter: One, 12 rules, 3 of them hide items.", "state: on");
+    Check(C::StateLine({false, "One", true, 12, 3}).starts_with("Loot filter: off. Filter: One."), "state: off");
+    Check(C::StateLine({true, "", false, 0, 0}).starts_with("Loot filter: off. No filter"), "state: no filter chosen");
+    Check(C::StateLine({true, "One", false, 0, 0}).ends_with("not loaded."), "state: not loaded");
+    const auto cut = C::Line("\xE9\n" + std::string(400, 'x'));
+    Check(cut.size() == C::MaxLine && cut.starts_with("??x") && cut.ends_with("x..."), "a long line is cut to plain text");
 }
 
 // PluginSDK as its headers document it, for one item on the ground.
@@ -593,6 +621,7 @@ int main() {
     CheckMapScan();
     CheckJoinLabels();
     CheckFilterDropdown();
+    CheckCommands();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
     Check(Decide({Rule("r01", true), Rule("r01", false)}, "r01").show, "the first match wins");
 

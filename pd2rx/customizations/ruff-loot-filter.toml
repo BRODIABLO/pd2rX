@@ -370,3 +370,11 @@ file = "tools/README.md"
 contains = ['puts Ruff Loot Filter in its place']
 why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
 verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-commands"
+kind = "file"
+file = "plugin/ruff-loot-filter/commands.h"
+contains = ['namespace RuffLootFilter::Commands', 'inline Command Parse(']
+why = "The /filter chat command's subcommands and answers. It is registered through ChatCommandService."
+verify = "plugin/build.ps1 -Tests runs loot_match_check and loot_exit_check."

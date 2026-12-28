@@ -4,6 +4,7 @@
 #include "labels.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/chat_commands.h>
 
 #include <cstdio>
 #include <string>
@@ -14,7 +15,12 @@ using namespace D2RL;
 namespace L = RuffLootFilter::Labels;
 
 constexpr DWORD NotReady = 100;
+constexpr DWORD CommandFailed = 101;
 bool g_ready = false;
+bool g_hasChat = false;
+int g_noCommand = 0;               // log lines about a missing /filter
+ChatCommands::Callback g_command = nullptr;
+std::string g_said, g_posted, g_saved;
 std::vector<std::uint8_t> g_image(0x8000);
 
 // The bytes of a pattern at `at`; a Rip entry's field then points at `target`.
@@ -59,6 +65,7 @@ void BuildImage() {
 void __cdecl Log(const PluginContext*, const char* message) noexcept {
     std::printf("  %s\n", message);
     if (std::strstr(message, "Ready")) g_ready = true;
+    if (std::strstr(message, "No /filter chat command")) ++g_noCommand;
 }
 
 bool __cdecl SameBytes(const PluginContext*, uint64_t rva, const void* expected, uint32_t size) noexcept {
@@ -87,6 +94,38 @@ Input::Result __cdecl AddClick(const PluginContext*, const Input::WorldActionLis
 
 Input::Result __cdecl RemoveClick(const PluginContext*, Input::ListenerHandle) noexcept { return Input::Result::Success; }
 
+ChatCommands::Result __cdecl AddCommand(const PluginContext*, const char* name, ChatCommands::Callback callback, void*) noexcept {
+    if (std::strcmp(name, "filter") == 0) g_command = callback;
+    return ChatCommands::Result::Success;
+}
+
+ChatCommands::Result __cdecl RemoveCommand(const PluginContext*, const char*) noexcept {
+    g_command = nullptr;
+    return ChatCommands::Result::Success;
+}
+
+ChatCommands::Result __cdecl Reply(const PluginContext*, const char* text) noexcept {
+    std::printf("  chat: %s\n", text);
+    g_said += std::string(text) + "\n";
+    return ChatCommands::Result::Success;
+}
+
+ChatCommands::Result __cdecl Post(const PluginContext*, const char* text) noexcept {
+    std::printf("  chat, later: %s\n", text);
+    g_posted += text;
+    return ChatCommands::Result::Success;
+}
+
+Threads::Result __cdecl RunNow(const PluginContext* context, Threads::Callback callback, void* user) noexcept {
+    callback(context, user);
+    return Threads::Result::Success;
+}
+
+Config::Result __cdecl Write(const PluginContext*, const char* key, Config::ValueType, const Config::Value* value) noexcept {
+    g_saved = std::string(key) + (value->boolean ? "=true" : "=false");
+    return Config::Result::Success;
+}
+
 ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
     static SharedEventService events{};
     events.serviceSize = SharedEventServiceSize;
@@ -99,17 +138,61 @@ ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, c
     input.registerWorldActionListener = &AddClick;
     input.unregisterListener = &RemoveClick;
     static const UnitService units{};
+    static ChatCommandService chat{};
+    chat.serviceSize = ChatCommandServiceSize;
+    chat.serviceVersion = ChatCommandService::AbiVersion;
+    chat.registerCommand = &AddCommand;
+    chat.unregisterCommand = &RemoveCommand;
+    chat.reply = &Reply;
+    chat.postLocalLine = &Post;
+    static ThreadService threads{};
+    threads.serviceSize = offsetof(ThreadService, runOnUiThread) + sizeof(threads.runOnUiThread);
+    threads.serviceVersion = ThreadService::AbiVersion;
+    threads.runOnUiThread = &RunNow;
     if (id == SharedEventService::Id) *out = &events;
     else if (id == ItemService::Id) *out = &items;
     else if (id == StatService::Id) *out = &stats;
     else if (id == InputService::Id) *out = &input;
     else if (id == UnitService::Id) *out = &units;
+    else if (g_hasChat && id == ChatCommandService::Id) *out = &chat;
+    else if (g_hasChat && id == ThreadService::Id) *out = &threads;
     else return ServiceQueryResult::Unavailable;
     return ServiceQueryResult::Success;
 }
 
+// Types `/filter <args>`; the answer has to hold `reply`, and the last saved setting has to be `saved`.
+bool Typed(const PluginContext& context, const char* args, const char* reply, const char* saved) {
+    g_said.clear();
+    g_saved.clear();
+    g_command(&context, args, nullptr);
+    if (g_said.find(reply) != std::string::npos && g_saved == saved) return true;
+    std::printf("  FAIL /filter %s: saved '%s'\n", args, g_saved.c_str());
+    return false;
+}
+
+bool CommandWorks(const PluginContext& context) {
+    if (!g_command) {
+        std::printf("  FAIL /filter is not registered\n");
+        return false;
+    }
+    bool ok = Typed(context, "off", "Loot filter: off", "loot-filter.enabled=false");
+    ok &= Typed(context, "on", "Loot filter: off. No filter is in use", "loot-filter.enabled=true");
+    ok &= Typed(context, "", "Loot filter", "loot-filter.enabled=false");
+    ok &= Typed(context, "sound off", "Drop Sounds: off", "loot-filter.drop_sounds=false");
+    ok &= Typed(context, "status", "Drop Sounds: off", "");
+    ok &= Typed(context, "bogus", "Usage: /filter", "");
+    ok &= Typed(context, "reload", "Loading", "");
+    Sleep(600);  // the worker answers
+    if (g_posted.find("cannot be used") == std::string::npos) {
+        std::printf("  FAIL /filter reload gave no result\n");
+        ok = false;
+    }
+    return ok;
+}
+
 // The child: load the plugin, let its worker run, then return from main as the game does.
 int Child(const std::string& mode, const char* dll) {
+    g_hasChat = mode == "chat";
     if (mode != "refused") BuildImage();  // without an image the signatures miss and the plugin stays off
     static PluginApi api{};
     api.apiSize = PluginApiFullSize;
@@ -117,6 +200,7 @@ int Child(const std::string& mode, const char* dll) {
     api.checkExpectedBytes = &SameBytes;
     api.installInlineHook = &Hook;
     api.queryService = &Query;
+    api.writeConfigValue = &Write;
     static PluginContext context{};
     context.contextSize = sizeof(context);
     context.abiVersion = D2RL_PLUGIN_ABI_VERSION;
@@ -131,6 +215,12 @@ int Child(const std::string& mode, const char* dll) {
     const auto unload = reinterpret_cast<UnloadPluginFn>(GetProcAddress(module, "D2RLoaderUnloadPlugin"));
     if (!load || !unload || !load(&context) || g_ready == (mode == "refused")) return NotReady;
     Sleep(400);  // past one poll of the worker
+    if (mode == "exit" && g_noCommand != 1) return CommandFailed;  // one line, and the rest works
+    if (mode == "chat") {
+        const bool works = CommandWorks(context);
+        unload();
+        if (!works || g_command) return CommandFailed;
+    }
     if (mode == "unload") unload();
     std::fflush(stdout);
     return 0;
@@ -163,7 +253,7 @@ int main(int argc, char** argv) {
     }
     const char* dll = argc == 2 ? argv[1] : LOOT_FILTER_DLL;
     int failed = 0;
-    for (const char* mode : {"exit", "unload", "refused"}) {
+    for (const char* mode : {"exit", "unload", "refused", "chat"}) {
         std::printf("%s:\n", mode);
         std::fflush(stdout);
         const DWORD code = Run(mode, dll);

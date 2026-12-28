@@ -1,7 +1,8 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
 // LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, hidden models, drop
-// sounds, sell prices, labels on at join and settings (BRODIABLO/Diablo#1932).
+// sounds, sell prices, labels on at join, settings and the /filter chat command (BRODIABLO/Diablo#1932).
 
+#include "commands.h"
 #include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
@@ -18,6 +19,7 @@
 #include "settings_client.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/chat_commands.h>
 #include <D2RLPlugin/sounds.h>
 #include <intrin.h>
 
@@ -95,11 +97,14 @@ D2RL::Config::ListenerHandle g_configListener{};
 
 const D2RL::PluginCommunicationService* g_comms = nullptr;
 const SettingsHost::ServiceV1* g_host = nullptr;
-std::mutex g_profileMutex;  // the two below; never held during a call to the host
+std::mutex g_profileMutex;  // the four below; never held during a call to the host
 SettingsHost::Profiles g_profiles;
 std::int32_t g_option = 0;
+std::string g_filterName;  // of the filter in use; empty: none
+std::string g_loadError;   // why its last load failed; empty: it did not
 std::atomic<SettingsHost::RowHandle> g_filterRow{0};
 std::atomic<bool> g_rescan{false};
+std::atomic<bool> g_reload{false};  // /filter reload
 
 Labels::SharedLabelPaintFn g_paint = nullptr;
 Labels::CorrectedGlyphBFn g_glyph = nullptr;
@@ -117,9 +122,15 @@ void Warn(const char* text) {
     return lower.empty() || lower == "none" || lower == "off" || lower == "none (off)";
 }
 
+void SetLoadError(std::string text) {
+    std::lock_guard lock(g_profileMutex);
+    g_loadError = std::move(text);
+}
+
 void LoadRules(bool edited) {
     std::string error;
     if (g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), Warn, error)) {
+        SetLoadError({});
         const auto table = g_rules.Current();
         D2RL::LogInfoF(g_context, "[RuffLootFilter] %s %s: %zu rules (%zu hide, %zu with a map icon)", edited ? "Reloaded" : "Loaded",
                        g_active.filename().string().c_str(), table->rules.size(), table->hiddenRules, table->minimapIconRules);
@@ -127,15 +138,18 @@ void LoadRules(bool edited) {
     }
     D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not loaded: %s The last good rules stay active.",
                    g_active.filename().string().c_str(), error.c_str());
+    SetLoadError(std::move(error));
 }
 
 // Finds the filter files again. The dropdown gets the new list when it differs or when the choice moved.
 void UpdateProfiles(SettingsHost::Profiles found) {
-    const auto option = SettingsHost::OptionOf(found, g_active);
+    const auto option = SettingsHost::OptionOf(found, g_active, g_enabled);
+    const auto listed = SettingsHost::OptionOf(found, g_active);
     const auto texts = SettingsHost::OptionTexts(found);
     {
         std::lock_guard lock(g_profileMutex);
         const bool same = option == g_option && texts == SettingsHost::OptionTexts(g_profiles);
+        g_filterName = g_active.empty() ? "" : listed > 0 ? found[static_cast<std::size_t>(listed - 1)].displayName : "your filter file";
         g_profiles = std::move(found);
         g_option = option;
         if (same) return;
@@ -158,10 +172,13 @@ void ApplySettings() {
 
     auto profiles = Schema::DiscoverFilterProfiles(g_paths);
     std::filesystem::path chosen;
-    if (!IsNone(g_settings.selectedFilter)) {
+    constexpr char Unusable[] = "The chosen filter file cannot be used, so no filter is on.";
+    const bool none = IsNone(g_settings.selectedFilter);
+    if (!none) {
         chosen = Schema::ResolveConfiguredProfilePath(g_settings.selectedFilter, profiles);
-        if (chosen.empty()) Warn("The chosen filter file cannot be used, so no filter is on.");
+        if (chosen.empty()) Warn(Unusable);
     }
+    if (chosen.empty()) SetLoadError(none ? "" : Unusable);
     if (chosen != g_active) {
         g_active = chosen;
         g_rules.Clear();  // another profile's rules never stand in for this one
@@ -170,14 +187,17 @@ void ApplySettings() {
             LoadRules(false);
         }
     }
-    UpdateProfiles(std::move(profiles));
     g_enabled = g_settings.enabled;
+    UpdateProfiles(std::move(profiles));
 }
+
+void ReloadByCommand();
 
 void Poll() {
     const auto now = GetTickCount64();
     if (g_configChanged.exchange(false)) ApplySettings();
     if (g_rescan.exchange(false)) UpdateProfiles(Schema::DiscoverFilterProfiles(g_paths));
+    if (g_reload.exchange(false)) ReloadByCommand();
     if (g_autoReload.on && !g_active.empty()) {
         const auto stamp = Schema::ReadFilterFileStamp(g_active);
         if (stamp.exists && g_ruleWatch.Observe(stamp, now, QuietMs)) LoadRules(true);
@@ -221,6 +241,15 @@ void __cdecl OnToggle(bool on, void* user) noexcept {
     Save(toggle->key, D2RL::Config::ValueType::Bool, value);
 }
 
+// `enabled` has no row of its own: the Filter row shows None (Off) while it is false.
+void SetEnabled(bool on) noexcept {
+    g_enabled = on;
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] enabled = %s", on ? "true" : "false");
+    D2RL::Config::Value value{};
+    value.boolean = on ? 1U : 0U;
+    Save("enabled", D2RL::Config::ValueType::Bool, value);
+}
+
 bool __cdecl ToggleValue(void* user) noexcept { return static_cast<Toggle*>(user)->on; }
 
 void __cdecl OnFilterPicked(std::int32_t option, void*) noexcept {
@@ -235,6 +264,7 @@ void __cdecl OnFilterPicked(std::int32_t option, void*) noexcept {
         D2RL::Config::Value value{};
         value.text = name.data();  // a write reads up to the final null
         Save("selected_filter", D2RL::Config::ValueType::Text, value);
+        if (option > 0 && !g_enabled) SetEnabled(true);
     } catch (...) {
     }
 }
@@ -330,6 +360,104 @@ void ConnectSettings() {
     C::SubscriptionHandle handle{};
     (void)g_comms->subscribeEvent(g_context, &ready, &handle);
     AddRows();
+}
+
+// --- The /filter chat command --------------------------------------------------------------------
+
+const D2RL::ChatCommandService* g_chat = nullptr;  // set only while /filter is registered
+
+using SayFn = D2RL::ChatCommands::ReplyFn;  // `reply` inside the command, `postLocalLine` outside it
+
+void SayState(SayFn say) {
+    const auto table = g_rules.Current();
+    Commands::State state{.enabled = g_enabled, .loaded = table != nullptr};
+    if (table) {
+        state.rules = table->rules.size();
+        state.hiding = table->hiddenRules;
+    }
+    std::string error;
+    {
+        std::lock_guard lock(g_profileMutex);
+        state.filter = g_filterName;
+        error = g_loadError;
+    }
+    (void)say(g_context, Commands::StateLine(state).c_str());
+    if (!error.empty()) (void)say(g_context, Commands::Line("Last load failed: " + error).c_str());
+}
+
+[[nodiscard]] std::string SettingText(const Toggle& t) { return std::string(t.label) + (t.on ? ": on" : ": off"); }
+
+// UI thread. Outside a game there is no chat, and the line is dropped.
+void __cdecl PostState(const D2RL::PluginContext*, void*) noexcept {
+    try {
+        SayState(g_chat->postLocalLine);
+    } catch (...) {
+    }
+}
+
+// The worker owns the rules, so the command only asks for this and the result follows as a chat line of its own.
+void ReloadByCommand() {
+    if (g_active.empty()) {
+        ApplySettings();  // the chosen file may be there now
+    } else {
+        g_ruleWatch.Resync(Schema::ReadFilterFileStamp(g_active));
+        LoadRules(true);
+    }
+    (void)g_threads->runOnUiThread(g_context, &PostState, nullptr);
+}
+
+// UI thread. A change goes the way of the Esc > Loot Filter page: applied at once, then saved to loot-filter.toml.
+void __cdecl OnCommand(const D2RL::PluginContext*, const char* typed, void*) noexcept {
+    using Commands::Action;
+    try {
+        const auto command = Commands::Parse(typed ? typed : "");
+        switch (command.action) {
+        case Action::Usage: (void)g_chat->reply(g_context, Commands::Usage); break;
+        case Action::Status: {
+            SayState(g_chat->reply);
+            std::string all;
+            for (const Toggle* t : g_toggles) all += (all.empty() ? "" : ", ") + SettingText(*t);
+            (void)g_chat->reply(g_context, Commands::Line(std::move(all)).c_str());
+            break;
+        }
+        case Action::Reload:
+            (void)g_chat->reply(g_context, "Loading the filter file again.");
+            g_reload = true;
+            break;
+        case Action::On:
+        case Action::Off:
+        case Action::Toggle:
+            SetEnabled(command.action == Action::Toggle ? !g_enabled : command.action == Action::On);
+            SayState(g_chat->reply);
+            break;
+        case Action::Setting:
+            for (Toggle* t : g_toggles) {
+                if (std::string_view(t->key) != command.key) continue;
+                OnToggle(Commands::Wanted(command.want, t->on), t);
+                (void)g_chat->reply(g_context, Commands::Line(SettingText(*t)).c_str());
+            }
+            break;
+        }
+    } catch (...) {
+    }
+}
+
+// Without it only /filter is missing.
+void ConnectCommand() {
+    const auto off = [](const char* why) { D2RL::LogWarnF(g_context, "[RuffLootFilter] No /filter chat command: %s.", why); };
+    const D2RL::ChatCommandService* chat = nullptr;
+    (void)D2RL::QueryService(g_context, &chat);
+    (void)D2RL::QueryService(g_context, &g_threads);
+    if (!D2RL::HasChatCommandServiceField(chat, D2RL::ChatCommandServicePostLocalLineFieldEnd) || !g_threads) {
+        return off("a PluginSDK service is missing");
+    }
+    g_chat = chat;
+    const auto result = chat->registerCommand(g_context, "filter", &OnCommand, nullptr);
+    if (result != D2RL::ChatCommands::Result::Success) {
+        g_chat = nullptr;
+        return off(result == D2RL::ChatCommands::Result::Conflict ? "another plugin has it" : "it was refused");
+    }
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] The /filter chat command is ready.");
 }
 
 [[nodiscard]] Schema::FilterPathInputs ReadPaths() {
@@ -1204,6 +1332,7 @@ void ConnectSounds() {
     if (ConnectModels()) ConnectEffects();
     ConnectSounds();
     ConnectSettings();
+    ConnectCommand();
     g_worker = new std::thread(Work);
     return nullptr;
 }
@@ -1243,6 +1372,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
     using namespace RuffLootFilter;
+    if (g_chat) (void)g_chat->unregisterCommand(g_context, "filter");
     g_enabled = false;
     {
         std::lock_guard lock(g_stopMutex);
