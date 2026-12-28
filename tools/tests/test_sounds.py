@@ -86,6 +86,24 @@ class CopyTests(unittest.TestCase):
             self.assertEqual((out / S.HD_SFX / "listed.flac").read_bytes(), b"fLaClisted")
             self.assertFalse((out / S.HD_SFX / "unlisted.flac").exists())
 
+    def test_a_24_bit_source_is_written_as_16_bit_rounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(2)
+                w.setsampwidth(3)
+                w.setframerate(44100)
+                w.writeframes(b"".join(s.to_bytes(3, "little", signed=True)
+                                       for s in [127, 128, -129, 0x7FFFFF, -0x800000, 25600]))
+            register = tmp / "sounds.toml"
+            register.write_text('[[change]]\nfile = "files/data/a.flac"\n', "utf-8")
+            (tmp / "mod").mkdir()
+            (tmp / "mod" / "a.flac").write_bytes(S.flac(buf.getvalue()))
+            S.copy(register, tmp / "mod", tmp / "out")
+            _, bits, rate, chans = S._samples((tmp / "out" / "a.flac").read_bytes())
+            self.assertEqual((bits, rate, chans), (16, 44100, [[0, -1, -32768], [1, 32767, 100]]))
+
     def test_a_missing_or_non_flac_source_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

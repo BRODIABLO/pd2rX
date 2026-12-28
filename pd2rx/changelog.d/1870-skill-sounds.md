@@ -1,0 +1,1 @@
+- Arrows, Multiple Shot, Shock Wave, Meteor, shapeshifting and Blade Fury have new sounds.

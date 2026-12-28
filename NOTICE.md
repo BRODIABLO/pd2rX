@@ -25,6 +25,9 @@ It does **not** cover, and grants no rights to:
 - **Hero voice and weapon hit sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-hero-weapon.toml` names under
   `files/data/hd/global/sfx/combat/`) come from Enhanced Effects, in BKVince, RuffDood's own mod. pd2rX ships them with
   their permission. The MIT license does not cover them.
+- **Skill sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-skills.toml` names under `files/data/hd/global/sfx/`):
+  these skill sounds come from Enhanced Effects, in BKVince, RuffDood's own mod. pd2rX ships them with their permission.
+  The MIT license does not cover them.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked
   into core-rules to check signed player presentations.
