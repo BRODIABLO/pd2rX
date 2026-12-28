@@ -1,0 +1,823 @@
+# Hero hurt and death voices, and blade, blunt, claw, block and one-handed swing sounds, from Vincent's own Enhanced
+# Effects mod, BKVince (BRODIABLO/Diablo#1869). Each file replaces vanilla's at its own path.
+# Only the small one-handed swing needs sounds.txt cells (end of this file).
+# Remake them with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
+# The 12 paladin_gethit files are not byte-identical to BKVince's: its 24-bit FLACs are converted to 16-bit (44.1 kHz
+# mono, rounded, at most half a 16-bit step off), as no 24-bit file was found in a sample of the game's HD sounds.
+# A remake with `copy` brings the 24-bit files back; convert them again.
+# assassin_gethit 12, 15 and 16 are named by no sounds.txt row (vanilla's or BKVince's), so the game never plays them.
+
+# group: impact blade swing
+[[change]]
+id = "enhanced-sound-impact-blade-swing-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_1_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-swing-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_2_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-swing-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_3_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-swing-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_4_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-swing-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_5_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-swing-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_swing_6_hd.flac"
+why = "Enhanced Effects impact blade swing sound."
+
+# group: impact blade thrust
+[[change]]
+id = "enhanced-sound-impact-blade-thrust-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_thrust_1_hd.flac"
+why = "Enhanced Effects impact blade thrust sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-thrust-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_thrust_2_hd.flac"
+why = "Enhanced Effects impact blade thrust sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-thrust-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_thrust_3_hd.flac"
+why = "Enhanced Effects impact blade thrust sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-thrust-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_thrust_4_hd.flac"
+why = "Enhanced Effects impact blade thrust sound."
+
+[[change]]
+id = "enhanced-sound-impact-blade-thrust-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blade_thrust_5_hd.flac"
+why = "Enhanced Effects impact blade thrust sound."
+
+# group: impact block arrow
+[[change]]
+id = "enhanced-sound-impact-block-arrow-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_1_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-arrow-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_2_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-arrow-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_3_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-arrow-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_4_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-arrow-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_5_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-arrow-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_arrow_6_hd.flac"
+why = "Enhanced Effects impact block arrow sound."
+
+# group: impact block blade
+[[change]]
+id = "enhanced-sound-impact-block-blade-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_blade_1_hd.flac"
+why = "Enhanced Effects impact block blade sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-blade-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_blade_4_hd.flac"
+why = "Enhanced Effects impact block blade sound."
+
+[[change]]
+id = "enhanced-sound-impact-block-blade-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_block_blade_5_hd.flac"
+why = "Enhanced Effects impact block blade sound."
+
+# group: impact blunt
+[[change]]
+id = "enhanced-sound-impact-blunt-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_1_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+[[change]]
+id = "enhanced-sound-impact-blunt-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_2_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+[[change]]
+id = "enhanced-sound-impact-blunt-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_3_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+[[change]]
+id = "enhanced-sound-impact-blunt-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_4_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+[[change]]
+id = "enhanced-sound-impact-blunt-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_5_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+[[change]]
+id = "enhanced-sound-impact-blunt-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_blunt_6_hd.flac"
+why = "Enhanced Effects impact blunt sound."
+
+# group: impact claw
+[[change]]
+id = "enhanced-sound-impact-claw-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_claw_1_hd.flac"
+why = "Enhanced Effects impact claw sound."
+
+[[change]]
+id = "enhanced-sound-impact-claw-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_claw_2_hd.flac"
+why = "Enhanced Effects impact claw sound."
+
+[[change]]
+id = "enhanced-sound-impact-claw-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_claw_3_hd.flac"
+why = "Enhanced Effects impact claw sound."
+
+[[change]]
+id = "enhanced-sound-impact-claw-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/impact_claw_4_hd.flac"
+why = "Enhanced Effects impact claw sound."
+
+# group: weapon onehandswinglarge
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-13"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_13_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-14"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_14_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-15"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_15_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-16"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_16_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-17"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_17_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswinglarge-18"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswinglarge_18_hd.flac"
+why = "Enhanced Effects weapon onehandswinglarge sound."
+
+# group: weapon onehandswingsmall
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_1_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_2_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_3_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_4_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_5_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+[[change]]
+id = "enhanced-sound-weapon-onehandswingsmall-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/weapon/weapon_onehandswingsmall_6_hd.flac"
+why = "Enhanced Effects weapon onehandswingsmall sound."
+
+# group: amazon death
+[[change]]
+id = "enhanced-sound-amazon-death-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_death_3_hd.flac"
+why = "Enhanced Effects amazon death sound."
+
+[[change]]
+id = "enhanced-sound-amazon-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_death_4_hd.flac"
+why = "Enhanced Effects amazon death sound."
+
+[[change]]
+id = "enhanced-sound-amazon-death-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_death_5_hd.flac"
+why = "Enhanced Effects amazon death sound."
+
+# group: amazon gethit
+[[change]]
+id = "enhanced-sound-amazon-gethit-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_gethit_3_hd.flac"
+why = "Enhanced Effects amazon gethit sound."
+
+[[change]]
+id = "enhanced-sound-amazon-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_gethit_4_hd.flac"
+why = "Enhanced Effects amazon gethit sound."
+
+[[change]]
+id = "enhanced-sound-amazon-gethit-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_gethit_7_hd.flac"
+why = "Enhanced Effects amazon gethit sound."
+
+[[change]]
+id = "enhanced-sound-amazon-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_gethit_9_hd.flac"
+why = "Enhanced Effects amazon gethit sound."
+
+[[change]]
+id = "enhanced-sound-amazon-gethit-10"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/amazon/amazon_gethit_10_hd.flac"
+why = "Enhanced Effects amazon gethit sound."
+
+# group: assassin death
+[[change]]
+id = "enhanced-sound-assassin-death-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_3_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_4_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_5_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_6_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_7_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_8_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+[[change]]
+id = "enhanced-sound-assassin-death-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_death_9_hd.flac"
+why = "Enhanced Effects assassin death sound."
+
+# group: assassin gethit
+[[change]]
+id = "enhanced-sound-assassin-gethit-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_3_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_4_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_5_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_6_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_7_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_9_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-12"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_12_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-13"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_13_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-14"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_14_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-15"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_15_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+[[change]]
+id = "enhanced-sound-assassin-gethit-16"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/assassin/assassin_gethit_16_hd.flac"
+why = "Enhanced Effects assassin gethit sound."
+
+# group: barbarian death
+[[change]]
+id = "enhanced-sound-barbarian-death-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_death_3_hd.flac"
+why = "Enhanced Effects barbarian death sound."
+
+# group: barbarian gethit
+[[change]]
+id = "enhanced-sound-barbarian-gethit-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_1_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_2_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_3_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_4_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_5_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_6_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_7_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_8_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_9_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-10"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_10_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-11"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_11_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+[[change]]
+id = "enhanced-sound-barbarian-gethit-12"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/barbarian/barbarian_gethit_12_hd.flac"
+why = "Enhanced Effects barbarian gethit sound."
+
+# group: druid death
+[[change]]
+id = "enhanced-sound-druid-death-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/druid/druid_death_2_hd.flac"
+why = "Enhanced Effects druid death sound."
+
+[[change]]
+id = "enhanced-sound-druid-death-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/druid/druid_death_3_hd.flac"
+why = "Enhanced Effects druid death sound."
+
+[[change]]
+id = "enhanced-sound-druid-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/druid/druid_death_4_hd.flac"
+why = "Enhanced Effects druid death sound."
+
+# group: druid gethit
+[[change]]
+id = "enhanced-sound-druid-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/druid/druid_gethit_9_hd.flac"
+why = "Enhanced Effects druid gethit sound."
+
+[[change]]
+id = "enhanced-sound-druid-gethit-10"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/druid/druid_gethit_10_hd.flac"
+why = "Enhanced Effects druid gethit sound."
+
+# group: necromancer death
+[[change]]
+id = "enhanced-sound-necromancer-death-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_death_2_hd.flac"
+why = "Enhanced Effects necromancer death sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-death-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_death_3_hd.flac"
+why = "Enhanced Effects necromancer death sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_death_4_hd.flac"
+why = "Enhanced Effects necromancer death sound."
+
+# group: necromancer gethit
+[[change]]
+id = "enhanced-sound-necromancer-gethit-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_gethit_2_hd.flac"
+why = "Enhanced Effects necromancer gethit sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_gethit_4_hd.flac"
+why = "Enhanced Effects necromancer gethit sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-gethit-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_gethit_6_hd.flac"
+why = "Enhanced Effects necromancer gethit sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-gethit-8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_gethit_8_hd.flac"
+why = "Enhanced Effects necromancer gethit sound."
+
+[[change]]
+id = "enhanced-sound-necromancer-gethit-12"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/necromancer/necromancer_gethit_12_hd.flac"
+why = "Enhanced Effects necromancer gethit sound."
+
+# group: paladin death
+[[change]]
+id = "enhanced-sound-paladin-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_death_4_hd.flac"
+why = "Enhanced Effects paladin death sound."
+
+# group: paladin gethit
+[[change]]
+id = "enhanced-sound-paladin-gethit-1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_1_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_2_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_3_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_4_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_5_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_6_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_7_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_8_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_9_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-10"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_10_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-11"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_11_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+[[change]]
+id = "enhanced-sound-paladin-gethit-12"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/paladin/paladin_gethit_12_hd.flac"
+why = "Enhanced Effects paladin gethit sound, converted from 24-bit to 16-bit FLAC: not byte-identical to BKVince's."
+
+# group: sorceress death
+[[change]]
+id = "enhanced-sound-sorceress-death-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_death_4_hd.flac"
+why = "Enhanced Effects sorceress death sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-death-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_death_5_hd.flac"
+why = "Enhanced Effects sorceress death sound."
+
+# group: sorceress gethit
+[[change]]
+id = "enhanced-sound-sorceress-gethit-4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_4_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_5_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_6_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-7"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_7_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_8_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-9"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_9_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-10"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_10_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-11"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_11_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-12"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_12_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+[[change]]
+id = "enhanced-sound-sorceress-gethit-13"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/player/sorceress/sorceress_gethit_13_hd.flac"
+why = "Enhanced Effects sorceress gethit sound."
+
+# The copy step and the credit.
+
+[[change]]
+id = "enhanced-sounds-copy-tool"
+kind = "file"
+file = "tools/pd2_sounds.py"
+contains = ["def copy(register: Path"]
+why = "Copies the FLACs a register file names from a mod's data folder, for this and later sound tickets."
+verify = "python -m unittest tools.tests.test_sounds"
+
+[[change]]
+id = "enhanced-sounds-copy-test"
+kind = "file"
+file = "tools/tests/test_sounds.py"
+contains = ["class CopyTests"]
+why = "Tests the copy step."
+
+[[change]]
+id = "enhanced-sounds-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["come from Enhanced Effects"]
+why = "Credits the source of the sounds."
+
+# The small swing's rows
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_1" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_2" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_3" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_4" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_5" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[change]]
+id = "enhanced-sound-row-onehandswingsmall-6"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "weapon_onehandswingsmall_hd_6" }
+cells = { "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
+verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
