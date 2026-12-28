@@ -1,3 +1,11 @@
+# Ruff Loot Filter, by the ProductName in its version resource. PD2R's filter has the same file name and plugin id.
+function Test-RuffLootFilter([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $mark = $latin.GetString([Text.Encoding]::Unicode.GetBytes("Ruff Loot Filter"))
+    return $latin.GetString([IO.File]::ReadAllBytes($Path)).Contains($mark)
+}
+
 # Run only after install_target.py has admitted a closed install and an external backup folder.
 function Assert-LootFilterFolders([string]$GameRoot, [string]$ModRoot) {
     foreach ($leaf in "loot-filter.dll", "pyre-lootfilter.dll", "unhoarder.dll") {
@@ -13,7 +21,8 @@ function Assert-LootFilterFolders([string]$GameRoot, [string]$ModRoot) {
     }
 }
 
-function Invoke-LootFilterOverlay([string]$ModRoot, [string]$BackupRoot, [string]$Digest, [scriptblock]$Overlay) {
+# $Overlay lays the companions; $Built, our own build, then takes the retired filter's place. A failure puts it back.
+function Invoke-LootFilterOverlay([string]$ModRoot, [string]$BackupRoot, [string]$Built, [scriptblock]$Overlay) {
     $base = Join-Path $ModRoot "d2rloader"
     $config = Join-Path $base "config"
     $current = Join-Path $base "plugins/loot-filter.dll"
@@ -58,7 +67,11 @@ function Invoke-LootFilterOverlay([string]$ModRoot, [string]$BackupRoot, [string
     }
     try {
         & $Overlay
-        if (!(Test-Path -LiteralPath $current -PathType Leaf) -or (Get-FileHash -LiteralPath $current).Hash -ne $Digest -or
+        if (Test-Path -LiteralPath $current) { throw "The companions laid a second loot-filter.dll" }
+        New-Item -ItemType Directory -Force (Split-Path $current) | Out-Null
+        Copy-Item -LiteralPath $Built -Destination $current
+        if (!(Test-RuffLootFilter $current) -or
+            (Get-FileHash -LiteralPath $current).Hash -ne (Get-FileHash -LiteralPath $Built).Hash -or
             (Test-Path -LiteralPath $legacy)) { throw "Installed loot filter checksum or identity mismatch" }
         if ($migrated) { [IO.File]::WriteAllBytes($newConfig, $migrated) }
     } catch {

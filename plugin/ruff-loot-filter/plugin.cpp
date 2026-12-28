@@ -160,7 +160,7 @@ void ApplySettings() {
     std::filesystem::path chosen;
     if (!IsNone(g_settings.selectedFilter)) {
         chosen = Schema::ResolveConfiguredProfilePath(g_settings.selectedFilter, profiles);
-        if (chosen.empty()) Warn("Selected profile unavailable. No substitute loaded.");
+        if (chosen.empty()) Warn("The chosen filter file cannot be used, so no filter is on.");
     }
     if (chosen != g_active) {
         g_active = chosen;

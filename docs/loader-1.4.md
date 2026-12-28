@@ -37,7 +37,7 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   its config. The launcher and a manual unpack do not touch that folder, so delete `d2rl-ruffneckk-progressive-affixes.dll` from it
   yourself.
 - **Built into core-rules:** Bind and Summon. pd2rX no longer ships `bind-and-summon.dll`.
-- **New builds for 1.4:** Left Click Auras, the project loot filter and Pyre Stash Search.
+- **New builds for 1.4:** Left Click Auras and Pyre Stash Search. The loot filter is pd2rX's own, Ruff Loot Filter.
 
 The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file
 no release shipped, such as a config a plugin wrote itself. D2RLoader 1.4.2 can rewrite
@@ -59,7 +59,7 @@ checked is **not yet game-checked on 1.4**.
 
 | Companion | Source and version | Load result on 1.4.0-beta | Known restrictions on 1.4 |
 |---|---|---|---|
-| Loot Filter | `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Packed verification required before distribution |
+| Ruff Loot Filter | built from `plugin/ruff-loot-filter` as `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Runs on D2RLoader 1.4.2. Packed verification required before distribution |
 | Pyre Stash Search | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
 | Buff HUD | Pyre-Flies/d2rl-buff-hud `v1.3.1+rev.3` (a 1.3.1-era build) | loads ([runtime audit][r]) | the Blood Golem aura opt-out needs a 3.3 game; the HUD itself is not yet game-checked on 1.4 |
 | Left Click Auras | [pd2rX build](../pd2rx/companions/left-click-auras/README.md) of Project-Resurrected/d2r-tools 0.1.1, 0.1.2-pd2rx.1 | needs D2RLoader 1.4.2: Synpoo's 0.1.1 turns every part off there (BRODIABLO/Diablo#1437) | TCP/IP with several players is unchecked |

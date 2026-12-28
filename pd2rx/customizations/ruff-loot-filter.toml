@@ -1,5 +1,6 @@
 # --- Ruff Loot Filter (plugin id loot-filter), pd2rX's own loot filter, built from PyreFly's Pyre Loot Filter
-# (BRODIABLO/Diablo#1932). Not shipped yet: PD2R's plugin/loot-filter/loot-filter.dll stays until ours matches it.
+# (BRODIABLO/Diablo#1932). It replaces PD2R's prebuilt plugin/loot-filter/loot-filter.dll. When a PD2R merge changes that DLL,
+# keep it deleted, and keep `loot_filter_sha256` out of companions/manifest.json.
 
 [[change]]
 id = "ruff-loot-filter-license"
@@ -14,7 +15,7 @@ id = "ruff-loot-filter-plugin"
 kind = "file"
 file = "plugin/ruff-loot-filter/plugin.cpp"
 contains = ['.id = "loot-filter"', '.name = "Ruff Loot Filter"']
-why = "pd2rX's own loot filter (BRODIABLO/Diablo#1932), stage 2: labels through SharedEventService, colors through two hooks. Built, not shipped yet."
+why = "pd2rX's own loot filter (BRODIABLO/Diablo#1932), stage 2: labels through SharedEventService, colors through two hooks."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
@@ -232,3 +233,140 @@ file = "plugin/ruff-loot-filter/pickup.h"
 contains = ['Stops(const Click& click']
 why = "A plain click leaves a hidden item, Ctrl + click takes it, gold is always taken; LB shows hidden items on a controller."
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-pd2r-dll"
+kind = "file"
+file = "plugin/loot-filter/loot-filter.dll"
+deleted = true
+why = "PD2R's prebuilt filter. pd2rX ships its own under the same file name and plugin id, so both can never ship."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "ruff-loot-filter-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"plugin/ruff-loot-filter/LICENSE": "licenses/ruff-loot-filter/LICENSE"']
+excludes = ["loot_filter_sha256", "d2rloader/plugins/loot-filter.dll"]
+why = "The manifest no longer brings a prebuilt filter. PyreFly's license ships with ours."
+verify = "An installed mod folder has licenses/ruff-loot-filter/LICENSE."
+
+[[change]]
+id = "ruff-loot-filter-stage"
+kind = "file"
+file = "release.toml"
+contains = ['"aa-settings-host", "loot-filter", "d2rl-buffhud"', '"d2rloader/plugins/loot-filter.dll",']
+why = "Releases stage the filter and pack it with the other plugins built here."
+verify = "A staged release holds d2rloader/plugins/loot-filter.dll in the plugins pack."
+
+[[change]]
+id = "ruff-loot-filter-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['"aa-settings-host", "loot-filter", "d2rl-buffhud"', '"aa-settings-host.dll", "loot-filter.dll", "d2rl-buffhud.dll"', 'Test-RuffLootFilter $filterDll']
+why = "install.ps1 installs our build, refuses any other loot-filter.dll and never moves ours out as a stray."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-upgrade"
+kind = "file"
+file = "tools/loot_filter_upgrade.ps1"
+contains = ['function Test-RuffLootFilter', '[string]$Built']
+why = "An update backs up the earlier filter, puts ours in its place and keeps the player's settings and filter files."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-prepare"
+kind = "file"
+file = "tools/prepare_release.py"
+contains = ['FILTER_MARK = "Ruff Loot Filter"', 'def is_our_filter']
+why = "A release is refused when the manifest names another filter, or the built DLL is not ours."
+verify = "python -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
+id = "ruff-loot-filter-standalone"
+kind = "file"
+file = "tools/standalone_package.py"
+contains = ['is not Ruff Loot Filter']
+why = "The package check looks inside the staged filter, because PD2R's has the same path."
+verify = "python -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "ruff-loot-filter-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['test_update_over_pd2rs_filter', 'test_fresh_install_has_one_filter_ours']
+why = "Tests a fresh install and an update over PD2R's filter."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-prepare-test"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ['test_filter_must_be_the_single_source_built_plugin']
+why = "Tests the release guards."
+verify = "python -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
+id = "ruff-loot-filter-standalone-test"
+kind = "file"
+file = "tools/tests/test_standalone_package.py"
+contains = ['test_our_filter_and_particle_graphs_stage']
+why = "Tests that the staged release holds one filter, ours, and its license."
+verify = "python -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "ruff-loot-filter-tracked-test"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['test_no_loot_filter_dll_is_tracked']
+why = "PD2R's DLL cannot come back with a merge."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "ruff-loot-filter-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ['**Ruff Loot Filter**', '`licenses/ruff-loot-filter/LICENSE`']
+why = "Credits PyreFly for the code ours is built from."
+verify = "The entry links plugin/ruff-loot-filter/LICENSE."
+
+[[change]]
+id = "ruff-loot-filter-allow"
+kind = "file"
+file = "check_public.allow"
+excludes = ["plugin/loot-filter/loot-filter.dll"]
+why = "The exception for PD2R's DLL goes with the DLL."
+verify = "The public check passes on the tracked tree."
+
+[[change]]
+id = "ruff-loot-filter-doc-manual"
+kind = "file"
+file = "docs/manual-install.md"
+contains = ['(Ruff Loot Filter)']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-loader"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ['| Ruff Loot Filter |']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-release"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ['licenses/ruff-loot-filter/']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-tools"
+kind = "file"
+file = "tools/README.md"
+contains = ['puts Ruff Loot Filter in its place']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."

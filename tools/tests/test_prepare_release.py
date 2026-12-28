@@ -38,10 +38,15 @@ class PrepareRelease(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "legacy filter conflicts"):
                 prepare_release.filter_lookups(manifest)
 
-    def test_filter_must_be_the_single_reviewed_project_file(self):
+    def test_filter_must_be_the_single_source_built_plugin(self):
         repo = Path(__file__).resolve().parents[2]
         manifest = json.loads((repo / "companions/manifest.json").read_text("utf-8"))
-        self.assertEqual(manifest["loot_filter_sha256"], "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9")
+        release = tomllib.loads((repo / "release.toml").read_text("utf-8"))
+        plugins = release["stage"]["plugins"]
+        self.assertEqual(plugins.count("loot-filter"), 1)
+        self.assertEqual([g["name"] for g in release["packs"]["groups"] if prepare_release.FILTER_TARGET in g["paths"]], ["plugins"])
+        self.assertNotIn(prepare_release.FILTER_TARGET, release["package"]["preserve"])   # an update replaces PD2R's
+        self.assertIn('VALUE "ProductName", "Ruff Loot Filter"', (repo / "plugin/ruff-loot-filter/plugin.rc").read_text("utf-8"))
         self.assertEqual(prepare_release.FILTER_PARTICLES, {
             "data/hd/vfx/particles/pd2r_private/beam.particles":
                 "8d1652818037d38dc10aa023b48d882a4464ec3cc427391bf8ac9306a9db2f9e",
@@ -49,45 +54,53 @@ class PrepareRelease(unittest.TestCase):
                 "4bd7e4304fe40be7fa370125f7efa8db11faa013ee754e12008ca5c2d0182884",
         })
         tracked = subprocess.run(["git", "-C", str(repo), "ls-files", "--error-unmatch",
-                                  prepare_release.FILTER_SOURCE,
+                                  prepare_release.FILTER_LICENSE, "plugin/ruff-loot-filter/plugin.cpp",
                                   *(f"files/{rel}" for rel in prepare_release.FILTER_PARTICLES)],
                                  capture_output=True, text=True)
         if tracked.returncode != 0:
-            self.fail(f"filter DLL or particle graphs are not tracked in git: {tracked.stderr.strip()}")
-        preserve = tomllib.loads((repo / "release.toml").read_text("utf-8"))["package"]["preserve"]
+            self.fail(f"filter source, license or particle graphs are not tracked in git: {tracked.stderr.strip()}")
+        preserve = release["package"]["preserve"]
+        self.assertIn("d2rloader/config/loot-filter.toml", preserve)
         presets = list((repo / "companions/config/filter").glob("*.json"))
         self.assertEqual(len(presets), 7)
         for preset in presets:
             self.assertIn(f"d2rloader/config/filter/{preset.name}", preserve)
-        prepare_release.verify_filter(repo, manifest)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            dll = root / prepare_release.FILTER_SOURCE
+            dll = root / prepare_release.FILTER_BUILD
             dll.parent.mkdir(parents=True)
-            for data in (None, b"wrong"):
-                if data:
-                    dll.write_bytes(data)
-                with self.assertRaisesRegex(ValueError, "mismatched loot filter"):
-                    prepare_release.verify_filter(root, manifest)
-            shutil.copy2(repo / prepare_release.FILTER_SOURCE, dll)
+            for data in (b"wrong", b"PD2R " + "Loot Filter".encode("utf-16-le")):
+                dll.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "not Ruff Loot Filter"):
+                    prepare_release.verify_filter(root, manifest, plugins)
+            dll.write_bytes(prepare_release.FILTER_MARK)
             for rel in prepare_release.FILTER_PARTICLES:
                 dst = root / "files" / rel
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(repo / "files" / rel, dst)
-            prepare_release.verify_filter(root, manifest)
+            prepare_release.verify_filter(root, manifest, plugins)
             for rel in prepare_release.FILTER_PARTICLES:
                 dst = root / "files" / rel
                 original = dst.read_bytes()
                 dst.unlink()
                 with self.assertRaisesRegex(ValueError, "particle graph"):
-                    prepare_release.verify_filter(root, manifest)
+                    prepare_release.verify_filter(root, manifest, plugins)
                 dst.write_bytes(b"wrong")
                 with self.assertRaisesRegex(ValueError, "particle graph"):
-                    prepare_release.verify_filter(root, manifest)
+                    prepare_release.verify_filter(root, manifest, plugins)
                 dst.write_bytes(original)
-        manifest["companions"][0]["files"]["old.dll"] = prepare_release.FILTER_TARGET.upper()
-        with self.assertRaisesRegex(ValueError, "exactly one"):
-            prepare_release.verify_filter(repo, manifest)
+            for bad in ([], [p for p in plugins if p != "loot-filter"], [*plugins, "Loot-Filter"]):
+                with self.assertRaisesRegex(ValueError, "exactly one"):
+                    prepare_release.verify_filter(root, manifest, bad)
+            unlicensed = {k: v for k, v in manifest["project_files"].items() if k != prepare_release.FILTER_LICENSE}
+            with self.assertRaisesRegex(ValueError, "license"):
+                prepare_release.verify_filter(root, manifest | {"project_files": unlicensed}, plugins)
+            pd2rs = manifest["project_files"] | {"plugin/loot-filter/loot-filter.dll": prepare_release.FILTER_TARGET}
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                prepare_release.verify_filter(root, manifest | {"project_files": pd2rs}, plugins)
+            manifest["companions"][0]["files"]["old.dll"] = prepare_release.FILTER_TARGET.upper()
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                prepare_release.verify_filter(root, manifest, plugins)
 
     def test_packaging_uses_a_seed_copy_and_keeps_sources_and_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,7 +137,7 @@ class PrepareRelease(unittest.TestCase):
                 shutil.copy2(repo / name, root / name)
             (root / "companions").mkdir()
             shutil.copy2(repo / "companions/manifest.json", root / "companions")
-            for rel in (prepare_release.FILTER_SOURCE, prepare_release.RECAP_SOURCE, "files/" + prepare_release.RECAP_LAYOUT,
+            for rel in (prepare_release.RECAP_SOURCE, "files/" + prepare_release.RECAP_LAYOUT,
                         *(f"files/{p}" for p in prepare_release.FILTER_PARTICLES)):
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(repo / rel, root / rel)
@@ -174,7 +187,7 @@ class ReleasePr(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
-        names = {p for p, *_ in prepare_release.SITES} | {"CHANGELOG.md", "release.toml", "companions/manifest.json", prepare_release.FILTER_SOURCE}
+        names = {p for p, *_ in prepare_release.SITES} | {"CHANGELOG.md", "release.toml", "companions/manifest.json"}
         names.update((prepare_release.RECAP_SOURCE, "files/" + prepare_release.RECAP_LAYOUT))
         names.update(f"files/{p}" for p in prepare_release.FILTER_PARTICLES)
         for name in names:

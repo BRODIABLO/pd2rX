@@ -3,7 +3,6 @@
   "config": [
     "companions/config/"
   ],
-  "loot_filter_sha256": "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9",
   "death_recap_sha256": "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
   "death_recap_layout_sha256": "7886f0a30448eb92ae2a5d6b7416c2a40b83594074992c9ba12f88095b45df3f",
   "project_files": {
@@ -18,7 +17,7 @@
     "plugin/buffhud/licenses/PD2R.txt": "licenses/pd2r-buffhud/PD2R.txt",
     "plugin/buffhud/licenses/PluginSDK.txt": "licenses/pd2r-buffhud/PluginSDK.txt",
     "plugin/buffhud/licenses/toolkit.txt": "licenses/pd2r-buffhud/toolkit.txt",
-    "plugin/loot-filter/loot-filter.dll": "d2rloader/plugins/loot-filter.dll",
+    "plugin/ruff-loot-filter/LICENSE": "licenses/ruff-loot-filter/LICENSE",
     "plugin/death-recap/death-recap.dll": "d2rloader/plugins/zz-death-recap.dll",
     "plugin/death-recap/LICENSE": "licenses/death-recap/LICENSE",
     "plugin/death-recap/THIRD_PARTY_NOTICES.md": "licenses/death-recap/THIRD_PARTY_NOTICES.md",

@@ -70,7 +70,7 @@ def stage_tracked(tmp) -> tuple:
     for name in cfg["stage"]["plugins"]:
         dll = root / cfg["stage"]["plugin_build_dir"] / f"{name}.dll"
         dll.parent.mkdir(parents=True, exist_ok=True)
-        dll.write_bytes(b"stub")
+        dll.write_bytes(b"stub" + (prepare_release.FILTER_MARK if name == "loot-filter" else b""))
     (root / "generated/companions").mkdir(parents=True)
     staged = stage_mod.stage(root, Path(tmp) / "stage", cfg)
     preserve = {p.upper() for p in cfg["package"]["preserve"]}
@@ -170,12 +170,13 @@ class ManifestTests(unittest.TestCase):
     def test_filter_requires_managed_copies_from_this_archive(self):
         man = json.loads(self.manifest.read_text("utf-8"))
         companions = json.loads((sp.ROOT / "companions/manifest.json").read_text("utf-8"))
-        dll = dict(path=sp.FILTER_TARGET, ownership="managed", sha256=companions["loot_filter_sha256"])
-        for edits in ({"sha256": "0" * 64}, {"ownership": "shipped_default"}):
-            self.manifest.write_text(json.dumps(man | {"files": man["files"] + [dll | edits]}), "utf-8")
+        dll = dict(path=sp.FILTER_TARGET, ownership="managed", sha256="0" * 64)
+        notice = dict(path=sp.FILTER_LICENSE_TARGET, ownership="managed", sha256="0" * 64)
+        for bad in ([dll], [dll | {"ownership": "shipped_default"}, notice], [dll, notice | {"ownership": "shipped_default"}]):
+            self.manifest.write_text(json.dumps(man | {"files": man["files"] + bad}), "utf-8")
             with self.assertRaisesRegex(sp.PackageError, "managed loot filter"):
                 sp.read_manifest(self.manifest)
-        man["files"].append(dll)
+        man["files"] += [dll, notice]
         lookups = list(sp.filter_lookups(companions).values())
         self.assertTrue(set(prepare_release.FILTER_PARTICLES).issubset(lookups))
         for rel in lookups:
@@ -195,15 +196,24 @@ class ManifestTests(unittest.TestCase):
 
 
 class TrackedStageTests(unittest.TestCase):
-    def test_tracked_filter_dll_and_particle_graphs_stage(self):
+    def test_our_filter_and_particle_graphs_stage(self):
         with tempfile.TemporaryDirectory() as tmp:
             staged, manifest, files, companions = stage_tracked(tmp)
-            self.assertEqual(sp.sha256(staged / sp.FILTER_TARGET), companions["loot_filter_sha256"])
+            self.assertEqual([p.relative_to(staged).as_posix() for p in staged.rglob("*filter.dll")], [sp.FILTER_TARGET])
+            self.assertTrue(sp.is_our_filter(staged / sp.FILTER_TARGET))
+            self.assertEqual((staged / sp.FILTER_LICENSE_TARGET).read_bytes(),
+                             (sp.ROOT / prepare_release.FILTER_LICENSE).read_bytes())
             by_path = {f["path"]: f for f in files}
             for rel, digest in prepare_release.FILTER_PARTICLES.items():
                 self.assertEqual(sp.sha256(staged / rel), digest, rel)
                 self.assertEqual(by_path[f"{staged.name}.mpq/{rel}"]["sha256"], digest, f"MPQ {rel}")
-            sp.read_manifest(manifest)   # the staged tree passes the package manifest check
+            listed = sp.read_manifest(manifest)[2]   # the staged tree passes the package manifest check
+            sp.check_tree(staged, listed)
+            pd2rs = b"PD2R " + "Loot Filter".encode("utf-16-le")   # another filter in its place, correctly listed
+            (staged / sp.FILTER_TARGET).write_bytes(pd2rs)
+            listed[sp.FILTER_TARGET] |= {"size": len(pd2rs), "sha256": hashlib.sha256(pd2rs).hexdigest()}
+            with self.assertRaisesRegex(sp.PackageError, "not Ruff Loot Filter"):
+                sp.check_tree(staged, listed)
 
 
 @unittest.skipUnless(sp.default_stormlib().is_file(), "trusted-tier: no StormLib DLL: set PD2R_STORMLIB")
@@ -235,7 +245,7 @@ class PackageTests(unittest.TestCase):
             final = sp.build(staged, manifest, root / "tracked-out", sp.default_stormlib())
             subprocess.run([sevenzip, "x", "-y", f"-o{root / 'tracked'}", str(final)], check=True, stdout=subprocess.DEVNULL)
             mod = root / "tracked" / staged.name
-            self.assertEqual(sp.sha256(mod / sp.FILTER_TARGET), companions["loot_filter_sha256"])
+            self.assertTrue(sp.is_our_filter(mod / sp.FILTER_TARGET))
             expected_packed = {
                 f["path"][len(f"{staged.name}.mpq/"):]: f
                 for f in files if f["path"].startswith(f"{staged.name}.mpq/")

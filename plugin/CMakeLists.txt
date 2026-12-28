@@ -249,8 +249,8 @@ target_compile_features(plugin_d2rl_ruffneckk_merc_belt PRIVATE cxx_std_20)
 target_compile_definitions(plugin_d2rl_ruffneckk_merc_belt PRIVATE _CRT_SECURE_NO_WARNINGS $<$<BOOL:${MERC_BELT_TEST}>:MERC_BELT_TEST>)
 target_link_libraries(plugin_d2rl_ruffneckk_merc_belt PRIVATE plugin_common)
 
-# pd2rX: Ruff Loot Filter (plugin id loot-filter), built from PyreFly's Pyre Loot Filter. Built but not shipped yet: it
-# replaces PD2R's plugin/loot-filter/loot-filter.dll, under that same file name, once it matches it (BRODIABLO/Diablo#1932).
+# pd2rX: Ruff Loot Filter (plugin id loot-filter), built from PyreFly's Pyre Loot Filter. It ships
+# in place of PD2R's prebuilt filter, under that same file name (BRODIABLO/Diablo#1932).
 modkit_add_plugin(loot-filter VERSION "0.1.0" SOURCES
 	ruff-loot-filter/plugin.cpp
 	ruff-loot-filter/plugin.rc

@@ -15,10 +15,10 @@ It does **not** cover, and grants no rights to:
   the Project Diablo 2 team and its contributors.
 - **The bundled companion plugins** below. Each retains its own license. The manifest lists downloaded
   builds and project files separately.
-- **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and
-  Lukaszpg (Unhoarder). The project distributes the modified binary by permission; pd2rX
-  changes nine bytes of it for D2RLoader 1.4.2 ([how](pd2rx/companions/loot-filter/README.md)). The original authors
-  retain their rights. This permission does not relicense the binary under MIT.
+- **Ruff Loot Filter** (`loot-filter.dll`, source in [plugin/ruff-loot-filter](plugin/ruff-loot-filter/)) is pd2rX's own
+  loot filter, built from PyreFly's Pyre Loot Filter ([Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods)). pd2rX
+  changes and distributes that code with PyreFly's permission. PyreFly keeps all rights: this permission does not relicense
+  it under MIT. Its [license](plugin/ruff-loot-filter/LICENSE) ships as `licenses/ruff-loot-filter/LICENSE`.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.
