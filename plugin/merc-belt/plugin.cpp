@@ -1,6 +1,6 @@
 // Merc Belt: a potion belt for the mercenary. The potions sit on a saved 4x4 page of the character's own; the
-// mercenary's worn belt opens its rows, and the mercenary drinks from it when hurt. PluginSDK 0.6.0 services, and one hook
-// for a gap in them (OnClientPlace).
+// mercenary's worn belt opens its rows, and the mercenary drinks from it when hurt. PluginSDK 0.6.0 services, one hook
+// (OnClientPlace) and one call of a game function (PetRecord) for two gaps in them.
 // The page's identity is <plugin id>/<PageId>: changing either drops the stored potions from every save.
 #include "policy.hpp"
 
@@ -9,8 +9,12 @@
 
 #include <D2RLPlugin/api.h>
 
+#include <algorithm>
+#include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <mutex>
 #include <string>
 
@@ -25,6 +29,7 @@ namespace widgets = D2RL::Widgets;
 namespace tables = D2RL::DataTables;
 namespace comm = D2RL::PluginCommunication;
 namespace input = D2RL::Input;
+namespace net = D2RL::Network;
 using namespace merc_belt;
 
 constexpr const char* PluginId = "ruffneckk-merc-belt";
@@ -89,6 +94,8 @@ const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PanelService* g_panels = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
 const D2RL::PluginCommunicationService* g_comms = nullptr;
+const D2RL::NetworkService* g_network = nullptr;  // null: no belt for the guests of a TCP/IP game
+net::ChannelHandle g_channel = net::InvalidChannelHandle;
 
 inv::PageRegistrationHandle g_page = inv::InvalidHandle;
 panels::RegistrationHandle g_panel = panels::InvalidHandle;
@@ -98,7 +105,9 @@ std::atomic<int> g_healing {50}, g_rejuvenation {25};
 std::wstring g_file;
 bool g_rowsAdded = false;
 
-// written by the host callback, read by the panel and the console
+std::atomic<bool> g_settingsSent {false};  // on a guest: the host has the current settings
+
+// this player's belt, for the panel and the console: written by the host callback, or on a guest by the host's messages
 std::atomic<int> g_rows {1}, g_life {-1};
 std::atomic<uint32_t> g_filled {0};  // a bit per filled cell
 std::atomic<uint32_t> g_drunk {0}, g_moved {0}, g_failed {0};
@@ -152,11 +161,13 @@ void Load() {
 
 void __cdecl OnToggle(bool value, void*) noexcept {
 	g_on = value;
+	g_settingsSent = false;
 	Save();
 }
 auto __cdecl ToggleNow(void*) noexcept -> bool { return g_on.load(); }
 void __cdecl OnSlider(int32_t value, void* user) noexcept {
 	*static_cast<std::atomic<int>*>(user) = Percent(value);
+	g_settingsSent = false;
 	Save();
 }
 auto __cdecl SliderNow(void* user) noexcept -> int32_t { return static_cast<std::atomic<int>*>(user)->load(); }
@@ -223,8 +234,45 @@ auto __cdecl OnItemPolicy(const D2RL::PluginContext*, const inv::ItemPolicyReque
 	                                                                                   : inv::ItemPolicyDecision::Reject;
 }
 
+// The SDK names no owner for a mercenary (D2RLoader/D2RLoader#272). The game's own lookup (player, unit ID) does: the record
+// of that pet in the player's pet lists, or null when the player has no such pet. It only reads. Found by its call in the
+// mercenary's attack, as in core-rules/merc_ai.cpp.
+constexpr char PetRecordPattern[] = "41 b8 1b 0d 00 00 89 84 24 c8 00 00 00 48 8d 15 ?? ?? ?? ?? 48 8b cf e8 ?? ?? ?? ?? 8b d0 49 8b cf e8 ?? ?? ?? ?? "
+                                    "48 85 c0 0f 84";
+constexpr int PetRecordCall = 33;
+using PetRecordFn = const void* (*)(D2RL::Native::Unit* player, uint32_t unitId) noexcept;
+PetRecordFn g_petRecord = nullptr;
+
+void FindPetRecord() noexcept {
+	uint64_t site = 0;
+	if (const int n = sigscan::ScanUnique(g_context->exeBase, PetRecordPattern, PetRecordCall, &site); n != 1) {
+		plog::Warn("PetRecord not found (%d matches): no belt while another player is in the game", n);
+		return;
+	}
+	int32_t relative = 0;
+	std::memcpy(&relative, reinterpret_cast<const void*>(g_context->exeBase + site + 1), sizeof(relative));
+	const uint64_t rva = site + 5 + static_cast<int64_t>(relative);
+	g_petRecord = reinterpret_cast<PetRecordFn>(g_context->exeBase + rva);
+	plog::Info("found PetRecord at 0x%llx", static_cast<unsigned long long>(rva));
+}
+
+struct OwnerCheck {
+	uint32_t mercenary;
+	bool owned = false;
+};
+
+auto Owns(D2RL::PlayerHandle player, uint32_t mercenary) noexcept -> bool {
+	OwnerCheck check {mercenary};
+	const auto look = [](const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
+		auto& c = *static_cast<OwnerCheck*>(user);
+		c.owned = g_petRecord(unit, c.mercenary) != nullptr;
+	};
+	return g_petRecord != nullptr && g_units->withNativePlayer(g_context, player, look, &check) == units::Result::Success && check.owned;
+}
+
 struct Search {
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle, mercenary = D2RL::InvalidUnitHandle;
+	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
 	int players = 0;
 };
 
@@ -248,8 +296,7 @@ auto __cdecl PickMercenary(const D2RL::PluginContext* context, const units::Unit
 	    (monster.hirelingAct == 0 && !IsHireling(info->identity.classId))) {  // 0 also for the hirelings of Hireling.txt Act 0
 		return units::Visit::Continue;
 	}
-	// a hireling can have no owner record: it is then the player's own only when no other player is in the game
-	if (info->owner != search.player && (info->owner != D2RL::InvalidUnitHandle || search.players != 1)) {
+	if (g_petRecord != nullptr ? !Owns(search.owner, info->identity.id) : search.players != 1) {
 		return units::Visit::Continue;
 	}
 	search.mercenary = unit;
@@ -320,7 +367,8 @@ struct Belt {
 	uint32_t code[Cells] {};
 };
 
-void Read(D2RL::UnitHandle player, Belt& belt) noexcept {
+// Returns a bit per filled cell.
+auto Read(D2RL::UnitHandle player, Belt& belt) noexcept -> uint32_t {
 	uint32_t filled = 0;
 	for (int i = 0; i < Cells; ++i) {
 		const items::ItemPlace place = CellPlace(player, i);
@@ -337,7 +385,7 @@ void Read(D2RL::UnitHandle player, Belt& belt) noexcept {
 		belt.code[i] = info.code;
 		filled |= 1u << i;
 	}
-	g_filled = filled;
+	return filled;
 }
 
 auto PlaceItem(D2RL::ItemHandle item, const items::ItemPlace& place) noexcept -> items::ExistingItemOperation {
@@ -405,32 +453,47 @@ constexpr uint32_t ClickSources = items::ContainerBit(items::ItemContainer::Inve
                                   items::ContainerBit(items::ItemContainer::PersonalStash) | items::ContainerBit(items::ItemContainer::SharedStash);
 constexpr uint64_t BackOut = 1ULL << 32;  // in a click's user data, above the item ID: out of the belt
 
-// The game thread's half of a click. A second click before the potion's move shows finds it moved already, and does nothing.
-void __cdecl OnClickedPotion(const D2RL::PluginContext* context, void* user) noexcept {
+// Potions stay put while the player holds an item: a move then can take it off the client's cursor but not the server's. The
+// belt just taken off the mercenary also gets its room before the potions do.
+auto CursorEmpty(D2RL::PlayerHandle player) noexcept -> bool {
+	D2RL::UnitHandle held = D2RL::InvalidUnitHandle;
+	return g_inventory->getCursorItem(g_context, player, &held) == inv::Result::NotFound;
+}
+
+// Game thread, for the host's own player and for a guest. A second click before the potion's move shows finds it moved
+// already, and does nothing. A guest can only move its own items: the transaction refuses another player's.
+void ClickPotion(D2RL::PlayerHandle player, uint64_t click, int rows) noexcept {
+	if (!CursorEmpty(player)) {  // the client's was empty at the click, but a guest's click takes time to arrive
+		return;
+	}
 	// by ID: the UI thread's item handle is stale here
-	const uint64_t click = reinterpret_cast<uintptr_t>(user);
 	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, static_cast<uint32_t>(click));
-	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle, clicked = D2RL::InvalidUnitHandle;
 	items::ItemInfo info {};
 	info.structSize = sizeof(info);
-	if (g_inventory->getLocalPlayer(context, &player) != inv::Result::Success ||
-	    g_units->handleFromPlayer(context, player, &unit) != units::Result::Success ||
-	    g_units->handleFromIdentity(context, &identity, &clicked) != units::Result::Success ||
-	    g_items->getItemInfoForUnit(context, clicked, &info) != items::Result::Success) {
+	if (g_units->handleFromPlayer(g_context, player, &unit) != units::Result::Success ||
+	    g_units->handleFromIdentity(g_context, &identity, &clicked) != units::Result::Success ||
+	    g_items->getItemInfoForUnit(g_context, clicked, &info) != items::Result::Success) {
 		Fail("finding the clicked potion", 0);
 		return;
 	}
 	Belt belt;
-	Read(unit, belt);
+	(void)Read(unit, belt);
 	if ((click & BackOut) != 0) {
-		if (info.container == items::ItemContainer::CustomPage) {
+		if (std::find(std::begin(belt.unit), std::end(belt.unit), clicked) != std::end(belt.unit)) {
 			MoveItem(player, unit, clicked, Out);
 		}
-	} else if ((items::ContainerBit(info.container) & ClickSources) != 0) {
-		if (const int cell = FreeCell(belt.grid, g_rows.load()); cell >= 0) {
+	} else if (Find(info.code) != nullptr && (items::ContainerBit(info.container) & ClickSources) != 0) {
+		if (const int cell = FreeCell(belt.grid, rows); cell >= 0) {
 			MoveItem(player, unit, clicked, cell);
 		}
+	}
+}
+
+void __cdecl OnClickedPotion(const D2RL::PluginContext* context, void* user) noexcept {
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (g_inventory->getLocalPlayer(context, &player) == inv::Result::Success) {
+		ClickPotion(player, reinterpret_cast<uintptr_t>(user), g_rows.load());
 	}
 }
 
@@ -454,7 +517,7 @@ auto __cdecl OnInput(const D2RL::PluginContext* context, input::InputEvent* even
 	if (g_widgets->getUiFocus(context, &focus) != widgets::Result::Success || (slot.flags & widgets::FocusItemSlot) == 0 ||
 	    slot.item == D2RL::InvalidUnitHandle || g_items->getItemInfoForUnit(context, slot.item, &info) != items::Result::Success ||
 	    Find(info.code) == nullptr || g_units->getSessionInfo(context, &session) != units::Result::Success ||
-	    session.role != units::SessionRole::SinglePlayer || g_inventory->getLocalPlayer(context, &player) != inv::Result::Success ||
+	    g_inventory->getLocalPlayer(context, &player) != inv::Result::Success ||
 	    g_inventory->getCursorItem(context, player, &held) != inv::Result::NotFound) {
 		return input::InputEventResult::Native;
 	}
@@ -462,9 +525,18 @@ auto __cdecl OnInput(const D2RL::PluginContext* context, input::InputEvent* even
 	const bool back = from == items::ItemContainer::CustomPage && slot.place.customPageHandle == g_page;
 	const bool send = (items::ContainerBit(from) & ClickSources) != 0 && g_life.load() >= 0 && g_clientPlace != nullptr;  // a living mercenary
 	const uint64_t click = info.runtimeId | (back ? BackOut : 0);
-	return (back || send) && g_threads->runOnGameThread(context, OnClickedPotion, reinterpret_cast<void*>(click)) == D2RL::Threads::Result::Success
-	           ? input::InputEventResult::Consume
-	           : input::InputEventResult::Native;
+	if (!back && !send) {
+		return input::InputEventResult::Native;
+	}
+	bool taken = false;
+	if (session.role != units::SessionRole::MultiplayerClient) {
+		taken = g_threads->runOnGameThread(context, OnClickedPotion, reinterpret_cast<void*>(click)) == D2RL::Threads::Result::Success;
+	} else if (g_network != nullptr) {
+		const auto r = g_network->sendToHost(context, g_channel, GuestClick, &click, sizeof(click));
+		// a full line loses the click: the game's own action for it would be a surprise
+		taken = r == net::Result::Success || r == net::Result::RateLimited || r == net::Result::Busy;
+	}
+	return taken ? input::InputEventResult::Consume : input::InputEventResult::Native;
 }
 
 void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Belt& belt, int cell, const stats::StatVitals& vitals) noexcept {
@@ -504,21 +576,17 @@ void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Be
 	++g_drunk;
 }
 
-// Potions wait while the player holds an item: a move then can take it off the client's cursor but not the server's. The belt
-// just taken off the mercenary also gets its room before the potions do.
-auto CursorEmpty(D2RL::PlayerHandle player) noexcept -> bool {
-	D2RL::UnitHandle held = D2RL::InvalidUnitHandle;
-	return g_inventory->getCursorItem(g_context, player, &held) == inv::Result::NotFound;
-}
-
-void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads::HostFrameEvent*, void*) noexcept {
-	Search search;
+// One player's belt. `rows` and `life` are kept from the last call.
+struct Seat {
 	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
-	(void)g_units->forEachPlayer(context, PickPlayer, &search, nullptr);
-	const D2RL::UnitHandle player = search.player;
-	if (player == D2RL::InvalidUnitHandle || g_units->toPlayerHandle(context, player, &owner) != units::Result::Success) {
-		return;
-	}
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	Settings settings;
+	int rows = 1, life = -1, hurt = 0;  // hurt: test builds, set the mercenary's life to this percent
+	uint32_t filled = 0;
+};
+
+void RunBelt(const D2RL::PluginContext* context, Seat& seat, int players) noexcept {
+	Search search {.player = seat.player, .owner = seat.owner, .players = players};
 	const units::UnitQuery query {.structSize = units::UnitQuerySize, .kindMask = units::KindMonster,
 	                              .classId = D2RL::Lifecycle::InvalidUnitId};
 	if (const auto r = g_units->forEachUnit(context, &query, PickMercenary, &search, nullptr); r != units::Result::Success) {
@@ -526,12 +594,12 @@ void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads
 	}
 	const D2RL::UnitHandle mercenary = search.mercenary;
 	Belt belt;
-	Read(player, belt);
+	seat.filled = Read(seat.player, belt);
 	if (mercenary == D2RL::InvalidUnitHandle) {  // dead or none: the belt keeps its rows and potions
-		g_life = -1;
+		seat.life = -1;
 		return;
 	}
-	g_rows = BeltRows(mercenary);
+	seat.rows = BeltRows(mercenary);
 	stats::StatVitals vitals {};
 	vitals.structSize = stats::StatVitalsSize;
 	if (const auto r = g_stats->readVitals(context, mercenary, &vitals); r != stats::Result::Success) {
@@ -539,18 +607,199 @@ void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads
 		return;
 	}
 #ifdef MERC_BELT_TEST
-	if (const int hurt = g_hurt.exchange(0); hurt > 0) {
-		(void)g_stats->setStat(context, mercenary, LifeStat, 0, static_cast<int32_t>(static_cast<int64_t>(vitals.maxLife) * hurt / 100));
+	if (seat.hurt > 0) {
+		(void)g_stats->setStat(context, mercenary, LifeStat, 0, static_cast<int32_t>(static_cast<int64_t>(vitals.maxLife) * seat.hurt / 100));
 		return;
 	}
 #endif
-	g_life = vitals.maxLife > 0 ? static_cast<int>(static_cast<int64_t>(vitals.life) * 100 / vitals.maxLife) : -1;
+	seat.life = vitals.maxLife > 0 ? static_cast<int>(static_cast<int64_t>(vitals.life) * 100 / vitals.maxLife) : -1;
 	bool healing = false;
 	(void)g_stats->hasState(context, mercenary, HealingState, &healing);
-	if (const int cell = Drink(Current(), belt.grid, vitals.life, vitals.maxLife, healing); cell >= 0) {
-		DrinkPotion(owner, mercenary, belt, cell, vitals);
-	} else if (const Move move = NextMove(belt.grid, g_rows.load()); move.from >= 0 && CursorEmpty(owner)) {
-		MoveItem(owner, player, belt.unit[move.from], move.to);
+	if (const int cell = Drink(seat.settings, belt.grid, vitals.life, vitals.maxLife, healing); cell >= 0) {
+		DrinkPotion(seat.owner, mercenary, belt, cell, vitals);
+	} else if (const Move move = NextMove(belt.grid, seat.rows); move.from >= 0 && CursorEmpty(seat.owner)) {
+		MoveItem(seat.owner, seat.player, belt.unit[move.from], move.to);
+	}
+}
+
+// --- a TCP/IP game ------------------------------------------------------------------------------------------------------
+static_assert(net::InvalidPeerHandle == 0);  // a free record
+GuestTable g_guests;
+std::mutex g_guestLock;  // never held across an SDK call: a send can call back at once
+
+void __cdecl OnGuestClick(const D2RL::PluginContext* context, void* user) noexcept {
+	const auto peer = static_cast<net::PeerHandle>(reinterpret_cast<uintptr_t>(user));
+	Guest guest;
+	{
+		const std::lock_guard lock(g_guestLock);
+		Guest* known = g_guests.Find(peer);
+		if (known == nullptr) {
+			return;
+		}
+		guest = *known;
+		known->clickCount = 0;
+	}
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (guest.clickCount == 0 || g_network->getPeerPlayer(context, g_channel, peer, &player) != net::Result::Success) {
+		return;
+	}
+	for (size_t i = 0; i < guest.clickCount; ++i) {
+		ClickPotion(player, guest.clicks[i], guest.rows);
+	}
+}
+
+// On the host, from a guest.
+void __cdecl OnGuestMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t id,
+                            const void* data, uint32_t size, void*) noexcept {
+	if (peer == net::InvalidPeerHandle || data == nullptr) {
+		return;
+	}
+	bool clicked = false;
+	{
+		const std::lock_guard lock(g_guestLock);
+		Guest* guest = g_guests.Find(peer);
+		if (id == GuestSettings && size == sizeof(WireSettings)) {
+			if (guest == nullptr) {
+				guest = &g_guests.Add(peer);
+			}
+			WireSettings wire {};
+			std::memcpy(&wire, data, sizeof(wire));
+			guest->settings = FromWire(wire);
+			guest->sent = {.life = NeverSent};  // the guest may have lost its state: send it again
+		} else if (id == GuestClick && size == sizeof(uint64_t) && guest != nullptr && guest->clickCount < guest->clicks.size()) {
+			std::memcpy(&guest->clicks[guest->clickCount++], data, sizeof(uint64_t));
+			clicked = true;
+		}
+#ifdef MERC_BELT_TEST
+		else if (id == GuestHurt && size == sizeof(int) && guest != nullptr) {
+			std::memcpy(&guest->hurt, data, sizeof(int));
+		}
+#endif
+	}
+	if (clicked) {  // if refused, RunGuests runs the click
+		(void)g_threads->runOnGameThread(context, OnGuestClick, reinterpret_cast<void*>(static_cast<uintptr_t>(peer)));
+	}
+}
+
+// On a guest, from the host.
+void __cdecl OnBeltState(const D2RL::PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+	if (id != BeltState || data == nullptr || size != sizeof(WireState)) {
+		return;
+	}
+	WireState state {};
+	std::memcpy(&state, data, sizeof(state));
+	g_filled = state.filled;
+	g_life = state.life;
+	g_rows = std::clamp<int>(state.rows, 1, Rows);
+}
+
+void RunGuests(const D2RL::PluginContext* context, uint64_t game, int players) noexcept {
+	static uint64_t s_game = 0;
+	if (game != s_game) {  // no guest of the last game is in this one
+		s_game = game;
+		const std::lock_guard lock(g_guestLock);
+		g_guests = {};
+	}
+	for (Guest& record : g_guests.guests) {
+		Guest guest;
+		{
+			const std::lock_guard lock(g_guestLock);
+			guest = record;
+			record.hurt = 0;
+		}
+		if (guest.peer == net::InvalidPeerHandle) {
+			continue;
+		}
+		Seat seat {.settings = guest.settings, .rows = guest.rows, .hurt = guest.hurt};
+		const bool here = g_network->getPeerPlayer(context, g_channel, guest.peer, &seat.owner) == net::Result::Success &&
+		                  g_units->handleFromPlayer(context, seat.owner, &seat.player) == units::Result::Success;
+		{
+			const std::lock_guard lock(g_guestLock);
+			if (record.peer != guest.peer) {
+				continue;
+			}
+			if (!here) {
+				g_guests.Missed(record);
+				continue;
+			}
+			if (!g_guests.Seen(record, seat.owner)) {
+				continue;
+			}
+		}
+		if (guest.clickCount > 0) {
+			OnGuestClick(context, reinterpret_cast<void*>(static_cast<uintptr_t>(guest.peer)));
+		}
+		RunBelt(context, seat, players);
+		const WireState state {seat.filled, static_cast<int16_t>(seat.life), static_cast<uint16_t>(seat.rows)};
+		const bool sent = (guest.sent.life == NeverSent || Changed(state, guest.sent)) &&
+		                  g_network->sendToClient(context, g_channel, guest.peer, BeltState, &state, sizeof(state)) == net::Result::Success;
+		const std::lock_guard lock(g_guestLock);
+		if (record.peer == guest.peer) {
+			record.rows = seat.rows;
+			if (sent && record.sent == guest.sent) {  // else new settings came meanwhile and ask for the state again
+				record.sent = state;
+			}
+		}
+	}
+}
+
+// On a guest's PC: connects to the host, and sends the settings once and after each change.
+void SyncGuest(const D2RL::PluginContext* context) noexcept {
+	static uint64_t s_game = 0;
+	static std::chrono::steady_clock::time_point s_retry {};
+	units::SessionInfo session {};
+	session.structSize = units::SessionInfoSize;
+	if (g_units->getSessionInfo(context, &session) != units::Result::Success) {
+		return;
+	}
+	if (session.generation != s_game) {  // another game: nothing of the last one's belt holds
+		s_game = session.generation;
+		g_settingsSent = false;
+		g_rows = 1;
+		g_life = -1;
+		g_filled = 0;
+	}
+	net::ChannelInfo info {};
+	info.structSize = net::ChannelInfoSize;
+	if (session.role != units::SessionRole::MultiplayerClient || g_network == nullptr ||
+	    g_network->getChannelInfo(context, g_channel, &info) != net::Result::Success) {
+		return;
+	}
+	if (info.connectionState == net::ConnectionState::Connected) {
+		if (!g_settingsSent.exchange(true)) {
+			const WireSettings wire = ToWire(Current());
+			if (g_network->sendToHost(context, g_channel, GuestSettings, &wire, sizeof(wire)) != net::Result::Success) {
+				g_settingsSent = false;
+			}
+		}
+		return;
+	}
+	g_settingsSent = false;
+	const auto now = std::chrono::steady_clock::now();
+	const bool retry = info.connectionState == net::ConnectionState::Disconnected ||
+	                   (info.connectionState == net::ConnectionState::Rejected && info.rejectionReason == net::RejectionReason::HostUnavailable);
+	if (retry && now >= s_retry) {
+		s_retry = now + std::chrono::seconds(1);
+		(void)g_network->connectToHost(context, g_channel);
+	}
+}
+
+void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads::HostFrameEvent* event, void*) noexcept {
+	Search search;
+	(void)g_units->forEachPlayer(context, PickPlayer, &search, nullptr);
+	Seat seat {.player = search.player, .settings = Current(), .rows = g_rows.load()};
+	if (seat.player != D2RL::InvalidUnitHandle &&
+	    g_units->toPlayerHandle(context, seat.player, &seat.owner) == units::Result::Success) {
+#ifdef MERC_BELT_TEST
+		seat.hurt = g_hurt.exchange(0);
+#endif
+		RunBelt(context, seat, search.players);
+		g_rows = seat.rows;
+		g_life = seat.life;
+		g_filled = seat.filled;
+	}
+	if (g_network != nullptr) {
+		RunGuests(context, event->generation, search.players);
 	}
 }
 
@@ -561,6 +810,7 @@ void __cdecl OnClient(const D2RL::PluginContext* context, const D2RL::Threads::C
 	if ((event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) == 0) {
 		return;
 	}
+	SyncGuest(context);
 	widgets::WidgetHandle panel {}, statsPanel {};
 	const bool advanced = g_widgets->findPanel(context, StatsPanelName, &statsPanel) == widgets::Result::Success;
 	if (advanced) {
@@ -618,7 +868,10 @@ auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, voi
 	}
 #ifdef MERC_BELT_TEST
 	if (command->argsLength > 0) {
-		g_hurt = Percent(std::atoi(std::string(command->args, command->argsLength).c_str()));
+		const int hurt = Percent(std::atoi(std::string(command->args, command->argsLength).c_str()));
+		if (g_network == nullptr || g_network->sendToHost(g_context, g_channel, GuestHurt, &hurt, sizeof(hurt)) != net::Result::Success) {
+			g_hurt = hurt;  // not a guest
+		}
 	}
 #endif
 	char line[240];
@@ -651,6 +904,16 @@ auto RegisterPage() noexcept -> bool {
 	return g_inventory->configurePlayerPageItemPolicy(g_context, &policy) == inv::Result::Success;
 }
 
+void OpenChannel() noexcept {
+	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize, .localChannelId = 1,
+	                                        .compatibilityToken = WireVersion, .hostMessage = OnGuestMessage, .clientMessage = OnBeltState};
+	if (!Query(g_network, D2RL::HasNetworkServiceField, D2RL::NetworkServiceRequiredSize) ||
+	    g_network->registerChannel(g_context, &channel, &g_channel) != net::Result::Success) {
+		g_network = nullptr;
+		plog::Warn("no network channel: in a TCP/IP game only the host's mercenary drinks");
+	}
+}
+
 auto Install() noexcept -> const char* {
 	if (!sigscan::HookBySignature(g_context, "ClientGridPlace", ClientPlacePattern, 0, ClientPlaceEntry, sizeof(ClientPlaceEntry),
 	                              OnClientPlace, &g_clientPlace)) {
@@ -661,7 +924,7 @@ auto Install() noexcept -> const char* {
 	}
 	if (!(D2RL::HasInventoryServiceField(g_inventory, offsetof(D2RL::InventoryService, findPlacement) + sizeof(void*)) &&
 	      Query(g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize) &&
-	      Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceRequiredSize) &&
+	      Query(g_units, D2RL::HasUnitServiceField, offsetof(D2RL::UnitService, withNativePlayer) + sizeof(void*)) &&
 	      Query(g_stats, D2RL::HasStatServiceField, D2RL::StatServiceHasStateFieldEnd) &&
 	      Query(g_combat, D2RL::HasCombatServiceField, offsetof(D2RL::CombatService, applyTimedState) + sizeof(void*)) &&
 	      Query(g_tables, D2RL::HasDataTableServiceField, offsetof(D2RL::DataTableService, readColumn) + sizeof(void*)) &&
@@ -686,6 +949,8 @@ auto Install() noexcept -> const char* {
 	    g_panels->registerChildLayout(g_context, &button, &child) != panels::Result::Success) {
 		return "the belt's grid or button was refused";
 	}
+	FindPetRecord();
+	OpenChannel();
 	const D2RL::Threads::HostFrameCallbackRegistration host {.structSize = D2RL::Threads::HostFrameCallbackRegistrationSize,
 	                                                         .everyFrames = HostFrames, .callback = OnHostFrame};
 	const D2RL::Threads::ClientUpdateCallbackRegistration client {.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize,
