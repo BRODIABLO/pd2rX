@@ -52,7 +52,8 @@ inline constexpr std::string_view MapStatNames[MapStats] = {
 
 // #1800: the wider rows new maps roll; each means what its old stat means, with the same description strings
 inline constexpr std::pair<std::string_view, MapStat> WideStatNames[] = {{"map_play_ias_wide", MapStat::PlayerIas},
-                                                                        {"map_play_fcr_wide", MapStat::PlayerFcr}};
+                                                                        {"map_play_fcr_wide", MapStat::PlayerFcr},
+                                                                        {"map_play_ac%_wide", MapStat::PlayerDefense}};
 
 struct Rolls {
 	std::array<int, MapStats> values {};

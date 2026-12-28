@@ -241,7 +241,7 @@ static void CharacterLimits() {
 	                         .lightRes = 75, .defense = 2000};
 	for (const auto& [stat, value] : std::initializer_list<std::pair<const char*, int>> {
 	         {"map_play_hpregen", -2000}, {"map_play_fireresist", -20}, {"map_play_coldresist", -20},
-	         {"map_play_lightresist", -20}, {"map_play_poisonresist", -20}, {"map_play_ac%", -90},
+	         {"map_play_lightresist", -20}, {"map_play_poisonresist", -20}, {"map_play_ac%", -90}, {"map_play_ac%_wide", -90},
 	         {"map_play_fastergethitrate", -35}, {"map_mon_tohit", 300}}) {
 		Facts f = Item(t1.c_str(), Rare, {{stat, value}});
 		if (std::string(stat) == "map_play_poisonresist") {
