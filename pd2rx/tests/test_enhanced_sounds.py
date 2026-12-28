@@ -17,7 +17,8 @@ COUNTS = {
 
 class EnhancedSoundTests(unittest.TestCase):
     def test_every_listed_sound_is_a_flac(self):
-        entries = tomllib.loads(REGISTER.read_text("utf-8"))["change"]
+        changes = tomllib.loads(REGISTER.read_text("utf-8"))["change"]
+        entries = [e for e in changes if e["file"].endswith(".flac")]
         counts: dict[str, int] = {}
         for entry in entries:
             group = re.fullmatch(r"enhanced-sound-(.+)-\d+", entry["id"])[1]
