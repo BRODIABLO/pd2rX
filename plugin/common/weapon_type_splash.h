@@ -1,8 +1,10 @@
 // core-rules, core-ui: the splash radius a unit has for the types of its weapon, read through the PluginSDK: inc_splash_radius on the item type
 // layers the weapon matches (PD2's 0x10381720 with stat 478). The masteries' passive stats sit on their passiveitype's
-// layer (One Hand Mastery 1han, Two Hand Mastery 2han). Melee splash (host copy) and the panels' splash line (client copy)
+// layer (One Hand Mastery 1han, Two Hand Mastery 2han); those two layers also look at the other hand (hand_layers.h). Melee splash (host copy) and the panels' splash line (client copy)
 // use the same sum (BRODIABLO/Diablo#1414).
 #pragma once
+
+#include "hand_layers.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
@@ -16,6 +18,7 @@
 namespace pd2rx::splash {
 
 inline constexpr uint32_t RadiusStat = 531;  // itemstatcost inc_splash_radius
+inline constexpr int32_t TypeRow2han = 120, TypeRow1han = 122;  // itemtypes.txt rows
 
 struct TypeReads {
 	const D2RL::PluginContext* context;
@@ -48,13 +51,14 @@ inline auto TypeFourCC(uint32_t code) noexcept -> D2RL::Inventory::ItemTypeFourC
 }
 
 inline auto WeaponTypeSplash(const TypeReads& sdk, D2RL::DataTables::Bank bank, D2RL::UnitHandle unit,
-                             D2RL::UnitHandle weapon) noexcept -> int32_t {
+                             D2RL::UnitHandle weapon, const pd2::hand_layers::Hands& hands) noexcept -> int32_t {
 	struct Sum {
 		const TypeReads* sdk;
 		D2RL::DataTables::Bank bank;
 		D2RL::UnitHandle weapon;
+		const pd2::hand_layers::Hands* hands;
 		int32_t value;
-	} sum {&sdk, bank, weapon, 0};
+	} sum {&sdk, bank, weapon, &hands, 0};
 	if (weapon == D2RL::InvalidUnitHandle) {
 		return 0;
 	}
@@ -64,8 +68,12 @@ inline auto WeaponTypeSplash(const TypeReads& sdk, D2RL::DataTables::Bank bank, 
 		bool matches = false;
 		// layer 0 is the stat's own
 		if (entry->statId == RadiusStat && entry->layer != 0 && TypeCode(*out.sdk, out.bank, entry->layer, &code) &&
-		    out.sdk->items->isItemOfType(context, out.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success && matches) {
-			out.value += entry->value;
+		    out.sdk->items->isItemOfType(context, out.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success) {
+			using pd2::hand_layers::Layer;
+			const auto layer = entry->layer == TypeRow2han   ? Layer::TwoHand
+			                   : entry->layer == TypeRow1han ? Layer::OneHand
+			                                                 : Layer::Other;
+			out.value += pd2::hand_layers::Counts(layer, matches, *out.hands) ? entry->value : 0;
 		}
 		return D2RL::Units::Visit::Continue;
 	};

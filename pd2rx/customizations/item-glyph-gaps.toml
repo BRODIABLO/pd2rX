@@ -1146,7 +1146,7 @@ id = "glyph-gaps-item-names-m11"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 51525 }
-cells = { enUS = " Kehjistan Wasteland Map", zhTW = " Kehjistan Wasteland Map", deDE = " Kehjistan Wasteland Map", esES = " Kehjistan Wasteland Map", frFR = " Kehjistan Wasteland Map", itIT = " Kehjistan Wasteland Map", koKR = " Kehjistan Wasteland Map", plPL = " Kehjistan Wasteland Map", esMX = " Kehjistan Wasteland Map", jaJP = " Kehjistan Wasteland Map", ptBR = " Kehjistan Wasteland Map", ruRU = " Kehjistan Wasteland Map", zhCN = " Kehjistan Wasteland Map" }
+cells = { enUS = " Kehjistan Marketplace Map", zhTW = " Kehjistan Marketplace Map", deDE = " Kehjistan Marketplace Map", esES = " Kehjistan Marketplace Map", frFR = " Kehjistan Marketplace Map", itIT = " Kehjistan Marketplace Map", koKR = " Kehjistan Marketplace Map", plPL = " Kehjistan Marketplace Map", esMX = " Kehjistan Marketplace Map", jaJP = " Kehjistan Marketplace Map", ptBR = " Kehjistan Marketplace Map", ruRU = " Kehjistan Marketplace Map", zhCN = " Kehjistan Marketplace Map" }
 why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
 verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
 

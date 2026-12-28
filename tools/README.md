@@ -12,7 +12,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
 - `entry_uses.py`: writes each plugin's `entry_uses.inc`, the signature entries every part, rule and slot can reach, from the built objects; the plugin build's CTest runs `--check` (#1080).
 - `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
-- `hosted_parity.py`: runs the full offline parity comparison and checks its baseline coverage in hosted CI.
+- `hosted_parity.py`: checks every pinned PD2 table exactly once and fails on unexplained differences.
 - `hosted_portability.py`: runs the pinned portability scanner and uses a first-parent diff when the PR base has a verified push.
 - `pd2_diff.py`: compares the committed tables to the PD2 baseline.
 - `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
@@ -142,6 +142,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `genesis_footsteps.py` builds the Silver Smoke effect from the installed Chronicle graph and verifies its output before the Cosmetics previews render.
 - `angelic_footsteps.py` builds the white-gold Angelic Footprints effect the same way.
 - `angelic_wings.py` builds the white-gold Angelic Wings ribbons, which take their facing from the way the unit walks.
+- `holy_sword_glow.py` builds the white Holy Sword blade glow from the installed Colossal flame sword effect.
 - `cosmetics_art.py`: renders the inventory Cosmetics tab art into `files/data` (animated previews of each option in `cosmetics.txt`, made with AssetKit like the stock Chronicle reward animations; the inset backdrop; the header tabs). It is derived from Blizzard art, so it is gitignored; `release.yml` runs it so the release package carries it, as with the 2.5D maps, and `install.ps1` runs it for every dev install. Finished art is kept once per set of inputs (game build, renderer, effect files, options) in `PD2R_CACHE\cosmetics`, so a matching install from any path only copies it; the 3 last used versions stay (#3499). Players never run it.
 - `map_immunities.py`: writes each map item's immunity tooltip strings from the map monsters (#3122). Test: `test_map_immunities.py`.
 

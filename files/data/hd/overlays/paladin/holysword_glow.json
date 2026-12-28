@@ -1,0 +1,67 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/overlays/paladin/holysword_glow.particles"
+      }
+    ],
+    "models": [],
+    "skeletons": [],
+    "animations": [],
+    "textures": [],
+    "physics": [],
+    "json": [],
+    "variantdata": [],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "OverlayDefinition",
+  "name": "holysword_glow",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 1868000101,
+      "components": []
+    },
+    {
+      "type": "Entity",
+      "name": "entity_blade",
+      "id": 1868000102,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "entity_blade_VfxDefinition",
+          "filename": "data/hd/vfx/particles/overlays/paladin/holysword_glow.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "entity_blade_EntityAttachmentDefinition",
+          "targetbone": "R_weapon_attach"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "entity_blade_TransformDefinition",
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    }
+  ]
+}

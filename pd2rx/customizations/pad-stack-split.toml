@@ -4,7 +4,7 @@
 id = "pad-stack-split-claim"
 kind = "file"
 file = "plugin/core-ui/stack_split.cpp"
-contains = ["auto __cdecl OnPadButton(", "g_lb.On(event->kind, splittable)", "g_input->registerInputListener(context, &pad, &padHandle)", "UpdateLegend(Splittable(g_held.code, g_held.quantity) && !g_heldRefused);"]
+contains = ["auto __cdecl OnPadButton(", "g_lb.On(event->kind, splittable)", "g_input->registerInputListener(context, &pad, &padHandle)", "return Splittable(held.code, held.quantity) && !g_heldRefused;"]
 why = "PD2R relies on Controller QOL Updates moving the menu tabs off LB; pd2rX does not ship it (#1160), so an SDK input listener keeps LB from the game while a splittable stack is held."
 verify = "Pad in a slot: LB + A on an empty inventory, stash or Cube cell leaves 1 and keeps the rest on the cursor. LB with an empty cursor or a single item switches the tab; RB always does."
 

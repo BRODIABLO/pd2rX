@@ -6,6 +6,7 @@
 #include "kill_owner.h"
 #include "boss_sets.h"
 #include "../sdk_functions/item_effects.h"
+#include "../skill/common.h"
 
 namespace itemrules {
 
@@ -180,9 +181,11 @@ void HitCrushingBlow(Game* game, Unit* unit, Unit* target, void* damage, bool mi
 }
 
 // PD2's event 16 roll on a hit: item_crushingblow plus its per-hand sum, % 100 on the unit's seed.
-// pd2rX: the roll, PD2's open wounds and Multiple Shot's filter run on the SDK's item effect listener, which the loader
+// pd2rX: the roll, PD2's open wounds and the outer missiles' filter run on the SDK's item effect listener, which the loader
 // calls before D2R's item event functions 15 and 16 (BRODIABLO/Diablo#1591).
-// Smite rolls its own (skill_functions.cpp, srvdo 150) with calc3 added, so a Smite hit gets no second roll.
+// Smite rolls its own (skill_functions.cpp, srvdo 150) with calc3 added, so a Smite hit gets no second roll. The hits of
+// its splash do not come from srvdo 150: SmiteSplashBlow rolls them with Smite's chance, as PD2's event 16 does on every
+// splash hit. It is no listener rule, as Smite's own chance needs no crushing blow item and so has no event node.
 constexpr uint32_t StatCrushingBlow = 136;
 constexpr int32_t EventMeleeDamage = 5, EventMissileDamage = 6;
 
@@ -197,11 +200,11 @@ thread_local void* t_filteredMissileDamage = nullptr;
 using MissileHitEventsFn = void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept;
 uint64_t g_missileHitEventsAddress = 0;
 
-auto MultipleShotHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
+auto OuterMissileHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
 	using namespace d2r::rva;
 	auto original = reinterpret_cast<MissileHitEventsFn>(g_missileHitEventsAddress);
 	if (isMissile == 0 || damage == nullptr || (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
-	    !MultipleShotHit(attacker, target)) {
+	    !OuterMissileHit(attacker, target)) {
 		original(game, attacker, target, isMissile, damage);
 		return;
 	}
@@ -214,15 +217,16 @@ auto MultipleShotHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isM
 		return !effects;
 	});
 	if (effects) {
-		flags &= ~NoMissileProcs;  // the attacker's event 6 runs; its first call restores the flag (FilterMultipleShot)
+		flags &= ~NoMissileProcs;  // the attacker's event 6 runs; its first call restores the flag (FilterOuterMissile)
 	}
 	original(game, attacker, target, isMissile, damage);
 	flags |= NoMissileProcs;  // misses can skip the attacker branch
 	t_filteredMissileDamage = outer;
 }
 
-// PD2's event 6 permits only event functions 9 (Blind), 15, 16 and 19 (Slow) for a Multiple Shot arrow.
-auto FilterMultipleShot(const item_effects::Call& call) noexcept -> bool {
+// PD2's event 6 permits only event functions 9 (Blind), 15, 16 and 19 (Slow) for an outer missile of Multiple Shot or Split
+// Throw.
+auto FilterOuterMissile(const item_effects::Call& call) noexcept -> bool {
 	if (t_filteredMissileDamage == nullptr || call.damage != t_filteredMissileDamage || call.event != EventMissileDamage) {
 		return false;
 	}
@@ -252,6 +256,24 @@ auto OnWoundHit(const item_effects::Call& call) noexcept -> bool {
 	return true;
 }
 
+// The unit's current skill when it is Smite, else null
+auto CurrentSmite(Unit* unit) noexcept -> void* {
+	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit);
+	return current != nullptr && d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(
+	                                 current, __FILE__, __LINE__) == SkillSmite
+	           ? current
+	           : nullptr;
+}
+
+void RollBlow(Game* game, Unit* unit, Unit* target, void* damage, int32_t chance, bool missile) noexcept {
+	const auto roll = static_cast<int32_t>(
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit), 100));
+	++g_blowRolls;
+	if (roll < chance) {
+		HitCrushingBlow(game, unit, target, damage, missile);
+	}
+}
+
 // Event function 16 for item_crushingblow; the other rows' events (map monsters, Smite, the Goatman) stay D2R's
 auto OnBlowHit(const item_effects::Call& call) noexcept -> bool {
 	using namespace d2r::rva;
@@ -265,19 +287,22 @@ auto OnBlowHit(const item_effects::Call& call) noexcept -> bool {
 	if (chance <= 0 || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(call.target) != 0) {
 		return true;
 	}
-	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(call.unit);
-	if (current != nullptr &&
-	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(current, __FILE__, __LINE__) ==
-	        SkillSmite) {
-		return true;
+	if (CurrentSmite(call.unit) != nullptr) {
+		return true;  // srvdo 150 or SmiteSplashBlow rolls this hit
 	}
-	const auto roll = static_cast<int32_t>(
-		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(call.unit), 100));
-	++g_blowRolls;
-	if (roll < chance) {
-		HitCrushingBlow(call.game, call.unit, call.target, call.damage, call.event == EventMissileDamage);
-	}
+	RollBlow(call.game, call.unit, call.target, call.damage, chance, call.event == EventMissileDamage);
 	return true;
+}
+
+auto SmiteSplashBlow(Game* game, Unit* unit, Unit* target, void* damage) noexcept -> void {
+	void* smite = CurrentSmite(unit);
+	if (smite == nullptr || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(target) != 0) {
+		return;
+	}
+	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, smite, 1);
+	if (const int32_t chance = pd2r::skills::SmiteBlowChance(game, unit, level); chance > 0) {
+		RollBlow(game, unit, target, damage, chance, false);
+	}
 }
 
 // A page within +-2 GB of the image, so a rel32 call reaches a 14-byte `jmp [rip+0]` in it (patches.cpp, charms.cpp and others).
@@ -344,24 +369,6 @@ auto WoundsByLevel(int32_t level) noexcept -> int32_t {
 		}
 	}
 	return v + 40;
-}
-
-// PD2's 0x103749f0 (unit, 1) is a player: the monster's owner, or its owner's owner, is a player (a summon, a
-// hireling, a summon's own minion)
-auto OwnedByPlayer(Game* game, Unit* unit) noexcept -> bool {
-	using namespace d2r::rva;
-	for (int depth = 0; depth < 2 && unit != nullptr && At<int32_t>(unit, UnitType) == 1; ++depth) {
-		const int32_t type = At<int32_t>(unit, UnitOwnerType);
-		const uint32_t id = At<uint32_t>(unit, UnitOwnerId);
-		if (id == 0 || id == UINT32_MAX) {
-			return false;
-		}
-		if (type == 0) {
-			return true;
-		}
-		unit = type == 1 ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 1, id) : nullptr;
-	}
-	return false;
 }
 
 // --- Open wounds per attacker (#3366) ---
@@ -558,7 +565,7 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 		r /= 2;
 	}
 	damage = player && r > 50 ? Percent(damage, 50.0) : Percent(damage, 100.0 - r);
-	if (!player && OwnedByPlayer(game, target)) {
+	if (!player && pd2::lan::OwnedByPlayer(game, target)) {
 		damage /= 4;
 	}
 	Unit* other = pd2::rathma::Other(game, target);
@@ -593,12 +600,12 @@ static void InstallItemCrushingBlowRoll(const D2RL::PluginContext* context, pd2r
 	itemrules::g_dpsContext = context;
 	const bool blowRoll = item_effects::Add(context, 16, itemrules::OnBlowHit) &&
 	                      item_effects::Add(context, 15, itemrules::OnWoundHit) &&
-	                      item_effects::SetFilter(context, itemrules::FilterMultipleShot);
+	                      item_effects::SetFilter(context, itemrules::FilterOuterMissile);
 	// Only the direct missile damage path passes this call. Leave the global HitEvents gate intact.
 	const bool multiShot = blowRoll && RedirectCall(context,
 		"f6 43 04 01 74 ?? 41 b9 01 00 00 00 48 89 5c 24 20 4d 8b c7 48 8b d6 49 8b ce e8 ?? ?? ?? ?? 4c 8b cb",
-		26, reinterpret_cast<uint64_t>(&MultipleShotHitEvents), &g_missileHitEventsAddress);
-	rule(multiShot, "multiple shot outer effects", " FAILED (missile hit signature or listener)");
+		26, reinterpret_cast<uint64_t>(&OuterMissileHitEvents), &g_missileHitEventsAddress);
+	rule(multiShot, "outer missile effects", " FAILED (missile hit signature or listener)");
 	// Without it the lists end with NewStateList's own callback: the state bit may end before another attacker's list
 	sigscan::Entry* const woundsEnd[] = {&itemrules::WoundsEndDefault};
 	sigscan::Resolve(woundsEnd, std::size(woundsEnd), context->exeBase, nullptr, 0);

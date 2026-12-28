@@ -140,6 +140,7 @@ struct Prints {
 };
 inline constexpr int PrintDo = 81;  // the pCltDoFunc of both print rows: ends a print this client did not draw
 void DrawLooks() noexcept;  // the footprints and Wings of every visible player whose right to them this client knows
+void DrawBladeGlow() noexcept;  // Holy Sword's glow only on a two-handed sword, for every visible player (BRODIABLO/Diablo#1868)
 auto WakeShown(const char* opener) noexcept -> bool;  // portal_state.h WakeService
 
 // The UI thread, while a character is bound: run the three rewards (chronicle.cpp).

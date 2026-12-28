@@ -50,10 +50,10 @@ verify = "With `core-rules splash trace on` and an item with 100% splash on hit,
 id = "item-effects-sdk-hits"
 kind = "file"
 file = "plugin/core-rules/item/crushing_blow.cpp"
-contains = ["item_effects::Add(context, 16, itemrules::OnBlowHit)", "item_effects::Add(context, 15, itemrules::OnWoundHit)", "item_effects::SetFilter(context, itemrules::FilterMultipleShot)"]
+contains = ["item_effects::Add(context, 16, itemrules::OnBlowHit)", "item_effects::Add(context, 15, itemrules::OnWoundHit)", "item_effects::SetFilter(context, itemrules::FilterOuterMissile)"]
 excludes = ["PatchHitEvents", "stageBytePatch", "HitEventMelee"]
 why = "Crushing blow, open wounds and Multiple Shot's allowed effects stand in for event functions 16 and 15 on the SDK's listener instead of a relay on D2R's two hit event calls (BRODIABLO/Diablo#1591)."
-verify = "A hit whose crushing blow comes from one weapon alone still blows, once per hit, with one Floating Damage number. A Multiple Shot arrow gives crushing blow and open wounds; a Split Throw axe without on-hit effects gives none."
+verify = "A hit whose crushing blow comes from one weapon alone still blows, once per hit, with one Floating Damage number. An outer missile of Multiple Shot or Split Throw gives crushing blow and open wounds, and no skill on hit."
 
 [[change]]
 id = "item-effects-sdk-skill-names"

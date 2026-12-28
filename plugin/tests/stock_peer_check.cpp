@@ -191,7 +191,7 @@ bool Handles() {
 	if (declined || !g_guests.Contains(101) || !g_guests.Contains(102)) return false;
 	CheckGuest(UnitOfPlayer(102), 777);
 	if (declined != 2 || g_guests.Contains(102) || g_guests.PeerFor(102) || g_guests.PeerFor(777) || g_guests.Version(2) ||
-	    GuestRowAllowed(102, 7)) return false;
+	    GuestMoveAllowed(102, 0, 7)) return false;
 	if (!g_guests.Contains(101) || g_guests.PeerFor(101) != 1) return false;
 	if (Sync(2, 102, 5) || acknowledged) return false;        // asking again does not turn it on
 	if (!Sync(2, 202, 3) || !g_guests.Contains(202)) return false;  // a new player is judged again

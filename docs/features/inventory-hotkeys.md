@@ -68,7 +68,7 @@ entry: the SDK input service binds keys, not mouse chords.
 
 Guests can Shift + right click an ordinary backpack item to send it to the selected personal or shared stash tab.
 The same click on a stored item sends it back to the backpack. Open both panels and leave the cursor empty.
-The inventory padlock still protects the lower rows. Reserved items and pages keep their own routing.
+The inventory padlock still protects charms in the lower rows. Reserved items and pages keep their own routing.
 
 A guest has no authoritative SDK game thread, so the move is an SDK request (`requestItemMove`, #1423). The client checks
 the destination first and sends nothing when it is full. The request itself runs through the cursor in two commands.
@@ -83,7 +83,7 @@ the destination first and sends nothing when it is full. The request itself runs
 One request is open at a time. A click during it does nothing.
 
 For a LAN check, move one ordinary item both ways on each tab and rejoin to verify one copy.
-Repeat with a full destination and a locked lower-row source. Both should leave the item in place.
+Repeat with a full destination and a locked charm in the lower rows. Both should leave the item in place.
 
 ## How
 
@@ -118,7 +118,7 @@ The item goes straight to the Cube by one request (#1423), with the results of t
 Reserved pages and stock stack tabs are outside this shortcut.
 
 The plugin build reads item dimensions and stack flags from armor, weapons and misc tables. The host checks
-the last occupied backpack row against the padlock, including items that cross into the charm rows.
+a charm's last occupied backpack row against the padlock, so one that crosses into the charm rows stays too.
 
 LB + RB + A on a stash stack of up to 50 makes the same request. A larger stack, or one whose count the client cannot read,
 goes to the backpack first; the host then sends at most 50 of it to the Cube and the rest stays in the backpack.
