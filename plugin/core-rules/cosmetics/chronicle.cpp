@@ -303,13 +303,20 @@ struct BladeGlow {
 auto ReadBladeGlow(dt::Bank bank, BladeGlow& glow) noexcept -> bool {
 	dt::RowView row {.structSize = dt::RowViewSize};
 	dt::ColumnInfo column {.structSize = dt::ColumnInfoSize};
-	dt::ColumnValue value {.structSize = dt::ColumnValueSize, .type = dt::ColumnType::Int16};
-	if (g_tables->findRowByName(g_context, bank, dt::TableId::States, "holysword", &row) != dt::Result::Success ||
-	    g_tables->getColumnInfo(g_context, dt::TableId::States, "overlay1", &column) != dt::Result::Success ||
-	    g_tables->readColumn(g_context, &row, &column, &value) != dt::Result::Success) {
+	dt::ColumnValue value {.structSize = dt::ColumnValueSize};
+	auto result = g_tables->findRowByName(g_context, bank, dt::TableId::States, "holysword", &row);
+	if (result == dt::Result::Success) result = g_tables->getColumnInfo(g_context, dt::TableId::States, "overlay1", &column);
+	value.type = column.type;  // a name link: the service refuses a plain integer type for it
+	if (result == dt::Result::Success) result = g_tables->readColumn(g_context, &row, &column, &value);
+	if (result != dt::Result::Success) {
+		static bool told = false;
+		if (!told && result != dt::Result::Busy && result != dt::Result::Unavailable) {
+			told = true;
+			plog::Warn("Holy Sword's glow also shows without a two-handed sword: states.txt overlay1 not read (%d)", static_cast<int>(result));
+		}
 		return false;
 	}
-	glow = {row.rowIndex, static_cast<int>(value.integer)};
+	glow = {row.rowIndex, static_cast<int16_t>(value.integer)};
 	return glow.overlay > 0;
 }
 
