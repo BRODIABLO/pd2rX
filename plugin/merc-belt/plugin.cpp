@@ -24,6 +24,7 @@ namespace panels = D2RL::Panels;
 namespace widgets = D2RL::Widgets;
 namespace tables = D2RL::DataTables;
 namespace comm = D2RL::PluginCommunication;
+namespace input = D2RL::Input;
 using namespace merc_belt;
 
 constexpr const char* PluginId = "ruffneckk-merc-belt";
@@ -339,34 +340,131 @@ void Read(D2RL::UnitHandle player, Belt& belt) noexcept {
 	g_filled = filled;
 }
 
-void MovePotion(D2RL::PlayerHandle player, const Belt& belt, const Move& move) noexcept {
+auto PlaceItem(D2RL::ItemHandle item, const items::ItemPlace& place) noexcept -> items::ExistingItemOperation {
 	items::ExistingItemOperation op {};
 	op.structSize = items::ExistingItemOperationSize;
-	op.kind = items::ExistingItemOperationKind::Move;
-	if (g_units->toItemHandle(g_context, belt.unit[move.from], &op.item) != units::Result::Success) {
+	op.kind = items::ExistingItemOperationKind::Place;  // Move takes nothing out of the player's own belt
+	op.item = item;
+	op.place = place;
+	return op;
+}
+
+constexpr uint32_t PlayerBeltSlots = 16;
+auto PlayerBeltPlace(D2RL::UnitHandle player, uint32_t slot) noexcept -> items::ItemPlace {
+	return {.structSize = items::ItemPlaceSize, .owner = player, .container = items::ItemContainer::Belt,
+	        .placement = items::Placement::Exact, .x = slot};
+}
+
+// to: a cell of the mercenary's belt, or Out for the inventory. A potion out of the player's own belt lets the ones above it
+// in its column down a slot, as the game's own clicks do: D2RLoader does not, and the hotkey slot would stay empty.
+void MoveItem(D2RL::PlayerHandle player, D2RL::UnitHandle owner, D2RL::UnitHandle unit, int to) noexcept {
+	const items::ItemPlace inventory {.structSize = items::ItemPlaceSize, .owner = owner, .container = items::ItemContainer::Inventory,
+	                                  .placement = items::Placement::Automatic};
+	items::ExistingItemOperation ops[PlayerBeltSlots / Columns];
+	uint32_t count = 0;
+	D2RL::ItemHandle item = D2RL::InvalidItemHandle;
+	if (g_units->toItemHandle(g_context, unit, &item) != units::Result::Success) {
 		return;
 	}
-	op.move.destination.structSize = items::ItemDestinationSize;
-	if (move.to == Out) {
-		op.move.destination.container = items::ItemContainer::Inventory;
-		op.move.destination.placement = items::Placement::Automatic;
-	} else {
-		op.move.destination.container = items::ItemContainer::CustomPage;
-		op.move.destination.placement = items::Placement::Exact;
-		op.move.destination.customPageHandle = g_page;
-		op.move.destination.x = static_cast<uint32_t>(move.to % Columns);
-		op.move.destination.y = static_cast<uint32_t>(move.to / Columns);
+	// a closed row's potion comes here every frame: no transaction without room for it
+	items::ItemPlace room {.structSize = items::ItemPlaceSize};
+	if (to == Out && g_inventory->findPlacement(g_context, unit, &inventory, &room) != inv::Result::Success) {
+		return;
+	}
+	ops[count++] = PlaceItem(item, to == Out ? inventory : CellPlace(owner, to));
+	const auto inSlot = [&](uint32_t slot) {
+		const items::ItemPlace place = PlayerBeltPlace(owner, slot);
+		D2RL::UnitHandle found = D2RL::InvalidUnitHandle;
+		return g_inventory->getItemAtPlace(g_context, &place, &found) == inv::Result::Success ? found : D2RL::InvalidUnitHandle;
+	};
+	uint32_t slot = 0;
+	while (slot < PlayerBeltSlots && inSlot(slot) != unit) {
+		++slot;
+	}
+	for (slot += Columns; slot < PlayerBeltSlots; slot += Columns) {
+		const D2RL::UnitHandle above = inSlot(slot);
+		if (above == D2RL::InvalidUnitHandle || g_units->toItemHandle(g_context, above, &item) != units::Result::Success) {
+			break;
+		}
+		ops[count++] = PlaceItem(item, PlayerBeltPlace(owner, slot - Columns));
 	}
 	const items::ExistingItemTransaction batch {.structSize = items::ExistingItemTransactionSize, .player = player,
-	                                            .operationCount = 1, .operations = &op};
+	                                            .operationCount = count, .operations = ops};
 	items::ExistingItemTransactionResult result {};
 	result.structSize = items::ExistingItemTransactionResultSize;
 	const auto r = g_items->executeExistingItemTransaction(g_context, &batch, &result);
 	if (r == items::Result::Success) {
 		++g_moved;
-	} else if (move.to != Out) {  // a full inventory keeps the potion in its closed row: no failure
+	} else if (to != Out) {  // a full inventory keeps the potion in the belt: no failure
 		Fail("moving a potion", static_cast<uint32_t>(r));
 	}
+}
+
+// --- Ctrl + Shift + left click ------------------------------------------------------------------------------------------
+constexpr uint32_t ClickSources = items::ContainerBit(items::ItemContainer::Inventory) | items::ContainerBit(items::ItemContainer::Belt) |
+                                  items::ContainerBit(items::ItemContainer::PersonalStash) | items::ContainerBit(items::ItemContainer::SharedStash);
+constexpr uint64_t BackOut = 1ULL << 32;  // in a click's user data, above the item ID: out of the belt
+
+// The game thread's half of a click. A second click before the potion's move shows finds it moved already, and does nothing.
+void __cdecl OnClickedPotion(const D2RL::PluginContext* context, void* user) noexcept {
+	// by ID: the UI thread's item handle is stale here
+	const uint64_t click = reinterpret_cast<uintptr_t>(user);
+	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, static_cast<uint32_t>(click));
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle, clicked = D2RL::InvalidUnitHandle;
+	items::ItemInfo info {};
+	info.structSize = sizeof(info);
+	if (g_inventory->getLocalPlayer(context, &player) != inv::Result::Success ||
+	    g_units->handleFromPlayer(context, player, &unit) != units::Result::Success ||
+	    g_units->handleFromIdentity(context, &identity, &clicked) != units::Result::Success ||
+	    g_items->getItemInfoForUnit(context, clicked, &info) != items::Result::Success) {
+		Fail("finding the clicked potion", 0);
+		return;
+	}
+	Belt belt;
+	Read(unit, belt);
+	if ((click & BackOut) != 0) {
+		if (info.container == items::ItemContainer::CustomPage) {
+			MoveItem(player, unit, clicked, Out);
+		}
+	} else if ((items::ContainerBit(info.container) & ClickSources) != 0) {
+		if (const int cell = FreeCell(belt.grid, g_rows.load()); cell >= 0) {
+			MoveItem(player, unit, clicked, cell);
+		}
+	}
+}
+
+// UI thread. An input listener, because the SDK's item click event does not come for the player's belt. Every click that is
+// not ours stays the game's, or the next listener's.
+auto __cdecl OnInput(const D2RL::PluginContext* context, input::InputEvent* event, void*) noexcept -> input::InputEventResult {
+	constexpr uint32_t Shift = 0x03, Ctrl = 0x0c, Alt = 0x30;  // ModifierState: left and right
+	if (event->kind != input::InputEventKind::Down || event->code != static_cast<uint32_t>(input::MouseButton::Left) ||
+	    (event->modifiers & Shift) == 0 || (event->modifiers & Ctrl) == 0 || (event->modifiers & Alt) != 0) {
+		return input::InputEventResult::Native;
+	}
+	widgets::UiFocus focus {};
+	focus.structSize = widgets::UiFocusSize;
+	units::SessionInfo session {};
+	session.structSize = units::SessionInfoSize;
+	items::ItemInfo info {};
+	info.structSize = sizeof(info);
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	D2RL::ItemHandle held = D2RL::InvalidItemHandle;
+	const widgets::FocusEntry& slot = focus.hovered;
+	if (g_widgets->getUiFocus(context, &focus) != widgets::Result::Success || (slot.flags & widgets::FocusItemSlot) == 0 ||
+	    slot.item == D2RL::InvalidUnitHandle || g_items->getItemInfoForUnit(context, slot.item, &info) != items::Result::Success ||
+	    Find(info.code) == nullptr || g_units->getSessionInfo(context, &session) != units::Result::Success ||
+	    session.role != units::SessionRole::SinglePlayer || g_inventory->getLocalPlayer(context, &player) != inv::Result::Success ||
+	    g_inventory->getCursorItem(context, player, &held) != inv::Result::NotFound) {
+		return input::InputEventResult::Native;
+	}
+	const items::ItemContainer from = slot.place.container;
+	const bool back = from == items::ItemContainer::CustomPage && slot.place.customPageHandle == g_page;
+	const bool send = (items::ContainerBit(from) & ClickSources) != 0 && g_life.load() >= 0 && g_clientPlace != nullptr;  // a living mercenary
+	const uint64_t click = info.runtimeId | (back ? BackOut : 0);
+	return (back || send) && g_threads->runOnGameThread(context, OnClickedPotion, reinterpret_cast<void*>(click)) == D2RL::Threads::Result::Success
+	           ? input::InputEventResult::Consume
+	           : input::InputEventResult::Native;
 }
 
 void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Belt& belt, int cell, const stats::StatVitals& vitals) noexcept {
@@ -404,6 +502,13 @@ void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Be
 		return;
 	}
 	++g_drunk;
+}
+
+// Potions wait while the player holds an item: a move then can take it off the client's cursor but not the server's. The belt
+// just taken off the mercenary also gets its room before the potions do.
+auto CursorEmpty(D2RL::PlayerHandle player) noexcept -> bool {
+	D2RL::UnitHandle held = D2RL::InvalidUnitHandle;
+	return g_inventory->getCursorItem(g_context, player, &held) == inv::Result::NotFound;
 }
 
 void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads::HostFrameEvent*, void*) noexcept {
@@ -444,8 +549,8 @@ void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads
 	(void)g_stats->hasState(context, mercenary, HealingState, &healing);
 	if (const int cell = Drink(Current(), belt.grid, vitals.life, vitals.maxLife, healing); cell >= 0) {
 		DrinkPotion(owner, mercenary, belt, cell, vitals);
-	} else if (const Move move = NextMove(belt.grid, g_rows.load()); move.from >= 0) {
-		MovePotion(owner, belt, move);
+	} else if (const Move move = NextMove(belt.grid, g_rows.load()); move.from >= 0 && CursorEmpty(owner)) {
+		MoveItem(owner, player, belt.unit[move.from], move.to);
 	}
 }
 
@@ -554,7 +659,7 @@ auto Install() noexcept -> const char* {
 	if (!RegisterPage()) {
 		return "the belt's page was refused";
 	}
-	if (!(D2RL::HasInventoryServiceField(g_inventory, offsetof(D2RL::InventoryService, getItemAtPlace) + sizeof(void*)) &&
+	if (!(D2RL::HasInventoryServiceField(g_inventory, offsetof(D2RL::InventoryService, findPlacement) + sizeof(void*)) &&
 	      Query(g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize) &&
 	      Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceRequiredSize) &&
 	      Query(g_stats, D2RL::HasStatServiceField, D2RL::StatServiceHasStateFieldEnd) &&
@@ -589,6 +694,17 @@ auto Install() noexcept -> const char* {
 	if (g_threads->registerHostFrameCallback(g_context, &host, &handle) != D2RL::Threads::Result::Success ||
 	    g_threads->registerClientUpdateCallback(g_context, &client, &handle) != D2RL::Threads::Result::Success) {
 		return "a frame callback was refused";
+	}
+	// ahead of core-ui's hotkeys (priority 50): on these potions the belt wins
+	const D2RL::InputService* inputs = nullptr;
+	const input::InputListenerRegistration click {.structSize = input::InputListenerRegistrationSize, .priority = 60,
+	                                              .stage = input::InputStage::First,
+	                                              .devices = static_cast<uint32_t>(input::InputDeviceMask::Mouse),
+	                                              .events = static_cast<uint32_t>(input::InputEventMask::MouseButton), .callback = OnInput};
+	input::ListenerHandle listener {};
+	if (!Query(inputs, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) ||
+	    inputs->registerInputListener(g_context, &click, &listener) != input::Result::Success) {
+		plog::Warn("Ctrl + Shift + left click is off: no input listener");
 	}
 	if (Query(g_comms, D2RL::HasPluginCommunicationServiceField, D2RL::PluginCommunicationServiceRequiredSize)) {
 		const comm::EventSubscription ready {.structSize = comm::EventSubscriptionSize, .publisherPluginId = "aa-settings-host",
